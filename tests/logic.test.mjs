@@ -14,7 +14,7 @@ import {
   step,
   score,
   botThink,
-} from '../public/js/logic.js';
+} from '../src/logic.js';
 
 function quietGame(opts = {}) {
   const g = createGame({ seed: 1, ...opts });

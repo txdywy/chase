@@ -1,17 +1,21 @@
 {
   "name": "chase",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "橘宝快逃 CHASE — a pure front-end endless runner",
+  "description": "橘宝快逃 CHASE — a pure front-end 3D endless runner (three.js)",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
     "dev": "node scripts/serve.mjs 8080",
     "stamp": "node scripts/stamp.mjs",
-    "test": "node scripts/stamp.mjs --check && node --test tests/logic.test.mjs",
+    "test": "node scripts/build.mjs --check && node scripts/stamp.mjs --check && node --test tests/logic.test.mjs",
     "e2e": "node --test tests/e2e.test.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.57.0"
+    "esbuild": "0.28.2",
+    "playwright": "^1.57.0",
+    "three": "0.187.0"
   },
   "engines": {
     "node": ">=20"
