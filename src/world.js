@@ -19,7 +19,7 @@ import {
   CylinderGeometry,
   BoxGeometry,
   BufferGeometry,
-  Float32BufferAttribute,
+  BufferAttribute,
   DynamicDrawUsage,
   MeshLambertMaterial,
   MeshPhongMaterial,
@@ -485,9 +485,9 @@ export class World {
     this.pPos = new Float32Array(PMAX * 3);
     this.pCol = new Float32Array(PMAX * 4);
     this.pSize = new Float32Array(PMAX);
-    g.setAttribute('position', new Float32BufferAttribute(this.pPos, 3).setUsage(DynamicDrawUsage));
-    g.setAttribute('pcol', new Float32BufferAttribute(this.pCol, 4).setUsage(DynamicDrawUsage));
-    g.setAttribute('size', new Float32BufferAttribute(this.pSize, 1).setUsage(DynamicDrawUsage));
+    g.setAttribute('position', new BufferAttribute(this.pPos, 3).setUsage(DynamicDrawUsage));
+    g.setAttribute('pcol', new BufferAttribute(this.pCol, 4).setUsage(DynamicDrawUsage));
+    g.setAttribute('size', new BufferAttribute(this.pSize, 1).setUsage(DynamicDrawUsage));
     this.pMat = new ShaderMaterial({
       vertexShader: P_VS,
       fragmentShader: P_FS,
@@ -826,12 +826,12 @@ export class World {
       const z = -(k * CELL + CELL / 2);
       for (const s of [-1, 1]) {
         const h = hash32(k * 2 + (s > 0 ? 1 : 0) + 1000);
-        const r1 = (h & 1023) / 1023;
-        const r2 = ((h >>> 10) & 1023) / 1023;
-        const r3 = ((h >>> 20) & 1023) / 1023;
+        const r1 = (h & 1023) / 1024;
+        const r2 = ((h >>> 10) & 1023) / 1024;
+        const r3 = ((h >>> 20) & 1023) / 1024;
         // buildings: a street wall with the odd gap for a little park
         if (r1 > 0.12) {
-          const hi = Math.floor(r2 * 4);
+          const hi = Math.min(3, Math.floor(r2 * 4));
           const bx = s * (13.4 + r3 * 1.6);
           compose(bx, 0, z, 0, 0, 0, 1);
           this.bld[hi].body.push(_m, BUILD_COLS[(h >>> 4) % BUILD_COLS.length]);
