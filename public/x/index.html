@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121428">
+<meta name="description" content="橘宝快逃：夜班特快。滑板、鱼干与深夜街道，躲开扫地机，挑战自己的最好成绩。">
+<title>橘宝快逃 X · 夜班特快</title>
+<link rel="stylesheet" href="/x/night.css?v=1">
+<script type="module" src="/x/night.js?v=1"></script>
+</head>
+<body>
+<main id="game" aria-label="橘宝快逃 X · 夜班特快">
+<canvas id="road" aria-hidden="true"></canvas>
+<header class="head">
+<a href="/" class="icon" aria-label="返回原版">← <span>原版</span></a>
+<div class="brand" aria-hidden="true">CHASE <b>×</b></div>
+<div class="actions"><button id="sound" class="icon" type="button" aria-pressed="false">声音关</button><button id="pause" class="icon" type="button" disabled>暂停</button></div>
+</header>
+<div class="hud" id="hud" hidden>
+<div class="meter"><span>夜行里程</span><strong id="distance">0</strong><small> m</small></div>
+<div class="combo"><span id="charge">鱼干加速 · 0/6</span><div id="pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><small id="streak"></small></div>
+</div>
+<div id="callout" class="callout" aria-hidden="true"></div>
+<aside id="face" class="face" aria-hidden="true" hidden><canvas id="portrait" height="130" width="166"></canvas><span id="face-note">橘宝 · 夜行中</span></aside>
+<section id="intro" class="sheet intro" aria-labelledby="headline">
+<p class="eyebrow"><span></span> CHASE / NIGHT SHIFT</p>
+<h1 id="headline">夜班<span>特快</span></h1>
+<p class="tag">末班车开了，橘宝还没吃晚饭。</p>
+<p class="guide">左右滑动或按 ← → 换道。<br>躲开路障，捡满 6 条鱼干就能冲刺。</p>
+<button id="start" class="primary" type="button">出发 <b aria-hidden="true">↗</b></button>
+<small class="minor">同一天，同一条街。跑快一点，再来一次。</small>
+</section>
+<section id="stopped" class="sheet dialog" aria-labelledby="paused-title" hidden>
+<p class="eyebrow">TAKE A BREATH</p><h2 id="paused-title">歇口气</h2>
+<button id="resume" type="button" class="primary">继续滑</button>
+</section>
+<section id="finish" class="sheet dialog result" aria-labelledby="finish-title" hidden>
+<p class="eyebrow" id="record">NIGHT SHIFT REPORT</p><h2 id="finish-title">被扫进收工时间</h2>
+<p class="score"><strong id="final-dist">0</strong> <small>m</small></p>
+<dl><div><dt>小鱼干</dt><dd id="final-fish">0</dd></div><div><dt>擦边救车</dt><dd id="final-dodge">0</dd></div><div><dt>个人最好</dt><dd id="final-best">0 m</dd></div></dl>
+<button id="again" class="primary" type="button">再滑一局 <b aria-hidden="true">↻</b></button>
+<button id="share" class="subtle" type="button">分享成绩</button>
+</section>
+<div class="touch" id="touch" hidden><button id="left" type="button" aria-label="向左换道">‹</button><span>左右滑动<br>也可点两边</span><button id="right" type="button" aria-label="向右换道">›</button></div>
+<p id="status" class="sr" role="status"></p>
+<noscript><p class="sheet">请启用 JavaScript，或<a href="/">返回原版</a>。</p></noscript>
+</main>
+</body>
+</html>
