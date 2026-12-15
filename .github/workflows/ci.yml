@@ -25,6 +25,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test
         run: npm run e2e
+        env:
+          PRINT_SHOTS: "1"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4

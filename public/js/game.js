@@ -1028,12 +1028,15 @@ function swipeCheck(x, y) {
   const adx = Math.abs(dx);
   const ady = Math.abs(dy);
   if (adx < base && ady < base) return;
-  const axis = adx > ady ? 'h' : 'v';
-  // a second move along the same axis in one drag needs a longer pull
-  if (touch.n > 0 && axis === touch.axis && Math.max(adx, ady) < base * 2.4) return;
-  if (axis === 'h') act(dx < 0 ? 'left' : 'right');
-  else act(dy < 0 ? 'jump' : 'slide');
-  touch.axis = axis;
+  const dir = adx > ady ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'jump' : 'slide';
+  // one swipe = one move; a drag that turns (e.g. left then up) can chain a second move
+  if (dir === touch.axis) {
+    touch.x = x;
+    touch.y = y;
+    return;
+  }
+  act(dir);
+  touch.axis = dir;
   touch.n++;
   touch.x = x;
   touch.y = y;
