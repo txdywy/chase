@@ -35,8 +35,11 @@ import {
   BackSide,
   DoubleSide,
   MathUtils,
+  Shape,
+  ShapeGeometry,
 } from 'three';
-import { SEG, LANE_W, ROAD_HALF, hash32, clamp } from './logic.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { SEG, LANE_W, ROAD_HALF, hash32, clamp, smooth } from './logic.js';
 import { BIOMES } from './art.js';
 import * as T from './tex.js';
 import * as M from './models.js';
@@ -336,6 +339,9 @@ export class World {
     const tree = M.treeModel();
     this.treeTrunk = new Batch(S, tree.trunk, this.colMat, 70);
     this.treeCrown = new Batch(S, tree.crown, this.crownMat, 70);
+    this.posts = new Mesh(M.postStrip(228, 4, ROAD_HALF + 0.42), this.colMat);
+    this.posts.frustumCulled = false;
+    S.add(this.posts);
     const lamp = M.lampModel();
     this.lampPole = new Batch(S, lamp.col, this.colMat, 40);
     this.lampGlow = new Batch(S, lamp.glow, this.lampGlowMat, 40);
@@ -441,11 +447,30 @@ export class World {
       parent = piv;
     }
     lean.scale.setScalar(1.3);
+    // dizzy stars that circle the head after a trip and after a crash
+    const star = new Shape();
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2 + Math.PI / 2;
+      const r = k & 1 ? 0.045 : 0.11;
+      k ? star.lineTo(Math.cos(a) * r, Math.sin(a) * r) : star.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    const sg = [];
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const g = new ShapeGeometry(star);
+      g.rotateY(a + Math.PI / 2);
+      g.translate(Math.cos(a) * 0.42, Math.sin(k * 2.1) * 0.05, -Math.sin(a) * 0.42);
+      sg.push(g);
+    }
+    const stars = new Mesh(mergeGeometries(sg), new MeshBasicMaterial({ color: 0xffe14a, side: DoubleSide, toneMapped: false }));
+    stars.position.set(0, 1.62, -0.38);
+    stars.visible = false;
+    root.add(stars);
     root.traverse((o) => {
       o.frustumCulled = false;
     });
     this.scene.add(root);
-    this.cat = { root, lean, board, body, torso, legs, head, scarfTails, tail };
+    this.cat = { root, lean, board, body, torso, legs, head, scarfTails, tail, stars };
   }
 
   buildVacuum() {
@@ -528,10 +553,12 @@ export class World {
     const c = this.cam;
     // portrait phones: sit higher and further back and widen the view so all three lanes fit
     const port = clamp((1.3 - asp) / 0.85, 0, 1);
-    c.baseFov = 55 + port * 20;
-    c.back = 3.7 + port * 0.9;
-    c.hgt = 1.6 + port * 0.45;
-    c.look = 6 + port * 1;
+    this.port = port;
+    // low and close behind the cat: the road rushes past and vans tower over it
+    c.baseFov = 57 + port * 20;
+    c.back = 3.4 + port * 0.5;
+    c.hgt = 1.4 + port * 0.3;
+    c.look = 5.5 + port * 0.5;
     this.camera.aspect = asp;
     this.camera.updateProjectionMatrix();
   }
@@ -576,7 +603,7 @@ export class World {
     return this.cat.root.position;
   }
 
-  fx(type, a, g) {
+  fx(type, a, g, b = 0) {
     const cp = this.catPos();
     const R = Math.random;
     const c = this.cam;
@@ -601,6 +628,8 @@ export class World {
         break;
       case 'near':
         c.shake = Math.max(c.shake, 0.12);
+        // sweat drops fly off the cat's head, away from the van it just missed
+        for (let k = 0; k < 7; k++) this.emit(cp.x + (R() - 0.5) * 0.3, cp.y + 1.45, cp.z - 0.35, -(b || (R() < 0.5 ? -1 : 1)) * (1.5 + R() * 2.5) + (R() - 0.5), 2.5 + R() * 2.5, (R() - 0.5) * 1.5, 0.55, 0.13 + R() * 0.06, '#8fd8ff', 9, 0.5);
         for (let k = 0; k < 12; k++) this.emit(cp.x + (R() - 0.5), 0.6 + R(), cp.z, (R() - 0.5) * 6, R() * 3, 6 + R() * 6, 0.4, 0.14, '#7dfcff', 0, 1);
         break;
       case 'stumble':
@@ -680,21 +709,22 @@ export class World {
     const speedT = clamp((g.speed - 15) / 31, 0, 1);
     const boost = g.boostT > 0 ? 1 : 0;
     const dying = mode === 'dying' || mode === 'over';
+    const D = this.updateDeath(g, px, py, pz, dt, dying);
     if (!c.init) {
       c.init = true;
-      c.x = px * 0.75;
+      c.x = px * 0.88;
       c.y = c.hgt;
       c.fov = c.baseFov;
       c.roll = 0;
       this.cellK = null;
     }
-    const kx = 1 - Math.exp(-dt * 9);
-    c.x += (px * 0.78 - c.x) * kx;
+    const kx = 1 - Math.exp(-dt * 13);
+    c.x += (px * 0.88 - c.x) * kx;
     const ty = c.hgt + py * 0.38 + (g.slideT > 0 ? -0.25 : 0);
     c.y += (ty - c.y) * (1 - Math.exp(-dt * 7));
     const fovT = c.baseFov + speedT * 9 + boost * 8 - (g.stumbleT > 0 ? 3 : 0);
     c.fov += (fovT - c.fov) * (1 - Math.exp(-dt * 3));
-    c.roll += (-this.vx * 0.006 - c.roll) * (1 - Math.exp(-dt * 8));
+    c.roll += ((D ? 0 : -this.vx * 0.006) - c.roll) * (1 - Math.exp(-dt * 8));
     c.kick = Math.max(0, c.kick - dt * 0.6);
     let shx = 0;
     let shy = 0;
@@ -712,7 +742,22 @@ export class World {
     const back = c.back + (dying ? 1.2 : 0) + boost * 0.35 - speedT * 0.25 + dz * 3.4;
     const cam = this.camera;
     cam.position.set(c.x + shx, c.y - c.kick + shy + rum + dz * 1.35, wz + back);
-    cam.lookAt(c.x * 1.02 + px * 0.04, 0.75 + py * 0.55 - c.kick * 0.5, wz - c.look);
+    cam.lookAt(c.x * 0.9 + px * 0.12, 0.75 + py * 0.55 - c.kick * 0.5, wz - c.look);
+    if (D) {
+      // the knock-out moment: swing round to the side so you see the cat's face
+      const k = smooth(clamp(D.t / 0.95, 0, 1));
+      const F = D.focus;
+      const a = D.side * 2.25 * k;
+      const R = 5.2 - k * 0.6;
+      _p.set(F.x + Math.sin(a) * R, F.y + 1.6 + k * 0.5, F.z + Math.cos(a) * R);
+      cam.position.lerp(_p, k);
+      // frame the cat above the result card (portrait) or left of it (landscape)
+      const port = this.port ?? 1;
+      const off = (1 - port) * 1.7;
+      _p.set(F.x + Math.cos(a) * off, F.y + 0.6 - port * 1.5, F.z - Math.sin(a) * off);
+      _s.set(c.x, 0.75 + py * 0.55, wz - c.look).lerp(_p, k);
+      cam.lookAt(_s);
+    }
     cam.rotateZ(c.roll);
     if (Math.abs(cam.fov - c.fov) > 0.05) {
       cam.fov = c.fov;
@@ -735,6 +780,7 @@ export class World {
     this.grass.position.z = mid;
     for (const w of this.walks) w.position.z = mid;
     for (const cb of this.curbs) cb.position.z = mid;
+    this.posts.position.z = mid;
 
     this.updateScenery(pz);
     this.shadows.begin();
@@ -954,12 +1000,79 @@ export class World {
     this.halo.end();
   }
 
+  // works out where the cat flies when the run ends; null while alive
+  updateDeath(g, px, py, pz, dt, dying) {
+    if (!dying) {
+      this.death = null;
+      return null;
+    }
+    let D = this.death;
+    if (!D) {
+      D = this.death = { t: 0, cause: g.cause, x0: px, y0: py, z0: -pz, pos: new Vector3(px, py, -pz), focus: new Vector3(), rot: 0, sc: 1, side: px > 0.5 ? -1 : 1 };
+      if (D.cause === 'crash') {
+        let van = null;
+        for (const o of g.obstacles) if (o.kind === 'wall' && Math.abs(o.x - g.x) < 1.6 && o.z > g.z - 2 && o.z < g.z + 4) van = o;
+        D.x1 = van ? van.x : px;
+        D.z1 = van ? -(van.z + 1.1) : -(pz + 1.5);
+        D.y1 = van ? 2.74 : 0;
+      } else {
+        D.x1 = this.vac.x;
+        D.z1 = -(pz - g.gap) + 0.2;
+        D.y1 = 0.5;
+      }
+    }
+    // a beat of slow motion right at the hit
+    D.t += dt * (D.t < 0.3 ? 0.45 : 1);
+    const t = D.t;
+    if (D.cause === 'crash') {
+      // bounce off the back doors, somersault and land on the roof
+      const u = clamp(t / 0.8, 0, 1);
+      const e = smooth(u);
+      const land = t > 0.8 ? Math.abs(Math.sin((t - 0.8) * 9)) * 0.25 * Math.exp(-(t - 0.8) * 5) : 0;
+      D.pos.set(D.x0 + (D.x1 - D.x0) * e, D.y0 + (D.y1 - D.y0) * e + Math.sin(Math.PI * u) * 2.3 + land, D.z0 + (D.z1 - D.z0) * e + Math.sin(Math.PI * u) * 0.9);
+      D.rot = -Math.PI * 2 * smooth(u);
+      D.sc = 1;
+      D.focus.copy(D.pos);
+    } else {
+      // hangs in the air for a moment, then gets slurped into the vacuum
+      const u = clamp((t - 0.35) / 0.75, 0, 1);
+      const e = u * u * u;
+      const lift = Math.min(t / 0.35, 1) * 0.7;
+      D.pos.set(D.x0 + (D.x1 - D.x0) * e + Math.sin(t * 40) * 0.04 * (1 - u), D.y0 + lift * (1 - e) + (D.y1 - D.y0) * e, D.z0 + (D.z1 - D.z0) * e);
+      D.rot = e * 9;
+      D.sc = 1 - e * 0.85;
+      D.focus.set((D.x0 + D.x1) / 2, 0.6, (D.z0 + D.z1) / 2);
+    }
+    return D;
+  }
+
   updateCat(g, px, py, wz, t, dt, mode) {
     const C = this.cat;
     const sp = g.speed;
     const sliding = g.slideT > 0;
     const air = !g.grounded;
     C.root.position.set(px, py, wz);
+    const D = this.death;
+    C.root.rotation.set(0, 0, 0);
+    C.root.scale.setScalar(1);
+    if (D) {
+      C.root.position.copy(D.pos);
+      if (D.cause === 'crash') {
+        C.root.rotation.x = D.rot;
+        C.root.visible = true;
+      } else {
+        C.root.rotation.set(-0.6 * Math.min(D.t * 3, 1), D.rot, D.rot * 0.3);
+        C.root.scale.setScalar(Math.max(D.sc, 0.001));
+        C.root.visible = D.sc > 0.18;
+      }
+    }
+    // dizzy stars: during the stumble window (one more trip and you're caught) and after a crash
+    const dizzy = (g.stumbleT > 0 && !g.over) || (D && D.cause === 'crash' && D.t > 0.75);
+    C.stars.visible = !!dizzy;
+    if (dizzy) {
+      C.stars.rotation.y = t * 5;
+      C.stars.position.y = 1.62 + Math.sin(t * 7) * 0.04 + (D ? 0 : 0.08);
+    }
     // lean into lane changes, yaw towards the target lane
     const vx = this.vx;
     C.lean.rotation.z += (-vx * 0.028 - C.lean.rotation.z) * (1 - Math.exp(-dt * 16));
@@ -996,13 +1109,19 @@ export class World {
       s.rotation.y = Math.sin(t * 11 + k * 2) * 0.3 + (k ? 0.25 : -0.25);
     }
     // invulnerable blink after a stumble
-    C.root.visible = !(g.invulnT > 0 && g.boostT <= 0 && Math.floor(t * 14) % 2 === 0) || mode === 'title';
+    if (!D) C.root.visible = !(g.invulnT > 0 && g.boostT <= 0 && Math.floor(t * 14) % 2 === 0) || mode === 'title';
     // boost: glowing trail
     if (g.boostT > 0 && dt > 0 && Math.random() < 0.9) this.emit(px + (Math.random() - 0.5) * 0.6, py + 0.3 + Math.random() * 0.8, wz + 0.4, 0, 0.5, 8, 0.35, 0.22, Math.random() < 0.5 ? '#b8ff8a' : '#ffffff', 0, 0);
     // wheel dust at speed
     if (!air && dt > 0 && Math.random() < sp / 60) this.emit(px + (Math.random() - 0.5) * 0.4, 0.06, wz + 0.6, (Math.random() - 0.5), 0.3, 2 + Math.random() * 2, 0.3, 0.12, '#d8d2c6', 1, 2);
-    const sh = 1 / (1 + py * 0.6);
-    this.shadow(px, wz, 0.95 * sh, 1.5 * sh, 1);
+    if (D) {
+      const hy = D.cause === 'crash' ? Math.max(0, D.pos.y - (D.t > 0.6 ? D.y1 : 0)) : D.pos.y;
+      const sh = (1 / (1 + hy * 0.6)) * D.sc;
+      if (D.cause !== 'crash' || D.t < 0.5) this.shadow(D.pos.x, D.pos.z, 0.95 * sh, 1.5 * sh, 1);
+    } else {
+      const sh = 1 / (1 + py * 0.6);
+      this.shadow(px, wz, 0.95 * sh, 1.5 * sh, 1);
+    }
   }
 
   updateVacuum(g, px, pz, t, dt, mode) {
@@ -1106,6 +1225,7 @@ export class World {
     this.vx = 0;
     this.danger = 0;
     this.dangerS = 0;
+    this.death = null;
     for (const p of this.parts) p.on = false;
   }
 

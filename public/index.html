@@ -230,6 +230,45 @@
         display: block;
         font-size: 22px;
       }
+      .stats div:last-child {
+        grid-column: span 2;
+      }
+      /* game over: keep the knocked-out cat in view above (portrait) or left (landscape) */
+      #over {
+        align-items: flex-end;
+      }
+      #over .face {
+        display: none;
+      }
+      #over .card {
+        padding: 14px 18px 16px;
+      }
+      #over .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 8px 0 2px;
+      }
+      #over .stats .big {
+        grid-column: span 3;
+      }
+      #over .stats b {
+        font-size: 19px;
+      }
+      #over .stats .big b {
+        font-size: 40px;
+      }
+      #over .tip {
+        margin: 6px 0 2px;
+      }
+      @media (orientation: landscape) {
+        #over {
+          align-items: center;
+          justify-content: flex-end;
+        }
+        #over .card {
+          width: min(400px, 52vw);
+        }
+      }
       .stats .big {
         grid-column: span 2;
         background: var(--orange);
@@ -311,6 +350,47 @@
         text-shadow: none;
         color: var(--ink);
         padding: 0;
+      }
+      #faceCam {
+        position: absolute;
+        right: max(12px, env(safe-area-inset-right));
+        top: calc(max(10px, env(safe-area-inset-top)) + 56px);
+        width: 66px;
+        height: 66px;
+        border-radius: 50%;
+        border: 3px solid var(--ink);
+        background: radial-gradient(circle at 40% 35%, #fff7e8, #ffd9a6);
+        box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+      }
+      #faceCam.shiver {
+        animation: shiver 0.12s linear infinite;
+      }
+      #faceCam.jolt {
+        animation: jolt 0.4s ease-out;
+      }
+      #faceCam.hop {
+        animation: hop 0.35s ease-out;
+      }
+      @keyframes shiver {
+        25% {
+          transform: translate(-1.5px, 0.5px) rotate(-2deg);
+        }
+        75% {
+          transform: translate(1.5px, -0.5px) rotate(2deg);
+        }
+      }
+      @keyframes jolt {
+        20% {
+          transform: scale(1.25) rotate(-12deg);
+        }
+        50% {
+          transform: scale(0.95) rotate(8deg);
+        }
+      }
+      @keyframes hop {
+        40% {
+          transform: translateY(-8px) scale(1.08);
+        }
       }
       .boostbar {
         margin: 10px auto 0;
@@ -455,6 +535,7 @@
           <button id="pauseBtn" aria-label="暂停">❚❚</button>
         </div>
       </div>
+      <canvas id="faceCam" width="128" height="128" aria-hidden="true"></canvas>
       <div class="boostbar"><div id="boost"></div></div>
       <div id="hint"></div>
     </div>
@@ -509,6 +590,7 @@
           <div>距离<b><span id="oDist">0</span> 米</b></div>
           <div>小鱼干<b id="oFish">0</b></div>
           <div>极限闪避<b id="oNear">0</b></div>
+          <div>今日最佳<b id="oDay">0</b></div>
           <div>最高分<b id="oBest">0</b></div>
         </div>
         <p class="tip" id="overTip"></p>
@@ -525,6 +607,6 @@
         <p>这个游戏需要 WebGL。请换用最新版的 Chrome、Safari 或微信，或者在设置里打开硬件加速后再试。</p>
       </div>
     </div>
-    <script type="module" src="js/chase.js?v=4fef16a88d"></script>
+    <script type="module" src="js/chase.js?v=4d21f383d3"></script>
   </body>
 </html>

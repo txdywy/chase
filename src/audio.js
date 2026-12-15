@@ -73,6 +73,18 @@ export class Sound {
       o1.start();
       o2.start();
       nz.start();
+      // wind: looped noise that gets louder and brighter with speed
+      const wn = c.createBufferSource();
+      wn.buffer = this.noiseBuf;
+      wn.loop = true;
+      this.windF = c.createBiquadFilter();
+      this.windF.type = 'bandpass';
+      this.windF.frequency.value = 500;
+      this.windF.Q.value = 0.6;
+      this.wind = c.createGain();
+      this.wind.gain.value = 0;
+      wn.connect(this.windF).connect(this.wind).connect(this.sfx);
+      wn.start(0, 0.37);
     }
     if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
   }
@@ -130,7 +142,7 @@ export class Sound {
     s.stop(t + dur + 0.02);
   }
 
-  play(name, a) {
+  play(name, a, b) {
     if (!this.ok) return;
     switch (name) {
       case 'lane':
@@ -157,8 +169,11 @@ export class Sound {
         break;
       }
       case 'near':
-        this.noise(0.35, 600, 0.32, 'bandpass', 2, 0, 5000);
+        this.whoosh(b || 0, 0.5);
         this.tone(988, 1318, 0.18, 'triangle', 0.12, 0.08);
+        break;
+      case 'pass':
+        this.whoosh(b || 0, 0.16);
         break;
       case 'hop':
       case 'duck':
@@ -207,6 +222,47 @@ export class Sound {
         this.tone(900, 900, 0.04, 'triangle', 0.08);
         break;
     }
+  }
+
+  // speed 0..1 (and boosting): wind rush; 0 when not running
+  setWind(sp, boost = 0) {
+    if (!this.ctx || !this.wind) return;
+    const t = this.ctx.currentTime;
+    this.wind.gain.setTargetAtTime(this.muted ? 0 : 0.05 + sp * sp * 0.2 + boost * 0.08, t, 0.15);
+    this.windF.frequency.setTargetAtTime(450 + sp * 1300 + boost * 600, t, 0.15);
+  }
+  stopWind() {
+    if (this.wind) this.wind.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+  }
+
+  // a whoosh that sweeps past on one side (-1 left, 1 right)
+  whoosh(side, vol = 0.4) {
+    const c = this.ctx;
+    const t = c.currentTime;
+    const s = c.createBufferSource();
+    s.buffer = this.noiseBuf;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.6;
+    f.frequency.setValueAtTime(700, t);
+    f.frequency.exponentialRampToValueAtTime(3200, t + 0.12);
+    f.frequency.exponentialRampToValueAtTime(500, t + 0.4);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.1);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    let out = g;
+    if (c.createStereoPanner) {
+      const p = c.createStereoPanner();
+      p.pan.setValueAtTime(side * 0.35, t);
+      p.pan.linearRampToValueAtTime(side * 0.95, t + 0.35);
+      g.connect(p);
+      out = p;
+    }
+    s.connect(f).connect(g);
+    out.connect(this.sfx);
+    s.start(t, Math.random() * 0.5);
+    s.stop(t + 0.45);
   }
 
   // closeness 0..1 of the robot vacuum

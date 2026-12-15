@@ -6,6 +6,7 @@ import { World } from './world.js';
 
 const params = new URLSearchParams(location.search);
 const BOT = params.get('bot') === '1';
+const TS = clamp(Number(params.get('ts')) || 1, 0.05, 1); // slow motion for screenshots
 const SEED = params.has('seed') ? Number(params.get('seed')) >>> 0 : null;
 const LOW = params.get('q') === 'low';
 
@@ -97,6 +98,50 @@ function render(alpha, dt) {
   if (world) world.render(g, alpha, dt, mode);
 }
 
+// ------------------------------------------------------------ face cam
+// a little round window with the cat's face, reacting to what happens
+const MOODS = ['normal', 'scared', 'ouch', 'happy', 'dizzy', 'wow'];
+const faces = {};
+let faceCtx = null;
+let faceMood = '';
+let faceKick = '';
+const moodT = { ouch: 0, happy: 0, sweat: 0 };
+let overFace = null;
+function setupFaceCam() {
+  const c = $('faceCam');
+  if (!c) return;
+  faceCtx = c.getContext('2d');
+  for (const m of MOODS) faces[m] = drawCatFace(128, m);
+}
+function pickMood() {
+  const g = game;
+  if (mode === 'dying' || mode === 'over') return g.cause === 'crash' ? 'dizzy' : 'scared';
+  if (moodT.ouch > 0) return 'ouch';
+  if (moodT.sweat > 0) return 'scared';
+  if (g.boostT > 0) return 'wow';
+  if (moodT.happy > 0) return 'happy';
+  if (g.stumbleT > 0 || (world && world.danger > 0.5)) return 'scared';
+  return 'normal';
+}
+function updateFaceCam(dt) {
+  if (!faceCtx) return;
+  moodT.ouch = Math.max(0, moodT.ouch - dt);
+  moodT.happy = Math.max(0, moodT.happy - dt);
+  moodT.sweat = Math.max(0, moodT.sweat - dt);
+  const m = pickMood();
+  if (m === faceMood) return;
+  faceMood = m;
+  faceCtx.clearRect(0, 0, 128, 128);
+  faceCtx.drawImage(faces[m], 0, 0);
+  const cl = faceCtx.canvas.classList;
+  if (faceKick) cl.remove(faceKick);
+  faceKick = m === 'scared' ? 'shiver' : m === 'ouch' || m === 'dizzy' ? 'jolt' : m === 'happy' || m === 'wow' ? 'hop' : '';
+  if (faceKick) {
+    void faceCtx.canvas.offsetWidth;
+    cl.add(faceKick);
+  }
+}
+
 // ------------------------------------------------------------ events -> fx/sound
 const counts = {}; // how many of each event so far (tests read this)
 function handleEvents() {
@@ -107,16 +152,18 @@ function handleEvents() {
     const e = ev[i];
     counts[e.type] = (counts[e.type] || 0) + 1;
     if (mode === 'title' && e.type !== 'lane' && e.type !== 'jump' && e.type !== 'land') continue;
-    if (mode !== 'title') sound.play(e.type, e.a);
-    if (world) world.fx(e.type, e.a, g);
+    if (mode !== 'title') sound.play(e.type, e.a, e.b);
+    if (world) world.fx(e.type, e.a, g, e.b);
     switch (e.type) {
       case 'jump':
       case 'land':
         break;
       case 'fish':
+        moodT.happy = 0.5;
         if (e.a >= 4 && e.a % 4 === 0) floatText(`连吃 ×${e.a}`, '#ffe27a');
         break;
       case 'near':
+        moodT.sweat = 0.7;
         floatText(`极限闪避 +${e.a}`, '#7dfcff', true);
         vibrate(12);
         break;
@@ -127,6 +174,7 @@ function handleEvents() {
         floatText('滑过去！+10', '#ffffff');
         break;
       case 'stumble':
+        moodT.ouch = 0.9;
         flash('#ff2c4a', 0.35);
         hitstop = 0.08;
         floatText('绊倒了！扫地机追上来了', '#ff6b7d', true);
@@ -137,6 +185,7 @@ function handleEvents() {
       case 'edge':
         break;
       case 'smash':
+        moodT.happy = 0.6;
         floatText('撞飞！+15', '#b8ff8a');
         break;
       case 'boost':
@@ -180,7 +229,8 @@ function showHint(text) {
   hintTimer = setTimeout(() => elHint.classList.remove('on'), 2400);
 }
 
-function updateHud() {
+function updateHud(dt = 0) {
+  updateFaceCam(dt);
   const g = game;
   const d = Math.floor(g.z);
   if (d !== shown.d) {
@@ -234,6 +284,7 @@ function toTitle() {
   hud.hidden = true;
   document.body.classList.remove('playing');
   sound.stopMusic();
+  sound.stopWind();
   $('best').textContent = best;
   screen('title');
   ensureLoop();
@@ -242,6 +293,7 @@ function toTitle() {
 function gameOver() {
   mode = 'over';
   sound.stopMusic();
+  sound.stopWind();
   sound.setDanger(0);
   const g = game;
   const sc = score(g);
@@ -250,6 +302,14 @@ function gameOver() {
     best = sc;
     store.set('chase.best', best);
   }
+  // today's best, like a daily board but kept on this phone
+  const day = new Date().toLocaleDateString('sv');
+  const prev = store.get('chase.day', '') === day ? Number(store.get('chase.dayBest', 0)) || 0 : 0;
+  const dayBest = Math.max(prev, sc);
+  store.set('chase.day', day);
+  store.set('chase.dayBest', dayBest);
+  $('oDay').textContent = dayBest;
+  drawCatFace(160, g.cause === 'crash' ? 'dizzy' : 'scared', overFace);
   if (g.z > 250) {
     tutDone = true;
     store.set('chase.tut', '1');
@@ -276,6 +336,7 @@ function pause() {
   if (mode !== 'play') return;
   mode = 'pause';
   sound.stopMusic();
+  sound.stopWind();
   sound.setDanger(0);
   screen('pause');
 }
@@ -445,6 +506,7 @@ function frame(ts) {
   last = ts;
   if (!(dt > 0)) dt = 0;
   if (dt > 0.1) dt = 0.1;
+  dt *= TS;
 
   if (mode === 'play' && dt > 0) {
     ema += (dt * 1000 - ema) * 0.05;
@@ -476,8 +538,9 @@ function frame(ts) {
     }
     handleEvents();
     if (mode === 'play') {
-      updateHud();
+      updateHud(dt);
       sound.setTempo(clamp((game.speed - 15) / 31, 0, 1));
+      sound.setWind(clamp((game.speed - 12) / 34, 0, 1), game.boostT > 0 ? 1 : 0);
       if (game.over) {
         mode = 'dying';
         dieT = 0;
@@ -487,8 +550,9 @@ function frame(ts) {
   } else if (mode === 'dying') {
     step(game, dt);
     handleEvents();
+    updateFaceCam(dt);
     dieT += dt;
-    if (dieT > 1.15) gameOver();
+    if (dieT > 1.9) gameOver();
   }
 
   render(mode === 'play' || mode === 'title' ? acc / TICK : 1, dt);
@@ -544,10 +608,11 @@ function boot() {
   face.className = 'face';
   face.setAttribute('aria-hidden', 'true');
   $('logoFace').replaceWith(face);
-  const face2 = drawCatFace(160);
-  face2.className = 'face small';
-  face2.setAttribute('aria-hidden', 'true');
-  $('overFace').replaceWith(face2);
+  overFace = drawCatFace(160);
+  overFace.className = 'face small';
+  overFace.setAttribute('aria-hidden', 'true');
+  $('overFace').replaceWith(overFace);
+  setupFaceCam();
   $('best').textContent = best;
   const touchDev = matchMedia('(pointer: coarse)').matches;
   document.body.classList.add(touchDev ? 'touch' : 'mouse');
