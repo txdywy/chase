@@ -275,3 +275,15 @@ export function catParts() {
   const tailSeg = new CapsuleGeometry(0.055, 0.12, 4, 8);
   return { board, legs, ears, face, scarf, scarfTail, tailSeg };
 }
+
+// short reflector posts along both road edges, one strip that slides with the road:
+// close to the cat, so they whip past and show the speed
+export function postStrip(len, step, x) {
+  const list = [];
+  for (let z = -len / 2; z <= len / 2; z += step)
+    for (const s of [-1, 1]) {
+      list.push(P(new BoxGeometry(0.13, 0.9, 0.13), '#f4f4f2', [s * x, 0.45, z]));
+      list.push(P(new BoxGeometry(0.14, 0.12, 0.14), s < 0 ? '#ff7a1f' : '#ffd23a', [s * x, 0.74, z]));
+    }
+  return merge(list);
+}

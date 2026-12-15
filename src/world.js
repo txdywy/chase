@@ -339,6 +339,9 @@ export class World {
     const tree = M.treeModel();
     this.treeTrunk = new Batch(S, tree.trunk, this.colMat, 70);
     this.treeCrown = new Batch(S, tree.crown, this.crownMat, 70);
+    this.posts = new Mesh(M.postStrip(228, 4, ROAD_HALF + 0.42), this.colMat);
+    this.posts.frustumCulled = false;
+    S.add(this.posts);
     const lamp = M.lampModel();
     this.lampPole = new Batch(S, lamp.col, this.colMat, 40);
     this.lampGlow = new Batch(S, lamp.glow, this.lampGlowMat, 40);
@@ -550,10 +553,12 @@ export class World {
     const c = this.cam;
     // portrait phones: sit higher and further back and widen the view so all three lanes fit
     const port = clamp((1.3 - asp) / 0.85, 0, 1);
-    c.baseFov = 55 + port * 20;
-    c.back = 3.7 + port * 0.9;
-    c.hgt = 1.6 + port * 0.45;
-    c.look = 6 + port * 1;
+    this.port = port;
+    // low and close behind the cat: the road rushes past and vans tower over it
+    c.baseFov = 57 + port * 20;
+    c.back = 3.4 + port * 0.5;
+    c.hgt = 1.4 + port * 0.3;
+    c.look = 5.5 + port * 0.5;
     this.camera.aspect = asp;
     this.camera.updateProjectionMatrix();
   }
@@ -598,7 +603,7 @@ export class World {
     return this.cat.root.position;
   }
 
-  fx(type, a, g) {
+  fx(type, a, g, b = 0) {
     const cp = this.catPos();
     const R = Math.random;
     const c = this.cam;
@@ -623,6 +628,8 @@ export class World {
         break;
       case 'near':
         c.shake = Math.max(c.shake, 0.12);
+        // sweat drops fly off the cat's head, away from the van it just missed
+        for (let k = 0; k < 7; k++) this.emit(cp.x + (R() - 0.5) * 0.3, cp.y + 1.45, cp.z - 0.35, -(b || (R() < 0.5 ? -1 : 1)) * (1.5 + R() * 2.5) + (R() - 0.5), 2.5 + R() * 2.5, (R() - 0.5) * 1.5, 0.55, 0.13 + R() * 0.06, '#8fd8ff', 9, 0.5);
         for (let k = 0; k < 12; k++) this.emit(cp.x + (R() - 0.5), 0.6 + R(), cp.z, (R() - 0.5) * 6, R() * 3, 6 + R() * 6, 0.4, 0.14, '#7dfcff', 0, 1);
         break;
       case 'stumble':
@@ -705,14 +712,14 @@ export class World {
     const D = this.updateDeath(g, px, py, pz, dt, dying);
     if (!c.init) {
       c.init = true;
-      c.x = px * 0.75;
+      c.x = px * 0.88;
       c.y = c.hgt;
       c.fov = c.baseFov;
       c.roll = 0;
       this.cellK = null;
     }
-    const kx = 1 - Math.exp(-dt * 9);
-    c.x += (px * 0.78 - c.x) * kx;
+    const kx = 1 - Math.exp(-dt * 13);
+    c.x += (px * 0.88 - c.x) * kx;
     const ty = c.hgt + py * 0.38 + (g.slideT > 0 ? -0.25 : 0);
     c.y += (ty - c.y) * (1 - Math.exp(-dt * 7));
     const fovT = c.baseFov + speedT * 9 + boost * 8 - (g.stumbleT > 0 ? 3 : 0);
@@ -735,7 +742,7 @@ export class World {
     const back = c.back + (dying ? 1.2 : 0) + boost * 0.35 - speedT * 0.25 + dz * 3.4;
     const cam = this.camera;
     cam.position.set(c.x + shx, c.y - c.kick + shy + rum + dz * 1.35, wz + back);
-    cam.lookAt(c.x * 1.02 + px * 0.04, 0.75 + py * 0.55 - c.kick * 0.5, wz - c.look);
+    cam.lookAt(c.x * 0.9 + px * 0.12, 0.75 + py * 0.55 - c.kick * 0.5, wz - c.look);
     if (D) {
       // the knock-out moment: swing round to the side so you see the cat's face
       const k = smooth(clamp(D.t / 0.95, 0, 1));
@@ -744,7 +751,11 @@ export class World {
       const R = 5.2 - k * 0.6;
       _p.set(F.x + Math.sin(a) * R, F.y + 1.6 + k * 0.5, F.z + Math.cos(a) * R);
       cam.position.lerp(_p, k);
-      _s.set(c.x, 0.75 + py * 0.55, wz - c.look).lerp(_s.copy(F).setY(F.y + 0.6), k);
+      // frame the cat above the result card (portrait) or left of it (landscape)
+      const port = this.port ?? 1;
+      const off = (1 - port) * 1.7;
+      _p.set(F.x + Math.cos(a) * off, F.y + 0.6 - port * 1.5, F.z - Math.sin(a) * off);
+      _s.set(c.x, 0.75 + py * 0.55, wz - c.look).lerp(_p, k);
       cam.lookAt(_s);
     }
     cam.rotateZ(c.roll);
@@ -769,6 +780,7 @@ export class World {
     this.grass.position.z = mid;
     for (const w of this.walks) w.position.z = mid;
     for (const cb of this.curbs) cb.position.z = mid;
+    this.posts.position.z = mid;
 
     this.updateScenery(pz);
     this.shadows.begin();

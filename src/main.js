@@ -105,7 +105,7 @@ const faces = {};
 let faceCtx = null;
 let faceMood = '';
 let faceKick = '';
-const moodT = { ouch: 0, happy: 0 };
+const moodT = { ouch: 0, happy: 0, sweat: 0 };
 let overFace = null;
 function setupFaceCam() {
   const c = $('faceCam');
@@ -117,6 +117,7 @@ function pickMood() {
   const g = game;
   if (mode === 'dying' || mode === 'over') return g.cause === 'crash' ? 'dizzy' : 'scared';
   if (moodT.ouch > 0) return 'ouch';
+  if (moodT.sweat > 0) return 'scared';
   if (g.boostT > 0) return 'wow';
   if (moodT.happy > 0) return 'happy';
   if (g.stumbleT > 0 || (world && world.danger > 0.5)) return 'scared';
@@ -126,6 +127,7 @@ function updateFaceCam(dt) {
   if (!faceCtx) return;
   moodT.ouch = Math.max(0, moodT.ouch - dt);
   moodT.happy = Math.max(0, moodT.happy - dt);
+  moodT.sweat = Math.max(0, moodT.sweat - dt);
   const m = pickMood();
   if (m === faceMood) return;
   faceMood = m;
@@ -150,8 +152,8 @@ function handleEvents() {
     const e = ev[i];
     counts[e.type] = (counts[e.type] || 0) + 1;
     if (mode === 'title' && e.type !== 'lane' && e.type !== 'jump' && e.type !== 'land') continue;
-    if (mode !== 'title') sound.play(e.type, e.a);
-    if (world) world.fx(e.type, e.a, g);
+    if (mode !== 'title') sound.play(e.type, e.a, e.b);
+    if (world) world.fx(e.type, e.a, g, e.b);
     switch (e.type) {
       case 'jump':
       case 'land':
@@ -161,7 +163,7 @@ function handleEvents() {
         if (e.a >= 4 && e.a % 4 === 0) floatText(`连吃 ×${e.a}`, '#ffe27a');
         break;
       case 'near':
-        moodT.happy = 0.8;
+        moodT.sweat = 0.7;
         floatText(`极限闪避 +${e.a}`, '#7dfcff', true);
         vibrate(12);
         break;
@@ -282,6 +284,7 @@ function toTitle() {
   hud.hidden = true;
   document.body.classList.remove('playing');
   sound.stopMusic();
+  sound.stopWind();
   $('best').textContent = best;
   screen('title');
   ensureLoop();
@@ -290,6 +293,7 @@ function toTitle() {
 function gameOver() {
   mode = 'over';
   sound.stopMusic();
+  sound.stopWind();
   sound.setDanger(0);
   const g = game;
   const sc = score(g);
@@ -332,6 +336,7 @@ function pause() {
   if (mode !== 'play') return;
   mode = 'pause';
   sound.stopMusic();
+  sound.stopWind();
   sound.setDanger(0);
   screen('pause');
 }
@@ -535,6 +540,7 @@ function frame(ts) {
     if (mode === 'play') {
       updateHud(dt);
       sound.setTempo(clamp((game.speed - 15) / 31, 0, 1));
+      sound.setWind(clamp((game.speed - 12) / 34, 0, 1), game.boostT > 0 ? 1 : 0);
       if (game.over) {
         mode = 'dying';
         dieT = 0;

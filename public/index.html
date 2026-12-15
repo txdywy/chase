@@ -233,6 +233,42 @@
       .stats div:last-child {
         grid-column: span 2;
       }
+      /* game over: keep the knocked-out cat in view above (portrait) or left (landscape) */
+      #over {
+        align-items: flex-end;
+      }
+      #over .face {
+        display: none;
+      }
+      #over .card {
+        padding: 14px 18px 16px;
+      }
+      #over .stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        margin: 8px 0 2px;
+      }
+      #over .stats .big {
+        grid-column: span 3;
+      }
+      #over .stats b {
+        font-size: 19px;
+      }
+      #over .stats .big b {
+        font-size: 40px;
+      }
+      #over .tip {
+        margin: 6px 0 2px;
+      }
+      @media (orientation: landscape) {
+        #over {
+          align-items: center;
+          justify-content: flex-end;
+        }
+        #over .card {
+          width: min(400px, 52vw);
+        }
+      }
       .stats .big {
         grid-column: span 2;
         background: var(--orange);
@@ -571,6 +607,6 @@
         <p>这个游戏需要 WebGL。请换用最新版的 Chrome、Safari 或微信，或者在设置里打开硬件加速后再试。</p>
       </div>
     </div>
-    <script type="module" src="js/chase.js?v=9031d82c00"></script>
+    <script type="module" src="js/chase.js?v=4d21f383d3"></script>
   </body>
 </html>
