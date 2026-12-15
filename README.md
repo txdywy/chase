@@ -50,10 +50,6 @@ tests/             单元测试和浏览器测试
 
 ## 部署到 Cloudflare
 
-站点就是 `public/` 文件夹，不需要构建命令。两种方式任选其一：
+[橘宝快逃](https://chase.hackx64.eu.org/) 由 Worker `chase` 直接提供 `public/` 下的静态文件。自定义域名由 `wrangler.jsonc` 管理。
 
-**Workers（推荐）**：仓库里已经有 `wrangler.jsonc`。在 Cloudflare 控制台 Workers & Pages → Create → Import a repository，选择 `txdywy/chase`，构建命令留空，部署命令用 `npx wrangler deploy`。之后每次推送到 `main` 都会自动部署。在 Worker 的 Settings → Domains & Routes 里添加自定义域名 `chase.hackx64.eu.org`。
-
-**Pages**：Workers & Pages → Create → Pages → Connect to Git，选择这个仓库，Framework preset 选 None，构建命令留空，输出目录填 `public`。然后在 Custom domains 里添加 `chase.hackx64.eu.org`。
-
-`hackx64.eu.org` 需要先托管在同一个 Cloudflare 账号里，自定义域名才能一键绑定；否则按控制台提示添加一条 CNAME 记录。
+GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。推送到 `main` 后，CI 测试和 Wrangler 预检通过才会部署并检查首页。也可以在 Actions → CI 选择 `main` 手动运行。拉取请求只做测试和预检。
