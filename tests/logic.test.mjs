@@ -14,6 +14,8 @@ import {
   step,
   score,
   botThink,
+  OPENING_Z,
+  spawnRow,
 } from '../src/logic.js';
 
 function quietGame(opts = {}) {
@@ -225,6 +227,20 @@ test('same seed and same inputs give the same run', () => {
     return [score(g), g.fish, g.z.toFixed(4)];
   };
   assert.deepEqual(play(), play());
+});
+
+test('the opening stretch is the same every run, then runs differ', () => {
+  const rows = (seed) => {
+    const g = createGame({ seed });
+    while (g.nextRowZ < OPENING_Z + 300) spawnRow(g);
+    return g.rows.map((r) => `${r.z.toFixed(2)}:${r.lanes.join(',')}`);
+  };
+  const a = rows(1);
+  const b = rows(99999);
+  const open = (r) => r.filter((x) => parseFloat(x) < OPENING_Z);
+  assert.ok(open(a).length >= 3, 'some rows in the opening');
+  assert.deepEqual(open(a), open(b));
+  assert.notDeepEqual(a, b);
 });
 
 test('every generated course can be survived (bot test, many seeds)', () => {

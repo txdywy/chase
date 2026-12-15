@@ -93,10 +93,10 @@ test('phone: title, touch start, swipes move the cat', async () => {
   await swipe(page, cdp, 0, -120);
   await untilGame(page, (j) => (window.__chase.counts.jump || 0) > j, jumps, 10000);
   await untilGame(page, () => window.__chase.game.grounded, null, 20000);
-  // swipe down: slide
-  const slides = await n('slide');
+  // swipe down: slide (or a dive, if a slow frame left the cat in the air)
+  const downs = (await n('slide')) + (await n('dive'));
   await swipe(page, cdp, 0, 120);
-  await untilGame(page, (s) => (window.__chase.counts.slide || 0) > s, slides, 10000);
+  await untilGame(page, (s) => (window.__chase.counts.slide || 0) + (window.__chase.counts.dive || 0) > s, downs, 10000);
   await untilGame(page, () => window.__chase.game.z > 20);
   await shot(page, 'phone-play');
   assert.deepEqual(errors, []);
@@ -140,10 +140,16 @@ test('desktop: keyboard controls, pause, crash and game over', async () => {
   await untilGame(page, () => window.__chase.mode === 'dying' || window.__chase.mode === 'over');
   await page.waitForTimeout(250);
   await shot(page, 'desktop-crash');
+  // the knock-out moment: the cat is thrown up onto the van's roof
+  await untilGame(page, () => window.__chase.world.death && window.__chase.world.death.t > 0.9, null, 30000);
+  const roof = await page.evaluate(() => window.__chase.world.death.pos.y);
+  assert.ok(roof > 2.5, `cat should land on the van roof, y=${roof}`);
+  await shot(page, 'desktop-roof');
   await untilGame(page, () => window.__chase.mode === 'over', null, 30000);
   await page.waitForTimeout(500);
   await shot(page, 'desktop-over');
   assert.equal(await page.isVisible('#over'), true);
+  assert.equal(await page.textContent('#oDay'), await page.textContent('#oScore'));
   await page.click('#again');
   await page.waitForFunction(() => window.__chase.mode === 'play');
   assert.deepEqual(errors, []);

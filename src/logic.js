@@ -226,8 +226,8 @@ export function createGame(opts = {}) {
   return g;
 }
 
-function ev(g, type, a) {
-  g.events.push({ type, a });
+function ev(g, type, a, b) {
+  g.events.push({ type, a, b });
 }
 
 export function score(g) {
@@ -268,7 +268,23 @@ function makeRowLanes(g, dif) {
   return shuffled(g.rand, pat[2]);
 }
 
+// The first stretch of every run is the same, so it can be learned and practised.
+export const OPENING_Z = 260;
+const OPENING_SEED = 0x0c4a5e;
+
 export function spawnRow(g) {
+  if (g.demo || g.nextRowZ >= OPENING_Z) return spawnRowWith(g);
+  if (!g.openRand) g.openRand = mulberry32(OPENING_SEED);
+  const r = g.rand;
+  g.rand = g.openRand;
+  try {
+    spawnRowWith(g);
+  } finally {
+    g.rand = r;
+  }
+}
+
+function spawnRowWith(g) {
   const z = g.nextRowZ;
   const dif = difficulty(z);
   const v = baseSpeed(z);
@@ -444,11 +460,15 @@ function clears(g, o) {
 function onPass(g, o) {
   o.passed = true;
   if (o.hit) return;
+  const side = Math.sign(o.x - g.x);
   if (o.close && (o.kind === 'wall' || o.type === 'car')) {
     g.nearMisses++;
     const pts = 30 + 10 * Math.min(g.combo, 5);
     g.bonus += pts;
-    ev(g, 'near', pts);
+    ev(g, 'near', pts, side);
+  } else if ((o.kind === 'wall' || o.type === 'car') && side && Math.abs(o.x - g.x) < LANE_W * 1.3) {
+    // whizzing past a van in the next lane
+    ev(g, 'pass', 0, side);
   } else if (o.cleared) {
     g.bonus += 10;
     ev(g, o.kind === 'low' ? 'hop' : 'duck', 10);
