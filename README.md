@@ -1,6 +1,6 @@
 # 橘宝快逃 CHASE
 
-橘猫“橘宝”踩着滑板逃离扫地机器人的跑酷小游戏。纯前端（HTML + Canvas 2D + Web Audio），没有任何运行时依赖，也没有图片和音频文件：角色、场景、音效和音乐都是代码实时画出、合成出来的。手机（iOS / Android / 微信内置浏览器）和电脑都能玩。
+橘猫“橘宝”踩着滑板逃离巨型扫地机器人的 3D 跑酷小游戏。纯前端（WebGL / [three.js](https://threejs.org/) + Web Audio），打包成一个 JS 文件，没有图片和音频文件：角色、街道、贴图、音效和音乐都是代码实时生成的。手机（iOS / Android / 微信内置浏览器）和电脑都能玩。
 
 预计上线地址：https://chase.hackx64.eu.org
 
@@ -19,32 +19,41 @@
 - 绿色猫薄荷：4 秒冲刺，撞飞路上的东西，还能甩开扫地机。
 - 越跑越快，场景会在晴天街区、黄昏河岸、霓虹夜色和初雪小镇之间轮换。
 
-调试参数：`?seed=123` 固定关卡，`?bot=1` 让自动驾驶来跑，`?q=low` 低画质。
+调试参数：`?seed=123` 固定关卡，`?bot=1` 让自动驾驶来跑，`?q=low` 低画质（关抗锯齿，1 倍像素）。画面卡的时候游戏会自动降低渲染分辨率。
 
 ## 本地开发
 
 需要 Node 20 以上。
 
 ```sh
-npm install          # 只装测试用的 Playwright
+npm install          # three.js、esbuild 和测试用的 Playwright（都只在开发时用）
+npm run watch        # 改 src/ 自动重新打包（另开一个终端跑 npm run dev）
 npm run dev          # http://127.0.0.1:8080
-npm test             # 逻辑单元测试 + 缓存版本号检查
+npm run build        # 打包成 public/js/chase.js 并更新版本号
+npm test             # 打包结果是否最新 + 版本号检查 + 逻辑单元测试
 npx playwright install chromium && npm run e2e   # 浏览器冒烟测试，截图在 test-results/screens
 ```
 
-改了 `public/js` 里的任何文件后运行 `npm run stamp`，它会给模块地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查这一步有没有漏。
+源码在 `src/`，改完运行 `npm run build`，把生成的 `public/js/chase.js` 一起提交（部署不需要构建，直接发 `public/`）。打包后会给 `index.html` 里的脚本地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查打包和版本号有没有漏。
+
+浏览器测试在无头 Chromium 里用软件渲染 WebGL（SwiftShader），帧率远低于真手机，所以测试按游戏内时间等待；性能测试检查的是绘制次数、三角形数和每帧 JS 耗时。
 
 ## 目录
 
 ```
-public/            直接部署的静态站点（无需构建）
+src/
+  logic.js         游戏规则：赛道、障碍生成、碰撞、计分（纯函数，可在 Node 里测试）
+  world.js         3D 画面：弯曲世界着色、街景、障碍、橘宝、扫地机、镜头、灯光、粒子
+  models.js        用基本几何体拼出的原创模型
+  tex.js           代码生成的贴图（路面、毛皮、纸箱、楼面……）
+  art.js           场景配色和标题画面的猫脸
+  audio.js         Web Audio 合成音效和音乐
+  main.js          输入、界面、音效和主循环
+public/            直接部署的静态站点
   index.html       页面、界面和样式
-  js/logic.js      游戏规则：赛道、障碍生成、碰撞、计分（纯函数，可在 Node 里测试）
-  js/art.js        所有角色和场景的代码绘图
-  js/audio.js      Web Audio 合成音效和音乐
-  js/game.js       渲染、输入、界面和主循环
+  js/chase.js      打包结果（npm run build 生成，要提交）
   _headers         缓存和安全响应头（Cloudflare 读取）
-scripts/           stamp.mjs（版本号）和 serve.mjs（本地服务器）
+scripts/           build.mjs（打包）、stamp.mjs（版本号）、serve.mjs（本地服务器）
 tests/             单元测试和浏览器测试
 ```
 

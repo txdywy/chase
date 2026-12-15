@@ -19,9 +19,6 @@
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="modulepreload" href="js/logic.js?v=e479e855bf" />
-    <link rel="modulepreload" href="js/art.js?v=6edf2b2dbb" />
-    <link rel="modulepreload" href="js/audio.js?v=f1cb36e2e4" />
     <style>
       :root {
         --ink: #2b1b12;
@@ -382,10 +379,67 @@
           grid-template-columns: repeat(4, 1fr);
         }
       }
+      #fx,
+      #flash,
+      #danger {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      #fx {
+        z-index: 3;
+        overflow: hidden;
+      }
+      #flash {
+        z-index: 2;
+        opacity: 0;
+      }
+      #danger {
+        z-index: 2;
+        opacity: 0;
+        background: radial-gradient(ellipse at 50% 55%, rgba(255, 40, 70, 0) 45%, rgba(255, 30, 60, 0.55) 80%, rgba(200, 0, 40, 0.85) 100%);
+      }
+      .pop {
+        position: absolute;
+        left: 50%;
+        font-weight: 900;
+        font-size: 24px;
+        white-space: nowrap;
+        -webkit-text-stroke: 1.5px rgba(40, 20, 10, 0.85);
+        text-shadow: 0 3px 0 rgba(40, 20, 10, 0.6);
+        animation: floatup 1.1s ease-out forwards;
+      }
+      .pop.big {
+        font-size: 34px;
+      }
+      @keyframes floatup {
+        0% {
+          transform: translate(-50%, 0) scale(0.6);
+          opacity: 0;
+        }
+        12% {
+          transform: translate(-50%, -6px) scale(1.08);
+          opacity: 1;
+        }
+        70% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -60px) scale(1);
+          opacity: 0;
+        }
+      }
+      #nogl {
+        z-index: 9;
+        background: #fff6e9;
+      }
     </style>
   </head>
   <body>
     <canvas id="c" aria-label="游戏画面"></canvas>
+    <div id="danger"></div>
+    <div id="flash"></div>
+    <div id="fx" aria-hidden="true"></div>
 
     <div class="fallback" aria-live="polite">加载中…</div>
     <noscript>这个游戏需要开启 JavaScript。</noscript>
@@ -465,6 +519,12 @@
       </div>
     </section>
 
-    <script type="module" src="js/game.js?v=837a536699"></script>
+    <div class="screen" id="nogl" hidden>
+      <div class="card">
+        <h2>浏览器没能打开 3D 画面</h2>
+        <p>这个游戏需要 WebGL。请换用最新版的 Chrome、Safari 或微信，或者在设置里打开硬件加速后再试。</p>
+      </div>
+    </div>
+    <script type="module" src="js/chase.js?v=658d2908a1"></script>
   </body>
 </html>
