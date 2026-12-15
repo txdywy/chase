@@ -1,0 +1,12 @@
+{
+  "name": "橘宝快逃 CHASE",
+  "short_name": "橘宝快逃",
+  "description": "橘猫踩滑板逃离扫地机器人的跑酷小游戏",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#87c8ff",
+  "theme_color": "#ff8a3d",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

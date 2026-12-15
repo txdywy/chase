@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests and cache-stamp check
+        run: npm test
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: npm run e2e
+        env:
+          PRINT_SHOTS: "1"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/screens
+          if-no-files-found: ignore
