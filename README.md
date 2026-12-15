@@ -62,3 +62,9 @@ tests/             单元测试和浏览器测试
 [橘宝快逃](https://chase.hackx64.eu.org/) 由 Worker `chase` 直接提供 `public/` 下的静态文件。自定义域名由 `wrangler.jsonc` 管理。
 
 GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。推送到 `main` 后，CI 测试和 Wrangler 预检通过才会部署并检查首页。也可以在 Actions → CI 选择 `main` 手动运行。拉取请求只做测试和预检。
+
+## 橘宝快逃 X · 夜班特快
+
+- [开玩 /x/](https://chase.hackx64.eu.org/x/)：独立的 Canvas 2D 夜行模式，不更改原版渲染、玩法或记录。
+- 左右滑动、触屏按钮、方向键或 A/D 换道。六条鱼干触发 3 秒冲刺。同一北京时间日期内的街道固定；个人最好成绩只保存在当前浏览器。
+- 源码 `public/x/`，随现有 Worker 静态发布，无需额外打包、账户或第三方资源。
