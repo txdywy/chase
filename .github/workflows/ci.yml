@@ -52,19 +52,16 @@ jobs:
         with:
           node-version: 22
       - name: Deploy Worker
-        id: publish
         run: |
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "::warning::Deployment skipped. Add Cloudflare Actions secrets and run CI again."
-            exit 0
+            echo "::error::Deployment blocked. Add Cloudflare Actions secrets and run CI again."
+            exit 1
           fi
           npx --yes wrangler@4.170.0 deploy
-          echo "published=true" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Verify game homepage
-        if: steps.publish.outputs.published == 'true'
         run: |
           curl -fsS --retry 12 --retry-all-errors --retry-delay 10 --max-time 15 \
             https://chase.hackx64.eu.org/ -o "$RUNNER_TEMP/home.html"
