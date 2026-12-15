@@ -50,10 +50,19 @@ tests/             单元测试和浏览器测试
 
 ## 部署到 Cloudflare
 
-站点就是 `public/` 文件夹，不需要构建命令。两种方式任选其一：
+已经接好 GitHub Actions 自动部署到 Cloudflare Workers（`.github/workflows/cloudflare.yml`，和 shoot 同一套做法）：
 
-**Workers（推荐）**：仓库里已经有 `wrangler.jsonc`。在 Cloudflare 控制台 Workers & Pages → Create → Import a repository，选择 `txdywy/chase`，构建命令留空，部署命令用 `npx wrangler deploy`。之后每次推送到 `main` 都会自动部署。在 Worker 的 Settings → Domains & Routes 里添加自定义域名 `chase.hackx64.eu.org`。
+- 提到 `main` 的 PR 会先跑一遍 `wrangler deploy --dry-run` 检查配置。
+- 合并（推送）到 `main` 会部署 Worker `chase`，绑定自定义域名 https://chase.hackx64.eu.org ，再检查首页能打开。
+- 也可以在 Actions → Deploy to Cloudflare Workers → Run workflow 手动部署。
 
-**Pages**：Workers & Pages → Create → Pages → Connect to Git，选择这个仓库，Framework preset 选 None，构建命令留空，输出目录填 `public`。然后在 Custom domains 里添加 `chase.hackx64.eu.org`。
+站点就是 `public/` 文件夹，不需要构建；域名写在 `wrangler.jsonc` 的 `routes` 里，第一次部署时 Cloudflare 会自动建好域名记录和证书。
 
-`hackx64.eu.org` 需要先托管在同一个 Cloudflare 账号里，自定义域名才能一键绑定；否则按控制台提示添加一条 CNAME 记录。
+需要的仓库 Secrets（仓库 Settings → Secrets and variables → Actions → New repository secret），和 shoot 用的是同一组值：
+
+- `CLOUDFLARE_ACCOUNT_ID`：拥有 `hackx64.eu.org` 这个 zone 的账号 ID。
+- `CLOUDFLARE_API_TOKEN`：对这个账号有 Workers Scripts: Edit，对 `hackx64.eu.org` 有 Zone: Read 和 Workers Routes: Edit 的 API Token。
+
+没加这两个 Secrets 时部署这一步会跳过并给出提示，不会让 CI 变红。加好以后，在 Actions 里手动运行一次，或者下次合并到 `main`，就会上线。
+
+如果 `chase.hackx64.eu.org` 在 Cloudflare 里已经有一条手动添加的 DNS 记录，需要先删掉，否则自定义域名绑定会失败。

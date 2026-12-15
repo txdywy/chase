@@ -1,0 +1,80 @@
+name: Deploy to Cloudflare Workers
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_VERSION: '4.170.0'
+  WRANGLER_SEND_METRICS: 'false'
+  SITE_URL: 'https://chase.hackx64.eu.org'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Build Worker without deploying
+        run: npx --yes "wrangler@$WRANGLER_VERSION" deploy --dry-run
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-chase-production
+    steps:
+      - name: Check Cloudflare credentials
+        id: creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo '::warning::Deploy skipped: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Settings → Secrets and variables → Actions.'
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          node-version: '24'
+      - name: Deploy Worker
+        if: steps.creds.outputs.ok == 'true'
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
+      - name: Verify deployed site
+        if: steps.creds.outputs.ok == 'true'
+        shell: bash
+        run: |
+          # A brand-new custom domain can take a minute or two to get its certificate.
+          for i in $(seq 1 24); do
+            if curl --fail --silent --show-error --max-time 15 "$SITE_URL/" -o page.html \
+              && grep -q '<title>橘宝快逃' page.html; then
+              echo "Live: $SITE_URL"
+              exit 0
+            fi
+            echo "Not ready yet (try $i), waiting 10s"
+            sleep 10
+          done
+          echo "::error::$SITE_URL did not serve the game after deploy."
+          exit 1
