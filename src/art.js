@@ -29,8 +29,13 @@ function ell(ctx, x, y, rx, ry, fill) {
 const INK = '#3b2418';
 
 // ------------------------------------------------------------ cat (front, for menus)
-export function drawCatFace(size = 256) {
-  const c = cv(size, size);
+// mood: normal | scared | ouch | happy | dizzy | wow
+export function drawCatFace(size = 256, mood = 'normal', canvas) {
+  const c = canvas || cv(size, size);
+  if (canvas) {
+    c.width = size;
+    c.height = size;
+  }
   const x = c.getContext('2d');
   x.scale(size / 256, size / 256);
   x.lineJoin = 'round';
@@ -72,20 +77,98 @@ export function drawCatFace(size = 256) {
   // muzzle
   ell(x, 128, 182, 54, 38, '#fff4e6');
   // eyes
+  x.strokeStyle = INK;
   for (const s of [-1, 1]) {
-    ell(x, 128 + s * 40, 132, 20, 24, INK);
-    ell(x, 128 + s * 40 - 6, 124, 7, 8, '#fff');
-    ell(x, 128 + s * 40 + 7, 140, 3.5, 4, '#fff');
-    ell(x, 128 + s * 62, 172, 15, 9, '#ff9aa588');
+    const ex = 128 + s * 40;
+    if (mood === 'ouch') {
+      // > <
+      x.lineWidth = 8;
+      x.beginPath();
+      x.moveTo(ex - s * 16, 118);
+      x.lineTo(ex + s * 12, 132);
+      x.lineTo(ex - s * 16, 146);
+      x.stroke();
+    } else if (mood === 'happy') {
+      // ^ ^
+      x.lineWidth = 8;
+      x.beginPath();
+      x.moveTo(ex - 18, 140);
+      x.quadraticCurveTo(ex, 112, ex + 18, 140);
+      x.stroke();
+    } else if (mood === 'dizzy') {
+      // spirals
+      x.lineWidth = 5;
+      x.beginPath();
+      for (let a = 0; a < Math.PI * 5; a += 0.2) {
+        const r = 2 + a * 1.25;
+        const px = ex + Math.cos(a * s) * r;
+        const py = 132 + Math.sin(a * s) * r;
+        a ? x.lineTo(px, py) : x.moveTo(px, py);
+      }
+      x.stroke();
+    } else if (mood === 'scared') {
+      // wide whites, tiny pupils
+      ell(x, ex, 130, 24, 28, '#fff');
+      x.lineWidth = 6;
+      x.stroke();
+      ell(x, ex + s * 3, 134, 7, 8, INK);
+    } else {
+      const big = mood === 'wow' ? 1.18 : 1;
+      ell(x, ex, 132, 20 * big, 24 * big, INK);
+      ell(x, ex - 6, 124, 7 * big, 8 * big, '#fff');
+      ell(x, ex + 7, 140, 3.5, 4, '#fff');
+      if (mood === 'wow') {
+        // sparkle
+        x.fillStyle = '#fff';
+        x.beginPath();
+        x.moveTo(ex + 8, 116);
+        x.lineTo(ex + 11, 123);
+        x.lineTo(ex + 18, 126);
+        x.lineTo(ex + 11, 129);
+        x.lineTo(ex + 8, 136);
+        x.lineTo(ex + 5, 129);
+        x.lineTo(ex - 2, 126);
+        x.lineTo(ex + 5, 123);
+        x.closePath();
+        x.fill();
+      }
+    }
+    ell(x, 128 + s * 62, 172, 15, 9, mood === 'scared' ? '#9ad7ff88' : '#ff9aa588');
   }
   x.strokeStyle = INK;
   x.lineWidth = 6;
   ell(x, 128, 166, 9, 6, '#ff7d8c');
-  x.beginPath();
-  x.moveTo(110, 184);
-  x.quadraticCurveTo(119, 194, 128, 184);
-  x.quadraticCurveTo(137, 194, 146, 184);
-  x.stroke();
+  if (mood === 'scared' || mood === 'ouch' || mood === 'dizzy') {
+    // open mouth
+    ell(x, 128, 192, mood === 'scared' ? 13 : 10, mood === 'scared' ? 15 : 9, '#7a2b2b');
+    x.stroke();
+  } else if (mood === 'happy' || mood === 'wow') {
+    x.beginPath();
+    x.moveTo(108, 182);
+    x.quadraticCurveTo(128, 212, 148, 182);
+    x.closePath();
+    x.fillStyle = '#7a2b2b';
+    x.fill();
+    x.stroke();
+  } else {
+    x.beginPath();
+    x.moveTo(110, 184);
+    x.quadraticCurveTo(119, 194, 128, 184);
+    x.quadraticCurveTo(137, 194, 146, 184);
+    x.stroke();
+  }
+  if (mood === 'scared') {
+    // sweat drop
+    x.lineWidth = 4;
+    x.beginPath();
+    x.moveTo(206, 92);
+    x.quadraticCurveTo(222, 118, 214, 126);
+    x.quadraticCurveTo(200, 130, 200, 116);
+    x.closePath();
+    x.fillStyle = '#9fdcff';
+    x.fill();
+    x.stroke();
+  }
   x.lineWidth = 3.5;
   for (const s of [-1, 1])
     for (const k of [-1, 0, 1]) {
