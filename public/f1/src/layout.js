@@ -99,11 +99,13 @@ export function layout(track){
    for(let j=i+1;j<e;j++){const u=(j-i)/(e-i);line[j]=Math.min(hi[j],Math.max(lo[j],line[i]*(1-u)+line[wrap(e)]*u));place(j);}
   }
  }
- // Curvature of the racing line from the circle through samples two apart, lightly smoothed
- // (1-2-3-2-1) so a single tight sample at a hairpin apex does not set the corner speed.
+ // Curvature of the racing line from the circle through samples two apart (a 16 m chord),
+ // lightly smoothed (1-2-1). The relaxed line has no kinks, so this keeps the true peak at a
+ // hairpin apex (a wider filter would promise more corner speed than the line allows) while
+ // a single noisy sample still cannot set the corner speed on its own.
  const raw=new Float32Array(n),lineK=new Float32Array(n);
  for(let i=0;i<n;i++)raw[i]=menger(wrap(i-2),i,wrap(i+2));
- for(let i=0;i<n;i++)lineK[i]=(raw[wrap(i-2)]+2*raw[wrap(i-1)]+3*raw[i]+2*raw[wrap(i+1)]+raw[wrap(i+2)])/9;
+ for(let i=0;i<n;i++)lineK[i]=(raw[wrap(i-1)]+2*raw[i]+raw[wrap(i+1)])/4;
 
  return track.layout={curv,heavy,outside,wall,bound,pit,hasPit,hasStand,start,clearance,line,lineK};
 }
