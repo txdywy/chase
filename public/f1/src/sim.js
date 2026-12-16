@@ -589,6 +589,15 @@ function limits(g,dt){
  g.limit=over;
 }
 const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:false,auto:true};
+// One fixed step of the race. input: {steer -1..1 (+ right; |steer| >= .06 counts as hands on),
+//  throttle 0..1 (omit for the automatic throttle), brake 0..1 or bool, boost bool}.
+// State for the HUD/controls (player g; AI cars in g.players carry the same car fields):
+//  car    s x v yaw slip r steering wheel(rad) aero flap deploy brake throttle gear rpm ers(0..1)
+//         alat along grip mu under surface off tow dirty hits impact bump stun cool lap done
+//  race   t count count0 lights(0..5, 0 = out) started place laps split[] penalty limits
+//         limit(over the line now) flag{kind:'warning'|'penalty',n,t,add?,gain?} ahead/behind{team,gap s}
+//  assist lane(held offset from the racing line) hold(0..1 hands off) assistSteer brakeZone(0/1/2)
+//  AI     n pace skill pass side defend squeezed react
 export function step(g,input={},dt=DT){
  if(g.done)return;
  const t=g.track,cars=g.cars||(g.cars=[g,...g.players]);
