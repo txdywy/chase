@@ -160,8 +160,12 @@ export function buildCircuit(track,meta){
 
  // Ground under everything.
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
- const gnd=new Geo(),gc=lin(meta.palette[2]),F=1500;
- gnd.quad(gnd.add([x0-F,-.03,z0-F],UP,gc,GRASS),gnd.add([x1+F,-.03,z0-F],UP,gc,GRASS),gnd.add([x1+F,-.03,z1+F],UP,gc,GRASS),gnd.add([x0-F,-.03,z1+F],UP,gc,GRASS));
+ // Tiled rather than one huge quad: a triangle kilometres across, clipped at the far plane,
+ // loses enough depth precision on some GPUs (and SwiftShader) to show through the asphalt.
+ const gnd=new Geo(),gc=lin(meta.palette[2]),F=1500,T=250;
+ const gx=Math.ceil((x1-x0+2*F)/T),gz=Math.ceil((z1-z0+2*F)/T),row=[];
+ for(let b=0;b<=gz;b++)for(let a=0;a<=gx;a++)row.push(gnd.add([x0-F+a*T,-.03,z0-F+b*T],UP,gc,GRASS));
+ for(let b=0;b<gz;b++)for(let a=0;a<gx;a++){const k=b*(gx+1)+a;gnd.quad(row[k],row[k+gx+1],row[k+gx+2],row[k+1]);}
  return {chunks,ground:gnd.arrays(),gantry:Math.round(44/d)*d};
 }
 
