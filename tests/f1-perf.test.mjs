@@ -68,6 +68,17 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await shot(d,'f1-desktop-garage');
   await d.locator('#team').selectOption('3');await d.waitForTimeout(400);
   await shot(d,'f1-desktop-garage-team3');
+  // Studio close-ups of the paint: a gloss red car from the side, a metallic silver car head-on.
+  await d.getByRole('button',{name:'看涂装'}).click();
+  await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(300);
+  await shot(d,'f1-desktop-livery-side');
+  await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
+  await d.locator('#team').selectOption('1');await d.waitForTimeout(300);
+  await d.getByRole('button',{name:'看涂装'}).click();await d.waitForTimeout(300);
+  await shot(d,'f1-desktop-livery-front');
+  await d.getByRole('dialog').getByRole('button',{name:'尾翼',exact:true}).click();await d.waitForTimeout(300);
+  await shot(d,'f1-desktop-livery-rear');
+  await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   await d.locator('#mode').selectOption('race');
   await d.getByRole('button',{name:'发车',exact:true}).click();
   await d.waitForTimeout(500);

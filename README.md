@@ -73,8 +73,8 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 
 [打开方程式赛车](https://chase.hackx64.eu.org/f1/)（非官方）。与原版、/x 独立，文件在 `public/f1/`。低机位 WebGL 追尾 / 车头视角；自动油门，左右连续拖动或方向键，空格制动，Shift 部署能量，Esc 暂停。两圈八车正赛和单圈计时；可关闭弯前辅助或使用同规格性能。
 
-蒙扎、银石、上海、斯帕中心线与宽度来自 TUMFTM 的固定版本数据，原始 CSV 和许可均随站发布。位置为真实线形重采样，高程缺失所以按平面模拟。11 支车队的 2026 车型及动力单元按公开资料；车身为程序生成的原创模型（约 1.2 万三角形，含光环、多片翼、悬挂与带胎壁的轮胎），涂装是原创配色图案，不含任何车队标志；性能差异是模拟调校。详见 [/f1/sources.html](https://chase.hackx64.eu.org/f1/sources.html)。
+蒙扎、银石、上海、斯帕中心线与宽度来自 TUMFTM 的固定版本数据，原始 CSV 和许可均随站发布。位置为真实线形重采样，高程缺失所以按平面模拟。11 支车队的 2026 车型及动力单元按公开资料；车身为程序生成的原创模型（约 1.2 万三角形，含光环、多片翼、悬挂与带胎壁的轮胎），涂装按各队 2026 赛季发布资料重绘配色与分色，部分赞助标识为简化重绘，游戏不加载官方图片；性能差异是模拟调校。详见 [/f1/sources.html](https://chase.hackx64.eu.org/f1/sources.html)。
 
 `python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理，`npm run e2e` 验证车库、移动触控和比赛入口。部署沿用现有 Cloudflare Worker。
 
-画面用 WebGL2 物理材质渲染（`view.js`：清漆车漆、碳纤维、太阳阴影、天空反射、色调映射），赛车与赛道几何在 `car.js`、`circuit.js` 里现场生成，无贴图下载。手机默认中档，帧太慢会自动降档；加 `?q=low|mid|high` 可锁定档位。浏览器没有 WebGL2 或着色器出错时回退到原来的轻量渲染器 `view-lite.js`。`tests/f1-model.test.mjs` 检查模型比例和护墙不压赛道，`tests/f1-perf.test.mjs` 记录手机帧耗时并截图。
+画面用 WebGL2 物理材质渲染（`view.js`：带金属颗粒和珠光的清漆车漆、哑光深色区、2×2 斜纹碳纤维、面板接缝、太阳阴影、天空与地平线反射、色调映射），赛车与赛道几何在 `car.js`、`circuit.js` 里现场生成，无贴图下载。手机默认中档，帧太慢会自动降档；加 `?q=low|mid|high` 可锁定档位。浏览器没有 WebGL2 或着色器出错时回退到原来的轻量渲染器 `view-lite.js`。`tests/f1-model.test.mjs` 检查模型比例和护墙不压赛道，`tests/f1-perf.test.mjs` 记录手机帧耗时并截图。

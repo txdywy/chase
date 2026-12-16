@@ -1,5 +1,5 @@
 import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=1';
-import {makeView} from './view.js?v=4';
+import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';

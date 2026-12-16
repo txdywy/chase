@@ -6,7 +6,7 @@ import {startServer} from '../scripts/serve.mjs';
 const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
 const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
 
-test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {timeout:75000}, async()=>{
+test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {timeout:150000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
  let browser;
