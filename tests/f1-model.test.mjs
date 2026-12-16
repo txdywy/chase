@@ -74,32 +74,59 @@ test('2026 liveries cover the entire roster with unique numbers and valid paint 
  assert.equal(numbers.size,TEAMS.length);
  assert.equal(swatches.size,TEAMS.length);
 });
-test('every circuit builds valid scenery, with walls clear of every stretch of road',()=>{
+test('every circuit builds valid scenery, with barriers and props clear of the cars and every stretch of road',async()=>{
+ const {layout}=await import('../public/f1/src/layout.js');
  for(const [n,t] of tracks.entries()){
-  const c=buildCircuit(t,TRACKS[n]);
+  const c=buildCircuit(t,TRACKS[n]),L=layout(t);
   assert.ok(c.chunks.length>20&&c.chunks.length<60);
-  let tris=0;const all=new Set();
-  for(const ch of c.chunks){sane(ch);tris+=ch.i.length/3;for(const k of kinds(ch.v))all.add(k);assert.ok(ch.r>0&&Number.isFinite(ch.x+ch.z));}
-  sane(c.ground);
-  assert.ok(tris<260000,TRACKS[n].id+' '+tris+' triangles');
-  for(const k of [S.ASPHALT,S.LINE,S.KERB,S.GRASS,S.CONCRETE,S.FENCE,S.LAMP])assert.ok(all.has(k),TRACKS[n].id+' has '+k);
-  const cell=32,grid=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
-  for(const q of t.p){const k=key(q.x,q.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q);}
-  let checked=0;
+  let tris=0,near=0;const all=new Set();
   for(const ch of c.chunks){
-   const v=ch.v;
+   sane(ch);tris+=ch.i.length/3;for(const k of kinds(ch.v))all.add(k);assert.ok(ch.r>0&&Number.isFinite(ch.x+ch.z));
+   // small props sit in a trailing index range the renderer only draws up close
+   assert.ok(ch.detail>=0&&ch.detail<=ch.i.length&&ch.detail%3===0);near+=(ch.i.length-ch.detail)/3;
+  }
+  sane(c.ground);
+  // Budget: ~420k triangles per circuit (signage, stands, garages and dense forest at Monza/Spa);
+  // far chunks skip the detail range and low tiers skip distant foliage.
+  assert.ok(tris<420000,TRACKS[n].id+' '+tris+' triangles');
+  assert.ok(near>2000,TRACKS[n].id+' has near-only props');
+  for(const k of [S.ASPHALT,S.LINE,S.KERB,S.GRASS,S.CONCRETE,S.FENCE,S.LAMP,S.SIGN,S.CROWD,S.LEAF])assert.ok(all.has(k),TRACKS[n].id+' has '+k);
+  // Solid scenery at car height never stands on any stretch of road; free-standing props
+  // (boards, posts, cabins, stands, trees: the near-only range plus foliage and crowds) also keep
+  // out of the space a car's body can occupy (layout.bound + most of half a car; the rest is
+  // sampling slack between centre-line points).
+  const solid=new Set([S.CONCRETE,S.FENCE,S.TECPRO,S.SIGN,S.ARMCO,S.PLAIN,S.GLASS,S.CROWD,S.LEAF]);
+  const cell=32,grid=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+  t.p.forEach((q,j)=>{const k=key(q.x,q.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(j);});
+  let checked=0,props=0;
+  for(const ch of c.chunks){
+   const v=ch.v,near=new Set(ch.i.subarray(ch.detail));
    for(let k=0;k<v.length;k+=STRIDE){
-    const m=v[k+9];if(m!==S.CONCRETE&&m!==S.FENCE&&m!==S.TECPRO||v[k+1]<.15)continue;
-    const x=v[k],z=v[k+2];checked++;
-    for(let gx=-1;gx<=1;gx++)for(let gz=-1;gz<=1;gz++)for(const q of grid.get((Math.floor(x/cell)+gx)+','+(Math.floor(z/cell)+gz))||[]){
-     const dx=x-q.x,dz=z-q.z,along=dx*q.tx+dz*q.tz;if(Math.abs(along)>2.2)continue;
-     const lat=dx*-q.tz+dz*q.tx;
-     assert.ok(lat>0?lat>q.r+.4:-lat>q.l+.4,TRACKS[n].id+' barrier on the road at '+x.toFixed(1)+','+z.toFixed(1));
+    const m=v[k+9],y=v[k+1];if(!solid.has(m)||y<.15||y>4.5)continue;
+    const x=v[k],z=v[k+2],prop=near.has(k/STRIDE)||m===S.LEAF||m===S.CROWD||m===S.GLASS;checked++;props+=prop;
+    for(let gx=-1;gx<=1;gx++)for(let gz=-1;gz<=1;gz++)for(const j of grid.get((Math.floor(x/cell)+gx)+','+(Math.floor(z/cell)+gz))||[]){
+     const q=t.p[j],dx=x-q.x,dz=z-q.z,along=dx*q.tx+dz*q.tz;if(Math.abs(along)>2.2)continue;
+     const lat=dx*-q.tz+dz*q.tx,road=(lat>0?q.r:q.l)+.4,lim=prop?(lat>0?L.bound[1][j]:L.bound[0][j])+.7:road;
+     assert.ok(Math.abs(lat)>lim,TRACKS[n].id+' kind '+m+(prop?' prop inside the cars\' space':' on the road')+' at '+x.toFixed(1)+','+z.toFixed(1));
     }
    }
   }
+  assert.ok(props>1000,TRACKS[n].id+' props checked');
   assert.ok(checked>1000);
  }
+});
+test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
+ const {SIGN,CELLS,BRANDS,ATLAS_BASE,GUTTER}=await import('../public/f1/src/signage.js');
+ const px=CELLS.map(([u,v,w,h])=>[u*ATLAS_BASE-GUTTER,v*ATLAS_BASE-GUTTER,w*ATLAS_BASE+2*GUTTER,h*ATLAS_BASE+2*GUTTER].map(Math.round));
+ for(const [x,y,w,h] of px)assert.ok(x>=0&&y>=0&&x+w<=ATLAS_BASE&&y+h<=ATLAS_BASE&&w>2*GUTTER&&h>2*GUTTER);
+ for(let a=0;a<px.length;a++)for(let b=a+1;b<px.length;b++){const A=px[a],B=px[b];
+  assert.ok(A[0]+A[2]<=B[0]||B[0]+B[2]<=A[0]||A[1]+A[3]<=B[1]||B[1]+B[3]<=A[1],'cells '+a+' and '+b+' overlap');}
+ for(const k of ['b300','b200','b100','pit80','pitIn','pitOut','lpOff','lpGreen','c1','p1','fin'])assert.ok(Number.isInteger(SIGN.tile[k]),k);
+ assert.equal(SIGN.team.length,12);assert.equal(new Set(BRANDS.map(b=>b.name)).size,BRANDS.length);
+ // Trackside advertising uses invented brands and the site's own marks only.
+ const real=/PIRELLI|ROLEX|HEINEKEN|DHL|EMIRATES|ARAMCO|QATAR|LENOVO|SALESFORCE|AWS|TAG HEUER|MSC|CRYPTO|SHELL|PETRONAS|ORACLE|MONSTER|RED BULL|SANTANDER|UBS|GIORGIO|LOUIS VUITTON|PEPE|LIQUI|QUANTA|STRIDA/;
+ for(const b of BRANDS)assert.ok(!real.test(b.name),b.name);
+ assert.ok(BRANDS.some(b=>b.name==='CHASE')&&BRANDS.some(b=>b.name==='FORMULA 26'));
 });
 
 // Each program variant the renderer builds must at least be well formed once its defines are applied.

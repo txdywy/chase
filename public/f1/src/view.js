@@ -7,6 +7,7 @@ import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
 import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
+import {drawSigns} from './signage.js?v=1';
 
 // ---- small matrix kit (column-major) ----
 const M4=()=>new Float32Array(16);
@@ -71,7 +72,15 @@ function noiseData(N=256){
  return d;
 }
 
-const SUN_AZ={Monza:.6,Silverstone:2.4,Shanghai:3.9,Spa:5.2};
+// Light and air per circuit at a mid-afternoon start: sun bearing (degrees from north) and
+// elevation, sun colour, sky zenith / horizon, fog density, haze (sun glow in the air), cloud
+// cover and darkness, distant hills, forest and skyline on the horizon, exposure.
+const ENV={
+ Monza:{az:228,el:37,sun:[3.3,2.98,2.5],top:'#2d6cc0',hor:'#d3dde4',fog:.0019,haze:.35,cover:.24,dark:.25,hills:.2,forest:1,skyline:0,exp:1.18},
+ Silverstone:{az:235,el:47,sun:[3.15,3.05,2.85],top:'#3a74c2',hor:'#dce4eb',fog:.0017,haze:.22,cover:.52,dark:.5,hills:.3,forest:.45,skyline:0,exp:1.16},
+ Shanghai:{az:242,el:31,sun:[2.85,2.55,2.15],top:'#7d9cc0',hor:'#e8ddcc',fog:.0034,haze:1,cover:.16,dark:.12,hills:.12,forest:.15,skyline:1,exp:1.2},
+ Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5b82ab',hor:'#d3dbe2',fog:.0025,haze:.5,cover:.74,dark:.62,hills:1.7,forest:1,skyline:0,exp:1.3},
+};
 // Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
 const STUDIO_BG=[.075,.08,.094];
 // Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
@@ -115,16 +124,18 @@ export function makeView(canvas,root){
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
   };
-  for(const k of ['world','cut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);}
+  for(const k of ['world','cut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);}
  }
  programs();
  // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
  // with their own shader, so the discard it needs never slows down the solid surfaces.
- // Foliage sits between them, so the low tier can leave distant trees out.
- function splitCutout(v,i){
-  const solid=[],leaf=[],cut=[];
-  for(let t=0;t<i.length;t+=3){const k=v[i[t]*17+9];(k===16?cut:k===17?leaf:solid).push(i[t],i[t+1],i[t+2]);}
-  return {i:Uint32Array.from(solid.concat(leaf,cut)),solid:solid.length,leaf:solid.length+leaf.length};
+ // Before them: solid surfaces, foliage (the low tier leaves distant trees out), then the
+ // chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
+ function splitCutout(v,i,detail=i.length){
+  const solid=[],leaf=[],near=[],cut=[];
+  for(let t=0;t<i.length;t+=3){const k=v[i[t]*17+9];(k===16?cut:t>=detail?near:k===17?leaf:solid).push(i[t],i[t+1],i[t+2]);}
+  const L=solid.length+leaf.length;
+  return {i:Uint32Array.from(solid.concat(leaf,near,cut)),solid:solid.length,leaf:L,detail:L+near.length};
  }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -168,7 +179,7 @@ export function makeView(canvas,root){
  let sparkNext=0;
  const empty=gl.createVertexArray();
 
- let track=null,world=null,meta=null,env=null,lit=null,floor=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false,acc:0,shake:0};
@@ -185,18 +196,26 @@ export function makeView(canvas,root){
  function setTrack(t,m){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
-  const az=SUN_AZ[m.id]??1,el=.74;
-  const sky0=lin(m.palette[0]),hor=lin(m.palette[1]),deep=lin('#3b74bd');
+  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i,c.detail),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
+  if(!signs){
+   // Trackside sponsor atlas: drawn once (it holds every circuit's boards), sRGB so mipmaps
+   // average in linear light, anisotropic so wall panels stay sharp at grazing angles.
+   signs=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,signs);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,drawSigns(quality>1?2048:1024));
+   gl.generateMipmap(gl.TEXTURE_2D);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(quality>1?8:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+   gl.activeTexture(gl.TEXTURE0);
+  }
+  const E=ENV[m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
   env={
-   sun:[Math.cos(el)*Math.sin(az),Math.sin(el),Math.cos(el)*Math.cos(az)],
-   sunCol:[3.1,2.92,2.62],
-   top:sky0.map((c,i)=>c*.45+deep[i]*.55),
-   hor:hor.map((c,i)=>c*.75+sky0[i]*.25),
-   ground:lin('#4b5148').map((c,i)=>c*.7+lin(m.palette[2])[i]*.3),
-   hills:m.id==='Spa'?1.6:m.id==='Shanghai'?.45:1,
+   sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
+   sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),
+   ground:lin('#4b5148').map((c,i)=>c*.6+lin(m.palette[2])[i]*.4),
+   fogDen:E.fog,exp:E.exp,skyA:[E.hills,E.forest,E.skyline,E.cover],skyB:[E.haze,E.dark,0,0],
   };
-  env.fog=env.hor.map(c=>c*.96);
+  env.fog=env.hor.map((c,i)=>c*.9+env.top[i]*.06);
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function common(p){
@@ -204,7 +223,7 @@ export function makeView(canvas,root){
   gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
   gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
   if(u.uStudio)gl.uniform1f(u.uStudio,studio?1:0);
-  gl.uniform1f(u.uFogDen,studio?0:.0023);gl.uniform1f(u.uExposure,studio?1.1:1.22);
+  gl.uniform1f(u.uFogDen,studio?0:env.fogDen);gl.uniform1f(u.uExposure,studio?1.1:env.exp);if(u.uHaze)gl.uniform1f(u.uHaze,studio?0:env.skyB[0]);
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
  }
@@ -377,17 +396,18 @@ export function makeView(canvas,root){
    }
    for(const k of list)drawCar(k);
   }
-  const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
+  const lights=g.lights??(g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0),far=quality?1250:650,trees=[320,1e9,1e9][quality],props=[170,320,520][quality],shown=[];
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);
   {
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
-   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
+   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,signs);gl.activeTexture(gl.TEXTURE0);
+   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(props+ch.r)**2?ch.detail:ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
    if(!studio)draw(world.ground);
   }
   {
    const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
-   for(const ch of shown)if(ch.count>ch.leaf){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.leaf,ch.type,ch.leaf*(ch.type===gl.UNSIGNED_SHORT?2:4));}
+   for(const ch of shown)if(ch.count>ch.detail){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.detail,ch.type,ch.detail*(ch.type===gl.UNSIGNED_SHORT?2:4));}
   }
   // Sparks
   if(quality>0&&!reduced&&!preview){
@@ -420,7 +440,7 @@ export function makeView(canvas,root){
   // Sky last, only where nothing was drawn.
   if(!studio){
    const p=P.sky;gl.useProgram(p.p);common(p);invert(inv,vp);gl.uniformMatrix4fv(p.u.uInvVP,false,inv);
-   gl.uniform1f(p.u.uTime,now/1000);gl.uniform1f(p.u.uHills,env.hills);
+   gl.uniform1f(p.u.uTime,now/1000);gl.uniform4fv(p.u.uSkyA,env.skyA);gl.uniform4fv(p.u.uSkyB,env.skyB);
    gl.depthMask(false);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
   }
   gl.bindVertexArray(null);
