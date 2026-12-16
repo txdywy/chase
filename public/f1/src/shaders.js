@@ -141,7 +141,12 @@ void main(){
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
 #else
  vec2 wp=vPos.xz;
- vec4 n1=texture(uNoise,wp*.23),n2=texture(uNoise,wp*.021);
+ vec4 n1=texture(uNoise,wp*.23);
+#ifdef LITE
+ vec4 n2=n1.gbar;
+#else
+ vec4 n2=texture(uNoise,wp*.021);
+#endif
  if(kind==10||kind==22){
   float g=n1.r*.6+n1.g*.4;
   base=vCol*(.74+.5*g)*(.84+.32*n2.b);
@@ -172,6 +177,7 @@ void main(){
  else if(kind==20){float fr=step(fract(vExt.x/2.4),.05)+step(fract(vExt.z/1.85),.06);base=mix(vCol,vec3(.06),min(fr,1.));rough=mix(.05,.5,min(fr,1.));}
  else if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
   float seam=step(fract(vExt.x/1.3),.03)+step(fract(vExt.z/.52),.05);base*=1.-.5*min(seam,1.);}
+#ifndef LITE
  if(kind>=10&&kind<=14||kind==22){
   for(int i=0;i<8;i++){
    vec4 c=uCars[i];vec2 dd=wp-c.xy;
@@ -180,6 +186,7 @@ void main(){
    ao*=mix(.3,1.,smoothstep(.5,1.18,e));
   }
  }
+#endif
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
  if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*bs*.35*sh;}
 #endif

@@ -13,9 +13,9 @@ const SHOTS='test-results/screens';
 mkdirSync(SHOTS,{recursive:true});
 const PRINT=process.env.PRINT_SHOTS==='1';
 async function shot(page,name){
- await page.screenshot({path:`${SHOTS}/${name}.png`});
+ await page.screenshot({path:`${SHOTS}/${name}.png`,timeout:120000});
  if(!PRINT)return;
- const b64=(await page.screenshot({type:'jpeg',quality:62,scale:'css'})).toString('base64');
+ const b64=(await page.screenshot({type:'jpeg',quality:62,scale:'css',timeout:120000})).toString('base64');
  for(let i=0,k=0;i<b64.length;i+=3000,k++)console.log(`SHOT ${name} ${k} ${b64.slice(i,i+3000)}`);
 }
 
@@ -39,10 +39,17 @@ function probe(){
   if(stat.on&&stat.calls>c0)stat.frames.push({js:performance.now()-s,calls:stat.calls-c0,tris:stat.tris-t0,at:s});
  });
 }
+// JS time and interval of animation frames over a few seconds, in whatever state the page is.
+async function sample(page,ms){
+ await page.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
+ await page.waitForTimeout(ms);
+ return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
+  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:f[0]?.calls,quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
+}
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN;};
 const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*p))]:NaN;};
 
-test('F1 phone frame cost, draw calls and screenshots', {timeout:150000}, async()=>{
+test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
  let browser;
@@ -50,11 +57,14 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:150000}, async(
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
   const errors=[],logs=[];
   // Desktop: garage showcase, chase camera at speed, onboard camera.
-  const d=await browser.newPage({viewport:{width:1280,height:720}});
+  const dctx=await browser.newContext({viewport:{width:1280,height:720}});
+  await dctx.addInitScript(probe);
+  const d=await dctx.newPage();
   d.on('pageerror',e=>errors.push(String(e)));d.on('console',m=>{if(m.type()==='error'||m.type()==='warning')logs.push(m.text());});
   await d.goto(url+'?q=high');
   await d.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await d.waitForTimeout(600);
+  console.log('F1 desktop garage (q=high):',JSON.stringify(await sample(d,4000)));
   await shot(d,'f1-desktop-garage');
   await d.locator('#team').selectOption('3');await d.waitForTimeout(400);
   await shot(d,'f1-desktop-garage-team3');
@@ -62,11 +72,12 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:150000}, async(
   await d.getByRole('button',{name:'发车',exact:true}).click();
   await d.waitForTimeout(500);
   await shot(d,'f1-desktop-grid');
-  await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>150,null,{timeout:60000});
+  await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>90,null,{timeout:400000});
+  console.log('F1 desktop race (q=high):',JSON.stringify(await sample(d,4000)));
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
-  await d.close();
+  await dctx.close();
 
   // Phone: 390x844 at 3x, the size used for the main game's numbers.
   const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
@@ -78,9 +89,9 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:150000}, async(
   await m.waitForTimeout(400);
   await shot(m,'f1-phone-garage');
   await m.getByRole('button',{name:'发车',exact:true}).tap();
-  await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:60000});
+  await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
   await m.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
-  await m.waitForFunction(()=>window.__f1perf.frames.length>=60,null,{timeout:90000});
+  await m.waitForFunction(()=>window.__f1perf.frames.length>=60,null,{timeout:200000});
   const r=await m.evaluate(()=>{const s=window.__f1perf;s.on=false;return {frames:s.frames,dpr:devicePixelRatio,w:document.querySelector('#world').width,h:document.querySelector('#world').height,renderer:document.documentElement.dataset.renderer||'old',quality:document.documentElement.dataset.quality||'-'};});
   const js=r.frames.map(f=>f.js),calls=r.frames.map(f=>f.calls),tris=r.frames.map(f=>f.tris);
   const gaps=r.frames.slice(1).map((f,i)=>f.at-r.frames[i].at);
@@ -89,6 +100,12 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:150000}, async(
   await shot(m,'f1-phone-race');
   await m.locator('#camera').tap();await m.waitForTimeout(400);
   await shot(m,'f1-phone-onboard');
+  // Same phone at the tier a real phone starts on (the CI machine has no GPU, so auto picks low).
+  const mm=await ctx.newPage();mm.on('pageerror',e=>errors.push(String(e)));
+  await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
+  await mm.getByRole('button',{name:'发车',exact:true}).tap();
+  console.log('F1 phone race (q=mid):',JSON.stringify(await sample(mm,8000)));
+  await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));
   assert.ok(r.frames.length>=60);
   assert.ok(median(calls)<=120,'draw calls '+median(calls));

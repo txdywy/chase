@@ -73,12 +73,20 @@ function noiseData(N=256){
 const SUN_AZ={Monza:.6,Silverstone:2.4,Shanghai:3.9,Spa:5.2};
 
 export function makeView(canvas,root){
- const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,depth:true,stencil:false,powerPreference:'high-performance'});
- if(!gl)throw new Error('WebGL2 unavailable');
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
- let quality=query==='low'?0:query==='mid'?1:query==='high'?2:coarse?1:2;
+ // A software renderer (no GPU) starts on the lowest tier; probed on a throwaway context
+ // because multisampling has to be chosen when the real context is created.
+ let soft=false;
+ try{
+  const t=document.createElement('canvas').getContext('webgl2'),info=t&&t.getExtension('WEBGL_debug_renderer_info');
+  soft=!!t&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(t.getParameter(info?info.UNMASKED_RENDERER_WEBGL:t.RENDERER)));
+  t?.getExtension('WEBGL_lose_context')?.loseContext();
+ }catch{}
+ let quality=query==='low'?0:query==='mid'?1:query==='high'?2:soft?0:coarse?1:2;
  const locked=!!query;
+ const gl=canvas.getContext('webgl2',{antialias:quality>0,alpha:true,depth:true,stencil:false,powerPreference:'high-performance'});
+ if(!gl)throw new Error('WebGL2 unavailable');
 
  function program(vs,fs,defs=''){
   const pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
@@ -90,13 +98,20 @@ export function makeView(canvas,root){
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const info=gl.getActiveUniform(p,i);u[info.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(p,info.name);}
   return {p,u};
  }
- const P={
-  world:program(surfaceVS,surfaceFS,''),
-  car:program(surfaceVS,surfaceFS,'#define CAR\n'),
-  depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
-  sky:program(skyVS,skyFS),
-  spark:program(sparkVS,sparkFS),
- };
+ let P;
+ function programs(){
+  const lite=quality===0?'#define LITE\n':'';
+  if(P)for(const k in P)gl.deleteProgram(P[k].p);
+  P={
+   world:program(surfaceVS,surfaceFS,lite),
+   car:program(surfaceVS,surfaceFS,lite+'#define CAR\n'),
+   depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
+   sky:program(skyVS,skyFS),
+   spark:program(sparkVS,sparkFS),
+  };
+  for(const k of ['world','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);}
+ }
+ programs();
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
@@ -131,7 +146,6 @@ export function makeView(canvas,root){
   shadow={tex,fb,size};gl.activeTexture(gl.TEXTURE0);
  }
  makeShadow();
- for(const k of ['world','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);}
  // Sparks from the plank at high speed.
  const SPARKS=72,sparkData=new Float32Array(SPARKS*4),sparkVel=new Float32Array(SPARKS*3);
  const sparkVAO=gl.createVertexArray(),sparkBuf=gl.createBuffer();
@@ -203,7 +217,7 @@ export function makeView(canvas,root){
 
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0}={}){
   if(!track||gl.isContextLost())return;
-  if(!locked&&frame>0&&frame<120&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();}sum=0;n=0;slow=0;}}
+  if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
   const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
   const W=canvas.width,H=canvas.height,small=W/H<.9,ph=preview&&small?Math.round(H*.5):H,asp=W/ph;
 
@@ -331,5 +345,5 @@ export function makeView(canvas,root){
   if(preview&&small){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
  }
  size();
- return {size,setTrack,paint,animated:true,get quality(){return quality;}};
+ return {size,setTrack,paint,get animated(){return quality>0;},get quality(){return quality;}};
 }
