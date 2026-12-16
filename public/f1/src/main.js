@@ -138,7 +138,9 @@ for(const id of ['brake','boost','left','right']){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>{controls.delete(e.pointerId);setControls();});
 }
 skyCanvas.addEventListener('pointerdown',e=>{
- if(state!=='race'||!e.isPrimary||e.button!==0)return;
+ // The first finger may already be holding a pedal. Track the canvas owner,
+ // not the browser's globally primary touch.
+ if(state!=='race'||pointer!==null||e.button!==0)return;
  pointer={id:e.pointerId,origin:e.clientX,value:0};try{skyCanvas.setPointerCapture(e.pointerId);}catch{}
 });
 skyCanvas.addEventListener('pointermove',e=>{
