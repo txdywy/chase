@@ -62,7 +62,7 @@ in vec3 vPos;in vec3 vNrm;in vec3 vCol;flat in vec4 vMat;in vec4 vExt;in vec4 vS
 in vec3 vLocal;in vec3 vLocalN;
 uniform vec3 uMain,uAccent,uTrim,uFront,uWing;
 uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uRearVisible;
-uniform sampler2D uDecals;
+uniform sampler2D uDecals;uniform mat4 uModel;
 #else
 uniform vec4 uCars[8];uniform float uStart,uStudio;
 #endif
@@ -83,6 +83,15 @@ float shadowAt(){
 vec3 envCol(vec3 r,float rough){
 #ifdef LITE
  return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
+#endif
+#ifdef CAR
+ // Lacquer mirrors the world: a crisp horizon with darker ground below it.
+ if(rough<.06){
+  vec3 m=mix(uSkyHor,uSkyTop,pow(clamp(r.y,0.,1.),.55));
+  m=mix(m,uGround*1.25,smoothstep(.012,-.045,r.y));
+  float s=max(dot(r,uSun),0.);
+  return m+uSunCol*(pow(s,7.)*.05+pow(s,60.)*.2);
+ }
 #endif
  vec3 c=skyCol(r);
  vec3 soft=mix(mix(uSkyHor,uSkyTop,.45),uGround,smoothstep(.15,-.35,r.y));
@@ -174,6 +183,32 @@ vec3 livery(vec3 p,int panel){
  if(panel==0&&z<-1.05)return mix(uMain,uAccent,(1.-smoothstep(.10,.21,x))*smoothstep(-2.53,-2.34,z));
  return mix(panel==8?uTrim:uAccent,uMain,smoothstep(-.03,.025,d)*(1.-smoothstep(.50,1.32,z)));
 }
+// 2x2 twill carbon: tows alternate direction every two cells and catch the light along
+// their length. Returns the weave brightness (0..1, flattened once cells are sub-pixel).
+float twill(float px,out vec3 tow,out float blur){
+ vec3 an=abs(vLocalN);bool sx=an.x>an.y&&an.x>an.z,sy=!sx&&an.y>an.z;
+ vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=110.;
+ vec2 cell=floor(q);float dir=mod(cell.x+cell.y,4.)<2.?1.:0.;
+ vec2 f=fract(q);float fib=dir>.5?f.x:f.y;
+ blur=clamp(px*110.*.8,0.,1.);
+ vec3 ua=sx?vec3(0.,0.,1.):vec3(1.,0.,0.),ub=sx?vec3(0.,1.,0.):sy?vec3(0.,0.,1.):vec3(0.,1.,0.);
+ tow=normalize(mat3(uModel)*(dir>.5?ub:ua));
+ return mix(.55+.45*sin(fib*PI),.75,blur);
+}
+// Fine shut lines between body panels, with quarter-turn fasteners on the engine cover.
+// They fade into a slight tint once thinner than a pixel, so far cars stay clean.
+float seams(vec3 p,int panel,float px){
+ float w=.0028,k=0.;
+ float fade=clamp(w*2.5/max(px,1e-5),0.,1.);
+ if(panel==0||panel==1)k=max(k,1.-smoothstep(w,w+px,abs(p.z+1.62))*step(.2,p.y));
+ if(panel==11){
+  k=max(k,1.-smoothstep(w,w+px,abs(p.z-1.06)));
+  vec2 b=vec2(p.z-1.10,mod(p.y+.015,.075)-.0375);
+  k=max(k,(1.-smoothstep(.007,.007+px,length(b)))*.8);
+ }
+ if(panel==8)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.24)))*step(.2,p.y));
+ return k*fade;
+}
 vec4 mark(vec3 p,vec3 normal,int panel,float level){
  vec2 uv;float row;
  if(panel==0&&normal.y>.62&&p.z>-2.24&&p.z<-1.67&&abs(p.x)<.17){
@@ -198,24 +233,65 @@ void main(){
  vec3 base=vCol;float rough=vMat.y,metal=vMat.z,cc=vMat.w,ao=1.;vec3 emis=vec3(0.);
  float sh=shadowAt();
 #ifdef CAR
- float decalLod=clamp(log2(max(1.,length(fwidth(vLocal))*185.)),0.,3.);
+ // Screen-space derivatives are taken once, outside any branch.
+ float px=length(fwidth(vLocal));
+ float decalLod=clamp(log2(max(1.,px*185.)),0.,3.);
+ float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
  if(kind<=1||kind>=8){
   base=livery(vLocal,kind);
   vec4 ink=mark(vLocal,normalize(vLocalN),kind,decalLod);
   base=mix(base,ink.rgb,ink.a);
-  rough=mix(uFinish.x,.34,ink.a);
-  metal=uFinish.y*(1.-ink.a);
+  float lum=dot(base,vec3(.2126,.7152,.0722)),bare=1.-ink.a;
+  // Metallic paint: a coloured base coat with aluminium flakes under the clear coat,
+  // rather than a bare metal surface, so silver and titanium cars keep their colour.
+  flake=uFinish.y*bare;
+  rough=mix(uFinish.x,.38,ink.a);metal=0.;
+  // Near-black panels are satin, as on most current cars; decals are flat ink under the lacquer.
+  float satin=(1.-smoothstep(.012,.035,lum))*bare;
+  rough=mix(rough,.52,satin);cc*=1.-.55*satin;
+  pearl=smoothstep(.45,.75,lum)*bare;
+  base*=1.-.62*seams(vLocal,kind,px);
+  // Lower chassis and sidepod flanks are left as bare lacquered carbon, as on the real cars.
+  float lo=kind==8?.2:.16;
+  float bare_c=(kind==0||kind==8)?(1.-smoothstep(lo-.005,lo+.005,vLocal.y))*smoothstep(-2.,-1.8,vLocal.z):0.;
+  if(bare_c>0.){
+   float b;float w=twill(px,tow,b);
+   base=mix(base,vec3(.024,.026,.03)*mix(.55,1.25,w),bare_c);
+   rough=mix(rough,mix(.42,.26,w),bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
+   weave=w*(1.-b)*bare_c;
+  }
  }
  else if(kind==2){
-  vec3 an=abs(vLocalN);vec2 q=an.x>an.y&&an.x>an.z?vLocal.zy:an.y>an.z?vLocal.xz:vLocal.xy;q*=95.;
-  vec2 cell=floor(q);float dir=mod(cell.x+cell.y,4.)<2.?1.:0.;
-  vec2 f=fract(q);float fib=dir>.5?f.x:f.y;
-  float w=mix(.55+.45*sin(fib*PI),.75,clamp(length(fwidth(q))*.8,0.,1.));
-  base=vCol*mix(.55,1.25,w);rough=mix(.42,.28,w);
+  float blur;weave=twill(px,tow,blur);
+  base=vCol*mix(.55,1.25,weave);rough=mix(.42,.26,weave);
+  weave*=1.-blur;
  }
  else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
- ao=mix(.42,1.,smoothstep(.02,.42,vLocal.y));
- vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
+ ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
+ float nv=max(dot(N,V),1e-3);
+ // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).
+ base*=mix(vec3(1.),vec3(.95,.985,1.05),pearl*(1.-nv)*(1.-nv));
+ vec3 col=shade(base*(1.-.45*flake*(1.-nv*.6)),rough,metal,cc,N,V,sh,ao)+emis;
+ if(flake>0.){
+  vec3 Hs=normalize(uSun+V),R=reflect(-V,N);
+  float nl=max(dot(N,uSun),0.),nh=max(dot(N,Hs),0.),a2=.1296,dd=nh*nh*(a2-1.)+1.;
+  vec3 tint=mix(base,vec3(dot(base,vec3(.333))),.25);
+  vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+envCol(R,.4)*ao*.55)*pow(nv,.35);
+#ifndef LITE
+  // Individual flakes glint in sunlight when they are larger than a pixel.
+  vec3 fc=floor(vLocal*700.);float h=hash2(fc.xy+fc.z*7.13);
+  vec3 fn=normalize(N+(vec3(h,fract(h*37.1),fract(h*91.7))-.5)*.6);
+  float g=pow(max(dot(fn,Hs),0.),300.)*step(.55,h)*clamp(1.-px*350.,0.,1.);
+  fl+=vec3(1.,.97,.92)*uSunCol*nl*sh*g*1.5;
+#endif
+  col+=fl*flake;
+ }
+#ifndef LITE
+ if(weave>0.){
+  vec3 Hs=normalize(uSun+V);float th=dot(tow,Hs),sw=sqrt(max(1.-th*th,0.));
+  col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*pow(sw,90.)*.22*weave;
+ }
+#endif
 #else
  vec2 wp=vPos.xz;
  vec4 n1=texture(uNoise,wp*.23);

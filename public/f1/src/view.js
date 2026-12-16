@@ -6,7 +6,7 @@ import {decals} from './liveries.js?v=1';
 import {buildCar,livery} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=3';
 import {lin} from './mesh.js?v=3';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=4';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 
 // ---- small matrix kit (column-major) ----
 const M4=()=>new Float32Array(16);
@@ -200,7 +200,7 @@ export function makeView(canvas,root){
   gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunCol,env.sunCol);
   gl.uniform3fv(u.uSkyTop,env.top);gl.uniform3fv(u.uSkyHor,env.hor);gl.uniform3fv(u.uGround,env.ground);gl.uniform3fv(u.uFogCol,env.fog);
   if(u.uStudio)gl.uniform1f(u.uStudio,studio?1:0);
-  gl.uniform1f(u.uFogDen,studio?0:.0023);gl.uniform1f(u.uExposure,1.0);
+  gl.uniform1f(u.uFogDen,studio?0:.0023);gl.uniform1f(u.uExposure,1.22);
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
  }

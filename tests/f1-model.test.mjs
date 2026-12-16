@@ -5,6 +5,7 @@ import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js';
 import {buildCar,livery,K,DIM} from '../public/f1/src/car.js';
 import {buildCircuit,S} from '../public/f1/src/circuit.js';
 import {STRIDE} from '../public/f1/src/mesh.js';
+import {surfaceFS,surfaceVS} from '../public/f1/src/shaders.js';
 const tracks=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
 function sane({v,i}){
  assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
@@ -72,4 +73,33 @@ test('every circuit builds valid scenery, with walls clear of every stretch of r
   }
   assert.ok(checked>1000);
  }
+});
+
+// Each program variant the renderer builds must at least be well formed once its defines are applied.
+test('surface shader variants are balanced and keep derivatives out of the paint branches',()=>{
+ const variant=(src,defs)=>{
+  const out=[],stack=[];
+  for(const line of src.split('\n')){
+   const m=line.match(/^#(ifdef|ifndef|else|endif)\s*(\w*)/);
+   if(m){
+    if(m[1]==='ifdef'||m[1]==='ifndef')stack.push((m[1]==='ifdef')===defs.includes(m[2]));
+    else if(m[1]==='else')stack.push(!stack.pop());
+    else {assert.ok(stack.length,'stray #endif');stack.pop();}
+    continue;
+   }
+   if(stack.every(Boolean))out.push(line);
+  }
+  assert.equal(stack.length,0,'unclosed #if');
+  return out.join('\n');
+ };
+ for(const defs of [[],['LITE'],['CUTOUT'],['CAR'],['LITE','CAR'],['CAR','DEPTH']]){
+  for(const src of [surfaceVS,surfaceFS]){
+   const s=variant(src,defs);
+   let depth=0;for(const c of s){if(c==='{')depth++;if(c==='}')depth--;assert.ok(depth>=0);}
+   assert.equal(depth,0,defs.join('+'));
+  }
+ }
+ const car=variant(surfaceFS,['CAR']);
+ assert.equal(car.match(/fwidth/g).length,1,'one derivative, taken before any branch');
+ assert.match(car,/uniform mat4 uModel/);
 });
