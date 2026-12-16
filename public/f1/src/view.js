@@ -129,7 +129,7 @@ export function makeView(canvas,root){
  programs();
  // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
  // with their own shader, so the discard it needs never slows down the solid surfaces.
- // Before them: solid surfaces, foliage (the low tier leaves distant trees out), then the
+ // Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then the
  // chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
  function splitCutout(v,i,detail=i.length){
   const solid=[],leaf=[],near=[],cut=[];
@@ -212,7 +212,7 @@ export function makeView(canvas,root){
   env={
    sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
    sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),
-   ground:lin('#4b5148').map((c,i)=>c*.6+lin(m.palette[2])[i]*.4),
+   ground:lin('#51534c').map((c,i)=>c*.82+lin(m.palette[2])[i]*.18),
    fogDen:E.fog,exp:E.exp,skyA:[E.hills,E.forest,E.skyline,E.cover],skyB:[E.haze,E.dark,0,0],
   };
   env.fog=env.hor.map((c,i)=>c*.9+env.top[i]*.06);
@@ -396,7 +396,7 @@ export function makeView(canvas,root){
    }
    for(const k of list)drawCar(k);
   }
-  const lights=g.lights??(g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0),far=quality?1250:650,trees=[320,1e9,1e9][quality],props=[170,320,520][quality],shown=[];
+  const lights=g.lights??(g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0),far=quality?1250:650,trees=[320,800,1e9][quality],props=[170,320,520][quality],shown=[];
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);
   {
