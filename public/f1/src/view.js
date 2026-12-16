@@ -251,8 +251,15 @@ export function makeView(canvas,root){
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
   let fov,near=.25,up=[0,1,0];
-  if(inspection){
-   const a=[0,.53,-Math.PI/2,2.65][inspection],R=small?(inspection===2?10.1:7.5):8.6,h=inspection===2?2.65:3.85;
+  if(inspection===3){
+   // Look down onto the sloped flap, rather than along its almost 30° chord.
+   // The tail-only framing stays clear of the dialog controls on portrait screens.
+   const rear=4.85,lateral=.62,target=1.48;
+   cam.eye=[q.x-q.tx*rear-q.tz*lateral,4.9,q.z-q.tz*rear+q.tx*lateral];
+   cam.at=[q.x-q.tx*target,.76,q.z-q.tz*target];
+   fov=small?2*Math.atan(.27/asp):.48;cam.init=false;
+  }else if(inspection){
+   const a=inspection===1?.53:-Math.PI/2,R=small?(inspection===2?10.1:7.5):8.6,h=inspection===2?2.65:3.85;
    const cx=q.x,cz=q.z,ox=Math.sin(a),oz=Math.cos(a);
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,h,cz+(q.tz*oz+q.tx*ox)*R];
    cam.at=[cx,.45,cz];fov=small?Math.max(.86,2*Math.atan((inspection===2?.34:.32)/asp)):.55;cam.init=false;
