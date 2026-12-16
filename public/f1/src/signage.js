@@ -11,7 +11,7 @@ export const BRANDS=[
  ['HELIOR','#ffd21f','#0f1d33','#0f1d33','sun','sans','CLEAN POWER'],
  ['ALTIMÈRE','#0d2b20','#dcc27c','#dcc27c','dial','serif','GENÈVE · 1897'],
  ['AEROVANCE','#f4f6f8','#0b3a8c','#e2231a','wing','italic','FLY FURTHER'],
- ['ORBIT PAY','#0a0f1d','#ffffff','#19e3b1','orbit','sans','INSTANT PAYMENTS'],
+ ['PAYLUME','#0a0f1d','#ffffff','#19e3b1','orbit','sans','INSTANT PAYMENTS'],
  ['NIMBUSCORE','#1463ff','#ffffff','#9fd0ff','hex','sans','CLOUD · AI'],
  ['PETRAXA','#c8102e','#ffffff','#ffcc00','drop','italic','RACE FUELS'],
  ['KESTREL','#26282c','#ffb000','#ffb000','chev','wide','GLOBAL FREIGHT'],
