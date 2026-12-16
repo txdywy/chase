@@ -74,7 +74,7 @@ function renderTeam(){
  if(preview&&state==='garage'){preview.team=t;showcase();}
 }
 $('team').onchange=renderTeam;$('mode').onchange=save;$('assist').onchange=save;$('equal').onchange=renderTeam;
-const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery'];
+const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery','top-livery'];
 function inspect(angle){
  inspection=angle;
  for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));

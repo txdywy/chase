@@ -3,9 +3,9 @@
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
 import {clamp,pose} from './sim.js?v=1';
 import {decals} from './liveries.js?v=1';
-import {buildCar,livery} from './car.js?v=4';
+import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
-import {lin} from './mesh.js?v=3';
+import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 
 // ---- small matrix kit (column-major) ----
@@ -72,6 +72,10 @@ function noiseData(N=256){
 }
 
 const SUN_AZ={Monza:.6,Silverstone:2.4,Shanghai:3.9,Spa:5.2};
+// Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
+const STUDIO_BG=[.075,.08,.094];
+// Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
+const SHOTS=[null,{a:.66,R:7.2,h:2.15,y:.36},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2.52,R:7.0,h:2.1,y:.42},{a:1.08,R:4.4,h:7.6,y:.1}];
 
 export function makeView(canvas,root){
  const query=new URLSearchParams(location.search).get('q');
@@ -164,7 +168,7 @@ export function makeView(canvas,root){
  let sparkNext=0;
  const empty=gl.createVertexArray();
 
- let track=null,world=null,meta=null,env=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let track=null,world=null,meta=null,env=null,lit=null,floor=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false,acc:0,shake:0};
@@ -196,20 +200,31 @@ export function makeView(canvas,root){
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function common(p){
-  const u=p.u;
-  gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,env.sun);gl.uniform3fv(u.uSunCol,env.sunCol);
-  gl.uniform3fv(u.uSkyTop,env.top);gl.uniform3fv(u.uSkyHor,env.hor);gl.uniform3fv(u.uGround,env.ground);gl.uniform3fv(u.uFogCol,env.fog);
+  const u=p.u,E=lit||env;
+  gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
+  gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
   if(u.uStudio)gl.uniform1f(u.uStudio,studio?1:0);
-  gl.uniform1f(u.uFogDen,studio?0:.0023);gl.uniform1f(u.uExposure,1.22);
+  gl.uniform1f(u.uFogDen,studio?0:.0023);gl.uniform1f(u.uExposure,studio?1.1:1.22);
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
  }
- function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rain:0};state.set(o,s);}return s;}
+ // Studio floor: a plain disc-sized quad at road level around the car (rebuilt if the car moves).
+ function studioFloor(x,z){
+  if(floor&&floor.x===x&&floor.z===z)return floor;
+  if(floor)drop(floor);
+  const f=new Geo(),R=60,c=[.1,.1,.1],m=[23,.5,0,0];
+  f.quad(f.add([x-R,0,z-R],[0,1,0],c,m),f.add([x-R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z-R],[0,1,0],c,m));
+  floor={...mesh(f.arrays()),x,z};return floor;
+ }
+ function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rain:0,flap:o.aero?1:0};state.set(o,s);}return s;}
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
+   // Premultiplied sRGB texels (decoded in the shader) so mip levels keep clean logo edges.
    l=livery(team);l.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,l.tex);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,decals(l.spec));
+   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,decals(l.spec));
+   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -236,7 +251,13 @@ export function makeView(canvas,root){
    if(isPlayer&&(o.off||Math.abs(o.x)>Math.min(q.l,q.r)-.9))heave+=Math.sin(t*95)*.006*f;}
   carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
   const blink=s.rain>0?(Math.floor(t*8)%2?1:.12):0;
-  return {spin:-(o.s||0)/.36,blink};
+  // Active aero: flaps travel to the low-drag position in about 0.3 s and back.
+  if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
+  const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1);
+  // Steering-wheel display: shift lights from rpm (or speed within an estimated gear), gear, ERS.
+  const v=o.v||0,gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),
+   rpm=o.rpm!==undefined?clamp((o.rpm-9500)/2500,0,1):gear?clamp((v-(gear-1)*12.5)/12.5,0,1):0;
+  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,-steering*.32,0],anim:[-steering*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,0],blink};
  }
 
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0}={}){
@@ -250,12 +271,17 @@ export function makeView(canvas,root){
   const q=pose(track,g.s,g.x,qa),yaw=g.yaw*.56,c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
+  // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
+  if(studio){
+   const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
+   lit={sun:L.map(v=>v/l),sunCol:[2.5,2.45,2.35],top:[.42,.43,.46],hor:[.06,.064,.072],ground:[.02,.021,.024],fog:STUDIO_BG.map(c=>c**2.2)};
+  }else lit=null;
   let fov,near=.25,up=[0,1,0];
   if(inspection){
-   const a=[0,.53,-Math.PI/2,2.65][inspection],R=small?(inspection===2?10.1:7.5):8.6,h=inspection===2?2.65:3.85;
-   const cx=q.x,cz=q.z,ox=Math.sin(a),oz=Math.cos(a);
-   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,h,cz+(q.tz*oz+q.tx*ox)*R];
-   cam.at=[cx,.45,cz];fov=small?Math.max(.86,2*Math.atan((inspection===2?.34:.32)/asp)):.55;cam.init=false;
+   // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
+   const S=SHOTS[inspection]||SHOTS[1],ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.R*(small?Math.min(1.9,1.25/asp+.35):1);
+   cam.eye=[q.x+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1),q.z+(q.tz*oz+q.tx*ox)*R];
+   cam.at=[q.x-q.tx*.05,S.y,q.z-q.tz*.05];fov=small?.78:.5;cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
@@ -286,7 +312,8 @@ export function makeView(canvas,root){
 
   // ---- cars to draw ----
   const list=[];
-  list.push({o:g,team:g.team,model:myModel,spin:me.spin,steer:-clamp(g.steering,-1,1)*.32,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true});
+  me.anim[3]=cockpit&&!inspection&&!preview?1:0;
+  list.push({o:g,team:g.team,model:myModel,wheel:me.wheel,anim:me.anim,dash:me.dash,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true});
   carsU.fill(0);for(let i=0;i<8;i++){carsU[i*4]=1e6;carsU[i*4+2]=1;}
   carsU.set([q.x,q.z,hx,hz],0);
   let slot=1;
@@ -296,14 +323,14 @@ export function makeView(canvas,root){
    const r=pose(track,a.s,a.x,qc);
    if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const info=placeCar(a,r,r.tx,r.tz,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:0,blink:info.blink,x:r.x,z:r.z,hx:r.tx,hz:r.tz});
+   list.push({o:a,team:a.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:info.blink,x:r.x,z:r.z,hx:r.tx,hz:r.tz});
    if(slot<8){carsU.set([r.x,r.z,r.tx,r.tz],slot*4);slot++;}
   }
 
   // ---- sun shadow map around the player ----
   const half=quality===2?17:13;
   {
-   const L=env.sun,cx=q.x+hx*6,cz=q.z+hz*6;
+   const L=(lit||env).sun,cx=q.x+hx*6,cz=q.z+hz*6;
    look(lightV,[cx+L[0]*90,L[1]*90,cz+L[2]*90],[cx,0,cz],[0,1,0]);ortho(lightP,half,1,200);mul(lightVP,lightP,lightV);
    const o=xf(lightVP,[0,0,0]),tex=2/shadow.size;lightVP[12]+=Math.round(o[0]/tex)*tex-o[0];lightVP[13]+=Math.round(o[1]/tex)*tex-o[1];
   }
@@ -312,29 +339,41 @@ export function makeView(canvas,root){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(carFar);}
+   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);draw(carFar);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
   // ---- main pass ----
   gl.viewport(0,H-ph,W,ph);
-  gl.clearColor(...(studio?[.13,.16,.21]:env.fog.map(c=>Math.min(1,c**(1/2.2)))),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.clearColor(...(studio?STUDIO_BG:env.fog.map(c=>Math.min(1,c**(1/2.2)))),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
    const p=P.car;gl.useProgram(p.p);common(p);
    const lod=[18,36,60][quality];
    gl.activeTexture(gl.TEXTURE2);
-   for(const k of list){
+   const drawCar=(k,m)=>{
     const L=teamPaint(k.team);
-    gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);
+    gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
     gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
     gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
+    gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
+    gl.uniform4fv(p.u.uDash,k.dash);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
-    gl.uniform1f(p.u.uRearVisible,(cam.eye[0]-k.x)*k.hx+(cam.eye[2]-k.z)*k.hz<-.2?1:0);
     const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
     draw(k.player?(quality||studio?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
+   };
+   if(studio){
+    // Showroom floor: the car mirrored below the floor first, then the floor blended over it
+    // (a faint reflection that grows at grazing angles), then the car itself.
+    const k=list[0],m=new Float32Array(k.model);m[1]=-m[1];m[5]=-m[5];m[9]=-m[9];m[13]=-m[13];
+    gl.uniform1f(p.u.uShadowOn,0);drawCar(k,m);
+    const w=P.world;gl.useProgram(w.p);common(w);gl.uniform4fv(w.u.uCars,carsU);
+    gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+    draw(studioFloor(q.x,q.z));gl.disable(gl.BLEND);
+    gl.useProgram(p.p);common(p);gl.activeTexture(gl.TEXTURE2);
    }
+   for(const k of list)drawCar(k);
   }
   const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
@@ -342,7 +381,7 @@ export function makeView(canvas,root){
   {
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
    for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
-   draw(world.ground);
+   if(!studio)draw(world.ground);
   }
   {
    const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);

@@ -18,8 +18,8 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
    window.decalUploads=0;
    const upload=WebGL2RenderingContext.prototype.texImage2D;
    WebGL2RenderingContext.prototype.texImage2D=function(...a){
-    if(a[2]===this.SRGB8_ALPHA8&&a[5] instanceof HTMLCanvasElement){
-     if(a[5].width===512&&a[5].height===256)window.decalUploads++;
+    if(a[2]===this.RGBA8&&a[5] instanceof HTMLCanvasElement){
+     if(a[5].width===1024&&a[5].height===512)window.decalUploads++;
     }
     return upload.apply(this,a);
    };

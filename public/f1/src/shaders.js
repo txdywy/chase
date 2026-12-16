@@ -1,5 +1,8 @@
+import {ATLAS} from './liveries.js?v=1';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
+// Decal rectangles (pixels in the atlas) as GLSL constants.
+const R=k=>'vec4('+ATLAS[k].map(v=>v.toFixed(1)).join(',')+')';
 const common=`
 uniform vec3 uCam,uSun,uSunCol,uSkyTop,uSkyHor,uGround,uFogCol;
 uniform float uFogDen,uExposure;
@@ -21,7 +24,10 @@ precision highp float;
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNrm;layout(location=2) in vec3 aCol;layout(location=3) in vec4 aMat;layout(location=4) in vec4 aExt;
 uniform mat4 uVP;
 #ifdef CAR
-uniform mat4 uModel;uniform vec2 uWheel;
+// uWheel: front spin, rear spin, front steer (rad). uAnim: steering-wheel angle, front-flap and
+// rear-flap opening (0..1, scaled by each element's own amplitude), driver hidden (cockpit view).
+uniform mat4 uModel;uniform vec4 uWheel,uAnim;
+vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
 #endif
 #ifndef DEPTH
 uniform mat4 uShadowVP;
@@ -33,11 +39,16 @@ out vec3 vLocal;out vec3 vLocalN;
 void main(){
  vec3 p=aPos,n=aNrm;
 #ifdef CAR
- if(aExt.w>.5){
+ // Moving parts rotate about the pivot in their vertex extras; the flag selects the motion.
+ float id=floor(aExt.w+.02);
+ if(id>.5){
   vec3 c=aExt.xyz;p-=c;
-  float cs=cos(uWheel.x),sn=sin(uWheel.x);
-  p=vec3(p.x,cs*p.y-sn*p.z,sn*p.y+cs*p.z);n=vec3(n.x,cs*n.y-sn*n.z,sn*n.y+cs*n.z);
-  if(aExt.w>1.5){float c2=cos(uWheel.y),s2=sin(uWheel.y);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
+  if(id<2.5){
+   float a=id>1.5?uWheel.x:uWheel.y;p=rotX(p,a);n=rotX(n,a);
+   if(id>1.5){float c2=cos(uWheel.z),s2=sin(uWheel.z);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
+  }else if(id<3.5){mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;}
+  else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
+  else p*=1.-uAnim.w;
   p+=c;
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
@@ -49,7 +60,8 @@ void main(){
  vPos=w.xyz;vNrm=wn;vCol=aCol;vMat=aMat;vExt=aExt;
  vShadow=uShadowVP*vec4(w.xyz+normalize(wn+1e-6)*.04,1.);
 #ifdef CAR
- vLocal=p;vLocalN=n;
+ // Paint and decals follow the rest pose, so they stay glued to moving parts.
+ vLocal=aPos;vLocalN=aNrm;
 #endif
 #endif
 }`;
@@ -60,8 +72,8 @@ precision highp float;precision highp sampler2DShadow;
 in vec3 vPos;in vec3 vNrm;in vec3 vCol;flat in vec4 vMat;in vec4 vExt;in vec4 vShadow;
 #ifdef CAR
 in vec3 vLocal;in vec3 vLocalN;
-uniform vec3 uMain,uAccent,uTrim,uFront,uWing;
-uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uRearVisible;
+uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
+uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
 uniform sampler2D uDecals;uniform mat4 uModel;
 #else
 uniform vec4 uCars[8];uniform float uStart,uStudio;
@@ -80,7 +92,24 @@ float shadowAt(){
  vec2 e=smoothstep(0.,.06,p.xy)*smoothstep(1.,.94,p.xy);
  return mix(1.,s*.25,e.x*e.y);
 }
+#ifdef CAR
+// Showroom for the livery studio: a dark room with a large overhead softbox and two long side
+// strips, laid out in the car's own frame so every studio angle gets the same lighting.
+vec3 studioEnv(vec3 r,float rough){
+ vec3 d=vec3(dot(r,normalize(uModel[0].xyz)),r.y,dot(r,normalize(uModel[2].xyz)));
+ float b=.04+rough*.55;
+ vec3 c=mix(vec3(.010,.011,.014),vec3(.05,.054,.064),smoothstep(-.1,.6,d.y));
+ if(d.y>.05){vec2 q=d.xz/d.y;c+=vec3(2.3,2.26,2.15)*smoothstep(.5+b,.5-b,abs(q.x))*smoothstep(1.3+b,1.3-b,abs(q.y))*smoothstep(.05,.3,d.y)*(1.-.35*abs(q.y)/1.3);}
+ float sx=abs(d.x);
+ if(sx>.05){vec2 q=vec2(d.y,d.z)/sx;c+=vec3(1.05,1.1,1.2)*smoothstep(.12+b,.12-b,abs(q.x-.3))*smoothstep(1.2+b,1.2-b,abs(q.y));}
+ c=mix(c,vec3(.022,.023,.026),smoothstep(.0,-.06,d.y));
+ return c*mix(1.,.5,rough);
+}
+#endif
 vec3 envCol(vec3 r,float rough){
+#ifdef CAR
+ if(uStudio>.5)return studioEnv(r,rough);
+#endif
 #ifdef LITE
  return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
 #endif
@@ -123,65 +152,110 @@ vec3 shade(vec3 base,float rough,float metal,float cc,vec3 N,vec3 V,float sh,flo
 }
 float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 #ifdef CAR
-// Panel-aware paint masks in car-local metres, shared by all three geometry LODs.
-float stripe(float d,float width){return 1.-smoothstep(width*.65,width,abs(d));}
-vec3 livery(vec3 p,int panel){
- float x=abs(p.x),z=p.z,y=p.y;
- if(panel==9)return uWing;
- if(panel==10){
-  float lip=(uLivery==6?stripe(z+2.26,.042)*smoothstep(.5,.85,x):smoothstep(.82,.89,x));
-  return mix(uFront,uTrim,lip*.94);
- }
+// Panel-aware paint masks in car-local metres (rest pose), shared by all three geometry LODs.
+// bare: share of the panel a team leaves as exposed lacquered carbon.
+float stripe(float d,float w){return 1.-smoothstep(w*.6,w,abs(d));}
+float above(float d,float w){return smoothstep(-w,w,d);}
+vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
+ float x=abs(p.x),y=p.y,z=p.z,tip=smoothstep(.42,.92,x);
+ bare=0.;
+ bool fw=panel==10,rw=panel==9,pod=panel==8,cover=panel==11,body=panel==0;
+ bool fwMain=fw&&z<-2.49&&y<.118+.05*tip,fwPlate=fw&&x>.926,rwPlate=rw&&x>.467;
+ bool halo=body&&(y>.80||x<.04&&y>.67&&z<-.5&&z>-.86||x>.2&&y>.69&&z>-.15&&z<.25);
+ bool mirror=body&&x>.42&&y>.68&&z<-.55;
+ // Wing undersides are bare carbon on every car (the steep rear flaps show their painted face).
+ if(fw&&!fwPlate&&nr.y<-.35||rw&&!rwPlate&&nr.y<-.8)bare=1.;
  if(panel==1)return uAccent;
- if(uLivery==0){ // Papaya nose and prow, graphite sidepods and engine cover.
-  float d=y-.52+.18*z;
-  if(panel==8||panel==11)return mix(uAccent,uMain,smoothstep(.48,.55,y)*(1.-smoothstep(-.29,-.08,z)));
-  return mix(uMain,uAccent,smoothstep(-.04,.04,z)*(1.-smoothstep(-.02,.09,d)));
+ vec3 c;
+ if(uLivery==0){ // McLaren: papaya nose, top and wings; anthracite flanks, sidepods and airbox.
+  if(fw)return fwPlate?uAccent:fwMain?uWing:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  if(cover)return mix(uAccent,uMain,(1.-smoothstep(.16,.26,z))*above(y-.9,.01));
+  if(halo||mirror)return uMain;
+  if(pod)return mix(uAccent,uMain,above(y-(.585-.1*z),.006)*(1.-above(z-.42,.01)));
+  return mix(uAccent,uMain,max(above(y-(.47+.06*z),.012),1.-smoothstep(-1.45,-1.15,z)));
  }
- if(uLivery==1){ // Silver arrow bodywork; teal PETRONAS sweep over black.
-  float d=y-(.42-.11*z);
-  vec3 c=panel==8?uAccent:mix(uAccent,uMain,smoothstep(-.013,.026,d));
-  return mix(c,uTrim,stripe(panel==8?y-(.27-.1*z):d,.020));
+ if(uLivery==1){ // Mercedes: darker silver top, black lower body, teal pinstripe and sidepod bars.
+  if(fw)return fwPlate?uAccent:fwMain?uMain:uTrim;
+  if(rw)return rwPlate?uMain:uWing;
+  if(halo||mirror)return uAccent;
+  float d=y-(.30+.15*z);
+  c=mix(uAccent,uMain,above(d,.012));
+  c=mix(c,uTrim,stripe(d-.035,.012));
+  if(pod)c=mix(c,uTrim,step(.575,y)*step(-.25,z)*step(z,.28)*step(.55,fract(z*12.)));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.35,.6,z));
+  return c;
  }
- if(uLivery==2){ // Gloss blue, yellow nose, red/yellow engine-cover motif.
-  float d=z+2.36-.42*x;
-  return mix(uMain,uTrim,(1.-smoothstep(-.011,.018,d))*smoothstep(.18,.3,y));
+ if(uLivery==2){ // Red Bull: gloss metallic blue, yellow nose tip, navy lower edge, red pinstripe.
+  if(fw)return fwPlate?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  float d=y-(.20+.06*z);
+  c=mix(uAccent,uMain,above(d,.012));
+  c=mix(c,vec3(.75,.02,.04),stripe(d-.022,.008));
+  if(body)c=mix(c,uTrim,1.-smoothstep(-2.47,-2.43,z+.12*x));
+  return c;
  }
- if(uLivery==3){ // Scuderia red, white shoulder band at the airbox/cockpit.
-  float d=y-(.57-.12*z);
-  if(panel==11)return uAccent;
-  return mix(uMain,uAccent,smoothstep(-.015,.014,d)*smoothstep(-1.,-.65,z)*(1.-smoothstep(.85,1.06,z)));
+ if(uLivery==3){ // Ferrari: lighter red, white upper bodywork and airbox, black wings, red endplates.
+  if(fw)return fwPlate?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  if(cover)return uAccent;
+  if(halo||mirror)return uMain;
+  return mix(uMain,uAccent,above(y-(.605-.06*z),.01)*smoothstep(-1.3,-1.,z)*(1.-smoothstep(1.2,1.5,z)));
  }
- if(uLivery==4){ // Racing Bulls blue lower edge, white upper body.
-  float d=y-(.26+.09*z);
-  if(panel==11)return mix(uMain,vec3(1.,.49,.01),smoothstep(.76,.89,y)*(1.-smoothstep(.51,.65,z)));
-  return mix(mix(uAccent,uMain,smoothstep(-.026,.024,d)),uTrim,stripe(d,.019));
+ if(uLivery==4){ // Racing Bulls: white upper body, blue lower half and sweeping blue flourishes.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uTrim:uWing;
+  float d=y-(.30+.08*z);
+  c=mix(uAccent,uMain,above(d,.014));
+  c=mix(c,uTrim,stripe(d-.05,.014));
+  if(pod)c=mix(c,uAccent,stripe(y-(.50-.16*z),.03)*smoothstep(-.4,-.1,z));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.6,1.1,z));
+  return c;
  }
- if(uLivery==5){ // Haas white side, black engine cover and fine red edge.
-  float d=y-(.32+.11*z);
-  if(panel==11)return mix(uAccent,uTrim,smoothstep(.77,.89,y));
-  return mix(mix(uAccent,uMain,smoothstep(-.025,.023,d)),uTrim,stripe(d,.019));
+ if(uLivery==5){ // Haas: white over a red lower body, black nose sides and cockpit front.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  c=mix(uTrim,uMain,above(y-(.30+.10*z),.012));
+  if(body&&z<-.62&&z>-2.5&&(abs(nr.x)>.6&&y<.5||nr.y>.75&&z>-1.1))c=uAccent;
+  if(cover)c=mix(uMain,uAccent,smoothstep(.5,.9,z));
+  return c;
  }
- if(uLivery==6){ // Williams gloss blue / white sidepod panel.
-  float d=y-(.39-.16*z);
-  if(panel==8)return mix(uMain,uTrim,(1.-smoothstep(.075,.10,abs(d))));
-  return mix(uAccent,uMain,smoothstep(.19,.39,y));
+ if(uLivery==6){ // Williams: gloss blue, black sweep to the rear, white cover and wings, light-blue pod panel.
+  if(fw)return fwPlate||!fwMain?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  c=mix(uAccent,uMain,above(y-(.30+.13*z),.012));
+  if(pod)c=mix(c,uTrim,stripe(y-(.415-.06*z),.07)*(1.-smoothstep(.75,1.,z)));
+  if(cover||body&&z>.3&&y>.66)c=uWing;
+  return c;
  }
- if(uLivery==7){ // British racing green and the thin lime signature.
-  float d=y-(.275-.065*z);
-  return mix(mix(uAccent,uMain,smoothstep(-.04,.01,d)),uTrim,stripe(d,.015));
+ if(uLivery==7){ // Aston Martin: racing green, dark lower body and a lime signature line.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  float d=y-(.28-.05*z);
+  c=mix(uAccent,uMain,above(d,.02));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.9,1.3,z));
+  return mix(c,uTrim,stripe(d,.013));
  }
- if(uLivery==8){ // Audi's titanium nose, black side and laser-red rear.
-  float d=z-(.55-.83*x);
-  if(panel==11)return mix(uMain,uTrim,smoothstep(.19,.72,z));
-  return mix(mix(uMain,uAccent,smoothstep(-.75,-.30,d)),uTrim,smoothstep(.17,.37,d));
+ if(uLivery==8){ // Audi: titanium front cut sharply into exposed carbon; lava-red inlets and edges.
+  if(fw)return fwPlate?uTrim:uMain;
+  if(rw){bare=1.;return uAccent;}
+  bare=cover?smoothstep(.15,.17,z):smoothstep(-.006,.006,z-(.62-1.1*(y-.35)));
+  if(pod&&(z<-.44||y<.25&&z>.5))return uTrim;
+  return uMain;
  }
- if(uLivery==9){ // Cadillac's intentional side-to-side black/silver contrast.
-  return p.x<0.?mix(uAccent,uMain,smoothstep(.14,.2,y-.22*z)*.64):mix(uAccent,uMain,smoothstep(-.016,.022,y-.43-.14*z));
+ if(uLivery==9){ // Cadillac: white left, black right; the black side mists to white in chevrons.
+  float L=1.-smoothstep(-.004,.004,p.x),fade=smoothstep(.25,1.6,z);
+  vec3 right=mix(uAccent,uMain,step(fract(z*10.-abs(y-.45)*7.),fade)*.92);
+  if(rw)return rwPlate?mix(uAccent,uMain,L):uWing;
+  if(fw)return mix(uAccent,uMain,L);
+  return mix(right,uMain,L);
  }
- float d=y-(.41+.15*z); // Alpine blue / BWT pink.
- if(panel==0&&z<-1.05)return mix(uMain,uAccent,(1.-smoothstep(.10,.21,x))*smoothstep(-2.53,-2.34,z));
- return mix(panel==8?uTrim:uAccent,uMain,smoothstep(-.03,.025,d)*(1.-smoothstep(.50,1.32,z)));
+ // Alpine: French blue front, BWT pink rear and nose tip.
+ if(fw)return fwPlate?uTrim:uFront;
+ if(rw)return rwPlate?uMain:uWing;
+ c=mix(uMain,uAccent,smoothstep(-.02,.02,z-(.55+.9*(y-.4))));
+ if(body&&z<-2.35)c=uAccent;
+ return c;
 }
 // 2x2 twill carbon: tows alternate direction every two cells and catch the light along
 // their length. Returns the weave brightness (0..1, flattened once cells are sub-pixel).
@@ -200,29 +274,63 @@ float twill(float px,out vec3 tow,out float blur){
 float seams(vec3 p,int panel,float px){
  float w=.0028,k=0.;
  float fade=clamp(w*2.5/max(px,1e-5),0.,1.);
- if(panel==0||panel==1)k=max(k,1.-smoothstep(w,w+px,abs(p.z+1.62))*step(.2,p.y));
- if(panel==11){
-  k=max(k,1.-smoothstep(w,w+px,abs(p.z-1.06)));
-  vec2 b=vec2(p.z-1.10,mod(p.y+.015,.075)-.0375);
-  k=max(k,(1.-smoothstep(.007,.007+px,length(b)))*.8);
+ if(panel==0){
+  k=max(k,(1.-smoothstep(w,w+px,abs(p.z+1.56)))*step(.2,p.y));
+  k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.21)))*step(.5,p.y)*step(.1,abs(p.x)));
+  vec2 b=vec2(p.z-.95,mod(p.y+.015,.07)-.035);
+  k=max(k,(1.-smoothstep(.0065,.0065+px,length(b)))*step(.5,p.y)*.8);
  }
- if(panel==8)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.24)))*step(.2,p.y));
+ if(panel==8)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.25)))*step(.2,p.y));
+ if(panel==11)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-1.12))));
  return k*fade;
 }
-vec4 mark(vec3 p,vec3 normal,int panel,float level){
- vec2 uv;float row;
- if(panel==0&&normal.y>.62&&p.z>-2.24&&p.z<-1.67&&abs(p.x)<.17){
-  uv=vec2(.5-p.x/.34,(-1.67-p.z)/.57);row=0.;
- }else if(panel==8&&abs(normal.x)>.57&&p.y>.27&&p.y<.52&&p.z>-.38&&p.z<1.02){
-  uv=vec2(.5-sign(p.x)*(p.z-.32)/1.40,(.52-p.y)/.25);row=1.;
- }else if(panel==9&&uRearVisible>.5&&abs(normal.x)<.42&&p.y>.94&&p.z>2.335&&abs(p.x)<.48){
-  // Upper flap chord; the car is conventionally viewed from the rear.
-  uv=vec2(.5+p.x/.96,(p.z-2.335)/.178);row=2.;
- }else if(panel==11&&abs(normal.x)>.61&&p.y>.69&&p.y<.92&&p.z>.26&&p.z<1.01){
-  uv=vec2(.5-sign(p.x)*(p.z-.635)/.75,(.92-p.y)/.23);row=3.;
- }else return vec4(0.);
- // Gradients are taken before clamping so mip selection remains stable on edges.
- return textureLod(uDecals,vec2(clamp(uv.x,.017,.983),(clamp(uv.y,.02,.98)+row)*.25),level);
+// Premultiplied decal lookup; the mip level follows the decal's own texel density and the
+// decal fades out once it would need levels beyond the padded atlas (no shimmer far away).
+vec4 atl(vec4 r,vec2 uv,float texels){
+ float l=log2(max(texels,1e-6));
+ vec4 t=textureLod(uDecals,(r.xy+clamp(uv,0.,1.)*r.zw)*vec2(1./1024.,1./512.),clamp(l,0.,3.));
+ return t*(1.-smoothstep(3.3,4.6,l));
+}
+// Where each decal sits on the bodywork (rest pose). Side decals read front-to-back on the
+// left and back-to-front on the right, as painted logos do; only outward faces get ink.
+vec4 mark(vec3 p,vec3 nr,int panel,float px){
+ float x=abs(p.x),sx=p.x<0.?-1.:1.,out_=nr.x*sx;
+ if(panel==0){
+  if(nr.y>.55&&p.z>-2.40&&p.z<-1.86&&x<.13)return atl(${R('number')},vec2(.5-p.x/.26,(-1.86-p.z)/.54),px*738.);
+  if(out_>.45&&p.z>-2.5&&p.z<-2.05&&p.y>.17&&p.y<.32)return atl(${R('nose')},vec2(.5-sx*(p.z+2.275)/.45,(.32-p.y)/.15),px*427.);
+  if(out_>.55&&p.z>-1.15&&p.z<-.62&&p.y>.48&&p.y<.579)return atl(${R('code')},vec2(.5-sx*(p.z+.885)/.53,(.579-p.y)/.099),px*725.);
+  if(nr.z<-.3&&x<.2&&p.y>.913&&p.y<.955&&p.z<-.38)return atl(${R('halo')},vec2(.5-p.x/.4,(.955-p.y)/.042),px*960.);
+  if(nr.z<-.3&&x>.43&&x<.58&&p.y>.6975&&p.y<.75&&p.z<-.6)return atl(${R('mirror')},vec2(.5-(p.x-sx*.505)/.15,(.75-p.y)/.0525),px*1067.);
+ }
+ if((panel==0||panel==11)&&out_>.45&&p.z>.30&&p.z<1.25&&p.y>.6025&&p.y<.84)return atl(${R('cover')},vec2(.5-sx*(p.z-.775)/.95,(.84-p.y)/.2375),px*606.);
+ if(panel==8&&out_>.5&&p.y>.30&&p.y<.525&&p.z>-.30&&p.z<1.0)return atl(${R('pod')},vec2(.5-sx*(p.z-.35)/1.30,(.525-p.y)/.225),px*640.);
+ if(panel==9){
+  if(x>.466&&out_>.5&&p.z>2.10&&p.z<2.60&&p.y>.67&&p.y<.951)return atl(${R('rearPlate')},vec2(.5-sx*(p.z-2.35)/.5,(.951-p.y)/.281),px*512.);
+  if(x<.46&&p.y>.88&&nr.z>.3&&p.z>2.445)return atl(${R('rear')},vec2(.5+p.x/.92,(2.535-p.z)/.087),px*696.);
+ }
+ if(panel==10&&x>.928&&out_>.5&&p.z>-2.84&&p.z<-2.30&&p.y>.06&&p.y<.279)return atl(${R('frontPlate')},vec2(.5-sx*(p.z+2.57)/.54,(.279-p.y)/.219),px*474.);
+ return vec4(0.);
+}
+// Steering-wheel display: 3x5 pixel digits for the gear, an ERS bar; 15 shift lights above.
+const int DIG[10]=int[10](31599,11415,29671,29647,23497,31183,31215,29257,31727,31695);
+vec3 dash(vec2 q){
+ if(q.y>.694){
+  float i=floor((q.x+.075)/.01),f=fract((q.x+.075)/.01);
+  vec3 led=i<5.?vec3(.05,1.,.1):i<10.?vec3(1.,.05,.03):vec3(.2,.35,1.);
+  return led*(step(i+.5,uDash.x*15.)*step(.15,f)*step(f,.85)*3.+.03);
+ }
+ vec2 uv=vec2((q.x+.043)/.086,(.686-q.y)/.044);
+ vec3 c=vec3(.01,.012,.02);
+ vec2 g=vec2((uv.x-.41)/.18*3.,(uv.y-.14)/.72*5.);
+ if(g.x>=0.&&g.x<3.&&g.y>=0.&&g.y<5.){
+  int gi=int(clamp(uDash.y,0.,8.)+.5),bits=gi==0?24557:DIG[gi];
+  int b=(bits>>((4-int(g.y))*3+(2-int(g.x))))&1;
+  c+=vec3(1.,1.,1.)*float(b)*1.6;
+ }
+ if(uv.y>.72&&uv.y<.86&&uv.x>.07&&uv.x<.33)c+=vec3(.2,1.,.3)*step(uv.x,.07+.26*uDash.z)*1.2;
+ if(uv.y>.72&&uv.y<.86&&uv.x>.67&&uv.x<.93)c+=vec3(1.,.55,.05)*step(fract(uv.x*14.),.6)*.6;
+ if(uv.y<.1)c+=vec3(.1,.3,1.)*.5;
+ return c;
 }
 #endif
 void main(){
@@ -231,16 +339,22 @@ void main(){
  vec3 N=normalize(vNrm);if(dot(N,ng)<0.)N=-N;
  int kind=int(vMat.x+.5);
  vec3 base=vCol;float rough=vMat.y,metal=vMat.z,cc=vMat.w,ao=1.;vec3 emis=vec3(0.);
- float sh=shadowAt();
+ float sh=shadowAt(),alpha=1.;
 #ifdef CAR
  // Screen-space derivatives are taken once, outside any branch.
  float px=length(fwidth(vLocal));
- float decalLod=clamp(log2(max(1.,px*185.)),0.,3.);
+ vec3 rn=normalize(vLocalN);
  float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
- if(kind<=1||kind>=8){
-  base=livery(vLocal,kind);
-  vec4 ink=mark(vLocal,normalize(vLocalN),kind,decalLod);
-  base=mix(base,ink.rgb,ink.a);
+ if(kind<=1||kind>=8&&kind<=11){
+  float team;
+  base=livery(vLocal,rn,kind,team);
+  vec4 ink=mark(vLocal,rn,kind,px);
+  vec3 ic=pow(ink.rgb/max(ink.a,1e-3),vec3(2.2));
+  // Keep marks legible when a team's colour block runs under them (e.g. Cadillac's black side):
+  // dark ink on dark paint turns white, light ink on light paint turns dark.
+  float lb=dot(base,vec3(.2126,.7152,.0722)),li=dot(ic,vec3(.2126,.7152,.0722));
+  if(lb<.03&&li<.03)ic=vec3(.86);else if(lb>.5&&li>.5)ic=vec3(.008,.01,.016);
+  base=base*(1.-ink.a)+ic*ink.a;
   float lum=dot(base,vec3(.2126,.7152,.0722)),bare=1.-ink.a;
   // Metallic paint: a coloured base coat with aluminium flakes under the clear coat,
   // rather than a bare metal surface, so silver and titanium cars keep their colour.
@@ -248,19 +362,21 @@ void main(){
   rough=mix(uFinish.x,.38,ink.a);metal=0.;
   // Near-black panels are satin, as on most current cars; decals are flat ink under the lacquer.
   float satin=(1.-smoothstep(.012,.035,lum))*bare;
-  rough=mix(rough,.52,satin);cc*=1.-.55*satin;
+  rough=mix(rough,.5,satin);cc*=1.-.55*satin;
   pearl=smoothstep(.45,.75,lum)*bare;
+  float lo=kind==8?.21:.16;
+  float bare_c=max(kind==0||kind==8?(1.-smoothstep(lo-.005,lo+.005,vLocal.y))*smoothstep(-2.,-1.8,vLocal.z):0.,team*bare);
 #ifndef LITE
   base*=1.-.62*seams(vLocal,kind,px);
-  // Lower chassis and sidepod flanks are left as bare lacquered carbon, as on the real cars.
-  float lo=kind==8?.2:.16;
-  float bare_c=(kind==0||kind==8)?(1.-smoothstep(lo-.005,lo+.005,vLocal.y))*smoothstep(-2.,-1.8,vLocal.z):0.;
+  // Exposed lacquered carbon where real cars leave it unpainted (lower flanks, wing undersides).
   if(bare_c>0.){
    float b;float w=twill(px,tow,b);
    base=mix(base,vec3(.024,.026,.03)*mix(.55,1.25,w),bare_c);
-   rough=mix(rough,mix(.42,.26,w),bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
+   rough=mix(rough,mix(.4,.24,w),bare_c);cc=mix(cc,1.,bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
    weave=w*(1.-b)*bare_c;
   }
+#else
+  base=mix(base,vec3(.028),bare_c);
 #endif
  }
  else if(kind==2){
@@ -268,12 +384,34 @@ void main(){
   base=vCol*.94;rough=.34;
 #else
   float blur;weave=twill(px,tow,blur);
-  base=vCol*mix(.55,1.25,weave);rough=mix(.42,.26,weave);
+  base=vCol*mix(.55,1.25,weave);rough+=mix(.06,-.1,weave);
   weave*=1.-blur;
 #endif
  }
+ else if(kind==3){
+  // Tyre sidewall: the compound's coloured arcs and generic lettering on the outer face.
+  vec3 q=vLocal-vExt.xyz;
+  float hw=vExt.w>1.5?.14:.1875,side=q.x*sign(vExt.x),r=length(q.yz),s=(r-.236)/(vExt.y-.236);
+  if(vExt.w>.5&&side>hw*.7&&s>.05&&s<.9){
+   float a=atan(q.z,q.y),off=a-(abs(a)>1.5708?sign(a)*3.14159:0.),sector=step(abs(off),.42);
+   float band=(1.-sector)*step(.38,s)*step(s,.5);
+   base=mix(base,uTyre*.8,band);rough=mix(rough,.55,band);
+#ifndef LITE
+   vec4 t=atl(${R('tyre')},vec2(.5-sign(vExt.x)*off/.84,(.64-s)/.3),px*768.)*sector;
+   base=base*(1.-t.a)+vec3(.62)*t.a;
+#endif
+  }
+ }
  else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
- ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
+ else if(kind==12){base=vec3(.004);emis=dash(vLocal.xy);}
+ else if(kind==13){
+  // Helmet: two-tone shell with a stripe over the crown.
+  vec3 q=vLocal-vec3(0.,.80,-.17);
+  base=mix(uHelmetB,uHelmetA,above(q.y-.01+.25*q.z,.006));
+  base=mix(base,uHelmetB,stripe(q.x,.016)*step(.06,q.y));
+  base=mix(base,uMain,stripe(q.y+.065+.2*q.z,.01));
+ }
+ ao=mix(.6,1.,smoothstep(.02,.36,vPos.y));
  float nv=max(dot(N,V),1e-3);
  // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).
  base*=mix(vec3(1.),vec3(.95,.985,1.05),pearl*(1.-nv)*(1.-nv));
@@ -355,12 +493,21 @@ void main(){
  }
 #endif
  if(uStudio>.5){
+  // Showroom floor: graphite under a soft pool of light, a soft contact shadow beneath the car,
+  // and a faint reflection of the mirrored car (stronger at grazing angles, none in the shadow).
   vec2 xy=wp-uCars[0].xy;float r2=dot(xy,xy),f=dot(xy,uCars[0].zw),l=dot(xy,vec2(-uCars[0].w,uCars[0].z));
-  base=mix(vec3(.021,.029,.047),vec3(.12,.144,.194),exp(-r2*.045));
-  rough=.79;ao=mix(.21,1.,smoothstep(.52,1.6,length(vec2(l/1.13,f/2.61))));
+  base=mix(vec3(.008,.0085,.01),vec3(.032,.033,.037),exp(-r2*.03));
+  rough=.5;metal=0.;cc=0.;
+  float e=length(vec2(l/1.02,f/2.5));
+  ao=mix(.1,1.,smoothstep(.3,1.5,e));
+  alpha=1.-(.05+.15*pow(1.-max(dot(N,V),0.),3.))*smoothstep(.6,1.2,e)*(1.-smoothstep(5.,9.,sqrt(r2)));
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
  if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*bs*.35*sh;}
+#endif
+ // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
+#ifdef CAR
+ if(vPos.y<-.002)col*=exp(vPos.y*3.2);
 #endif
  vec3 dv=vPos-uCam;float dist=length(dv);
  float f=1.-exp(-pow(dist*uFogDen,1.35));
@@ -368,9 +515,9 @@ void main(){
  col=mix(col,fc,clamp(f,0.,1.));
  vec3 rgb=finish(col,gl_FragCoord.xy);
 #ifndef CAR
- if(uStudio>.5)rgb=mix(rgb,vec3(.13,.16,.21),smoothstep(9.,32.,length(wp-uCars[0].xy)));
+ if(uStudio>.5)rgb=mix(rgb,vec3(.075,.08,.094),smoothstep(6.,16.,length(wp-uCars[0].xy)));
 #endif
- outColor=vec4(rgb,1.);
+ outColor=vec4(rgb,alpha);
 }`;
 export const skyVS=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));

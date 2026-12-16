@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js';
-import {buildCar,livery,K,DIM} from '../public/f1/src/car.js';
+import {buildCar,livery,K,DIM,FLAG} from '../public/f1/src/car.js';
+import {ATLAS,LIVERIES} from '../public/f1/src/liveries.js';
 import {buildCircuit,S} from '../public/f1/src/circuit.js';
 import {STRIDE} from '../public/f1/src/mesh.js';
 import {surfaceFS,surfaceVS} from '../public/f1/src/shaders.js';
@@ -17,10 +18,12 @@ function sane({v,i}){
 }
 const kinds=(v)=>{const s=new Set();for(let k=9;k<v.length;k+=STRIDE)s.add(v[k]);return s;};
 test('car mesh: valid, F1 proportions, every material present, low detail is lighter',()=>{
- const hi=buildCar(1),lo=buildCar(0);
- const nh=sane(hi),nl=sane(lo);
- assert.ok(nl<nh*.6&&hi.i.length/3>8000,'detailed car is well over 8k triangles and the far model is much lighter');
- assert.ok(hi.i.length/3<20000&&nh<12000,'still cheap enough for phones');
+ const hi=buildCar(1),lo=buildCar(0),far=buildCar(-1);
+ const nh=sane(hi),nl=sane(lo);sane(far);
+ const th=hi.i.length/3,tl=lo.i.length/3,tf=far.i.length/3;
+ assert.ok(th>16000&&th<=32000&&nh<=22000,'detailed car: '+th+' triangles, '+nh+' vertices');
+ assert.ok(tl<=th*.6&&nl<=nh*.6,'mid detail is at most 60% of the detailed car');
+ assert.ok(tf<=3000&&tf<tl,'far model: '+tf+' triangles');
  let lo3=[1e9,1e9,1e9],hi3=[-1e9,-1e9,-1e9];
  for(let k=0;k<hi.v.length;k+=STRIDE)for(let a=0;a<3;a++){lo3[a]=Math.min(lo3[a],hi.v[k+a]);hi3[a]=Math.max(hi3[a],hi.v[k+a]);}
  assert.ok(Math.abs(hi3[0]+lo3[0])<.01,'symmetric');
@@ -32,6 +35,30 @@ test('car mesh: valid, F1 proportions, every material present, low detail is lig
  // Wheels: front steered (flag 2) and rear driven (flag 1) vertices around their own pivots.
  let f=0,r=0;for(let k=0;k<hi.v.length;k+=STRIDE){if(hi.v[k+16]===2)f++;if(hi.v[k+16]===1)r++;}
  assert.ok(f>500&&r>500);
+ // Animated parts: steering wheel, active front / rear flaps (flag + opening amplitude), driver.
+ const parts={};
+ for(const g of [hi,lo,far])for(let k=0;k<g.v.length;k+=STRIDE){
+  const w=g.v[k+16],id=Math.floor(w+.02);if(id<3)continue;
+  (parts[id]??=new Set()).add(Math.round((w-id)*100));
+ }
+ for(const id of [FLAG.STEERING,FLAG.FRONT_FLAP,FLAG.REAR_FLAP,FLAG.DRIVER])assert.ok(parts[id],'flag '+id);
+ for(const id of [FLAG.FRONT_FLAP,FLAG.REAR_FLAP])for(const a of parts[id])assert.ok(a>5&&a<60,'flap opening '+a/100+' rad');
+ // Rest pose: the rear flaps sit inside the endplates, the front flaps inside the front wing.
+ let rw=0,fw=0;
+ for(let k=0;k<hi.v.length;k+=STRIDE){
+  const id=Math.floor(hi.v[k+16]+.02),x=Math.abs(hi.v[k]);
+  if(id===FLAG.REAR_FLAP)rw=Math.max(rw,x);
+  if(id===FLAG.FRONT_FLAP)fw=Math.max(fw,x);
+ }
+ assert.ok(rw>.4&&rw<.475&&fw>.8&&fw<.935,'flaps span inside the endplates');
+});
+test('decal atlas: every rectangle fits the 1024x512 canvas without overlapping another',()=>{
+ const rects=Object.entries(ATLAS).filter(([,r])=>Array.isArray(r));
+ assert.equal(ATLAS.W,1024);assert.equal(ATLAS.H,512);
+ for(const [k,[x,y,w,h]] of rects)assert.ok(x>=0&&y>=0&&x+w<=ATLAS.W&&y+h<=ATLAS.H&&w>0&&h>0,k);
+ for(const [i,[a,A]] of rects.entries())for(const [b,B] of rects.slice(i+1))
+  assert.ok(A[0]+A[2]<=B[0]||B[0]+B[2]<=A[0]||A[1]+A[3]<=B[1]||B[1]+B[3]<=A[1],a+' overlaps '+b);
+ for(const l of Object.values(LIVERIES)){assert.match(l.code,/^[A-Z]{3}$/);assert.equal(l.helmet.length,2);}
 });
 test('2026 liveries cover the entire roster with unique numbers and valid paint coefficients',()=>{
  const seen=new Set(),numbers=new Set(),swatches=new Set();
