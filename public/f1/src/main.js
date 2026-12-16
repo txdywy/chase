@@ -1,5 +1,6 @@
 import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=1';
-import {makeView} from './view.js?v=1';
+import {makeView} from './view.js?v=3';
+import {makeView as makeLite} from './view-lite.js?v=1';
 import outlines from './outlines.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), skyCanvas=$('world');
@@ -66,9 +67,23 @@ function renderTeam(){
  const tech=document.createElement('span');tech.className='chip';tech.textContent=t.pu+' · 1.6L V6 混动';
  const style=document.createElement('span');style.textContent=$('equal').checked?'同规格性能已开启':'游戏调校：'+t.style;
  p.replaceChildren(l,tech,style);save();
- if(preview&&state==='garage'){preview.team=t;gl?.paint(preview,{preview:true,reduced:true});}
+ if(preview&&state==='garage'){preview.team=t;showcase();}
 }
 $('team').onchange=renderTeam;$('mode').onchange=save;$('assist').onchange=save;$('equal').onchange=renderTeam;
+// Garage turntable: the full renderer slowly orbits the car (about 30 fps, never with reduced motion).
+let showRaf=0,showAt=0;
+function showcase(){
+ if(!gl||!preview)return;
+ gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000});
+ if(gl.animated&&!reduced.matches&&!showRaf)showRaf=requestAnimationFrame(turn);
+}
+function turn(now){
+ showRaf=0;
+ if(state!=='garage'||!preview||document.hidden||reduced.matches)return;
+ if(now-showAt>=32){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000});}
+ showRaf=requestAnimationFrame(turn);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='garage')showcase();});
 function routeText(id){return '/f1/data/'+id+'.csv?v=1';}
 async function selectTrack(i){
  const version=++seq;activeTrack=i;const t=TRACKS[i];save();
@@ -86,7 +101,7 @@ async function selectTrack(i){
   }
   if(version!==seq||state!=='garage')return;
   circuit=ready;gl.setTrack(circuit,t);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;
-  paintMap($('garage-map'),circuit,null);gl.paint(preview,{preview:true,reduced:true});$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
+  paintMap($('garage-map'),circuit,null);showcase();$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
  }catch(e){
   if(version!==seq)return;
   $('loaderror').hidden=false;$('loaderror').firstElementChild.textContent='赛道暂未载入。';
@@ -228,7 +243,7 @@ function end(){
  $('again').focus();say($('result-title').textContent+'，'+stamp(total));
 }
 function garage(){
- stop();setState('garage');renderTeam();if(preview)gl.paint(preview,{preview:true,reduced:true});$('start').focus();
+ stop();setState('garage');renderTeam();if(preview)showcase();$('start').focus();
 }
 // Give tap controls a direct touch release instead of waiting for a synthesized
 // click after a captured steering gesture. Native mouse/keyboard activation stays available.
@@ -253,6 +268,14 @@ tapAction($('resume'),()=>{if(state==='paused')togglePause();});
 $('start').onclick=start;$('again').onclick=start;$('back').onclick=garage;$('garage-back').onclick=garage;
 $('reload').onclick=()=>location.reload();
 skyCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();setState('error');});
-function resize(){if(!gl)return;gl.size();if(state==='garage'&&preview)gl.paint(preview,{preview:true,reduced:true});else if(current&&state!=='error')gl.paint(current,{cockpit,reduced:reduced.matches});}
-try { gl=makeView(skyCanvas,app);if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);selectTrack(pref.track);renderTeam(); } 
+function resize(){if(!gl)return;gl.size();if(state==='garage'&&preview)showcase();else if(current&&state!=='error')gl.paint(current,{cockpit,reduced:reduced.matches});}
+function createView(){
+ if(document.createElement('canvas').getContext('webgl2')){
+  try{const v=makeView(skyCanvas,app);document.documentElement.dataset.renderer='full';return v;}
+  catch(e){console.warn('FORMULA 26: full renderer unavailable, using the light one.',e);}
+ }
+ document.documentElement.dataset.renderer='lite';
+ return makeLite(skyCanvas,app);
+}
+try { gl=createView();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);selectTrack(pref.track);renderTeam(); } 
 catch {setState('error');}
