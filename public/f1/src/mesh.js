@@ -94,7 +94,8 @@ export class Geo{
    for(let j=0;j<sides;j++){const th=2*Math.PI*j/sides,cs=Math.cos(th)*rx*f,sn=Math.sin(th)*ry*f;idx.push(this.add([p[0]+s[0]*cs+n[0]*sn,p[1]+s[1]*cs+n[1]*sn,p[2]+s[2]*cs+n[2]*sn],[0,1,0],c,m,e));}
    ring.push(idx);
   }
-  for(let k=0;k<ring.length-1;k++)for(let j=0;j<sides;j++)this.quad(ring[k][j],ring[k][(j+1)%sides],ring[k+1][(j+1)%sides],ring[k+1][j]);
+  // Wound so the smoothed normals point outwards (decals test the rest-pose normal).
+  for(let k=0;k<ring.length-1;k++)for(let j=0;j<sides;j++)this.quad(ring[k][j],ring[k+1][j],ring[k+1][(j+1)%sides],ring[k][(j+1)%sides]);
   this.smooth(v0,i0);
  }
  // Surface of revolution. profile: [[radius, along-axis offset]], axis 'x' | 'y' | 'z'.
@@ -130,7 +131,9 @@ export class Geo{
    rows.push(idx);
   }
   const P=prof.length;
-  for(let k=0;k<rows.length-1;k++)for(let j=0;j<P;j++)this.quad(rows[k][j],rows[k][(j+1)%P],rows[k+1][(j+1)%P],rows[k+1][j]);
+  // Wound so the smoothed normals point out of the section (the paint masks test the upper / lower face).
+  const fl=x1<x0;
+  for(let k=0;k<rows.length-1;k++)for(let j=0;j<P;j++){const a=rows[k][j],b=rows[k+1][j],c=rows[k+1][(j+1)%P],d=rows[k][(j+1)%P];fl?this.quad(a,d,c,b):this.quad(a,b,c,d);}
   this.smooth(v0,i0);
   for(const [r,dir] of [[rows[0],-1],[rows.at(-1),1]]){
    const off=this.n,src=r.map(q=>this.v.slice(q*STRIDE,q*STRIDE+3)),ee=this.v.slice(r[0]*STRIDE+13,r[0]*STRIDE+17);

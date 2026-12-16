@@ -156,6 +156,12 @@ float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // bare: share of the panel a team leaves as exposed lacquered carbon.
 float stripe(float d,float w){return 1.-smoothstep(w*.6,w,abs(d));}
 float above(float d,float w){return smoothstep(-w,w,d);}
+// Pixel footprint (m) of the current fragment, set once in main(); repeating livery bands use it
+// to filter themselves instead of aliasing into sparkles at a distance.
+float lpx;
+// Box-filtered pulse train: 1 where fract(x) < duty, averaged over a footprint w (in periods).
+float pulseI(float x,float d){return floor(x)*d+min(fract(x),d);}
+float bars(float x,float duty,float w){w=max(w,1e-4);return clamp((pulseI(x+w*.5,duty)-pulseI(x-w*.5,duty))/w,0.,1.);}
 vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  float x=abs(p.x),y=p.y,z=p.z,tip=smoothstep(.42,.92,x);
  bare=0.;
@@ -170,7 +176,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  if(uLivery==0){ // McLaren: papaya nose, top and wings; anthracite flanks, sidepods and airbox.
   if(fw)return fwPlate?uAccent:fwMain?uWing:uFront;
   if(rw)return rwPlate?uAccent:uWing;
-  if(cover)return mix(uAccent,uMain,(1.-smoothstep(.16,.26,z))*above(y-.9,.01));
+  if(cover)return mix(uAccent,uMain,above(y-(.93-.2*z),.008));
   if(halo||mirror)return uMain;
   if(pod)return mix(uAccent,uMain,above(y-(.585-.1*z),.006)*(1.-above(z-.42,.01)));
   return mix(uAccent,uMain,max(above(y-(.47+.06*z),.012),1.-smoothstep(-1.45,-1.15,z)));
@@ -182,7 +188,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   float d=y-(.30+.15*z);
   c=mix(uAccent,uMain,above(d,.012));
   c=mix(c,uTrim,stripe(d-.035,.012));
-  if(pod)c=mix(c,uTrim,step(.575,y)*step(-.25,z)*step(z,.28)*step(.55,fract(z*12.)));
+  if(pod)c=mix(c,uTrim,step(.575,y)*step(-.25,z)*step(z,.28)*bars(z*12.-.55,.45,lpx*12.));
   if(cover)c=mix(uMain,uAccent,smoothstep(.35,.6,z));
   return c;
  }
@@ -244,8 +250,8 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   return uMain;
  }
  if(uLivery==9){ // Cadillac: white left, black right; the black side mists to white in chevrons.
-  float L=1.-smoothstep(-.004,.004,p.x),fade=smoothstep(.25,1.6,z);
-  vec3 right=mix(uAccent,uMain,step(fract(z*10.-abs(y-.45)*7.),fade)*.92);
+  float L=1.-smoothstep(-.004,.004,p.x),fade=smoothstep(.45,1.55,z);
+  vec3 right=mix(uAccent,uMain,bars(z*10.-abs(y-.45)*7.,fade,lpx*14.)*.92);
   if(rw)return rwPlate?mix(uAccent,uMain,L):uWing;
   if(fw)return mix(uAccent,uMain,L);
   return mix(right,uMain,L);
@@ -347,7 +353,7 @@ void main(){
  float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
  if(kind<=1||kind>=8&&kind<=11){
   float team;
-  base=livery(vLocal,rn,kind,team);
+  lpx=px;base=livery(vLocal,rn,kind,team);
   vec4 ink=mark(vLocal,rn,kind,px);
   vec3 ic=pow(ink.rgb/max(ink.a,1e-3),vec3(2.2));
   // Keep marks legible when a team's colour block runs under them (e.g. Cadillac's black side):
@@ -371,7 +377,7 @@ void main(){
   // Exposed lacquered carbon where real cars leave it unpainted (lower flanks, wing undersides).
   if(bare_c>0.){
    float b;float w=twill(px,tow,b);
-   base=mix(base,vec3(.024,.026,.03)*mix(.55,1.25,w),bare_c);
+   base=mix(base,vec3(.024,.026,.03)*mix(.7,1.15,w),bare_c);
    rough=mix(rough,mix(.4,.24,w),bare_c);cc=mix(cc,1.,bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
    weave=w*(1.-b)*bare_c;
   }
@@ -384,7 +390,7 @@ void main(){
   base=vCol*.94;rough=.34;
 #else
   float blur;weave=twill(px,tow,blur);
-  base=vCol*mix(.55,1.25,weave);rough+=mix(.06,-.1,weave);
+  base=vCol*mix(.7,1.15,weave);rough+=mix(.05,-.08,weave);
   weave*=1.-blur;
 #endif
  }
@@ -507,7 +513,7 @@ void main(){
 #endif
  // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
 #ifdef CAR
- if(vPos.y<-.002)col*=exp(vPos.y*3.2);
+ if(uStudio>.5&&vPos.y<-.002)col*=exp(vPos.y*3.2);
 #endif
  vec3 dv=vPos-uCam;float dist=length(dv);
  float f=1.-exp(-pow(dist*uFogDen,1.35));

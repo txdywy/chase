@@ -75,7 +75,7 @@ const SUN_AZ={Monza:.6,Silverstone:2.4,Shanghai:3.9,Spa:5.2};
 // Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
 const STUDIO_BG=[.075,.08,.094];
 // Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
-const SHOTS=[null,{a:.66,R:7.2,h:2.15,y:.36},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2.52,R:7.0,h:2.1,y:.42},{a:1.08,R:4.4,h:7.6,y:.1}];
+const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2.52,R:7.0,h:2.1,y:.42},{a:1.08,R:4.4,h:7.6,y:.1}];
 
 export function makeView(canvas,root){
  const query=new URLSearchParams(location.search).get('q');
@@ -279,9 +279,11 @@ export function makeView(canvas,root){
   let fov,near=.25,up=[0,1,0];
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
-   const S=SHOTS[inspection]||SHOTS[1],ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.R*(small?Math.min(1.9,1.25/asp+.35):1);
-   cam.eye=[q.x+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1),q.z+(q.tz*oz+q.tx*ox)*R];
-   cam.at=[q.x-q.tx*.05,S.y,q.z-q.tz*.05];fov=small?.78:.5;cam.init=false;
+   // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
+   fov=small?.78:.5;
+   const S=SHOTS[inspection]||SHOTS[1],ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.R*clamp(.454/(Math.tan(fov/2)*asp),1,2.6);
+   cam.eye=[q.x+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),q.z+(q.tz*oz+q.tx*ox)*R];
+   cam.at=[q.x-q.tx*.05,S.y,q.z-q.tz*.05];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
