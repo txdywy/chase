@@ -25,11 +25,13 @@ const road=C('#353d48'),line=C('#ecf0ea'),red=C('#e54c55'),white=C('#f1ebde'),bl
 function point(q,l,y){return [q.x-q.tz*l,y,q.z+q.tx*l];}
 function strip(mesh,a,b,a0,a1,b0,b1,y,col){mesh.quad(point(a,a0,y),point(a,a1,y),point(b,b1,y),point(b,b0,y),col);}
 function build(track,meta){
- const mesh=new Mesh(), p=track.p, grass=C(meta.palette[2]), runoff=C(meta.palette[3]);let mnX=Infinity,mnZ=Infinity,mxX=-Infinity,mxZ=-Infinity;
+ const ground=new Mesh(), detail=new Mesh(), sections=[], p=track.p, grass=C(meta.palette[2]), runoff=C(meta.palette[3]);
+ let mesh;let mnX=Infinity,mnZ=Infinity,mxX=-Infinity,mxZ=-Infinity;
  for(const q of p){mnX=Math.min(mnX,q.x);mxX=Math.max(mxX,q.x);mnZ=Math.min(mnZ,q.z);mxZ=Math.max(mxZ,q.z);}
- mesh.quad([mnX-1200,-.19,mnZ-1200],[mxX+1200,-.19,mnZ-1200],[mxX+1200,-.19,mxZ+1200],[mnX-1200,-.19,mxZ+1200],grass);
+ ground.quad([mnX-1200,-.19,mnZ-1200],[mxX+1200,-.19,mnZ-1200],[mxX+1200,-.19,mxZ+1200],[mnX-1200,-.19,mxZ+1200],grass);
  const paint=[road,shade(road,1.025),shade(road,.985)], trees=[C('#294c45'),C('#356356'),C('#42726a')], stump=C('#72564e'), bands=[C('#ef574b'),C('#f0b870'),C('#9dd7e9')];
  for(let i=0;i<p.length;i++){
+  if(i%48===0){mesh=new Mesh();sections.push(mesh);}
   const a=p[i],b=p[(i+1)%p.length];
   strip(mesh,a,b,-a.l,a.r,-b.l,b.r,.018,paint[(i*13)%17<2?1:(i*13)%17>14?2:0]);
   const curve=Math.abs(a.k)>.013;
@@ -67,6 +69,7 @@ function build(track,meta){
    mesh.box(v[0],2.9,v[2],2.8,1.4,.7,bands[Math.floor(i/32)%3]);
   }
  }
+ mesh=detail;
  const a=pose(track,0), b=pose(track,2);
  for(let side=-a.l;side<a.r-1;side+=1){
   strip(mesh,a,b,side,side+1,side,side+1,.052,Math.floor(side)%2?white:black);
@@ -78,7 +81,12 @@ function build(track,meta){
  const ed=Math.max(a.l,a.r)+2;
  mesh.quad(finish(0,-ed,5.7),finish(0,ed,5.7),finish(0,ed,6.7),finish(0,-ed,6.7),black);
  mesh.quad(finish(1,-ed,6.7),finish(1,ed,6.7),finish(0,ed,6.7),finish(0,-ed,6.7),concrete);
- return new Float32Array(mesh.a);
+ const chunks=sections.concat(detail).map(m=>{
+  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
+  for(let i=0;i<m.a.length;i+=6){const x=m.a[i],z=m.a[i+2];x0=Math.min(x0,x);z0=Math.min(z0,z);x1=Math.max(x1,x);z1=Math.max(z1,z);}
+  return {a:new Float32Array(m.a),x:(x0+x1)/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,z1-z0)/2};
+ });
+ return {ground:new Float32Array(ground.a),chunks};
 }
 function wheels(mesh,cx,cz){
  const d=.32,w=.30,tire=C('#17181c'),side=C('#282c34'),hub=C('#aaaeb4');
@@ -132,13 +140,13 @@ export function makeView(canvas,root){
  const A=gl.getAttribLocation(program,'a'),C_=gl.getAttribLocation(program,'c'),VP=gl.getUniformLocation(program,'vp'),WORLD=gl.getUniformLocation(program,'world'),FOG=gl.getUniformLocation(program,'fog');
  const matrix=new Float32Array(16),v=new Float32Array(16),p=new Float32Array(16);
  gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(A);gl.enableVertexAttribArray(C_);gl.clearColor(0,0,0,0);
- const cars=new Map();let trackBuffer,track,meta,quality=2,n=0,sum=0,ratio=1;
+ const cars=new Map();let world,track,quality=2,n=0,sum=0,slow=0,ratio=1;
  const viewPose={},lookPose={},carPose={},shadowShape=new Mesh();
  shadowShape.quad([-1.07,.061,-2.25],[1.07,.061,-2.25],[1.07,.061,2.25],[-1.07,.061,2.25],C('#202733'));
  function buf(a){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return {b,n:a.length/6};}
  const shadow=buf(new Float32Array(shadowShape.a));
  function size(){
-  const r=root.getBoundingClientRect();ratio=Math.min(devicePixelRatio||1,[.85,1.10,1.45][quality]);canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));gl.viewport(0,0,canvas.width,canvas.height);
+  const r=root.getBoundingClientRect();ratio=Math.min(devicePixelRatio||1,1.45)*[.69,.85,1][quality];canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));gl.viewport(0,0,canvas.width,canvas.height);
  }
  function use(b,x=0,z=0,tx=0,tz=-1){
   gl.uniform4f(WORLD,x,z,-tz,tx);gl.bindBuffer(gl.ARRAY_BUFFER,b.b);
@@ -146,7 +154,8 @@ export function makeView(canvas,root){
   gl.drawArrays(gl.TRIANGLES,0,b.n);
  }
  function setTrack(t,m){
-  if(trackBuffer)gl.deleteBuffer(trackBuffer.b);track=t;meta=m;trackBuffer=buf(build(t,m));gl.uniform3fv(FOG,rgb(m.palette[1]));
+  if(world){gl.deleteBuffer(world.ground.b);for(const q of world.chunks)gl.deleteBuffer(q.b);}
+  track=t;const m0=build(t,m);world={ground:buf(m0.ground),chunks:m0.chunks.map(q=>({...buf(q.a),x:q.x,z:q.z,r:q.r}))};gl.uniform3fv(FOG,rgb(m.palette[1]));
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function draw(team,where,steer=0,hasShadow=true){
@@ -156,7 +165,7 @@ export function makeView(canvas,root){
  }
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false}={}){
   if(!track||gl.isContextLost())return;
-  if(frame>0&&frame<120){sum+=frame;n++;if(n>=105){if(sum/n>28&&quality>0){quality--;size();}sum=0;n=0;}}
+  if(frame>0&&frame<120&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90){if(sum/n>26||slow>n*.20){quality--;size();}sum=0;n=0;slow=0;}}
   const small=canvas.width/canvas.height<.90;
   const previewH=preview&&small?Math.round(canvas.height*.49):canvas.height;
   gl.viewport(0,canvas.height-previewH,canvas.width,previewH);
@@ -172,7 +181,9 @@ export function makeView(canvas,root){
   camera(v,cx,up+drift,cz,preview?q.x-q.tz*showcase:ax,preview?.55:cockpit?.87:-2.2,preview?q.z+q.tx*showcase:az);
   const fov=clamp((aspect<1?.96:.74)+(reduced?0:clamp(g.v/100,0,1)*.15),.74,1.19);
   proj(p,fov,aspect);mul(p,v,matrix);gl.uniformMatrix4fv(VP,false,matrix);
-  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);use(trackBuffer);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);use(world.ground);
+  const fx=cx-(preview?q.x-q.tz*showcase:ax),fz=cz-(preview?q.z+q.tx*showcase:az),ir=1/(Math.hypot(fx,fz)||1);
+  for(const b of world.chunks){const dx=b.x-cx,dz=b.z-cz,reach=840+b.r;if(dx*dx+dz*dz<reach*reach&&(dx*fx+dz*fz)*ir<b.r+10)use(b);}
   for(const a of g.players){const gap=mod(a.s-s+track.length*.5,track.length)-track.length*.5;if(gap>-22&&gap<510)draw(a.team,pose(track,a.s,a.x,carPose));}
   if(!cockpit)draw(g.team,q,g.yaw*.56,!preview);
  }
