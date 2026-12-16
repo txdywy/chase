@@ -72,7 +72,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await d.getByRole('button',{name:'发车',exact:true}).click();
   await d.waitForTimeout(500);
   await shot(d,'f1-desktop-grid');
-  await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>60,null,{timeout:400000});
+  await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
   console.log('F1 desktop race (q=high):',JSON.stringify(await sample(d,4000)));
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);

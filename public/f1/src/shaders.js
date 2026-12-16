@@ -177,7 +177,7 @@ void main(){
  else if(kind==18){
   // Spectators: one colour per seat, blended to the crowd's average once a seat is smaller than a pixel.
   vec2 cell=floor(vec2(vExt.x/.55,vExt.w));float h=hash2(cell);
-  float blur=smoothstep(.2,.7,fwidth(vExt.x/.55));
+  float blur=smoothstep(.12,.45,max(fwidth(vExt.x/.55),fwidth(vExt.z)*3.));
   if(vExt.z>.35){
    vec3 pc=h>.12?((.5+.5*cos(6.2832*(h*vec3(1.,.83,.71)+vec3(0.,.33,.67))))*.45+.05)*(step(.42,fract(vExt.x/.55))*.6+.4):vCol;
    base=mix(pc,vec3(.2,.18,.17),blur);

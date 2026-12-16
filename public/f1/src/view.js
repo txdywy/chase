@@ -236,11 +236,11 @@ export function makeView(canvas,root){
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
   let fov,near=.25,up=[0,1,0];
   if(preview){
-   const a=reduced?.8:.8+time*.2,R=small?6.8:6.2;
+   const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
    const ox=Math.sin(a),oz=Math.cos(a);
    cam.eye=[cx+(q.tx*oz+rx*ox)*R,1.45,cz+(q.tz*oz+rz*ox)*R];
-   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-1.25;
+   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-2.1;
    cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
   }else if(cockpit){
    cam.eye=xf(myModel,[0,1.13,.2]);cam.at=xf(myModel,[0,.92,-30]);
