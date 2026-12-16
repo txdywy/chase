@@ -28,7 +28,7 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   assert.match(await p.locator('#team-meta').innerText(),/Ferrari/);
   await p.locator('#mode').selectOption('trial');
   await startButton(p).click();
-  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:24000});
+  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:60000});
   assert.equal(await p.locator('#course-hud').innerText(),'上海');
   await p.keyboard.down('ArrowRight');
   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});

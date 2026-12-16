@@ -132,7 +132,7 @@ export function makeView(canvas,root){
  const drop=m=>{gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);};
  const draw=m=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);};
 
- const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0));
+ const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1));
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
  const noise=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noiseData());
@@ -291,7 +291,7 @@ export function makeView(canvas,root){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(carLo);}
+   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(carFar);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
@@ -307,7 +307,8 @@ export function makeView(canvas,root){
     const L=teamPaint(k.team);
     gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);
     gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform1f(p.u.uPattern,L.pattern);gl.uniform1f(p.u.uRain,k.blink);
-    draw(Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2])<lod||k.player?carHi:carLo);
+    const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
+    draw(k.player?(quality?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
    }
   }
   const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];

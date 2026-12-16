@@ -13,7 +13,7 @@ const W=[1,1,1],black=lin('#121316'),steel=lin('#9aa1aa'),dark=lin('#2b2e33'),ti
 
 export const DIM={wheelbase:3.4,front:-1.72,rear:1.68,radius:.36,length:5.36,width:1.9};
 export function buildCar(detail=1){
- const g=new Geo(),hi=detail>0,seg=hi?22:12,sub=hi?3:2;
+ const g=new Geo(),hi=detail>0,far=detail<0,seg=hi?22:far?8:12,sub=hi?3:far?1:2;
  const {front:zf,rear:zr,radius:R}=DIM;
 
  // Chassis: nose, monocoque, engine cover and crash structure in one smooth loft.
@@ -41,7 +41,7 @@ export function buildCar(detail=1){
   {z:.62,w:.24,top:.93,bot:.66,e:2.8},
   {z:1.1,w:.15,top:.78,bot:.62,e:2.6},
   {z:1.62,w:.08,top:.63,bot:.55,e:2.4},
- ],{seg:hi?16:10,sub,c:W,m:PAINT});
+ ],{seg:hi?16:far?7:10,sub,c:W,m:PAINT});
  // Intake mouth and the cockpit opening.
  g.loft([{z:.012,w:.17,top:.95,bot:.80,e:2.6},{z:.06,w:.17,top:.95,bot:.80,e:2.6}],{seg:12,sub:1,c:black,m:COLOR(.7)});
  g.loft([{z:-.52,w:.36,top:.668,bot:.62,e:2.2},{z:-.3,w:.52,top:.665,bot:.62,e:2.6},{z:.08,w:.56,top:.672,bot:.62,e:2.8},{z:.3,w:.36,top:.69,bot:.62,e:2.2}],{seg:16,sub:2,c:black,m:COLOR(.85)});
@@ -57,7 +57,7 @@ export function buildCar(detail=1){
    {z:.9,x:.48*s,w:.33,top:.49,bot:.13,e:3.2},
    {z:1.4,x:.36*s,w:.22,top:.39,bot:.14,e:3},
    {z:1.78,x:.24*s,w:.11,top:.30,bot:.16,e:2.6},
-  ],{seg:hi?18:10,sub,c:W,m:PAINT});
+  ],{seg:hi?18:far?7:10,sub,c:W,m:PAINT});
   g.loft([{z:-.535,x:.50*s,w:.25,top:.56,bot:.30,e:3.2},{z:-.49,x:.50*s,w:.25,top:.56,bot:.30,e:3.2}],{seg:12,sub:1,c:black,m:COLOR(.8)});
  }
 
@@ -79,7 +79,7 @@ export function buildCar(detail=1){
  g.wing({x0:-.94,x1:.94,z:-2.78,y:.075,chord:.33,aoa:.05,th:.07,yf:x=>.05*tip(x),cf:x=>1-.12*tip(x),steps:hi?12:6,c:W,m:ACCENT});
  const flaps=[[-2.50,.125,.17,.32],[-2.385,.18,.15,.52],[-2.285,.235,.12,.75]];
  for(const s of [-1,1])for(const [k,[z,y,ch,a]] of flaps.entries()){
-  if(!hi&&k===2)continue;
+  if(!hi&&k===2||far&&k===1)continue;
   const x0=s>0?.24+k*.03:-.93,x1=s>0?.93:-.24-k*.03;
   g.wing({x0,x1,z,y,chord:ch,aoa:a,th:.08,yf:x=>.06*tip(x),cf:x=>1+.15*tip(x),zf:x=>-.04*tip(x),steps:hi?8:4,c:W,m:k===1?PAINT:ACCENT});
  }
@@ -110,7 +110,7 @@ export function buildCar(detail=1){
  }
 
  // Driver helmet with a dark visor and headrest pads.
- g.lathe([0,.79,-.02],[[0,-.15],[.085,-.135],[.128,-.07],[.138,.0],[.124,.08],[.07,.135],[0,.15]],{axis:'z',segs:hi?18:10,c:W,m:ACCENT});
+ g.lathe([0,.79,-.02],[[0,-.15],[.085,-.135],[.128,-.07],[.138,.0],[.124,.08],[.07,.135],[0,.15]],{axis:'z',segs:hi?18:far?7:10,c:W,m:ACCENT});
  if(hi)g.lathe([0,.79,-.02],[[.128,-.025],[.1405,.006],[.134,.04]],{axis:'y',segs:10,a0:Math.PI-.95,a1:Math.PI+.95,c:lens,m:GLASS,closed:false});
  for(const s of [-1,1])g.box(.24*s,.70,.14,.12,.09,.34,W,ACCENT);
 
@@ -142,13 +142,15 @@ export function buildCar(detail=1){
 
  // Wheels: pivot stored in the vertex extras (flag 2 = steered front, 1 = rear).
  const tyre=(x,z,w,flag)=>{
-  const e=[x,R,z,flag],s=Math.sign(x),h=w/2,Rr=.235,segs=hi?30:16;
-  g.lathe([x,R,z],[[Rr+.004,-h+.02],[Rr+.03,-h-.004],[R-.07,-h-.013],[R-.02,-h+.002],[R-.002,-h+.03],[R,0],[R-.002,h-.03],[R-.02,h-.002],[R-.07,h+.013],[Rr+.03,h+.004],[Rr+.004,h-.02]],{segs,c:tire,m:RUBBER,e});
+  const e=[x,R,z,flag],s=Math.sign(x),h=w/2,Rr=.235,segs=hi?30:far?10:16;
+  const side=far?[[Rr+.004,-h+.02],[R-.05,-h-.01],[R,-h+.04],[R,h-.04],[R-.05,h+.01],[Rr+.004,h-.02]]
+   :[[Rr+.004,-h+.02],[Rr+.03,-h-.004],[R-.07,-h-.013],[R-.02,-h+.002],[R-.002,-h+.03],[R,0],[R-.002,h-.03],[R-.02,h-.002],[R-.07,h+.013],[Rr+.03,h+.004],[Rr+.004,h-.02]];
+  g.lathe([x,R,z],side,{segs,c:tire,m:RUBBER,e});
   if(hi)for(const side of [-1,1])g.lathe([x,R,z],[[.302,side*(h+.0125)],[.318,side*(h+.0105)]],{segs,c:stripe,m:COLOR(.5),e});
   // Aero wheel cover, a bright rim lip and the inner face.
-  g.lathe([x,R,z],[[Rr+.003,s*(h-.018)],[.215,s*(h-.03)],[.12,s*(h-.045)],[.035,s*(h-.05)],[0,s*(h-.052)]],{segs:hi?24:12,c:lin('#2a2d33'),m:[K.METAL,.38,.7,.4],e});
-  g.lathe([x,R,z],[[Rr+.006,s*(h-.012)],[Rr-.012,s*(h-.028)]],{segs:hi?24:12,c:lin('#c9ced4'),m:METAL,e});
-  g.lathe([x,R,z],[[Rr,-s*(h-.03)],[0,-s*(h-.05)]],{segs:12,c:dark,m:COLOR(.7),e});
+  g.lathe([x,R,z],[[Rr+.003,s*(h-.018)],[.215,s*(h-.03)],[.12,s*(h-.045)],[.035,s*(h-.05)],[0,s*(h-.052)]],{segs:hi?24:far?8:12,c:lin('#2a2d33'),m:[K.METAL,.38,.7,.4],e});
+  g.lathe([x,R,z],[[Rr+.006,s*(h-.012)],[Rr-.012,s*(h-.028)]],{segs:hi?24:far?8:12,c:lin('#c9ced4'),m:METAL,e});
+  g.lathe([x,R,z],[[Rr,-s*(h-.03)],[0,-s*(h-.05)]],{segs:far?8:12,c:dark,m:COLOR(.7),e});
   // Spoke windows that show the wheel turning, and the wheel nut.
   if(hi)for(let k=0;k<5;k++){
    const a=k*2*Math.PI/5,y=R+Math.cos(a)*.15,zz=z+Math.sin(a)*.15,o=x+s*(h-.033);
