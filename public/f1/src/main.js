@@ -164,7 +164,7 @@ $('camera').onclick=changeCamera;
 function setState(s){
  state=s;app.dataset.view=s;if(s!=='race')app.classList.remove('deploying');$('race-ui').hidden=s==='garage'||s==='error'||s==='result';
  $('garage').hidden=s!=='garage';$('preview').hidden=s!=='garage';
- $('pause').hidden=s!=='race'&&s!=='paused';$('camera').hidden=s!=='race';
+ $('pause').hidden=s!=='race'&&s!=='paused';$('pause').disabled=s==='paused';$('camera').hidden=s!=='race';
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';
 }
@@ -209,7 +209,7 @@ function loop(now){
 }
 function togglePause(){
  if(state==='race'){
-  stop();setState('paused');$('pause').textContent='继续';$('resume').focus();say('比赛已暂停');
+  stop();setState('paused');$('pause').textContent='已暂停';$('resume').focus();say('比赛已暂停');
  }else if(state==='paused'&&!document.hidden){
   unlock();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();raf=requestAnimationFrame(loop);say('比赛继续');
  }
@@ -228,7 +228,27 @@ function end(){
 function garage(){
  stop();setState('garage');renderTeam();if(preview)gl.paint(preview,{preview:true,reduced:true});$('start').focus();
 }
-$('pause').onclick=togglePause;$('resume').onclick=togglePause;$('start').onclick=start;$('again').onclick=start;$('back').onclick=garage;$('garage-back').onclick=garage;
+// Give tap controls a direct touch release instead of waiting for a synthesized
+// click after a captured steering gesture. Native mouse/keyboard activation stays available.
+function tapAction(button,activate){
+ let id=null,at=-Infinity;
+ button.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||button.disabled)return;
+  id=e.pointerId;e.preventDefault();
+ });
+ button.addEventListener('pointerup',e=>{
+  if(id!==e.pointerId||e.pointerType!=='touch')return;
+  id=null;at=performance.now();e.preventDefault();activate();
+ });
+ for(const type of ['pointercancel','pointerleave'])button.addEventListener(type,e=>{if(id===e.pointerId)id=null;});
+ button.addEventListener('click',e=>{
+  if((e.pointerType==='touch'||e.detail>0)&&performance.now()-at<900)return;
+  activate();
+ });
+}
+tapAction($('pause'),()=>{if(state==='race')togglePause();});
+tapAction($('resume'),()=>{if(state==='paused')togglePause();});
+$('start').onclick=start;$('again').onclick=start;$('back').onclick=garage;$('garage-back').onclick=garage;
 $('reload').onclick=()=>location.reload();
 skyCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();setState('error');});
 function resize(){if(!gl)return;gl.size();if(state==='garage'&&preview)gl.paint(preview,{preview:true,reduced:true});else if(current&&state!=='error')gl.paint(current,{cockpit,reduced:reduced.matches});}

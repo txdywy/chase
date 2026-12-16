@@ -54,8 +54,14 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
   assert.ok(Math.abs(await tilt(m)-50)<10);
-  await m.getByRole('button',{name:'暂停',exact:true}).tap();
-  await m.getByRole('button',{name:'继续比赛'}).tap();
+  const tapCDP=async (control)=>{const r=await control.boundingBox();assert.ok(r);
+    await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+    await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  };
+  await tapCDP(m.getByRole('button',{name:'暂停',exact:true}));
+  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  await tapCDP(m.getByRole('button',{name:'继续比赛'}));
+  await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });
