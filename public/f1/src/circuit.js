@@ -36,7 +36,7 @@ const SITE={
  Shanghai:{trees:{step:10,gap:[16,80],mix:[.72,.08,.2],h:[7,13],green:['#465f3d','#526b45','#3f5839']},cards:[],
   stands:[[690,960],[1540,1700],[4730,4910],[5110,5260]],sausage:[],bridges:[4300],bill:130,
   barrier:'tecpro',paint:0,crowd:2,pit:'shanghai',armco:[],seat:'#3d5d8c',skyline:1,grass:'#53603f'},
- Spa:{trees:{step:3,gap:[4,24],mix:[.18,.82,0],h:[17,28],green:['#27412d','#2f4a33','#25392a','#3a5636']},cards:[[22,17,26],[46,24,33]],
+ Spa:{trees:{step:3,gap:[4,24],mix:[.18,.82,0],h:[17,28],green:['#27412d','#2f4a33','#25392a','#3a5636']},cards:[[22,15,24],[46,20,29]],
   stands:[[320,480],[990,1210],[6690,6880]],sausage:[],bridges:[1840,5900],bill:150,
   barrier:'tyre',paint:0,crowd:3,pit:'classic',armco:[[2600,3400],[4400,5300]],seat:'#5a6470',grass:'#415636'},
 };
@@ -485,7 +485,7 @@ export function buildCircuit(track,meta){
   function tree(geo,x,z,r,r2,dist){
    const T=site.trees,[fb,fc]=T.mix,kind=r2<fb?0:r2<fb+fc?1:2,h=T.h[0]+(T.h[1]-T.h[0])*r;
    const tint=green[Math.floor(hash(Math.round(x),Math.round(z))*green.length)].map(c=>c*(.82+r2*.36));
-   const far=dist>40,rot=r*6.28;
+   const far=dist>(kind===1?28:40),rot=r*6.28;
    if(kind===1)put(geo,far?tpl.coniferFar:tpl.conifer,x,0,z,h*(.85+r2*.3),h,rot,tint);
    else if(kind===2)put(geo,tpl.poplar,x,0,z,h*1.1,h*1.15,rot,tint);
    else put(geo,far?tpl.farTree:r2>.45?tpl.broad:tpl.broad2,x,0,z,h*(.85+r*.3),h,rot,tint);
@@ -494,14 +494,14 @@ export function buildCircuit(track,meta){
   // overlapping round crowns. Split wherever it would come near another stretch of road.
   function forest(geo,off,h0,h1){
    for(let s=0;s<2;s++){
-    const sg=s?1:-1,base=green[green.length-1].map(c=>c*.62),spire=site.trees.mix[1]>.5;let prev=null,cl=null;
+    const sg=s?1:-1,base=green[green.length-1].map(c=>c*.72),spire=site.trees.mix[1]>.5;let prev=null,cl=null;
     for(let i=a;i<=b;i++){
      const w=wrap(i),ok=!(start(w)&&(s?hasStand:hasPit));
      for(const u of i===b?[0]:spire?[0,.25,.5,.75]:[0,1/3,2/3]){
       // crowns about 6.5 m apart, each a rounded cap; the strip dips between them
       // broadleaf edges: rounded caps 6.5 m apart; conifer edges: spires about 4 m apart
-      const cw=spire?4.2:6.5,ss=(i+u)*d,crown=Math.floor(ss/cw),cu=ss/cw-crown,hc=k=>h0+(h1-h0)*hash(k,s*13+off);
-      const top=spire?Math.max(hc(crown)-Math.abs(cu-.5)*11,hc(crown+1)-6.5+cu*2,hc(crown-1)-4.5-cu*2)
+      const cw=spire?3.6:6.5,ss=(i+u)*d,crown=Math.floor(ss/cw),cu=ss/cw-crown,hc=k=>h0+(h1-h0)*hash(k,s*13+off);
+      const top=spire?Math.max(hc(crown)-Math.abs(cu-.5)*7.5,hc(crown+1)-5+cu*2,hc(crown-1)-3.5-cu*2)
        :Math.max(hc(crown)-3.5+Math.sqrt(Math.max(0,.25-(cu-.5)**2))*7,hc(crown+1)-6+cu*2,hc(crown-1)-4-cu*2);
       const f=frame(ss),W=(wallAt(ss,s)||edgeAt(ss,s)+6)+off+(hash(crown,s+off)-.5)*4,v=P(f,sg*W,0);
       // clearance is a distance, so the last query bounds it nearby (saves most lookups)
@@ -520,9 +520,9 @@ export function buildCircuit(track,meta){
    for(let i=a;i<b;i++){
     if(i%23!==5)continue;
     for(let s=0;s<2;s++){
-     const q=at(i),sg=s?1:-1,W=wall[s][i]||12,off=W+60+hash(i,s)*70,v=pt(q,sg*off,0);
-     if(clearance(v[0],v[2])<30||!free(v[0],v[2]))continue;
-     const h=16+hash(i,s+1)*34,sx=12+hash(i,s+2)*16,sz=12+hash(i,s+4)*16;
+     const q=at(i),sg=s?1:-1,W=wall[s][i]||12,off=W+150+hash(i,s)*220,v=pt(q,sg*off,0);
+     if(clearance(v[0],v[2])<60||!free(v[0],v[2]))continue;
+     const h=24+hash(i,s+1)*hash(i,s+5)*80,sx=14+hash(i,s+2)*22,sz=14+hash(i,s+4)*22;
      geo.box(v[0],h/2,v[2],sx,h,sz,C.glass,GLASS);geo.box(v[0],h+.4,v[2],sx+.6,.8,sz+.6,C.pit,PLAIN);
     }
    }
