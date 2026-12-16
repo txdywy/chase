@@ -15,3 +15,6 @@
 
 /x/*
   Cache-Control: no-cache
+
+/f1/*
+  Cache-Control: no-cache

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
+<title>CHASE / FORMULA 26 · 方程式赛车</title>
+<link rel="stylesheet" href="/f1/paddock.css?v=1">
+<script type="module" src="/f1/src/main.js?v=1"></script>
+</head>
+<body>
+<main id="app" data-view="garage">
+<canvas id="world" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+<header class="top">
+ <a href="/" class="top-btn" aria-label="返回 Chase 首页">← <span>CHASE</span></a>
+ <div class="wordmark">FORMULA<span>26</span></div>
+ <div class="cluster"><button id="audio" class="top-btn" aria-pressed="false">声音关</button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
+</header>
+<section id="garage" class="garage" aria-labelledby="title">
+ <div class="kicker"><span></span> CHASE MOTORSPORT / 2026</div>
+ <h1 id="title">在弯心，<br>赢下这<span>一圈</span>。</h1>
+ <p class="intro-copy">真实赛道线形，2026 赛季车阵。单指开跑，也可以自己重刹和部署电能。</p>
+ <fieldset><legend><b>01</b> 赛道</legend>
+ <div id="tracks" class="track-grid" aria-label="赛道"></div></fieldset>
+ <fieldset><legend><b>02</b> 赛车</legend>
+ <label for="team" class="sr">选择车队</label><select id="team" aria-describedby="team-meta"></select>
+ <div class="team-meta" id="team-meta"></div>
+ </fieldset>
+ <fieldset><legend><b>03</b> 发车设置</legend>
+ <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">正赛 · 两圈 / 八车</option><option value="trial">计时赛 · 单圈冲刺</option></select>
+ <label class="check"><input type="checkbox" id="assist" checked> 弯前制动辅助</label>
+ <label class="check"><input type="checkbox" id="equal"> 同规格性能</label></div>
+ </fieldset>
+ <button id="start" class="primary" disabled>正在载入赛道 <span aria-hidden="true">↗</span></button>
+ <p id="loaderror" class="warning" hidden><span></span> <button id="retry">重试</button></p>
+ <footer>非官方作品 · <a href="/f1/sources.html">资料、授权与模拟边界</a></footer>
+</section>
+<aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>
+<section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
+ <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span></div>
+ <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small></div>
+ <div class="dash"><div class="speed"><strong id="speed">0</strong><small> KM/H</small><span id="gear">N</span></div><div class="meter"><i id="energy"></i></div><small id="assist-note">ERS</small><div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div></div>
+ <div class="controls">
+  <button id="brake" class="pedal" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
+  <div class="steer" aria-label="方向按钮"><button id="left" aria-label="按住左转">‹</button><button id="right" aria-label="按住右转">›</button></div>
+  <button id="boost" class="pedal boost" aria-label="按住释放能量"><b>BOOST</b><small>SHIFT</small></button>
+ </div>
+ <div id="hint" class="hint" aria-hidden="true">左右拖动转向 · 松手回正</div>
+ <div id="signal" class="signal" aria-hidden="true"></div>
+</section>
+<section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2><button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="back" class="secondary">返回车库</button></section>
+<section id="result" class="dialog result" hidden aria-labelledby="result-title">
+ <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
+ <div id="result-summary" class="summary"></div><div id="lap-times" class="lap-times"></div>
+ <button id="again" class="primary">再跑一次 <span>↗</span></button><button id="garage-back" class="secondary">返回车库</button>
+</section>
+<div id="fatal" class="dialog" hidden><h2>3D 画面暂不可用</h2><p>请用支持 WebGL 的浏览器，或尝试重新载入。</p><button id="reload" class="primary">重新载入</button><a href="/" class="secondary">返回 Chase</a></div>
+<p id="status" class="sr" role="status" aria-live="polite"></p>
+<noscript><p class="dialog">需要启用 JavaScript 才能开车。</p></noscript>
+</main>
+</body></html>

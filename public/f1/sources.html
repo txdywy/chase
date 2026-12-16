@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料与授权 · FORMULA 26</title><link rel="stylesheet" href="/f1/credits.css?v=1"></head><body><main>
+<a href="/f1/">← 回到车库</a>
+<h1>资料与模拟边界</h1>
+<p>这是 CHASE 的独立、非官方网页赛车游戏，不隶属 FIA、Formula 1 或任何车队。车名及动力单元用于指示真实参赛车型。车身为原创低多边形建模，配色参考实际涂装，没有复制车队标志、赞助商素材或参考游戏的美术、代码与音频。</p>
+<h2>赛道是真实路线，非激光扫描</h2>
+<p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔，首版赛道路面按二维平面建模，包括斯帕的 Eau Rouge / Raidillon。并非官方工程模型。</p>
+<ul>
+<li><a href="/f1/data/Monza.csv">蒙扎原始坐标</a> · 模型 5,790.2 m / <a href="https://www.formula1.com/en/racing/2026/italy">官方 5,793 m</a></li>
+<li><a href="/f1/data/Silverstone.csv">银石原始坐标</a> · 模型 5,886.8 m / <a href="https://www.formula1.com/en/racing/2026/great-britain">官方 5,891 m</a></li>
+<li><a href="/f1/data/Shanghai.csv">上海原始坐标</a> · 模型 5,445.2 m / <a href="https://www.formula1.com/en/racing/2026/china">官方 5,451 m</a></li>
+<li><a href="/f1/data/Spa.csv">斯帕原始坐标</a> · 模型 7,000.1 m / <a href="https://www.formula1.com/en/racing/2026/belgium">官方 7,004 m</a></li>
+</ul>
+<p><a href="https://github.com/TUMFTM/racetrack-database/tree/e59595d1f3573b30d1ded6a08984935b957688e0">可复现的上游版本</a> · <a href="/f1/data/TUM-LICENSE.txt">上游 LGPL-3.0 声明</a> · <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL-3.0 正文</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>。原始 CSV 和衍生简图与游戏代码分开存放。</p>
+<h2>性能依据：公开规则与游戏调校分开</h2>
+<ul>
+<li><a href="https://www.formula1.com/en/teams">Formula 1 车队及赛车名录</a>、<a href="https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-necessitate-to-know-about-f1s-new-power-units.14jfv7a36905uDJDdNyfQd">2026 动力单元分配</a>及<a href="https://www.formula1.com/en/latest/article/poll-vote-for-your-favourite-2026-f1-livery.3djb06tTuPzpKd1Jo4DG5w">真实涂装参考</a>。</li>
+<li><a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf">FIA 2026 技术规则</a>：1.6 L 涡轮增压 V6 混动、3,400 mm 最大轴距，ERS-K 电功率上限 350 kW。<a href="https://api.fia.com/events/fia-formula-one-world-championship/season-2026/italian-grand-prix/qualifying-classification">蒙扎排位测速点</a>用于校准游戏直道速度量级，不等于赛车固定极速。</li>
+<li><a href="https://www.mercedesamgf1.com/f1-w17-2026-technical-specifications">Mercedes W17 技术规格</a>、<a href="https://www.mclaren.com/racing/formula-1/2026/what-is-the-technical-specification-of-our-2026-formula-1/">McLaren MCL40 技术规格</a>、<a href="https://www.redbullracing.com/int-en/cars/rb22">Red Bull RB22 公开规格</a>。制造商没有公开完整的马力及空气动力曲线、轮胎特性和能量管理数据。游戏中 11 台车的动力、抓地与回收差异是小幅调校，不是实测车队排名；可打开同规格性能。</li>
+<li>自动油门、弯前制动提示、出界惩罚、能量回收和 BOOST 是简化规则。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。没有模拟轮胎温度、湿地、燃油、全套规则或官方遥测。</li>
+</ul>
+<h2>设计参考</h2><p><a href="https://keifurukawafunnych.com/games/bakusou-hamster/">ふるかわけい《走り屋ハム》</a>：首触即进入操作、低机位与近景速度参照、模拟与画面帧率分开。此版本独立实现连续方向输入、路肩、固定步长模拟以及画质自适应。</p>
+</main></body></html>
