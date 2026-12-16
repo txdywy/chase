@@ -67,30 +67,43 @@ export function layout(track){
   bound[s][i]=Math.max(e+.8,b-.95);
  }
 
- // Minimum-curvature racing line: relax the offsets so that each point moves toward the
- // fourth-order smoothing of its neighbours, staying a car's width inside the white lines.
- const line=new Float32Array(n),lo=new Float32Array(n),hi=new Float32Array(n);
- for(let i=0;i<n;i++){const m=1.25;lo[i]=-p[i].l+m;hi[i]=p[i].r-m;if(lo[i]>hi[i])lo[i]=hi[i]=(lo[i]+hi[i])/2;}
+ // Minimum-curvature racing line, after Remi Coulom's K1999: every point slides sideways
+ // until its curvature equals the distance-weighted mean of its neighbours' curvature, coarse
+ // to fine. Curvature comes from the real geometry (circle through three points), so the
+ // bunched-up samples on the inside of a hairpin no longer pull the line into a kink.
+ // The car's centre stays MARGIN inside the white line (outer tyres on the line or kerb).
+ const MARGIN=1.201,line=new Float32Array(n),lo=new Float32Array(n),hi=new Float32Array(n);
+ for(let i=0;i<n;i++){lo[i]=-p[i].l+MARGIN;hi[i]=p[i].r-MARGIN;if(lo[i]>hi[i])lo[i]=hi[i]=(lo[i]+hi[i])/2;}
  const X=new Float64Array(n),Z=new Float64Array(n);
  const place=i=>{const q=p[i];X[i]=q.x-q.tz*line[i];Z[i]=q.z+q.tx*line[i];};
  for(let i=0;i<n;i++)place(i);
- // Coarse to fine: neighbours k samples away first (long, smooth arcs), then the full
- // fourth-order stencil. Updated in place, so each sweep sees its own results.
- for(const [k,sweeps] of [[8,120],[4,160],[2,240],[1,1600]])for(let it=0;it<sweeps;it++){
-  for(let i=0;i<n;i++){
-   const a=wrap(i-2*k),b=wrap(i-k),c=wrap(i+k),e=wrap(i+2*k),q=p[i];
-   const tx=(-X[a]+4*X[b]+4*X[c]-X[e])/6,tz=(-Z[a]+4*Z[b]+4*Z[c]-Z[e])/6;
-   const want=(tx-q.x)*-q.tz+(tz-q.z)*q.tx;
-   line[i]=Math.min(hi[i],Math.max(lo[i],line[i]+(want-line[i])*.5));place(i);
+ // Signed curvature of the circle through points a, b, c (+ turning right, as track.k).
+ const menger=(a,b,c)=>{
+  const x1=X[b]-X[a],z1=Z[b]-Z[a],x2=X[c]-X[b],z2=Z[c]-Z[b],x3=X[c]-X[a],z3=Z[c]-Z[a];
+  const d=Math.sqrt((x1*x1+z1*z1)*(x2*x2+z2*z2)*(x3*x3+z3*z3));
+  return d>1e-9?2*(x1*z2-z1*x2)/d:0;
+ };
+ for(const [k,sweeps] of [[16,120],[8,160],[4,200],[2,260],[1,420]]){
+  const m=Math.floor(n/k);
+  for(let it=0;it<sweeps;it++)for(let a=0;a<m;a++){
+   const i=a*k,b=wrap(i-k),c=wrap(i+k),kb=menger(wrap(i-2*k),b,i),kc=menger(i,c,wrap(i+2*k));
+   const lb=Math.hypot(X[i]-X[b],Z[i]-Z[b]),lc=Math.hypot(X[c]-X[i],Z[c]-Z[i]);
+   const want=(kb*lc+kc*lb)/(lb+lc||1),old=line[i],k0=menger(b,i,c);
+   line[i]=old+.01;place(i);const dk=(menger(b,i,c)-k0)/.01;
+   const nw=Math.abs(dk)>1e-7?old+(want-k0)/dk:old;
+   line[i]=Math.min(hi[i],Math.max(lo[i],old+Math.max(-1,Math.min(1,nw-old))*.9));place(i);
+  }
+  // Fill the samples between the ones this level moved, ready for the next finer level.
+  if(k>1)for(let a=0;a<m;a++){
+   const i=a*k,e=a+1<m?i+k:n;
+   for(let j=i+1;j<e;j++){const u=(j-i)/(e-i);line[j]=Math.min(hi[j],Math.max(lo[j],line[i]*(1-u)+line[wrap(e)]*u));place(j);}
   }
  }
- const lineK=new Float32Array(n);
- for(let i=0;i<n;i++){
-  const a=wrap(i-3),b=wrap(i+3),c=i;
-  const ax=X[c]-X[a],az=Z[c]-Z[a],bx=X[b]-X[c],bz=Z[b]-Z[c];
-  const la=Math.hypot(ax,az)||1,lb=Math.hypot(bx,bz)||1;
-  lineK[i]=Math.atan2(ax*bz-az*bx,ax*bx+az*bz)/((la+lb)/2);
- }
+ // Curvature of the racing line from the circle through samples two apart, lightly smoothed
+ // (1-2-3-2-1) so a single tight sample at a hairpin apex does not set the corner speed.
+ const raw=new Float32Array(n),lineK=new Float32Array(n);
+ for(let i=0;i<n;i++)raw[i]=menger(wrap(i-2),i,wrap(i+2));
+ for(let i=0;i<n;i++)lineK[i]=(raw[wrap(i-2)]+2*raw[wrap(i-1)]+3*raw[i]+2*raw[wrap(i+1)]+raw[wrap(i+2)])/9;
 
  return track.layout={curv,heavy,outside,wall,bound,pit,hasPit,hasStand,start,clearance,line,lineK};
 }

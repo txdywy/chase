@@ -120,11 +120,11 @@ async function selectTrack(i){
   let ready=loaded.get(i);
   if(!ready){
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8000);
-   try{const r=await fetch(routeText(t.id),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);ready=modelTrack(readCSV(await r.text()));loaded.set(i,ready);}
+   try{const r=await fetch(routeText(t.id),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);ready=modelTrack(readCSV(await r.text()),t);loaded.set(i,ready);}
    finally{clearTimeout(timer);}
   }
   if(version!==seq||state!=='garage')return;
-  circuit=ready;gl.setTrack(circuit,t);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;
+  circuit=ready;gl.setTrack(circuit,t);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;preview.x=0;preview.yaw=0;
   $('inspect-livery').disabled=document.documentElement.dataset.renderer!=='full'||typeof lookDialog.showModal!=='function';
   paintMap($('garage-map'),circuit,null);showcase();$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
  }catch(e){
@@ -213,13 +213,13 @@ function setState(s){
 function hud(force=false){
  const g=current;if(!g)return;app.classList.toggle('deploying',g.deploy&&!reduced.matches);
  if(!force&&Math.floor(g.t*12)===lastHUD&&g.count===0)return;lastHUD=Math.floor(g.t*12);
- const km=Math.round(g.v*3.6);$('speed').textContent=km;$('gear').textContent=km<4?'N':String(1+Math.min(7,Math.floor(km/43)));
+ const km=Math.round(g.v*3.6);$('speed').textContent=km;$('gear').textContent=km<4?'N':String(g.gear);
  $('energy').style.transform='scaleX('+g.ers.toFixed(3)+')';
  $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
  $('assist-note').textContent=g.deploy?'ERS 释放中':input.boost?'ERS · 出弯再用':'ERS · '+Math.round(g.ers*100)+'%';
  $('course-hud').textContent=TRACKS[activeTrack].name.toUpperCase();
  $('place').textContent=g.mode==='race'?'P'+g.place+' / 8':'TIME TRIAL';
- $('lap').textContent='第 '+Math.min(g.laps,1+Math.floor(g.s/g.track.length))+' / '+g.laps+' 圈';
+ $('lap').textContent='第 '+clamp(1+Math.floor(g.s/g.track.length),1,g.laps)+' / '+g.laps+' 圈';
  $('time').textContent=stamp(g.t);
  $('track-state').textContent=g.off?'越界 · 减速':g.deploy?'BOOST':g.aero?'直线低阻':'赛道内';
  $('hint').textContent=g.t<6?'左右拖动转向 · 松手回正':'';
@@ -230,21 +230,22 @@ const modGear=km=>(km%43)/43;
 function stop(){
  if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;clearInput();sound(0,false);
 }
-let lastCount=-1;
+let lastCount=null;
 function start(){
  if(!circuit||(state!=='garage'&&state!=='result'))return;
  unlock();stop();save();
- current=makeRace(circuit,team(),{mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked});
- lastCount=-1;lastHUD=-1;setState('race');$('pause').textContent='暂停';
- document.activeElement?.blur();$('signal').textContent='3';say('赛车就绪，左右拖动控制方向。');hud(true);gl.paint(current,{cockpit,reduced:reduced.matches});raf=requestAnimationFrame(loop);
+ current=makeRace(circuit,team(),{mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,seed:Math.random()*2**31|0});
+ lastCount=null;lastHUD=-1;setState('race');$('pause').textContent='暂停';
+ document.activeElement?.blur();$('signal').textContent=current.mode==='race'?'○○○○○':'3';say('赛车就绪，左右拖动控制方向。');hud(true);gl.paint(current,{cockpit,reduced:reduced.matches});raf=requestAnimationFrame(loop);
 }
 function loop(now){
  if(state!=='race')return;
  const frame=last===null?0:now-last;last=now;const elapsed=Math.min(.055,frame/1000);acc+=elapsed;
  while(acc>=DT&&!current.done){step(current,input);acc-=DT;}
- const count=Math.max(0,Math.min(3,Math.ceil(current.count-.45)));
- if(lastCount!==count){lastCount=count;if(count>0)blip(480,.13);else blip(880,.24);}
- $('signal').textContent=count>0?String(count):current.t<.65?'GO':'';
+ // Race: five red lights, one a second, then lights out after a random hold. Trial: 3-2-1.
+ const cd=current.count>0,race=current.mode==='race',n=cd?(race?current.lights:Math.min(3,Math.ceil(current.count-.45))):'go';
+ if(lastCount!==n){if(n==='go'){if(lastCount!==null)blip(880,.24);}else if(n>0)blip(480,.13);lastCount=n;}
+ $('signal').textContent=cd?(race?'●'.repeat(n)+'○'.repeat(5-n):n>0?String(n):''):current.t<.65&&current.started?'GO':'';
  hud();gl.paint(current,{cockpit,reduced:reduced.matches,frame});
  if(current.done){end();return;}
  raf=requestAnimationFrame(loop);

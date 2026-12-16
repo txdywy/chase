@@ -225,7 +225,7 @@ export function makeView(canvas,root){
   const s=carInfo(o);
   if(dt>0){
    const a=(o.v-s.v)/dt;s.acc+=(a-s.acc)*Math.min(1,dt*6);s.v=o.v;
-   const lat=clamp(o.v*o.v*(q.k||0)*.00032,-.022,.022);
+   const lat=clamp((o.alat??o.v*o.v*(q.k||0))*.00032,-.022,.022);
    s.pitch+=(clamp(s.acc*.00055,-.017,.009)-s.pitch)*Math.min(1,dt*7);
    s.roll+=(lat-s.roll)*Math.min(1,dt*5);
    const harvest=(o.ers!==undefined?o.ers>s.ers+1e-5:s.acc<-4)&&o.v>12;s.ers=o.ers??0;
@@ -247,7 +247,8 @@ export function makeView(canvas,root){
   const W=canvas.width,H=canvas.height,small=W/H<.9,ph=preview&&small&&!inspection?Math.round(H*.5):H,asp=W/ph;
 
   // ---- player car and camera ----
-  const q=pose(track,g.s,g.x,qa),yaw=g.yaw*.56,c=Math.cos(yaw),s=Math.sin(yaw);
+  // Heading = track tangent turned by the physical yaw (plus any body slip).
+  const q=pose(track,g.s,g.x,qa),yaw=g.yaw+(g.slip||0),c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
   let fov,near=.25,up=[0,1,0];
@@ -295,9 +296,10 @@ export function makeView(canvas,root){
    if(gap<-30||gap>(quality?520:240))continue;
    const r=pose(track,a.s,a.x,qc);
    if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
-   const info=placeCar(a,r,r.tx,r.tz,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:0,blink:info.blink,x:r.x,z:r.z,hx:r.tx,hz:r.tz});
-   if(slot<8){carsU.set([r.x,r.z,r.tx,r.tz],slot*4);slot++;}
+   const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
+   const info=placeCar(a,r,ax,az,dt,false,reduced);
+   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:-clamp(a.steer||0,-1,1)*.32,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
+   if(slot<8){carsU.set([r.x,r.z,ax,az],slot*4);slot++;}
   }
 
   // ---- sun shadow map around the player ----
@@ -336,7 +338,7 @@ export function makeView(canvas,root){
     draw(k.player?(quality||studio?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
    }
   }
-  const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
+  const lights=g.lights??0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);
   {
