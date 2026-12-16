@@ -137,7 +137,7 @@ export function buildCircuit(track,meta){
    const w=wrap(i),q=at(i);
    if(stand(i)&&w%6===0&&wall[1][w]){for(const k of [0,11.2]){const v=pt(q,wall[1][w]+2+k,0);g.box(v[0],k?10.3:4.8,v[2],.35,k?2:9.6,.35,C.roof,PLAIN);}}
    // Trees: a few kinds per circuit, never closer than 9 m to any stretch of road.
-   const every=id==='Spa'?3:id==='Monza'?5:id==='Silverstone'?9:11;
+   const every=id==='Spa'?4:id==='Monza'?5:id==='Silverstone'?9:11;
    if(w%every===0)for(let s=0;s<2;s++){
     const sg=s?1:-1,W=wall[s][w]||(s?q.r:q.l)+6;
     if(start(i)&&(s===1?hasStand:hasPit))continue;
@@ -204,9 +204,9 @@ function tree(g,x,z,r,r2,id){
  g.box(x,h*.2,z,.32+r*.15,h*.4,.32+r*.15,C.trunk,PLAIN);
  if(conifer){
   for(let k=0;k<3;k++){const y0=h*(.22+k*.22),rb=(1-k*.24)*(2.4+r*1.2);
-   g.lathe([x,y0,z],[[rb,0],[rb*.55,h*.2],[0,h*.36]],{axis:'y',segs:7,c:leaf,m:LEAF});}
+   g.lathe([x,y0,z],[[rb,0],[0,h*.36]],{axis:'y',segs:6,c:leaf,m:LEAF});}
  }else{
   const blobs=[[0,h*.68,0,h*.34],[(r-.5)*2.2,h*.55,(r2-.5)*2.2,h*.27]];
-  for(const [dx,y,dz,rr] of blobs)g.lathe([x+dx,y,z+dz],[[0,-rr*.85],[rr*.72,-rr*.55],[rr,0],[rr*.78,rr*.52],[0,rr*.9]],{axis:'y',segs:7,c:leaf,m:LEAF});
+  for(const [dx,y,dz,rr] of blobs)g.lathe([x+dx,y,z+dz],[[0,-rr*.85],[rr*.9,-rr*.3],[rr*.82,rr*.4],[0,rr*.9]],{axis:'y',segs:6,c:leaf,m:LEAF});
  }
 }

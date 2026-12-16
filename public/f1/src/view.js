@@ -115,10 +115,11 @@ export function makeView(canvas,root){
  programs();
  // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
  // with their own shader, so the discard it needs never slows down the solid surfaces.
+ // Foliage sits between them, so the low tier can leave distant trees out.
  function splitCutout(v,i){
-  const solid=[],cut=[];
-  for(let t=0;t<i.length;t+=3)(v[i[t]*17+9]===16?cut:solid).push(i[t],i[t+1],i[t+2]);
-  return {i:Uint32Array.from(solid.concat(cut)),solid:solid.length};
+  const solid=[],leaf=[],cut=[];
+  for(let t=0;t<i.length;t+=3){const k=v[i[t]*17+9];(k===16?cut:k===17?leaf:solid).push(i[t],i[t+1],i[t+2]);}
+  return {i:Uint32Array.from(solid.concat(leaf,cut)),solid:solid.length,leaf:solid.length+leaf.length};
  }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
@@ -179,7 +180,7 @@ export function makeView(canvas,root){
  function setTrack(t,m){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
+  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
   const az=SUN_AZ[m.id]??1,el=.74;
   const sky0=lin(m.palette[0]),hor=lin(m.palette[1]),deep=lin('#3b74bd');
   env={
@@ -270,7 +271,7 @@ export function makeView(canvas,root){
   let slot=1;
   for(const a of g.players){
    const gap=((a.s-g.s)%track.length+track.length*1.5)%track.length-track.length*.5;
-   if(gap<-30||gap>520)continue;
+   if(gap<-30||gap>(quality?520:240))continue;
    const r=pose(track,a.s,a.x,qc);
    if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const info=placeCar(a,r,r.tx,r.tz,dt,false,reduced);
@@ -309,17 +310,17 @@ export function makeView(canvas,root){
     draw(Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2])<lod||k.player?carHi:carLo);
    }
   }
-  const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=1250,shown=[];
+  const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
   for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);
   {
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
-   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.solid,ch.type,0);}
+   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
    draw(world.ground);
   }
   {
    const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
-   for(const ch of shown)if(ch.count>ch.solid){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.solid,ch.type,ch.solid*(ch.type===gl.UNSIGNED_SHORT?2:4));}
+   for(const ch of shown)if(ch.count>ch.leaf){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.leaf,ch.type,ch.leaf*(ch.type===gl.UNSIGNED_SHORT?2:4));}
   }
   // Sparks
   if(quality>0&&!reduced&&!preview){
