@@ -103,3 +103,20 @@ test('surface shader variants are balanced and keep derivatives out of the paint
  assert.equal(car.match(/fwidth/g).length,1,'one derivative, taken before any branch');
  assert.match(car,/uniform mat4 uModel/);
 });
+
+test('shared layout: barriers outside the white lines, racing line inside them and smooth',async()=>{
+ const {layout}=await import('../public/f1/src/layout.js');
+ for(const [n,t] of tracks.entries()){
+  const L=layout(t);assert.equal(layout(t),L,'cached on the track');
+  assert.equal(L.line.length,t.p.length);
+  let wide=0;
+  for(let i=0;i<t.p.length;i++){
+   const q=t.p[i];
+   assert.ok(L.bound[0][i]>q.l+.5&&L.bound[1][i]>q.r+.5,TRACKS[n].id+' bound beyond the edge at '+i);
+   assert.ok(L.line[i]>=-q.l+1.2&&L.line[i]<=q.r-1.2,TRACKS[n].id+' racing line inside the edges at '+i);
+   assert.ok(Number.isFinite(L.lineK[i]));
+   if(Math.abs(L.line[i])>Math.min(q.l,q.r)*.5)wide++;
+  }
+  assert.ok(wide>t.p.length*.2,TRACKS[n].id+' line uses the track width');
+ }
+});

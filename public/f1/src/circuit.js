@@ -2,6 +2,7 @@
 // kerbs, run-off, gravel, walls with debris fences, grandstands, pit building, start gantry
 // and trees. Everything is static and split into chunks so the renderer can cull them.
 import {Geo,lin} from './mesh.js?v=3';
+import {layout} from './layout.js?v=1';
 
 export const S={ASPHALT:10,LINE:11,KERB:12,GRASS:13,GRAVEL:14,CONCRETE:15,FENCE:16,LEAF:17,CROWD:18,LAMP:19,GLASS:20,TECPRO:21,RUNOFF:22,PLAIN:23};
 const M=(k,r,mt=0,cc=0)=>[k,r,mt,cc];
@@ -20,42 +21,9 @@ export function buildCircuit(track,meta){
  const wrap=i=>((i%n)+n)%n;
  const id=meta.id;
 
- // Corner flags, widened over a few samples so kerbs and run-off don't flicker on and off.
- const curv=new Uint8Array(n),heavy=new Uint8Array(n),outside=new Int8Array(n);
- for(let i=0;i<n;i++){
-  let m=0,k=0;for(let j=-3;j<=3;j++){const a=Math.abs(at(i+j).k);if(a>m){m=a;k=at(i+j).k;}}
-  curv[i]=m>.013?1:0;heavy[i]=m>.03?1:0;outside[i]=k>0?-1:1;
- }
- // Spatial grid over the centre line, to keep walls, buildings and trees off the road.
- const cell=30,grid=new Map();
- p.forEach((q,i)=>{const key=Math.floor(q.x/cell)*100003+Math.floor(q.z/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i);});
- function clearance(x,z){
-  let best=1e9;const cx=Math.floor(x/cell),cz=Math.floor(z/cell);
-  for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
-   const list=grid.get((cx+a)*100003+cz+b);if(!list)continue;
-   for(const j of list){
-    // Signed distance to the road slab around sample j (half a sample long, l/r wide).
-    const q=p[j],dx=x-q.x,dz=z-q.z,a=Math.max(0,Math.abs(dx*q.tx+dz*q.tz)-d*.5),lat=dx*-q.tz+dz*q.tx,e=lat>0?lat-q.r:-lat-q.l;
-    const v=e>0?Math.hypot(a,e):a>0?a:e;if(v<best)best=v;
-   }
-  }
-  return best;
- }
- const start=i=>{const w=wrap(i);return w<=30||w>=n-36;};
- // Wall offsets per side (0 = left, 1 = right): smoothed target widths, capped by clearance.
- const wall=[new Float32Array(n),new Float32Array(n)],want=[new Float32Array(n),new Float32Array(n)];
- for(let i=0;i<n;i++)for(let s=0;s<2;s++){
-  const sg=s?1:-1,base=heavy[i]&&outside[i]===sg?15:curv[i]?10:7;want[s][i]=base;
- }
- for(let s=0;s<2;s++)for(let i=0;i<n;i++){
-  let t=0;for(let j=-8;j<=8;j++)t+=want[s][wrap(i+j)];
-  const q=p[i],e=s?q.r:q.l,sg=s?1:-1;let W=e+t/17;
-  for(let o=e+1.5;o<=W+.6;o+=1.25){const v=pt(q,sg*o,0);if(clearance(v[0],v[2])<Math.min(2.2,o-e-.05)){W=o-2.2;break;}}
-  wall[s][i]=W>e+1.2?W:0;
- }
- const hasPit=(()=>{for(let i=-36;i<=30;i+=3){const q=at(i);const v=pt(q,-(q.l+27),0);if(clearance(v[0],v[2])<4||!wall[0][wrap(i)])return false;}return true;})();
- const hasStand=(()=>{for(let i=-28;i<=26;i+=3){const q=at(i),w=wall[1][wrap(i)];if(!w)return false;const v=pt(q,w+16,0);if(clearance(v[0],v[2])<4)return false;}return true;})();
- const pit=i=>hasPit&&start(i)&&wrap(i)!==n-36;
+ // Corner flags, walls, clearance and the pit straight are shared with the physics.
+ const L=layout(track),{curv,heavy,outside,wall,clearance,start,hasPit,hasStand}=L;
+ const pit=i=>!!L.pit[wrap(i)];
  const stand=i=>{const w=wrap(i);return hasStand&&(w<=26||w>=n-28);};
 
  const chunks=[];

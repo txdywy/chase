@@ -4,7 +4,7 @@
 import {clamp,pose} from './sim.js?v=1';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery} from './car.js?v=4';
-import {buildCircuit} from './circuit.js?v=3';
+import {buildCircuit} from './circuit.js?v=4';
 import {lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 
