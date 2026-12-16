@@ -54,6 +54,33 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
   assert.ok(Math.abs(await tilt(m)-50)<10);
+  const touch=(type,touchPoints)=>c.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const center=async (id,touchID)=>{const r=await m.locator(id).boundingBox();
+    return {id:touchID,x:Math.round(r.x+r.width/2),y:Math.round(r.y+r.height/2)};
+  };
+  async function twoThumbs(pedal, pedalFirst, releaseType='touchEnd'){
+    const foot=await center('#'+pedal,11);
+    const hand={id:12,x:122,y:230};
+    const turn={...hand,x:197};
+    const first=pedalFirst?foot:hand;
+    const both=[foot,hand];
+    await touch('touchStart',[first]);
+    await touch('touchStart',both);
+    await touch('touchMove',[foot,turn]);
+    await m.waitForFunction(id=>document.getElementById(id).classList.contains('on')&&parseFloat(document.querySelector('#steering').style.left)>70,pedal,{timeout:5000});
+    // A third touch must not take over from the steering pointer.
+    const extra={id:13,x:126,y:270};
+    await touch('touchStart',[foot,turn,extra]);
+    await touch('touchMove',[foot,turn,{...extra,x:50}]);
+    await m.waitForTimeout(160);
+    assert.ok(await tilt(m)>65);
+    await touch(releaseType,[]);
+    await m.waitForFunction(id=>!document.getElementById(id).classList.contains('on')&&Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,pedal,{timeout:5000});
+  }
+  await twoThumbs('brake',true);
+  await twoThumbs('brake',false);
+  await twoThumbs('boost',true,'touchCancel');
+  await twoThumbs('boost',false);
   const tapCDP=async (control)=>{const r=await control.boundingBox();assert.ok(r);
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
