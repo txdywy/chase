@@ -210,4 +210,94 @@ test('AI races every circuit in one deterministic race, never inside another car
  assert.equal(run(),run());
 });
 
+test('braking envelope: straights stay flat out, so BOOST and the tow add real speed',()=>{
+ for(const t of model){
+  let gap=0;for(let i=0;i<t.best.length;i++){assert.ok(t.limit[i]>=t.best[i]-1e-3);gap=Math.max(gap,t.limit[i]-t.best[i]);}
+  assert.ok(gap>40);
+ }
+ // Hands off with both assists, BOOST held or not.
+ const lap=(t,boost)=>{const g=makeRace(t,TEAMS[0],{mode:'trial',equal:true});let top=0;
+  for(let i=0;!g.done&&i<120*150;i++){step(g,{boost});top=Math.max(top,g.v);}assert.ok(g.done&&g.hits===0&&g.penalty===0);return [g.t,top*3.6];};
+ const [t0,v0]=lap(model[0],false),[t1,v1]=lap(model[0],true);
+ assert.ok(t1<t0-.8&&v1>v0+5&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
+ assert.ok(t0<model[0].ideal*1.03);
+ // The tow: 25 m behind another car down the straight the player is faster than alone.
+ const run=tow=>{const g=makeRace(model[0],TEAMS[0],{equal:true,seed:2});g.count=0;
+  const x=lineAt(model[0],300).x;g.players.forEach((a,k)=>Object.assign(a,{s:tow&&!k?325:1500+k*200,x,lane:0,v:70,react:0}));Object.assign(g,{s:300,x,v:70,yaw:0});
+  for(let i=0;i<240;i++)step(g,{steer:0});return [g.v,g.tow];};
+ const [vt,tow]=run(true),[va]=run(false);assert.ok(tow>0&&vt>va+.3,`tow ${tow} ${vt} ${va}`);
+});
+
+test('the physics frame matches the real circuits: through the tightest corner the car moves the way it points',()=>{
+ for(const t of model){
+  let im=0;for(let i=0;i<t.kf.length;i++)if(Math.abs(t.kf[i])>Math.abs(t.kf[im]))im=i;
+  const s0=im*t.delta-120,l=lineAt(t,s0),g=solo(t,s0,l.x,t.best[l.i]*.98);g.yaw=Math.atan(l.dx);
+  const p=pose(t,g.s,g.x);let X=p.x,Z=p.z,dist=0;
+  for(let i=0;i<360;i++){const th=heading(t,g);step(g,{});X+=g.v*Math.cos(th)*DT;Z+=g.v*Math.sin(th)*DT;dist+=g.v*DT;}
+  const q=pose(t,g.s,g.x),e=Math.hypot(q.x-X,q.z-Z);
+  // (The measured centre lines have kinks a few metres long: within 1.5% of the distance.)
+  assert.ok(dist>90&&e<.015*dist&&g.hits===0&&!g.off,`${t.meta.id} drift ${e.toFixed(2)} m over ${dist.toFixed(0)} m`);
+ }
+});
+
+test('steering assist: hands off it follows the line; after a steer it holds that lane and drifts back gently',()=>{
+ for(const t of model){
+  const g=makeRace(t,TEAMS[0],{mode:'trial',equal:true});let worst=0,sum=0,n=0;
+  for(let i=0;!g.done&&i<120*150;i++){step(g,{});if(g.started){const e=Math.abs(g.x-lineAt(t,g.s,ln).x);worst=Math.max(worst,e);sum+=e;n++;}}
+  assert.ok(g.done&&g.hits===0&&sum/n<.15&&worst<1.2,`${t.meta.id} line error mean ${(sum/n).toFixed(2)} max ${worst.toFixed(2)} m`);
+ }
+ const t=model[0],g=solo(t,200,lineAt(t,200).x,70),off=()=>g.x-lineAt(t,g.s,ln).x;
+ for(let i=0;i<60;i++)step(g,{steer:.25});
+ for(let i=0;i<24;i++)step(g,{});
+ const o0=off(),l0=g.lane;assert.ok(o0>.6&&l0>o0);
+ let lo=9,hi=-9;for(let i=0;i<240;i++){step(g,{});lo=Math.min(lo,off());hi=Math.max(hi,off());}
+ // No snap back to the line and no swerve beyond the lane: it settles, then eases back at 0.5 m/s.
+ assert.ok(lo>o0-.2&&hi<l0+.3,`${o0} ${l0} ${lo} ${hi}`);assert.ok(off()<hi-.1&&Math.abs(off()-g.lane)<.5&&Math.abs(l0-g.lane-1)<.05);
+});
+
+test('braking assist never locks the car straight on in a corner; without it the fronts lock and it runs wide',()=>{
+ for(const t of model){
+  const i0=t.brakeZone.findIndex((z,i)=>z===1&&Math.abs(t.layout.lineK[i])>.01&&t.best[i]>35),s=i0*t.delta;
+  const run=assist=>{const l=lineAt(t,s),g=solo(t,s,l.x,t.best[i0]*.97,{assist});g.yaw=Math.atan(l.dx);g.r=g.v*l.k;let lat=9;
+   for(let i=0;i<60;i++){step(g,{brake:true});if(i>10)lat=Math.min(lat,Math.abs(g.alat)/g.grip);}return [g,lat,Math.abs(g.x-lineAt(t,g.s).x)];};
+  const [a,la,ea]=run(true),[b,lb,eb]=run(false);
+  assert.ok(a.brake<1&&la>.35&&ea<.5&&!a.off&&a.v<t.best[i0]*.9,`${t.meta.id} assisted ${a.brake} ${la} ${ea}`);
+  assert.ok(b.brake===1&&lb<.05&&eb>1,`${t.meta.id} raw ${lb} ${eb}`);
+ }
+});
+
+test('grid: seven different rivals drawn by the seed, lined up by qualifying pace, the player in the chosen box',()=>{
+ const lineups=new Set();
+ for(let seed=1;seed<=12;seed++){
+  const grid=1+seed%8,g=makeRace(model[1],TEAMS[3],{seed,grid}),ids=g.players.map(a=>a.team.id);
+  assert.equal(new Set(ids).size,7);assert.ok(!ids.includes(TEAMS[3].id));lineups.add(ids.join());
+  assert.deepEqual([g.s,g.x],[GRID(grid-1).s,GRID(grid-1).x]);assert.equal(g.place,grid);
+  const order=g.players.slice().sort((a,b)=>b.s-a.s||a.x-b.x);
+  for(let k=1;k<7;k++)assert.ok(order[k-1].q>=order[k].q);
+  const boxes=new Set([g,...g.players].map(c=>c.s+'/'+c.x));assert.equal(boxes.size,8);
+  for(const a of g.players)assert.equal(a.lane,a.x-lineAt(model[1],a.s).x);
+ }
+ assert.ok(lineups.size>=8);
+ assert.equal(makeRace(model[1],TEAMS[3],{seed:4}).players.map(a=>a.team.id).join(),makeRace(model[1],TEAMS[3],{seed:4}).players.map(a=>a.team.id).join());
+ // Difficulty sets the pace of the field.
+ const field=d=>{const g=makeRace(model[1],TEAMS[3],{seed:4,difficulty:d});for(let i=0;i<120*45;i++)step(g,{});return g.players.reduce((a,c)=>a+c.s,0)/7;};
+ const e=field('easy'),x=field('expert');assert.ok(x>e*1.02,`easy ${e.toFixed(0)} m, expert ${x.toFixed(0)} m`);
+});
+
+test('AI over two laps, other seeds and grids: nobody inside another car, nobody stuck, positions change',()=>{
+ for(const [ti,seed,difficulty,grid] of [[0,21,'hard',4],[2,23,'expert',1],[3,23,'easy',8]]){
+  const t=model[ti],g=makeRace(t,TEAMS[(ti+5)%11],{seed,difficulty,grid}),cars=[g,...g.players];
+  let inside=0,swaps=0,order='',stuck=cars.map(()=>0),worst=0;
+  for(let n=0;!g.done&&n<120*260;n++){
+   step(g,{});
+   for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(overlap(t,cars[a],cars[b]))inside++;
+   cars.forEach((c,k)=>{stuck[k]=g.t>8&&c.v<10?stuck[k]+DT:0;worst=Math.max(worst,stuck[k]);});
+   if(n%60===0){const o=cars.slice().sort((a,b)=>b.s-a.s).map(c=>c.n).join();if(order&&o!==order)swaps++;order=o;}
+  }
+  assert.equal(g.done,true);assert.equal(g.laps,2);assert.equal(inside,0);assert.ok(worst<2,`${t.meta.id} stuck ${worst}`);
+  assert.ok(swaps>=2,`${t.meta.id} swaps ${swaps}`);
+  for(const a of g.players)assert.ok(a.s>t.length*1.75);
+ }
+});
+
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));

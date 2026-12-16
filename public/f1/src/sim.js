@@ -30,13 +30,15 @@ export const TEAMS=[
  ['Cadillac','MAC-26','Ferrari','#e5e5db','#292d37',-.02,.015,.01,'线性可控',.975],
  ['Alpine','A526','Mercedes','#467ddd','#f992ba',.015,.01,0,'适合流畅走线',.98],
 ].map(([name,model,pu,color,accent,power,grip,regen,style,skill],i)=>({name,model,pu,color,accent,power,grip,regen,style,skill,id:i}));
-// 2026 car. Grip a = mu*(g*c0 + c1*df*v^2): about 2.3 g at 30 m/s and 5.5 g at 85 m/s on
-// asphalt (less at Monza and Spa with their low-drag wings).
+// 2026 car. Grip a = mu*(g*c0 + c1*df*v^2): about 2.4 g at 30 m/s and 6 g at 85 m/s on
+// asphalt with Silverstone's wings (5.4 g with Monza's low-drag trim). With the automatic
+// ERS share alone the ideal laps come out 1.5-3.5% slower than the real 2026 poles; BOOST
+// on the straights closes most of that gap (the profile is energy-sustainable without it).
 export const CAR={
  mass:780,length:5.4,width:1.9,wheelbase:3.4,lock:.35, // kg (768 kg minimum + fuel), m, rad
- ice:400e3,mguk:350e3,store:4e6,                        // W, W, J (usable energy window)
- c0:1.85,c1:.006,dfLow:.55,                             // grip; downforce left in straight mode
- cda:1.12,cdaLow:.78,rho:1.2,roll:.012,traction:.7,     // drag areas (corner / straight mode)
+ ice:400e3,mguk:350e3,store:4e6,base:.2,               // W, W, J (usable energy window), automatic share of the MGU-K
+ c0:1.9,c1:.0056,dfLow:.55,                             // grip; downforce left in straight mode
+ cda:1.08,cdaLow:.75,rho:1.2,roll:.012,traction:.7,     // drag areas (corner / straight mode)
 };
 export const SURFACES=['asphalt','kerb','runoff','grass','gravel'];
 const MU=[1,.94,.87,.52,.45],D0=[0,.25,.15,1.4,3.5],D1=[0,.003,.002,.018,.06];
@@ -63,7 +65,7 @@ const GEAR=[1,100,120.2,144.4,173.5,208.5,250.5,301,362].map(k=>k/3.6);
 // (BOOST) keeps full power to 337 km/h.
 const taper=(v,over)=>{const a=over?V337:V290;return v<=a?1:Math.max(0,(V355-v)/(V355-a));};
 // Automatic deployment shrinks as the battery empties, so a lap balances itself.
-const baseShare=e=>clamp((e-.1)/.2,0,1)*.2,NOMINAL=.2;
+const baseShare=e=>clamp((e-.1)/.2,0,1)*CAR.base;
 const trim=t=>(t.meta||(t.meta=TRACKS.find(m=>Math.abs(t.length/m.official-1)<.004)||{})).aero||[1,1];
 
 export function readCSV(text){
@@ -95,13 +97,20 @@ export function modelTrack(rows,meta){
  frame(t);layout(t);profile(t);
  return t;
 }
-// Curvature of the moving frame the physics integrates in: exactly how far pose()'s tangent
-// turns from one sample to the next (p[i].k is a smoother estimate, used for the scenery).
-// With it a car's heading in the world is always the tangent turned by its yaw.
+// The moving frame the physics integrates in, matched to pose(): kf[i] is exactly how far the
+// tangent turns from sample i to i+1 per metre of s (p[i].k is a smoother estimate, used for the
+// scenery) and m[i] the world length of that stretch of centre line per metre of s (a little
+// under 1 where the sampled polyline cuts a tight corner). A car's heading in the world is then
+// always the tangent turned by its yaw, and it covers the ground it should.
 function frame(t){
- const p=t.p,n=p.length,kf=new Float32Array(n);
- for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];kf[i]=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/t.delta;}
- t.kf=kf;
+ const p=t.p,n=p.length,d=t.delta,kf=new Float32Array(n),m=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  const a=p[i],b=p[(i+1)%n],cx=b.x-a.x,cz=b.z-a.z;let len=0;
+  kf[i]=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/d;
+  for(let q=0;q<8;q++){const u=(q+.5)/8,h0=6*u-6*u*u,ha=(1-4*u+3*u*u)*d,hb=(3*u*u-2*u)*d;len+=Math.hypot(cx*h0+a.tx*ha+b.tx*hb,cz*h0+a.tz*ha+b.tz*hb)/8;}
+  m[i]=len/d;
+ }
+ t.kf=kf;t.m=m;
 }
 // Grip (m/s^2) of the friction circle at speed v.
 const gripAt=(v,mu,df)=>mu*(G*CAR.c0+CAR.c1*df*v*v);
@@ -127,7 +136,7 @@ function profile(t){
  for(let i=0;i<n;i++){const den=Math.abs(K[i])-CAR.c1*dfOf(i);vmax[i]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0/den)):VTOP;}
  const acc=(v,i)=>{
   const df=dfOf(i),a=gripAt(v,1,df),lat=v*v*K[i],tr=CAR.traction*Math.sqrt(Math.max(0,a*a-lat*lat));
-  const P=CAR.ice+CAR.mguk*taper(v,false)*NOMINAL,cda=(open[i]?CAR.cdaLow:CAR.cda)*dragT;
+  const P=CAR.ice+CAR.mguk*taper(v,false)*CAR.base,cda=(open[i]?CAR.cdaLow:CAR.cda)*dragT;
   return Math.min(P/(m*Math.max(v,2)),tr)-.5*CAR.rho*cda*v*v/m-rollAt(v,df);
  };
  const dec=(v,i)=>{const a=gripAt(v,1,dfT),lat=v*v*Math.max(Math.abs(K[i]),Math.abs(at(K,i+1)));return Math.sqrt(Math.max(0,a*a-lat*lat))+.5*CAR.rho*CAR.cda*dragT*v*v/m+rollAt(v,dfT);};
@@ -147,17 +156,21 @@ function profile(t){
  }
  Object.assign(t,{best,limit,brakeZone:zone,open,lineD:D,vmax,ideal});
 }
+// World pose at distance s and lateral offset side. Between samples the centre line is a cubic
+// Hermite curve through the samples along their tangents, so a car moves the way it points.
 export function pose(t,s,side=0,out={}){
  const f=mod(s,t.length)/t.delta,i=Math.floor(f),u=f-i,a=t.p[i],b=at(t.p,i+1);
  let tx=lerp(a.tx,b.tx,u),tz=lerp(a.tz,b.tz,u);const inv=1/(Math.hypot(tx,tz)||1);tx*=inv;tz*=inv;
- out.x=lerp(a.x,b.x,u)-tz*side;out.z=lerp(a.z,b.z,u)+tx*side;
+ const d=t.delta,u2=u*u,h0=3*u2-2*u2*u,ha=(u-2*u2+u2*u)*d,hb=(u2*u-u2)*d;
+ out.x=a.x+(b.x-a.x)*h0+a.tx*ha+b.tx*hb-tz*side;out.z=a.z+(b.z-a.z)*h0+a.tz*ha+b.tz*hb+tx*side;
  out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);return out;
 }
 // Sample index, blend and centre-line values at distance s (no allocation).
-const here={i:0,j:0,w:0,k:0,l:0,r:0};
+// k: curvature of the frame per metre of road, m: metres of road per metre of s.
+const here={i:0,j:0,w:0,k:0,m:1,l:0,r:0};
 function locate(t,s,o=here){
  const n=t.p.length,f=mod(s,t.length)/t.delta;let i=Math.floor(f);o.w=f-i;i%=n;
- const j=(i+1)%n,a=t.p[i],b=t.p[j];o.i=i;o.j=j;o.k=t.kf[i];o.l=a.l+(b.l-a.l)*o.w;o.r=a.r+(b.r-a.r)*o.w;return o;
+ const j=(i+1)%n,a=t.p[i],b=t.p[j];o.i=i;o.j=j;o.m=t.m[i];o.k=t.kf[i]/o.m;o.l=a.l+(b.l-a.l)*o.w;o.r=a.r+(b.r-a.r)*o.w;return o;
 }
 // Racing line at s: lateral offset x, slope dx (per metre of s, continuous: central
 // differences blended between samples) and curvature k.
@@ -276,9 +289,11 @@ function drive(g,c,cmd,dt){
  let rT=v>.5?aLat/v:0,slipT=0;
  if(spin>0&&v<32&&Math.abs(u)>.45){const o=Math.min(.6,spin)*(1-v/32)*Math.sign(u);rT+=o*.35;slipT=o*.22;}
  c.r+=(rT-c.r)*(1-Math.exp(-dt/.07));c.slip+=(slipT-c.slip)*Math.min(1,dt*(slipT?3:5));
+ // Frenet kinematics: ds/dt = v cos(yaw)/(1-kx), dx/dt = v sin(yaw), dyaw/dt = r - k ds/dt
+ // (k and ds per metre of road; m converts to the track's s).
  const v1=Math.max(0,v+aX*dt),sc=Math.max(.2,1-h.k*c.x),ds=v1*Math.cos(c.yaw)/sc;
  // (A car never ends up facing backwards: past ~75 degrees to the track the yaw is held.)
- c.s+=ds*dt;c.x+=v1*Math.sin(c.yaw)*dt;c.yaw=clamp(c.yaw+(c.r-h.k*ds)*dt,-1.3,1.3);c.v=v1;c.sdot=ds;
+ c.s+=ds/h.m*dt;c.x+=v1*Math.sin(c.yaw)*dt;c.yaw=clamp(c.yaw+(c.r-h.k*ds)*dt,-1.3,1.3);c.v=v1;c.sdot=ds/h.m;
  c.alat=c.r*v1;c.along=aX;c.brake=brk;c.throttle=thr;c.under=under;c.steer=u;
  if(c.ai)c.steering+=(clamp(u,-1,1)-c.steering)*Math.min(1,dt*14);
  // Road-wheel angle: geometry (wheelbase x path curvature) plus the front tyres' slip angle.
@@ -341,9 +356,10 @@ function gapControl(c,o,d){
  return Math.min(o.along,0)*.9+2.2*(o.v+.9*(d-want)-c.v);
 }
 // Steering towards a lateral path xT (slope dxT, curvature kRef): curvature to command.
-function follow(c,k,xT,dxT,kRef,lc,lp=lc){
+// (wp weighs the position term against the damping of the lateral speed.)
+function follow(c,k,xT,dxT,kRef,lc,lp=lc,wp=1){
  const e=c.x-xT,de=Math.tan(clamp(c.yaw,-1.2,1.2))*(1-k*c.x)-dxT;
- return kRef-e/(lp*lp)-2*de/lc;
+ return kRef-wp*e/(lp*lp)-2*de/lc;
 }
 const toU=(c,kappa)=>c.v>1?clamp(kappa*c.v*c.v/(1.05*Math.max(c.grip,5)),-1.2,1.2):clamp(kappa*12,-1,1);
 // An offset from the racing line, clamped so the car (centre `edge` metres inside the white
@@ -404,12 +420,15 @@ function playerCmd(g,input,cmd,dt){
  const t=g.track,h=locate(t,g.s),gk=g.perf.grip,cars=g.cars,ln=lineAt(t,g.s,lnB),hands=Math.abs(g.steering)>=.06;
  let u=g.steering;
  g.hold+=((hands?0:1)-g.hold)*Math.min(1,dt*(hands?8:2.5));
- if(hands||!g.steerAssist||Math.abs(g.x-ln.x-g.lane)>4)g.lane=g.x-ln.x;
+ // While steering, the lane is where the car is heading to settle (offset + drift for 0.5 s).
+ const drift=clamp((Math.tan(clamp(g.yaw,-1.2,1.2))*(1-h.k*g.x)-ln.dx)*g.v*.5,-2.5,2.5);
+ if(hands||!g.steerAssist||Math.abs(g.x-ln.x-g.lane)>4)g.lane=g.x-ln.x+(hands?drift:0);
  else{const back=dt*(t.brakeZone[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
  if(g.steerAssist){
   const ff=lineAt(t,g.s+g.v*.07,lnA),lc=Math.max(8,g.v*.45);
   const xT=clamp(ln.x+room(t,g,cars,fit(t,h.i,g.lane,g.v,1.2),LEN),-h.l-1,h.r+1);
-  const k=ff.k+g.hold*follow(g,h.k,xT,ln.dx,0,lc,lc*1.15);
+  // Letting go first damps the drift across the track, then holds the lane.
+  const hd=Math.min(1,g.hold*4),k=ff.k+(hd>0?hd*follow(g,h.k,xT,ln.dx,0,lc,lc*1.15,g.hold/hd):0);
   g.assistSteer=toU(g,k);u+=g.assistSteer;
  }else g.assistSteer=0;
  let brk=typeof input.brake==='number'?clamp(input.brake,0,1):input.brake?1:0;

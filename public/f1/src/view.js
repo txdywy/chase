@@ -285,9 +285,9 @@ export function makeView(canvas,root){
   persp(projM,fov,asp,near,1400);look(view,cam.eye,cam.at,up);mul(vp,projM,view);
   const frustum=planes(vp);
 
-  // ---- cars to draw ----
+  // ---- cars to draw ---- (front wheels show the physical road-wheel angle, x2.5 so it reads)
   const list=[];
-  list.push({o:g,team:g.team,model:myModel,spin:me.spin,steer:-clamp(g.steering,-1,1)*.32,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true});
+  list.push({o:g,team:g.team,model:myModel,spin:me.spin,steer:-clamp((g.wheel||0)*2.5,-.4,.4),blink:me.blink,x:q.x,z:q.z,hx,hz,player:true});
   carsU.fill(0);for(let i=0;i<8;i++){carsU[i*4]=1e6;carsU[i*4+2]=1;}
   carsU.set([q.x,q.z,hx,hz],0);
   let slot=1;
@@ -298,7 +298,7 @@ export function makeView(canvas,root){
    if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
    const info=placeCar(a,r,ax,az,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:-clamp(a.steer||0,-1,1)*.32,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
+   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:-clamp((a.wheel||0)*2.5,-.4,.4),blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
    if(slot<8){carsU.set([r.x,r.z,ax,az],slot*4);slot++;}
   }
 
