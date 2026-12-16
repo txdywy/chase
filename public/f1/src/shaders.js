@@ -193,7 +193,7 @@ float twill(float px,out vec3 tow,out float blur){
  blur=clamp(px*110.*.8,0.,1.);
  vec3 ua=sx?vec3(0.,0.,1.):vec3(1.,0.,0.),ub=sx?vec3(0.,1.,0.):sy?vec3(0.,0.,1.):vec3(0.,1.,0.);
  tow=normalize(mat3(uModel)*(dir>.5?ub:ua));
- return mix(.55+.45*sin(fib*PI),.75,blur);
+ return mix(.55+1.8*fib*(1.-fib),.75,blur);
 }
 // Fine shut lines between body panels, with quarter-turn fasteners on the engine cover.
 // They fade into a slight tint once thinner than a pixel, so far cars stay clean.
@@ -250,6 +250,7 @@ void main(){
   float satin=(1.-smoothstep(.012,.035,lum))*bare;
   rough=mix(rough,.52,satin);cc*=1.-.55*satin;
   pearl=smoothstep(.45,.75,lum)*bare;
+#ifndef LITE
   base*=1.-.62*seams(vLocal,kind,px);
   // Lower chassis and sidepod flanks are left as bare lacquered carbon, as on the real cars.
   float lo=kind==8?.2:.16;
@@ -260,11 +261,16 @@ void main(){
    rough=mix(rough,mix(.42,.26,w),bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
    weave=w*(1.-b)*bare_c;
   }
+#endif
  }
  else if(kind==2){
+#ifdef LITE
+  base=vCol*.94;rough=.34;
+#else
   float blur;weave=twill(px,tow,blur);
   base=vCol*mix(.55,1.25,weave);rough=mix(.42,.26,weave);
   weave*=1.-blur;
+#endif
  }
  else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
  ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
@@ -276,7 +282,9 @@ void main(){
   vec3 Hs=normalize(uSun+V),R=reflect(-V,N);
   float nl=max(dot(N,uSun),0.),nh=max(dot(N,Hs),0.),a2=.1296,dd=nh*nh*(a2-1.)+1.;
   vec3 tint=mix(base,vec3(dot(base,vec3(.333))),.25);
-  vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+envCol(R,.4)*ao*.55)*pow(nv,.35);
+  // The flake lobe is broad, so a two-tone sky stands in for the full environment.
+  vec3 env=mix(mix(uSkyHor,uSkyTop,clamp(R.y,0.,1.)),uGround,smoothstep(.05,-.25,R.y));
+  vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+env*ao*.55)*pow(nv,.35);
 #ifndef LITE
   // Individual flakes glint in sunlight when they are larger than a pixel.
   vec3 fc=floor(vLocal*700.);float h=hash2(fc.xy+fc.z*7.13);
