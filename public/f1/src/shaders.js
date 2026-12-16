@@ -603,7 +603,8 @@ void main(){
   alpha=1.-(.05+.15*pow(1.-max(dot(N,V),0.),3.))*smoothstep(.6,1.2,e)*(1.-smoothstep(5.,9.,sqrt(r2)));
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
- if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*bs*.35*sh;}
+ // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
+ if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
 #endif
  // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
 #ifdef CAR

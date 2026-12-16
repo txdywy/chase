@@ -491,27 +491,35 @@ export function buildCircuit(track,meta){
    else put(geo,far?tpl.farTree:r2>.45?tpl.broad:tpl.broad2,x,0,z,h*(.85+r*.3),h,rot,tint);
   }
   // A forest edge: a strip of canopy following the track behind the trees, its top made of
-  // overlapping round crowns. Split wherever it would come near another stretch of road.
+  // overlapping crowns. It stops wherever it would come near another stretch of road, and tapers
+  // down over a few crowns at each end, like a real treeline thinning out.
   function forest(geo,off,h0,h1){
+   const spire=site.trees.mix[1]>.5,us=spire?[0,.25,.5,.75]:[0,1/3,2/3],cw=spire?3.6:6.5,K=us.length;
    for(let s=0;s<2;s++){
-    const sg=s?1:-1,base=green[green.length-1].map(c=>c*.72),spire=site.trees.mix[1]>.5;let prev=null,cl=null;
-    for(let i=a;i<=b;i++){
-     const w=wrap(i),ok=!(start(w)&&(s?hasStand:hasPit));
-     for(const u of i===b?[0]:spire?[0,.25,.5,.75]:[0,1/3,2/3]){
-      // crowns about 6.5 m apart, each a rounded cap; the strip dips between them
-      // broadleaf edges: rounded caps 6.5 m apart; conifer edges: spires about 4 m apart
-      const cw=spire?3.6:6.5,ss=(i+u)*d,crown=Math.floor(ss/cw),cu=ss/cw-crown,hc=k=>h0+(h1-h0)*hash(k,s*13+off);
-      const top=spire?Math.max(hc(crown)-Math.abs(cu-.5)*7.5,hc(crown+1)-5+cu*2,hc(crown-1)-3.5-cu*2)
-       :Math.max(hc(crown)-3.5+Math.sqrt(Math.max(0,.25-(cu-.5)**2))*7,hc(crown+1)-6+cu*2,hc(crown-1)-4-cu*2);
-      const f=frame(ss),W=(wallAt(ss,s)||edgeAt(ss,s)+6)+off+(hash(crown,s+off)-.5)*4,v=P(f,sg*W,0);
-      // clearance is a distance, so the last query bounds it nearby (saves most lookups)
-      if(ok&&!(cl&&cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)>=8))cl={x:v[0],z:v[2],c:clearance(v[0],v[2])};
-      if(!ok||cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)<8){prev=null;continue;}
-      const nr=[sg*f.tz*.8,.45,-sg*f.tx*.8],l=Math.hypot(...nr),N=nr.map(x=>x/l),tint=base.map(c=>c*(.85+.3*hash(crown,s)));
-      const A0=geo.add(v,N,tint,LEAF,[hash(crown,s),.12,0,0]),A1=geo.add(P(f,sg*W,top*.55),N,tint,LEAF,[hash(crown,s),.42,0,0]),A2=geo.add(P(f,sg*(W-1.5),top),N,tint,LEAF,[hash(crown,s),.8,0,0]);
-      if(prev){geo.quad(prev[0],A0,A1,prev[1]);geo.quad(prev[1],A1,A2,prev[2]);}
-      prev=[A0,A1,A2];
-     }
+    const sg=s?1:-1,base=green[green.length-1].map(c=>c*.72),pts=[];let cl=null;
+    // first pass: positions and whether each point may carry canopy (a little past the chunk)
+    for(let i=a-3;i<=b+3;i++)for(const u of us){
+     const ss=(i+u)*d,crown=Math.floor(ss/cw),f=frame(ss),W=(wallAt(ss,s)||edgeAt(ss,s)+6)+off+(hash(crown,s+off)-.5)*4,v=P(f,sg*W,0);
+     // on the inside of a bend tighter than the strip's offset it would fold over itself
+     let ok=!(start(wrap(i))&&(s?hasStand:hasPit)),kin=0;for(let j=-7;j<=7;j+=2)kin=Math.max(kin,(s?1:-1)*at(i+j).k);
+     ok=ok&&W*kin<.6;
+     // clearance is a distance, so the last query bounds it nearby (saves most lookups)
+     if(ok&&!(cl&&cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)>=8))cl={x:v[0],z:v[2],c:clearance(v[0],v[2])};
+     ok=ok&&cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)>=8;
+     pts.push({i,ss,crown,f,W,v,ok});
+    }
+    const T=4*K;let prev=null;
+    for(let k=3*K;k<pts.length-3*K+(1-K);k++){
+     const p=pts[k];if(!p.ok){prev=null;continue;}
+     let gap=T;for(let j=1;j<T&&gap===T;j++)if(!pts[k-j]?.ok||!pts[k+j]?.ok)gap=j;
+     const {ss,crown,f,W,v}=p,cu=ss/cw-crown,hc=q=>h0+(h1-h0)*hash(q,s*13+off),taper=.2+.8*smooth(gap/T);
+     // broadleaf edges: rounded caps 6.5 m apart; conifer edges: spires about 3.6 m apart
+     const top=taper*(spire?Math.max(hc(crown)-Math.abs(cu-.5)*7.5,hc(crown+1)-5+cu*2,hc(crown-1)-3.5-cu*2)
+      :Math.max(hc(crown)-3.5+Math.sqrt(Math.max(0,.25-(cu-.5)**2))*7,hc(crown+1)-6+cu*2,hc(crown-1)-4-cu*2));
+     const nr=[sg*f.tz*.8,.45,-sg*f.tx*.8],l=Math.hypot(...nr),N=nr.map(x=>x/l),tint=base.map(c=>c*(.85+.3*hash(crown,s)));
+     const A0=geo.add(v,N,tint,LEAF,[hash(crown,s),.12,0,0]),A1=geo.add(P(f,sg*W,top*.55),N,tint,LEAF,[hash(crown,s),.42,0,0]),A2=geo.add(P(f,sg*(W-1.5),top),N,tint,LEAF,[hash(crown,s),.8,0,0]);
+     if(prev){geo.quad(prev[0],A0,A1,prev[1]);geo.quad(prev[1],A1,A2,prev[2]);}
+     prev=[A0,A1,A2];
     }
    }
   }
