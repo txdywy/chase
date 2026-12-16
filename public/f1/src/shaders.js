@@ -79,6 +79,9 @@ float shadowAt(){
  return mix(1.,s*.25,e.x*e.y);
 }
 vec3 envCol(vec3 r,float rough){
+#ifdef LITE
+ return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
+#endif
  vec3 c=skyCol(r);
  vec3 soft=mix(mix(uSkyHor,uSkyTop,.45),uGround,smoothstep(.15,-.35,r.y));
  return mix(c,soft,clamp(rough*1.25,0.,1.));
@@ -167,12 +170,18 @@ void main(){
   float post=step(abs(fract(vExt.x/4.)-.5)*4.,.06)+step(2.75,vExt.z)+step(vExt.z,.05);
   float al=max(max(wire,distA),min(post,1.));
   float dith=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+#ifdef CUTOUT
   if(al<dith)discard;
+#endif
  }else if(kind==17){base=vCol*(.65+.55*n1.g)*(.85+.3*n2.r);}
  else if(kind==18){
+  // Spectators: one colour per seat, blended to the crowd's average once a seat is smaller than a pixel.
   vec2 cell=floor(vec2(vExt.x/.55,vExt.w));float h=hash2(cell);
-  if(vExt.z>.35&&h>.12){base=(.5+.5*cos(6.2832*(h*vec3(1.,.83,.71)+vec3(0.,.33,.67))))*.45+.05;base*=step(.42,fract(vExt.x/.55))*.6+.4;}
-  else base=vCol*(.8+.3*n1.r);
+  float blur=smoothstep(.2,.7,fwidth(vExt.x/.55));
+  if(vExt.z>.35){
+   vec3 pc=h>.12?((.5+.5*cos(6.2832*(h*vec3(1.,.83,.71)+vec3(0.,.33,.67))))*.45+.05)*(step(.42,fract(vExt.x/.55))*.6+.4):vCol;
+   base=mix(pc,vec3(.2,.18,.17),blur);
+  }else base=vCol*(.8+.3*n1.r);
  }else if(kind==19){float on=step(vExt.w+.5,uStart);emis=vec3(14.,.35,.1)*on;base=mix(vec3(.08,.01,.01),vec3(.4,.02,.01),on);}
  else if(kind==20){float fr=step(fract(vExt.x/2.4),.05)+step(fract(vExt.z/1.85),.06);base=mix(vCol,vec3(.06),min(fr,1.));rough=mix(.05,.5,min(fr,1.));}
  else if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);

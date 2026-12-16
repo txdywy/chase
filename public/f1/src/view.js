@@ -104,14 +104,22 @@ export function makeView(canvas,root){
   if(P)for(const k in P)gl.deleteProgram(P[k].p);
   P={
    world:program(surfaceVS,surfaceFS,lite),
+   cut:program(surfaceVS,surfaceFS,lite+'#define CUTOUT\n'),
    car:program(surfaceVS,surfaceFS,lite+'#define CAR\n'),
    depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
   };
-  for(const k of ['world','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);}
+  for(const k of ['world','cut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);}
  }
  programs();
+ // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
+ // with their own shader, so the discard it needs never slows down the solid surfaces.
+ function splitCutout(v,i){
+  const solid=[],cut=[];
+  for(let t=0;t<i.length;t+=3)(v[i[t]*17+9]===16?cut:solid).push(i[t],i[t+1],i[t+2]);
+  return {i:Uint32Array.from(solid.concat(cut)),solid:solid.length};
+ }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
@@ -164,14 +172,14 @@ export function makeView(canvas,root){
 
  function size(){
   const r=root.getBoundingClientRect();
-  ratio=Math.min(devicePixelRatio||1,[1,1.5,2][quality])*[.8,.9,1][quality];
+  ratio=Math.min(devicePixelRatio||1,[1,1.5,2][quality])*[soft?.55:.8,.9,1][quality];
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
  }
  function setTrack(t,m){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>({...mesh(c),x:c.x,y:c.y,z:c.z,r:c.r})),ground:mesh(built.ground)};
+  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
   const az=SUN_AZ[m.id]??1,el=.74;
   const sky0=lin(m.palette[0]),hor=lin(m.palette[1]),deep=lin('#3b74bd');
   env={
@@ -290,13 +298,7 @@ export function makeView(canvas,root){
   gl.viewport(0,H-ph,W,ph);
   gl.clearColor(...env.fog.map(c=>Math.min(1,c**(1/2.2))),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
-  {
-   const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);
-   const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0;gl.uniform1f(p.u.uStart,lights);
-   const far=1250;
-   for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2];if(dx*dx+dz*dz<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r))draw(ch);}
-   draw(world.ground);
-  }
+  // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
    const p=P.car;gl.useProgram(p.p);common(p);
    const lod=[18,36,60][quality];
@@ -306,6 +308,18 @@ export function makeView(canvas,root){
     gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform1f(p.u.uPattern,L.pattern);gl.uniform1f(p.u.uRain,k.blink);
     draw(Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2])<lod||k.player?carHi:carLo);
    }
+  }
+  const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=1250,shown=[];
+  for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
+  shown.sort((a,b)=>a.d2-b.d2);
+  {
+   const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
+   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.solid,ch.type,0);}
+   draw(world.ground);
+  }
+  {
+   const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
+   for(const ch of shown)if(ch.count>ch.solid){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.solid,ch.type,ch.solid*(ch.type===gl.UNSIGNED_SHORT?2:4));}
   }
   // Sparks
   if(quality>0&&!reduced&&!preview){
