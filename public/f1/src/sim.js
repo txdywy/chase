@@ -319,14 +319,17 @@ function follow(c,k,xT,dxT,kRef,lc,lp=lc){
 }
 const toU=(c,kappa)=>c.v>1?clamp(kappa*c.v*c.v/(1.05*Math.max(c.grip,5)),-1.2,1.2):clamp(kappa*12,-1,1);
 // Keep a lateral target clear of cars alongside or just ahead (stay on our side of them).
+const hR={};
 function room(t,c,cars,x,ahead){
  for(const o of cars){
   if(o===c)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
   // In its wake and not overlapping yet: following is the speed control's job. A car
   // behind is owed room only once it is properly alongside (front wheels past our rear axle).
   if(ds<-LEN*.8||ds>ahead||ds>LEN+.5&&Math.abs(dx)<1.2)continue;
-  const s=dx<0?-1:dx>0?1:cars.indexOf(c)>cars.indexOf(o)?1:-1,ox=o.x+o.v*Math.sin(o.yaw)*.25;
-  x=s<0?Math.min(x,ox-ROOM):Math.max(x,ox+ROOM);
+  // Its predicted position, but never planned closer than 1 m to its own edge: a car
+  // alongside is left a car's width of track, not squeezed onto the grass.
+  const s=dx<0?-1:dx>0?1:cars.indexOf(c)>cars.indexOf(o)?1:-1,ox=o.x+o.v*Math.sin(o.yaw)*.25,ho=locate(t,o.s,hR);
+  x=s<0?Math.min(x,Math.min(ox,ho.r-1)-ROOM):Math.max(x,Math.max(ox,1-ho.l)+ROOM);
  }
  return x;
 }
@@ -386,7 +389,7 @@ function pilot(g,a,cars,cmd,dt){
  const quicker=a.pace*Math.sqrt(a.perf.grip)>(front?.pace??.97)*Math.sqrt(front?.perf.grip??1)*1.004;
  // Racing line calm (no real bend) for the next n samples.
  const calm=n=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,h.i+k))>.006)return false;return true;};
- if(!a.pass&&front&&fd<40&&fd>LEN&&!a.done&&zone!==2&&(a.v>front.v+1.5||fd<20&&quicker)&&calm(20)&&!front.off){
+ if(!a.pass&&front&&fd<40&&fd>LEN&&!a.done&&zone!==2&&(a.v>front.v+1.5||fd<20&&quicker)&&calm(20)&&!front.off&&!a.off){
   // Pass on the inside of the next corner if there is room beside the car ahead.
   let side=0;for(let j=4;j<70&&!side;j+=2){const k=at(L.lineK,h.i+j);if(Math.abs(k)>.01)side=Math.sign(k);}
   // Lateral positions compare relative to the racing line (the cars are at different s).
@@ -394,14 +397,16 @@ function pilot(g,a,cars,cmd,dt){
   side=side||(fo<0?1:-1);
   // Already out of its wake on one side? Stay there rather than cut behind it.
   if(Math.abs(mine-fo)>1.2&&fd<15)side=Math.sign(mine-fo);
-  const free=s=>s>0?hf.r-1-front.x:front.x+hf.l-1;
-  a.side=free(side)>ROOM?side:free(-side)>ROOM?-side:0;a.pass=a.side?3.5:0;a.target=front;
+  // A side is open if there is room beside the car ahead and no car is alongside us there.
+  const busy=s=>cars.some(o=>{if(o===a||o===front)return false;const d=gapOf(t,a,o),dx=(o.x-a.x)*s;return d>-LEN-4&&d<fd+LEN&&dx>-.5&&dx<ROOM+3;});
+  const free=s=>(s>0?hf.r-1-front.x:front.x+hf.l-1)>ROOM&&!busy(s);
+  a.side=free(side)?side:free(-side)?-side:0;a.pass=a.side?3.5:0;a.target=front;
  }
  let want=0;
  if(a.pass>0){
   a.pass=Math.max(0,a.pass-dt);const o=a.target,ds=gapOf(t,a,o);
   // Not alongside by the braking zone: give up and tuck back in.
-  if(ds<-LEN-1||ds>50||!a.side||ds>LEN*.6&&(zone===2||!calm(6)))a.pass=0;
+  if(ds<-LEN-1||ds>50||!a.side||ds>LEN*.6&&(zone===2||!calm(6))||a.squeezed)a.pass=0;
   else want=clamp(ln.x+o.x-lineAt(t,o.s,lnE).x+a.side*ROOM,edgeL,edgeR)-ln.x;
  }
  if(!a.pass&&rear&&rd>-18&&rear.v>a.v+1&&!a.defend&&zone===0&&calm(15)&&Math.abs(rear.x-a.x)>.8){
@@ -410,6 +415,11 @@ function pilot(g,a,cars,cmd,dt){
  if(!a.pass)want=a.defend&&zone===0&&calm(6)?a.offT:0;
  // Off the line at the start, everyone keeps to their grid lane for the first 200 m.
  if(a.lap===0&&a.s<a.gridS+200)want=a.gridX-ln.x;
+ // An offset from the racing line must still fit where the line sweeps to over the next
+ // ~1.2 s, so the lane closes in time instead of being dragged off the track by the line.
+ if(want){const m=Math.ceil(a.v*1.2/t.delta);let lo=-9,hi=9;
+  for(let k=1;k<=m;k+=2){const q=at(t.p,h.i+k),lx=at(L.line,h.i+k);hi=Math.min(hi,Math.max(0,q.r-1.5-lx));lo=Math.max(lo,Math.min(0,1.5-q.l-lx));}
+  want=clamp(want,lo,hi);}
  // Rather put two wheels off than drive into a car alongside.
  // (Only cars alongside, or the one being passed, push the target sideways; a car ahead is
  // otherwise followed: the speed control tucks in behind it.)
@@ -420,7 +430,8 @@ function pilot(g,a,cars,cmd,dt){
  // How fast: the profile, held back by a car ahead in the lane it is driving in.
  const ahead=inLane(t,a,cars,ln.x+a.lane,60);
  // Squeezed against the edge by a car alongside: back out and tuck in behind it.
- if(xr>edgeR+.3||xr<edgeL-.3)for(const o of cars){
+ a.squeezed=xr>edgeR+.3||xr<edgeL-.3;
+ if(a.squeezed)for(const o of cars){
   if(o===a)continue;const ds=gapOf(t,a,o);
   if(ds>-LEN*.8&&ds<LEN+2&&Math.abs(o.x-x)<ROOM+.3&&ds<ahead.d){ahead.o=o;ahead.d=Math.max(ds,.5);}
  }

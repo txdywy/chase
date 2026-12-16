@@ -245,7 +245,8 @@ function loop(now){
  // Race: five red lights, one a second, then lights out after a random hold. Trial: 3-2-1.
  const cd=current.count>0,race=current.mode==='race',n=cd?(race?current.lights:Math.min(3,Math.ceil(current.count-.45))):'go';
  if(lastCount!==n){if(n==='go'){if(lastCount!==null)blip(880,.24);}else if(n>0)blip(480,.13);lastCount=n;}
- $('signal').textContent=cd?(race?'●'.repeat(n)+'○'.repeat(5-n):n>0?String(n):''):current.t<.65&&current.started?'GO':'';
+ const sig=$('signal'),red=cd&&race;sig.textContent=cd?(race?'●'.repeat(n)+'○'.repeat(5-n):n>0?String(n):''):current.t<.65&&current.started?'GO':'';
+ if(sig.dataset.red!==String(red)){sig.dataset.red=red;sig.style.color=red?'#ff2533':'';sig.style.textShadow=red?'0 0 16px #ff253399,0 3px 0 #2a0a0d':'';sig.style.letterSpacing=red?'.12em':'';}
  hud();gl.paint(current,{cockpit,reduced:reduced.matches,frame});
  if(current.done){end();return;}
  raf=requestAnimationFrame(loop);
