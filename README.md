@@ -68,3 +68,11 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 - [开玩 /x/](https://chase.hackx64.eu.org/x/)：独立的 Canvas 2D 夜行模式，不更改原版渲染、玩法或记录。
 - 左右滑动、触屏按钮、方向键或 A/D 换道。六条鱼干触发 3 秒冲刺。同一北京时间日期内的街道固定；个人最好成绩只保存在当前浏览器。
 - 源码 `public/x/`，随现有 Worker 静态发布，无需额外打包、账户或第三方资源。
+
+## FORMULA 26 /f1
+
+[打开方程式赛车](https://chase.hackx64.eu.org/f1/)（非官方）。与原版、/x 独立，文件在 `public/f1/`。低机位 WebGL 追尾 / 车头视角；自动油门，左右连续拖动或方向键，空格制动，Shift 部署能量，Esc 暂停。两圈八车正赛和单圈计时；可关闭弯前辅助或使用同规格性能。
+
+蒙扎、银石、上海、斯帕中心线与宽度来自 TUMFTM 的固定版本数据，原始 CSV 和许可均随站发布。位置为真实线形重采样，高程缺失所以按平面模拟。11 支车队的 2026 车型及动力单元按公开资料；车身为独立低多边形建模，性能差异是模拟调校。详见 [/f1/sources.html](https://chase.hackx64.eu.org/f1/sources.html)。
+
+`python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理，`npm run e2e` 验证车库、移动触控和比赛入口。部署沿用现有 Cloudflare Worker。

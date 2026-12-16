@@ -1,0 +1,61 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {startServer} from '../scripts/serve.mjs';
+
+const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
+const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
+
+test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {timeout:75000}, async()=>{
+ const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
+ const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+ let browser;
+ try{
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
+  const p=await browser.newPage({viewport:{width:1180,height:760},reducedMotion:'reduce'});
+  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  let fail=true;
+  await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
+  assert.equal((await p.goto(url)).status(),200);
+  await startButton(p).waitFor({timeout:10000});
+  assert.equal(await p.locator('#team option').count(),11);
+  await p.getByRole('button',{name:'上海 · 中国'}).click();
+  await p.getByRole('button',{name:'重试',exact:true}).waitFor({timeout:9000});
+  await p.getByRole('button',{name:'重试',exact:true}).click();
+  await startButton(p).waitFor({timeout:10000});
+  assert.equal(await p.getByRole('button',{name:'上海 · 中国'}).getAttribute('aria-pressed'),'true');
+  await p.locator('#team').selectOption('3');
+  assert.match(await p.locator('#team-meta').innerText(),/Ferrari/);
+  await p.locator('#mode').selectOption('trial');
+  await startButton(p).click();
+  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:24000});
+  assert.equal(await p.locator('#course-hud').innerText(),'上海');
+  await p.keyboard.down('ArrowRight');
+  await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
+  await p.keyboard.up('ArrowRight');
+  await p.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  await p.keyboard.press('KeyC');assert.equal(await p.locator('#camera').textContent(),'车头');
+  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
+  await p.getByRole('button',{name:'继续比赛'}).click();
+  await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  await p.close();
+  const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
+  m.on('pageerror',e=>errors.push(String(e)));
+  await m.goto(url);await startButton(m).waitFor({timeout:10000});await startButton(m).tap();
+  await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
+  const map=await m.locator('#map').boundingBox();assert.ok(map.width>0);
+  const a=await m.locator('.wordmark').boundingBox(),b=await m.locator('.cluster').boundingBox();assert.ok(a.x+a.width<=b.x+1);
+  assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const c=await m.context().newCDPSession(m);
+  await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:130,y:220}]});
+  await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:198,y:220}]});
+  await m.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>65,null,{timeout:6500});
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  assert.ok(Math.abs(await tilt(m)-50)<10);
+  await m.getByRole('button',{name:'暂停',exact:true}).tap();
+  await m.getByRole('button',{name:'继续比赛'}).tap();
+  assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});

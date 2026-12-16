@@ -1,0 +1,115 @@
+export const DT=1/120;
+export const TRACKS=[
+ {id:'Monza',name:'蒙扎',country:'意大利',official:5793,note:'长直道与重刹减速弯',gp:'italy',palette:['#a1c9dd','#dce5cc','#385542','#506347']},
+ {id:'Silverstone',name:'银石',country:'英国',official:5891,note:'高速连续弯，讲究转向节奏',gp:'great-britain',palette:['#9cb3ce','#e2dfdc','#455e55','#59644b']},
+ {id:'Shanghai',name:'上海',country:'中国',official:5451,note:'首弯不断收紧，后直道末端重刹',gp:'china',palette:['#c7b8ce','#f5dfca','#47655f','#586e57']},
+ {id:'Spa',name:'斯帕',country:'比利时',official:7004,note:'长距离高速组合弯',gp:'belgium',palette:['#9fbacc','#e4e3c6','#345346','#4c6952']},
+];
+// Identifiers/power units are documented; numerical offsets are game balance, not telemetry.
+export const TEAMS=[
+ ['McLaren','MCL40','Mercedes','#ff8c18','#1c2538',.01,.05,.01,'高速弯均衡'],
+ ['Mercedes','W17','Mercedes','#b8d2d6','#00d9bc',.03,.01,.03,'能量部署持久'],
+ ['Red Bull','RB22','Red Bull Ford','#22438a','#fc423e',.025,.04,0,'转向敏锐'],
+ ['Ferrari','SF-26','Ferrari','#e51432','#f9e8e6',.035,.025,.01,'出弯响应快'],
+ ['Racing Bulls','VCARB 03','Red Bull Ford','#eaf4ff','#3e68ff',0,.025,.01,'均衡易上手'],
+ ['Haas','VF-26','Ferrari','#e8e8ed','#ee4356',.015,-.02,0,'偏直道取向'],
+ ['Williams','FW48','Mercedes','#2379f1','#e6f4fd',.045,-.025,0,'直道效率'],
+ ['Aston Martin','AMR26','Honda','#008e7f','#d3f840',-.01,.045,.015,'高速弯抓地'],
+ ['Audi','R26','Audi','#bfc8cd','#f34157',0,.01,.015,'中性平衡'],
+ ['Cadillac','MAC-26','Ferrari','#e5e5db','#292d37',-.02,.015,.01,'线性可控'],
+ ['Alpine','A526','Mercedes','#467ddd','#f992ba',.015,.01,0,'适合流畅走线'],
+].map(([name,model,pu,color,accent,power,grip,regen,style],i)=>({name,model,pu,color,accent,power,grip,regen,style,id:i}));
+export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const mod=(x,n)=>((x%n)+n)%n;
+const at=(a,i)=>a[mod(i,a.length)];
+const lerp=(a,b,t)=>a+(b-a)*t;
+export function readCSV(text){
+ const pts=text.split(/\r?\n/).filter(s=>s.trim()&&!s.trimStart().startsWith('#')).map((s,i)=>{
+  const a=s.split(',').map(Number);if(a.length<4||a.slice(0,4).some(x=>!Number.isFinite(x))||a[2]<1||a[3]<1)throw new Error('Bad circuit point '+i);
+  return a.slice(0,4);
+ });
+ if(pts.length<50)throw new Error('Circuit is incomplete');
+ return pts;
+}
+export function modelTrack(rows){
+ const source=[...rows];if(Math.hypot(source[0][0]-source.at(-1)[0],source[0][1]-source.at(-1)[1])<.3)source.pop();
+ const xy=source.map(([x,y,r,l])=>[x-source[0][0],-(y-source[0][1]),r,l]);
+ const distance=[0];
+ for(let i=0;i<xy.length;i++){const a=xy[i],b=at(xy,i+1);distance.push(distance[i]+Math.hypot(b[0]-a[0],b[1]-a[1]));}
+ const length=distance.at(-1), n=Math.ceil(length/4), delta=length/n, p=[];let k=0;
+ for(let i=0;i<n;i++){
+  const s=i*delta;while(distance[k+1]<=s)k++;
+  const a=xy[k],b=at(xy,k+1),u=(s-distance[k])/(distance[k+1]-distance[k]);
+  p.push({x:lerp(a[0],b[0],u),z:lerp(a[1],b[1],u),r:lerp(a[2],b[2],u),l:lerp(a[3],b[3],u)});
+ }
+ for(let i=0;i<n;i++){
+  const a=at(p,i-2),b=at(p,i+2),q=p[i],d=Math.hypot(b.x-a.x,b.z-a.z)||1;q.tx=(b.x-a.x)/d;q.tz=(b.z-a.z)/d;
+ }
+ for(let i=0;i<n;i++){
+  const a=at(p,i-3),b=at(p,i+3);p[i].k=Math.atan2(a.tx*b.tz-a.tz*b.tx,a.tx*b.tx+a.tz*b.tz)/(6*delta);
+ }
+ const best=new Float32Array(n);
+ const base=p.map(q=>clamp(Math.sqrt(23/(Math.abs(q.k)+.0015)),24,95));
+ for(let i=0;i<n;i++){let v=base[i];for(let j=3;j<62;j+=3)v=Math.min(v,Math.sqrt(at(base,i+j)**2+2*18*j*delta));best[i]=v;}
+ return {p,length,delta,best};
+}
+export function pose(t,s,side=0,out={}){
+ const f=mod(s,t.length)/t.delta,i=Math.floor(f),u=f-i,a=t.p[i],b=at(t.p,i+1);
+ let tx=lerp(a.tx,b.tx,u),tz=lerp(a.tz,b.tz,u);const inv=1/(Math.hypot(tx,tz)||1);tx*=inv;tz*=inv;
+ out.x=lerp(a.x,b.x,u)-tz*side;out.z=lerp(a.z,b.z,u)+tx*side;
+ out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);return out;
+}
+export function makeRace(track,team,{mode='race',assist=true,equal=false}={}){
+ const players=mode==='race'?TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>({team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{}})):[];
+ return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0};
+}
+function target(t,s,grip){
+ const i=mod(Math.floor(s/t.delta),t.p.length);return t.best[i]*Math.sqrt(1+grip);
+}
+export function step(g,input,dt=DT){
+ if(g.done)return;
+ if(g.count>0){g.count=Math.max(0,g.count-dt);return;}
+ const t=g.track,car=g.team,grip=g.equal?0:car.grip,power=g.equal?0:car.power;
+ const q=pose(t,g.s,0,g.box), roadMin=-q.l+.45, roadMax=q.r-.45;
+ const off=g.x<roadMin||g.x>roadMax;g.off=off;
+ let steer=clamp(input.steer||0,-1,1);
+ g.steering+=(steer-g.steering)*Math.min(1,dt*14);
+ const push=clamp((g.v*g.v*q.k)/21,-1.7,1.7)*(g.assist?.30:.61);
+ g.yaw+=(g.steering*(off?.49:.79)*(1+grip)-g.yaw-push*.37)*Math.min(1,dt*(off?6:10));
+ g.x+=Math.sin(g.yaw)*g.v*dt*.55;
+ const braked=!!input.brake, demand=target(t,g.s,grip), automatic=g.assist&&g.v>demand;
+ // Approximate usable straight zones from the recorded line. This is not the FIA zone map.
+ const look=t.p[mod(Math.floor((g.s+42)/t.delta),t.p.length)];
+ g.aero=g.v>42&&Math.abs(q.k)<.004&&Math.abs(look.k)<.006&&!off&&!braked&&!automatic;
+ const allowedBoost=Math.abs(q.k)<.020&&!braked&&!automatic&&!off&&g.v>=15;
+ g.deploy=!!input.boost&&allowedBoost&&g.ers>.006;
+ if(g.deploy)g.ers=Math.max(0,g.ers-.24*dt);
+ else g.ers=Math.min(1,g.ers+(braked||automatic?.125+(g.equal?0:car.regen):.026)*dt);
+ const drag=(g.v/((92+(g.aero?3.5:0))*(1+power)))**2;
+ const accel=braked?-29:automatic?-Math.min(23,6+(g.v-demand)*2.7):(12.6*(1+power)+ (g.deploy?8:0))*(1-drag);
+ g.v=clamp(g.v+(accel-(off?(7+g.v*.12):0))*dt,0,g.deploy?99:96);
+ if(g.x<roadMin-5.4||g.x>roadMax+5.4){
+  g.x=clamp(g.x,roadMin-5.4,roadMax+5.4);
+  if(g.cool<=0){g.v*=.62;g.cool=.5;g.hits++;}
+ }
+ if(off)g.penalty+=dt*.35;
+ g.cool=Math.max(0,g.cool-dt);g.t+=dt;
+ const oldLap=Math.floor(g.s/t.length);
+ g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;
+ if(Math.floor(g.s/t.length)>oldLap){g.split.push(g.t-g.lapAt);g.lapAt=g.t;}
+ for(let i=0;i<g.players.length;i++){
+  const a=g.players[i],base=target(t,a.s,g.equal?0:a.team.grip);
+  const pace=.78+((i*5)%8)*.018;
+  a.v=clamp(a.v+clamp((base*pace-a.v)*.85,-22,9.2)*dt,0,89);
+  if(a.s<t.length*g.laps)a.s=Math.min(t.length*g.laps,a.s+a.v*dt);
+  const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
+  a.x+=clamp(lateral-a.x,-4*dt,4*dt);
+  const gap=a.s-g.s;
+  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8){
+   g.v*=.83;g.hits++;g.cool=.85;g.penalty+=.6;g.x+=g.x<=a.x?-.46:.46;
+  }
+ }
+ g.place=1+g.players.filter(a=>a.s>g.s-.001).length;
+ if(g.s>=g.laps*t.length){g.s=g.laps*t.length;g.done=true;}
+}
+export function stamp(time){if(!Number.isFinite(time))return '—';const unit=Math.round(time*1000);return Math.floor(unit/60000)+':'+String(Math.floor(unit/1000)%60).padStart(2,'0')+'.'+String(unit%1000).padStart(3,'0');}
