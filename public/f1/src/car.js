@@ -1,12 +1,14 @@
 // Procedural open-wheel race car, authored from generic 2026-era proportions
-// (3.4 m wheelbase, 1.9 m width, 18-inch wheels, halo). No team shapes or marks.
+// (3.4 m wheelbase, 1.9 m width, 18-inch wheels, halo). Shared chassis geometry.
 // Local frame: x right, y up, -z forward. One mesh serves every car; the livery is painted
 // in the shader from team colours, so all cars share these buffers.
 import {Geo,lin} from './mesh.js?v=3';
+import {LIVERIES} from './liveries.js?v=1';
 
 // material: [kind, roughness, metalness, clearcoat]
-export const K={PAINT:0,ACCENT:1,CARBON:2,RUBBER:3,METAL:4,GLASS:5,LIGHT:6,COLOR:7};
+export const K={PAINT:0,ACCENT:1,CARBON:2,RUBBER:3,METAL:4,GLASS:5,LIGHT:6,COLOR:7,POD:8,REAR:9,FRONT:10,COVER:11};
 const PAINT=[K.PAINT,.3,0,1],ACCENT=[K.ACCENT,.3,0,1],CARBON=[K.CARBON,.36,0,.75],RUBBER=[K.RUBBER,.82,0,0];
+const POD=[K.POD,.3,0,1],REAR=[K.REAR,.3,0,1],FRONT=[K.FRONT,.3,0,1],COVER=[K.COVER,.3,0,1];
 const METAL=[K.METAL,.3,1,0],DARKMETAL=[K.METAL,.42,.85,0],MIRROR=[K.METAL,.04,1,0],GLASS=[K.GLASS,.05,0,1],LIGHT=[K.LIGHT,.4,0,0];
 const COLOR=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const W=[1,1,1],black=lin('#121316'),steel=lin('#9aa1aa'),dark=lin('#2b2e33'),tire=lin('#18191b'),stripe=lin('#f2c200'),lens=lin('#1a1e26');
@@ -41,12 +43,12 @@ export function buildCar(detail=1){
   {z:.62,w:.24,top:.93,bot:.66,e:2.8},
   {z:1.1,w:.15,top:.78,bot:.62,e:2.6},
   {z:1.62,w:.08,top:.63,bot:.55,e:2.4},
- ],{seg:hi?16:far?7:10,sub,c:W,m:PAINT});
+ ],{seg:hi?16:far?7:10,sub,c:W,m:COVER});
  // Intake mouth and the cockpit opening.
  g.loft([{z:.012,w:.17,top:.95,bot:.80,e:2.6},{z:.06,w:.17,top:.95,bot:.80,e:2.6}],{seg:12,sub:1,c:black,m:COLOR(.7)});
  g.loft([{z:-.52,w:.36,top:.668,bot:.62,e:2.2},{z:-.3,w:.52,top:.665,bot:.62,e:2.6},{z:.08,w:.56,top:.672,bot:.62,e:2.8},{z:.3,w:.36,top:.69,bot:.62,e:2.2}],{seg:16,sub:2,c:black,m:COLOR(.85)});
  // Shark fin and engine cover spine.
- g.plateX(0,[[.62,.93],[1.75,.70],[1.82,.55],[.62,.86]],.012,W,PAINT);
+ g.plateX(0,[[.62,.93],[1.75,.70],[1.82,.55],[.62,.86]],.012,W,COVER);
 
  // Sidepods with a deep undercut and coke-bottle taper, plus their dark inlets.
  for(const s of [-1,1]){
@@ -57,7 +59,7 @@ export function buildCar(detail=1){
    {z:.9,x:.48*s,w:.33,top:.49,bot:.13,e:3.2},
    {z:1.4,x:.36*s,w:.22,top:.39,bot:.14,e:3},
    {z:1.78,x:.24*s,w:.11,top:.30,bot:.16,e:2.6},
-  ],{seg:hi?18:far?7:10,sub,c:W,m:PAINT});
+  ],{seg:hi?18:far?7:10,sub,c:W,m:POD});
   g.loft([{z:-.535,x:.50*s,w:.25,top:.56,bot:.30,e:3.2},{z:-.49,x:.50*s,w:.25,top:.56,bot:.30,e:3.2}],{seg:12,sub:1,c:black,m:COLOR(.8)});
  }
 
@@ -76,18 +78,18 @@ export function buildCar(detail=1){
 
  // Front wing: main plane plus three flaps that rise and steepen outboard, endplates.
  const tip=x=>{const t=Math.min(1,Math.max(0,(Math.abs(x)-.5)/.45));return t*t*(3-2*t);};
- g.wing({x0:-.94,x1:.94,z:-2.78,y:.075,chord:.33,aoa:.05,th:.07,yf:x=>.05*tip(x),cf:x=>1-.12*tip(x),steps:hi?12:6,c:W,m:ACCENT});
+ g.wing({x0:-.94,x1:.94,z:-2.78,y:.075,chord:.33,aoa:.05,th:.07,yf:x=>.05*tip(x),cf:x=>1-.12*tip(x),steps:hi?12:6,c:W,m:FRONT});
  const flaps=[[-2.50,.125,.17,.32],[-2.385,.18,.15,.52],[-2.285,.235,.12,.75]];
  for(const s of [-1,1])for(const [k,[z,y,ch,a]] of flaps.entries()){
   if(!hi&&k===2||far&&k===1)continue;
   const x0=s>0?.24+k*.03:-.93,x1=s>0?.93:-.24-k*.03;
-  g.wing({x0,x1,z,y,chord:ch,aoa:a,th:.08,yf:x=>.06*tip(x),cf:x=>1+.15*tip(x),zf:x=>-.04*tip(x),steps:hi?8:4,c:W,m:k===1?PAINT:ACCENT});
+  g.wing({x0,x1,z,y,chord:ch,aoa:a,th:.08,yf:x=>.06*tip(x),cf:x=>1+.15*tip(x),zf:x=>-.04*tip(x),steps:hi?8:4,c:W,m:FRONT});
  }
- for(const s of [-1,1])g.plateX(.955*s,[[-2.80,.05],[-2.16,.05],[-2.12,.34],[-2.50,.37],[-2.80,.22]],.014,W,ACCENT);
+ for(const s of [-1,1])g.plateX(.955*s,[[-2.80,.05],[-2.16,.05],[-2.12,.34],[-2.50,.37],[-2.80,.22]],.014,W,FRONT);
 
  // Rear wing: main plane, upper flap, endplates, swan-neck pylon, actuator pod.
- g.wing({x0:-.51,x1:.51,z:2.10,y:.83,chord:.30,aoa:.16,th:.11,camber:-.06,steps:hi?8:4,c:dark,m:CARBON});
- g.wing({x0:-.51,x1:.51,z:2.33,y:.95,chord:.21,aoa:.52,th:.09,steps:hi?8:4,c:W,m:PAINT});
+ g.wing({x0:-.51,x1:.51,z:2.10,y:.83,chord:.30,aoa:.16,th:.11,camber:-.06,steps:hi?8:4,c:W,m:REAR});
+ g.wing({x0:-.51,x1:.51,z:2.33,y:.95,chord:.21,aoa:.52,th:.09,steps:hi?8:4,c:W,m:REAR});
  for(const s of [-1,1])g.plateX(.525*s,[[2.0,.40],[2.6,.58],[2.62,1.04],[2.08,1.02],[2.0,.70]],.014,W,ACCENT);
  g.plateX(0,[[2.08,.30],[2.30,.32],[2.36,.84],[2.18,.86]],.022,dark,CARBON);
  g.box(0,1.0,2.34,.05,.06,.12,dark,CARBON);
@@ -162,10 +164,9 @@ export function buildCar(detail=1){
  return g.arrays();
 }
 
-// Team livery colours (linear) and one of three original paint layouts.
+// Paint is shaded under the existing clearcoat, not layered over the lit image.
 export function livery(team){
- const main=lin(team.color),accent=lin(team.accent);
- const lum=c=>.2126*c[0]+.7152*c[1]+.0722*c[2];
- const trim=lum(main)>.45&&lum(accent)>.3?lin('#14161b'):lin('#f3f4f6');
- return {main,accent,trim,pattern:team.id%3};
+ const spec=LIVERIES[team.model];
+ return {spec,main:lin(spec.main),accent:lin(spec.secondary),trim:lin(spec.trim),
+  front:lin(spec.front),wing:lin(spec.wing),finish:[spec.rough,spec.metal]};
 }

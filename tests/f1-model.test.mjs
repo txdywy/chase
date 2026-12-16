@@ -32,10 +32,19 @@ test('car mesh: valid, F1 proportions, every material present, low detail is lig
  let f=0,r=0;for(let k=0;k<hi.v.length;k+=STRIDE){if(hi.v[k+16]===2)f++;if(hi.v[k+16]===1)r++;}
  assert.ok(f>500&&r>500);
 });
-test('liveries are original colour schemes derived per team',()=>{
- const seen=new Set();
- for(const t of TEAMS){const l=livery(t);for(const c of [l.main,l.accent,l.trim])for(const x of c)assert.ok(x>=0&&x<=1);assert.ok([0,1,2].includes(l.pattern));seen.add(l.pattern);}
- assert.equal(seen.size,3);
+test('2026 liveries cover the entire roster with unique numbers and valid paint coefficients',()=>{
+ const seen=new Set(),numbers=new Set(),swatches=new Set();
+ for(const t of TEAMS){
+  const l=livery(t);
+  assert.ok(l.spec.driver&&Number.isInteger(l.spec.number)&&l.spec.number>0);
+  assert.equal(l.spec.id,t.id);
+  for(const c of [l.main,l.accent,l.trim,l.front,l.wing,l.finish])for(const x of c)assert.ok(x>=0&&x<=1);
+  for(const key of ['pod','rear','cover'])assert.match(l.spec[key][1],/^#[0-9a-f]{6}$/i);
+  seen.add(l.spec.id);numbers.add(l.spec.number);swatches.add(l.main.join(','));
+ }
+ assert.equal(seen.size,TEAMS.length);
+ assert.equal(numbers.size,TEAMS.length);
+ assert.equal(swatches.size,TEAMS.length);
 });
 test('every circuit builds valid scenery, with walls clear of every stretch of road',()=>{
  for(const [n,t] of tracks.entries()){

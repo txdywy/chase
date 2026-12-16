@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
-<link rel="stylesheet" href="/f1/paddock.css?v=1">
-<script type="module" src="/f1/src/main.js?v=3"></script>
+<link rel="stylesheet" href="/f1/paddock.css?v=2">
+<script type="module" src="/f1/src/main.js?v=4"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -23,7 +23,8 @@
  <fieldset><legend><b>01</b> 赛道</legend>
  <div id="tracks" class="track-grid" aria-label="赛道"></div></fieldset>
  <fieldset><legend><b>02</b> 赛车</legend>
- <label for="team" class="sr">选择车队</label><select id="team" aria-describedby="team-meta"></select>
+ <div class="car-picker"><label for="team" class="sr">选择车队</label><select id="team" aria-describedby="team-meta"></select>
+ <button type="button" id="inspect-livery" aria-haspopup="dialog" disabled>看涂装</button></div>
  <div class="team-meta" id="team-meta"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
@@ -36,6 +37,14 @@
  <footer>非官方作品 · <a href="/f1/sources.html">资料、授权与模拟边界</a></footer>
 </section>
 <aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>
+<dialog id="livery-dialog" class="livery-dialog" aria-labelledby="livery-title">
+ <div class="livery-head"><div><p class="kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
+ <button id="close-livery" type="button" autofocus>返回车库</button></div>
+ <div class="livery-angles" role="group" aria-label="查看角度">
+ <button type="button" id="front-livery" aria-pressed="true">车头</button>
+ <button type="button" id="side-livery" aria-pressed="false">侧面</button>
+ <button type="button" id="rear-livery" aria-pressed="false">尾翼</button></div>
+</dialog>
 <section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
  <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span></div>
  <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small></div>
