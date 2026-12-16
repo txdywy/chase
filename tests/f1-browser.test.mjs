@@ -14,11 +14,29 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
   const p=await browser.newPage({viewport:{width:1180,height:760},reducedMotion:'reduce'});
   const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.addInitScript(()=>{
+   window.decalUploads=0;
+   const upload=WebGL2RenderingContext.prototype.texImage2D;
+   WebGL2RenderingContext.prototype.texImage2D=function(...a){
+    if(a[2]===this.SRGB8_ALPHA8&&a[5] instanceof HTMLCanvasElement){
+     if(a[5].width===512&&a[5].height===256)window.decalUploads++;
+    }
+    return upload.apply(this,a);
+   };
+  });
   let fail=true;
   await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
+  assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
   assert.equal(await p.locator('#team option').count(),11);
+  for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
+   await p.locator('#team').selectOption(String(team));
+   assert.equal(await p.locator('#team-meta [data-car-number]').getAttribute('data-car-number'),String(no));
+  }
+  assert.equal(await p.evaluate(()=>window.decalUploads),11);
+  await p.locator('#team').selectOption('0');
+  assert.equal(await p.evaluate(()=>window.decalUploads),11,'repeat selections reuse the uploaded atlas');
   await p.getByRole('button',{name:'上海 · 中国'}).click();
   await p.getByRole('button',{name:'重试',exact:true}).waitFor({timeout:9000});
   await p.getByRole('button',{name:'重试',exact:true}).click();
@@ -42,7 +60,18 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
-  await m.goto(url);await startButton(m).waitFor({timeout:10000});await startButton(m).tap();
+  await m.goto(url);await startButton(m).waitFor({timeout:10000});
+  await m.getByRole('button',{name:'看涂装'}).tap();
+  const dialog=m.getByRole('dialog');
+  await dialog.waitFor({state:'visible'});
+  assert.match(await dialog.innerText(),/#1 Lando Norris|#1  Lando Norris/);
+  for(const angle of ['侧面','尾翼','车头']){
+   const control=dialog.getByRole('button',{name:angle,exact:true});
+   await control.tap();assert.equal(await control.getAttribute('aria-pressed'),'true');
+  }
+  await dialog.getByRole('button',{name:'返回车库'}).tap();
+  await dialog.waitFor({state:'hidden'});
+  await startButton(m).tap();
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
   const map=await m.locator('#map').boundingBox();assert.ok(map.width>0);
   const a=await m.locator('.wordmark').boundingBox(),b=await m.locator('.cluster').boundingBox();assert.ok(a.x+a.width<=b.x+1);

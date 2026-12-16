@@ -1,11 +1,13 @@
 import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=1';
-import {makeView} from './view.js?v=3';
-import {makeView as makeLite} from './view-lite.js?v=1';
+import {makeView} from './view.js?v=4';
+import {makeView as makeLite} from './view-lite.js?v=2';
+import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), skyCanvas=$('world');
 const input={steer:0,brake:false,boost:false};
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
+let inspection=0;
 let preview, cockpit=false, pointer=null, controls=new Map(), keys=new Set(), muted=true, lastHUD=-1;
 let audio, motor, overtone, gain, filter, loaded=new Map();
 let pref={};
@@ -63,23 +65,45 @@ $('team').value=String(pref.car);$('mode').value=pref.mode==='trial'?'trial':'ra
 function team(){return TEAMS[Number($('team').value)]||TEAMS[0];}
 function renderTeam(){
  const t=team(),p=$('team-meta'),l=document.createElement('span');l.className='livery';l.setAttribute('aria-hidden','true');
- for(const c of [t.color,t.accent]){const k=document.createElement('i');k.style.backgroundColor=c;l.append(k);}
+ const spec=LIVERIES[t.model];
+ for(const c of [spec.main,spec.secondary,spec.trim]){const k=document.createElement('i');k.style.backgroundColor=c;l.append(k);}
  const tech=document.createElement('span');tech.className='chip';tech.textContent=t.pu+' · 1.6L V6 混动';
  const style=document.createElement('span');style.textContent=$('equal').checked?'同规格性能已开启':'游戏调校：'+t.style;
- p.replaceChildren(l,tech,style);save();
+ const driver=document.createElement('span');driver.className='chip';driver.dataset.carNumber=String(spec.number);driver.textContent='#'+spec.number+' '+spec.driver;
+ p.replaceChildren(l,driver,tech,style);save();
  if(preview&&state==='garage'){preview.team=t;showcase();}
 }
 $('team').onchange=renderTeam;$('mode').onchange=save;$('assist').onchange=save;$('equal').onchange=renderTeam;
+const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery'];
+function inspect(angle){
+ inspection=angle;
+ for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));
+ showcase();
+}
+for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
+$('inspect-livery').onclick=()=>{
+ if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
+ const t=team(),spec=LIVERIES[t.model];
+ $('livery-title').textContent=t.name+' · '+t.model;
+ $('livery-driver').textContent='#'+spec.number+'  '+spec.driver;
+ lookDialog.showModal();app.classList.add('inspecting');inspect(1);
+};
+$('close-livery').onclick=()=>lookDialog.close();
+lookDialog.addEventListener('close',()=>{
+ inspection=0;app.classList.remove('inspecting');showcase();
+ $('inspect-livery').focus();
+});
+
 // Garage turntable: the full renderer slowly orbits the car (about 30 fps, never with reduced motion).
 let showRaf=0,showAt=0;
 function showcase(){
  if(!gl||!preview)return;
- gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000});
+ gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection});
  if(gl.animated&&!reduced.matches&&!showRaf)showRaf=requestAnimationFrame(turn);
 }
 function turn(now){
  showRaf=0;
- if(state!=='garage'||!preview||document.hidden||reduced.matches)return;
+ if(state!=='garage'||!preview||document.hidden||reduced.matches||inspection)return;
  if(now-showAt>=32){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000});}
  showRaf=requestAnimationFrame(turn);
 }
@@ -101,6 +125,7 @@ async function selectTrack(i){
   }
   if(version!==seq||state!=='garage')return;
   circuit=ready;gl.setTrack(circuit,t);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;
+  $('inspect-livery').disabled=document.documentElement.dataset.renderer!=='full'||typeof lookDialog.showModal!=='function';
   paintMap($('garage-map'),circuit,null);showcase();$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
  }catch(e){
   if(version!==seq)return;

@@ -1,3 +1,4 @@
+import {LIVERIES} from './liveries.js?v=1';
 import {clamp,pose,mod} from './sim.js?v=1';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
 const shade=(a,v)=>a.map(x=>Math.min(1,x*v));
@@ -101,7 +102,8 @@ function wheels(mesh,cx,cz){
  }
 }
 function carShape(team){
- const m=new Mesh(),main=C(team.color),trim=C(team.accent), floor=C('#21242e'),carbon=C('#11151e');
+ const spec=LIVERIES[team.model];
+ const m=new Mesh(),main=C(spec.main),trim=C(spec.secondary), floor=C('#21242e'),carbon=C('#11151e');
  const low=team.model==='SF-26', broad=team.id%3===0?.026:0;
  const rr=[[-2.25,.13,low?.145:.19],[-1.52,.19,low?.235:.28],[-.70,.40+broad,.53],[.10,.48+broad,.62],[.82,.39,.55],[1.8,.27,.38]];
  for(let i=1;i<rr.length;i++){
