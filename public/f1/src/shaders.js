@@ -548,6 +548,10 @@ void main(){
   vec4 nl=mix(texture(uNoise,lv*.9),texture(uNoise,vPos.xz*.9),wy),nm=mix(texture(uNoise,lv*.21),texture(uNoise,vPos.xz*.21),wy);
   base=vCol*(.7+.5*nl.g)*(.8+.4*nm.r)*mix(vec3(1.),vec3(1.12,1.05,.8),fract(vExt.x*3.7)*.45);
   base*=mix(.55,1.,smoothstep(.25,.6,nl.b*.6+nm.g*.4));
+  // leaf tufts tilt the normal, so the crown's facets break up into lit and shaded clumps
+  vec4 nt=mix(texture(uNoise,lv*2.3),texture(uNoise,vPos.xz*2.3),wy);
+  N=normalize(N+(vec3(nt.r,nt.b,nt.a)-.5)*1.6+(vec3(nl.r,nm.b,nl.a)-.5)*.9);
+  base*=.78+.44*nt.g;
   ao=vExt.y>0.?mix(.25,1.,vExt.y):1.;rough=.85;
  }else if(kind==18){
   // Spectators, one per seat (ext.x along the stand, ext.z up the strip, ext.w row + 100 x

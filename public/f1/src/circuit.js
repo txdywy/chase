@@ -13,7 +13,7 @@ const M=(k,r,mt=0,cc=0)=>[k,r,mt,cc];
 const ASPH=M(S.ASPHALT,.8),LINE=M(S.LINE,.55),KERB=M(S.KERB,.5),GRASS=M(S.GRASS,.92),GRAVEL=M(S.GRAVEL,.95),CONC=M(S.CONCRETE,.86);
 const FENCE=M(S.FENCE,.45,.6),LEAF=M(S.LEAF,.78),CROWD=M(S.CROWD,.85),LAMP=M(S.LAMP,.3),GLASS=M(S.GLASS,.06,0,1),TEC=M(S.TECPRO,.6),RUN=M(S.RUNOFF,.72),PLAIN=M(S.PLAIN,.7);
 const PRINT=M(S.SIGN,.55),LED=M(S.SIGN,.3,0,.5),STEEL=M(S.PLAIN,.42,.85),PAINT=M(S.PLAIN,.5),RAIL=M(S.ARMCO,.32,.9),RUBBER=M(S.PLAIN,.9);
-const C={asphalt:lin('#46494d'),line:lin('#ecece6'),runoff:lin('#5c5f62'),band:lin('#3c7a5c'),gravel:lin('#c2b08e'),concrete:lin('#c4c5c0'),fence:lin('#8e959c'),
+const C={asphalt:lin('#404245'),line:lin('#ecece6'),runoff:lin('#5c5f62'),band:lin('#3c7a5c'),gravel:lin('#c2b08e'),concrete:lin('#c4c5c0'),fence:lin('#8e959c'),
  tecA:lin('#2d5fc4'),tecB:lin('#dfe3e8'),stand:lin('#a9aca9'),roof:lin('#e4e6e8'),pit:lin('#d8dbde'),glass:lin('#2a3542'),dark:lin('#1d2025'),
  white:lin('#f2f2ee'),black:lin('#15161a'),trunk:lin('#4a3b30'),gantry:lin('#30343b'),steel:lin('#9aa0a6'),scaff:lin('#7d848b'),orange:lin('#f08a24'),
  yellow:lin('#f2c200'),tyre:lin('#1a1b1d'),floor:lin('#8c8f91'),inner:lin('#2b2e33'),armco:lin('#b9bec3')};
@@ -25,20 +25,20 @@ const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // recorded centre line. stands: [from, to, side (-1 left, 1 right; default the corner's outside),
 // rows]. trees.mix: broadleaf / conifer / poplar shares. cards: forest edges [offset behind the
 // barrier, min height, max height]. sausage: yellow apex kerbs. barrier: what lines the outside
-// of heavy corners. pit: pit building style. crowd: spectator palette.
+// of heavy corners. pit: pit building style. crowd: spectator palette. grass: turf colour.
 const SITE={
  Monza:{trees:{step:3,gap:[6,24],mix:[.84,.04,.12],h:[15,24],green:['#34502d','#3f5a2f','#4a6534','#2f4a2a','#53683a']},cards:[[26,16,24]],
   stands:[[860,1070],[2080,2240],[3880,4030],[5060,5320]],sausage:[[905,1000],[2128,2206],[3938,3978]],bridges:[430,1640,4600],bill:95,
-  barrier:'tyre',paint:0,crowd:0,pit:'classic',armco:[[2300,3050],[4200,4950]],seat:'#24489a'},
+  barrier:'tyre',paint:0,crowd:0,pit:'classic',armco:[[2300,3050],[4200,4950]],seat:'#24489a',grass:'#475b37'},
  Silverstone:{trees:{step:7,gap:[14,70],mix:[.62,.26,.12],h:[9,17],green:['#3f5c35','#4b663d','#385432','#56703f']},cards:[],
   stands:[[300,470],[850,1090],[2090,2330],[2980,3190],[3670,3930],[5690,5870]],sausage:[],bridges:[1600,4560],bill:140,
-  barrier:'tecpro',paint:1,crowd:1,pit:'wing',armco:[],seat:'#3a4c66'},
+  barrier:'tecpro',paint:1,crowd:1,pit:'wing',armco:[],seat:'#3a4c66',grass:'#4b5f3a'},
  Shanghai:{trees:{step:10,gap:[16,80],mix:[.72,.08,.2],h:[7,13],green:['#465f3d','#526b45','#3f5839']},cards:[],
   stands:[[690,960],[1540,1700],[4730,4910],[5110,5260]],sausage:[],bridges:[4300],bill:130,
-  barrier:'tecpro',paint:0,crowd:2,pit:'shanghai',armco:[],seat:'#3d5d8c',skyline:1},
+  barrier:'tecpro',paint:0,crowd:2,pit:'shanghai',armco:[],seat:'#3d5d8c',skyline:1,grass:'#53603f'},
  Spa:{trees:{step:3,gap:[4,24],mix:[.18,.82,0],h:[17,28],green:['#27412d','#2f4a33','#25392a','#3a5636']},cards:[[22,17,26],[46,24,33]],
   stands:[[320,480],[990,1210],[6690,6880]],sausage:[],bridges:[1840,5900],bill:150,
-  barrier:'tyre',paint:0,crowd:3,pit:'classic',armco:[[2600,3400],[4400,5300]],seat:'#5a6470'},
+  barrier:'tyre',paint:0,crowd:3,pit:'classic',armco:[[2600,3400],[4400,5300]],seat:'#5a6470',grass:'#415636'},
 };
 
 // ---- tree templates: built once, copied per tree (fast, and cheap enough for thousands) ----
@@ -51,12 +51,12 @@ function templates(){
  // Lumpy crown: a sphere whose radius is modulated by a few low-frequency waves (seeded), with a
  // flatter underside. Normals lean out from the crown centre so it shades as one soft volume;
  // ext.y bakes occlusion (dark underneath), ext.x a hue seed.
- const crown=(g,c,r,ry,seed,segs=9,bands=5,ao=[.42,1])=>{
+ const crown=(g,c,r,ry,seed,segs=9,bands=5,ao=[.42,1],vc=c,amp=1)=>{
   const v0=g.n,i0=g.i.length,rows=[];
   for(let b=0;b<=bands;b++){
    const phi=-Math.PI/2+Math.PI*b/bands,y=Math.sin(phi),rr=Math.cos(phi),row=[];
    for(let a=0;a<segs;a++){
-    const th=(a+(b%2)*.5)/segs*2*Math.PI,lump=1+.15*Math.sin(3*th+seed*5.1+phi*2)+.08*Math.sin(5*th-seed*3.3+phi*3)+.06*Math.cos(2*phi+2*th+seed);
+    const th=(a+(b%2)*.5)/segs*2*Math.PI,lump=1+amp*(.15*Math.sin(3*th+seed*5.1+phi*2)+.08*Math.sin(5*th-seed*3.3+phi*3)+.06*Math.cos(2*phi+2*th+seed));
     const P=[c[0]+Math.cos(th)*rr*r*lump,c[1]+y*ry*lump*(y<0?.72:1),c[2]+Math.sin(th)*rr*r*lump];
     row.push(g.add(P,UP,W,LEAF,[seed,ao[0]+(ao[1]-ao[0])*smooth((y+1)/2),0,0]));
    }
@@ -64,11 +64,17 @@ function templates(){
   }
   for(let b=0;b<bands;b++)for(let a=0;a<segs;a++)g.quad(rows[b][a],rows[b][(a+1)%segs],rows[b+1][(a+1)%segs],rows[b+1][a]);
   g.smooth(v0,i0);
-  for(let k=v0;k<g.n;k++){const o=k*17;let nx=g.v[o]-c[0],ny=(g.v[o+1]-c[1])*.7+r*.3,nz=g.v[o+2]-c[2];const l=Math.hypot(nx,ny,nz)||1;
+  for(let k=v0;k<g.n;k++){const o=k*17;let nx=g.v[o]-vc[0],ny=(g.v[o+1]-vc[1])*.7+r*.3,nz=g.v[o+2]-vc[2];const l=Math.hypot(nx,ny,nz)||1;
    nx=nx/l*.6+g.v[o+3]*.4;ny=ny/l*.6+g.v[o+4]*.4;nz=nz/l*.6+g.v[o+5]*.4;const l2=Math.hypot(nx,ny,nz)||1;g.v[o+3]=nx/l2;g.v[o+4]=ny/l2;g.v[o+5]=nz/l2;}
  };
- const broad=mk(g=>{trunk(g,.5,.03);crown(g,[0,.66,0],.27,.3,.3);crown(g,[.13,.48,.05],.17,.15,1.7,7,4,[.3,.8]);});
- const broad2=mk(g=>{trunk(g,.45,.028);crown(g,[.02,.63,0],.3,.32,2.4,10,5);});
+ // Broadleaf trees are clusters of clumps whose normals lean out from the whole crown's centre,
+ // so the tree shades as one soft volume with an irregular, clumpy silhouette.
+ const broad=mk(g=>{trunk(g,.5,.03);const vc=[0,.62,0];
+  crown(g,[0,.66,0],.22,.22,.3,9,5,[.42,1],vc);crown(g,[.15,.53,.06],.15,.14,1.7,7,4,[.3,.85],vc);
+  crown(g,[-.11,.56,-.12],.16,.15,3.1,7,4,[.32,.9],vc);});
+ const broad2=mk(g=>{trunk(g,.45,.028);const vc=[0,.6,0];
+  crown(g,[.02,.6,0],.24,.24,2.4,9,5,[.42,1],vc);crown(g,[-.13,.5,.1],.15,.13,4.4,7,4,[.3,.85],vc);
+  crown(g,[.08,.8,-.05],.15,.13,5.2,7,4,[.5,1],vc);});
  const farTree=mk(g=>{trunk(g,.42,.03);crown(g,[0,.64,0],.28,.33,4.1,7,4);});
  const spruce=(tiers,segs,bands)=>mk(g=>{
   trunk(g,.25,.02);
@@ -307,6 +313,38 @@ export function buildCircuit(track,meta){
   });
   return true;
  };
+ // Shanghai: two glazed bridges link the team buildings to the main grandstand over the start
+ // straight, each crowned by a huge upswept wing roof.
+ const wingBridge=m=>{
+  const i=wrap(Math.floor(m/d)),f=frame(m),oL=edgeAt(m,0)+31,oR=(wallAt(m,1)||edgeAt(m,1)+8)+26;
+  const pl=P(f,-oL,0),pr=P(f,oR,0);
+  if(clearance(pl[0],pl[2])<oL-edgeAt(m,0)-1||clearance(pr[0],pr[2])<oR-edgeAt(m,1)-1)return;
+  mark(pl[0],pl[2],8);mark(pr[0],pr[2],8);
+  at2(i,(g,gd)=>{
+   const r=R(f),c0=(oR-oL)/2,span=oL+oR,y0=15,y1=20;
+   for(const o of [-oL,oR]){const v=P(f,o,0);obox(g,[v[0],(y1+1)/2,v[2]],r,6,y1+1,16,C.pit,PLAIN);obox(g,[v[0],y1/2,v[2]],r,6.2,1.2,16.2,C.white,PAINT);}
+   obox(g,P(f,c0,(y0+y1)/2),r,span,y1-y0-1.2,10,C.glass,GLASS,undefined,true);
+   obox(g,P(f,c0,y1-.3),r,span+1,.9,10.6,C.white,PAINT);obox(g,P(f,c0,y0+.3),r,span+1,.9,10.6,C.white,PAINT,undefined,true);
+   // the wing: a thin shell, lowest over the track, sweeping up at both ends and to the trailing edge
+   const WD=span/2+14,LD=19,NA=14,NB=4,ys=(a,b)=>27+11*a*a+2.5*b+1.5*b*b;
+   const at3=(a,b,dy=0)=>{const v=P(f,c0+a*WD,ys(a,b)+dy);return [v[0]+f.tx*b*LD,v[1],v[2]+f.tz*b*LD];};
+   for(const [dy,col,flip] of [[0,C.roof,1],[-.6,C.white,-1]]){
+    const base=g.n;
+    for(let jb=0;jb<=NB;jb++)for(let ja=0;ja<=NA;ja++){
+     const a=-1+2*ja/NA,b=-1+2*jb/NB,ga=22*a/WD,gb=(2.5+3*b)/LD;
+     let nx=-ga*r[0]-gb*f.tx,ny=1,nz=-ga*r[1]-gb*f.tz;const l=Math.hypot(nx,ny,nz)*flip;
+     g.add(at3(a,b,dy),[nx/l,ny/l,nz/l],col,flip>0?M(S.PLAIN,.3,.5):PAINT);
+    }
+    for(let jb=0;jb<NB;jb++)for(let ja=0;ja<NA;ja++){const k=base+jb*(NA+1)+ja;g.quad(k,k+1,k+NA+2,k+NA+1);}
+   }
+   // rim and the struts that carry the wing on the bridge towers and the deck
+   for(const a of [-1,1])for(const b of [-1,1]){const tp=at3(a*.92,b*.8,-.6),bt=P(f,a<0?-oL:oR,y1+1);
+    const bt2=[bt[0]+f.tx*b*6,bt[1],bt[2]+f.tz*b*6],mid=bt2.map((x,k)=>(x+tp[k])/2);
+    obox(g,mid,r,.9,tp[1]-bt2[1],.9,C.white,PAINT);}
+   for(const a of [-.35,.35]){const tp=at3(a,0,-.6),bt=P(f,c0+a*WD,y1+.2);obox(g,[bt[0],(bt[1]+tp[1])/2,bt[2]],r,.6,tp[1]-bt[1],.6,C.white,PAINT);}
+  });
+ };
+ if(site.pit==='shanghai'&&hasPit&&hasStand)for(const m of [-126,118])wingBridge(m);
  const nameCell=SIGN.name[id]??SIGN.name.Monza;
  if(hasPit&&hasStand)bridge(-2,[SIGN.tile.fin,nameCell,SIGN.tile.fin],{h:6.6,tall:1.4,deck:1.8,col:C.dark});
  site.bridges.forEach((m,k)=>bridge(m,k%2?[SIGN.wide[brand()],SIGN.wide[14]]:[SIGN.wide[15],SIGN.wide[brand()]]));
@@ -334,7 +372,7 @@ export function buildCircuit(track,meta){
  // Sample range of the chunk being built (read by pitLane and grandstand).
  let curA=0,curB=0;
  const chunkRange=()=>{const r=[];for(let i=curA;i<curB;i++)r.push(i);return r;};
- const chunks=[],nameT=site.trees,green=nameT.green.map(lin);
+ const chunks=[],nameT=site.trees,green=nameT.green.map(lin),grassC=lin(site.grass);
  const tpl=templates();
  for(let a=0;a<n;a+=CH){
   const g=new Geo(),gd=new Geo(),b=Math.min(a+CH,n),lift=(chunks.length%5)*.004;
@@ -396,7 +434,7 @@ export function buildCircuit(track,meta){
    const outer=i=>pitSide(i)?E(i,s)+2:Wf(i,s)||E(i,s)+8;
    const straight=i=>!curv[wrap(i)];
    ribbon(i=>straight(i)&&!pitSide(i),i=>[[sg*E(i,s),.028+lift,0],[sg*Math.min(outer(i),E(i,s)+1.1),.028+lift,1]],C.runoff,RUN,{ex:()=>0});
-   ribbon(i=>straight(i)&&!pitSide(i),i=>[[sg*Math.min(outer(i),E(i,s)+1.1),lift],[sg*outer(i),lift]],lin(meta.palette[2]),GRASS);
+   ribbon(i=>straight(i)&&!pitSide(i),i=>[[sg*Math.min(outer(i),E(i,s)+1.1),lift],[sg*outer(i),lift]],grassC,GRASS);
    ribbon(i=>pitSide(i)&&straight(i),i=>[[sg*E(i,s),.028],[sg*outer(i),.028]],C.runoff,RUN,{ex:()=>0});
    ribbon(i=>!straight(i),i=>[[sg*inner(i),.012+lift,0],[sg*Math.min(outer(i),inner(i)+2.4),.012+lift,1]],C.band,RUN,{ex:()=>2+site.paint});
    ribbon(i=>!straight(i)&&!cOut(i),i=>[[sg*Math.min(outer(i),inner(i)+2.4),.01+lift,0],[sg*outer(i),.01+lift,1]],C.runoff,RUN,{ex:()=>site.paint});
@@ -420,7 +458,7 @@ export function buildCircuit(track,meta){
    const arm=i=>Wn(i)&&!cOut(i)&&site.armco.some(([m0,m1])=>wrap(i)*d>=m0&&wrap(i)*d<m1)&&!plan.face[s][wrap(i)];
    for(const y of [.55,.9])ribbon(arm,i=>[[sg*(Wf(i,s)-.12),y-.16,0],[sg*(Wf(i,s)-.2),y,.5],[sg*(Wf(i,s)-.12),y+.16,1]],C.armco,RAIL,{nf:side(-sg),smooth:true});
    for(let i=a;i<b;i++)if(arm(i)&&i%1===0){const v=pt(at(i),sg*(Wf(i,s)-.08),0);post(gd,v[0],0,1.1,v[2],.12,C.steel);}
-   ribbon(i=>Wn(i)&&!(s===1&&stand(i)),i=>[[sg*(Wf(i,s)+.35),-.008+lift],[sg*(Wf(i,s)+30),-.008+lift]],lin(meta.palette[2]),GRASS,{ex:()=>1});
+   ribbon(i=>Wn(i)&&!(s===1&&stand(i)),i=>[[sg*(Wf(i,s)+.35),-.008+lift],[sg*(Wf(i,s)+30),-.008+lift]],grassC,GRASS,{ex:()=>1});
   }
   // Yellow "sausage" kerbs behind the apex kerbs of the chicanes where the circuit has them.
   for(const [m0,m1] of site.sausage){
@@ -533,9 +571,16 @@ export function buildCircuit(track,meta){
     const lift=u=>{const k=wrap(i+36)/66;return 3*Math.sin(Math.PI*Math.min(1,Math.max(0,k+u/66)));};
     quad(g,Q(q0,15,4.6),Q(q1,15,4.6),Q(q1,17.5,10+lift(1)*.6),Q(q0,17.5,10+lift(0)*.6),fwd,C.glass,GLASS);
     // curved wing roof: three facets from the overhang over the lane back over the paddock
-    const pr=[[10.5,10.6],[16,12.4],[24,12.8],[34,11]];
-    for(let k=0;k<3;k++)quad(g,Q(q0,pr[k][0],pr[k][1]+lift(0)),Q(q1,pr[k][0],pr[k][1]+lift(1)),Q(q1,pr[k+1][0],pr[k+1][1]+lift(1)),Q(q0,pr[k+1][0],pr[k+1][1]+lift(0)),UP,C.roof,M(S.PLAIN,.35,.3));
-    quad(g,Q(q0,10.5,10.6+lift(0)),Q(q1,10.5,10.6+lift(1)),Q(q1,10.5,10.1+lift(1)),Q(q0,10.5,10.1+lift(0)),fwd,C.white,PAINT);
+    // facet normals from the profile slope; a pale soffit underneath catches the bounce light
+    const pr=[[10.5,10.6],[16,12.4],[24,12.8],[34,11]],lat=[-fwd[0],0,-fwd[2]];
+    for(let k=0;k<3;k++){const dO=pr[k+1][0]-pr[k][0],dY=pr[k+1][1]-pr[k][1],l=Math.hypot(dO,dY),nr=[(-dY*lat[0])/l,dO/l,(-dY*lat[2])/l];
+     quad(g,Q(q0,pr[k][0],pr[k][1]+lift(0)),Q(q1,pr[k][0],pr[k][1]+lift(1)),Q(q1,pr[k+1][0],pr[k+1][1]+lift(1)),Q(q0,pr[k+1][0],pr[k+1][1]+lift(0)),nr,C.roof,M(S.PLAIN,.3,.5));
+     quad(g,Q(q0,pr[k][0],pr[k][1]-.45+lift(0)),Q(q1,pr[k][0],pr[k][1]-.45+lift(1)),Q(q1,pr[k+1][0],pr[k+1][1]-.45+lift(1)),Q(q0,pr[k+1][0],pr[k+1][1]-.45+lift(0)),nr.map(x=>-x),C.white,PAINT);}
+    quad(g,Q(q0,10.5,10.6+lift(0)),Q(q1,10.5,10.6+lift(1)),Q(q1,10.5,10.15+lift(1)),Q(q0,10.5,10.15+lift(0)),fwd,C.white,PAINT);
+    // hospitality floors under the roof: a second glazed band and the paddock-side wall
+    quad(g,Q(q0,17.5,4.6),Q(q1,17.5,4.6),Q(q1,17.5,10+lift(1)*.6),Q(q0,17.5,10+lift(0)*.6),fwd,C.glass,GLASS);
+    quad(g,Q(q0,33.5,0),Q(q1,33.5,0),Q(q1,33.5,11+lift(1)),Q(q0,33.5,11+lift(0)),fwd,C.pit,PLAIN);
+    quad(g,Q(q0,14,4.6),Q(q1,14,4.6),Q(q1,15,4.6),Q(q0,15,4.6),UP,C.white,PAINT);
     if(i%3===0){const v=Q(q0,15,0);post(gd,v[0],4.6,10.4,v[2],.25,C.white,PAINT);}
    }else{
     quad(g,Q(q0,14.5,4.6),Q(q1,14.5,4.6),Q(q1,14.5,7.6),Q(q0,14.5,7.6),fwd,C.glass,GLASS);
@@ -642,7 +687,7 @@ export function buildCircuit(track,meta){
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
  // Tiled rather than one huge quad: a triangle kilometres across, clipped at the far plane,
  // loses enough depth precision on some GPUs (and SwiftShader) to show through the asphalt.
- const gnd=new Geo(),gc=lin(meta.palette[2]),Fb=1500,T=250;
+ const gnd=new Geo(),gc=grassC,Fb=1500,T=250;
  const gx=Math.ceil((x1-x0+2*Fb)/T),gz=Math.ceil((z1-z0+2*Fb)/T),row=[];
  for(let bb=0;bb<=gz;bb++)for(let aa=0;aa<=gx;aa++)row.push(gnd.add([x0-Fb+aa*T,-.03,z0-Fb+bb*T],UP,gc,GRASS,[0,0,0,1]));
  for(let bb=0;bb<gz;bb++)for(let aa=0;aa<gx;aa++){const k=bb*(gx+1)+aa;gnd.quad(row[k],row[k+gx+1],row[k+gx+2],row[k+1]);}
