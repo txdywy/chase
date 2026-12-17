@@ -15,8 +15,8 @@ precision highp float;in vec2 vUV;in vec4 vC;in float vD;uniform float uFog;out 
 void main(){
  // Chevrons pointing along the line (4 m period), soft edges across the ribbon, fog.
  float a=abs(vUV.x),c=fract((vUV.y-a*.9)/4.);
- float chev=smoothstep(.0,.08,c)*smoothstep(.62,.54,c);
- float al=vC.a*smoothstep(1.,.6,a)*(.42+.58*chev)*exp(-vD*uFog);
+ float chev=smoothstep(0.,.08,c)*(1.-smoothstep(.54,.62,c));
+ float al=vC.a*(1.-smoothstep(.6,1.,a))*(.42+.58*chev)*exp(-vD*uFog);
  o=vec4(vC.rgb*al,al);
 }`;
 const MAX=96,STRIDE=9;

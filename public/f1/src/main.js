@@ -367,8 +367,8 @@ function hud(force=false){
  put('best-lap',race?(best?'最快 '+stamp(best):''):(run.best?'最好 '+stamp(run.best):''));
  if(race){
   const go=g.count<=0;
-  put('gap-ahead',!go?'':g.ahead?'▲ '+code(g.ahead.team)+' +'+g.ahead.gap.toFixed(1):'▲ 领跑');
-  put('gap-behind',go&&g.behind?'▼ '+code(g.behind.team)+' −'+g.behind.gap.toFixed(1):'');
+  put('gap-ahead',!go?'':g.ahead?'▲ '+code(g.ahead.team)+' +'+Math.max(.1,g.ahead.gap).toFixed(1):'▲ 领跑');
+  put('gap-behind',go&&g.behind?'▼ '+code(g.behind.team)+' −'+Math.max(.1,g.behind.gap).toFixed(1):'');
  }
  // Time trial: live delta to the ghost (best lap) at the same distance, and sector colours.
  let delta='';

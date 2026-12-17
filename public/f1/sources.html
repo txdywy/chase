@@ -18,6 +18,14 @@
 <li><a href="https://www.mercedesamgf1.com/f1-w17-2026-technical-specifications">Mercedes W17 技术规格</a>、<a href="https://www.mclaren.com/racing/formula-1/2026/what-is-the-technical-specification-of-our-2026-formula-1/">McLaren MCL40 技术规格</a>、<a href="https://www.redbullracing.com/int-en/cars/rb22">Red Bull RB22 公开规格</a>。制造商没有公开完整的马力及空气动力曲线、轮胎特性和能量管理数据。游戏中 11 台车的动力、抓地与回收差异是小幅调校，不是实测车队排名；可打开同规格性能。</li>
 <li>自动油门、弯前制动提示、出界惩罚、能量回收和 BOOST 是简化规则。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。没有模拟轮胎温度、湿地、燃油、全套规则或官方遥测。</li>
 </ul>
+<h2>操控、辅助与声音的模拟边界</h2>
+<ul>
+<li>转向输入表示“使用多少横向抓地力”，不是方向盘转角。拖动、按键、重力感应和手柄输入都经过死区、响应曲线和随车速收窄的舵量。制动辅助按带余量的制动包络在弯前减速；转向辅助在松开方向时先抑制横向漂移，再沿赛车线行驶，手动转向始终优先。关闭两项辅助后，制动点和走线都由玩家决定。</li>
+<li>辅助线沿游戏计算的赛车线绘制。颜色由当前车速、赛道曲率推算的过弯极限和制动距离得出：绿色可继续加速，黄色接近极限，红色需要制动。它不是实测走线、官方遥测或车队数据。</li>
+<li>计时赛幽灵车只保存本机最快的一个干净单圈，每 0.1 秒记录一次位置和朝向，仅存于浏览器，不上传。个人最好成绩按赛道、模式、车型和辅助组合分开保存。</li>
+<li>引擎和环境声由 Web Audio 实时合成：按转速生成 V6 点火频率及其谐波，并叠加换挡断油、涡轮与 ERS 啸声、轮胎、路肩、风噪和对手车的多普勒效应。这是示意音色，不是录音，也不对应任何动力单元的真实声纹。</li>
+</ul>
+<p>赛道旁的广告牌、横幅和看台标识使用虚构的原创品牌，以及本站自己的 CHASE、FORMULA 26 和橘宝快逃标记。它们与任何现实企业无关，也不代表赞助关系。</p>
 <h2>2026 赛车涂装与车号</h2>
 <p>按各队赛季发布和实车照片校准漆面颜色、分色与主要标识，未收录各站纪念版。车身仍沿用共用模型；部分赞助标识是简化重绘，位置随模型调整。每队使用一名车手的号码：<a href="https://www.formula1.com/en/latest/article/all-the-2026-f1-driver-numbers-confirmed-in-full.5rh7o9mPntG7NerzVk9onc">F1 公布的车手号码</a>。</p>
 <p>涂装参考：<a href="https://www.mclaren.com/racing/formula-1/2026/mcl40-launch/">McLaren</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-mercedes-new-livery-for-2026.70sm6Znl139u64MesOt5Vf">Mercedes</a> · <a href="https://www.formula1.com/en/latest/article/gallery-every-angle-of-red-bulls-2026-livery.2wkyYJ754lp5juGmqEYlaf">Red Bull</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS">Ferrari</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-racing-bulls-2026-livery.4sFYb6zqwZulpzrmxlc2m3">Racing Bulls</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-haas-livery-design-for-2026.F8aBXbh0IdujXCPIf6ArC">Haas</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-williams-new-livery-for-their-2026-f1-car.5I6ZzmDjZPrMpl9UByTQAV">Williams</a> · <a href="https://www.astonmartinf1.com/en-GB/news/announcement/aston-martin-aramco-launches-season-with-livery-reveal">Aston Martin</a> · <a href="https://www.formula1.com/en/latest/article/gallery-all-the-angles-of-audis-2026-f1-car.4i5FnqGOoH5jo67PRpyEud">Audi</a> · <a href="https://www.cadillacf1team.com/news/cadillac-formula-1-r-teams-2026-livery-debuts-on-track">Cadillac</a> · <a href="https://www.formula1.com/en/latest/article/gallery-see-all-the-angles-of-alpines-2026-f1-car.29Ovl5O6FJcTNQgwE4Fuwx.29Ovl5O6FJcTNQgwE4Fuwx">Alpine</a>。游戏不加载这些照片；品牌标识归各权利人，作品与车队、赛事和品牌无隶属或赞助关系。</p>
