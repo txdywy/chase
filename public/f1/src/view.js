@@ -92,6 +92,45 @@ const STUDIO_BG=[.075,.08,.094];
 // Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2.52,R:7.0,h:2.1,y:.42},{a:1.08,R:4.4,h:7.6,y:.1}];
 
+// ---- chase camera ----
+// Follows the car with a little heading lag, pulls back under acceleration and closes in under
+// braking (lon = smoothed longitudinal g, m/s2), widens with speed; sx/sy add the shake. Landscape:
+// low and level, the horizon a little above the middle. Portrait: about 84 degrees tall, pitched
+// down and lens-shifted so the horizon sits a third of the way down and the car's centre two
+// thirds down: the road ahead fills the tall screen rather than sky. c keeps the lagged heading
+// (hx, hz, init) and receives eye, at, tanV (vertical half-angle tangent) and lens (NDC shift).
+const mixf=(a,b,t)=>a+(b-a)*t,qAhead={};
+export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy=0){
+ const a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1);
+ if(!c.init||dt===0){c.hx=hx;c.hz=hz;c.init=true;}
+ const kh=1-Math.exp(-dt*(4.5+g.v*.02));c.hx+=(hx-c.hx)*kh;c.hz+=(hz-c.hz)*kh;const l=Math.hypot(c.hx,c.hz)||1;c.hx/=l;c.hz/=l;
+ const T0=Math.max(.446,mixf(.42,.52,a)/asp),D0=mixf(5.8,6.3,a),h0=mixf(3.8,1.95,a),f=portrait(T0,D0,h0);
+ const D=D0*(1+.05*sp)+clamp(lon*.03,-.5,.42),h=h0+clamp(lon*.004,-.12,.04);
+ c.tanV=T0*(1+mixf(.1,.15,a)*sp);
+ // Look along the lagged heading, a little into the bend ahead, but never so far that the car
+ // leaves the middle of the screen: the turn is capped at a share of the horizontal field of view
+ // (only about 24 degrees each side in portrait, where a fixed share of the bend pushed the car off).
+ const ahead=pose(track,g.s+34,g.x*.5,qAhead);
+ let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+ const th=Math.atan2(c.hx*dz-c.hz*dx,c.hx*dx+c.hz*dz),cap=Math.atan(mixf(.2,.26,a)*c.tanV*asp),turn=clamp(.3*th,-cap,cap);
+ const tc=Math.cos(turn),ts=Math.sin(turn),ax=c.hx*tc-c.hz*ts,az=c.hz*tc+c.hx*ts;
+ const jx=sx*.012,jy=sy*.01;
+ c.eye=[q.x-c.hx*D-c.hz*jx,h+jy,q.z-c.hz*D+c.hx*jx];
+ c.at=[c.eye[0]+ax*40,h+jy-40*mixf(f.pitch,0,a),c.eye[2]+az*40];
+ // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
+ c.lens=mixf(f.lens,.15,a)+.12*clamp((asp-1.85)/.35,0,1);
+ return c;
+}
+// Portrait framing: the pitch (tangent, down) and lens shift that put the horizon at y=.3 and the
+// car's centre (.45 m up, D ahead and h below the eye) at y=-.3 for a vertical half-angle tangent
+// T: tan(p) + tan(d-p) = .6 T with tan(d) = (h-.45)/D, the smaller root of a quadratic in tan(p).
+const PORTRAIT={T:0,D:0,h:0,pitch:0,lens:0};
+function portrait(T,D,h){
+ const P=PORTRAIT;if(P.T===T&&P.D===D&&P.h===h)return P;
+ const w=(h-.45)/D,k=.6*T,u=k/2-Math.sqrt(Math.max(0,k*k/4-1+k/w));
+ P.T=T;P.D=D;P.h=h;P.pitch=Math.max(0,u);P.lens=.3-P.pitch/T;return P;
+}
+
 export function makeView(canvas,root){
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
@@ -317,29 +356,30 @@ export function makeView(canvas,root){
   const blink=clip?(ph*6%1<.5?1:0):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:0):0;
   // Active aero: the sim's own flap travel when it has one, else the flaps follow o.aero in ~0.3 s.
   if(o.flap!==undefined)s.flap=o.flap;else if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
-  const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1);
+  // Steering: once rolling, the steering wheel and the front tyres show what the car actually
+  // steers (sim helm / road-wheel angle, steering assist included); on the grid they follow the input.
+  const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1),rolling=v>.5;
+  const helm=rolling&&o.helm!==undefined?clamp(o.helm,-1,1):steering,rw=rolling&&o.wheel!==undefined?o.wheel:steering*.35;
   // Steering-wheel display: shift lights from rpm (or speed within an estimated gear), gear, ERS.
   const gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),
    rpm=o.rpm!==undefined?clamp((o.rpm-9500)/2500,0,1):gear?clamp((v-(gear-1)*12.5)/12.5,0,1):0;
   // Spokes blur into a disc from ~15 km/h; front wheels show the physical road-wheel angle (x2.5 so it reads).
-  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,o.wheel!==undefined?-clamp(o.wheel*2.5,-.4,.4):-steering*.32,clamp((v-4)/10,0,1)],
-   anim:[-steering*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,heat],blink};
+  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,-clamp(rw*2.5,-.4,.4),clamp((v-4)/10,0,1)],
+   anim:[-helm*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,heat],blink};
  }
 
 
  // ---- race cameras (camera: 'chase' | 'cockpit' | 'tcam') ----
- // chase: follows with a little heading lag, pulls back under acceleration and closes in under
- //  braking, widens with speed and shakes a little (never much) on kerbs, verges and impacts.
- //  Portrait screens get a higher camera and a lens shift that lifts the horizon into the top
- //  third, so the road ahead fills the screen instead of the sky (verticals stay vertical).
+ // chase: chaseCamera() above, plus a little shake (never much) on kerbs, verges and impacts.
  // cockpit: the driver's eye just under the halo hoop: halo pillar centred, steering wheel and
  //  its display at the bottom, front tyres at the sides; the head moves a little with the g-forces.
  // tcam: the camera pod on top of the airbox, looking over the helmet and the halo.
  // Returns the vertical half-angle tangent, the lens shift (NDC), near plane and up vector.
- const rc={lon:0,lat:0,kick:0,out:{tanV:.45,lens:0,near:.25,up:[0,1,0]}};
- const mixf=(a,b,t)=>a+(b-a)*t;
+ const rc={lon:0,lat:0,kick:0,race:null,out:{tanV:.45,lens:0,near:.25,up:[0,1,0]}};
  function raceCamera(g,q,hx,hz,model,dt,asp,reduced,mode){
   const o=rc.out,a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1),t=performance.now()/1000,k=Math.min(1,dt*3);
+  // A new race (start, retry, restart from the pause menu) starts with the camera behind the car.
+  if(g!==rc.race){rc.race=g;rc.lon=rc.lat=rc.kick=0;cam.init=false;}
   rc.lon+=(clamp(g.along??0,-45,16)-rc.lon)*k;rc.lat+=(clamp(g.alat??0,-60,60)-rc.lat)*Math.min(1,dt*4);
   // Shake: a jolt from barrier hits and contact (decays in about half a second) plus a fine
   // buzz on kerbs and verges that grows with speed. None with reduced motion.
@@ -360,18 +400,9 @@ export function makeView(canvas,root){
    o.lens=onboard?mixf(-.14,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
    return o;
   }
-  if(!cam.init||dt===0){cam.hx=hx;cam.hz=hz;cam.init=true;}
-  const kh=1-Math.exp(-dt*(4.5+g.v*.02));cam.hx+=(hx-cam.hx)*kh;cam.hz+=(hz-cam.hz)*kh;const l=Math.hypot(cam.hx,cam.hz)||1;cam.hx/=l;cam.hz/=l;
-  const D=mixf(5.6,6.3,a)*(1+.05*sp)+(reduced?0:clamp(rc.lon*.03,-.5,.42)),h=mixf(4.2,1.95,a)+(reduced?0:clamp(rc.lon*.004,-.12,.04));
-  // Look along the lagged heading, a little into the bend ahead.
-  const ahead=pose(track,g.s+34,g.x*.5,qb);
-  let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
-  let ax=cam.hx*.7+dx*.3,az=cam.hz*.7+dz*.3;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;
-  const jx=sx*.012,jy=sy*.01;
-  cam.eye=[q.x-cam.hx*D-cam.hz*jx,h+jy,q.z-cam.hz*D+cam.hx*jx];
-  cam.at=[cam.eye[0]+ax*40,h+jy-40*mixf(.02,.0,a),cam.eye[2]+az*40];
-  // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
-  o.tanV=Math.max(.446,.52/asp)*(1+.15*sp);o.lens=mixf(.4,.15,a)+.12*clamp((asp-1.85)/.35,0,1);o.near=.25;o.up=[0,1,0];
+  // (The chase camera is a pure function below, so the phone framing can be tested without WebGL.)
+  chaseCamera(cam,track,g,q,hx,hz,dt,asp,reduced?0:rc.lon,reduced,sx,sy);
+  o.tanV=cam.tanV;o.lens=cam.lens;o.near=.25;o.up=[0,1,0];
   return o;
  }
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null}={}){
@@ -388,7 +419,8 @@ export function makeView(canvas,root){
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
   // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
-  if(preview||studio)me.wheel[3]=0;
+  // Parked, it shows no harvest flashes either (its trial state reads as lift-and-coast at speed).
+  if(preview||studio){me.wheel[3]=0;me.blink=0;}
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);

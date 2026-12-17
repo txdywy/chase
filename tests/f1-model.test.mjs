@@ -236,3 +236,41 @@ test('shared layout: barriers outside the white lines, racing line inside them a
   assert.ok(wide>t.p.length*.2,TRACKS[n].id+' line uses the track width');
  }
 });
+
+// Chase and cockpit cameras against the real sim: hands off with the assists, 60 frames a second.
+test('chase camera: on a portrait phone the car stays centred and whole through the corners; the cockpit wheel turns with the car',async()=>{
+ const {makeRace,step,pose}=await import('../public/f1/src/sim.js');
+ const {chaseCamera}=await import('../public/f1/src/view.js');
+ const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ // car corners in the car frame (+x right, +z backwards): tyres, rear wing tips, nose
+ const pts=[[.93,0,2.04],[-.93,0,2.04],[.93,.71,1.68],[-.93,.71,1.68],[.92,0,-2.07],[-.92,0,-2.07],[.5,.95,2.3],[-.5,.95,2.3],[0,.3,-2.75]];
+ for(const [n,t] of TRACKS.entries()){
+  const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t);
+  for(const asp of [390/844,16/9]){
+   const g=makeRace(track,TEAMS[0],{mode:'trial'}),c={init:false};let worst=0,edge=0,lo=1,hi=-1,sky=[1,-1],frames=0,turned=0,helm=0;
+   for(let f=0;f<60*110&&!g.done;f++){
+    step(g,{});step(g,{});if(g.count>0)continue;
+    const q=pose(track,g.s,g.x,{}),yaw=g.yaw+(g.slip||0),hx=q.tx*Math.cos(yaw)-q.tz*Math.sin(yaw),hz=q.tz*Math.cos(yaw)+q.tx*Math.sin(yaw);
+    chaseCamera(c,track,g,q,hx,hz,1/60,asp,g.along);
+    const F=norm(c.at.map((v,i)=>v-c.eye[i])),R=norm([-F[2],0,F[0]]),U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
+    const proj=p=>{const v=p.map((x,i)=>x-c.eye[i]),d=dot(v,F);return [dot(v,R)/(d*c.tanV*asp),dot(v,U)/(d*c.tanV)+c.lens];};
+    const [cx,cy]=proj([q.x,.45,q.z]);worst=Math.max(worst,Math.abs(cx));lo=Math.min(lo,cy);hi=Math.max(hi,cy);
+    for(const [lx,ly,lz] of pts)edge=Math.max(edge,Math.abs(proj([q.x-hz*lx-hx*lz,ly,q.z+hx*lx-hz*lz])[0]));
+    const hy=proj([c.eye[0]+F[0]*1e5,c.eye[1],c.eye[2]+F[2]*1e5])[1];sky=[Math.min(sky[0],hy),Math.max(sky[1],hy)];
+    frames++;if(Math.abs(g.wheel)>.05){turned++;if(Math.sign(g.helm)===Math.sign(g.wheel)&&Math.abs(g.helm)>.1)helm++;}
+   }
+   const tag=`${t.id} asp ${asp.toFixed(2)}`;
+   assert.ok(frames>3000,tag);
+   // car centre within 20% of the width either side of the middle, every corner of the car on screen
+   assert.ok(worst<.4,`${tag}: car centre ${worst.toFixed(2)} of the half width off centre`);
+   assert.ok(edge<.97,`${tag}: part of the car ${edge.toFixed(2)} of the half width out`);
+   if(asp<1){
+    // portrait: the car in the lower middle of the screen, the horizon in the upper third
+    assert.ok(lo>-.55&&hi<-.1,`${tag}: car centre y ${lo.toFixed(2)}..${hi.toFixed(2)}`);
+    assert.ok(sky[0]>.15&&sky[1]<.45,`${tag}: horizon y ${sky[0].toFixed(2)}..${sky[1].toFixed(2)}`);
+    // the steering wheel (sim helm) turns with the road wheels while the assist steers, hands off
+    assert.equal(g.steering,0);assert.ok(turned>200&&helm>turned*.9,`${tag}: helm with the wheels ${helm}/${turned}`);
+   }
+  }
+ }
+});
