@@ -298,7 +298,7 @@ function start(){
  $('sectors').hidden=P.mode!=='trial';$('gaps').hidden=P.mode!=='race';
  for(const i of $('sectors').children)i.className='';
  if(P.steer==='tilt')input.calibrate();
- say(P.mode==='race'?'发车：五盏红灯熄灭后起步。':'计时赛：冲过起点线开始计时。');
+ say(P.mode==='race'?'发车：五盏红灯熄灭后点击屏幕或按油门起步，红灯亮着时起步算抢跑。':'计时赛：冲过起点线开始计时。');
  hud(true);gl.paint(current,paintOpts());raf=requestAnimationFrame(loop);
 }
 // Fixed 1/120 s steps. Run time counts whole steps since the green light (the step that puts the
