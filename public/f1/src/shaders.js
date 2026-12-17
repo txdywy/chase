@@ -355,18 +355,23 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  if(body&&z<-2.35)c=uAccent;
  return c;
 }
-// 2x2 twill carbon (~4 mm tows): tows alternate direction every two cells and catch the light
-// along their length. Returns the weave brightness, which settles on its own mean (.9) once the
-// cells are sub-pixel, so near and far carbon have the same tone.
-float twill(float px,out vec3 tow,out float blur){
+// 2x2 twill carbon (~4 mm tows): each tow floats over two crossing tows, then dives under; the
+// direction turns 90 degrees from float to float. prof is the tow's raised crown (0 in the gaps
+// at its sides and at its ends), so the pattern is continuous across every cell edge and has no
+// hard steps to alias. Returns the albedo factor, which settles on its mean (.85) as the cells
+// shrink towards a couple of pixels; sheen is the crown weight for the fibre highlight, faded
+// out with them; tow is the fibre direction in world space.
+float twill(float px,out vec3 tow,out float sheen){
  vec3 an=abs(vLocalN);bool sx=an.x>an.y&&an.x>an.z,sy=!sx&&an.y>an.z;
  vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=240.;
- vec2 cell=floor(q);float dir=mod(cell.x+cell.y,4.)<2.?1.:0.;
- vec2 f=fract(q);float fib=dir>.5?f.x:f.y;
- blur=clamp(px*240.*.8,0.,1.);
+ vec2 cell=floor(q),f=fract(q);float k=mod(cell.x+cell.y,4.);bool dy=k<2.;
+ float fib=dy?f.x:f.y,al=(mod(k,2.)+(dy?f.y:f.x))*.5;
+ float prof=4.*fib*(1.-fib)*smoothstep(0.,.25,al)*smoothstep(1.,.75,al);
+ float blur=smoothstep(.12,.55,px*240.);
  vec3 ua=sx?vec3(0.,0.,1.):vec3(1.,0.,0.),ub=sx?vec3(0.,1.,0.):sy?vec3(0.,0.,1.):vec3(0.,1.,0.);
- tow=normalize(mat3(uModel)*(dir>.5?ub:ua));
- return mix(.7+1.2*fib*(1.-fib),.9,blur);
+ tow=normalize(mat3(uModel)*(dy?ub:ua));
+ sheen=prof*(1.-blur);
+ return mix(.7+.3*prof,.85,blur);
 }
 // Fine shut lines between body panels, with quarter-turn fasteners on the engine cover.
 // They fade into a slight tint once thinner than a pixel, so far cars stay clean.
@@ -489,10 +494,10 @@ void main(){
   base*=1.-.62*seams(vLocal,kind,px);
   // Exposed lacquered carbon where real cars leave it unpainted (lower flanks, wing undersides).
   if(bare_c>0.){
-   float b;float w=twill(px,tow,b);
+   float w=twill(px,tow,weave);
    base=mix(base,vec3(.024,.026,.03)*mix(.4,1.15,w),bare_c);
    rough=mix(rough,mix(.4,.24,w),bare_c);cc=mix(cc,1.,bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
-   weave=w*(1.-b)*bare_c;
+   weave*=bare_c;
   }
 #else
   base=mix(base,vec3(.028),bare_c);
@@ -502,9 +507,8 @@ void main(){
 #ifdef LITE
   base=vCol*.94;rough=.34;
 #else
-  float blur;weave=twill(px,tow,blur);
-  base=vCol*mix(.4,1.15,weave);rough+=mix(.1,-.08,weave);
-  weave*=1.-blur;
+  float w=twill(px,tow,weave);
+  base=vCol*mix(.4,1.15,w);rough+=mix(.1,-.08,w);
 #endif
  }
  else if(kind==3){
@@ -565,8 +569,14 @@ void main(){
  }
 #ifndef LITE
  if(weave>0.){
-  vec3 Hs=normalize(uSun+V);float th=dot(tow,Hs),sw=sqrt(max(1.-th*th,0.));
-  col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*pow(sw,90.)*.22*weave;
+  // Fibre sheen: anisotropic GGX, smooth along the tows and rough across them, so sunlight
+  // streaks across the fibres. Neighbouring floats (turned 90 degrees) catch it at different
+  // angles, which is what shows the weave. Bounded by N.H and Fresnel like any lobe, and faint:
+  // it lies under the clear coat, which carries the gloss.
+  vec3 Hs=normalize(uSun+V),T=normalize(tow-N*dot(tow,N)+1e-5),B=cross(N,T);
+  float th=dot(T,Hs)/.2,bh=dot(B,Hs)/.6,nh=max(dot(N,Hs),0.),d=th*th+bh*bh+nh*nh;
+  float D=1./(PI*.12*d*d),Fr=.04+.96*pow(1.-max(dot(V,Hs),0.),5.);
+  col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*min(D,20.)*Fr*.12*weave;
  }
 #endif
 #else
