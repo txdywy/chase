@@ -26,6 +26,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   });
   let fail=true;
   await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
+  // Test hook: the race state, to jump to the flag.
+  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;'});});
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
@@ -71,6 +73,20 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   // Restart from the pause menu: a fresh run, the clock back at zero.
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'重新开始'}).click();
   await p.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden'});
+  assert.equal(await p.locator('#time').innerText(),'0:00.000');
+  // Braking over the line never skips the results: Space held (auto-repeat) across the flag and
+  // released on the result screen, a fresh Space tap, then Enter once the results have settled.
+  const view=()=>p.locator('#app').getAttribute('data-view');
+  await p.waitForFunction(()=>window.__race().count<=0,null,{timeout:30000});
+  await p.keyboard.down('Space');await p.evaluate(()=>{const g=window.__race();g.s=g.track.length-8;});
+  for(let i=0;i<80&&await view()!=='result';i++){await p.keyboard.down('Space');await p.waitForTimeout(50);}
+  assert.equal(await view(),'result');assert.equal(await p.evaluate(()=>document.activeElement.id),'result-title');
+  for(let i=0;i<4;i++){await p.keyboard.down('Space');await p.waitForTimeout(50);}
+  await p.keyboard.up('Space');await p.keyboard.press('Space');await p.waitForTimeout(150);
+  assert.equal(await view(),'result');
+  await p.waitForFunction(()=>document.activeElement.id==='again',null,{timeout:5000});
+  await p.keyboard.press('Space');await p.waitForTimeout(150);assert.equal(await view(),'result');
+  await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('#app').dataset.view==='race',null,{timeout:5000});
   assert.equal(await p.locator('#time').innerText(),'0:00.000');
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
   await p.close();
