@@ -205,7 +205,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
  const race=mode==='race',slots=8,me=race?clamp(Math.round(grid)||slots,1,slots)-1:0;
  const g=car(team,0,0,equal);
  Object.assign(g,{track,mode,assist,steerAssist,equal,difficulty:DIFFICULTY[difficulty]?difficulty:'medium',laps:race?clamp(Math.round(laps)||2,1,20):1,
-  t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,assistSteer:0,brakeZone:0,
+  t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,
   count:3,count0:3,lights:0,rng:seed|0,players:[],seed:seed|0,ahead:null,behind:null,n:0,launched:!race,react:null,jump:false});
  const d=DIFFICULTY[g.difficulty];
  if(race){
@@ -350,13 +350,33 @@ function pacing(g,c,pace,limit,out,off=0){
  // (When a car ahead forces hard braking, braking wins: better wide than into its gearbox.)
  out.brk=Math.min(out.brk,Math.max(limit<prof-2?clamp((-limit-8)/25,0,1):0,Math.sqrt(Math.max(.04,1-(aL/A)**2))));
  out.thr=want<0?(out.brk>0||want<-2?0:clamp(1+want/2,0,1)):v>vt0?clamp(1-(v-vt0)*.6,0,1):1;
+ out.lift=want<0;   // slowing down (lift or brake), not just holding a corner speed
  return out;
 }
 // Following distance: the acceleration that keeps a car behind one ahead in its lane
-// (time gap plus a car length), anticipating the braking of the car in front.
-function gapControl(c,o,d){
- const want=LEN+1.5+c.v*.18;
- return Math.min(o.along,0)*.9+2.2*(o.v+.9*(d-want)-c.v);
+// (time gap plus a car length), anticipating the braking of the car in front. The closing speed
+// it allows shrinks in proportion to the gap left over `want`; with `dec` (m/s^2) it is instead
+// the closing speed a steady deceleration of that much can still shed (linear for the last few
+// metres), so the car keeps coming until it really has to slow.
+function gapControl(c,o,d,want=LEN+1.5+c.v*.18,dec=0){
+ const e=d-want,k=1.4,e0=2*dec/(k*k);
+ const vc=dec>0?(e>e0?Math.sqrt(2*dec*e):k*e):.9*e;
+ return Math.min(o.along,0)*.9+2.2*(o.v+vc-c.v);
+}
+// Braking assist and traffic: the acceleration limit for the player behind the car o (d metres
+// ahead in its path). The assist brakes for corners, not for cars on a straight: there the tow
+// and BOOST close right up (to about a metre), and it only lifts when contact is about a second
+// away and the player is not already pulling out of line. When the car ahead brakes, or our own
+// braking point is less than 0.6 s away, it keeps the usual following gap behind it.
+function assistGap(t,g,o,d,i){
+ const n=t.p.length,soon=Math.ceil(g.v*.6/t.delta),zone=t.brakeZone[i]===2||t.brakeZone[(i+soon)%n]===2;
+ if(zone||o.along<-3||o.brake>.05)return gapControl(g,o,d);
+ const close=g.v-o.v;if(close<=0)return gapControl(g,o,d,LEN+1,7);
+ // Where the two will be sideways when the gap is gone (lateral speed and acceleration: a car
+ // being steered out of line): clear of each other, no lift.
+ const T=Math.min(1.2,Math.max(0,d-LEN-.3)/close),dx0=g.x-o.x;
+ const dx=dx0+(g.v*Math.sin(g.yaw)-o.v*Math.sin(o.yaw))*T+.5*clamp(g.alat-o.alat,-20,20)*T*T;
+ return Math.abs(dx)>WID+.2&&Math.abs(dx)>Math.abs(dx0)?1e9:gapControl(g,o,d,LEN+1,7);
 }
 // Steering towards a lateral path xT (slope dxT, curvature kRef): curvature to command.
 // (wp weighs the position term against the damping of the lateral speed.)
@@ -378,22 +398,26 @@ function fit(t,i,want,v,edge,time=1.2){
 // `ahead` metres: stay ROOM from each, on our side of it, and never plan to push it closer than
 // 1 m to its edge of the road. A car only diagonally behind (its nose short of our cockpit)
 // is just not to be touched: avoiding us is its job. Lanes are compared relative to the racing
-// line because the cars all sweep across the road with it. Cars nose to tail in line
-// (following or followed) are the speed control's job.
-const hR={},lnR={};
-function room(t,c,cars,lane,ahead){
+// line because the cars all sweep across the road with it (`mine`: our own line point instead,
+// for cars right beside us, i.e. in real distance across the road). Cars nose to tail in line
+// (following or followed) are the speed control's job. Boxed in between cars on both sides
+// (three wide), the lane is halfway between them and `boxed` is set: the car has to back out.
+const hR={},lnR={};let boxed=false;
+function room(t,c,cars,lane,ahead,mine=null){
+ let lb=-1e9,ub=1e9;
  for(const o of cars){
   // (A car ahead that we are closing on fast counts from further away: no cutting back into
   // the path of a car that brakes earlier than we do.)
   if(o===c)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
   if(ds<-LEN-1||ds>Math.max(ahead,(c.v-o.v)*1.6)||Math.abs(ds)>LEN*.95&&Math.abs(dx)<1.4)continue;
-  const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=lineAt(t,o.s,lnR);
+  const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=mine&&Math.abs(ds)<LEN+1?mine:lineAt(t,o.s,lnR);
   // Its lane a quarter of a second from now (lateral speed relative to the line).
   const ol=o.x-lo.x+(Math.sin(o.yaw)-lo.dx*Math.cos(o.yaw))*o.v*.25;
   const need=ds<-LEN*.6?WID+.5:ROOM;
-  lane=s<0?Math.min(lane,Math.min(ol,ho.r-1-lo.x)-need):Math.max(lane,Math.max(ol,1-ho.l-lo.x)+need);
+  if(s<0)ub=Math.min(ub,Math.min(ol,ho.r-1-lo.x)-need);else lb=Math.max(lb,Math.max(ol,1-ho.l-lo.x)+need);
  }
- return lane;
+ boxed=lb>ub;
+ return boxed?(lb+ub)/2:clamp(lane,lb,ub);
 }
 // The nearest car ahead in the lane between here and lateral target x, and its distance.
 const lane={o:null,d:1e9};
@@ -418,7 +442,7 @@ function yieldTo(t,c,cars,x,band=ROOM+.3){
 // Steering assist = feed-forward of the racing line's curvature (only corrections needed);
 // with the hands off it also holds the lane the driver chose (drifting back to the racing
 // line, faster in corners) and keeps clear of cars alongside.
-const lnA={},lnB={},pc={brk:0,thr:1};
+const lnA={},lnB={},pc={brk:0,thr:1,lift:false};
 function playerCmd(g,input,cmd,dt){
  const t=g.track,h=locate(t,g.s),gk=g.perf.grip,cars=g.cars,ln=lineAt(t,g.s,lnB),hands=Math.abs(g.steering)>=.06;
  let u=g.steering;
@@ -429,9 +453,12 @@ function playerCmd(g,input,cmd,dt){
  else{const back=dt*(t.brakeZone[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
  if(g.steerAssist){
   const ff=lineAt(t,g.s+g.v*.07,lnA),lc=Math.max(8,g.v*.45);
-  const xT=clamp(ln.x+room(t,g,cars,fit(t,h.i,g.lane,g.v,1.2),LEN),-h.l-1,h.r+1);
+  // Beside another car the lane keeps clear of it in real distance (not along the racing line,
+  // which may be sweeping across the road between the two), and moves as that car moves.
+  const lf=fit(t,h.i,g.lane,g.v,1.2),xT=clamp(ln.x+room(t,g,cars,lf,LEN,ln),-h.l-1,h.r+1),side=xT-ln.x-lf;
+  const dl=clamp((side-(g.sideLane||0))/dt,-8,8)/Math.max(g.v,8);g.sideLane=side;
   // Letting go first damps the drift across the track, then holds the lane.
-  const hd=Math.min(1,g.hold*4),k=ff.k+(hd>0?hd*follow(g,h.k,xT,ln.dx,0,lc,lc*1.15,g.hold/hd):0);
+  const hd=Math.min(1,g.hold*4),k=ff.k+(hd>0?hd*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
   g.assistSteer=toU(g,k);u+=g.assistSteer;
  }else g.assistSteer=0;
  let brk=typeof input.brake==='number'?clamp(input.brake,0,1):input.brake?1:0;
@@ -440,10 +467,13 @@ function playerCmd(g,input,cmd,dt){
   // Like a stability aid, the assist never lets the pedal lock the car straight on in a
   // corner: braking leaves the tyres the lateral grip the car is using.
   brk=Math.min(brk,Math.sqrt(Math.max(.05,1-(g.alat/Math.max(g.grip,5))**2)));
-  // Braking assist: the envelope with a small margin (and the car ahead in our path).
+  // Braking assist: the envelope with a small margin (less grip in dirty air), and the car ahead
+  // in our path where it matters (assistGap).
   const ln2=inLane(t,g,cars,g.x+Math.sin(g.yaw)*12,45);
-  pacing(g,g,.975*Math.sqrt(gk*g.mu),ln2.o?gapControl(g,ln2.o,ln2.d):1e9,pc,g.x-ln.x);
-  brk=Math.max(brk,pc.brk);if(auto)thr=Math.min(thr,pc.thr);
+  pacing(g,g,.975*Math.sqrt(gk*g.mu)*(1-.05*g.dirty),ln2.o?assistGap(t,g,ln2.o,ln2.d,h.i):1e9,pc,g.x-ln.x);
+  // When the assist slows the car it also lifts the driver's throttle (brake over throttle), as
+  // the automatic throttle does; otherwise a held throttle pedal is the driver's.
+  brk=Math.max(brk,pc.brk);if(auto||pc.lift)thr=Math.min(thr,pc.thr);
  }
  // On the grid until the driver launches: held on the brakes.
  if(!g.launched){thr=0;brk=1;}
@@ -455,7 +485,7 @@ function playerCmd(g,input,cmd,dt){
 }
 // AI driver: racing line with offsets for overtaking, defending and side-by-side room; the
 // same car model, so too much speed runs it wide like anyone else.
-const lnC={},lnD={},lnE={},hE={},ac={brk:0,thr:1};
+const lnC={},lnD={},lnE={},hE={},ac={brk:0,thr:1,lift:false};
 // No real bend on the racing line for the next n samples from i.
 const calm=(L,i,n)=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,i+k))>.006)return false;return true;};
 // Inside of the next real corner within n samples: +1 right, -1 left, 0 none.
@@ -520,7 +550,7 @@ function pilot(g,a,cars,cmd,dt){
  // now or over the next second, we are squeezed (rather two wheels off than into the other
  // car, and back out of it). The lane remembers the limit, so the car eases back afterwards.
  const lr=room(t,a,cars,a.lane,a.pass>0?LEN+6:LEN),x=clamp(ln.x+lr,-h.l-.4,h.r+.4);
- a.squeezed=lr>Math.min(fitHi,edgeR-ln.x)+.3||lr<Math.max(fitLo,edgeL-ln.x)-.3;a.lane=x-ln.x;
+ a.squeezed=boxed||lr>Math.min(fitHi,edgeR-ln.x)+.3||lr<Math.max(fitLo,edgeL-ln.x)-.3;a.lane=x-ln.x;
  // An overtake that runs out of road before it is alongside is called off.
  if(a.pass>0&&a.squeezed&&gapOf(t,a,a.target)>LEN*.4)a.pass=0;
  const lc=Math.max(7,a.v*.38),ff=lineAt(t,a.s+a.v*.07,lnD),dl=clamp((a.lane-lane0)/dt,-8,8)/Math.max(a.v,8);

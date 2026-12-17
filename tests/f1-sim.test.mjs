@@ -312,6 +312,29 @@ test('braking assist never locks the car straight on in a corner; without it the
  }
 });
 
+test('braking assist: brake over a held throttle pedal; the tow and BOOST close up, a guard stops contact',()=>{
+ // Manual throttle held flat with both assists: the assist's braking wins, as with the automatic throttle.
+ for(const t of model){
+  const g=makeRace(t,TEAMS[0],{mode:'trial'});let both=0;
+  for(let i=0;!g.done&&i<120*150;i++){step(g,{throttle:1});if(g.brake>.1&&g.throttle>.5)both++;}
+  assert.ok(g.done&&g.hits===0&&g.limits===0&&g.penalty===0&&both===0,`${t.meta.id} hits ${g.hits} limits ${g.limits} overlap ${both}`);
+  assert.ok(g.t<t.ideal*1.03);
+ }
+ // 40 m behind a car in the same lane down a straight, BOOST held, hands off: no lift for the car
+ // ahead until contact is close, then it holds about a metre off its gearbox (assist off: contact).
+ const run=(t,s0,assist)=>{const g=makeRace(t,TEAMS[0],{equal:true,seed:5,assist});g.count=0;g.launched=true;
+  const x=lineAt(t,s0).x,a=g.players[0];
+  g.players.forEach((o,k)=>Object.assign(o,{s:k?s0+3000+k*300:s0+40,x,lane:0,v:72,react:0,ers:.5}));Object.assign(g,{s:s0,x,v:72,yaw:0,ers:1});
+  let min=1e9,lift=1e9,bumps=0;
+  for(let i=0;i<120*8;i++){step(g,{boost:true});const d=a.s-g.s;min=Math.min(min,d);if(g.throttle<.99&&lift>1e8)lift=d;if(g.bump>0)bumps++;}
+  return {min,lift,bumps};};
+ for(const [ti,s0] of [[0,100],[3,1371]]){
+  const on=run(model[ti],s0,true),off=run(model[ti],s0,false);
+  assert.ok(on.min<8&&on.min>CAR.length+.4&&on.lift<16&&on.bumps===0,`${model[ti].meta.id} assisted ${JSON.stringify(on)}`);
+  assert.ok(off.bumps>0,`${model[ti].meta.id} unassisted ${JSON.stringify(off)}`);
+ }
+});
+
 test('grid: seven different rivals drawn by the seed, lined up by qualifying pace, the player in the chosen box',()=>{
  const lineups=new Set();
  for(let seed=1;seed<=12;seed++){
