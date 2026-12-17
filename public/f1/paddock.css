@@ -36,6 +36,8 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* phones in portrait: the turntable car takes the top ~40% (view.js frames it above the sheet); the settings sheet scrolls under it, start button pinned */
 @media(max-width:660px) and (orientation:portrait){.garage{width:auto;right:var(--safe-right);bottom:var(--safe-bottom);top:auto;max-height:calc(58% - var(--safe-bottom));padding:10px 12px 0}h1{font-size:clamp(1.25rem,5.8vw,1.75rem);margin:3px 0 2px}h1 br{display:none}.preview{display:none}#app[data-view=garage] .vignette{background:linear-gradient(0deg,#0a101ae0,transparent 58%)}.intro-copy{display:none}.track{min-height:48px}.team-meta{gap:3px 5px}.garage footer{margin-top:8px}}
+/* tablets in portrait: the same hero band above a centred bottom sheet (a left column would hide the car) */
+@media(min-width:661px) and (max-width:1100px) and (orientation:portrait){.garage{width:auto;left:max(var(--safe-left),calc(50% - 330px));right:max(var(--safe-right),calc(50% - 330px));top:auto;bottom:var(--safe-bottom);max-height:calc(56% - var(--safe-bottom))}.preview{display:none}#app[data-view=garage] .vignette{background:linear-gradient(0deg,#0a101ae0,transparent 58%)}}
 @media(max-height:560px) and (orientation:landscape){.garage{width:min(420px,55vw);padding:10px;top:62px}.preview{right:5%;bottom:9%}}
 @media(max-width:370px){.wordmark{font-size:.63rem;padding-inline:5px}.top-btn{padding-inline:7px}.cluster{gap:3px}.top>a span{display:none}}
 #app{background:radial-gradient(circle at 73% 18%,#fff8db99 0,transparent 24%),linear-gradient(180deg,var(--sky) 0,var(--horizon) 64%,#b5c3a3 100%)}
