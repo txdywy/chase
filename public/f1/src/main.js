@@ -43,11 +43,26 @@ function command(name,e){
  else if(name==='mute')toggleSound();
  else if(name==='confirm'){
   if(state==='garage'&&!lookDialog.open&&!$('start').disabled)start();
-  else if(state==='result')start();else if(state==='paused')togglePause();
+  else if(state==='result'){if(!settling())start();}else if(state==='paused')togglePause();
  }else if(name==='back'){
-  if(lookDialog.open)lookDialog.close();else if(state==='paused'||state==='result')garage();
+  if(lookDialog.open)lookDialog.close();else if(state==='paused'||state==='result'&&!settling())garage();
  }
 }
+// The brake key (Space) never presses a button on the pause or result screens. Keys still held
+// from the race (or auto-repeating) and anything in the first 0.8 s of the results are ignored
+// there, so braking over the line cannot skip the results.
+const SETTLE=800,down=new Set();let resultAt=-1e9,stale=new Set(),focusTimer=0;
+const settling=()=>state==='result'&&performance.now()-resultAt<SETTLE;
+const menu=()=>state==='result'||state==='paused',enter=c=>c==='Enter'||c==='NumpadEnter';
+addEventListener('keydown',e=>{
+ const carried=e.repeat||stale.has(e.code);down.add(e.code);
+ if(menu()&&(e.code==='Space'&&e.target?.tagName==='BUTTON'||enter(e.code)&&(carried||settling())))e.preventDefault();
+},true);
+addEventListener('keyup',e=>{
+ down.delete(e.code);
+ if(menu()&&(e.code==='Space'&&e.target?.tagName==='BUTTON'||stale.has(e.code)))e.preventDefault();
+ stale.delete(e.code);
+},true);
 
 // ---- garage ----
 const setSVG=(el,id)=>{
@@ -210,9 +225,10 @@ function loadGhost(){
   return {...o,s,x,h,n};
  }catch{return null;}
 }
-// Run time (s since the green light) at which the ghost passed distance d.
+// Run time (s since the green light) at which the ghost passed distance d (past its last sample,
+// at its last speed: the run ends on the line, up to one sample after it).
 function ghostTimeAt(G,d){
- let lo=0,hi=G.n-1;if(d<=G.s[0])return 0;if(d>=G.s[hi])return hi*G.dt;
+ let lo=0,hi=G.n-1;if(d<=G.s[0])return 0;if(d>=G.s[hi])return hi*G.dt+(d-G.s[hi])*G.dt/Math.max(1e-3,G.s[hi]-G.s[hi-1]);
  while(hi-lo>1){const m=(lo+hi)>>1;if(G.s[m]<d)lo=m;else hi=m;}
  return (lo+(d-G.s[lo])/Math.max(1e-6,G.s[hi]-G.s[lo]))*G.dt;
 }
@@ -266,7 +282,7 @@ function start(){
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
- run={t:0,next:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,flagShown:null,hud:{},best:readBest()};
+ run={t:0,k:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,flagShown:null,hud:{},best:readBest()};
  if(ghost){const gt=TEAMS[ghost.team]||team();run.ghostCar={team:gt,s:ghost.s[0],x:ghost.x[0],yaw:0,slip:0,v:0,steering:0,ers:.6,aero:false};}
  lineA=P.line?1:0;
  setState('race');$('pause').textContent='暂停';
@@ -277,19 +293,23 @@ function start(){
  say(P.mode==='race'?'发车：五盏红灯熄灭后起步。':'计时赛：冲过起点线开始计时。');
  hud(true);gl.paint(current,paintOpts());raf=requestAnimationFrame(loop);
 }
-// Fixed 1/120 s steps; the ghost is recorded every 0.1 s of run time.
+// Fixed 1/120 s steps. Run time counts whole steps since the green light (the step that puts the
+// lights out moves nothing): the ghost is recorded every 12 steps, exactly every 0.1 s.
+const PER=Math.round(.1/DT);
 function simulate(elapsed){
  const g=current,o=input.frame(g,elapsed);
  acc+=elapsed;
  while(acc>=DT&&!g.done){
-  const lap0=g.lap;step(g,o);acc-=DT;
+  const lap0=g.lap,moving=g.count<=0;step(g,o);acc-=DT;
   if(g.count>0)continue;
-  run.t+=DT;
+  if(moving)run.k++;
+  run.t=run.k*DT;
   if(g.mode==='trial'){
-   if(run.t>=run.next){const r=run.rec;r.s.push(g.s);r.x.push(g.x);r.h.push(g.yaw+(g.slip||0));run.next+=.1;}
+   if(run.k%PER===0){const r=run.rec;r.s.push(g.s);r.x.push(g.x);r.h.push(g.yaw+(g.slip||0));}
    if(g.started&&!run.line)run.line=run.t-g.t;
-   // Sector times (thirds of the lap) for the live comparison with the ghost.
-   const k=run.sectors.length;if(g.started&&k<2&&g.s>=run.sectorAt[k])run.sectors.push(g.t);
+   // Sector times (thirds of the lap) for the live comparison with the ghost, interpolated
+   // inside the step like the lap time.
+   const k=run.sectors.length;if(g.started&&k<2&&g.s>=run.sectorAt[k])run.sectors.push(g.t-(g.s-run.sectorAt[k])/Math.max(g.sdot||1,1));
   }
   if(g.lap>lap0&&g.mode==='race'&&g.lap<g.laps)say('第 '+g.lap+' 圈 '+stamp(g.split.at(-1)));
  }
@@ -317,7 +337,7 @@ function loop(now){
 }
 // Start lights on the HUD in step with the gantry: one pair a second, all out = go.
 function lights(g){
- const race=g.mode==='race',n=g.count>0?(race?g.lights:Math.min(3,Math.ceil(g.count-.45))):0;
+ const race=g.mode==='race',n=g.count>0?(race?g.lights:Math.min(3,Math.ceil(g.count))):0;
  if(n!==run.lastLights){
   if(g.count>0&&n>0)audio.beep(race?520:600,.14,.05);
   else if(g.count<=0&&run.lastLights>0)audio.beep(980,.32,.06);
@@ -385,7 +405,7 @@ function hud(force=false){
    const t=k<2?run.sectors[k]:g.done?g.t:null,prevT=k?run.sectors[k-1]:0;
    if(t==null||S[k].className)continue;
    let cls='done';
-   if(run.ghost){const gT=k<2?ghostTimeAt(run.ghost,run.sectorAt[k])-run.ghost.line:run.ghost.lap,gP=k?ghostTimeAt(run.ghost,run.sectorAt[k-1])-run.ghost.line:0;cls=t-prevT<=gT-gP+.005?'fast':'slow';}
+   if(run.ghost){const gT=k<2?ghostTimeAt(run.ghost,run.sectorAt[k])-run.ghost.line:run.ghost.lap,gP=k?ghostTimeAt(run.ghost,run.sectorAt[k-1])-run.ghost.line:0;cls=t-prevT<=gT-gP+.001?'fast':'slow';}
    S[k].className=cls;
   }
  }
@@ -406,7 +426,7 @@ function startHint(g){
 }
 function togglePause(){
  if(state==='race'){
-  stop();setState('paused');$('pause').textContent='已暂停';$('pause-line').checked=P.line;$('resume').focus();say('比赛已暂停');
+  stop();stale=new Set(down);setState('paused');$('pause').textContent='已暂停';$('pause-line').checked=P.line;$('resume').focus();say('比赛已暂停');
  }else if(state==='paused'&&!document.hidden){
   audio.unlock();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();
   if(P.steer==='tilt')input.calibrate();
@@ -414,7 +434,7 @@ function togglePause(){
  }
 }
 function end(){
- stop();setState('result');audio.race(false);
+ stop();stale=new Set(down);resultAt=performance.now();setState('result');audio.race(false);
  const g=current,race=g.mode==='race',total=g.t+g.penalty,key=bestKey();
  let best=readBest();const pb=!best||total<best;
  try{if(pb)localStorage.setItem(key,String(total));}catch{}
@@ -450,7 +470,10 @@ function end(){
    Object.assign(document.createElement('time'),{textContent:gap+(r.est?'*':'')}));
   cls.append(li);
  }
- $('again').focus();say($('result-title').textContent+'，'+stamp(total));bestNote();
+ // Focus the title first (read out by screen readers); 再跑一次 takes it once the results have settled.
+ const title=$('result-title');title.tabIndex=-1;title.focus({preventScroll:true});clearTimeout(focusTimer);
+ focusTimer=setTimeout(()=>{if(state==='result'&&document.activeElement===title)$('again').focus({preventScroll:true});},SETTLE);
+ say(title.textContent+'，'+stamp(total));bestNote();
 }
 function garage(){
  stop();setState('garage');renderTeam();if(preview)showcase();$('start').focus();
@@ -475,9 +498,10 @@ function tapAction(button,activate){
 }
 tapAction($('pause'),()=>{if(state==='race')togglePause();});
 tapAction($('resume'),()=>{if(state==='paused')togglePause();});
-addEventListener('blur',()=>{if(state==='race')togglePause();else input.reset();});
+addEventListener('blur',()=>{down.clear();if(state==='race')togglePause();else input.reset();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')togglePause();});
-$('start').onclick=start;$('again').onclick=start;$('restart').onclick=start;$('back').onclick=garage;$('garage-back').onclick=garage;
+$('start').onclick=start;$('restart').onclick=start;$('back').onclick=garage;
+$('again').onclick=()=>{if(!settling())start();};$('garage-back').onclick=()=>{if(!settling())garage();};
 $('reload').onclick=()=>location.reload();
 skyCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();setState('error');});
 function resize(){if(!gl)return;gl.size();if(state==='garage'&&preview)showcase();else if(current&&state!=='error')gl.paint(current,paintOpts());}
