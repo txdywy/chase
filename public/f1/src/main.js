@@ -359,7 +359,7 @@ function hud(force=false){
  if(!force&&now-lastHUD<100)return;lastHUD=now;
  const race=g.mode==='race',L=g.track.length;
  put('course-hud',TRACKS[activeTrack].name.toUpperCase());
- put('place',race?'P'+g.place:'计时');
+ put('place',race?'P'+g.place:'计时赛');
  put('lap',race?'LAP '+clamp(1+Math.floor(Math.max(0,g.s)/L),1,g.laps)+'/'+g.laps:g.started?'飞驰圈':'出场圈');
  put('time',stamp(g.t));
  const best=g.split.length?Math.min(...g.split):0;
@@ -373,8 +373,8 @@ function hud(force=false){
  // Time trial: live delta to the ghost (best lap) at the same distance, and sector colours.
  let delta='';
  if(!race&&run.ghost&&g.started&&g.s>30){
-  const d=g.t-(ghostTimeAt(run.ghost,g.s)-run.ghost.line);delta=(d>0?'+':'−')+Math.abs(d).toFixed(2);
-  $('delta').dataset.sign=d>0?'slow':'fast';
+  const d=g.t-(ghostTimeAt(run.ghost,g.s)-run.ghost.line),r=Math.round(d*100)/100;delta=(r>0?'+':r<0?'−':'±')+Math.abs(r).toFixed(2);
+  $('delta').dataset.sign=r>0?'slow':r<0?'fast':'even';
  }
  put('delta',delta);
  if(!race){
@@ -383,7 +383,7 @@ function hud(force=false){
    const t=k<2?run.sectors[k]:g.done?g.t:null,prevT=k?run.sectors[k-1]:0;
    if(t==null||S[k].className)continue;
    let cls='done';
-   if(run.ghost){const gT=k<2?ghostTimeAt(run.ghost,run.sectorAt[k])-run.ghost.line:run.ghost.lap,gP=k?ghostTimeAt(run.ghost,run.sectorAt[k-1])-run.ghost.line:0;cls=t-prevT<gT-gP?'fast':'slow';}
+   if(run.ghost){const gT=k<2?ghostTimeAt(run.ghost,run.sectorAt[k])-run.ghost.line:run.ghost.lap,gP=k?ghostTimeAt(run.ghost,run.sectorAt[k-1])-run.ghost.line:0;cls=t-prevT<=gT-gP+.005?'fast':'slow';}
    S[k].className=cls;
   }
  }

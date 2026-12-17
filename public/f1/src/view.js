@@ -325,7 +325,8 @@ export function makeView(canvas,root){
   const jx=sx*.012,jy=sy*.01;
   cam.eye=[q.x-cam.hx*D-cam.hz*jx,h+jy,q.z-cam.hz*D+cam.hx*jx];
   cam.at=[cam.eye[0]+ax*40,h+jy-40*mixf(.02,.0,a),cam.eye[2]+az*40];
-  o.tanV=Math.max(.446,.52/asp)*(1+.15*sp);o.lens=mixf(.4,.15,a);o.near=.25;o.up=[0,1,0];
+  // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
+  o.tanV=Math.max(.446,.52/asp)*(1+.15*sp);o.lens=mixf(.4,.15,a)+.12*clamp((asp-1.85)/.35,0,1);o.near=.25;o.up=[0,1,0];
   return o;
  }
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null}={}){

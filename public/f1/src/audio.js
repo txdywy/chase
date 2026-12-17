@@ -41,7 +41,8 @@ export function makeAudio(){
   // Engine bus: on/off-throttle voices -> soft clipper (more drive with load) -> low-pass.
   const eng=gain(0,master),tone=filt('lowpass',1800,.9,eng),shape=c.createWaveShaper();shape.curve=curve(2.2);shape.oversample='2x';shape.connect(tone);
   const drive=gain(.6,shape),gOn=gain(0,drive),gOff=gain(0,drive),gSub=gain(0,drive);
-  const on=osc(waveOn,50,gOn),offv=osc(waveOff,50,gOff),sub=osc('triangle',25,gSub);
+  // (sub: a pure tone at the cycle frequency itself, two crank turns: body on big speakers.)
+  const on=osc(waveOn,50,gOn),offv=osc(waveOff,50,gOff),sub=osc('sine',50,gSub);
   // Exhaust rasp: noise around twice the firing frequency, opened with the throttle.
   const raspG=gain(0,tone),rasp=filt('bandpass',900,2.2,raspG);noise(0).connect(rasp);
   // Turbo whistle (lagging boost) and MGU-K whine (geared to the crank).
@@ -96,9 +97,9 @@ export function makeAudio(){
   const t=ctx.currentTime;if(t-lastT<.024)return;lastT=t;
   const v=g.v||0,rpm=clamp(g.rpm||4000,3000,13000),thr=g.count>0?.35:clamp(g.throttle??0,0,1),fc=rpm/120;
   // Engine pitch: the cycle frequency (firing order = 6th harmonic: 600 Hz at 12,000 rpm).
-  set(N.on.frequency,fc,.012);set(N.offv.frequency,fc,.012);set(N.sub.frequency,fc*.5,.012);
+  set(N.on.frequency,fc,.012);set(N.offv.frequency,fc,.012);set(N.sub.frequency,fc,.012);
   const load=g.count>0?.3:thr,lift=1-load,r=rpm/12500;
-  set(N.gOn.gain,.10+.30*load*r,.03);set(N.gOff.gain,.16*lift*(.5+.5*r),.03);set(N.gSub.gain,.05+.04*load,.05);
+  set(N.gOn.gain,.10+.30*load*r,.03);set(N.gOff.gain,.16*lift*(.5+.5*r),.03);set(N.gSub.gain,.03+.03*load,.05);
   set(N.drive.gain,.45+.9*load,.04);
   set(N.tone.frequency,700+2600*load*r+600*r,.04);
   set(N.rasp.frequency,fc*12,.02);set(N.raspG.gain,.035*load*r,.05);
