@@ -60,7 +60,7 @@ export function makeOverlay(gl){
    else{const b=.55;for(let c=0;c<3;c++)smooth[o3+c]=smooth[o3-3+c]+(col[c]-smooth[o3-3+c])*b;}
    const x=lineAt(t,s,ln).x;pose(t,s,x,q);
    // Fade in from just ahead of the nose, out towards the far end.
-   const a=alpha*clamp((d-2)/10,0,1)*clamp((range-d)/(range*.3),0,1)*.82,w=.32;
+   const a=alpha*clamp((d-2)/10,0,1)*clamp((range-d)/(range*.3),0,1)*.85,w=.42;
    for(const side of [-1,1]){
     const o=n*STRIDE;
     data[o]=q.x-q.tz*side*w;data[o+1]=.05;data[o+2]=q.z+q.tx*side*w;

@@ -7,7 +7,7 @@ import {makeInput} from './input.js?v=1';
 import {makeAudio} from './audio.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
-const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'T 摄像'};
+const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
 const DIFF=['easy','medium','hard','expert'],LAPS=[2,3,5];
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
 let inspection=0, preview, loaded=new Map(), lineA=0, run=null;
@@ -81,7 +81,8 @@ const markSteer=seg('steer-mode',P.steer,async v=>{
  P.steer=v;applySteer();
 });
 function applySteer(){app.classList.toggle('steer-buttons',P.steer==='buttons');input.set({steer:P.steer});}
-if(P.steer==='tilt')P.steer='drag',markSteer('drag'); // permission needs a fresh tap after a reload
+// iOS asks for motion permission with a tap, so a saved tilt choice falls back to dragging there.
+if(P.steer==='tilt'){if(input.tiltPrompt){P.steer='drag';markSteer('drag');}else input.enableTilt().then(ok=>{if(!ok){P.steer='drag';markSteer('drag');applySteer();}});}
 applySteer();
 // Device-specific rows: the throttle choice for keyboards and pads, the steering choice for touch.
 function devices(){
@@ -177,14 +178,14 @@ async function selectTrack(i){
 $('retry').onclick=()=>selectTrack(activeTrack);
 
 // ---- personal bests and the time-trial ghost ----
-// Keyed by circuit, mode (race laps), car (or same spec) and assists. v1 keys (two-lap races and
-// trials with the steering assist, the only option then) are still read.
+// Keyed by circuit, mode (race: laps and AI difficulty), car (or same spec) and assists. v1 keys
+// (two-lap medium races and trials with the steering assist, the only options then) are still read.
 const assistCode=o=>(o.assist?'b':'-')+(o.steerAssist?'s':'-');
-function bestKey(o=P,track=activeTrack){return ['chase-formula26-best-v2',TRACKS[track].id,o.mode==='race'?'race'+o.laps:'trial',o.equal?'equal':o.car,assistCode(o)].join(':');}
+function bestKey(o=P,track=activeTrack){return ['chase-formula26-best-v2',TRACKS[track].id,o.mode==='race'?'race'+o.laps+'-'+o.difficulty:'trial',o.equal?'equal':o.car,assistCode(o)].join(':');}
 function readBest(o=P,track=activeTrack){
  try{
   const v=Number(localStorage.getItem(bestKey(o,track)));if(v>0)return v;
-  if(o.steerAssist&&(o.mode==='trial'||o.laps===2)){const old=Number(localStorage.getItem(['chase-formula26-best-v1',TRACKS[track].id,o.mode,o.equal?'equal':o.car,o.assist?'assist':'manual'].join(':')));if(old>0)return old;}
+  if(o.steerAssist&&(o.mode==='trial'||o.laps===2&&o.difficulty==='medium')){const old=Number(localStorage.getItem(['chase-formula26-best-v1',TRACKS[track].id,o.mode,o.equal?'equal':o.car,o.assist?'assist':'manual'].join(':')));if(old>0)return old;}
  }catch{}
  return 0;
 }
@@ -256,7 +257,7 @@ function setState(s){
  if(s==='race')input.start();else input.stop();
  audio.race(s==='race');
 }
-const paintOpts=(extra={})=>({cockpit:camera==='cockpit',camera,reduced:reduced.matches,line:lineA,ghost:run?.ghostCar||null,...extra});
+const paintOpts=(extra={})=>({cockpit:camera==='cockpit',camera,reduced:reduced.matches,line:lineA,ghost:run?.ghostCar&&!run.ghostCar.hidden?run.ghostCar:null,...extra});
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;input.reset();}
 function start(){
  if(!circuit||(state!=='garage'&&state!=='result'&&state!=='paused'))return;
@@ -305,11 +306,12 @@ function loop(now){
   const G=run.ghost,f=run.t/G.dt,i=Math.min(G.n-2,Math.floor(f)),w=clamp(f-i,0,1),gc=run.ghostCar;
   if(f>=G.n-1)gc.hidden=true;
   else{gc.s=G.s[i]+(G.s[i+1]-G.s[i])*w;gc.x=G.x[i]+(G.x[i+1]-G.x[i])*w;gc.yaw=G.h[i]+(G.h[i+1]-G.h[i])*w;gc.v=(G.s[i+1]-G.s[i])/G.dt;
-   gc.fade=clamp((Math.hypot(gc.s-g.s,gc.x-g.x)-2.5)/6,0,1);gc.hidden=g.count>0;}
+   // See-through share for the dithered ghost: half when apart, almost gone when overlapping.
+   gc.alpha=.95-.5*clamp((Math.hypot(gc.s-g.s,gc.x-g.x)-3)/8,0,1);gc.hidden=g.count>0;}
  }
  lights(g);hud();
  audio.update(g,{cockpit:camera==='cockpit'});
- gl.paint(g,paintOpts({frame,ghost:run.ghostCar&&!run.ghostCar.hidden?run.ghostCar:null}));
+ gl.paint(g,paintOpts({frame}));
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
 }

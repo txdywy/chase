@@ -109,16 +109,18 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  function frame(g,dt){
   if(!active){out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;return out;}
   readPad();
-  const v=g?.v||0,sf=clamp((v-25)/60,0,1),assist=pref.assist;
-  // Full lock asks for the whole friction circle; with the steering assist (which already
-  // follows the racing line's curvature) the player's share is a correction, so less of it.
-  const cap=assist?1-.38*sf:1-.12*sf;
-  // Keys and arrow buttons: digital -> analog. Slower ramp at speed, fast return and fast
-  // through the centre when the direction reverses, so small taps give small corrections.
+  const v=g?.v||0,sf=clamp((v-25)/60,0,1),hi=clamp((v-40)/50,0,1),assist=pref.assist;
+  // Full lock asks for the whole friction circle. With the steering assist (which already
+  // follows the racing line's curvature) the player's share is a correction, so much less of
+  // it at speed; without it a little less above ~250 km/h, where a full digital stab is a lunge.
+  const cap=assist?1-.4*sf:1-.1*hi;
+  // Keys and arrow buttons: digital -> analog. Slower ramp at speed (about 0.2 s to full lock
+  // in a hairpin, 0.5 s at 300 km/h), fast return and fast through the centre when the
+  // direction reverses, so small taps give small corrections.
   const kt=(key('right')?1:0)-(key('left')?1:0),bt=(holding('right')?1:0)-(holding('left')?1:0);
   const ramp=(cur,t)=>{
    const back=t===0||Math.sign(t)!==Math.sign(cur)&&cur!==0||Math.abs(cur)>cap;
-   return toward(cur,t*cap,dt*(back?7.5:lerp(5.2,2.3,sf)));
+   return toward(cur,t*cap,dt*(back?8:lerp(5,1.9,sf)));
   };
   keyV=ramp(keyV,kt);btnV=ramp(btnV,bt);
   // Drag: dead zone, expo curve, more thumb travel for full lock at speed, light smoothing;
@@ -169,6 +171,8 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   frame,reset,enableTilt,disableTilt,tiltSupported,
   calibrate(){tiltZero=tiltRaw;},
   set(p){Object.assign(pref,p);if(pref.steer!=='tilt')disableTilt();},
+  // True when tilt needs a permission prompt (iOS), which only a tap may trigger.
+  get tiltPrompt(){return typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';},
   start(){active=true;},stop(){active=false;reset();watchPads();},
   get active(){return active;},get source(){return source;},get pad(){return padSeen;},get out(){return out;},
  };

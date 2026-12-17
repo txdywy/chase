@@ -364,6 +364,9 @@ vec3 dash(vec2 q){
  return c;
 }
 #endif
+#ifdef CAR
+uniform float uGhost; // time-trial ghost: share of its pixels dithered away (0 = solid car)
+#endif
 void main(){
  vec3 V=normalize(uCam-vPos);
  vec3 ng=normalize(cross(dFdx(vPos),dFdy(vPos)));if(dot(ng,V)<0.)ng=-ng;
@@ -618,6 +621,10 @@ void main(){
  vec3 rgb=finish(col,gl_FragCoord.xy);
 #ifndef CAR
  if(uStudio>.5)rgb=mix(rgb,vec3(.075,.08,.094),smoothstep(6.,16.,length(wp-uCars[0].xy)));
+#endif
+#ifdef CAR
+ // Time-trial ghost only (view.js sets uGhost to 0 for every other car): 4x4 ordered dither.
+ if(uGhost>0.){ivec2 q=ivec2(gl_FragCoord.xy);int b=q.x^q.y;if(float(((b&1)<<3)|((q.y&1)<<2)|(b&2)|((q.y>>1)&1))+.5<uGhost*16.)discard;}
 #endif
  outColor=vec4(rgb,alpha);
 }`;
