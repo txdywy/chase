@@ -278,7 +278,7 @@ export function makeView(canvas,root){
   // battery is flat and the MGU-K delivers nothing. Braking itself shows no signal.
   const ph=t+s.phase,lift=thr!==undefined?thr<.15:s.acc<-4;
   const clip=brake<.02&&v>12&&(lift||thr>.9&&s.rise>.002),flat=thr>.5&&o.ers!==undefined&&o.ers<.02&&!o.deploy&&v>12;
-  const blink=clip?(ph*6%1<.5?1:.08):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:.08):0;
+  const blink=clip?(ph*6%1<.5?1:0):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:0):0;
   // Active aero: the sim's own flap travel when it has one, else the flaps follow o.aero in ~0.3 s.
   if(o.flap!==undefined)s.flap=o.flap;else if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
   const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1);
