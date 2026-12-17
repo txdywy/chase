@@ -269,7 +269,7 @@ export function makeView(canvas,root){
   f.quad(f.add([x-R,0,z-R],[0,1,0],c,m),f.add([x-R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z-R],[0,1,0],c,m));
   floor={...mesh(f.arrays()),x,z};return floor;
  }
- function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rain:0,flap:o.aero?1:0};state.set(o,s);}return s;}
+ function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,flap:o.aero?1:0,phase:Math.random()};state.set(o,s);}return s;}
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
@@ -288,29 +288,40 @@ export function makeView(canvas,root){
   return l;
  }
 
- // Place a car: returns its model matrix (in `model`) and the spin / steer for the wheels.
+ // Place a car: returns its model matrix (in `model`) plus its animation uniforms. Every car (player
+ // and AI) is driven by the same sim fields: road-wheel angle, steering, flaps, gear/rpm, ERS, brake.
  function placeCar(o,q,hx,hz,dt,isPlayer,reduced){
-  const s=carInfo(o);
+  const s=carInfo(o),v=o.v||0,brake=+(o.brake||0),thr=o.throttle;
   if(dt>0){
-   const a=(o.v-s.v)/dt;s.acc+=(a-s.acc)*Math.min(1,dt*6);s.v=o.v;
-   const lat=clamp((o.alat??o.v*o.v*(q.k||0))*.00032,-.022,.022);
+   const a=(v-s.v)/dt;s.acc+=(a-s.acc)*Math.min(1,dt*6);s.v=v;
+   const lat=clamp((o.alat??v*v*(q.k||0))*.00032,-.022,.022);
    s.pitch+=(clamp(s.acc*.00055,-.017,.009)-s.pitch)*Math.min(1,dt*7);
    s.roll+=(lat-s.roll)*Math.min(1,dt*5);
-   const harvest=(o.ers!==undefined?o.ers>s.ers+1e-5:s.acc<-4)&&o.v>12;s.ers=o.ers??0;
-   s.rain=harvest?1:Math.max(0,s.rain-dt*3);
+   // Battery trend (harvesting) and brake-disc temperature: heavy stops from speed heat the
+   // carbon discs towards their glow, the straights cool them again.
+   if(o.ers!==undefined){s.rise+=((o.ers-s.ers)/dt-s.rise)*Math.min(1,dt*4);s.ers=o.ers;}
+   s.heat=clamp(s.heat+dt*(brake>.05?brake*(v/72)**2*1.5:0)-dt*s.heat*.6,0,1);
   }
+  const heat=o.brakeHeat??s.heat;
   const t=performance.now()/1000;
-  let heave=0;if(!reduced&&o.v>1){const f=Math.min(1,o.v/80);heave=(Math.sin(t*41+o.s)*.0018+Math.sin(t*67.3)*.0012)*f;
+  let heave=0;if(!reduced&&v>1){const f=Math.min(1,v/80);heave=(Math.sin(t*41+o.s)*.0018+Math.sin(t*67.3)*.0012)*f;
    if(isPlayer&&(o.off||Math.abs(o.x)>Math.min(q.l,q.r)-.9))heave+=Math.sin(t*95)*.006*f;}
   carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
-  const blink=s.rain>0?(Math.floor(t*8)%2?1:.12):0;
-  // Active aero: flaps travel to the low-drag position in about 0.3 s and back.
-  if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
+  // 2026 rear lights (centre light and endplate LEDs flash together): rapid flashes while the
+  // MGU-K harvests off the brakes (lift-and-coast, super clipping), a double flash when the
+  // battery is flat and the MGU-K delivers nothing. Braking itself shows no signal.
+  const ph=t+s.phase,lift=thr!==undefined?thr<.15:s.acc<-4;
+  const clip=brake<.02&&v>12&&(lift||thr>.9&&s.rise>.002),flat=thr>.5&&o.ers!==undefined&&o.ers<.02&&!o.deploy&&v>12;
+  const blink=clip?(ph*6%1<.5?1:0):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:0):0;
+  // Active aero: the sim's own flap travel when it has one, else the flaps follow o.aero in ~0.3 s.
+  if(o.flap!==undefined)s.flap=o.flap;else if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
   const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1);
   // Steering-wheel display: shift lights from rpm (or speed within an estimated gear), gear, ERS.
-  const v=o.v||0,gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),
+  const gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),
    rpm=o.rpm!==undefined?clamp((o.rpm-9500)/2500,0,1):gear?clamp((v-(gear-1)*12.5)/12.5,0,1):0;
-  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,o.wheel!==undefined?-clamp(o.wheel*2.5,-.4,.4):-steering*.32,0],anim:[-steering*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,0],blink};
+  // Spokes blur into a disc from ~15 km/h; front wheels show the physical road-wheel angle (x2.5 so it reads).
+  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,o.wheel!==undefined?-clamp(o.wheel*2.5,-.4,.4):-steering*.32,clamp((v-4)/10,0,1)],
+   anim:[-steering*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,heat],blink};
  }
 
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0}={}){
@@ -325,6 +336,8 @@ export function makeView(canvas,root){
   const q=pose(track,g.s,g.x,qa),yaw=g.yaw+(g.slip||0),c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
+  // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
+  if(preview||studio)me.wheel[3]=0;
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
@@ -407,7 +420,7 @@ export function makeView(canvas,root){
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
    const p=P.car;gl.useProgram(p.p);common(p);
-   const lod=[18,36,60][quality];
+   const lod=[[260,70],[160,40],[90,28]][quality];
    gl.activeTexture(gl.TEXTURE2);
    const drawCar=(k,m)=>{
     const L=teamPaint(k.team);
@@ -417,8 +430,10 @@ export function makeView(canvas,root){
     gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
     gl.uniform4fv(p.u.uDash,k.dash);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
-    const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
-    draw(k.player?(quality||studio?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
+    // LOD by the car's length on screen (pixels), so phones, desktops and every tier switch
+    // models at the same apparent size rather than at fixed distances.
+    const len=5.4*ph/(2*Math.tan(fov/2))/Math.max(1,Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]));
+    draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
    };
    if(studio){
     // Showroom floor: the car mirrored below the floor first, then the floor blended over it

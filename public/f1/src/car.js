@@ -7,7 +7,7 @@ import {LIVERIES,COMPOUNDS} from './liveries.js?v=1';
 
 // material: [kind, roughness, metalness, clearcoat]. Painted panels: PAINT (chassis, nose, halo,
 // mirrors), POD (sidepods), COVER (airbox, fin), FRONT / REAR (wings), ACCENT (team secondary).
-export const K={PAINT:0,ACCENT:1,CARBON:2,RUBBER:3,METAL:4,GLASS:5,LIGHT:6,COLOR:7,POD:8,REAR:9,FRONT:10,COVER:11,SCREEN:12,HELMET:13};
+export const K={PAINT:0,ACCENT:1,CARBON:2,RUBBER:3,METAL:4,GLASS:5,LIGHT:6,COLOR:7,POD:8,REAR:9,FRONT:10,COVER:11,SCREEN:12,HELMET:13,DISC:14,BLUR:15};
 // Vertex flags in extra.w (pivot in extra.xyz). A fractional part carries the element's maximum
 // rotation in radians: 4.24 is a front flap that drops by 0.24 rad in straight-line mode.
 export const FLAG={REAR_WHEEL:1,FRONT_WHEEL:2,STEERING:3,FRONT_FLAP:4,REAR_FLAP:5,DRIVER:6};
@@ -19,7 +19,7 @@ const COLOR=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const W=[1,1,1],black=lin('#0e0f12'),carbon=lin('#25282d'),steel=lin('#9aa1aa'),tire=lin('#161719'),lens=lin('#141a24');
 const pad=lin('#1c1e23'),pipe=lin('#b9a58c');
 
-export const DIM={wheelbase:3.4,front:-1.72,rear:1.68,radius:.3525,rearRadius:.345,length:5.4,width:1.9};
+export const DIM={wheelbase:3.4,front:-1.72,rear:1.68,radius:.3525,rearRadius:.355,length:5.4,width:1.9};
 // Round the corners of a convex polygon with quadratic arcs (keeps it convex for the plate fans).
 function rounded(poly,r,n=3){
  const out=[];
@@ -151,7 +151,8 @@ export function buildCar(detail=1){
   g.wing({x0:-.465,x1:.465,z:2.335,y:.82,chord:.155,aoa:.55,th:.09,steps:S(10,6,3),c:W,m:REAR,hinge:{flag:5.42,at:hinge}});
   if(!far)g.wing({x0:-.465,x1:.465,z:2.45,y:.885,chord:.12,aoa:.85,th:.085,steps:S(10,6,3),c:W,m:REAR,hinge:{flag:5.42,at:hinge}});
   for(const s of [-1,1]){
-   g.plateX(.475*s,rounded([[2.06,.67],[2.22,.64],[2.59,.64],[2.62,.69],[2.62,.95],[2.565,.995],[2.17,.995],[2.06,.92]],.05,S(3,2,1)),.012,W,REAR);
+   // Endplate: swept leading edge and a big rounded upper corner, as on the 2026 wings.
+   g.plateX(.475*s,rounded([[2.10,.66],[2.25,.635],[2.58,.635],[2.62,.68],[2.625,.95],[2.575,.995],[2.27,.995],[2.12,.93],[2.08,.84]],.05,S(3,2,1)),.012,W,REAR);
    // LED rain-light strip on the endplate trailing edge.
    g.box(.475*s,.80,2.629,.018,.25,.008,W,LIGHT);
   }
@@ -160,8 +161,8 @@ export function buildCar(detail=1){
   if(!far)g.loft([{z:2.17,w:.03,top:.805,bot:.775,e:2},{z:2.24,w:.05,top:.82,bot:.765,e:2.4},{z:2.36,w:.04,top:.835,bot:.785,e:2.2}],{seg:10,sub:2,c:carbon,m:CARBON});
  }
 
- // ---- Tail: rain light, single central exhaust ----
- g.box(0,.31,2.448,.10,.045,.01,W,LIGHT);
+ // ---- Tail: the oval 2026 rear light on the crash structure, single central exhaust ----
+ {const n=S(16,12,8),ov=[];for(let k=0;k<n;k++){const a=-2*Math.PI*k/n;ov.push([.05*Math.cos(a),.31+.026*Math.sin(a)]);}g.plateZ(2.448,ov,.012,W,LIGHT);}
  g.tube([[0,.475,1.96],[0,.485,2.15],[0,.50,2.31]],.047,.047,{sides:S(14,10,6),c:pipe,m:HEAT});
  if(!far)g.lathe([0,.50,2.31],[[.047,0],[.036,-.004],[.03,-.05]],{axis:'z',segs:S(14,10,6),c:black,m:COLOR(.95)});
 
@@ -174,8 +175,9 @@ export function buildCar(detail=1){
    hoop.push([.275*Math.sin(t),y,-.13-.40*Math.cos(t)]);
   }
   hoop.push([.30,.672,.17]);
-  g.tube(hoop,.034,.022,{sides:S(12,8,5),c:W,m:PAINT});
-  g.tube([[0,.655,-.82],[0,.76,-.73],[0,.865,-.62],[0,.928,-.545]],.024,.03,{sides:S(12,8,5),c:W,m:PAINT,up:[1,0,0],scale:[1.25,1.05,.95,.9]});
+  g.tube(hoop,.031,.022,{sides:S(12,8,5),c:W,m:PAINT});
+  // Centre pillar: a slim teardrop fairing seen edge-on from the cockpit.
+  g.tube([[0,.655,-.82],[0,.76,-.73],[0,.865,-.62],[0,.928,-.545]],.019,.03,{sides:S(12,8,5),c:W,m:PAINT,up:[1,0,0],scale:[1.25,1.05,.95,.9]});
  }
 
  // ---- Cockpit: dark tub, padded rim, headrest ----
@@ -198,16 +200,29 @@ export function buildCar(detail=1){
   }
  }
 
- // ---- Steering wheel (turns with the steering input), display and shift lights ----
+ // ---- Steering wheel (turns with the steering input): grips, display, shift lights, rotaries ----
  if(!far){
-  const c=[0,.655,-.50],e=[...c,FLAG.STEERING];
-  g.plateZ(-.50,rounded([[-.105,.598],[.105,.598],[.118,.63],[.118,.69],[.09,.716],[-.09,.716],[-.118,.69],[-.118,.63]],.02,2),.03,carbon,CARBON,e);
-  for(const s of [-1,1])g.tube([[.124*s,.60,-.495],[.132*s,.655,-.49],[.124*s,.71,-.495]],.021,.021,{sides:S(8,6,4),c:pad,m:COLOR(.9),e});
-  g.plateZ(-.4835,[[-.043,.642],[.043,.642],[.043,.686],[-.043,.686]],.002,W,SCREEN,e);
-  g.plateZ(-.4835,[[-.075,.697],[.075,.697],[.075,.707],[-.075,.707]],.002,W,SCREEN,e);
-  if(hi)for(const [x,y,col] of [[-.07,.665,'#d9252b'],[.07,.665,'#f2c200'],[-.075,.625,'#2a7de1'],[.075,.625,'#f6f7fa'],[-.03,.618,'#30c060'],[.03,.618,'#ff7a00']])
-   g.lathe([x,y,-.486],[[.009,0],[.008,.008],[0,.011]],{axis:'z',segs:8,c:lin(col),m:COLOR(.4,0,.5),e});
-  g.tube([[0,.64,-.52],[0,.60,-.78]],.018,.018,{sides:6,c:carbon,m:CARBON});
+  const c=[0,.695,-.50],e=[...c,FLAG.STEERING];
+  g.plateZ(-.50,rounded([[-.105,.636],[.105,.636],[.12,.668],[.12,.732],[.094,.758],[-.094,.758],[-.12,.732],[-.12,.668]],.02,2),.03,carbon,CARBON,e);
+  // Moulded rubber grips, wider at the hands, and the shift paddles behind them.
+  for(const s of [-1,1]){
+   g.tube([[.122*s,.636,-.496],[.134*s,.665,-.49],[.137*s,.695,-.488],[.134*s,.725,-.49],[.122*s,.754,-.496]],.022,.024,{sides:S(10,6,4),c:pad,m:COLOR(.92),e,scale:[.8,1,1.08,1,.8]});
+   const pd=[[.03,.66],[.15,.672],[.158,.7],[.03,.712]];
+   g.plateZ(-.522,s>0?pd:pd.map(([x,y])=>[-x,y]).reverse(),.004,carbon,CARBON,e);
+  }
+  // Display (wider, ~5 inch) and the shift-light strip above it.
+  g.plateZ(-.4835,[[-.05,.676],[.05,.676],[.05,.728],[-.05,.728]],.002,W,SCREEN,e);
+  g.plateZ(-.4835,[[-.075,.737],[.075,.737],[.075,.747],[-.075,.747]],.002,W,SCREEN,e);
+  if(hi){
+   for(const [x,y,col] of [[-.083,.712,'#d9252b'],[.083,.712,'#f2c200'],[-.083,.69,'#2a7de1'],[.083,.69,'#f6f7fa'],[-.06,.66,'#30c060'],[.06,.66,'#ff7a00'],[-.098,.73,'#f6f7fa'],[.098,.73,'#30c060']])
+    g.lathe([x,y,-.486],[[.008,0],[.0072,.007],[0,.009]],{axis:'z',segs:8,c:lin(col),m:COLOR(.4,0,.5),e});
+   // Rotary switches with a white index, two big thumb wheels at the bottom.
+   for(const [x,y,r] of [[-.032,.654,.011],[0,.652,.011],[.032,.654,.011],[-.098,.672,.009],[.098,.672,.009]]){
+    g.lathe([x,y,-.485],[[r,0],[r,.012],[r*.85,.016],[0,.016]],{axis:'z',segs:10,c:lin('#2b2e33'),m:METAL,e});
+    g.box(x,y+r*.55,-.4685,.0025,r*.8,.002,W,COLOR(.5),e);
+   }
+  }
+  g.tube([[0,.68,-.52],[0,.64,-.78]],.018,.018,{sides:6,c:carbon,m:CARBON});
  }
 
  // ---- Mirrors on carbon stalks, nose cameras, pitot ----
@@ -219,57 +234,77 @@ export function buildCar(detail=1){
  }
  if(hi)g.tube([[0,.205,-2.78],[0,.21,-3.02]],.005,.005,{sides:5,c:steel,m:METAL});
 
- // ---- Suspension: aerofoil-section wishbones, push/pull rods, track rods, driveshafts ----
+ // ---- Suspension: aerofoil-section wishbones, push/pull rods, track rods, driveshafts; the inner
+ // ends sit on the nose and gearbox surfaces ----
  const arm=(a,b)=>g.tube([a,b],.028,.010,{sides:S(8,6,4),c:carbon,m:ARM});
  for(const s of [-1,1]){
   const fu=[.63*s,.47,zf],fl=[.655*s,.19,zf],ru=[.59*s,.50,zr],rl=[.61*s,.18,zr];
-  arm(fu,[.17*s,.50,zf-.32]);arm(fu,[.18*s,.53,zf+.25]);
-  arm(fl,[.13*s,.20,zf-.36]);arm(fl,[.14*s,.19,zf+.30]);
+  arm(fu,[.115*s,.385,zf-.32]);arm(fu,[.165*s,.5,zf+.25]);
+  arm(fl,[.11*s,.19,zf-.36]);arm(fl,[.14*s,.17,zf+.30]);
   arm(ru,[.14*s,.47,zr-.32]);arm(ru,[.13*s,.47,zr+.18]);
   arm(rl,[.13*s,.19,zr-.38]);arm(rl,[.12*s,.20,zr+.22]);
   if(!far){
-   arm([.61*s,.22,zf+.03],[.17*s,.54,zf+.18]);
-   arm([.65*s,.30,zf-.15],[.15*s,.31,zf-.17]);
+   arm([.61*s,.22,zf+.03],[.15*s,.47,zf+.18]);
+   arm([.65*s,.30,zf-.15],[.13*s,.30,zf-.17]);
    arm([.57*s,.46,zr-.02],[.15*s,.24,zr-.22]);
    arm([.61*s,.26,zr+.15],[.12*s,.26,zr+.17]);
    g.tube([[.10*s,.34,zr],[.58*s,.345,zr]],.024,.024,{sides:S(8,6,4),c:steel,m:DARKMETAL});
   }
-  // Uprights with brake ducts: a drum inside each wheel, a winglet on the front ones.
+  // Uprights with their brake-duct inlets just inboard of each wheel.
   g.lathe([.60*s,Rf,zf],[[.13,-.045*s],[.165,-.03*s],[.168,.03*s],[.15,.05*s]],{segs:S(16,10,6),c:carbon,m:CARBON});
   g.lathe([.56*s,Rr,zr],[[.13,-.05*s],[.165,-.03*s],[.168,.04*s],[.15,.06*s]],{segs:S(16,10,6),c:carbon,m:CARBON});
   if(!far){
    g.box(.60*s,.22,zf-.17,.06,.08,.06,carbon,CARBON);
-   g.plateX(.535*s,rounded([[zr-.30,.13],[zr+.30,.13],[zr+.32,.42],[zr+.18,.55],[zr-.24,.55],[zr-.32,.40]],.05,2),.012,carbon,CARBON);
+   g.plateX(.524*s,rounded([[zr-.30,.13],[zr+.30,.13],[zr+.32,.42],[zr+.18,.55],[zr-.24,.55],[zr-.32,.40]],.05,2),.012,carbon,CARBON);
   }
   if(hi){
-   g.wing({x0:Math.min(.54*s,.66*s),x1:Math.max(.54*s,.66*s),z:zf-.10,y:.53,chord:.12,aoa:.25,th:.08,steps:2,c:carbon,m:CARBON});
    for(const y of [.58,.63])g.wing({x0:Math.min(.48*s,.58*s),x1:Math.max(.48*s,.58*s),z:zr+.02,y,chord:.16,aoa:.35,th:.08,steps:2,c:carbon,m:CARBON});
   }
  }
 
- // ---- Wheels: 2026 tyres on 18-inch rims with aero covers; pivot in the vertex extras ----
+ // ---- Wheels: 2026 tyres on open 18-inch rims (the wheel covers are gone): ten forged spokes,
+ // the brake disc and its drum behind them. Pivot in the vertex extras; sub-flag .1 marks the
+ // spokes and .2 the motion-blurred disc the shader swaps in for them as the wheel speeds up.
  const prof=[[.236,-.135],[.256,-.149],[.286,-.156],[.316,-.151],[.337,-.137],[.3485,-.114],[.3525,-.07],[.3525,0],[.3525,.07],[.3485,.114],[.337,.137],[.316,.151],[.286,.156],[.256,.149],[.236,.135]];
  const farProf=[[.236,-.13],[.3,-.155],[.345,-.12],[.3525,0],[.345,.12],[.3,.155],[.236,.13]];
- const tyre=(x,z,R,tw,flag)=>{
-  const e=[x,R,z,flag],s=Math.sign(x),h=tw/2,k=R/.3525,segs=S(40,22,10),q=h/.14;
+ const rimC=lin('#33363b'),RIM=[K.METAL,.34,.75,.5],LIP=[K.METAL,.22,1,0];
+ const tyre=(x,z,R,tw,flag,front)=>{
+  const e=[x,R,z,flag],s=Math.sign(x),h=tw/2,segs=S(40,22,10),q=h/.14;
   // Bead stays at the rim (18 inch), sidewall and tread scale with the tyre.
   const pr=(far?farProf:prof).map(([r,o])=>[r<.24?r:.236+(r-.236)*(R-.236)/(.3525-.236),o*q]);
   g.lathe([x,R,z],pr,{segs,c:tire,m:RUBBER,e});
-  const rim=.232,f=s*(h+.004);
-  // Rim lip, the slightly dished cover, the wheel nut; a dark inner face.
-  if(far)g.lathe([x,R,z],[[rim+.006,f-s*.004],[.19,f-s*.03],[0,f-s*.046]],{segs:8,c:lin('#25282d'),m:[K.METAL,.36,.7,.45],e});
-  else{
-   g.lathe([x,R,z],[[rim+.006,f-s*.004],[rim,f-s*.012],[rim-.014,f-s*.02]],{segs:S(32,18,8),c:lin('#c7ccd2'),m:METAL,e});
-   g.lathe([x,R,z],[[rim-.012,f-s*.02],[.19,f-s*.03],[.11,f-s*.042],[.045,f-s*.046]],{segs:S(32,18,8),c:lin('#25282d'),m:[K.METAL,.36,.7,.45],e});
-   g.lathe([x,R,z],[[.045,f-s*.046],[.038,f-s*.03],[.03,f-s*.018],[0,f-s*.016]],{segs:S(12,8,6),c:W,m:ACCENT,e});
+  const rim=.232,f=s*(h+.004),P=(r,a,o)=>[x+o,R+Math.cos(a)*r,z+Math.sin(a)*r];
+  // Far: a dished disc in the blurred-spoke colours.
+  if(far){g.lathe([x,R,z],[[rim+.006,f-s*.004],[.2,f-s*.03],[0,f-s*.05]],{segs:8,c:lin('#2a2c30'),m:RIM,e});g.lathe([x,R,z],[[rim,-f+s*.02],[0,-f+s*.05]],{segs:6,c:carbon,m:COLOR(.7),e});return;}
+  const n=S(32,18,8);
+  // Machined flange, then the dark barrel back to the inner bead.
+  g.lathe([x,R,z],[[rim+.007,f-s*.003],[rim,f-s*.012],[rim-.01,f-s*.02]],{segs:n,c:lin('#aeb3ba'),m:LIP,e});
+  g.lathe([x,R,z],[[rim-.01,f-s*.02],[rim-.014,f-s*.05],[rim-.016,-f+s*.03]],{segs:n,c:rimC,m:RIM,e});
+  g.lathe([x,R,z],[[rim-.016,-f+s*.03],[.18,-f+s*.045]],{segs:n,c:carbon,m:COLOR(.7),e});
+  // Brake drum (carbon duct cover) and the carbon-ceramic disc it shrouds; the disc glows when hot.
+  const od=-s*.03,dr=front?.164:.14;
+  g.lathe([x,R,z],[[.18,-f+s*.045],[.176,od-s*.01],[.176,od+s*.022]],{segs:S(24,14,8),c:lin('#202226'),m:COLOR(.62,0,.2),e});
+  g.lathe([x,R,z],[[.176,od-s*.024],[0,od-s*.024]],{segs:S(24,14,8),c:lin('#16171a'),m:COLOR(.7),e});
+  g.lathe([x,R,z],[[.1,od+s*.017],[dr,od+s*.017],[dr+.003,od],[dr,od-s*.017]],{segs:S(28,16,8),c:lin('#3b3d41'),m:[K.DISC,.75,0,0],e});
+  // Ten spokes, dished towards the hub, and the hub with its wheel nut.
+  const es=[x,R,z,flag+.1],eb=[x,R,z,flag+.2],oh=f-s*.07,orr=f-s*.022;
+  for(let j=0;j<10;j++){
+   const a=j*Math.PI/5,w0=.023,w1=.017,r0=.048,r1=.226,t=.02;
+   const A=[P(r0,a-w0/r0,oh),P(r0,a+w0/r0,oh),P(r1,a+w1/r1,orr),P(r1,a-w1/r1,orr)];
+   const B=A.map(p=>[p[0]-s*t,p[1],p[2]]);
+   face(A,es);face([B[1],B[0],B[3],B[2]],es);face([A[0],B[0],B[1],A[1]].reverse(),es);face([A[1],B[1],B[2],A[2]],es);face([A[3],B[3],B[0],A[0]],es);
   }
-  g.lathe([x,R,z],[[rim,-f+s*.02],[0,-f+s*.05]],{segs:S(16,10,6),c:carbon,m:COLOR(.7),e});
-  if(hi)for(let j=0;j<5;j++){
-   const a=j*2*Math.PI/5,y=R+Math.cos(a)*.145,zz=z+Math.sin(a)*.145;
-   g.box(x+s*(h-.037),y,zz,.004,.03,.03,lin('#121316'),COLOR(.6),e);
-  }
+  g.lathe([x,R,z],[[.226,orr],[.14,f-s*.045],[.06,oh+s*.004],[0,oh]],{segs:S(24,14,8),c:lin('#25272b'),m:[K.BLUR,.45,.5,.4],e:eb});
+  g.lathe([x,R,z],[[.062,oh],[.05,oh+s*.012],[.036,f-s*.04],[.032,f-s*.02],[0,f-s*.018]],{segs:S(14,10,6),c:rimC,m:RIM,e});
+  if(hi)g.lathe([x,R,z],[[.03,f-s*.019],[.026,f-s*.008],[.0,f-s*.006]],{segs:6,c:W,m:ACCENT,e});
  };
- for(const s of [-1,1]){tyre(.795*s,zf,Rf,.28,FLAG.FRONT_WHEEL);tyre(.75*s,zr,Rr,.375,FLAG.REAR_WHEEL);}
+ // A flat-shaded quad (spoke faces), normal from its winding.
+ function face(Q,e){
+  const [a,b,,d]=Q,u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]];
+  let nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...nn)||1;nn=nn.map(c=>c/l);
+  g.quad(...Q.map(p=>g.add(p,nn,rimC,RIM,e)));
+ }
+ for(const s of [-1,1]){tyre(.785*s,zf,Rf,.28,FLAG.FRONT_WHEEL,true);tyre(.74*s,zr,Rr,.375,FLAG.REAR_WHEEL,false);}
  return g.arrays();
 }
 
