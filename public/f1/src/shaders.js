@@ -16,7 +16,14 @@ vec3 skyCol(vec3 d){
 }
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 finish(vec3 c,vec2 fc){
+#ifdef CAR
+ // Cars: half of the curve follows luminance, so bright liveries keep their hue and saturation
+ // instead of drifting to pastel when the per-channel curve lifts the weak channels.
+ c*=uExposure;float l=dot(c,vec3(.2126,.7152,.0722));
+ c=pow(clamp(mix(aces(c),c*(aces(vec3(l)).x/max(l,1e-4)),.5),0.,1.),vec3(1./2.2));
+#else
  c=pow(aces(c*uExposure),vec3(1./2.2));
+#endif
  float n=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));
  return c+(n-.5)/255.;
 }
@@ -26,7 +33,7 @@ precision highp float;
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNrm;layout(location=2) in vec3 aCol;layout(location=3) in vec4 aMat;layout(location=4) in vec4 aExt;
 uniform mat4 uVP;
 #ifdef CAR
-// uWheel: front spin, rear spin, front steer (rad). uAnim: steering-wheel angle, front-flap and
+// uWheel: front spin, rear spin, front steer (rad), spoke blur 0..1. uAnim: steering-wheel angle, front-flap and
 // rear-flap opening (0..1, scaled by each element's own amplitude), driver hidden (cockpit view).
 uniform mat4 uModel;uniform vec4 uWheel,uAnim;
 vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
@@ -46,6 +53,9 @@ void main(){
  if(id>.5){
   vec3 c=aExt.xyz;p-=c;
   if(id<2.5){
+   // Spokes (sub-flag .1) give way to a motion-blurred disc (.2) as the wheel speeds up.
+   float sub=aExt.w-id;
+   if(sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;
    float a=id>1.5?uWheel.x:uWheel.y;p=rotX(p,a);n=rotX(n,a);
    if(id>1.5){float c2=cos(uWheel.z),s2=sin(uWheel.z);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
   }else if(id<3.5){mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;}
@@ -108,25 +118,36 @@ vec3 studioEnv(vec3 r,float rough){
  return c*mix(1.,.5,rough);
 }
 #endif
+#ifdef CAR
+// Race-day reflections in car paint: the sky, deeper overhead; a ragged band of trackside scenery
+// (trees, stands, barriers) a few degrees above the horizon; darker asphalt below. Cars on TV
+// mirror their surroundings, so the bright horizon sky never washes a whole panel out. Rougher
+// finishes see wider transitions and, finally, the soft average of the hemisphere.
+vec3 carEnv(vec3 r,float rough){
+ float a=atan(r.x,r.z+1e-6),y=r.y,e=.004+rough*rough*.7;
+ float top=.11+.045*sin(a*5.+1.)+.022*sin(a*13.+.4)+.012*sin(a*37.+2.);
+ vec3 sky=mix(uSkyHor*.8,uSkyTop*.88,pow(clamp(y,0.,1.),.45));
+ vec3 scen=mix(uGround*1.4,uFogCol*.55,.35+.25*smoothstep(-.01,top,y));
+ vec3 c=mix(sky,scen,smoothstep(top+e,top-e,y));
+ c=mix(c,uGround*.85,smoothstep(.0,-.05-e,y));
+ vec3 soft=mix(mix(uSkyHor,uSkyTop,.45)*.75,uGround,smoothstep(.15,-.35,y));
+ c=mix(c,soft,clamp(rough*1.3-.15,0.,1.));
+ float s=max(dot(r,uSun),0.);
+ return c+uSunCol*pow(s,8.)*.04;
+}
+#endif
 vec3 envCol(vec3 r,float rough){
 #ifdef CAR
  if(uStudio>.5)return studioEnv(r,rough);
-#endif
+ return carEnv(r,rough);
+#else
 #ifdef LITE
  return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
-#endif
-#ifdef CAR
- // Lacquer mirrors the world: a crisp horizon with darker ground below it.
- if(rough<.06){
-  vec3 m=mix(uSkyHor,uSkyTop,pow(clamp(r.y,0.,1.),.55));
-  m=mix(m,uGround*1.25,smoothstep(.012,-.045,r.y));
-  float s=max(dot(r,uSun),0.);
-  return m+uSunCol*(pow(s,7.)*.05+pow(s,60.)*.2);
- }
 #endif
  vec3 c=skyCol(r);
  vec3 soft=mix(mix(uSkyHor,uSkyTop,.45),uGround,smoothstep(.15,-.35,r.y));
  return mix(c,soft,clamp(rough*1.25,0.,1.));
+#endif
 }
 vec3 shade(vec3 base,float rough,float metal,float cc,vec3 N,vec3 V,float sh,float ao){
  rough=clamp(rough,.045,1.);
@@ -137,16 +158,29 @@ vec3 shade(vec3 base,float rough,float metal,float cc,vec3 N,vec3 V,float sh,flo
  float vis=.5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-5);
  vec3 F=F0+(1.-F0)*pow(1.-vh,5.);
  vec3 diff=(1.-metal)*base;
- vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F)*uSunCol*nl*sh;
  vec4 r=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);
  float a004=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y;vec2 AB=vec2(-1.04,1.04)*a004+r.zw;
  vec3 R=reflect(-V,N);
  vec3 irr=mix(uGround*.9,mix(uSkyHor,uSkyTop,.55),N.y*.5+.5);
  float so=ao*mix(.55,1.,sh);
+#ifdef CAR
+ // A painted base coat sits under the clear coat, which carries the gloss instead: its own
+ // broad sun lobe and reflection would only lay a pale veil over the colour.
+ float bc=1.-.85*cc*(1.-metal);
+ vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F*bc)*uSunCol*nl*sh+diff*irr*ao+envCol(R,rough)*(F0*AB.x+AB.y)*so*bc;
+#else
+ vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F)*uSunCol*nl*sh;
  col+=diff*irr*ao+envCol(R,rough)*(F0*AB.x+AB.y)*so;
+#endif
  if(cc>0.){
   float ca=.0049,dc=nh*nh*(ca-1.)+1.,Dc=ca/(PI*dc*dc);
+#ifdef CAR
+  // Roughness-aware Fresnel: orange peel and panel curvature keep a lacquer from turning into
+  // a perfect mirror of the horizon at grazing angles (F90 ~ .7 rather than 1).
+  float Fc=.04+.96*pow(1.-vh,5.),Fe=.04+.66*pow(1.-nv,5.);
+#else
   float Fc=.04+.96*pow(1.-vh,5.),Fe=.04+.96*pow(1.-nv,5.);
+#endif
   col*=1.-Fe*cc;
   col+=(min(Dc*.25/(vh*vh+1e-3),120.)*Fc*uSunCol*nl*sh+envCol(R,.04)*Fe*so)*cc;
  }
@@ -388,6 +422,8 @@ void main(){
   float lb=dot(base,vec3(.2126,.7152,.0722)),li=dot(ic,vec3(.2126,.7152,.0722));
   if(lb<.03&&li<.03)ic=vec3(.86);else if(lb>.5&&li>.5)ic=vec3(.008,.01,.016);
   base=base*(1.-ink.a)+ic*ink.a;
+  // Real pigments reflect at most ~85% of a channel; the showroom keeps its own exposure.
+  base*=uStudio>.5?1.:.86;
   float lum=dot(base,vec3(.2126,.7152,.0722)),bare=1.-ink.a;
   // Metallic paint: a coloured base coat with aluminium flakes under the clear coat,
   // rather than a bare metal surface, so silver and titanium cars keep their colour.
@@ -436,6 +472,14 @@ void main(){
   }
  }
  else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
+ else if(kind>=14){
+  // Brake discs glow from dull red to orange with heat (uDash.w; the rears run cooler). The
+  // blurred spoke disc lets the glow and the rim's machined edge show through between spokes.
+  vec3 q=vLocal-vExt.xyz;float r=length(q.yz),heat=uDash.w*(vExt.z<0.?1.:.7);
+  vec3 glow=mix(vec3(.9,.07,.005),vec3(1.,.3,.04),heat)*heat*heat*2.6;
+  if(kind==14)emis=glow*smoothstep(.1,.16,r);
+  else{base=mix(base,vec3(.32,.33,.35),smoothstep(.2,.224,r)*.5);emis=glow*.4*smoothstep(.11,.15,r)*(1.-smoothstep(.155,.168,r));}
+ }
  else if(kind==12){base=vec3(.004);emis=dash(vLocal.xy);}
  else if(kind==13){
   // Helmet: two-tone shell with a stripe over the crown.
@@ -454,7 +498,7 @@ void main(){
   float nl=max(dot(N,uSun),0.),nh=max(dot(N,Hs),0.),a2=.1296,dd=nh*nh*(a2-1.)+1.;
   vec3 tint=mix(base,vec3(dot(base,vec3(.333))),.25);
   // The flake lobe is broad, so a two-tone sky stands in for the full environment.
-  vec3 env=mix(mix(uSkyHor,uSkyTop,clamp(R.y,0.,1.)),uGround,smoothstep(.05,-.25,R.y));
+  vec3 env=envCol(R,.45);
   vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+env*ao*.55)*pow(nv,.35);
 #ifndef LITE
   // Individual flakes glint in sunlight when they are larger than a pixel.
