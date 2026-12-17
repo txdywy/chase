@@ -151,7 +151,8 @@ export function buildCar(detail=1){
   g.wing({x0:-.465,x1:.465,z:2.335,y:.82,chord:.155,aoa:.55,th:.09,steps:S(10,6,3),c:W,m:REAR,hinge:{flag:5.42,at:hinge}});
   if(!far)g.wing({x0:-.465,x1:.465,z:2.45,y:.885,chord:.12,aoa:.85,th:.085,steps:S(10,6,3),c:W,m:REAR,hinge:{flag:5.42,at:hinge}});
   for(const s of [-1,1]){
-   g.plateX(.475*s,rounded([[2.06,.67],[2.22,.64],[2.59,.64],[2.62,.69],[2.62,.95],[2.565,.995],[2.17,.995],[2.06,.92]],.05,S(3,2,1)),.012,W,REAR);
+   // Endplate: swept leading edge and a big rounded upper corner, as on the 2026 wings.
+   g.plateX(.475*s,rounded([[2.10,.66],[2.25,.635],[2.58,.635],[2.62,.68],[2.625,.95],[2.575,.995],[2.27,.995],[2.12,.93],[2.08,.84]],.05,S(3,2,1)),.012,W,REAR);
    // LED rain-light strip on the endplate trailing edge.
    g.box(.475*s,.80,2.629,.018,.25,.008,W,LIGHT);
   }
@@ -233,17 +234,18 @@ export function buildCar(detail=1){
  }
  if(hi)g.tube([[0,.205,-2.78],[0,.21,-3.02]],.005,.005,{sides:5,c:steel,m:METAL});
 
- // ---- Suspension: aerofoil-section wishbones, push/pull rods, track rods, driveshafts ----
+ // ---- Suspension: aerofoil-section wishbones, push/pull rods, track rods, driveshafts; the inner
+ // ends sit on the nose and gearbox surfaces ----
  const arm=(a,b)=>g.tube([a,b],.028,.010,{sides:S(8,6,4),c:carbon,m:ARM});
  for(const s of [-1,1]){
   const fu=[.63*s,.47,zf],fl=[.655*s,.19,zf],ru=[.59*s,.50,zr],rl=[.61*s,.18,zr];
-  arm(fu,[.17*s,.50,zf-.32]);arm(fu,[.18*s,.53,zf+.25]);
-  arm(fl,[.13*s,.20,zf-.36]);arm(fl,[.14*s,.19,zf+.30]);
+  arm(fu,[.115*s,.385,zf-.32]);arm(fu,[.165*s,.5,zf+.25]);
+  arm(fl,[.11*s,.19,zf-.36]);arm(fl,[.14*s,.17,zf+.30]);
   arm(ru,[.14*s,.47,zr-.32]);arm(ru,[.13*s,.47,zr+.18]);
   arm(rl,[.13*s,.19,zr-.38]);arm(rl,[.12*s,.20,zr+.22]);
   if(!far){
-   arm([.61*s,.22,zf+.03],[.17*s,.54,zf+.18]);
-   arm([.65*s,.30,zf-.15],[.15*s,.31,zf-.17]);
+   arm([.61*s,.22,zf+.03],[.15*s,.47,zf+.18]);
+   arm([.65*s,.30,zf-.15],[.13*s,.30,zf-.17]);
    arm([.57*s,.46,zr-.02],[.15*s,.24,zr-.22]);
    arm([.61*s,.26,zr+.15],[.12*s,.26,zr+.17]);
    g.tube([[.10*s,.34,zr],[.58*s,.345,zr]],.024,.024,{sides:S(8,6,4),c:steel,m:DARKMETAL});
@@ -265,7 +267,7 @@ export function buildCar(detail=1){
  // spokes and .2 the motion-blurred disc the shader swaps in for them as the wheel speeds up.
  const prof=[[.236,-.135],[.256,-.149],[.286,-.156],[.316,-.151],[.337,-.137],[.3485,-.114],[.3525,-.07],[.3525,0],[.3525,.07],[.3485,.114],[.337,.137],[.316,.151],[.286,.156],[.256,.149],[.236,.135]];
  const farProf=[[.236,-.13],[.3,-.155],[.345,-.12],[.3525,0],[.345,.12],[.3,.155],[.236,.13]];
- const rimC=lin('#1d1f23'),RIM=[K.METAL,.34,.75,.5],LIP=[K.METAL,.22,1,0];
+ const rimC=lin('#33363b'),RIM=[K.METAL,.34,.75,.5],LIP=[K.METAL,.22,1,0];
  const tyre=(x,z,R,tw,flag,front)=>{
   const e=[x,R,z,flag],s=Math.sign(x),h=tw/2,segs=S(40,22,10),q=h/.14;
   // Bead stays at the rim (18 inch), sidewall and tread scale with the tyre.

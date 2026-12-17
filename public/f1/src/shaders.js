@@ -362,7 +362,9 @@ vec4 atl(vec4 r,vec2 uv,float texels){
 vec4 mark(vec3 p,vec3 nr,int panel,float px){
  float x=abs(p.x),sx=p.x<0.?-1.:1.,out_=nr.x*sx;
  if(panel==0){
-  if(nr.y>.55&&p.z>-2.40&&p.z<-1.86&&x<.13)return atl(${R('number')},vec2(.5-p.x/.26,(-1.86-p.z)/.54),px*738.);
+  // Race number on the nose top, sized to its flat crown so no digit wraps over the sides;
+  // it reads from the front, as the rules ask.
+  if(nr.y>.5&&p.z>-2.44&&p.z<-2.08&&x<.09)return atl(${R('number')},vec2(.5-p.x/.18,(-2.08-p.z)/.36),px*1067.);
   if(out_>.45&&p.z>-2.5&&p.z<-2.05&&p.y>.17&&p.y<.32)return atl(${R('nose')},vec2(.5-sx*(p.z+2.275)/.45,(.32-p.y)/.15),px*427.);
   if(out_>.55&&p.z>-1.15&&p.z<-.62&&p.y>.48&&p.y<.579)return atl(${R('code')},vec2(.5-sx*(p.z+.885)/.53,(.579-p.y)/.099),px*725.);
   if(nr.z<-.3&&x<.2&&p.y>.913&&p.y<.955&&p.z<-.38)return atl(${R('halo')},vec2(.5-p.x/.4,(.955-p.y)/.042),px*960.);

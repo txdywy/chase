@@ -384,7 +384,7 @@ export function makeView(canvas,root){
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
    const p=P.car;gl.useProgram(p.p);common(p);
-   const lod=[18,36,60][quality];
+   const lod=[[260,70],[160,40],[90,28]][quality];
    gl.activeTexture(gl.TEXTURE2);
    const drawCar=(k,m)=>{
     const L=teamPaint(k.team);
@@ -394,8 +394,10 @@ export function makeView(canvas,root){
     gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
     gl.uniform4fv(p.u.uDash,k.dash);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
-    const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
-    draw(k.player?(quality||studio?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
+    // LOD by the car's length on screen (pixels), so phones, desktops and every tier switch
+    // models at the same apparent size rather than at fixed distances.
+    const len=5.4*ph/(2*Math.tan(fov/2))/Math.max(1,Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]));
+    draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
    };
    if(studio){
     // Showroom floor: the car mirrored below the floor first, then the floor blended over it
