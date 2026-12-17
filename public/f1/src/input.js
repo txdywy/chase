@@ -23,8 +23,9 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  let active=false,drag=null,dragV=0,keyV=0,btnV=0,tiltV=0,padV=0,brakeT=0,keyBrakeT=0,thrV=0;
  let tilt=null,tiltRaw=null,tiltZero=null,pad=null,padPrev=[],padSeen=false,source='none',timer=0;
  // A launch press (race start) is latched until the next frame, so a quick tap between two slow
- // frames still counts.
- let tapped=false;
+ // frames still counts. A pad button still held from the menu (A resumes and is also BOOST) does
+ // not count until it has been let go.
+ let tapped=false,fresh=false;
  const coarse=matchMedia('(pointer: coarse)');
 
  // ---- touch / mouse drag anywhere on the picture (relative to where the finger went down) ----
@@ -32,7 +33,9 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   // The first finger may already be holding a pedal: the canvas keeps its own owner, never
   // the browser's globally primary pointer, and a third finger is ignored.
   if(!active||drag||e.button!==0)return;
-  drag={id:e.pointerId,x0:e.clientX,x:e.clientX};source=e.pointerType==='mouse'?'mouse':'touch';tapped=true;
+  const mouse=e.pointerType==='mouse';drag={id:e.pointerId,x0:e.clientX,x:e.clientX,mouse};source=mouse?'mouse':'touch';
+  // (A finger launches; a mouse click on the picture, perhaps only to focus the window, does not.)
+  if(!mouse)tapped=true;
   try{canvas.setPointerCapture(e.pointerId);}catch{}
  });
  canvas.addEventListener('pointermove',e=>{
@@ -163,9 +166,11 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
    thrV=toward(thrV,key('throttle')?1:0,dt*(key('throttle')?6:9));
    out.throttle=Math.max(thrV,padThr>.04?padThr:0);
   }else out.throttle=undefined;
-  // Launch with the automatic throttle: the throttle key or trigger, BOOST, a finger or click on
-  // the picture (held, or tapped since the last frame).
-  out.launch=tapped||!!drag||key('throttle')||padThr>.3||out.boost;tapped=false;
+  // Launch with the automatic throttle: the throttle key or trigger, BOOST, a finger on the
+  // picture (held, or tapped since the last frame).
+  const launch=tapped||!!drag&&!drag.mouse||key('throttle')||padThr>.3||out.boost;tapped=false;
+  if(fresh&&!launch)fresh=false;
+  out.launch=launch&&!fresh;if(fresh)out.boost=false;
   mark();
   return out;
  }
@@ -179,7 +184,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   set(p){Object.assign(pref,p);if(pref.steer!=='tilt')disableTilt();},
   // True when tilt needs a permission prompt (iOS), which only a tap may trigger.
   get tiltPrompt(){return typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';},
-  start(){active=true;},stop(){active=false;reset();watchPads();},
+  start(){active=true;fresh=true;},stop(){active=false;reset();watchPads();},
   get active(){return active;},get source(){return source;},get pad(){return padSeen;},get out(){return out;},
  };
 }
