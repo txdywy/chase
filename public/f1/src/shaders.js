@@ -461,7 +461,7 @@ void main(){
  // (folds in a lumpy crown would otherwise light from inside).
  vec3 N=normalize(vNrm);if(dot(N,ng)<0.&&kind!=17&&kind!=26)N=-N;
  vec3 base=vCol;float rough=vMat.y,metal=vMat.z,cc=vMat.w,ao=1.;vec3 emis=vec3(0.);
- float sh=shadowAt(),alpha=1.;
+ float sh=shadowAt(),alpha=1.,haze=1.;
 #ifdef CAR
  // Screen-space derivatives are taken once, outside any branch.
  float px=length(fwidth(vLocal));
@@ -528,7 +528,8 @@ void main(){
 #endif
   }
  }
- else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
+ // rear light: red LEDs, near-pure red emission so the tone curve keeps them deep red
+ else if(kind==6){emis=vec3(9.,.03,.01)*uRain+vec3(.25,.0,.0);base=vec3(.12,.006,.004);}
  else if(kind>=14){
   // Brake discs glow from dull red to orange with heat (uDash.w; the rears run cooler). The
   // blurred spoke disc lets the glow and the rim's machined edge show through between spokes.
@@ -593,15 +594,22 @@ void main(){
   rough=.8+.14*n1.a;
   if(kind==10){
    // Rubbered racing line (ext.w = offset from it): a band a car wide, darkest under the tyres,
-   // heavier where cars brake (ext.z); long skid streaks there; the odd patch repair.
+   // heavier where cars brake (ext.z); long skid streaks there; a rare, faint patch repair.
    float lat=vExt.w,brake=vExt.z;
    float rub=(exp(-lat*lat*.3)*.5+exp(-(abs(lat)-.82)*(abs(lat)-.82)*5.)*.5)*(.62+.38*n2.g)*(.55+.45*brake);
    base*=1.-.34*rub;rough-=.16*rub;
 #ifndef LITE
    float sk=smoothstep(.58,.74,texture(uNoise,vec2(lat*.62,vExt.x*.0042)).r)*brake*smoothstep(3.6,1.2,abs(lat));
    base*=1.-.5*sk;rough-=.1*sk;
-   vec2 pc=vec2(vExt.x/8.5,(vExt.y+40.)/3.2),pf=fract(pc);float ph=hash2(floor(pc));
-   if(ph<.045)base*=mix(1.,ph<.02?.8:1.13,smoothstep(.04,.09,pf.x)*smoothstep(.96,.91,pf.x)*smoothstep(.04,.1,pf.y)*smoothstep(.96,.9,pf.y));
+   // (resurfaced F1 tracks are nearly uniform: under 1% of the 8.5 x 3.2 m cells hold a patch,
+   // a few per cent darker or lighter, inset by its own amount, with soft, slightly wavy edges)
+   vec2 pc=vec2(vExt.x/8.5,(vExt.y+40.)/3.2),pm=fract(pc)*vec2(8.5,3.2);float ph=hash2(floor(pc));
+   if(ph<.008){
+    vec2 c=floor(pc),i0=.4+vec2(hash2(c+3.1),hash2(c+7.7))*vec2(2.,.5),i1=.4+vec2(hash2(c+5.3),hash2(c+9.9))*vec2(2.,.5);
+    vec2 e=min(pm-i0,vec2(8.5,3.2)-i1-pm);
+    float in_=smoothstep(-.2,.25,min(e.x,e.y)+(n3.g-.5)*.3);
+    base*=mix(1.,ph<.005?.94:1.04,in_);
+   }
 #endif
   }else{
    // Run-off: plain tarmac; painted bands next to the kerbs (ext.w 2 / 3 = striped).
@@ -712,7 +720,12 @@ void main(){
   vec3 mean=crowdMean(pal)*.45+vec3(.032,.02,.014)+seat*.2;
   c=mix(mix(c,mean,smoothstep(.12,.45,fp)),stair,aisle);
   base=c;rough=.8;
- }else if(kind==19){float on=step(vExt.w+.5,uStart);emis=vec3(14.,.35,.1)*on;base=mix(vec3(.08,.01,.01),vec3(.4,.02,.01),on);}
+ }else if(kind==19){
+  // start lights: red LED lenses. Emission is almost pure red, as the per-channel tone curve
+  // lifts weak green and blue towards peach; a lit lens outshines the sky it reflects and, like
+  // the glare round it on camera, the haze in front of it.
+  float on=step(vExt.w+.5,uStart);emis=vec3(7.,.018,.006)*on;base=mix(vec3(.05,.006,.005),vec3(.1,.004,.003),on);
+  rough=mix(rough,1.,on);ao=1.-.9*on;haze=1.-.75*on;}
  else if(kind==20){
   // glazing: mullions every 2.4 m, spandrels every 1.85 m, box-filtered so far facades blend
   float fx=fwidth(vExt.x/2.4),fz=fwidth(vExt.z/1.85),fr=max(pulse(vExt.x/2.4,.05,fx),pulse(vExt.z/1.85,.06,fz));
@@ -759,7 +772,7 @@ void main(){
  if(uStudio>.5&&vPos.y<-.002)col*=exp(vPos.y*3.2);
 #endif
  vec3 dv=vPos-uCam;float dist=length(dv);
- float f=1.-exp(-pow(dist*uFogDen,1.35));
+ float f=(1.-exp(-pow(dist*uFogDen,1.35)))*haze;
  // aerial perspective: distance haze, brighter toward the sun (more so in hazy air)
  vec3 fc=uFogCol+uSunCol*pow(max(dot(dv/dist,uSun),0.),6.)*(.05+.1*uHaze);
  col=mix(col,fc,clamp(f,0.,1.));
