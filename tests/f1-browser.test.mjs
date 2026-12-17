@@ -6,7 +6,7 @@ import {startServer} from '../scripts/serve.mjs';
 const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
 const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
 
-test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {timeout:150000}, async()=>{
+test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mobile layout', {timeout:180000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
  let browser;
@@ -44,7 +44,14 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   assert.equal(await p.getByRole('button',{name:'上海 · 中国'}).getAttribute('aria-pressed'),'true');
   await p.locator('#team').selectOption('3');
   assert.match(await p.locator('#team-meta').innerText(),/Ferrari/);
+  // Race settings persist with the older fields.
+  await p.locator('#difficulty').selectOption('hard');
+  await p.getByRole('group',{name:'圈数'}).getByRole('button',{name:'3',exact:true}).click();
+  await p.locator('#grid').selectOption('1');
+  const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')));
+  assert.equal(saved.difficulty,'hard');assert.equal(saved.laps,3);assert.equal(saved.grid,1);assert.equal(saved.car,3);assert.equal(saved.track,2);
   await p.locator('#mode').selectOption('trial');
+  assert.ok(await p.locator('#difficulty').isHidden(),'race-only settings hide in a time trial');
   await startButton(p).click();
   await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:60000});
   assert.equal(await p.locator('#course-hud').innerText(),'上海');
@@ -52,15 +59,31 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
   await p.keyboard.up('ArrowRight');
   await p.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
-  await p.keyboard.press('KeyC');assert.equal(await p.locator('#camera').textContent(),'车头');
+  // Camera cycle: chase -> onboard -> T-cam -> chase.
+  for(const name of ['车载','车顶','追尾']){await p.keyboard.press('KeyC');assert.equal(await p.locator('#camera').textContent(),name);}
+  await p.keyboard.press('KeyC');
+  // L toggles the racing-line overlay (and the garage setting with it).
+  const line=await p.locator('#line').isChecked();await p.keyboard.press('KeyL');assert.equal(await p.locator('#line').isChecked(),!line);
   await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
   await p.getByRole('button',{name:'继续比赛'}).click();
+  await p.waitForFunction(t=>document.querySelector('#time').textContent!==t,t,{timeout:20000});
+  // Restart from the pause menu: a fresh run, the clock back at zero.
+  await p.keyboard.press('Escape');await p.getByRole('button',{name:'重新开始'}).click();
+  await p.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden'});
+  assert.equal(await p.locator('#time').innerText(),'0:00.000');
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
+  await m.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');
+   localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({track:0,car:0,mode:'race',assist:true,equal:true,sound:false}));
+   localStorage.setItem('chase-formula26-best-v1:Monza:race:equal:assist','200.5');});
   await m.goto(url);await startButton(m).waitFor({timeout:10000});
+  assert.equal(await m.locator('#equal').isChecked(),true,'old saved settings still load');
+  assert.equal(await m.locator('#difficulty').inputValue(),'medium');
+  assert.match(await m.locator('#best-note').innerText(),/3:20\.500/,'old personal bests still show');
+  assert.ok(await m.locator('#throttle-row').isHidden(),'touch screens keep the automatic throttle');
   await m.getByRole('button',{name:'看涂装'}).tap();
   const dialog=m.getByRole('dialog');
   await dialog.waitFor({state:'visible'});

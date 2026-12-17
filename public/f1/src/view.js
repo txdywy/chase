@@ -9,6 +9,7 @@ import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
 import {treeTemplates,drawLeaves} from './trees.js?v=1';
+import {makeOverlay} from './overlay.js?v=1';
 
 // ---- small matrix kit (column-major) ----
 const M4=()=>new Float32Array(16);
@@ -209,6 +210,7 @@ export function makeView(canvas,root){
  const empty=gl.createVertexArray();
 
  let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let overlay=null;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false,acc:0,shake:0};
@@ -324,7 +326,56 @@ export function makeView(canvas,root){
    anim:[-steering*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,heat],blink};
  }
 
- function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0}={}){
+
+ // ---- race cameras (camera: 'chase' | 'cockpit' | 'tcam') ----
+ // chase: follows with a little heading lag, pulls back under acceleration and closes in under
+ //  braking, widens with speed and shakes a little (never much) on kerbs, verges and impacts.
+ //  Portrait screens get a higher camera and a lens shift that lifts the horizon into the top
+ //  third, so the road ahead fills the screen instead of the sky (verticals stay vertical).
+ // cockpit: the driver's eye just under the halo hoop: halo pillar centred, steering wheel and
+ //  its display at the bottom, front tyres at the sides; the head moves a little with the g-forces.
+ // tcam: the camera pod on top of the airbox, looking over the helmet and the halo.
+ // Returns the vertical half-angle tangent, the lens shift (NDC), near plane and up vector.
+ const rc={lon:0,lat:0,kick:0,out:{tanV:.45,lens:0,near:.25,up:[0,1,0]}};
+ const mixf=(a,b,t)=>a+(b-a)*t;
+ function raceCamera(g,q,hx,hz,model,dt,asp,reduced,mode){
+  const o=rc.out,a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1),t=performance.now()/1000,k=Math.min(1,dt*3);
+  rc.lon+=(clamp(g.along??0,-45,16)-rc.lon)*k;rc.lat+=(clamp(g.alat??0,-60,60)-rc.lat)*Math.min(1,dt*4);
+  // Shake: a jolt from barrier hits and contact (decays in about half a second) plus a fine
+  // buzz on kerbs and verges that grows with speed. None with reduced motion.
+  const surf={kerb:1,runoff:.45,grass:1.3,gravel:2.2}[g.surface]||0;
+  rc.kick=Math.max(rc.kick*Math.exp(-dt*5),clamp(Math.max(g.impact||0,g.bump||0)/16,0,1));
+  const buzz=reduced?0:clamp(g.v/25,0,1)*surf,jolt=reduced?0:rc.kick*rc.kick;
+  const sy=(Math.sin(t*151)+Math.sin(t*233)*.6)*buzz+(Math.sin(t*57)+Math.sin(t*83)*.5)*jolt*4,sx=(Math.sin(t*127)*buzz+Math.sin(t*61)*jolt*4)*.6;
+  if(mode==='cockpit'||mode==='tcam'){
+   const onboard=mode==='cockpit';
+   // Eye in the car's frame (+x right, +y up, -z forward); the head leans out of the corner
+   // and forward under braking. The camera is fixed to the chassis, so it pitches and rolls with it.
+   const lx=onboard&&!reduced?clamp(-rc.lat*.00045,-.03,.03):0,lz=onboard&&!reduced?clamp(rc.lon*.0006,-.025,.006):0;
+   // (Portrait crops it like a vertical onboard clip, about 38 degrees across: halo bar under the
+   // timing panels, wheel display just above the dash; landscape shows the front tyres in full.)
+   const e=onboard?[lx+sx*.004,.82+sy*.003,-.14+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
+   cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=[model[4],model[5],model[6]];
+   o.tanV=Math.max(onboard?.5:.47,(onboard?.35:.56)/asp)*(1+(onboard?.05:.08)*sp);
+   o.lens=onboard?mixf(-.14,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
+   return o;
+  }
+  if(!cam.init||dt===0){cam.hx=hx;cam.hz=hz;cam.init=true;}
+  const kh=1-Math.exp(-dt*(4.5+g.v*.02));cam.hx+=(hx-cam.hx)*kh;cam.hz+=(hz-cam.hz)*kh;const l=Math.hypot(cam.hx,cam.hz)||1;cam.hx/=l;cam.hz/=l;
+  const D=mixf(5.6,6.3,a)*(1+.05*sp)+(reduced?0:clamp(rc.lon*.03,-.5,.42)),h=mixf(4.2,1.95,a)+(reduced?0:clamp(rc.lon*.004,-.12,.04));
+  // Look along the lagged heading, a little into the bend ahead.
+  const ahead=pose(track,g.s+34,g.x*.5,qb);
+  let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+  let ax=cam.hx*.7+dx*.3,az=cam.hz*.7+dz*.3;const al=Math.hypot(ax,az)||1;ax/=al;az/=al;
+  const jx=sx*.012,jy=sy*.01;
+  cam.eye=[q.x-cam.hx*D-cam.hz*jx,h+jy,q.z-cam.hz*D+cam.hx*jx];
+  cam.at=[cam.eye[0]+ax*40,h+jy-40*mixf(.02,.0,a),cam.eye[2]+az*40];
+  // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
+  o.tanV=Math.max(.446,.52/asp)*(1+.15*sp);o.lens=mixf(.4,.15,a)+.12*clamp((asp-1.85)/.35,0,1);o.near=.25;o.up=[0,1,0];
+  return o;
+ }
+ function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null}={}){
+  cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
   if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
@@ -343,7 +394,7 @@ export function makeView(canvas,root){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
    lit={sun:L.map(v=>v/l),sunCol:[2.5,2.45,2.35],top:[.42,.43,.46],hor:[.06,.064,.072],ground:[.02,.021,.024],fog:STUDIO_BG.map(c=>c**2.2)};
   }else lit=null;
-  let fov,near=.25,up=[0,1,0];
+  let fov,near=.25,up=[0,1,0],lens=0;
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
@@ -358,25 +409,11 @@ export function makeView(canvas,root){
    cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18,cz+(q.tz*oz+rz*ox)*R];
    const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-2.1;
    cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
-  }else if(cockpit){
-   cam.eye=xf(myModel,[0,1.13,.2]);cam.at=xf(myModel,[0,.92,-30]);
-   up=[myModel[4],myModel[5],myModel[6]];near=.12;
-   fov=(asp<1?1.22:.98)+(reduced?0:clamp(g.v/95,0,1)*.1);
   }else{
-   if(!cam.init||dt===0){cam.hx=hx;cam.hz=hz;cam.init=true;}
-   const k=1-Math.exp(-dt*(4.5+g.v*.02));cam.hx+=(hx-cam.hx)*k;cam.hz+=(hz-cam.hz)*k;const l=Math.hypot(cam.hx,cam.hz)||1;cam.hx/=l;cam.hz/=l;
-   const st=carInfo(g);cam.acc+=(clamp(st.acc,-30,15)-cam.acc)*Math.min(1,dt*3);
-   const dist=(asp<1?7.4:6.3)+(reduced?0:clamp(cam.acc*.035,-.45,.5)),hgt=asp<1?2.45:1.95;
-   const ahead=pose(track,g.s+34,g.x*.5,qb);
-   let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
-   const ax=cam.hx*.7+dx*.3,az=cam.hz*.7+dz*.3;
-   let shx=0,shy=0;
-   if(!reduced){const t=now/1000,f=clamp((g.v-40)/55,0,1)*.014+(g.off?.03:0)+(g.cool>0?g.cool*.07:0);shx=(Math.sin(t*31)+Math.sin(t*53.7)*.6)*f;shy=(Math.sin(t*37.3)+Math.sin(t*61.1)*.5)*f;}
-   cam.eye=[q.x-cam.hx*dist-cam.hz*shx,hgt+shy,q.z-cam.hz*dist+cam.hx*shx];
-   cam.at=[q.x+ax*9,.95,q.z+az*9];
-   fov=(asp<1?1.12:.84)+(reduced?0:clamp(g.v/95,0,1)*.16);
+   const r=raceCamera(g,q,hx,hz,myModel,dt,asp,reduced,camera);
+   fov=2*Math.atan(r.tanV);near=r.near;up=r.up;lens=r.lens;
   }
-  persp(projM,fov,asp,near,1400);look(view,cam.eye,cam.at,up);mul(vp,projM,view);
+  persp(projM,fov,asp,near,1400);projM[9]=-lens;look(view,cam.eye,cam.at,up);mul(vp,projM,view);
   const frustum=planes(vp);
 
   // ---- cars to draw ---- (front wheels show the physical road-wheel angle, x2.5 so it reads)
@@ -413,6 +450,13 @@ export function makeView(canvas,root){
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
+  // Time-trial ghost (main.js): placed like a car after the shadow pass (it casts none), drawn
+  // last with the car shader's ordered-dither see-through (uGhost, 0 for every other car).
+  if(ghost&&!studio&&!preview){
+   const r=pose(track,ghost.s,ghost.x,qc),ay=(ghost.yaw||0)+(ghost.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
+   const info=placeCar(ghost,r,ax,az,dt,false,reduced);
+   list.push({o:ghost,team:ghost.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:0,x:r.x,z:r.z,hx:ax,hz:az,ghost:clamp(ghost.alpha??.55,.05,.97)});
+  }
   // ---- main pass ----
   gl.viewport(0,H-ph,W,ph);
   gl.clearColor(...(studio?STUDIO_BG:env.fog.map(c=>Math.min(1,c**(1/2.2)))),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -429,6 +473,7 @@ export function makeView(canvas,root){
     gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
     gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
     gl.uniform4fv(p.u.uDash,k.dash);
+    if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
     // LOD by the car's length on screen (pixels), so phones, desktops and every tier switch
     // models at the same apparent size rather than at fixed distances.
@@ -465,6 +510,8 @@ export function makeView(canvas,root){
    for(const ch of shown)if(ch.count>ch.detail){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.detail,ch.type,ch.detail*(ch.type===gl.UNSIGNED_SHORT?2:4));}
    if(msaa){gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,true);}
   }
+  // Racing-line overlay (辅助线, main.js fades it with opts.line): one blended ribbon on the road.
+  if(line>0&&!studio&&!preview)(overlay||(overlay=makeOverlay(gl))).draw(track,g,vp,cam.eye,line,env.fogDen);
   // Sparks
   if(quality>0&&!reduced&&!preview){
    const st=carInfo(g);

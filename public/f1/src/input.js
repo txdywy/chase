@@ -1,0 +1,179 @@
+// FORMULA 26 race input: touch drag, pedal buttons, keyboard, gamepad and tilt, shaped into the
+// simulation's command {steer, brake, boost, throttle?}. steer is lateral demand as a share of the
+// available grip (+ right), so every source is shaped by speed: the same thumb travel asks for
+// less at 300 km/h, keys ramp in more slowly, and the response stays fine around the centre.
+import {clamp} from './sim.js?v=1';
+
+const lerp=(a,b,t)=>a+(b-a)*t;
+// Exponential response: linear near the centre for fine corrections, steeper towards full lock.
+const expo=(x,e)=>x*(1-e)+x*x*x*e;
+// Move v towards t by at most rate*dt.
+const toward=(v,t,step)=>v<t?Math.min(t,v+step):Math.max(t,v-step);
+const KEYS={
+ left:['ArrowLeft','KeyA'],right:['ArrowRight','KeyD'],brake:['ArrowDown','KeyS','Space'],
+ throttle:['ArrowUp','KeyW'],boost:['ShiftLeft','ShiftRight','KeyE'],
+};
+const GAME=new Set(Object.values(KEYS).flat());
+
+// opts: canvas (drag surface), app (size reference), buttons {brake, boost, left, right},
+// action(name) for one-shot commands: 'pause' 'camera' 'confirm' 'back' 'line' 'mute'.
+export function makeInput({canvas,app,buttons,action=()=>{}}){
+ const keys=new Set(),held=new Map(),out={steer:0,brake:0,boost:false,throttle:undefined};
+ const pref={manual:false,steer:'drag',assist:true};
+ let active=false,drag=null,dragV=0,keyV=0,btnV=0,tiltV=0,padV=0,brakeT=0,keyBrakeT=0,thrV=0;
+ let tilt=null,tiltRaw=null,tiltZero=null,pad=null,padPrev=[],padSeen=false,source='none',timer=0;
+ const coarse=matchMedia('(pointer: coarse)');
+
+ // ---- touch / mouse drag anywhere on the picture (relative to where the finger went down) ----
+ canvas.addEventListener('pointerdown',e=>{
+  // The first finger may already be holding a pedal: the canvas keeps its own owner, never
+  // the browser's globally primary pointer, and a third finger is ignored.
+  if(!active||drag||e.button!==0)return;
+  drag={id:e.pointerId,x0:e.clientX,x:e.clientX};source=e.pointerType==='mouse'?'mouse':'touch';
+  try{canvas.setPointerCapture(e.pointerId);}catch{}
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(drag?.id!==e.pointerId)return;
+  drag.x=e.clientX;
+  // Floating origin: past full lock the origin follows the finger, so coming back reacts at once.
+  const r=range()*1.06;drag.x0=clamp(drag.x0,drag.x-r,drag.x+r);
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
+ const range=()=>clamp((app.clientWidth||400)*.19,70,150);
+
+ // ---- on-screen buttons: pedals and the optional steering arrows ----
+ for(const [name,b] of Object.entries(buttons)){
+  if(!b)continue;
+  b.addEventListener('pointerdown',e=>{
+   if(!active||e.button!==0)return;
+   e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}
+   held.set(e.pointerId,{name,at:performance.now()});if(e.pointerType==='touch')source='touch';mark();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>{if(held.delete(e.pointerId))mark();});
+ }
+ const holding=n=>{for(const h of held.values())if(h.name===n)return h;return null;};
+ function mark(){
+  buttons.brake?.classList.toggle('on',!!holding('brake')||out.brake>.05&&keys.size>0);
+  buttons.boost?.classList.toggle('on',!!holding('boost')||out.boost);
+ }
+
+ // ---- keyboard ----
+ addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)action('pause',e);return;}
+  if(!active)return;
+  if(!e.repeat&&e.code==='KeyC')return action('camera',e);
+  if(!e.repeat&&e.code==='KeyL')return action('line',e);
+  if(!e.repeat&&e.code==='KeyM')return action('mute',e);
+  if(!GAME.has(e.code)||(e.code==='Space'&&['BUTTON','A','SELECT','INPUT'].includes(e.target.tagName)))return;
+  e.preventDefault();keys.add(e.code);source='keys';
+ });
+ addEventListener('keyup',e=>{keys.delete(e.code);});
+ const key=n=>KEYS[n].some(k=>keys.has(k));
+
+ // ---- tilt (DeviceOrientation): portrait uses gamma, landscape beta, centred at the start ----
+ function onTilt(e){
+  if(e.beta==null||e.gamma==null)return;
+  const a=(screen.orientation?.angle??window.orientation??0)%360;
+  tiltRaw=a===90?e.beta:a===270||a===-90?-e.beta:a===180?-e.gamma:e.gamma;
+  if(tiltZero===null)tiltZero=tiltRaw;
+ }
+ const tiltSupported=()=>typeof DeviceOrientationEvent!=='undefined'&&('ontouchstart' in window||navigator.maxTouchPoints>0);
+ // Must run inside a user gesture on iOS (permission prompt).
+ async function enableTilt(){
+  if(!tiltSupported())return false;
+  try{const ask=DeviceOrientationEvent.requestPermission;if(typeof ask==='function'&&await ask.call(DeviceOrientationEvent)!=='granted')return false;}catch{return false;}
+  if(!tilt){tilt=onTilt;addEventListener('deviceorientation',tilt);}
+  return true;
+ }
+ function disableTilt(){if(tilt)removeEventListener('deviceorientation',tilt);tilt=null;tiltRaw=tiltZero=null;tiltV=0;}
+
+ // ---- gamepad: polled every frame in a race, ten times a second otherwise (garage menus) ----
+ const pressed=(p,i)=>!!p.buttons[i]?.pressed;
+ function readPad(){
+  const list=navigator.getGamepads?.()||[];pad=null;
+  for(const p of list)if(p&&p.connected&&p.buttons.length>9){pad=p;break;}
+  if(!pad)return;
+  // One-shot buttons on the rising edge: Start pause, Y camera, A confirm, B back.
+  for(const [i,name] of [[9,'pause'],[3,'camera'],[0,'confirm'],[1,'back']]){
+   const now=pressed(pad,i);if(now&&!padPrev[i]){padSeen=true;action(name);}padPrev[i]=now;
+  }
+ }
+ function watchPads(){
+  clearInterval(timer);timer=0;
+  if((navigator.getGamepads?.()||[]).some(p=>p&&p.connected))timer=setInterval(()=>{if(!active)readPad();},100);
+ }
+ addEventListener('gamepadconnected',()=>{padSeen=true;watchPads();});addEventListener('gamepaddisconnected',watchPads);
+
+ // ---- one frame: every source shaped and combined (dt in seconds, g = the player's car) ----
+ function frame(g,dt){
+  if(!active){out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;return out;}
+  readPad();
+  const v=g?.v||0,sf=clamp((v-25)/60,0,1),hi=clamp((v-40)/50,0,1),assist=pref.assist;
+  // Full lock asks for the whole friction circle. With the steering assist (which already
+  // follows the racing line's curvature) the player's share is a correction, so much less of
+  // it at speed; without it a little less above ~250 km/h, where a full digital stab is a lunge.
+  const cap=assist?1-.4*sf:1-.1*hi;
+  // Keys and arrow buttons: digital -> analog. Slower ramp at speed (about 0.2 s to full lock
+  // in a hairpin, 0.5 s at 300 km/h), fast return and fast through the centre when the
+  // direction reverses, so small taps give small corrections.
+  const kt=(key('right')?1:0)-(key('left')?1:0),bt=(holding('right')?1:0)-(holding('left')?1:0);
+  const ramp=(cur,t)=>{
+   const back=t===0||Math.sign(t)!==Math.sign(cur)&&cur!==0||Math.abs(cur)>cap;
+   return toward(cur,t*cap,dt*(back?8:lerp(5,1.9,sf)));
+  };
+  keyV=ramp(keyV,kt);btnV=ramp(btnV,bt);
+  // Drag: dead zone, expo curve, more thumb travel for full lock at speed, light smoothing;
+  // released, the wheel returns to the centre in about 0.1 s.
+  let dt0=0;
+  if(drag){
+   const R=range()*(1+.32*sf),d=drag.x-drag.x0,x=Math.sign(d)*clamp((Math.abs(d)-4)/(R-4),0,1);
+   dt0=expo(x,.42)*(assist?1-.22*sf:1);
+  }
+  dragV+=(dt0-dragV)*(1-Math.exp(-dt/(drag?lerp(.03,.07,sf):.045)));
+  if(!drag&&Math.abs(dragV)<.004)dragV=0;
+  // Tilt: +-24 degrees is full lock, 1.5 degrees dead zone, smoothed against hand tremor.
+  if(pref.steer==='tilt'&&tiltRaw!==null){
+   let a=((tiltRaw-tiltZero+540)%360)-180;a=Math.sign(a)*clamp((Math.abs(a)-1.5)/22.5,0,1);
+   tiltV+=(expo(a,.35)*cap-tiltV)*(1-Math.exp(-dt/.06));
+  }else tiltV=0;
+  // Gamepad stick: radial dead zone, expo; triggers are analog pedals.
+  let padT=0,padBrake=0,padThr=0,padBoost=false;
+  if(pad){
+   const lx=pad.axes[0]||0,m=Math.abs(lx);
+   if(m>.12){padT=expo(Math.sign(lx)*(m-.12)/.88,.3)*(assist?1-.25*sf:1);source='pad';}
+   padBrake=(pad.buttons[6]?.value||0)>.05?pad.buttons[6].value:0;padThr=pad.buttons[7]?.value||0;
+   padBoost=pressed(pad,0)||pressed(pad,5);
+   if(padBrake||padThr>.05||padBoost)source='pad';
+  }
+  padV+=(padT-padV)*(1-Math.exp(-dt/.04));
+  const touchSteer=drag||dragV?dragV:tiltV;
+  out.steer=clamp(keyV+btnV+touchSteer+padV,-1,1);
+  // Brake: the pedal button and the key ramp in progressively (a stab is a partial brake).
+  const pedal=holding('brake'),kb=key('brake');
+  brakeT=pedal?(performance.now()-pedal.at)/1000:0;keyBrakeT=kb?keyBrakeT+dt:0;
+  const ramped=t=>.42+.58*clamp(t/.22,0,1);
+  out.brake=Math.max(pedal?ramped(brakeT):0,kb?ramped(keyBrakeT):0,padBrake);
+  out.boost=!!holding('boost')||key('boost')||padBoost;
+  // Manual throttle (keyboard / gamepad only; touch screens keep the automatic throttle).
+  if(pref.manual&&(padSeen||!coarse.matches)){
+   thrV=toward(thrV,key('throttle')?1:0,dt*(key('throttle')?6:9));
+   out.throttle=Math.max(thrV,padThr>.04?padThr:0);
+  }else out.throttle=undefined;
+  mark();
+  return out;
+ }
+ function reset(){
+  drag=null;held.clear();keys.clear();dragV=keyV=btnV=tiltV=padV=thrV=0;brakeT=keyBrakeT=0;
+  out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;mark();
+ }
+ return {
+  frame,reset,enableTilt,disableTilt,tiltSupported,
+  calibrate(){tiltZero=tiltRaw;},
+  set(p){Object.assign(pref,p);if(pref.steer!=='tilt')disableTilt();},
+  // True when tilt needs a permission prompt (iOS), which only a tap may trigger.
+  get tiltPrompt(){return typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function';},
+  start(){active=true;},stop(){active=false;reset();watchPads();},
+  get active(){return active;},get source(){return source;},get pad(){return padSeen;},get out(){return out;},
+ };
+}
