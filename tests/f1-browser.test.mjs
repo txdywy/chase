@@ -66,6 +66,12 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.keyboard.press('KeyC');
   // L toggles the racing-line overlay (and the garage setting with it).
   const line=await p.locator('#line').isChecked();await p.keyboard.press('KeyL');assert.equal(await p.locator('#line').isChecked(),!line);
+  // A mouse click on a HUD button leaves no focus behind: Space still brakes and never presses it.
+  await p.locator('#camera').click();const cam=await p.locator('#camera').textContent();
+  await p.keyboard.down('Space');await p.waitForFunction(()=>window.__race().brake>.4,null,{timeout:5000});
+  await p.keyboard.up('Space');await p.waitForTimeout(100);
+  assert.equal(await p.locator('#camera').textContent(),cam);assert.equal(await p.evaluate(()=>document.activeElement===document.body),true);
+  await p.locator('#camera').click();
   await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
   await p.getByRole('button',{name:'继续比赛'}).click();

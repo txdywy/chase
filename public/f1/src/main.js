@@ -32,7 +32,10 @@ function say(text){$('status').textContent=text;}
 const audio=makeAudio();
 function syncSound(){$('audio').textContent=P.sound?'声音开':'声音关';$('audio').setAttribute('aria-pressed',String(P.sound));}
 function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(P.sound&&state==='race')audio.race(true);save();}
-$('audio').onclick=toggleSound;syncSound();audio.setMuted(!P.sound);
+// A mouse click leaves a HUD button focused; in a race the keyboard is for driving, so the
+// focus goes back to the page (a keyboard activation keeps it: e.detail is 0 then).
+const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
+$('audio').onclick=e=>{toggleSound();unfocus(e);};syncSound();audio.setMuted(!P.sound);
 
 // ---- input ----
 const input=makeInput({canvas:skyCanvas,app,buttons:{brake:$('brake'),boost:$('boost'),left:$('left'),right:$('right')},action:command});
@@ -107,7 +110,8 @@ function devices(){
 }
 function keysHelp(){
  const touch=coarse.matches;
- $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · RT 油门 · LT 刹车 · A/RB BOOST · Y 镜头 · Start 暂停':
+ // (With the automatic throttle the right trigger only launches the car at the start.)
+ $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · '+(P.throttle==='manual'?'RT 油门':'自动油门（RT 起步）')+' · LT 刹车 · A/RB BOOST · Y 镜头 · Start 暂停':
   touch?(P.steer==='tilt'?'左右倾斜手机转向（发车时校准）· 左下刹车 · 右下 BOOST':P.steer==='buttons'?'左下 ‹ › 转向 · 右下刹车与 BOOST':'屏幕任意处左右拖动转向，松手回正 · 左下刹车 · 右下 BOOST'):
   '←→ / AD 转向 · ↓ / 空格 刹车'+(P.throttle==='manual'?' · ↑ / W 油门':'')+' · Shift BOOST · C 镜头 · L 辅助线 · Esc 暂停';
 }
@@ -269,7 +273,7 @@ function paintMap(canvas,track,g){
 // ---- cameras ----
 function changeCamera(){camera=CAMERAS[(CAMERAS.indexOf(camera)+1)%CAMERAS.length];syncCamera();save();say('镜头：'+CAM_NAME[camera]);}
 function syncCamera(){$('camera').textContent=CAM_NAME[camera];$('pause-camera').textContent='镜头：'+CAM_NAME[camera];app.dataset.camera=camera;}
-$('camera').onclick=changeCamera;$('pause-camera').onclick=changeCamera;syncCamera();
+$('camera').onclick=e=>{changeCamera();unfocus(e);};$('pause-camera').onclick=changeCamera;syncCamera();
 
 // ---- race flow ----
 function setState(s){
@@ -422,7 +426,7 @@ function hud(force=false){
  const fl=$('flag');
  if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'');
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'');
  paintMap($('map'),g.track,g);
 }
 // The start is the driver's: what launches the car, then the reaction time once it has.

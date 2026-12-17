@@ -391,3 +391,28 @@ test('classification: time penalties are added to race time and the order is re-
 });
 
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
+
+test('touch drag reaches full lock at any speed and any screen width (assists off)',async()=>{
+ // input.js under a minimal DOM stand-in: a finger swept far across the picture.
+ const saved={addEventListener:globalThis.addEventListener,matchMedia:globalThis.matchMedia,nav:Object.getOwnPropertyDescriptor(globalThis,'navigator')};
+ const el=()=>({l:{},addEventListener(t,f){(this.l[t]||(this.l[t]=[])).push(f);},setPointerCapture(){},classList:{toggle(){}}});
+ globalThis.addEventListener=()=>{};globalThis.matchMedia=()=>({matches:true});
+ Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[]},configurable:true});
+ try{
+  const {makeInput}=await import('../public/f1/src/input.js');
+  for(const W of [390,844,1280])for(const assist of [false,true]){
+   const canvas=el(),inp=makeInput({canvas,app:{clientWidth:W},buttons:{}});inp.set({assist,steer:'drag'});inp.start();
+   const ev=(t,x)=>canvas.l[t].forEach(f=>f({pointerId:1,clientX:x,button:0,pointerType:'touch'}));
+   for(const kmh of [100,200,300]){
+    inp.reset();for(let i=0;i<5;i++)inp.frame({v:kmh/3.6},1/60);
+    ev('pointerdown',100);for(let x=100;x<=100+W*.9;x+=5)ev('pointermove',x);
+    let o;for(let i=0;i<120;i++)o=inp.frame({v:kmh/3.6},1/60);
+    // (With the steering assist the driver's share is a correction on top of it, scaled down at speed.)
+    assert.ok(o.steer>(assist?.78:.995),`${W} px ${kmh} km/h assist ${assist}: ${o.steer}`);
+    // Coming back reacts at once: the origin followed the finger past full lock.
+    ev('pointermove',100+W*.9-40);for(let i=0;i<30;i++)o=inp.frame({v:kmh/3.6},1/60);assert.ok(o.steer<(assist?.78:.97));
+    ev('pointerup',0);
+   }
+  }
+ }finally{globalThis.addEventListener=saved.addEventListener;globalThis.matchMedia=saved.matchMedia;if(saved.nav)Object.defineProperty(globalThis,'navigator',saved.nav);else delete globalThis.navigator;}
+});

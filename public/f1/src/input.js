@@ -40,12 +40,15 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  });
  canvas.addEventListener('pointermove',e=>{
   if(drag?.id!==e.pointerId)return;
-  drag.x=e.clientX;
-  // Floating origin: past full lock the origin follows the finger, so coming back reacts at once.
-  const r=range()*1.06;drag.x0=clamp(drag.x0,drag.x-r,drag.x+r);
+  drag.x=e.clientX;follow();
  });
  for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
- const range=()=>clamp((app.clientWidth||400)*.19,70,150);
+ // Thumb travel for full lock: a share of the screen width, longer at speed (speedF, from the
+ // last frame) so the same small movement asks for less there, but full lock is always in reach.
+ let speedF=0;
+ const travel=()=>clamp((app.clientWidth||400)*.19,70,150)*(1+.32*speedF);
+ // Floating origin: past full lock the origin follows the finger, so coming back reacts at once.
+ const follow=()=>{if(drag){const r=travel()*1.06;drag.x0=clamp(drag.x0,drag.x-r,drag.x+r);}};
 
  // ---- on-screen buttons: pedals and the optional steering arrows ----
  for(const [name,b] of Object.entries(buttons)){
@@ -71,10 +74,17 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   if(!e.repeat&&e.code==='KeyC')return action('camera',e);
   if(!e.repeat&&e.code==='KeyL')return action('line',e);
   if(!e.repeat&&e.code==='KeyM')return action('mute',e);
-  if(!GAME.has(e.code)||(e.code==='Space'&&['BUTTON','A','SELECT','INPUT'].includes(e.target.tagName)))return;
+  // In a race the game keys always drive, even when a HUD button (camera, sound) still has the
+  // focus from a click: Space brakes and never presses that button. Only a text field or an
+  // open dialog keeps its keys.
+  if(!GAME.has(e.code)||typing(e.target))return;
   e.preventDefault();keys.add(e.code);source='keys';if(!e.repeat&&(KEYS.throttle.includes(e.code)||KEYS.boost.includes(e.code)))tapped=true;
  });
- addEventListener('keyup',e=>{keys.delete(e.code);});
+ addEventListener('keyup',e=>{
+  // (A focused button would be activated by the Space key going up.)
+  if(keys.delete(e.code)&&active&&e.code==='Space')e.preventDefault();
+ });
+ const typing=el=>!!el&&(el.isContentEditable||['INPUT','SELECT','TEXTAREA'].includes(el.tagName)||!!el.closest?.('dialog[open]'));
  const key=n=>KEYS[n].some(k=>keys.has(k));
 
  // ---- tilt (DeviceOrientation): portrait uses gamma, landscape beta, centred at the start ----
@@ -131,9 +141,9 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   keyV=ramp(keyV,kt);btnV=ramp(btnV,bt);
   // Drag: dead zone, expo curve, more thumb travel for full lock at speed, light smoothing;
   // released, the wheel returns to the centre in about 0.1 s.
-  let dt0=0;
+  let dt0=0;speedF=sf;
   if(drag){
-   const R=range()*(1+.32*sf),d=drag.x-drag.x0,x=Math.sign(d)*clamp((Math.abs(d)-4)/(R-4),0,1);
+   follow();const R=travel(),d=drag.x-drag.x0,x=Math.sign(d)*clamp((Math.abs(d)-4)/(R-4),0,1);
    dt0=expo(x,.42)*(assist?1-.22*sf:1);
   }
   dragV+=(dt0-dragV)*(1-Math.exp(-dt/(drag?lerp(.03,.07,sf):.045)));
