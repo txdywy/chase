@@ -31,6 +31,12 @@ uniform mat4 uVP;
 uniform mat4 uModel;uniform vec4 uWheel,uAnim;
 vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
 #endif
+#ifdef INST
+// Instanced trees: aI0 = (x, z, turn, shape seed), aI1 = (crown scale, height, tint, species).
+// uTreeFar: distance where trees start to shrink away, where they are gone, time (wind).
+layout(location=5) in vec4 aI0;layout(location=6) in vec4 aI1;
+uniform vec3 uTintA,uTintB,uTreeFar,uCam;
+#endif
 #ifndef DEPTH
 uniform mat4 uShadowVP;
 out vec3 vPos;out vec3 vNrm;out vec3 vCol;flat out vec4 vMat;out vec4 vExt;out vec4 vShadow;
@@ -55,12 +61,33 @@ void main(){
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
 #else
+#ifdef INST
+ // Every tree bulges its crown its own way (low-frequency waves seeded per tree, the same at
+ // every level of detail) and sways a little in the wind; then it is scaled, turned and
+ // planted. Near the far limit it shrinks into the ground instead of popping out of view.
+ float card=step(abs(aMat.x-26.),.5),fol=step(abs(aMat.x-17.),.5)+card,sd=aI0.w*61.;
+ // (the bulge is kept in proportion to the crown's girth there, or a slim spire top would balloon)
+ p+=n*fol*.03*min(1.,length(p.xz)*4.)*(sin(p.x*9.+sd)+sin(p.y*7.3+sd*1.7)+sin(p.z*8.1-sd*2.3));
+ p.xz+=fol*p.y*p.y*.005*vec2(sin(uTreeFar.z*1.1+sd),cos(uTreeFar.z*.83+sd*1.3));
+ float cr=cos(aI0.z),sr=sin(aI0.z),fade=clamp((uTreeFar.y-distance(aI0.xy,uCam.xz))/(uTreeFar.y-uTreeFar.x),0.,1.);
+ vec3 q=p*vec3(aI1.x,aI1.y,aI1.x)*fade,m=normalize(n/vec3(aI1.x,aI1.y,aI1.x));
+ vec4 w=vec4(cr*q.x-sr*q.z+aI0.x,q.y,sr*q.x+cr*q.z+aI0.y,1.);vec3 wn=vec3(cr*m.x-sr*m.z,m.y,sr*m.x+cr*m.z);
+ if(card>.5){
+  // leaf cards face the camera round their centre (hanging sprays stay upright)
+  vec3 f=normalize(uCam-w.xyz),R=normalize(cross(vec3(0.,1.,0.),f)+vec3(1e-4,0.,0.)),U=aCol.z>0.?cross(f,R):vec3(0.,1.,0.);
+  w.xyz+=(R*aCol.x+U*aCol.y)*abs(aCol.z)*(aI1.x+aI1.y)*.5*fade;
+ }
+#else
  vec4 w=vec4(p,1.);vec3 wn=n;
+#endif
 #endif
  gl_Position=uVP*w;
 #ifndef DEPTH
  vPos=w.xyz;vNrm=wn;vCol=aCol;vMat=aMat;vExt=aExt;
  vShadow=uShadowVP*vec4(w.xyz+normalize(wn+1e-6)*.04,1.);
+#ifdef INST
+ if(fol>.5){vCol=(card>.5?vec3(1.):aCol)*mix(uTintA,uTintB,aI1.z);vExt.x=fract(aExt.x+aI0.w*.37);}
+#endif
 #ifdef CAR
  // Paint and decals follow the rest pose, so they stay glued to moving parts.
  vLocal=aPos;vLocalN=aNrm;
@@ -78,7 +105,7 @@ uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
 uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
 uniform sampler2D uDecals;uniform mat4 uModel;
 #else
-uniform vec4 uCars[8];uniform float uStart,uStudio;uniform sampler2D uSigns;
+uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns,uLeaves;
 #endif
 uniform sampler2D uNoise;uniform sampler2DShadow uShadowMap;uniform float uShadowOn;uniform vec2 uTexel;
 out vec4 outColor;
@@ -167,6 +194,12 @@ vec3 crowd(float pal,float h){
  float share=pal<.5?.48:pal<1.5?.28:pal<2.5?.2:.38;
  vec3 c=k<share?team*(.8+.4*h):rnd;
  return k>.92?vec3(.72):k>.85?vec3(.02):c;
+}
+// Average shirt of a palette (what crowd() gives over many seats), for the far-stand blend.
+vec3 crowdMean(float pal){
+ vec3 team=pal<.5?vec3(.6,.015,.02):pal<1.5?vec3(.44,.155,.16):pal<2.5?vec3(.58,.02,.02):vec3(.9,.27,.0);
+ float share=pal<.5?.48:pal<1.5?.28:pal<2.5?.2:.38;
+ return team*share+vec3((.85-share)*.29+.0592);
 }
 // A waved flag over a few seats: tricolore, union blue, red with gold, Dutch / Belgian.
 vec3 flag(float pal,float x,float y,float h){
@@ -370,7 +403,7 @@ void main(){
  int kind=int(vMat.x+.5);
  // Two-sided surfaces shade the side facing the camera; closed foliage keeps its own normals
  // (folds in a lumpy crown would otherwise light from inside).
- vec3 N=normalize(vNrm);if(dot(N,ng)<0.&&kind!=17)N=-N;
+ vec3 N=normalize(vNrm);if(dot(N,ng)<0.&&kind!=17&&kind!=26)N=-N;
  vec3 base=vCol;float rough=vMat.y,metal=vMat.z,cc=vMat.w,ao=1.;vec3 emis=vec3(0.);
  float sh=shadowAt(),alpha=1.;
 #ifdef CAR
@@ -513,7 +546,11 @@ void main(){
   if(t>1.5){base=vec3(.78,.52,.01);base*=mix(1.,.25,1.-pulse(vExt.x/2.4+.02,.96,fw/2.4));}
   base*=(.84+.24*n1.r)*(.9+.2*n2.g);
   base*=mix(.7,1.,smoothstep(0.,.08,min(vExt.z,1.-vExt.z)));
-  rough=.45+.2*n3.r;
+  // worn edge: rubber picked up where tyres ride the kerb (next to the track), paint chipped
+  float rubK=smoothstep(.55,.05,vExt.z)*smoothstep(.35,.7,n2.r*.6+n1.g*.4);
+  base=mix(base,vec3(.05,.05,.055),rubK*.55);
+  base=mix(base,vec3(.3,.3,.29),smoothstep(.8,.9,n3.g)*.5);
+  rough=.45+.2*n3.r+.2*rubK;
  }else if(kind==13){
   // Grass with mowing stripes: bands along the track on verges, broad diagonals elsewhere.
   float q=vExt.w<.5?vExt.y/3.4:(wp.x*.71+wp.y*.71)/11.,mow=pulse(q,.5,fwidth(q));
@@ -539,37 +576,73 @@ void main(){
   float al=max(max(wire,distA),min(post,1.));
   float dith=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 #ifdef CUTOUT
-  if(al<dith)discard;
+  if(uA2C>.5){alpha=al;if(al<.01)discard;}else if(al<dith)discard;
 #endif
- }else if(kind==17){
-  // Foliage: leaf clumps from 3D noise, baked crown occlusion (ext.y), per-tree hue (ext.x).
-  // two planar projections blended by the normal, so neither streaks on steep faces
-  float wy=smoothstep(.3,.8,abs(N.y));vec2 lv=vec2(vPos.x*.7+vPos.z*.7,vPos.y*1.2);
-  vec4 nl=mix(texture(uNoise,lv*.9),texture(uNoise,vPos.xz*.9),wy),nm=mix(texture(uNoise,lv*.21),texture(uNoise,vPos.xz*.21),wy);
-  base=vCol*(.7+.5*nl.g)*(.8+.4*nm.r)*mix(vec3(1.),vec3(1.12,1.05,.8),fract(vExt.x*3.7)*.45);
-  base*=mix(.55,1.,smoothstep(.25,.6,nl.b*.6+nm.g*.4));
-  // leaf tufts tilt the normal, so the crown's facets break up into lit and shaded clumps
-  vec4 nt=mix(texture(uNoise,lv*2.3),texture(uNoise,vPos.xz*2.3),wy);
-  N=normalize(N+(vec3(nt.r,nt.b,nt.a)-.5)*1.6+(vec3(nl.r,nm.b,nl.a)-.5)*.9);
-  base*=.78+.44*nt.g;
-  ao=vExt.y>0.?mix(.25,1.,vExt.y):1.;rough=.85;
+ }else if(kind==17||kind==26){
+  // Foliage, shaded as one soft volume per crown (normals lean out from the crown's centre,
+  // ext.y bakes its occlusion, ext.x a hue seed per tree). Lobes (17) break into leaf clumps
+  // from noise in three planar projections (1.6 m clumps, 0.4 m sprigs, leaf grain); leaf
+  // cards (26) show a cluster from the sprite atlas, alpha-to-coverage on its edges.
+  vec3 hueC=mix(vec3(1.),vec3(1.12,1.07,.76),fract(vExt.x*3.7)*.5);
+  if(kind==26){
+   vec2 lt=vExt.zw*vec2(textureSize(uLeaves,0));
+   vec4 lf=texture(uLeaves,vExt.zw);
+#ifdef CUTOUT
+   // coverage kept up in the coarse mip levels, so far clusters do not thin out to nothing
+   float lm=max(.5*log2(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt)))),0.),a=lf.a*(1.+lm*.32);
+   if(uA2C>.5){a=clamp((a-.5)/max(fwidth(a),.02)+.5,0.,1.);if(a<.02)discard;alpha=a;}else if(a<.5)discard;
+#endif
+   base=vCol*(.3+.85*lf.r)*hueC;
+   N=normalize(N+vec3(lf.g-.5,lf.g+lf.b-1.,lf.b-.5)*1.1);
+   ao=mix(.1,1.,vExt.y*vExt.y);
+  }else{
+   vec3 an=abs(N);an/=an.x+an.y+an.z;vec3 P=vPos*.08;
+   vec4 c1=texture(uNoise,P.zy)*an.x+texture(uNoise,P.xz)*an.y+texture(uNoise,P.xy)*an.z;
+   float clump=smoothstep(.32,.68,c1.b*.7+c1.g*.3);
+   if(vExt.z>0.){
+    // forest wall (ext.z = metres along): crowns about 5 m across painted in staggered rows,
+    // lit on top and shaded underneath, averaged out once a crown is a few pixels wide
+    // (each column of crowns has its own vertical phase, so their lit tops never line up into
+    // terraces; the crown inside its cell is jittered and sized per cell)
+    vec2 q=vec2(vExt.z/5.,vPos.y/4.3);float c0=floor(q.x);q.y+=hash2(vec2(c0,3.))*.9;
+    vec2 cell=floor(q),f=fract(q)-.5;float hc=hash2(cell+vec2(.5,7.));
+    f-=(vec2(hash2(cell+1.7),hash2(cell+5.3))-.5)*vec2(.12,.25);
+    float bump=clamp(1.-length(f*vec2(1.,1.2))*(1.9+.5*hc),0.,1.),far=smoothstep(.25,.9,fwidth(q.x));
+    clump=mix(sqrt(bump)*(.45+.55*(f.y+.5))*(.7+.55*hc),.4,far)*mix(.7,1.2,clump);
+    N=normalize(N+vec3(0.,(f.y+.1)*1.2*(1.-far)*bump,0.));
+   }
+   N=normalize(N+(c1.rgb-.5)*vec3(1.3,1.,1.3));
+   base=vCol*mix(.6,1.08,clump)*(.82+.36*c1.r)*hueC;
+   ao=(vExt.y>0.?mix(.1,1.,vExt.y*vExt.y):1.)*mix(.5,1.,clump);
+  }
+  rough=.82;
  }else if(kind==18){
   // Spectators, one per seat (ext.x along the stand, ext.z up the strip, ext.w row + 100 x
-  // palette): shirt, head, the odd empty seat and flag; averaged once a seat is under a pixel.
+  // palette): shirt, head, the odd empty seat and flag, an aisle of stairs every 16 seats.
+  // Prefiltered by the pixel footprint: edges soften with it, and from about four pixels per
+  // seat the pattern blends into the crowd's average colour, so far stands never shimmer.
   float row=mod(vExt.w,100.),pal=floor(vExt.w/100.+.01),u=vExt.x/.56,v=vExt.z;
+  vec2 fw=max(vec2(fwidth(u),fwidth(v)),vec2(1e-3));float fp=max(fw.x,fw.y*1.4);
   vec2 cell=vec2(floor(u),row);float h=hash2(cell),h2=hash2(cell+17.3),fu=fract(u)-.5;
   vec3 shirt=crowd(pal,h),seat=vCol;
-  float body=step(abs(fu+(h2-.5)*.08),.37-.08*v)*step(v,.64);
-  float head=step(length(vec2(fu*1.3+(h-.5)*.1,(v-.79)*1.9)),.27);
+  float body=smoothstep(fw.x,-fw.x,abs(fu+(h2-.5)*.08)-(.37-.08*v))*smoothstep(fw.y,-fw.y,v-.64);
+  float head=smoothstep(fw.x*1.3,-fw.x*1.3,length(vec2(fu*1.3+(h-.5)*.1,(v-.79)*1.9))-.27);
   vec3 c=mix(seat*.45,shirt,body);
   c=mix(c,mix(vec3(.5,.33,.23),vec3(.2,.12,.08),h2*h2),head);
   if(h2<.06)c=seat*(.8+.2*v);
   float fh=hash2(vec2(floor(u/5.),row+.5));
   if(fh<.035&&v>.25){float fx=fract(u/5.);c=flag(pal,fx,v,fh);}
-  float blur=smoothstep(.25,.9,max(fwidth(u),fwidth(v)*2.));
-  base=mix(c,crowd(pal,.5)*.42+seat*.2+vec3(.04,.03,.02),blur);rough=.8;
+  float aisle=1.-pulse(u/16.+.03,.875,fw.x/16.);
+  vec3 stair=vec3(.36,.36,.35)*(.75+.25*pulse(v*2.,.5,fw.y*2.));
+  vec3 mean=crowdMean(pal)*.45+vec3(.032,.02,.014)+seat*.2;
+  c=mix(mix(c,mean,smoothstep(.12,.45,fp)),stair,aisle);
+  base=c;rough=.8;
  }else if(kind==19){float on=step(vExt.w+.5,uStart);emis=vec3(14.,.35,.1)*on;base=mix(vec3(.08,.01,.01),vec3(.4,.02,.01),on);}
- else if(kind==20){float fr=step(fract(vExt.x/2.4),.05)+step(fract(vExt.z/1.85),.06);base=mix(vCol,vec3(.06),min(fr,1.));rough=mix(.05,.5,min(fr,1.));}
+ else if(kind==20){
+  // glazing: mullions every 2.4 m, spandrels every 1.85 m, box-filtered so far facades blend
+  float fx=fwidth(vExt.x/2.4),fz=fwidth(vExt.z/1.85),fr=max(pulse(vExt.x/2.4,.05,fx),pulse(vExt.z/1.85,.06,fz));
+  fr=vExt.x==0.&&vExt.z==0.?1.:mix(fr,.08,smoothstep(.4,1.,max(fx,fz)));
+  base=mix(vCol,vec3(.06),fr);rough=mix(.05,.5,fr);}
  else if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
   float seam=step(fract(vExt.x/1.3),.03)+step(fract(vExt.z/.52),.05);base*=1.-.5*min(seam,1.);}
  else if(kind==24){
@@ -604,7 +677,7 @@ void main(){
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
  // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
- if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
+ if(kind==17||kind==26){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
 #endif
  // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
 #ifdef CAR
@@ -653,8 +726,9 @@ void main(){
  }
  // Horizon: rolling hills, then a forest edge of round crowns and a hazy city skyline, each
  // fading into the haze; nearer layers are darker.
- float n1=texture(uNoise,vec2(az*3.,.31)).g,n2=texture(uNoise,vec2(az*11.,.62)).b;
- float hills=.004+uSkyA.x*(.02*n1+.011*n2);
+ float n1=texture(uNoise,vec2(az*2.,.31)).g,n2=texture(uNoise,vec2(az*5.,.62)).b,n0=texture(uNoise,vec2(az*.7,.11)).b;
+ // long rolling ridges: low-frequency noise, the finer octave only nudging the outline
+ float hills=.003+uSkyA.x*(.016*n0*n0+.008*n1+.003*n2);
  vec3 far=mix(uGround,uFogCol,.84),mid=mix(uGround*.85,uFogCol,.62),near=mix(uGround*.7,uFogCol,.45);
  c=mix(c,far,smoothstep(hills+.0015,hills-.0015,d.y));
  if(uSkyA.z>0.){

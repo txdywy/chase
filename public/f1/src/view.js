@@ -8,6 +8,7 @@ import {buildCircuit} from './circuit.js?v=4';
 import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
+import {treeTemplates,drawLeaves} from './trees.js?v=1';
 
 // ---- small matrix kit (column-major) ----
 const M4=()=>new Float32Array(16);
@@ -76,10 +77,14 @@ function noiseData(N=256){
 // elevation, sun colour, sky zenith / horizon, fog density, haze (sun glow in the air), cloud
 // cover and darkness, distant hills, forest and skyline on the horizon, exposure.
 const ENV={
- Monza:{az:228,el:37,sun:[3.3,2.98,2.5],top:'#2d6cc0',hor:'#d3dde4',fog:.0019,haze:.35,cover:.24,dark:.25,hills:.2,forest:1,skyline:0,exp:1.18},
- Silverstone:{az:235,el:47,sun:[3.15,3.05,2.85],top:'#3a74c2',hor:'#dce4eb',fog:.0017,haze:.22,cover:.52,dark:.5,hills:.3,forest:.45,skyline:0,exp:1.16},
- Shanghai:{az:242,el:31,sun:[2.85,2.55,2.15],top:'#7d9cc0',hor:'#e8ddcc',fog:.0034,haze:1,cover:.16,dark:.12,hills:.12,forest:.15,skyline:1,exp:1.2},
- Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5b82ab',hor:'#d3dbe2',fog:.0025,haze:.5,cover:.74,dark:.62,hills:1.7,forest:1,skyline:0,exp:1.3},
+ // Monza: bright late-summer sun, deep blue sky, a little heat haze over the park.
+ Monza:{az:228,el:37,sun:[3.35,3.0,2.5],top:'#2a68c0',hor:'#cfdbe6',fog:.0017,haze:.32,cover:.26,dark:.22,hills:.25,forest:1,skyline:0,exp:1.16},
+ // Silverstone: bright overcast, big broken cumulus, soft light over open farmland.
+ Silverstone:{az:235,el:47,sun:[2.95,2.92,2.8],top:'#3f76bd',hor:'#d9e1e8',fog:.0016,haze:.25,cover:.6,dark:.52,hills:.35,forest:.5,skyline:0,exp:1.2},
+ // Shanghai: light spring haze, pale sky, the city skyline soft on the horizon.
+ Shanghai:{az:242,el:33,sun:[2.95,2.78,2.45],top:'#5f8dc4',hor:'#d3dade',fog:.0015,haze:.38,cover:.32,dark:.2,hills:.1,forest:.2,skyline:1,exp:1.14},
+ // Spa: moody grey Ardennes sky, mist in the forest, but the circuit stays readable.
+ Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5a7fa6',hor:'#cfd7de',fog:.0022,haze:.45,cover:.78,dark:.66,hills:1.25,forest:1,skyline:0,exp:1.3},
 };
 // Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
 const STUDIO_BG=[.075,.08,.094];
@@ -101,6 +106,7 @@ export function makeView(canvas,root){
  const locked=!!query;
  const gl=canvas.getContext('webgl2',{antialias:quality>0,alpha:true,depth:true,stencil:false,powerPreference:'high-performance'});
  if(!gl)throw new Error('WebGL2 unavailable');
+ const msaa=gl.getParameter(gl.SAMPLES)>1;
 
  function program(vs,fs,defs=''){
   const pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
@@ -119,12 +125,14 @@ export function makeView(canvas,root){
   P={
    world:program(surfaceVS,surfaceFS,lite),
    cut:program(surfaceVS,surfaceFS,lite+'#define CUTOUT\n'),
+   tree:program(surfaceVS,surfaceFS,lite+'#define INST\n'),
+   treeCut:program(surfaceVS,surfaceFS,lite+'#define INST\n#define CUTOUT\n'),
    car:program(surfaceVS,surfaceFS,lite+'#define CAR\n'),
    depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
   };
-  for(const k of ['world','cut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);}
+  for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);}
  }
  programs();
  // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
@@ -147,6 +155,27 @@ export function makeView(canvas,root){
  }
  const drop=m=>{gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);};
  const draw=m=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);};
+ // Trees: per species three template meshes (near, mid, far) plus leaf cards, all reading the
+ // per-tree records (x, z, turn, seed | scale, height, tint, species) from one stream buffer
+ // that is refilled every frame with the visible trees grouped by species and detail level.
+ const treeBuf=gl.createBuffer();let treeGPU=null,leaves=null;
+ function instMesh(a){
+  const m=mesh(a);gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);
+  for(const l of [5,6]){gl.enableVertexAttribArray(l);gl.vertexAttribDivisor(l,1);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,(l-5)*16);}
+  gl.bindVertexArray(null);return m;
+ }
+ function treeMeshes(){
+  if(treeGPU)return treeGPU;
+  const T=treeTemplates();treeGPU={};
+  for(const k in T)treeGPU[k]={lods:T[k].lods.map(instMesh),cards:T[k].cards.map(c=>c&&instMesh(c))};
+  // leaf sprites (brightness + coverage), mipmapped so far cards thin out smoothly
+  leaves=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,leaves);
+  const L=drawLeaves(256);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,L.width,L.height,0,gl.RGBA,gl.UNSIGNED_BYTE,L.data);
+  gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  return treeGPU;
+ }
 
  const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1));
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
@@ -179,7 +208,7 @@ export function makeView(canvas,root){
  let sparkNext=0;
  const empty=gl.createVertexArray();
 
- let track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false,acc:0,shake:0};
@@ -196,7 +225,11 @@ export function makeView(canvas,root){
  function setTrack(t,m){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i,c.detail),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
+  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i,c.detail),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees||[0,0]};}),ground:mesh(built.ground)};
+  // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
+  const T=built.trees,nt=T?T.inst.length/8:0;
+  world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(T.species.length*4)}:null;
+  if(nt){treeMeshes();gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferData(gl.ARRAY_BUFFER,nt*32,gl.DYNAMIC_DRAW);}
   if(!signs){
    // Trackside sponsor atlas: drawn once (it holds every circuit's boards), sRGB so mipmaps
    // average in linear light, anisotropic so wall panels stay sharp at grazing angles.
@@ -213,7 +246,8 @@ export function makeView(canvas,root){
    sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
    sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),
    ground:lin('#51534c').map((c,i)=>c*.82+lin(m.palette[2])[i]*.18),
-   fogDen:E.fog,exp:E.exp,skyA:[E.hills,E.forest,E.skyline,E.cover],skyB:[E.haze,E.dark,0,0],
+   // phones get thinner haze: on a small screen it washes the far scenery out
+   fogDen:E.fog*(coarse?.8:1),exp:E.exp,skyA:[E.hills,E.forest,E.skyline,E.cover],skyB:[E.haze*(coarse?.7:1),E.dark,0,0],
   };
   env.fog=env.hor.map((c,i)=>c*.9+env.top[i]*.06);
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
@@ -399,7 +433,8 @@ export function makeView(canvas,root){
    for(const k of list)drawCar(k);
   }
   const lights=g.lights??(g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0),far=quality?1250:650,trees=[320,800,1e9][quality],props=[170,320,520][quality],shown=[];
-  if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;shown.push(ch);}}
+  frameNo++;
+  if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;ch.frame=frameNo;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);
   {
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
@@ -407,9 +442,13 @@ export function makeView(canvas,root){
    for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(props+ch.r)**2?ch.detail:ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
    if(!studio)draw(world.ground);
   }
+  if(!studio&&world.trees)drawTrees(frustum,now/1000);
   {
-   const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
+   // debris fences: alpha-to-coverage where multisampling is on (alpha writes masked), else dithered
+   const p=P.cut;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);gl.uniform1f(p.u.uA2C,msaa?1:0);
+   if(msaa){gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,false);}
    for(const ch of shown)if(ch.count>ch.detail){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.count-ch.detail,ch.type,ch.detail*(ch.type===gl.UNSIGNED_SHORT?2:4));}
+   if(msaa){gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,true);}
   }
   // Sparks
   if(quality>0&&!reduced&&!preview){
@@ -447,6 +486,57 @@ export function makeView(canvas,root){
   }
   gl.bindVertexArray(null);
   if(preview&&small&&!inspection){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
+ }
+ // Trees by distance: near ones get the full crown (leaf cards and a ragged rim on the high
+ // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.
+ function drawTrees(frustum,time){
+  const T=world.trees,inst=T.inst,lod=T.lod,cnt=T.count,S=T.species.length,ex=cam.eye[0],ez=cam.eye[2];
+  // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill)
+  const [r0,r1,r2]=[[0,0,330],[32,100,900],[75,300,1250]][quality],hi2=r0*r0,mid2=r1*r1,far2=r2*r2;
+  cnt.fill(0);
+  for(const ch of world.chunks){
+   if(ch.d2===undefined||ch.frame!==frameNo)continue;
+   const a=ch.trees[0],e=a+ch.trees[1];
+   for(let j=a;j<e;j++){
+    const o=j*8,dx=inst[o]-ex,dz=inst[o+1]-ez,d2=dx*dx+dz*dz,h=inst[o+5];
+    if(d2>far2||!visible(frustum,inst[o],h*.55,inst[o+1],h*.6)){lod[j]=255;continue;}
+    const l=d2<hi2?0:d2<mid2?1:2;lod[j]=l;cnt[inst[o+7]*4+l]++;
+   }
+  }
+  // offsets per (species, level), then copy the records into their groups
+  const off=new Int32Array(S*4+1);for(let k=0;k<S*4;k++)off[k+1]=off[k]+cnt[k];
+  if(!off[S*4])return;
+  const fill=off.slice(0,S*4),st=T.stage;
+  for(const ch of world.chunks){
+   if(ch.frame!==frameNo)continue;
+   const a=ch.trees[0],e=a+ch.trees[1];
+   for(let j=a;j<e;j++){const l=lod[j];if(l===255)continue;const o=j*8,k=inst[o+7]*4+l,w=fill[k]++*8;for(let q=0;q<8;q++)st[w+q]=inst[o+q];}
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,st,0,off[S*4]*8);
+  const G=treeMeshes();
+  const run=(p,levels,cards)=>{
+   gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform3f(p.u.uTreeFar,r2*.82,r2,time);
+   if(p.u.uA2C)gl.uniform1f(p.u.uA2C,msaa?1:0);
+   for(let s=0;s<S;s++){
+    const g=G[T.species[s]];gl.uniform3fv(p.u.uTintA,T.tint[s][0]);gl.uniform3fv(p.u.uTintB,T.tint[s][1]);
+    for(const l of levels){
+     const k=s*4+l,c=cnt[k],m=cards?g.cards[l]:g.lods[l];if(!c||!m)continue;
+     gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);
+     gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,off[k]*32);gl.vertexAttribPointer(6,4,gl.FLOAT,false,32,off[k]*32+16);
+     gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.type,0,c);
+    }
+   }
+  };
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,leaves);gl.activeTexture(gl.TEXTURE0);
+  run(P.tree,[0,1,2],false);
+  // leaf cards: soft edges from alpha-to-coverage where multisampling is on (the canvas alpha
+  // stays opaque: alpha writes are masked)
+  if(quality>0){
+   if(msaa){gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,false);}
+   run(P.treeCut,[0,1],true);
+   if(msaa){gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,true);}
+  }
+  gl.bindVertexArray(null);
  }
  size();
  return {size,setTrack,paint,get animated(){return quality>0;},get quality(){return quality;}};

@@ -90,7 +90,7 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   // far chunks skip the detail range and low tiers skip distant foliage.
   assert.ok(tris<420000,TRACKS[n].id+' '+tris+' triangles');
   assert.ok(near>2000,TRACKS[n].id+' has near-only props');
-  for(const k of [S.ASPHALT,S.LINE,S.KERB,S.GRASS,S.CONCRETE,S.FENCE,S.LAMP,S.SIGN,S.CROWD,S.LEAF])assert.ok(all.has(k),TRACKS[n].id+' has '+k);
+  for(const k of [S.ASPHALT,S.LINE,S.KERB,S.GRASS,S.CONCRETE,S.FENCE,S.LAMP,S.SIGN,S.CROWD])assert.ok(all.has(k),TRACKS[n].id+' has '+k);
   // Solid scenery at car height never stands on any stretch of road; free-standing props
   // (boards, posts, cabins, stands, trees: the near-only range plus foliage and crowds) also keep
   // out of the space a car's body can occupy (layout.bound + most of half a car; the rest is
@@ -113,6 +113,49 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   }
   assert.ok(props>1000,TRACKS[n].id+' props checked');
   assert.ok(checked>1000);
+ }
+});
+test('trees: instanced records per chunk, templates valid, nothing low enough to reach a car in the cars\' space',async()=>{
+ const {layout}=await import('../public/f1/src/layout.js');
+ const {treeTemplates,SPECIES}=await import('../public/f1/src/trees.js');
+ const T=treeTemplates();
+ // Per template: horizontal reach of everything below a height (unit-height space), leaf cards
+ // counted at their full camera-facing size, so each tree's low parts can be checked as a disc.
+ const reach={};
+ for(const k of SPECIES){
+  const t=T[k],pts=[];
+  for(const a of [...t.lods,...t.cards].filter(Boolean)){
+   sane(a);assert.ok(a.i.length>0);
+   for(let j=0;j<a.v.length;j+=STRIDE){const card=a.v[j+9]===26,r=Math.hypot(a.v[j],a.v[j+2]),s=card?Math.abs(a.v[j+8])*1.42:0;pts.push([a.v[j+1]-s,r,s]);}
+  }
+  reach[k]=(yu,sx,h)=>{let m=.04*sx;for(const [y,r,s] of pts)if(y<yu)m=Math.max(m,r*sx+s*(sx+h)/2);return m+.1*sx;};
+  // the near level is the most detailed, the far one the lightest
+  assert.ok(t.lods[0].i.length>t.lods[1].i.length&&t.lods[1].i.length>t.lods[2].i.length,k);
+ }
+ for(const [n,t] of tracks.entries()){
+  const c=buildCircuit(t,TRACKS[n]),L=layout(t),inst=c.trees.inst,id=TRACKS[n].id;
+  assert.equal(inst.length%8,0);const nt=inst.length/8;
+  assert.ok(nt>250,id+' trees '+nt);
+  assert.deepEqual(c.trees.species,SPECIES);assert.equal(c.trees.tint.length,SPECIES.length);
+  // every record belongs to exactly one chunk, in order, inside the chunk's bounding sphere
+  let next=0;
+  for(const ch of c.chunks){const [a,k]=ch.trees;assert.equal(a,next);next+=k;
+   for(let j=a;j<a+k;j++){const o=j*8;assert.ok(Math.hypot(inst[o]-ch.x,inst[o+1]-ch.z)<=ch.r+1e-3,id+' tree outside its chunk');}}
+  assert.equal(next,nt);
+  const cell=32,grid=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+  t.p.forEach((q,j)=>{const k=key(q.x,q.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(j);});
+  for(let j=0;j<nt;j++){
+   const [x,z,,,sx,h,tint,sp]=inst.subarray(j*8,j*8+8);
+   assert.ok(Number.isFinite(x+z+sx+h)&&sx>0&&h>0&&tint>=0&&tint<=1&&SPECIES[sp]);
+   const r=reach[SPECIES[sp]](4.5/h,sx,h),g=Math.ceil((r+20)/cell);
+   for(let gx=-g;gx<=g;gx++)for(let gz=-g;gz<=g;gz++)for(const i of grid.get((Math.floor(x/cell)+gx)+','+(Math.floor(z/cell)+gz))||[]){
+    const q=t.p[i],dx=x-q.x,dz=z-q.z,along=dx*q.tx+dz*q.tz;if(Math.abs(along)>r+2.2)continue;
+    const lat=dx*-q.tz+dz*q.tx,lim=(lat>0?L.bound[1][i]:L.bound[0][i])+.7;
+    // the disc's nearest point to this sample's cross-section line
+    const off=Math.abs(along)>2.2?Math.sqrt(Math.max(0,r*r-(Math.abs(along)-2.2)**2)):r;
+    assert.ok(Math.abs(lat)-off>lim,id+' '+SPECIES[sp]+' tree reaches into the cars\' space at '+x.toFixed(1)+','+z.toFixed(1));
+   }
+  }
  }
 });
 test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
