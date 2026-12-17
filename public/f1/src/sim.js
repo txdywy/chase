@@ -206,7 +206,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
  const g=car(team,0,0,equal);
  Object.assign(g,{track,mode,assist,steerAssist,equal,difficulty:DIFFICULTY[difficulty]?difficulty:'medium',laps:race?clamp(Math.round(laps)||2,1,20):1,
   t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,assistSteer:0,brakeZone:0,
-  count:3,count0:3,lights:0,rng:seed|0,players:[],seed:seed|0,ahead:null,behind:null,n:0});
+  count:3,count0:3,lights:0,rng:seed|0,players:[],seed:seed|0,ahead:null,behind:null,n:0,launched:!race,react:null,jump:false});
  const d=DIFFICULTY[g.difficulty];
  if(race){
   const slot=GRID(me);g.s=slot.s;g.x=slot.x;
@@ -223,8 +223,8 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
    Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,ai:true});
    g.players.push(a);
   }
-  // Five red lights, one per second, then out after a random 0.2-1.5 s.
-  g.count0=g.count=5+.2+rand(g)*1.3;
+  // Five red lights, one per second, then out after a random 0.2-3 s (the FIA's range).
+  g.count0=g.count=5+.2+rand(g)*2.8;
  }else{
   // Time trial: a flying lap. The car waits 150 m before the line at speed; the clock starts at the line.
   g.s=-150;const ln=lineAt(track,g.s);g.x=ln.x;g.v=track.best[ln.i]*.92;g.yaw=Math.atan(ln.dx);g.r=g.v*ln.k;g.ers=1;g.started=false;g.gear=7;
@@ -445,7 +445,9 @@ function playerCmd(g,input,cmd,dt){
   pacing(g,g,.975*Math.sqrt(gk*g.mu),ln2.o?gapControl(g,ln2.o,ln2.d):1e9,pc,g.x-ln.x);
   brk=Math.max(brk,pc.brk);if(auto)thr=Math.min(thr,pc.thr);
  }
- cmd.u=clamp(u,-1.2,1.2);cmd.thr=thr;cmd.brk=brk;cmd.boost=!!input.boost;cmd.auto=auto;
+ // On the grid until the driver launches: held on the brakes.
+ if(!g.launched){thr=0;brk=1;}
+ cmd.u=clamp(u,-1.2,1.2);cmd.thr=thr;cmd.brk=brk;cmd.boost=!!input.boost&&g.launched;cmd.auto=auto;
  // Hands off the wheel, the steering assist drives within the grip.
  cmd.limit=g.steerAssist&&!hands;
  g.brakeZone=t.brakeZone[h.i];
@@ -479,7 +481,9 @@ function pilot(g,a,cars,cmd,dt){
  const edgeL=Math.min(ln.x,1.4-h.l),edgeR=Math.max(ln.x,h.r-1.4),start=a.lap===0&&a.s<a.gridS+200;
  // Overtake: closing on a car ahead on a straight or corner exit -> pull out on the side with
  // room, preferably the inside of the next corner (or stay on the side we are already on).
- if(!a.pass&&front&&!a.done&&!start&&fd>LEN*.9&&fd<35&&zone===0&&!a.off&&!front.off&&a.stun<=0&&(a.v>front.v+1.2||fd<20&&paceOf(a)>paceOf(front)*1.003)){
+ // At the start everyone keeps to their grid lane, except round a car still standing in its box
+ // a second after the lights (every AI driver has reacted by then).
+ if(!a.pass&&front&&!a.done&&(!start||front.v<2&&g.t>1)&&fd>LEN*.9&&fd<35&&zone===0&&!a.off&&!front.off&&a.stun<=0&&(a.v>front.v+1.2||fd<20&&paceOf(a)>paceOf(front)*1.003)){
   const fo=offOf(t,front),hf=locate(t,front.s,hE),mine=a.x-ln.x;fit(t,h.i,0,a.v,1.4,2.2);
   // A side is open if there is room beside it now and along the road for the next ~2 s, and
   // no third car is there.
@@ -504,7 +508,7 @@ function pilot(g,a,cars,cmd,dt){
  a.defend=Math.max(0,a.defend-dt);
  if(!a.pass&&a.defend>0)want=a.offT;
  // Off the line at the start, everyone keeps to their grid lane for the first 200 m.
- if(start)want=a.gridX-ln.x;
+ if(start&&!a.pass)want=a.gridX-ln.x;
  // The chosen lane (offset from the racing line) changes at up to 4 m/s on a straight, slower
  // when the corner already uses most of the grip.
  want=fit(t,h.i,want,a.v,1.4);
@@ -574,31 +578,67 @@ function laps(g,c,dt){
   if(c.lap>=total&&!c.done){c.done=true;c.time=when;}
  }
 }
-// Track limits: an incident is all four wheels past a white line. Each one raises a warning
-// flag; it becomes a time penalty only when the car gained by it (a shorter way round, or more
-// speed than the track allows there).
-function limits(g,dt){
+// Track limits: an incident is all four wheels past a white line, and each one raises a warning
+// flag. It becomes a time penalty only for a net gain: 100 m after the car is back on the track
+// (so a better exit counts too) the time it took from where it left the track is compared with
+// the fastest legal way over the same stretch from the same entry speed. An off that cost time,
+// into the gravel or the barrier, is never penalised.
+const REJOIN=100;
+export const JUMP=5;   // jump start penalty (s)
+function limits(g){
  const t=g.track,h=locate(t,g.s),over=g.x-HALF>h.r||g.x+HALF<-h.l;
  if(over){
-  if(!g.lim){g.lim={gain:0};g.limits++;g.flag={kind:'warning',n:g.limits,t:g.t};}
-  const xc=clamp(g.x,-h.l-HALF,h.r+HALF),c=g.v*Math.cos(g.yaw);
-  const short=c/Math.max(.2,1-h.k*g.x)-c/Math.max(.2,1-h.k*xc);
-  const vref=lerp(t.limit[h.i],t.limit[h.j],h.w)*Math.sqrt(g.perf.grip)*.985;
-  g.lim.gain+=(Math.max(0,short)/Math.max(g.v,10)+Math.max(0,g.v-vref)/Math.max(g.v,10))*dt;
+  if(!g.lim){g.lim={s:g.s,t:g.t,v:g.v,out:null};g.limits++;g.flag={kind:'warning',n:g.limits,t:g.t};}
+  g.lim.out=null;               // (back over the line before the verdict: the same incident)
  }else if(g.lim){
-  if(g.lim.gain>.1){g.penalty+=3;g.flag={kind:'penalty',n:g.limits,t:g.t,add:3,gain:g.lim.gain};}
-  g.lim=null;
+  if(g.lim.out==null)g.lim.out=g.s;
+  if(g.s>=g.lim.out+REJOIN)judge(g);
  }
  g.limit=over;
 }
+function judge(g){
+ const L=g.lim,gain=legal(g,L.s,L.v,g.s)-(g.t-L.t);g.lim=null;
+ if(gain>.1){g.penalty+=3;g.flag={kind:'penalty',n:g.limits,t:g.t,add:3,gain};}
+}
+// The fastest legal time from s0 (entered at speed v0) to s1 on the track: the ideal profile's
+// corner speeds and braking (friction circle on the racing line) with this car's grip, and full
+// power with BOOST, the flaps open and a full tow wherever the corners allow. A car that beats
+// it can only have done so off the track.
+function legal(g,s0,v0,s1){
+ const t=g.track,K=t.layout.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass;
+ const a=Math.floor(s0/d),cap=new Float32Array(Math.ceil(s1/d)-a+Math.ceil(300/d)+2);
+ for(let k=0;k<cap.length;k++){const den=Math.abs(K[mod(a+k,n)])-CAR.c1*dfT*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*pf.grip/den)):VTOP;}
+ for(let k=cap.length-2;k>=0;k--){
+  const i=mod(a+k,n),u=cap[k+1],kk=Math.max(Math.abs(K[i]),Math.abs(K[(i+1)%n]));let w=u;
+  for(let r=0;r<2;r++){const A=gripAt(w,1,dfT)*pf.grip,lat=w*w*kk;w=Math.min(cap[k],Math.sqrt(u*u+2*(Math.sqrt(Math.max(0,A*A-lat*lat))+.5*CAR.rho*CAR.cda*dragT*w*w/m)*D[i]));}
+  cap[k]=w;
+ }
+ const cda=CAR.cdaLow*dragT*.7,capAt=x=>{const f=x/d-a,k=Math.min(cap.length-2,Math.floor(f));return lerp(cap[k],cap[k+1],f-k);};
+ let s=s0,v=Math.min(v0,capAt(s0)),T=0;
+ for(let k=a;s<s1;k++){
+  const e=Math.min(s1,(k+1)*d),dl=Math.max(0,e-s)*D[mod(k,n)]/d;
+  const acc=Math.min((CAR.ice*pf.power+CAR.mguk*taper(v,true))/(m*Math.max(v,2)),CAR.traction*gripAt(v,1,dfT)*pf.grip)-.5*CAR.rho*cda*v*v/m;
+  const v1=Math.min(Math.sqrt(Math.max(1,v*v+2*acc*dl)),capAt(e));
+  T+=2*dl/(v+v1);s=e;v=v1;
+ }
+ return T;
+}
+// The launch: with a manual throttle the pedal itself, with the automatic throttle any launch
+// input (input.launch: throttle key or trigger, a tap on the screen; or BOOST).
+const launching=input=>input.throttle!=null?+input.throttle>=.3:!!(input.launch||input.boost);
 const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:false,auto:true};
 // One fixed step of the race. input: {steer -1..1 (+ right; |steer| >= .06 counts as hands on),
-//  throttle 0..1 (omit for the automatic throttle), brake 0..1 or bool, boost bool}.
+//  throttle 0..1 (omit for the automatic throttle), brake 0..1 or bool, boost bool,
+//  launch bool (the start with the automatic throttle: throttle key or trigger, a tap)}.
+// The start is the driver's: after the lights go out the car stays on the brakes until the launch
+// (the throttle pedal itself when it is manual); a launch while the red lights are on is a jump
+// start, +5 s.
 // State for the HUD/controls (player g; AI cars in g.players carry the same car fields):
 //  car    s x v yaw slip r steering wheel(rad) helm(-1..1) aero flap deploy brake throttle gear rpm ers(0..1)
 //         alat along grip mu under surface off tow dirty hits impact bump stun cool lap done
-//  race   t count count0 lights(0..5, 0 = out) started place laps split[] penalty limits
-//         limit(over the line now) flag{kind:'warning'|'penalty',n,t,add?,gain?} ahead/behind{team,gap s}
+//  race   t count count0 lights(0..5, 0 = out) started launched react(s after lights out) jump
+//         place(road order) laps split[] penalty(s, all) limits limit(over the line now)
+//         flag{kind:'warning'|'penalty'|'jump',n,t,add?,gain?} ahead/behind{team,gap s}
 //  assist lane(held offset from the racing line) hold(0..1 hands off) assistSteer brakeZone(0/1/2)
 //  AI     n pace skill pass side defend squeezed react
 export function step(g,input={},dt=DT){
@@ -610,12 +650,15 @@ export function step(g,input={},dt=DT){
   g.count=Math.max(0,g.count-dt);
   g.lights=g.mode==='race'&&g.count>0?clamp(Math.floor(g.count0-g.count),0,5):0;
   for(const c of cars)if(c.v<1){c.gear=1;c.rpm+=(10500-c.rpm)*Math.min(1,dt*6);}
+  if(g.lights>0&&!g.launched&&!g.jump&&launching(input)){g.jump=true;g.penalty+=JUMP;g.flag={kind:'jump',n:0,t:0,add:JUMP};}
   return;
  }
  g.lights=0;
+ if(!g.launched&&launching(input)){g.launched=true;g.react=g.t;}
  if(g.started)g.t+=dt;
  air(g,cars);
- drive(g,g,playerCmd(g,input,pcmd,dt),dt);
+ const rpm=g.rpm;drive(g,g,playerCmd(g,input,pcmd,dt),dt);
+ if(!g.launched)g.rpm=rpm+(10500-rpm)*Math.min(1,dt*6);   // revs held for the launch
  for(const a of g.players){
   if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;}
   else pilot(g,a,cars,acmd,dt);
@@ -624,7 +667,7 @@ export function step(g,input={},dt=DT){
  contacts(g,cars);
  for(const c of cars)wall(t,c);
  if(!g.started&&g.s>=0){g.started=true;g.t=Math.min(dt,g.s/Math.max(g.sdot||1,1));g.lapAt=0;}
- if(g.started)limits(g,dt);
+ if(g.started)limits(g);
  for(const c of cars)if(g.started||c!==g)laps(g,c,dt);
  // Order and the gaps (seconds) to the cars just ahead and behind.
  let ahead=null,behind=null,da=1e9,db=1e9;g.place=1;
@@ -633,11 +676,29 @@ export function step(g,input={},dt=DT){
   if(d>0&&d<da){da=d;ahead=a;}if(d<=0&&-d<db){db=-d;behind=a;}
  }
  g.ahead=ahead&&{team:ahead.team,gap:da/Math.max(g.v,20)};g.behind=behind&&{team:behind.team,gap:db/Math.max(behind.v,20)};
- if(g.lap>=g.laps){g.done=true;g.t=g.lapAt;g.s=g.laps*t.length;}
+ if(g.lap>=g.laps){
+  if(g.lim)judge(g);            // an incident still open at the flag is judged on the line
+  g.done=true;g.t=g.lapAt;g.s=g.laps*t.length;
+ }
 }
-// Classification: every car ordered by distance covered (finished cars by their time).
+// Ideal-lap time (track.best on the racing line) from the start line to distance s.
+function idealAt(t,s){
+ if(!t.tcum){const n=t.p.length,c=t.tcum=new Float64Array(n+1);for(let i=0;i<n;i++)c[i+1]=c[i]+2*t.lineD[i]/(t.best[i]+t.best[(i+1)%n]);}
+ const n=t.p.length,lap=Math.floor(s/t.length),f=(s-lap*t.length)/t.delta,i=Math.min(n-1,Math.floor(f));
+ return lap*t.tcum[n]+lerp(t.tcum[i],t.tcum[i+1],f-i);
+}
+// Classification. During the race: road order (finished cars by their time). Once the player has
+// taken the flag: every car by its race time plus time penalties, as the stewards do it. A car
+// still on its last lap gets an estimated finish (est): the rest of the race at its own pace so
+// far, relative to the ideal lap. total = classified time (s), penalty = seconds added.
 export function standings(g){
- return [g,...g.players].map(c=>({team:c.team,player:c===g,s:c.s,done:c.done,time:c.done?c.time:null}))
-  .sort((a,b)=>a.done&&b.done?a.time-b.time:b.s-a.s);
+ const t=g.track,end=t.length*g.laps;
+ const rows=[g,...g.players].map(c=>{
+  const penalty=c===g?g.penalty:c.penalty||0,est=g.done&&!c.done;let total=null;
+  if(c.done)total=c.time+penalty;
+  else if(est){const k=g.t/Math.max(1,idealAt(t,c.s)-idealAt(t,c.gridS??0));total=g.t+(idealAt(t,end)-idealAt(t,c.s))*Math.max(1,k)+penalty;}
+  return {team:c.team,player:c===g,s:c.s,done:c.done,time:c.done?c.time:null,penalty,total,est};
+ });
+ return rows.sort(g.done?(a,b)=>a.total-b.total:(a,b)=>a.done&&b.done?a.time-b.time:b.s-a.s);
 }
 export function stamp(time){if(!Number.isFinite(time))return '—';const unit=Math.round(time*1000);return Math.floor(unit/60000)+':'+String(Math.floor(unit/1000)%60).padStart(2,'0')+'.'+String(unit%1000).padStart(3,'0');}

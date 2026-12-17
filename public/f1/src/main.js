@@ -1,4 +1,4 @@
-import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
+import {DT,TRACKS,TEAMS,JUMP,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -360,6 +360,8 @@ function hud(force=false){
  const race=g.mode==='race',L=g.track.length;
  put('course-hud',TRACKS[activeTrack].name.toUpperCase());
  put('place',race?'P'+g.place:'计时赛');
+ // Time penalties still to be served (added to the race time at the flag).
+ put('pen',g.penalty?'+'+g.penalty+'s':'');
  put('lap',race?'LAP '+clamp(1+Math.floor(Math.max(0,g.s)/L),1,g.laps)+'/'+g.laps:g.started?'飞驰圈':'出场圈');
  put('time',stamp(g.t));
  const best=g.split.length?Math.min(...g.split):0;
@@ -390,11 +392,17 @@ function hud(force=false){
  // Track limits: warning flag, then a time penalty when the car gained by it.
  const f=g.flag,show=f&&g.t-f.t<3.2;
  const fl=$('flag');
- if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
+ if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
- const hint=g.t<5&&!g.done?(input.source==='pad'?'左摇杆转向 · LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'';
- put('hint',hint);
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'');
  paintMap($('map'),g.track,g);
+}
+// The start is the driver's: what launches the car, then the reaction time once it has.
+function startHint(g){
+ const manual=input.out.throttle!=null,pad=input.source==='pad'||input.pad&&!coarse.matches;
+ const key=pad?'按 RT':coarse.matches&&!manual?'点击屏幕':manual?'踩油门 ↑ / W':'按 ↑ / W';
+ if(!g.launched)return g.count>0?(g.jump?'抢跑 · 罚时 '+JUMP+' 秒':'灯灭后 '+key+' 起步'+(manual?' · 提前踩油门算抢跑':'')):'起步！'+key;
+ const r=g.react;return '起步反应 '+r.toFixed(2)+' 秒'+(g.jump?' · 抢跑':r<.12?' · 极快':r<=.3?' · 漂亮':r>.5?' · 偏慢':'');
 }
 function togglePause(){
  if(state==='race'){
@@ -416,11 +424,14 @@ function end(){
   const old=loadGhost();
   if(!old||g.t<old.lap){try{localStorage.setItem(ghostKey(),JSON.stringify(packGhost({...run.rec,line:run.line,lap:g.t,team:g.team.id})));ghostSaved=true;}catch{}}
  }
+ // Classification by race time plus penalties (the stewards' order), not by road position.
+ const rows=race?standings(g):[],place=rows.findIndex(r=>r.player)+1;
  $('result-label').textContent=pb?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
- $('result-title').textContent=race?'第 '+g.place+' 名 · 冲线':'飞驰圈完成';
+ $('result-title').textContent=race?'第 '+place+' 名 · 冲线'+(place!==g.place?'（含罚时）':''):'飞驰圈完成';
  $('finish-time').textContent=stamp(total);
- const lines=[];
- if(g.penalty)lines.push('越界罚时 +'+g.penalty.toFixed(0)+' 秒（'+g.limits+' 次越界）');else if(g.limits)lines.push('越界 '+g.limits+' 次，未获利不罚时');
+ const lines=[],limitPen=g.penalty-(g.jump?JUMP:0);
+ if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
+ if(limitPen)lines.push('越界罚时 +'+limitPen.toFixed(0)+' 秒（'+g.limits+' 次越界）');else if(g.limits)lines.push('越界 '+g.limits+' 次，未获利不罚时');
  lines.push((pb?'新个人最好 ':'个人最好 ')+stamp(pb?total:best)+(best&&pb?'（快 '+(best-total).toFixed(3)+' 秒）':''));
  if(!race&&run.ghost&&!ghostSaved)lines.push('幽灵车单圈 '+stamp(run.ghost.lap));
  if(ghostSaved)lines.push('已保存为幽灵车，下次计时赛同场竞速');
@@ -430,18 +441,14 @@ function end(){
  const fast=Math.min(...g.split);
  g.split.forEach((sec,i)=>{const tr=body.insertRow();tr.insertCell().textContent=race?String(i+1):'飞驰圈';tr.insertCell().textContent=stamp(sec);tr.insertCell().textContent=sec===fast&&g.split.length>1?'最快圈':'';if(sec===fast)tr.className='fast';});
  if(!race&&run.sectors.length===2){const s=[run.sectors[0],run.sectors[1]-run.sectors[0],g.t-run.sectors[1]];const tr=body.insertRow();tr.insertCell().textContent='分段';tr.insertCell().textContent=s.map(x=>x.toFixed(2)).join(' / ');tr.insertCell();}
- // Classification (race): finished cars by time, the rest by distance (gap estimated).
+ // Classification (race): time with penalties; * = still on the last lap, finish estimated.
  const cls=$('classification');cls.replaceChildren();cls.hidden=!race;
- if(race){
-  const rows=standings(g),lead=rows[0],L=g.track.length*g.laps;
-  const leadT=lead.done?lead.time:g.t;
-  for(const r of rows){
-   const li=document.createElement('li');if(r.player)li.className='me';
-   const car=r.player?g:g.players.find(a=>a.team===r.team),gap=r.done?r.time-leadT:(L-r.s)/Math.max(car?.v||40,30)+(g.t-leadT);
-   li.append(Object.assign(document.createElement('b'),{textContent:code(r.team)}),Object.assign(document.createElement('span'),{textContent:r.team.name}),
-    Object.assign(document.createElement('time'),{textContent:r===lead?stamp(leadT):'+'+Math.max(0,gap).toFixed(1)+(r.done?'':'*')}));
-   cls.append(li);
-  }
+ for(const r of rows){
+  const li=document.createElement('li');if(r.player)li.className='me';
+  const gap=r===rows[0]?stamp(r.total):'+'+Math.max(0,r.total-rows[0].total).toFixed(1);
+  li.append(Object.assign(document.createElement('b'),{textContent:code(r.team)}),Object.assign(document.createElement('span'),{textContent:r.team.name+(r.penalty?' · 含罚时 '+r.penalty+' 秒':'')}),
+   Object.assign(document.createElement('time'),{textContent:gap+(r.est?'*':'')}));
+  cls.append(li);
  }
  $('again').focus();say($('result-title').textContent+'，'+stamp(total));bestNote();
 }
