@@ -1,4 +1,4 @@
-import {DT,TRACKS,TEAMS,JUMP,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
+import {DT,TRACKS,TEAMS,CAR,JUMP,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -381,9 +381,10 @@ function hud(force=false){
   if(rv!==lastRev){lastRev=rv;[...revs.children].forEach((e,i)=>e.className=rv===16||i<rv?(i<5?'g':i<10?'r':'b'):'');}
   $('energy').style.transform='scaleX('+g.ers.toFixed(3)+')';
   $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
-  const harvest=g.count<=0&&(g.brake>.05||g.throttle<.15)&&g.v>8;
-  const mode=g.deploy?'BOOST':harvest?'回收':g.ers<.08?'电量低':'部署';
-  put('ers-mode','ERS · '+mode);app.dataset.ers=g.deploy?'boost':harvest?'harvest':g.ers<.08?'low':'deploy';
+  const harvest=g.count<=0&&(g.clip||g.brake>.05||g.throttle<.15)&&g.v>8;
+  // (Below the reserve the automatic deployment stops: what is left is for BOOST.)
+  const low=g.ers<CAR.reserve,mode=g.deploy?'BOOST':harvest?'回收':low?'电量低':'部署';
+  put('ers-mode','ERS · '+mode);app.dataset.ers=g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
   $('aero-mode').classList.toggle('on',!!g.aero);
   app.classList.toggle('deploying',!!g.deploy&&!reduced.matches);
   put('track-state',g.limit?'越界':g.off?'草地 · 减速':g.surface==='kerb'?'路肩':'');

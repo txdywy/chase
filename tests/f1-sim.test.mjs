@@ -264,14 +264,41 @@ test('braking envelope: straights stay flat out, so BOOST and the tow add real s
  // Hands off with both assists, BOOST held or not.
  const lap=(t,boost)=>{const g=makeRace(t,TEAMS[0],{mode:'trial',equal:true});let top=0;
   for(let i=0;!g.done&&i<120*150;i++){step(g,{boost});top=Math.max(top,g.v);}assert.ok(g.done&&g.hits===0&&g.penalty===0);return [g.t,top*3.6];};
+ // (A flying lap from a full battery: the automatic deployment alone already runs close to the
+ // regulation taper at the top, BOOST spends the reserve.)
  const [t0,v0]=lap(model[0],false),[t1,v1]=lap(model[0],true);
- assert.ok(t1<t0-.8&&v1>v0+5&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
+ assert.ok(t1<t0-.8&&v1>v0+3&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
  assert.ok(t0<model[0].ideal*1.03);
  // The tow: 25 m behind another car down the straight the player is faster than alone.
  const run=tow=>{const g=makeRace(model[0],TEAMS[0],{equal:true,seed:2});g.count=0;g.launched=true;
   const x=lineAt(model[0],300).x;g.players.forEach((a,k)=>Object.assign(a,{s:tow&&!k?325:1500+k*200,x,lane:0,v:70,react:0}));Object.assign(g,{s:300,x,v:70,yaw:0});
   for(let i=0;i<240;i++)step(g,{steer:0});return [g.v,g.tow];};
  const [vt,tow]=run(true),[va]=run(false);assert.ok(tow>0&&vt>va+.3,`tow ${tow} ${vt} ${va}`);
+});
+
+test('automatic energy management: the battery cycles every lap and balances; BOOST spends it for speed',()=>{
+ const idx=(t,s)=>Math.floor((((s%t.length)+t.length)%t.length)/t.delta)%t.p.length;
+ for(const t of model){
+  // Three laps alone, hands off, no BOOST: drained on the straights (clipping at their ends),
+  // recharged under braking, never parked at full; the same charge at the line every lap.
+  const g=makeRace(t,TEAMS[0],{laps:3,equal:true,grid:1,seed:3});g.players=[];
+  const line=[];let lo=1,hi=0,full=0,clip=0,lap=0;
+  for(let i=0;!g.done&&i<120*400;i++){
+   step(g,{launch:g.count<=0});if(g.lap>lap){lap=g.lap;line.push(g.ers);}
+   if(g.lap===2){lo=Math.min(lo,g.ers);hi=Math.max(hi,g.ers);if(g.ers>.995)full+=DT;if(g.clip)clip+=DT;}
+  }
+  const msg=`${t.meta.id} line ${line.map(e=>e.toFixed(2))} lap 3 ${lo.toFixed(2)}-${hi.toFixed(2)} clip ${clip.toFixed(1)} s`;
+  assert.ok(g.done&&Math.abs(line[2]-line[1])<.03&&hi-lo>.2&&lo>.25&&hi<.9&&full===0&&clip>2,msg);
+  // BOOST down the longest straight-mode stretch, from the same state: much higher top speed and
+  // there sooner, for a good share of the battery.
+  let best=0,bs=0,cur=0;const n=t.p.length;for(let i=0;i<2*n;i++){if(t.open[i%n]){cur++;if(cur>best){best=cur;bs=i-cur+1;}}else cur=0;}
+  const s0=(bs%n)*t.delta-60+t.length,s1=s0+60+best*t.delta+40;
+  const run=boost=>{const c=makeRace(t,TEAMS[0],{laps:5,equal:true});c.players=[];const l=lineAt(t,s0);
+   Object.assign(c,{s:s0,lap:1,x:l.x,yaw:Math.atan(l.dx),v:t.best[l.i],ers:.6,count:0,launched:true});let top=0,T=0;
+   while(c.s<s1){step(c,{boost:boost&&t.open[idx(t,c.s)]===1});T+=DT;top=Math.max(top,c.v);}return {T,top:top*3.6,used:.6-c.ers};};
+  const a=run(false),b=run(true);
+  assert.ok(a.T-b.T>.3&&b.top>a.top+12&&b.used>a.used+.15,`${t.meta.id} ${JSON.stringify([a,b])}`);
+ }
 });
 
 test('the physics frame matches the real circuits: through the tightest corner the car moves the way it points',()=>{

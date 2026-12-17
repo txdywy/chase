@@ -31,12 +31,14 @@ export const TEAMS=[
  ['Alpine','A526','Mercedes','#467ddd','#f992ba',.015,.01,0,'适合流畅走线',.98],
 ].map(([name,model,pu,color,accent,power,grip,regen,style,skill],i)=>({name,model,pu,color,accent,power,grip,regen,style,skill,id:i}));
 // 2026 car. Grip a = mu*(g*c0 + c1*df*v^2): about 2.4 g at 30 m/s and 6 g at 85 m/s on
-// asphalt with Silverstone's wings (5.4 g with Monza's low-drag trim). With the automatic
-// ERS share alone the ideal laps come out 1.5-3.5% slower than the real 2026 poles; BOOST
-// on the straights closes most of that gap (the profile is energy-sustainable without it).
+// asphalt with Silverstone's wings (5.4 g with Monza's low-drag trim). The automatic energy
+// management runs the MGU-K at `base` of its 350 kW while the battery has charge; what a lap
+// harvests pays for about `mean` on average, which the ideal profile uses (energy-sustainable):
+// its laps come out 0-2% slower than the real 2026 poles. BOOST spends the reserve on top.
 export const CAR={
  mass:780,length:5.4,width:1.9,wheelbase:3.4,lock:.35, // kg (768 kg minimum + fuel), m, rad
- ice:400e3,mguk:350e3,store:4e6,base:.2,               // W, W, J (usable energy window), automatic share of the MGU-K
+ ice:400e3,mguk:350e3,store:4e6,                      // W, W, J (usable energy window)
+ base:.75,mean:.35,clip:150e3,reserve:.3,              // automatic MGU-K share, its lap average, W harvested when clipping, charge kept for BOOST
  c0:1.9,c1:.0056,dfLow:.55,                             // grip; downforce left in straight mode
  cda:1.08,cdaLow:.75,rho:1.2,roll:.012,traction:.7,     // drag areas (corner / straight mode)
 };
@@ -64,8 +66,15 @@ const GEAR=[1,100,120.2,144.4,173.5,208.5,250.5,301,362].map(k=>k/3.6);
 // 2026 MGU-K deployment taper: full power to 290 km/h, none at 355 km/h; the manual override
 // (BOOST) keeps full power to 337 km/h.
 const taper=(v,over)=>{const a=over?V337:V290;return v<=a?1:Math.max(0,(V355-v)/(V355-a));};
-// Automatic deployment shrinks as the battery empties, so a lap balances itself.
-const baseShare=e=>clamp((e-.1)/.2,0,1)*CAR.base;
+// Automatic energy management (no BOOST): most of the MGU-K while the battery has charge, less
+// as it empties (full share above E_FULL, none below E_LOW: that reserve is BOOST's), so every
+// lap balances itself. In the taper above 290 km/h, at the end of a long straight, a battery
+// below E_CLIP is recharged from the V6 at full throttle instead ("super clipping", up to
+// CAR.clip): the top speed suffers, the next corner exit gains. The two are netted: the MGU-K
+// never deploys and harvests at once.
+const E_LOW=CAR.reserve,E_FULL=.7,E_CLIP=.85;
+const autoShare=e=>clamp((e-E_LOW)/(E_FULL-E_LOW),0,1)*CAR.base;
+const autoMGUK=(v,e)=>CAR.mguk*taper(v,false)*autoShare(e)-CAR.clip*(1-taper(v,false))*clamp((E_CLIP-e)/.3,0,1);
 const trim=t=>(t.meta||(t.meta=TRACKS.find(m=>Math.abs(t.length/m.official-1)<.004)||{})).aero||[1,1];
 
 export function readCSV(text){
@@ -136,7 +145,7 @@ function profile(t){
  for(let i=0;i<n;i++){const den=Math.abs(K[i])-CAR.c1*dfOf(i);vmax[i]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0/den)):VTOP;}
  const acc=(v,i)=>{
   const df=dfOf(i),a=gripAt(v,1,df),lat=v*v*K[i],tr=CAR.traction*Math.sqrt(Math.max(0,a*a-lat*lat));
-  const P=CAR.ice+CAR.mguk*taper(v,false)*CAR.base,cda=(open[i]?CAR.cdaLow:CAR.cda)*dragT;
+  const P=CAR.ice+CAR.mguk*taper(v,false)*CAR.mean,cda=(open[i]?CAR.cdaLow:CAR.cda)*dragT;
   return Math.min(P/(m*Math.max(v,2)),tr)-.5*CAR.rho*cda*v*v/m-rollAt(v,df);
  };
  const dec=(v,i)=>{const a=gripAt(v,1,dfT),lat=v*v*Math.max(Math.abs(K[i]),Math.abs(at(K,i+1)));return Math.sqrt(Math.max(0,a*a-lat*lat))+.5*CAR.rho*CAR.cda*dragT*v*v/m+rollAt(v,dfT);};
@@ -192,7 +201,7 @@ function surfaceAt(t,i,x){
  return 3;
 }
 function car(team,s,x,equal){
- return {team,s,x,v:0,yaw:0,r:0,slip:0,steering:0,wheel:0,aero:false,flap:0,deploy:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
+ return {team,s,x,v:0,yaw:0,r:0,slip:0,steering:0,wheel:0,aero:false,flap:0,deploy:false,clip:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
   ers:.9,alat:0,along:0,surface:'asphalt',mu:1,grip:0,under:0,off:false,tow:0,dirty:0,hits:0,cool:0,stun:0,impact:0,bump:0,lap:0,done:false,time:0,
   perf:equal?{power:1,grip:1,regen:1}:{power:1+team.power,grip:1+team.grip,regen:1+team.regen*4}};
 }
@@ -269,17 +278,21 @@ function drive(g,c,cmd,dt){
  if(Math.abs(aLat)>latAv){under=(Math.abs(aDem)-latAv)/Math.max(A,1);aLat=Math.sign(aDem)*latAv*(1-.12*Math.min(1,under*3));}
  if(cmd.auto){if(brk>.02)thr=0;else if(under>0)thr*=Math.max(0,1-under*8);} // automatic throttle holds the car at the limit
  // Power unit: 400 kW V6 plus up to 350 kW MGU-K, tapering with speed.
+ // The MGU-K never pushes harder than the tyres can put down (traction control); BOOST is the
+ // driver's override: full power to 337 km/h, from the battery.
  const boost=!!cmd.boost&&c.ers>.001&&thr>.5&&brk<.02;
- let pe=thr>.02&&c.ers>0?(boost?CAR.mguk*taper(v,true):CAR.mguk*taper(v,false)*baseShare(c.ers)*thr):0;
- c.deploy=boost&&pe>0;
- const tr=CAR.traction*Math.sqrt(Math.max(0,A*A-aLat*aLat));
- let aD=(thr*CAR.ice*pf.power+pe)/(m*Math.max(v,2)),spin=0;
+ const tr=CAR.traction*Math.sqrt(Math.max(0,A*A-aLat*aLat)),pIce=thr*CAR.ice*pf.power;
+ let pe=boost?CAR.mguk*taper(v,true):thr>.02?autoMGUK(v,c.ers)*thr:0,clip=0;
+ if(pe<0){clip=thr>.9?-pe*pf.regen:0;pe=0;}
+ if(c.ers<=0)pe=0;else pe=Math.min(pe,Math.max(0,tr*m*Math.max(v,2)-pIce));
+ c.deploy=boost&&pe>0;c.clip=clip>0;
+ let aD=(pIce+pe-clip)/(m*Math.max(v,2)),spin=0;
  if(aD>tr){spin=(aD-tr)/Math.max(tr,1);aD=tr;}
  const cda=CAR.cda*dragT*(1-(1-CAR.cdaLow/CAR.cda)*c.flap)*(1-.3*c.tow);
  let aX=aD-aB-.5*CAR.rho*cda*v*v/m-rollAt(v,df)-((D0[sl]+D1[sl]*v)*wl+(D0[sr]+D1[sr]*v)*wr)*.5-under*A*.25;
  // Energy: harvest under braking, when lifting, and from the V6's spare output at part
  // throttle (load shifting); spend on deployment.
- let ph=0;
+ let ph=clip;
  if(brk>.02)ph=Math.min(CAR.mguk,.5*m*aB*v)*pf.regen;
  else if(thr<.15&&v>8){ph=Math.min(120e3,m*v*2)*pf.regen;aX-=ph/(m*v);}
  else if(thr<.9&&v>8)ph=Math.min(150e3,CAR.ice*(1-thr)*.6)*pf.regen;
@@ -664,7 +677,8 @@ const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:f
 // (the throttle pedal itself when it is manual); a launch while the red lights are on is a jump
 // start, +5 s.
 // State for the HUD/controls (player g; AI cars in g.players carry the same car fields):
-//  car    s x v yaw slip r steering wheel(rad) helm(-1..1) aero flap deploy brake throttle gear rpm ers(0..1)
+//  car    s x v yaw slip r steering wheel(rad) helm(-1..1) aero flap deploy(BOOST) clip(harvesting at full
+//         throttle) brake throttle gear rpm ers(0..1)
 //         alat along grip mu under surface off tow dirty hits impact bump stun cool lap done
 //  race   t count count0 lights(0..5, 0 = out) started launched react(s after lights out) jump
 //         place(road order) laps split[] penalty(s, all) limits limit(over the line now)
