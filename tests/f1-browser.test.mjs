@@ -95,7 +95,17 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await dialog.getByRole('button',{name:'返回车库'}).tap();
   await dialog.waitFor({state:'hidden'});
   await startButton(m).tap();
+  // The launch is the driver's: a hint under the red lights, the car waits after lights out until
+  // a tap on the picture.
+  await m.waitForFunction(()=>document.querySelector('#lights .on'),null,{timeout:24000});
+  assert.equal(await m.locator('#hint').innerText(),'灯灭后 点击屏幕 起步');
+  await m.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:30000});
+  await m.waitForTimeout(400);
+  assert.equal(await m.locator('#speed').innerText(),'0');assert.equal(await m.locator('#hint').innerText(),'起步！点击屏幕');
+  await m.touchscreen.tap(160,260);
+  await m.waitForFunction(()=>/^起步反应 \d\.\d\d 秒/.test(document.querySelector('#hint').textContent),null,{timeout:8000});
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
+  assert.equal(await m.locator('#pen').innerText(),'','no penalty for a launch after the lights');
   const map=await m.locator('#map').boundingBox();assert.ok(map.width>0);
   const a=await m.locator('.wordmark').boundingBox(),b=await m.locator('.cluster').boundingBox();assert.ok(a.x+a.width<=b.x+1);
   assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

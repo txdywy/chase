@@ -46,6 +46,11 @@ async function sample(page,ms){
  return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
   return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:f[0]?.calls,quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
 }
+// Race start: wait for the lights to go out, then launch (a key press or a tap on the picture).
+async function launch(page,touch){
+ await page.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:400000});
+ if(touch)await page.touchscreen.tap(195,360);else await page.keyboard.press('ArrowUp');
+}
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN;};
 const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*p))]:NaN;};
 
@@ -83,6 +88,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await d.getByRole('button',{name:'发车',exact:true}).click();
   await d.waitForTimeout(500);
   await shot(d,'f1-desktop-grid');
+  await launch(d,false);
   await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
   console.log('F1 desktop race (q=high):',JSON.stringify(await sample(d,4000)));
   await shot(d,'f1-desktop-chase');
@@ -100,6 +106,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await m.waitForTimeout(400);
   await shot(m,'f1-phone-garage');
   await m.getByRole('button',{name:'发车',exact:true}).tap();
+  await launch(m,true);
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
   await m.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
   await m.waitForFunction(()=>window.__f1perf.frames.length>=60,null,{timeout:200000});
@@ -115,6 +122,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   const mm=await ctx.newPage();mm.on('pageerror',e=>errors.push(String(e)));
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
+  await launch(mm,true);await mm.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
   console.log('F1 phone race (q=mid):',JSON.stringify(await sample(mm,8000)));
   await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));

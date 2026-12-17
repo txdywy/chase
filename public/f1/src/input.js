@@ -1,5 +1,5 @@
 // FORMULA 26 race input: touch drag, pedal buttons, keyboard, gamepad and tilt, shaped into the
-// simulation's command {steer, brake, boost, throttle?}. steer is lateral demand as a share of the
+// simulation's command {steer, brake, boost, throttle?, launch}. steer is lateral demand as a share of the
 // available grip (+ right), so every source is shaped by speed: the same thumb travel asks for
 // less at 300 km/h, keys ramp in more slowly, and the response stays fine around the centre.
 import {clamp} from './sim.js?v=1';
@@ -18,10 +18,13 @@ const GAME=new Set(Object.values(KEYS).flat());
 // opts: canvas (drag surface), app (size reference), buttons {brake, boost, left, right},
 // action(name) for one-shot commands: 'pause' 'camera' 'confirm' 'back' 'line' 'mute'.
 export function makeInput({canvas,app,buttons,action=()=>{}}){
- const keys=new Set(),held=new Map(),out={steer:0,brake:0,boost:false,throttle:undefined};
+ const keys=new Set(),held=new Map(),out={steer:0,brake:0,boost:false,throttle:undefined,launch:false};
  const pref={manual:false,steer:'drag',assist:true};
  let active=false,drag=null,dragV=0,keyV=0,btnV=0,tiltV=0,padV=0,brakeT=0,keyBrakeT=0,thrV=0;
  let tilt=null,tiltRaw=null,tiltZero=null,pad=null,padPrev=[],padSeen=false,source='none',timer=0;
+ // A launch press (race start) is latched until the next frame, so a quick tap between two slow
+ // frames still counts.
+ let tapped=false;
  const coarse=matchMedia('(pointer: coarse)');
 
  // ---- touch / mouse drag anywhere on the picture (relative to where the finger went down) ----
@@ -29,7 +32,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   // The first finger may already be holding a pedal: the canvas keeps its own owner, never
   // the browser's globally primary pointer, and a third finger is ignored.
   if(!active||drag||e.button!==0)return;
-  drag={id:e.pointerId,x0:e.clientX,x:e.clientX};source=e.pointerType==='mouse'?'mouse':'touch';
+  drag={id:e.pointerId,x0:e.clientX,x:e.clientX};source=e.pointerType==='mouse'?'mouse':'touch';tapped=true;
   try{canvas.setPointerCapture(e.pointerId);}catch{}
  });
  canvas.addEventListener('pointermove',e=>{
@@ -47,7 +50,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   b.addEventListener('pointerdown',e=>{
    if(!active||e.button!==0)return;
    e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch{}
-   held.set(e.pointerId,{name,at:performance.now()});if(e.pointerType==='touch')source='touch';mark();
+   held.set(e.pointerId,{name,at:performance.now()});if(e.pointerType==='touch')source='touch';if(name==='boost')tapped=true;mark();
   });
   for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,e=>{if(held.delete(e.pointerId))mark();});
  }
@@ -66,7 +69,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   if(!e.repeat&&e.code==='KeyL')return action('line',e);
   if(!e.repeat&&e.code==='KeyM')return action('mute',e);
   if(!GAME.has(e.code)||(e.code==='Space'&&['BUTTON','A','SELECT','INPUT'].includes(e.target.tagName)))return;
-  e.preventDefault();keys.add(e.code);source='keys';
+  e.preventDefault();keys.add(e.code);source='keys';if(!e.repeat&&(KEYS.throttle.includes(e.code)||KEYS.boost.includes(e.code)))tapped=true;
  });
  addEventListener('keyup',e=>{keys.delete(e.code);});
  const key=n=>KEYS[n].some(k=>keys.has(k));
@@ -107,7 +110,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
 
  // ---- one frame: every source shaped and combined (dt in seconds, g = the player's car) ----
  function frame(g,dt){
-  if(!active){out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;return out;}
+  if(!active){out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;out.launch=false;return out;}
   readPad();
   const v=g?.v||0,sf=clamp((v-25)/60,0,1),hi=clamp((v-40)/50,0,1),assist=pref.assist;
   // Full lock asks for the whole friction circle. With the steering assist (which already
@@ -160,12 +163,15 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
    thrV=toward(thrV,key('throttle')?1:0,dt*(key('throttle')?6:9));
    out.throttle=Math.max(thrV,padThr>.04?padThr:0);
   }else out.throttle=undefined;
+  // Launch with the automatic throttle: the throttle key or trigger, BOOST, a finger or click on
+  // the picture (held, or tapped since the last frame).
+  out.launch=tapped||!!drag||key('throttle')||padThr>.3||out.boost;tapped=false;
   mark();
   return out;
  }
  function reset(){
-  drag=null;held.clear();keys.clear();dragV=keyV=btnV=tiltV=padV=thrV=0;brakeT=keyBrakeT=0;
-  out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;mark();
+  drag=null;held.clear();keys.clear();dragV=keyV=btnV=tiltV=padV=thrV=0;brakeT=keyBrakeT=0;tapped=false;
+  out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;out.launch=false;mark();
  }
  return {
   frame,reset,enableTilt,disableTilt,tiltSupported,

@@ -31,6 +31,8 @@ const manual=g=>{const t=g.track;lineAt(t,g.s,ln);lineAt(t,g.s+g.v*.1,ff);
  const lc=Math.max(10,g.v*.5),kap=ff.k-(g.x-ln.x)/(lc*lc*1.3)-2*(Math.tan(g.yaw)-ln.dx)/lc;
  const vt=t.best[lineAt(t,g.s+Math.max(8,g.v*.6),{}).i]*.95;
  return {steer:clamp(g.v>1?kap*g.v*g.v/(1.05*Math.max(g.grip,5)):0,-1,1),brake:g.v>vt+1?clamp((g.v-vt)/6,0,1):0};};
+// The driver's launch: hands off, a press r seconds after the lights go out (a typical reaction).
+const go=(g,r=.2,extra={})=>({...extra,launch:g.count<=0&&g.t>=r});
 const overlap=(t,a,b)=>{const ds=((b.s-a.s)%t.length+t.length*1.5)%t.length-t.length/2;return Math.abs(ds)<CAR.length*.85&&Math.abs(b.x-a.x)<CAR.width*.85;};
 
 test('all sampled centerlines close and lengths agree with FIA/F1 published distance within 0.12%',()=>{
@@ -115,47 +117,91 @@ test('barriers slow and deflect the car, count hits, and stun only on hard hits'
  assert.equal(hard.hits,1);assert.ok(hard.stun>0);assert.ok(hard.v<v3*.75);
 });
 
-test('track limits: a warning per incident, a penalty only for a real gain',()=>{
+test('track limits: a warning per incident, a penalty only for a net gain',()=>{
  const t=model[0];
  // Two wheels over: nothing.
  const a=solo(t,400,0,50);const h=pose(t,400);a.x=h.r+.5;step(a,{});assert.equal(a.limits,0);
- // Four wheels over briefly at modest speed: a warning, no penalty.
+ // Four wheels over briefly at modest speed, coasting: a warning, no penalty. The verdict comes
+ // 100 m after the car is back on the track.
  const b=solo(t,400,0,30,{assist:false});b.x=pose(t,400).r+1.2;
- for(let i=0;i<20;i++)step(b,{throttle:0});b.x=0;step(b,{});
- assert.equal(b.limits,1);assert.equal(b.penalty,0);assert.equal(b.flag.kind,'warning');
- // Cutting a corner (shorter way round, faster than the track allows): +3 s.
- const s=t.p.findIndex(q=>q.k>.02)*t.delta,c=solo(t,s-20,0,0,{assist:false});
- c.v=t.best[Math.round(s/t.delta)]*1.25;
- for(let i=0;i<90;i++){c.x=pose(t,c.s).r+2.5;c.v=t.best[Math.round(c.s/t.delta)%t.p.length]*1.3;step(c,{throttle:1});}
- c.x=0;c.yaw=0;step(c,{});
- assert.equal(c.limits,1);assert.equal(c.penalty,3);assert.equal(c.flag.kind,'penalty');assert.ok(c.flag.gain>.1);
+ for(let i=0;i<20;i++)step(b,{throttle:0});b.x=0;
+ const back=b.s;while(b.lim)step(b,{});
+ assert.equal(b.limits,1);assert.equal(b.penalty,0);assert.equal(b.flag.kind,'warning');assert.ok(b.s>=back+100&&b.s<back+102);
+ // Cutting the inside of the slowest corner of each circuit, faster than it can be taken: +3 s.
+ for(const t of model){
+  let im=0;for(let i=0;i<t.vmax.length;i++)if(t.vmax[i]<t.vmax[im])im=i;
+  const sA=im*t.delta,side=Math.sign(t.layout.lineK[im]),c=solo(t,sA-40,0,0);
+  while(c.s<sA+40){const q=pose(t,c.s),i=Math.floor(c.s/t.delta)%t.p.length;c.x=side>0?q.r+1.4:-q.l-1.4;c.yaw=0;c.r=0;c.v=t.limit[i]*1.25;step(c,{});}
+  const l=lineAt(t,c.s);c.x=l.x;c.yaw=Math.atan(l.dx);
+  while(c.lim)step(c,{});
+  assert.equal(c.limits,1);assert.equal(c.penalty,3,t.meta.id);assert.equal(c.flag.kind,'penalty');assert.ok(c.flag.gain>.1);
+ }
+ // Braking 30-90 m too late into the first heavy stop (assists: steering only): off the track and
+ // into the barrier, slower than braking on time. Warnings, never a penalty.
+ for(const [ti,D] of [[0,30],[0,60],[0,90],[3,60]]){
+  const t=model[ti],V=s=>{const f=(s%t.length+t.length)%t.length/t.delta,i=Math.floor(f)%t.p.length;return (t.limit[i]+(t.limit[(i+1)%t.p.length]-t.limit[i])*(f-Math.floor(f)))*.975;};
+  let z=0;while(t.brakeZone[Math.floor(z/t.delta)]!==2)z+=4;
+  const g=makeRace(t,TEAMS[0],{mode:'trial',assist:false});
+  for(let i=0;!g.done&&g.s<z+500;i++){const s=g.s,v=s>z-400&&s<z+250?V(s-D):Math.min(V(s+Math.max(4,g.v*.15)),V(s+Math.max(4,g.v*.375)));step(g,{brake:g.v>v+.3?1:0});}
+  assert.ok(g.limits>=1&&g.hits>=1,`${t.meta.id} ${D} m late: ${g.limits} incidents ${g.hits} hits`);assert.equal(g.penalty,0,`${t.meta.id} ${D} m late`);
+ }
 });
 
-test('countdown: five red lights a second apart, random seeded hold, nothing moves until lights out',()=>{
+test('start: five red lights a second apart, a random 0.2-3 s hold, the driver launches; a jump start costs 5 s',()=>{
  const g=makeRace(model[0],TEAMS[0],{seed:7});
  assert.equal(g.laps,2);assert.equal(g.place,8);assert.equal(g.players.length,7);
- assert.ok(g.count0>=5.2&&g.count0<=6.5);
+ assert.ok(g.count0>=5.2&&g.count0<=8);assert.equal(g.launched,false);
  const s0=[g,...g.players].map(c=>c.s),seen=[];
- while(g.count>0){step(g,{steer:1,boost:true,throttle:1});seen.push(g.lights);}
+ while(g.count>0){step(g,{steer:1});seen.push(g.lights);}
  assert.deepEqual(seen.filter((v,i)=>!i||v!==seen[i-1]),[0,1,2,3,4,5,0]);
  for(let k=1;k<=5;k++)assert.ok(Math.abs(seen.indexOf(k)*DT-k)<=DT*1.5);
- assert.deepEqual([g,...g.players].map(c=>c.s),s0);assert.equal(g.t,0);
+ assert.deepEqual([g,...g.players].map(c=>c.s),s0);assert.equal(g.t,0);assert.equal(g.jump,false);
  // Grid boxes: pole closest to the line, two by two.
  assert.deepEqual(g.players.map(a=>a.s).sort((a,b)=>b-a).slice(0,2),[GRID(0).s,GRID(1).s]);
+ // Lights out: the AI go after their reaction time, the player's car stays on the brakes (revs up)
+ // until the launch, and the reaction is timed.
+ for(let i=0;i<120;i++)step(g,{});
+ assert.equal(g.s,s0[0]);assert.equal(g.v,0);assert.equal(g.launched,false);assert.ok(g.rpm>9000);
+ assert.ok(g.players.every((a,i)=>a.s>s0[i+1]+1));
+ step(g,{launch:true});assert.equal(g.launched,true);assert.ok(Math.abs(g.react-1)<DT*1.5);
  for(let i=0;i<240;i++)step(g,{});
- assert.ok(g.s>s0[0]+5&&g.players.every((a,i)=>a.s>s0[i+1]+3)&&g.t>1.9);
- const holds=new Set([1,2,3,4,5,6].map(seed=>makeRace(model[0],TEAMS[0],{seed}).count0));assert.equal(holds.size,6);
+ assert.ok(g.s>s0[0]+5&&g.t>2.9&&g.penalty===0);
+ // A launch while the red lights are on (the manual throttle, the launch press or BOOST) is a jump
+ // start: flagged, +5 s, once. Holding it through the lights gives nothing for free.
+ for(const inp of [{throttle:1},{launch:true},{boost:true}]){
+  const j=makeRace(model[0],TEAMS[0],{seed:7});const s1=j.s;
+  while(j.count>0)step(j,j.lights>=4?inp:{});
+  assert.equal(j.jump,true);assert.equal(j.penalty,5);assert.equal(j.flag.kind,'jump');assert.equal(j.s,s1);
+  step(j,inp);assert.equal(j.launched,true);assert.equal(j.penalty,5);
+ }
+ // A press before the first light that is let go, or a light touch of the pedal: no jump start.
+ const p=makeRace(model[0],TEAMS[0],{seed:7});while(p.count>0)step(p,p.count0-p.count<.5?{launch:true}:{throttle:.1});
+ assert.equal(p.jump,false);assert.equal(p.penalty,0);
+ step(p,{throttle:.1});assert.equal(p.launched,false);step(p,{throttle:.6});assert.equal(p.launched,true);
+ // The hold after the fifth light: random per seed, the same for the same seed, 0.2-3 s.
+ const holds=[...Array(200)].map((_,k)=>makeRace(model[0],TEAMS[0],{seed:k+1}).count0-5);
+ assert.ok(new Set(holds).size>190&&Math.min(...holds)>=.2&&Math.max(...holds)<=3&&Math.min(...holds)<.4&&Math.max(...holds)>2.8);
  assert.equal(makeRace(model[0],TEAMS[0],{seed:7}).count0,makeRace(model[0],TEAMS[0],{seed:7}).count0);
  assert.equal(makeRace(model[0],TEAMS[0],{grid:1}).place,1);
  assert.equal(makeRace(model[0],TEAMS[0],{laps:5}).laps,5);assert.equal(makeRace(model[0],TEAMS[0],{laps:3}).laps,3);
- // Time trial: one flying lap, the clock starts at the line, no lights.
- const tt=makeRace(model[0],TEAMS[0],{mode:'trial'});assert.equal(tt.laps,1);assert.ok(tt.s<0&&tt.v>40);
+ // Time trial: one flying lap, the clock starts at the line, no lights, nothing to launch.
+ const tt=makeRace(model[0],TEAMS[0],{mode:'trial'});assert.equal(tt.laps,1);assert.ok(tt.s<0&&tt.v>40&&tt.launched);
  for(;;){step(tt,{});if(tt.s>=0)break;assert.equal(tt.lights,0);assert.equal(tt.t,0);}
  assert.ok(tt.t>0&&tt.t<=DT);
 });
 
+test('start: a car still standing in its box is driven round, nobody inside another car',()=>{
+ for(const [ti,grid] of [[0,1],[2,3],[3,5]]){
+  const t=model[ti],g=makeRace(t,TEAMS[0],{laps:1,seed:9+ti,grid}),cars=[g,...g.players];let inside=0;
+  for(let i=0;g.t<12;i++){step(g,go(g,3));for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(overlap(t,cars[a],cars[b]))inside++;}
+  const behind=g.players.filter(a=>a.gridS<GRID(grid-1).s);
+  assert.equal(inside,0);assert.ok(behind.filter(a=>a.s>g.s).length>=behind.length/2,`${t.meta.id} grid ${grid}`);
+  assert.ok(Math.abs(g.react-3)<DT*1.5);
+ }
+});
+
 test('laps are counted once and finish exactly on the line',()=>{
- const g=makeRace(model[0],TEAMS[0],{seed:3});g.count=0;g.lap=1;g.s=g.track.length*2-.1;g.v=30;step(g,{});
+ const g=makeRace(model[0],TEAMS[0],{seed:3});g.count=0;g.launched=true;g.lap=1;g.s=g.track.length*2-.1;g.v=30;step(g,{});
  assert.equal(g.done,true);assert.equal(g.split.length,1);assert.equal(g.s,g.track.length*2);
  const t=g.t;step(g,{});assert.equal(g.t,t);
  assert.equal(stamp(61.123),'1:01.123');assert.equal(stamp(NaN),'—');
@@ -198,7 +244,7 @@ test('AI races every circuit in one deterministic race, never inside another car
  for(const [i,t] of model.entries()){
   const g=makeRace(t,TEAMS[i],{laps:1,seed:11+i,difficulty:['easy','medium','hard','expert'][i]}),cars=[g,...g.players];
   let n=0,inside=0;
-  for(;!g.done&&n<120*200;n++){step(g,{});for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(overlap(t,cars[a],cars[b]))inside++;}
+  for(;!g.done&&n<120*200;n++){step(g,go(g));for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(overlap(t,cars[a],cars[b]))inside++;}
   assert.equal(g.done,true);assert.equal(inside,0);
   // Everybody gets round in a sensible time and the order is consistent.
   const st=standings(g);assert.equal(st.length,8);
@@ -206,7 +252,7 @@ test('AI races every circuit in one deterministic race, never inside another car
   assert.ok(g.t<t.ideal*1.25&&g.t>t.ideal*.98);assert.ok(g.place>=1&&g.place<=8);
  }
  // Same seed, same race.
- const run=()=>{const g=makeRace(model[2],TEAMS[2],{seed:5});for(let i=0;i<120*25;i++)step(g,{steer:Math.sin(i/90)*.3});return JSON.stringify([g.s,g.x,g.players.map(a=>[a.s,a.x,a.v])]);};
+ const run=()=>{const g=makeRace(model[2],TEAMS[2],{seed:5});for(let i=0;i<120*25;i++)step(g,go(g,.25,{steer:Math.sin(i/90)*.3}));return JSON.stringify([g.s,g.x,g.players.map(a=>[a.s,a.x,a.v])]);};
  assert.equal(run(),run());
 });
 
@@ -222,7 +268,7 @@ test('braking envelope: straights stay flat out, so BOOST and the tow add real s
  assert.ok(t1<t0-.8&&v1>v0+5&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
  assert.ok(t0<model[0].ideal*1.03);
  // The tow: 25 m behind another car down the straight the player is faster than alone.
- const run=tow=>{const g=makeRace(model[0],TEAMS[0],{equal:true,seed:2});g.count=0;
+ const run=tow=>{const g=makeRace(model[0],TEAMS[0],{equal:true,seed:2});g.count=0;g.launched=true;
   const x=lineAt(model[0],300).x;g.players.forEach((a,k)=>Object.assign(a,{s:tow&&!k?325:1500+k*200,x,lane:0,v:70,react:0}));Object.assign(g,{s:300,x,v:70,yaw:0});
   for(let i=0;i<240;i++)step(g,{steer:0});return [g.v,g.tow];};
  const [vt,tow]=run(true),[va]=run(false);assert.ok(tow>0&&vt>va+.3,`tow ${tow} ${vt} ${va}`);
@@ -289,7 +335,7 @@ test('AI over two laps, other seeds and grids: nobody inside another car, nobody
   const t=model[ti],g=makeRace(t,TEAMS[(ti+5)%11],{seed,difficulty,grid}),cars=[g,...g.players];
   let inside=0,swaps=0,order='',stuck=cars.map(()=>0),worst=0;
   for(let n=0;!g.done&&n<120*260;n++){
-   step(g,{});
+   step(g,go(g));
    for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)if(overlap(t,cars[a],cars[b]))inside++;
    cars.forEach((c,k)=>{stuck[k]=g.t>8&&c.v<10?stuck[k]+DT:0;worst=Math.max(worst,stuck[k]);});
    if(n%60===0){const o=cars.slice().sort((a,b)=>b.s-a.s).map(c=>c.n).join();if(order&&o!==order)swaps++;order=o;}
@@ -298,6 +344,27 @@ test('AI over two laps, other seeds and grids: nobody inside another car, nobody
   assert.ok(swaps>=2,`${t.meta.id} swaps ${swaps}`);
   for(const a of g.players)assert.ok(a.s>t.length*1.75);
  }
+});
+
+test('classification: time penalties are added to race time and the order is re-sorted',()=>{
+ for(const [ti,seed] of [[3,7],[1,7]]){
+  const t=model[ti],g=makeRace(t,TEAMS[0],{laps:2,difficulty:'expert',grid:1,seed});
+  for(let i=0;!g.done&&i<120*900;i++)step(g,go(g));
+  const road=standings(g),place=road.findIndex(r=>r.player)+1;
+  // Without a penalty the classification is the road order at the flag.
+  assert.equal(place,g.place);
+  for(const r of road){assert.ok(Number.isFinite(r.total));if(!r.done)assert.ok(r.est&&r.total>g.t);}
+  g.penalty+=3;
+  const rows=standings(g),me=rows.find(r=>r.player);
+  assert.equal(me.total,g.t+3);assert.equal(me.penalty,3);
+  for(let k=1;k<rows.length;k++)assert.ok(rows[k-1].total<=rows[k].total);
+  // Every car within 3 s behind on the road is now classified ahead.
+  const close=road.filter((r,k)=>k>=place&&r.total<g.t+3).length;
+  assert.ok(close>0,`${t.meta.id} seed ${seed}: nobody within 3 s`);assert.equal(rows.indexOf(me)+1,place+close);
+ }
+ // During the race: road order.
+ const g=makeRace(model[0],TEAMS[0],{seed:2});for(let i=0;i<120*20;i++)step(g,go(g));
+ assert.deepEqual(standings(g).map(r=>r.s),[g,...g.players].map(c=>c.s).sort((a,b)=>b-a));
 });
 
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
