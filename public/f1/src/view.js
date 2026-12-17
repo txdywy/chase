@@ -302,6 +302,8 @@ export function makeView(canvas,root){
   const q=pose(track,g.s,g.x,qa),yaw=g.yaw+(g.slip||0),c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
+  // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
+  if(preview||studio)me.wheel[3]=0;
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);

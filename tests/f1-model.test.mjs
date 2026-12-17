@@ -52,6 +52,25 @@ test('car mesh: valid, F1 proportions, every material present, low detail is lig
  }
  assert.ok(rw>.4&&rw<.475&&fw>.8&&fw<.935,'flaps span inside the endplates');
 });
+test('car wheels: 2026 tyre sizes inside the 1.9 m width, spoke and blur layers, brake discs',()=>{
+ for(const q of [1,0,-1]){
+  const {v}=buildCar(q),wheel={};let half=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   half=Math.max(half,Math.abs(v[k]));
+   const w=v[k+16],id=Math.floor(w+.02);if(id!==FLAG.FRONT_WHEEL&&id!==FLAG.REAR_WHEEL)continue;
+   const t=wheel[id]??={r:0,x0:9,x1:0,sub:new Set(),disc:0};
+   t.sub.add(Math.round((w-id)*10));if(v[k+9]===K.DISC)t.disc++;
+   if(v[k+9]===K.RUBBER&&v[k]>0){t.r=Math.max(t.r,Math.hypot(v[k+1]-v[k+14],v[k+2]-v[k+15]));t.x0=Math.min(t.x0,v[k]);t.x1=Math.max(t.x1,v[k]);}
+  }
+  assert.ok(half*2<=1.902,'overall width '+(half*2).toFixed(3));
+  const f=wheel[FLAG.FRONT_WHEEL],r=wheel[FLAG.REAR_WHEEL];
+  // 705 mm front / 710 mm rear diameters; the rear tyre is clearly wider than the front.
+  assert.ok(Math.abs(f.r-DIM.radius)<.003&&Math.abs(r.r-DIM.rearRadius)<.003,'tyre radii '+f.r+' '+r.r);
+  assert.ok(Math.abs(DIM.radius*2-.705)<.006&&Math.abs(DIM.rearRadius*2-.71)<.006);
+  assert.ok(f.x1-f.x0>.27&&f.x1-f.x0<.33&&r.x1-r.x0>.36&&r.x1-r.x0<.43,'tyre widths');
+  if(q>=0)for(const t of [f,r]){assert.ok(t.sub.has(1)&&t.sub.has(2),'spokes (.1) and blur disc (.2)');assert.ok(t.disc>0,'brake disc');}
+ }
+});
 test('decal atlas: every rectangle fits the 1024x512 canvas without overlapping another',()=>{
  const rects=Object.entries(ATLAS).filter(([,r])=>Array.isArray(r));
  assert.equal(ATLAS.W,1024);assert.equal(ATLAS.H,512);

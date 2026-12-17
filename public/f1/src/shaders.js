@@ -475,6 +475,9 @@ void main(){
   // Tyre sidewall: the compound's coloured arcs and generic lettering on the outer face.
   vec3 q=vLocal-vExt.xyz;
   float hw=vExt.w>1.5?.14:.1875,side=q.x*sign(vExt.x),r=length(q.yz),s=(r-.236)/(vExt.y-.236);
+  // Slick tread: scrubbed matte rubber, a shade lighter than the satin sidewalls.
+  float tread=smoothstep(.86,.96,s)*(1.-smoothstep(hw*.8,hw*.97,abs(side)));
+  base=mix(base,vec3(.026,.026,.028),tread);rough=mix(.64,.95,tread);
   if(vExt.w>.5&&side>hw*.7&&s>.05&&s<.9){
    float a=atan(q.z,q.y),off=a-(abs(a)>1.5708?sign(a)*3.14159:0.),sector=step(abs(off),.42);
    float band=(1.-sector)*step(.38,s)*step(s,.5);
@@ -515,10 +518,11 @@ void main(){
   vec3 env=envCol(R,.45);
   vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+env*ao*.55)*pow(nv,.35);
 #ifndef LITE
-  // Individual flakes glint in sunlight when they are larger than a pixel.
+  // Individual flakes glint in sunlight only when each covers a few pixels (sub-pixel glints
+  // sparkle from frame to frame).
   vec3 fc=floor(vLocal*700.);float h=hash2(fc.xy+fc.z*7.13);
   vec3 fn=normalize(N+(vec3(h,fract(h*37.1),fract(h*91.7))-.5)*.6);
-  float g=pow(max(dot(fn,Hs),0.),300.)*step(.55,h)*clamp(1.-px*350.,0.,1.);
+  float g=pow(max(dot(fn,Hs),0.),300.)*step(.55,h)*clamp(1.5-px*1100.,0.,1.);
   fl+=vec3(1.,.97,.92)*uSunCol*nl*sh*g*1.5;
 #endif
   col+=fl*flake;

@@ -161,8 +161,8 @@ export function buildCar(detail=1){
   if(!far)g.loft([{z:2.17,w:.03,top:.805,bot:.775,e:2},{z:2.24,w:.05,top:.82,bot:.765,e:2.4},{z:2.36,w:.04,top:.835,bot:.785,e:2.2}],{seg:10,sub:2,c:carbon,m:CARBON});
  }
 
- // ---- Tail: rain light, single central exhaust ----
- g.box(0,.31,2.448,.10,.045,.01,W,LIGHT);
+ // ---- Tail: the oval 2026 rear light on the crash structure, single central exhaust ----
+ {const n=S(16,12,8),ov=[];for(let k=0;k<n;k++){const a=-2*Math.PI*k/n;ov.push([.05*Math.cos(a),.31+.026*Math.sin(a)]);}g.plateZ(2.448,ov,.012,W,LIGHT);}
  g.tube([[0,.475,1.96],[0,.485,2.15],[0,.50,2.31]],.047,.047,{sides:S(14,10,6),c:pipe,m:HEAT});
  if(!far)g.lathe([0,.50,2.31],[[.047,0],[.036,-.004],[.03,-.05]],{axis:'z',segs:S(14,10,6),c:black,m:COLOR(.95)});
 
@@ -255,7 +255,7 @@ export function buildCar(detail=1){
   g.lathe([.56*s,Rr,zr],[[.13,-.05*s],[.165,-.03*s],[.168,.04*s],[.15,.06*s]],{segs:S(16,10,6),c:carbon,m:CARBON});
   if(!far){
    g.box(.60*s,.22,zf-.17,.06,.08,.06,carbon,CARBON);
-   g.plateX(.535*s,rounded([[zr-.30,.13],[zr+.30,.13],[zr+.32,.42],[zr+.18,.55],[zr-.24,.55],[zr-.32,.40]],.05,2),.012,carbon,CARBON);
+   g.plateX(.524*s,rounded([[zr-.30,.13],[zr+.30,.13],[zr+.32,.42],[zr+.18,.55],[zr-.24,.55],[zr-.32,.40]],.05,2),.012,carbon,CARBON);
   }
   if(hi){
    for(const y of [.58,.63])g.wing({x0:Math.min(.48*s,.58*s),x1:Math.max(.48*s,.58*s),z:zr+.02,y,chord:.16,aoa:.35,th:.08,steps:2,c:carbon,m:CARBON});
@@ -304,7 +304,7 @@ export function buildCar(detail=1){
   let nn=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...nn)||1;nn=nn.map(c=>c/l);
   g.quad(...Q.map(p=>g.add(p,nn,rimC,RIM,e)));
  }
- for(const s of [-1,1]){tyre(.795*s,zf,Rf,.28,FLAG.FRONT_WHEEL,true);tyre(.75*s,zr,Rr,.375,FLAG.REAR_WHEEL,false);}
+ for(const s of [-1,1]){tyre(.785*s,zf,Rf,.28,FLAG.FRONT_WHEEL,true);tyre(.74*s,zr,Rr,.375,FLAG.REAR_WHEEL,false);}
  return g.arrays();
 }
 
