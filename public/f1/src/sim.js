@@ -298,6 +298,9 @@ function drive(g,c,cmd,dt){
  if(c.ai)c.steering+=(clamp(u,-1,1)-c.steering)*Math.min(1,dt*14);
  // Road-wheel angle: geometry (wheelbase x path curvature) plus the front tyres' slip angle.
  c.wheel=v1>1?clamp(Math.atan(CAR.wheelbase*(aLat/(v1*v1)))+.06*aLat/Math.max(A,1)+under*.08*Math.sign(u),-CAR.lock,CAR.lock):clamp(u,-1,1)*CAR.lock;
+ // Steering-wheel position (-1..1 = full lock, + right) as applied, assists included: the road
+ // wheels through the fixed steering ratio, behind the hands' short lag (the cockpit wheel shows it).
+ c.helm=(c.helm||0)+(c.wheel/CAR.lock-(c.helm||0))*Math.min(1,dt*20);
  c.off=sl>1&&wl>.5||sr>1&&wr>.5;
  c.cool=Math.max(0,c.cool-dt);c.impact=Math.max(0,c.impact-dt*40);c.bump=Math.max(0,c.bump-dt*40);
  wall(t,c);gears(c,dt);
@@ -631,7 +634,7 @@ const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:f
 // (the throttle pedal itself when it is manual); a launch while the red lights are on is a jump
 // start, +5 s.
 // State for the HUD/controls (player g; AI cars in g.players carry the same car fields):
-//  car    s x v yaw slip r steering wheel(rad) aero flap deploy brake throttle gear rpm ers(0..1)
+//  car    s x v yaw slip r steering wheel(rad) helm(-1..1) aero flap deploy brake throttle gear rpm ers(0..1)
 //         alat along grip mu under surface off tow dirty hits impact bump stun cool lap done
 //  race   t count count0 lights(0..5, 0 = out) started launched react(s after lights out) jump
 //         place(road order) laps split[] penalty(s, all) limits limit(over the line now)
