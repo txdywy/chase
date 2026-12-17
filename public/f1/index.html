@@ -28,12 +28,27 @@
  <div class="team-meta" id="team-meta"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
- <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">正赛 · 两圈 / 八车</option><option value="trial">计时赛 · 单圈冲刺</option></select>
- <label class="check"><input type="checkbox" id="assist" checked> 弯前制动辅助</label>
- <label class="check"><input type="checkbox" id="equal"> 同规格性能</label></div>
+ <div class="settings">
+  <label class="field"><span>模式</span><select id="mode"><option value="race">正赛 · 八车</option><option value="trial">计时赛 · 单圈</option></select></label>
+  <label class="field race-only"><span>难度</span><select id="difficulty"><option value="easy">新手</option><option value="medium">中等</option><option value="hard">困难</option><option value="expert">专家</option></select></label>
+  <div class="field race-only"><span id="laps-label">圈数</span><div class="seg" id="laps" role="group" aria-labelledby="laps-label"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+  <label class="field race-only"><span>发车位</span><select id="grid"><option value="1">杆位</option><option value="2">第 2</option><option value="3">第 3</option><option value="4">第 4</option><option value="5">第 5</option><option value="6">第 6</option><option value="7">第 7</option><option value="8">第 8 · 末位</option></select></label>
+ </div>
+ <div class="toggles">
+  <label class="check"><input type="checkbox" id="assist" checked> 制动辅助</label>
+  <label class="check"><input type="checkbox" id="steer-assist" checked> 转向辅助</label>
+  <label class="check"><input type="checkbox" id="line"> 辅助线</label>
+  <label class="check"><input type="checkbox" id="equal"> 同规格性能</label>
+ </div>
+ <div class="settings">
+  <div class="field" id="throttle-row"><span id="throttle-label">油门</span><div class="seg" id="throttle" role="group" aria-labelledby="throttle-label"><button type="button" data-v="auto">自动</button><button type="button" data-v="manual">手动</button></div></div>
+  <div class="field" id="steer-row"><span id="steer-label">转向</span><div class="seg" id="steer-mode" role="group" aria-labelledby="steer-label"><button type="button" data-v="drag">拖动</button><button type="button" data-v="buttons">按键</button><button type="button" data-v="tilt" id="tilt-option">重力感应</button></div></div>
+ </div>
+ <p id="keys-help" class="keys-help"></p>
  </fieldset>
  <button id="start" class="primary" disabled>正在载入赛道 <span aria-hidden="true">↗</span></button>
  <p id="loaderror" class="warning" hidden><span></span> <button id="retry">重试</button></p>
+ <p id="best-note" class="best-note"></p>
  <footer>非官方作品 · <a href="/f1/sources.html">资料、授权与模拟边界</a></footer>
 </section>
 <aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>
@@ -47,21 +62,39 @@
  <button type="button" id="top-livery" aria-pressed="false">俯视</button></div>
 </dialog>
 <section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
- <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span></div>
- <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small></div>
- <div class="dash"><div class="speed"><strong id="speed">0</strong><small> KM/H</small><span id="gear">N</span></div><div class="meter"><i id="energy"></i></div><small id="assist-note">ERS</small><div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div></div>
+ <div class="tower">
+  <div class="tower-head"><strong id="place">P8</strong><span id="lap">LAP 1/2</span></div>
+  <div class="clock"><span id="time">0:00.000</span><b id="delta" class="delta"></b></div>
+  <div class="laps-line"><span id="last-lap"></span><span id="best-lap"></span></div>
+  <div id="gaps" class="gaps"><span id="gap-ahead"></span><span id="gap-behind"></span></div>
+  <div id="sectors" class="sectors" hidden><i>S1</i><i>S2</i><i>S3</i></div>
+ </div>
+ <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="course-hud"></small></div>
+ <div id="lights" class="lights" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
+ <div id="signal" class="signal" aria-hidden="true"></div>
+ <div id="flag" class="flag" hidden></div>
+ <div class="dash">
+  <div id="revs" class="revs" aria-hidden="true"></div>
+  <div class="speed"><span id="gear">N</span><strong id="speed">0</strong><small>KM/H</small></div>
+  <div class="ers"><small id="ers-mode">ERS</small><div class="meter"><i id="energy"></i></div><small id="aero-mode" class="aero">直线模式</small></div>
+  <div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div>
+  <small id="track-state" class="track-state"></small>
+ </div>
  <div class="controls">
-  <button id="brake" class="pedal" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
   <div class="steer" aria-label="方向按钮"><button id="left" aria-label="按住左转">‹</button><button id="right" aria-label="按住右转">›</button></div>
+  <button id="brake" class="pedal" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
   <button id="boost" class="pedal boost" aria-label="按住释放能量"><b>BOOST</b><small>SHIFT</small></button>
  </div>
- <div id="hint" class="hint" aria-hidden="true">左右拖动转向 · 松手回正</div>
- <div id="signal" class="signal" aria-hidden="true"></div>
+ <div id="hint" class="hint" aria-hidden="true"></div>
 </section>
-<section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2><button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="back" class="secondary">返回车库</button></section>
+<section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2>
+ <div class="pause-opts"><label class="check"><input type="checkbox" id="pause-line"> 辅助线</label><button type="button" id="pause-camera" class="chip-btn">镜头：追尾</button></div>
+ <button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="restart" class="secondary">重新开始</button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
  <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
- <div id="result-summary" class="summary"></div><div id="lap-times" class="lap-times"></div>
+ <div id="result-summary" class="summary"></div>
+ <table id="lap-table" class="lap-table"><thead><tr><th>圈</th><th>时间</th><th></th></tr></thead><tbody></tbody></table>
+ <ol id="classification" class="classification"></ol>
  <button id="again" class="primary">再跑一次 <span>↗</span></button><button id="garage-back" class="secondary">返回车库</button>
 </section>
 <div id="fatal" class="dialog" hidden><h2>3D 画面暂不可用</h2><p>请用支持 WebGL 的浏览器，或尝试重新载入。</p><button id="reload" class="primary">重新载入</button><a href="/" class="secondary">返回 Chase</a></div>
