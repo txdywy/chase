@@ -405,13 +405,17 @@ export function makeView(canvas,root){
   o.tanV=cam.tanV;o.lens=cam.lens;o.near=.25;o.up=[0,1,0];
   return o;
  }
- function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null}={}){
+ function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
   if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
   const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
-  const W=canvas.width,H=canvas.height,small=W/H<.9,ph=preview&&small&&!inspection?Math.round(H*.5):H,asp=W/ph;
+  // Portrait garage: the turntable car is drawn in the band between the top bar and the settings
+  // sheet (opts.stage = [top, bottom], fractions of the height measured by main.js; else the top half).
+  const W=canvas.width,H=canvas.height,small=W/H<.9,hero=preview&&small&&!inspection;
+  const band=stage&&stage[1]-stage[0]>.12?[clamp(stage[0],0,.5),clamp(stage[1],.25,1)]:[0,.5];
+  const ph=hero?Math.round(H*band[1]):H,asp=W/ph;
 
   // ---- player car and camera ----
   // Heading = track tangent turned by the physical yaw (plus any body slip).
@@ -441,6 +445,12 @@ export function makeView(canvas,root){
    cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18,cz+(q.tz*oz+rz*ox)*R];
    const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-2.1;
    cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
+   if(hero){
+    // A launch-style hero shot: the turning car (about 5.7 m corner to corner) fills most of the
+    // band's width and fits its height; the lens shift centres it between the top bar and the sheet.
+    // A lower eye than the desktop turntable, like a launch photo: more flank, less tarmac.
+    const k=band[0]/band[1];lens=-k;fov=2*Math.atan(Math.max(3.3/(R*asp),1.6/(R*(1-k))));cam.eye[1]=1.55;
+   }
   }else{
    const r=raceCamera(g,q,hx,hz,myModel,dt,asp,reduced,camera);
    fov=2*Math.atan(r.tanV);near=r.near;up=r.up;lens=r.lens;
@@ -579,7 +589,7 @@ export function makeView(canvas,root){
    gl.depthMask(false);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
   }
   gl.bindVertexArray(null);
-  if(preview&&small&&!inspection){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
+  if(hero){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
  }
  // Trees by distance: near ones get the full crown (leaf cards and a ragged rim on the high
  // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.

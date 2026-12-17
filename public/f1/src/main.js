@@ -138,18 +138,26 @@ lookDialog.addEventListener('close',()=>{
 
 // Garage turntable: the full renderer slowly orbits the car (about 30 fps, never with reduced motion).
 let showRaf=0,showAt=0;
+// On a portrait phone the settings sheet sits at the bottom: the car takes the band above it,
+// under the top bar (fractions of the screen height; the renderer frames the car inside it).
+function stage(){
+ const a=app.getBoundingClientRect(),g=$('garage').getBoundingClientRect(),t=document.querySelector('.top').getBoundingClientRect();
+ return a.height>0?[(t.bottom-a.top)/a.height,(g.top-a.top)/a.height]:null;
+}
 function showcase(){
  if(!gl||!preview)return;
- gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection});
+ gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection,stage:stage()});
  if(gl.animated&&!reduced.matches&&!showRaf)showRaf=requestAnimationFrame(turn);
 }
 function turn(now){
  showRaf=0;
  if(state!=='garage'||!preview||document.hidden||reduced.matches||inspection)return;
- if(now-showAt>=32){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000});}
+ if(now-showAt>=32){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000,stage:stage()});}
  showRaf=requestAnimationFrame(turn);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='garage')showcase();});
+// (the sheet's height moves the band: e.g. the time trial hides the race-only settings)
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(state==='garage'&&preview&&!inspection)showcase();}).observe($('garage'));
 function routeText(id){return '/f1/data/'+id+'.csv?v=1';}
 async function selectTrack(i){
  const version=++seq;activeTrack=i;const t=TRACKS[i];save();bestNote();
