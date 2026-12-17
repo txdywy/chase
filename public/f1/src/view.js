@@ -392,12 +392,16 @@ export function makeView(canvas,root){
    // Eye in the car's frame (+x right, +y up, -z forward); the head leans out of the corner
    // and forward under braking. The camera is fixed to the chassis, so it pitches and rolls with it.
    const lx=onboard&&!reduced?clamp(-rc.lat*.00045,-.03,.03):0,lz=onboard&&!reduced?clamp(rc.lon*.0006,-.025,.006):0;
-   // (Portrait crops it like a vertical onboard clip, about 38 degrees across: halo bar under the
-   // timing panels, wheel display just above the dash; landscape shows the front tyres in full.)
-   const e=onboard?[lx+sx*.004,.82+sy*.003,-.14+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
+   // Portrait crops it like a vertical onboard clip, about 35 degrees across. What matters there
+   // is the window between the halo hoop and the wheel rim, which the cockpit fixes and which a
+   // lens shift only slides: so the eye moves 8 cm forward and 2 cm up (the hoop rises out of the
+   // way, the rim drops below the road ahead), the view tightens a little and the window fills the
+   // middle. Sky above the hoop is about 14% of the screen (was 27%), the road band about a third
+   // taller, the rim and tub sit under the pedals and dash. Landscape shows the front tyres in full.
+   const p=1-a,e=onboard?[lx+sx*.004,.82+.02*p+sy*.003,-.14-.08*p+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
    cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=[model[4],model[5],model[6]];
-   o.tanV=Math.max(onboard?.5:.47,(onboard?.35:.56)/asp)*(1+(onboard?.05:.08)*sp);
-   o.lens=onboard?mixf(-.14,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
+   o.tanV=Math.max(onboard?.5:.47,(onboard?mixf(.32,.35,a):.56)/asp)*(1+(onboard?.05:.08)*sp);
+   o.lens=onboard?mixf(0,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
    return o;
   }
   // (The chase camera is a pure function below, so the phone framing can be tested without WebGL.)
