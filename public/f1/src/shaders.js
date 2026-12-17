@@ -322,17 +322,18 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  if(body&&z<-2.35)c=uAccent;
  return c;
 }
-// 2x2 twill carbon: tows alternate direction every two cells and catch the light along
-// their length. Returns the weave brightness (0..1, flattened once cells are sub-pixel).
+// 2x2 twill carbon (~4 mm tows): tows alternate direction every two cells and catch the light
+// along their length. Returns the weave brightness, which settles on its own mean (.9) once the
+// cells are sub-pixel, so near and far carbon have the same tone.
 float twill(float px,out vec3 tow,out float blur){
  vec3 an=abs(vLocalN);bool sx=an.x>an.y&&an.x>an.z,sy=!sx&&an.y>an.z;
- vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=110.;
+ vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=240.;
  vec2 cell=floor(q);float dir=mod(cell.x+cell.y,4.)<2.?1.:0.;
  vec2 f=fract(q);float fib=dir>.5?f.x:f.y;
- blur=clamp(px*110.*.8,0.,1.);
+ blur=clamp(px*240.*.8,0.,1.);
  vec3 ua=sx?vec3(0.,0.,1.):vec3(1.,0.,0.),ub=sx?vec3(0.,1.,0.):sy?vec3(0.,0.,1.):vec3(0.,1.,0.);
  tow=normalize(mat3(uModel)*(dir>.5?ub:ua));
- return mix(.55+1.8*fib*(1.-fib),.75,blur);
+ return mix(.7+1.2*fib*(1.-fib),.9,blur);
 }
 // Fine shut lines between body panels, with quarter-turn fasteners on the engine cover.
 // They fade into a slight tint once thinner than a pixel, so far cars stay clean.
@@ -376,25 +377,36 @@ vec4 mark(vec3 p,vec3 nr,int panel,float px){
  if(panel==10&&x>.928&&out_>.5&&p.z>-2.84&&p.z<-2.30&&p.y>.06&&p.y<.279)return atl(${R('frontPlate')},vec2(.5-sx*(p.z+2.57)/.54,(.279-p.y)/.219),px*474.);
  return vec4(0.);
 }
-// Steering-wheel display: 3x5 pixel digits for the gear, an ERS bar; 15 shift lights above.
+// Steering-wheel display (rest-pose metres): 15 shift lights above a ~5-inch screen with the gear
+// in 3x5 pixel digits, the battery's state of charge on the left and data fields on the right.
 const int DIG[10]=int[10](31599,11415,29671,29647,23497,31183,31215,29257,31727,31695);
 vec3 dash(vec2 q){
- if(q.y>.694){
+ if(q.y>.734){
   float i=floor((q.x+.075)/.01),f=fract((q.x+.075)/.01);
   vec3 led=i<5.?vec3(.05,1.,.1):i<10.?vec3(1.,.05,.03):vec3(.2,.35,1.);
   return led*(step(i+.5,uDash.x*15.)*step(.15,f)*step(f,.85)*3.+.03);
  }
- vec2 uv=vec2((q.x+.043)/.086,(.686-q.y)/.044);
- vec3 c=vec3(.01,.012,.02);
- vec2 g=vec2((uv.x-.41)/.18*3.,(uv.y-.14)/.72*5.);
+ vec2 uv=vec2((q.x+.05)/.1,(.728-q.y)/.052);
+ vec3 c=vec3(.008,.01,.016);
+ // panel frames
+ c+=vec3(.05,.06,.08)*(step(abs(uv.x-.3),.004)+step(abs(uv.x-.7),.004)+step(abs(uv.y-.12),.012)*step(.3,uv.x)*step(uv.x,.7));
+ vec2 g=vec2((uv.x-.42)/.16*3.,(uv.y-.2)/.66*5.);
  if(g.x>=0.&&g.x<3.&&g.y>=0.&&g.y<5.){
   int gi=int(clamp(uDash.y,0.,8.)+.5),bits=gi==0?24557:DIG[gi];
   int b=(bits>>((4-int(g.y))*3+(2-int(g.x))))&1;
-  c+=vec3(1.,1.,1.)*float(b)*1.6;
+  c+=vec3(1.)*float(b)*1.6;
  }
- if(uv.y>.72&&uv.y<.86&&uv.x>.07&&uv.x<.33)c+=vec3(.2,1.,.3)*step(uv.x,.07+.26*uDash.z)*1.2;
- if(uv.y>.72&&uv.y<.86&&uv.x>.67&&uv.x<.93)c+=vec3(1.,.55,.05)*step(fract(uv.x*14.),.6)*.6;
- if(uv.y<.1)c+=vec3(.1,.3,1.)*.5;
+ // state of charge: vertical bar, green above a third, amber below
+ if(uv.x>.07&&uv.x<.15&&uv.y>.16&&uv.y<.9){
+  float lv=(.9-uv.y)/.74;
+  c+=(uDash.z>.33?vec3(.15,1.,.3):vec3(1.,.6,.05))*(step(lv,uDash.z)*step(.2,fract(lv*10.))*1.2+.04);
+ }
+ // data fields: delta bar, two rows of digits as dashes
+ if(uv.x>.75&&uv.x<.95){
+  if(uv.y>.18&&uv.y<.3)c+=vec3(.1,.9,.2)*step(uv.x,.75+.2*fract(uDash.x*3.7+.2))*.9;
+  if(uv.y>.42&&uv.y<.52||uv.y>.64&&uv.y<.74)c+=vec3(.8)*step(.35,fract(uv.x*22.))*.5;
+ }
+ if(uv.y<.1)c+=vec3(.1,.3,1.)*.35*step(.3,uv.x)*step(uv.x,.7);
  return c;
 }
 #endif
@@ -440,7 +452,7 @@ void main(){
   // Exposed lacquered carbon where real cars leave it unpainted (lower flanks, wing undersides).
   if(bare_c>0.){
    float b;float w=twill(px,tow,b);
-   base=mix(base,vec3(.024,.026,.03)*mix(.7,1.15,w),bare_c);
+   base=mix(base,vec3(.024,.026,.03)*mix(.4,1.15,w),bare_c);
    rough=mix(rough,mix(.4,.24,w),bare_c);cc=mix(cc,1.,bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
    weave=w*(1.-b)*bare_c;
   }
@@ -453,7 +465,7 @@ void main(){
   base=vCol*.94;rough=.34;
 #else
   float blur;weave=twill(px,tow,blur);
-  base=vCol*mix(.7,1.15,weave);rough+=mix(.05,-.08,weave);
+  base=vCol*mix(.4,1.15,weave);rough+=mix(.1,-.08,weave);
   weave*=1.-blur;
 #endif
  }

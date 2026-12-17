@@ -174,8 +174,9 @@ export function buildCar(detail=1){
    hoop.push([.275*Math.sin(t),y,-.13-.40*Math.cos(t)]);
   }
   hoop.push([.30,.672,.17]);
-  g.tube(hoop,.034,.022,{sides:S(12,8,5),c:W,m:PAINT});
-  g.tube([[0,.655,-.82],[0,.76,-.73],[0,.865,-.62],[0,.928,-.545]],.024,.03,{sides:S(12,8,5),c:W,m:PAINT,up:[1,0,0],scale:[1.25,1.05,.95,.9]});
+  g.tube(hoop,.031,.022,{sides:S(12,8,5),c:W,m:PAINT});
+  // Centre pillar: a slim teardrop fairing seen edge-on from the cockpit.
+  g.tube([[0,.655,-.82],[0,.76,-.73],[0,.865,-.62],[0,.928,-.545]],.019,.03,{sides:S(12,8,5),c:W,m:PAINT,up:[1,0,0],scale:[1.25,1.05,.95,.9]});
  }
 
  // ---- Cockpit: dark tub, padded rim, headrest ----
@@ -198,16 +199,29 @@ export function buildCar(detail=1){
   }
  }
 
- // ---- Steering wheel (turns with the steering input), display and shift lights ----
+ // ---- Steering wheel (turns with the steering input): grips, display, shift lights, rotaries ----
  if(!far){
-  const c=[0,.655,-.50],e=[...c,FLAG.STEERING];
-  g.plateZ(-.50,rounded([[-.105,.598],[.105,.598],[.118,.63],[.118,.69],[.09,.716],[-.09,.716],[-.118,.69],[-.118,.63]],.02,2),.03,carbon,CARBON,e);
-  for(const s of [-1,1])g.tube([[.124*s,.60,-.495],[.132*s,.655,-.49],[.124*s,.71,-.495]],.021,.021,{sides:S(8,6,4),c:pad,m:COLOR(.9),e});
-  g.plateZ(-.4835,[[-.043,.642],[.043,.642],[.043,.686],[-.043,.686]],.002,W,SCREEN,e);
-  g.plateZ(-.4835,[[-.075,.697],[.075,.697],[.075,.707],[-.075,.707]],.002,W,SCREEN,e);
-  if(hi)for(const [x,y,col] of [[-.07,.665,'#d9252b'],[.07,.665,'#f2c200'],[-.075,.625,'#2a7de1'],[.075,.625,'#f6f7fa'],[-.03,.618,'#30c060'],[.03,.618,'#ff7a00']])
-   g.lathe([x,y,-.486],[[.009,0],[.008,.008],[0,.011]],{axis:'z',segs:8,c:lin(col),m:COLOR(.4,0,.5),e});
-  g.tube([[0,.64,-.52],[0,.60,-.78]],.018,.018,{sides:6,c:carbon,m:CARBON});
+  const c=[0,.695,-.50],e=[...c,FLAG.STEERING];
+  g.plateZ(-.50,rounded([[-.105,.636],[.105,.636],[.12,.668],[.12,.732],[.094,.758],[-.094,.758],[-.12,.732],[-.12,.668]],.02,2),.03,carbon,CARBON,e);
+  // Moulded rubber grips, wider at the hands, and the shift paddles behind them.
+  for(const s of [-1,1]){
+   g.tube([[.122*s,.636,-.496],[.134*s,.665,-.49],[.137*s,.695,-.488],[.134*s,.725,-.49],[.122*s,.754,-.496]],.022,.024,{sides:S(10,6,4),c:pad,m:COLOR(.92),e,scale:[.8,1,1.08,1,.8]});
+   const pd=[[.03,.66],[.15,.672],[.158,.7],[.03,.712]];
+   g.plateZ(-.522,s>0?pd:pd.map(([x,y])=>[-x,y]).reverse(),.004,carbon,CARBON,e);
+  }
+  // Display (wider, ~5 inch) and the shift-light strip above it.
+  g.plateZ(-.4835,[[-.05,.676],[.05,.676],[.05,.728],[-.05,.728]],.002,W,SCREEN,e);
+  g.plateZ(-.4835,[[-.075,.737],[.075,.737],[.075,.747],[-.075,.747]],.002,W,SCREEN,e);
+  if(hi){
+   for(const [x,y,col] of [[-.083,.712,'#d9252b'],[.083,.712,'#f2c200'],[-.083,.69,'#2a7de1'],[.083,.69,'#f6f7fa'],[-.06,.66,'#30c060'],[.06,.66,'#ff7a00'],[-.098,.73,'#f6f7fa'],[.098,.73,'#30c060']])
+    g.lathe([x,y,-.486],[[.008,0],[.0072,.007],[0,.009]],{axis:'z',segs:8,c:lin(col),m:COLOR(.4,0,.5),e});
+   // Rotary switches with a white index, two big thumb wheels at the bottom.
+   for(const [x,y,r] of [[-.032,.654,.011],[0,.652,.011],[.032,.654,.011],[-.098,.672,.009],[.098,.672,.009]]){
+    g.lathe([x,y,-.485],[[r,0],[r,.012],[r*.85,.016],[0,.016]],{axis:'z',segs:10,c:lin('#2b2e33'),m:METAL,e});
+    g.box(x,y+r*.55,-.4685,.0025,r*.8,.002,W,COLOR(.5),e);
+   }
+  }
+  g.tube([[0,.68,-.52],[0,.64,-.78]],.018,.018,{sides:6,c:carbon,m:CARBON});
  }
 
  // ---- Mirrors on carbon stalks, nose cameras, pitot ----
