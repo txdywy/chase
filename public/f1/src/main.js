@@ -327,7 +327,8 @@ function lights(g){
   box.classList.toggle('out',g.count<=0);
  }
  if(race&&g.count<=0&&!$('lights').hidden&&g.t>1.2)$('lights').hidden=true;
- const sig=$('signal'),text=g.count>0?(race?'':n>0?String(n):''):g.t<.8&&g.started?'GO':'';
+ // GO for the first moment after the green (in a trial the clock itself starts at the line).
+ const sig=$('signal'),text=g.count>0?(race?'':n>0?String(n):''):run.t<.8?'GO':'';
  if(sig.textContent!==text)sig.textContent=text;
 }
 // HUD writes are throttled and only touch what changed.
@@ -365,8 +366,9 @@ function hud(force=false){
  put('last-lap',g.split.length?'上圈 '+stamp(g.split.at(-1)):'');
  put('best-lap',race?(best?'最快 '+stamp(best):''):(run.best?'最好 '+stamp(run.best):''));
  if(race){
-  put('gap-ahead',g.ahead?'▲ '+code(g.ahead.team)+' +'+g.ahead.gap.toFixed(1):'▲ 领跑');
-  put('gap-behind',g.behind?'▼ '+code(g.behind.team)+' −'+g.behind.gap.toFixed(1):'');
+  const go=g.count<=0;
+  put('gap-ahead',!go?'':g.ahead?'▲ '+code(g.ahead.team)+' +'+g.ahead.gap.toFixed(1):'▲ 领跑');
+  put('gap-behind',go&&g.behind?'▼ '+code(g.behind.team)+' −'+g.behind.gap.toFixed(1):'');
  }
  // Time trial: live delta to the ghost (best lap) at the same distance, and sector colours.
  let delta='';
