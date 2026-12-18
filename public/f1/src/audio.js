@@ -61,14 +61,22 @@ export function makeAudio(){
  }
  const set=(p,v,tc=.03)=>p.setTargetAtTime(v,ctx.currentTime,tc);
 
+ // The graph is only built from a user gesture (the start, resume and sound taps call unlock), so a
+ // page load with sound saved on creates nothing and the browser logs no autoplay warnings. Built
+ // outside a race (the sound tap in the garage), it is suspended straight away: nothing runs while
+ // the race clock does not (the check waits for the rest of the tap: 发车 starts the race in it).
  function unlock(){
   if(muted||!AC)return;
-  try{if(!ctx)build();if(ctx.state==='suspended'&&racing)ctx.resume().catch(()=>{});}catch{}
+  try{
+   if(!ctx){build();queueMicrotask(()=>{if(!racing&&ctx.state==='running')ctx.suspend().catch(()=>{});});}
+   if(ctx.state==='suspended'&&racing)ctx.resume().catch(()=>{});
+  }catch{}
  }
  function setMuted(m){
-  muted=m;
-  if(!m){unlock();if(ctx&&racing)ctx.resume().catch(()=>{});}
-  if(ctx){set(N.master.gain,m||!racing?0:.9,.05);if(m)setTimeout(()=>{if(muted&&ctx.state==='running')ctx.suspend().catch(()=>{});},150);}
+  muted=m;if(!ctx)return;
+  set(N.master.gain,m||!racing?0:.9,.05);
+  if(m)setTimeout(()=>{if(muted&&ctx.state==='running')ctx.suspend().catch(()=>{});},150);
+  else if(racing)ctx.resume().catch(()=>{});
  }
  // racing: true while the race clock runs; false when paused, finished or back in the garage.
  function race(on){
