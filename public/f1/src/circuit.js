@@ -8,6 +8,7 @@ import {Geo,lin} from './mesh.js?v=3';
 import {layout} from './layout.js?v=1';
 import {SIGN,CELLS,signAvg,teamField} from './signage.js?v=1';
 import {treeTemplates,reachBelow,SPECIES,FOREST,forestAtlas} from './trees.js?v=1';
+import {stops} from './sim.js?v=1';
 
 export const S={ASPHALT:10,LINE:11,KERB:12,GRASS:13,GRAVEL:14,CONCRETE:15,FENCE:16,LEAF:17,CROWD:18,LAMP:19,GLASS:20,TECPRO:21,RUNOFF:22,PLAIN:23,SIGN:24,ARMCO:25,FOREST:27};
 const M=(k,r,mt=0,cc=0)=>[k,r,mt,cc];
@@ -119,6 +120,13 @@ export function buildCircuit(track,meta){
   }
  }
  const pit=i=>!!L.pit[wrap(i)];
+ // Inside of the tightest bends the physics stops a car's centre short of the drawn wall (sim.js
+ // stops(): its frame of reference degenerates towards the centre of the bend). There a row of
+ // TecPro blocks stands on the run-off with its face on that line, so no car meets an invisible wall.
+ // (Short gaps between stretches are closed: the blocks just stand a little in front of the wall.)
+ const ST=stops(track),BAR=[0,1].map(s=>{const raw=i=>{const w=wrap(i);return !pit(w)&&ST[s][w]<L.bound[s][w]-1;},o=new Uint8Array(n);
+  for(let i=0;i<n;i++){let l=false,r=false;for(let k=1;k<=4;k++){l||=raw(i-k);r||=raw(i+k);}o[i]=raw(i)||l&&r&&!pit(i)?1:0;}return o;});
+ const inBar=(i,s)=>BAR[s][wrap(i)]===1;
  const E=(i,s)=>s?at(i).r:at(i).l,Wf=(i,s)=>wall[s][wrap(i)];
  const has=(i,s)=>Wf(i,s)>0&&Wf(i+1,s)>0;
  // Interpolated frame at arc length s (metres): position on the centre line and the tangent.
@@ -621,6 +629,14 @@ export function buildCircuit(track,meta){
    // wall line the physics uses (the concrete steps back behind it), capped above the wall top.
    for(let i=a;i<b;i++)if(Bn(i))faceRun(g,s,i,Wo,0,1.2,plan.barrier[s],site.barrier==='tyre'?[C.tyre,RUBBER]:[C.tecA,TEC],wd);
    ribbon(Bn,i=>[[Wl(i),1.2,1,wd(i)],[Wl(i,.7),1.2,1,wd(i)]],site.barrier==='tyre'?C.tyre:C.tecA,site.barrier==='tyre'?RUBBER:TEC);
+   // TecPro row on the inside of the tightest bends (see ST): face, top, back and end caps.
+   {const In=i=>inBar(i,s)&&inBar(i+1,s),Fo=j=>ST[s][wrap(j)]+.95,Fl=(i,dl=0)=>sg*(Fo(i)+dl),H=1;
+    for(let i=a;i<b;i++)if(In(i))faceRun(g,s,i,Fo,0,H,null,[C.tecA,TEC]);
+    ribbon(In,i=>[[Fl(i),H,1],[Fl(i,.8),H,1]],C.tecA,TEC);
+    ribbon(In,i=>[[Fl(i,.8),H,1],[Fl(i,.8),0,0]],C.tecA,TEC,{nf:side(sg)});
+    for(let i=a;i<=b;i++){const on=In(i),was=In(i-1);if(on===was)continue;
+     const q=at(i),tn=on?[-q.tx,0,-q.tz]:[q.tx,0,q.tz],P0=pt(q,Fl(i),0),P1=pt(q,Fl(i,.8),0),P2=pt(q,Fl(i,.8),H),P3=pt(q,Fl(i),H),ex=[i*d,0,0,0];
+     const v=[P0,P1,P2,P3].map(P=>g.add(P,tn,C.tecA,TEC,ex));if(on===(s===1))g.quad(v[0],v[1],v[2],v[3]);else g.quad(v[3],v[2],v[1],v[0]);span(g,v[0],i);}}
    // Armco guardrail on top of some walls (classic circuits), posts in the detail range.
    const arm=i=>Wn(i)&&!cOut(i)&&site.armco.some(([m0,m1])=>wrap(i)*d>=m0&&wrap(i)*d<m1)&&!plan.face[s][wrap(i)];
    for(const y of [.55,.9])ribbon(arm,i=>[[Wl(i,-.12),y-.16,0,wd(i)],[Wl(i,-.2),y,.5,wd(i)],[Wl(i,-.12),y+.16,1,wd(i)]],C.armco,RAIL,{nf:side(-sg),smooth:true});

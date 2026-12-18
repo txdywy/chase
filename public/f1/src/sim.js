@@ -399,7 +399,8 @@ function drive(g,c,cmd,dt){
 // Where a car's centre stops (per side, per sample): layout.bound, except on the inside of a tight
 // bend, where the track frame degenerates towards the centre of curvature (1 - k x -> 0): there a
 // car stays outside 70% of the radius (Monza's first chicane, La Source, Shanghai's hairpins).
-function stops(t){
+// circuit.js draws a row of TecPro blocks along that line wherever it is short of the wall.
+export function stops(t){
  if(t.stop)return t.stop;
  const L=t.layout,n=t.p.length,out=[Float32Array.from(L.bound[0]),Float32Array.from(L.bound[1])];
  for(let i=0;i<n;i++){
