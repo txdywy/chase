@@ -84,7 +84,7 @@ const taper=(v,over)=>{const a=over?V337:V290;return v<=a?1:Math.max(0,(V355-v)/
 const E_LOW=CAR.reserve,E_FULL=.7,E_CLIP=.85;
 const autoShare=e=>clamp((e-E_LOW)/(E_FULL-E_LOW),0,1)*CAR.base;
 const autoMGUK=(v,e)=>CAR.mguk*taper(v,false)*autoShare(e)-CAR.clip*(1-taper(v,false))*clamp((E_CLIP-e)/.3,0,1);
-const trim=t=>(t.meta||(t.meta=TRACKS.find(m=>Math.abs(t.length/m.official-1)<.004)||{})).aero||[1,1];
+const NO_TRIM=[1,1],trim=t=>(t.meta||(t.meta=TRACKS.find(m=>Math.abs(t.length/m.official-1)<.004)||{})).aero||NO_TRIM;
 
 export function readCSV(text){
  const pts=text.split(/\r?\n/).filter(s=>s.trim()&&!s.trimStart().startsWith('#')).map((s,i)=>{
@@ -135,7 +135,7 @@ function frame(t){
 const gripAt=(v,mu,df,nz=G)=>mu*(nz*CAR.c0+CAR.c1*df*v*v);
 const rollAt=(v,df,nz=G)=>CAR.roll*(nz+.6*CAR.c1*df*v*v);
 // Slope terms at sample i (blended to j by w): sine and cosine of the slope angle, vertical curvature.
-const slope={sin:0,cos:1,kv:0};
+const SLOPE=()=>({sin:.5,cos:.5,kv:.5}),slope=SLOPE();
 function slopeAt(L,i,j=i,w=0,o=slope){
  const g=L.grade[i]+(L.grade[j]-L.grade[i])*w,c=1/Math.sqrt(1+g*g);o.sin=g*c;o.cos=c;o.kv=L.kv[i]+(L.kv[j]-L.kv[i])*w;return o;
 }
@@ -156,7 +156,7 @@ function profile(t){
  for(let i=0;i<n;i++){const q=p[i];X[i]=q.x-q.tz*L.line[i];Z[i]=q.z+q.tx*L.line[i];}
  // (the length along the road: the map distance stretched by the slope)
  for(let i=0;i<n;i++){const j=(i+1)%n;D[i]=Math.hypot(X[j]-X[i],Z[j]-Z[i])*Math.sqrt(1+L.grade[i]**2);}
- const SL=Array.from({length:n},(_,i)=>slopeAt(L,i,i,0,{}));
+ const SL=Array.from({length:n},(_,i)=>slopeAt(L,i,i,0,SLOPE()));
  // Straight mode (active aero) where the line stays almost straight for the next 150 m.
  const open=new Uint8Array(n),look=Math.ceil(150/t.delta);
  for(let i=0;i<n;i++){let mk=0;for(let j=-2;j<=look&&mk<.0022;j++)mk=Math.max(mk,Math.abs(at(K,i+j)));open[i]=mk<.0022?1:0;}
@@ -199,7 +199,8 @@ export function pose(t,s,side=0,out={}){
 }
 // Sample index, blend and centre-line values at distance s (no allocation).
 // k: curvature of the frame per metre of road, m: metres of road per metre of s.
-const here={i:0,j:0,w:0,k:0,m:1,l:0,r:0};
+// (scratch outputs like this one: one shape per kind, number fields born as doubles)
+const HERE=()=>({i:0,j:0,w:.5,k:.5,m:.5,l:.5,r:.5}),LINE=()=>({x:.5,dx:.5,k:.5,i:0}),here=HERE();
 function locate(t,s,o=here){
  const n=t.p.length,f=mod(s,t.length)/t.delta;let i=Math.floor(f);o.w=f-i;i%=n;
  const j=(i+1)%n,a=t.p[i],b=t.p[j];o.i=i;o.j=j;o.m=t.m[i];o.k=t.kf[i]/o.m;o.l=a.l+(b.l-a.l)*o.w;o.r=a.r+(b.r-a.r)*o.w;return o;
@@ -214,19 +215,44 @@ export function lineAt(t,s,o={}){
 // Surface under a wheel track at lateral position x, mirroring how circuit.js paints the verges:
 // kerb 1.3 m wide in corners, then a painted run-off band, then asphalt run-off (gravel on the
 // outside of heavy corners); grass beside the straights.
-let share=1;
+// (share[0]: a typed array, since a module-level number is boxed afresh on every store)
+const share=new Float64Array(1);
 function surfaceAt(t,i,x){
  const q=t.p[i],L=t.layout,o=x<0?-x-q.l:x-q.r;
  // A 0.4 m tyre crosses the white line progressively: share = part of it beyond the line.
- share=clamp((o+.1)/.4,0,1);
- if(share<=0)return 0;
- if(L.curv[i]){if(o<1.32)return 1;share=1;return o>=3.5&&L.heavy[i]&&L.outside[i]===(x<0?-1:1)?4:2;}
+ share[0]=clamp((o+.1)/.4,0,1);
+ if(share[0]<=0)return 0;
+ if(L.curv[i]){if(o<1.32)return 1;share[0]=1;return o>=3.5&&L.heavy[i]&&L.outside[i]===(x<0?-1:1)?4:2;}
  return 3;
 }
+// Every car, the player's and the rivals', has one and the same shape, declared here in full (the
+// race state rides on the player's car, a rival's driver on the rivals': inert elsewhere), and
+// settled once below. The per-step loops then read and write every car through monomorphic
+// property caches: a car shape that kept changing made them megamorphic, and a megamorphic read
+// of a number field boxes a new heap number every time (most of the sim's garbage).
+// RULE for new per-car state (tyres, fuel, damage, pit stops...): declare every field HERE, in
+// this literal, for all cars, with a value of its kind: a number (0 is fine, settling makes it a
+// double), a boolean, a string, or null for an object/array (set later). Never add a field later
+// (c.foo=... on some cars, Object.assign with a new key, delete): one stray field splits the
+// cars into several shapes again. Nested per-car objects (like perf) are built here with all their
+// fields too, and settled below. tests/f1-sim.test.mjs checks that every car keeps this shape.
 function car(team,s,x,equal){
- return {team,s,x,v:0,yaw:0,r:0,slip:0,steering:0,wheel:0,aero:false,flap:0,deploy:false,clip:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
+ return {team,s,x,v:0,sdot:0,yaw:0,r:0,slip:0,steering:0,steer:0,wheel:0,helm:0,aero:false,flap:0,deploy:false,clip:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
   ers:.9,alat:0,along:0,surface:'asphalt',mu:1,grip:0,under:0,off:false,tow:0,dirty:0,hits:0,cool:0,stun:0,impact:0,bump:0,lap:0,done:false,time:0,rev:false,stuck:0,ghost:0,resets:0,
-  perf:equal?{power:1,grip:1,regen:1}:{power:1+team.power,grip:1+team.grip,regen:1+team.regen*4}};
+  perf:{power:equal?1:1+team.power,grip:equal?1:1+team.grip,regen:equal?1:1+team.regen*4},
+  // the race and the player (makeRace)
+  track:null,mode:'race',assist:true,steerAssist:true,equal:false,difficulty:'medium',laps:1,t:0,lapAt:0,split:null,place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,
+  started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
+  jump:false,rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null,
+  // a rival's driver (makeRace; pace .975 is the player's own reference in paceOf)
+  ai:false,skill:1,pace:.975,q:0,gridS:0,gridX:0,noise:0,noiseLap:0,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false};
+}
+// Settling: on a throwaway car, every field is written twice, numbers as fractions first. From then
+// on every number field holds a double and every field may change, so no car changes its hidden
+// class mid-race (an integer field turning fractional would, once per field and race).
+{
+ const settle=o=>{for(const k in o){const v=o[k];o[k]=typeof v==='number'?.5:typeof v==='boolean'?!v:typeof v==='string'?'':v===null?.5:{};if(v===null)o[k]={};o[k]=v;}};
+ const o=car({power:.5,grip:.5,regen:.5},.5,.5,false);settle(o);settle(o.perf);
 }
 // Seeded random numbers (mulberry32), stored on the race so a race replays exactly.
 function rand(g){let a=(g.rng=(g.rng+0x6d2b79f5)|0);a=Math.imul(a^(a>>>15),a|1);a^=a+Math.imul(a^(a>>>7),a|61);return ((a^(a>>>14))>>>0)/4294967296;}
@@ -239,7 +265,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
  Object.assign(g,{track,mode,assist,steerAssist,equal,difficulty:DIFFICULTY[difficulty]?difficulty:'medium',laps:race?clamp(Math.round(laps)||2,1,20):1,
   t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,
   count:3,count0:3,lights:0,rng:seed|0,players:[],seed:seed|0,ahead:null,behind:null,n:0,launched:!race,react:null,jump:false,
-  rgear:false,revT:0,revLock:false,recover:false,wrong:false});
+  rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null});
  const d=DIFFICULTY[g.difficulty];
  if(race){
   const slot=GRID(me);g.s=slot.s;g.x=slot.x;
@@ -270,25 +296,25 @@ const gapOf=(t,a,b)=>mod(b.s-a.s+t.length/2,t.length)-t.length/2;
 // Slipstream (drag) and dirty air (downforce) from the nearest car ahead in line.
 function air(g,cars){
  const t=g.track;
- for(const c of cars){
-  let tow=0,dirty=0;
-  for(const o of cars){
-   if(o===c)continue;const d=gapOf(t,c,o),dx=Math.abs(o.x-c.x);
+ for(let i=0;i<cars.length;i++){
+  const c=cars[i];let tow=0,dirty=0;
+  for(let j=0;j<cars.length;j++){
+   const o=cars[j];if(o===c)continue;const d=gapOf(t,c,o),dx=Math.abs(o.x-c.x);
    if(d<=LEN*.8||d>45||dx>2.2)continue;
    const line=1-dx/2.2;tow=Math.max(tow,(1-d/45)*line);if(d<25)dirty=Math.max(dirty,(1-d/25)*line);
   }
   c.tow=tow;c.dirty=dirty;
  }
 }
-const slD={sin:0,cos:1,kv:0};
+const slD=SLOPE();
 // One car, one step: tyres, aero, power unit, energy, kinematics, walls, gears.
 // cmd: {u: lateral demand -1..1 (share of the grip), thr 0..1, brk 0..1, boost, auto (automatic throttle),
 //  rev (reverse gear: thr drives backwards)}.
 // The heading is free (a car can spin, turn round or face the wrong way). c.rev: the car is moving
 // backwards (reverse gear, or rolling back off a barrier); v is always the speed (>= 0).
 function drive(g,c,cmd,dt){
- const t=g.track,L=t.layout,v=c.v,pf=c.perf,[dragT,dfT]=trim(t),h=locate(t,c.s),m=CAR.mass,sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
- const row=h.w<.5?h.i:h.j,sL=surfaceAt(t,row,c.x-.75),wl=share,sr=surfaceAt(t,row,c.x+.75),wr=share;
+ const t=g.track,L=t.layout,v=c.v,pf=c.perf,aero=trim(t),dragT=aero[0],dfT=aero[1],h=locate(t,c.s),m=CAR.mass,sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
+ const row=h.w<.5?h.i:h.j,sL=surfaceAt(t,row,c.x-.75),wl=share[0],sr=surfaceAt(t,row,c.x+.75),wr=share[0];
  const mu=(1+(MU[sL]-1)*wl+1+(MU[sr]-1)*wr)*.5;
  c.surface=SURFACES[Math.max(sL,sr)];c.mu=mu;
  let u=cmd.u,thr=cmd.thr,brk=cmd.brk;
@@ -419,15 +445,19 @@ function gears(c,dt){
 // further so an offset line (tighter on the inside) is braked for in time.
 // limit: the most acceleration allowed by traffic (m/s^2, negative = slow down).
 // off: lateral offset from the racing line (inside of a bend = tighter radius = slower).
+const LOOK=[1,2.5,6];
+// The braking envelope at s, scaled by pace and narrowed for an offset `off` from the racing line.
+function envelope(t,s,pace,off){
+ const L=t.layout,f=mod(s,t.length)/t.delta,i=Math.floor(f)%t.p.length,j=(i+1)%t.p.length,w=f-Math.floor(f);
+ return lerp(t.limit[i],t.limit[j],w)*pace*Math.sqrt(clamp(1-lerp(L.lineK[i],L.lineK[j],w)*off,.6,1));
+}
 function pacing(g,c,pace,limit,out,off=0){
- const t=g.track,n=t.p.length,h=locate(t,c.s),v=c.v,v2=v*v,L=t.layout;
- const T=s=>{const f=mod(s,t.length)/t.delta,i=Math.floor(f)%n,j=(i+1)%n,w=f-Math.floor(f);
-  return lerp(t.limit[i],t.limit[j],w)*pace*Math.sqrt(clamp(1-lerp(L.lineK[i],L.lineK[j],w)*off,.6,1));};
- const lead=Math.max(4,v*.15),vt0=T(c.s);let prof=1e9;
- for(const m of [1,2.5,6]){const d=lead*m,vt=T(c.s+d);prof=Math.min(prof,(vt*vt-v2)/(2*d));}
+ const t=g.track,h=locate(t,c.s),v=c.v,v2=v*v,L=t.layout;
+ const lead=Math.max(4,v*.15),vt0=envelope(t,c.s,pace,off);let prof=1e9;
+ for(let k=0;k<3;k++){const d=lead*LOOK[k],vt=envelope(t,c.s+d,pace,off);prof=Math.min(prof,(vt*vt-v2)/(2*d));}
  const want=Math.min(prof,limit);
  // (drag and an uphill slope slow the car without the brakes; downhill the brakes do more)
- const [dragT]=trim(t),A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass+G*slopeAt(L,h.i,h.j,h.w).sin;
+ const dragT=trim(t)[0],A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass+G*slopeAt(L,h.i,h.j,h.w).sin;
  out.brk=want<0?clamp((-want-resist)/A,0,1):0;
  // Trail braking: leave the tyres the lateral grip this part of the corner needs.
  const aL=v2*Math.abs(lerp(L.lineK[h.i],L.lineK[h.j],h.w));
@@ -471,12 +501,12 @@ function follow(c,k,xT,dxT,kRef,lc,lp=lc,wp=1){
 const toU=(c,kappa)=>c.v>1?clamp(kappa*c.v*c.v/(1.05*Math.max(c.grip,5)),-1.2,1.2):clamp(kappa*12,-1,1);
 // An offset from the racing line, clamped so the car (centre `edge` metres inside the white
 // lines) still fits wherever the line sweeps to over the next ~1.2 s: a lane closes in time
-// instead of being dragged off the road by the line. The bounds are kept in fitLo/fitHi.
-let fitLo=0,fitHi=0;
+// instead of being dragged off the road by the line. The bounds are kept in fitB.
+const fitB=new Float64Array(2);   // [lo, hi]
 function fit(t,i,want,v,edge,time=1.2){
  const L=t.layout,m=Math.ceil(Math.max(v,10)*time/t.delta);let lo=-9,hi=9;
  for(let k=0;k<=m;k+=2){const q=at(t.p,i+k),lx=at(L.line,i+k);hi=Math.min(hi,Math.max(0,q.r-edge-lx));lo=Math.max(lo,Math.min(0,edge-q.l-lx));}
- fitLo=lo;fitHi=hi;return clamp(want,lo,hi);
+ fitB[0]=lo;fitB[1]=hi;return clamp(want,lo,hi);
 }
 // Keep a lane (offset from the racing line) clear of cars alongside, or just ahead up to
 // `ahead` metres: stay ROOM from each, on our side of it, and never plan to push it closer than
@@ -486,10 +516,11 @@ function fit(t,i,want,v,edge,time=1.2){
 // for cars right beside us, i.e. in real distance across the road). Cars nose to tail in line
 // (following or followed) are the speed control's job. Boxed in between cars on both sides
 // (three wide), the lane is halfway between them and `boxed` is set: the car has to back out.
-const hR={},lnR={};let boxed=false;
+const hR=HERE(),lnR=LINE();let boxed=false;
 function room(t,c,cars,lane,ahead,mine=null){
  let lb=-1e9,ub=1e9;
- for(const o of cars){
+ for(let k=0;k<cars.length;k++){
+  const o=cars[k];
   // (A car ahead that we are closing on fast counts from further away: no cutting back into
   // the path of a car that brakes earlier than we do.)
   if(o===c)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
@@ -504,10 +535,10 @@ function room(t,c,cars,lane,ahead,mine=null){
  return boxed?(lb+ub)/2:clamp(lane,lb,ub);
 }
 // The nearest car ahead in the lane between here and lateral target x, and its distance.
-const lane={o:null,d:1e9};
+const lane={o:null,d:.5};
 function inLane(t,c,cars,x,range){
  lane.o=null;lane.d=1e9;const lo=Math.min(x,c.x)-2.1,hi=Math.max(x,c.x)+2.1;
- for(const o of cars){if(o===c)continue;const d=gapOf(t,c,o);if(d>0&&d<range&&d<lane.d&&o.x>lo&&o.x<hi){lane.o=o;lane.d=d;}}
+ for(let k=0;k<cars.length;k++){const o=cars[k];if(o===c)continue;const d=gapOf(t,c,o);if(d>0&&d<range&&d<lane.d&&o.x>lo&&o.x<hi){lane.o=o;lane.d=d;}}
  return lane;
 }
 // Squeezed against the edge by a car alongside: back out and tuck in behind it if its nose is
@@ -516,7 +547,8 @@ function inLane(t,c,cars,x,range){
 // alongside, has to leave it room instead). Returns the car to yield to, or null.
 function yieldTo(t,c,cars,x,band=ROOM+.3){
  let who=null,d=1e9;
- for(const o of cars){
+ for(let k=0;k<cars.length;k++){
+  const o=cars[k];
   if(o===c)continue;const ds=gapOf(t,c,o);
   if((ds>0||ds===0&&o.n<c.n)&&ds<LEN+2&&Math.abs(o.x-x)<band&&ds<d){who=o;d=ds;}
  }
@@ -526,7 +558,7 @@ function yieldTo(t,c,cars,x,band=ROOM+.3){
 // Steering assist = feed-forward of the racing line's curvature (only corrections needed);
 // with the hands off it also holds the lane the driver chose (drifting back to the racing
 // line, faster in corners) and keeps clear of cars alongside.
-const lnA={},lnB={},pc={brk:0,thr:1,lift:false};
+const PACE=()=>({brk:.5,thr:.5,lift:false}),lnA=LINE(),lnB=LINE(),pc=PACE();
 function playerCmd(g,input,cmd,dt){
  const t=g.track,h=locate(t,g.s),gk=g.perf.grip,cars=g.cars,ln=lineAt(t,g.s,lnB),hands=Math.abs(g.steering)>=.06;
  let u=g.steering;
@@ -602,7 +634,7 @@ function playerCmd(g,input,cmd,dt){
 }
 // AI driver: racing line with offsets for overtaking, defending and side-by-side room; the
 // same car model, so too much speed runs it wide like anyone else.
-const lnC={},lnD={},lnE={},hE={},ac={brk:0,thr:1,lift:false};
+const lnC=LINE(),lnD=LINE(),lnE=LINE(),hE=HERE(),ac=PACE();
 // No real bend on the racing line for the next n samples from i.
 const calm=(L,i,n)=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,i+k))>.006)return false;return true;};
 // Inside of the next real corner within n samples: +1 right, -1 left, 0 none.
@@ -620,7 +652,8 @@ function pilot(g,a,cars,cmd,dt){
  const pace=(a.done?.9:a.pace*(1+a.noise)*(a.err>0?1.06:1))*Math.sqrt(a.perf.grip*a.mu)*(1-.05*a.dirty);
  // Neighbours: the nearest car ahead roughly in our lane, and the nearest behind.
  let front=null,fd=1e9,rear=null,rd=1e9;
- for(const o of cars){
+ for(let k=0;k<cars.length;k++){
+  const o=cars[k];
   if(o===a)continue;const ds=gapOf(t,a,o);
   if(ds>0&&ds<fd&&ds<80&&Math.abs(o.x-a.x)<WID+1.4){front=o;fd=ds;}
   if(ds<0&&-ds<rd&&-ds<40){rear=o;rd=-ds;}
@@ -635,7 +668,7 @@ function pilot(g,a,cars,cmd,dt){
   const fo=offOf(t,front),hf=locate(t,front.s,hE),mine=a.x-ln.x;fit(t,h.i,0,a.v,1.4,2.2);
   // A side is open if there is room beside it now and along the road for the next ~2 s, and
   // no third car is there.
-  const lo=fitLo,hi=fitHi,free=s=>(s>0?hf.r-1.4-front.x:front.x+hf.l-1.4)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)&&!cars.some(o=>{
+  const lo=fitB[0],hi=fitB[1],free=s=>(s>0?hf.r-1.4-front.x:front.x+hf.l-1.4)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)&&!cars.some(o=>{
    if(o===a||o===front)return false;const q=gapOf(t,a,o),dx=(o.x-front.x)*s;return q>-LEN-3&&q<fd+LEN+4&&dx>.5&&dx<ROOM*2;});
   const side=Math.abs(mine-fo)>1.2?Math.sign(mine-fo):nextTurn(L,h.i,100)||(fo<0?1:-1);
   a.side=free(side)?side:free(-side)?-side:0;
@@ -668,7 +701,7 @@ function pilot(g,a,cars,cmd,dt){
  // now or over the next second, we are squeezed (rather two wheels off than into the other
  // car, and back out of it). The lane remembers the limit, so the car eases back afterwards.
  const lr=room(t,a,cars,a.lane,a.pass>0?LEN+6:LEN),x=clamp(ln.x+lr,-h.l-.4,h.r+.4);
- a.squeezed=boxed||lr>Math.min(fitHi,edgeR-ln.x)+.3||lr<Math.max(fitLo,edgeL-ln.x)-.3;a.lane=x-ln.x;
+ a.squeezed=boxed||lr>Math.min(fitB[1],edgeR-ln.x)+.3||lr<Math.max(fitB[0],edgeL-ln.x)-.3;a.lane=x-ln.x;
  // An overtake that runs out of road before it is alongside is called off.
  if(a.pass>0&&a.squeezed&&gapOf(t,a,a.target)>LEN*.4)a.pass=0;
  const lc=Math.max(7,a.v*.38),ff=lineAt(t,a.s+a.v*.07,lnD),dl=clamp((a.lane-lane0)/dt,-8,8)/Math.max(a.v,8);
@@ -759,7 +792,7 @@ function limits(g){
 // once the car is going again; past STUCK seconds the player is offered a recovery (withdrawn once
 // the car drives on at over 8 m/s the right way), an AI car takes one a second later.
 export const STUCK=3;
-const hW={};
+const hW=HERE();
 function watch(g,c,dt){
  if(c.done||(c===g?!g.launched:g.t<c.react)){c.stuck=0;return;}
  const h=locate(g.track,c.s,hW),far=c.v<20&&(c.x-HALF>h.r+2.5||c.x+HALF<-h.l-2.5);
@@ -772,11 +805,11 @@ function watch(g,c,dt){
 // open track-limits incident stays open and is judged as ever, so a cut that ends in a recovery
 // still pays if it gained (the time stuck never does).
 export function recover(g,c=g){
- const t=g.track,cars=[g,...g.players],probe={s:0};
+ const t=g.track,cars=[g,...g.players],L=t.length;
  let s=c.s-10,at=s,best=-1;
  for(let k=0;k<50&&best<1;k++,s-=8){
-  probe.s=s;let d=1e9;
-  for(const o of cars)if(o!==c){const q=gapOf(t,probe,o);d=Math.min(d,q>0?q/30:-q/90);}
+  let d=1e9;
+  for(const o of cars)if(o!==c){const q=mod(o.s-s+L/2,L)-L/2;d=Math.min(d,q>0?q/30:-q/90);}   // (gapOf from s)
   if(d>best){best=d;at=s;}
  }
  const ln=lineAt(t,at),v=Math.min(12,.45*t.limit[ln.i]);
@@ -795,7 +828,7 @@ function judge(g){
 // power with BOOST, the flaps open and a full tow wherever the corners allow. A car that beats
 // it can only have done so off the track.
 function legal(g,s0,v0,s1){
- const t=g.track,L=t.layout,K=L.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass,o={};
+ const t=g.track,L=t.layout,K=L.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass,o=SLOPE();
  const a=Math.floor(s0/d),cap=new Float32Array(Math.ceil(s1/d)-a+Math.ceil(300/d)+2);
  for(let k=0;k<cap.length;k++){const i=mod(a+k,n);slopeAt(L,i,i,0,o);const den=Math.abs(K[i])-(CAR.c1*dfT+CAR.c0*o.kv)*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*o.cos*pf.grip/den)):VTOP;}
  for(let k=cap.length-2;k>=0;k--){
@@ -815,8 +848,9 @@ function legal(g,s0,v0,s1){
 }
 // The launch: with a manual throttle the pedal itself, with the automatic throttle any launch
 // input (input.launch: throttle key or trigger, a tap on the screen; or BOOST).
+const gapInfo=(o,team,gap)=>{o=o||{team,gap};o.team=team;o.gap=gap;return o;};
 const launching=input=>input.throttle!=null?+input.throttle>=.3:!!(input.launch||input.boost);
-const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:false,auto:true};
+const CMD=()=>({u:.5,thr:.5,brk:.5,boost:false,auto:true,limit:false,rev:false}),pcmd=CMD(),acmd=CMD();
 // One fixed step of the race. input: {steer -1..1 (+ right; |steer| >= .06 counts as hands on),
 //  throttle 0..1 (omit for the automatic throttle), brake 0..1 or bool (held at a standstill:
 //  reverse gear), boost bool, launch bool (the start with the automatic throttle: throttle key or
@@ -832,6 +866,7 @@ const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:f
 //  race   t count count0 lights(0..5, 0 = out) started launched react(s after lights out) jump
 //         place(road order) laps split[] penalty(s, all) limits limit(over the line now)
 //         flag{kind:'warning'|'penalty'|'jump'|'reset',n,t,add?,gain?} ahead/behind{team,gap s}
+//         (ahead/behind objects are reused from step to step: copy what you keep, e.g. ahead.team)
 //  assist lane(held offset from the racing line) hold(0..1 hands off) assistSteer brakeZone(0/1/2)
 //  player rgear(reverse gear engaged) revLock(after a recovery: no reverse until the brake is let go)
 //         recover(a recovery is offered; gone once the car drives on) wrong(facing the wrong way)
@@ -844,7 +879,7 @@ export function step(g,input={},dt=DT){
  if(g.count>0){
   g.count=Math.max(0,g.count-dt);
   g.lights=g.mode==='race'&&g.count>0?clamp(Math.floor(g.count0-g.count),0,5):0;
-  for(const c of cars)if(c.v<1){c.gear=1;c.rpm+=(10500-c.rpm)*Math.min(1,dt*6);}
+  for(let i=0;i<cars.length;i++){const c=cars[i];if(c.v<1){c.gear=1;c.rpm+=(10500-c.rpm)*Math.min(1,dt*6);}}
   if(g.lights>0&&!g.launched&&!g.jump&&launching(input)){g.jump=true;g.penalty+=JUMP;g.flag={kind:'jump',n:0,t:0,add:JUMP};}
   return;
  }
@@ -855,29 +890,31 @@ export function step(g,input={},dt=DT){
  air(g,cars);
  const rpm=g.rpm;drive(g,g,playerCmd(g,input,pcmd,dt),dt);
  if(!g.launched)g.rpm=rpm+(10500-rpm)*Math.min(1,dt*6);   // revs held for the launch
- for(const a of g.players){
+ for(let i=0;i<g.players.length;i++){
+  const a=g.players[i];
   if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;}
   else pilot(g,a,cars,acmd,dt);
   drive(g,a,acmd,dt);
  }
  contacts(g,cars);
- for(const c of cars)wall(t,c);
+ for(let i=0;i<cars.length;i++)wall(t,cars[i]);
  if(!g.started&&g.s>=0){g.started=true;g.t=Math.min(dt,g.s/Math.max(g.sdot||1,1));g.lapAt=0;}
  if(g.started)limits(g);
- for(const c of cars)if(g.started||c!==g)laps(g,c,dt);
+ for(let i=0;i<cars.length;i++)if(g.started||i)laps(g,cars[i],dt);
  // Stuck cars: a recovery offered to the player (input.recover or recover(g)), taken by the AI.
- for(const c of cars){if(c.ghost>0)c.ghost=Math.max(0,c.ghost-dt);watch(g,c,dt);}
- for(const a of g.players)if(a.stuck>=STUCK+1)recover(g,a);
+ for(let i=0;i<cars.length;i++){const c=cars[i];if(c.ghost>0)c.ghost=Math.max(0,c.ghost-dt);watch(g,c,dt);}
+ for(let i=0;i<g.players.length;i++)if(g.players[i].stuck>=STUCK+1)recover(g,g.players[i]);
  // (The offer goes as soon as the car is clearly on its way again, pointing the right way.)
  const going=g.v>8&&Math.cos(g.yaw)>.5&&!g.rev;
  g.recover=!going&&(g.recover?g.stuck>0:g.stuck>=STUCK);g.wrong=g.launched&&Math.cos(g.yaw)<-.26;
  // Order and the gaps (seconds) to the cars just ahead and behind.
  let ahead=null,behind=null,da=1e9,db=1e9;g.place=1;
- for(const a of g.players){
-  const d=a.s-g.s;if(d>0)g.place++;
+ for(let i=0;i<g.players.length;i++){
+  const a=g.players[i],d=a.s-g.s;if(d>0)g.place++;
   if(d>0&&d<da){da=d;ahead=a;}if(d<=0&&-d<db){db=-d;behind=a;}
  }
- g.ahead=ahead&&{team:ahead.team,gap:da/Math.max(g.v,20)};g.behind=behind&&{team:behind.team,gap:db/Math.max(behind.v,20)};
+ // (the two {team, gap} objects are reused from step to step)
+ g.ahead=ahead?gapInfo(g.ahead,ahead.team,da/Math.max(g.v,20)):null;g.behind=behind?gapInfo(g.behind,behind.team,db/Math.max(behind.v,20)):null;
  if(g.lap>=g.laps){
   if(g.lim)judge(g);            // an incident still open at the flag is judged on the line
   g.done=true;g.t=g.lapAt;g.s=g.laps*t.length;

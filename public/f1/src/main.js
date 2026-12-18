@@ -413,6 +413,7 @@ function lights(g){
 }
 // HUD writes are throttled and only touch what changed.
 const put=(id,text)=>{const e=$(id);if(e.textContent!==text)e.textContent=text;};
+const styled={},css=(id,k,v)=>{if(styled[id+k]!==v){styled[id+k]=v;$(id).style[k]=v;}};
 const revs=$('revs');for(let i=0;i<15;i++)revs.append(document.createElement('i'));
 let lastHUD=-1,lastDash=-1,lastRev=-1;
 const code=t=>LIVERIES[t.model].code;
@@ -426,9 +427,9 @@ function hud(force=false){
   // Shift lights: green, red, blue; all flash at the shift point.
   const lit=clamp(Math.ceil((g.rpm-9600)/2700*15),0,15),flash=g.rpm>12250&&g.gear<8;
   const rv=flash?(Math.floor(now/70)%2?16:0):lit;
-  if(rv!==lastRev){lastRev=rv;[...revs.children].forEach((e,i)=>e.className=rv===16||i<rv?(i<5?'g':i<10?'r':'b'):'');}
-  $('energy').style.transform='scaleX('+g.ers.toFixed(3)+')';
-  $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
+  if(rv!==lastRev){lastRev=rv;for(let i=0;i<15;i++)revs.children[i].className=rv===16||i<rv?(i<5?'g':i<10?'r':'b'):'';}
+  // (styles too only when they change: no style work for an idle meter)
+  css('energy','transform','scaleX('+g.ers.toFixed(3)+')');css('steering','left',(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%');
   const harvest=g.count<=0&&(g.clip||g.brake>.05||g.throttle<.15)&&g.v>8;
   // (Below the reserve the automatic deployment stops: what is left is for BOOST.)
   const low=g.ers<CAR.reserve,mode=g.deploy?'BOOST':harvest?'回收':low?'电量低':'部署';
