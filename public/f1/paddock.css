@@ -29,3 +29,11 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 .livery-angles{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 8px);display:flex;gap:6px}
 .livery-angles button{min-width:68px}
 .livery-angles button[aria-pressed=true]{border-color:#ff766e;background:#a12c31}
+/* Touch play: no selection highlight, tap flash, link preview or long-press menu anywhere in the game.
+   Keyboard focus keeps its visible ring; a tap no longer leaves one behind on browsers that draw :focus. */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app a,#app button,#app canvas,#app svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+#app[data-view=race] .race-ui,#app[data-view=race] .top{touch-action:none}
+#app[data-view=race] .top-btn{touch-action:manipulation}
+:focus:not(:focus-visible){outline:none}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,makeRace,step,stamp} from '../public/f1/src/sim.js';
+import {buildCircuit} from '../public/f1/src/circuit.js';
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
 test('all sampled centerlines close and lengths agree with FIA/F1 published distance within 0.12%',()=>{
  for(const [i,t] of model.entries()){
@@ -32,7 +33,7 @@ test('brake, energy recovery, deployment interlock and runoff behave separately'
  const ers=a.ers;step(a,{brake:true,boost:true});assert.ok(a.v<55);assert.ok(a.ers>ers);assert.equal(a.deploy,false);
  const r=makeRace(model[0],TEAMS[3],{mode:'trial',assist:false});r.count=0;r.v=54;
  const q=r.ers;step(r,{boost:true});assert.equal(r.deploy,true);assert.ok(r.ers<q);
- r.x=50;step(r,{boost:true});assert.equal(r.deploy,false);assert.equal(r.off,true);assert.ok(r.penalty>0);assert.ok(r.x<30);assert.ok(r.hits>0);
+ r.x=50;r.yaw=.4;step(r,{boost:true});assert.equal(r.deploy,false);assert.equal(r.off,true);assert.ok(r.penalty>0);assert.ok(r.x<30);assert.ok(r.hits>0);
 });
 test('equal spec tuning is identical for all teams; stock tuning is not',()=>{
  function lap(team,equal){const g=makeRace(model[0],team,{mode:'trial',equal});g.count=0;
@@ -51,3 +52,42 @@ test('all tracks are completable and league timings stay in order',()=>{
  assert.equal(stamp(61.123),'1:01.123');
 });
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
+
+// Off-track recovery, with the barriers placed where the 3D scenery draws them.
+const walled=TRACKS.map(t=>{const m=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')));m.walls=buildCircuit(m,t).walls;return m;});
+test('scenery barriers are where the physics stops the car, past the old invisible line',()=>{
+ for(const t of walled){
+  let wider=0;
+  for(let i=0;i<t.p.length;i++)for(let s=0;s<2;s++){
+   const w=t.walls[s][i],e=s?t.p[i].r:t.p[i].l;
+   if(!w)continue;assert.ok(w>e+1.5&&w<e+16);if(w>e+6.5)wider++;
+  }
+  assert.ok(wider>t.p.length,'most of the verge is wider than the old 5 m limit');
+  const g=makeRace(t,TEAMS[0],{mode:'trial'});g.count=0;g.s=40;g.v=45;g.x=pose(t,40).r;g.yaw=.6;
+  let far=0;for(let i=0;i<240;i++){step(g,{steer:1});const q=pose(t,g.s);far=Math.max(far,g.x-q.r);assert.ok(g.x<=(t.walls[1][Math.floor(g.s/t.delta)%t.p.length]||q.r+5)+.01);}
+  assert.ok(far>5.4,'the car reaches the drawn wall instead of stopping in the grass');
+ }
+});
+test('the wall turns a car along it instead of pinning it, and it drives straight back',()=>{
+ for(const t of walled)for(const side of [-1,1])for(let s=150;s<t.length-700;s+=t.length/9){
+  const g=makeRace(t,TEAMS[0],{mode:'trial',assist:false});g.count=0;g.s=s;g.v=60;
+  const q=pose(t,s);g.x=side>0?q.r:-q.l;g.yaw=side*.5;
+  for(let i=0;i<240;i++)step(g,{steer:side});            // two seconds of the wheel held the wrong way
+  assert.ok(g.v>7,'speed is not ground down to a crawl on the wall: '+g.v.toFixed(1));
+  const h={...g,box:{}};
+  let k=0;for(;k<120*3&&(g.off||Math.abs(g.yaw)>.35);k++)step(g,{steer:g.off?(g.x>0?-1:1):0});
+  assert.ok(k<120*3&&!g.rescues,'full lock drives the car back onto the road');
+  for(k=0;k<120*4.5&&h.off;k++)step(h,{steer:h.off?(h.x>0?-.5:.5):0});
+  assert.ok(!h.off,'half lock gets back too, through a deep gravel trap with the marshals at worst');
+ }
+});
+test('a car beached off the track is put back at the road edge',()=>{
+ const t=walled[2],g=makeRace(t,TEAMS[0],{mode:'trial'});g.count=0;g.s=300;g.v=20;
+ const q=pose(t,300);g.x=-q.l-4;
+ let i=0;for(;i<120*3&&!g.rescues;i++)step(g,{brake:true});
+ assert.equal(g.rescues,1);assert.ok(i<120*2.2);assert.equal(g.yaw,0);assert.ok(g.rescue>0);
+ step(g,{});assert.equal(g.off,false);assert.ok(g.x<0&&g.x>-q.l);
+ const h=makeRace(t,TEAMS[0],{mode:'trial'});h.count=0;h.s=900;h.v=40;h.x=pose(t,900).r+2;
+ for(let n=0;n<120*7;n++)step(h,{steer:1});                // never steering back
+ assert.ok(h.rescues>=1,'a car left off the road for six seconds is brought back');
+});
