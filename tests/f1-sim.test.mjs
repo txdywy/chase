@@ -47,7 +47,7 @@ test('all tracks are completable and league timings stay in order',()=>{
   const g=makeRace(t,TEAMS[0],{mode:'race'});
   for(let i=0;!g.done&&i<120*340;i++)step(g,{steer:clamp(-g.x*.42,-1,1),boost:true});
   assert.equal(g.done,true);assert.equal(g.split.length,2);assert.ok(g.t<300);assert.ok(g.place>=1&&g.place<=8);assert.ok(g.penalty>=0);
-  assert.ok(g.players.every(a=>a.s<=t.length*2));assert.ok(Math.abs(g.split.reduce((a,b)=>a+b,0)-g.t)<DT);
+  assert.ok(g.players.every(a=>a.done&&Number.isFinite(a.time)&&a.time>0));assert.ok(Math.abs(g.split.reduce((a,b)=>a+b,0)-g.t)<DT);
  }
  assert.equal(stamp(61.123),'1:01.123');
 });
@@ -90,4 +90,41 @@ test('a car beached off the track is put back at the road edge',()=>{
  const h=makeRace(t,TEAMS[0],{mode:'trial'});h.count=0;h.s=900;h.v=40;h.x=pose(t,900).r+2;
  for(let n=0;n<120*7;n++)step(h,{steer:1});                // never steering back
  assert.ok(h.rescues>=1,'a car left off the road for six seconds is brought back');
+});
+test('the result is a classification by time: cars that finished first stay ahead, penalties count',()=>{
+ const g=makeRace(model[0],TEAMS[10],{mode:'race'});g.count=0;
+ const total=g.laps*g.track.length;
+ // Two rivals have already taken the flag; the player crosses the line with a big overshoot.
+ g.players[0].s=total-.3;g.players[0].v=80;g.players[1].s=total-.2;g.players[1].v=80;
+ step(g,{});assert.ok(g.players[0].done&&g.players[1].done);
+ g.s=total-.2;g.v=95;step(g,{});
+ assert.equal(g.done,true);assert.equal(g.s,total);
+ assert.ok(g.place>=3,'two cars finished before the player');
+ assert.equal(g.order.length,8);assert.equal(g.order[g.place-1].player,true);
+ assert.ok(g.order.every((r,i)=>i===0||r.total>=g.order[i-1].total));
+ assert.ok(g.players.every(a=>a.done&&Number.isFinite(a.time)&&a.s>=total));
+ // Same finish, but with penalties: the classified place can only get worse, never better.
+ const p=makeRace(model[0],TEAMS[10],{mode:'race'});p.count=0;
+ p.players[0].s=total-.3;p.players[0].v=80;step(p,{});p.penalty=30;p.s=total-.2;p.v=95;step(p,{});
+ assert.ok(p.place>=p.roadPlace);
+});
+test('a normal race finishes every car, with best laps and a consistent order',()=>{
+ const g=makeRace(model[1],TEAMS[0],{mode:'race'});
+ for(let i=0;!g.done&&i<120*340;i++)step(g,{steer:clamp(-g.x*.42,-1,1),boost:true});
+ assert.equal(g.done,true);
+ const places=g.order.map(r=>r.place);assert.deepEqual(places,[1,2,3,4,5,6,7,8]);
+ assert.equal(g.order.filter(r=>r.player).length,1);
+ assert.ok(g.order.filter(r=>!r.player).every(r=>Number.isFinite(r.best)&&r.best>20));
+ assert.equal(g.order[0].gap,0);
+});
+test('a rival a fraction behind at the line is classified behind, not before',()=>{
+ const g=makeRace(model[0],TEAMS[10],{mode:'race'});g.count=0;
+ const total=g.laps*g.track.length;
+ g.players.forEach((a,i)=>{a.s=total-400-i*30;a.v=0;});
+ g.players[0].s=total-.7;g.players[0].v=80;g.s=total-.2;g.v=80;g.x=0;g.players[0].x=5;
+ step(g,{});
+ assert.equal(g.done,true);
+ const me=g.order.find(r=>r.player),rival=g.order.find(r=>r.team===g.players[0].team);
+ assert.ok(rival.time>me.time,'rival '+rival.time+' vs player '+me.time);
+ assert.ok(me.place<rival.place);
 });

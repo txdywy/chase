@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
-<link rel="stylesheet" href="/f1/paddock.css?v=3">
-<script type="module" src="/f1/src/main.js?v=7"></script>
+<link rel="stylesheet" href="/f1/paddock.css?v=4">
+<script type="module" src="/f1/src/main.js?v=8"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -60,7 +60,7 @@
 <section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2><button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
  <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
- <div id="result-summary" class="summary"></div><div id="lap-times" class="lap-times"></div>
+ <div id="result-summary" class="summary"></div><ol id="classification" class="classification" aria-label="完赛排名"></ol><div id="lap-times" class="lap-times"></div>
  <button id="again" class="primary">再跑一次 <span>↗</span></button><button id="garage-back" class="secondary">返回车库</button>
 </section>
 <div id="fatal" class="dialog" hidden><h2>3D 画面暂不可用</h2><p>请用支持 WebGL 的浏览器，或尝试重新载入。</p><button id="reload" class="primary">重新载入</button><a href="/" class="secondary">返回 Chase</a></div>

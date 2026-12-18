@@ -60,8 +60,8 @@ export function pose(t,s,side=0,out={}){
  out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);return out;
 }
 export function makeRace(track,team,{mode='race',assist=true,equal=false}={}){
- const players=mode==='race'?TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>({team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{}})):[];
- return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0};
+ const players=mode==='race'?TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>({team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{},lapAt:0,best:Infinity,done:false,time:null})):[];
+ return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0,order:null};
 }
 function target(t,s,grip){
  const i=mod(Math.floor(s/t.delta),t.p.length);return t.best[i]*Math.sqrt(1+grip);
@@ -90,6 +90,7 @@ export function step(g,input,dt=DT){
  g.aero=g.v>42&&Math.abs(q.k)<.004&&Math.abs(look.k)<.006&&!off&&!braked&&!automatic;
  const allowedBoost=Math.abs(q.k)<.020&&!braked&&!automatic&&!off&&g.v>=15;
  g.deploy=!!input.boost&&allowedBoost&&g.ers>.006;
+ g.harvest=!g.deploy&&(braked||automatic);
  if(g.deploy)g.ers=Math.max(0,g.ers-.24*dt);
  else g.ers=Math.min(1,g.ers+(braked||automatic?.125+(g.equal?0:car.regen):.026)*dt);
  const drag=(g.v/((92+(g.aero?3.5:0))*(1+power)))**2;
@@ -117,20 +118,59 @@ export function step(g,input,dt=DT){
  g.cool=Math.max(0,g.cool-dt);g.t+=dt;
  const oldLap=Math.floor(g.s/t.length);
  g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;
- if(Math.floor(g.s/t.length)>oldLap){g.split.push(g.t-g.lapAt);g.lapAt=g.t;}
+ if(Math.floor(g.s/t.length)>oldLap&&g.s<g.laps*t.length){g.split.push(g.t-g.lapAt);g.lapAt=g.t;}
+ aiStep(g,dt,true);
+ const total=g.laps*t.length;
+ if(g.s>=total){
+  // Cross the line between two steps: the finish time is interpolated to the line itself.
+  const over=g.s-total,speed=g.v*Math.max(.64,Math.cos(g.yaw*.6)),end=g.t;
+  g.t-=speed>0?Math.min(dt,over/speed):0;g.s=total;g.done=true;
+  if(g.split.length<g.laps)g.split.push(g.t-g.lapAt);
+  finishRace(g,end);
+ }else g.place=1+g.players.filter(a=>a.done||a.s>g.s).length;
+}
+// Rival cars follow the racing line at their own pace. Each one records lap and finish times,
+// so the result is a classification by time, not by where the cars happen to be on the road.
+function aiStep(g,dt,live){
+ const t=g.track,total=g.laps*t.length;
  for(let i=0;i<g.players.length;i++){
-  const a=g.players[i],base=target(t,a.s,g.equal?0:a.team.grip);
-  const pace=.78+((i*5)%8)*.018;
+  const a=g.players[i];
+  const base=target(t,a.s,g.equal?0:a.team.grip);
+  // After the flag a car rolls on at cool-down pace, so nobody parks on the finish line.
+  const pace=(.78+((i*5)%8)*.018)*(a.done?.62:1);
   a.v=clamp(a.v+clamp((base*pace-a.v)*.85,-22,9.2)*dt,0,89);
-  if(a.s<t.length*g.laps)a.s=Math.min(t.length*g.laps,a.s+a.v*dt);
+  const before=a.s;a.s+=a.v*dt;
+  if(!a.done&&Math.floor(a.s/t.length)>Math.floor(before/t.length)){
+   const at=g.t+(a.v>0?(Math.floor(a.s/t.length)*t.length-a.s)/a.v:0);
+   a.best=Math.min(a.best,at-a.lapAt);a.lapAt=at;
+  }
+  if(!a.done&&a.s>=total){a.time=g.t+(a.v>0?(total-a.s)/a.v:0);a.done=true;}
   const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
   a.x+=clamp(lateral-a.x,-4*dt,4*dt);
+  if(!live)continue;
   const gap=a.s-g.s;
-  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8){
+  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8&&!a.done){
    g.v*=.83;g.hits++;g.cool=.85;g.penalty+=.6;g.x+=g.x<=a.x?-.46:.46;
   }
  }
- g.place=1+g.players.filter(a=>a.s>g.s-.001).length;
- if(g.s>=g.laps*t.length){g.s=g.laps*t.length;g.done=true;}
+}
+// When the player takes the flag the others drive on (off screen, in a few milliseconds) until
+// they finish too. Classified time = race time + penalties; the player's place comes from it.
+// end: the clock at the end of the last step, where the rivals' positions were taken.
+export function finishRace(g,end=g.t){
+ if(g.order)return g.order;
+ const t0=g.t;let guard=0;
+ const clock={...g,players:g.players,t:end};
+ while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;aiStep(clock,DT,false);}
+ for(const a of g.players)if(!a.done){a.time=clock.t;a.done=true;}
+ const best=g.split.length?Math.min(...g.split):Infinity;
+ const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best},
+  ...g.players.map(a=>({player:false,team:a.team,time:a.time,penalty:0,total:a.time,best:a.best}))];
+ rows.sort((a,b)=>a.total-b.total||(a.player?-1:1));
+ rows.forEach((r,i)=>{r.place=i+1;r.gap=r.total-rows[0].total;});
+ g.order=rows;g.place=rows.findIndex(r=>r.player)+1;
+ // Road order at the line, for the "penalties changed your place" note.
+ g.roadPlace=1+g.players.filter(a=>a.time<t0-1e-9).length;
+ return rows;
 }
 export function stamp(time){if(!Number.isFinite(time))return '—';const unit=Math.round(time*1000);return Math.floor(unit/60000)+':'+String(Math.floor(unit/1000)%60).padStart(2,'0')+'.'+String(unit%1000).padStart(3,'0');}

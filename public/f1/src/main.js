@@ -1,54 +1,36 @@
-import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=2';
-import {makeView} from './view.js?v=7';
-import {makeView as makeLite} from './view-lite.js?v=3';
+import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=3';
+import {makeView} from './view.js?v=8';
+import {makeView as makeLite} from './view-lite.js?v=4';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
+import {makeAudio,gearOf} from './audio.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), skyCanvas=$('world');
 const input={steer:0,brake:false,boost:false};
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
 let inspection=0;
 let preview, cockpit=false, pointer=null, controls=new Map(), keys=new Set(), muted=true, lastHUD=-1;
-let audio, motor, overtone, gain, filter, loaded=new Map();
+let loaded=new Map();
+const sound=makeAudio();
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
 if(!Number.isInteger(pref.track)||!TRACKS[pref.track])pref.track=0;
 if(!Number.isInteger(pref.car)||!TEAMS[pref.car])pref.car=0;
-muted=pref.sound!==true;
+// Sound is on unless the player turned it off (the old preference defaulted to off, so it is not read).
+muted=pref.audio==='off';
 function save(){
- const p={track:activeTrack, car:Number($('team').value),mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,sound:!muted};
+ const p={track:activeTrack, car:Number($('team').value),mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,audio:muted?'off':'on'};
  try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify(p));}catch{}
 }
 function say(text){$('status').textContent=text;}
-function syncSound(){ $('audio').textContent=muted?'声音关':'声音开';$('audio').setAttribute('aria-pressed',String(!muted)); }
-function unlock(){
- if(muted)return;
- try{
-  if(!audio){
-   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-   audio=new AC();motor=audio.createOscillator();overtone=audio.createOscillator();gain=audio.createGain();filter=audio.createBiquadFilter();
-   filter.type='lowpass';filter.frequency.value=600;motor.type='triangle';overtone.type='sawtooth';
-   const quiet=audio.createGain();quiet.gain.value=.06;
-   gain.gain.value=0;motor.connect(filter);overtone.connect(quiet);quiet.connect(filter);filter.connect(gain);gain.connect(audio.destination);
-   motor.start();overtone.start();
-  }
-  if(audio.state==='suspended')audio.resume().catch(()=>{});
- }catch{}
-}
-function sound(v,playing,boost=false,rev=0){
- if(!audio||!gain||audio.state!=='running')return;
- const t=audio.currentTime,f=35+v*1.15+rev*28;
- motor.frequency.setTargetAtTime(f,t,.08);overtone.frequency.setTargetAtTime(f*2.03,t,.08);
- filter.frequency.setTargetAtTime((boost?900:480)+v*12,t,.14);
- gain.gain.setTargetAtTime(playing&&!muted?.018+Math.min(.055,v*.00048):0,t,.10);
-}
-function blip(f,span=.20){
- if(muted||!audio||audio.state!=='running')return;
- const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
- o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.0001,t+span);
- o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+span);o.onended=()=>{o.disconnect();g.disconnect();};
-}
-$('audio').onclick=()=>{muted=!muted;syncSound();unlock();save();sound(current?.v||0,state==='race');};syncSound();
+function syncSound(){ $('audio').textContent=muted?'🔇 声音关':'🔊 声音开';$('audio').setAttribute('aria-pressed',String(!muted)); }
+// Browsers (iPhone Safari and WeChat above all) only start audio inside a tap or key press,
+// and suspend it again after a call or a trip to the home screen. Every gesture resumes it.
+const wake=()=>{if(!muted)sound.unlock();};
+for(const type of ['pointerdown','touchend','keydown','click'])addEventListener(type,wake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
+$('audio').onclick=()=>{muted=!muted;sound.setOn(!muted);syncSound();save();say(muted?'声音已关':'声音已开');};
+sound.setOn(!muted,false);syncSound();
 const setSVG=(el,id)=>{
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'polygon');
  svg.setAttribute('viewBox','0 0 32 23');svg.setAttribute('aria-hidden','true');
@@ -220,30 +202,39 @@ function setState(s){
 function hud(force=false){
  const g=current;if(!g)return;app.classList.toggle('deploying',g.deploy&&!reduced.matches);
  if(!force&&Math.floor(g.t*12)===lastHUD&&g.count===0)return;lastHUD=Math.floor(g.t*12);
- const km=Math.round(g.v*3.6);$('speed').textContent=km;$('gear').textContent=km<4?'N':String(1+Math.min(7,Math.floor(km/43)));
+ const km=Math.round(g.v*3.6);$('speed').textContent=km;$('gear').textContent=km<4?'N':String(gearOf(g.v));
  $('energy').style.transform='scaleX('+g.ers.toFixed(3)+')';
  $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
  $('assist-note').textContent=g.deploy?'ERS 释放中':input.boost?'ERS · 出弯再用':'ERS · '+Math.round(g.ers*100)+'%';
  $('course-hud').textContent=TRACKS[activeTrack].name.toUpperCase();
- $('place').textContent=g.mode==='race'?'P'+g.place+' / 8':'TIME TRIAL';
+ $('place').textContent=g.mode==='race'?'P'+g.place+' / '+(g.players.length+1):'TIME TRIAL';
  $('lap').textContent='第 '+Math.min(g.laps,1+Math.floor(g.s/g.track.length))+' / '+g.laps+' 圈';
  $('time').textContent=stamp(g.t);
  const away=g.off?(g.x>0?'往左':'往右'):'';
  $('track-state').textContent=g.rescue>0?'已放回赛道':g.wall?'贴墙 · '+away+'打方向':g.off?'越界 · '+away+'回赛道':g.deploy?'BOOST':g.aero?'直线低阻':'赛道内';
  $('hint').textContent=g.rescue>0?'车停在场外，已放回赛道边':g.off&&g.offFor>.8?away+'拖动，开回赛道':g.t<6?'左右拖动转向 · 松手回正':'';
  paintMap($('map'),g.track,g);
- sound(g.v,true,g.deploy,modGear(km));
+ 
 }
-const modGear=km=>(km%43)/43;
 function stop(){
- if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;clearInput();sound(0,false);
+ if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;clearInput();sound.update({v:0,playing:false});
 }
-let lastCount=-1;
+let lastCount=-1,lastHits=0,lastWall=false;
+// Engine, tyres, wind, ERS and the nearest rival (with Doppler as it closes or drops back).
+function engine(g){
+ let near=null;
+ for(const a of g.players){
+  const d=Math.hypot(a.s-g.s,a.x-g.x);
+  if(!near||d<near.d)near={d,v:a.v,closing:a.s>g.s?g.v-a.v:a.v-g.v};
+ }
+ sound.update({v:g.v,playing:true,brake:!!input.brake||g.harvest&&!input.boost,deploy:g.deploy,harvest:g.harvest,
+  slip:Math.abs(g.steering)*Math.min(1,g.v/60),off:g.off,wall:g.wall>0,near});
+}
 function start(){
  if(!circuit||(state!=='garage'&&state!=='result'))return;
- unlock();stop();save();
+ wake();stop();save();
  current=makeRace(circuit,team(),{mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked});
- lastCount=-1;lastHUD=-1;setState('race');$('pause').textContent='暂停';
+ lastCount=-1;lastHits=0;lastWall=false;lastHUD=-1;setState('race');$('pause').textContent='暂停';
  document.activeElement?.blur();$('signal').textContent='3';say('赛车就绪，左右拖动控制方向。');hud(true);gl.paint(current,{cockpit,reduced:reduced.matches});raf=requestAnimationFrame(loop);
 }
 function loop(now){
@@ -251,7 +242,10 @@ function loop(now){
  const frame=last===null?0:now-last;last=now;const elapsed=Math.min(.055,frame/1000);acc+=elapsed;
  while(acc>=DT&&!current.done){step(current,input);acc-=DT;}
  const count=Math.max(0,Math.min(3,Math.ceil(current.count-.45)));
- if(lastCount!==count){lastCount=count;if(count>0)blip(480,.13);else blip(880,.24);}
+ if(lastCount!==count){lastCount=count;if(count>0)sound.sfx.light();else sound.sfx.go();}
+ if(current.hits>lastHits){lastHits=current.hits;sound.sfx.hit(1);}
+ if(current.wall&&!lastWall)sound.sfx.hit(.55);lastWall=!!current.wall;
+ engine(current);
  $('signal').textContent=count>0?String(count):current.t<.65?'GO':'';
  hud();gl.paint(current,{cockpit,reduced:reduced.matches,frame});
  if(current.done){end();return;}
@@ -261,17 +255,28 @@ function togglePause(){
  if(state==='race'){
   stop();setState('paused');$('pause').textContent='已暂停';$('resume').focus();say('比赛已暂停');
  }else if(state==='paused'&&!document.hidden){
-  unlock();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();raf=requestAnimationFrame(loop);say('比赛继续');
+  wake();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();raf=requestAnimationFrame(loop);say('比赛继续');
  }
 }
 function end(){
- stop();setState('result');blip(760,.4);const g=current,total=g.t+g.penalty;
+ stop();setState('result');sound.sfx.finish();const g=current,total=g.t+g.penalty;
  const key=['chase-formula26-best-v1',TRACKS[activeTrack].id,g.mode,g.equal?'equal':g.team.id,g.assist?'assist':'manual'].join(':');
  let best=0;try{best=Number(localStorage.getItem(key))||0;if(!best||total<best)localStorage.setItem(key,String(total));}catch{}
  $('result-label').textContent=!best||total<best?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
- $('result-title').textContent=g.mode==='race'?'第 '+g.place+' 名 · 冲线':'飞驰圈完成';
+ const race=g.mode==='race'&&g.order;
+ $('result-title').textContent=race?'第 '+g.place+' 名 · 共 '+g.order.length+' 车':'飞驰圈完成';
  $('finish-time').textContent=stamp(total);
- $('result-summary').textContent='计入越界／碰撞 +'+g.penalty.toFixed(2)+' 秒 · 个人最好 '+stamp(!best||total<best?total:best);
+ const moved=race&&g.roadPlace!==g.place?' · 冲线第 '+g.roadPlace+'，罚时后第 '+g.place:'';
+ $('result-summary').textContent='计入越界／碰撞 +'+g.penalty.toFixed(2)+' 秒'+moved+' · 个人最好 '+stamp(!best||total<best?total:best);
+ $('classification').replaceChildren(...(race?g.order.map(row=>{
+  const li=document.createElement('li'),pos=document.createElement('span'),chip=document.createElement('span'),who=document.createElement('span'),gap=document.createElement('span'),sub=document.createElement('small');
+  li.className=row.player?'you':'';pos.className='pos';chip.className='chip';who.className='who';gap.className='gap';
+  pos.textContent='P'+row.place;chip.style.background=row.team.color;
+  who.textContent=row.player?'你':(LIVERIES[row.team.model]?.driver||row.team.name);sub.textContent=row.team.name;who.append(sub);
+  gap.textContent=row.place===1?stamp(row.total):'+'+row.gap.toFixed(3);
+  li.append(pos,chip,who,gap);return li;
+ }):[]));
+ $('classification').hidden=!race;
  $('lap-times').textContent=g.split.map((sec,i)=>'第 '+(i+1)+' 圈    '+stamp(sec)).join('\n');
  $('again').focus();say($('result-title').textContent+'，'+stamp(total));
 }
