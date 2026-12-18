@@ -7,18 +7,35 @@ export const TRACKS=[
 ];
 // Identifiers/power units are documented; numerical offsets are game balance, not telemetry.
 export const TEAMS=[
- ['McLaren','MCL40','Mercedes','#ff8c18','#1c2538',.01,.05,.01,'高速弯均衡'],
- ['Mercedes','W17','Mercedes','#b8d2d6','#00d9bc',.03,.01,.03,'能量部署持久'],
- ['Red Bull','RB22','Red Bull Ford','#22438a','#fc423e',.025,.04,0,'转向敏锐'],
- ['Ferrari','SF-26','Ferrari','#e51432','#f9e8e6',.035,.025,.01,'出弯响应快'],
- ['Racing Bulls','VCARB 03','Red Bull Ford','#eaf4ff','#3e68ff',0,.025,.01,'均衡易上手'],
- ['Haas','VF-26','Ferrari','#e8e8ed','#ee4356',.015,-.02,0,'偏直道取向'],
- ['Williams','FW48','Mercedes','#2379f1','#e6f4fd',.045,-.025,0,'直道效率'],
- ['Aston Martin','AMR26','Honda','#008e7f','#d3f840',-.01,.045,.015,'高速弯抓地'],
- ['Audi','R26','Audi','#bfc8cd','#f34157',0,.01,.015,'中性平衡'],
- ['Cadillac','MAC-26','Ferrari','#e5e5db','#292d37',-.02,.015,.01,'线性可控'],
- ['Alpine','A526','Mercedes','#467ddd','#f992ba',.015,.01,0,'适合流畅走线'],
-].map(([name,model,pu,color,accent,power,grip,regen,style],i)=>({name,model,pu,color,accent,power,grip,regen,style,id:i}));
+ ['McLaren','MCL40','Mercedes','#ff8c18','#1c2538',.01,.05,.01,'高速弯均衡',.895,.92,1.0,2.2],
+ ['Mercedes','W17','Mercedes','#b8d2d6','#00d9bc',.03,.01,.03,'能量部署持久',.89,1.0,.95,2.3],
+ ['Red Bull','RB22','Red Bull Ford','#22438a','#fc423e',.025,.04,0,'转向敏锐',.885,1.03,1.03,2.1],
+ ['Ferrari','SF-26','Ferrari','#e51432','#f9e8e6',.035,.025,.01,'出弯响应快',.88,1.07,1.0,2.3],
+ ['Racing Bulls','VCARB 03','Red Bull Ford','#eaf4ff','#3e68ff',0,.025,.01,'均衡易上手',.855,1.0,1.02,2.4],
+ ['Haas','VF-26','Ferrari','#e8e8ed','#ee4356',.015,-.02,0,'偏直道取向',.835,.93,1.0,2.6],
+ ['Williams','FW48','Mercedes','#2379f1','#e6f4fd',.045,-.025,0,'直道效率',.85,1.06,.96,2.5],
+ ['Aston Martin','AMR26','Honda','#008e7f','#d3f840',-.01,.045,.015,'高速弯抓地',.845,.97,1.04,2.5],
+ ['Audi','R26','Audi','#bfc8cd','#f34157',0,.01,.015,'中性平衡',.83,1.0,1.0,2.7],
+ ['Cadillac','MAC-26','Ferrari','#e5e5db','#292d37',-.02,.015,.01,'线性可控',.815,.96,1.02,2.8],
+ ['Alpine','A526','Mercedes','#467ddd','#f992ba',.015,.01,0,'适合流畅走线',.84,1.02,.99,2.5],
+].map(([name,model,pu,color,accent,power,grip,regen,style,ai,deg,burn,crew],i)=>({name,model,pu,color,accent,power,grip,regen,style,ai,deg,burn,crew,id:i}));
+// ai: rival pace on the racing line; deg: tyre wear (1 = average); burn: fuel use; crew: tyre change seconds.
+// Equal spec gives every car these average values.
+const EQUAL={ai:.855,deg:1,burn:1,crew:2.45};
+// Dry compounds. wear is the share of the tread used per lap at average deg; past about 70% the
+// tyre falls off a cliff. grip feeds the corner speed envelope (speed scales with sqrt(1+grip)).
+export const COMPOUNDS={
+ S:{id:'S',name:'软',grip:.055,wear:.34,color:'#ee3b35'},
+ M:{id:'M',name:'中',grip:0,wear:.21,color:'#f4c63a'},
+ H:{id:'H',name:'硬',grip:-.045,wear:.14,color:'#eef1f4'},
+};
+export const MODES={race:{laps:2,pit:true,rule:false},gp:{laps:4,pit:true,rule:true},trial:{laps:1,pit:false,rule:false}};
+export const PIT={limit:22.2,entry:-300,merge:230,lose:10,repair:4.5};
+export function tyreGrip(ty){
+ const c=COMPOUNDS[ty.c]||COMPOUNDS.M;
+ return c.grip-ty.wear*.07-Math.max(0,ty.wear-.7)*.8-ty.cold*.06;
+}
+const spec=(g,team)=>g.equal?EQUAL:team;
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const mod=(x,n)=>((x%n)+n)%n;
 const at=(a,i)=>a[mod(i,a.length)];
@@ -59,62 +76,100 @@ export function pose(t,s,side=0,out={}){
  out.x=lerp(a.x,b.x,u)-tz*side;out.z=lerp(a.z,b.z,u)+tx*side;
  out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);return out;
 }
-export function makeRace(track,team,{mode='race',assist=true,equal=false}={}){
- const players=mode==='race'?TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>({team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{},lapAt:0,best:Infinity,done:false,time:null})):[];
- return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0,order:null};
+// Rival tyre plans for the four-lap race: [start, [lap at which they stop, new compound]...].
+// Every plan uses two compounds, as the rule asks. The sprint is short enough to run without a stop.
+const PLANS=[['M',[2,'H']],['S',[2,'M']],['H',[3,'S']],['M',[3,'S']],['S',[2,'H']],['H',[2,'M']],['M',[2,'S']]];
+const SPRINT=['S','M','S','M','M','S','M'];
+export function boxAt(t,team){return -85+team.id*14.5;}
+export function makeRace(track,team,{mode='race',assist=true,equal=false,tyre='M'}={}){
+ const rule=MODES[mode]||MODES.race,laps=rule.laps;
+ const players=mode==='trial'?[]:TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>{
+  const plan=mode==='gp'?PLANS[i%PLANS.length]:[SPRINT[i]];
+  return {team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{},lapAt:0,best:Infinity,done:false,time:null,
+   ty:{c:plan[0],wear:0,cold:.5},plan:plan.slice(1),hist:[plan[0]],pit:{phase:null},stops:0};
+ });
+ const c=COMPOUNDS[tyre]?tyre:'M',burn=spec({equal},team).burn;
+ return {track,team,mode,assist,equal,players,laps,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,
+  penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0,
+  order:null,harvest:false,otm:false,ahead:Infinity,
+  ty:{c,wear:0,cold:.5},hist:[c],stops:0,dmg:{wing:0,body:0},
+  // Fuel is counted in laps at an average burn; the tank holds a little more than the race needs.
+  fuel:laps*FUEL_MARGIN,fuelStart:laps*FUEL_MARGIN,burn,
+  pit:{want:null,phase:null,line:0,timer:0,last:0,note:''},rule:rule.rule,ruleMiss:false};
 }
+// Fuel is measured in laps: one unit is what a flat-out lap at the hungriest track (Monza) burns at
+// average consumption. FUEL_MARGIN leaves a few percent spare; boosting everywhere eats into it.
+export const FUEL_MARGIN=1.08;
+const BURN=1/.82;
 function target(t,s,grip){
  const i=mod(Math.floor(s/t.delta),t.p.length);return t.best[i]*Math.sqrt(1+grip);
+}
+// Ask for (or cancel, with null) a stop at the end of this lap. Returns false when the box is closed.
+export function requestPit(g,c){
+ if(!(MODES[g.mode]||{}).pit||g.done)return false;
+ if(c===null){if(g.pit.phase)return false;g.pit.want=null;return true;}
+ if(!COMPOUNDS[c])return false;
+ g.pit.want=c;return true;
+}
+// Whether a stop can still be made: never on the last lap, since the pit lane crosses the finish.
+export function pitOpen(g){return !!(MODES[g.mode]||{}).pit&&!g.done&&(Math.floor(g.s/g.track.length)+1)<g.laps;}
+// The line the car would cross in the pit lane if it turned in now; null when it can't stop this lap.
+function pitLine(t,car,laps){
+ const line=(Math.floor(car.s/t.length)+1)*t.length,rel=car.s-line;
+ if(rel<PIT.entry-35||rel>PIT.entry)return null;
+ return line<laps*t.length?line:null;
+}
+const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+// Lateral path through the pit lane as an offset beyond the left track edge (x = -(l + o)).
+// The lane runs between the pit wall (edge + 2.4 m) and the garages (edge + 14 m), from about
+// 140 m before the line to 120 m after it, as built in circuit.js.
+function pitOffset(t,P,rel){
+ const F=-34*t.delta,T=29*t.delta,b=P.box,k=[[P.from,P.o0],[-250,-1.2],[F-8,4.8],[F+30,8],[b-25,8],[b-6,11],[b+6,11],[b+26,8],[T-30,8],[T+8,4.8],[PIT.merge,-1.5]];
+ if(rel<=k[0][0])return k[0][1];
+ for(let i=1;i<k.length;i++)if(rel<=k[i][0]){const [a,oa]=k[i-1],[b2,ob]=k[i];return oa+(ob-oa)*smooth((rel-a)/Math.max(1e-6,b2-a));}
+ return k.at(-1)[1];
+}
+// Drive a car through the pit lane: slow to the limiter, stop in its box, change tyres, rejoin.
+// Works for the player (inputs ignored) and the rivals alike. Returns the speed the car wants.
+function pitDrive(g,car,dt,free){
+ const t=g.track,P=car.pit,rel=car.s-P.line,q=pose(t,car.s,0,car.box),F=-34*t.delta,T=29*t.delta;
+ let vt;
+ if(P.phase==='in'){
+  vt=rel<F?Math.sqrt(PIT.limit**2+2*14*(F-rel)):PIT.limit;
+  vt=Math.min(vt,Math.sqrt(2*9*Math.max(0,P.box-rel))+.4);
+  if(rel>=P.box-.35||(P.box-rel<1.5&&car.v<1.2)){
+   P.phase='stop';car.v=0;
+   const team=spec(g,car.team);let time=team.crew;
+   if(car.dmg&&car.dmg.wing>.15){time+=PIT.repair;car.dmg.wing=0;P.note='换前翼';}else P.note='';
+   P.timer=time;P.last=time;car.ty={c:P.c,wear:0,cold:1};car.stops++;car.hist.push(P.c);
+  }
+ }
+ if(P.phase==='stop'){vt=0;car.v=0;P.timer-=dt;if(P.timer<=0)P.phase='out';}
+ else if(P.phase==='out'){
+  vt=rel<T?PIT.limit:free;
+  if(rel>=PIT.merge){P.phase=null;}
+ }
+ car.x=-(q.l+pitOffset(t,P,rel));
+ if(P.phase!=='stop')car.v=clamp(car.v+clamp(vt-car.v,-22*dt,(rel<T?9:12)*dt),0,96);
+}
+function enterPit(t,car,line,c){
+ const P=car.pit,q=pose(t,car.s,0,car.box);
+ P.phase='in';P.line=line;P.c=c;P.box=boxAt(t,car.team);P.from=car.s-line;P.o0=-car.x-q.l;
 }
 export function step(g,input,dt=DT){
  if(g.done)return;
  if(g.count>0){g.count=Math.max(0,g.count-dt);return;}
- const t=g.track,car=g.team,grip=g.equal?0:car.grip,power=g.equal?0:car.power;
- const q=pose(t,g.s,0,g.box), roadMin=-q.l+.45, roadMax=q.r-.45;
- const off=g.x<roadMin||g.x>roadMax;g.off=off;
- // Barrier faces come from the 3D scenery (track.walls: distance from the centre line per sample,
- // 0 where none is drawn), so the car stops at the wall the player sees, not in the grass before it.
- const wi=mod(Math.floor(g.s/t.delta),t.p.length),wl=t.walls?.[0][wi]||0,wr=t.walls?.[1][wi]||0;
- const wallMin=wl>q.l+1.4?-(wl-.95):roadMin-5.4, wallMax=wr>q.r+1.4?wr-.95:roadMax+5.4;
- let steer=clamp(input.steer||0,-1,1);
- g.steering+=(steer-g.steering)*Math.min(1,dt*14);
- const push=clamp((g.v*g.v*q.k)/21,-1.7,1.7)*(g.assist?.30:.61);
- // On the grass the car still answers the wheel, and the slower it goes the further the nose can
- // be pointed back towards the track, as a real car can at walking pace.
- const slow=clamp((26-g.v)/26,0,1),reach=off?.62*(1+slow*.9):.79;
- g.yaw+=(g.steering*reach*(1+grip)-g.yaw-push*(off?.3:.37))*Math.min(1,dt*(off?8:10));
- g.x+=Math.sin(g.yaw)*g.v*dt*.55;
- const braked=!!input.brake, demand=target(t,g.s,grip), automatic=g.assist&&g.v>demand;
- // Approximate usable straight zones from the recorded line. This is not the FIA zone map.
- const look=t.p[mod(Math.floor((g.s+42)/t.delta),t.p.length)];
- g.aero=g.v>42&&Math.abs(q.k)<.004&&Math.abs(look.k)<.006&&!off&&!braked&&!automatic;
- const allowedBoost=Math.abs(q.k)<.020&&!braked&&!automatic&&!off&&g.v>=15;
- g.deploy=!!input.boost&&allowedBoost&&g.ers>.006;
- g.harvest=!g.deploy&&(braked||automatic);
- if(g.deploy)g.ers=Math.max(0,g.ers-.24*dt);
- else g.ers=Math.min(1,g.ers+(braked||automatic?.125+(g.equal?0:car.regen):.026)*dt);
- const drag=(g.v/((92+(g.aero?3.5:0))*(1+power)))**2;
- const accel=braked?-29:automatic?-Math.min(23,6+(g.v-demand)*2.7):(12.6*(1+power)+ (g.deploy?8:0))*(1-drag);
- g.v=clamp(g.v+(accel-(off?(7+g.v*.12):0))*dt,0,g.deploy?99:96);
- const fresh=g.contact<=0;g.contact=Math.max(0,g.contact-dt);g.wall=0;
- if(g.x<wallMin||g.x>wallMax){
-  // The barrier turns the car along it. Arriving at the wall costs speed by the angle of the hit,
-  // so a glance costs little and a square hit a lot; staying on it is a scrape, never a string of
-  // fresh crashes, so a car leaning on the wall is not ground down and can steer straight off it.
-  const side=g.x>wallMax?1:-1;g.x=clamp(g.x,wallMin,wallMax);g.wall=side;g.contact=.6;
-  const into=Math.max(0,Math.sin(g.yaw)*side);
-  if(fresh&&g.cool<=0&&into>.1){g.v*=1-clamp(into*1.3,.08,.55);g.cool=.5;g.hits++;}
-  if(into>0)g.yaw-=side*Math.asin(Math.min(1,into))*.85;
-  g.v=Math.max(0,g.v-g.v*(.3+into*1.2)*dt);
+ const t=g.track;
+ if(!g.pit.phase&&g.pit.want){
+  const line=pitLine(t,g,g.laps);
+  if(line!==null){enterPit(t,g,line,g.pit.want);g.pit.want=null;g.steering=0;g.yaw=0;g.deploy=false;g.aero=false;g.off=false;g.wall=0;}
  }
- // Marshals: a car beached off the track (barely moving, or off for a long time) is put back at the
- // edge of the road, pointing down the track, with the time it lost already counted.
- g.offFor=off?g.offFor+dt:0;g.slowFor=off&&g.v<4?g.slowFor+dt:0;g.rescue=Math.max(0,g.rescue-dt);
- if(g.slowFor>1.6||g.offFor>6){
-  g.x=g.x>0?roadMax-.8:roadMin+.8;g.yaw=0;g.steering=0;g.v=Math.max(g.v,9);
-  g.offFor=0;g.slowFor=0;g.rescue=2.2;g.rescues++;g.wall=0;
- }
- if(off)g.penalty+=dt*.35;
+ if(g.pit.phase){
+  pitDrive(g,g,dt,target(t,g.s,(g.equal?0:g.team.grip)+tyreGrip(g.ty)));
+  g.yaw=0;g.steering+=(0-g.steering)*Math.min(1,dt*14);g.off=false;g.wall=0;g.deploy=false;g.aero=false;g.harvest=g.v<PIT.limit+1;
+  g.ers=Math.min(1,g.ers+.02*dt);g.ty.cold=Math.max(0,g.ty.cold-dt*.02);
+  if(g.pit.phase!=='stop')g.fuel=Math.max(0,g.fuel-g.v*dt/t.length*.3*g.burn*BURN);
+ }else drive(g,input,dt);
  g.cool=Math.max(0,g.cool-dt);g.t+=dt;
  const oldLap=Math.floor(g.s/t.length);
  g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;
@@ -129,43 +184,129 @@ export function step(g,input,dt=DT){
   finishRace(g,end);
  }else g.place=1+g.players.filter(a=>a.done||a.s>g.s).length;
 }
-// Rival cars follow the racing line at their own pace. Each one records lap and finish times,
-// so the result is a classification by time, not by where the cars happen to be on the road.
+function drive(g,input,dt){
+ const t=g.track,car=g.team,team=spec(g,car),tg=tyreGrip(g.ty);
+ // Grip: the car's base, then the tyre (compound, wear, temperature) and a damaged front wing.
+ const grip=(g.equal?0:car.grip)+tg-g.dmg.wing*.09,power=g.equal?0:car.power;
+ const q=pose(t,g.s,0,g.box), roadMin=-q.l+.45, roadMax=q.r-.45;
+ const off=g.x<roadMin||g.x>roadMax;g.off=off;
+ // Barrier faces come from the 3D scenery (track.walls: distance from the centre line per sample,
+ // 0 where none is drawn), so the car stops at the wall the player sees, not in the grass before it.
+ const wi=mod(Math.floor(g.s/t.delta),t.p.length),wl=t.walls?.[0][wi]||0,wr=t.walls?.[1][wi]||0;
+ const wallMin=wl>q.l+1.4?-(wl-.95):roadMin-5.4, wallMax=wr>q.r+1.4?wr-.95:roadMax+5.4;
+ let steer=clamp(input.steer||0,-1,1);
+ g.steering+=(steer-g.steering)*Math.min(1,dt*14);
+ // Worn or cold tyres push the nose wide: more understeer for the same corner.
+ const push=clamp((g.v*g.v*q.k)/21,-1.7,1.7)*(g.assist?.30:.61)*clamp(1-tg*1.6,.85,1.6);
+ // On the grass the car still answers the wheel, and the slower it goes the further the nose can
+ // be pointed back towards the track, as a real car can at walking pace.
+ const slow=clamp((26-g.v)/26,0,1),reach=off?.62*(1+slow*.9):.79;
+ g.yaw+=(g.steering*reach*(1+(g.equal?0:car.grip))-g.yaw-push*(off?.3:.37))*Math.min(1,dt*(off?8:10));
+ g.x+=Math.sin(g.yaw)*g.v*dt*.55;
+ const braked=!!input.brake, demand=target(t,g.s,grip), automatic=g.assist&&g.v>demand;
+ // Approximate usable straight zones from the recorded line. This is not the FIA zone map.
+ const look=t.p[mod(Math.floor((g.s+42)/t.delta),t.p.length)];
+ g.aero=g.v>42&&Math.abs(q.k)<.004&&Math.abs(look.k)<.006&&!off&&!braked&&!automatic;
+ const allowedBoost=Math.abs(q.k)<.020&&!braked&&!automatic&&!off&&g.v>=15;
+ g.deploy=!!input.boost&&allowedBoost&&g.ers>.006;
+ g.harvest=!g.deploy&&(braked||automatic);
+ // Overtake mode: within a second of the car ahead, deployment pushes harder and drains less.
+ if(g.deploy)g.ers=Math.max(0,g.ers-(g.otm?.17:.24)*dt);
+ else g.ers=Math.min(1,g.ers+(braked||automatic?.125+(g.equal?0:car.regen):.026)*dt);
+ // Fuel: a full tank weighs the car down a little; an empty one leaves only fuel-saving power.
+ const dry=g.fuel<=0,mass=1-.05*clamp(g.fuel/g.fuelStart,0,1);
+ const drag=(g.v/((92+(g.aero?3.5:0))*(1+power)*(1-g.dmg.body*.06)))**2;
+ const accel=braked?-29:automatic?-Math.min(23,6+(g.v-demand)*2.7):((12.6*(1+power)+(g.deploy?(g.otm?11:8):0))*(1-drag))*mass*(dry?.55:1);
+ g.v=clamp(g.v+(accel-(off?(7+g.v*.12):0))*dt,0,dry?70:g.deploy?99:96);
+ const throttle=braked?.05:automatic?.25:g.deploy?1.12:1;
+ g.fuel=Math.max(0,g.fuel-g.v*dt/t.length*throttle*g.burn*BURN);
+ // Tyre wear by distance, more for sliding (steering at speed), the grass and the wall.
+ const slip=Math.abs(g.steering)*Math.min(1,g.v/55);
+ g.ty.wear=Math.min(1,g.ty.wear+(COMPOUNDS[g.ty.c].wear*team.deg)*(g.v*dt/t.length)*(1+slip*1.3+(off?1.2:0)+(g.wall?2:0)));
+ g.ty.cold=Math.max(0,g.ty.cold-dt*(.04+g.v*.0028));
+ const fresh=g.contact<=0;g.contact=Math.max(0,g.contact-dt);g.wall=0;
+ if(g.x<wallMin||g.x>wallMax){
+  // The barrier turns the car along it. Arriving at the wall costs speed by the angle of the hit,
+  // so a glance costs little and a square hit a lot; staying on it is a scrape, never a string of
+  // fresh crashes, so a car leaning on the wall is not ground down and can steer straight off it.
+  const side=g.x>wallMax?1:-1;g.x=clamp(g.x,wallMin,wallMax);g.wall=side;g.contact=.6;
+  const into=Math.max(0,Math.sin(g.yaw)*side);
+  if(fresh&&g.cool<=0&&into>.1){
+   g.v*=1-clamp(into*1.3,.08,.55);g.cool=.5;g.hits++;
+   g.dmg.wing=Math.min(1,g.dmg.wing+into*.9);g.dmg.body=Math.min(1,g.dmg.body+into*.3);
+  }
+  if(into>0)g.yaw-=side*Math.asin(Math.min(1,into))*.85;
+  g.v=Math.max(0,g.v-g.v*(.3+into*1.2)*dt);
+ }
+ // Marshals: a car beached off the track (barely moving, or off for a long time) is put back at the
+ // edge of the road, pointing down the track, with the time it lost already counted.
+ g.offFor=off?g.offFor+dt:0;g.slowFor=off&&g.v<4?g.slowFor+dt:0;g.rescue=Math.max(0,g.rescue-dt);
+ if(g.slowFor>1.6||g.offFor>6){
+  g.x=g.x>0?roadMax-.8:roadMin+.8;g.yaw=0;g.steering=0;g.v=Math.max(g.v,9);
+  g.offFor=0;g.slowFor=0;g.rescue=2.2;g.rescues++;g.wall=0;
+ }
+ if(off)g.penalty+=dt*.35;
+}
+// Rival cars follow the racing line at their team's pace, on tyres that wear and get changed at
+// their planned stop. Each one records lap and finish times, so the result is a classification by
+// time, not by where the cars happen to be on the road.
 function aiStep(g,dt,live){
- const t=g.track,total=g.laps*t.length;
+ const t=g.track,total=g.laps*t.length;let ahead=Infinity;
  for(let i=0;i<g.players.length;i++){
-  const a=g.players[i];
-  const base=target(t,a.s,g.equal?0:a.team.grip);
-  // After the flag a car rolls on at cool-down pace, so nobody parks on the finish line.
-  const pace=(.78+((i*5)%8)*.018)*(a.done?.62:1);
-  a.v=clamp(a.v+clamp((base*pace-a.v)*.85,-22,9.2)*dt,0,89);
-  const before=a.s;a.s+=a.v*dt;
+  const a=g.players[i],team=spec(g,a.team);
+  if(!a.done&&!a.pit.phase){
+   const next=a.plan[0];let line=pitLine(t,a,g.laps);
+   if(line!==null){
+    if(next&&Math.round(line/t.length)===next[0]){a.plan.shift();enterPit(t,a,line,next[1]);}
+    // Tyres past the cliff come in early, onto a compound they have not used yet if they can.
+    else if(a.ty.wear>.8){const c=['H','M','S'].find(k=>!a.hist.includes(k))||'H';enterPit(t,a,line,c);}
+   }
+  }
+  const before=a.s;
+  if(a.pit.phase){
+   pitDrive(g,a,dt,target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty))*team.ai);
+  }else{
+   const base=target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty));
+   // After the flag a car rolls on at cool-down pace, so nobody parks on the finish line.
+   const pace=team.ai*(a.done?.62:1);
+   a.v=clamp(a.v+clamp((base*pace-a.v)*.85,-22,9.2)*dt,0,89);
+   const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
+   a.x+=clamp(lateral-a.x,-4*dt,4*dt);
+   if(!a.done){
+    a.ty.wear=Math.min(1,a.ty.wear+COMPOUNDS[a.ty.c].wear*team.deg*(a.v*dt/t.length));
+    a.ty.cold=Math.max(0,a.ty.cold-dt*(.04+a.v*.0028));
+   }
+  }
+  a.s+=a.v*dt;
   if(!a.done&&Math.floor(a.s/t.length)>Math.floor(before/t.length)){
    const at=g.t+(a.v>0?(Math.floor(a.s/t.length)*t.length-a.s)/a.v:0);
    a.best=Math.min(a.best,at-a.lapAt);a.lapAt=at;
   }
   if(!a.done&&a.s>=total){a.time=g.t+(a.v>0?(total-a.s)/a.v:0);a.done=true;}
-  const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
-  a.x+=clamp(lateral-a.x,-4*dt,4*dt);
   if(!live)continue;
   const gap=a.s-g.s;
-  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8&&!a.done){
+  if(gap>0&&!a.done)ahead=Math.min(ahead,gap/Math.max(g.v,12));
+  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8&&!a.done&&!a.pit.phase&&!g.pit.phase){
    g.v*=.83;g.hits++;g.cool=.85;g.penalty+=.6;g.x+=g.x<=a.x?-.46:.46;
+   g.dmg.wing=Math.min(1,g.dmg.wing+.12);g.dmg.body=Math.min(1,g.dmg.body+.04);
   }
  }
+ if(live){g.ahead=ahead;g.otm=ahead<1;}
 }
 // When the player takes the flag the others drive on (off screen, in a few milliseconds) until
 // they finish too. Classified time = race time + penalties; the player's place comes from it.
+// In the four-lap race a car that never changed compound gets 10 s, as the dry-tyre rule asks.
 // end: the clock at the end of the last step, where the rivals' positions were taken.
 export function finishRace(g,end=g.t){
  if(g.order)return g.order;
  const t0=g.t;let guard=0;
+ if(g.rule&&new Set(g.hist).size<2){g.penalty+=PIT.lose;g.ruleMiss=true;}
  const clock={...g,players:g.players,t:end};
  while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;aiStep(clock,DT,false);}
  for(const a of g.players)if(!a.done){a.time=clock.t;a.done=true;}
  const best=g.split.length?Math.min(...g.split):Infinity;
- const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best},
-  ...g.players.map(a=>({player:false,team:a.team,time:a.time,penalty:0,total:a.time,best:a.best}))];
+ const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best,stops:g.stops,hist:g.hist.join('')},
+  ...g.players.map(a=>({player:false,team:a.team,time:a.time,penalty:0,total:a.time,best:a.best,stops:a.stops,hist:a.hist.join('')}))];
  rows.sort((a,b)=>a.total-b.total||(a.player?-1:1));
  rows.forEach((r,i)=>{r.place=i+1;r.gap=r.total-rows[0].total;});
  g.order=rows;g.place=rows.findIndex(r=>r.player)+1;

@@ -128,3 +128,65 @@ test('a rival a fraction behind at the line is classified behind, not before',()
  assert.ok(rival.time>me.time,'rival '+rival.time+' vs player '+me.time);
  assert.ok(me.place<rival.place);
 });
+import {COMPOUNDS,tyreGrip,requestPit,pitOpen,PIT} from '../public/f1/src/sim.js';
+const lapBot=g=>step(g,{steer:clamp(-g.x*.42,-1,1),boost:true});
+test('tyres: softs are grippier but wear faster, and worn or cold tyres lose grip',()=>{
+ assert.ok(COMPOUNDS.S.grip>COMPOUNDS.M.grip&&COMPOUNDS.M.grip>COMPOUNDS.H.grip);
+ assert.ok(COMPOUNDS.S.wear>COMPOUNDS.M.wear&&COMPOUNDS.M.wear>COMPOUNDS.H.wear);
+ assert.ok(tyreGrip({c:'M',wear:.9,cold:0})<tyreGrip({c:'M',wear:.5,cold:0})-.1,'a cliff past 70%');
+ assert.ok(tyreGrip({c:'M',wear:0,cold:1})<tyreGrip({c:'M',wear:0,cold:0}));
+ const wear=c=>{const g=makeRace(model[0],TEAMS[0],{mode:'trial',tyre:c});g.count=0;for(let i=0;i<120*30;i++)lapBot(g);return g.ty.wear;};
+ assert.ok(wear('S')>wear('M')&&wear('M')>wear('H'));
+});
+test('a pit stop slows to the limiter, stops in the box, fits new tyres and rejoins',()=>{
+ const g=makeRace(model[1],TEAMS[2],{mode:'gp',tyre:'S'});g.count=0;
+ g.s=g.track.length-600;g.v=70;g.ty.wear=.6;g.dmg.wing=.5;
+ assert.equal(pitOpen(g),true);assert.equal(requestPit(g,'H'),true);
+ let stopped=0,maxLane=0,phases=new Set();
+ for(let i=0;i<120*60&&(phases.size<3||g.pit.phase);i++){
+  lapBot(g);if(g.pit.phase)phases.add(g.pit.phase);
+  const rel=g.s-g.track.length;if(rel>-120&&rel<100&&g.pit.phase&&g.pit.phase!=='stop')maxLane=Math.max(maxLane,g.v);
+  if(g.pit.phase==='stop')stopped+=DT;
+ }
+ assert.deepEqual([...phases],['in','stop','out']);
+ assert.ok(maxLane<=PIT.limit+.01,'pit lane speed limit');
+ assert.ok(stopped>TEAMS[2].crew+PIT.repair-.1&&stopped<TEAMS[2].crew+PIT.repair+.1,'tyres plus a new front wing');
+ assert.equal(g.ty.c,'H');assert.ok(g.ty.wear<.05);assert.equal(g.dmg.wing,0);assert.equal(g.stops,1);assert.deepEqual(g.hist,['S','H']);
+ assert.ok(g.x>-g.track.p[0].l-2,'back on the track');assert.equal(g.penalty,0,'the pit lane is not off-track');
+});
+test('the pit lane is closed on the last lap and in the time trial',()=>{
+ const g=makeRace(model[0],TEAMS[0],{mode:'race'});g.count=0;g.s=g.track.length+10;
+ assert.equal(pitOpen(g),false);
+ const t=makeRace(model[0],TEAMS[0],{mode:'trial'});assert.equal(requestPit(t,'S'),false);
+});
+test('four-lap race: rivals stop as planned, and skipping the second compound costs 10 s',()=>{
+ const g=makeRace(model[2],TEAMS[0],{mode:'gp',tyre:'M'});
+ for(let i=0;!g.done&&i<120*900;i++)lapBot(g);
+ assert.equal(g.done,true);assert.equal(g.ruleMiss,true);assert.ok(g.penalty>=10);
+ assert.ok(g.players.every(a=>a.stops>=1&&new Set(a.hist).size>=2),'every rival used two compounds');
+ assert.ok(g.order.every(r=>r.hist.length>=1));
+});
+test('fuel burns with distance and throttle; a dry tank leaves only fuel-saving power',()=>{
+ const a=makeRace(model[0],TEAMS[0],{mode:'race'});a.count=0;a.v=60;
+ const f=a.fuel;for(let i=0;i<240;i++)step(a,{});assert.ok(a.fuel<f);
+ const lift=makeRace(model[0],TEAMS[0],{mode:'race'});lift.count=0;lift.v=60;
+ for(let i=0;i<240;i++)step(lift,{brake:i%2===0});assert.ok(f-lift.fuel<f-a.fuel,'lifting saves fuel');
+ const dry=makeRace(model[0],TEAMS[0],{mode:'trial'});dry.count=0;dry.fuel=0;
+ const full=makeRace(model[0],TEAMS[0],{mode:'trial'});full.count=0;
+ for(let i=0;i<600;i++){step(dry,{});step(full,{});}
+ assert.ok(dry.s<full.s*.8);
+ assert.ok(full.fuelStart>=full.laps,'the tank holds a full race');
+});
+test('teams differ in tyre wear, fuel use and pit crew; equal spec removes the difference',()=>{
+ const deg=TEAMS.map(t=>t.deg),burn=TEAMS.map(t=>t.burn),crew=TEAMS.map(t=>t.crew);
+ for(const v of [deg,burn,crew])assert.ok(Math.max(...v)>Math.min(...v));
+ const use=(team,equal)=>{const g=makeRace(model[0],team,{mode:'trial',equal});g.count=0;for(let i=0;i<120*20;i++)lapBot(g);return [g.ty.wear,g.fuel];};
+ assert.notDeepEqual(use(TEAMS[0],false),use(TEAMS[3],false));
+});
+test('a hard hit on the wall damages the front wing and the overtake mode needs a car close ahead',()=>{
+ const g=makeRace(model[0],TEAMS[0],{mode:'trial',assist:false});g.count=0;g.v=60;g.yaw=.6;g.x=20;
+ step(g,{});assert.ok(g.dmg.wing>0);
+ const r=makeRace(model[0],TEAMS[0],{mode:'race'});r.count=0;r.v=60;r.s=500;
+ r.players.forEach((a,i)=>{a.s=1500+i*50;a.x=5;});step(r,{});assert.equal(r.otm,false);
+ r.players[0].s=r.s+20;step(r,{});assert.equal(r.otm,true);
+});
