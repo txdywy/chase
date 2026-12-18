@@ -6,7 +6,7 @@ import {startServer} from '../scripts/serve.mjs';
 const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
 const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
 
-test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mobile layout', {timeout:180000}, async()=>{
+test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit stop and mobile layout', {timeout:300000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
  let browser;
@@ -320,6 +320,28 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await tapCDP(m.locator('#recover'));await m.locator('#recover').waitFor({state:'hidden',timeout:3000});
   assert.equal(await m.evaluate(()=>window.__race().resets),1);await focusFree('a tap on 回到赛道');
   await m.evaluate(()=>{window.__race().steerAssist=true;});
+  // (#17) Pit stop on a phone: 进站换胎 opens the compound picker (on screen, big targets); a compound
+  // asks for a stop at the end of the lap (the button says so), a tap on it again cancels.
+  assert.equal(await m.locator('#pit').textContent(),'进站换胎');
+  await tapCDP(m.locator('#pit'));await m.locator('#pit-pick').waitFor({state:'visible',timeout:5000});
+  const pk=await m.locator('#pit-pick').boundingBox();assert.ok(pk.x>=0&&pk.x+pk.width<=320&&pk.y+pk.height<=568,'the picker on screen');
+  for(const k of ['S','M','H']){const b=await m.locator(`#pit-pick button[data-c="${k}"]`).boundingBox();assert.ok(b.height>=38&&b.width>=40,k+' is a big target');}
+  await tapCDP(m.locator('#pit-pick button[data-c="H"]'));
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent.includes('进站换硬'),null,{timeout:5000});
+  assert.equal(await m.locator('#pit-pick').isHidden(),true);await focusFree('a tap on a compound');
+  await tapCDP(m.locator('#pit'));
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent==='进站换胎'&&!window.__race().pit.want,null,{timeout:5000});
+  // Asked for again, then the stop itself (from just before the commit point of lap 1): the car is
+  // driven down the pit lane at the limiter, stands in its box for the tyre change and rejoins on softs.
+  await tapCDP(m.locator('#pit'));await tapCDP(m.locator('#pit-pick button[data-c="S"]'));
+  await m.evaluate(()=>{const g=window.__race(),t=g.track;Object.assign(g,{s:t.length-540,x:-2,v:50,yaw:0,lap:0});});
+  await m.waitForFunction(()=>window.__race().pit.phase==='in',null,{timeout:30000});
+  assert.equal(await m.locator('#pit').textContent(),'维修区');
+  await m.waitForFunction(()=>window.__race().pit.phase==='stop',null,{timeout:60000});
+  await m.waitForFunction(()=>/^换软胎/.test(document.querySelector('#hint').textContent)&&document.querySelector('#track-state').textContent==='维修区',null,{timeout:5000});
+  await m.waitForFunction(()=>{const g=window.__race();return g.stops===1&&!g.pit.phase;},null,{timeout:60000});
+  assert.deepEqual(await m.evaluate(()=>{const g=window.__race();return [g.stints.at(-1),g.compound,g.off];}),['S','S',false]);
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent==='最后一圈'&&document.querySelector('#pit').disabled,null,{timeout:5000});
   // A lost WebGL context pauses the race behind a notice; once restored the renderer is rebuilt
   // and the race carries on (no "unsupported browser" screen).
   await m.evaluate(()=>{window.__lc=document.querySelector('#world').getContext('webgl2').getExtension('WEBGL_lose_context');window.__lc.loseContext();});

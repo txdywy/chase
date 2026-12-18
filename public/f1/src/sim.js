@@ -998,6 +998,8 @@ function nextPit(g,c){
  let line=(Math.floor(c.s/len)+1)*len;if(c.s-line>G.C0+PIT_WIN)line+=len;
  return line<(g.laps-1)*len+len/2?line:-1;
 }
+// Whether car c is between the ends of the pit wall now, where the limiter holds it (pit lane).
+export function inPitLane(g,c=g){const G=pitGeo(g.track),rel=c.s-c.pit.line;return !!c.pit.phase&&rel>=G.W0&&rel<G.X0;}
 // Whether the player can still ask for a stop this race.
 export function pitOpen(g){return !g.done&&nextPit(g,g)>=0;}
 // Ask for a stop at the end of this lap (or the next, when the commit point has gone) on compound c,
@@ -1313,11 +1315,12 @@ export function runOut(g,steps=Infinity){
 // taken the flag: every car by laps completed, then race time plus time penalties, as the stewards
 // do it; cars still out on their last lap (until runOut has brought them home) follow in road
 // order, run = true. total = classified time (s, Infinity: never got home), penalty = seconds
-// added, laps = laps completed, best = best lap (s) or null.
+// added, laps = laps completed, best = best lap (s) or null, tyres = compounds raced (one letter a
+// stint), stops = pit stops, rule = two-compound rule missed (its PIT.rule seconds are in penalty).
 export function standings(g){
  const rows=[g,...g.players].map(c=>{
   const penalty=c===g?g.penalty:c.penalty||0;
-  return {team:c.team,player:c===g,s:c.s,done:c.done,laps:c.lap,time:c.done?c.time:null,penalty,total:c.done?c.time+penalty:null,best:c.best||null,run:g.done&&!c.done,tyres:c.stints};
+  return {team:c.team,player:c===g,s:c.s,done:c.done,laps:c.lap,time:c.done?c.time:null,penalty,total:c.done?c.time+penalty:null,best:c.best||null,run:g.done&&!c.done,tyres:c.stints,stops:c.stops,rule:c.ruleMiss};
  });
  return rows.sort(g.done?(a,b)=>a.done!==b.done?(a.done?-1:1):a.done?b.laps-a.laps||a.total-b.total||(a.player?-1:1):b.s-a.s
   :(a,b)=>a.done&&b.done?b.laps-a.laps||a.time-b.time:b.s-a.s);

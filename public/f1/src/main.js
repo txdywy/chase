@@ -1,4 +1,4 @@
-import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut} from './sim.js?v=1';
+import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -61,7 +61,7 @@ addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!app.classList.contain
 addEventListener('pointerdown',()=>{if(app.classList.contains('kbd'))app.classList.remove('kbd');},true);
 // HUD buttons in a race act on click but never take the focus from a tap or click (it would catch
 // Space or Enter, and draw a ring); the keyboard reaches them with Tab as before.
-for(const b of document.querySelectorAll('.top button,.controls button,#recover'))b.addEventListener('pointerdown',e=>{if(state==='race')e.preventDefault();});
+for(const b of document.querySelectorAll('.top button,.controls button,#recover,#pit,#pit-pick button'))b.addEventListener('pointerdown',e=>{if(state==='race')e.preventDefault();});
 
 // ---- input ----
 const input=makeInput({canvas:skyCanvas,app,buttons:{brake:$('brake'),boost:$('boost'),left:$('left'),right:$('right')},action:command});
@@ -72,6 +72,9 @@ function command(name,e){
  else if(name==='recover')recoverNow();
  else if(name==='y'){if(state==='race'&&current?.recover)recoverNow();else command('camera');}
  else if(name==='line'){setLine(!P.line);}
+ else if(name==='pit')pitButton();
+ else if(name==='pitpad')pitCycle();
+ else if(name.startsWith('pit')&&COMPOUNDS[name[3]])pitChoose(name[3]);
  else if(name==='mute')toggleSound();
  else if(name==='confirm'){
   if(state==='garage'&&!lookDialog.open&&!$('start').disabled)start();
@@ -140,9 +143,9 @@ function devices(){
 function keysHelp(){
  const touch=coarse.matches;
  // (With the automatic throttle the right trigger only launches the car at the start.)
- $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · '+(P.throttle==='manual'?'RT 油门':'自动油门（RT 起步）')+' · LT 刹车（停下后按住倒车）· A/RB BOOST · Y 镜头（卡住时回到赛道）· Start 暂停':
-  touch?(P.steer==='tilt'?'左右倾斜手机转向（发车时校准）· 左下刹车 · 右下 BOOST':P.steer==='buttons'?'左下 ‹ › 转向 · 右下刹车与 BOOST':'屏幕任意处左右拖动转向，松手回正 · 左下刹车 · 右下 BOOST')+' · 停下后按住刹车倒车 · 卡住时点「回到赛道」':
-  '←→ / AD 转向 · ↓ / 空格 刹车（停下后按住倒车）'+(P.throttle==='manual'?' · ↑ / W 油门':'')+' · Shift BOOST · R 回到赛道 · C 镜头 · L 辅助线 · Esc 暂停';
+ $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · '+(P.throttle==='manual'?'RT 油门':'自动油门（RT 起步）')+' · LT 刹车（停下后按住倒车）· A/RB BOOST · Y 镜头（卡住时回到赛道）· X 进站（再按换胎种/取消）· Start 暂停':
+  touch?(P.steer==='tilt'?'左右倾斜手机转向（发车时校准）· 左下刹车 · 右下 BOOST':P.steer==='buttons'?'左下 ‹ › 转向 · 右下刹车与 BOOST':'屏幕任意处左右拖动转向，松手回正 · 左下刹车 · 右下 BOOST')+' · 停下后按住刹车倒车 · 卡住时点「回到赛道」 · 点「进站换胎」选胎':
+  '←→ / AD 转向 · ↓ / 空格 刹车（停下后按住倒车）'+(P.throttle==='manual'?' · ↑ / W 油门':'')+' · Shift BOOST · Q 进站（1/2/3 选胎）· R 回到赛道 · C 镜头 · L 辅助线 · Esc 暂停';
 }
 addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
@@ -271,6 +274,8 @@ function readBest(o=P,track=activeTrack){
  return 0;
 }
 function bestNote(){
+ // (a race of PIT.ruleLaps laps or more: at least two compounds, so at least one stop)
+ $('laps-label').textContent=P.laps>=PIT.ruleLaps?'圈数 · 须用两种胎':'圈数';
  const b=readBest();
  $('best-note').textContent=b?(P.mode==='race'?P.laps+' 圈正赛':'计时赛单圈')+(P.tyre!=='M'?' · '+COMPOUNDS[P.tyre].name+'胎':'')+'个人最好 '+stamp(b)+(P.mode==='trial'&&loadGhost()?' · 有幽灵车':''):'';
 }
@@ -338,7 +343,7 @@ function setState(s){
  const inRace=s==='race'||s==='paused';$('pause').hidden=!inRace;$('camera').hidden=!inRace;
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';syncLost();
- if(s!=='race'){$('recover').hidden=true;$('wrongway').hidden=true;wantRecover=false;}   // (hud() brings them back)
+ if(s!=='race'){$('recover').hidden=true;$('wrongway').hidden=true;$('pit-pick').hidden=true;wantRecover=false;}   // (hud() brings them back)
  // (a selection made earlier, say in the garage, does not carry over into the race)
  if(s==='race'){input.start();getSelection?.()?.removeAllRanges();}else input.stop();
  audio.race(s==='race');
@@ -358,6 +363,7 @@ function start(){
  setState('race');$('pause').textContent='暂停';
  document.activeElement?.blur();
  $('sectors').hidden=P.mode!=='trial';$('gaps').hidden=P.mode!=='race';$('stint').hidden=P.mode!=='race';warned={};
+ $('pit').hidden=P.mode!=='race';$('pit-pick').hidden=true;pitShown='';
  for(const i of $('sectors').children)i.className='';
  if(P.steer==='tilt')input.calibrate();
  say(P.mode==='race'?'发车：五盏红灯熄灭后点击屏幕或按油门起步，红灯亮着时起步算抢跑。':'计时赛：冲过起点线开始计时。');
@@ -428,6 +434,14 @@ const styled={},css=(id,k,v)=>{if(styled[id+k]!==v){styled[id+k]=v;$(id).style[k
 const revs=$('revs');for(let i=0;i<15;i++)revs.append(document.createElement('i'));
 let lastHUD=-1,lastDash=-1,lastRev=-1,otmShown=false,warned={};
 const code=t=>LIVERIES[t.model].code;
+// The pit stop on the hint line: what the car is doing in the pit lane, or the stop asked for.
+function pitHint(g){
+ const P=g.pit;
+ if(P.phase==='in')return inPitLane(g)?'维修区限速 '+Math.round(PIT.limit*3.6)+' km/h · 自动驶入车位':'驶入维修区 · 车辆自动驾驶';
+ if(P.phase==='stop')return '换'+COMPOUNDS[P.c].name+'胎'+(P.note?' · '+P.note:'')+' · '+Math.max(0,P.timer).toFixed(1)+' 秒';
+ if(P.phase==='out')return '出站 · 停车 '+P.last.toFixed(1)+' 秒'+(inPitLane(g)?' · 限速':'');
+ return P.want?'本圈结束进站换'+COMPOUNDS[P.want].name+'胎':'';
+}
 function hud(force=false){
  const g=current;if(!g)return;
  const now=performance.now();
@@ -452,7 +466,7 @@ function hud(force=false){
   if(otmShown!==g.otm){otmShown=g.otm;app.dataset.otm=g.otm?'on':'';$('boost').classList.toggle('otm',g.otm);if(g.otm){audio.sfx.radio();warn('otm','超车模式 · 本段直道按住 BOOST');}}
   $('aero-mode').classList.toggle('on',!!g.aero);
   app.classList.toggle('deploying',!!g.deploy&&!reduced.matches);
-  put('track-state',g.rgear?'倒车':g.limit?'越界':g.off?(g.surface==='gravel'?'砂石 · 减速':'草地 · 减速'):g.surface==='kerb'?'路肩':'');
+  put('track-state',g.pit.phase?'维修区':g.rgear?'倒车':g.limit?'越界':g.off?(g.surface==='gravel'?'砂石 · 减速':'草地 · 减速'):g.surface==='kerb'?'路肩':'');
   // Off-track recovery: the wrong-way warning and the button back onto the track, only when needed.
   const live=state==='race'&&!g.done,rb=$('recover'),ww=$('wrongway');
   if(rb.hidden===!!(live&&g.recover)){rb.hidden=!rb.hidden;if(!rb.hidden)say('可以回到赛道');}
@@ -499,7 +513,7 @@ function hud(force=false){
  if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='reset'?'回到赛道 · 车辆已放回':f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
  put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):
-  !g.done&&warned.text&&performance.now()<warned.until?warned.text:'');
+  !g.done&&g.pit.phase?pitHint(g):!g.done&&warned.text&&performance.now()<warned.until?warned.text:!g.done&&g.pit.want?pitHint(g):'');
  paintMap($('map'),g.track,g);
 }
 // Race engineer's notes in the hint line, each once a race (k), for four seconds.
@@ -518,10 +532,43 @@ function stint(g){
  const health=Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100);
  put('car-hud','车况 '+health+'%'+(g.dmgWing>.2?' · 前翼':''));
  const dc=g.dmgWing>.5?'bad':g.dmgWing>.2||g.dmgBody>.3?'warn':'';if($('car-hud').className!==dc)$('car-hud').className=dc;
- if(g.wear>.7)warn('tyre','轮胎快磨光了 · 抓地会骤降，刹车提前');
+ pitHUD(g);
+ if(g.wear>.7)warn('tyre',pitOpen(g)?'轮胎快磨光了 · 考虑进站换胎':'轮胎快磨光了 · 抓地会骤降，刹车提前');
  if(g.fuel<=0)warn('dry','没油了 · 只剩省油功率');else if(spare<0&&done>.35)warn('fuel','油不够跑完 · 直道尾段早点松油');
- if(g.dmgWing>.2)warn('wing','前翼受损 · 转向不足，入弯慢一点');
+ if(g.dmgWing>.2)warn('wing',pitOpen(g)?'前翼受损 · 进站可以换新前翼':'前翼受损 · 转向不足，入弯慢一点');
+ // (a race of PIT.ruleLaps laps or more: the second compound, once, half way)
+ if(g.laps>=PIT.ruleLaps&&g.lap>=Math.floor(g.laps/2)&&!g.stops&&!g.pit.want&&pitOpen(g))warn('rule','规则：至少要用两种轮胎 · 不进站完赛加 '+PIT.rule+' 秒');
 }
+// The pit button under the minimap: what it would do, the stop asked for, or the car in the pit lane.
+let pitShown='';
+function pitHUD(g){
+ const P=g.pit,open=pitOpen(g),b=$('pit');
+ const text=P.phase?'维修区':P.want?'进站换'+COMPOUNDS[P.want].name+' ✕':open?'进站换胎':'最后一圈';
+ const key=text+open;if(key===pitShown)return;pitShown=key;
+ b.textContent=text;b.disabled=!open&&!P.phase&&!P.want;b.classList.toggle('on',!!(P.want||P.phase));
+ b.setAttribute('aria-label',P.want?'已安排本圈结束进站换'+COMPOUNDS[P.want].name+'胎，点按取消':P.phase?'正在维修区':open?'进站换胎：选择轮胎':'最后一圈不能进站');
+ if(!open||P.phase)$('pit-pick').hidden=true;
+}
+// 进站 / Q: open the compound picker, or cancel the stop asked for.
+function pitButton(){
+ const g=current;if(state!=='race'||!g||g.mode!=='race'||g.done)return;
+ if(g.pit.want){requestPit(g,null);$('pit-pick').hidden=true;audio.sfx.radio();say('取消进站');hud(true);return;}
+ if(g.pit.phase||!pitOpen(g))return;
+ $('pit-pick').hidden=!$('pit-pick').hidden;
+}
+// A compound from the picker (or 1/2/3): the stop at the end of this lap.
+function pitChoose(c){
+ const g=current;if(state!=='race'||!g||g.mode!=='race'||g.pit.phase)return;
+ if(requestPit(g,c)){$('pit-pick').hidden=true;audio.sfx.radio();say('本圈结束进站，换'+COMPOUNDS[c].name+'胎');hud(true);}
+}
+// Pad X: each press asks for the next compound (from the first one not raced yet: S, M, H round),
+// the fourth cancels.
+function pitCycle(){
+ const g=current;if(state!=='race'||!g||g.mode!=='race'||g.pit.phase)return;
+ const f=Math.max(0,'SMH'.split('').findIndex(k=>!g.stints.includes(k))),list=[0,1,2].map(k=>'SMH'[(f+k)%3]),j=list.indexOf(g.pit.want);
+ if(j===2)pitButton();else pitChoose(list[j+1]);
+}
+for(const b of $('pit-pick').querySelectorAll('button'))b.style.setProperty('--c',COMPOUNDS[b.dataset.c].color);
 // Off the road and still driving: which way to turn the wheel to rejoin, from where the car points
 // (a shallow angle back towards the tarmac is the aim; facing the wrong way flips the side).
 function backHint(g){
@@ -570,10 +617,11 @@ function end(){
  $('result-label').textContent=pb?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
  const title=$('result-title');delete title.dataset.place;title.replaceChildren(race?'冲线':'飞驰圈完成');
  $('finish-time').textContent=stamp(total);
- const lines=[],limitPen=g.penalty-(g.jump?JUMP:0);
+ const lines=[],limitPen=g.penalty-(g.jump?JUMP:0)-(g.ruleMiss?PIT.rule:0);
  if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
  if(limitPen)lines.push('越界罚时 +'+limitPen.toFixed(0)+' 秒（'+g.limits+' 次越界）');else if(g.limits)lines.push('越界 '+g.limits+' 次，未获利不罚时');
  // The car at the flag: tyres used and left, fuel left, damage.
+ if(race)lines.push('轮胎 '+[...g.stints].map(k=>COMPOUNDS[k].name).join('→')+(g.stops?' · 进站 '+g.stops+' 次（停车 '+g.pit.last.toFixed(1)+' 秒）':' · 未进站')+(g.ruleMiss?' · 没用两种轮胎 +'+PIT.rule+' 秒':''));
  if(race)lines.push(COMPOUNDS[g.compound].name+'胎剩 '+Math.round((1-g.wear)*100)+'% · 剩油 '+g.fuel.toFixed(1)+' kg'+(g.dmgWing+g.dmgBody>.01?' · 车况 '+Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100)+'%':''));
  lines.push((pb?'新个人最好 ':'个人最好 ')+stamp(pb?total:best)+(best&&pb?'（快 '+(best-total).toFixed(3)+' 秒）':''));
  if(!race&&run.ghost&&!ghostSaved)lines.push('幽灵车单圈 '+stamp(run.ghost.lap));
@@ -614,7 +662,7 @@ function classify(g){
   const ty=document.createElement('small');ty.className='ty';ty.title='轮胎 '+[...r.tyres].map(k=>COMPOUNDS[k]?.name||k).join('→');
   for(const k of r.tyres)ty.append(Object.assign(document.createElement('i'),{textContent:k,style:'--c:'+(COMPOUNDS[k]?.color||'#888')}));
   who.replaceChildren(r.player?'你':liv.driver.split(' ').at(-1),ty,Object.assign(document.createElement('small'),{className:'tm',textContent:' · '+r.team.name}));
-  if(r.penalty){const pen=document.createElement('small');pen.className='pen';pen.append(Object.assign(document.createElement('span'),{className:'tm',textContent:'含罚时 '}),'+'+r.penalty+' 秒');who.append(pen);}
+  if(r.penalty){const pen=document.createElement('small');pen.className='pen';pen.title=r.rule?'没用两种轮胎 +'+PIT.rule+' 秒':'';pen.append(Object.assign(document.createElement('span'),{className:'tm',textContent:r.rule?'单一胎种 ':'含罚时 '}),'+'+r.penalty+' 秒');who.append(pen);}
   best.textContent=r.best?stamp(r.best):'';best.className=r.best===fast?'fast':'';
   gap.textContent=r.run?'赛道上…':!Number.isFinite(r.total)?'未完赛':r===lead?stamp(r.total):r.laps<lead.laps?'+'+(lead.laps-r.laps)+' 圈':'+'+Math.max(0,r.total-lead.total).toFixed(3);
  });
@@ -667,6 +715,8 @@ function tapAction(button,activate){
 tapAction($('pause'),()=>togglePause());   // 暂停 in a race, 继续 (same place) when paused
 tapAction($('resume'),()=>{if(state==='paused')togglePause();});
 tapAction($('recover'),recoverNow);
+tapAction($('pit'),e=>{pitButton();unfocus(e);});
+for(const b of $('pit-pick').querySelectorAll('button'))tapAction(b,e=>{pitChoose(b.dataset.c);unfocus(e);});
 tapAction($('camera'),e=>{changeCamera();unfocus(e);});
 tapAction($('audio'),e=>{toggleSound();unfocus(e);});
 addEventListener('blur',()=>{down.clear();if(state==='race')togglePause();else input.reset();});

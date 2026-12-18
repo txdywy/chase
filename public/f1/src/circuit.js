@@ -816,9 +816,10 @@ export function buildCircuit(track,meta){
     ribbon(j=>j===i,j=>{const uu=j===i?u:u1;return [[o(j,.2),.029],[o(j,.2+Math.max(.1,(Wf(j,0)||9)-.4)*uu),.029]];},C.runoff,RUN,{ex:()=>0});}
    if(w>30&&w<=46){const u=1-(w-30)/16,u1=1-(w+1-30)/16;
     ribbon(j=>j===i,j=>{const uu=j===i?u:u1;return [[o(j,-.04+uu*.1),.037],[o(j,.16+uu*.1),.037]];},C.line,LINE);}
-   if(w===n-33){const f=frame(i*d),c=P(f,o(i,2.95),2.4);post(gd,c[0],0,2.0,c[2],.08);board(gd,c,R(f).map(x=>x),.9,.9,SIGN.tile.pit80,{dp:.05,back:C.white});}
+   // (the limit and exit signs stand on the pit wall, clear of the fast lane)
+   if(w===n-33){const f=frame(i*d),c=P(f,o(i,2.35),2.65);post(gd,c[0],1.1,2.2,c[2],.08);board(gd,c,R(f).map(x=>x),.9,.9,SIGN.tile.pit80,{dp:.05,back:C.white});}
    if(w===n-58){const f=frame(i*d),mt=mount(i*d,0),c=P(f,-mt.o,mt.y+.6);post(gd,c[0],0,mt.y+.1,c[2],.09);board(gd,c,R(f),1.1,1.1,SIGN.tile.pitIn,{dp:.05,back:C.white});}
-   if(w===27){const f=frame(i*d),c=P(f,o(i,2.95),2.4);post(gd,c[0],0,1.9,c[2],.1,C.dark);board(gd,c,R(f),.9,.9,SIGN.tile.pitOut,{dp:.08,back:C.dark,emis:.6});}
+   if(w===27){const f=frame(i*d),c=P(f,o(i,2.35),2.65);post(gd,c[0],1.1,2.2,c[2],.1,C.dark);board(gd,c,R(f),.9,.9,SIGN.tile.pitOut,{dp:.08,back:C.dark,emis:.6});}
   }
  }
 

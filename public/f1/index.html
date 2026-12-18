@@ -72,7 +72,9 @@
   <div id="stint" class="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div>
   <div id="sectors" class="sectors" hidden><i>S1</i><i>S2</i><i>S3</i></div>
  </div>
- <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="course-hud"></small></div>
+ <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="course-hud"></small>
+  <button id="pit" class="pit-btn" type="button" hidden>进站换胎</button>
+  <div id="pit-pick" class="pit-pick" hidden role="group" aria-label="选择换上的轮胎"><button type="button" data-c="S">软<small>1</small></button><button type="button" data-c="M">中<small>2</small></button><button type="button" data-c="H">硬<small>3</small></button></div></div>
  <div id="lights" class="lights" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
  <div id="signal" class="signal" aria-hidden="true"></div>
  <div id="flag" class="flag" hidden></div>
