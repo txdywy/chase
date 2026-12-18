@@ -2,7 +2,7 @@
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
 import {clamp,pose} from './sim.js?v=1';
-import {decals} from './liveries.js?v=1';
+import {decals,COMPOUNDS} from './liveries.js?v=1';
 import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
 import {prepare} from './build.js?v=1';
@@ -292,7 +292,9 @@ export function makeView(canvas,root,opts={}){
  // Cars to draw this frame: entries (matrix and animation uniforms) reused from frame to frame.
  const list=[],pool=[],shown=[],sunEye=[0,0,0],sunAt=[0,0,0];
  const entry=()=>{const k=pool[list.length]||(pool[list.length]={o:null,team:null,model:M4(),wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),
-  blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0});list.push(k);return k;};
+  blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0,tyre:null});list.push(k);return k;};
+ // Sidewall colours of the compounds (a car's own tyres; a car without them shows its team's grid tyre).
+ const TYRES={S:Float32Array.from(lin(COMPOUNDS[0])),M:Float32Array.from(lin(COMPOUNDS[1])),H:Float32Array.from(lin(COMPOUNDS[2]))};
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false};
  const state=new WeakMap();
@@ -426,7 +428,8 @@ export function makeView(canvas,root,opts={}){
   // Spokes blur into a disc from ~15 km/h; front wheels show the physical road-wheel angle (x2.5 so it reads).
   const W=k.wheel,A=k.anim,D=k.dash;
   W[0]=-(d/DIM.radius)%tau;W[1]=-(d/DIM.rearRadius)%tau;W[2]=-clamp(rw*2.5,-.4,.4);W[3]=clamp((v-4)/10,0,1);
-  A[0]=-helm*1.7;A[1]=s.flap;A[2]=s.flap;A[3]=0;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
+  // A broken front wing: its flaps hang down (the more damage, the further).
+  A[0]=-helm*1.7;A[1]=s.flap+clamp(o.dmgWing||0,0,1)*3.2;A[2]=s.flap;A[3]=0;k.tyre=TYRES[o.compound]||null;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
   k.o=o;k.team=o.team;k.x=q.x;k.z=q.z;k.hx=hx;k.hz=hz;k.blink=blink;k.player=isPlayer;
   return k;
  }
@@ -440,7 +443,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
   gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
   gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
-  gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
+  gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,k.tyre||L.tyre);
   gl.uniform4fv(p.u.uDash,k.dash);
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
   gl.bindTexture(gl.TEXTURE_2D,L.tex);

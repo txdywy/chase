@@ -54,7 +54,9 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.locator('#difficulty').selectOption('hard');
   await p.getByRole('group',{name:'圈数'}).getByRole('button',{name:'3',exact:true}).click();
   await p.locator('#grid').selectOption('1');
+  await p.locator('#tyre').selectOption('S');
   const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')));
+  assert.equal(saved.tyre,'S');assert.match(await p.locator('#team-meta').innerText(),/护胎 [●○]{5}/);
   assert.equal(saved.difficulty,'hard');assert.equal(saved.laps,3);assert.equal(saved.grid,1);assert.equal(saved.car,3);assert.equal(saved.track,2);
   await p.locator('#mode').selectOption('trial');
   assert.ok(await p.locator('#difficulty').isHidden(),'race-only settings hide in a time trial');
@@ -188,6 +190,12 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await m.waitForFunction(()=>/^起步反应 \d\.\d\d 秒/.test(document.querySelector('#hint').textContent),null,{timeout:8000});
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
   assert.equal(await m.locator('#pen').innerText(),'','no penalty for a launch after the lights');
+  // Tyres, fuel and condition in the timing tower, readable (10.5 px at least) and inside it.
+  assert.match(await m.locator('#tyre-wear').innerText(),/^中胎 \d+%/);
+  assert.match(await m.locator('#fuel-hud').innerText(),/^油 [+−]\d\.\d 圈$/);assert.equal(await m.locator('#car-hud').innerText(),'车况 100%');
+  const tw=await m.locator('.tower').boundingBox(),st=await m.locator('#stint').boundingBox();
+  assert.ok(st.x>=tw.x&&st.x+st.width<=tw.x+tw.width+.5&&st.y+st.height<=tw.y+tw.height+.5,'stint inside the tower');
+  assert.ok(await m.locator('#fuel-hud').evaluate(e=>parseFloat(getComputedStyle(e).fontSize))>=10.5);
   const map=await m.locator('#map').boundingBox();assert.ok(map.width>0);
   const a=await m.locator('.wordmark').boundingBox(),b=await m.locator('.cluster').boundingBox();assert.ok(a.x+a.width<=b.x+1);
   assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

@@ -858,13 +858,14 @@ function contacts(g,cars){
 }
 // Overtake mode. At each detection point (the end of a straight-mode zone) an unlock from the last
 // one lapses, and a car within OTM.gap seconds of the next car ahead (on the road, still racing)
-// gets OTM.energy for the next straight.
+// gets OTM.energy for the next straight (from its second lap on).
 function overtake(g,c,cars){
  const t=g.track,i=Math.floor(mod(c.s,t.length)/t.delta)%t.p.length;
  if(i===c.otmI)return;c.otmI=i;
  if(!t.detect[i])return;
  c.otm=false;c.otmE=0;
- if(c.done||g.mode!=='race'||c.rev)return;
+ // (From the second lap, as DRS was: not in the queue off the grid.)
+ if(c.done||g.mode!=='race'||c.rev||c.lap<1)return;
  let d=1e9;for(let k=0;k<cars.length;k++){const o=cars[k];if(o!==c&&!o.done){const q=gapOf(t,c,o);if(q>0&&q<d)d=q;}}
  if(d/Math.max(c.v,10)<OTM.gap){c.otm=true;c.otmE=OTM.energy;}
 }
@@ -1049,7 +1050,7 @@ export function standings(g){
   const penalty=c===g?g.penalty:c.penalty||0,est=g.done&&!c.done;let total=null;
   if(c.done)total=c.time+penalty;
   else if(est){const k=g.t/Math.max(1,idealAt(t,c.s)-idealAt(t,c.gridS??0));total=g.t+(idealAt(t,end)-idealAt(t,c.s))*Math.max(1,k)+penalty;}
-  return {team:c.team,player:c===g,s:c.s,done:c.done,time:c.done?c.time:null,penalty,total,est};
+  return {team:c.team,player:c===g,s:c.s,done:c.done,time:c.done?c.time:null,penalty,total,est,tyres:c.stints};
  });
  return rows.sort(g.done?(a,b)=>a.total-b.total:(a,b)=>a.done&&b.done?a.time-b.time:b.s-a.s);
 }

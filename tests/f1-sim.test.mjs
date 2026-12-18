@@ -811,10 +811,12 @@ test('overtake mode: within 1 s at the detection point, BOOST gets extra energy 
  assert.ok(det.length>=3,'a detection point at the end of each straight');
  // Just before the first detection point, 50 m (well under a second) behind a car, then 300 m.
  const at=(gap)=>{const g=makeRace(t,TEAMS[0],{equal:true,seed:2});g.count=0;g.launched=true;const s0=det[0]-30,ln=lineAt(t,s0);
-  g.players.forEach((a,k)=>Object.assign(a,{s:k?s0+2500+k*200:s0+gap,x:ln.x+3,v:80,react:0,lane:3,defended:true}));Object.assign(g,{s:s0,x:ln.x,v:80,yaw:Math.atan(ln.dx),ers:.6});
+  g.players.forEach((a,k)=>Object.assign(a,{s:k?s0+2500+k*200:s0+gap,x:ln.x+3,v:80,react:0,lane:3,defended:true}));Object.assign(g,{s:s0+t.length,lap:1,x:ln.x,v:80,yaw:Math.atan(ln.dx),ers:.6});g.players.forEach(a=>{a.s+=t.length;a.lap=1;});
   for(let i=0;i<120;i++)step(g,{});return g;};
  const near=at(50),far=at(300);
- assert.equal(near.otm,true);assert.equal(near.otmE,OTM.energy);assert.equal(far.otm,false);
+ assert.equal(near.otm,true);
+ // (not on the first lap, in the queue off the grid)
+ const first=makeRace(t,TEAMS[0],{seed:2});for(let i=0;i<120*30;i++){step(first,go(first));assert.ok(first.players.every(a=>!a.otm)&&!first.otm);}assert.equal(near.otmE,OTM.energy);assert.equal(far.otm,false);
  // A time trial has nobody ahead: never.
  const tt=flying(t,TEAMS[0],{equal:true});assert.equal(tt.otm,false);
  // On the longest straight: in overtake mode BOOST reaches a higher top speed, from its extra energy
