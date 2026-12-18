@@ -360,7 +360,7 @@ export function makeView(canvas,root,opts={}){
   f.quad(f.add([x-R,0,z-R],[0,1,0],c,m),f.add([x-R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z-R],[0,1,0],c,m));
   floor={...mesh(f.arrays()),x,z};return floor;
  }
- function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,sag:0,flap:o.aero?1:0,phase:Math.random()};state.set(o,s);}return s;}
+ function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,sag:0,flap:o.aero?1:0,phase:Math.random(),dist:o.s||0};state.set(o,s);}return s;}
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
@@ -386,6 +386,9 @@ export function makeView(canvas,root,opts={}){
   const s=carInfo(o),v=o.v||0,brake=+(o.brake||0),thr=o.throttle;
   if(dt>0){
    const a=(v-s.v)/dt;s.acc+=(a-s.acc)*Math.min(1,dt*6);s.v=v;
+   // Odometer for the wheel spin: signed travel along the car's own heading (a car turned round
+   // still rolls forwards; only reversing or rolling back turns the wheels backwards).
+   s.dist+=(o.rev?-1:1)*v*dt;
    const lat=clamp((o.alat??v*v*(q.k||0))*.00032,-.022,.022);
    s.pitch+=(clamp(s.acc*.00055,-.017,.009)-s.pitch)*Math.min(1,dt*7);
    s.roll+=(lat-s.roll)*Math.min(1,dt*5);
@@ -415,7 +418,7 @@ export function makeView(canvas,root,opts={}){
   if(o.flap!==undefined)s.flap=o.flap;else if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
   // Steering: once rolling, the steering wheel and the front tyres show what the car actually
   // steers (sim helm / road-wheel angle, steering assist included); on the grid they follow the input.
-  const d=o.s||0,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1),rolling=v>.5;
+  const d=s.dist,tau=2*Math.PI,steering=clamp(o.steering??0,-1,1),rolling=v>.5;
   const helm=rolling&&o.helm!==undefined?clamp(o.helm,-1,1):steering,rw=rolling&&o.wheel!==undefined?o.wheel:steering*.35;
   // Steering-wheel display: shift lights from rpm (or speed within an estimated gear), gear, ERS.
   const gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),

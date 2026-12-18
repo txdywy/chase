@@ -547,6 +547,27 @@ test('off track: the gravel slows hard but the car crawls out; the grass is slip
  g.yaw=-.3;step(g,{});assert.ok(g.throttle>.9,'heading back '+g.throttle);
 });
 
+test('steering assist off the road: a light hand on the wheel keeps it on; hands off it turns with the bend back to the track',()=>{
+ // Monza's Parabolica, a little wide at 60 m/s with 0.1 of lock towards the inside: the assist
+ // stays on (never drops out when the hand corrects) and the car comes back without the barrier.
+ const t=model[0],s0=5300,i0=Math.round(s0/t.delta),sd=t.layout.outside[i0];assert.equal(sd,-1);
+ for(const steer of [.1,0]){
+  const g=solo(t,s0,-5.18,60,{assist:true,steerAssist:true});g.yaw=sd*.04;
+  let maxOut=0,minAssist=9;
+  for(let k=0;k<120*4;k++){step(g,{steer});const q=pose(t,g.s),out=-g.x-q.l;maxOut=Math.max(maxOut,out);if(out>.6&&k<240)minAssist=Math.min(minAssist,g.assistSteer);}
+  assert.equal(g.hits,0,'steer '+steer+': barrier');assert.ok(maxOut<5,'steer '+steer+': out '+maxOut.toFixed(2));
+  assert.ok(minAssist>.3,'steer '+steer+': assist '+minAssist.toFixed(2));
+  const q=pose(t,g.s);assert.ok(-g.x-q.l<maxOut-.5,'coming back');
+ }
+ // Nose-in to the barrier at 80 degrees, hands off: the assist steers away (not into it on a
+ // rebound) and the car pivots off and is back on the track within 6 s.
+ for(const tr of model){
+  const [,,w]=offSpots(tr),g=solo(tr,w.i*tr.delta,w.x,0,{assist:true,steerAssist:true});g.launched=true;g.yaw=w.sd*80*Math.PI/180;
+  let T=null;for(let k=0;k<120*6&&T==null;k++){step(g,{});if(backOn(tr,g))T=k*DT;}
+  assert.ok(T!=null&&g.resets===0,tr.meta.id+' nose-in 80 deg never got off the barrier');
+ }
+});
+
 test('reverse: hold the brake at a standstill for R, back up slowly with the nose turning the other way; release to drive on',()=>{
  const t=model[0],s0=600,g=solo(t,s0,0,0,{assist:true,steerAssist:false});g.launched=true;
  // Braking while moving never selects reverse; at a standstill it takes a short hold.
@@ -606,6 +627,25 @@ test('recovery: offered after about 3 s stuck, back on the racing line behind, p
   Object.assign(g,{assist:true,steerAssist:true});for(let k=0;k<120*6;k++)step(g,simple(g));
   assert.equal(g.lim,null);assert.equal(g.penalty,pen);assert.equal(g.ghost,0);
  }
+});
+
+test('recovery: a brake still held through it never backs the car off; the offer goes once the car drives on',()=>{
+ const t=model[0],g=makeRace(t,TEAMS[0],{laps:3,seed:5});
+ for(let i=0;!g.launched||g.t<g.react+20;i++)step(g,go(g));
+ // Nose-in to the barrier, reversing out with the brake held when the recovery is offered.
+ const [,,w]=offSpots(t);let s=w.i*t.delta;while(s<g.s)s+=t.length;
+ Object.assign(g,{s,x:w.x,yaw:w.sd*1.5,v:0,r:0,steerAssist:false});
+ for(let k=0;k<120*8&&!g.recover;k++)step(g,{brake:1});assert.ok(g.recover&&g.rgear,'offered while reversing');
+ step(g,{brake:1,recover:true});assert.equal(g.resets,1);
+ // Still holding the brake: it stops and stays put pointing the right way (no R)...
+ for(let k=0;k<120*3;k++){step(g,{brake:1});assert.ok(!g.rgear&&!g.rev,'reverse after the recovery at '+(k*DT).toFixed(2));}
+ assert.ok(g.v<.5&&Math.cos(g.yaw)>.9);
+ // ...until the brake is let go and pressed again.
+ for(let k=0;k<5;k++)step(g,{throttle:0});for(let k=0;k<120;k++)step(g,{brake:1,throttle:0});assert.ok(g.rgear,'R after a fresh press');
+ // Stopped on the line until the offer, then away at full throttle: gone by 8 m/s, not seconds later.
+ const l=lineAt(t,600),h=solo(t,600,l.x,0,{assist:true,steerAssist:true});h.launched=true;h.yaw=Math.atan(l.dx);
+ for(let k=0;k<120*4&&!h.recover;k++)step(h,{throttle:0});assert.ok(h.recover,'offered');
+ let k=0;for(;k<120*5&&h.recover;k++)step(h,{throttle:1});assert.ok(!h.recover&&h.v<9,'still offered at '+h.v.toFixed(1)+' m/s');
 });
 
 test('recovery: never a track-limits gain: an incident that gained is still penalised after it',()=>{

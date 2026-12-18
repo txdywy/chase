@@ -16,28 +16,34 @@ let lost=false,lostTimer=0,lostFrom=null;   // WebGL context lost (see the end o
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
 if(typeof pref!=='object'||Array.isArray(pref))pref={};
-// Older saved settings (track, car, mode, assist, equal, sound) still load; new ones get defaults.
+// Older saved settings (track, car, mode, assist, equal) still load; new ones get defaults. Sound is
+// on unless the player turned it off (audio:'off'; an older 'sound' setting defaulted to off and is
+// not read).
 const P={
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
  car:Number.isInteger(pref.car)&&TEAMS[pref.car]?pref.car:0,
- mode:pref.mode==='trial'?'trial':'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.sound===true,
+ mode:pref.mode==='trial'?'trial':'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
  difficulty:DIFF.includes(pref.difficulty)?pref.difficulty:'medium',laps:LAPS.includes(pref.laps)?pref.laps:2,
  grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=8?pref.grid:8,steerAssist:pref.steerAssist!==false,
  line:pref.line===true,throttle:pref.throttle==='manual'?'manual':'auto',steer:['drag','buttons','tilt'].includes(pref.steer)?pref.steer:'drag',
  camera:CAMERAS.includes(pref.camera)?pref.camera:'chase',
 };
 let camera=P.camera;
-function save(){try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({...P,track:activeTrack,camera}));}catch{}}
+function save(){try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({...P,sound:undefined,audio:P.sound?'on':'off',track:activeTrack,camera}));}catch{}}
 function say(text){$('status').textContent=text;}
 
 // ---- sound ----
+// Browsers (iPhone Safari and WeChat above all) start audio only inside a tap or key press, and
+// suspend it after a phone call or a trip to the home screen: every gesture unlocks or resumes it
+// (nothing to do when it already runs). Race events play from audio.update (sim state edges).
 const audio=makeAudio();
 function syncSound(){$('audio').textContent=P.sound?'声音开':'声音关';$('audio').setAttribute('aria-pressed',String(P.sound));}
-function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(P.sound){audio.unlock();if(state==='race')audio.race(true);}save();}
+function toggleSound(){P.sound=!P.sound;syncSound();audio.setOn(P.sound);save();say(P.sound?'声音已开':'声音已关');}
+for(const type of ['pointerdown','pointerup','touchend','keydown','click'])addEventListener(type,()=>{if(P.sound)audio.unlock();},{capture:true,passive:true});
 // A mouse click leaves a HUD button focused; in a race the keyboard is for driving, so the
 // focus goes back to the page (a keyboard activation keeps it: e.detail is 0 then).
 const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
-syncSound();audio.setMuted(!P.sound);   // (the 声音 button is wired with tapAction below)
+syncSound();audio.setOn(P.sound,false);   // (the 声音 button is wired with tapAction below)
 
 // ---- a game screen, not a document (paddock.css turns selection, callouts and the tap flash off) ----
 // Nothing is ever text-selected or dragged out (a long press, a mouse drag off the top bar, a double
@@ -390,12 +396,11 @@ function loop(now){
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
 }
-// Start lights on the HUD in step with the gantry: one pair a second, all out = go.
+// Start lights on the HUD in step with the gantry: one pair a second, all out = go (the beeps come
+// from audio.update).
 function lights(g){
  const race=g.mode==='race',n=g.count>0?(race?g.lights:Math.min(3,Math.ceil(g.count))):0;
  if(n!==run.lastLights){
-  if(g.count>0&&n>0)audio.beep(race?520:600,.14,.05);
-  else if(g.count<=0&&run.lastLights>0)audio.beep(980,.32,.06);
   run.lastLights=n;
   const box=$('lights');box.hidden=!race||g.count<=0&&g.t>1.2;
   [...box.children].forEach((e,i)=>e.classList.toggle('on',g.count>0&&i<n));
@@ -483,7 +488,9 @@ function hud(force=false){
 // Stuck, badly off or facing the wrong way: how to reverse, and (once offered) how to get back.
 function stuckHint(g){
  const pad=input.source==='pad',touch=!pad&&coarse.matches&&input.source!=='keys';
- const rev=g.rgear?'倒车中 · 松开'+(pad?' LT ':touch?'刹车':' ↓ ')+'即前进':pad?'按住 LT 倒车':touch?'按住刹车倒车':'按住 ↓ 倒车';
+ const key=pad?' LT ':touch?'刹车':' ↓ ';
+ // (After a recovery the brake still held only stops the car: reverse takes a fresh press.)
+ const rev=g.rgear?'倒车中 · 松开'+key+'即前进':g.revLock&&g.brake>.05?'松开'+key+'后再按住倒车':'按住'+key+'倒车';
  return g.recover?(pad?'按 Y 回到赛道':touch?'点「回到赛道」':'按 R 回到赛道')+' · '+rev:rev;
 }
 // The start is the driver's: what launches the car, then the reaction time once it has.
@@ -503,9 +510,10 @@ function togglePause(){
  }
 }
 function end(){
- stop();stale=new Set(down);resultAt=performance.now();setState('result');audio.race(false);
+ stop();stale=new Set(down);resultAt=performance.now();setState('result');
  const g=current,race=g.mode==='race',total=g.t+g.penalty,key=bestKey();
  let best=readBest();const pb=!best||total<best;
+ audio.sfx.finish(pb);   // (setState let the engine fade; the fanfare plays over the results)
  try{if(pb)localStorage.setItem(key,String(total));}catch{}
  // Clean time-trial laps faster than the stored ghost replace it (a lap put back on the track is
  // not clean, and its recording runs backwards where it was).
@@ -574,8 +582,8 @@ function tapAction(button,activate){
   if(!button.disabled&&!off(button,e,16))activate();
  });
  button.addEventListener('pointercancel',e=>{if(id===e.pointerId)id=null;});
- // (audio.unlock again inside the touchend: some browsers count only it as the gesture for sound)
- button.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();audio.unlock();},{passive:false});
+ // (no click after the tap; the sound still unlocks: its listener on the window sees this touchend first)
+ button.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
  button.addEventListener('click',e=>{
   if(e.detail>0&&(e.pointerType||lastType)==='touch')return;
   activate(e);

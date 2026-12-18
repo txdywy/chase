@@ -13,7 +13,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
  try{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
   const p=await browser.newPage({viewport:{width:1180,height:760},reducedMotion:'reduce'});
-  const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  const errors=[],audioWarnings=[];p.on('pageerror',e=>errors.push(String(e)));
+  p.on('console',m=>{if(/AudioContext|autoplay/i.test(m.text()))audioWarnings.push(m.text());});
   await p.addInitScript(()=>{
    window.decalUploads=0;
    const upload=WebGL2RenderingContext.prototype.texImage2D;
@@ -26,10 +27,13 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   });
   let fail=true;
   await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
-  // Test hook: the race state, to jump to the flag.
-  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;'});});
+  // Test hooks: the race state, to jump to the flag, and the sound.
+  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__audio=()=>audio;'});});
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
+  // Sound is on by default, but nothing is created before the first tap or key (no autoplay warning).
+  const sound=()=>p.evaluate(()=>window.__audio().state);
+  assert.equal(await p.locator('#audio').textContent(),'声音开');assert.equal(await sound(),'none');
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
   assert.equal(await p.locator('#team option').count(),11);
   for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
@@ -54,9 +58,10 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   assert.equal(saved.difficulty,'hard');assert.equal(saved.laps,3);assert.equal(saved.grid,1);assert.equal(saved.car,3);assert.equal(saved.track,2);
   await p.locator('#mode').selectOption('trial');
   assert.ok(await p.locator('#difficulty').isHidden(),'race-only settings hide in a time trial');
+  assert.equal(await sound(),'suspended','a tap in the garage unlocks the sound and leaves it suspended');
   await startButton(p).click();
   await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:60000});
-  assert.equal(await p.locator('#course-hud').innerText(),'上海');
+  assert.equal(await p.locator('#course-hud').innerText(),'上海');assert.equal(await sound(),'running');
   await p.keyboard.down('ArrowRight');
   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
   await p.keyboard.up('ArrowRight');
@@ -116,7 +121,9 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   // (paused from the keyboard, the focused 继续比赛 shows its ring)
   assert.deepEqual(await p.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','solid']);
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
+  await p.waitForFunction(()=>window.__audio().state==='suspended',null,{timeout:3000});
   await p.getByRole('button',{name:'继续比赛'}).click();
+  await p.waitForFunction(()=>window.__audio().state==='running',null,{timeout:3000});
   await p.waitForFunction(t=>document.querySelector('#time').textContent!==t,t,{timeout:20000});
   // Restart from the pause menu: a fresh run, the clock back at zero.
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'重新开始'}).click();
@@ -129,14 +136,21 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.keyboard.down('Space');await p.evaluate(()=>{const g=window.__race();g.s=g.track.length-8;});
   for(let i=0;i<80&&await view()!=='result';i++){await p.keyboard.down('Space');await p.waitForTimeout(50);}
   assert.equal(await view(),'result');assert.equal(await p.evaluate(()=>document.activeElement.id),'result-title');
+  assert.equal(await sound(),'running','the flag fanfare plays over the results');
   for(let i=0;i<4;i++){await p.keyboard.down('Space');await p.waitForTimeout(50);}
   await p.keyboard.up('Space');await p.keyboard.press('Space');await p.waitForTimeout(150);
   assert.equal(await view(),'result');
   await p.waitForFunction(()=>document.activeElement.id==='again',null,{timeout:5000});
   await p.keyboard.press('Space');await p.waitForTimeout(150);assert.equal(await view(),'result');
+  await p.waitForFunction(()=>window.__audio().state==='suspended',null,{timeout:4000});
   await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('#app').dataset.view==='race',null,{timeout:5000});
   assert.equal(await p.locator('#time').innerText(),'0:00.000');
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  // 声音 off is remembered (audio:'off'); nothing runs in the garage either way.
+  await p.locator('#audio').click();assert.equal(await p.locator('#audio').textContent(),'声音关');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')).audio),'off');
+  await p.waitForFunction(()=>window.__audio().state==='suspended',null,{timeout:3000});
+  assert.deepEqual(audioWarnings,[],'no autoplay warnings');
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
@@ -146,6 +160,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
    localStorage.setItem('chase-formula26-best-v1:Monza:race:equal:assist','200.5');});
   await m.goto(url);await startButton(m).waitFor({timeout:10000});
   assert.equal(await m.locator('#equal').isChecked(),true,'old saved settings still load');
+  assert.equal(await m.locator('#audio').textContent(),'声音开','sound is on by default (the old sound:false is not read)');
   assert.equal(await m.locator('#difficulty').inputValue(),'medium');
   assert.match(await m.locator('#best-note').innerText(),/3:20\.500/,'old personal bests still show');
   assert.ok(await m.locator('#throttle-row').isHidden(),'touch screens keep the automatic throttle');
@@ -239,7 +254,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
   // The tap pauses on release; the click the browser sends after it must not press 声音, which the
   // re-flowing top bar slides under the finger. The menu focuses 继续比赛 (for keyboards) without a ring.
-  await m.waitForTimeout(150);assert.equal(await m.locator('#audio').textContent(),'声音关','the tap on 暂停 presses nothing else');
+  await m.waitForTimeout(150);assert.equal(await m.locator('#audio').textContent(),'声音开','the tap on 暂停 presses nothing else');
   assert.deepEqual(await m.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','none']);
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
@@ -252,7 +267,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   assert.deepEqual(await m.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return [e.id,e.textContent];},[pz.x,pz.y]),['pause','继续']);
   await m.waitForTimeout(150);await touch('touchStart',[{...pz,id:25}]);await touch('touchEnd',[]);
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
-  assert.deepEqual(await m.evaluate(()=>[document.querySelector('#audio').textContent,document.querySelector('#pause').textContent]),['声音关','暂停']);
+  assert.deepEqual(await m.evaluate(()=>[document.querySelector('#audio').textContent,document.querySelector('#pause').textContent]),['声音开','暂停']);
   // While one thumb steers, the other finger's tap on 镜头 works (the browser sends no click for it).
   const hold={id:26,x:110,y:300},held={...hold,x:170};
   await touch('touchStart',[hold]);await touch('touchMove',[held]);
@@ -270,7 +285,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await touch('touchStart',[fz]);for(let i=1;i<=5;i++)await touch('touchMove',[{...fz,x:fz.x-i*14}]);
   await m.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)<35,null,{timeout:6500});
   await touch('touchEnd',[]);await m.waitForTimeout(150);
-  assert.equal(await m.locator('#audio').textContent(),'声音关','a touch beside 声音 does not press it');
+  assert.equal(await m.locator('#audio').textContent(),'声音开','a touch beside 声音 does not press it');
   await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
   // On a phone: the brake pedal held at a standstill reverses, and 回到赛道 is a big tap target.
   const parkM=()=>m.evaluate(()=>{const g=window.__race(),t=g.track,L=t.layout,n=t.p.length;let i=Math.floor((g.s%t.length+t.length)%t.length/t.delta)+30;
