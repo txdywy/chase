@@ -396,6 +396,20 @@ test('AI over two laps, other seeds and grids: nobody inside another car, nobody
  }
 });
 
+test('every car, the player and the rivals, keeps the one shape declared in car() through a whole race',()=>{
+ // (sim.js car(): a per-car field added anywhere else splits the cars into several hidden classes,
+ // and the per-step loops turn slow and full of garbage again)
+ const t=model[1],g=makeRace(t,TEAMS[2],{seed:5,grid:5,laps:1}),cars=[g,...g.players],trial=makeRace(t,TEAMS[4],{mode:'trial',equal:true});
+ const keys=Object.keys(g).join(),perf=Object.keys(g.perf).join();
+ for(let n=0;!g.done&&n<120*200;n++){
+  step(g,go(g));if(n<120*30)step(trial,{});
+  if(n===120*20){recover(g);recover(g,g.players[3]);}
+ }
+ standings(g);
+ assert.equal(g.done,true);
+ for(const c of [...cars,trial]){assert.equal(Object.keys(c).join(),keys);assert.equal(Object.keys(c.perf).join(),perf);}
+});
+
 test('classification: time penalties are added to race time and the order is re-sorted',()=>{
  for(const [ti,seed] of [[3,7],[1,7]]){
   const t=model[ti],g=makeRace(t,TEAMS[0],{laps:2,difficulty:'expert',grid:1,seed});
