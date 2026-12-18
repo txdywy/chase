@@ -87,6 +87,13 @@ export function makeAudio(){
  const set=(p,v,t,k=.05)=>p.setTargetAtTime(v,t,k);
  // Per-frame engine state. o: {v, playing, brake, deploy, harvest, slip, off, wall, near:{d, v, closing}} — closing > 0 when the gap shrinks
  function update(o){
+  if(!ctx)return;
+  // Stopping always silences the voices, muted or not, so unmuting later never brings back a race.
+  if(!o.playing){
+   const t=ctx.currentTime;
+   for(const g of [engine.g,rival.g,wind.g,squeal.g,rumble.g,whine.g,turbo.g]){g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.05);}
+   return;
+  }
   if(!live())return;
   const t=ctx.currentTime;
   // Update the graph at about 40 Hz: enough for pitch glides, and it keeps the frame cheap.

@@ -123,10 +123,10 @@ export function step(g,input,dt=DT){
  const total=g.laps*t.length;
  if(g.s>=total){
   // Cross the line between two steps: the finish time is interpolated to the line itself.
-  const over=g.s-total,speed=g.v*Math.max(.64,Math.cos(g.yaw*.6));
+  const over=g.s-total,speed=g.v*Math.max(.64,Math.cos(g.yaw*.6)),end=g.t;
   g.t-=speed>0?Math.min(dt,over/speed):0;g.s=total;g.done=true;
   if(g.split.length<g.laps)g.split.push(g.t-g.lapAt);
-  finishRace(g);
+  finishRace(g,end);
  }else g.place=1+g.players.filter(a=>a.done||a.s>g.s).length;
 }
 // Rival cars follow the racing line at their own pace. Each one records lap and finish times,
@@ -156,11 +156,12 @@ function aiStep(g,dt,live){
 }
 // When the player takes the flag the others drive on (off screen, in a few milliseconds) until
 // they finish too. Classified time = race time + penalties; the player's place comes from it.
-export function finishRace(g){
+// end: the clock at the end of the last step, where the rivals' positions were taken.
+export function finishRace(g,end=g.t){
  if(g.order)return g.order;
  const t0=g.t;let guard=0;
- const clock={...g,players:g.players};
- while(g.players.some(a=>!a.done)&&guard++<120*900){aiStep(clock,DT,false);clock.t+=DT;}
+ const clock={...g,players:g.players,t:end};
+ while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;aiStep(clock,DT,false);}
  for(const a of g.players)if(!a.done){a.time=clock.t;a.done=true;}
  const best=g.split.length?Math.min(...g.split):Infinity;
  const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best},

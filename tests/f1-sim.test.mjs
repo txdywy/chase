@@ -117,3 +117,14 @@ test('a normal race finishes every car, with best laps and a consistent order',(
  assert.ok(g.order.filter(r=>!r.player).every(r=>Number.isFinite(r.best)&&r.best>20));
  assert.equal(g.order[0].gap,0);
 });
+test('a rival a fraction behind at the line is classified behind, not before',()=>{
+ const g=makeRace(model[0],TEAMS[10],{mode:'race'});g.count=0;
+ const total=g.laps*g.track.length;
+ g.players.forEach((a,i)=>{a.s=total-400-i*30;a.v=0;});
+ g.players[0].s=total-.7;g.players[0].v=80;g.s=total-.2;g.v=80;g.x=0;g.players[0].x=5;
+ step(g,{});
+ assert.equal(g.done,true);
+ const me=g.order.find(r=>r.player),rival=g.order.find(r=>r.team===g.players[0].team);
+ assert.ok(rival.time>me.time,'rival '+rival.time+' vs player '+me.time);
+ assert.ok(me.place<rival.place);
+});
