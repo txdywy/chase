@@ -276,7 +276,7 @@ export function makeView(canvas,root,opts={}){
  let overlay=null;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
- const cam={hx:0,hz:-1,init:false,acc:0,shake:0};
+ const cam={hx:0,hz:-1,init:false};
  const state=new WeakMap();
  const carsU=new Float32Array(32);
  const liveries=new Map();
@@ -585,7 +585,7 @@ export function makeView(canvas,root,opts={}){
    }
    for(const k of list)drawCar(k);
   }
-  const lights=g.lights??(g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0),far=quality?1250:650,trees=[320,800,1e9][quality],props=[170,320,520][quality],shown=[];
+  const lights=g.lights,far=quality?1250:650,trees=[320,800,1e9][quality],props=[170,320,520][quality],shown=[];
   frameNo++;
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;ch.frame=frameNo;shown.push(ch);}}
   shown.sort((a,b)=>a.d2-b.d2);

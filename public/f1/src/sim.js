@@ -46,7 +46,7 @@ export const CAR={
  c0:1.9,c1:.0056,dfLow:.55,                             // grip; downforce left in straight mode
  cda:1.08,cdaLow:.75,rho:1.2,roll:.012,traction:.7,     // drag areas (corner / straight mode)
 };
-export const SURFACES=['asphalt','kerb','runoff','grass','gravel'];
+const SURFACES=['asphalt','kerb','runoff','grass','gravel'];
 // Per surface: grip, rolling drag (m/s^2 + per m/s) and traction (wheelspin). Gravel digs in:
 // hard braking at speed, a crawl at full throttle (up to about 45 km/h). Grass is slippery and spins
 // the rear wheels, but stays drivable.

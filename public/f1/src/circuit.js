@@ -128,7 +128,6 @@ export function buildCircuit(track,meta){
  const wallAt=(s,side)=>{const f=frame(s),a=wall[side][f.i],b=wall[side][(f.i+1)%n];return a>0&&b>0?a+(b-a)*f.u:0;};
  const edgeAt=(s,side)=>{const f=frame(s),a=p[f.i],b=p[(f.i+1)%n];return side?a.r+(b.r-a.r)*f.u:a.l+(b.l-a.l)*f.u;};
  const stand=i=>{const w=wrap(i);return hasStand&&(w<=26||w>=n-28);};
- const sOf=m=>wrap(Math.round(m/d));
 
  // ---- elevation ----
  // layout.js gives the road's height profile along s (Hs, slope Gs) and the terrain anywhere.
