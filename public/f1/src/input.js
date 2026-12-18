@@ -16,7 +16,8 @@ const KEYS={
 const GAME=new Set(Object.values(KEYS).flat());
 
 // opts: canvas (drag surface), app (size reference), buttons {brake, boost, left, right},
-// action(name) for one-shot commands: 'pause' 'camera' 'confirm' 'back' 'line' 'mute'.
+// action(name) for one-shot commands: 'pause' 'camera' 'confirm' 'back' 'line' 'mute' 'recover'
+// (R), 'y' (pad Y: back onto the track when that is offered, else the camera).
 export function makeInput({canvas,app,buttons,action=()=>{}}){
  const keys=new Set(),held=new Map(),out={steer:0,brake:0,boost:false,throttle:undefined,launch:false};
  const pref={manual:false,steer:'drag',assist:true};
@@ -74,6 +75,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   if(!e.repeat&&e.code==='KeyC')return action('camera',e);
   if(!e.repeat&&e.code==='KeyL')return action('line',e);
   if(!e.repeat&&e.code==='KeyM')return action('mute',e);
+  if(!e.repeat&&e.code==='KeyR')return action('recover',e);
   // In a race the game keys always drive, even when a HUD button (camera, sound) still has the
   // focus from a click: Space brakes and never presses that button. Only a text field or an
   // open dialog keeps its keys.
@@ -110,8 +112,8 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   const list=navigator.getGamepads?.()||[];pad=null;
   for(const p of list)if(p&&p.connected&&p.buttons.length>9){pad=p;break;}
   if(!pad)return;
-  // One-shot buttons on the rising edge: Start pause, Y camera, A confirm, B back.
-  for(const [i,name] of [[9,'pause'],[3,'camera'],[0,'confirm'],[1,'back']]){
+  // One-shot buttons on the rising edge: Start pause, Y camera (or back onto the track), A confirm, B back.
+  for(const [i,name] of [[9,'pause'],[3,'y'],[0,'confirm'],[1,'back']]){
    const now=pressed(pad,i);if(now&&!padPrev[i]){padSeen=true;action(name);}padPrev[i]=now;
   }
  }

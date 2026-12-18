@@ -51,13 +51,16 @@ addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!app.classList.contain
 addEventListener('pointerdown',()=>{if(app.classList.contains('kbd'))app.classList.remove('kbd');},true);
 // HUD buttons in a race act on click but never take the focus from a tap or click (it would catch
 // Space or Enter, and draw a ring); the keyboard reaches them with Tab as before.
-for(const b of document.querySelectorAll('.top button,.controls button'))b.addEventListener('pointerdown',e=>{if(state==='race')e.preventDefault();});
+for(const b of document.querySelectorAll('.top button,.controls button,#recover'))b.addEventListener('pointerdown',e=>{if(state==='race')e.preventDefault();});
 
 // ---- input ----
 const input=makeInput({canvas:skyCanvas,app,buttons:{brake:$('brake'),boost:$('boost'),left:$('left'),right:$('right')},action:command});
+let wantRecover=false;
 function command(name,e){
  if(name==='pause'){if(state==='race'||state==='paused'){e?.preventDefault();togglePause();}}
  else if(name==='camera'){if(state==='race'||state==='paused')changeCamera();}
+ else if(name==='recover')recoverNow();
+ else if(name==='y'){if(state==='race'&&current?.recover)recoverNow();else command('camera');}
  else if(name==='line'){setLine(!P.line);}
  else if(name==='mute')toggleSound();
  else if(name==='confirm'){
@@ -127,9 +130,9 @@ function devices(){
 function keysHelp(){
  const touch=coarse.matches;
  // (With the automatic throttle the right trigger only launches the car at the start.)
- $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · '+(P.throttle==='manual'?'RT 油门':'自动油门（RT 起步）')+' · LT 刹车 · A/RB BOOST · Y 镜头 · Start 暂停':
-  touch?(P.steer==='tilt'?'左右倾斜手机转向（发车时校准）· 左下刹车 · 右下 BOOST':P.steer==='buttons'?'左下 ‹ › 转向 · 右下刹车与 BOOST':'屏幕任意处左右拖动转向，松手回正 · 左下刹车 · 右下 BOOST'):
-  '←→ / AD 转向 · ↓ / 空格 刹车'+(P.throttle==='manual'?' · ↑ / W 油门':'')+' · Shift BOOST · C 镜头 · L 辅助线 · Esc 暂停';
+ $('keys-help').textContent=input.pad?'手柄：左摇杆转向 · '+(P.throttle==='manual'?'RT 油门':'自动油门（RT 起步）')+' · LT 刹车（停下后按住倒车）· A/RB BOOST · Y 镜头（卡住时回到赛道）· Start 暂停':
+  touch?(P.steer==='tilt'?'左右倾斜手机转向（发车时校准）· 左下刹车 · 右下 BOOST':P.steer==='buttons'?'左下 ‹ › 转向 · 右下刹车与 BOOST':'屏幕任意处左右拖动转向，松手回正 · 左下刹车 · 右下 BOOST')+' · 停下后按住刹车倒车 · 卡住时点「回到赛道」':
+  '←→ / AD 转向 · ↓ / 空格 刹车（停下后按住倒车）'+(P.throttle==='manual'?' · ↑ / W 油门':'')+' · Shift BOOST · R 回到赛道 · C 镜头 · L 辅助线 · Esc 暂停';
 }
 addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
@@ -316,6 +319,7 @@ function setState(s){
  $('pause').hidden=s!=='race'&&s!=='paused';$('pause').disabled=s==='paused';$('camera').hidden=s!=='race';
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';syncLost();
+ if(s!=='race'){$('recover').hidden=true;$('wrongway').hidden=true;wantRecover=false;}   // (hud() brings them back)
  // (a selection made earlier, say in the garage, does not carry over into the race)
  if(s==='race'){input.start();getSelection?.()?.removeAllRanges();}else input.stop();
  audio.race(s==='race');
@@ -343,11 +347,13 @@ function start(){
 // Fixed 1/120 s steps. Run time counts whole steps since the green light (the step that puts the
 // lights out moves nothing): the ghost is recorded every 12 steps, exactly every 0.1 s.
 const PER=Math.round(.1/DT);
+// Back onto the track (the HUD button, R or pad Y), taken on the next step while the sim offers it.
+function recoverNow(){if(state==='race'&&current?.recover&&!current.done)wantRecover=true;}
 function simulate(elapsed){
  const g=current,o=input.frame(g,elapsed);
  acc+=elapsed;
  while(acc>=DT&&!g.done){
-  const lap0=g.lap,moving=g.count<=0;step(g,o);acc-=DT;
+  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;step(g,back?{...o,recover:true}:o);acc-=DT;
   if(g.count>0)continue;
   if(moving)run.k++;
   run.t=run.k*DT;
@@ -409,7 +415,7 @@ function hud(force=false){
  // Dash (speed, gear, revs, ERS): about 30 times a second.
  if(force||now-lastDash>33){
   lastDash=now;
-  const km=Math.round(g.v*3.6);put('speed',String(km));put('gear',km<4&&g.count>0?'N':String(g.gear));
+  const km=Math.round(g.v*3.6);put('speed',String(km));put('gear',g.rgear?'R':km<4&&g.count>0?'N':String(g.gear));
   // Shift lights: green, red, blue; all flash at the shift point.
   const lit=clamp(Math.ceil((g.rpm-9600)/2700*15),0,15),flash=g.rpm>12250&&g.gear<8;
   const rv=flash?(Math.floor(now/70)%2?16:0):lit;
@@ -423,7 +429,12 @@ function hud(force=false){
   app.dataset.ers=g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
   $('aero-mode').classList.toggle('on',!!g.aero);
   app.classList.toggle('deploying',!!g.deploy&&!reduced.matches);
-  put('track-state',g.limit?'越界':g.off?'草地 · 减速':g.surface==='kerb'?'路肩':'');
+  put('track-state',g.rgear?'倒车':g.limit?'越界':g.off?(g.surface==='gravel'?'砂石 · 减速':'草地 · 减速'):g.surface==='kerb'?'路肩':'');
+  // Off-track recovery: the wrong-way warning and the button back onto the track, only when needed.
+  const live=state==='race'&&!g.done,rb=$('recover'),ww=$('wrongway');
+  if(rb.hidden===!!(live&&g.recover)){rb.hidden=!rb.hidden;if(!rb.hidden)say('可以回到赛道');}
+  if(!rb.hidden)put('recover-key',input.source==='pad'?'Y':coarse.matches&&input.source!=='keys'?'':'R');
+  const wrong=live&&g.wrong&&g.count<=0;if(ww.hidden===wrong)ww.hidden=!wrong;
  }
  if(!force&&now-lastHUD<100)return;lastHUD=now;
  const race=g.mode==='race',L=g.track.length;
@@ -461,10 +472,16 @@ function hud(force=false){
  // Track limits: warning flag, then a time penalty when the car gained by it.
  const f=g.flag,show=f&&g.t-f.t<3.2;
  const fl=$('flag');
- if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
+ if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='reset'?'回到赛道 · 车辆已放回':f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'');
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):'');
  paintMap($('map'),g.track,g);
+}
+// Stuck, badly off or facing the wrong way: how to reverse, and (once offered) how to get back.
+function stuckHint(g){
+ const pad=input.source==='pad',touch=!pad&&coarse.matches&&input.source!=='keys';
+ const rev=g.rgear?'倒车中 · 松开'+(pad?' LT ':touch?'刹车':' ↓ ')+'即前进':pad?'按住 LT 倒车':touch?'按住刹车倒车':'按住 ↓ 倒车';
+ return g.recover?(pad?'按 Y 回到赛道':touch?'点「回到赛道」':'按 R 回到赛道')+' · '+rev:rev;
 }
 // The start is the driver's: what launches the car, then the reaction time once it has.
 function startHint(g){
@@ -487,9 +504,10 @@ function end(){
  const g=current,race=g.mode==='race',total=g.t+g.penalty,key=bestKey();
  let best=readBest();const pb=!best||total<best;
  try{if(pb)localStorage.setItem(key,String(total));}catch{}
- // Clean time-trial laps faster than the stored ghost replace it.
+ // Clean time-trial laps faster than the stored ghost replace it (a lap put back on the track is
+ // not clean, and its recording runs backwards where it was).
  let ghostSaved=false;
- if(!race&&g.penalty===0&&run.rec.s.length>20){
+ if(!race&&g.penalty===0&&!g.resets&&run.rec.s.length>20){
   const old=loadGhost();
   if(!old||g.t<old.lap){try{localStorage.setItem(ghostKey(),JSON.stringify(packGhost({...run.rec,line:run.line,lap:g.t,team:g.team.id})));ghostSaved=true;}catch{}}
  }
@@ -554,6 +572,7 @@ function tapAction(button,activate){
 }
 tapAction($('pause'),()=>{if(state==='race')togglePause();});
 tapAction($('resume'),()=>{if(state==='paused')togglePause();});
+tapAction($('recover'),recoverNow);
 addEventListener('blur',()=>{down.clear();if(state==='race')togglePause();else input.reset();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')togglePause();});
 $('start').onclick=start;$('restart').onclick=start;$('back').onclick=garage;

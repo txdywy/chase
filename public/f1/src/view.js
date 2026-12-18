@@ -511,7 +511,7 @@ export function makeView(canvas,root,opts={}){
   // ---- cars to draw ---- (front wheels show the physical road-wheel angle, x2.5 so it reads)
   const list=[];
   me.anim[3]=cockpit&&!inspection&&!preview?1:0;
-  list.push({o:g,team:g.team,model:myModel,wheel:me.wheel,anim:me.anim,dash:me.dash,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true});
+  list.push({o:g,team:g.team,model:myModel,wheel:me.wheel,anim:me.anim,dash:me.dash,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true,ghost:g.ghost>0?.4:0});
   carsU.fill(0);for(let i=0;i<8;i++){carsU[i*4]=1e6;carsU[i*4+2]=1;}
   carsU.set([q.x,q.z,hx,hz],0);
   let slot=1;
@@ -522,7 +522,7 @@ export function makeView(canvas,root,opts={}){
    if(!visible(frustum,r.x,r.y+.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
    const info=placeCar(a,r,ax,az,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
+   list.push({o:a,team:a.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az,ghost:a.ghost>0?.4:0});   // (see-through just after a recovery)
    if(slot<8){carsU.set([r.x,r.z,ax,az],slot*4);slot++;}
   }
 
@@ -543,7 +543,8 @@ export function makeView(canvas,root,opts={}){
   }
 
   // Time-trial ghost (main.js): placed like a car after the shadow pass (it casts none), drawn
-  // last with the car shader's ordered-dither see-through (uGhost, 0 for every other car).
+  // last with the car shader's ordered-dither see-through (uGhost; 0 for every other car, except
+  // one just put back on the track, which drives through the others for a moment).
   if(ghost&&!studio&&!preview){
    const r=pose(track,ghost.s,ghost.x,qc),ay=(ghost.yaw||0)+(ghost.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
    const info=placeCar(ghost,r,ax,az,dt,false,reduced);

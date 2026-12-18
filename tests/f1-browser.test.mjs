@@ -86,6 +86,21 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.keyboard.up('Space');await p.waitForTimeout(100);
   assert.equal(await p.locator('#camera').textContent(),cam);assert.equal(await p.evaluate(()=>document.activeElement===document.body),true);
   await p.locator('#camera').click();
+  // Off the track: nose into a barrier and stopped, ↓ held selects R (on the dash) and backs out;
+  // stuck there for about 3 s, 回到赛道 appears with a hint, and R puts the car back on the track.
+  const park=pg=>pg.evaluate(()=>{const g=window.__race(),t=g.track,L=t.layout,n=t.p.length;let i=Math.floor((g.s%t.length+t.length)%t.length/t.delta)+30;
+   for(;!L.curv[i%n];i++);i%=n;const sd=L.outside[i];
+   Object.assign(g,{s:g.s+((i*t.delta-g.s)%t.length+t.length)%t.length,x:sd*(L.bound[sd>0?1:0][i]-.01),yaw:sd*1.5,v:0,r:0,steerAssist:false});});
+  await park(p);await p.keyboard.down('ArrowDown');
+  await p.waitForFunction(()=>document.querySelector('#gear').textContent==='R'&&document.querySelector('#track-state').textContent==='倒车'&&window.__race().rev,null,{timeout:5000});
+  await p.keyboard.up('ArrowDown');
+  await park(p);assert.ok(await p.locator('#recover').isHidden());
+  await p.locator('#recover').waitFor({timeout:6000});
+  assert.match(await p.locator('#hint').textContent(),/按 R 回到赛道/);assert.equal(await p.locator('#recover-key').textContent(),'R');
+  await p.keyboard.press('KeyR');await p.locator('#recover').waitFor({state:'hidden',timeout:3000});
+  assert.equal(await p.evaluate(()=>{const g=window.__race();return g.resets===1&&!g.rgear&&Math.cos(g.yaw)>.9&&g.steerAssist===false;}),true);
+  assert.match(await p.locator('#flag').textContent(),/回到赛道/);
+  await p.evaluate(()=>{window.__race().steerAssist=true;});
   await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
   // (paused from the keyboard, the focused 继续比赛 shows its ring)
   assert.deepEqual(await p.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','solid']);
@@ -114,6 +129,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
+  await m.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;'});});
   await m.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');
    localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({track:0,car:0,mode:'race',assist:true,equal:true,sound:false}));
    localStorage.setItem('chase-formula26-best-v1:Monza:race:equal:assist','200.5');});
@@ -215,6 +231,19 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
   await focusFree('resuming with a tap');
+  // On a phone: the brake pedal held at a standstill reverses, and 回到赛道 is a big tap target.
+  const parkM=()=>m.evaluate(()=>{const g=window.__race(),t=g.track,L=t.layout,n=t.p.length;let i=Math.floor((g.s%t.length+t.length)%t.length/t.delta)+30;
+   for(;!L.curv[i%n];i++);i%=n;const sd=L.outside[i];
+   Object.assign(g,{s:g.s+((i*t.delta-g.s)%t.length+t.length)%t.length,x:sd*(L.bound[sd>0?1:0][i]-.01),yaw:sd*1.5,v:0,r:0,steerAssist:false});});
+  await parkM();const pedal=await center('#brake',23);await touch('touchStart',[pedal]);
+  await m.waitForFunction(()=>document.querySelector('#gear').textContent==='R',null,{timeout:5000});await touch('touchEnd',[]);
+  await parkM();await m.locator('#recover').waitFor({timeout:6000});
+  const rb=await m.locator('#recover').boundingBox();assert.ok(rb.height>=44&&rb.width>=120,'a big target');
+  for(const id of ['#brake','#boost']){const o=await m.locator(id).boundingBox();assert.ok(rb.y+rb.height<=o.y||o.x+o.width<=rb.x||rb.x+rb.width<=o.x,'clear of '+id);}
+  assert.equal(await m.locator('#recover-key').textContent(),'');assert.match(await m.locator('#hint').textContent(),/点「回到赛道」/);
+  await tapCDP(m.locator('#recover'));await m.locator('#recover').waitFor({state:'hidden',timeout:3000});
+  assert.equal(await m.evaluate(()=>window.__race().resets),1);await focusFree('a tap on 回到赛道');
+  await m.evaluate(()=>{window.__race().steerAssist=true;});
   // A lost WebGL context pauses the race behind a notice; once restored the renderer is rebuilt
   // and the race carries on (no "unsupported browser" screen).
   await m.evaluate(()=>{window.__lc=document.querySelector('#world').getContext('webgl2').getExtension('WEBGL_lose_context');window.__lc.loseContext();});

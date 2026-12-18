@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,DT,GRID,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,standings,stamp} from '../public/f1/src/sim.js';
+import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,standings,stamp,recover} from '../public/f1/src/sim.js';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // 2026 qualifying poles (Monza, Silverstone, Shanghai, Spa) as a yardstick for the car model.
@@ -471,6 +471,159 @@ test('elevation: gravity along the road, more grip in a compression, less over a
  // Still deterministic and a full lap for the AI with the assists' planning on the slopes.
  const g=makeRace(spa,TEAMS[3],{laps:1,seed:9});for(let i=0;!g.done&&i<120*200;i++)step(g,go(g));
  assert.equal(g.done,true);for(const c of g.players)assert.ok(c.s>spa.length*.9);
+});
+
+// ---- off the track: reverse, rejoining from gravel, grass and the barrier, and the recovery ----
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// A simple driver: head back at up to ~35 degrees; blocked (no progress for a second), reverse with
+// the opposite lock until it points the right way (or 3 s). manual: drives the throttle pedal itself.
+function rejoiner(manual){
+ let mode=0,tm=0,slow=0;
+ return g=>{
+  const q=pose(g.track,g.s),out=g.x>0?g.x-q.r:-g.x-q.l,yT=out>0?-(Math.sign(g.x)||1)*Math.min(.6,Math.atan((out+2)/6)):0,e=wrapA(yT-g.yaw);
+  const T=manual?{throttle:0}:{};
+  if(mode){tm+=DT;if(Math.abs(e)<.5||tm>3||tm>.8&&g.v<.2){mode=0;slow=0;}else return {steer:-Math.sign(e)||1,brake:1,...T};}
+  slow=g.v<.4?slow+DT:0;
+  if(slow>1&&Math.abs(e)>.3){mode=1;tm=0;return {steer:-Math.sign(e)||1,brake:1,...T};}
+  return {steer:Math.abs(e)>.12?Math.sign(e):e*8,...(manual?{throttle:1}:{})};
+ };
+}
+const backOn=(t,g)=>{const q=pose(t,g.s);return g.x<q.r-.3&&g.x>-q.l+.3&&Math.cos(g.yaw)>.9&&!g.rev&&g.v>4;};
+// One spot per circuit in a gravel trap (6 m in), on the grass beside a straight, and against the barrier.
+function offSpots(t){
+ const L=t.layout,n=t.p.length,out=[];
+ for(let i=0;i<n;i++){const sd=L.outside[i],e=sd>0?t.p[i].r:t.p[i].l;if(L.heavy[i]&&L.bound[sd>0?1:0][i]-e>8){out.push({kind:'gravel',i,x:sd*(e+6),sd});break;}}
+ for(let i=0;i<n;i++)if(!L.curv[i]&&!L.pit[i]&&L.bound[1][i]-t.p[i].r>4){out.push({kind:'grass',i,x:t.p[i].r+3,sd:1});break;}
+ for(let i=Math.floor(n*.4);i<n;i++)if(L.curv[i]){const sd=L.outside[i];out.push({kind:'wall',i,x:sd*(L.bound[sd>0?1:0][i]-.01),sd});break;}
+ return out;
+}
+
+test('off track: from gravel, grass and the barrier, pointing 0/90/135/180 degrees away, a simple driver always gets back',()=>{
+ let worst=0,reversed=0;
+ for(const t of model){
+  const spots=offSpots(t);assert.equal(spots.length,3,t.meta.id);
+  for(const sp of spots)for(const deg of [0,90,135,180])for(const [assist,manual] of [[true,false],[false,true]]){
+   const g=solo(t,sp.i*t.delta,sp.x,0,{assist,steerAssist:assist}),drv=rejoiner(manual);g.yaw=sp.sd*deg*Math.PI/180;
+   let T=null,rg=false;
+   for(let k=0;k<120*20&&T==null;k++){step(g,drv(g));rg||=g.rgear;if(backOn(t,g))T=k*DT;}
+   const what=`${t.meta.id} ${sp.kind} ${deg} deg assist ${assist}`;
+   assert.ok(T!=null,what+' never got back');worst=Math.max(worst,T);reversed+=rg;
+   assert.ok(g.resets===0&&g.v<60,what);
+  }
+ }
+ assert.ok(worst<14,`slowest ${worst.toFixed(1)} s`);assert.ok(reversed>=8,'reverse used where blocked: '+reversed);
+});
+
+test('off track: the gravel slows hard but the car crawls out; the grass is slippery but drivable; the auto throttle lifts heading away',()=>{
+ for(const t of model){
+  const [gr,gs]=offSpots(t);
+  // Into the gravel at 60 m/s: under 20 m/s within 2.5 s, without the brakes.
+  const a=solo(t,gr.i*t.delta,gr.x,60,{assist:false,steerAssist:false});a.yaw=0;
+  for(let k=0;k<300;k++)step(a,{throttle:0});assert.ok(a.v<20,t.meta.id+' gravel '+a.v.toFixed(1));
+  // From a standstill in it, full throttle: moving at a crawl (10-55 km/h) after 4 s.
+  const b=solo(t,gr.i*t.delta,gr.x,0,{assist:false,steerAssist:false});b.yaw=0;
+  for(let k=0;k<480;k++)step(b,{throttle:1});assert.ok(b.v>2.8&&b.v<15&&b.surface==='gravel',t.meta.id+' crawl '+b.v.toFixed(1));
+  // On the grass: less grip than asphalt, still pulls away.
+  const c=solo(t,gs.i*t.delta,gs.x,0,{assist:false,steerAssist:false});
+  for(let k=0;k<240;k++)step(c,{throttle:1});assert.ok(c.mu<.7&&c.v>4,t.meta.id+' grass '+c.v.toFixed(1));
+ }
+ // The automatic throttle backs off when the car is off the road and heading further away from it.
+ const t=model[1],[,gs]=offSpots(t),g=solo(t,gs.i*t.delta,gs.x+.5,30,{assist:true,steerAssist:false});g.yaw=.3;
+ step(g,{});assert.ok(g.throttle<.1,'lift '+g.throttle);
+ g.yaw=-.3;step(g,{});assert.ok(g.throttle>.9,'heading back '+g.throttle);
+});
+
+test('reverse: hold the brake at a standstill for R, back up slowly with the nose turning the other way; release to drive on',()=>{
+ const t=model[0],s0=600,g=solo(t,s0,0,0,{assist:true,steerAssist:false});g.launched=true;
+ // Braking while moving never selects reverse; at a standstill it takes a short hold.
+ g.v=20;for(let k=0;k<60;k++)step(g,{brake:1});assert.equal(g.rgear,false);
+ Object.assign(g,{v:0,s:s0,x:0,yaw:0,r:0});
+ for(let k=0;k<30;k++)step(g,{brake:1});assert.equal(g.rgear,false,'not yet');
+ for(let k=0;k<30;k++)step(g,{brake:1});assert.equal(g.rgear,true,'R after a hold');
+ for(let k=0;k<240;k++)step(g,{brake:1,steer:1});
+ assert.ok(g.rev&&g.s<s0-6&&g.v<6.5&&g.v>2,`backwards ${g.s.toFixed(1)} at ${g.v.toFixed(1)}`);
+ assert.ok(g.yaw<-.1,'right lock in reverse turns the nose left '+g.yaw.toFixed(2));
+ // Let go of the brake: it stops, leaves reverse and drives forwards again.
+ for(let k=0;k<150;k++)step(g,{});assert.ok(!g.rgear&&!g.rev&&g.v>3,'forward again');
+ // The manual throttle while reversing stops the car first, then drives forwards.
+ const m=solo(t,s0,0,0,{assist:false,steerAssist:false});m.launched=true;
+ for(let k=0;k<240;k++)step(m,{brake:1,throttle:0});assert.ok(m.rgear&&m.rev);
+ for(let k=0;k<240;k++)step(m,{brake:0,throttle:1});assert.ok(!m.rgear&&!m.rev&&m.v>2);
+ // Not on the grid before the launch.
+ const r=makeRace(t,TEAMS[0],{laps:1,seed:4});for(let k=0;k<240;k++)step(r,{brake:1});assert.equal(r.rgear,false);
+});
+
+test('barrier: glancing it turns the car along it; nose first it stops still pointing at it; steered away it pivots off',()=>{
+ const t=model[0],[,,w]=offSpots(t),s=w.i*t.delta;
+ const a=solo(t,s,w.x-w.sd*.5,40,{assist:false,steerAssist:false});a.yaw=w.sd*.2;
+ for(let k=0;k<30;k++)step(a,{throttle:0});assert.ok(a.yaw*w.sd<.05&&a.v>30&&!a.rev,'glancing');
+ const b=solo(t,s,w.x-w.sd*.5,15,{assist:false,steerAssist:false});b.yaw=w.sd*1.4;
+ for(let k=0;k<30;k++)step(b,{throttle:0});assert.ok(b.yaw*w.sd>1.2&&b.v<3,'nose first: no flip '+b.yaw.toFixed(2));
+ // Pressed against it nose first with the wheels turned away and the throttle on, it pivots off
+ // along it (steered into it, it stays put).
+ const pinned=steer=>{const c=solo(t,s,w.x,0,{assist:false,steerAssist:false});c.yaw=w.sd*1.3;let k=0;
+  for(;k<240&&Math.abs(c.yaw)>.4;k++)step(c,{throttle:1,steer:steer*w.sd});return {k,c};};
+ const off=pinned(-1),into=pinned(1);
+ assert.ok(off.k<150&&!off.c.rev,'pivots off in '+(off.k*DT).toFixed(2)+' s');assert.ok(into.c.yaw*w.sd>1.1&&into.c.v<1,'stays pinned');
+});
+
+test('recovery: offered after about 3 s stuck, back on the racing line behind, pointing the right way, slow, clear of the field, no gain',()=>{
+ for(const t of [model[0],model[3]]){
+  const g=makeRace(t,TEAMS[2],{laps:3,seed:5});
+  for(let i=0;!g.launched||g.t<g.react+40;i++)step(g,go(g));
+  // Into the barrier, nose first, and stopped there.
+  const [,,w]=offSpots(t);let s=w.i*t.delta;while(s<g.s)s+=t.length;
+  Object.assign(g,{s,x:w.x,yaw:w.sd*1.5,v:0,r:0,assist:false,steerAssist:false});
+  const t0=g.t;let at=null;for(let k=0;k<120*5&&at==null;k++){step(g,{});if(g.recover)at=g.t-t0;}
+  assert.ok(at>STUCK-.1&&at<STUCK+.6,'offered at '+at);assert.ok(g.lim,'an open track-limits incident');
+  const pen=g.penalty,lap=g.lap,s1=g.s;
+  step(g,{recover:true});
+  assert.equal(g.resets,1);assert.equal(g.recover,false);assert.equal(g.flag.kind,'reset');
+  const q=pose(t,g.s);assert.ok(g.x<q.r-1&&g.x>-q.l+1,'on the asphalt');
+  assert.ok(Math.cos(g.yaw)>.95&&!g.rev&&g.v>2&&g.v<13,'right way, slow');
+  assert.ok(g.s<s1-9&&g.s>s1-420,'behind '+(s1-g.s).toFixed(0));
+  assert.equal(g.penalty,pen);assert.equal(g.lap,lap);assert.ok(g.lim,'the incident is still judged');
+  // Clear of the AI (unless 400 m back held no gap), and see-through for a moment.
+  for(const a of g.players){const d=((a.s-g.s)%t.length+t.length*1.5)%t.length-t.length/2;assert.ok(d>25||d<-60,`car ${d.toFixed(0)} m away`);}
+  assert.ok(g.ghost>0);
+  // Offered only once stuck long enough again; R does nothing otherwise.
+  step(g,{recover:true});assert.equal(g.resets,1);
+  // Then it drives on (through any car while see-through); judged 100 m on, the off gained nothing.
+  Object.assign(g,{assist:true,steerAssist:true});for(let k=0;k<120*6;k++)step(g,simple(g));
+  assert.equal(g.lim,null);assert.equal(g.penalty,pen);assert.equal(g.ghost,0);
+ }
+});
+
+test('recovery: never a track-limits gain: an incident that gained is still penalised after it',()=>{
+ const t=model[1],g=makeRace(t,TEAMS[0],{laps:2,seed:8});
+ for(let i=0;!g.launched||g.t<g.react+15;i++)step(g,go(g));
+ // A cut that made 1500 m at once (no car can), then stuck in the gravel and put back.
+ const [gr]=offSpots(t);let s=gr.i*t.delta;while(s<g.s+1600)s+=t.length;
+ Object.assign(g,{s,x:gr.x,yaw:Math.PI/2*gr.sd,v:0,r:0,steerAssist:false});step(g,{});
+ Object.assign(g.lim,{s:s-1500,t:g.t,v:60});
+ for(let k=0;k<120*5&&!g.recover;k++)step(g,{});
+ const pen=g.penalty;step(g,{recover:true});assert.equal(g.resets,1);
+ Object.assign(g,{steerAssist:true});for(let k=0;k<120*6&&g.lim;k++)step(g,simple(g));
+ assert.equal(g.lim,null);assert.equal(g.penalty,pen+3);assert.equal(g.flag.kind,'penalty');
+});
+
+test('recovery: STUCK seconds stopped (not before), and the AI takes it by itself and races on',()=>{
+ const t=model[2],g=makeRace(t,TEAMS[0],{laps:2,seed:3});
+ for(let i=0;!g.launched||g.t<g.react+20;i++)step(g,go(g));
+ const [,,w]=offSpots(t);let s=w.i*t.delta;while(s<g.s+300)s+=t.length;
+ // The player parked against the barrier, steering assist off and no input: offered at STUCK.
+ Object.assign(g,{s,x:w.x,yaw:w.sd*1.5,v:0,r:0,steerAssist:false});
+ let first=null;const t0=g.t;for(let k=0;k<120*5;k++){step(g,{brake:0});if(g.recover&&first==null)first=g.t-t0;}
+ assert.ok(first>STUCK-.1&&first<STUCK+.6,'offered at '+first?.toFixed(2));
+ // An AI car against the barrier drives off it; one turned round in the gravel for STUCK seconds
+ // is put back by itself. Both then get on with the race.
+ const [gr]=offSpots(t),[a,b]=g.players;let sg=gr.i*t.delta;while(sg<g.s+900)sg+=t.length;
+ Object.assign(a,{s:g.s+500,x:w.x,yaw:w.sd*1.5,v:0,r:0});Object.assign(b,{s:sg,x:gr.x,yaw:Math.PI,v:0,r:0,stuck:STUCK});
+ const sa=a.s,sb=b.s;let back=null;
+ for(let k=0;k<120*3;k++){step(g,{});if(b.resets&&back==null)back=b.s;}
+ assert.ok(back!=null&&back<sb,'AI recovered');
+ for(let k=0;k<120*10;k++)step(g,{});
+ assert.ok(a.s>sa+150&&b.s>sb+100&&a.resets+b.resets<=2,`AI race on ${(a.s-sa).toFixed(0)} ${(b.s-sb).toFixed(0)}`);
 });
 
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
