@@ -61,18 +61,34 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
   await p.keyboard.up('ArrowRight');
   await p.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  // A game screen, not a document: a mouse drag that starts on the timing tower or the top bar steers
+  // and selects nothing, nor do a double click or Ctrl+A, and a right click opens no menu.
+  const selected=q=>q.evaluate(()=>getSelection().toString());
+  for(const sel of ['#time','.wordmark']){
+   const r=await p.locator(sel).boundingBox(),x=r.x+r.width/2,y=r.y+r.height/2;
+   await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+170,y+90,{steps:8});
+   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
+   await p.mouse.up();assert.equal(await selected(p),'','a mouse drag from '+sel+' selects nothing');
+   await p.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  }
+  const tower=await p.locator('#time').boundingBox();
+  await p.mouse.dblclick(tower.x+10,tower.y+tower.height/2);await p.keyboard.press('Control+a');
+  assert.equal(await selected(p),'','no double-click or select-all selection on the HUD');
+  assert.equal(await p.locator('#world').evaluate(e=>e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))),false,'no context menu while driving');
   // Camera cycle: chase -> onboard -> T-cam -> chase.
   for(const name of ['车载','车顶','追尾']){await p.keyboard.press('KeyC');assert.equal(await p.locator('#camera').textContent(),name);}
   await p.keyboard.press('KeyC');
   // L toggles the racing-line overlay (and the garage setting with it).
   const line=await p.locator('#line').isChecked();await p.keyboard.press('KeyL');assert.equal(await p.locator('#line').isChecked(),!line);
   // A mouse click on a HUD button leaves no focus behind: Space still brakes and never presses it.
-  await p.locator('#camera').click();const cam=await p.locator('#camera').textContent();
+  const cam0=await p.locator('#camera').textContent();await p.locator('#camera').click();const cam=await p.locator('#camera').textContent();assert.notEqual(cam,cam0);
   await p.keyboard.down('Space');await p.waitForFunction(()=>window.__race().brake>.4,null,{timeout:5000});
   await p.keyboard.up('Space');await p.waitForTimeout(100);
   assert.equal(await p.locator('#camera').textContent(),cam);assert.equal(await p.evaluate(()=>document.activeElement===document.body),true);
   await p.locator('#camera').click();
   await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  // (paused from the keyboard, the focused 继续比赛 shows its ring)
+  assert.deepEqual(await p.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','solid']);
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
   await p.getByRole('button',{name:'继续比赛'}).click();
   await p.waitForFunction(t=>document.querySelector('#time').textContent!==t,t,{timeout:20000});
@@ -165,14 +181,40 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await twoThumbs('brake',false);
   await twoThumbs('boost',true,'touchCancel');
   await twoThumbs('boost',false);
+  // Nothing on the HUD gets the tap flash, a selection or a menu, and none of it is a dead zone for
+  // the steering: a drag that starts on the timing tower or the top bar steers, a long press on HUD
+  // text selects nothing, and no button keeps the focus after a tap.
+  const unselected=()=>m.evaluate(()=>getSelection().type==='None'&&getSelection().toString()==='');
+  assert.deepEqual(await m.evaluate(()=>['#time','.wordmark','#brake','#camera','#world'].map(s=>{const c=getComputedStyle(document.querySelector(s));return c.userSelect+' '+c.webkitTapHighlightColor;})),Array(5).fill('none rgba(0, 0, 0, 0)'));
+  assert.deepEqual(await m.evaluate(()=>[getComputedStyle(document.querySelector('#app')).touchAction,getComputedStyle(document.querySelector('#camera')).touchAction]),['none','none'],'nothing pans or zooms while driving');
+  for(const id of ['#time','.wordmark']){
+   const r=await center(id,21);
+   await touch('touchStart',[r]);for(let i=1;i<=5;i++)await touch('touchMove',[{...r,x:r.x+i*14}]);
+   await m.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>65,null,{timeout:6500});
+   await touch('touchEnd',[]);assert.ok(await unselected(),'a drag from '+id+' selects nothing');
+   await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  }
+  for(const id of ['#time','.wordmark','#speed']){
+   const r=await center(id,22);await touch('touchStart',[r]);await m.waitForTimeout(800);await touch('touchEnd',[]);
+   assert.ok(await unselected(),'a long press on '+id+' selects nothing');
+  }
+  assert.equal(await m.locator('#time').evaluate(e=>e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))),false,'no long-press menu while driving');
+  const focusFree=async what=>assert.equal(await m.evaluate(()=>document.activeElement===document.body),true,what+' leaves no focus');
+  for(const name of ['车载','车顶','追尾']){await m.locator('#camera').tap();assert.equal(await m.locator('#camera').textContent(),name);await focusFree('a tap on 镜头');}
+  for(const id of ['#brake','#boost']){const r=await center(id,23);await touch('touchStart',[r]);await touch('touchEnd',[]);await focusFree('a tap on '+id);}
   const tapCDP=async (control)=>{const r=await control.boundingBox();assert.ok(r);
     await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
   await tapCDP(m.getByRole('button',{name:'暂停',exact:true}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  // The tap pauses on release; the click the browser sends after it must not press 声音, which the
+  // re-flowing top bar slides under the finger. The menu focuses 继续比赛 (for keyboards) without a ring.
+  await m.waitForTimeout(150);assert.equal(await m.locator('#audio').textContent(),'声音关','the tap on 暂停 presses nothing else');
+  assert.deepEqual(await m.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','none']);
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  await focusFree('resuming with a tap');
   // A lost WebGL context pauses the race behind a notice; once restored the renderer is rebuilt
   // and the race carries on (no "unsupported browser" screen).
   await m.evaluate(()=>{window.__lc=document.querySelector('#world').getContext('webgl2').getExtension('WEBGL_lose_context');window.__lc.loseContext();});

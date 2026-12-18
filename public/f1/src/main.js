@@ -39,6 +39,20 @@ function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(
 const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
 $('audio').onclick=e=>{toggleSound();unfocus(e);};syncSound();audio.setMuted(!P.sound);
 
+// ---- a game screen, not a document (paddock.css turns selection, callouts and the tap flash off) ----
+// Nothing is ever text-selected or dragged out (a long press, a mouse drag off the top bar, a double
+// click or Ctrl+A), and while driving a long press or right click opens no menu and two fingers never
+// zoom (iOS pinch). Focus rings follow the last input: a key press shows them (#app.kbd), a tap or
+// click hides them again, so the focus moved by a script after a touch draws no ring.
+const editable=t=>!!(t?.nodeType===3?t.parentElement:t)?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]');
+for(const type of ['selectstart','dragstart'])document.addEventListener(type,e=>{if(!editable(e.target))e.preventDefault();});
+for(const type of ['contextmenu','gesturestart'])document.addEventListener(type,e=>{if(state==='race')e.preventDefault();});
+addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!app.classList.contains('kbd'))app.classList.add('kbd');},true);
+addEventListener('pointerdown',()=>{if(app.classList.contains('kbd'))app.classList.remove('kbd');},true);
+// HUD buttons in a race act on click but never take the focus from a tap or click (it would catch
+// Space or Enter, and draw a ring); the keyboard reaches them with Tab as before.
+for(const b of document.querySelectorAll('.top button,.controls button'))b.addEventListener('pointerdown',e=>{if(state==='race')e.preventDefault();});
+
 // ---- input ----
 const input=makeInput({canvas:skyCanvas,app,buttons:{brake:$('brake'),boost:$('boost'),left:$('left'),right:$('right')},action:command});
 function command(name,e){
@@ -302,7 +316,8 @@ function setState(s){
  $('pause').hidden=s!=='race'&&s!=='paused';$('pause').disabled=s==='paused';$('camera').hidden=s!=='race';
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';syncLost();
- if(s==='race')input.start();else input.stop();
+ // (a selection made earlier, say in the garage, does not carry over into the race)
+ if(s==='race'){input.start();getSelection?.()?.removeAllRanges();}else input.stop();
  audio.race(s==='race');
 }
 const paintOpts=(extra={})=>({cockpit:camera==='cockpit',camera,reduced:reduced.matches,line:lineA,ghost:run?.ghostCar&&!run.ghostCar.hidden?run.ghostCar:null,...extra});
@@ -517,6 +532,10 @@ function garage(){
 }
 // Give tap controls a direct touch release instead of waiting for a synthesized
 // click after a captured steering gesture. Native mouse/keyboard activation stays available.
+// The click the browser still sends after such a tap goes to whatever is under the finger by then
+// (paused, the top bar re-flows and 声音 slides under it), so that one click is swallowed.
+let ghostUntil=0;
+addEventListener('click',e=>{if(performance.now()<ghostUntil){ghostUntil=0;e.preventDefault();e.stopPropagation();}},true);
 function tapAction(button,activate){
  let id=null,at=-Infinity;
  button.addEventListener('pointerdown',e=>{
@@ -525,7 +544,7 @@ function tapAction(button,activate){
  });
  button.addEventListener('pointerup',e=>{
   if(id!==e.pointerId||e.pointerType!=='touch')return;
-  id=null;at=performance.now();e.preventDefault();activate();
+  id=null;at=performance.now();ghostUntil=at+500;e.preventDefault();activate();
  });
  for(const type of ['pointercancel','pointerleave'])button.addEventListener(type,e=>{if(id===e.pointerId)id=null;});
  button.addEventListener('click',e=>{
