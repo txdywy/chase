@@ -547,7 +547,7 @@ $('reload').onclick=()=>location.reload();
 // circuit buffers) and the player carries on from the pause menu, the garage or the results.
 // Only if it never comes back does the reload screen show (settings and bests are already saved).
 function syncLost(){
- $('restoring').hidden=!lost||state==='error';$('resume').disabled=lost;
+ $('restoring').hidden=!lost||state==='error';for(const id of ['resume','restart','again'])$(id).disabled=lost;
  if(state==='garage'&&lost){$('start').disabled=true;$('start').firstChild.nodeValue='画面恢复中 ';}
 }
 function fatal(title,text){const f=$('fatal');f.querySelector('h2').textContent=title;f.querySelector('p').textContent=text;}

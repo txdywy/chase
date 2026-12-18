@@ -132,8 +132,6 @@ function portrait(T,D,h){
  P.T=T;P.D=D;P.h=h;P.pitch=Math.max(0,u);P.lens=.3-P.pitch/T;return P;
 }
 
-// opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
-// WebGL context keeps the tier the old one had adapted to).
 // Adaptive quality: how many tiers to step down after a race frame of `frame` ms (0, the first frame
 // after a start or a resume, is never timed). Frames over 39 ms count as slow. A 90-frame window
 // steps down a tier when a fifth of it is slow or its mean is over 26 ms, each frame capped at 100 ms
@@ -147,6 +145,8 @@ export function adapt(st,frame,quality){
  return drop;
 }
 
+// opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
+// WebGL context keeps the tier the old one had adapted to).
 export function makeView(canvas,root,opts={}){
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
