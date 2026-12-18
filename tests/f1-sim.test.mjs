@@ -968,3 +968,85 @@ test('overtake mode: within 1 s at the detection point, BOOST gets extra energy 
  for(let i=0;!g.done&&i<120*400;i++){step(g,go(g));g.players.forEach((a,k)=>{if(a.otm&&a.otmE<OTM.energy&&!e[k]){e[k]=1;used++;}});}
  assert.ok(used>=1,'AI used overtake mode '+used);
 });
+
+// ---- Pit stops, the rivals' plans and the two-compound rule (ported from the main game's #17) ----
+import {PIT,boxAt,requestPit,pitOpen} from '../public/f1/src/sim.js';
+// Hands off with both assists, the launch as soon as the lights go out.
+const bot=g=>step(g,go(g,0));
+const inLane=(t,c)=>{const q=t.p[Math.floor(((c.s%t.length)+t.length)%t.length/t.delta)];return c.x<-(q.l+PIT.wall);};
+test('a pit stop: on every circuit the car drives the pit lane at the limiter, stops in its box, gets new tyres and rejoins',()=>{
+ for(const [k,t] of model.entries()){
+  const team=TEAMS[[2,0,10,6][k]],g=makeRace(t,team,{laps:3,seed:7,grid:1,tyre:'S'});g.players=[];g.cars=null;g.dmgWing=.5;
+  assert.equal(pitOpen(g),true);assert.equal(requestPit(g,'X'),false);assert.equal(requestPit(g,'H'),true);
+  const L=t.length,G={W0:-36*t.delta,X0:31*t.delta};let top=0,stopped=0,phases=[],lane=false,at=null,hits=0,offs=0;
+  for(let i=0;i<120*400&&!(phases.length===3&&!g.pit.phase);i++){
+   const h0=g.hits,l0=g.limits,p0=g.penalty;bot(g);const P=g.pit,rel=g.s-L;
+   if(P.phase&&phases.at(-1)!==P.phase)phases.push(P.phase);
+   if(P.phase||phases.length){hits+=g.hits-h0;offs+=g.limits-l0+g.penalty-p0;}
+   if(P.phase&&P.phase!=='stop'&&rel>=G.W0&&rel<G.X0)top=Math.max(top,g.v);
+   if(P.phase==='stop'){stopped+=DT;at=at||{s:g.s-L,x:g.x,l:t.p[0].l};assert.equal(g.v,0);}
+   lane||=inLane(t,g);
+  }
+  assert.deepEqual(phases,['in','stop','out'],TRACKS[k].id);
+  assert.ok(lane,'through the pit lane, behind the pit wall');
+  assert.ok(top<=PIT.limit+1e-9&&top>PIT.limit-1,`${TRACKS[k].id}: limiter ${top*3.6} km/h`);
+  assert.ok(Math.abs(at.s-boxAt(t,team))<.6,`stopped in its box: ${at.s} vs ${boxAt(t,team)}`);
+  assert.ok(stopped>team.crew+PIT.repair-.2&&stopped<team.crew+PIT.repair+PIT.spread,`tyres and a new nose: ${stopped}`);
+  assert.equal(hits,0,'no barrier on the way');
+  assert.equal(g.compound,'H');assert.ok(g.wear<.05);assert.equal(g.dmgWing,0);assert.equal(g.stops,1);assert.equal(g.stints,'SH');
+  assert.equal(g.pit.phase,'');assert.ok(!g.off&&Math.abs(g.x)<t.p[0].l,'back on the track');
+  assert.equal(offs,0,'the pit lane is no track-limits offence');
+ }
+});
+test('the pit is closed on the last lap and in the time trial; a cancelled or late request is dropped',()=>{
+ const t=model[0],L=t.length,g=makeRace(t,TEAMS[0],{laps:2,seed:3});
+ assert.equal(pitOpen(g),true);assert.equal(requestPit(g,'M'),true);assert.equal(requestPit(g,null),true);assert.equal(g.pit.want,'');
+ g.s=L-200;assert.equal(pitOpen(g),false,'past the commit point of the last stop');assert.equal(requestPit(g,'S'),false);
+ g.s=L+10;assert.equal(pitOpen(g),false,'on the last lap');
+ const tt=makeRace(t,TEAMS[0],{mode:'trial'});assert.equal(pitOpen(tt),false);assert.equal(requestPit(tt,'S'),false);
+ // Asked for on lap 1 of 3 and then cancelled: no stop; a request left on the last lap is dropped.
+ const r=makeRace(t,TEAMS[0],{laps:3,seed:3});requestPit(r,'H');
+ for(let i=0;i<120*400&&r.lap<1;i++){bot(r);if(r.s>L-600)requestPit(r,null);}
+ assert.equal(r.stops,0);assert.equal(r.pit.phase,'');
+ r.pit.want='S';Object.assign(r,{s:2*L+50,lap:2});bot(r);assert.equal(r.pit.want,'');
+});
+test('five laps: every rival races two compounds on its plan; skipping the stop costs 10 s; the cars never meet across the pit wall',()=>{
+ const race=seed=>{
+  const g=makeRace(model[2],TEAMS[0],{laps:5,seed,grid:4,tyre:'M'}),cars=[g,...g.players];let over=0,pinOk=true;
+  assert.ok(g.players.every(a=>a.plan.length>=1&&a.plan.every(([k,c])=>k>=1&&k<5&&COMPOUNDS[c])));
+  for(let i=0;!g.done&&i<120*900;i++){
+   bot(g);
+   for(let a=0;a<cars.length;a++)for(let b=a+1;b<cars.length;b++)if(overlap(model[2],cars[a],cars[b])&&cars[a].ghost<=0&&cars[b].ghost<=0)over++;
+   for(const c of cars)if(c.pin&&!c.pit.phase)pinOk=false;
+  }
+  for(let k=0;k<100&&!runOut(g,2000);k++);
+  return {g,over,pinOk};
+ };
+ const {g,over,pinOk}=race(5);
+ assert.equal(g.done,true);assert.equal(over,0,'nobody inside another car');assert.ok(pinOk);
+ assert.equal(g.ruleMiss,true);assert.ok(g.penalty>=PIT.rule);
+ for(const a of g.players){assert.ok(a.stops>=1&&new Set(a.stints).size>=2,a.team.name+' '+a.stints);assert.equal(a.ruleMiss,false);assert.ok(Number.isFinite(a.time));assert.equal(a.resets,0);}
+ const rows=standings(g);assert.ok(rows.every(r=>r.tyres.length>=1));assert.equal(rows.find(r=>r.player).penalty,g.penalty);
+ // Deterministic with the stops (the crews' luck comes from the race's seed).
+ const again=race(5).g;assert.deepEqual(standings(again).map(r=>r.total),rows.map(r=>r.total));
+ // A three-lap race has no rule: nobody stops, nobody is penalised.
+ const s=makeRace(model[2],TEAMS[0],{laps:3,seed:5});for(let i=0;!s.done&&i<120*600;i++)bot(s);
+ assert.ok(s.players.every(a=>a.stops===0&&!a.ruleMiss)&&!s.ruleMiss);
+});
+test('a crowded pit lane: every rival stops on the same lap, waits for a clear lane to leave its box, and nobody touches',()=>{
+ const t=model[0],g=makeRace(t,TEAMS[1],{laps:5,seed:9,grid:8,tyre:'H'}),cars=[g,...g.players];
+ for(const a of g.players)a.plan=[[1,a.compound==='H'?'M':'H']];
+ requestPit(g,'M');
+ let over=0,lane=0,hits=0;const order=[];
+ for(let i=0;i<120*300&&g.lap<2;i++){
+  const h0=cars.map(c=>c.hits);bot(g);
+  for(let a=0;a<cars.length;a++)for(let b=a+1;b<cars.length;b++)if(overlap(t,cars[a],cars[b]))over++;
+  lane=Math.max(lane,cars.filter(c=>c.pin).length);
+  cars.forEach((c,k)=>{if(c.pit.phase)hits+=c.hits-h0[k];if(c.pit.phase==='out'&&!order.includes(c))order.push(c);});
+  for(const c of cars)if(c.pit.phase&&c.pit.phase!=='stop'&&c.pin)assert.ok(c.v<=PIT.limit+1e-9);
+ }
+ assert.ok(lane>=4,'several cars in the pit lane at once: '+lane);
+ assert.equal(order.length,8,'every car stopped and left');assert.ok(cars.every(c=>c.stops===1&&c.pit.phase===''));
+ assert.equal(over,0,'nobody inside another car');assert.equal(hits,0,'no contact in the pit lane');
+ assert.ok(Object.keys(g.pit).join()===Object.keys(g.players[0].pit).join());
+});

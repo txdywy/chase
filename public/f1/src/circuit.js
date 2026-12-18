@@ -5,7 +5,7 @@
 // and split into chunks so the renderer can cull them; each chunk keeps its small props in a
 // trailing "detail" index range that is only drawn near the camera.
 import {Geo,lin} from './mesh.js?v=3';
-import {layout} from './layout.js?v=1';
+import {layout,GARAGE,garageTeam} from './layout.js?v=1';
 import {SIGN,CELLS,signAvg,teamField} from './signage.js?v=1';
 import {treeTemplates,reachBelow,SPECIES,FOREST,forestAtlas} from './trees.js?v=1';
 import {stops} from './sim.js?v=1';
@@ -751,26 +751,29 @@ export function buildCircuit(track,meta){
   ribbon(P_,i=>[[o(i,5.2),.026],[o(i,5.4),.026]],C.line,LINE);
   ribbon(P_,i=>[[o(i,13.6),.026],[o(i,13.75),.026]],C.line,LINE);
   ribbon(P_,i=>[[o(i,14),.01],[o(i,28),.01]],C.concrete,CONC);
-  const teamAt=i=>Math.min(10,Math.floor(wrap(i+36)/66*11));
+  // (layout.js GARAGE: a pillar and two garages per team, plain wall before the first and after the last)
+  const teamAt=i=>garageTeam(wrap(i+36));
   const style=site.pit;
   for(const i of chunkRange()){
    if(!P_(i))continue;
-   const q0=at(i),q1=at(i+1),t=teamAt(i),t1=teamAt(i+1),col=lin(teamField(t)),slot=wrap(i+36)%6;
+   const q0=at(i),q1=at(i+1),t=teamAt(i),col=t<0?C.white:lin(teamField(t)),slot=t<0?-1:(wrap(i+36)-GARAGE.k0)%GARAGE.w;
    const Q=(q,oo,y)=>pt(q,o(q===q0?i:i+1,oo),y);
    const quad=(geo,A,B,Cc,D,nrm,c,m,e=[0,0,0,0])=>geo.quad(geo.add(A,nrm,c,m,e),geo.add(B,nrm,c,m,e),geo.add(Cc,nrm,c,m,e),geo.add(D,nrm,c,m,e));
    const fwd=[q0.tz*sg,0,-q0.tx*sg];
    // garage: open front between pillars (pillars in team colour at team boundaries), dark interior
-   const door=slot!==0&&slot!==3;
+   const door=slot>0;
    if(door){
     quad(g,Q(q0,14,3.6),Q(q1,14,3.6),Q(q1,14,4.6),Q(q0,14,4.6),fwd,col,PAINT);
     quad(g,Q(q0,22,0),Q(q1,22,0),Q(q1,22,3.6),Q(q0,22,3.6),fwd,col.map(c=>c*.35),PAINT);
     quad(g,Q(q0,14,3.6),Q(q1,14,3.6),Q(q1,22,3.6),Q(q0,22,3.6),[0,-1,0],C.inner,PAINT);
     quad(g,Q(q0,14,.012),Q(q1,14,.012),Q(q1,22,.012),Q(q0,22,.012),UP,C.floor.map(c=>c*.45),PAINT);
    }else{
-    quad(g,Q(q0,14,0),Q(q1,14,0),Q(q1,14,4.6),Q(q0,14,4.6),fwd,slot===0?C.white:col,PAINT);
+    quad(g,Q(q0,14,0),Q(q1,14,0),Q(q1,14,4.6),Q(q0,14,4.6),fwd,slot===0?C.white:C.pit,PAINT);
    }
+   // a slim pillar between a team's two garages
+   if(slot===3){const v=Q(q0,14,0);post(gd,v[0],0,3.6,v[2],.3,col.map(c=>c*.8),PAINT);}
    // team fascia above the doors: one sign per team, centred on its garages
-   if(slot===1&&t===teamAt(i+4)){const f=frame(i*d+d*2),c=P(f,sg*(edgeAt(i*d+d*2,0)+13.96),4.1);face(g,c,[-sg*f.tx,-sg*f.tz],7.4,.78,SIGN.team[t]);}
+   if(slot===1&&t===teamAt(i+3)){const f=frame(i*d+d*2),c=P(f,sg*(edgeAt(i*d+d*2,0)+13.96),4.1);face(g,c,[-sg*f.tx,-sg*f.tz],7.4,.78,SIGN.team[t]);}
    // pit wall stand for the team: deck, desk, monitors, canopy in team colour
    if(slot===2){const f=frame(i*d+d/2),r=R(f),c=P(f,o(i,3.3),0);
     obox(g,[c[0],1.5,c[2]],r,1.4,.12,d*1.6,C.dark,PAINT);obox(gd,[c[0],1.9,c[2]],r,.6,.7,d*1.5,C.dark,PAINT);

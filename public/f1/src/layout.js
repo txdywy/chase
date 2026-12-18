@@ -21,6 +21,12 @@
 //                             rolling ground further out (built on first use; only the scenery asks)
 // }
 const CELL=30;
+// Team garages along the pit lane (circuit.js draws them, sim.js stops each car in front of its
+// team's): k counts samples from where the pit wall begins (1 = its first sample, 66 its last); from
+// k0 on every team (in id order) has w samples: a pillar, then two garages of two samples each. The plain wall left free at both ends gives the first and the last team room to
+// swing in from the entry road and out to the exit.
+export const GARAGE={k0:6,w:5};
+export const garageTeam=k=>{const j=k-GARAGE.k0;return j>=0&&j<11*GARAGE.w?Math.floor(j/GARAGE.w):-1;};
 // Approximate elevation profiles: [metres from the start line along the official lap, height in
 // metres relative to the line]. The centre-line data are 2D, so these are authored from published
 // figures and smoothed, shapes rather than survey data: Spa about 102 m between Malmedy (the top,

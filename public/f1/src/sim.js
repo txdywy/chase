@@ -10,7 +10,7 @@
 // Grip is a friction circle that grows with downforce; steering asks for a share of it. The
 // road's elevation (layout.js) adds gravity along it, and its vertical curvature loads the tyres
 // in a compression and unloads them over a crest.
-import {layout} from './layout.js?v=1';
+import {layout,GARAGE} from './layout.js?v=1';
 export const DT=1/120;
 // aero: [drag, downforce] trim of the car for the circuit (Monza runs its skinny low-drag wings).
 export const TRACKS=[
@@ -78,13 +78,13 @@ export const FUEL={eff:.47,lhv:43e6,margin:1.04,sample:1,dry:.4};
 export const OTM={gap:1,energy:.5e6};
 // Pit stops. circuit.js builds the pit lane on the left of the start straight (layout.hasPit): the
 // pit wall 2-2.4 m beyond the white line from 35 samples before the line to 30 after it, the fast
-// lane, the working lane and the team garages 14 m out (two doors per team, team order by id), the
+// lane, the working lane and the team garages 14 m out (layout.js GARAGE), the
 // entry road from 52 samples before the line and the exit blend to 46 after it. limit: the pit-lane
 // speed limit (80 km/h, enforced by the limiter between the pit wall's ends); lane / box: the fast
 // lane and the stopping spot as offsets beyond the white line (x = -(l + o)); spread: the crew's
 // random extra time (s, up to); repair: a new nose; rule: in a race of ruleLaps laps or more every
 // car has to race two dry compounds, or rule seconds are added at the flag.
-export const PIT={limit:80/3.6,lane:3.9,wide:5.4,box:9,wall:2.4,garage:14,spread:.45,repair:4.5,rule:10,ruleLaps:4};
+export const PIT={limit:80/3.6,lane:3.9,wide:5.4,box:8,wall:2.4,garage:14,spread:.45,repair:4.5,rule:10,ruleLaps:4};
 const SURFACES=['asphalt','kerb','runoff','grass','gravel'];
 // Per surface: grip, rolling drag (m/s^2 + per m/s) and traction (wheelspin). Gravel digs in:
 // hard braking at speed, a crawl at full throttle (up to about 45 km/h). Grass is slippery and spins
@@ -948,10 +948,9 @@ function overtake(g,c,cars){
 // its line at the commit point C0, 150 m before the entry road, in a window of PIT_WIN metres.
 const PIT_WIN=60;
 function pitGeo(t){const d=t.delta;return t.pitGeo||(t.pitGeo={E0:-52*d,W0:-36*d,X0:31*d,X1:46*d,C0:-52*d-150});}
-// A team's box (m from the line): in front of its first garage door (circuit.js: six samples a team,
-// doors on the 2nd/3rd and 5th/6th), the first team of the row in front of its second, so that it too
-// has room to swing in from the entry road.
-export function boxAt(t,team){return (6*team.id+(team.id===0?3:0)-34)*t.delta;}
+// A team's box (m from the line): in front of its first garage (layout.js GARAGE; garage sample k
+// spans k-36..k-35 samples from the line).
+export function boxAt(t,team){return (GARAGE.k0+GARAGE.w*team.id-34)*t.delta;}
 const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 const seg=(r,a,oa,b,ob)=>oa+(ob-oa)*smooth((r-a)/Math.max(1e-6,b-a));
 // The pit driver's path: offset beyond the left white line (negative: on the road) at rel metres
@@ -962,14 +961,14 @@ function pitPath(t,P,rel){
  const G=pitGeo(t),b=P.box,W=PIT.wide,F=PIT.lane,B=PIT.box;
  if(P.phase==='in'){
   if(rel<G.E0)return seg(rel,P.from,P.o0,G.E0,-1.3);
-  const tight=b-24<G.W0+4,o=tight?W:F;
+  const tight=b-20<G.W0+4,o=tight?W:F;
   if(rel<G.W0)return seg(rel,G.E0,-1.3,G.W0,o);
-  const a=tight?G.W0:b-24;
-  return rel<a?o:seg(rel,a,o,b-4,B);
+  const a=tight?G.W0:b-20;
+  return rel<a?o:seg(rel,a,o,b-2,B);
  }
- const tight=b+24>G.X0-4,o=tight?W:F,e=tight?G.X0:b+24;
- if(rel<b+4)return B;
- if(rel<e)return seg(rel,b+4,B,e,o);
+ const tight=b+20>G.X0-4,o=tight?W:F,e=tight?G.X0:b+20;
+ if(rel<b+2)return B;
+ if(rel<e)return seg(rel,b+2,B,e,o);
  return rel<G.X0?o:seg(rel,G.X0,o,G.X1,-1.3);
 }
 const hC=HERE(),hP=HERE(),hQ=HERE(),lnP=LINE();
