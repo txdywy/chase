@@ -33,7 +33,7 @@ function say(text){$('status').textContent=text;}
 // ---- sound ----
 const audio=makeAudio();
 function syncSound(){$('audio').textContent=P.sound?'声音开':'声音关';$('audio').setAttribute('aria-pressed',String(P.sound));}
-function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(P.sound&&state==='race')audio.race(true);save();}
+function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(P.sound){audio.unlock();if(state==='race')audio.race(true);}save();}
 // A mouse click leaves a HUD button focused; in a race the keyboard is for driving, so the
 // focus goes back to the page (a keyboard activation keeps it: e.detail is 0 then).
 const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
