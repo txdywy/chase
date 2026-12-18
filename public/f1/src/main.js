@@ -52,7 +52,11 @@ syncSound();audio.setOn(P.sound,false);   // (the 声音 button is wired with ta
 // click hides them again, so the focus moved by a script after a touch draws no ring.
 const editable=t=>!!(t?.nodeType===3?t.parentElement:t)?.closest?.('input:not([type=checkbox]):not([type=radio]),textarea,[contenteditable]');
 for(const type of ['selectstart','dragstart'])document.addEventListener(type,e=>{if(!editable(e.target))e.preventDefault();});
-for(const type of ['contextmenu','gesturestart'])document.addEventListener(type,e=>{if(state==='race')e.preventDefault();});
+for(const type of ['contextmenu','gesturestart'])document.addEventListener(type,e=>{if(state==='race'||state==='paused')e.preventDefault();});
+// While driving the picture and the HUD own their touches outright (no magnifier, link preview or
+// selection start on iOS and WeChat); pointer events still arrive, so steering and the pedals work.
+// Buttons keep their own handling (tapAction, the pedals' pointer capture), so a plain click on one stays.
+for(const el of [skyCanvas,$('race-ui')])el.addEventListener('touchstart',e=>{if(state==='race'&&e.cancelable&&!e.target.closest?.('button,select,input,a'))e.preventDefault();},{passive:false});
 addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!app.classList.contains('kbd'))app.classList.add('kbd');},true);
 addEventListener('pointerdown',()=>{if(app.classList.contains('kbd'))app.classList.remove('kbd');},true);
 // HUD buttons in a race act on click but never take the focus from a tap or click (it would catch
@@ -348,7 +352,7 @@ function start(){
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
- run={t:0,k:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,best:readBest()};
+ run={t:0,k:0,offAt:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,best:readBest()};
  if(ghost){const gt=TEAMS[ghost.team]||team();run.ghostCar={team:gt,s:ghost.s[0],x:ghost.x[0],yaw:0,slip:0,v:0,steering:0,ers:.6,aero:false};}
  lineA=P.line?1:0;
  setState('race');$('pause').textContent='暂停';
@@ -427,6 +431,7 @@ const code=t=>LIVERIES[t.model].code;
 function hud(force=false){
  const g=current;if(!g)return;
  const now=performance.now();
+ if(!g.off||g.count>0)run.offAt=g.t;   // (when the car last had wheels on the road: the rejoin hint waits a moment)
  // Dash (speed, gear, revs, ERS): about 30 times a second.
  if(force||now-lastDash>33){
   lastDash=now;
@@ -493,7 +498,7 @@ function hud(force=false){
  const fl=$('flag');
  if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='reset'?'回到赛道 · 车辆已放回':f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):
   !g.done&&warned.text&&performance.now()<warned.until?warned.text:'');
  paintMap($('map'),g.track,g);
 }
@@ -516,6 +521,14 @@ function stint(g){
  if(g.wear>.7)warn('tyre','轮胎快磨光了 · 抓地会骤降，刹车提前');
  if(g.fuel<=0)warn('dry','没油了 · 只剩省油功率');else if(spare<0&&done>.35)warn('fuel','油不够跑完 · 直道尾段早点松油');
  if(g.dmgWing>.2)warn('wing','前翼受损 · 转向不足，入弯慢一点');
+}
+// Off the road and still driving: which way to turn the wheel to rejoin, from where the car points
+// (a shallow angle back towards the tarmac is the aim; facing the wrong way flips the side).
+function backHint(g){
+ const aim=(g.x>0?-1:1)*.4,e=Math.atan2(Math.sin(aim-g.yaw),Math.cos(aim-g.yaw)),side=e>.15?1:e<-.15?-1:0;
+ if(!side)return '回正 · 开回赛道';
+ const pad=input.source==='pad',touch=!pad&&coarse.matches&&input.source!=='keys',L=side<0;
+ return (pad?'左摇杆'+(L?'往左':'往右'):!touch?'按 '+(L?'← / A':'→ / D'):P.steer==='tilt'?(L?'向左':'向右')+'倾斜':P.steer==='buttons'?'按住 '+(L?'‹':'›'):(L?'往左':'往右')+'拖动')+' · 回赛道';
 }
 // Stuck, badly off or facing the wrong way: how to reverse, and (once offered) how to get back.
 function stuckHint(g){
