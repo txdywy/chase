@@ -3,7 +3,8 @@ import {makeView} from './view.js?v=9';
 import {makeView as makeLite} from './view-lite.js?v=5';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
-import {makeAudio,gearOf} from './audio.js?v=1';
+import {makeAudio,gearOf} from './audio.js?v=2';
+import {makeMusic} from './music.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), skyCanvas=$('world');
 const input={steer:0,brake:false,boost:false};
@@ -11,26 +12,32 @@ let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,
 let inspection=0;
 let preview, cockpit=false, pointer=null, controls=new Map(), keys=new Set(), muted=true, lastHUD=-1;
 let loaded=new Map();
-const sound=makeAudio();
+const sound=makeAudio(),music=makeMusic({context:()=>sound.context});
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
 if(!Number.isInteger(pref.track)||!TRACKS[pref.track])pref.track=0;
 if(!Number.isInteger(pref.car)||!TEAMS[pref.car])pref.car=0;
 // Sound is on unless the player turned it off (the old preference defaulted to off, so it is not read).
 muted=pref.audio==='off';
+// Music is a separate switch, on unless the player turned it off.
+let musicOn=pref.music!=='off';
 function save(){
- const p={track:activeTrack, car:Number($('team').value),mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,tyre:$('tyre').value,audio:muted?'off':'on'};
+ const p={track:activeTrack, car:Number($('team').value),mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,tyre:$('tyre').value,audio:muted?'off':'on',music:musicOn?'on':'off'};
  try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify(p));}catch{}
 }
 function say(text){$('status').textContent=text;}
 function syncSound(){ $('audio').textContent=muted?'🔇 声音关':'🔊 声音开';$('audio').setAttribute('aria-pressed',String(!muted)); }
 // Browsers (iPhone Safari and WeChat above all) only start audio inside a tap or key press,
 // and suspend it again after a call or a trip to the home screen. Every gesture resumes it.
-const wake=()=>{if(!muted)sound.unlock();};
+// Sound first: the music then joins the same audio context.
+const wake=()=>{if(!muted)sound.unlock();if(musicOn)music.unlock();};
 for(const type of ['pointerdown','pointerup','touchend','keydown','click'])addEventListener(type,wake,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();});
-$('audio').onclick=()=>{muted=!muted;sound.setOn(!muted);syncSound();save();say(muted?'声音已关':'声音已开');};
+document.addEventListener('visibilitychange',()=>{music.setHidden(document.hidden);if(!document.hidden)wake();});
+$('audio').onclick=()=>{muted=!muted;sound.setOn(!muted);music.setDuck(!muted);syncSound();save();say(muted?'声音已关':'声音已开');};
 sound.setOn(!muted,false);syncSound();
+function syncMusic(){const b=$('music');b.lastChild.textContent=musicOn?'音乐开':'音乐关';b.setAttribute('aria-pressed',String(musicOn));b.setAttribute('aria-label',musicOn?'音乐开，点按关闭':'音乐关，点按打开');}
+$('music').onclick=()=>{musicOn=!musicOn;music.setOn(musicOn);syncMusic();save();say(musicOn?'音乐已开':'音乐已关');};
+music.setDuck(!muted);music.setOn(musicOn,false);syncMusic();
 const setSVG=(el,id)=>{
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'polygon');
  svg.setAttribute('viewBox','0 0 32 23');svg.setAttribute('aria-hidden','true');
@@ -207,6 +214,7 @@ function setState(s){
  $('pause').hidden=s!=='race'&&s!=='paused';$('pause').disabled=s==='paused';$('camera').hidden=s!=='race';
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';
+ music.setScene(s==='race'||s==='paused'||s==='result'?s:'garage');
 }
 function hud(force=false){
  const g=current;if(!g)return;app.classList.toggle('deploying',g.deploy&&!reduced.matches);
@@ -282,6 +290,7 @@ function engine(g){
  }
  sound.update({v:g.v,playing:true,brake:!!input.brake||g.harvest&&!input.boost,deploy:g.deploy,harvest:g.harvest,
   slip:Math.abs(g.steering)*Math.min(1,g.v/60),off:g.off,wall:!!g.wall,pit:!!g.pit.phase,near});
+ music.race({count:g.count,lap:1+Math.floor(g.s/g.track.length),laps:g.laps,progress:g.s/(g.track.length*g.laps),v:g.v,near:near?near.d:99,deploy:g.deploy});
 }
 function start(){
  if(!circuit||(state!=='garage'&&state!=='result'))return;
