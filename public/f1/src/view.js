@@ -247,7 +247,7 @@ export function makeView(canvas,root){
   carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
   // Road cars show steady brake lamps; the F1 rain light flashes while the car harvests.
   const road=o.team?.road,blink=s.rain>0?(road?.8:Math.floor(t*8)%2?1:.12):0;
-  return {spin:-(o.s||0)/(road?road.wheel:.36),blink};
+  return {spin:-(o.s||0)/(road?road.roll:.36),blink};
  }
 
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0}={}){

@@ -74,7 +74,9 @@ function box(v,skip){
  return [lo,hi];
 }
 test('road car meshes: valid, real length/width/height/wheelbase, symmetric, wheels flagged, three detail levels',()=>{
- for(const c of ROAD_CARS){
+ // Built from the team's road spec, exactly as the renderer does (it must keep its colours).
+ for(const c of ROAD_TEAMS.map(t=>t.road)){
+  for(const k of ['paint','trim','wheel'])assert.match(c[k],/^#[0-9a-f]{6}$/,c.key+' '+k);
   const m=[1,0,-1].map(d=>buildRoadCar(c,d));
   for(const {v,i} of m){
    assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
@@ -98,4 +100,21 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER].some(k=>kinds.has(k)),'no F1 livery materials');
   const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
  }
+});
+// The 3D renderer on a stand-in WebGL context: no pixels, but every road-car path in paint()
+// (chase camera, cockpit, garage preview, inspection) has to run without throwing.
+test('renderer draws a road car and road-car rivals without errors',async()=>{
+ const ids=new Map(),id=k=>{if(!ids.has(k))ids.set(k,1000+ids.size);return ids.get(k);};
+ const gl=new Proxy({},{get:(_,k)=>k==='isContextLost'?()=>false:k==='getExtension'?()=>null:k==='getParameter'?()=>'stub':
+  k==='getProgramParameter'?(p,n)=>n===id('ACTIVE_UNIFORMS')?0:true:k==='getShaderParameter'?()=>true:
+  typeof k==='string'&&/^[A-Z0-9_]+$/.test(k)?id(k):()=>({})});
+ const ctx2d=new Proxy({},{get:(_,k)=>k==='getImageData'||k==='createImageData'?(w=1,h=1)=>({data:new Uint8ClampedArray(w*h*4)}):k==='measureText'?()=>({width:10}):()=>({addColorStop(){}}),set:()=>true});
+ const el=()=>({width:512,height:256,style:{setProperty(){}},dataset:{},getContext:t=>t==='2d'?ctx2d:gl,getBoundingClientRect:()=>({width:800,height:600}),addEventListener(){}});
+ Object.assign(globalThis,{location:{search:''},matchMedia:()=>({matches:false,addEventListener(){}}),devicePixelRatio:1,
+  document:{createElement:el,documentElement:{dataset:{}}}});
+ const {makeView}=await import('../public/f1/src/view.js?v=10');
+ const view=makeView(el(),el());view.setTrack(monza,TRACKS[0]);
+ const g=makeRace(monza,ROAD_TEAMS[3],{mode:'race',guests:[ROAD_TEAMS[0],ROAD_TEAMS[1]]});
+ for(let i=0;i<600;i++)step(g,{steer:clamp(-g.x*.42,-1,1)});
+ for(const o of [{},{cockpit:true},{preview:true},{preview:true,inspection:2}])view.paint(g,{frame:16,...o});
 });

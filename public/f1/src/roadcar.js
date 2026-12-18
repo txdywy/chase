@@ -131,7 +131,7 @@ export const ROAD_TEAMS=ROAD_CARS.map((spec,i)=>{
  const phys=physics(spec);
  return {name:spec.name,model:spec.short,pu:spec.engine,color:spec.paint,accent:spec.trim,
   power:0,grip:0,regen:0,style:spec.layout+' · '+spec.gearbox,ai:.92,deg:.6,burn:0,crew:3,id:100+i,
-  road:{...spec,phys,wheel:wheelRadius(spec.tyres.rear,spec.tyres.rimR)},
+  road:{...spec,phys,roll:wheelRadius(spec.tyres.rear,spec.tyres.rimR)},
   phys:{drive,ai:rival,prep}};
 });
 export const roadTeam=id=>ROAD_TEAMS.find(t=>t.id===id)||null;
