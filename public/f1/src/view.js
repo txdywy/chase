@@ -19,8 +19,8 @@ function mul(o,a,b){const r=MT;for(let c=0;c<4;c++)for(let w=0;w<4;w++)r[c*4+w]=
 function persp(o,fov,asp,n,f){const t=1/Math.tan(fov/2);o.fill(0);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
 function ortho(o,h,n,f){o.fill(0);o[0]=1/h;o[5]=1/h;o[10]=-2/(f-n);o[14]=-(f+n)/(f-n);o[15]=1;return o;}
 function look(o,e,t,u){
- let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];let l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
- let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;
+ let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];let l=Math.sqrt(zx*zx+zy*zy+zz*zz)||1;zx/=l;zy/=l;zz/=l;
+ let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.sqrt(xx*xx+xy*xy+xz*xz)||1;xx/=l;xy/=l;xz/=l;
  const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
  o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0;o[4]=xy;o[5]=yy;o[6]=zy;o[7]=0;o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;
  o[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);o[15]=1;return o;
@@ -59,7 +59,7 @@ const xf=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[
 // normalised, packed in out (24 numbers); visible() tests a bounding sphere against them.
 function planes(m,out=new Float64Array(24)){
  for(let k=0;k<6;k++){
-  const r=k>>1,s=k&1?-1:1,a=m[3]+s*m[r],b=m[7]+s*m[4+r],c=m[11]+s*m[8+r],d=m[15]+s*m[12+r],l=Math.hypot(a,b,c);
+  const r=k>>1,s=k&1?-1:1,a=m[3]+s*m[r],b=m[7]+s*m[4+r],c=m[11]+s*m[8+r],d=m[15]+s*m[12+r],l=Math.sqrt(a*a+b*b+c*c);
   out[k*4]=a/l;out[k*4+1]=b/l;out[k*4+2]=c/l;out[k*4+3]=d/l;
  }
  return out;
@@ -118,7 +118,7 @@ const mixf=(a,b,t)=>a+(b-a)*t,qAhead={};
 export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy=0){
  const a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1),slope=.8*Math.atan(q.g||0);
  if(!c.init||dt===0){c.hx=hx;c.hz=hz;c.slope=slope;c.init=true;}
- const kh=1-Math.exp(-dt*(4.5+g.v*.02));c.hx+=(hx-c.hx)*kh;c.hz+=(hz-c.hz)*kh;const l=Math.hypot(c.hx,c.hz)||1;c.hx/=l;c.hz/=l;
+ const kh=1-Math.exp(-dt*(4.5+g.v*.02));c.hx+=(hx-c.hx)*kh;c.hz+=(hz-c.hz)*kh;const l=Math.sqrt(c.hx*c.hx+c.hz*c.hz)||1;c.hx/=l;c.hz/=l;
  // Most of the road's slope under the car, lagged a little: the rig tilts with a climb or a descent
  // but not all the way, so the road still reads as rising ahead (and a crest or compression as a tilt).
  c.slope+=(slope-c.slope)*(1-Math.exp(-dt/.3));
@@ -129,7 +129,7 @@ export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy
  // leaves the middle of the screen: the turn is capped at a share of the horizontal field of view
  // (only about 24 degrees each side in portrait, where a fixed share of the bend pushed the car off).
  const ahead=pose(track,g.s+34,g.x*.5,qAhead);
- let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
+ let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.sqrt(dx*dx+dz*dz)||1;dx/=dl;dz/=dl;
  const th=Math.atan2(c.hx*dz-c.hz*dx,c.hx*dx+c.hz*dz),cap=Math.atan(mixf(.2,.26,a)*c.tanV*asp),turn=clamp(.3*th,-cap,cap);
  const tc=Math.cos(turn),ts=Math.sin(turn),ax=c.hx*tc-c.hz*ts,az=c.hz*tc+c.hx*ts;
  // The whole rig (eye behind and above the car, aim down the road) is tilted with the slope about
@@ -444,7 +444,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniform4fv(p.u.uDash,k.dash);
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
   gl.bindTexture(gl.TEXTURE_2D,L.tex);
-  const len=pxm/Math.max(1,Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2])),lod=CAR_LOD[quality];
+  const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[quality];
   draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
  }
 
@@ -519,7 +519,7 @@ export function makeView(canvas,root,opts={}){
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
-   const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
+   const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.sqrt(L[0]*L[0]+L[1]*L[1]+L[2]*L[2]);
    lit={sun:L.map(v=>v/l),sunCol:[2.5,2.45,2.35],top:[.42,.43,.46],hor:[.06,.064,.072],ground:[.02,.021,.024],fog:STUDIO_BG.map(c=>c**2.2)};
   }else lit=null;
   let fov,near=.25,up=UP,lens=0,lensX=0;
@@ -535,7 +535,7 @@ export function makeView(canvas,root,opts={}){
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
    const ox=Math.sin(a),oz=Math.cos(a);
    cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18+q.y,cz+(q.tz*oz+rz*ox)*R];
-   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small||box?0:-2.1;
+   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.sqrt(fx*fx+fz*fz),sx=-fz/fl,sz=fx/fl,shift=small||box?0:-2.1;
    cam.at=[cx+sx*shift,.45+q.y,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
    if(hero){
     // A launch-style hero shot: the turning car (about 5.7 m corner to corner) fills most of the
@@ -584,7 +584,7 @@ export function makeView(canvas,root,opts={}){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);draw(carFar);}
+   for(const k of list){if(Math.sqrt((k.x-q.x)**2+(k.z-q.z)**2)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);draw(carFar);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 

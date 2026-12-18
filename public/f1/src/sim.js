@@ -67,6 +67,9 @@ export const mod=(x,n)=>((x%n)+n)%n;
 const at=(a,i)=>a[mod(i,a.length)];
 const lerp=(a,b,t)=>a+(b-a)*t;
 const wrap=a=>a-Math.round(a/(2*Math.PI))*2*Math.PI;   // angle to [-pi, pi]
+// Math.hypot(x, y) without its garbage (V8 builds an array of its arguments on every call), and bit
+// for bit V8's result: the larger side factored out, as there (so races replay exactly as before).
+export const hypot=(x,y)=>{x=Math.abs(x);y=Math.abs(y);if(x===Infinity||y===Infinity)return Infinity;if(x!==x||y!==y)return NaN;const m=x>y?x:y;if(m===0)return 0;const a=x/m,b=y/m;return Math.sqrt(a*a+b*b)*m;};
 const G=9.81,V290=290/3.6,V337=337/3.6,V355=355/3.6,VTOP=110,HALF=CAR.width/2,KLOCK=Math.tan(CAR.lock)/CAR.wheelbase;
 const VREV=6,AREV=3.5;    // reverse gear: top speed (m/s), acceleration (m/s^2)
 const LEN=CAR.length,WID=CAR.width,ROOM=2.9;  // ROOM: centre-to-centre gap kept from a car alongside
@@ -190,7 +193,7 @@ function profile(t){
 // Hermite curve through the samples along their tangents, so a car moves the way it points.
 export function pose(t,s,side=0,out={}){
  const f=mod(s,t.length)/t.delta,i=Math.floor(f),u=f-i,a=t.p[i],b=at(t.p,i+1);
- let tx=lerp(a.tx,b.tx,u),tz=lerp(a.tz,b.tz,u);const inv=1/(Math.hypot(tx,tz)||1);tx*=inv;tz*=inv;
+ let tx=lerp(a.tx,b.tx,u),tz=lerp(a.tz,b.tz,u);const inv=1/(hypot(tx,tz)||1);tx*=inv;tz*=inv;
  const d=t.delta,u2=u*u,h0=3*u2-2*u2*u,ha=(u-2*u2+u2*u)*d,hb=(u2*u-u2)*d;
  out.x=a.x+(b.x-a.x)*h0+a.tx*ha+b.tx*hb-tz*side;out.z=a.z+(b.z-a.z)*h0+a.tz*ha+b.tz*hb+tx*side;
  out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);
@@ -421,7 +424,7 @@ function wall(t,c,dt=0,push=0){
  c.x=side>0?bR:-bL;
  const dir=c.rev?-1:1,vn=dir*c.v*Math.sin(c.yaw)*side;if(vn<=0)return 0;
  const vt=dir*c.v*Math.cos(c.yaw),e=.22,vt2=Math.sign(vt)*Math.max(0,Math.abs(vt)-.5*(1+e)*vn),lat=-side*e*vn,turn=Math.atan2(lat,vt2);
- if(!c.rev&&Math.abs(wrap(turn-c.yaw))<1){c.v=Math.hypot(vt2,lat);c.yaw=turn;}
+ if(!c.rev&&Math.abs(wrap(turn-c.yaw))<1){c.v=hypot(vt2,lat);c.yaw=turn;}
  else{const w=vt2*Math.cos(c.yaw)+lat*Math.sin(c.yaw);c.rev=w<0;c.v=Math.abs(w);}
  c.r=0;c.impact=vn;
  if(vn>1.5&&c.cool<=0){c.hits++;c.cool=.5;}
@@ -504,8 +507,8 @@ const toU=(c,kappa)=>c.v>1?clamp(kappa*c.v*c.v/(1.05*Math.max(c.grip,5)),-1.2,1.
 // instead of being dragged off the road by the line. The bounds are kept in fitB.
 const fitB=new Float64Array(2);   // [lo, hi]
 function fit(t,i,want,v,edge,time=1.2){
- const L=t.layout,m=Math.ceil(Math.max(v,10)*time/t.delta);let lo=-9,hi=9;
- for(let k=0;k<=m;k+=2){const q=at(t.p,i+k),lx=at(L.line,i+k);hi=Math.min(hi,Math.max(0,q.r-edge-lx));lo=Math.max(lo,Math.min(0,edge-q.l-lx));}
+ const P=t.p,X=t.layout.line,n=P.length,m=Math.ceil(Math.max(v,10)*time/t.delta);let lo=-9,hi=9;
+ for(let k=0;k<=m;k+=2){const j=(i+k)%n,q=P[j],lx=X[j];hi=Math.min(hi,Math.max(0,q.r-edge-lx));lo=Math.max(lo,Math.min(0,edge-q.l-lx));}   // (i: a sample index)
  fitB[0]=lo;fitB[1]=hi;return clamp(want,lo,hi);
 }
 // Keep a lane (offset from the racing line) clear of cars alongside, or just ahead up to
@@ -637,6 +640,17 @@ function playerCmd(g,input,cmd,dt){
 // AI driver: racing line with offsets for overtaking, defending and side-by-side room; the
 // same car model, so too much speed runs it wide like anyone else.
 const lnC=LINE(),lnD=LINE(),lnE=LINE(),hE=HERE(),ac=PACE();
+// A side s (+1 right, -1 left) of the car `front`, fd metres ahead of a, is open: room beside it now
+// (hf: front located; fo: its offset from the racing line) and along the road for the next ~2 s
+// (lo..hi: fit()), and no third car there (em: margin kept from the white line).
+function sideOpen(t,a,front,cars,s,hf,fo,lo,hi,fd,em,slow){
+ if(!((s>0?hf.r-em-front.x:front.x+hf.l-em)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)))return false;
+ for(let k=0;k<cars.length;k++){
+  const o=cars[k];if(o===a||o===front||slow&&o.v<6)continue;   // (round a slow car, other slow cars are the speed control's)
+  const q=gapOf(t,a,o),dx=(o.x-front.x)*s;if(q>-LEN-3&&q<fd+LEN+4&&dx>.5&&dx<ROOM*2)return false;
+ }
+ return true;
+}
 // No real bend on the racing line for the next n samples from i.
 const calm=(L,i,n)=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,i+k))>.006)return false;return true;};
 // Inside of the next real corner within n samples: +1 right, -1 left, 0 none.
@@ -677,10 +691,8 @@ function pilot(g,a,cars,cmd,dt){
   const fo=offOf(t,front),hf=locate(t,front.s,hE),mine=a.x-ln.x;fit(t,h.i,0,a.v,em,slow?Math.min(2.2,(fd+LEN*2)/Math.max(a.v,10)):2.2);
   // A side is open if there is room beside it now and along the road for the next ~2 s, and
   // no third car is there.
-  const lo=fitB[0],hi=fitB[1],free=s=>(s>0?hf.r-em-front.x:front.x+hf.l-em)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)&&!cars.some(o=>{
-   if(o===a||o===front||slow&&o.v<6)return false;const q=gapOf(t,a,o),dx=(o.x-front.x)*s;return q>-LEN-3&&q<fd+LEN+4&&dx>.5&&dx<ROOM*2;});
-  const side=Math.abs(mine-fo)>1.2?Math.sign(mine-fo):slow?(hf.r-front.x>front.x+hf.l?1:-1):nextTurn(L,h.i,100)||(fo<0?1:-1);
-  a.side=free(side)?side:free(-side)?-side:0;
+  const lo=fitB[0],hi=fitB[1],side=Math.abs(mine-fo)>1.2?Math.sign(mine-fo):slow?(hf.r-front.x>front.x+hf.l?1:-1):nextTurn(L,h.i,100)||(fo<0?1:-1);
+  a.side=sideOpen(t,a,front,cars,side,hf,fo,lo,hi,fd,em,slow)?side:sideOpen(t,a,front,cars,-side,hf,fo,lo,hi,fd,em,slow)?-side:0;
   if(a.side){a.pass=6;a.target=front;}
  }
  let want=0;
@@ -772,9 +784,10 @@ function pilot(g,a,cars,cmd,dt){
 // (A car moving backwards or turned across the track takes the push along its own axis.)
 const upright=c=>!c.rev&&Math.cos(c.yaw)>.25;
 const nudge=(c,d)=>{const w=(c.rev?-c.v:c.v)+d;c.rev=w<0;c.v=Math.abs(w);};
+// Room between car c and the barrier on side sg (S: stops()).
+function roomTo(t,S,c,sg){const h=locate(t,c.s,hR),b=sg>0?lerp(S[1][h.i],S[1][h.j],h.w)-c.x:c.x+lerp(S[0][h.i],S[0][h.j],h.w);return Math.max(0,b);}
 function contacts(g,cars){
  const t=g.track,S=stops(t);
- const roomTo=(c,sg)=>{const h=locate(t,c.s,hR),b=sg>0?lerp(S[1][h.i],S[1][h.j],h.w)-c.x:c.x+lerp(S[0][h.i],S[0][h.j],h.w);return Math.max(0,b);};
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j],ds=gapOf(t,a,b),dx=b.x-a.x;
   if(Math.abs(ds)>=LEN||Math.abs(dx)>=WID)continue;
@@ -787,11 +800,11 @@ function contacts(g,cars){
    if(hit>9)r.stun=Math.max(r.stun,.4);   // only the car that ran into the back is shaken
   }else{
    const sg=dx>0?1:dx<0?-1:a.n<b.n?1:-1;
-   const ma=Math.min(px/2,roomTo(a,-sg)),mb=Math.min(px-ma,roomTo(b,sg));a.x-=sg*(px-mb);b.x+=sg*mb;
+   const ma=Math.min(px/2,roomTo(t,S,a,-sg)),mb=Math.min(px-ma,roomTo(t,S,b,sg));a.x-=sg*(px-mb);b.x+=sg*mb;
    const lat=c=>(c.rev?-c.v:c.v)*Math.sin(c.yaw),va=lat(a),vb=lat(b),rel=(va-vb)*sg;
    if(rel>0){
     for(const [c,vl] of [[a,va-.65*rel*sg],[b,vb+.65*rel*sg]]){
-     if(upright(c)){const vt=c.v*Math.cos(c.yaw)*.99;c.yaw=Math.atan2(vl,vt);c.v=Math.hypot(vl,vt);}
+     if(upright(c)){const vt=c.v*Math.cos(c.yaw)*.99;c.yaw=Math.atan2(vl,vt);c.v=hypot(vl,vt);}
      else nudge(c,(vl-lat(c))*Math.sin(c.yaw));
      c.r*=.5;
     }
