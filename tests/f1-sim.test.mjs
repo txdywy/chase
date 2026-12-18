@@ -417,6 +417,62 @@ test('classification: time penalties are added to race time and the order is re-
  assert.deepEqual(standings(g).map(r=>r.s),[g,...g.players].map(c=>c.s).sort((a,b)=>b-a));
 });
 
+// The same circuit with its elevation flattened (the scenery and the racing line unchanged).
+function flatten(t){
+ const n=t.p.length,L={...t.layout,h:new Float32Array(n),grade:new Float32Array(n),kv:new Float32Array(n),height:()=>0,slope:()=>0,bend:()=>0};
+ const f={...t,layout:L};delete f.limit;delete f.tcum;delete f.best;return f;
+}
+test('elevation: approximate real profiles, smooth and closed round the lap',()=>{
+ const sample=(t,a,b)=>{let lo=[1e9,0],hi=[-1e9,0];for(let s=a;s<b;s+=4){const h=t.layout.height(s);if(h<lo[0])lo=[h,s];if(h>hi[0])hi=[h,s];}return {lo,hi};};
+ const range=[[10,14],[9,13],[5.5,9],[95,108]];
+ for(const [i,t] of model.entries()){
+  const L=t.layout,{lo,hi}=sample(t,0,t.length),r=hi[0]-lo[0];
+  assert.ok(r>range[i][0]&&r<range[i][1],`${TRACKS[i].id} range ${r.toFixed(1)} m`);
+  assert.ok(Math.abs(L.height(0))<1e-6&&Math.abs(L.height(t.length-1e-6))<1e-3,'zero at the line, closed');
+  // C1: the height's derivative is the slope, which has no jumps; the vertical curvature stays sane
+  for(let s=0;s<t.length;s+=1.3){
+   assert.ok(Math.abs((L.height(s+.01)-L.height(s-.01))/.02-L.slope(s))<2e-4);
+   assert.ok(Math.abs(L.slope(s+.05)-L.slope(s-.05))<.002);
+   assert.ok(Math.abs(L.bend(s))<.003);
+  }
+ }
+ // Spa: top around Les Combes/Malmedy, bottom at Paul Frere, Raidillon 15-19% rising out of the
+ // Eau Rouge compression, which sits at the left-hander at the bottom of the valley.
+ const spa=model[3],L=spa.layout,{lo,hi}=sample(spa,0,spa.length);
+ assert.ok(hi[1]>2300&&hi[1]<2750&&lo[1]>4800&&lo[1]<5250,`top ${hi[1]} bottom ${lo[1]}`);
+ let steep=0,at=0;for(let s=1000;s<1400;s+=2)if(L.slope(s)>steep){steep=L.slope(s);at=s;}
+ assert.ok(steep>.15&&steep<.19&&at>1120&&at<1320,`Raidillon ${(steep*100).toFixed(1)}% at ${at}`);
+ const ea=sample(spa,900,1200).lo;assert.ok(ea[1]>1000&&ea[1]<1100&&L.bend(ea[1])>.001,'Eau Rouge compression');
+ const rise=sample(spa,ea[1],1500).hi[0]-ea[0];assert.ok(rise>35&&rise<45,`Raidillon rise ${rise.toFixed(1)} m`);
+});
+
+test('elevation: gravity along the road, more grip in a compression, less over a crest; plans account for it',()=>{
+ const spa=model[3],flat=flatten(spa);
+ // Coasting at 70 m/s up Raidillon loses g sin(theta) more per second than on the flattened twin.
+ const coast=(t,s)=>{const g=solo(t,s,0,70,{assist:false,steerAssist:false});g.yaw=Math.atan(lineAt(t,s).dx);step(g,{throttle:0});return g;};
+ const up=coast(spa,1230),lev=coast(flat,1230),th=Math.atan(spa.layout.slope(1230));
+ assert.ok(Math.abs((lev.v-up.v)/DT-9.81*Math.sin(th))<.05,`slope pull ${((lev.v-up.v)/DT).toFixed(2)} vs ${(9.81*Math.sin(th)).toFixed(2)}`);
+ const down=coast(spa,4700),levd=coast(flat,4700);assert.ok(down.v>levd.v);
+ // The tyres' normal load: v^2 kv more in the Eau Rouge compression, less over the Raidillon crest.
+ const grip=(t,s)=>{const g=solo(t,s,0,80,{assist:false,steerAssist:false});step(g,{throttle:0});return g.grip;};
+ assert.ok(grip(spa,1055)>grip(flat,1055)*1.08,'compression');assert.ok(grip(spa,1303)<grip(flat,1303)*.94,'crest');
+ // Horizontal progress is v cos(theta): the map distance shrinks on the steep climb.
+ const a=coast(spa,1230),b=coast(flat,1230);assert.ok(a.sdot<b.sdot*.995&&a.sdot>b.sdot*.97);
+ // The ideal lap and the braking envelope use the same terms: climbing costs more than the descents
+ // give back, and braking down a slope starts earlier than on the level (Rivage, La Source).
+ makeRace(flat,TEAMS[0]);
+ assert.ok(spa.ideal>flat.ideal+.05&&spa.ideal<flat.ideal+1.5,`${spa.ideal.toFixed(2)} vs flat ${flat.ideal.toFixed(2)}`);
+ let roadLen=0;for(const x of spa.lineD)roadLen+=x;let mapLen=0;for(const x of flat.lineD)mapLen+=x;
+ assert.ok(roadLen>mapLen+2&&roadLen<mapLen*1.006);
+ let less=0;for(let s=3078-180;s<=3078-100;s+=4){const i=Math.round(s/spa.delta);less=Math.max(less,flat.limit[i]-spa.limit[i]);}
+ assert.ok(less>.8,'downhill into Rivage the envelope brakes earlier');
+ // (and a compression in the corner raises its speed: Paul Frere sits at the bottom of the valley)
+ const pf=Math.round(4957/spa.delta);assert.ok(spa.vmax[pf]>flat.vmax[pf]);
+ // Still deterministic and a full lap for the AI with the assists' planning on the slopes.
+ const g=makeRace(spa,TEAMS[3],{laps:1,seed:9});for(let i=0;!g.done&&i<120*200;i++)step(g,go(g));
+ assert.equal(g.done,true);for(const c of g.players)assert.ok(c.s>spa.length*.9);
+});
+
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
 
 test('touch drag reaches full lock at any speed and any screen width (assists off)',async()=>{

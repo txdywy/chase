@@ -102,9 +102,12 @@ const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2
 // (hx, hz, init) and receives eye, at, tanV (vertical half-angle tangent) and lens (NDC shift).
 const mixf=(a,b,t)=>a+(b-a)*t,qAhead={};
 export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy=0){
- const a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1);
- if(!c.init||dt===0){c.hx=hx;c.hz=hz;c.init=true;}
+ const a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1),slope=.8*Math.atan(q.g||0);
+ if(!c.init||dt===0){c.hx=hx;c.hz=hz;c.slope=slope;c.init=true;}
  const kh=1-Math.exp(-dt*(4.5+g.v*.02));c.hx+=(hx-c.hx)*kh;c.hz+=(hz-c.hz)*kh;const l=Math.hypot(c.hx,c.hz)||1;c.hx/=l;c.hz/=l;
+ // Most of the road's slope under the car, lagged a little: the rig tilts with a climb or a descent
+ // but not all the way, so the road still reads as rising ahead (and a crest or compression as a tilt).
+ c.slope+=(slope-c.slope)*(1-Math.exp(-dt/.3));
  const T0=Math.max(.446,mixf(.42,.52,a)/asp),D0=mixf(5.8,6.3,a),h0=mixf(3.8,1.95,a),f=portrait(T0,D0,h0);
  const D=D0*(1+.05*sp)+clamp(lon*.03,-.5,.42),h=h0+clamp(lon*.004,-.12,.04);
  c.tanV=T0*(1+mixf(.1,.15,a)*sp);
@@ -115,9 +118,12 @@ export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy
  let dx=ahead.x-q.x,dz=ahead.z-q.z;const dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;
  const th=Math.atan2(c.hx*dz-c.hz*dx,c.hx*dx+c.hz*dz),cap=Math.atan(mixf(.2,.26,a)*c.tanV*asp),turn=clamp(.3*th,-cap,cap);
  const tc=Math.cos(turn),ts=Math.sin(turn),ax=c.hx*tc-c.hz*ts,az=c.hz*tc+c.hx*ts;
- const jx=sx*.012,jy=sy*.01;
- c.eye=[q.x-c.hx*D-c.hz*jx,h+jy,q.z-c.hz*D+c.hx*jx];
- c.at=[c.eye[0]+ax*40,h+jy-40*mixf(f.pitch,0,a),c.eye[2]+az*40];
+ // The whole rig (eye behind and above the car, aim down the road) is tilted with the slope about
+ // the car's contact point, so it climbs Raidillon with the car and tips over the crest.
+ const jx=sx*.012,jy=sy*.01,y0=q.y||0,cs=Math.cos(c.slope),sn=Math.sin(c.slope),ph=Math.atan(mixf(f.pitch,0,a));
+ const back=D*cs+(h+jy)*sn,up=(h+jy)*cs-D*sn,lc=40*Math.cos(c.slope-ph),ls=40*Math.sin(c.slope-ph);
+ c.eye=[q.x-c.hx*back-c.hz*jx,y0+up,q.z-c.hz*back+c.hx*jx];
+ c.at=[c.eye[0]+ax*lc,c.eye[1]+ls,c.eye[2]+az*lc];
  // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
  c.lens=mixf(f.lens,.15,a)+.12*clamp((asp-1.85)/.35,0,1);
  return c;
@@ -202,7 +208,7 @@ export function makeView(canvas,root,opts={}){
  const drop=m=>{gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);};
  const draw=m=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);};
  // Trees: per species three template meshes (near, mid, far) plus leaf cards, all reading the
- // per-tree records (x, z, turn, seed | scale, height, tint, species) from one stream buffer
+ // per-tree records (x, z, turn, ground height | scale, height, tint, species) from one stream buffer
  // that is refilled every frame with the visible trees grouped by species and detail level.
  const treeBuf=gl.createBuffer();let treeGPU=null,leaves=null;
  function instMesh(a){
@@ -331,7 +337,7 @@ export function makeView(canvas,root,opts={}){
   f.quad(f.add([x-R,0,z-R],[0,1,0],c,m),f.add([x-R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z+R],[0,1,0],c,m),f.add([x+R,0,z-R],[0,1,0],c,m));
   floor={...mesh(f.arrays()),x,z};return floor;
  }
- function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,flap:o.aero?1:0,phase:Math.random()};state.set(o,s);}return s;}
+ function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,sag:0,flap:o.aero?1:0,phase:Math.random()};state.set(o,s);}return s;}
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
@@ -359,6 +365,9 @@ export function makeView(canvas,root,opts={}){
    const lat=clamp((o.alat??v*v*(q.k||0))*.00032,-.022,.022);
    s.pitch+=(clamp(s.acc*.00055,-.017,.009)-s.pitch)*Math.min(1,dt*7);
    s.roll+=(lat-s.roll)*Math.min(1,dt*5);
+   // The suspension sinks in a compression (Eau Rouge) and lifts over a crest: v^2 times the
+   // road's vertical curvature, a centimetre or two at most.
+   s.sag+=(clamp(v*v*(track.layout?.bend(o.s||0)||0)*.0011,-.012,.022)-s.sag)*Math.min(1,dt*9);
    // Battery trend (harvesting) and brake-disc temperature: heavy stops from speed heat the
    // carbon discs towards their glow, the straights cool them again.
    if(o.ers!==undefined){s.rise+=((o.ers-s.ers)/dt-s.rise)*Math.min(1,dt*4);s.ers=o.ers;}
@@ -368,7 +377,10 @@ export function makeView(canvas,root,opts={}){
   const t=performance.now()/1000;
   let heave=0;if(!reduced&&v>1){const f=Math.min(1,v/80);heave=(Math.sin(t*41+o.s)*.0018+Math.sin(t*67.3)*.0012)*f;
    if(isPlayer&&(o.off||Math.abs(o.x)>Math.min(q.l,q.r)-.9))heave+=Math.sin(t*95)*.006*f;}
-  carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
+  // On the road's slope (the cross-section is level): pitched along the heading, rolled when the
+  // car points across the slope. The studio floor is level at height 0.
+  const gr=studio?0:q.g||0,ca=hx*q.tx+hz*q.tz,cb=hx*q.tz-hz*q.tx;
+  carMatrix(model,q.x,(studio?0:q.y||0)+heave-(reduced?0:s.sag),q.z,hx,hz,Math.atan(gr*ca)+(reduced?0:s.pitch),Math.atan(gr*cb)+(reduced?0:s.roll));
   // 2026 rear lights (centre light and endplate LEDs flash together): rapid flashes while the
   // MGU-K harvests off the brakes (lift-and-coast, super clipping), a double flash when the
   // battery is flat and the MGU-K delivers nothing. Braking itself shows no signal.
@@ -475,19 +487,19 @@ export function makeView(canvas,root,opts={}){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
    const ox=Math.sin(a),oz=Math.cos(a);
-   cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18,cz+(q.tz*oz+rz*ox)*R];
+   cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18+q.y,cz+(q.tz*oz+rz*ox)*R];
    const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small||box?0:-2.1;
-   cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
+   cam.at=[cx+sx*shift,.45+q.y,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
    if(hero){
     // A launch-style hero shot: the turning car (about 5.7 m corner to corner) fills most of the
     // band's width and fits its height; the lens shift centres it between the top bar and the sheet.
     // A lower eye than the desktop turntable, like a launch photo: more flank, less tarmac.
-    const k=band[0]/band[1];lens=-k;fov=2*Math.atan(Math.max(3.3/(R*asp),1.6/(R*(1-k))));cam.eye[1]=1.55;
+    const k=band[0]/band[1];lens=-k;fov=2*Math.atan(Math.max(3.3/(R*asp),1.6/(R*(1-k))));cam.eye[1]=1.55+q.y;
    }else if(box){
     // Landscape: the same hero shot in the box beside the side sheet (and above the track card),
     // centred there by an off-axis lens shift on both axes, so neither panel covers the car.
     const hw=box[3]-box[2],hh=box[1]-box[0];lensX=box[2]+box[3]-1;lens=1-box[0]-box[1];
-    fov=2*Math.atan(Math.max(3.3/(R*asp*hw),1.6/(R*hh)));cam.eye[1]=1.7;
+    fov=2*Math.atan(Math.max(3.3/(R*asp*hw),1.6/(R*hh)));cam.eye[1]=1.7+q.y;
    }
   }else{
    const r=raceCamera(g,q,hx,hz,myModel,dt,asp,reduced,camera);
@@ -507,7 +519,7 @@ export function makeView(canvas,root,opts={}){
    const gap=((a.s-g.s)%track.length+track.length*1.5)%track.length-track.length*.5;
    if(gap<-30||gap>(quality?520:240))continue;
    const r=pose(track,a.s,a.x,qc);
-   if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
+   if(!visible(frustum,r.x,r.y+.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
    const info=placeCar(a,r,ax,az,dt,false,reduced);
    list.push({o:a,team:a.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
@@ -517,8 +529,8 @@ export function makeView(canvas,root,opts={}){
   // ---- sun shadow map around the player ----
   const half=quality===2?17:13;
   {
-   const L=(lit||env).sun,cx=q.x+hx*6,cz=q.z+hz*6;
-   look(lightV,[cx+L[0]*90,L[1]*90,cz+L[2]*90],[cx,0,cz],[0,1,0]);ortho(lightP,half,1,200);mul(lightVP,lightP,lightV);
+   const L=(lit||env).sun,cx=q.x+hx*6,cz=q.z+hz*6,cy=studio?0:q.y+(q.g||0)*6;
+   look(lightV,[cx+L[0]*90,cy+L[1]*90,cz+L[2]*90],[cx,cy,cz],[0,1,0]);ortho(lightP,half,1,200);mul(lightVP,lightP,lightV);
    const o=xf(lightVP,[0,0,0]),tex=2/shadow.size;lightVP[12]+=Math.round(o[0]/tex)*tex-o[0];lightVP[13]+=Math.round(o[1]/tex)*tex-o[1];
   }
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
@@ -609,7 +621,10 @@ export function makeView(canvas,root,opts={}){
    for(let i=0;i<SPARKS;i++){
     if(sparkData[i*4+3]<=0)continue;live++;
     sparkData[i*4+3]-=dt*2.6;
-    sparkData[i*4]+=(sparkVel[i*3]+hx*g.v)*dt;sparkData[i*4+1]=Math.max(.02,sparkData[i*4+1]+sparkVel[i*3+1]*dt);sparkData[i*4+2]+=(sparkVel[i*3+2]+hz*g.v)*dt;
+    // (they bounce on the road: its height under them from the slope at the car)
+    sparkData[i*4]+=(sparkVel[i*3]+hx*g.v)*dt;sparkData[i*4+2]+=(sparkVel[i*3+2]+hz*g.v)*dt;
+    const floorY=q.y+(q.g||0)*((sparkData[i*4]-q.x)*q.tx+(sparkData[i*4+2]-q.z)*q.tz)+.02;
+    sparkData[i*4+1]=Math.max(floorY,sparkData[i*4+1]+sparkVel[i*3+1]*dt);
     sparkVel[i*3+1]-=9.8*dt;
    }
    if(live){
@@ -642,7 +657,7 @@ export function makeView(canvas,root,opts={}){
    const a=ch.trees[0],e=a+ch.trees[1];
    for(let j=a;j<e;j++){
     const o=j*8,dx=inst[o]-ex,dz=inst[o+1]-ez,d2=dx*dx+dz*dz,h=inst[o+5];
-    if(d2>far2||!visible(frustum,inst[o],h*.55,inst[o+1],h*.6)){lod[j]=255;continue;}
+    if(d2>far2||!visible(frustum,inst[o],inst[o+3]+h*.55,inst[o+1],h*.6)){lod[j]=255;continue;}
     const l=d2<hi2?0:d2<mid2?1:2;lod[j]=l;cnt[inst[o+7]*4+l]++;
    }
   }

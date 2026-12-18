@@ -13,8 +13,101 @@
 //   clearance(x, z): number   signed distance from a point to the nearest stretch of road
 //   line: Float32Array        racing line, lateral offset from the centre (+ right)
 //   lineK: Float32Array       curvature of the racing line (1/m, + turning right)
+//   h, grade, kv: Float32Array  elevation per sample (m, 0 at the start line), its slope dh/ds and
+//                             the road's vertical curvature (1/m, + concave: a dip/compression)
+//   height(s), slope(s), bend(s)  the same continuous along s (height C1: cubic Hermite)
+//   relief: number            amplitude (m) of the rolling ground away from the circuit
+//   terrain(x, z): number     ground height anywhere: the nearest stretches of road near them, smooth
+//                             rolling ground further out (built on first use; only the scenery asks)
 // }
 const CELL=30;
+// Approximate elevation profiles: [metres from the start line along the official lap, height in
+// metres relative to the line]. The centre-line data are 2D, so these are authored from published
+// figures and smoothed, shapes rather than survey data: Spa about 102 m between Malmedy (the top,
+// ~2.5 km) and Paul Frere (the bottom, ~5 km), the 17-18% Raidillon rising some 40 m out of the Eau
+// Rouge compression and the long drag back up through Blanchimont; Monza ~13 m, lowest in the dip
+// under the old banking between Lesmo 2 and Ascari; Silverstone ~11 m, lowest from Stowe down to
+// Vale; Shanghai ~7 m, Turn 2 on top of the snail and the back straight lowest.
+// roll: amplitude of the rolling ground away from the track (the Ardennes hills, flat farmland).
+const ELEV={
+ Monza:{L:5793,roll:2,k:[[0,0],[400,-.3],[932,-.8],[1300,-1.5],[1700,-2.3],[2150,-3],[2550,-3.5],[2890,-4.3],[3200,-6],[3380,-9.5],[3480,-11],[3600,-9],[3800,-6.5],[3955,-5.5],[4300,-3.5],[4700,-1.5],[5182,.6],[5450,1.5],[5650,1]]},
+ Silverstone:{L:5891,roll:3,k:[[0,0],[400,.8],[650,1.2],[900,1.5],[1250,1],[1600,0],[2000,-1],[2184,-1],[2500,-.4],[2900,.5],[3123,1],[3500,2.5],[3800,3.3],[4019,3],[4400,1.8],[4800,.4],[5075,-1.5],[5300,-5.5],[5450,-8],[5600,-7],[5771,-3.5]]},
+ Shanghai:{L:5451,roll:.8,k:[[0,0],[400,.3],[650,1.6],[820,3.6],[892,4.4],[1050,3],[1250,1],[1607,0],[2111,-.5],[2567,-.8],[3200,-1.2],[3700,-1.8],[4200,-3],[4600,-2.2],[4802,-1.5],[5177,-.5]]},
+ Spa:{L:7004,roll:26,k:[[0,0],[200,1.5],[400,2],[520,0],[650,-4.5],[800,-10],[950,-17],[1050,-23],[1130,-19],[1210,-7],[1300,8],[1380,14],[1600,25],[1900,39],[2200,52],[2431,60],[2540,64],[2662,62],[2850,55],[3078,45],[3302,32],[3550,19],[3842,7],[4100,-3],[4400,-9],[4521,-11],[4665,-17],[4800,-27],[4957,-36],[5050,-38],[5200,-36],[5500,-30],[5800,-22],[6150,-13],[6450,-5],[6750,0]]},
+};
+const smooth3=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+// Height profile per sample: a periodic Hermite spline through the knots (finite-difference
+// tangents), smoothed over about 20 m so the vertical curvature has no kinks, zero at the line.
+function elevation(track){
+ const n=track.p.length,d=track.delta,len=track.length,h=new Float64Array(n);
+ const E=ELEV[track.meta?.id]||Object.values(ELEV).find(e=>Math.abs(len/e.L-1)<.004);
+ if(E){
+  const sc=len/E.L,K=E.k.map(([s,y])=>[s*sc,y]),m=K.length;
+  const ks=j=>K[((j%m)+m)%m][0]+Math.floor(j/m)*len,ky=j=>K[((j%m)+m)%m][1],tan=j=>(ky(j+1)-ky(j-1))/(ks(j+1)-ks(j-1));
+  for(let i=0,j=0;i<n;i++){
+   const s=i*d;while(j<m-1&&K[j+1][0]<=s)j++;
+   const s0=ks(j),s1=ks(j+1),l=s1-s0,u=(s-s0)/l,u2=u*u,u3=u2*u;
+   h[i]=(2*u3-3*u2+1)*ky(j)+(u3-2*u2+u)*l*tan(j)+(3*u2-2*u3)*ky(j+1)+(u3-u2)*l*tan(j+1);
+  }
+  const sg=20/d,R=Math.ceil(sg*3),w=[];let tw=0;for(let k=-R;k<=R;k++){w.push(Math.exp(-.5*(k/sg)**2));tw+=w.at(-1);}
+  const src=Float64Array.from(h);
+  for(let i=0;i<n;i++){let a=0;for(let k=-R;k<=R;k++)a+=src[((i+k)%n+n)%n]*w[k+R];h[i]=a/tw;}
+  const h0=h[0];for(let i=0;i<n;i++)h[i]-=h0;
+ }
+ const H=Float32Array.from(h),grade=new Float32Array(n),dd=new Float32Array(n),kv=new Float32Array(n),at=i=>h[((i%n)+n)%n];
+ for(let i=0;i<n;i++){grade[i]=(at(i+1)-at(i-1))/(2*d);dd[i]=(at(i+1)-2*h[i]+at(i-1))/(d*d);}
+ for(let i=0;i<n;i++){const a=(dd[(i+n-1)%n]+2*dd[i]+dd[(i+1)%n])/4;kv[i]=a/(1+grade[i]**2)**1.5;}
+ // Continuous along s: cubic Hermite through the samples (heights and slopes), curvature linear.
+ const idx=s=>Math.min(n-1,Math.floor(((s%len)+len)%len/d)),frac=(s,i)=>((s%len)+len)%len/d-i;
+ const height=s=>{const i=idx(s),j=(i+1)%n,u=frac(s,i),u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*H[i]+(u3-2*u2+u)*d*grade[i]+(3*u2-2*u3)*H[j]+(u3-u2)*d*grade[j];};
+ const slope=s=>{const i=idx(s),j=(i+1)%n,u=frac(s,i),u2=u*u;return ((6*u2-6*u)*(H[i]-H[j]))/d+(3*u2-4*u+1)*grade[i]+(3*u2-2*u)*grade[j];};
+ const bend=s=>{const i=idx(s),u=frac(s,i);return kv[i]+(kv[(i+1)%n]-kv[i])*u;};
+ return {h:H,grade,kv,dd,height,slope,bend,relief:E?E.roll:0};
+}
+// Ground height at any (x, z). Near the circuit: inverse-distance weights (power 6, so the nearest
+// stretch rules, tapering to nothing at R) over the centre-line samples, each extrapolated along its
+// own grade and vertical curvature to the point's projection, so beside a stretch the ground is its
+// height and between two stretches it blends. Further out a broad average of the circuit's heights
+// takes over, plus gentle rolling ground (value noise, about 420 m and 190 m across).
+function terrainField(track,E){
+ const p=track.p,n=p.length,R=150,TG=50,R2=R*R;
+ let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
+ x0-=R;z0-=R;const nx=Math.ceil((x1+R-x0)/TG)+1,nz=Math.ceil((z1+R-z0)/TG)+1;
+ // samples per grid cell (compressed rows)
+ const cell=(x,z)=>Math.floor((z-z0)/TG)*nx+Math.floor((x-x0)/TG),cnt=new Int32Array(nx*nz+1);
+ for(const q of p)cnt[cell(q.x,q.z)+1]++;for(let c=0;c<nx*nz;c++)cnt[c+1]+=cnt[c];
+ const idx=new Int32Array(n),fill=cnt.slice();p.forEach((q,i)=>{idx[fill[cell(q.x,q.z)]++]=i;});
+ // The far field (a broad average of the circuit's heights and the distance to it) varies slowly:
+ // worked out on an 80 m lattice reaching past the ground mesh, then interpolated.
+ const FG=80,fx0=x0-1600,fz0=z0-1600,fw=Math.ceil((x1+1750-fx0)/FG)+1,fh=Math.ceil((z1+1750-fz0)/FG)+1,FAR=new Float32Array(fw*fh*2);
+ for(let b=0;b<fh;b++)for(let a=0;a<fw;a++){
+  const x=fx0+a*FG,z=fz0+b*FG;let sw=0,sv=0,dm=1e12;
+  for(let i=0;i<n;i+=4){const q=p[i],d2=(x-q.x)**2+(z-q.z)**2;if(d2<dm)dm=d2;const w=1/(d2+3600);sw+=w;sv+=w*E.h[i];}
+  FAR[(b*fw+a)*2]=sv/sw;FAR[(b*fw+a)*2+1]=Math.sqrt(dm);
+ }
+ const far=(x,z,k)=>{const u=Math.min(fw-1.001,Math.max(0,(x-fx0)/FG)),v=Math.min(fh-1.001,Math.max(0,(z-fz0)/FG)),a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,o=(b*fw+a)*2+k;
+  return (FAR[o]*(1-fu)+FAR[o+2]*fu)*(1-fv)+(FAR[o+fw*2]*(1-fu)+FAR[o+fw*2+2]*fu)*fv;};
+ const hash=(a,b)=>{let k=Math.imul(a,0x27d4eb2d)^Math.imul(b,0x165667b1);k^=k>>>15;k=Math.imul(k,0x2c1b3c6d);k^=k>>>12;return (k>>>0)/4294967296-.5;};
+ const value=(x,z)=>{const i=Math.floor(x),j=Math.floor(z),u=smooth3(x-i),v=smooth3(z-j);
+  return (hash(i,j)*(1-u)+hash(i+1,j)*u)*(1-v)+(hash(i,j+1)*(1-u)+hash(i+1,j+1)*u)*v;};
+ return (x,z)=>{
+  let sw=0,sv=0,dmin2=R2;
+  const ci=Math.floor((x-x0)/TG),cj=Math.floor((z-z0)/TG),r=Math.ceil(R/TG);
+  for(let b=Math.max(0,cj-r);b<=Math.min(nz-1,cj+r);b++)for(let a=Math.max(0,ci-r);a<=Math.min(nx-1,ci+r);a++){
+   const c=b*nx+a;
+   for(let k=cnt[c];k<cnt[c+1];k++){
+    const j=idx[k],q=p[j],dx=x-q.x,dz=z-q.z,d2=dx*dx+dz*dz;if(d2>=R2)continue;
+    if(d2<dmin2)dmin2=d2;
+    const t=1-d2/R2,e=d2+16,w=t*t/(e*e*e),al=dx*q.tx+dz*q.tz;
+    sw+=w;sv+=w*(E.h[j]+E.grade[j]*al+.5*E.dd[j]*al*al);
+   }
+  }
+  const dm=sw>0?Math.sqrt(dmin2):Math.max(R,far(x,z,1)),b=smooth3((dm-45)/(R-45));
+  const base=sw>0&&b<1?sv/sw*(1-b)+(b>0?far(x,z,0)*b:0):far(x,z,0);
+  return base+E.relief*(value(x/420,z/420)+.5*value(x/190+17.3,z/190-5.1))*smooth3((dm-70)/350);
+ };
+}
+
 export function layout(track){
  if(track.layout)return track.layout;
  const p=track.p,n=p.length,d=track.delta;
@@ -107,5 +200,8 @@ export function layout(track){
  for(let i=0;i<n;i++)raw[i]=menger(wrap(i-2),i,wrap(i+2));
  for(let i=0;i<n;i++)lineK[i]=(raw[wrap(i-1)]+2*raw[i]+raw[wrap(i+1)])/4;
 
- return track.layout={curv,heavy,outside,wall,bound,pit,hasPit,hasStand,start,clearance,line,lineK};
+ const E=elevation(track);let field=null;
+ const terrain=(x,z)=>(field||(field=terrainField(track,E)))(x,z);
+ return track.layout={curv,heavy,outside,wall,bound,pit,hasPit,hasStand,start,clearance,line,lineK,
+  h:E.h,grade:E.grade,kv:E.kv,height:E.height,slope:E.slope,bend:E.bend,relief:E.relief,terrain};
 }

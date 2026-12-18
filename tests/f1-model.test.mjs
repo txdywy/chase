@@ -96,7 +96,7 @@ test('2026 liveries cover the entire roster with unique numbers and valid paint 
 test('every circuit builds valid scenery, with barriers and props clear of the cars and every stretch of road',async()=>{
  const {layout}=await import('../public/f1/src/layout.js');
  for(const [n,t] of tracks.entries()){
-  const c=buildCircuit(t,TRACKS[n]),L=layout(t);
+  const c=buildCircuit(t,TRACKS[n]),L={...layout(t)};L.h0=Math.min(...L.h);L.h1=Math.max(...L.h);
   assert.ok(c.chunks.length>20&&c.chunks.length<60);
   let tris=0,near=0;const all=new Set();
   for(const ch of c.chunks){
@@ -110,7 +110,8 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   assert.ok(tris<420000,TRACKS[n].id+' '+tris+' triangles');
   assert.ok(near>2000,TRACKS[n].id+' has near-only props');
   for(const k of [S.ASPHALT,S.LINE,S.KERB,S.GRASS,S.CONCRETE,S.FENCE,S.LAMP,S.SIGN,S.CROWD])assert.ok(all.has(k),TRACKS[n].id+' has '+k);
-  // Solid scenery at car height never stands on any stretch of road; free-standing props
+  // Solid scenery at car height (above that stretch's own road surface: the circuits have their
+  // elevation) never stands on any stretch of road; free-standing props
   // (boards, posts, cabins, stands, trees: the near-only range plus foliage and crowds) also keep
   // out of the space a car's body can occupy (layout.bound + most of half a car; the rest is
   // sampling slack between centre-line points).
@@ -121,10 +122,11 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   for(const ch of c.chunks){
    const v=ch.v,near=new Set(ch.i.subarray(ch.detail));
    for(let k=0;k<v.length;k+=STRIDE){
-    const m=v[k+9],y=v[k+1];if(!solid.has(m)||y<.15||y>4.5)continue;
-    const x=v[k],z=v[k+2],prop=near.has(k/STRIDE)||m===S.LEAF||m===S.FOREST||m===S.CROWD||m===S.GLASS;checked++;props+=prop;
+    const m=v[k+9],y=v[k+1];if(!solid.has(m)||y<L.h0-1||y>L.h1+4.5)continue;
+    const x=v[k],z=v[k+2],prop=near.has(k/STRIDE)||m===S.LEAF||m===S.FOREST||m===S.CROWD||m===S.GLASS;let seen=false;
     for(let gx=-1;gx<=1;gx++)for(let gz=-1;gz<=1;gz++)for(const j of grid.get((Math.floor(x/cell)+gx)+','+(Math.floor(z/cell)+gz))||[]){
      const q=t.p[j],dx=x-q.x,dz=z-q.z,along=dx*q.tx+dz*q.tz;if(Math.abs(along)>2.2)continue;
+     const yr=y-L.height(j*t.delta+along);if(yr<.15||yr>4.5)continue;if(!seen){seen=true;checked++;props+=prop;}
      const lat=dx*-q.tz+dz*q.tx,road=(lat>0?q.r:q.l)+.4,lim=prop?(lat>0?L.bound[1][j]:L.bound[0][j])+.7:road;
      assert.ok(Math.abs(lat)>lim,TRACKS[n].id+' kind '+m+(prop?' prop inside the cars\' space':' on the road')+' at '+x.toFixed(1)+','+z.toFixed(1));
     }
@@ -196,11 +198,62 @@ test('forest edges: a tiling painted treeline and strips that hug its canopy',as
   for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.FOREST){
    verts++;const e=ch.v.subarray(k+13,k+17);
    assert.ok(e[2]===0||e[2]===1,'row');assert.ok(Math.abs(e[3])===1,'direction');
-   // the top edge stays inside the painting (v up to 1) and the foot sits just below ground
-   assert.ok(e[1]<=1.02&&ch.v[k+1]>=-.61,id+' strip vertex v '+e[1]);
+   // the top edge stays inside the painting (v up to 1) (its foot in the ground: see the elevation test)
+   assert.ok(e[1]<=1.02,id+' strip vertex v '+e[1]);
   }
   // Monza, Silverstone and Spa have forest edges, Shanghai none
   assert.equal(verts>0,id!=='Shanghai',id+' forest vertices '+verts);
+ }
+});
+// Height of the visible ground at (x, z): the highest near-level triangle of the road, verges,
+// run-off and grass (chunks and the ground field) above the point.
+function surfaceOf(c,{onlyGround=false}={}){
+ const G=12,grid=new Map(),key=(a,b)=>a*100003+b,tris=[];
+ const add=(v,i,ok)=>{for(let t=0;t<i.length;t+=3){
+  const A=i[t]*STRIDE,B=i[t+1]*STRIDE,C=i[t+2]*STRIDE;if(!ok(v[A+9]))continue;
+  const ux=v[B]-v[A],uz=v[B+2]-v[A+2],wx=v[C]-v[A],wz=v[C+2]-v[A+2],den=ux*wz-uz*wx;if(Math.abs(den)<1e-6)continue;
+  const T=[v[A],v[A+1],v[A+2],v[B],v[B+1],v[B+2],v[C],v[C+1],v[C+2],den],k=tris.push(T)-1;
+  const x0=Math.floor(Math.min(v[A],v[B],v[C])/G),x1=Math.floor(Math.max(v[A],v[B],v[C])/G),z0=Math.floor(Math.min(v[A+2],v[B+2],v[C+2])/G),z1=Math.floor(Math.max(v[A+2],v[B+2],v[C+2])/G);
+  if((x1-x0+1)*(z1-z0+1)>4000)continue;
+  for(let a=x0;a<=x1;a++)for(let b=z0;b<=z1;b++){const q=key(a,b);if(!grid.has(q))grid.set(q,[]);grid.get(q).push(k);}
+ }};
+ const flat=new Set([S.ASPHALT,S.KERB,S.GRASS,S.GRAVEL,S.RUNOFF]);
+ if(!onlyGround)for(const ch of c.chunks)add(ch.v,ch.i,m=>flat.has(m));
+ add(c.ground.v,c.ground.i,()=>true);
+ return (x,z)=>{let best=-Infinity;
+  for(const k of grid.get(key(Math.floor(x/G),Math.floor(z/G)))||[]){const T=tris[k];
+   const px=x-T[0],pz=z-T[2],ux=T[3]-T[0],uz=T[5]-T[2],wx=T[6]-T[0],wz=T[8]-T[2];
+   const b=(px*wz-pz*wx)/T[9],cc=(ux*pz-uz*px)/T[9];
+   if(b<-1e-6||cc<-1e-6||b+cc>1+1e-6)continue;best=Math.max(best,T[1]+b*(T[4]-T[1])+cc*(T[7]-T[1]));}
+  return best;};
+}
+test('elevation: the road follows the profile, the ground stays under it, trees and forest edges stand on the ground, chunks meet',async()=>{
+ const {layout}=await import('../public/f1/src/layout.js');
+ for(const [n,t] of tracks.entries()){
+  const c=buildCircuit(t,TRACKS[n]),L=layout(t),id=TRACKS[n].id,d=t.delta;
+  // asphalt and kerbs sit on the profile at their row (ext.x = s of the row)
+  let road=0;
+  for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE){const m=ch.v[k+9];if(m!==S.ASPHALT&&m!==S.KERB)continue;
+   const dy=ch.v[k+1]-L.height(ch.v[k+13]);road++;assert.ok(dy>.005&&dy<.14,id+' road surface '+dy.toFixed(3)+' off the profile at s '+ch.v[k+13].toFixed(0));}
+  assert.ok(road>3000,id+" road vertices "+road);
+  // the ground field never shows through the road, its verges or kerbs
+  const ground=surfaceOf(c,{onlyGround:true});
+  for(let i=0;i<t.p.length;i+=2){const q=t.p[i],h=L.h[i];
+   for(let o=-q.l-1;o<=q.r+1;o+=.5){const y=ground(q.x-q.tz*o,q.z+q.tx*o);assert.ok(y<h-.05,id+' ground '+(y-h).toFixed(2)+' m through the road at s '+(i*d).toFixed(0)+' offset '+o);}}
+  // every tree stands on the ground it grows from (sunk a little, never floating)
+  const surf=surfaceOf(c),inst=c.trees.inst;let worst=0;
+  for(let j=0;j<inst.length;j+=8){const y=surf(inst[j],inst[j+1]),dy=inst[j+3]-y;if(!Number.isFinite(y))continue;
+   worst=Math.max(worst,Math.abs(dy+.3));assert.ok(dy<.05&&dy>-.9,id+' tree base '+dy.toFixed(2)+' m from the ground at '+inst[j].toFixed(0)+','+inst[j+1].toFixed(0));}
+  // forest edges: the foot buried, the canopy above the ground
+  for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.FOREST){
+   const y=surf(ch.v[k],ch.v[k+2]);if(!Number.isFinite(y))continue;const dy=ch.v[k+1]-y;
+   assert.ok(dy>-2.6&&Math.abs(dy)>.3,id+' forest edge vertex '+dy.toFixed(2)+' m from the ground at '+ch.v[k].toFixed(0)+','+ch.v[k+2].toFixed(0));}
+  // neighbouring chunks share their seam rows exactly (same place, kind and height band: same height)
+  const seen=new Map();
+  c.chunks.forEach((ch,ci)=>{for(let k=0;k<ch.v.length;k+=STRIDE){const m=ch.v[k+9];if(![S.ASPHALT,S.KERB,S.LINE,S.GRASS,S.RUNOFF,S.GRAVEL,S.CONCRETE].includes(m)||ch.v[k+4]<.9)continue;
+   const key=ch.v[k].toFixed(2)+','+ch.v[k+2].toFixed(2)+','+m+','+Math.round(ch.v[k+1]*2),o=seen.get(key);
+   // (verges and grass are lifted a few millimetres per chunk against z-fighting)
+   if(o&&o[0]!==ci)assert.ok(Math.abs(o[1]-ch.v[k+1])<([S.GRASS,S.RUNOFF,S.GRAVEL].includes(m)?.025:2e-3),id+' seam step '+(o[1]-ch.v[k+1]).toFixed(3)+' at '+key);else if(!o)seen.set(key,[ci,ch.v[k+1]]);}});
  }
 });
 test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
@@ -280,9 +333,10 @@ test('chase camera: on a portrait phone the car stays centred and whole through 
     chaseCamera(c,track,g,q,hx,hz,1/60,asp,g.along);
     const F=norm(c.at.map((v,i)=>v-c.eye[i])),R=norm([-F[2],0,F[0]]),U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
     const proj=p=>{const v=p.map((x,i)=>x-c.eye[i]),d=dot(v,F);return [dot(v,R)/(d*c.tanV*asp),dot(v,U)/(d*c.tanV)+c.lens];};
-    const [cx,cy]=proj([q.x,.45,q.z]);worst=Math.max(worst,Math.abs(cx));lo=Math.min(lo,cy);hi=Math.max(hi,cy);
-    for(const [lx,ly,lz] of pts)edge=Math.max(edge,Math.abs(proj([q.x-hz*lx-hx*lz,ly,q.z+hx*lx-hz*lz])[0]));
-    const hy=proj([c.eye[0]+F[0]*1e5,c.eye[1],c.eye[2]+F[2]*1e5])[1];sky=[Math.min(sky[0],hy),Math.max(sky[1],hy)];
+    const [cx,cy]=proj([q.x,q.y+.45,q.z]);worst=Math.max(worst,Math.abs(cx));lo=Math.min(lo,cy);hi=Math.max(hi,cy);
+    for(const [lx,ly,lz] of pts)edge=Math.max(edge,Math.abs(proj([q.x-hz*lx-hx*lz,q.y+ly,q.z+hx*lx-hz*lz])[0]));
+    // (the horizon of the road plane: the camera tilts with the slope, as the car does)
+    const hy=proj([c.eye[0]+F[0]*1e5,c.eye[1]+Math.tan(c.slope)*1e5*Math.hypot(F[0],F[2]),c.eye[2]+F[2]*1e5])[1];sky=[Math.min(sky[0],hy),Math.max(sky[1],hy)];
     frames++;if(Math.abs(g.wheel)>.05){turned++;if(Math.sign(g.helm)===Math.sign(g.wheel)&&Math.abs(g.helm)>.1)helm++;}
    }
    const tag=`${t.id} asp ${asp.toFixed(2)}`;

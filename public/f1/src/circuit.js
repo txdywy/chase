@@ -129,6 +129,114 @@ export function buildCircuit(track,meta){
  const edgeAt=(s,side)=>{const f=frame(s),a=p[f.i],b=p[(f.i+1)%n];return side?a.r+(b.r-a.r)*f.u:a.l+(b.l-a.l)*f.u;};
  const stand=i=>{const w=wrap(i);return hasStand&&(w<=26||w>=n-28);};
  const sOf=m=>wrap(Math.round(m/d));
+
+ // ---- elevation ----
+ // layout.js gives the road's height profile along s (Hs, slope Gs) and the terrain anywhere.
+ const Hs=L.height,Gs=L.slope;
+ // Ground: one height field under everything (one mesh, one draw call): 20 m cells over the
+ // circuit and 300 m round it, then cells widening out to 1.5 km. Its height is layout.terrain()
+ // less 0.4 m, so where its coarse triangles cut across the road's finer profile they stay under
+ // the road corridor; the apron below drapes the corridor onto it. groundAt(x, z) is the height of
+ // the rendered surface itself (the same two triangles per cell).
+ let bx0=1e9,bz0=1e9,bx1=-1e9,bz1=-1e9;for(const q of p){bx0=Math.min(bx0,q.x);bx1=Math.max(bx1,q.x);bz0=Math.min(bz0,q.z);bz1=Math.max(bz1,q.z);}
+ const axis=(lo,hi)=>{
+  const F=20,m0=lo-300,m1=hi+300,k=Math.ceil((m1-m0)/F),a=[];for(let j=0;j<=k;j++)a.push(m0+(m1-m0)*j/k);
+  for(let x=m0,dx=F;x>lo-1500;){dx*=1.45;x=Math.max(lo-1500,x-dx);a.unshift(x);}
+  for(let x=m1,dx=F;x<hi+1500;){dx*=1.45;x=Math.min(hi+1500,x+dx);a.push(x);}
+  return a;};
+ const GX=axis(bx0,bx1),GZ=axis(bz0,bz1),gw=GX.length,gh=GZ.length,GY=new Float32Array(gw*gh);
+ for(let b=0;b<gh;b++)for(let a=0;a<gw;a++)GY[b*gw+a]=L.terrain(GX[a],GZ[b])-.4;
+ const cell=(A,x)=>{let lo=0,hi=A.length-2;if(x<=A[0])return 0;if(x>=A[hi+1])return hi;while(lo<hi){const m=(lo+hi+1)>>1;if(A[m]<=x)lo=m;else hi=m-1;}return lo;};
+ const groundAt=(x,z)=>{
+  const a=cell(GX,x),b=cell(GZ,z),u=Math.min(1,Math.max(0,(x-GX[a])/(GX[a+1]-GX[a]))),v=Math.min(1,Math.max(0,(z-GZ[b])/(GZ[b+1]-GZ[b])));
+  const A=GY[b*gw+a],B=GY[(b+1)*gw+a],Cc=GY[(b+1)*gw+a+1],D=GY[b*gw+a+1];
+  return v>=u?A+u*(Cc-B)+v*(B-A):A+u*(D-A)+v*(Cc-D);};
+ // Apron: per sample and side, five points from where the trackside surfaces end (behind the
+ // wall, the verge, the pit buildings) outwards: level with the road for 22 m beyond the wall
+ // (stands, towers and boards stand on it), then easing onto the ground field. It stops short of
+ // wherever another stretch of road (or the same one round a tight bend) is nearer, so it never
+ // lies over a road and two stretches' aprons meet on the ground field between them.
+ // AO: offsets of the points, AP: positions (without the chunk's z-fight lift), AN: normals.
+ const APW=[0,0,smooth(1/3),smooth(2/3),1];
+ const AO=[new Float32Array(n*5),new Float32Array(n*5)],AP=[new Float32Array(n*15),new Float32Array(n*15)],AN=[new Float32Array(n*15),new Float32Array(n*15)];
+ for(let s=0;s<2;s++){
+  const sg=s?1:-1,A=AP[s],ix=(j,k)=>((wrap(j))*5+k)*3;
+  for(let i=0;i<n;i++){
+   const q=p[i],e=s?q.r:q.l,pitS=s===0&&!!L.pit[i],w=wall[s][i];
+   const a0=pitS?e+28:w?WO[s][i]+.35:e+8,ds0=pitS||!w?0:WD[s][i];
+   // (clearance is a distance, so once a point out along the normal fails it stays failed:
+   // bisect for the last good one)
+   const bad=o=>{const v=pt(q,sg*o,0);return clearance(v[0],v[2])<o-e-3;};
+   let lo=a0,hi=a0+62;if(!bad(hi))lo=hi;else for(let r=0;r<5;r++){const m=(lo+hi)/2;if(bad(m))hi=m;else lo=m;}
+   const om=Math.max(lo,a0+2);
+   const f=Math.max(a0,Math.min((pitS?e+40:(w?WO[s][i]:e+8)+22),om-15)),off=[a0,f,f+(om-f)/3,f+2*(om-f)/3,om];
+   for(let k=0;k<5;k++){const v=pt(q,sg*off[k],0,k?0:ds0);AO[s][i*5+k]=off[k];A[ix(i,k)]=v[0];A[ix(i,k)+2]=v[2];}
+  }
+ }
+ // The ground field's coarse triangles cut chords across the road's profile, which on a concave
+ // stretch (a dip, the foot of a climb) can rise above the road: wherever a cell comes within
+ // 0.25 m of the road, its verges or the level part of the apron, its corners are lowered.
+ for(let pass=0;pass<2;pass++)for(let i=0;i<n;i++){
+  const q=p[i],h=Hs(i*d)-.25;
+  for(let o=-AO[0][i*5+1]-1;o<=AO[1][i*5+1]+1;o+=2){
+   const x=q.x-q.tz*o,z=q.z+q.tx*o,e=groundAt(x,z)-h;if(e<=0)continue;
+   const a=cell(GX,x),b=cell(GZ,z);for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]])GY[(b+v)*gw+a+u]-=e;
+  }
+ }
+ for(let s=0;s<2;s++){
+  const sg=s?1:-1,A=AP[s],ix=(j,k)=>((wrap(j))*5+k)*3;
+  for(let i=0;i<n;i++)for(let k=0;k<5;k++){
+   const o=ix(i,k),ds=k?0:(s===0&&L.pit[i]||!wall[s][i]?0:WD[s][i]),wt=APW[k];
+   A[o+1]=(1-wt)*(Hs(i*d+ds)-.008)+wt*groundAt(A[o],A[o+2]);
+  }
+  for(let i=0;i<n;i++)for(let k=0;k<5;k++){
+   const ia=ix(i+1,k),ib=ix(i-1,k),ka=ix(i,Math.min(4,k+1)),kb=ix(i,Math.max(0,k-1));
+   const ux=A[ia]-A[ib],uy=A[ia+1]-A[ib+1],uz=A[ia+2]-A[ib+2],vx=A[ka]-A[kb],vy=A[ka+1]-A[kb+1],vz=A[ka+2]-A[kb+2];
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(ny<0){nx=-nx;ny=-ny;nz=-nz;}
+   const l=Math.hypot(nx,ny,nz),o=ix(i,k);if(l>1e-9&&ny>.3*l){AN[s][o]=nx/l;AN[s][o+1]=ny/l;AN[s][o+2]=nz/l;}else AN[s][o+1]=1;
+  }
+ }
+ // Height of the visible ground at (x, z), o metres out on side s near sample i (ds along it):
+ // the apron triangle over the point (the same two per quad as the mesh), else the road's own
+ // height inside the corridor, else the ground field.
+ const triY=(A,a,b,c,x,z)=>{const ux=A[b]-A[a],uz=A[b+2]-A[a+2],wx=A[c]-A[a],wz=A[c+2]-A[a+2],den=ux*wz-uz*wx;if(Math.abs(den)<1e-9)return null;
+  const px=x-A[a],pz=z-A[a+2],u=(px*wz-pz*wx)/den,v=(ux*pz-uz*px)/den;return u<-1e-4||v<-1e-4||u+v>1+1e-4?null:A[a+1]+u*(A[b+1]-A[a+1])+v*(A[c+1]-A[a+1]);};
+ // Apron quads by 16 m cell (side, row, step), so any point finds the apron over it, whichever
+ // stretch it belongs to.
+ const AG=16,agrid=new Map(),akey=(x,z)=>Math.floor(x/AG)*100003+Math.floor(z/AG);
+ for(let sd=0;sd<2;sd++)for(let j=0;j<n;j++)for(let k=0;k<4;k++){
+  const A=AP[sd],ix=[((j*5+k)*3),(((j+1)%n*5+k)*3),(((j+1)%n*5+k+1)*3),((j*5+k+1)*3)],xs=ix.map(o=>A[o]),zs=ix.map(o=>A[o+2]);
+  for(let a=Math.floor(Math.min(...xs)/AG);a<=Math.floor(Math.max(...xs)/AG);a++)for(let b=Math.floor(Math.min(...zs)/AG);b<=Math.floor(Math.max(...zs)/AG);b++){
+   const key=a*100003+b;let l=agrid.get(key);if(!l)agrid.set(key,l=[]);l.push(sd,...ix);}
+ }
+ const surface=(i,s,o,x,z,ds=0)=>{
+  let y=groundAt(x,z),hit=false;const l=agrid.get(akey(x,z));
+  if(l)for(let m=0;m<l.length;m+=5){const A=AP[l[m]],a=l[m+1],b=l[m+2],c=l[m+3],e=l[m+4],t=triY(A,a,b,c,x,z)??triY(A,a,c,e,x,z);if(t!==null){hit=true;y=Math.max(y,t);}}
+  return !hit&&o<=AO[s][wrap(i)*5]?Hs(wrap(i)*d+ds):y;};
+ // Everything else is built flat, as before, and then raised: a vertex takes the road's height at
+ // its place along its home sample (projected on that sample's tangent), so the road and its
+ // verges are level across and follow the profile along, posts stay vertical, signs and stands
+ // tilt with the slope, and two chunks meet exactly. spans: [geo, first, end, home sample]
+ // (home -1: placed at its final height already); the first span to claim a vertex wins, and
+ // anything unclaimed takes the nearest sample of its chunk.
+ let spans=[];
+ const span=(geo,v0,home)=>{if(geo.n>v0)spans.push([geo,v0,geo.n,home]);};
+ function raise(geos,a,b){
+  for(const geo of geos){
+   const v=geo.v,done=new Uint8Array(geo.n);
+   const one=(k,home)=>{
+    const o=k*17,w=wrap(home),q=p[w],s0=w*d+(v[o]-q.x)*q.tx+(v[o+2]-q.z)*q.tz,gr=Gs(s0),ny=v[o+4];
+    v[o+1]+=Hs(s0);let nx=v[o+3]-gr*q.tx*ny,nz=v[o+5]-gr*q.tz*ny;const l=Math.hypot(nx,ny,nz)||1;v[o+3]=nx/l;v[o+4]=ny/l;v[o+5]=nz/l;};
+   for(const sp of spans)if(sp[0]===geo)for(let k=sp[1],home=sp[3];k<sp[2];k++)if(!done[k]){done[k]=1;if(home>=0)one(k,home);}
+   const m=b-a+13,QX=new Float64Array(m),QZ=new Float64Array(m);for(let j=0;j<m;j++){const q=at(a-6+j);QX[j]=q.x;QZ[j]=q.z;}
+   for(let k=0;k<geo.n;k++)if(!done[k]){
+    let best=0,bd=1e18;const x=v[k*17],z=v[k*17+2];
+    for(let j=0;j<m;j++){const dx=x-QX[j],dz=z-QZ[j],dd=dx*dx+dz*dz;if(dd<bd){bd=dd;best=j;}}
+    one(k,a-6+best);
+   }
+  }
+  spans=[];
+ }
  // Cumulative length of a forest strip (offset off behind the wall or verge on side s), so its
  // crowns keep their width where it swings wide round the outside of a bend.
  const stripMemo=new Map();
@@ -392,7 +500,8 @@ export function buildCircuit(track,meta){
  // Trees: rows of instances behind the barriers. A trunk stays behind the wall line and out of
  // the cars' space; a crown low enough to reach a car stays behind the wall line too, a high
  // canopy may lean over the fence but never over any stretch of road. Instance record:
- // [x, z, turn, shape seed, crown scale, height, tint 0..1, species].
+ // [x, z, turn, ground height, crown scale, height, tint 0..1, species] (the shader derives each
+ // tree's shape seed from where it stands); each tree is sunk 0.3 m into the ground it stands on.
  const tpl=treeTemplates(),trees=[];
  {const T=site.trees;
   // trunks keep apart in proportion to their crowns, so no two trees grow out of one spot
@@ -405,7 +514,7 @@ export function buildCircuit(track,meta){
     if(start(w)&&(s===1?hasStand:hasPit))continue;
     if(R.seg&&hash(Math.floor(w/seg)*5+row,s+61)>R.seg)continue;
     if(hash(w*7+row,s+1)>R.keep)continue;
-    const W=wall[s][w]||E(w,s)+6,off=W+o0+hash(w*5+row,s+3)*(o1-o0),v=pt(q,sg*off,0,(hash(w,s+7+row)-.5)*d*step);
+    const W=wall[s][w]||E(w,s)+6,off=W+o0+hash(w*5+row,s+3)*(o1-o0),dsT=(hash(w,s+7+row)-.5)*d*step,v=pt(q,sg*off,0,dsT);
     let pick=hash(w*3+row,s+11)*tot,k=0;while(k<names.length-1&&(pick-=mix[names[k]])>0)k++;
     const name=names[k],t=tpl[name],[h0,h1]=T.h[name],h=(h0+(h1-h0)*hash(w+row*13,s+17))*(R.hs&&name!=='bush'?R.hs:1),sx=h*(.82+.36*hash(w,row+s*5+21)),rad=t.rx*sx;
     // a trunk stays behind the wall line; a crown low enough to reach a car stays behind it too
@@ -416,7 +525,7 @@ export function buildCircuit(track,meta){
     if(!outOfCars(v[0],v[2],Math.max(.8,reachBelow(t,4.6,sx,h)-.3)))continue;
     if(!free(v[0],v[2])||!spaced(v[0],v[2],rad))continue;
     {const k=gk(v[0],v[2]);if(!grid.has(k))grid.set(k,[]);grid.get(k).push([v[0],v[2],rad]);}
-    trees.push([w,v[0],v[2],hash(w,row+31)*6.283,hash(w*11+row,s+41),sx,h,hash(w*13+row,s+43),SPECIES.indexOf(name),rad]);
+    trees.push([w,v[0],v[2],hash(w,row+31)*6.283,surface(w,s,off,v[0],v[2],dsT)-.3,sx,h,hash(w*13+row,s+43),SPECIES.indexOf(name),rad]);
    }
   });
   trees.sort((x,y)=>x[0]-y[0]);
@@ -434,8 +543,8 @@ export function buildCircuit(track,meta){
   // prof(i) gives its [offset, height, h] points across at row i.
   function ribbon(on,prof,c,m,{nf=null,smooth:sm=false,ex=null,geo=g}={}){
    let prev=null;const v0=geo.n,i0=geo.i.length;
-   const row=i=>{const q=at(i),Pp=prof(i),col=typeof c==='function'?c(i):c,nr=nf?nf(q):UP;
-    return Pp.map(([o,y,h,ds=0],k)=>geo.add(pt(q,o,y,ds),nr,col,m,[i*d,o,h??y,ex?ex(i,k):0]));};
+   const row=i=>{const q=at(i),Pp=prof(i),col=typeof c==='function'?c(i):c,nr=nf?nf(q):UP,v1=geo.n;
+    const r=Pp.map(([o,y,h,ds=0],k)=>geo.add(pt(q,o,y,ds),nr,col,m,[i*d,o,h??y,ex?ex(i,k):0]));span(geo,v1,i);return r;};
    for(let i=a;i<b;i++){
     if(!on(i)){prev=null;continue;}
     const A=prev||row(i),B=row(i+1);
@@ -448,6 +557,9 @@ export function buildCircuit(track,meta){
   // Vertical face along the track on side s between offsets o(i), heights y0..y1, split where
   // printed panels from the plan cover it; bare parts use the fallback material (or are skipped).
   function faceRun(geo,s,i,o,y0,y1,list,fall,ds=()=>0){
+   const v1=geo.n;faceRun0(geo,s,i,o,y0,y1,list,fall,ds);span(geo,v1,i);
+  }
+  function faceRun0(geo,s,i,o,y0,y1,list,fall,ds){
    const sg=s?1:-1,q0=at(i),q1=at(i+1),sA=i*d,o0=o(i),o1=o(i+1),d0=ds(i),d1=ds(i+1);
    const A0=pt(q0,sg*o0,y0,d0),A1=pt(q0,sg*o0,y1,d0),B0=pt(q1,sg*o1,y0,d1),B1=pt(q1,sg*o1,y1,d1);
    let nx=-(q0.tz+q1.tz)*sg,nz=(q0.tx+q1.tx)*sg;const nl=Math.hypot(nx,nz)||1;const nr=[-nx/nl,0,-nz/nl];
@@ -514,7 +626,11 @@ export function buildCircuit(track,meta){
    const arm=i=>Wn(i)&&!cOut(i)&&site.armco.some(([m0,m1])=>wrap(i)*d>=m0&&wrap(i)*d<m1)&&!plan.face[s][wrap(i)];
    for(const y of [.55,.9])ribbon(arm,i=>[[Wl(i,-.12),y-.16,0,wd(i)],[Wl(i,-.2),y,.5,wd(i)],[Wl(i,-.12),y+.16,1,wd(i)]],C.armco,RAIL,{nf:side(-sg),smooth:true});
    for(let i=a;i<b;i++)if(arm(i)){const v=pt(at(i),Wl(i,-.08),0,wd(i));post(gd,v[0],0,1.1,v[2],.12,C.steel);}
-   ribbon(i=>Wn(i)&&!(s===1&&stand(i)),i=>[[Wl(i,.35),-.008+lift,-.008+lift,wd(i)],[Wl(i,30),-.008+lift,-.008+lift,wd(i)]],grassC,GRASS,{ex:()=>1});
+   // Apron: grass from behind the wall (verge, pit buildings) out onto the ground field.
+   {const A=AP[s],N=AN[s],rows=[];
+    for(let i=a;i<=b;i++){const w=wrap(i),r=[];for(let k=0;k<5;k++){const o=(w*5+k)*3;r.push(g.add([A[o],A[o+1]+(1-APW[k])*lift,A[o+2]],[N[o],N[o+1],N[o+2]],grassC,GRASS,[0,0,0,1]));}rows.push(r);}
+    for(let j=0;j<b-a;j++)for(let k=0;k<4;k++)g.quad(rows[j][k],rows[j+1][k],rows[j+1][k+1],rows[j][k+1]);
+    spans.push([g,rows[0][0],g.n,-1]);}
   }
   // Yellow "sausage" kerbs behind the apex kerbs of the chicanes where the circuit has them.
   for(const [m0,m1] of site.sausage){
@@ -525,20 +641,21 @@ export function buildCircuit(track,meta){
   // Grandstands (rows of seats, spectators, roof, LED boards along the front).
   for(const st of stands)grandstand(g,gd,st,ribbon);
   // Point features in this chunk.
-  for(let i=a;i<b;i++)for(const fn of feat.get(i)||[])fn(g,gd);
+  for(let i=a;i<b;i++)for(const fn of feat.get(i)||[]){const n0=g.n,m0=gd.n;fn(g,gd);span(g,n0,i);span(gd,m0,i);}
   // Forest edges behind the trees (dense circuits) and the trees themselves.
-  for(const [off,h0,h1,kind] of site.cards)forest(g,off,h0,h1,kind==='spire');
-  if(id==='Shanghai')skyline(g);
+  {const n0=g.n;for(const [off,h0,h1,kind] of site.cards)forest(g,off,h0,h1,kind==='spire');
+   if(id==='Shanghai')skyline(g);span(g,n0,-1);}
   if(a===0)startArea(g,gd);
+  raise([g,gd],a,b);
   // Merge: main triangles first, then the near-only detail range.
   const A=g.arrays(),B=gd.arrays(),v=new Float32Array(A.v.length+B.v.length),ix=new Uint32Array(A.i.length+B.i.length);
   v.set(A.v);v.set(B.v,A.v.length);ix.set(A.i);for(let k=0;k<B.i.length;k++)ix[A.i.length+k]=B.i[k]+g.n;
-  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,y1=0;
-  for(let k=0;k<v.length;k+=17){x0=Math.min(x0,v[k]);x1=Math.max(x1,v[k]);z0=Math.min(z0,v[k+2]);z1=Math.max(z1,v[k+2]);y1=Math.max(y1,v[k+1]);}
+  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9,y0=1e9,y1=-1e9;
+  for(let k=0;k<v.length;k+=17){x0=Math.min(x0,v[k]);x1=Math.max(x1,v[k]);z0=Math.min(z0,v[k+2]);z1=Math.max(z1,v[k+2]);y0=Math.min(y0,v[k+1]);y1=Math.max(y1,v[k+1]);}
   // the chunk's trees (drawn instanced) widen its bounds, so culling the chunk culls them too
   const mine=trees.filter(t=>t[0]>=a&&t[0]<b);
-  for(const t of mine){x0=Math.min(x0,t[1]-t[9]);x1=Math.max(x1,t[1]+t[9]);z0=Math.min(z0,t[2]-t[9]);z1=Math.max(z1,t[2]+t[9]);y1=Math.max(y1,t[6]);}
-  chunks.push({v,i:ix,detail:A.i.length,x:(x0+x1)/2,y:y1/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,z1-z0,y1)/2,trees:[inst.length/8,mine.length]});
+  for(const t of mine){x0=Math.min(x0,t[1]-t[9]);x1=Math.max(x1,t[1]+t[9]);z0=Math.min(z0,t[2]-t[9]);z1=Math.max(z1,t[2]+t[9]);y0=Math.min(y0,t[4]);y1=Math.max(y1,t[4]+t[6]);}
+  chunks.push({v,i:ix,detail:A.i.length,x:(x0+x1)/2,y:(y0+y1)/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,z1-z0,y1-y0)/2,trees:[inst.length/8,mine.length]});
   for(const t of mine)inst.push(t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8]);
 
   // A forest edge: a strip of woodland behind the trees, an impostor painted with the treeline
@@ -572,8 +689,9 @@ export function buildCircuit(track,meta){
      const f=frame(ss),W=Q.W[k],tx=dir*(sa/sc0+u0),scv=sc0*swell(sa),sink=(1-smooth(Q.gap[k]/TL))*mean*.75;
      const ht=canopy(tx)-sink;
      if(ht<.4){prev=null;continue;}
-     const N=[sg*f.tz,0,-sg*f.tx],y1=ht*scv+.15,ex=y=>[tx/FL,(y/scv+sink)/FH,row,-sg*dir];
-     const A=[geo.add(P(f,sg*W,-.6),N,tint,WOOD,ex(-.6)),geo.add(P(f,sg*W,y1),N,tint,WOOD,ex(y1))];
+     // (it stands on the ground under it, its foot well down into it on a slope)
+     const N=[sg*f.tz,0,-sg*f.tx],y1=ht*scv+.15,ex=y=>[tx/FL,(y/scv+sink)/FH,row,-sg*dir],F0=P(f,sg*W,0),yb=surface(i,s,W,F0[0],F0[2],ss-i*d);
+     const A=[geo.add(P(f,sg*W,yb-1.6),N,tint,WOOD,ex(-1.6)),geo.add(P(f,sg*W,yb+y1),N,tint,WOOD,ex(y1))];
      if(prev)geo.quad(prev[0],A[0],A[1],prev[1]);
      prev=A;
     }
@@ -596,9 +714,10 @@ export function buildCircuit(track,meta){
      if(clearance(v[0],v[2])<60||!free(v[0],v[2]))continue;
      const h=24+hash(i,s+1)*hash(i,s+5)*80,sx=14+hash(i,s+2)*22,sz=14+hash(i,s+4)*22,rot=hash(i,s+9)*1.57;
      // glazed tower (window grid from the face coordinates), a setback crown on the tall ones
-     tower(geo,v,sx,sz,0,h,rot,hash(i,s+6)<.5?C.glass:lin('#59626c'));
-     if(h>60)tower(geo,v,sx*.62,sz*.62,h,h+8+hash(i,s+7)*10,rot,C.glass);
-     geo.box(v[0],h+.4,v[2],sx+.6,.8,sz+.6,C.pit,PLAIN);
+     const yb=groundAt(v[0],v[2]);
+     tower(geo,v,sx,sz,yb-3,yb+h,rot,hash(i,s+6)<.5?C.glass:lin('#59626c'));
+     if(h>60)tower(geo,v,sx*.62,sz*.62,yb+h,yb+h+8+hash(i,s+7)*10,rot,C.glass);
+     geo.box(v[0],yb+h+.4,v[2],sx+.6,.8,sz+.6,C.pit,PLAIN);
     }
    }
   }
@@ -658,7 +777,7 @@ export function buildCircuit(track,meta){
     quad(g,Q(q0,10.5,10.6+lift(0)),Q(q1,10.5,10.6+lift(1)),Q(q1,10.5,10.15+lift(1)),Q(q0,10.5,10.15+lift(0)),fwd,C.white,PAINT);
     // hospitality floors under the roof: a second glazed band and the paddock-side wall
     quad(g,Q(q0,17.5,4.6),Q(q1,17.5,4.6),Q(q1,17.5,10+lift(1)*.6),Q(q0,17.5,10+lift(0)*.6),fwd,C.glass,GLASS);
-    quad(g,Q(q0,33.5,0),Q(q1,33.5,0),Q(q1,33.5,11+lift(1)),Q(q0,33.5,11+lift(0)),fwd,C.pit,PLAIN);
+    quad(g,Q(q0,33.5,-3),Q(q1,33.5,-3),Q(q1,33.5,11+lift(1)),Q(q0,33.5,11+lift(0)),fwd,C.pit,PLAIN);
     quad(g,Q(q0,14,4.6),Q(q1,14,4.6),Q(q1,15,4.6),Q(q0,15,4.6),UP,C.white,PAINT);
     if(i%3===0){const v=Q(q0,15,0);post(gd,v[0],4.6,10.4,v[2],.25,C.white,PAINT);}
    }else{
@@ -668,7 +787,7 @@ export function buildCircuit(track,meta){
     quad(g,Q(q0,13.2,7.6),Q(q1,13.2,7.6),Q(q1,14.5,7.6),Q(q0,14.5,7.6),[0,-1,0],C.pit,PLAIN);
     quad(g,Q(q0,14,4.6),Q(q1,14,4.6),Q(q1,14.5,4.6),Q(q0,14.5,4.6),UP,C.pit,PLAIN);
     quad(gd,Q(q0,13.3,8.6),Q(q1,13.3,8.6),Q(q1,13.3,9.6),Q(q0,13.3,9.6),fwd,C.fence,FENCE);
-    quad(g,Q(q0,28,0),Q(q1,28,0),Q(q1,28,8.6),Q(q0,28,8.6),fwd,C.pit,PLAIN);
+    quad(g,Q(q0,28,-3),Q(q1,28,-3),Q(q1,28,8.6),Q(q0,28,8.6),fwd,C.pit,PLAIN);
    }
   }
   // pit entry and exit: white lines on the tarmac and signs
@@ -695,7 +814,7 @@ export function buildCircuit(track,meta){
   if(![...Array(curB-curA).keys()].some(k=>on(curA+k)))return;
   const top=.95+(rows-1)*.45,nf=q=>[q.tz*sg,0,-q.tx*sg];
   ribbon(on,i=>[[sg*(Wf(i,st.side)+.35),.005],[sg*front(i),.005]],C.concrete,CONC);
-  ribbon(on,i=>[[sg*front(i),0,0],[sg*front(i),.95,.95]],C.stand,CONC,{nf});
+  ribbon(on,i=>[[sg*front(i),-1.5,0],[sg*front(i),.95,.95]],C.stand,CONC,{nf});
   for(let k=0;k<rows;k++){
    const x=i=>front(i)+k*.8,y=.95+k*.45;
    ribbon(on,i=>[[sg*x(i),y],[sg*(x(i)+.8),y]],lin(site.seat),PLAIN);
@@ -704,9 +823,10 @@ export function buildCircuit(track,meta){
    ribbon(on,i=>[[sg*(x(i)+.3),y,0],[sg*(x(i)+.3),y+1.02,1]],lin(site.seat),CROWD,{nf,ex:()=>k+site.crowd*100});
   }
   const back=i=>front(i)+rows*.8;
-  ribbon(on,i=>[[sg*back(i),0,0],[sg*back(i),top+2.2,top+2.2]],C.stand,CONC,{nf});
+  // (back and end walls reach down into the ground, which may fall away behind the stand)
+  ribbon(on,i=>[[sg*back(i),-3,0],[sg*back(i),top+2.2,top+2.2]],C.stand,CONC,{nf});
   // end walls
-  for(const i0 of [st.i0,st.i1]){const i=wrap(i0);if(i<curA||i>=curB)continue;const q=at(i),f0=front(i),pts=[[f0,0],[f0+rows*.8,0],[f0+rows*.8,top+2.2],[f0,.95]];
+  for(const i0 of [st.i0,st.i1]){const i=wrap(i0);if(i<curA||i>=curB)continue;const q=at(i),f0=front(i),pts=[[f0,-3],[f0+rows*.8,-3],[f0+rows*.8,top+2.2],[f0,.95]];
    const nr=[q.tx,0,q.tz],ix=pts.map(([oo,y])=>g.add(pt(q,sg*oo,y),nr,C.stand,CONC,[0,oo,y,0]));g.quad(...ix);}
   if(st.roof!=='none'){
    // front edge height H(i), overhang ov over the front rows, roof falling to the back wall
@@ -725,7 +845,7 @@ export function buildCircuit(track,meta){
     beam(gd,A2,B2,.12,C.white,PAINT);beam(gd,k%2?A:A2,k%2?B2:B,.08,C.white,PAINT);
     // rafters to the back wall every other sample, columns every fourth
     if(k%2===0)beam(gd,pt(q0,sg*(fo(i)+.6),H(i)-.4),pt(q0,sg*(back(i)-.2),top+2.3),.22,C.white,PAINT);
-    if(k%4===0){const v=pt(q0,sg*(back(i)-.3),0);post(g,v[0],0,top+2.5,v[2],.32,C.white,PAINT);
+    if(k%4===0){const v=pt(q0,sg*(back(i)-.3),0);post(g,v[0],-2,top+2.5,v[2],.32,C.white,PAINT);
      if(st.roof==='columns'){const c=pt(q0,sg*(front(i)-.8),0);post(gd,c[0],0,H(i)-1.1,c[2],.34,C.white,PAINT);}
      else{const c=pt(q0,sg*(front(i)+rows*.45),0);post(gd,c[0],top*.5+1,H(i)-.4-(H(i)-top-2.6)*.4,c[2],.3,C.white,PAINT);}}
     // sponsor boards on the fascia every few samples, the circuit's name in the middle of the main stand
@@ -771,20 +891,22 @@ export function buildCircuit(track,meta){
    for(const y of [6.13,5.67])ob(x,y,-.18,.26,.26,.05,C.dark,LAMP,[0,0,0,k]);
   }
   // timing tower before the line, behind the right wall
-  {const m=-150,i=wrap(Math.floor(m/d)),w=Wf(i,1);
+  {const m=-150,i=wrap(Math.floor(m/d)),w=Wf(i,1),n0=g.n;
    if(w){const f=frame(m),c=P(f,w+2.6,0),nr=[-f.tx*.6+f.tz*.8,-f.tz*.6-f.tx*.8],a2=[nr[1],-nr[0]];
     if(clearance(c[0],c[2])>w+1.5-edgeAt(m,1)){obox(g,[c[0],5,c[2]],a2,1.2,10,1.2,C.gantry,gm);
-     obox(g,[c[0]+nr[0]*.3,12.4,c[2]+nr[1]*.3],a2,3.3,7.6,.5,C.black,PAINT);face(g,[c[0]+nr[0]*.56,12.4,c[2]+nr[1]*.56],a2,2.9,7.2,SIGN.tower,1.2);}}}
+     obox(g,[c[0]+nr[0]*.3,12.4,c[2]+nr[1]*.3],a2,3.3,7.6,.5,C.black,PAINT);face(g,[c[0]+nr[0]*.56,12.4,c[2]+nr[1]*.56],a2,2.9,7.2,SIGN.tower,1.2);}}
+   span(g,n0,i);}
  }
 
- // Ground under everything.
- let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
- // Tiled rather than one huge quad: a triangle kilometres across, clipped at the far plane,
- // loses enough depth precision on some GPUs (and SwiftShader) to show through the asphalt.
- const gnd=new Geo(),gc=grassC,Fb=1500,T=250;
- const gx=Math.ceil((x1-x0+2*Fb)/T),gz=Math.ceil((z1-z0+2*Fb)/T),row=[];
- for(let bb=0;bb<=gz;bb++)for(let aa=0;aa<=gx;aa++)row.push(gnd.add([x0-Fb+aa*T,-.03,z0-Fb+bb*T],UP,gc,GRASS,[0,0,0,1]));
- for(let bb=0;bb<gz;bb++)for(let aa=0;aa<gx;aa++){const k=bb*(gx+1)+aa;gnd.quad(row[k],row[k+gx+1],row[k+gx+2],row[k+1]);}
+ // Ground under everything: the height field laid out above (its normals from its neighbours).
+ // (Small cells near the circuit also keep the depth precision a kilometre-wide triangle would lose.)
+ const gnd=new Geo(),row=[],gi=(a,b)=>GY[Math.min(gh-1,Math.max(0,b))*gw+Math.min(gw-1,Math.max(0,a))];
+ for(let b=0;b<gh;b++)for(let a=0;a<gw;a++){
+  const a0=Math.max(0,a-1),a1=Math.min(gw-1,a+1),b0=Math.max(0,b-1),b1=Math.min(gh-1,b+1);
+  const dx=(gi(a1,b)-gi(a0,b))/(GX[a1]-GX[a0]),dz=(gi(a,b1)-gi(a,b0))/(GZ[b1]-GZ[b0]),l=Math.hypot(dx,1,dz);
+  row.push(gnd.add([GX[a],GY[b*gw+a],GZ[b]],[-dx/l,1/l,-dz/l],grassC,GRASS,[0,0,0,1]));
+ }
+ for(let b=0;b<gh-1;b++)for(let a=0;a<gw-1;a++){const k=b*gw+a;gnd.quad(row[k],row[k+gw],row[k+gw+1],row[k+1]);}
  // Foliage tints per species: the circuit's dark and light greens, shifted per species.
  const shift={plane:[1,1,1],oak:[.94,1,.88],birch:[1.2,1.22,.8],spruce:[.82,.94,1.02],fir:[.74,.86,.9],poplar:[1.06,1.12,.86],bush:[1.04,1.06,.92]};
  const tint=SPECIES.map(k=>green.map(c=>c.map((x,i)=>x*shift[k][i])));
