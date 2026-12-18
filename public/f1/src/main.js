@@ -404,7 +404,8 @@ function hud(force=false){
   const harvest=g.count<=0&&(g.clip||g.brake>.05||g.throttle<.15)&&g.v>8;
   // (Below the reserve the automatic deployment stops: what is left is for BOOST.)
   const low=g.ers<CAR.reserve,mode=g.deploy?'BOOST':harvest?'回收':low?'电量低':'部署';
-  put('ers-mode','ERS · '+mode);app.dataset.ers=g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
+  put('ers-mode',mode);   // ("ERS · " in front comes from the style sheet, dropped on narrow phones)
+  app.dataset.ers=g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
   $('aero-mode').classList.toggle('on',!!g.aero);
   app.classList.toggle('deploying',!!g.deploy&&!reduced.matches);
   put('track-state',g.limit?'越界':g.off?'草地 · 减速':g.surface==='kerb'?'路肩':'');
