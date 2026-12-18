@@ -91,6 +91,27 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
+  // 名车车库: each road car in the garage and from the side, then an AMG race with the other three on the grid.
+  await d.keyboard.press('Escape');await d.getByRole('button',{name:'返回车库'}).click();
+  for(const id of ['100','101','102','103']){
+   await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
+   await shot(d,'f1-road-'+id+'-garage');
+   await d.getByRole('button',{name:'看涂装'}).click();
+   for(const [angle,name] of [['侧面','side'],['车头','front'],['尾翼','rear']]){
+    await d.getByRole('dialog').getByRole('button',{name:angle,exact:true}).click();await d.waitForTimeout(250);
+    await shot(d,'f1-road-'+id+'-'+name);
+   }
+   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
+  }
+  for(const key of ['f40','quattro','22b'])await d.locator('#guests button[data-key="'+key+'"]').click();
+  await d.getByRole('button',{name:'发车',exact:true}).click();
+  await d.waitForTimeout(500);
+  await shot(d,'f1-road-grid');
+  await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
+  console.log('F1 desktop road-car race (q=high):',JSON.stringify(await sample(d,4000)));
+  await shot(d,'f1-road-view-a');
+  await d.keyboard.press('KeyC');await d.waitForTimeout(500);
+  await shot(d,'f1-road-view-b');
   await dctx.close();
 
   // Phone: 390x844 at 3x, the size used for the main game's numbers.

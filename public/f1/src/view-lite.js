@@ -1,5 +1,5 @@
 import {LIVERIES} from './liveries.js?v=1';
-import {clamp,pose,mod} from './sim.js?v=4';
+import {clamp,pose,mod} from './sim.js?v=5';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
 const shade=(a,v)=>a.map(x=>Math.min(1,x*v));
 function mul(a,b,o){for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}
@@ -101,7 +101,17 @@ function wheels(mesh,cx,cz){
   }
  }
 }
+// Road cars from the 名车车库: a body, the glass house and the wheels at the real dimensions.
+function roadShape(r){
+ const d=r.dims,m=new Mesh(),main=C(r.paint),dark=C('#121418'),glass=C('#1b232d');
+ m.box(0,.14,0,d.width*.97,.66,d.length*.97,main);
+ m.box(0,.8,d.length*.04,d.width*.74,d.height-.8,d.length*.36,glass);
+ m.box(0,.2,-d.length*.485,d.width*.9,.16,.05,dark);
+ for(const s of [-1,1]){m.box(s*d.width*.33,.68,d.length*.485,.3,.08,.03,C('#c01616'));wheels(m,s*d.trackF/2,-d.wheelbase/2);wheels(m,s*d.trackR/2,d.wheelbase/2);}
+ return new Float32Array(m.a);
+}
 function carShape(team){
+ if(team.road)return roadShape(team.road);
  const spec=LIVERIES[team.model];
  const m=new Mesh(),main=C(spec.main),trim=C(spec.secondary), floor=C('#21242e'),carbon=C('#11151e');
  const low=team.model==='SF-26', broad=team.id%3===0?.026:0;

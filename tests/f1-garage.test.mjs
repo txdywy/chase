@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,finishRace,requestPit} from '../public/f1/src/sim.js?v=5';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=1';
+import {ROAD_TEAMS,roadTeam,sprint,power} from '../public/f1/src/roadcar.js?v=1';
+import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=1';
+import {K} from '../public/f1/src/car.js?v=4';
+import {STRIDE} from '../public/f1/src/mesh.js?v=3';
+const monza=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[0].id+'.csv',import.meta.url),'utf8')));
+
+test('garage data: four real cars, each with a source and self-consistent figures',()=>{
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg']);
+ for(const c of ROAD_CARS){
+  assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
+  assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
+  assert.ok(c.dims.wheelbase<c.dims.length&&c.dims.trackF<c.dims.width&&c.dims.trackR<c.dims.width);
+  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>.29&&r<.36,c.key+' rear wheel radius '+r);
+  assert.ok(roadTeam(c===ROAD_CARS[0]?100:ROAD_TEAMS.find(t=>t.road.key===c.key).id).road.key===c.key);
+ }
+ assert.equal(roadTeam(3),null,'F1 ids are not road cars');
+});
+test('road car physics reproduce the published 0–100 km/h and top speed',()=>{
+ for(const t of ROAD_TEAMS){
+  const ph=t.road.phys,r=t.road;
+  assert.ok(Math.abs(sprint(ph)-r.zero100)<.06,r.key+' 0–100 '+sprint(ph));
+  const car={v:0,gear:1,shift:0};
+  for(let i=0;i<240*200;i++)car.v=Math.min(ph.vmax,car.v+power(ph,car,1/240)*(1/240));
+  assert.ok(Math.abs(car.v*3.6-r.vmax)<3,r.key+' top speed '+car.v*3.6);
+  assert.ok(car.gear===r.gears,'reaches top gear');
+ }
+});
+function lap(team){
+ const g=makeRace(monza,team,{mode:'trial'});g.count=0;const inp={steer:0,boost:true};
+ while(!g.done&&g.t<400){inp.steer=clamp(-g.x*.42,-1,1);step(g,inp);}
+ return g;
+}
+test('every road car laps Monza on its own power, slower than an F1 car, with the measured 0–100 close to official',()=>{
+ const f1=lap(TEAMS[0]).t;
+ for(const t of ROAD_TEAMS){
+  const g=lap(t);
+  assert.ok(g.done,t.road.key+' finished');
+  assert.ok(g.t>f1*1.25&&g.t<f1*2.1,t.road.key+' lap '+g.t+' vs F1 '+f1);
+  assert.ok(g.t100&&Math.abs(g.t100-t.road.zero100)<.6,t.road.key+' measured 0–100 '+g.t100);
+  assert.ok(g.vtop*3.6>180&&g.vtop*3.6<=t.road.vmax+1);
+  assert.equal(g.ers,0);assert.equal(g.rule,false);
+ }
+});
+test('guests replace the slowest F1 cars, race to the flag and are classified; a road car cannot pit',()=>{
+ const me=TEAMS[2],guests=[ROAD_TEAMS[0],ROAD_TEAMS[3]];
+ const g=makeRace(monza,me,{mode:'race',guests});
+ assert.equal(g.players.length,7);
+ const teams=g.players.map(a=>a.team);
+ assert.ok(guests.every(x=>teams.includes(x)));
+ assert.equal(teams.filter(x=>x.road).length,2);
+ assert.deepEqual(teams.filter(x=>!x.road),TEAMS.filter(x=>x.id!==me.id).slice(0,5));
+ g.count=0;const inp={steer:0,boost:true};
+ while(!g.done&&g.t<900){inp.steer=clamp(-g.x*.42,-1,1);step(g,inp);}
+ assert.ok(g.done);
+ const rows=finishRace(g);
+ assert.equal(rows.length,8);
+ for(const r of rows)assert.ok(Number.isFinite(r.total));
+ const road=rows.filter(r=>r.team.road);
+ assert.ok(road.every(r=>r.place>rows.find(x=>x.player).place),'F1 player ahead of the road cars');
+ const p=makeRace(monza,ROAD_TEAMS[1],{mode:'race',guests:[ROAD_TEAMS[1]]});
+ assert.ok(p.players.every(a=>!a.team.road),'own car is not added twice');
+ p.count=0;p.s=monza.length-60;p.v=30;
+ assert.equal(requestPit(p),false);
+ assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.length,7);
+});
+function box(v,skip){
+ const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+ for(let k=0;k<v.length;k+=STRIDE){if(skip&&skip(v,k))continue;for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],v[k+a]);hi[a]=Math.max(hi[a],v[k+a]);}}
+ return [lo,hi];
+}
+test('road car meshes: valid, real length/width/height/wheelbase, symmetric, wheels flagged, three detail levels',()=>{
+ for(const c of ROAD_CARS){
+  const m=[1,0,-1].map(d=>buildRoadCar(c,d));
+  for(const {v,i} of m){
+   assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
+   const n=v.length/STRIDE;for(const x of i)assert.ok(x<n);for(const x of v)assert.ok(Number.isFinite(x));
+   for(let k=0;k<n;k++){const o=k*STRIDE+3;assert.ok(Math.abs(Math.hypot(v[o],v[o+1],v[o+2])-1)<1e-3,'unit normals');}
+  }
+  assert.ok(m[0].i.length>m[1].i.length*1.5&&m[1].i.length>m[2].i.length,'detail levels get lighter');
+  assert.ok(m[0].i.length/3<12000,'cheaper than the F1 car');
+  const [lo,hi]=box(m[0].v);
+  assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
+  assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
+  assert.ok(lo[1]>=-.001&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
+  // Width without the mirrors: the far model has none.
+  const [flo,fhi]=box(m[2].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
+  let f=0,r=0,fz=0,rz=0;
+  for(let k=0;k<m[0].v.length;k+=STRIDE){if(m[0].v[k+16]===2){f++;fz+=m[0].v[k+2];}if(m[0].v[k+16]===1){r++;rz+=m[0].v[k+2];}}
+  assert.ok(f>200&&r>200,c.key+' wheels');
+  assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
+  const kinds=new Set();for(let k=9;k<m[0].v.length;k+=STRIDE)kinds.add(m[0].v[k]);
+  for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,K.LIGHT])assert.ok(kinds.has(k),c.key+' material '+k);
+  assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER].some(k=>kinds.has(k)),'no F1 livery materials');
+  const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
+ }
+});
