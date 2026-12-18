@@ -265,9 +265,10 @@ test('braking envelope: straights stay flat out, so BOOST and the tow add real s
  const lap=(t,boost)=>{const g=makeRace(t,TEAMS[0],{mode:'trial',equal:true});let top=0;
   for(let i=0;!g.done&&i<120*150;i++){step(g,{boost});top=Math.max(top,g.v);}assert.ok(g.done&&g.hits===0&&g.penalty===0);return [g.t,top*3.6];};
  // (A flying lap from a full battery: the automatic deployment alone already runs close to the
- // regulation taper at the top, BOOST spends the reserve.)
+ // regulation taper at the top, BOOST spends the reserve. Without the overtake mode BOOST also
+ // tapers from 290 km/h, so it adds speed out of the corners more than at the top.)
  const [t0,v0]=lap(model[0],false),[t1,v1]=lap(model[0],true);
- assert.ok(t1<t0-.8&&v1>v0+3&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
+ assert.ok(t1<t0-.8&&v1>v0&&v1<=356,`Monza ${stamp(t0)} ${v0.toFixed(0)} km/h, BOOST ${stamp(t1)} ${v1.toFixed(0)} km/h`);
  assert.ok(t0<model[0].ideal*1.03);
  // The tow: 25 m behind another car down the straight the player is faster than alone.
  const run=tow=>{const g=makeRace(model[0],TEAMS[0],{equal:true,seed:2});g.count=0;g.launched=true;
@@ -351,7 +352,8 @@ test('braking assist: brake over a held throttle pedal; the tow and BOOST close 
  // ahead until contact is close, then it holds about a metre off its gearbox (assist off: contact).
  const run=(t,s0,assist)=>{const g=makeRace(t,TEAMS[0],{equal:true,seed:5,assist});g.count=0;g.launched=true;
   const x=lineAt(t,s0).x,a=g.players[0];
-  g.players.forEach((o,k)=>Object.assign(o,{s:k?s0+3000+k*300:s0+40,x,lane:0,v:72,react:0,ers:.5}));Object.assign(g,{s:s0,x,v:72,yaw:0,ers:1});
+  // (the car ahead holds its line: no defensive move)
+  g.players.forEach((o,k)=>Object.assign(o,{s:k?s0+3000+k*300:s0+40,x,lane:0,v:72,react:0,ers:.5,defended:true}));Object.assign(g,{s:s0,x,v:72,yaw:0,ers:1});
   let min=1e9,lift=1e9,bumps=0;
   for(let i=0;i<120*8;i++){step(g,{boost:true});const d=a.s-g.s;min=Math.min(min,d);if(g.throttle<.99&&lift>1e8)lift=d;if(g.bump>0)bumps++;}
   return {min,lift,bumps};};
@@ -723,4 +725,112 @@ test('touch drag reaches full lock at any speed and any screen width (assists of
    }
   }
  }finally{globalThis.addEventListener=saved.addEventListener;globalThis.matchMedia=saved.matchMedia;if(saved.nav)Object.defineProperty(globalThis,'navigator',saved.nav);else delete globalThis.navigator;}
+});
+
+// ---- Tyres, fuel, damage, team differences, overtake mode (ported from the main game's #17) ----
+import {COMPOUNDS,tyreGrip,FUEL,OTM,EQUAL} from '../public/f1/src/sim.js';
+// One flying lap, hands off with both assists: wear, fuel, temperature at the line.
+const flying=(t,team,opt={},input=()=>({}))=>{const g=makeRace(t,team,{mode:'trial',...opt});for(let i=0;!g.done&&i<120*150;i++)step(g,input(g));return g;};
+test('tyres: softs grip more and wear faster; worn, cold or overheated tyres lose grip; the cliff past 70%',()=>{
+ assert.ok(COMPOUNDS.S.mu>COMPOUNDS.M.mu&&COMPOUNDS.M.mu>COMPOUNDS.H.mu);
+ assert.ok(COMPOUNDS.S.wear>COMPOUNDS.M.wear&&COMPOUNDS.M.wear>COMPOUNDS.H.wear);
+ assert.ok(COMPOUNDS.S.warm<COMPOUNDS.M.warm&&COMPOUNDS.M.warm<COMPOUNDS.H.warm,'softs switch on quickest');
+ assert.equal(tyreGrip('M',0,1),1);
+ assert.ok(tyreGrip('M',.9,1)<tyreGrip('M',.5,1)-.05,'a cliff past 70%');
+ assert.ok(tyreGrip('M',.5,1)>tyreGrip('M',0,1)-.03,'gradual before it');
+ assert.ok(tyreGrip('M',0,.7)<.96&&tyreGrip('M',0,1.4)<.98,'cold and overheated');
+ const laps=['S','M','H'].map(c=>flying(model[1],TEAMS[0],{tyre:c,equal:true}));
+ for(const g of laps)assert.ok(g.done&&g.hits===0);
+ assert.ok(laps[0].wear>laps[1].wear&&laps[1].wear>laps[2].wear,laps.map(g=>g.wear).join());
+ assert.ok(laps[1].wear>.1&&laps[1].wear<.2,'a medium lasts several racing laps: '+laps[1].wear);
+ assert.ok(laps[0].t<laps[1].t-.3&&laps[1].t<laps[2].t-.3,'softs fastest over one lap: '+laps.map(g=>stamp(g.t)).join());
+ // The tread temperature stays near its working window over a lap.
+ for(const g of laps)assert.ok(g.temp>.85&&g.temp<1.15,g.compound+' '+g.temp);
+ // Worn tyres: the same lap is slower, the car itself (the friction circle) has less grip.
+ const old=flying(model[1],TEAMS[0],{equal:true},g=>{if(g.wear<.85)g.wear=.85;return {};});
+ assert.ok(old.t>laps[1].t+1,`worn ${stamp(old.t)} vs ${stamp(laps[1].t)}`);
+});
+test('tyres: wear is slip work: sliding, kerbs and loose ground wear them more; cold tyres warm up',()=>{
+ // Straight-line at the same speed: rolling, then sliding (full lock, understeer) and on the kerbs.
+ const run=(x,steer)=>{const g=solo(oval,100,x,60,{assist:false,steerAssist:false});g.wear=0;for(let i=0;i<60;i++){step(g,{steer,throttle:.3});g.x=x;g.yaw=0;}return g.wear;};
+ const roll=run(0,0),slide=run(0,1);
+ assert.ok(slide>roll*2,`slide ${slide} roll ${roll}`);
+ // In a corner of a real circuit: on the kerb, on the run-off beyond it, or on the asphalt.
+ const T=model[1],L=T.layout,i0=L.curv.findIndex((c,i)=>c&&L.curv[i+12]&&!L.heavy[i]&&T.p[i].r>5);
+ const on=(dx)=>{const g=solo(T,i0*T.delta,0,40,{assist:false,steerAssist:false});g.wear=0;for(let i=0;i<60;i++){const x=T.p[Math.floor(g.s/T.delta)].r+dx;step(g,{throttle:.3});g.x=x;g.yaw=0;}return [g.wear,g.surface];};
+ const [road]=on(-2),[kerb,ks]=on(.6);
+ assert.equal(ks,'kerb');assert.ok(kerb>road*1.1,`road ${road} kerb ${kerb}`);
+ // From the grid temperature a soft is in its window sooner than a hard.
+ const warm=c=>{const g=makeRace(model[1],TEAMS[0],{tyre:c,seed:4,grid:1,equal:true});g.players=[];g.cars=null;let at=0;
+  for(let i=0;i<120*60&&!at;i++){step(g,go(g));if(g.count<=0&&g.temp>=.95)at=g.t;}return at||99;};
+ const s=warm('S'),h=warm('H');assert.ok(s<h,`soft ${s} hard ${h}`);
+});
+test('fuel: about 1.3-1.6 kg a lap for a 2026 car (70 kg a Grand Prix), lifting saves it, a dry tank leaves little power',()=>{
+ for(const [i,t] of model.entries()){
+  const g=flying(t,TEAMS[0],{equal:true}),used=g.fuel0-g.fuel,km=t.length/1000;
+  assert.ok(used>1.1&&used<1.8&&used/km>.19&&used/km<.27,`${TRACKS[i].id} ${used.toFixed(2)} kg`);
+  assert.ok(g.fuel>FUEL.sample*.9,'the sample is left in the tank');
+  // The race car is fuelled for the race: laps x a lap's burn, a margin and the sample.
+  const r=makeRace(t,TEAMS[0],{laps:5,equal:true});assert.ok(r.fuel0>5*used&&r.fuel0<5*used*1.12+FUEL.sample,`${r.fuel0} for 5 x ${used}`);
+ }
+ const a=solo(model[0],300,0,60,{assist:false}),b=solo(model[0],300,0,60,{assist:false});
+ for(let i=0;i<240;i++){step(a,{});step(b,{throttle:i%2?1:0});}
+ assert.ok(a.fuel0-a.fuel>(b.fuel0-b.fuel)*1.5,'lifting saves fuel');
+ // Mass: a heavy tank accelerates and turns a little worse; a dry tank leaves little power.
+ const run=(fuel)=>{const g=solo(long,0,0,20,{assist:false});g.fuel=fuel;for(let i=0;i<600;i++)step(g,{});return g.s;};
+ const light=run(5),heavy=run(70),dry=run(0);
+ assert.ok(heavy<light-3&&heavy>light*.97,`heavy ${heavy} light ${light}`);assert.ok(dry<light*.85,`dry ${dry}`);
+});
+test('teams differ in tyre wear, fuel use and pit crew; equal spec gives every car the same',()=>{
+ for(const k of ['deg','burn','crew','skill']){const v=TEAMS.map(t=>t[k]);assert.ok(Math.max(...v)>Math.min(...v),k);assert.ok(EQUAL[k]>=Math.min(...v)&&EQUAL[k]<=Math.max(...v),k);}
+ const use=(team,equal)=>{const g=flying(model[0],team,{equal});return [g.wear,g.fuel0-g.fuel,g.t];};
+ const a=use(TEAMS[0],false),b=use(TEAMS[3],false);
+ assert.ok(b[0]>a[0]*1.05,'Ferrari wears its tyres more than McLaren');
+ assert.deepEqual(use(TEAMS[0],true),use(TEAMS[3],true));
+ const g=makeRace(model[0],TEAMS[0],{equal:true,seed:3});assert.ok(g.players.every(c=>c.skill===EQUAL.skill&&c.deg===1&&c.burn===1));
+ const s=makeRace(model[0],TEAMS[0],{seed:3});assert.ok(s.players.some(c=>c.deg!==1)&&s.players.every(c=>c.skill===c.team.skill));
+ // The rivals start on tyres that suit the race length; the player on the chosen compound.
+ assert.ok(s.players.some(c=>c.compound==='S'));assert.ok(makeRace(model[0],TEAMS[0],{laps:5}).players.every(c=>c.compound!=='S'));
+ assert.equal(makeRace(model[0],TEAMS[0],{tyre:'H'}).compound,'H');assert.equal(makeRace(model[0],TEAMS[0],{tyre:'X'}).compound,'M');
+});
+test('damage: a hard hit on the wall breaks the front wing (less grip, slower), a glance does not; contact damages',()=>{
+ const hit=(yaw)=>{const g=solo(oval,300,4.5,60,{assist:false,steerAssist:false});g.yaw=yaw;for(let i=0;i<60;i++)step(g,{});return g;};
+ const hard=hit(.5),glance=hit(.03);
+ assert.ok(hard.dmgWing>.3&&hard.dmgBody>0,`hard ${hard.dmgWing}`);assert.equal(glance.dmgWing,0);
+ const a=solo(model[1],300,0,60,{assist:false}),b=solo(model[1],300,0,60,{assist:false});b.dmgWing=.8;b.dmgBody=.5;step(a,{});step(b,{});
+ assert.ok(b.grip<a.grip*.93,'less downforce');
+ const ok=flying(model[1],TEAMS[0],{equal:true}),bad=flying(model[1],TEAMS[0],{equal:true},g=>{g.dmgWing=.8;return {};});
+ assert.ok(bad.t>ok.t+1,`damaged ${stamp(bad.t)} vs ${stamp(ok.t)}`);
+ // Running into the back of another car: the nose of the one behind takes it.
+ const r=makeRace(oval,TEAMS[0],{equal:true,seed:1});r.count=0;r.launched=true;const o=r.players[0];r.players.length=1;r.cars=null;
+ Object.assign(o,{s:206,x:0,v:30,react:0,lane:0});Object.assign(r,{s:200,x:0,v:50,yaw:0});
+ for(let i=0;i<30;i++)step(r,{});assert.ok(r.dmgWing>0&&r.dmgWing>o.dmgWing,`${r.dmgWing} ${o.dmgWing}`);
+});
+test('overtake mode: within 1 s at the detection point, BOOST gets extra energy to 337 km/h on the next straight',()=>{
+ const t=model[1],n=t.p.length,det=[];for(let i=0;i<n;i++)if(t.detect[i])det.push(i*t.delta);
+ assert.ok(det.length>=3,'a detection point at the end of each straight');
+ // Just before the first detection point, 50 m (well under a second) behind a car, then 300 m.
+ const at=(gap)=>{const g=makeRace(t,TEAMS[0],{equal:true,seed:2});g.count=0;g.launched=true;const s0=det[0]-30,ln=lineAt(t,s0);
+  g.players.forEach((a,k)=>Object.assign(a,{s:k?s0+2500+k*200:s0+gap,x:ln.x+3,v:80,react:0,lane:3,defended:true}));Object.assign(g,{s:s0,x:ln.x,v:80,yaw:Math.atan(ln.dx),ers:.6});
+  for(let i=0;i<120;i++)step(g,{});return g;};
+ const near=at(50),far=at(300);
+ assert.equal(near.otm,true);assert.equal(near.otmE,OTM.energy);assert.equal(far.otm,false);
+ // A time trial has nobody ahead: never.
+ const tt=flying(t,TEAMS[0],{equal:true});assert.equal(tt.otm,false);
+ // On the longest straight: in overtake mode BOOST reaches a higher top speed, from its extra energy
+ // first (the battery drains less, though the higher power past 290 km/h takes more of it), and the mode lapses at the end of the straight.
+ let best=0,bs=0,cur=0;for(let i=0;i<2*n;i++){if(t.open[i%n]){cur++;if(cur>best){best=cur;bs=i-cur+1;}}else cur=0;}
+ const s0=(bs%n)*t.delta-60+t.length,s1=s0+60+best*t.delta-5;
+ const run=otm=>{const c=makeRace(t,TEAMS[0],{laps:5,equal:true});c.players=[];c.cars=null;const l=lineAt(t,s0);
+  Object.assign(c,{s:s0,lap:1,x:l.x,yaw:Math.atan(l.dx),v:t.best[l.i],ers:.6,count:0,launched:true,otm,otmE:otm?OTM.energy:0,otmI:Math.floor(s0%t.length/t.delta)});let top=0;
+  while(c.s<s1){step(c,{boost:true});top=Math.max(top,c.v);}const out={top:top*3.6,ers:c.ers,left:c.otmE,otm:c.otm};
+  for(let i=0;i<240;i++)step(c,{});out.after=c.otm;return out;};
+ const plain=run(false),mode=run(true);
+ assert.ok(mode.top>plain.top+5&&mode.top<=356,`top ${plain.top.toFixed(0)} vs ${mode.top.toFixed(0)} km/h`);
+ assert.ok(mode.ers>plain.ers+.02&&mode.left<OTM.energy,`battery ${plain.ers} vs ${mode.ers}, extra left ${mode.left}`);
+ assert.equal(mode.after,false,'lapsed at the end of the straight');
+ // The AI uses it too: over a race some rivals unlock it and spend it.
+ const g=makeRace(model[1],TEAMS[0],{laps:2,seed:4});let used=0;const e=g.players.map(()=>0);
+ for(let i=0;!g.done&&i<120*400;i++){step(g,go(g));g.players.forEach((a,k)=>{if(a.otm&&a.otmE<OTM.energy&&!e[k]){e[k]=1;used++;}});}
+ assert.ok(used>=1,'AI used overtake mode '+used);
 });
