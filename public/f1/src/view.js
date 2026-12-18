@@ -131,7 +131,9 @@ function portrait(T,D,h){
  P.T=T;P.D=D;P.h=h;P.pitch=Math.max(0,u);P.lens=.3-P.pitch/T;return P;
 }
 
-export function makeView(canvas,root){
+// opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
+// WebGL context keeps the tier the old one had adapted to).
+export function makeView(canvas,root,opts={}){
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
  // A software renderer (no GPU) starts on the lowest tier; probed on a throwaway context
@@ -142,7 +144,7 @@ export function makeView(canvas,root){
   soft=!!t&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(t.getParameter(info?info.UNMASKED_RENDERER_WEBGL:t.RENDERER)));
   t?.getExtension('WEBGL_lose_context')?.loseContext();
  }catch{}
- let quality=query==='low'?0:query==='mid'?1:query==='high'?2:soft?0:coarse?1:2;
+ let quality=query==='low'?0:query==='mid'?1:query==='high'?2:[0,1,2].includes(opts.quality)?opts.quality:soft?0:coarse?1:2;
  const locked=!!query;
  const gl=canvas.getContext('webgl2',{antialias:quality>0,alpha:true,depth:true,stencil:false,powerPreference:'high-performance'});
  if(!gl)throw new Error('WebGL2 unavailable');

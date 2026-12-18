@@ -80,3 +80,5 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 #steer-row{grid-column:1/-1}@media(pointer:coarse){.controls .pedal small{display:none}}
 /* phones on their side: the headline stays for screen readers only, the settings get the room */
 @media(max-height:560px) and (orientation:landscape){.garage>.kicker,.intro-copy{display:none}.garage h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}.garage fieldset:first-of-type{margin-top:0}}
+/* lost WebGL context: a notice over whatever screen is up until the picture is back */
+.restoring{position:absolute;z-index:10;left:50%;top:calc(var(--safe-top) + 58px);transform:translateX(-50%);margin:0;padding:8px 15px;border:1px solid var(--border);border-left:4px solid var(--mint);border-radius:6px;background:#141e2af4;box-shadow:0 8px 40px #0b1119c0;font-size:.86rem;font-weight:850;color:#f6f7f7;white-space:nowrap;pointer-events:none;animation:restoring 1.2s ease-in-out infinite alternate}@keyframes restoring{to{opacity:.62}}@media(prefers-reduced-motion:reduce){.restoring{animation:none}}
