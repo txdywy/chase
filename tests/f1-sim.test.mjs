@@ -680,6 +680,29 @@ test('recovery: STUCK seconds stopped (not before), and the AI takes it by itsel
  assert.ok(a.s>sa+150&&b.s>sb+100&&a.resets+b.resets<=2,`AI race on ${(a.s-sa).toFixed(0)} ${(b.s-sb).toFixed(0)}`);
 });
 
+test('AI: drives round a car stopped on the racing line (no recovery); too close behind it, backs off first',()=>{
+ for(const [ti,frac] of [[0,.55],[1,.7],[3,.25]]){
+  const t=model[ti],g=makeRace(t,TEAMS[0],{laps:4,seed:1,grid:8});
+  for(let k=0;!(g.launched&&g.t>g.react+8)&&k<120*60;k++)step(g,g.count<=0?{launch:true}:{});
+  const sP=Math.max(...g.players.map(a=>a.s))+300+frac*900,l=lineAt(t,sP),park=()=>Object.assign(g,{s:sP,x:l.x,yaw:Math.atan(l.dx),v:0,r:0,rev:false,rgear:false});
+  park();const r0=g.players.map(a=>a.resets),by=new Set();
+  for(let k=0;k<120*40;k++){step(g,{throttle:0,brake:0});park();g.players.forEach((a,i)=>{if(a.s>sP+8)by.add(i);});}
+  assert.equal(by.size,g.players.length,`${t.meta.id}: all past (${by.size})`);
+  assert.deepEqual(g.players.map(a=>a.resets),r0,t.meta.id+': nobody needed a recovery');
+ }
+ // An AI car come to rest 7 m behind the stopped car, in line with it: it reverses a few metres
+ // (still pointing the right way) and then drives round, without the 4 s recovery.
+ const t=model[0],g=makeRace(t,TEAMS[0],{laps:3,seed:2,grid:8});
+ for(let k=0;!(g.launched&&g.t>g.react+8)&&k<120*60;k++)step(g,g.count<=0?{launch:true}:{});
+ const sP=Math.max(...g.players.map(a=>a.s))+1500,l=lineAt(t,sP),b=lineAt(t,sP-7),a=g.players[0];
+ for(const o of g.players.slice(1))o.s-=600;
+ const park=()=>Object.assign(g,{s:sP,x:l.x,yaw:Math.atan(l.dx),v:0,r:0,rev:false,rgear:false});
+ park();Object.assign(a,{s:sP-7,x:b.x,yaw:Math.atan(b.dx),v:0,r:0,rev:false,pass:0,lane:0,stuck:0});
+ let minS=a.s,rev=false;
+ for(let k=0;k<120*12&&a.s<sP+10;k++){step(g,{throttle:0,brake:0});park();minS=Math.min(minS,a.s);rev||=a.rev;}
+ assert.ok(rev&&minS<sP-10,'backed off to '+(minS-sP).toFixed(1));
+ assert.ok(a.s>sP+10&&a.resets===0,'drove round: '+(a.s-sP).toFixed(1)+' resets '+a.resets);
+});
 test('controls: R asks for the recovery, pad Y for the recovery-or-camera; reverse needs only the brake input',async()=>{
  const saved={addEventListener:globalThis.addEventListener,matchMedia:globalThis.matchMedia,nav:Object.getOwnPropertyDescriptor(globalThis,'navigator')};
  const L={},pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
