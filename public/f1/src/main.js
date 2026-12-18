@@ -464,7 +464,9 @@ function end(){
  // Classification by race time plus penalties (the stewards' order), not by road position.
  const rows=race?standings(g):[],place=rows.findIndex(r=>r.player)+1;
  $('result-label').textContent=pb?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
- $('result-title').textContent=race?'第 '+place+' 名 · 冲线'+(place!==g.place?'（含罚时）':''):'飞驰圈完成';
+ // A place changed by the penalties gets a small tag after the title.
+ const title=$('result-title'),moved=race&&place!==g.place;title.replaceChildren(race?'第 '+place+' 名 · 冲线':'飞驰圈完成');
+ if(moved)title.append(' ',Object.assign(document.createElement('small'),{textContent:'含罚时'}));
  $('finish-time').textContent=stamp(total);
  const lines=[],limitPen=g.penalty-(g.jump?JUMP:0);
  if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
@@ -487,10 +489,11 @@ function end(){
    Object.assign(document.createElement('time'),{textContent:gap+(r.est?'*':'')}));
   cls.append(li);
  }
+ $('class-note').hidden=!rows.some(r=>r.est);
  // Focus the title first (read out by screen readers); 再跑一次 takes it once the results have settled.
- const title=$('result-title');title.tabIndex=-1;title.focus({preventScroll:true});clearTimeout(focusTimer);
+ title.tabIndex=-1;title.focus({preventScroll:true});clearTimeout(focusTimer);
  focusTimer=setTimeout(()=>{if(state==='result'&&document.activeElement===title)$('again').focus({preventScroll:true});},SETTLE);
- say(title.textContent+'，'+stamp(total));bestNote();
+ say((race?'第 '+place+' 名'+(moved?'（含罚时）':''):'飞驰圈完成')+'，'+stamp(total));bestNote();
 }
 function garage(){
  stop();setState('garage');renderTeam();if(preview)showcase();$('start').focus();
