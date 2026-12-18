@@ -813,7 +813,8 @@ export function buildCircuit(track,meta){
   const front=i=>(Wf(i,st.side)||E(i,st.side)+8)+st.gap;
   if(![...Array(curB-curA).keys()].some(k=>on(curA+k)))return;
   const top=.95+(rows-1)*.45,nf=q=>[q.tz*sg,0,-q.tx*sg];
-  ribbon(on,i=>[[sg*(Wf(i,st.side)+.35),.005],[sg*front(i),.005]],C.concrete,CONC);
+  // (the concrete apron in front sits clear of the grass under it, which is lifted per chunk)
+  ribbon(on,i=>[[sg*(Wf(i,st.side)+.35),.03],[sg*front(i),.03]],C.concrete,CONC);
   ribbon(on,i=>[[sg*front(i),-1.5,0],[sg*front(i),.95,.95]],C.stand,CONC,{nf});
   for(let k=0;k<rows;k++){
    const x=i=>front(i)+k*.8,y=.95+k*.45;
