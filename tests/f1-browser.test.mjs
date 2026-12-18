@@ -173,6 +173,17 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  // A lost WebGL context pauses the race behind a notice; once restored the renderer is rebuilt
+  // and the race carries on (no "unsupported browser" screen).
+  await m.evaluate(()=>{window.__lc=document.querySelector('#world').getContext('webgl2').getExtension('WEBGL_lose_context');window.__lc.loseContext();});
+  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  assert.ok(await m.locator('#restoring').isVisible());assert.ok(await m.locator('#resume').isDisabled());assert.ok(await m.locator('#fatal').isHidden());
+  await m.evaluate(()=>window.__lc.restoreContext());
+  await m.locator('#restoring').waitFor({state:'hidden',timeout:15000});
+  assert.ok(await m.locator('#fatal').isHidden());
+  const clock=await m.locator('#time').innerText();
+  await tapCDP(m.getByRole('button',{name:'继续比赛'}));
+  await m.waitForFunction(t=>document.querySelector('#app').dataset.view==='race'&&document.querySelector('#time').textContent!==t,clock,{timeout:8000});
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

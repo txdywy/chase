@@ -400,6 +400,8 @@ function fFinish(row,data){
  return D;
 }
 let FMEMO=null;
+// The atlas painted elsewhere (the scenery worker, build.js) saves painting it again here.
+export function adoptForest(F){if(!FMEMO)FMEMO=F;}
 export function forestAtlas(){
  if(FMEMO)return FMEMO;
  const data=new Uint8Array(FN*16),top=[];

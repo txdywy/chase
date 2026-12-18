@@ -300,3 +300,43 @@ test('chase camera: on a portrait phone the car stays centred and whole through 
   }
  }
 });
+test('worker build: chunks split solid | foliage | props | fence with every triangle kept, buffers transferable',async()=>{
+ const {prepare}=await import('../public/f1/src/build.js');
+ const meta=TRACKS[2],c=buildCircuit(tracks[2],meta),tri=(i,t)=>[i[t],i[t+1],i[t+2]].join();
+ const before=c.chunks.map(ch=>({n:ch.i.length,d:ch.detail,set:new Map()}));
+ c.chunks.forEach((ch,k)=>{for(let t=0;t<ch.i.length;t+=3){const m=before[k].set,key=tri(ch.i,t);m.set(key,(m.get(key)||0)+1);}});
+ const p=prepare(c);
+ assert.equal(p.chunks.length,c.chunks.length);
+ p.chunks.forEach((ch,k)=>{
+  assert.equal(ch.i.length,before[k].n);assert.ok(0<=ch.solid&&ch.solid<=ch.leaf&&ch.leaf<=ch.detail&&ch.detail<=ch.i.length);
+  assert.ok(ch.v.length/STRIDE<65536?ch.i instanceof Uint16Array:ch.i instanceof Uint32Array);
+  const m=new Map(before[k].set);
+  for(let t=0;t<ch.i.length;t+=3){
+   const key=tri(ch.i,t),kind=ch.v[ch.i[t]*STRIDE+9];m.set(key,m.get(key)-1);
+   if(t<ch.solid)assert.ok(kind!==16&&kind!==17);else if(t<ch.leaf)assert.equal(kind,17);else if(t>=ch.detail)assert.equal(kind,16);
+  }
+  for(const x of m.values())assert.equal(x,0,'same triangles');
+ });
+ assert.equal(new Set(p.transfer).size,p.transfer.length);
+ assert.ok(p.transfer.every(b=>b instanceof ArrayBuffer));
+ structuredClone(p,{transfer:p.transfer});
+});
+test('adaptive quality: a crawling device drops to the lowest tier within seconds, one hitch never drops a tier',async()=>{
+ const {adapt}=await import('../public/f1/src/view.js');
+ // Feeds frames (ms) from tier q; returns [tier, seconds of play] when the tier first changes (or at the end).
+ const run=(frames,q=2)=>{const st={n:0,sum:0,raw:0,slow:0,crawl:0};let t=0;for(const f of frames){t+=f;const d=adapt(st,f,q);if(d)return [q-d,t/1000];}return [q,t/1000];};
+ const rep=(f,k)=>Array(k).fill(f);
+ // Under 2 fps (software GL behind a GPU name): lowest tier after four frames.
+ let [q,t]=run(rep(790,60));assert.equal(q,0);assert.ok(t<4,'800 ms frames: '+t+' s');
+ [q,t]=run(rep(383,60),1);assert.equal(q,0);assert.ok(t<2,'383 ms frames on mid: '+t+' s');
+ // 5 fps: straight to the lowest tier after 20 frames; 15 fps: one tier.
+ [q,t]=run(rep(200,60));assert.equal(q,0);assert.ok(t<=4.01);
+ [q]=run(rep(66,60));assert.equal(q,1);
+ // ~30 fps: one tier after a 90-frame window.
+ [q]=run(rep(30,200));assert.equal(q,1);
+ // 60 fps with hitches (one 1.5 s, one 0.6 s, two 300 ms in a row): no change.
+ const fast=rep(16.7,400);fast[50]=1500;fast[160]=600;fast[300]=fast[301]=300;
+ assert.equal(run(fast)[0],2);
+ // A short stall of three long frames is not a crawl either.
+ const stall=rep(16.7,300);stall[40]=stall[41]=stall[42]=900;assert.equal(run(stall)[0],2);
+});

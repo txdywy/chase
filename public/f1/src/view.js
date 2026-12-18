@@ -5,10 +5,11 @@ import {clamp,pose} from './sim.js?v=1';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
+import {prepare} from './build.js?v=1';
 import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
-import {treeTemplates,drawLeaves,forestAtlas} from './trees.js?v=1';
+import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=1';
 import {makeOverlay} from './overlay.js?v=1';
 
 // ---- small matrix kit (column-major) ----
@@ -131,7 +132,22 @@ function portrait(T,D,h){
  P.T=T;P.D=D;P.h=h;P.pitch=Math.max(0,u);P.lens=.3-P.pitch/T;return P;
 }
 
-export function makeView(canvas,root){
+// opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
+// WebGL context keeps the tier the old one had adapted to).
+// Adaptive quality: how many tiers to step down after a race frame of `frame` ms (0, the first frame
+// after a start or a resume, is never timed). Frames over 39 ms count as slow. A 90-frame window
+// steps down a tier when a fifth of it is slow or its mean is over 26 ms, each frame capped at 100 ms
+// in that mean so one hitch on a fast machine cannot tip it; after 20 frames when most are slow
+// (straight to the lowest tier if those average over 150 ms); and four frames in a row over 250 ms
+// (under 4 fps, never a lone hitch) go straight to the lowest tier: one shader rebuild, not two.
+export function adapt(st,frame,quality){
+ st.n++;st.sum+=Math.min(frame,100);st.raw+=frame;if(frame>39)st.slow++;st.crawl=frame>250?st.crawl+1:0;
+ const most=st.n>=20&&st.slow>st.n*.8,drop=st.crawl>=4||most&&st.raw/st.n>150?quality:most||st.n>=90&&(st.sum/st.n>26||st.slow>st.n*.2)?1:0;
+ if(drop||st.n>=90){st.n=st.sum=st.raw=st.slow=st.crawl=0;}
+ return drop;
+}
+
+export function makeView(canvas,root,opts={}){
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
  // A software renderer (no GPU) starts on the lowest tier; probed on a throwaway context
@@ -142,7 +158,7 @@ export function makeView(canvas,root){
   soft=!!t&&/swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(t.getParameter(info?info.UNMASKED_RENDERER_WEBGL:t.RENDERER)));
   t?.getExtension('WEBGL_lose_context')?.loseContext();
  }catch{}
- let quality=query==='low'?0:query==='mid'?1:query==='high'?2:soft?0:coarse?1:2;
+ let quality=query==='low'?0:query==='mid'?1:query==='high'?2:[0,1,2].includes(opts.quality)?opts.quality:soft?0:coarse?1:2;
  const locked=!!query;
  const gl=canvas.getContext('webgl2',{antialias:quality>0,alpha:true,depth:true,stencil:false,powerPreference:'high-performance'});
  if(!gl)throw new Error('WebGL2 unavailable');
@@ -175,22 +191,11 @@ export function makeView(canvas,root){
   for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
  }
  programs();
- // Triangles of see-through materials (debris fence, forest-edge impostors) go last in the index
- // buffer and are drawn with their own shader, so the discard it needs never slows down the
- // solid surfaces.
- // Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then the
- // chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
- function splitCutout(v,i,detail=i.length){
-  const solid=[],leaf=[],near=[],cut=[];
-  for(let t=0;t<i.length;t+=3){const k=v[i[t]*17+9];(k===16||k===27?cut:t>=detail?near:k===17?leaf:solid).push(i[t],i[t+1],i[t+2]);}
-  const L=solid.length+leaf.length;
-  return {i:Uint32Array.from(solid.concat(leaf,near,cut)),solid:solid.length,leaf:L,detail:L+near.length};
- }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   const S=68;[[0,3,0],[1,3,12],[2,3,24],[3,4,36],[4,4,52]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,S,o);});
-  const small=v.length/17<65536,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,small?new Uint16Array(i):i,gl.STATIC_DRAW);
+  const small=v.length/17<65536,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,small&&!(i instanceof Uint16Array)?new Uint16Array(i):i,gl.STATIC_DRAW);
   gl.bindVertexArray(null);
   return {vao,vb,ib,count:i.length,type:small?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT};
  }
@@ -260,7 +265,8 @@ export function makeView(canvas,root){
  let sparkNext=0;
  const empty=gl.createVertexArray();
 
- let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,studio=false;
+ const pace={n:0,sum:0,raw:0,slow:0,crawl:0};
  let overlay=null;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
@@ -275,13 +281,15 @@ export function makeView(canvas,root){
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
  }
- function setTrack(t,m){
+ // pre: the circuit already built and split off the main thread (build.js); without it, built here.
+ function setTrack(t,m,pre){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
-  track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i,c.detail),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees||[0,0]};}),ground:mesh(built.ground)};
+  track=t;meta=m;const built=pre||prepare(buildCircuit(t,m));
+  world={chunks:built.chunks.map(c=>({...mesh(c),solid:c.solid,leaf:c.leaf,detail:c.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees})),ground:mesh(built.ground)};
   // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
   const T=built.trees,nt=T?T.inst.length/8:0;
   world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(T.species.length*4)}:null;
+  if(built.forest)adoptForest(built.forest);
   forestTex();
   if(nt){treeMeshes();gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferData(gl.ARRAY_BUFFER,nt*32,gl.DYNAMIC_DRAW);}
   if(!signs){
@@ -426,7 +434,13 @@ export function makeView(canvas,root){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
-  if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
+  // (Still crawling on the lowest tier, under 4-7 fps: the software renderer's resolution. Asked as
+  // if from the top tier, adapt() answers 2 only for such a crawl.)
+  if(!locked&&frame>0&&(quality>0||!soft)){
+   const drop=adapt(pace,frame,quality||2);
+   if(quality){if(drop){quality-=drop;size();makeShadow();if(!quality)programs();}}
+   else if(drop===2){soft=true;size();}
+  }
   const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
   // Garage turntable: opts.stage is the free part of the screen measured by main.js (fractions).
   // Portrait, [top, bottom]: the car is drawn in the band between the top bar and the settings sheet
