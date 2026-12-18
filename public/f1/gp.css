@@ -1,0 +1,9 @@
+/* Full race mode (racecontrol.js / gp-ui.js): garage options, gaps, strategy line and flags. */
+.gp-opts{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:6px}.gp-opts select{flex:1 1 150px}.gp-opts[hidden]{display:none}
+.gp-note{flex-basis:100%;margin:0;font-size:.64rem;color:var(--muted);line-height:1.35}
+.gp-line{display:grid;gap:1px;margin-top:3px;padding-top:3px;border-top:1px solid #ffffff22;font-size:.66rem;color:#d0dee6;white-space:nowrap}.gp-line[hidden]{display:none}.gp-line span:empty{display:none}
+.timing .gp-plan{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:150px;margin-top:2px;font-size:.62rem;line-height:1.25;color:#bfe9ff;white-space:normal}.timing .gp-plan[hidden]{display:none}.gp-plan.warn{color:#ffb35c}.gp-plan.bad{color:#ff6b6b;font-weight:900}.gp-plan.on{color:#ffe08a;font-weight:800}
+.flag{position:absolute;left:50%;top:calc(var(--safe-top) + 53px);transform:translateX(-50%);max-width:min(64vw,420px);padding:4px 10px;border-radius:5px;font-size:.72rem;font-weight:900;text-align:center;letter-spacing:.02em;background:#f4c63a;color:#151515;box-shadow:0 2px 0 #0007}
+.flag[hidden]{display:none}.flag[data-flag=sc]{background:#ffcf2e}.flag[data-flag=vsc]{background:#ffcf2e;outline:2px dashed #151515;outline-offset:-4px}.flag[data-flag=blue]{background:#2f78ff;color:#fff}.flag[data-flag=green]{background:#1fbf6b;color:#06140c}
+.result .classification li .gap{white-space:nowrap}
+@media(max-width:560px){.flag{top:auto;bottom:calc(var(--safe-bottom) + 184px);max-width:86vw;font-size:.66rem}.timing .gp-plan{max-width:118px}}
