@@ -4,6 +4,7 @@
 // gaps and a pit-window hint. sim.js stays the physics; this module only places cars, caps their
 // speed while the race is neutralised and keeps the race-control state in g.rc.
 import {DT,TEAMS,COMPOUNDS,PIT,clamp,mod,makeRace,step,pitOpen} from './sim.js?v=6';
+import {damage,PART} from './crash.js?v=1';
 
 export const GP_LAPS=[5,8,12];
 export const GRIDS=['quali','pace','back'];
@@ -93,7 +94,20 @@ export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,equal=false,gr
  const size=Math.ceil(laps*t.length/25)+8;
  for(let i=0;i<=g.players.length;i++){g.rc.marks.push(new Float32Array(size).fill(NaN));g.rc.idx.push(0);}
  mark(g);g.finishStep=finishStep;
+ g.onCrash=(c,e)=>crashed(g,c,e);
  return g;
+}
+// A real collision during the race: a heavy one waves a short yellow; a car torn up and out of
+// the race brings out the safety car, like a scheduled crash.
+function crashed(g,c,e){
+ const R=g.rc;if(!R||g.done||g.count>0)return;
+ if(e.kind==='out'){
+  if(R.sc||R.pend)return;
+  R.yellow={s:mod(c.s,g.track.length),car:c,until:9e9};
+  say(R,'黄旗 · 有车撞坏退赛','yellow');R.pend={kind:'sc',at:1.6};
+ }else if(e.dv>9&&!R.yellow&&!R.sc){
+  R.yellow={s:mod(c.s,g.track.length),car:c,until:6};say(R,'黄旗 · 有车相撞 · 禁止超车','yellow');
+ }
 }
 
 const say=(R,text,tone='',time=4)=>{R.msg={text,tone,until:time};};
@@ -117,6 +131,13 @@ function trigger(g,inc){
  }
  if(R.sc||R.pend)return false;
  a.out=true;a.done=true;a.outLap=Math.floor(a.s/t.length);a.inc={kind:inc.kind,t:0,side:a.x>=0?1:-1};
+ if(inc.kind==='crash'){
+  // The car hit the wall on the side it ends up: that front corner and wing are gone.
+  const d=damage(a),r=a.inc.side>0,q=g.fx||(g.fx=[]);
+  d.wing=1;d.body=Math.max(d.body,.8);d.dent[0]=.8;d.dent[r?3:2]=.9;d.susp[r?1:0]=1;
+  for(const bit of [r?PART.WR:PART.WL,r?PART.FR:PART.FL])if(!(d.lost&bit)){d.lost|=bit;q.push({k:'part',car:a,part:bit,vs:a.v,vx:r?6:-6});}
+  d[r?'wr':'wl']=1;d.hot=1;
+ }
  R.yellow={s:mod(a.s,t.length),car:a,until:9e9};
  say(R,inc.kind==='crash'?'黄旗 · 有车撞墙退赛':'黄旗 · 有车动力故障停在路边','yellow');
  R.pend={kind:inc.kind==='crash'?'sc':'vsc',at:inc.kind==='crash'?1.6:1.1};
@@ -136,12 +157,12 @@ function caps(g){
  if(!sc)return NONE;
  const out=new Map();
  if(sc.phase==='vsc'||sc.phase==='vscend'){
-  for(const c of cars(g))if(!c.out&&!c.done&&(!c.pit.phase||c.pit.phase==='out')&&!c.inc)out.set(c,bestAt(t,c.s)*.6);
+  for(const c of cars(g))if(!c.out&&!c.done&&(!c.pit.phase||c.pit.phase==='out')&&!c.inc&&!c.loose)out.set(c,bestAt(t,c.s)*.6);
   return out;
  }
  // Cars rejoining from the pit lane are held to the catch-up pace too.
  for(const c of cars(g))if(c.pit.phase==='out'&&!c.out&&!c.done)out.set(c,Math.min(bestAt(t,c.s)*.86,72));
- const q=cars(g).filter(c=>!c.out&&!c.done&&!c.pit.phase&&!c.inc).sort((a,b)=>b.s-a.s);
+ const q=cars(g).filter(c=>!c.out&&!c.done&&!c.pit.phase&&!c.inc&&!c.loose).sort((a,b)=>b.s-a.s);
  sc.spread=q.length?q[0].s-q.at(-1).s:0;sc.n=q.length;
  for(let k=0;k<q.length;k++){
   // Out of the queue a car may go at a catch-up pace, quicker than the safety car, to close the gap.
@@ -242,7 +263,7 @@ function passes(g){
  if(g.pit.phase||!(held(g)||inYellow(g)))return;
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
-  if(R.prevAhead[i]&&a.s<=g.s&&!a.out&&!a.done&&!a.inc&&!a.pit.phase){
+  if(R.prevAhead[i]&&a.s<=g.s&&!a.out&&!a.done&&!a.inc&&!a.loose&&!a.pit.phase){
    g.penalty+=5;R.passes++;R.pens.push({t:g.t,why:held(g)?R.sc.kind:'yellow'});
    say(R,(held(g)?(R.sc.kind==='sc'?'安全车':'VSC'):'黄旗')+'下超车 · 罚时 +5 秒','pen',4);
   }

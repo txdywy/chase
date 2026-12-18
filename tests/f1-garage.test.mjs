@@ -55,7 +55,13 @@ test('guests replace the slowest F1 cars, race to the flag and are classified; a
  assert.equal(teams.filter(x=>x.road).length,2);
  assert.deepEqual(teams.filter(x=>!x.road),TEAMS.filter(x=>x.id!==me.id).slice(0,5));
  g.count=0;const inp={steer:0,boost:true};
- while(!g.done&&g.t<900){inp.steer=clamp(-g.x*.42,-1,1);step(g,inp);}
+ // The test driver goes round a slower car instead of into it: a hard hit can now put a rival
+ // out of the race (crash.js).
+ while(!g.done&&g.t<900){
+  const r=g.players.find(a=>!a.hidden&&!a.done&&!a.out&&a.s-g.s>-3&&a.s-g.s<30&&Math.abs(a.x-g.x)<3);
+  const aim=r?r.x+(r.x>0?-3.4:3.4):0;
+  inp.steer=clamp((aim-g.x)*.42,-1,1);inp.brake=!!r&&r.s-g.s>0&&r.s-g.s<9&&Math.abs(r.x-g.x)<2.2&&r.v<g.v;step(g,inp);
+ }
  assert.ok(g.done);
  const rows=finishRace(g);
  assert.equal(rows.length,8);

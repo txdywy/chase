@@ -4,10 +4,12 @@
 import {clamp,pose,TEAMS} from './sim.js?v=6';
 import {buildRoadCar,roadEye} from './roadmodels.js?v=1';
 import {decals} from './liveries.js?v=1';
-import {buildCar,livery} from './car.js?v=4';
+import {buildCar,livery} from './car.js?v=5';
 import {buildCircuit} from './circuit.js?v=4';
 import {lin} from './mesh.js?v=3';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=6';
+import {heading} from './crash.js?v=1';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=1';
 
 // ---- small matrix kit (column-major) ----
 const M4=()=>new Float32Array(16);
@@ -111,6 +113,7 @@ export function makeView(canvas,root){
    depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
+   smoke:program(smokeVS,smokeFS),
   };
   for(const k of ['world','cut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);}
  }
@@ -172,6 +175,16 @@ export function makeView(canvas,root){
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);gl.bindVertexArray(null);
  let sparkNext=0;
  const empty=gl.createVertexArray();
+ // Crash sparks, smoke and loose pieces (crashfx.js), in world space.
+ const crash=makeCrashFX();let crashOf=null;
+ const fxSparkVAO=gl.createVertexArray(),fxSparkBuf=gl.createBuffer();
+ gl.bindVertexArray(fxSparkVAO);gl.bindBuffer(gl.ARRAY_BUFFER,fxSparkBuf);gl.bufferData(gl.ARRAY_BUFFER,FX_SPARKS*16,gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,16,0);
+ const smokeVAO=gl.createVertexArray(),smokeBuf=gl.createBuffer();
+ gl.bindVertexArray(smokeVAO);gl.bindBuffer(gl.ARRAY_BUFFER,smokeBuf);gl.bufferData(gl.ARRAY_BUFFER,SMOKE*24,gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
+ gl.bindVertexArray(null);
+ const dmgSet=(p,D)=>{gl.uniform4fv(p.u.uDmgA,D.subarray(0,4));gl.uniform4fv(p.u.uDmgB,D.subarray(4,8));gl.uniform4fv(p.u.uSusp,D.subarray(8,12));};
 
  let track=null,world=null,meta=null,env=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
@@ -214,7 +227,7 @@ export function makeView(canvas,root){
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
  }
- function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rain:0};state.set(o,s);}return s;}
+ function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rain:0,dmg:new Float32Array(12)};state.set(o,s);}return s;}
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
@@ -244,7 +257,8 @@ export function makeView(canvas,root){
   const t=performance.now()/1000;
   let heave=0;if(!reduced&&o.v>1){const f=Math.min(1,o.v/80);heave=(Math.sin(t*41+o.s)*.0018+Math.sin(t*67.3)*.0012)*f;
    if(isPlayer&&(o.off||Math.abs(o.x)>Math.min(q.l,q.r)-.9))heave+=Math.sin(t*95)*.006*f;}
-  carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
+  const b=sag(o);
+  carMatrix(model,q.x,heave-b.drop,q.z,hx,hz,(reduced?0:s.pitch)+b.pitch,(reduced?0:s.roll)+b.roll);
   // Road cars show steady brake lamps; the F1 rain light flashes while the car harvests.
   const road=o.team?.road,blink=s.rain>0?(road?.8:Math.floor(t*8)%2?1:.12):0;
   return {spin:-(o.s||0)/(road?road.roll:.36),blink};
@@ -258,7 +272,7 @@ export function makeView(canvas,root){
   const W=canvas.width,H=canvas.height,small=W/H<.9,ph=preview&&small&&!inspection?Math.round(H*.5):H,asp=W/ph;
 
   // ---- player car and camera ----
-  const q=pose(track,g.s,g.x,qa),yaw=g.yaw*.56,c=Math.cos(yaw),s=Math.sin(yaw);
+  const q=pose(track,g.s,g.x,qa),yaw=heading(g),c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
   const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
   let fov,near=.25,up=[0,1,0];
@@ -288,8 +302,11 @@ export function makeView(canvas,root){
    up=[myModel[4],myModel[5],myModel[6]];near=.12;
    fov=(asp<1?1.22:.98)+(reduced?0:clamp(g.v/95,0,1)*.1);
   }else{
-   if(!cam.init||dt===0){cam.hx=hx;cam.hz=hz;cam.init=true;}
-   const k=1-Math.exp(-dt*(4.5+g.v*.02));cam.hx+=(hx-cam.hx)*k;cam.hz+=(hz-cam.hz)*k;const l=Math.hypot(cam.hx,cam.hz)||1;cam.hx/=l;cam.hz/=l;
+   // A spinning car is followed along its slide, so the screen does not spin with it.
+   let fx=hx,fz=hz;
+   if(g.loose){const L=g.loose,a=Math.atan2(L.vx,Math.max(4,L.vs)),ca=Math.cos(a),sa=Math.sin(a);fx=q.tx*ca-q.tz*sa;fz=q.tz*ca+q.tx*sa;}
+   if(!cam.init||dt===0){cam.hx=fx;cam.hz=fz;cam.init=true;}
+   const k=1-Math.exp(-dt*(4.5+g.v*.02));cam.hx+=(fx-cam.hx)*k;cam.hz+=(fz-cam.hz)*k;const l=Math.hypot(cam.hx,cam.hz)||1;cam.hx/=l;cam.hz/=l;
    const st=carInfo(g);cam.acc+=(clamp(st.acc,-30,15)-cam.acc)*Math.min(1,dt*3);
    const dist=(asp<1?7.4:6.3)+(reduced?0:clamp(cam.acc*.035,-.45,.5)),hgt=asp<1?2.45:1.95;
    const ahead=pose(track,g.s+34,g.x*.5,qb);
@@ -315,10 +332,16 @@ export function makeView(canvas,root){
    if(gap<-30||gap>(quality?520:240))continue;
    const r=pose(track,a.s,a.x,qc);
    if(!visible(frustum,r.x,.6,r.z,3.2)&&Math.abs(gap)>25)continue;
-   const info=placeCar(a,r,r.tx,r.tz,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:0,blink:info.blink,x:r.x,z:r.z,hx:r.tx,hz:r.tz});
-   if(slot<8){carsU.set([r.x,r.z,r.tx,r.tz],slot*4);slot++;}
+   const psi=heading(a),pc=Math.cos(psi),ps=Math.sin(psi),ax=r.tx*pc-r.tz*ps,az=r.tz*pc+r.tx*ps;
+   const info=placeCar(a,r,ax,az,dt,false,reduced);
+   list.push({o:a,team:a.team,model:new Float32Array(model),spin:info.spin,steer:0,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az});
+   if(slot<8){carsU.set([r.x,r.z,ax,az],slot*4);slot++;}
   }
+
+  for(const k of list)k.dmg=dmgUniforms(k.o,0,carInfo(k.o).dmg);
+  if(crashOf!==g){crash.clear();crashOf=g;}
+  const fxOn=quality>0&&!reduced&&!preview&&!studio;
+  crash.frame(g,track,list,dt,fxOn);
 
   // ---- sun shadow map around the player ----
   const half=quality===2?17:13;
@@ -332,7 +355,7 @@ export function makeView(canvas,root){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(meshes(k.team).far);}
+   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);dmgSet(p,k.dmg);draw(meshes(k.team).far);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
@@ -347,13 +370,24 @@ export function makeView(canvas,root){
    gl.activeTexture(gl.TEXTURE2);
    for(const k of list){
     const L=teamPaint(k.team.road?TEAMS[0]:k.team),M=meshes(k.team);
-    gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);
+    gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);dmgSet(p,k.dmg);
     gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
     gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
     gl.uniform1f(p.u.uRearVisible,(cam.eye[0]-k.x)*k.hx+(cam.eye[2]-k.z)*k.hz<-.2?1:0);
     const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
     draw(k.player?(quality||studio?M.hi:M.lo):dist<lod?M.hi:dist<lod*3&&quality?M.lo:M.far);
+   }
+   // Pieces that came off, drawn with the car mesh showing only that piece.
+   for(const d of crash.debris){
+    const m=d.model,dist=Math.hypot(m[12]-cam.eye[0],m[14]-cam.eye[2]);
+    if(dist>220||!visible(frustum,m[12],m[13],m[14],1.2))continue;
+    const L=teamPaint(d.team.road?TEAMS[0]:d.team),M=meshes(d.team);
+    gl.uniformMatrix4fv(p.u.uModel,false,m);gl.uniform2f(p.u.uWheel,d.spin,0);dmgSet(p,d.keep);
+    gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
+    gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,0);gl.uniform1f(p.u.uRearVisible,0);
+    gl.bindTexture(gl.TEXTURE_2D,L.tex);
+    draw(dist<lod?M.lo:M.far);
    }
   }
   const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
@@ -401,6 +435,22 @@ export function makeView(canvas,root){
    const p=P.sky;gl.useProgram(p.p);common(p);invert(inv,vp);gl.uniformMatrix4fv(p.u.uInvVP,false,inv);
    gl.uniform1f(p.u.uTime,now/1000);gl.uniform1f(p.u.uHills,env.hills);
    gl.depthMask(false);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
+  }
+  // Crash sparks and smoke, over everything (the sky included) but behind nearer solid things.
+  if(fxOn&&(crash.sparkLive||crash.smokeLive)){
+   gl.enable(gl.BLEND);gl.depthMask(false);
+   if(crash.smokeLive){
+    gl.bindBuffer(gl.ARRAY_BUFFER,smokeBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,crash.smoke);
+    const p=P.smoke;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,vp);gl.uniform1f(p.u.uScale,ph*.5/Math.tan(fov/2));
+    gl.uniform3fv(p.u.uTint,studio?[.8,.8,.8]:env.fog.map(c=>.55+.4*Math.min(1,c**(1/2.2))));
+    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(smokeVAO);gl.drawArrays(gl.POINTS,0,SMOKE);
+   }
+   if(crash.sparkLive){
+    gl.bindBuffer(gl.ARRAY_BUFFER,fxSparkBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,crash.sparks);
+    const p=P.spark;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,vp);gl.uniform1f(p.u.uScale,ph*.012);
+    gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(fxSparkVAO);gl.drawArrays(gl.POINTS,0,FX_SPARKS);
+   }
+   gl.depthMask(true);gl.disable(gl.BLEND);
   }
   gl.bindVertexArray(null);
   if(preview&&small&&!inspection){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}

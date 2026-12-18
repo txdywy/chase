@@ -1,3 +1,4 @@
+import {collide,barrier,slide,avoid,track,nudge,hobble,needsFix,repair,retire,park,wheelOff,damage} from './crash.js?v=1';
 export const DT=1/120;
 export const TRACKS=[
  {id:'Monza',name:'蒙扎',country:'意大利',official:5793,note:'长直道与重刹减速弯',gp:'italy',palette:['#a1c9dd','#dce5cc','#385542','#506347']},
@@ -126,10 +127,12 @@ function pitLine(t,car,laps){
 }
 const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
 // Lateral path through the pit lane as an offset beyond the left track edge (x = -(l + o)).
+// Boxes are 14.5 m apart, so a car turns in and out right at its own box, clear of the cars
+// stopped in the boxes next to it.
 // The lane runs between the pit wall (edge + 2.4 m) and the garages (edge + 14 m), from about
 // 140 m before the line to 120 m after it, as built in circuit.js.
 function pitOffset(t,P,rel){
- const F=-34*t.delta,T=29*t.delta,b=P.box,k=[[P.from,P.o0],[-250,-1.2],[F-8,4.8],[F+30,8],[b-25,8],[b-6,11],[b+6,11],[b+26,8],[T-30,8],[T+8,4.8],[PIT.merge,-1.5]];
+ const F=-34*t.delta,T=29*t.delta,b=P.box,k=[[P.from,P.o0],[-250,-1.2],[F-8,4.8],[F+30,8],[b-11,8],[b-2.5,11],[b+2,11],[b+11,8],[T-30,8],[T+8,4.8],[PIT.merge,-1.5]];
  if(rel<=k[0][0])return k[0][1];
  for(let i=1;i<k.length;i++)if(rel<=k[i][0]){const [a,oa]=k[i-1],[b2,ob]=k[i];return oa+(ob-oa)*smooth((rel-a)/Math.max(1e-6,b2-a));}
  return k.at(-1)[1];
@@ -145,7 +148,7 @@ function pitDrive(g,car,dt,free){
   if(rel>=P.box-.35||(P.box-rel<1.5&&car.v<1.2)){
    P.phase='stop';car.v=0;
    const team=spec(g,car.team);let time=team.crew;
-   if(car.dmg&&car.dmg.wing>.15){time+=PIT.repair;car.dmg.wing=0;P.note='换前翼';}else P.note='';
+   const fix=repair(car,PIT.repair);if(fix){time+=fix.time;P.note=fix.note;}else P.note='';
    P.timer=time;P.last=time;car.ty={c:P.c,wear:0,cold:1};car.stops++;car.hist.push(P.c);
   }
  }
@@ -165,7 +168,7 @@ export function step(g,input,dt=DT){
  if(g.done)return;
  if(g.count>0){g.count=Math.max(0,g.count-dt);return;}
  const t=g.track;
- if(!g.pit.phase&&g.pit.want){
+ if(!g.pit.phase&&g.pit.want&&!g.loose){
   const line=pitLine(t,g,g.laps);
   if(line!==null){enterPit(t,g,line,g.pit.want);g.pit.want=null;g.steering=0;g.yaw=0;g.deploy=false;g.aero=false;g.off=false;g.wall=0;}
  }
@@ -174,20 +177,40 @@ export function step(g,input,dt=DT){
   g.yaw=0;g.steering+=(0-g.steering)*Math.min(1,dt*14);g.off=false;g.wall=0;g.deploy=false;g.aero=false;g.harvest=g.v<PIT.limit+1;
   g.ers=Math.min(1,g.ers+.02*dt);g.ty.cold=Math.max(0,g.ty.cold-dt*.02);
   if(g.pit.phase!=='stop')g.fuel=Math.max(0,g.fuel-g.v*dt/t.length*.3*g.burn*BURN);
- }else (g.team.phys?.drive||drive)(g,input,dt);
+ }else if(!g.loose)(g.team.phys?.drive||drive)(g,input,dt);
  g.cool=Math.max(0,g.cool-dt);g.t+=dt;
  const oldLap=Math.floor(g.s/t.length);
- g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;
+ // A car knocked loose in a crash slides and spins on its own (crash.js) until the driver has it back.
+ if(g.loose){const ds=slide(g,g,dt,faces(t,g.s),input);g.lastDs=ds;g.off=g.x<FF[2]||g.x>FF[3];g.wall=0;}
+ else{g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;g.lastDs=0;}
  if(Math.floor(g.s/t.length)>oldLap&&g.s<g.laps*t.length){g.split.push(g.t-g.lapAt);g.lapAt=g.t;}
  aiStep(g,dt,true);
+ collide(g,dt);
+ // A shove from a rival can put a car against the concrete: the barrier stops its corners too.
+ for(const a of g.players)if(!a.hidden&&!a.out&&!a.pit.phase){const f=faces(t,a.s);barrier(g,a,f[0],f[1],dt);}
+ if(!g.pit.phase){const f=faces(t,g.s);barrier(g,g,f[0],f[1],dt);}
  const total=g.laps*t.length;
  if(g.s>=total){
   // Cross the line between two steps: the finish time is interpolated to the line itself.
-  const over=g.s-total,speed=g.v*Math.max(.64,Math.cos(g.yaw*.6)),end=g.t;
+  const over=g.s-total,speed=g.lastDs?g.lastDs/dt:g.v*Math.max(.64,Math.cos(g.yaw*.6)),end=g.t;
   g.t-=speed>0?Math.min(dt,over/speed):0;g.s=total;g.done=true;
   if(g.split.length<g.laps)g.split.push(g.t-g.lapAt);
   finishRace(g,end);
  }else g.place=1+g.players.filter(a=>!a.out&&(a.done||a.s>g.s)).length;
+}
+// Barrier faces and road edges at s: [wall left, wall right, road left, road right] (x, metres).
+// Where the 3D scenery draws no wall, the old limit stands: 5.4 m of run-off past the road edge.
+const FQ={},FF=[0,0,0,0];
+// Distance from the centre line to a barrier (0 where none is drawn), along the straight wall
+// segments between samples, as the 3D scenery draws it.
+function wallAt(t,k,s){
+ const w=t.walls?.[k];if(!w)return 0;
+ const u=s/t.delta,i=mod(Math.floor(u),t.p.length),a=w[i]||0,b=w[(i+1)%t.p.length]||0;
+ return a&&b?a+(b-a)*(u-Math.floor(u)):a;
+}
+export function faces(t,s){
+ const q=pose(t,s,0,FQ),wl=wallAt(t,0,s),wr=wallAt(t,1,s);
+ FF[2]=-q.l+.45;FF[3]=q.r-.45;FF[0]=wl>q.l+1.4?-wl:FF[2]-6.35;FF[1]=wr>q.r+1.4?wr:FF[3]+6.35;return FF;
 }
 function drive(g,input,dt){
  const t=g.track,car=g.team,team=spec(g,car),tg=tyreGrip(g.ty);
@@ -197,7 +220,7 @@ function drive(g,input,dt){
  const off=g.x<roadMin||g.x>roadMax;g.off=off;
  // Barrier faces come from the 3D scenery (track.walls: distance from the centre line per sample,
  // 0 where none is drawn), so the car stops at the wall the player sees, not in the grass before it.
- const wi=mod(Math.floor(g.s/t.delta),t.p.length),wl=t.walls?.[0][wi]||0,wr=t.walls?.[1][wi]||0;
+ const wl=wallAt(t,0,g.s),wr=wallAt(t,1,g.s);
  const wallMin=wl>q.l+1.4?-(wl-.95):roadMin-5.4, wallMax=wr>q.r+1.4?wr-.95:roadMax+5.4;
  let steer=clamp(input.steer||0,-1,1);
  g.steering+=(steer-g.steering)*Math.min(1,dt*14);
@@ -229,26 +252,25 @@ function drive(g,input,dt){
  const slip=Math.abs(g.steering)*Math.min(1,g.v/55);
  g.ty.wear=Math.min(1,g.ty.wear+(COMPOUNDS[g.ty.c].wear*team.deg*(g.wearK||1))*(g.v*dt/t.length)*(1+slip*1.3+(off?1.2:0)+(g.wall?2:0)));
  g.ty.cold=Math.max(0,g.ty.cold-dt*(.04+g.v*.0028));
- const fresh=g.contact<=0;g.contact=Math.max(0,g.contact-dt);g.wall=0;
- if(g.x<wallMin||g.x>wallMax){
-  // The barrier turns the car along it. Arriving at the wall costs speed by the angle of the hit,
-  // so a glance costs little and a square hit a lot; staying on it is a scrape, never a string of
-  // fresh crashes, so a car leaning on the wall is not ground down and can steer straight off it.
-  const side=g.x>wallMax?1:-1;g.x=clamp(g.x,wallMin,wallMax);g.wall=side;g.contact=.6;
-  const into=Math.max(0,Math.sin(g.yaw)*side);
-  if(fresh&&g.cool<=0&&into>.1){
-   g.v*=1-clamp(into*1.3,.08,.55);g.cool=.5;g.hits++;
-   g.dmg.wing=Math.min(1,g.dmg.wing+into*.9);g.dmg.body=Math.min(1,g.dmg.body+into*.3);
-  }
-  if(into>0)g.yaw-=side*Math.asin(Math.min(1,into))*.85;
-  g.v=Math.max(0,g.v-g.v*(.3+into*1.2)*dt);
+ // Barrier contact (crash.js): the car's corners stop at the concrete. A brush turns the car along
+ // the wall and scrapes; a harder hit bounces it off, damages what struck, and a big one spins it.
+ g.contact=Math.max(0,g.contact-dt);
+ g.wall=barrier(g,g,wallMin-.95,wallMax+.95,dt);
+ // Bent suspension pulls to its side, a lost wheel much more (and the car can only limp).
+ const d=g.dmg;
+ if(g.loose)g.v=Math.hypot(g.loose.vs,g.loose.vx);
+ else if(d.lost!==undefined){
+  const pull=(d.susp[1]+d.susp[3]-d.susp[0]-d.susp[2])+(wheelOff(g)?(d.lost&40?1.6:-1.6):0);
+  g.x+=pull*Math.min(g.v,40)*.012*dt;
+  g.v=Math.min(g.v,wheelOff(g)?24:96*hobble(g));
  }
+ if(!g.loose)nudge(g,dt);
  // Marshals: a car beached off the track (barely moving, or off for a long time) is put back at the
  // edge of the road, pointing down the track, with the time it lost already counted.
  g.offFor=off?g.offFor+dt:0;g.slowFor=off&&g.v<4?g.slowFor+dt:0;g.rescue=Math.max(0,g.rescue-dt);
  if(g.slowFor>1.6||g.offFor>6){
   g.x=g.x>0?roadMax-.8:roadMin+.8;g.yaw=0;g.steering=0;g.v=Math.max(g.v,9);
-  g.offFor=0;g.slowFor=0;g.rescue=2.2;g.rescues++;g.wall=0;
+  g.offFor=0;g.slowFor=0;g.rescue=2.2;g.rescues++;g.wall=0;g.loose=null;g.kick=0;
  }
  if(off)g.penalty+=dt*.35;
 }
@@ -259,32 +281,44 @@ function aiStep(g,dt,live){
  const t=g.track,total=g.laps*t.length;let ahead=Infinity;
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i],team=spec(g,a.team);
-  if(a.out){a.v=0;continue;}   // retired (racecontrol.js): parked, out of the order
-  if(!a.done&&!a.pit.phase){
+  // Retired: parked, out of the order. A car in a scripted incident (racecontrol.js) slows down there.
+  if(a.out){if(!a.inc)a.v=0;if(a.wreck)park(a,dt,faces(t,a.s).slice(2));continue;}
+  if(!a.done&&!a.pit.phase&&!a.loose){
    const next=a.plan[0];let line=pitLine(t,a,g.laps);
    if(line!==null){
     if(next&&Math.round(line/t.length)===next[0]){a.plan.shift();enterPit(t,a,line,next[1]);}
     // Tyres past the cliff come in early, onto a compound they have not used yet if they can.
     else if(a.ty.wear>.8){const c=['H','M','S'].find(k=>!a.hist.includes(k))||'H';enterPit(t,a,line,c);}
+    // A damaged car comes in for a new nose or a corner, on the tyres it was going to use next.
+    else if(needsFix(a)){if(next)a.plan.shift();enterPit(t,a,line,next?next[1]:a.ty.c);}
    }
   }
-  const before=a.s;
+  const before=a.s;let slid=false;
   if(a.pit.phase){
    pitDrive(g,a,dt,target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty))*team.ai);
-  }else if(a.team.phys)a.team.phys.ai(g,a,dt,i);
-  else{
+  }else if(a.loose){
+   slide(g,a,dt,faces(t,a.s),null);slid=true;
+   if(!a.loose)retire(g,a,t.length);
+  }else if(a.team.phys){
+   // A road car drives its own line (roadcar.js); a hit's shove and the heading still apply.
+   const x0=a.x;a.team.phys.ai(g,a,dt,i);track(a,a.x-x0,dt);nudge(a,dt);
+   if(wheelOff(a))retire(g,a,t.length);
+  }else{
    const base=target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty));
    // After the flag a car rolls on at cool-down pace, so nobody parks on the finish line.
-   const pace=team.ai*(a.done?.62:1);
+   const pace=team.ai*(a.done?.62:1)*hobble(a);
    a.v=clamp(a.v+clamp((base*pace-a.v)*.85,-22,9.2)*dt,0,89);
-   const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
-   a.x+=clamp(lateral-a.x,-4*dt,4*dt);
+   // Its line, unless a slower car is in the way: then round it, or brake behind it (crash.js).
+   let lateral=(i%2===0?-1:1)*(2.3+Math.sin(a.s*.016+i)*.3),side=4;
+   if(live){const f=faces(t,a.s),r=avoid(g,a,t.length,[f[2],f[3]],dt,lateral);lateral=r.x;if(r.dodge)side=4.5;}
+   const lat=side*Math.min(1,(a.v+3)/16)*dt,dx=clamp(lateral-a.x,-lat,lat);a.x+=dx;track(a,dx,dt);nudge(a,dt);
+   if(wheelOff(a))retire(g,a,t.length);
    if(!a.done){
     a.ty.wear=Math.min(1,a.ty.wear+COMPOUNDS[a.ty.c].wear*team.deg*(g.wearK||1)*(a.v*dt/t.length));
     a.ty.cold=Math.max(0,a.ty.cold-dt*(.04+a.v*.0028));
    }
   }
-  a.s+=a.v*dt;
+  if(!slid)a.s+=a.v*dt;
   if(!a.done&&Math.floor(a.s/t.length)>Math.floor(before/t.length)){
    const at=g.t+(a.v>0?(Math.floor(a.s/t.length)*t.length-a.s)/a.v:0);
    a.best=Math.min(a.best,at-a.lapAt);a.lapAt=at;
@@ -293,10 +327,6 @@ function aiStep(g,dt,live){
   if(!live)continue;
   const gap=a.s-g.s;
   if(gap>0&&!a.done)ahead=Math.min(ahead,gap/Math.max(g.v,12));
-  if(g.cool<=0&&Math.abs(gap)<3.1&&Math.abs(a.x-g.x)<1.42&&g.v>8&&!a.done&&!a.pit.phase&&!g.pit.phase){
-   g.v*=.83;g.hits++;g.cool=.85;g.penalty+=.6;g.x+=g.x<=a.x?-.46:.46;
-   g.dmg.wing=Math.min(1,g.dmg.wing+.12);g.dmg.body=Math.min(1,g.dmg.body+.04);
-  }
  }
  if(live){g.ahead=ahead;g.otm=ahead<1;}
 }

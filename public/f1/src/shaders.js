@@ -22,6 +22,9 @@ layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNrm;layout(location=
 uniform mat4 uVP;
 #ifdef CAR
 uniform mat4 uModel;uniform vec2 uWheel;
+// Damage (crash.js / crashfx.js): x lost parts, y front and z rear crumple, w parts kept alone
+// (a piece of debris); then left / right side dents, left / right front wing bend; bent corners.
+uniform vec4 uDmgA,uDmgB,uSusp;
 #endif
 #ifndef DEPTH
 uniform mat4 uShadowVP;
@@ -33,11 +36,33 @@ out vec3 vLocal;out vec3 vLocalN;
 void main(){
  vec3 p=aPos,n=aNrm;
 #ifdef CAR
+ // Parts that can come off: wheels (bits 4 8 16 32) and the two front wing halves (1 2).
+ // Every triangle lies in one part, so a part folded onto one point simply disappears.
+ int part=aExt.w>1.5?(aExt.x<0.?4:8):aExt.w>.5?(aExt.x<0.?16:32):abs(aMat.x-10.)<.5?(aExt.x<0.?1:2):0;
+ int lost=int(uDmgA.x+.5),keep=int(uDmgA.w+.5);
+ if(keep>0?(part&keep)==0:(part&lost)!=0)p=vec3(0.,-4.,0.);
+ else{
+  if(part==1||part==2){float b=part==1?uDmgB.z:uDmgB.w,k=smoothstep(.12,.95,abs(p.x));p.y-=b*.15*k;p.z+=b*.07*k*sin(p.x*7.);}
+  if(aExt.w<.5){
+   float f=uDmgA.y,r=uDmgA.z,d=p.x<0.?uDmgB.x:uDmgB.y;
+   if(f>0.){float k=1.-smoothstep(-2.85,-1.35,p.z);p.z+=f*.32*k;p.y-=f*k*(.045+.035*sin(p.x*11.+p.z*6.));p.x*=1.-f*.1*k;}
+   if(r>0.){float k=smoothstep(1.45,2.5,p.z);p.z-=r*.28*k;p.y-=r*.07*k*(1.+sin(p.x*9.));}
+   if(d>0.){float k=smoothstep(.3,.8,abs(p.x))*(1.-smoothstep(.55,1.75,abs(p.z+.15)));p.x-=sign(p.x)*d*.17*k;p.y-=d*.03*k*sin(p.z*8.);}
+  }
+ }
  if(aExt.w>.5){
   vec3 c=aExt.xyz;p-=c;
   float cs=cos(uWheel.x),sn=sin(uWheel.x);
   p=vec3(p.x,cs*p.y-sn*p.z,sn*p.y+cs*p.z);n=vec3(n.x,cs*n.y-sn*n.z,sn*n.y+cs*n.z);
   if(aExt.w>1.5){float c2=cos(uWheel.y),s2=sin(uWheel.y);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
+  // A bent corner: the wheel leans in at the top, toes out and sits lower and further in.
+  float b=aExt.w>1.5?(c.x<0.?uSusp.x:uSusp.y):(c.x<0.?uSusp.z:uSusp.w);
+  if(b>0.&&keep==0){
+   float a=b*.42*sign(c.x),ca=cos(a),sa=sin(a),t=b*.22*sign(c.x),ct=cos(t),st=sin(t);
+   p=vec3(ca*p.x-sa*p.y,sa*p.x+ca*p.y,p.z);n=vec3(ca*n.x-sa*n.y,sa*n.x+ca*n.y,n.z);
+   p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
+   p+=vec3(-sign(c.x)*b*.07,-b*.05,0.);
+  }
   p+=c;
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
@@ -404,3 +429,11 @@ void main(){gl_Position=uVP*vec4(aP.xyz,1.);vLife=aP.w;gl_PointSize=clamp(uScale
 export const sparkFS=`#version 300 es
 precision mediump float;in float vLife;out vec4 o;
 void main(){vec2 q=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(q))*vLife;o=vec4(mix(vec3(1.,.35,.05),vec3(1.,.9,.6),vLife)*a,a);}`;
+// Smoke from damaged and spinning cars (crashfx.js): soft grey puffs that grow and fade.
+export const smokeVS=`#version 300 es
+layout(location=0) in vec4 aP;layout(location=1) in vec2 aQ;uniform mat4 uVP;uniform float uScale;out float vLife;out float vShade;
+void main(){gl_Position=uVP*vec4(aP.xyz,1.);vLife=aP.w;vShade=aQ.y;gl_PointSize=aP.w>0.?clamp(uScale*aQ.x/gl_Position.w,1.,160.):0.;}`;
+export const smokeFS=`#version 300 es
+precision mediump float;in float vLife;in float vShade;uniform vec3 uTint;out vec4 o;
+void main(){vec2 q=gl_PointCoord-.5;float r=length(q);if(vLife<=0.||r>.5)discard;
+ float a=(1.-smoothstep(0.,.5,r))*min(1.,vLife*2.)*vLife*.42;o=vec4(uTint*vShade*a,a);}`;

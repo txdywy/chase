@@ -78,14 +78,15 @@ export function buildCar(detail=1){
 
  // Front wing: main plane plus three flaps that rise and steepen outboard, endplates.
  const tip=x=>{const t=Math.min(1,Math.max(0,(Math.abs(x)-.5)/.45));return t*t*(3-2*t);};
- g.wing({x0:-.94,x1:.94,z:-2.78,y:.075,chord:.33,aoa:.05,th:.07,yf:x=>.05*tip(x),cf:x=>1-.12*tip(x),steps:hi?12:6,c:W,m:FRONT});
+ // Each half carries its side in the vertex extras (x = -1 / +1), so a damaged car can lose one.
+ for(const s of [-1,1])g.wing({x0:s<0?-.94:0,x1:s<0?0:.94,z:-2.78,y:.075,chord:.33,aoa:.05,th:.07,yf:x=>.05*tip(x),cf:x=>1-.12*tip(x),steps:hi?6:3,c:W,m:FRONT,e:[s,0,0,0]});
  const flaps=[[-2.50,.125,.17,.32],[-2.385,.18,.15,.52],[-2.285,.235,.12,.75]];
  for(const s of [-1,1])for(const [k,[z,y,ch,a]] of flaps.entries()){
   if(!hi&&k===2||far&&k===1)continue;
   const x0=s>0?.24+k*.03:-.93,x1=s>0?.93:-.24-k*.03;
-  g.wing({x0,x1,z,y,chord:ch,aoa:a,th:.08,yf:x=>.06*tip(x),cf:x=>1+.15*tip(x),zf:x=>-.04*tip(x),steps:hi?8:4,c:W,m:FRONT});
+  g.wing({x0,x1,z,y,chord:ch,aoa:a,th:.08,yf:x=>.06*tip(x),cf:x=>1+.15*tip(x),zf:x=>-.04*tip(x),steps:hi?8:4,c:W,m:FRONT,e:[s,0,0,0]});
  }
- for(const s of [-1,1])g.plateX(.955*s,[[-2.80,.05],[-2.16,.05],[-2.12,.34],[-2.50,.37],[-2.80,.22]],.014,W,FRONT);
+ for(const s of [-1,1])g.plateX(.955*s,[[-2.80,.05],[-2.16,.05],[-2.12,.34],[-2.50,.37],[-2.80,.22]],.014,W,FRONT,[s,0,0,0]);
 
  // Rear wing: main plane, upper flap, endplates, swan-neck pylon, actuator pod.
  g.wing({x0:-.51,x1:.51,z:2.10,y:.83,chord:.30,aoa:.16,th:.11,camber:-.06,steps:hi?8:4,c:W,m:REAR});
