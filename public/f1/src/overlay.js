@@ -63,7 +63,7 @@ export function makeOverlay(gl){
    const a=alpha*clamp((d-2)/10,0,1)*clamp((range-d)/(range*.3),0,1)*.85,w=.42;
    for(const side of [-1,1]){
     const o=n*STRIDE;
-    data[o]=q.x-q.tz*side*w;data[o+1]=.05;data[o+2]=q.z+q.tx*side*w;
+    data[o]=q.x-q.tz*side*w;data[o+1]=(q.y||0)+.05;data[o+2]=q.z+q.tx*side*w;
     data[o+3]=side;data[o+4]=s-base;
     data[o+5]=smooth[o3];data[o+6]=smooth[o3+1];data[o+7]=smooth[o3+2];data[o+8]=a;n++;
    }

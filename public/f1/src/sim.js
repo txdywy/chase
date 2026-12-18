@@ -4,8 +4,11 @@
 // Cars move in track-relative (Frenet) coordinates: s along the centre line, x sideways
 // (+ right), yaw = heading of the velocity relative to the tangent (+ right), k = centre-line
 // curvature (+ right-hand bend). Exact kinematics, no rails:
-//   ds/dt = v cos(yaw) / (1 - k x),  dx/dt = v sin(yaw),  dyaw/dt = r - k ds/dt
-// Grip is a friction circle that grows with downforce; steering asks for a share of it.
+//   ds/dt = v cos(yaw) cos(theta) / (1 - k x),  dx/dt = v sin(yaw),  dyaw/dt = r - k ds/dt
+// (theta: the road's slope; s is measured on the map, v along the road).
+// Grip is a friction circle that grows with downforce; steering asks for a share of it. The
+// road's elevation (layout.js) adds gravity along it, and its vertical curvature loads the tyres
+// in a compression and unloads them over a crest.
 import {layout} from './layout.js?v=1';
 export const DT=1/120;
 // aero: [drag, downforce] trim of the car for the circuit (Monza runs its skinny low-drag wings).
@@ -121,34 +124,46 @@ function frame(t){
  }
  t.kf=kf;t.m=m;
 }
-// Grip (m/s^2) of the friction circle at speed v.
-const gripAt=(v,mu,df)=>mu*(G*CAR.c0+CAR.c1*df*v*v);
-const rollAt=(v,df)=>CAR.roll*(G+.6*CAR.c1*df*v*v);
+// Grip (m/s^2) of the friction circle at speed v. nz: the road's normal acceleration (the car's
+// weight share pressing on the tyres: g cos(slope) plus v^2 times the vertical curvature).
+const gripAt=(v,mu,df,nz=G)=>mu*(nz*CAR.c0+CAR.c1*df*v*v);
+const rollAt=(v,df,nz=G)=>CAR.roll*(nz+.6*CAR.c1*df*v*v);
+// Slope terms at sample i (blended to j by w): sine and cosine of the slope angle, vertical curvature.
+const slope={sin:0,cos:1,kv:0};
+function slopeAt(L,i,j=i,w=0,o=slope){
+ const g=L.grade[i]+(L.grade[j]-L.grade[i])*w,c=1/Math.sqrt(1+g*g);o.sin=g*c;o.cos=c;o.kv=L.kv[i]+(L.kv[j]-L.kv[i])*w;return o;
+}
+// Normal acceleration at speed v (a car never presses less than 15% of its weight: past that it
+// would be airborne, which no circuit asks for).
+const normalAt=(v,o)=>Math.max(.15*G,G*o.cos+v*v*o.kv);
 // Ideal speed along the racing line with this same car model: corner speeds from the line's
 // curvature, then a forward pass (power, traction, drag) and a backward pass (brakes).
 //   best[i]       speed (m/s) at sample i      brakeZone[i]  0 accelerate, 1 at the limit, 2 brake
 //   limit[i]      braking envelope: the most speed at i from which every corner ahead can still
 //                 be made (corner speeds + braking only, no power limit). Braking assist and AI
 //                 drive to it, so straights stay flat out and a tow or BOOST really adds speed.
-//   open[i]       straight-mode zone           lineD[i]      racing-line length from i to i+1
+//   open[i]       straight-mode zone           lineD[i]      racing-line length (along the road) from i to i+1
 //   vmax[i]       corner speed limit           ideal         lap time of the profile (s)
 function profile(t){
  const L=layout(t),p=t.p,n=p.length,K=L.lineK,[dragT,dfT]=trim(t),m=CAR.mass;
  const X=new Float64Array(n),Z=new Float64Array(n),D=new Float32Array(n);
  for(let i=0;i<n;i++){const q=p[i];X[i]=q.x-q.tz*L.line[i];Z[i]=q.z+q.tx*L.line[i];}
- for(let i=0;i<n;i++){const j=(i+1)%n;D[i]=Math.hypot(X[j]-X[i],Z[j]-Z[i]);}
+ // (the length along the road: the map distance stretched by the slope)
+ for(let i=0;i<n;i++){const j=(i+1)%n;D[i]=Math.hypot(X[j]-X[i],Z[j]-Z[i])*Math.sqrt(1+L.grade[i]**2);}
+ const SL=Array.from({length:n},(_,i)=>slopeAt(L,i,i,0,{}));
  // Straight mode (active aero) where the line stays almost straight for the next 150 m.
  const open=new Uint8Array(n),look=Math.ceil(150/t.delta);
  for(let i=0;i<n;i++){let mk=0;for(let j=-2;j<=look&&mk<.0022;j++)mk=Math.max(mk,Math.abs(at(K,i+j)));open[i]=mk<.0022?1:0;}
  const dfOf=i=>dfT*(open[i]?CAR.dfLow:1);
+ // Corner speed: v^2 |k| = mu (c0 (g cos + v^2 kv) + c1 df v^2), so a compression raises it, a crest lowers it.
  const vmax=new Float32Array(n);
- for(let i=0;i<n;i++){const den=Math.abs(K[i])-CAR.c1*dfOf(i);vmax[i]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0/den)):VTOP;}
+ for(let i=0;i<n;i++){const den=Math.abs(K[i])-CAR.c1*dfOf(i)-CAR.c0*SL[i].kv;vmax[i]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*SL[i].cos/den)):VTOP;}
  const acc=(v,i)=>{
-  const df=dfOf(i),a=gripAt(v,1,df),lat=v*v*K[i],tr=CAR.traction*Math.sqrt(Math.max(0,a*a-lat*lat));
+  const df=dfOf(i),nz=normalAt(v,SL[i]),a=gripAt(v,1,df,nz),lat=v*v*K[i],tr=CAR.traction*Math.sqrt(Math.max(0,a*a-lat*lat));
   const P=CAR.ice+CAR.mguk*taper(v,false)*CAR.mean,cda=(open[i]?CAR.cdaLow:CAR.cda)*dragT;
-  return Math.min(P/(m*Math.max(v,2)),tr)-.5*CAR.rho*cda*v*v/m-rollAt(v,df);
+  return Math.min(P/(m*Math.max(v,2)),tr)-.5*CAR.rho*cda*v*v/m-rollAt(v,df,nz)-G*SL[i].sin;
  };
- const dec=(v,i)=>{const a=gripAt(v,1,dfT),lat=v*v*Math.max(Math.abs(K[i]),Math.abs(at(K,i+1)));return Math.sqrt(Math.max(0,a*a-lat*lat))+.5*CAR.rho*CAR.cda*dragT*v*v/m+rollAt(v,dfT);};
+ const dec=(v,i)=>{const nz=normalAt(v,SL[i]),a=gripAt(v,1,dfT,nz),lat=v*v*Math.max(Math.abs(K[i]),Math.abs(at(K,i+1)));return Math.sqrt(Math.max(0,a*a-lat*lat))+.5*CAR.rho*CAR.cda*dragT*v*v/m+rollAt(v,dfT,nz)+G*SL[i].sin;};
  let i0=0;for(let i=1;i<n;i++)if(vmax[i]<vmax[i0])i0=i;
  const fw=new Float32Array(n);let v=vmax[i0];
  for(let c=0;c<n;c++){const i=(i0+c)%n;v=Math.min(v,vmax[i]);fw[i]=v;v=Math.sqrt(Math.max(1,v*v+2*acc(v,i)*D[i]));}
@@ -172,7 +187,9 @@ export function pose(t,s,side=0,out={}){
  let tx=lerp(a.tx,b.tx,u),tz=lerp(a.tz,b.tz,u);const inv=1/(Math.hypot(tx,tz)||1);tx*=inv;tz*=inv;
  const d=t.delta,u2=u*u,h0=3*u2-2*u2*u,ha=(u-2*u2+u2*u)*d,hb=(u2*u-u2)*d;
  out.x=a.x+(b.x-a.x)*h0+a.tx*ha+b.tx*hb-tz*side;out.z=a.z+(b.z-a.z)*h0+a.tz*ha+b.tz*hb+tx*side;
- out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);return out;
+ out.tx=tx;out.tz=tz;out.k=lerp(a.k,b.k,u);out.r=lerp(a.r,b.r,u);out.l=lerp(a.l,b.l,u);
+ // road height and slope (the cross-section is level: no camber or banking)
+ const L=t.layout;out.y=L?L.height(s):0;out.g=L?L.slope(s):0;return out;
 }
 // Sample index, blend and centre-line values at distance s (no allocation).
 // k: curvature of the frame per metre of road, m: metres of road per metre of s.
@@ -256,20 +273,21 @@ function air(g,cars){
   c.tow=tow;c.dirty=dirty;
  }
 }
+const slD={sin:0,cos:1,kv:0};
 // One car, one step: tyres, aero, power unit, energy, kinematics, walls, gears.
 // cmd: {u: lateral demand -1..1 (share of the grip), thr 0..1, brk 0..1, boost, auto (automatic throttle)}.
 function drive(g,c,cmd,dt){
- const t=g.track,L=t.layout,v=c.v,pf=c.perf,[dragT,dfT]=trim(t),h=locate(t,c.s),m=CAR.mass;
- const row=h.w<.5?h.i:h.j,sl=surfaceAt(t,row,c.x-.75),wl=share,sr=surfaceAt(t,row,c.x+.75),wr=share;
- const mu=(1+(MU[sl]-1)*wl+1+(MU[sr]-1)*wr)*.5;
- c.surface=SURFACES[Math.max(sl,sr)];c.mu=mu;
+ const t=g.track,L=t.layout,v=c.v,pf=c.perf,[dragT,dfT]=trim(t),h=locate(t,c.s),m=CAR.mass,sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
+ const row=h.w<.5?h.i:h.j,sL=surfaceAt(t,row,c.x-.75),wl=share,sr=surfaceAt(t,row,c.x+.75),wr=share;
+ const mu=(1+(MU[sL]-1)*wl+1+(MU[sr]-1)*wr)*.5;
+ c.surface=SURFACES[Math.max(sL,sr)];c.mu=mu;
  let u=cmd.u,thr=cmd.thr,brk=cmd.brk;
  if(c.stun>0){c.stun=Math.max(0,c.stun-dt);u=0;thr=0;brk=Math.max(brk,.3);}
  // Active aero: the flaps open on a straight at full throttle and close on braking or turning.
- const flat=gripAt(v,mu,dfT*CAR.dfLow)*pf.grip;
+ const flat=gripAt(v,mu,dfT*CAR.dfLow,nz)*pf.grip;
  const open=!!t.open[row]&&v>36&&brk<.02&&thr>.8&&Math.abs(c.alat)<.45*flat&&Math.abs(u)<.5&&mu>.99;
  c.aero=open;c.flap=open?Math.min(1,c.flap+dt*2.5):Math.max(0,c.flap-dt*4);
- const df=dfT*(1-(1-CAR.dfLow)*c.flap)*(1-.12*c.dirty),A=gripAt(v,mu,df)*pf.grip;c.grip=A;
+ const df=dfT*(1-(1-CAR.dfLow)*c.flap)*(1-.12*c.dirty),A=gripAt(v,mu,df,nz)*pf.grip;c.grip=A;
  // Friction circle. Braking has priority (locking the fronts = understeer); lateral demand
  // beyond what is left runs the car wide and scrubs speed.
  const aB=brk*A,latAv=Math.sqrt(Math.max(0,A*A-aB*aB)),lock=KLOCK*v*v;
@@ -289,7 +307,7 @@ function drive(g,c,cmd,dt){
  let aD=(pIce+pe-clip)/(m*Math.max(v,2)),spin=0;
  if(aD>tr){spin=(aD-tr)/Math.max(tr,1);aD=tr;}
  const cda=CAR.cda*dragT*(1-(1-CAR.cdaLow/CAR.cda)*c.flap)*(1-.3*c.tow);
- let aX=aD-aB-.5*CAR.rho*cda*v*v/m-rollAt(v,df)-((D0[sl]+D1[sl]*v)*wl+(D0[sr]+D1[sr]*v)*wr)*.5-under*A*.25;
+ let aX=aD-aB-.5*CAR.rho*cda*v*v/m-rollAt(v,df,nz)-((D0[sL]+D1[sL]*v)*wl+(D0[sr]+D1[sr]*v)*wr)*.5-under*A*.25-G*sl.sin;
  // Energy: harvest under braking, when lifting, and from the V6's spare output at part
  // throttle (load shifting); spend on deployment.
  let ph=clip;
@@ -304,7 +322,7 @@ function drive(g,c,cmd,dt){
  c.r+=(rT-c.r)*(1-Math.exp(-dt/.07));c.slip+=(slipT-c.slip)*Math.min(1,dt*(slipT?3:5));
  // Frenet kinematics: ds/dt = v cos(yaw)/(1-kx), dx/dt = v sin(yaw), dyaw/dt = r - k ds/dt
  // (k and ds per metre of road; m converts to the track's s).
- const v1=Math.max(0,v+aX*dt),sc=Math.max(.2,1-h.k*c.x),ds=v1*Math.cos(c.yaw)/sc;
+ const v1=Math.max(0,v+aX*dt),sc=Math.max(.2,1-h.k*c.x),ds=v1*Math.cos(c.yaw)*sl.cos/sc;
  // (A car never ends up facing backwards: past ~75 degrees to the track the yaw is held.)
  c.s+=ds/h.m*dt;c.x+=v1*Math.sin(c.yaw)*dt;c.yaw=clamp(c.yaw+(c.r-h.k*ds)*dt,-1.3,1.3);c.v=v1;c.sdot=ds/h.m;
  c.alat=c.r*v1;c.along=aX;c.brake=brk;c.throttle=thr;c.under=under;c.steer=u;
@@ -314,7 +332,7 @@ function drive(g,c,cmd,dt){
  // Steering-wheel position (-1..1 = full lock, + right) as applied, assists included: the road
  // wheels through the fixed steering ratio, behind the hands' short lag (the cockpit wheel shows it).
  c.helm=(c.helm||0)+(c.wheel/CAR.lock-(c.helm||0))*Math.min(1,dt*20);
- c.off=sl>1&&wl>.5||sr>1&&wr>.5;
+ c.off=sL>1&&wl>.5||sr>1&&wr>.5;
  c.cool=Math.max(0,c.cool-dt);c.impact=Math.max(0,c.impact-dt*40);c.bump=Math.max(0,c.bump-dt*40);
  wall(t,c);gears(c,dt);
 }
@@ -356,7 +374,8 @@ function pacing(g,c,pace,limit,out,off=0){
  const lead=Math.max(4,v*.15),vt0=T(c.s);let prof=1e9;
  for(const m of [1,2.5,6]){const d=lead*m,vt=T(c.s+d);prof=Math.min(prof,(vt*vt-v2)/(2*d));}
  const want=Math.min(prof,limit);
- const [dragT]=trim(t),A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass;
+ // (drag and an uphill slope slow the car without the brakes; downhill the brakes do more)
+ const [dragT]=trim(t),A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass+G*slopeAt(L,h.i,h.j,h.w).sin;
  out.brk=want<0?clamp((-want-resist)/A,0,1):0;
  // Trail braking: leave the tyres the lateral grip this part of the corner needs.
  const aL=v2*Math.abs(lerp(L.lineK[h.i],L.lineK[h.j],h.w));
@@ -648,19 +667,19 @@ function judge(g){
 // power with BOOST, the flaps open and a full tow wherever the corners allow. A car that beats
 // it can only have done so off the track.
 function legal(g,s0,v0,s1){
- const t=g.track,K=t.layout.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass;
+ const t=g.track,L=t.layout,K=L.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass,o={};
  const a=Math.floor(s0/d),cap=new Float32Array(Math.ceil(s1/d)-a+Math.ceil(300/d)+2);
- for(let k=0;k<cap.length;k++){const den=Math.abs(K[mod(a+k,n)])-CAR.c1*dfT*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*pf.grip/den)):VTOP;}
+ for(let k=0;k<cap.length;k++){const i=mod(a+k,n);slopeAt(L,i,i,0,o);const den=Math.abs(K[i])-(CAR.c1*dfT+CAR.c0*o.kv)*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*o.cos*pf.grip/den)):VTOP;}
  for(let k=cap.length-2;k>=0;k--){
-  const i=mod(a+k,n),u=cap[k+1],kk=Math.max(Math.abs(K[i]),Math.abs(K[(i+1)%n]));let w=u;
-  for(let r=0;r<2;r++){const A=gripAt(w,1,dfT)*pf.grip,lat=w*w*kk;w=Math.min(cap[k],Math.sqrt(u*u+2*(Math.sqrt(Math.max(0,A*A-lat*lat))+.5*CAR.rho*CAR.cda*dragT*w*w/m)*D[i]));}
+  const i=mod(a+k,n),u=cap[k+1],kk=Math.max(Math.abs(K[i]),Math.abs(K[(i+1)%n]));let w=u;slopeAt(L,i,i,0,o);
+  for(let r=0;r<2;r++){const A=gripAt(w,1,dfT,normalAt(w,o))*pf.grip,lat=w*w*kk;w=Math.min(cap[k],Math.sqrt(u*u+2*(Math.sqrt(Math.max(0,A*A-lat*lat))+.5*CAR.rho*CAR.cda*dragT*w*w/m+G*o.sin)*D[i]));}
   cap[k]=w;
  }
  const cda=CAR.cdaLow*dragT*.7,capAt=x=>{const f=x/d-a,k=Math.min(cap.length-2,Math.floor(f));return lerp(cap[k],cap[k+1],f-k);};
  let s=s0,v=Math.min(v0,capAt(s0)),T=0;
  for(let k=a;s<s1;k++){
-  const e=Math.min(s1,(k+1)*d),dl=Math.max(0,e-s)*D[mod(k,n)]/d;
-  const acc=Math.min((CAR.ice*pf.power+CAR.mguk*taper(v,true))/(m*Math.max(v,2)),CAR.traction*gripAt(v,1,dfT)*pf.grip)-.5*CAR.rho*cda*v*v/m;
+  const e=Math.min(s1,(k+1)*d),dl=Math.max(0,e-s)*D[mod(k,n)]/d;slopeAt(L,mod(k,n),mod(k,n),0,o);
+  const acc=Math.min((CAR.ice*pf.power+CAR.mguk*taper(v,true))/(m*Math.max(v,2)),CAR.traction*gripAt(v,1,dfT,normalAt(v,o))*pf.grip)-.5*CAR.rho*cda*v*v/m-G*o.sin;
   const v1=Math.min(Math.sqrt(Math.max(1,v*v+2*acc*dl)),capAt(e));
   T+=2*dl/(v+v1);s=e;v=v1;
  }

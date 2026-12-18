@@ -3,7 +3,7 @@
 <h1>资料与模拟边界</h1>
 <p>这是 CHASE 的独立、非官方网页赛车游戏，不隶属 FIA、Formula 1 或任何车队。车名及动力单元用于指示真实参赛车型。车身为程序生成的原创三维模型，涂装对照实车资料重绘，没有直接使用官方照片，也没有复制参考游戏的美术、代码与音频。</p>
 <h2>赛道是真实路线，非激光扫描</h2>
-<p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔，首版赛道路面按二维平面建模，包括斯帕的 Eau Rouge / Raidillon。并非官方工程模型。</p>
+<p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔：各赛道的高程剖面是按公开的落差与坡度资料手工整理的近似形状（几个控制点平滑插值），并非测绘数据——斯帕约 100 m 落差（La Source 后下坡、Eau Rouge 谷底压缩、Raidillon 约 17% 爬坡、Kemmel 直道继续爬升、Les Combes 一带最高、下坡经 Pouhon 到 Stavelot 一带最低、再经 Blanchimont 爬回），银石约 11 m，蒙扎约 13 m，上海约 7 m。路面横向保持水平，没有倾斜（camber）；周围地形是由赛道高程外推并加上平缓起伏生成的示意。物理计入坡度方向的重力分量和竖向曲率带来的载荷变化（谷底压缩抓地更多、坡顶更少），AI 和制动辅助的速度规划也按此计算。并非官方工程模型。</p>
 <ul>
 <li><a href="/f1/data/Monza.csv">蒙扎原始坐标</a> · 模型 5,790.2 m / <a href="https://www.formula1.com/en/racing/2026/italy">官方 5,793 m</a></li>
 <li><a href="/f1/data/Silverstone.csv">银石原始坐标</a> · 模型 5,886.8 m / <a href="https://www.formula1.com/en/racing/2026/great-britain">官方 5,891 m</a></li>

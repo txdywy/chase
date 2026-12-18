@@ -39,7 +39,8 @@ uniform mat4 uModel;uniform vec4 uWheel,uAnim;
 vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
 #endif
 #ifdef INST
-// Instanced trees: aI0 = (x, z, turn, shape seed), aI1 = (crown scale, height, tint, species).
+// Instanced trees: aI0 = (x, z, turn, ground height), aI1 = (crown scale, height, tint, species);
+// each tree's shape seed comes from where it stands.
 // uTreeFar: distance where trees start to shrink away, where they are gone, time (wind).
 layout(location=5) in vec4 aI0;layout(location=6) in vec4 aI1;
 uniform vec3 uTintA,uTintB,uTreeFar,uCam;
@@ -75,13 +76,14 @@ void main(){
  // Every tree bulges its crown its own way (low-frequency waves seeded per tree, the same at
  // every level of detail) and sways a little in the wind; then it is scaled, turned and
  // planted. Near the far limit it shrinks into the ground instead of popping out of view.
- float card=step(abs(aMat.x-26.),.5),fol=step(abs(aMat.x-17.),.5)+card,sd=aI0.w*61.;
+ vec2 hs=fract(aI0.xy*vec2(.1031,.1103));hs+=dot(hs,hs.yx+33.33);float seed=fract((hs.x+hs.y)*hs.x);
+ float card=step(abs(aMat.x-26.),.5),fol=step(abs(aMat.x-17.),.5)+card,sd=seed*61.;
  // (the bulge is kept in proportion to the crown's girth there, or a slim spire top would balloon)
  p+=n*fol*.03*min(1.,length(p.xz)*4.)*(sin(p.x*9.+sd)+sin(p.y*7.3+sd*1.7)+sin(p.z*8.1-sd*2.3));
  p.xz+=fol*p.y*p.y*.005*vec2(sin(uTreeFar.z*1.1+sd),cos(uTreeFar.z*.83+sd*1.3));
  float cr=cos(aI0.z),sr=sin(aI0.z),fade=clamp((uTreeFar.y-distance(aI0.xy,uCam.xz))/(uTreeFar.y-uTreeFar.x),0.,1.);
  vec3 q=p*vec3(aI1.x,aI1.y,aI1.x)*fade,m=normalize(n/vec3(aI1.x,aI1.y,aI1.x));
- vec4 w=vec4(cr*q.x-sr*q.z+aI0.x,q.y,sr*q.x+cr*q.z+aI0.y,1.);vec3 wn=vec3(cr*m.x-sr*m.z,m.y,sr*m.x+cr*m.z);
+ vec4 w=vec4(cr*q.x-sr*q.z+aI0.x,q.y+aI0.w,sr*q.x+cr*q.z+aI0.y,1.);vec3 wn=vec3(cr*m.x-sr*m.z,m.y,sr*m.x+cr*m.z);
  if(card>.5){
   // leaf cards face the camera round their centre (hanging sprays stay upright)
   vec3 f=normalize(uCam-w.xyz),R=normalize(cross(vec3(0.,1.,0.),f)+vec3(1e-4,0.,0.)),U=aCol.z>0.?cross(f,R):vec3(0.,1.,0.);
@@ -96,7 +98,7 @@ void main(){
  vPos=w.xyz;vNrm=wn;vCol=aCol;vMat=aMat;vExt=aExt;
  vShadow=uShadowVP*vec4(w.xyz+normalize(wn+1e-6)*.04,1.);
 #ifdef INST
- if(fol>.5){vCol=(card>.5?vec3(1.):aCol)*mix(uTintA,uTintB,aI1.z);vExt.x=fract(aExt.x+aI0.w*.37);}
+ if(fol>.5){vCol=(card>.5?vec3(1.):aCol)*mix(uTintA,uTintB,aI1.z);vExt.x=fract(aExt.x+seed*.37);}
 #endif
 #ifdef CAR
  // Paint and decals follow the rest pose, so they stay glued to moving parts.
@@ -546,7 +548,7 @@ void main(){
   base=mix(base,uHelmetB,stripe(q.x,.016)*step(.06,q.y));
   base=mix(base,uMain,stripe(q.y+.065+.2*q.z,.01));
  }
- ao=mix(.6,1.,smoothstep(.02,.36,vPos.y));
+ ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
  float nv=max(dot(N,V),1e-3);
  // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).
  base*=mix(vec3(1.),vec3(.95,.985,1.05),pearl*(1.-nv)*(1.-nv));
