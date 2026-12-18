@@ -482,7 +482,9 @@ function hud(force=false){
 // Stuck, badly off or facing the wrong way: how to reverse, and (once offered) how to get back.
 function stuckHint(g){
  const pad=input.source==='pad',touch=!pad&&coarse.matches&&input.source!=='keys';
- const rev=g.rgear?'倒车中 · 松开'+(pad?' LT ':touch?'刹车':' ↓ ')+'即前进':pad?'按住 LT 倒车':touch?'按住刹车倒车':'按住 ↓ 倒车';
+ const key=pad?' LT ':touch?'刹车':' ↓ ';
+ // (After a recovery the brake still held only stops the car: reverse takes a fresh press.)
+ const rev=g.rgear?'倒车中 · 松开'+key+'即前进':g.revLock&&g.brake>.05?'松开'+key+'后再按住倒车':'按住'+key+'倒车';
  return g.recover?(pad?'按 Y 回到赛道':touch?'点「回到赛道」':'按 R 回到赛道')+' · '+rev:rev;
 }
 // The start is the driver's: what launches the car, then the reaction time once it has.

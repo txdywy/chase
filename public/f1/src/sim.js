@@ -239,7 +239,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
  Object.assign(g,{track,mode,assist,steerAssist,equal,difficulty:DIFFICULTY[difficulty]?difficulty:'medium',laps:race?clamp(Math.round(laps)||2,1,20):1,
   t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,
   count:3,count0:3,lights:0,rng:seed|0,players:[],seed:seed|0,ahead:null,behind:null,n:0,launched:!race,react:null,jump:false,
-  rgear:false,revT:0,recover:false,wrong:false});
+  rgear:false,revT:0,revLock:false,recover:false,wrong:false});
  const d=DIFFICULTY[g.difficulty];
  if(race){
   const slot=GRID(me);g.s=slot.s;g.x=slot.x;
@@ -535,9 +535,12 @@ function playerCmd(g,input,cmd,dt){
  const auto=input.throttle==null,thrIn=auto?1:clamp(+input.throttle||0,0,1);
  // Reverse gear: at a standstill, holding the brake for a third of a second engages it, and the
  // brake pedal then drives backwards (slowly). Letting go of it (with the manual throttle: the
- // throttle pedal) stops the car and selects first again. No assists while reversing.
+ // throttle pedal) stops the car and selects first again. No assists while reversing. After a
+ // recovery the brake has to be let go first (revLock): a brake still held from before only stops
+ // the car the marshals put back pointing the right way, it never backs it down the track.
  if(g.launched){
-  if(!g.rgear){g.revT=g.v<.4&&brakeIn>.3&&(auto||thrIn<.1)?g.revT+dt:0;if(g.revT>=.35)g.rgear=true;}
+  if(g.revLock&&brakeIn<.05)g.revLock=false;
+  if(!g.rgear){g.revT=!g.revLock&&g.v<.4&&brakeIn>.3&&(auto||thrIn<.1)?g.revT+dt:0;if(g.revT>=.35)g.rgear=true;}
   else if(brakeIn<.05&&(auto||thrIn>.05)&&(g.v<.4||!g.rev)){g.rgear=false;g.revT=0;}
  }
  g.brakeZone=t.brakeZone[h.i];
@@ -753,8 +756,8 @@ function limits(g){
 }
 // Stuck: crawling (under 3 m/s), facing more than 80 degrees away from the track, or well off the
 // road (2.5 m past the white line) under 20 m/s. The time stuck builds up, and drains twice as fast
-// once the car is going again; past STUCK seconds the player is offered a recovery, an AI car takes
-// one a second later.
+// once the car is going again; past STUCK seconds the player is offered a recovery (withdrawn once
+// the car drives on at over 8 m/s the right way), an AI car takes one a second later.
 export const STUCK=3;
 const hW={};
 function watch(g,c,dt){
@@ -779,7 +782,7 @@ export function recover(g,c=g){
  const ln=lineAt(t,at),v=Math.min(12,.45*t.limit[ln.i]);
  Object.assign(c,{s:at,x:ln.x,yaw:Math.atan(ln.dx),v,r:v*ln.k,rev:false,slip:0,stun:0,impact:0,bump:0,flap:0,aero:false,deploy:false,clip:false,
   brake:0,throttle:0,under:0,alat:0,along:0,wheel:0,helm:0,gear:1,shift:0,stuck:0,ghost:3,lane:0,resets:(c.resets||0)+1});
- if(c===g)Object.assign(g,{steering:0,recover:false,rgear:false,revT:0,limit:false,wrong:false,hold:1,sideLane:0,flag:{kind:'reset',n:g.resets,t:g.t}});
+ if(c===g)Object.assign(g,{steering:0,recover:false,rgear:false,revT:0,revLock:true,limit:false,wrong:false,hold:1,sideLane:0,flag:{kind:'reset',n:g.resets,t:g.t}});
  else Object.assign(c,{steering:0,pass:0,defend:0,err:0,target:null});
  return c;
 }
@@ -830,7 +833,8 @@ const pcmd={u:0,thr:0,brk:0,boost:false,auto:true},acmd={u:0,thr:0,brk:0,boost:f
 //         place(road order) laps split[] penalty(s, all) limits limit(over the line now)
 //         flag{kind:'warning'|'penalty'|'jump'|'reset',n,t,add?,gain?} ahead/behind{team,gap s}
 //  assist lane(held offset from the racing line) hold(0..1 hands off) assistSteer brakeZone(0/1/2)
-//  player rgear(reverse gear engaged) recover(a recovery is offered) wrong(facing the wrong way)
+//  player rgear(reverse gear engaged) revLock(after a recovery: no reverse until the brake is let go)
+//         recover(a recovery is offered; gone once the car drives on) wrong(facing the wrong way)
 //  AI     n pace skill pass side defend squeezed react
 export function step(g,input={},dt=DT){
  if(g.done)return;
@@ -864,7 +868,9 @@ export function step(g,input={},dt=DT){
  // Stuck cars: a recovery offered to the player (input.recover or recover(g)), taken by the AI.
  for(const c of cars){if(c.ghost>0)c.ghost=Math.max(0,c.ghost-dt);watch(g,c,dt);}
  for(const a of g.players)if(a.stuck>=STUCK+1)recover(g,a);
- g.recover=g.recover?g.stuck>0:g.stuck>=STUCK;g.wrong=g.launched&&Math.cos(g.yaw)<-.26;
+ // (The offer goes as soon as the car is clearly on its way again, pointing the right way.)
+ const going=g.v>8&&Math.cos(g.yaw)>.5&&!g.rev;
+ g.recover=!going&&(g.recover?g.stuck>0:g.stuck>=STUCK);g.wrong=g.launched&&Math.cos(g.yaw)<-.26;
  // Order and the gaps (seconds) to the cars just ahead and behind.
  let ahead=null,behind=null,da=1e9,db=1e9;g.place=1;
  for(const a of g.players){
