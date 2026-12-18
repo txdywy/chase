@@ -76,6 +76,15 @@ export const FUEL={eff:.47,lhv:43e6,margin:1.04,sample:1,dry:.4};
 // the next straight, deployed with BOOST, at full MGU-K power up to 337 km/h (a normal BOOST tapers
 // from 290 km/h like the automatic deployment). It lapses at the end of that straight.
 export const OTM={gap:1,energy:.5e6};
+// Pit stops. circuit.js builds the pit lane on the left of the start straight (layout.hasPit): the
+// pit wall 2-2.4 m beyond the white line from 35 samples before the line to 30 after it, the fast
+// lane, the working lane and the team garages 14 m out (two doors per team, team order by id), the
+// entry road from 52 samples before the line and the exit blend to 46 after it. limit: the pit-lane
+// speed limit (80 km/h, enforced by the limiter between the pit wall's ends); lane / box: the fast
+// lane and the stopping spot as offsets beyond the white line (x = -(l + o)); spread: the crew's
+// random extra time (s, up to); repair: a new nose; rule: in a race of ruleLaps laps or more every
+// car has to race two dry compounds, or rule seconds are added at the flag.
+export const PIT={limit:80/3.6,lane:3.9,wide:5.4,box:9,wall:2.4,garage:14,spread:.45,repair:4.5,rule:10,ruleLaps:4};
 const SURFACES=['asphalt','kerb','runoff','grass','gravel'];
 // Per surface: grip, rolling drag (m/s^2 + per m/s) and traction (wheelspin). Gravel digs in:
 // hard braking at speed, a crawl at full throttle (up to about 45 km/h). Grass is slippery and spins
@@ -273,6 +282,12 @@ function surfaceAt(t,i,x){
 // (c.foo=... on some cars, Object.assign with a new key, delete): one stray field splits the
 // cars into several shapes again. Nested per-car objects (like perf) are built here with all their
 // fields too, and settled below. tests/f1-sim.test.mjs checks that every car keeps this shape.
+// A car's pit stop: phase '' (racing) | 'in' (from the commit point to the box) | 'stop' | 'out' (to
+// the end of the exit blend); want: the compound the player asked for ('' none); c: the compound to
+// fit; line: the lap line (s) the stop belongs to; box: its box (m from the line); from, o0: where the
+// car committed (m from the line, offset); timer: stationary time left; last: the last stop's
+// stationary time; note: work done besides the tyres ('换前翼').
+function pitStop(){return {phase:'',want:'',c:'',line:0,box:0,from:0,o0:0,timer:0,last:0,note:''};}
 function car(team,s,x,equal){
  return {team,s,x,v:0,sdot:0,yaw:0,r:0,slip:0,steering:0,steer:0,wheel:0,helm:0,aero:false,flap:0,deploy:false,clip:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
   ers:.9,alat:0,along:0,surface:'asphalt',mu:1,grip:0,under:0,off:false,tow:0,dirty:0,hits:0,cool:0,stun:0,impact:0,bump:0,lap:0,done:false,time:0,best:0,rev:false,stuck:0,ghost:0,resets:0,
@@ -282,6 +297,10 @@ function car(team,s,x,equal){
   // in J, last sample seen for its detection points).
   compound:'M',wear:0,temp:1,tg:1,stints:'M',fuel:0,fuel0:0,deg:equal?1:team.deg,burn:equal?1:team.burn,dmgWing:0,dmgBody:0,otm:false,otmE:0,otmI:-1,
   perf:{power:equal?1:1+team.power,grip:equal?1:1+team.grip,regen:equal?1:1+team.regen*4},
+  // pit stops: the stop (pitStop()), stops made, the rivals' plan ([lap, compound]...: stop at the end
+  // of that lap), behind the pit wall now (pin: such a car and the cars on the track never meet),
+  // two-compound rule missed (+PIT.rule at the flag)
+  pit:pitStop(),stops:0,plan:null,pin:false,ruleMiss:false,
   // the race and the player (makeRace)
   track:null,mode:'race',assist:true,steerAssist:true,equal:false,difficulty:'medium',laps:1,t:0,lapAt:0,split:null,place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,
   started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
@@ -294,7 +313,7 @@ function car(team,s,x,equal){
 // class mid-race (an integer field turning fractional would, once per field and race).
 {
  const settle=o=>{for(const k in o){const v=o[k];o[k]=typeof v==='number'?.5:typeof v==='boolean'?!v:typeof v==='string'?'':v===null?.5:{};if(v===null)o[k]={};o[k]=v;}};
- const o=car({power:.5,grip:.5,regen:.5,deg:.5,burn:.5},.5,.5,false);settle(o);settle(o.perf);
+ const o=car({power:.5,grip:.5,regen:.5,deg:.5,burn:.5},.5,.5,false);settle(o);settle(o.perf);settle(o.pit);
 }
 // Seeded random numbers (mulberry32), stored on the race so a race replays exactly.
 function rand(g){let a=(g.rng=(g.rng+0x6d2b79f5)|0);a=Math.imul(a^(a>>>15),a|1);a^=a+Math.imul(a^(a>>>7),a|61);return ((a^(a>>>14))>>>0)/4294967296;}
@@ -331,7 +350,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
   for(const a of field){
    if(k===me)k++;const pos=GRID(k++);a.s=a.gridS=pos.s;a.x=a.gridX=pos.x;a.n=g.players.length+1;
    a.react=d.react*(1.5-a.skill*.5)+rand(g)*.12;
-   kit(a,track,START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);
+   kit(a,track,START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);a.plan=planFor(g,a);
    Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0,ai:true});
    g.players.push(a);
   }
@@ -354,7 +373,7 @@ function air(g,cars){
  for(let i=0;i<cars.length;i++){
   const c=cars[i];let tow=0,dirty=0;
   for(let j=0;j<cars.length;j++){
-   const o=cars[j];if(o===c)continue;const d=gapOf(t,c,o),dx=Math.abs(o.x-c.x);
+   const o=cars[j];if(o===c||o.pin!==c.pin)continue;const d=gapOf(t,c,o),dx=Math.abs(o.x-c.x);
    if(d<=LEN*.8||d>45||dx>2.2)continue;
    const line=1-dx/2.2;tow=Math.max(tow,(1-d/45)*line);if(d<25)dirty=Math.max(dirty,(1-d/25)*line);
   }
@@ -371,7 +390,8 @@ function drive(g,c,cmd,dt){
  const t=g.track,L=t.layout,v=c.v,pf=c.perf,aero=trim(t),dragT=aero[0],dfT=aero[1],h=locate(t,c.s),m=CAR.dry+c.fuel,sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
  // (Downforce per kilogram: a heavier car, more fuel aboard, gets less grip from the same wings.)
  const dpk=CAR.mass/m,tg=c.tg,wing=c.dmgWing,body=c.dmgBody;
- const row=h.w<.5?h.i:h.j,sL=surfaceAt(t,row,c.x-.75),wl=share[0],sr=surfaceAt(t,row,c.x+.75),wr=share[0];
+ // (A car in the pit lane, or on its entry road or exit blend, is on tarmac beyond the left line.)
+ const row=h.w<.5?h.i:h.j,lane=!!c.pit.phase&&c.x<0,sL=lane?0:surfaceAt(t,row,c.x-.75),wl=lane?0:share[0],sr=lane?0:surfaceAt(t,row,c.x+.75),wr=lane?0:share[0];
  const mu=(1+(MU[sL]-1)*wl+1+(MU[sr]-1)*wr)*.5;
  c.surface=SURFACES[Math.max(sL,sr)];c.mu=mu;
  let u=cmd.u,thr=cmd.thr,brk=cmd.brk;
@@ -483,14 +503,23 @@ export function stops(t){
  }
  return t.stop=out;
 }
-// Barriers: the car centre stops at stops(). A glancing impact slows the car by its angle and turns
+// Where a car's centre stops on each side at h (located): bnd[0] left (x >= -bnd[0]), bnd[1] right
+// (x <= bnd[1]): stops(), except behind the pit wall, where a car in the pit lane is kept between the
+// pit wall and the garages (also over the sample where the wall begins or ends).
+const bnd=new Float64Array(2);
+function bounds(t,c,h){
+ const L=t.layout;
+ if(c.pit.phase&&(L.pit[h.i]||L.pit[h.j])&&c.x<-(h.l+2.2)){bnd[0]=h.l+PIT.garage-HALF-.05;bnd[1]=-(h.l+PIT.wall+HALF+.05);return bnd;}
+ const S=stops(t);bnd[0]=lerp(S[0][h.i],S[0][h.j],h.w);bnd[1]=lerp(S[1][h.i],S[1][h.j],h.w);return bnd;
+}
+// Barriers: the car centre stops at bounds(). A glancing impact slows the car by its angle and turns
 // it along the wall; nose (or tail) first, the car stops against it and rebounds a little, still
 // pointing at it (reverse out, or recover). A hard hit stuns the driver briefly. Pressed against it
 // nose first, slowly, driving (push: throttle) with the wheels steered away, the nose slides along
 // it and the car pivots off (a shallow nose-in needs no reverse).
 function wall(t,c,dt=0,push=0){
- const S=stops(t),h=locate(t,c.s);
- const bR=lerp(S[1][h.i],S[1][h.j],h.w),bL=lerp(S[0][h.i],S[0][h.j],h.w);
+ const h=locate(t,c.s);bounds(t,c,h);
+ const bL=bnd[0],bR=bnd[1];
  if(push>.1&&c.v<5){
   const sd=c.x>bR-.1?1:c.x<-bL+.1?-1:0,d=wrap((Math.cos(c.yaw)>=0?0:Math.PI)-c.yaw);
   if(sd&&Math.sin(c.yaw)*sd>.17&&c.steer*d>0)c.yaw=wrap(c.yaw+Math.sign(d)*Math.min(Math.abs(d),1.2*Math.min(1,Math.abs(c.steer))*Math.min(1,push*2)*dt));
@@ -608,7 +637,7 @@ function room(t,c,cars,lane,ahead,mine=null,own=null){
   const o=cars[k];
   // (A car ahead that we are closing on fast counts from further away: no cutting back into
   // the path of a car that brakes earlier than we do.)
-  if(o===c)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
+  if(o===c||o.pin!==c.pin)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
   if(ds<-LEN-1||ds>Math.max(ahead,(c.v-o.v)*1.6)||Math.abs(ds)>LEN*.95&&(Math.abs(dx)<1.4||c.v<6&&o.v<6&&ds>0))continue;
   const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=mine&&Math.abs(ds)<LEN+1?mine:own&&o.v<6&&Math.abs(ds)<LEN+6?own:lineAt(t,o.s,lnR);
   // Its lane a quarter of a second from now (lateral speed relative to the line).
@@ -623,7 +652,7 @@ function room(t,c,cars,lane,ahead,mine=null,own=null){
 const lane={o:null,d:.5};
 function inLane(t,c,cars,x,range){
  lane.o=null;lane.d=1e9;const lo=Math.min(x,c.x)-2.1,hi=Math.max(x,c.x)+2.1;
- for(let k=0;k<cars.length;k++){const o=cars[k];if(o===c)continue;const d=gapOf(t,c,o);if(d>0&&d<range&&d<lane.d&&o.x>lo&&o.x<hi){lane.o=o;lane.d=d;}}
+ for(let k=0;k<cars.length;k++){const o=cars[k];if(o===c||o.pin!==c.pin)continue;const d=gapOf(t,c,o);if(d>0&&d<range&&d<lane.d&&o.x>lo&&o.x<hi){lane.o=o;lane.d=d;}}
  return lane;
 }
 // Squeezed against the edge by a car alongside: back out and tuck in behind it if its nose is
@@ -634,7 +663,7 @@ function yieldTo(t,c,cars,x,band=ROOM+.3){
  let who=null,d=1e9;
  for(let k=0;k<cars.length;k++){
   const o=cars[k];
-  if(o===c)continue;const ds=gapOf(t,c,o);
+  if(o===c||o.pin!==c.pin)continue;const ds=gapOf(t,c,o);
   if((ds>0||ds===0&&o.n<c.n)&&ds<LEN+2&&Math.abs(o.x-x)<band&&ds<d){who=o;d=ds;}
  }
  return who;
@@ -726,7 +755,7 @@ const lnC=LINE(),lnD=LINE(),lnE=LINE(),hE=HERE(),ac=PACE();
 function sideOpen(t,a,front,cars,s,hf,fo,lo,hi,fd,em,slow){
  if(!((s>0?hf.r-em-front.x:front.x+hf.l-em)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)))return false;
  for(let k=0;k<cars.length;k++){
-  const o=cars[k];if(o===a||o===front||slow&&o.v<6)continue;   // (round a slow car, other slow cars are the speed control's)
+  const o=cars[k];if(o===a||o===front||slow&&o.v<6||o.pin!==a.pin)continue;   // (round a slow car, other slow cars are the speed control's)
   const q=gapOf(t,a,o),dx=(o.x-front.x)*s;if(q>-LEN-3&&q<fd+LEN+4&&dx>.5&&dx<ROOM*2)return false;
  }
  return true;
@@ -756,7 +785,7 @@ function pilot(g,a,cars,cmd,dt){
  let front=null,fd=1e9,rear=null,rd=1e9,yd=1e9;
  for(let k=0;k<cars.length;k++){
   const o=cars[k];
-  if(o===a)continue;const ds=gapOf(t,a,o),crawl=!start&&o.v<6&&ds>0&&ds<far,dl=crawl?Math.abs(offOf(t,o)-a.x+ln.x):9;
+  if(o===a||o.pin!==a.pin)continue;const ds=gapOf(t,a,o),crawl=!start&&o.v<6&&ds>0&&ds<far,dl=crawl?Math.abs(offOf(t,o)-a.x+ln.x):9;
   if(ds>0&&ds<fd&&(ds<80&&Math.abs(o.x-a.x)<WID+1.4||crawl&&dl<WID+1.4)){front=o;fd=ds;}
   if(crawl&&dl<8)yd=Math.min(yd,ds);   // (a yellow flag: a car stopped on or beside the road ahead)
   if(ds<0&&-ds<rd&&-ds<40){rear=o;rd=-ds;}
@@ -826,7 +855,7 @@ function pilot(g,a,cars,cmd,dt){
  // there, slow towards about 110 km/h instead (or crawl on from a standstill); committed to a side,
  // the brakes always leave the tyres most of their grip: steering round beats braking at speed.
  if(!start)for(let k=0;k<cars.length;k++){
-  const o=cars[k];if(o===a||o.v>=6)continue;const d=gapOf(t,a,o);if(d<=0||d>far)continue;
+  const o=cars[k];if(o===a||o.v>=6||o.pin!==a.pin)continue;const d=gapOf(t,a,o);if(d<=0||d>far)continue;
   const oo=d<30?o.x-ln.x:offOf(t,o),lo=Math.min(x-ln.x,a.x-ln.x)-2.1,hi=Math.max(x-ln.x,a.x-ln.x)+2.1;if(oo<lo||oo>hi)continue;
   const need=WID+.4-Math.abs(a.x-ln.x-oo),vv=Math.max(a.v,3),gap=d-LEN-1;let l=gapControl(a,o,d,LEN+10,20);
   if(a.pass>0&&a.target===o)l=gap>0&&gap/Math.max(1,vv-o.v)>need/Math.min(3,.4*vv)+.6?Math.max(-.4*a.grip,2.2*(Math.sqrt(900+24*Math.max(0,gap-2))-a.v)):Math.max(-.7*a.grip,l);
@@ -850,7 +879,7 @@ function pilot(g,a,cars,cmd,dt){
  if(o&&o.v<1&&a.stun<=0&&od>0&&Math.abs(o.x-a.x)<WID+.6){
   const bd=Math.min(LEN+20,LEN+2+6*Math.sqrt(Math.abs(o.x+a.side*ROOM-a.x)));
   let clear=true;   // (nobody in the way behind, as far back as we need to go plus a car length)
-  for(let k=0;k<cars.length&&clear;k++){const q=cars[k];if(q===a)continue;const e=gapOf(t,a,q);if(e<0&&e>od-bd-LEN-3&&Math.abs(q.x-a.x)<WID+.5)clear=false;}
+  for(let k=0;k<cars.length&&clear;k++){const q=cars[k];if(q===a||q.pin!==a.pin)continue;const e=gapOf(t,a,q);if(e<0&&e>od-bd-LEN-3&&Math.abs(q.x-a.x)<WID+.5)clear=false;}
   if(!clear)a.back=0;else{
   if(!a.back&&a.v<.6&&od<bd-4)a.back=5;
   if(a.back&&od>bd)a.back=0;}
@@ -869,12 +898,12 @@ function pilot(g,a,cars,cmd,dt){
 const upright=c=>!c.rev&&Math.cos(c.yaw)>.25;
 const nudge=(c,d)=>{const w=(c.rev?-c.v:c.v)+d;c.rev=w<0;c.v=Math.abs(w);};
 // Room between car c and the barrier on side sg (S: stops()).
-function roomTo(t,S,c,sg){const h=locate(t,c.s,hR),b=sg>0?lerp(S[1][h.i],S[1][h.j],h.w)-c.x:c.x+lerp(S[0][h.i],S[0][h.j],h.w);return Math.max(0,b);}
+function roomTo(t,c,sg){const h=locate(t,c.s,hR);bounds(t,c,h);return Math.max(0,sg>0?bnd[1]-c.x:c.x+bnd[0]);}
 function contacts(g,cars){
- const t=g.track,S=stops(t);
+ const t=g.track;
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j],ds=gapOf(t,a,b),dx=b.x-a.x;
-  if(Math.abs(ds)>=LEN||Math.abs(dx)>=WID)continue;
+  if(Math.abs(ds)>=LEN||Math.abs(dx)>=WID||a.pin!==b.pin)continue;
   if(a.ghost>0||b.ghost>0){for(const c of [a,b])if(c.ghost>0)c.ghost=Math.max(c.ghost,.25);continue;}
   const ps=LEN-Math.abs(ds),px=WID-Math.abs(dx);let hit=0;
   if(ps/LEN<px/WID){
@@ -885,7 +914,7 @@ function contacts(g,cars){
    damage(r,hit-2.5,.9,.1);damage(f,hit-2.5,0,.35);   // (the nose of the one behind, the diffuser of the one ahead)
   }else{
    const sg=dx>0?1:dx<0?-1:a.n<b.n?1:-1;
-   const ma=Math.min(px/2,roomTo(t,S,a,-sg)),mb=Math.min(px-ma,roomTo(t,S,b,sg));a.x-=sg*(px-mb);b.x+=sg*mb;
+   const ma=Math.min(px/2,roomTo(t,a,-sg)),mb=Math.min(px-ma,roomTo(t,b,sg));a.x-=sg*(px-mb);b.x+=sg*mb;
    const lat=c=>(c.rev?-c.v:c.v)*Math.sin(c.yaw),va=lat(a),vb=lat(b),rel=(va-vb)*sg;
    if(rel>0){
     for(const [c,vl] of [[a,va-.65*rel*sg],[b,vb+.65*rel*sg]]){
@@ -909,9 +938,176 @@ function overtake(g,c,cars){
  if(!t.detect[i])return;
  c.otm=false;c.otmE=0;
  // (From the second lap, as DRS was: not in the queue off the grid.)
- if(c.done||g.mode!=='race'||c.rev||c.lap<1)return;
- let d=1e9;for(let k=0;k<cars.length;k++){const o=cars[k];if(o!==c&&!o.done){const q=gapOf(t,c,o);if(q>0&&q<d)d=q;}}
+ if(c.done||g.mode!=='race'||c.rev||c.lap<1||c.pit.phase)return;
+ let d=1e9;for(let k=0;k<cars.length;k++){const o=cars[k];if(o!==c&&!o.done&&!o.pit.phase){const q=gapOf(t,c,o);if(q>0&&q<d)d=q;}}
  if(d/Math.max(c.v,10)<OTM.gap){c.otm=true;c.otmE=OTM.energy;}
+}
+// ---- pit stops ----
+// Places along the pit lane (m from the lap line): the entry road begins (E0), the pit wall begins
+// (W0: the limiter from here), it ends (X0), the exit blend ends (X1); a car that is to stop leaves
+// its line at the commit point C0, 150 m before the entry road, in a window of PIT_WIN metres.
+const PIT_WIN=60;
+function pitGeo(t){const d=t.delta;return t.pitGeo||(t.pitGeo={E0:-52*d,W0:-36*d,X0:31*d,X1:46*d,C0:-52*d-150});}
+// A team's box (m from the line): in front of its first garage door (circuit.js: six samples a team,
+// doors on the 2nd/3rd and 5th/6th), the first team of the row in front of its second, so that it too
+// has room to swing in from the entry road.
+export function boxAt(t,team){return (6*team.id+(team.id===0?3:0)-34)*t.delta;}
+const smooth=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+const seg=(r,a,oa,b,ob)=>oa+(ob-oa)*smooth((r-a)/Math.max(1e-6,b-a));
+// The pit driver's path: offset beyond the left white line (negative: on the road) at rel metres
+// from the lap line. In: from where the car committed to the left of the road at the entry road,
+// across it behind the pit wall's nose into the fast lane, then into the box (straight from the
+// entry road when the box is close to it). Out: the mirror image, back onto the road by X1.
+function pitPath(t,P,rel){
+ const G=pitGeo(t),b=P.box,W=PIT.wide,F=PIT.lane,B=PIT.box;
+ if(P.phase==='in'){
+  if(rel<G.E0)return seg(rel,P.from,P.o0,G.E0,-1.3);
+  const tight=b-24<G.W0+4,o=tight?W:F;
+  if(rel<G.W0)return seg(rel,G.E0,-1.3,G.W0,o);
+  const a=tight?G.W0:b-24;
+  return rel<a?o:seg(rel,a,o,b-4,B);
+ }
+ const tight=b+24>G.X0-4,o=tight?W:F,e=tight?G.X0:b+24;
+ if(rel<b+4)return B;
+ if(rel<e)return seg(rel,b+4,B,e,o);
+ return rel<G.X0?o:seg(rel,G.X0,o,G.X1,-1.3);
+}
+const hC=HERE(),hP=HERE(),hQ=HERE(),lnP=LINE();
+const pitX=(t,P,s)=>-(locate(t,s,hQ).l+pitPath(t,P,s-P.line));
+// The path's curvature (1/m, + right): the centre line's at that offset plus its bend across the road.
+function pitK(t,P,s){
+ const h=locate(t,s,hP),a=pitX(t,P,s-2),x=pitX(t,P,s),b=pitX(t,P,s+2);
+ return h.k/Math.max(.2,1-h.k*x)+(a-2*x+b)/4;
+}
+const VLAN=PIT.limit-.15;
+// The speed the pit driver wants at s: on the road the car's own braking envelope (and the path's
+// curvature), braking to just under the limit a little before the pit wall, then down to a stop in the box;
+// coming out, the limiter to the end of the pit wall, then the road again.
+function pitSpeed(g,c,s){
+ const t=g.track,P=c.pit,G=pitGeo(t),rel=s-P.line,x=pitX(t,P,s);
+ let v=Math.min(VTOP,Math.sqrt(.8*Math.max(c.grip,9)/Math.max(Math.abs(pitK(t,P,s)),1e-4)));
+ if(P.phase==='in')v=Math.min(v,rel<G.W0-8?Math.sqrt(VLAN*VLAN+2*22*(G.W0-8-rel)):VLAN,Math.sqrt(2*5*Math.max(0,P.box-rel))+.1);
+ else if(rel<G.X0)v=Math.min(v,VLAN);
+ // (on the road: the envelope, narrowed for the offset from the racing line)
+ return rel<G.W0||rel>=G.X0?Math.min(v,envelope(t,s,paceOf(c)*.97,x-lineAt(t,s,lnP).x)):v;
+}
+// Commit: the lap line of the next stop a car could still make, or -1 when none is left before the
+// flag (a stop belongs to the end of a lap, and the last lap has none: the pit lane crosses the finish).
+function nextPit(g,c){
+ const t=g.track,len=t.length,G=pitGeo(t);
+ if(g.mode!=='race'||!t.layout.hasPit||c.done)return -1;
+ let line=(Math.floor(c.s/len)+1)*len;if(c.s-line>G.C0+PIT_WIN)line+=len;
+ return line<(g.laps-1)*len+len/2?line:-1;
+}
+// Whether the player can still ask for a stop this race.
+export function pitOpen(g){return !g.done&&nextPit(g,g)>=0;}
+// Ask for a stop at the end of this lap (or the next, when the commit point has gone) on compound c,
+// or cancel it (c null or ''). False when the pit is closed (time trial, the last lap) or the car is
+// already in the pit lane.
+export function requestPit(g,c){
+ if(g.pit.phase)return false;
+ if(!c){g.pit.want='';return true;}
+ if(!COMPOUNDS[c]||!pitOpen(g))return false;
+ g.pit.want=c;return true;
+}
+function enterPit(g,c,line,compound){
+ const t=g.track,P=c.pit,h=locate(t,c.s,hC);
+ P.phase='in';P.want='';P.c=compound;P.line=line;P.box=boxAt(t,c.team);P.from=c.s-line;P.o0=-c.x-h.l;
+ c.otm=false;c.otmE=0;
+ if(c===g){g.lim=null;g.limit=false;g.rgear=false;g.revT=0;}
+}
+// Laps a fresh set lasts before the cliff (about 70% worn) at this car's tyre wear, here.
+const life=(t,c,k)=>.66/(COMPOUNDS[k].wear*c.deg*t.length/5891);
+// A rival's plan for a race with the two-compound rule: one stop around half distance (sooner when
+// its starting set would not last) onto the softest other compound that lasts to the flag; two when
+// none would. Deterministic per race seed and car (no draw from the race's random numbers).
+function planFor(g,a){
+ const N=g.laps,t=g.track;if(N<PIT.ruleLaps)return [];
+ const u=((Math.sin(g.seed*12.9898+a.n*78.233)*43758.5453)%1+1)%1,c0=a.compound;
+ const k=clamp(Math.round(Math.min(life(t,a,c0)*.9,N*(.38+.3*u))),1,N-1),rest=N-k;
+ for(const c of 'SMH')if(c!==c0&&life(t,a,c)>=rest)return [[k,c]];
+ const k2=Math.min(N-1,k+Math.ceil(rest/2)),c1=c0==='H'?'M':'H';
+ if(k2<=k)return [[k,c1]];
+ for(const c of 'SMH')if(life(t,a,c)>=N-k2)return [[k,c1],[k2,c]];
+ return [[k,c1],[k2,'H']];
+}
+// A rival at its commit point: the planned stop (or one missed earlier), or one forced by tyres
+// past the cliff or a broken front wing, onto a compound it has not raced yet if one will last.
+function aiPit(g,a){
+ if(a.done||a.pit.phase||a.back>0)return;
+ const line=nextPit(g,a);if(line<0||a.s-line<pitGeo(g.track).C0)return;
+ const t=g.track,lap=Math.round(line/t.length),p=a.plan;let c='';
+ if(p&&p.length&&p[0][0]<=lap)c=p.shift()[1];
+ else if(a.wear>.8||a.dmgWing>.45){
+  const rest=g.laps-lap;
+  for(const k of 'SMH')if(!c&&a.stints.indexOf(k)<0&&life(t,a,k)>=rest)c=k;
+  for(const k of 'SMH')if(!c&&life(t,a,k)>=rest)c=k;
+  c=c||'H';
+ }
+ if(c)enterPit(g,a,line,c);
+}
+// In the box: new tyres from the blankets (and a new nose for a broken wing); the crew's time is
+// the team's, plus a little luck.
+function boxStop(g,c){
+ const P=c.pit;P.phase='stop';c.v=0;c.rev=false;c.r=0;c.slip=0;
+ let time=(g.equal?EQUAL.crew:c.team.crew)+(rand(g)-.25)*PIT.spread;
+ if(c.dmgWing>.15){time+=PIT.repair;c.dmgWing=0;P.note='换前翼';}else P.note='';
+ P.timer=P.last=time;
+ c.compound=P.c;c.wear=0;c.temp=.85;c.tg=tyreGrip(c.compound,0,c.temp);c.stints+=P.c;c.stops++;
+}
+// Safe release: nobody coming down the pit lane alongside the box or about to be.
+function clearToGo(g,c,cars){
+ for(let k=0;k<cars.length;k++){const o=cars[k];if(o===c||!o.pit.phase||o.pit.phase==='stop')continue;const d=gapOf(g.track,c,o);if(d>-32&&d<LEN+3)return false;}
+ return true;
+}
+// The pit driver (player and rivals alike, the player's inputs are not used): the path, the speed
+// (above), traffic in the lane, the stop and the release; the car itself is the same car model.
+function pitCmd(g,c,cars,cmd,dt){
+ const t=g.track,P=c.pit,G=pitGeo(t),rel=c.s-P.line;
+ cmd.boost=false;cmd.auto=true;cmd.limit=true;cmd.rev=false;
+ if(P.phase==='in'&&(rel>=P.box-.15||P.box-rel<1&&c.v<.5))boxStop(g,c);
+ if(P.phase==='stop'){
+  c.v=0;P.timer-=dt;cmd.u=0;cmd.thr=0;cmd.brk=1;
+  if(P.timer<=0&&clearToGo(g,c,cars))P.phase='out';
+  return cmd;
+ }
+ if(P.phase==='out'&&rel>=G.X1+15){
+  // Back on the road: the driver (or the steering assist) takes over in the lane the car is in.
+  P.phase='';c.lane=c.x-lineAt(t,c.s,lnP).x;
+  if(c===g){g.sideLane=0;g.hold=1;}else{c.pass=0;c.defend=0;c.target=null;}
+  return null;
+ }
+ const h=locate(t,c.s,hC),v=c.v,xT=pitX(t,P,c.s),dxT=(pitX(t,P,c.s+1)-pitX(t,P,c.s-1))/2;
+ const lc=Math.max(5,v*.35);cmd.u=clamp(toU(c,follow(c,h.k,xT,dxT,pitK(t,P,c.s+v*.07),lc)),-1,1);
+ const lead=Math.max(3,v*.15),vt0=pitSpeed(g,c,c.s);let prof=1e9;
+ for(let k=0;k<3;k++){const d=lead*LOOK[k],vt=pitSpeed(g,c,c.s+d);prof=Math.min(prof,(vt*vt-v*v)/(2*d));}
+ // Traffic: the nearest car ahead in the lane between here and the path (a car standing in its box
+ // is beside the fast lane, not in it: it waits for us, see clearToGo).
+ let o=null,od=45;const lo=Math.min(xT,c.x)-2.1,hi=Math.max(xT,c.x)+2.1;
+ for(let k=0;k<cars.length;k++){const q=cars[k];if(q===c||q.pin!==c.pin||q.pit.phase==='stop')continue;const d=gapOf(t,c,q);if(d>0&&d<od&&q.x>lo&&q.x<hi){o=q;od=d;}}
+ const want=Math.min(prof,o?gapControl(c,o,od):1e9);
+ const A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*v*v/CAR.mass;
+ cmd.brk=want<0?clamp((-want-resist)/A,0,1):0;
+ cmd.thr=want<0?(cmd.brk>0||want<-2?0:clamp(1+want/2,0,1)):v>vt0?clamp(1-(v-vt0)*.6,0,1):1;
+ // The limiter: never more than 80 km/h between the ends of the pit wall.
+ if(rel>=G.W0-1&&rel<G.X0)cmd.thr=Math.min(cmd.thr,clamp((PIT.limit-.1-v)*4,0,1));
+ return cmd;
+}
+// Behind the pit wall (a car in the pit lane): such a car and the cars on the track never meet.
+function pinned(t,c){
+ if(!c.pit.phase)return false;const h=locate(t,c.s,hC);
+ return !!(t.layout.pit[h.i]||t.layout.pit[h.j])&&c.x<-(h.l+2.2);
+}
+// A rival's commands: its stop when one is due, else the racing driver.
+function aiCmd(g,a,cars,cmd,dt){
+ aiPit(g,a);
+ return a.pit.phase&&pitCmd(g,a,cars,cmd,dt)||pilot(g,a,cars,cmd,dt);
+}
+// Two-compound rule (race of PIT.ruleLaps laps or more): checked as a car takes the flag.
+function rule(g,c){
+ if(g.mode!=='race'||g.laps<PIT.ruleLaps)return;
+ for(let i=1;i<c.stints.length;i++)if(c.stints[i]!==c.stints[0])return;
+ c.penalty+=PIT.rule;c.ruleMiss=true;
 }
 // Laps for any car; the exact crossing time is interpolated inside the step. Once the leader has
 // taken the chequered flag every car finishes at its next crossing of the line, a lapped car with
@@ -924,7 +1120,7 @@ function laps(g,c,dt){
   // Lap time and best lap for every car (the first lap from the green light, as for the player).
   const lt=when-c.lapAt;c.lapAt=when;if(!c.best||lt<c.best)c.best=lt;
   if(c===g)g.split.push(lt);
-  if(c.lap>=total||when>=flagAt(g)){c.done=true;c.time=when;}
+  if(c.lap>=total||when>=flagAt(g)){c.done=true;c.time=when;rule(g,c);}
  }
 }
 // The time the chequered flag fell (the first car home), Infinity before it.
@@ -961,6 +1157,7 @@ function watch(g,c,dt){
  if(c.done||(c===g?!g.launched:g.t<c.react)){c.stuck=0;return;}
  const h=locate(g.track,c.s,hW),far=c.v<20&&(c.x-HALF>h.r+2.5||c.x+HALF<-h.l-2.5);
  if(c.back>0)return;   // (an AI car backing off to get round a stopped car is on its way)
+ if(c.pit.phase){c.stuck=0;return;}   // (nor is a car in the pit lane, stopped in its box or not)
  c.stuck=c.v<3||far||Math.cos(c.yaw)<.17?c.stuck+dt:Math.max(0,c.stuck-dt*2);
 }
 // Back to the track (the marshals' crane, done quickly): the car is put on the racing line at the
@@ -1053,21 +1250,24 @@ export function step(g,input={},dt=DT){
  }
  g.lights=0;
  if(!g.launched&&launching(input)){g.launched=true;g.react=g.t;}
- if(input.recover&&g.recover)recover(g);
+ if(input.recover&&g.recover&&!g.pit.phase)recover(g);
  if(g.started)g.t+=dt;
+ // A stop the player asked for begins at the commit point: from there the car is driven to its box
+ // and back onto the track (main.js: the 进站 button, Q, pad X).
+ if(g.pit.want&&!g.pit.phase&&g.launched){const line=nextPit(g,g);if(line<0)g.pit.want='';else if(g.s-line>=pitGeo(t).C0)enterPit(g,g,line,g.pit.want);}
  air(g,cars);
- const rpm=g.rpm;drive(g,g,playerCmd(g,input,pcmd,dt),dt);
+ const rpm=g.rpm;drive(g,g,g.pit.phase&&pitCmd(g,g,cars,pcmd,dt)||playerCmd(g,input,pcmd,dt),dt);
  if(!g.launched)g.rpm=rpm+(10500-rpm)*Math.min(1,dt*6);   // revs held for the launch
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
   if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;acmd.rev=false;}
-  else pilot(g,a,cars,acmd,dt);
+  else aiCmd(g,a,cars,acmd,dt);
   drive(g,a,acmd,dt);
  }
  contacts(g,cars);
- for(let i=0;i<cars.length;i++)wall(t,cars[i]);
+ for(let i=0;i<cars.length;i++){const c=cars[i];wall(t,c);c.pin=pinned(t,c);}
  if(!g.started&&g.s>=0){g.started=true;g.t=Math.min(dt,g.s/Math.max(g.sdot||1,1));g.lapAt=0;}
- if(g.started)limits(g);
+ if(g.started&&!g.pit.phase)limits(g);else g.limit=false;   // (the pit lane is no track-limits incident)
  for(let i=0;i<cars.length;i++)if(g.started||i)laps(g,cars[i],dt);
  for(let i=0;i<cars.length;i++)overtake(g,cars[i],cars);
  // Stuck cars: a recovery offered to the player (input.recover or recover(g)), taken by the AI.
@@ -1102,9 +1302,9 @@ export function runOut(g,steps=Infinity){
   // (a car that never gets home, stuck for good, is classified where it stopped after 20 min)
   if(g.t>fin+1200){for(let i=0;i<P.length;i++)if(!P[i].done){P[i].done=true;P[i].time=Infinity;}left=0;break;}
   g.t+=dt;air(g,P);
-  for(let i=0;i<P.length;i++){pilot(g,P[i],P,acmd,dt);drive(g,P[i],acmd,dt);}
+  for(let i=0;i<P.length;i++){aiCmd(g,P[i],P,acmd,dt);drive(g,P[i],acmd,dt);}
   contacts(g,P);
-  for(let i=0;i<P.length;i++){const a=P[i];wall(t,a);laps(g,a,dt);overtake(g,a,P);if(a.ghost>0)a.ghost=Math.max(0,a.ghost-dt);watch(g,a,dt);if(a.stuck>=STUCK+1)recover(g,a);}
+  for(let i=0;i<P.length;i++){const a=P[i];wall(t,a);a.pin=pinned(t,a);laps(g,a,dt);overtake(g,a,P);if(a.ghost>0)a.ghost=Math.max(0,a.ghost-dt);watch(g,a,dt);if(a.stuck>=STUCK+1)recover(g,a);}
   left=0;for(let i=0;i<P.length;i++)if(!P[i].done)left++;
  }
  g.runT=g.t;g.t=fin;
