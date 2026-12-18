@@ -3,7 +3,7 @@
 // incidents with yellow flags, a virtual safety car (VSC) or a safety car (SC), blue flags, timing
 // gaps and a pit-window hint. sim.js stays the physics; this module only places cars, caps their
 // speed while the race is neutralised and keeps the race-control state in g.rc.
-import {DT,TEAMS,COMPOUNDS,PIT,clamp,mod,makeRace,step,pitOpen} from './sim.js?v=5';
+import {DT,TEAMS,COMPOUNDS,PIT,clamp,mod,makeRace,step,pitOpen} from './sim.js?v=6';
 
 export const GP_LAPS=[5,8,12];
 export const GRIDS=['quali','pace','back'];

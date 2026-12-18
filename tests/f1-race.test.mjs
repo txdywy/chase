@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,step} from '../public/f1/src/sim.js?v=5';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,rivalsOf,stepGP,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor} from '../public/f1/src/racecontrol.js?v=1';
+import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,step} from '../public/f1/src/sim.js?v=6';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,rivalsOf,stepGP,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor} from '../public/f1/src/racecontrol.js?v=2';
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
 const PIT_ENTRY=-300;
 const bot=g=>({steer:clamp(-g.x*.42,-1,1),boost:true});

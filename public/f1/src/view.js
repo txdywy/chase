@@ -1,7 +1,8 @@
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=5';
+import {clamp,pose,TEAMS} from './sim.js?v=6';
+import {buildRoadCar,roadEye} from './roadmodels.js?v=1';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
@@ -133,7 +134,15 @@ export function makeView(canvas,root){
  const drop=m=>{gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb);gl.deleteBuffer(m.ib);};
  const draw=m=>{gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.count,m.type,0);};
 
- const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1));
+ const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
+ // 名车车库 road cars: built on first use, three levels of detail each like the F1 car.
+ const roads=new Map();
+ function meshes(team){
+  if(!team.road)return F1;
+  let m=roads.get(team.id);
+  if(!m){m={hi:mesh(buildRoadCar(team.road,1)),lo:mesh(buildRoadCar(team.road,0)),far:mesh(buildRoadCar(team.road,-1))};roads.set(team.id,m);}
+  return m;
+ }
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
  const noise=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noiseData());
@@ -229,15 +238,16 @@ export function makeView(canvas,root){
    const lat=clamp(o.v*o.v*(q.k||0)*.00032,-.022,.022);
    s.pitch+=(clamp(s.acc*.00055,-.017,.009)-s.pitch)*Math.min(1,dt*7);
    s.roll+=(lat-s.roll)*Math.min(1,dt*5);
-   const harvest=(o.ers!==undefined?o.ers>s.ers+1e-5:s.acc<-4)&&o.v>12;s.ers=o.ers??0;
+   const harvest=(o.ers!==undefined&&!o.team?.road?o.ers>s.ers+1e-5:s.acc<-4)&&o.v>12;s.ers=o.ers??0;
    s.rain=harvest?1:Math.max(0,s.rain-dt*3);
   }
   const t=performance.now()/1000;
   let heave=0;if(!reduced&&o.v>1){const f=Math.min(1,o.v/80);heave=(Math.sin(t*41+o.s)*.0018+Math.sin(t*67.3)*.0012)*f;
    if(isPlayer&&(o.off||Math.abs(o.x)>Math.min(q.l,q.r)-.9))heave+=Math.sin(t*95)*.006*f;}
   carMatrix(model,q.x,heave,q.z,hx,hz,reduced?0:s.pitch,reduced?0:s.roll);
-  const blink=s.rain>0?(Math.floor(t*8)%2?1:.12):0;
-  return {spin:-(o.s||0)/.36,blink};
+  // Road cars show steady brake lamps; the F1 rain light flashes while the car harvests.
+  const road=o.team?.road,blink=s.rain>0?(road?.8:Math.floor(t*8)%2?1:.12):0;
+  return {spin:-(o.s||0)/(road?road.roll:.36),blink};
  }
 
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0}={}){
@@ -272,7 +282,9 @@ export function makeView(canvas,root){
    const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-2.1;
    cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
   }else if(cockpit){
-   cam.eye=xf(myModel,[0,1.13,.2]);cam.at=xf(myModel,[0,.92,-30]);
+   // F1: just above the driver's helmet. Road car: low on the bonnet, ahead of the windscreen.
+   const eye=g.team.road?roadEye(g.team.road):[0,1.13,.2];
+   cam.eye=xf(myModel,eye);cam.at=xf(myModel,[0,eye[1]-.21,-30]);
    up=[myModel[4],myModel[5],myModel[6]];near=.12;
    fov=(asp<1?1.22:.98)+(reduced?0:clamp(g.v/95,0,1)*.1);
   }else{
@@ -320,7 +332,7 @@ export function makeView(canvas,root){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(carFar);}
+   for(const k of list){if(Math.hypot(k.x-q.x,k.z-q.z)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);draw(meshes(k.team).far);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
@@ -334,14 +346,14 @@ export function makeView(canvas,root){
    const lod=[18,36,60][quality];
    gl.activeTexture(gl.TEXTURE2);
    for(const k of list){
-    const L=teamPaint(k.team);
+    const L=teamPaint(k.team.road?TEAMS[0]:k.team),M=meshes(k.team);
     gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform2f(p.u.uWheel,k.spin,k.steer);
     gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
     gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
     gl.bindTexture(gl.TEXTURE_2D,L.tex);
     gl.uniform1f(p.u.uRearVisible,(cam.eye[0]-k.x)*k.hx+(cam.eye[2]-k.z)*k.hz<-.2?1:0);
     const dist=Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]);
-    draw(k.player?(quality||studio?carHi:carLo):dist<lod?carHi:dist<lod*3&&quality?carLo:carFar);
+    draw(k.player?(quality||studio?M.hi:M.lo):dist<lod?M.hi:dist<lod*3&&quality?M.lo:M.far);
    }
   }
   const lights=g.count>0?clamp(Math.floor((3.5-g.count)/.62)+1,0,5):0,far=quality?1250:650,trees=quality?1e9:320,shown=[];
@@ -359,7 +371,7 @@ export function makeView(canvas,root){
   // Sparks
   if(quality>0&&!reduced&&!preview){
    const st=carInfo(g);
-   if(dt>0&&g.v>64&&Math.abs(q.k||0)<.006&&Math.random()<dt*14*(g.v-60)/30){
+   if(dt>0&&!g.team.road&&g.v>64&&Math.abs(q.k||0)<.006&&Math.random()<dt*14*(g.v-60)/30){
     for(let j=0;j<5;j++){
      const i=sparkNext;sparkNext=(sparkNext+1)%SPARKS;
      const side=(Math.random()-.5)*.9,p=xf(myModel,[side,.03,.2+Math.random()*1.1]);

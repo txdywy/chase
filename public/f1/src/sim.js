@@ -81,22 +81,26 @@ export function pose(t,s,side=0,out={}){
 const PLANS=[['M',[2,'H']],['S',[2,'M']],['H',[3,'S']],['M',[3,'S']],['S',[2,'H']],['H',[2,'M']],['M',[2,'S']]];
 const SPRINT=['S','M','S','M','M','S','M'];
 export function boxAt(t,team){return -85+team.id*14.5;}
+// guests: road cars from the 名车车库 (roadcar.js) that join the field in place of the last F1 cars.
 // laps overrides the mode's distance (the full race mode, racecontrol.js, lets the player pick it).
-export function makeRace(track,team,{mode='race',assist=true,equal=false,tyre='M',laps:distance=0}={}){
- const rule=MODES[mode]||MODES.race,laps=distance>0?distance:rule.laps;
- const players=mode==='trial'?[]:TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>{
-  const plan=mode==='gp'?PLANS[i%PLANS.length]:[SPRINT[i]];
+export function makeRace(track,team,{mode='race',assist=true,equal=false,tyre='M',laps:distance=0,guests=[]}={}){
+ const rule=MODES[mode]||MODES.race,laps=distance>0?distance:rule.laps,extra=guests.filter(x=>x.id!==team.id).slice(0,7);
+ const field=TEAMS.filter(x=>x.id!==team.id).slice(0,7-extra.length).concat(extra);
+ const players=mode==='trial'?[]:field.map((car,i)=>{
+  const plan=car.phys?['M']:mode==='gp'?PLANS[i%PLANS.length]:[SPRINT[i]];
   return {team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{},lapAt:0,best:Infinity,done:false,time:null,
    ty:{c:plan[0],wear:0,cold:.5},plan:plan.slice(1),hist:[plan[0]],pit:{phase:null},stops:0};
  });
  const c=COMPOUNDS[tyre]?tyre:'M',burn=spec({equal},team).burn;
- return {track,team,mode,assist,equal,players,laps,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,
+ const g={track,team,mode,assist,equal,players,laps,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,
   penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0,
   order:null,harvest:false,otm:false,ahead:Infinity,
   ty:{c,wear:0,cold:.5},hist:[c],stops:0,dmg:{wing:0,body:0},
   // Fuel is counted in laps at an average burn; the tank holds a little more than the race needs.
   fuel:laps*FUEL_MARGIN,fuelStart:laps*FUEL_MARGIN,burn,
   pit:{want:null,phase:null,line:0,timer:0,last:0,note:''},rule:rule.rule,ruleMiss:false};
+ if(team.phys)team.phys.prep(g);
+ return g;
 }
 // Fuel is measured in laps: one unit is what a flat-out lap at the hungriest track (Monza) burns at
 // average consumption. FUEL_MARGIN leaves a few percent spare; boosting everywhere eats into it.
@@ -107,7 +111,7 @@ function target(t,s,grip){
 }
 // Ask for (or cancel, with null) a stop at the end of this lap. Returns false when the box is closed.
 export function requestPit(g,c){
- if(!(MODES[g.mode]||{}).pit||g.done)return false;
+ if(!(MODES[g.mode]||{}).pit||g.done||g.team.phys)return false;
  if(c===null){if(g.pit.phase)return false;g.pit.want=null;return true;}
  if(!COMPOUNDS[c])return false;
  g.pit.want=c;return true;
@@ -170,7 +174,7 @@ export function step(g,input,dt=DT){
   g.yaw=0;g.steering+=(0-g.steering)*Math.min(1,dt*14);g.off=false;g.wall=0;g.deploy=false;g.aero=false;g.harvest=g.v<PIT.limit+1;
   g.ers=Math.min(1,g.ers+.02*dt);g.ty.cold=Math.max(0,g.ty.cold-dt*.02);
   if(g.pit.phase!=='stop')g.fuel=Math.max(0,g.fuel-g.v*dt/t.length*.3*g.burn*BURN);
- }else drive(g,input,dt);
+ }else (g.team.phys?.drive||drive)(g,input,dt);
  g.cool=Math.max(0,g.cool-dt);g.t+=dt;
  const oldLap=Math.floor(g.s/t.length);
  g.s+=g.v*Math.max(.64,Math.cos(g.yaw*.6))*dt;
@@ -267,7 +271,8 @@ function aiStep(g,dt,live){
   const before=a.s;
   if(a.pit.phase){
    pitDrive(g,a,dt,target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty))*team.ai);
-  }else{
+  }else if(a.team.phys)a.team.phys.ai(g,a,dt,i);
+  else{
    const base=target(t,a.s,(g.equal?0:a.team.grip)+tyreGrip(a.ty));
    // After the flag a car rolls on at cool-down pace, so nobody parks on the finish line.
    const pace=team.ai*(a.done?.62:1);

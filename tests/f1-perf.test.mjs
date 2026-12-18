@@ -52,7 +52,7 @@ async function sample(page,ms){
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN;};
 const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*p))]:NaN;};
 
-test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async()=>{
+test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
  let browser;
@@ -91,7 +91,38 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
+  // 名车车库: each road car in the garage and from the side, then an AMG race with the other three on the grid.
+  await d.keyboard.press('Escape');await d.getByRole('button',{name:'返回车库'}).click();
+  for(const id of ['100','101','102','103']){
+   await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
+   await shot(d,'f1-road-'+id+'-garage');
+   await d.getByRole('button',{name:'看涂装'}).click();
+   for(const [angle,name] of [['侧面','side'],['车头','front'],['尾翼','rear']]){
+    await d.getByRole('dialog').getByRole('button',{name:angle,exact:true}).click();await d.waitForTimeout(250);
+    await shot(d,'f1-road-'+id+'-'+name);
+   }
+   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
+  }
   await dctx.close();
+  // The race runs on the middle tier at a smaller size: SwiftShader takes ~2 s a frame at q=high.
+  const rctx=await browser.newContext({viewport:{width:960,height:540}});
+  await rctx.addInitScript(probe);
+  const r0=await rctx.newPage();
+  r0.on('pageerror',e=>errors.push(String(e)));r0.on('console',m=>{if(m.type()==='error'||m.type()==='warning')logs.push(m.text());});
+  await r0.goto(url+'?q=mid');
+  await r0.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
+  await r0.locator('#team').selectOption('103');
+  for(const key of ['f40','quattro','22b']){const b=r0.locator('#guests button[data-key="'+key+'"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();}
+  await r0.locator('#mode').selectOption('race');
+  await r0.getByRole('button',{name:'发车',exact:true}).click();
+  await r0.waitForTimeout(500);
+  await shot(r0,'f1-road-grid');
+  await r0.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
+  console.log('F1 road-car race (q=mid, 960x540):',JSON.stringify(await sample(r0,4000)));
+  await shot(r0,'f1-road-view-a');
+  await r0.keyboard.press('KeyC');await r0.waitForTimeout(500);
+  await shot(r0,'f1-road-view-b');
+  await rctx.close();
 
   // Phone: 390x844 at 3x, the size used for the main game's numbers.
   const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});

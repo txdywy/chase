@@ -29,7 +29,8 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
-  assert.equal(await p.locator('#team option').count(),11);
+  assert.equal(await p.locator('#team optgroup').first().locator('option').count(),11);
+  assert.equal(await p.locator('#team option').count(),15,'11 F1 cars and 4 road cars');
   for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
    await p.locator('#team').selectOption(String(team));
    assert.equal(await p.locator('#team-meta [data-car-number]').getAttribute('data-car-number'),String(no));
@@ -65,6 +66,24 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
   await p.getByRole('button',{name:'继续比赛'}).click();
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  // 名车车库: a road car with its real figures, driven in a race with another road car on the F1 grid.
+  await p.locator('#team').selectOption('100');
+  assert.match(await p.locator('#team-meta').innerText(),/478 PS[\s\S]*0–100 4\.7/);
+  assert.equal(await p.locator('#guests button[data-key="f40"]').isDisabled(),true,'your own car is not a rival');
+  assert.equal(await p.locator('#mode option[value="real"]').isDisabled(),true,'真实正赛 stays F1 only');
+  const amg=p.locator('#guests button[data-key="amg"]');
+  if(await amg.getAttribute('aria-pressed')!=='true')await amg.click();
+  assert.equal(await amg.getAttribute('aria-pressed'),'true');
+  await p.locator('#mode').selectOption('race');
+  await startButton(p).click();
+  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:60000});
+  assert.match(await p.locator('#gear').innerText(),/^[1-5]$/);
+  assert.match(await p.locator('#assist-note').innerText(),/5 速手动/);
+  assert.equal(await p.locator('#pit').isHidden(),true,'road cars do not pit');
+  assert.match(await p.locator('#place').innerText(),/^P\d \/ 8$/);
+  await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  await amg.click();assert.equal(await amg.getAttribute('aria-pressed'),'false');
+  await p.locator('#team').selectOption('0');
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
