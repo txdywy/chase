@@ -115,7 +115,7 @@ uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
 uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
 uniform sampler2D uDecals;uniform mat4 uModel;
 #else
-uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns,uLeaves;
+uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns,uLeaves;uniform mediump sampler2DArray uForest;
 #endif
 uniform sampler2D uNoise;uniform sampler2DShadow uShadowMap;uniform float uShadowOn;uniform vec2 uTexel;
 out vec4 outColor;
@@ -679,26 +679,48 @@ void main(){
    N=normalize(N+vec3(lf.g-.5,lf.g+lf.b-1.,lf.b-.5)*1.1);
    ao=mix(.1,1.,vExt.y*vExt.y);
   }else{
+#ifdef LITE
+   // lowest tier (far tree blobs, hedges): the vertex colour, the baked occlusion and the
+   // world noise already fetched; no triplanar clumps, no bent normals
+   base=vCol*(.78+.44*n1.r)*hueC;ao=vExt.y>0.?mix(.1,1.,vExt.y*vExt.y):1.;
+#else
    vec3 an=abs(N);an/=an.x+an.y+an.z;vec3 P=vPos*.08;
    vec4 c1=texture(uNoise,P.zy)*an.x+texture(uNoise,P.xz)*an.y+texture(uNoise,P.xy)*an.z;
    float clump=smoothstep(.32,.68,c1.b*.7+c1.g*.3);
-   if(vExt.z>0.){
-    // forest wall (ext.z = metres along): crowns about 5 m across painted in staggered rows,
-    // lit on top and shaded underneath, averaged out once a crown is a few pixels wide
-    // (each column of crowns has its own vertical phase, so their lit tops never line up into
-    // terraces; the crown inside its cell is jittered and sized per cell)
-    vec2 q=vec2(vExt.z/5.,vPos.y/4.3);float c0=floor(q.x);q.y+=hash2(vec2(c0,3.))*.9;
-    vec2 cell=floor(q),f=fract(q)-.5;float hc=hash2(cell+vec2(.5,7.));
-    f-=(vec2(hash2(cell+1.7),hash2(cell+5.3))-.5)*vec2(.12,.25);
-    float bump=clamp(1.-length(f*vec2(1.,1.2))*(1.9+.5*hc),0.,1.),far=smoothstep(.25,.9,fwidth(q.x));
-    clump=mix(sqrt(bump)*(.45+.55*(f.y+.5))*(.7+.55*hc),.4,far)*mix(.7,1.2,clump);
-    N=normalize(N+vec3(0.,(f.y+.1)*1.2*(1.-far)*bump,0.));
-   }
    N=normalize(N+(c1.rgb-.5)*vec3(1.3,1.,1.3));
    base=vCol*mix(.6,1.08,clump)*(.82+.36*c1.r)*hueC;
    ao=(vExt.y>0.?mix(.1,1.,vExt.y*vExt.y):1.)*mix(.5,1.,clump);
+#endif
   }
   rough=.82;
+ }else if(kind==27){
+  // Forest edge (circuit.js forest()): an impostor of the treeline painted by trees.js
+  // forestAtlas(). ext = [u, v, row, direction of increasing u along cross(up, normal)]. Layer
+  // 2 x row: albedo (sqrt-encoded) and coverage, cut out like the leaf cards; the next layer:
+  // the normal along / up and the sun that reaches the texel (the leaves in front shade those
+  // behind and below). Only the cutout program draws it.
+#ifdef CUTOUT
+#ifndef INST
+  vec2 uv=vExt.xy,ts=uv*vec2(textureSize(uForest,0).xy);float lay=vExt.z*2.;
+  vec4 al=texture(uForest,vec3(uv,lay));
+  // coverage kept up in the coarse mip levels, so a far canopy does not thin out to nothing
+  float lm=max(.5*log2(max(dot(dFdx(ts),dFdx(ts)),dot(dFdy(ts),dFdy(ts)))),0.),a=al.a*(1.+lm*.3);
+  if(uA2C>.5){a=clamp((a-.5)/max(fwidth(a),.02)+.5,0.,1.);if(a<.02)discard;alpha=a;}else if(a<.5)discard;
+  base=al.rgb*al.rgb*.25*vCol;
+  // the strip faces the viewer (from across the infield too); u runs along T
+  vec3 O=normalize(vec3(vNrm.x,0.,vNrm.z));if(dot(O,V)<0.)O=-O;
+#ifdef LITE
+  N=normalize(O+vec3(0.,.45,0.));sh*=.75;
+#else
+  vec4 nm=texture(uForest,vec3(uv,lay+1.));vec2 t=nm.xy*2.-1.;
+  vec3 T=normalize(vec3(vNrm.z,0.,-vNrm.x))*vExt.w;
+  N=normalize(O*sqrt(max(1.-dot(t,t),.04))+T*t.x+vec3(0.,t.y,0.));sh*=nm.b;
+#endif
+#endif
+#endif
+  // (a dark canopy is swamped by the bright airlight long before it is really far: a treeline
+  // keeps more of its green, as it does on camera)
+  rough=.9;haze=.6;
  }else if(kind==18){
   // Spectators, one per seat (ext.x along the stand, ext.z up the strip, ext.w row + 100 x
   // palette): shirt, head, the odd empty seat and flag, an aisle of stairs every 16 seats.
@@ -765,7 +787,9 @@ void main(){
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
  // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
- if(kind==17||kind==26){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
+#ifndef LITE
+ if(kind==17||kind==26||kind==27){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
+#endif
 #endif
  // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
 #ifdef CAR

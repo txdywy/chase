@@ -7,13 +7,13 @@
 import {Geo,lin} from './mesh.js?v=3';
 import {layout} from './layout.js?v=1';
 import {SIGN,CELLS,signAvg,teamField} from './signage.js?v=1';
-import {treeTemplates,reachBelow,SPECIES} from './trees.js?v=1';
+import {treeTemplates,reachBelow,SPECIES,FOREST,forestAtlas} from './trees.js?v=1';
 
-export const S={ASPHALT:10,LINE:11,KERB:12,GRASS:13,GRAVEL:14,CONCRETE:15,FENCE:16,LEAF:17,CROWD:18,LAMP:19,GLASS:20,TECPRO:21,RUNOFF:22,PLAIN:23,SIGN:24,ARMCO:25};
+export const S={ASPHALT:10,LINE:11,KERB:12,GRASS:13,GRAVEL:14,CONCRETE:15,FENCE:16,LEAF:17,CROWD:18,LAMP:19,GLASS:20,TECPRO:21,RUNOFF:22,PLAIN:23,SIGN:24,ARMCO:25,FOREST:27};
 const M=(k,r,mt=0,cc=0)=>[k,r,mt,cc];
 const ASPH=M(S.ASPHALT,.8),LINE=M(S.LINE,.55),KERB=M(S.KERB,.5),GRASS=M(S.GRASS,.92),GRAVEL=M(S.GRAVEL,.95),CONC=M(S.CONCRETE,.86);
-const FENCE=M(S.FENCE,.45,.6),LEAF=M(S.LEAF,.78),CROWD=M(S.CROWD,.85),LAMP=M(S.LAMP,.3),GLASS=M(S.GLASS,.06,0,1),TEC=M(S.TECPRO,.6),RUN=M(S.RUNOFF,.72),PLAIN=M(S.PLAIN,.7);
-const PRINT=M(S.SIGN,.55),LED=M(S.SIGN,.3,0,.5),STEEL=M(S.PLAIN,.42,.85),PAINT=M(S.PLAIN,.5),RAIL=M(S.ARMCO,.32,.9),RUBBER=M(S.PLAIN,.9);
+const FENCE=M(S.FENCE,.45,.6),CROWD=M(S.CROWD,.85),LAMP=M(S.LAMP,.3),GLASS=M(S.GLASS,.06,0,1),TEC=M(S.TECPRO,.6),RUN=M(S.RUNOFF,.72),PLAIN=M(S.PLAIN,.7);
+const WOOD=M(S.FOREST,.85),PRINT=M(S.SIGN,.55),LED=M(S.SIGN,.3,0,.5),STEEL=M(S.PLAIN,.42,.85),PAINT=M(S.PLAIN,.5),RAIL=M(S.ARMCO,.32,.9),RUBBER=M(S.PLAIN,.9);
 const C={asphalt:lin('#404245'),line:lin('#ecece6'),runoff:lin('#5c5f62'),band:lin('#3c7a5c'),gravel:lin('#c2b08e'),concrete:lin('#c4c5c0'),fence:lin('#8e959c'),
  tecA:lin('#2d5fc4'),tecB:lin('#dfe3e8'),stand:lin('#a9aca9'),roof:lin('#e4e6e8'),pit:lin('#d8dbde'),glass:lin('#2a3542'),dark:lin('#1d2025'),
  white:lin('#f2f2ee'),black:lin('#15161a'),trunk:lin('#4a3b30'),gantry:lin('#30343b'),steel:lin('#9aa0a6'),scaff:lin('#7d848b'),orange:lin('#f08a24'),
@@ -28,19 +28,19 @@ const smooth=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // kept, mix: species shares (default the circuit's), hs: height scale (young trees), seg: share
 // of 240 m stretches that have the row (hedgerows, avenues)}, species heights, a dark and a light
 // foliage tint. cards: forest edges [offset behind the barrier, min height, max height, 'spire'
-// for conifer tops]. sausage: yellow apex kerbs. barrier: what lines the outside of heavy
+// for a conifer forest], set behind the last row of trees so no crown cuts through them. sausage: yellow apex kerbs. barrier: what lines the outside of heavy
 // corners. pit: pit building style. crowd: spectator palette. grass: turf colour. roofs: the
 // main stand's roof and the choice for corner stands ('columns': front pillars, 'cantilever',
 // 'canopy': a tall white roof arching over the main straight, 'none').
 const SITE={
  // Monza: the royal park, tall plane trees and oaks with undergrowth right behind the fences.
  Monza:{trees:{step:2,rows:[{o:[1.6,5],keep:.6,mix:{bush:.7,birch:.3},hs:.6},{o:[3,9],keep:.85},{o:[9,16],keep:.8},{o:[16,25],keep:.7}],mix:{plane:.42,oak:.32,poplar:.1,birch:.16},
-   h:{plane:[19,29],oak:[15,23],poplar:[20,27],birch:[13,19],bush:[2.6,4.6]},tint:['#243c1e','#4a6530']},cards:[[24,19,27],[40,22,30]],
+   h:{plane:[19,29],oak:[15,23],poplar:[20,27],birch:[13,19],bush:[2.6,4.6]},tint:['#243c1e','#4a6530']},cards:[[33,19,27],[50,22,30]],
   stands:[[860,1070],[2080,2240],[3880,4030],[5060,5320]],sausage:[[905,1000],[2128,2206],[3938,3978]],bridges:[430,1640,4600],bill:95,
   barrier:'tyre',paint:0,crowd:0,pit:'classic',armco:[[2300,3050],[4200,4950]],seat:'#24489a',grass:'#475b37',roofs:['columns',['cantilever','none','none']]},
  // Silverstone: open farmland, hedgerows with the odd oak, clumps and a distant treeline.
  Silverstone:{trees:{step:4,rows:[{o:[14,40],keep:.35},{o:[40,90],keep:.3},{o:[60,63],keep:.95,mix:{bush:.82,oak:.18},seg:.45,step:1},{o:[118,121],keep:.9,mix:{bush:.8,oak:.2},seg:.4,step:1},{o:[90,150],keep:.3}],mix:{oak:.45,birch:.14,poplar:.08,bush:.33},
-   h:{oak:[9,17],birch:[8,14],poplar:[13,19],bush:[2.2,4]},tint:['#34502c','#5f7741']},cards:[[175,6,11]],
+   h:{oak:[9,17],birch:[8,14],poplar:[13,19],bush:[2.2,4]},tint:['#34502c','#5f7741']},cards:[[175,6,11],[205,7,12]],
   stands:[[300,470],[850,1090],[2090,2330],[2980,3190],[3670,3930],[5690,5870]],sausage:[],bridges:[1600,4560],bill:140,
   barrier:'tecpro',paint:1,crowd:1,pit:'wing',armco:[],seat:'#3a4c66',grass:'#4b5f3a',roofs:['cantilever',['cantilever','none','cantilever']]},
  // Shanghai: sparse urban planting, rows of poplars, young plane trees and shrubs.
@@ -50,7 +50,7 @@ const SITE={
   barrier:'tecpro',paint:0,crowd:2,pit:'shanghai',armco:[],seat:'#3d5d8c',skyline:1,grass:'#53603f',roofs:['canopy',['cantilever','none']]},
  // Spa: the Ardennes, dark spruce and fir with some oak and birch, young conifers in front.
  Spa:{trees:{step:2,rows:[{o:[1.6,5],keep:.6,mix:{bush:.55,spruce:.45},hs:.34},{o:[3,9],keep:.85},{o:[9,16],keep:.8},{o:[16,25],keep:.7}],mix:{spruce:.5,fir:.24,oak:.14,birch:.12},
-   h:{spruce:[21,33],fir:[18,28],oak:[14,22],birch:[12,18],bush:[2.4,4.2]},tint:['#1b3022','#37522f']},cards:[[24,21,31,'spire'],[42,25,35,'spire']],
+   h:{spruce:[21,33],fir:[18,28],oak:[14,22],birch:[12,18],bush:[2.4,4.2]},tint:['#1b3022','#37522f']},cards:[[33,21,31,'spire'],[50,25,35,'spire']],
   stands:[[320,480],[990,1210],[6690,6880]],sausage:[],bridges:[1840,5900],bill:150,
   barrier:'tyre',paint:0,crowd:3,pit:'classic',armco:[[2600,3400],[4400,5300]],seat:'#5a6470',grass:'#415636',roofs:['cantilever',['none','cantilever']]},
 };
@@ -136,6 +136,37 @@ export function buildCircuit(track,meta){
   const sg=s?1:-1,a=new Float64Array(n+1),V=i=>{const q=p[i%n],W=(wall[s][i%n]||(s?q.r:q.l)+6)+off;return [q.x-q.tz*sg*W,q.z+q.tx*sg*W];};
   let A=V(0);for(let i=0;i<n;i++){const B=V(i+1);a[i+1]=a[i]+Math.max(.25*d,Math.hypot(B[0]-A[0],B[1]-A[1]));A=B;}
   const r={a};stripMemo.set(key,r);return r;};
+ // A forest strip's points for the whole lap, about one per metre of its own length: where each
+ // lies, whether it may carry canopy and how far it is from the nearest gap (capped at the taper
+ // length TL). Worked out once per strip, so every chunk tapers its ends the same way.
+ const planMemo=new Map();
+ const stripPlan=(off,s,TL)=>{const key=off*2+s;let r=planMemo.get(key);if(r)return r;
+  const S=stripLen(off,s),sg=s?1:-1,first=new Int32Array(n+1),sa=[],ok=[],W=[];let cl=null;
+  // the strip wanders +-1.5 m in depth over 30 m, gently (sharper folds would show as pillars
+  // when seen at a slant)
+  const dep=x=>{const k=Math.floor(x/30),t=smooth(x/30-k);return (hash(k,s+off)*(1-t)+hash(k+1,s+off)*t-.5)*3;};
+  for(let i=0;i<n;i++){
+   first[i]=sa.length;
+   // on the inside of a bend tighter than the strip's offset it would fold over itself
+   let kin=0;for(let q=-7;q<=7;q+=2)kin=Math.max(kin,sg*at(i+q).k);
+   const st=!(start(i)&&(s?hasStand:hasPit));
+   for(let j=0,K=Math.max(1,Math.min(16,Math.round(S.a[i+1]-S.a[i])));j<K;j++){
+    const u=j/K,ss=(i+u)*d,x=S.a[i]+u*(S.a[i+1]-S.a[i]),w=(wallAt(ss,s)||edgeAt(ss,s)+6)+off+dep(x),v=P(frame(ss),sg*w,0);
+    let k=st&&w*kin<.6;
+    // clearance is a distance, so the last query bounds it nearby (saves most lookups)
+    // (clearance reports 1e9 past its search radius, so the bound is capped to keep it a distance)
+    if(k&&!(cl&&cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)>=8))cl={x:v[0],z:v[2],c:Math.min(60,clearance(v[0],v[2]))};
+    const cd=cl?cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z):0;
+    k=k&&cd>=8&&(cd>30||outOfCars(v[0],v[2],1.6));
+    sa.push(x);ok.push(k);W.push(w);
+   }
+  }
+  first[n]=sa.length;
+  // distance to the nearest gap: one sweep each way, twice round the lap
+  const N=sa.length,Lp=S.a[n],gap=new Float32Array(N).fill(TL);
+  let g0=-1e9;for(let k=0;k<2*N;k++){const q=k%N,x=sa[q]+(k>=N?Lp:0);if(!ok[q])g0=x;else gap[q]=Math.min(gap[q],x-g0);}
+  g0=1e9;for(let k=2*N-1;k>=0;k--){const q=k%N,x=sa[q]+(k>=N?Lp:0);if(!ok[q])g0=x;else gap[q]=Math.min(gap[q],g0-x);}
+  r={first,sa,ok,W,gap,L:Lp};planMemo.set(key,r);return r;};
 
  // ---- planning ----
  // Corner runs: [a, b) sample range, apex, peak curvature, outside side (0 left, 1 right).
@@ -510,50 +541,41 @@ export function buildCircuit(track,meta){
   chunks.push({v,i:ix,detail:A.i.length,x:(x0+x1)/2,y:y1/2,z:(z0+z1)/2,r:Math.hypot(x1-x0,z1-z0,y1)/2,trees:[inst.length/8,mine.length]});
   for(const t of mine)inst.push(t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8]);
 
-  // A forest edge: a strip of canopy following the track behind the trees, its top made of
-  // crowns of varied width and height (round caps for broadleaf woods, spires for conifers) with
-  // a ragged leafy rim. It stops wherever it would come near another stretch of road, and tapers
-  // down over a few crowns at each end, like a real treeline thinning out.
+  // A forest edge: a strip of woodland behind the trees, an impostor painted with the treeline
+  // from trees.js forestAtlas() (row 0 broadleaf park, row 1 conifers) and cut out along its
+  // canopy. The strip is laid out on its own length (it stretches round the outside of bends),
+  // its top hugs the painted canopy, its height swells and dips by about 15% over a few hundred
+  // metres, and each strip starts at its own place in the painting (and every other one runs
+  // it backwards), so neighbouring strips and the two sides never repeat in step. It stops
+  // wherever it would come near another stretch of road; toward a gap the trees sink into the
+  // ground over the taper length, like a wood thinning out to scrub.
+  // ext = [u, v in the atlas row, row, sign of the direction of increasing u along cross(up, normal)].
   function forest(geo,off,h0,h1,spire){
-   const cw=spire?3.6:7.5;
+   const F=forestAtlas(),row=spire?1:0,top=F.top[row],{L:FL,H:FH,W:FWd}=FOREST,TL=Math.max(16,off*.2);
+   const mean=top.reduce((a,b)=>a+b,0)/top.length,sc0=(h0+h1)/2/mean;
+   // the painting's own greens belong to the circuit it was drawn for (Monza's park, Spa's
+   // forest); others tint it by the ratio of their foliage colours
+   const ref=(row?['#1b3022','#37522f']:['#243c1e','#4a6530']).map(lin),mix=c=>c[0].map((x,k)=>x*.55+c[1][k]*.2),mine=mix(green),base=mix(ref);
+   const tint=mine.map((x,k)=>Math.max(.55,Math.min(1.7,x/base[k])));
    for(let s=0;s<2;s++){
-    const sg=s?1:-1,base=green[0].map((c,k)=>c*.55+green[1][k]*.2),pts=[],S=stripLen(off,s);let cl=null;
-    // metres along the strip itself (it stretches on the outside of bends, so crowns are laid
-    // out on its own length, sampled about every metre, the same in every chunk)
-    const SA=i=>S.a[wrap(i)]+Math.floor(i/n)*S.a[n],KS=i=>Math.max(2,Math.min(16,Math.round(SA(i+1)-SA(i))));
-    // first pass: positions and whether each point may carry canopy (a little past the chunk)
-    for(let i=a-4;i<=b+4;i++)for(let j=0,K=KS(i);j<K;j++){
-     const u=j/K,ss=(i+u)*d,sa=SA(i)+u*(SA(i+1)-SA(i)),crown=Math.floor(sa/cw),f=frame(ss),W=(wallAt(ss,s)||edgeAt(ss,s)+6)+off+(hash(crown,s+off)-.5)*4,v=P(f,sg*W,0);
-     // on the inside of a bend tighter than the strip's offset it would fold over itself
-     let ok=!(start(wrap(i))&&(s?hasStand:hasPit)),kin=0;for(let q=-7;q<=7;q+=2)kin=Math.max(kin,(s?1:-1)*at(i+q).k);
-     ok=ok&&W*kin<.6;
-     // clearance is a distance, so the last query bounds it nearby (saves most lookups)
-     // (clearance reports 1e9 past its search radius, so the bound is capped to keep it a distance)
-     if(ok&&!(cl&&cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z)>=8))cl={x:v[0],z:v[2],c:Math.min(60,clearance(v[0],v[2]))};
-     const cd=cl?cl.c-Math.hypot(v[0]-cl.x,v[2]-cl.z):0;
-     ok=ok&&cd>=8&&(cd>30||outOfCars(v[0],v[2],1.6));
-     pts.push({i,j,sa,crown,f,W,v,ok});
-    }
-    // crown k: centre jittered within its slot, its own half width and height
-    const cx=k=>(k+.5+(hash(k,s*7+off)-.5)*.6)*cw,hw=k=>cw*(.5+.45*hash(k,s*5+off+1)),hc=k=>h0+(h1-h0)*(.55*hash(Math.floor(k/5),s*3+off)+.45*hash(k,s*13+off));
+    const sg=s?1:-1,Q=stripPlan(off,s,TL),u0=hash(off*7+s,row)*FL,dir=hash(off+s*3,11)<.5?1:-1;
+    // the column range a vertex must cover: a metre of strip either side (with 1 m spacing the
+    // top edge between two vertices then never dips under the painted canopy)
+    const span=Math.ceil(1.05/sc0/FL*FWd)+1;
+    const canopy=tx=>{const c=Math.floor((((tx/FL)%1)+1)%1*FWd);let t=0;for(let j=-span;j<=span;j++){const h=top[(c+j+FWd)%FWd];if(h>t)t=h;}return t;};
+    const swell=x=>{const k=Math.floor(x/170),t=smooth(x/170-k);return 1+.3*((hash(k,off+s*5)*(1-t)+hash(k+1,off+s*5)*t)-.5);};
     let prev=null;
-    for(let k=0;k<pts.length;k++){
-     const p=pts[k];if(p.i<a||p.i>b||p.i===b&&p.j>0)continue;
-     if(!p.ok){prev=null;continue;}
-     // distance to the nearest gap within 16 m: the canopy tapers down toward it
-     let gap=16;for(let j=1;gap===16;j++){const L=pts[k-j],R=pts[k+j];if(!L&&!R)break;
-      if(L&&p.sa-L.sa<16&&!L.ok)gap=p.sa-L.sa;if(R&&R.sa-p.sa<16&&!R.ok)gap=Math.min(gap,R.sa-p.sa);
-      if((!L||p.sa-L.sa>=16)&&(!R||R.sa-p.sa>=16))break;}
-     const {sa,crown,f,W,v}=p,taper=.2+.8*smooth(gap/16);
-     let top=0;
-     for(let c=crown-1;c<=crown+1;c++){const dx=Math.abs(sa-cx(c)),w=hw(c);
-      top=Math.max(top,spire?hc(c)-dx*(4.5+2*hash(c,3)):dx<w?hc(c)-4.5+4.5*Math.sqrt(1-(dx/w)**2):0);}
-     // a ragged rim: leaf sprays and gaps a metre or so across
-     top=taper*Math.max(h0*.5,top+(hash(Math.round(sa*1.7),s+off*3)-.5)*(spire?1.4:1.1));
-     const nr=[sg*f.tz*.8,.45,-sg*f.tx*.8],l=Math.hypot(...nr),N=nr.map(x=>x/l),tint=base.map(c=>c*(.8+.35*hash(crown,s)));
-     const hu=hash(crown,s),A0=geo.add(v,N,tint,LEAF,[hu,.04,sa+1,0]),A1=geo.add(P(f,sg*W,top*.55),N,tint,LEAF,[hu,.2,sa+1,0]),A2=geo.add(P(f,sg*(W-1.5),top),N,tint,LEAF,[hu,.8,sa+1,0]);
-     if(prev){geo.quad(prev[0],A0,A1,prev[1]);geo.quad(prev[1],A1,A2,prev[2]);}
-     prev=[A0,A1,A2];
+    // this chunk's points (the first point of the next chunk closes the strip)
+    for(let i=a;i<=b;i++)for(let k=Q.first[wrap(i)],e=i<b?Q.first[wrap(i)+1]:k+1;k<e;k++){
+     if(!Q.ok[k]){prev=null;continue;}
+     const lap=Math.floor(i/n)*Q.L,K=Q.first[wrap(i)+1]-Q.first[wrap(i)],ss=(i+(k-Q.first[wrap(i)])/K)*d,sa=Q.sa[k]+lap;
+     const f=frame(ss),W=Q.W[k],tx=dir*(sa/sc0+u0),scv=sc0*swell(sa),sink=(1-smooth(Q.gap[k]/TL))*mean*.75;
+     const ht=canopy(tx)-sink;
+     if(ht<.4){prev=null;continue;}
+     const N=[sg*f.tz,0,-sg*f.tx],y1=ht*scv+.15,ex=y=>[tx/FL,(y/scv+sink)/FH,row,-sg*dir];
+     const A=[geo.add(P(f,sg*W,-.6),N,tint,WOOD,ex(-.6)),geo.add(P(f,sg*W,y1),N,tint,WOOD,ex(y1))];
+     if(prev)geo.quad(prev[0],A[0],A[1],prev[1]);
+     prev=A;
     }
    }
   }

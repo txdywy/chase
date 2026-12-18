@@ -114,7 +114,7 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   // (boards, posts, cabins, stands, trees: the near-only range plus foliage and crowds) also keep
   // out of the space a car's body can occupy (layout.bound + most of half a car; the rest is
   // sampling slack between centre-line points).
-  const solid=new Set([S.CONCRETE,S.FENCE,S.TECPRO,S.SIGN,S.ARMCO,S.PLAIN,S.GLASS,S.CROWD,S.LEAF]);
+  const solid=new Set([S.CONCRETE,S.FENCE,S.TECPRO,S.SIGN,S.ARMCO,S.PLAIN,S.GLASS,S.CROWD,S.LEAF,S.FOREST]);
   const cell=32,grid=new Map(),key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
   t.p.forEach((q,j)=>{const k=key(q.x,q.z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(j);});
   let checked=0,props=0;
@@ -122,7 +122,7 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
    const v=ch.v,near=new Set(ch.i.subarray(ch.detail));
    for(let k=0;k<v.length;k+=STRIDE){
     const m=v[k+9],y=v[k+1];if(!solid.has(m)||y<.15||y>4.5)continue;
-    const x=v[k],z=v[k+2],prop=near.has(k/STRIDE)||m===S.LEAF||m===S.CROWD||m===S.GLASS;checked++;props+=prop;
+    const x=v[k],z=v[k+2],prop=near.has(k/STRIDE)||m===S.LEAF||m===S.FOREST||m===S.CROWD||m===S.GLASS;checked++;props+=prop;
     for(let gx=-1;gx<=1;gx++)for(let gz=-1;gz<=1;gz++)for(const j of grid.get((Math.floor(x/cell)+gx)+','+(Math.floor(z/cell)+gz))||[]){
      const q=t.p[j],dx=x-q.x,dz=z-q.z,along=dx*q.tx+dz*q.tz;if(Math.abs(along)>2.2)continue;
      const lat=dx*-q.tz+dz*q.tx,road=(lat>0?q.r:q.l)+.4,lim=prop?(lat>0?L.bound[1][j]:L.bound[0][j])+.7:road;
@@ -175,6 +175,32 @@ test('trees: instanced records per chunk, templates valid, nothing low enough to
     assert.ok(Math.abs(lat)-off>lim,id+' '+SPECIES[sp]+' tree reaches into the cars\' space at '+x.toFixed(1)+','+z.toFixed(1));
    }
   }
+ }
+});
+test('forest edges: a tiling painted treeline and strips that hug its canopy',async()=>{
+ const {forestAtlas,FOREST}=await import('../public/f1/src/trees.js');
+ const F=forestAtlas(),{W,R,H}=FOREST,N=W*R;
+ assert.equal(F.data.length,N*16);assert.equal(F.layers,4);
+ for(let row=0;row<2;row++){
+  const A=F.data.subarray(N*8*row,N*8*row+N*4),top=F.top[row];
+  // opaque at the foot of every column, open sky along the top, a canopy that rises and falls
+  let lo=1e9,hi=0;
+  for(let x=0;x<W;x++){assert.equal(A[x*4+3],255,'ground row covered');assert.equal(A[((R-1)*W+x)*4+3],0,'sky row open');lo=Math.min(lo,top[x]);hi=Math.max(hi,top[x]);}
+  assert.ok(lo>8&&hi<H&&hi-lo>2,'row '+row+' canopy '+lo+'..'+hi);
+  // seamless: the last column continues into the first
+  let diff=0;for(let y=0;y<R;y++)diff+=Math.abs(A[(y*W+W-1)*4+3]-A[(y*W)*4+3]);
+  assert.ok(diff/R<40,'tiles across the seam '+diff/R);
+ }
+ for(const [n,t] of tracks.entries()){
+  const c=buildCircuit(t,TRACKS[n]),id=TRACKS[n].id;let verts=0;
+  for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.FOREST){
+   verts++;const e=ch.v.subarray(k+13,k+17);
+   assert.ok(e[2]===0||e[2]===1,'row');assert.ok(Math.abs(e[3])===1,'direction');
+   // the top edge stays inside the painting (v up to 1) and the foot sits just below ground
+   assert.ok(e[1]<=1.02&&ch.v[k+1]>=-.61,id+' strip vertex v '+e[1]);
+  }
+  // Monza, Silverstone and Spa have forest edges, Shanghai none
+  assert.equal(verts>0,id!=='Shanghai',id+' forest vertices '+verts);
  }
 });
 test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
