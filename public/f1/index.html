@@ -5,7 +5,8 @@
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
 <link rel="stylesheet" href="/f1/paddock.css?v=6">
-<script type="module" src="/f1/src/main.js?v=11"></script>
+<link rel="stylesheet" href="/f1/gp.css?v=1">
+<script type="module" src="/f1/src/main.js?v=12"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -28,10 +29,14 @@
  <div class="team-meta" id="team-meta"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
- <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">冲刺赛 · 两圈 / 八车</option><option value="gp">正赛 · 四圈 / 至少进站一次</option><option value="trial">计时赛 · 单圈冲刺</option></select>
+ <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">冲刺赛 · 两圈 / 八车</option><option value="gp">正赛 · 四圈 / 至少进站一次</option><option value="real">真实正赛 · 排位 + 5–12 圈 / 安全车</option><option value="trial">计时赛 · 单圈冲刺</option></select>
  <label for="tyre" class="sr">起步轮胎</label><select id="tyre" class="tyre-select"><option value="S">起步：软胎 · 快但磨得快</option><option value="M" selected>起步：中性胎 · 均衡</option><option value="H">起步：硬胎 · 慢但耐跑</option></select>
  <label class="check"><input type="checkbox" id="assist" checked> 弯前制动辅助</label>
  <label class="check"><input type="checkbox" id="equal"> 同规格性能</label></div>
+ <div id="gp-opts" class="gp-opts" hidden><label for="gp-laps" class="sr">正赛圈数</label><select id="gp-laps"><option value="5">5 圈 · 约 8 分钟</option><option value="8" selected>8 圈 · 约 13 分钟</option><option value="12">12 圈 · 约 20 分钟</option></select>
+ <label for="gp-grid" class="sr">发车顺序</label><select id="gp-grid"><option value="quali">先跑一圈排位定发车位</option><option value="pace">按车队实力排发车位</option><option value="back">从最后发车 · 一路追</option></select>
+ <label class="check"><input type="checkbox" id="gp-incidents" checked> 随机事故 / 安全车</label>
+ <p class="gp-note">轮胎磨损按比赛长度换算：软胎撑不到半程，中性胎约三分之二，硬胎能跑完。必须用两种轮胎，安全车下进站更划算。</p></div>
  </fieldset>
  <button id="start" class="primary" disabled>正在载入赛道 <span aria-hidden="true">↗</span></button>
  <p id="loaderror" class="warning" hidden><span></span> <button id="retry">重试</button></p>
@@ -48,7 +53,8 @@
 </dialog>
 <section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
  <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span>
-  <div class="stint" id="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div></div>
+  <div class="stint" id="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div>
+  <div id="gp-line" class="gp-line" hidden><span id="gp-ahead"></span><span id="gp-behind"></span></div><div id="gp-plan" class="gp-plan" hidden></div></div>
  <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small>
   <button id="pit" class="pit-btn" type="button">进站</button>
   <div id="pit-pick" class="pit-pick" hidden role="group" aria-label="选择换上的轮胎"><button type="button" data-c="S">软</button><button type="button" data-c="M">中</button><button type="button" data-c="H">硬</button></div></div>
@@ -60,6 +66,7 @@
  </div>
  <div id="hint" class="hint" aria-hidden="true">左右拖动转向 · 松手回正</div>
  <div id="signal" class="signal" aria-hidden="true"></div>
+ <div id="flag" class="flag" hidden></div>
 </section>
 <section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2><button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
