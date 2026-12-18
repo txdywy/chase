@@ -626,6 +626,24 @@ test('recovery: STUCK seconds stopped (not before), and the AI takes it by itsel
  assert.ok(a.s>sa+150&&b.s>sb+100&&a.resets+b.resets<=2,`AI race on ${(a.s-sa).toFixed(0)} ${(b.s-sb).toFixed(0)}`);
 });
 
+test('controls: R asks for the recovery, pad Y for the recovery-or-camera; reverse needs only the brake input',async()=>{
+ const saved={addEventListener:globalThis.addEventListener,matchMedia:globalThis.matchMedia,nav:Object.getOwnPropertyDescriptor(globalThis,'navigator')};
+ const L={},pad={connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+ globalThis.addEventListener=(t,f)=>{(L[t]||(L[t]=[])).push(f);};globalThis.matchMedia=()=>({matches:false});
+ Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[pad]},configurable:true});
+ try{
+  const {makeInput}=await import('../public/f1/src/input.js?controls');
+  const said=[],el=()=>({addEventListener(){},classList:{toggle(){}}});
+  const inp=makeInput({canvas:el(),app:{clientWidth:800},buttons:{},action:n=>said.push(n)});inp.start();
+  const key=(code,repeat=false)=>L.keydown.forEach(f=>f({code,repeat,target:null,preventDefault(){}}));
+  key('KeyR');key('KeyR',true);assert.deepEqual(said,['recover'],'R once, not on auto-repeat');
+  pad.buttons[3].pressed=true;inp.frame({v:0},1/60);inp.frame({v:0},1/60);pad.buttons[3].pressed=false;inp.frame({v:0},1/60);
+  assert.deepEqual(said,['recover','y'],'Y on the press');
+  // Reverse is the sim's (the brake held at a standstill): the input layer just reports the brake.
+  key('ArrowDown');let o;for(let i=0;i<20;i++)o=inp.frame({v:0},1/60);assert.ok(o.brake>.9);
+ }finally{globalThis.addEventListener=saved.addEventListener;globalThis.matchMedia=saved.matchMedia;if(saved.nav)Object.defineProperty(globalThis,'navigator',saved.nav);else delete globalThis.navigator;}
+});
+
 test('malformed source fails safely',()=>assert.throws(()=>readCSV('1,2,3,4\n3,4,5,6'),/incomplete/));
 
 test('touch drag reaches full lock at any speed and any screen width (assists off)',async()=>{
