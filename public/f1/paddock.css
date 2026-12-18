@@ -44,3 +44,6 @@ html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .team-perf{display:flex;flex-wrap:wrap;gap:2px 8px;width:100%;font-size:.66rem;color:#c9d4de}.team-perf b{color:#f2f5f7;letter-spacing:-.05em;font-weight:800}
 .classification .who small.tyres{color:#c3cfda}
 .stint[hidden]{display:none}
+.music-btn i{font-style:normal;font-size:1rem;line-height:1}.music-btn[aria-pressed=false]{color:#93a0ae}.music-btn[aria-pressed=false] i{text-decoration:line-through}
+@media(max-width:640px){.music-btn span{display:none}}
+@media(max-width:400px){#app[data-view=race] .music-btn{display:none}}

@@ -146,5 +146,6 @@ export function makeAudio(){
   finish:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.42,'triangle',.11,i*.13));},
   warn:()=>{tone(740,.12,'square',.06);tone(560,.16,'square',.06,.14);},
  };
- return {unlock,setOn,update,sfx,get on(){return on;},get state(){return ctx?ctx.state:'none';}};
+ // context: the music shares this AudioContext when it exists (one context is lighter on phones).
+ return {unlock,setOn,update,sfx,get on(){return on;},get state(){return ctx?ctx.state:'none';},get context(){return ctx;}};
 }
