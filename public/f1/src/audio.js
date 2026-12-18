@@ -73,7 +73,7 @@ export function makeAudio(){
  }
  // Every automation goes through here; values that did not change are skipped (cheap frames).
  const set=(p,v,tc=.03)=>{if(Math.abs(p._v-v)<=Math.abs(v)*.002+1e-5)return;p._v=v;p.setTargetAtTime(v,ctx.currentTime,tc);};
- const live=()=>on&&!!ctx&&ctx.state==='running';
+ const live=()=>on&&!!N&&ctx.state==='running';
  // iPhone ring/silent switch: ask for media playback (iOS 17+), or keep a silent media element
  // playing on older iOS so the Web Audio output is routed like music instead of ringer sounds.
  function mediaSession(){
@@ -111,20 +111,23 @@ export function makeAudio(){
   if(navigator.userActivation&&!navigator.userActivation.isActive)return;   // (a touch pointerdown is no gesture yet)
   try{
    mediaSession();
-   if(!ctx){build();race(racing);}else if(racing)wake();
+   if(!ctx){
+    try{build();}catch{try{ctx?.close();}catch{}ctx=N=null;return;}   // (no half-built graph left behind)
+    race(racing);
+   }else if(racing)wake();
   }catch{}
  }
  // The 声音 switch; gesture=false (the saved setting at load) only records it.
  function setOn(v,gesture=true){
   on=!!v;
   if(on&&gesture)unlock();
-  if(ctx)race(racing);
+  if(N)race(racing);
  }
  // racing: true while the race clock runs; false when paused, finished or back in the garage.
  // Out of a race the continuous voices fade and the context is suspended once the last one-shot
  // (the flag fanfare) has rung out; muted, everything goes quiet at once.
  function race(v){
-  racing=!!v;if(!ctx)return;
+  racing=!!v;if(!N)return;
   const go=racing&&on;
   set(N.master.gain,on?.9:0,.04);set(N.bus.gain,go?1:0,go?.04:.03);
   if(go)wake();else sleep();
@@ -172,7 +175,7 @@ export function makeAudio(){
  // (muted), so turning the sound on later never replays an old event.
  function events(g,play){
   const race=g.mode==='race',n=g.count>0?(race?g.lights:Math.min(3,Math.ceil(g.count))):0,ph=g.pit?.phase||null;
-  if(E.g!==g)Object.assign(E,{g,n,launched:g.launched,flag:g.flag,recover:g.recover,wrong:g.wrong,wrongAt:-9,pit:ph});
+  if(E.g!==g)Object.assign(E,{g,n:-1,launched:g.launched,flag:g.flag,recover:g.recover,wrong:g.wrong,wrongAt:-9,pit:ph});
   if(n!==E.n){if(play)if(g.count>0&&n>0)(race?sfx.light:sfx.count)();else if(g.count<=0&&E.n>0)sfx.go();E.n=n;}
   if(g.launched&&!E.launched&&race&&play)sfx.launch();
   if(g.flag!==E.flag&&g.flag&&play)(g.flag.kind==='penalty'||g.flag.kind==='jump'?sfx.warn:sfx.radio)();
@@ -185,7 +188,8 @@ export function makeAudio(){
  // Per frame (throttled to ~40 Hz): g = the player's car (sim state), cockpit = onboard camera.
  function update(g,{cockpit=false}={}){
   if(!g)return;
-  if(!live()||!racing){events(g,false);return;}
+  // (while the context is still resuming at the start, the edges wait: the first light still rings)
+  if(!live()||!racing){if(!(on&&racing&&N))events(g,false);return;}
   const t=ctx.currentTime;if(t-lastT<.024)return;lastT=t;
   events(g,true);
   const v=g.v||0,held=g.count>0||!g.launched,pit=!!g.pit?.phase&&g.pit.phase!=='stop';
