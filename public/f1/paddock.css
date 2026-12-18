@@ -114,3 +114,9 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 /* results on a phone on its side: headline, time and buttons on the left, laps and classification on the right (their own scroll, sized by the left column), so nothing important starts below the fold */
 @media(max-height:560px) and (orientation:landscape){.result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto 1fr auto;column-gap:20px;width:min(760px,calc(100% - 2*max(var(--safe-left),var(--safe-right)) - 24px));padding:14px 18px}.result>*{grid-column:1;min-width:0}.result .result-board{grid-column:2;grid-row:1/-1;overflow:auto;height:0;min-height:100%}.result .classification{max-height:none;overflow:visible}.result .result-board{display:flex;flex-direction:column}.result .class-board{order:-1}.result .class-head{margin-top:0}.result h2{margin:2px 0 4px}.dialog.result .chrono{font-size:1.9rem;margin:0}.result .summary{margin:4px 0;overflow:auto;min-height:0}.result-actions{display:flex;gap:8px;align-items:stretch}.result-actions>*{flex:1;margin-top:8px}}
 .team-perf{display:flex;flex-wrap:wrap;gap:2px 9px;width:100%;font-size:.66rem;color:#c9d4de}.team-perf b{color:#f2f5f7;letter-spacing:-.04em;font-weight:800}
+/* ♪ 音乐: its own switch beside 声音; narrow screens keep just the note. On a small phone the top bar is full in a race,
+   so it steps aside while driving and paused (暂停/继续 stay in one place) and the pause menu carries its own switch */
+.music-btn i{font-style:normal;font-size:1rem;line-height:1}.music-btn[aria-pressed=false]{color:#93a0ae}.music-btn[aria-pressed=false] i{text-decoration:line-through}
+@media(max-width:640px){.music-btn span{display:none}}
+@media(max-width:400px){#app[data-view=race] .music-btn,#app[data-view=paused] .music-btn{display:none}}
+.pause-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#pause-music[aria-pressed=false]{color:#93a0ae}

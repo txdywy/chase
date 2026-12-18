@@ -15,7 +15,7 @@
 <header class="top">
  <a href="/" class="top-btn" aria-label="返回 Chase 首页">← <span>CHASE</span></a>
  <div class="wordmark">FORMULA<span>26</span></div>
- <div class="cluster"><button id="audio" class="top-btn" aria-pressed="true">声音开</button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
+ <div class="cluster"><button id="audio" class="top-btn" aria-pressed="true">声音开</button><button id="music" class="top-btn music-btn" aria-pressed="true" aria-label="音乐开，点按关闭"><i aria-hidden="true">♪</i><span>音乐开</span></button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
 </header>
 <section id="garage" class="garage" aria-labelledby="title">
  <div class="kicker"><span></span> CHASE MOTORSPORT / 2026</div>
@@ -95,7 +95,7 @@
  <div id="hint" class="hint" aria-hidden="true"></div>
 </section>
 <section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2>
- <div class="pause-opts"><label class="check"><input type="checkbox" id="pause-line"> 辅助线</label><button type="button" id="pause-camera" class="chip-btn">镜头：追尾</button></div>
+ <div class="pause-opts"><label class="check"><input type="checkbox" id="pause-line"> 辅助线</label><span class="pause-btns"><button type="button" id="pause-camera" class="chip-btn">镜头：追尾</button><button type="button" id="pause-music" class="chip-btn" aria-pressed="true">♪ 音乐：开</button></span></div>
  <button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="restart" class="secondary">重新开始</button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
  <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
