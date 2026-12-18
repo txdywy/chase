@@ -139,6 +139,16 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  // Pit stop: open the tyre picker, choose mediums, and the button shows the plan; a tap cancels it.
+  assert.match(await m.locator('#tyre-wear').innerText(),/中胎 \d+%/);
+  assert.match(await m.locator('#fuel-hud').innerText(),/油/);
+  await tapCDP(m.locator('#pit'));
+  await m.locator('#pit-pick').waitFor({state:'visible',timeout:5000});
+  await tapCDP(m.locator('#pit-pick button[data-c="H"]'));
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent.includes('进站换硬'),null,{timeout:5000});
+  assert.equal(await m.locator('#pit-pick').isHidden(),true);
+  await tapCDP(m.locator('#pit'));
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent==='进站换胎',null,{timeout:5000});
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

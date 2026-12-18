@@ -1,7 +1,7 @@
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=3';
+import {clamp,pose} from './sim.js?v=4';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';

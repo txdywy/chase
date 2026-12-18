@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
-<link rel="stylesheet" href="/f1/paddock.css?v=4">
-<script type="module" src="/f1/src/main.js?v=8"></script>
+<link rel="stylesheet" href="/f1/paddock.css?v=5">
+<script type="module" src="/f1/src/main.js?v=9"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -28,7 +28,8 @@
  <div class="team-meta" id="team-meta"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
- <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">正赛 · 两圈 / 八车</option><option value="trial">计时赛 · 单圈冲刺</option></select>
+ <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">冲刺赛 · 两圈 / 八车</option><option value="gp">正赛 · 四圈 / 至少进站一次</option><option value="trial">计时赛 · 单圈冲刺</option></select>
+ <label for="tyre" class="sr">起步轮胎</label><select id="tyre" class="tyre-select"><option value="S">起步：软胎 · 快但磨得快</option><option value="M" selected>起步：中性胎 · 均衡</option><option value="H">起步：硬胎 · 慢但耐跑</option></select>
  <label class="check"><input type="checkbox" id="assist" checked> 弯前制动辅助</label>
  <label class="check"><input type="checkbox" id="equal"> 同规格性能</label></div>
  </fieldset>
@@ -46,8 +47,11 @@
  <button type="button" id="rear-livery" aria-pressed="false">尾翼</button></div>
 </dialog>
 <section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
- <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span></div>
- <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small></div>
+ <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span>
+  <div class="stint" id="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div></div>
+ <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small>
+  <button id="pit" class="pit-btn" type="button">进站</button>
+  <div id="pit-pick" class="pit-pick" hidden role="group" aria-label="选择换上的轮胎"><button type="button" data-c="S">软</button><button type="button" data-c="M">中</button><button type="button" data-c="H">硬</button></div></div>
  <div class="dash"><div class="speed"><strong id="speed">0</strong><small> KM/H</small><span id="gear">N</span></div><div class="meter"><i id="energy"></i></div><small id="assist-note">ERS</small><div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div></div>
  <div class="controls">
   <button id="brake" class="pedal" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
