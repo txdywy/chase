@@ -9,7 +9,7 @@
     "watch": "node scripts/build.mjs --watch",
     "dev": "node scripts/serve.mjs 8080",
     "stamp": "node scripts/stamp.mjs",
-    "test": "node scripts/build.mjs --check && node scripts/stamp.mjs --check && node --test tests/logic.test.mjs tests/night-logic.test.mjs tests/f1-sim.test.mjs tests/f1-model.test.mjs tests/f1-music.test.mjs tests/f1-race.test.mjs tests/f1-gp-ui.test.mjs tests/f1-crash.test.mjs",
+    "test": "node scripts/build.mjs --check && node scripts/stamp.mjs --check && node --test tests/logic.test.mjs tests/night-logic.test.mjs tests/f1-sim.test.mjs tests/f1-model.test.mjs tests/f1-music.test.mjs tests/f1-race.test.mjs tests/f1-gp-ui.test.mjs tests/f1-garage.test.mjs tests/f1-crash.test.mjs",
     "e2e": "node --test --test-concurrency=1 tests/e2e.test.mjs tests/night-browser.test.mjs tests/f1-browser.test.mjs tests/f1-music-browser.test.mjs tests/f1-race-browser.test.mjs tests/f1-perf.test.mjs"
   },
   "devDependencies": {

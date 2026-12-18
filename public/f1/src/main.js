@@ -2,6 +2,7 @@ import {DT,TRACKS,TEAMS,COMPOUNDS,clamp,readCSV,modelTrack,makeRace,step,stamp,p
 import {wheelOff,PART} from './crash.js?v=1';
 import {makeView} from './view.js?v=10';
 import {makeView as makeLite} from './view-lite.js?v=6';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,compare} from './garage.js?v=1';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 import {makeAudio,gearOf} from './audio.js?v=2';
@@ -18,7 +19,7 @@ const sound=makeAudio(),music=makeMusic({context:()=>sound.context});
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
 if(!Number.isInteger(pref.track)||!TRACKS[pref.track])pref.track=0;
-if(!Number.isInteger(pref.car)||!TEAMS[pref.car])pref.car=0;
+if(!Number.isInteger(pref.car)||!(TEAMS[pref.car]||roadTeam(pref.car)))pref.car=0;
 // Sound is on unless the player turned it off (the old preference defaulted to off, so it is not read).
 muted=pref.audio==='off';
 // Music is a separate switch, on unless the player turned it off.
@@ -52,10 +53,24 @@ for(const [i,t] of TRACKS.entries()){
 for(const team of TEAMS){
  const op=document.createElement('option');op.value=team.id;op.textContent=team.name+' · '+team.model;$('team').append(op);
 }
+fillGarage($('team'));
 $('team').value=String(pref.car);$('mode').value=['trial','gp','real'].includes(pref.mode)?pref.mode:'race';$('tyre').value=COMPOUNDS[pref.tyre]?pref.tyre:'M';$('assist').checked=pref.assist!==false;$('equal').checked=pref.equal===true;
 gp.setup(sound);
-function team(){return TEAMS[Number($('team').value)]||TEAMS[0];}
+function team(){const id=Number($('team').value);return roadTeam(id)||TEAMS[id]||TEAMS[0];}
+const syncGuests=guestPicker($('guests'),team);
+// 真实正赛 (qualifying, safety car, pit strategy) is F1 only: a road car runs the sprint or 正赛.
+function roadRules(){
+ const road=!!team().road,real=$('mode').querySelector('option[value="real"]');
+ real.disabled=road;if(road&&$('mode').value==='real')$('mode').value='gp';
+ $('guests').hidden=$('mode').value==='real';
+}
 function renderTeam(){
+ syncGuests();roadRules();
+ if(team().road){
+  $('team-meta').replaceChildren(...roadMeta(team()));save();
+  if(preview&&state==='garage'){preview.team=team();showcase();}
+  return;
+ }
  const t=team(),p=$('team-meta'),l=document.createElement('span');l.className='livery';l.setAttribute('aria-hidden','true');
  const spec=LIVERIES[t.model];
  for(const c of [spec.main,spec.secondary,spec.trim]){const k=document.createElement('i');k.style.backgroundColor=c;l.append(k);}
@@ -72,7 +87,7 @@ function renderTeam(){
  p.replaceChildren(l,driver,tech,style,perf);save();
  if(preview&&state==='garage'){preview.team=t;showcase();}
 }
-$('team').onchange=renderTeam;$('mode').onchange=save;$('tyre').onchange=save;$('assist').onchange=save;$('equal').onchange=renderTeam;
+$('team').onchange=renderTeam;$('mode').onchange=()=>{roadRules();save();};$('tyre').onchange=save;$('assist').onchange=save;$('equal').onchange=renderTeam;
 const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery'];
 function inspect(angle){
  inspection=angle;
@@ -83,8 +98,8 @@ for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
  const t=team(),spec=LIVERIES[t.model];
- $('livery-title').textContent=t.name+' · '+t.model;
- $('livery-driver').textContent='#'+spec.number+'  '+spec.driver;
+ $('livery-title').textContent=t.road?t.name:t.name+' · '+t.model;
+ $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine:'#'+spec.number+'  '+spec.driver;
  lookDialog.showModal();app.classList.add('inspecting');inspect(1);
 };
 $('close-livery').onclick=()=>lookDialog.close();
@@ -222,10 +237,11 @@ function setState(s){
 function hud(force=false){
  const g=current;if(!g)return;app.classList.toggle('deploying',g.deploy&&!reduced.matches);
  if(!force&&Math.floor(g.t*12)===lastHUD&&g.count===0)return;lastHUD=Math.floor(g.t*12);
- const km=Math.round(g.v*3.6);$('speed').textContent=km;$('gear').textContent=km<4?'N':String(gearOf(g.v));
- $('energy').style.transform='scaleX('+g.ers.toFixed(3)+')';
+ const km=Math.round(g.v*3.6),road=g.team.road;$('speed').textContent=km;$('gear').textContent=km<4?'N':String(road?g.gear:gearOf(g.v));
+ // A road car has no ERS: the bar shows engine revs in the current gear instead.
+ $('energy').style.transform='scaleX('+(road?g.rpm:g.ers).toFixed(3)+')';
  $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
- $('assist-note').textContent=g.deploy?'ERS 释放中':input.boost?'ERS · 出弯再用':'ERS · '+Math.round(g.ers*100)+'%';
+ $('assist-note').textContent=road?road.gearbox+' · 转速':g.deploy?'ERS 释放中':input.boost?'ERS · 出弯再用':'ERS · '+Math.round(g.ers*100)+'%';
  $('course-hud').textContent=TRACKS[activeTrack].name.toUpperCase();
  $('place').textContent=g.mode!=='trial'?'P'+g.place+' / '+(g.players.length+1):'TIME TRIAL';
  $('lap').textContent='第 '+Math.min(g.laps,1+Math.floor(g.s/g.track.length))+' / '+g.laps+' 圈';
@@ -242,9 +258,9 @@ function hud(force=false){
 }
 // Tyre, fuel and car condition under the timing box, and the pit button under the map.
 let pitSeen=null,warned={};
-function pitAllowed(){return !!current&&current.mode!=='trial';}
+function pitAllowed(){return !!current&&current.mode!=='trial'&&!current.team.road;}
 function stint(g){
- if(g.mode==='trial')return;
+ if(g.mode==='trial'||g.team.road)return;
  const c=COMPOUNDS[g.ty.c],life=Math.round((1-g.ty.wear)*100);
  $('tyre-dot').style.color=c.color;
  $('tyre-wear').textContent=c.name+'胎 '+life+'%'+(g.ty.cold>.25?' · 冷':g.ty.wear>.7?' · 衰退':'');
@@ -281,7 +297,7 @@ function pitButton(){
  $('pit-pick').hidden=!$('pit-pick').hidden;
 }
 function pitChoose(c){
- if(!current||state!=='race'||!pitOpen(current)||current.pit.phase)return;
+ if(!current||state!=='race'||!pitAllowed()||!pitOpen(current)||current.pit.phase)return;
  if(requestPit(current,c)){$('pit-pick').hidden=true;sound.sfx.radio();say('本圈结束进站，换'+COMPOUNDS[c].name+'胎');hud(true);}
 }
 for(const b of $('pit-pick').querySelectorAll('button'))b.style.setProperty('--c',COMPOUNDS[b.dataset.c].color);
@@ -304,8 +320,8 @@ function start(){
  if(!circuit||(state!=='garage'&&state!=='result'))return;
  wake();stop();save();
  const setup={mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,tyre:$('tyre').value};
- current=gp.active()?gp.create(circuit,team(),setup):makeRace(circuit,team(),setup);
- $('pit-pick').hidden=true;$('pit').hidden=!pitAllowed();$('stint').hidden=current.mode==='trial';pitSeen=null;warned={};
+ current=gp.active()?gp.create(circuit,team(),setup):makeRace(circuit,team(),{...setup,guests:guests(team())});
+ $('pit-pick').hidden=true;$('pit').hidden=!pitAllowed();$('stint').hidden=current.mode==='trial'||!!current.team.road;$('boost').hidden=!!current.team.road;pitSeen=null;warned={};
  lastCount=-1;lastHits=0;lastWall=false;lastHUD=-1;setState('race');$('pause').textContent='暂停';
  document.activeElement?.blur();$('signal').textContent='3';say('赛车就绪，左右拖动控制方向。');hud(true);gl.paint(current,{cockpit,reduced:reduced.matches});raf=requestAnimationFrame(loop);
 }
@@ -355,11 +371,12 @@ function end(){
   const li=document.createElement('li'),pos=document.createElement('span'),chip=document.createElement('span'),who=document.createElement('span'),gap=document.createElement('span'),sub=document.createElement('small');
   li.className=row.player?'you':'';pos.className='pos';chip.className='chip';who.className='who';gap.className='gap';
   pos.textContent='P'+row.place;chip.style.background=row.team.color;
-  who.textContent=row.player?'你':(LIVERIES[row.team.model]?.driver||row.team.name);sub.textContent=row.team.name+' · '+[...row.hist].map(k=>COMPOUNDS[k]?.name||k).join('→');who.append(sub);
+  who.textContent=row.player?'你':(LIVERIES[row.team.model]?.driver||row.team.name);sub.textContent=row.team.road?(row.player?row.team.name+' · ':'')+row.team.road.year+' · '+row.team.road.engine:row.team.name+' · '+[...row.hist].map(k=>COMPOUNDS[k]?.name||k).join('→');who.append(sub);
   gap.textContent=row.out?'退赛':row.place===1?stamp(row.total):'+'+row.gap.toFixed(3);
   li.append(pos,chip,who,gap);return li;
  }):[]));
  $('classification').hidden=!race;
+ $('compare').textContent=compare(g);$('compare').hidden=!$('compare').textContent;
  $('lap-times').textContent=g.split.map((sec,i)=>'第 '+(i+1)+' 圈    '+stamp(sec)).join('\n');
  gp.result(g);
  $('again').focus();say($('result-title').textContent+'，'+stamp(total));
