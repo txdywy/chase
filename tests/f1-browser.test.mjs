@@ -336,7 +336,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await tapCDP(m.locator('#pit'));await tapCDP(m.locator('#pit-pick button[data-c="S"]'));
   await m.evaluate(()=>{const g=window.__race(),t=g.track;Object.assign(g,{s:t.length-540,x:-2,v:50,yaw:0,lap:0});});
   await m.waitForFunction(()=>window.__race().pit.phase==='in',null,{timeout:30000});
-  assert.equal(await m.locator('#pit').textContent(),'维修区');
+  await m.waitForFunction(()=>document.querySelector('#pit').textContent==='维修区',null,{timeout:5000});
   await m.waitForFunction(()=>window.__race().pit.phase==='stop',null,{timeout:60000});
   await m.waitForFunction(()=>/^换软胎/.test(document.querySelector('#hint').textContent)&&document.querySelector('#track-state').textContent==='维修区',null,{timeout:5000});
   await m.waitForFunction(()=>{const g=window.__race();return g.stops===1&&!g.pit.phase;},null,{timeout:60000});
