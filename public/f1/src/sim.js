@@ -248,7 +248,7 @@ function car(team,s,x,equal){
   started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
   jump:false,rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null,runT:0,
   // a rival's driver (makeRace; pace .975 is the player's own reference in paceOf)
-  ai:false,skill:1,pace:.975,q:0,gridS:0,gridX:0,noise:0,noiseLap:0,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false};
+  ai:false,skill:1,pace:.975,q:0,gridS:0,gridX:0,noise:0,noiseLap:0,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0};
 }
 // Settling: on a throwaway car, every field is written twice, numbers as fractions first. From then
 // on every number field holds a double and every field may change, so no car changes its hidden
@@ -282,7 +282,7 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
   for(const a of field){
    if(k===me)k++;const pos=GRID(k++);a.s=a.gridS=pos.s;a.x=a.gridX=pos.x;a.n=g.players.length+1;
    a.react=d.react*(1.5-a.skill*.5)+rand(g)*.12;
-   Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,ai:true});
+   Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0,ai:true});
    g.players.push(a);
   }
   // Five red lights, one per second, then out after a random 0.2-3 s (the FIA's range).
@@ -399,7 +399,8 @@ function drive(g,c,cmd,dt){
 // Where a car's centre stops (per side, per sample): layout.bound, except on the inside of a tight
 // bend, where the track frame degenerates towards the centre of curvature (1 - k x -> 0): there a
 // car stays outside 70% of the radius (Monza's first chicane, La Source, Shanghai's hairpins).
-function stops(t){
+// circuit.js draws a row of TecPro blocks along that line wherever it is short of the wall.
+export function stops(t){
  if(t.stop)return t.stop;
  const L=t.layout,n=t.p.length,out=[Float32Array.from(L.bound[0]),Float32Array.from(L.bound[1])];
  for(let i=0;i<n;i++){
@@ -519,16 +520,18 @@ function fit(t,i,want,v,edge,time=1.2){
 // for cars right beside us, i.e. in real distance across the road). Cars nose to tail in line
 // (following or followed) are the speed control's job. Boxed in between cars on both sides
 // (three wide), the lane is halfway between them and `boxed` is set: the car has to back out.
+// A slow or stopped car does not sweep across the road with the line: alongside, it is always
+// measured in real distance (`own`: our line point).
 const hR=HERE(),lnR=LINE();let boxed=false;
-function room(t,c,cars,lane,ahead,mine=null){
+function room(t,c,cars,lane,ahead,mine=null,own=null){
  let lb=-1e9,ub=1e9;
  for(let k=0;k<cars.length;k++){
   const o=cars[k];
   // (A car ahead that we are closing on fast counts from further away: no cutting back into
   // the path of a car that brakes earlier than we do.)
   if(o===c)continue;const ds=gapOf(t,c,o),dx=c.x-o.x;
-  if(ds<-LEN-1||ds>Math.max(ahead,(c.v-o.v)*1.6)||Math.abs(ds)>LEN*.95&&Math.abs(dx)<1.4)continue;
-  const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=mine&&Math.abs(ds)<LEN+1?mine:lineAt(t,o.s,lnR);
+  if(ds<-LEN-1||ds>Math.max(ahead,(c.v-o.v)*1.6)||Math.abs(ds)>LEN*.95&&(Math.abs(dx)<1.4||c.v<6&&o.v<6&&ds>0))continue;
+  const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=mine&&Math.abs(ds)<LEN+1?mine:own&&o.v<6&&Math.abs(ds)<LEN+6?own:lineAt(t,o.s,lnR);
   // Its lane a quarter of a second from now (lateral speed relative to the line).
   const ol=o.x-lo.x+(Math.sin(o.yaw)-lo.dx*Math.cos(o.yaw))*o.v*.25;
   const need=ds<-LEN*.6?WID+.5:ROOM;
@@ -640,11 +643,11 @@ function playerCmd(g,input,cmd,dt){
 const lnC=LINE(),lnD=LINE(),lnE=LINE(),hE=HERE(),ac=PACE();
 // A side s (+1 right, -1 left) of the car `front`, fd metres ahead of a, is open: room beside it now
 // (hf: front located; fo: its offset from the racing line) and along the road for the next ~2 s
-// (lo..hi: fit()), and no third car there.
-function sideOpen(t,a,front,cars,s,hf,fo,lo,hi,fd){
- if(!((s>0?hf.r-1.4-front.x:front.x+hf.l-1.4)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)))return false;
+// (lo..hi: fit()), and no third car there (em: margin kept from the white line).
+function sideOpen(t,a,front,cars,s,hf,fo,lo,hi,fd,em,slow){
+ if(!((s>0?hf.r-em-front.x:front.x+hf.l-em)>=ROOM&&(s>0?fo+ROOM<=hi:fo-ROOM>=lo)))return false;
  for(let k=0;k<cars.length;k++){
-  const o=cars[k];if(o===a||o===front)continue;
+  const o=cars[k];if(o===a||o===front||slow&&o.v<6)continue;   // (round a slow car, other slow cars are the speed control's)
   const q=gapOf(t,a,o),dx=(o.x-front.x)*s;if(q>-LEN-3&&q<fd+LEN+4&&dx>.5&&dx<ROOM*2)return false;
  }
  return true;
@@ -664,34 +667,42 @@ function pilot(g,a,cars,cmd,dt){
  if(a.lap!==a.noiseLap){a.noiseLap=a.lap;a.noise=(rand(g)*2-1)*d.noise;}
  // Dirty air close behind a car costs downforce: the driver backs off a little.
  const pace=(a.done?.9:a.pace*(1+a.noise)*(a.err>0?1.06:1))*Math.sqrt(a.perf.grip*a.mu)*(1-.05*a.dirty);
- // Neighbours: the nearest car ahead roughly in our lane, and the nearest behind.
- let front=null,fd=1e9,rear=null,rd=1e9;
+ // Neighbours: the nearest car ahead roughly in our lane, and the nearest behind. A slow or
+ // stopped car (beached, turned round, just put back) is seen from as far as it takes to steer
+ // round it at speed (lanes compared relative to the racing line, which may sweep across the road).
+ const start=a.lap===0&&a.s<a.gridS+200,far=Math.max(80,a.v*2.4);
+ let front=null,fd=1e9,rear=null,rd=1e9,yd=1e9;
  for(let k=0;k<cars.length;k++){
   const o=cars[k];
-  if(o===a)continue;const ds=gapOf(t,a,o);
-  if(ds>0&&ds<fd&&ds<80&&Math.abs(o.x-a.x)<WID+1.4){front=o;fd=ds;}
+  if(o===a)continue;const ds=gapOf(t,a,o),crawl=!start&&o.v<6&&ds>0&&ds<far,dl=crawl?Math.abs(offOf(t,o)-a.x+ln.x):9;
+  if(ds>0&&ds<fd&&(ds<80&&Math.abs(o.x-a.x)<WID+1.4||crawl&&dl<WID+1.4)){front=o;fd=ds;}
+  if(crawl&&dl<8)yd=Math.min(yd,ds);   // (a yellow flag: a car stopped on or beside the road ahead)
   if(ds<0&&-ds<rd&&-ds<40){rear=o;rd=-ds;}
  }
- const edgeL=Math.min(ln.x,1.4-h.l),edgeR=Math.max(ln.x,h.r-1.4),start=a.lap===0&&a.s<a.gridS+200;
+ // Round a slow car the lane may use the road to half a metre from the white line.
+ const slow=!!front&&front.v<6&&!start,sp=a.pass>0&&a.target?.v<6,em=slow||sp?.5:1.4;
+ const edgeL=Math.min(ln.x,em-h.l),edgeR=Math.max(ln.x,h.r-em);
  // Overtake: closing on a car ahead on a straight or corner exit -> pull out on the side with
  // room, preferably the inside of the next corner (or stay on the side we are already on).
  // At the start everyone keeps to their grid lane, except round a car still standing in its box
  // a second after the lights (every AI driver has reacted by then). A slow or stopped car (a
- // car beached, turned round or just put back on the track) is passed anywhere, corners too.
- if(!a.pass&&front&&!a.done&&(!start||front.v<2&&g.t>1)&&fd>LEN*.9&&fd<35&&(zone===0||front.v<6)&&!a.off&&!front.off&&a.stun<=0&&(a.v>front.v+1.2||fd<20&&paceOf(a)>paceOf(front)*1.003)){
-  const fo=offOf(t,front),hf=locate(t,front.s,hE),mine=a.x-ln.x;fit(t,h.i,0,a.v,1.4,2.2);
+ // car beached, turned round or just put back on the track) is passed anywhere, corners too, and
+ // the move starts early (from up to ~2 s away) on the side with more road, even from a standstill.
+ if(!a.pass&&front&&!a.done&&(!start||front.v<2&&g.t>1)&&fd>LEN*.9&&fd<(slow?Math.max(60,a.v*2.2):35)&&(zone===0||front.v<6)&&(!a.off||slow)&&(!front.off||slow)&&a.stun<=0&&(a.v>front.v+1.2||slow||fd<20&&paceOf(a)>paceOf(front)*1.003)){
+  const fo=offOf(t,front),hf=locate(t,front.s,hE),mine=a.x-ln.x;fit(t,h.i,0,a.v,em,slow?Math.min(2.2,(fd+LEN*2)/Math.max(a.v,10)):2.2);
   // A side is open if there is room beside it now and along the road for the next ~2 s, and
   // no third car is there.
-  const lo=fitB[0],hi=fitB[1],side=Math.abs(mine-fo)>1.2?Math.sign(mine-fo):nextTurn(L,h.i,100)||(fo<0?1:-1);
-  a.side=sideOpen(t,a,front,cars,side,hf,fo,lo,hi,fd)?side:sideOpen(t,a,front,cars,-side,hf,fo,lo,hi,fd)?-side:0;
+  const lo=fitB[0],hi=fitB[1],side=Math.abs(mine-fo)>1.2?Math.sign(mine-fo):slow?(hf.r-front.x>front.x+hf.l?1:-1):nextTurn(L,h.i,100)||(fo<0?1:-1);
+  a.side=sideOpen(t,a,front,cars,side,hf,fo,lo,hi,fd,em,slow)?side:sideOpen(t,a,front,cars,-side,hf,fo,lo,hi,fd,em,slow)?-side:0;
   if(a.side){a.pass=6;a.target=front;}
  }
  let want=0;
  if(a.pass>0){
-  a.pass=Math.max(0,a.pass-dt);const o=a.target,ds=gapOf(t,a,o);
+  a.pass=Math.max(0,a.pass-dt);const o=a.target,ds=gapOf(t,a,o),crawl=o.v<6;
+  if(crawl&&ds>0)a.pass=Math.max(a.pass,1);   // (as long as it takes to get round a slow car)
   // Clear by a car length, dropped back, or not alongside when the corner comes: tuck back in.
-  if(ds<-LEN-2||ds>45||o.off||(zone!==0||!calm(L,h.i,8))&&ds>LEN*.4&&o.v>=6)a.pass=0;
-  else want=offOf(t,o)+a.side*ROOM;
+  if(ds<-LEN-2||ds>(crawl?far:45)||o.off&&!crawl||(zone!==0||!calm(L,h.i,8))&&ds>LEN*.4&&!crawl)a.pass=0;
+  else want=(crawl&&Math.abs(ds)<LEN+6?o.x-ln.x:offOf(t,o))+a.side*ROOM;
  }
  // Defend: a quicker car close behind on a straight -> one move towards the inside of the
  // next corner, made before it is alongside.
@@ -704,7 +715,8 @@ function pilot(g,a,cars,cmd,dt){
  if(start&&!a.pass)want=a.gridX-ln.x;
  // The chosen lane (offset from the racing line) changes at up to 4 m/s on a straight, slower
  // when the corner already uses most of the grip.
- want=fit(t,h.i,want,a.v,1.4);
+ // (Round a slow car the lane only has to fit as far as the car: the road beyond it is for later.)
+ const ps=a.pass>0&&a.target.v<6;want=ps?fit(t,h.i,want,a.v,.5,Math.min(1.2,(gapOf(t,a,a.target)+LEN*2)/Math.max(a.v,10))):fit(t,h.i,want,a.v,1.4);
  // Knocked far off its lane (contact, a wide moment): rejoin from where the car is.
  if(Math.abs(a.x-ln.x-a.lane)>3)a.lane=a.x-ln.x;
  const spare=clamp(1-(a.v*a.v*Math.abs(ln.k)/Math.max(a.grip,5))**2,.2,1),lane0=a.lane;
@@ -712,11 +724,12 @@ function pilot(g,a,cars,cmd,dt){
  // Hard limit on top: never steer into a car alongside. If that needs more road than there is
  // now or over the next second, we are squeezed (rather two wheels off than into the other
  // car, and back out of it). The lane remembers the limit, so the car eases back afterwards.
- const lr=room(t,a,cars,a.lane,a.pass>0?LEN+6:LEN),x=clamp(ln.x+lr,-h.l-.4,h.r+.4);
+ const lr=room(t,a,cars,a.lane,a.pass>0?LEN+6:LEN,null,ln),x=clamp(ln.x+lr,-h.l-.4,h.r+.4);
  a.squeezed=boxed||lr>Math.min(fitB[1],edgeR-ln.x)+.3||lr<Math.max(fitB[0],edgeL-ln.x)-.3;a.lane=x-ln.x;
  // An overtake that runs out of road before it is alongside is called off.
- if(a.pass>0&&a.squeezed&&gapOf(t,a,a.target)>LEN*.4)a.pass=0;
- const lc=Math.max(7,a.v*.38),ff=lineAt(t,a.s+a.v*.07,lnD),dl=clamp((a.lane-lane0)/dt,-8,8)/Math.max(a.v,8);
+ // (Not round a stopped car from a crawl: that move is made from wherever the car came to rest.)
+ if(a.pass>0&&a.squeezed&&gapOf(t,a,a.target)>LEN*.4&&!(a.target.v<6&&a.v<6))a.pass=0;
+ const lc=sp?Math.max(3.5,a.v*.25):Math.max(7,a.v*.38),ff=lineAt(t,a.s+a.v*.07,lnD),dl=clamp((a.lane-lane0)/dt,-8,8)/Math.max(a.v,8);
  const uRaw=toU(a,follow(a,h.k,x,ln.dx+dl,ff.k,lc));cmd.u=clamp(uRaw,-1,1);
  // How fast: the envelope, held back by a car ahead in the lane it is driving in (or the car
  // it must yield to). Off the racing line in a corner the profile is only a guide: margin.
@@ -724,14 +737,45 @@ function pilot(g,a,cars,cmd,dt){
  // Into a corner the cars line up: one alongside but not overtaking drops in behind the
  // car that is ahead; only an attacker that is committed (pass) stays alongside.
  const ahead=inLane(t,a,cars,x,70),y=a.squeezed?yieldTo(t,a,cars,x):zone&&!a.pass?yieldTo(t,a,cars,a.x,ROOM+1.2):null;
- let lim=ahead.o?gapControl(a,ahead.o,ahead.d):1e9;if(y)lim=Math.min(lim,Math.min(y.along,0)-5);
+ let lim=ahead.o&&(ahead.o.v>=6||start)?gapControl(a,ahead.o,ahead.d):1e9;
+ // Slow or stopped cars in the lane, each one (also behind the car we follow: the yellow flags and
+ // the marshals say it is there) as far as it takes to stop: brake (2 g) to stop 10 m short of it,
+ // room to steer round it later. Passing it, if the move out of its way will be made before we get
+ // there, slow towards about 110 km/h instead (or crawl on from a standstill); committed to a side,
+ // the brakes always leave the tyres most of their grip: steering round beats braking at speed.
+ if(!start)for(let k=0;k<cars.length;k++){
+  const o=cars[k];if(o===a||o.v>=6)continue;const d=gapOf(t,a,o);if(d<=0||d>far)continue;
+  const oo=d<30?o.x-ln.x:offOf(t,o),lo=Math.min(x-ln.x,a.x-ln.x)-2.1,hi=Math.max(x-ln.x,a.x-ln.x)+2.1;if(oo<lo||oo>hi)continue;
+  const need=WID+.4-Math.abs(a.x-ln.x-oo),vv=Math.max(a.v,3),gap=d-LEN-1;let l=gapControl(a,o,d,LEN+10,20);
+  if(a.pass>0&&a.target===o)l=gap>0&&gap/Math.max(1,vv-o.v)>need/Math.min(3,.4*vv)+.6?Math.max(-.4*a.grip,2.2*(Math.sqrt(900+24*Math.max(0,gap-2))-a.v)):Math.max(-.7*a.grip,l);
+  lim=Math.min(lim,l);
+ }
+ // Under the yellow flag for a slow or stopped car ahead, lift and slow to about 125 km/h past it.
+ if(yd<1e9)lim=Math.min(lim,Math.max(-.4*a.grip,2.2*(Math.sqrt(1225+20*Math.max(0,yd-LEN-2))-a.v)));
+ if(y)lim=Math.min(lim,Math.min(y.along,0)-5);
  const off=x-ln.x,margin=zone?1-Math.min(.06,.015*Math.max(0,Math.abs(off)-.8)):1;
  pacing(g,a,pace*margin,lim,ac,off);
  // Out of lock (running wide): lift and scrub speed until the car turns again.
  if(Math.abs(uRaw)>1.05){ac.thr=0;ac.brk=Math.max(ac.brk,Math.min(.5,(Math.abs(uRaw)-1.05)*.8));}
- cmd.thr=ac.thr;cmd.brk=ac.brk;cmd.auto=true;cmd.limit=true;
+ cmd.thr=ac.thr;cmd.brk=ac.brk;cmd.auto=true;cmd.limit=true;cmd.rev=false;
  // Override (BOOST) when attacking on a straight with energy to spare.
  cmd.boost=!a.done&&a.ers>.4&&!!front&&fd<40&&t.open[h.i]===1;
+ // Come to rest too close behind a stopped car to steer round it: back off straight in reverse
+ // until there is room for the move (at a crawl, on full lock, an S-bend of 2 sqrt(R d) metres to
+ // move over d metres, R ~ 9 m), or the road behind is no longer clear; then drive round it.
+ const o=a.pass>0?a.target:null,od=o?gapOf(t,a,o):0;
+ if(o&&o.v<1&&a.stun<=0&&od>0&&Math.abs(o.x-a.x)<WID+.6){
+  const bd=Math.min(LEN+20,LEN+2+6*Math.sqrt(Math.abs(o.x+a.side*ROOM-a.x)));
+  let clear=true;   // (nobody in the way behind, as far back as we need to go plus a car length)
+  for(let k=0;k<cars.length&&clear;k++){const q=cars[k];if(q===a)continue;const e=gapOf(t,a,q);if(e<0&&e>od-bd-LEN-3&&Math.abs(q.x-a.x)<WID+.5)clear=false;}
+  if(!clear)a.back=0;else{
+  if(!a.back&&a.v<.6&&od<bd-4)a.back=5;
+  if(a.back&&od>bd)a.back=0;}
+ }else a.back=0;
+ if(a.back>0){
+  a.back=Math.max(0,a.back-dt);a.pass=Math.max(a.pass,1);
+  cmd.rev=true;cmd.thr=.6;cmd.brk=0;cmd.boost=false;cmd.u=clamp(a.yaw*3,-1,1);
+ }
  return cmd;
 }
 // Car-to-car contact: boxes in (s, x); overlapping cars are pushed apart and exchange speed
@@ -819,6 +863,7 @@ const hW=HERE();
 function watch(g,c,dt){
  if(c.done||(c===g?!g.launched:g.t<c.react)){c.stuck=0;return;}
  const h=locate(g.track,c.s,hW),far=c.v<20&&(c.x-HALF>h.r+2.5||c.x+HALF<-h.l-2.5);
+ if(c.back>0)return;   // (an AI car backing off to get round a stopped car is on its way)
  c.stuck=c.v<3||far||Math.cos(c.yaw)<.17?c.stuck+dt:Math.max(0,c.stuck-dt*2);
 }
 // Back to the track (the marshals' crane, done quickly): the car is put on the racing line at the
@@ -839,7 +884,7 @@ export function recover(g,c=g){
  Object.assign(c,{s:at,x:ln.x,yaw:Math.atan(ln.dx),v,r:v*ln.k,rev:false,slip:0,stun:0,impact:0,bump:0,flap:0,aero:false,deploy:false,clip:false,
   brake:0,throttle:0,under:0,alat:0,along:0,wheel:0,helm:0,gear:1,shift:0,stuck:0,ghost:3,lane:0,resets:(c.resets||0)+1});
  if(c===g)Object.assign(g,{steering:0,recover:false,rgear:false,revT:0,revLock:true,limit:false,wrong:false,hold:1,sideLane:0,flag:{kind:'reset',n:g.resets,t:g.t}});
- else Object.assign(c,{steering:0,pass:0,defend:0,err:0,target:null});
+ else Object.assign(c,{steering:0,pass:0,defend:0,err:0,target:null,back:0});
  return c;
 }
 function judge(g){
@@ -915,7 +960,7 @@ export function step(g,input={},dt=DT){
  if(!g.launched)g.rpm=rpm+(10500-rpm)*Math.min(1,dt*6);   // revs held for the launch
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
-  if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;}
+  if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;acmd.rev=false;}
   else pilot(g,a,cars,acmd,dt);
   drive(g,a,acmd,dt);
  }

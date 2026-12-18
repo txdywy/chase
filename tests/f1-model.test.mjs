@@ -136,6 +136,21 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
   assert.ok(checked>1000);
  }
 });
+test('inside of the tightest bends: where the physics stops a car short of the wall, a TecPro row stands on that line',async()=>{
+ const {stops}=await import('../public/f1/src/sim.js');
+ for(const [n,t] of tracks.entries()){
+  const c=buildCircuit(t,TRACKS[n]),L=t.layout,ST=stops(t),pts=[];
+  for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.TECPRO)pts.push([ch.v[k],ch.v[k+2]]);
+  let need=0,miss=[];
+  for(let i=0;i<t.p.length;i++)for(const s of [0,1]){
+   if(L.pit[i]||ST[s][i]>=L.bound[s][i]-1)continue;need++;
+   const q=t.p[i],sg=s?1:-1,o=sg*(ST[s][i]+.95),x=q.x-q.tz*o,z=q.z+q.tx*o;
+   if(!pts.some(([a,b])=>(a-x)**2+(b-z)**2<.5**2))miss.push(i*t.delta);
+  }
+  assert.ok(need>0,TRACKS[n].id+': has such bends');
+  assert.equal(miss.length,0,TRACKS[n].id+': no blocks at s='+miss.slice(0,5).join(','));
+ }
+});
 test('trees: instanced records per chunk, templates valid, nothing low enough to reach a car in the cars\' space',async()=>{
  const {layout}=await import('../public/f1/src/layout.js');
  const {treeTemplates,SPECIES}=await import('../public/f1/src/trees.js');
