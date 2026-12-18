@@ -82,6 +82,15 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.mouse.dblclick(tower.x+10,tower.y+tower.height/2);await p.keyboard.press('Control+a');
   assert.equal(await selected(p),'','no double-click or select-all selection on the HUD');
   assert.equal(await p.locator('#world').evaluate(e=>e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))),false,'no context menu while driving');
+  // (#15) Off the road on purpose with the keys, then back: the hint names the way to steer.
+  const off="/草地|砂石|越界/.test(document.querySelector('#track-state').textContent)";
+  await p.keyboard.down('ArrowRight');await p.waitForFunction(off,null,{timeout:20000});await p.keyboard.up('ArrowRight');
+  await p.waitForFunction('!('+off+')||/回赛道|回正|倒车/.test(document.querySelector("#hint").textContent)',null,{timeout:8000});
+  const way=await p.locator('#hint').innerText(),key=/←/.test(way)?'ArrowLeft':/→/.test(way)?'ArrowRight':null;
+  if(await p.evaluate(off))assert.match(way,/(按 [←→] \/ [AD]|回正) · 回赛道|倒车/,'the rejoin hint while off the road: '+way);
+  if(key)await p.keyboard.down(key);
+  await p.waitForFunction('!('+off+')',null,{timeout:20000});
+  if(key)await p.keyboard.up(key);
   // Camera cycle: chase -> onboard -> T-cam -> chase.
   for(const name of ['车载','车顶','追尾']){await p.keyboard.press('KeyC');assert.equal(await p.locator('#camera').textContent(),name);}
   await p.keyboard.press('KeyC');
@@ -237,6 +246,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   // the steering: a drag that starts on the timing tower or the top bar steers, a long press on HUD
   // text selects nothing, and no button keeps the focus after a tap.
   const unselected=()=>m.evaluate(()=>getSelection().type==='None'&&getSelection().toString()==='');
+  // (#15) The game owns its touches: every touch on the picture or the HUD (buttons aside) is claimed.
+  await m.evaluate(()=>{window.touchLog=[];addEventListener('touchstart',e=>{if(e.target.closest('#world,#race-ui')&&!e.target.closest('button'))touchLog.push(e.defaultPrevented);},{passive:true});});
   assert.deepEqual(await m.evaluate(()=>['#time','.wordmark','#brake','#camera','#world'].map(s=>{const c=getComputedStyle(document.querySelector(s));return c.userSelect+' '+c.webkitTapHighlightColor;})),Array(5).fill('none rgba(0, 0, 0, 0)'));
   assert.deepEqual(await m.evaluate(()=>[getComputedStyle(document.querySelector('#app')).touchAction,getComputedStyle(document.querySelector('#camera')).touchAction]),['none','none'],'nothing pans or zooms while driving');
   for(const id of ['#time','.wordmark']){
@@ -251,6 +262,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
    assert.ok(await unselected(),'a long press on '+id+' selects nothing');
   }
   assert.equal(await m.locator('#time').evaluate(e=>e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))),false,'no long-press menu while driving');
+  const claimed=await m.evaluate(()=>touchLog);assert.ok(claimed.length>=4&&claimed.every(Boolean),'every game touch is claimed: '+claimed);
   const focusFree=async what=>assert.equal(await m.evaluate(()=>document.activeElement===document.body),true,what+' leaves no focus');
   for(const name of ['车载','车顶','追尾']){await m.locator('#camera').tap();assert.equal(await m.locator('#camera').textContent(),name);await focusFree('a tap on 镜头');}
   for(const id of ['#brake','#boost']){const r=await center(id,23);await touch('touchStart',[r]);await touch('touchEnd',[]);await focusFree('a tap on '+id);}

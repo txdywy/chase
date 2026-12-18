@@ -6,7 +6,7 @@
    and the top bar lets a drag through to the steering picture except on its buttons. (The livery
    dialog is named too: Chromium's UA sheet makes a modal dialog selectable again.) */
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}body{overscroll-behavior:none}
-#app,#app dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app{touch-action:manipulation}:where(#app *){touch-action:manipulation}#app a{-webkit-user-drag:none}
+#app,#app dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app{touch-action:manipulation}:where(#app *){touch-action:manipulation}#app a,#app button,#app canvas,#app svg{-webkit-user-drag:none}
 #app[data-view=race]{touch-action:none}#app[data-view=race] .top-btn{touch-action:none}
 .top,.top .cluster{pointer-events:none}.top a,.top button{pointer-events:auto}
 /* (no one-tap exit while driving or paused: the pause menu leads back to the garage) */
