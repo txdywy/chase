@@ -74,6 +74,20 @@ test('heavy hits into the barrier: corners stay inside the wall, the car spins a
  assert.ok(loose>runs*.7,'a heavy hit at 270 km/h spins the car: '+loose+'/'+runs);
 });
 
+test('a rival shoved sideways into the barrier stops at the concrete',()=>{
+ for(const [n,t] of model.entries()){
+  const at=straight(t);let worst=0;
+  for(const ds of [0,60,120]){
+   const [g,a]=duel(t),f=faces(t,at+ds);g.s=at+ds;a.s=at+ds+.5;a.v=g.v=60;a.x=f[1]-1.4;g.x=a.x-2.1;
+   for(let i=0;i<120*3;i++){
+    step(g,{steer:1,throttle:1});
+    const w=faces(t,a.s),[lo,hi]=span(a);worst=Math.max(worst,hi-w[1],w[0]-lo);
+   }
+  }
+  assert.ok(worst<.1,TRACKS[n].id+': the rival stays this side of the wall ('+worst.toFixed(3)+' m)');
+ }
+});
+
 test('a light brush with a rival or the wall does not spin anyone',()=>{
  const t=model[0],at=straight(t);
  const [g,a]=duel(t);g.s=at;a.x=-2.2;g.x=a.x+2.05;a.s=at+1;a.v=60;g.v=62;

@@ -182,6 +182,9 @@ export function step(g,input,dt=DT){
  if(Math.floor(g.s/t.length)>oldLap&&g.s<g.laps*t.length){g.split.push(g.t-g.lapAt);g.lapAt=g.t;}
  aiStep(g,dt,true);
  collide(g,dt);
+ // A shove from a rival can put a car against the concrete: the barrier stops its corners too.
+ for(const a of g.players)if(!a.hidden&&!a.out&&!a.pit.phase){const f=faces(t,a.s);barrier(g,a,f[0],f[1],dt);}
+ if(!g.pit.phase){const f=faces(t,g.s);barrier(g,g,f[0],f[1],dt);}
  const total=g.laps*t.length;
  if(g.s>=total){
   // Cross the line between two steps: the finish time is interpolated to the line itself.
