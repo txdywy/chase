@@ -1,4 +1,4 @@
-import {DT,TRACKS,TEAMS,CAR,JUMP,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
+import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -9,7 +9,7 @@ import {buildAsync} from './build.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
-const DIFF=['easy','medium','hard','expert'],LAPS=[2,3,5];
+const DIFF=Object.keys(DIFFICULTY),LAPS=[2,3,5];
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
 let inspection=0, preview, loaded=new Map(), texts=new Map(), lineA=0, run=null;
 let lost=false,lostTimer=0,lostFrom=null;   // WebGL context lost (see the end of the file)
@@ -335,7 +335,7 @@ function start(){
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
- run={t:0,k:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,flagShown:null,hud:{},best:readBest()};
+ run={t:0,k:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,best:readBest()};
  if(ghost){const gt=TEAMS[ghost.team]||team();run.ghostCar={team:gt,s:ghost.s[0],x:ghost.x[0],yaw:0,slip:0,v:0,steering:0,ers:.6,aero:false};}
  lineA=P.line?1:0;
  setState('race');$('pause').textContent='暂停';

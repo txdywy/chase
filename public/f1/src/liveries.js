@@ -1,6 +1,6 @@
 // 2026 standard launch schemes, not one-off race liveries. Compact, original
 // wordmark art; official photos are references, never downloaded by the game.
-export const NUMBER_SOURCE='https://www.formula1.com/en/latest/article/all-the-2026-f1-driver-numbers-confirmed-in-full.5rh7o9mPntG7NerzVk9onc';
+// Car numbers: one driver per team, from F1's published 2026 list (linked in sources.html).
 const white='#f6f7fa',ink='#10151f';
 const rows=[
  // Model, number, driver, code, main/secondary/trim, front/rear wing, finish (roughness, metallic flake),

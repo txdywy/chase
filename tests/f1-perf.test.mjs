@@ -44,7 +44,8 @@ async function sample(page,ms){
  await page.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
  await page.waitForTimeout(ms);
  return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
-  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:f[0]?.calls,quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
+  const c=f.map(x=>x.calls).sort((a,b)=>a-b);
+  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:c[c.length>>1],maxCalls:c.at(-1),quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
 }
 // Race start: wait for the lights to go out, then launch (a key press or a tap on the picture).
 async function launch(page,touch){
@@ -123,7 +124,8 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
   await launch(mm,true);await mm.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
-  console.log('F1 phone race (q=mid):',JSON.stringify(await sample(mm,8000)));
+  const mid=await sample(mm,8000);
+  console.log('F1 phone race (q=mid):',JSON.stringify(mid));
   await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));
   assert.ok(r.frames.length>=60);
@@ -131,5 +133,10 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   assert.ok(median(js)<8,'JS per frame '+median(js));
   assert.deepEqual(errors,[]);
   assert.equal(r.renderer,'full','the full renderer started (console: '+logs.join(' | ')+')');
+  // The same budget at mid, the tier real phones start on (more programs, tree-card passes).
+  assert.deepEqual([mid.renderer,mid.quality],['full','mid'],'mid quality ran the full renderer');
+  assert.ok(mid.frames>=6,'mid frames '+mid.frames);
+  assert.ok(mid.calls<=120,'mid draw calls '+mid.calls);
+  assert.ok(mid.js<8,'mid JS per frame '+mid.js);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

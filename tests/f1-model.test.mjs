@@ -6,7 +6,7 @@ import {buildCar,livery,K,DIM,FLAG} from '../public/f1/src/car.js';
 import {ATLAS,LIVERIES} from '../public/f1/src/liveries.js';
 import {buildCircuit,S} from '../public/f1/src/circuit.js';
 import {STRIDE} from '../public/f1/src/mesh.js';
-import {surfaceFS,surfaceVS} from '../public/f1/src/shaders.js';
+import {surfaceFS,surfaceVS,depthFS} from '../public/f1/src/shaders.js';
 const tracks=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
 function sane({v,i}){
  assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
@@ -287,11 +287,23 @@ test('surface shader variants are balanced and keep derivatives out of the paint
   assert.equal(stack.length,0,'unclosed #if');
   return out.join('\n');
  };
- for(const defs of [[],['LITE'],['CUTOUT'],['CAR'],['LITE','CAR'],['CAR','DEPTH']]){
-  for(const src of [surfaceVS,surfaceFS]){
+ // The variants are read from view.js's programs(): every program(surfaceVS, fs, defines) call, on
+ // both tiers when its defines start with `lite` (LITE on the lowest tier, none above it).
+ const view=readFileSync(new URL('../public/f1/src/view.js',import.meta.url),'utf8'),built=[];
+ for(const [,fs,arg] of view.matchAll(/program\(surfaceVS,(\w+),([^)]*)\)/g)){
+  const defs=[...arg.matchAll(/#define (\w+)/g)].map(m=>m[1]);
+  for(const tier of /^\s*lite\b/.test(arg)?[[],['LITE']]:[[]])built.push({fs,defs:[...tier,...defs]});
+ }
+ const names=built.map(b=>b.fs+':'+b.defs.join('+'));
+ for(const want of ['surfaceFS:','surfaceFS:LITE','surfaceFS:CUTOUT','surfaceFS:INST','surfaceFS:INST+CUTOUT','surfaceFS:LITE+INST','surfaceFS:LITE+INST+CUTOUT','surfaceFS:CAR','surfaceFS:LITE+CAR','depthFS:CAR+DEPTH'])
+  assert.ok(names.includes(want),'view.js builds '+want+' (found '+names.join(', ')+')');
+ const sources={surfaceFS,depthFS};
+ for(const {fs,defs} of built){
+  for(const src of [surfaceVS,sources[fs]]){
+   assert.ok(src,fs);
    const s=variant(src,defs);
    let depth=0;for(const c of s){if(c==='{')depth++;if(c==='}')depth--;assert.ok(depth>=0);}
-   assert.equal(depth,0,defs.join('+'));
+   assert.equal(depth,0,fs+' '+defs.join('+'));
   }
  }
  const car=variant(surfaceFS,['CAR']);

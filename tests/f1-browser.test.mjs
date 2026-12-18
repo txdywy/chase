@@ -299,3 +299,87 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });
+
+// The race-end paths and the renderer real GPUs run. On the light renderer with a virtual clock (laps
+// in seconds): a time trial to the results twice (personal best and ghost saved, then replayed with the
+// live delta and sector colours). Then ?q=mid, which compiles every non-LITE program (world, fences,
+// trees, cars, racing line) and draws the stored ghost: under SwiftShader the default tier is low, so a
+// broken non-LITE shader would otherwise go unnoticed. Last a two-lap race to the classification.
+test('F1 results, personal bests and the ghost; the full renderer at mid quality', {timeout:600000}, async()=>{
+ const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
+ const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
+ const {stamp}=await import('../public/f1/src/sim.js');
+ let browser;
+ try{
+  browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
+  const ctx=await browser.newContext({viewport:{width:640,height:400}});
+  const errors=[],warnings=[];
+  const watch=p=>{p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error'||m.type()==='warning')warnings.push(m.text());});};
+  const t=await ctx.newPage();watch(t);
+  await t.addInitScript(()=>{
+   const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){return k==='webgl2'?null:gc.call(this,k,...a);};
+   // While __fast is set every frame is 50 ms later than the last, as fast as the page can go
+   // (the clock never runs backwards, so the result screen's settle time still passes).
+   const real=performance.now.bind(performance),raf=window.requestAnimationFrame.bind(window),caf=window.cancelAnimationFrame.bind(window);let off=0;
+   window.__fast=false;performance.now=()=>real()+off;
+   window.requestAnimationFrame=cb=>window.__fast?-setTimeout(()=>{off+=50;cb(performance.now());},0):raf(cb);
+   window.cancelAnimationFrame=id=>id<0?clearTimeout(-id):caf(id);
+   if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();
+   localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({track:2,car:0,mode:'trial',assist:true,steerAssist:true,laps:2,difficulty:'medium',grid:4}));
+  });
+  await t.goto(url);await startButton(t).waitFor({timeout:15000});
+  assert.equal(await t.locator('html').getAttribute('data-renderer'),'lite');
+  const fast=on=>t.evaluate(v=>{window.__fast=v;},on);
+  const store=()=>t.evaluate(()=>Object.fromEntries(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k)])));
+  const finish=async()=>{await t.locator('#result').waitFor({timeout:240000});await fast(false);return t.locator('#finish-time').innerText();};
+  const settled=()=>t.waitForFunction(()=>document.activeElement.id==='again',null,{timeout:5000});
+  const bestK='chase-formula26-best-v2:Shanghai:trial:0:bs',ghostK='chase-formula26-ghost-v1:Shanghai:trial:0:bs';
+  // Run 1: a clean flying lap is a personal best and becomes the ghost.
+  await fast(true);await startButton(t).click();
+  const lap1=await finish(),s1=await store();
+  assert.equal(await t.locator('#result-label').innerText(),'PERSONAL BEST · 新纪录');
+  const best1=Number(s1[bestK]);assert.ok(best1>80&&best1<110,'a Shanghai lap, '+best1);assert.equal(stamp(best1),lap1);
+  assert.match(await t.locator('#result-summary').innerText(),/已保存为幽灵车/);
+  const G=JSON.parse(s1[ghostK]);assert.equal(G.v,1);assert.equal(G.lap,best1);assert.equal(G.team,0,'the car it was driven in');
+  const samples=atob(G.data).length/6;assert.ok(Math.abs(samples-(G.line+G.lap)/G.dt)<3,'a sample every 0.1 s from the green light: '+samples);
+  const rows=await t.locator('#lap-table tbody tr').allInnerTexts();
+  assert.equal(rows.length,2);assert.match(rows[0],new RegExp('飞驰圈\\s+'+lap1.replace('.','\\.')));
+  const split=rows[1].match(/分段\s+([\d.]+) \/ ([\d.]+) \/ ([\d.]+)/).slice(1).map(Number);
+  assert.ok(Math.abs(split[0]+split[1]+split[2]-best1)<.02,'sectors add up to the lap');
+  // Run 2 (再跑一次): the ghost from run 1 is raced, with the delta to it and sector colours.
+  await settled();await fast(true);await t.locator('#again').click();
+  await t.waitForFunction(()=>/^[+−±]\d+\.\d\d$/.test(document.querySelector('#delta').textContent),null,{timeout:60000,polling:20});
+  await t.waitForFunction(()=>[...document.querySelector('#sectors').children].slice(0,2).every(e=>/^(fast|slow)$/.test(e.className)),null,{timeout:240000,polling:20});
+  const lap2=await finish(),s2=await store(),faster=await t.locator('#result-label').innerText()==='PERSONAL BEST · 新纪录';
+  assert.match(await t.locator('#result-summary').innerText(),faster?/已保存为幽灵车/:/幽灵车单圈 /);
+  assert.ok(faster?Number(s2[bestK])<best1:Number(s2[bestK])===best1,'the best lap is kept');assert.equal(stamp(Number(s2[bestK])),faster?lap2:lap1);
+  // Mid quality, the tier phones start on: the full renderer, the stored ghost and the racing line.
+  const m=await ctx.newPage();watch(m);
+  await m.goto(url+'?q=mid');await startButton(m).waitFor({timeout:30000});
+  assert.deepEqual(await m.evaluate(()=>[document.documentElement.dataset.renderer,document.documentElement.dataset.quality]),['full','mid']);
+  await m.locator('#mode').selectOption('trial');
+  assert.match(await m.locator('#best-note').innerText(),/有幽灵车/);
+  if(!await m.locator('#line').isChecked())await m.locator('#line').check();
+  await startButton(m).click();
+  await m.waitForFunction(()=>/^[+−±]\d+\.\d\d$/.test(document.querySelector('#delta').textContent),null,{timeout:90000});
+  assert.equal(await m.locator('html').getAttribute('data-renderer'),'full');
+  await m.close();
+  assert.deepEqual(errors,[]);assert.deepEqual(warnings.filter(w=>/FORMULA 26/.test(w)),[],'no renderer fallback');
+  // A two-lap race: launch after the lights, then the classification by race time.
+  await settled();await t.locator('#garage-back').click();await startButton(t).waitFor();
+  await t.locator('#mode').selectOption('race');
+  await fast(true);await startButton(t).click();
+  await t.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:60000,polling:10});
+  await t.keyboard.press('ArrowUp');
+  const total=await finish(),s3=await store();
+  assert.match(await t.locator('#result-title').innerText(),/^第 [1-8] 名 · 冲线/);
+  assert.match(await t.locator('#result-summary').innerText(),/起步反应 \d\.\d\d 秒/);
+  const race=await t.locator('#lap-table tbody tr').allInnerTexts();assert.equal(race.length,2);
+  assert.equal(await t.locator('#lap-table tbody tr.fast').count(),1);
+  assert.equal(await t.locator('#classification li').count(),8);assert.equal(await t.locator('#classification li.me').count(),1);
+  assert.equal(stamp(Number(s3['chase-formula26-best-v2:Shanghai:race2-medium:0:bs'])),total);
+  await t.close();
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(warnings.filter(w=>/FORMULA 26/.test(w)),[],'no renderer fallback');
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});

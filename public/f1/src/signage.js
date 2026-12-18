@@ -24,8 +24,7 @@ export const BRANDS=[
  ['CHASE','#ff7a00','#ffffff','#2c1a0e','orange','sans','橘宝快逃'],
  ['FORMULA 26','#0b0b10','#ffffff','#ff7a00','f26','italic','GRAND PRIX'],
 ].map(([name,field,ink,accent,logo,style,tag],id)=>({id,name,field,ink,accent,logo,style,tag}));
-export const SITE=[14,15];
-export const CIRCUIT_NAMES={Monza:'MONZA',Silverstone:'SILVERSTONE',Shanghai:'SHANGHAI',Spa:'SPA-FRANCORCHAMPS'};
+const CIRCUIT_NAMES={Monza:'MONZA',Silverstone:'SILVERSTONE',Shanghai:'SHANGHAI',Spa:'SPA-FRANCORCHAMPS'};
 
 // Atlas layout in pixels of the 2048 master (the mid/low tiers draw the same layout at half size).
 // Each cell keeps a gutter of its own background so mip levels never bleed into a neighbour.
@@ -47,7 +46,6 @@ export const SIGN={
 };
 // Content rectangles (inside the gutter), normalised 0..1, indexed by cell id.
 export const CELLS=cells.map(([x,y,w,h])=>[(x+GUTTER)/ATLAS_BASE,(y+GUTTER)/ATLAS_BASE,(w-2*GUTTER)/ATLAS_BASE,(h-2*GUTTER)/ATLAS_BASE]);
-export const aspect=id=>CELLS[id][2]/CELLS[id][3];
 
 const lin=h=>{const v=parseInt(h.slice(1),16);return [(v>>16)/255,(v>>8&255)/255,(v&255)/255].map(c=>c**2.2);};
 const mixc=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
