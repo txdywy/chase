@@ -33,6 +33,7 @@
   <label class="field"><span>模式</span><select id="mode"><option value="race">正赛 · 八车</option><option value="trial">计时赛 · 单圈</option></select></label>
   <label class="field race-only"><span>难度</span><select id="difficulty"><option value="easy">新手</option><option value="medium">中等</option><option value="hard">困难</option><option value="expert">专家</option></select></label>
   <div class="field race-only"><span id="laps-label">圈数</span><div class="seg" id="laps" role="group" aria-labelledby="laps-label"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+  <label class="field"><span>轮胎</span><select id="tyre"><option value="S">软胎 · 快但磨得快</option><option value="M">中性胎 · 均衡</option><option value="H">硬胎 · 慢但耐跑</option></select></label>
   <label class="field race-only"><span>发车位</span><select id="grid"><option value="1">杆位</option><option value="2">第 2</option><option value="3">第 3</option><option value="4">第 4</option><option value="5">第 5</option><option value="6">第 6</option><option value="7">第 7</option><option value="8">第 8 · 末位</option></select></label>
  </div>
  <div class="toggles">
@@ -68,6 +69,7 @@
   <div class="clock"><span id="time">0:00.000</span><b id="delta" class="delta"></b></div>
   <div class="laps-line"><span id="last-lap"></span><span id="best-lap"></span></div>
   <div id="gaps" class="gaps"><span id="gap-ahead"></span><span id="gap-behind"></span></div>
+  <div id="stint" class="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div>
   <div id="sectors" class="sectors" hidden><i>S1</i><i>S2</i><i>S3</i></div>
  </div>
  <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="course-hud"></small></div>
