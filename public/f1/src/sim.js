@@ -299,12 +299,13 @@ function aiStep(g,dt,live){
 // they finish too. Classified time = race time + penalties; the player's place comes from it.
 // In the four-lap race a car that never changed compound gets 10 s, as the dry-tyre rule asks.
 // end: the clock at the end of the last step, where the rivals' positions were taken.
+// g.finishStep (racecontrol.js) keeps a safety car or VSC in force while they finish.
 export function finishRace(g,end=g.t){
  if(g.order)return g.order;
  const t0=g.t;let guard=0;
  if(g.rule&&new Set(g.hist).size<2){g.penalty+=PIT.lose;g.ruleMiss=true;}
  const clock={...g,players:g.players,t:end};
- while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;aiStep(clock,DT,false);}
+ while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;if(g.finishStep)g.finishStep(clock,DT,aiStep);else aiStep(clock,DT,false);}
  for(const a of g.players)if(!a.done){a.time=clock.t;a.done=true;}
  const best=g.split.length?Math.min(...g.split):Infinity;
  const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best,stops:g.stops,hist:g.hist.join('')},

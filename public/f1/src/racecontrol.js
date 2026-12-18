@@ -92,7 +92,7 @@ export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,equal=false,gr
   vbar:t.length/(ref/.86),sclog:[],pens:[],passes:0,marks:[],idx:[],blue:false,green:0,prevAhead:new Uint8Array(g.players.length)};
  const size=Math.ceil(laps*t.length/25)+8;
  for(let i=0;i<=g.players.length;i++){g.rc.marks.push(new Float32Array(size).fill(NaN));g.rc.idx.push(0);}
- mark(g);
+ mark(g);g.finishStep=finishStep;
  return g;
 }
 
@@ -165,6 +165,20 @@ function cheapStops(g){
  }
 }
 
+// After the player's flag the rivals finish off screen (sim.js finishRace); this keeps the SC or VSC
+// in force for them, so a neutralised field doesn't sprint to the line.
+function finishStep(c,dt,ai){
+ const R=c.rc,sc=R.sc;
+ if(sc){
+  if(sc.kind==='sc'&&sc.phase!=='restart'){sc.v=Math.min(bestAt(c.track,sc.s)*.6,SAFE.sc);sc.s+=sc.v*dt;}
+  const cap=caps(c);
+  for(const [a,v] of cap)a.v=Math.min(a.v,v);
+  ai(c,dt,false);
+  for(const [a,v] of cap)a.v=Math.min(a.v,v+.05);
+ }else ai(c,dt,false);
+ incidents(c,dt);
+ control(c,dt);
+}
 export function stepGP(g,input,dt=DT){
  const R=g.rc;
  if(!R||g.done||g.count>0){step(g,input,dt);return;}
@@ -221,14 +235,16 @@ function incidents(g,dt){
 // Overtaking under the VSC, the SC or in a yellow zone costs 5 s. Passing a car that has
 // spun, stopped or is in the pit lane is allowed.
 function inYellow(g){const y=g.rc.yellow;if(!y)return false;const d=mod(y.s-g.s,g.track.length);return d<280||d>g.track.length-30;}
+// Under the SC no one may pass until the line where it went in, even after the field is released.
+function held(g){const sc=g.rc.sc;return neutral(g)||(!!sc&&sc.phase==='restart'&&g.s<sc.line);}
 function passes(g){
  const R=g.rc;
- if(g.pit.phase||!(neutral(g)||inYellow(g)))return;
+ if(g.pit.phase||!(held(g)||inYellow(g)))return;
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
   if(R.prevAhead[i]&&a.s<=g.s&&!a.out&&!a.done&&!a.inc&&!a.pit.phase){
-   g.penalty+=5;R.passes++;R.pens.push({t:g.t,why:neutral(g)?R.sc.kind:'yellow'});
-   say(R,(neutral(g)?(R.sc.kind==='sc'?'安全车':'VSC'):'黄旗')+'下超车 · 罚时 +5 秒','pen',4);
+   g.penalty+=5;R.passes++;R.pens.push({t:g.t,why:held(g)?R.sc.kind:'yellow'});
+   say(R,(held(g)?(R.sc.kind==='sc'?'安全车':'VSC'):'黄旗')+'下超车 · 罚时 +5 秒','pen',4);
   }
  }
 }
@@ -240,7 +256,7 @@ function control(g,dt){
  if(sc.phase==='vsc'&&sc.t>=sc.clear){sc.phase='vscend';sc.end=sc.t+3.5;clearCar();say(R,'VSC 即将结束 · 准备加速','vsc',3.5);}
  else if(sc.phase==='vscend'&&sc.t>=sc.end){R.sc=null;R.green=3;say(R,'绿旗 · 比赛恢复','green',3);}
  else if(sc.phase==='out'){
-  const lead=cars(g).filter(c=>!c.out&&!c.done&&!c.pit.phase).reduce((a,b)=>b.s>a.s?b:a,g);
+  const live=cars(g).filter(c=>!c.out&&!c.done&&!c.pit.phase),lead=live.length?live.reduce((a,b)=>b.s>a.s?b:a):g;
   // In when the track is clear, the leader is behind it and the queue has formed (or it has been out long).
   if(sc.t>=sc.clear&&sc.s-lead.s<60&&(sc.spread<sc.n*SAFE.follow*1.6+40||sc.t>sc.clear+60)){
    clearCar();sc.phase='in';sc.line=(Math.floor(sc.s/t.length)+1)*t.length;

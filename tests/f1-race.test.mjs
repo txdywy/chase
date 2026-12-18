@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,step} from '../public/f1/src/sim.js?v=5';
 import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,rivalsOf,stepGP,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor} from '../public/f1/src/racecontrol.js?v=1';
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
+const PIT_ENTRY=-300;
 const bot=g=>({steer:clamp(-g.x*.42,-1,1),boost:true});
 const run=(g,max=120*2400,each)=>{let n=0;for(;!g.done&&n<max;n++){stepGP(g,bot(g));each&&each(g,n);}return n;};
 const bestAt=(t,s)=>{const f=(((s%t.length)+t.length)%t.length)/t.delta,i=Math.floor(f),n=t.p.length;return t.best[i%n]+(t.best[(i+1)%n]-t.best[i%n])*(f-i);};
@@ -126,6 +127,29 @@ test('overtaking under a yellow flag or the VSC costs 5 s; passing a car that sp
  for(let i=0;i<120*4;i++)stepGP(h,{steer:clamp(-h.x*.4,-1,1)});
  assert.ok(h.s>b.s);assert.equal(h.penalty,0,'a spun car may be passed');
  assert.ok(b.inc,'still parked after its spin');assert.ok(Math.abs(b.x)>pose(t,b.s).r,'off to the side of the road');
+});
+
+test('after the SC goes in, passing before the line still costs 5 s',()=>{
+ const t=model[0],g=makeGrandPrix(t,TEAMS[0],{laps:8,seed:1,incidents:false});
+ g.count=0;g.s=2000;g.v=60;g.x=0;
+ g.players.forEach((a,i)=>{a.s=4000+i*300;a.v=0;});
+ const a=g.players[0];a.s=2010;a.v=20;a.x=3;
+ // Released but before the line: a car crawling ahead (2 m/s) can be caught at the 8 m/s floor.
+ g.rc.sc={kind:'sc',phase:'restart',t:50,r:50,line:2600,s:2600+PIT_ENTRY,v:0};
+ for(let i=0;i<120*10&&a.s>g.s;i++){g.v=Math.max(g.v,50);a.v=Math.min(a.v,2);stepGP(g,{});}
+ assert.ok(g.s>a.s&&g.s<2600,'passed before the line');assert.equal(g.penalty,5);
+});
+
+test('if the player finishes under the VSC, the rivals still finish at the VSC limit',()=>{
+ const t=model[0],g=makeGrandPrix(t,TEAMS[0],{laps:5,seed:1,incidents:false}),total=5*t.length;
+ g.count=0;g.s=total-30;g.v=40;g.x=0;
+ g.players.forEach((a,i)=>{a.s=total-1200-i*300;a.v=30;});
+ const a=g.players[0];a.s=total-230;a.v=bestAt(t,a.s)*.6;
+ g.rc.sc={kind:'vsc',phase:'vsc',t:2,clear:99};
+ let from=a.s;run(g,120*10,x=>{if(!x.done)from=a.s;});
+ assert.equal(g.done,true);
+ let need=0;for(let s=from;s<total;s+=1)need+=1/(bestAt(t,s)*.6);
+ assert.ok(a.time-g.t>need*.9,'rival took '+(a.time-g.t).toFixed(2)+' s, the VSC needs about '+need.toFixed(2)+' s');
 });
 
 test('stops are cheaper under the safety car, and rivals near their stop take it',()=>{
