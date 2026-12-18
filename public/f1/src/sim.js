@@ -551,26 +551,29 @@ function playerCmd(g,input,cmd,dt){
  const drift=clamp((Math.tan(clamp(g.yaw,-1.2,1.2))*(1-h.k*g.x)-ln.dx)*g.v*.5,-2.5,2.5);
  if(hands||!g.steerAssist||Math.abs(g.x-ln.x-g.lane)>4)g.lane=g.x-ln.x+(hands?drift:0);
  else{const back=dt*(t.brakeZone[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
+ // The feed-forward of the bend (hands on or off) fades out as the car turns across the track and
+ // is gone when it rolls backwards: it only ever steers with the road, never the wrong way round.
+ const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1);
  // Off the road, or turned well away from the track, with the hands off: the steering assist
- // turns the car back towards it and rejoins at a shallow angle (never straight across the
- // track), fading in as the hands come off; on the road it lines the car up with the racing line.
+ // keeps turning with the bend while it aims the car back at the track at a shallow angle (never
+ // straight across it), fading in as the hands come off; on the road it lines the car up with the
+ // racing line. A hand on the wheel never switches it off: the feed-forward stays.
  const out=g.x>0?g.x-h.r:-g.x-h.l;
- if(g.steerAssist&&(out>.6||Math.cos(g.yaw)<.75)){
-  if(hands)g.assistSteer=0;
-  else{
-   const yT=out>.6?-Math.sign(g.x)*Math.min(.45,Math.atan((out+1.5)/Math.max(8,g.v*1.2))):Math.atan(ln.dx);
-   const kp=clamp(g.v/(.6*Math.max(g.grip,5)),1.2,4);
-   g.assistSteer=clamp(wrap(yT-g.yaw)*(g.rev?-1:1)*kp,-1,1)*Math.min(1,g.hold*1.5);
-  }
+ if(g.steerAssist&&!hands&&(out>.6||Math.cos(g.yaw)<.75)){
+  const yT=out>.6?-Math.sign(g.x)*Math.min(.45,Math.atan((out+1.5)/Math.max(8,g.v*1.2))):Math.atan(ln.dx);
+  const kp=clamp(g.v/(.6*Math.max(g.grip,5)),1.2,4);
+  // (Backwards only when really rolling back: a car nose-in to a barrier rebounds a few mm/s,
+  // and steering for that would turn it into the barrier.)
+  g.assistSteer=clamp(toU(g,ff.k*fs)+wrap(yT-g.yaw)*(g.rev&&g.v>.5?-1:1)*kp*Math.min(1,g.hold*1.5),-1.2,1.2);
   g.lane=g.x-ln.x;g.sideLane=0;u+=g.assistSteer;
  }else if(g.steerAssist){
-  const ff=lineAt(t,g.s+g.v*.07,lnA),lc=Math.max(8,g.v*.45);
+  const lc=Math.max(8,g.v*.45);
   // Beside another car the lane keeps clear of it in real distance (not along the racing line,
   // which may be sweeping across the road between the two), and moves as that car moves.
   const lf=fit(t,h.i,g.lane,g.v,1.2),xT=clamp(ln.x+room(t,g,cars,lf,LEN,ln),-h.l-1,h.r+1),side=xT-ln.x-lf;
   const dl=clamp((side-(g.sideLane||0))/dt,-8,8)/Math.max(g.v,8);g.sideLane=side;
   // Letting go first damps the drift across the track, then holds the lane.
-  const hd=Math.min(1,g.hold*4),k=ff.k+(hd>0?hd*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
+  const hd=Math.min(1,g.hold*4),k=ff.k*fs+(hd>0?hd*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
   g.assistSteer=toU(g,k);u+=g.assistSteer;
  }else g.assistSteer=0;
  let brk=brakeIn,thr=thrIn;
