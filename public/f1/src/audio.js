@@ -28,7 +28,8 @@ export function makeAudio(){
  let ctx=null,N=null,on=true,racing=false,lastT=0,quiet=0,doze=0,silent=null;
  const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
  const prev={cut:0,gear:1,impact:0,bump:0,boost:0,thr:0};
- const E={g:null};   // race-event edges (lights, flags, hits ...), tracked even while silent
+ const E={g:null,n:-1,launched:false,flag:null,recover:false,wrong:false,wrongAt:-9,pit:null};   // race-event edges, tracked even while silent
+ const near=[{a:null,gap:0},{a:null,gap:0}];   // the two nearest rivals (reused: no garbage per frame)
 
  function build(){
   try{ctx=new AC({latencyHint:'interactive'});}catch{ctx=new AC();}
@@ -176,18 +177,19 @@ export function makeAudio(){
  // (muted), so turning the sound on later never replays an old event.
  function events(g,play){
   const race=g.mode==='race',n=g.count>0?(race?g.lights:Math.min(3,Math.ceil(g.count))):0,ph=g.pit?.phase||null;
-  if(E.g!==g)Object.assign(E,{g,n:-1,launched:g.launched,flag:g.flag,recover:g.recover,wrong:g.wrong,wrongAt:-9,pit:ph});
+  if(E.g!==g){E.g=g;E.n=-1;E.launched=g.launched;E.flag=g.flag;E.recover=g.recover;E.wrong=g.wrong;E.wrongAt=-9;E.pit=ph;}
   if(n!==E.n){if(play)if(g.count>0&&n>0)(race?sfx.light:sfx.count)();else if(g.count<=0&&E.n>0)sfx.go();E.n=n;}
   if(g.launched&&!E.launched&&race&&play)sfx.launch();
   if(g.flag!==E.flag&&g.flag&&play)(g.flag.kind==='penalty'||g.flag.kind==='jump'?sfx.warn:sfx.radio)();
   if(g.recover&&!E.recover&&play)sfx.radio();
   if(g.wrong&&!E.wrong&&g.count<=0&&g.t-E.wrongAt>6){E.wrongAt=g.t;if(play)sfx.warn();}
   if(ph!==E.pit&&play){if(ph==='in')sfx.limiter();else if(ph==='stop')sfx.wheels();else if(ph==='out')sfx.radio();}
-  Object.assign(E,{launched:g.launched,flag:g.flag,recover:g.recover,wrong:g.wrong,pit:ph});
+  E.launched=g.launched;E.flag=g.flag;E.recover=g.recover;E.wrong=g.wrong;E.pit=ph;
  }
 
- // Per frame (throttled to ~40 Hz): g = the player's car (sim state), cockpit = onboard camera.
- function update(g,{cockpit=false}={}){
+  // Per frame (throttled to ~40 Hz, allocation-free): g = the player's car (sim state), cockpit =
+ // the onboard camera.
+ function update(g,cockpit=false){
   if(!g)return;
   // (while the context is still resuming at the start, the edges wait: the first light still rings)
   if(!live()||!racing){if(!(on&&racing&&N))events(g,false);return;}
@@ -237,12 +239,15 @@ export function makeAudio(){
   if(hit>1.2)sfx.hit(clamp(hit/9,.15,1.6));
   prev.impact=g.impact||0;prev.bump=g.bump||0;
   // Rivals: the two nearest cars within 160 m, Doppler from how fast the distance changes.
-  const L=g.track.length,near=[];
-  for(const a of g.players||[]){const gap=((a.s-g.s)%L+L*1.5)%L-L*.5;if(Math.abs(gap)<160)near.push({a,gap});}
-  near.sort((p,q)=>Math.abs(p.gap)-Math.abs(q.gap));near.length=Math.min(near.length,2);
-  for(const vo of N.ai)if(vo.car&&!near.some(n=>n.a===vo.car)){vo.car=null;set(vo.g.gain,0,.08);}
-  for(const n of near){
-   const vo=N.ai.find(x=>x.car===n.a)||N.ai.find(x=>!x.car);if(!vo)continue;
+  const L=g.track.length,P=g.players||[],n0=near[0],n1=near[1],x0=N.ai[0],x1=N.ai[1];n0.a=n1.a=null;
+  for(let i=0;i<P.length;i++){
+   const a=P[i],gap=((a.s-g.s)%L+L*1.5)%L-L*.5,d=Math.abs(gap);if(d>=160)continue;
+   if(!n0.a||d<Math.abs(n0.gap)){n1.a=n0.a;n1.gap=n0.gap;n0.a=a;n0.gap=gap;}else if(!n1.a||d<Math.abs(n1.gap)){n1.a=a;n1.gap=gap;}
+  }
+  for(let k=0;k<2;k++){const vo=N.ai[k];if(vo.car&&vo.car!==n0.a&&vo.car!==n1.a){vo.car=null;set(vo.g.gain,0,.08);}}
+  for(let k=0;k<2;k++){
+   const n=near[k];if(!n.a)continue;
+   const vo=x0.car===n.a?x0:x1.car===n.a?x1:!x0.car?x0:!x1.car?x1:null;if(!vo)continue;
    const d=Math.hypot(n.gap,(n.a.x||0)-(g.x||0));
    if(vo.car!==n.a){vo.car=n.a;vo.d=d;vo.t=t-.025;}
    const rate=clamp((d-vo.d)/Math.max(t-vo.t,.016),-120,120);vo.d=d;vo.t=t;

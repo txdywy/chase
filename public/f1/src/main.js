@@ -391,7 +391,7 @@ function loop(now){
    gc.alpha=.95-.5*clamp((Math.hypot(gc.s-g.s,gc.x-g.x)-3)/8,0,1);gc.hidden=g.count>0;}
  }
  lights(g);hud();
- audio.update(g,{cockpit:camera==='cockpit'});
+ audio.update(g,camera==='cockpit');
  gl.paint(g,paintOpts({frame}));
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
