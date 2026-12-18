@@ -1,10 +1,11 @@
 :root{color-scheme:dark;font:16px/1.44 system-ui,-apple-system,sans-serif;--sheet:#10161e;--white:#f5f6f7;--muted:#b2bec8;--red:#ff544d;--mint:#71f0cf;--border:#aab9ce35;--sky:#a0bfda;--horizon:#f5e7d4}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#11161d;color:var(--white)}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button:disabled{opacity:.61;cursor:default}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}a{color:inherit}button,a,select,input{touch-action:manipulation}[hidden]{display:none!important}#app{position:relative;isolation:isolate;height:100%;height:100dvh;overflow:hidden;background:linear-gradient(180deg,var(--sky) 0,var(--horizon) 62%,#b5c3a3 100%);--safe-top:max(12px,env(safe-area-inset-top));--safe-bottom:max(10px,env(safe-area-inset-bottom));--safe-left:max(14px,env(safe-area-inset-left));--safe-right:max(14px,env(safe-area-inset-right))}#world{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.vignette{position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#080d1b35 0%,transparent 30%,transparent 66%,#0a11208b 100%)}#app[data-view=garage] .vignette{background:linear-gradient(90deg,#0a111cf5 0%,#101821aa 34%,transparent 67%),linear-gradient(0deg,#101721b0,transparent 38%)}
 /* A game screen, not a document: no tap flash (Android paints a translucent blue box on every tap),
    no text selection, magnifier or iOS callout from a long press or a mouse drag, no drag images, no
-   pull-to-refresh, no double-tap zoom. While driving nothing pans or zooms at all, and the top bar
-   lets a drag through to the steering picture except on its buttons. */
+   pull-to-refresh, no double-tap zoom (also set on every element, at no specificity, for browsers that
+   reset touch-action inside the scrolling settings sheet). While driving nothing pans or zooms at all,
+   and the top bar lets a drag through to the steering picture except on its buttons. */
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}body{overscroll-behavior:none}
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}#app a{-webkit-user-drag:none}
+#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}:where(#app *){touch-action:manipulation}#app a{-webkit-user-drag:none}
 #app[data-view=race]{touch-action:none}#app[data-view=race] .top-btn{touch-action:none}
 .top,.top .cluster{pointer-events:none}.top a,.top button{pointer-events:auto}
 /* (no one-tap exit while driving: the pause menu leads back to the garage) */
