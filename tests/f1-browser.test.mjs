@@ -387,7 +387,10 @@ test('F1 results, personal bests and the ghost; the full renderer at mid quality
   await t.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:60000,polling:10});
   await t.keyboard.press('ArrowUp');
   const total=await finish(),s3=await store();
-  assert.match(await t.locator('#result-title').innerText(),/^第 [1-8] 名 · 冲线/);
+  // The rivals still out are run to the flag in slices; the board fills in, then the place is final.
+  await t.waitForFunction(()=>document.querySelector('#class-note').hidden&&/^第 [1-8] 名 · 冲线/.test(document.querySelector('#result-title').textContent),null,{timeout:10000});
+  const board=await t.locator('#classification li').allInnerTexts();
+  assert.ok(board.every(r=>/^\d\s+[A-Z]{3}\s.+\d:\d\d\.\d{3}\s+(\d:\d\d\.\d{3}|\+\d+\.\d{3}|\+\d 圈)$/.test(r.replace(/\s+/g,' ').trim())),'place, code, driver, best lap, gap: '+board.join(' | '));
   assert.match(await t.locator('#result-summary').innerText(),/起步反应 \d\.\d\d 秒/);
   const race=await t.locator('#lap-table tbody tr').allInnerTexts();assert.equal(race.length,2);
   assert.equal(await t.locator('#lap-table tbody tr.fast').count(),1);

@@ -1,4 +1,4 @@
-import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings} from './sim.js?v=1';
+import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut} from './sim.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -522,12 +522,8 @@ function end(){
   const old=loadGhost();
   if(!old||g.t<old.lap){try{localStorage.setItem(ghostKey(),JSON.stringify(packGhost({...run.rec,line:run.line,lap:g.t,team:g.team.id})));ghostSaved=true;}catch{}}
  }
- // Classification by race time plus penalties (the stewards' order), not by road position.
- const rows=race?standings(g):[],place=rows.findIndex(r=>r.player)+1;
  $('result-label').textContent=pb?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
- // A place changed by the penalties gets a small tag after the title.
- const title=$('result-title'),moved=race&&place!==g.place;title.replaceChildren(race?'第 '+place+' 名 · 冲线':'飞驰圈完成');
- if(moved)title.append(' ',Object.assign(document.createElement('small'),{textContent:'含罚时'}));
+ const title=$('result-title');delete title.dataset.place;title.replaceChildren(race?'冲线':'飞驰圈完成');
  $('finish-time').textContent=stamp(total);
  const lines=[],limitPen=g.penalty-(g.jump?JUMP:0);
  if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
@@ -541,20 +537,49 @@ function end(){
  const fast=Math.min(...g.split);
  g.split.forEach((sec,i)=>{const tr=body.insertRow();tr.insertCell().textContent=race?String(i+1):'飞驰圈';tr.insertCell().textContent=stamp(sec);tr.insertCell().textContent=sec===fast&&g.split.length>1?'最快圈':'';if(sec===fast)tr.className='fast';});
  if(!race&&run.sectors.length===2){const s=[run.sectors[0],run.sectors[1]-run.sectors[0],g.t-run.sectors[1]];const tr=body.insertRow();tr.insertCell().textContent='分段';tr.insertCell().textContent=s.map(x=>x.toFixed(2)).join(' / ');tr.insertCell();}
- // Classification (race): time with penalties; * = still on the last lap, finish estimated.
- const cls=$('classification');cls.replaceChildren();cls.hidden=!race;
- for(const r of rows){
-  const li=document.createElement('li');if(r.player)li.className='me';
-  const gap=r===rows[0]?stamp(r.total):'+'+Math.max(0,r.total-rows[0].total).toFixed(1);
-  li.append(Object.assign(document.createElement('b'),{textContent:code(r.team)}),Object.assign(document.createElement('span'),{textContent:r.team.name+(r.penalty?' · 含罚时 '+r.penalty+' 秒':'')}),
-   Object.assign(document.createElement('time'),{textContent:gap+(r.est?'*':'')}));
-  cls.append(li);
- }
- $('class-note').hidden=!rows.some(r=>r.est);
+ // Classification (race): the rivals still out drive on to the flag in slices of a few ms a frame
+ // (runOut), and the table fills in as they cross the line.
+ $('classification').replaceChildren();$('class-board').hidden=!race;
+ if(race)classify(g);
  // Focus the title first (read out by screen readers); 再跑一次 takes it once the results have settled.
  title.tabIndex=-1;title.focus({preventScroll:true});clearTimeout(focusTimer);
  focusTimer=setTimeout(()=>{if(state==='result'&&document.activeElement===title)$('again').focus({preventScroll:true});},SETTLE);
- say((race?'第 '+place+' 名'+(moved?'（含罚时）':''):'飞驰圈完成')+'，'+stamp(total));bestNote();
+ if(!race)say('飞驰圈完成，'+stamp(total));bestNote();
+}
+// One slice of the run-out (about 4 ms), then the classification and, once it can no longer change
+// (every car home, or the run-out clock past the player's classified time), the place in the title.
+function classify(g){
+ if(state!=='result'||current!==g)return;
+ const t0=performance.now();let home=runOut(g,60);
+ while(!home&&performance.now()-t0<4)home=runOut(g,60);
+ const rows=standings(g),me=rows.find(r=>r.player),place=rows.indexOf(me)+1,lead=rows[0];
+ const fast=Math.min(...rows.map(r=>r.best||Infinity)),cls=$('classification');
+ // Rows: place, team colour and driver code, driver (and team), best lap, gap to the winner.
+ const li=cls.children;
+ rows.forEach((r,k)=>{
+  const e=li[k]||cls.appendChild(document.createElement('li'));
+  if(!e.firstChild)e.append(...['b','span','span','time','time'].map(n=>document.createElement(n)));
+  const [pos,code,who,best,gap]=e.children,liv=LIVERIES[r.team.model];
+  e.className=(r.player?'me':'')+(r.run?' run':'');e.style.setProperty('--team',r.team.color);
+  pos.textContent=String(k+1);code.textContent=liv.code;
+  // (the team name gives way on a narrow board; a penalty note never does)
+  who.replaceChildren(r.player?'你':liv.driver.split(' ').at(-1),Object.assign(document.createElement('small'),{className:'tm',textContent:' · '+r.team.name}));
+  if(r.penalty){const pen=document.createElement('small');pen.className='pen';pen.append(Object.assign(document.createElement('span'),{className:'tm',textContent:'含罚时 '}),'+'+r.penalty+' 秒');who.append(pen);}
+  best.textContent=r.best?stamp(r.best):'';best.className=r.best===fast?'fast':'';
+  gap.textContent=r.run?'赛道上…':!Number.isFinite(r.total)?'未完赛':r===lead?stamp(r.total):r.laps<lead.laps?'+'+(lead.laps-r.laps)+' 圈':'+'+Math.max(0,r.total-lead.total).toFixed(3);
+ });
+ const note=$('class-note');note.hidden=home;note.textContent='其余赛车冲线中…';
+ // Final place: nobody still out can finish inside the player's classified time any more.
+ // (after the flag a car still out finishes at its next crossing, one lap more than now)
+ const sure=home||g.runT>=me.total&&rows.every(r=>!r.run||r.laps+1<=me.laps);
+ if(sure&&!$('result-title').dataset.place){
+  const moved=place!==1+rows.filter(r=>r.done&&!r.player&&r.time<me.time).length;
+  const title=$('result-title');title.dataset.place=place;title.replaceChildren('第 '+place+' 名 · 冲线');
+  if(moved)title.append(' ',Object.assign(document.createElement('small'),{textContent:'含罚时'}));
+  say('第 '+place+' 名'+(moved?'（含罚时）':'')+'，'+stamp(me.total));
+  cls.children[place-1].scrollIntoView({block:'nearest'});   // (the player's row in view in a short board)
+ }
+ if(!home)requestAnimationFrame(()=>classify(g));
 }
 function garage(){
  stop();setState('garage');renderTeam();if(preview)showcase();$('start').focus();

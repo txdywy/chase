@@ -241,12 +241,12 @@ function surfaceAt(t,i,x){
 // fields too, and settled below. tests/f1-sim.test.mjs checks that every car keeps this shape.
 function car(team,s,x,equal){
  return {team,s,x,v:0,sdot:0,yaw:0,r:0,slip:0,steering:0,steer:0,wheel:0,helm:0,aero:false,flap:0,deploy:false,clip:false,brake:0,throttle:0,gear:1,rpm:4000,shift:0,
-  ers:.9,alat:0,along:0,surface:'asphalt',mu:1,grip:0,under:0,off:false,tow:0,dirty:0,hits:0,cool:0,stun:0,impact:0,bump:0,lap:0,done:false,time:0,rev:false,stuck:0,ghost:0,resets:0,
+  ers:.9,alat:0,along:0,surface:'asphalt',mu:1,grip:0,under:0,off:false,tow:0,dirty:0,hits:0,cool:0,stun:0,impact:0,bump:0,lap:0,done:false,time:0,best:0,rev:false,stuck:0,ghost:0,resets:0,
   perf:{power:equal?1:1+team.power,grip:equal?1:1+team.grip,regen:equal?1:1+team.regen*4},
   // the race and the player (makeRace)
   track:null,mode:'race',assist:true,steerAssist:true,equal:false,difficulty:'medium',laps:1,t:0,lapAt:0,split:null,place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,
   started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
-  jump:false,rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null,
+  jump:false,rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null,runT:0,
   // a rival's driver (makeRace; pace .975 is the player's own reference in paceOf)
   ai:false,skill:1,pace:.975,q:0,gridS:0,gridX:0,noise:0,noiseLap:0,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false};
 }
@@ -772,15 +772,25 @@ function contacts(g,cars){
   if(hit>1.5)for(const c of [a,b])if(c.cool<=0){c.hits++;c.cool=.4;}
  }
 }
-// Laps for any car; the exact crossing time is interpolated inside the step.
+// Laps for any car; the exact crossing time is interpolated inside the step. Once the leader has
+// taken the chequered flag every car finishes at its next crossing of the line, a lapped car with
+// fewer laps (c.lap < g.laps), as in a real race.
 function laps(g,c,dt){
  const len=g.track.length,total=g.laps;
- while(c.s>=(c.lap+1)*len&&c.lap<total){
+ while(!c.done&&c.s>=(c.lap+1)*len&&c.lap<total){
   const back=(c.s-(c.lap+1)*len)/Math.max(c.sdot||1,1),when=g.t-Math.min(dt,back);
   c.lap++;
-  if(c===g){g.split.push(when-g.lapAt);g.lapAt=when;}
-  if(c.lap>=total&&!c.done){c.done=true;c.time=when;}
+  // Lap time and best lap for every car (the first lap from the green light, as for the player).
+  const lt=when-c.lapAt;c.lapAt=when;if(!c.best||lt<c.best)c.best=lt;
+  if(c===g)g.split.push(lt);
+  if(c.lap>=total||when>=flagAt(g)){c.done=true;c.time=when;}
  }
+}
+// The time the chequered flag fell (the first car home), Infinity before it.
+function flagAt(g){
+ let f=g.done?g.time:Infinity;
+ for(let i=0;i<g.players.length;i++){const a=g.players[i];if(a.done&&a.time<f)f=a.time;}
+ return f;
 }
 // Track limits: an incident is all four wheels past a white line, and each one raises a warning
 // flag. It becomes a time penalty only for a net gain: 100 m after the car is back on the track
@@ -928,29 +938,43 @@ export function step(g,input={},dt=DT){
  }
  // (the two {team, gap} objects are reused from step to step)
  g.ahead=ahead?gapInfo(g.ahead,ahead.team,da/Math.max(g.v,20)):null;g.behind=behind?gapInfo(g.behind,behind.team,db/Math.max(behind.v,20)):null;
- if(g.lap>=g.laps){
+ if(g.done){                    // (laps() saw the player home)
   if(g.lim)judge(g);            // an incident still open at the flag is judged on the line
-  g.done=true;g.t=g.lapAt;g.s=g.laps*t.length;
+  g.done=true;g.runT=g.t;g.t=g.lapAt;g.s=g.laps*t.length;
  }
 }
-// Ideal-lap time (track.best on the racing line) from the start line to distance s.
-function idealAt(t,s){
- if(!t.tcum){const n=t.p.length,c=t.tcum=new Float64Array(n+1);for(let i=0;i<n;i++)c[i+1]=c[i]+2*t.lineD[i]/(t.best[i]+t.best[(i+1)%n]);}
- const n=t.p.length,lap=Math.floor(s/t.length),f=(s-lap*t.length)/t.delta,i=Math.min(n-1,Math.floor(f));
- return lap*t.tcum[n]+lerp(t.tcum[i],t.tcum[i+1],f-i);
+// After the player's flag the rivals still racing drive on to their own (off screen, the same
+// physics and AI, no player car) until every car has a finish time; runOut(g, steps) advances it
+// at most that many fixed steps, so a frame can run it in slices. Returns true once all are home.
+// Deterministic: the clock picks up at the end of the player's last step (g.runT).
+export function runOut(g,steps=Infinity){
+ if(!g.done||g.mode!=='race')return true;
+ const t=g.track,P=g.players,fin=g.t,dt=DT;
+ let left=0;for(let i=0;i<P.length;i++)if(!P[i].done)left++;
+ g.t=g.runT;
+ for(let n=0;left&&n<steps;n++){
+  // (a car that never gets home, stuck for good, is classified where it stopped after 20 min)
+  if(g.t>fin+1200){for(let i=0;i<P.length;i++)if(!P[i].done){P[i].done=true;P[i].time=Infinity;}left=0;break;}
+  g.t+=dt;air(g,P);
+  for(let i=0;i<P.length;i++){pilot(g,P[i],P,acmd,dt);drive(g,P[i],acmd,dt);}
+  contacts(g,P);
+  for(let i=0;i<P.length;i++){const a=P[i];wall(t,a);laps(g,a,dt);if(a.ghost>0)a.ghost=Math.max(0,a.ghost-dt);watch(g,a,dt);if(a.stuck>=STUCK+1)recover(g,a);}
+  left=0;for(let i=0;i<P.length;i++)if(!P[i].done)left++;
+ }
+ g.runT=g.t;g.t=fin;
+ return !left;
 }
 // Classification. During the race: road order (finished cars by their time). Once the player has
-// taken the flag: every car by its race time plus time penalties, as the stewards do it. A car
-// still on its last lap gets an estimated finish (est): the rest of the race at its own pace so
-// far, relative to the ideal lap. total = classified time (s), penalty = seconds added.
+// taken the flag: every car by laps completed, then race time plus time penalties, as the stewards
+// do it; cars still out on their last lap (until runOut has brought them home) follow in road
+// order, run = true. total = classified time (s, Infinity: never got home), penalty = seconds
+// added, laps = laps completed, best = best lap (s) or null.
 export function standings(g){
- const t=g.track,end=t.length*g.laps;
  const rows=[g,...g.players].map(c=>{
-  const penalty=c===g?g.penalty:c.penalty||0,est=g.done&&!c.done;let total=null;
-  if(c.done)total=c.time+penalty;
-  else if(est){const k=g.t/Math.max(1,idealAt(t,c.s)-idealAt(t,c.gridS??0));total=g.t+(idealAt(t,end)-idealAt(t,c.s))*Math.max(1,k)+penalty;}
-  return {team:c.team,player:c===g,s:c.s,done:c.done,time:c.done?c.time:null,penalty,total,est};
+  const penalty=c===g?g.penalty:c.penalty||0;
+  return {team:c.team,player:c===g,s:c.s,done:c.done,laps:c.lap,time:c.done?c.time:null,penalty,total:c.done?c.time+penalty:null,best:c.best||null,run:g.done&&!c.done};
  });
- return rows.sort(g.done?(a,b)=>a.total-b.total:(a,b)=>a.done&&b.done?a.time-b.time:b.s-a.s);
+ return rows.sort(g.done?(a,b)=>a.done!==b.done?(a.done?-1:1):a.done?b.laps-a.laps||a.total-b.total||(a.player?-1:1):b.s-a.s
+  :(a,b)=>a.done&&b.done?b.laps-a.laps||a.time-b.time:b.s-a.s);
 }
 export function stamp(time){if(!Number.isFinite(time))return '—';const unit=Math.round(time*1000);return Math.floor(unit/60000)+':'+String(Math.floor(unit/1000)%60).padStart(2,'0')+'.'+String(unit%1000).padStart(3,'0');}

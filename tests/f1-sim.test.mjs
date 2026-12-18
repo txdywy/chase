@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,standings,stamp,recover} from '../public/f1/src/sim.js';
+import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,runOut,standings,stamp,recover} from '../public/f1/src/sim.js';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // 2026 qualifying poles (Monza, Silverstone, Shanghai, Spa) as a yardstick for the car model.
@@ -414,10 +414,13 @@ test('classification: time penalties are added to race time and the order is re-
  for(const [ti,seed] of [[3,7],[1,7]]){
   const t=model[ti],g=makeRace(t,TEAMS[0],{laps:2,difficulty:'expert',grid:1,seed});
   for(let i=0;!g.done&&i<120*900;i++)step(g,go(g));
+  // Right at the flag the cars still out follow in road order; runOut brings every one home.
+  const early=standings(g);assert.ok(early.every((r,k)=>r.done||r.run&&early.slice(k).every(q=>!q.done)));
+  assert.equal(runOut(g),true);
   const road=standings(g),place=road.findIndex(r=>r.player)+1;
   // Without a penalty the classification is the road order at the flag.
   assert.equal(place,g.place);
-  for(const r of road){assert.ok(Number.isFinite(r.total));if(!r.done)assert.ok(r.est&&r.total>g.t);}
+  for(const r of road){assert.ok(Number.isFinite(r.total)&&r.done&&!r.run);assert.ok(r.best>t.ideal*.95&&r.best<t.ideal*1.3);}
   g.penalty+=3;
   const rows=standings(g),me=rows.find(r=>r.player);
   assert.equal(me.total,g.t+3);assert.equal(me.penalty,3);
@@ -429,6 +432,64 @@ test('classification: time penalties are added to race time and the order is re-
  // During the race: road order.
  const g=makeRace(model[0],TEAMS[0],{seed:2});for(let i=0;i<120*20;i++)step(g,go(g));
  assert.deepEqual(standings(g).map(r=>r.s),[g,...g.players].map(c=>c.s).sort((a,b)=>b-a));
+});
+
+// (#16) The result is a classification by finish time: every car records its crossing time and
+// best lap, the others are run to the flag after the player (same physics, sliced, deterministic).
+test('the rivals are run to the flag after the player: sliced, deterministic, every car timed',()=>{
+ const race=()=>{const g=makeRace(model[1],TEAMS[0],{laps:2,grid:1,seed:4,difficulty:'hard'});for(let i=0;!g.done&&i<120*900;i++)step(g,go(g));return g;};
+ const a=race(),b=race();
+ assert.ok(a.done&&a.players.some(c=>!c.done),'some rivals are still out when the player finishes');
+ const t0=performance.now();assert.equal(runOut(a),true);const ms=performance.now()-t0;
+ let slices=0;while(!runOut(b,37))slices++;
+ assert.ok(slices>3,'it runs in slices');
+ assert.deepEqual(standings(a).map(r=>[r.team.id,r.total,r.best]),standings(b).map(r=>[r.team.id,r.total,r.best]),'one run, the same result however it is sliced');
+ assert.ok(ms<400,'a whole run-out in '+ms.toFixed(0)+' ms');
+ const rows=standings(a);
+ assert.equal(rows.length,8);assert.equal(rows.filter(r=>r.player).length,1);
+ assert.ok(rows.every(r=>r.done&&r.laps===2&&Number.isFinite(r.time)&&r.time>0&&r.best>20));
+ assert.ok(rows.every((r,i)=>i===0||r.total>=rows[i-1].total));
+ assert.equal(a.t,rows.find(r=>r.player).time,'the player keeps the own finish time');
+ assert.equal(runOut(a),true);assert.equal(runOut(makeRace(model[1],TEAMS[0],{mode:'trial'})),true);
+});
+test('cars that took the flag before the player stay ahead; penalties only ever cost places',()=>{
+ const g=makeRace(model[0],TEAMS[10],{laps:2,seed:3});
+ for(let i=0;g.count>0;i++)step(g,{});
+ const total=g.laps*g.track.length;
+ // Two rivals cross the line in this step; the player crosses in the next one.
+ for(const a of g.players){a.lap=1;}g.lap=1;g.launched=true;
+ for(const [k,a] of g.players.slice(0,2).entries()){a.s=total-.3-k*.1;a.v=a.sdot=80;a.x=-3+k*6;a.react=0;}
+ step(g,{});assert.ok(g.players[0].done&&g.players[1].done);assert.ok(!g.done);
+ g.s=total-.2;g.v=g.sdot=95;g.x=0;step(g,{});
+ assert.equal(g.done,true);assert.equal(g.s,total);
+ runOut(g);const rows=standings(g),place=rows.findIndex(r=>r.player)+1;
+ assert.ok(place>=3,'two cars finished before the player, place '+place);
+ assert.ok(rows.every(r=>r.done&&Number.isFinite(r.total)));
+ // The same finish with a penalty: the classified place can only get worse.
+ g.penalty=30;assert.ok(standings(g).findIndex(r=>r.player)+1>=place);
+});
+test('a rival a fraction behind at the line is classified behind, not before',()=>{
+ const g=makeRace(model[0],TEAMS[10],{laps:2,seed:3});
+ for(let i=0;g.count>0;i++)step(g,{});
+ const total=g.laps*g.track.length;
+ g.players.forEach((a,i)=>{a.lap=1;a.s=total-400-i*30;a.v=0;});
+ const r=g.players[0];r.s=total-.7;r.v=r.sdot=80;r.x=4;r.react=0;g.lap=1;g.launched=true;g.s=total-.2;g.v=g.sdot=80;g.x=-2;
+ step(g,{});assert.equal(g.done,true);runOut(g,120*5);
+ const rows=standings(g),me=rows.find(x=>x.player),rival=rows.find(x=>x.team===r.team);
+ assert.ok(rival.done&&rival.time>me.time,'rival '+rival.time+' vs player '+me.time);
+ assert.ok(rows.indexOf(me)<rows.indexOf(rival));
+});
+test('after the chequered flag a lapped car finishes at its next crossing, a lap down',()=>{
+ const g=makeRace(model[0],TEAMS[10],{laps:2,seed:3});
+ for(let i=0;g.count>0;i++)step(g,{});
+ const len=g.track.length,total=g.laps*len;
+ g.players.forEach((a,i)=>{a.lap=1;a.s=total-60-i*25;a.react=0;});
+ const back=g.players[6];back.lap=0;back.s=len-30;
+ g.lap=1;g.launched=true;g.s=total-.2;g.v=g.sdot=80;step(g,{});assert.equal(g.done,true);
+ assert.equal(runOut(g),true);
+ const rows=standings(g),r=rows.find(x=>x.team===back.team);
+ assert.equal(r.laps,1);assert.equal(rows.at(-1),r,'classified last, a lap down');
+ assert.ok(r.time>g.t&&r.time<g.t+30,'finished on its next crossing');
 });
 
 // The same circuit with its elevation flattened (the scenery and the racing line unchanged).
