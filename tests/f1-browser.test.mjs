@@ -79,8 +79,11 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   }
   await dialog.getByRole('button',{name:'返回车库'}).tap();
   await dialog.waitFor({state:'hidden'});
+  // The four-lap race is a race too: positions show, not TIME TRIAL.
+  await m.locator('#mode').selectOption('gp');
   await startButton(m).tap();
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
+  assert.match(await m.locator('#place').innerText(),/^P\d \/ 8$/);
   const map=await m.locator('#map').boundingBox();assert.ok(map.width>0);
   const a=await m.locator('.wordmark').boundingBox(),b=await m.locator('.cluster').boundingBox();assert.ok(a.x+a.width<=b.x+1);
   assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

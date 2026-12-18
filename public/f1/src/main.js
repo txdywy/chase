@@ -216,7 +216,7 @@ function hud(force=false){
  $('steering').style.left=(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%';
  $('assist-note').textContent=g.deploy?'ERS 释放中':input.boost?'ERS · 出弯再用':'ERS · '+Math.round(g.ers*100)+'%';
  $('course-hud').textContent=TRACKS[activeTrack].name.toUpperCase();
- $('place').textContent=g.mode==='race'?'P'+g.place+' / '+(g.players.length+1):'TIME TRIAL';
+ $('place').textContent=g.mode!=='trial'?'P'+g.place+' / '+(g.players.length+1):'TIME TRIAL';
  $('lap').textContent='第 '+Math.min(g.laps,1+Math.floor(g.s/g.track.length))+' / '+g.laps+' 圈';
  $('time').textContent=stamp(g.t);
  const away=g.off?(g.x>0?'往左':'往右'):'';
@@ -321,7 +321,7 @@ function end(){
  const key=['chase-formula26-best-v1',TRACKS[activeTrack].id,g.mode,g.equal?'equal':g.team.id,g.assist?'assist':'manual'].join(':');
  let best=0;try{best=Number(localStorage.getItem(key))||0;if(!best||total<best)localStorage.setItem(key,String(total));}catch{}
  $('result-label').textContent=!best||total<best?'PERSONAL BEST · 新纪录':'CHEQUERED FLAG';
- const race=g.mode==='race'&&g.order;
+ const race=g.mode!=='trial'&&g.order;
  $('result-title').textContent=race?'第 '+g.place+' 名 · 共 '+g.order.length+' 车':'飞驰圈完成';
  $('finish-time').textContent=stamp(total);
  const moved=race&&g.roadPlace!==g.place?' · 冲线第 '+g.roadPlace+'，罚时后第 '+g.place:'';
