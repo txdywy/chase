@@ -242,3 +242,175 @@ export function drawLeaves(size=512,canvas=document.createElement('canvas')){
   d[k+3]=Math.round(d[k+3]*f);if(d[k+3]<8){d[k]=165;d[k+1]=d[k+2]=128;}}
  return {width:size,height:size,data:new Uint8Array(d.buffer)};
 }
+
+// ---- forest edge impostor ----
+// The distant treeline behind the instanced trees is a tiling strip painted here once, from
+// splatted leaf clumps, with no image files. Row 0 is a broadleaf park (planes, oaks, poplars,
+// birches over undergrowth), row 1 a conifer forest (spruce and fir spires with the odd
+// broadleaf). Each row is FOREST.L metres long (it tiles) and FOREST.H metres tall, ground at
+// the bottom. Layers of the returned array texture: 2 x row = albedo (sqrt of 4 x linear, so the
+// dark greens keep their precision) and coverage; 2 x row + 1 = normal along u / up (.5 = facing
+// the viewer) and how much sun reaches the texel. top[row] holds the canopy height (metres) of
+// every column, widened by a few columns, so the strip geometry can hug the treeline.
+export const FOREST={L:96,H:24,W:1024,R:256};
+const FW=FOREST.W,FR=FOREST.R,FN=FW*FR,FM=FW/FOREST.L;
+// working buffers of the row being painted: depth, coverage, albedo, normal (along, up), sun
+let fz,fc,fa,fn,fs,fg,fseed=0;
+const frnd=()=>{fseed=(fseed*1664525+1013904223)>>>0;return fseed/4294967296;},frr=(a,b)=>a+(b-a)*frnd();
+// One clump: an ellipse (half sizes rx, ry metres) bulging toward the viewer from depth z, its
+// rim eroded by the leaf grain (rag). Its normal blends the clump's own sphere (weight lit) with
+// the crown's (cx, cy, cz), so a crown reads as one lit volume made of clumps. c: albedo, ao:
+// occlusion, sv: sun.
+function fBlob(x,y,z,rx,ry,c,ao,sv,cx,cy,cz,rag=.45,lit=.4){
+ const m=FM,x0=Math.floor((x-rx)*m)-1,x1=Math.ceil((x+rx)*m)+1,y0=Math.max(0,Math.floor((y-ry)*m)-1),y1=Math.min(FR-1,Math.ceil((y+ry)*m)+1);
+ const rp=Math.min(rx,ry)*m,zr=Math.min(rx,ry)*.8,ul=1-lit,c0=c[0]*ao,c1=c[1]*ao,c2=c[2]*ao;
+ for(let py=y0;py<=y1;py++){const dy=((py+.5)/m-y)/ry,dy2=dy*dy;if(dy2>1.6)continue;
+  for(let px=x0;px<=x1;px++){
+   const dx=((px+.5)/m-x)/rx,d2=dx*dx+dy2;if(d2>1.6)continue;
+   const k=py*FW+(px<0?px+FW:px>=FW?px-FW:px),g=fg[k];
+   // distance inside the rim in texels, less where the grain bites (leafy fringe)
+   const e=(1-Math.sqrt(d2))*rp-rag*rp*(g-.42);
+   if(e<=-.5)continue;
+   if(e<.5){if(e+.5>fc[k])fc[k]=e+.5;}else fc[k]=1;
+   const dz=d2<1?Math.sqrt(1-d2):0,zz=z+dz*zr;
+   if(e<=0||zz<=fz[k])continue;
+   fz[k]=zz;
+   const g2=fg[(k+517)&(FN-1)],nx=dx*lit+cx*ul+(g-.5)*.9,ny=dy*lit+cy*ul+(g2-.5)*.9,nz=dz*lit+cz*ul,l=1/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);
+   fn[k*2]=nx*l;fn[k*2+1]=ny*l;
+   // clump shading baked into the occlusion: darker round its rim and low down, and in the
+   // gaps between leaves
+   const o=Math.min(1,dz*1.2+.15+dy*.25)*.5+.5,f=o*(.6+.75*g);
+   fa[k*3]=c0*f;fa[k*3+1]=c1*f;fa[k*3+2]=c2*f;
+   const su=dy*.6+dz*.4;fs[k]=sv*(su>0?.7+.3*su:.7);
+  }
+ }
+}
+// A crown: an ellipsoid (centre cx, cy, depth z, half sizes rx, ry) filled with leaf clumps of
+// size about cl on its visible face, rim-heavy, and sprigs set into its upper rim. Clumps low in
+// the crown, and deeper ones, are darker and get less sun.
+function fCrown(cx,cy,z,rx,ry,c,o,cl=1,dens=1){
+ const n=Math.round(rx*ry*2.2*dens/(cl*cl))+6;
+ for(let j=0;j<n;j++){
+  const a=frnd()*6.283,rad=Math.pow(frnd(),.4)*.95,ex=Math.cos(a)*rad,ey=Math.sin(a)*rad,ez=Math.sqrt(Math.max(0,1-rad*rad));
+  const r=cl*frr(.55,1.25)*(.7+.3*ez),hy=.5+ey*.5,h=.85+.3*frnd(),px=cx+ex*(rx-r*.5),py=cy+ey*(ry-r*.5),pz=z+ez*rx*.7,ao=o*(.62+.38*hy)*(.8+.2*ez),sv=(.45+.55*hy)*(.65+.35*ez);
+  fBlob(px,py,pz,r,r*frr(.7,.95),[c[0]*h,c[1]*h,c[2]*(.85+.3*frnd())],ao,sv,ex,ey*.8+.1,ez*.8+.3);
+  // sprigs on the outer side of rim clumps break the crown's outline into leafy tips
+  if(rad>.72&&ey>-.35)for(let t=0,q=1+Math.floor(frnd()*3*dens);t<q;t++){
+   const b=Math.atan2(ey,ex)+(frnd()-.5)*1.3,rs=r*frr(.18,.34);
+   fBlob(px+Math.cos(b)*r*.88,py+Math.sin(b)*r*.75,pz+.05,rs,rs*.8,c,ao*.95,sv,Math.cos(b),Math.sin(b)+.3,.3,.7);
+  }
+ }
+}
+// A stem: a round column (radius r, tapering, leaning), shaded across, darker at its foot.
+function fTrunk(x,y0,y1,z,r,c,lean=0){
+ const m=FM;
+ for(let py=Math.max(0,Math.floor(y0*m)),pe=Math.min(FR,Math.ceil(y1*m));py<pe;py++){
+  const y=(py+.5)/m,t=(y-y0)/(y1-y0),xc=x+lean*(y-y0),rx=r*(1-.35*t),f=.55+.45*Math.min(1,y/2.5);
+  for(let px=Math.floor((xc-rx)*m),p1=Math.ceil((xc+rx)*m);px<=p1;px++){
+   const dx=((px+.5)/m-xc)/rx;if(dx*dx>=1)continue;
+   const k=py*FW+(px<0?px+FW:px>=FW?px-FW:px),dz=Math.sqrt(1-dx*dx),zz=z+dz*rx;
+   fc[k]=1;if(zz<=fz[k])continue;fz[k]=zz;
+   const o=f*(.55+.45*dz)*(.85+.3*fg[k]);fa[k*3]=c[0]*o;fa[k*3+1]=c[1]*o;fa[k*3+2]=c[2]*o;
+   fn[k*2]=dx*.9;fn[k*2+1]=.05;fs[k]=.5;
+  }
+ }
+}
+// A spruce or fir: tiers of drooping branch sprays round a straight stem, narrow and pointed,
+// darker toward the stem and lower down.
+function fSpire(x,h,z,c,o,b0=.16){
+ const k=frr(.2,.27),yb=h*b0;
+ fTrunk(x,0,yb+1,z-.5,.16+h*.006,[.04,.032,.026]);
+ for(let y=h-.4;y>yb;y-=frr(.42,.66)){
+  const w=Math.min((h-y)*k+.25,3.6)*(.8+.4*frnd()),hy=(y-yb)/(h-yb),ao=o*(.45+.55*hy),sv=.4+.6*hy;
+  for(let j=0,n=2+Math.round(w*2.2);j<n;j++){
+   const s=(j/(n-1))*2-1,ax=s*w*(.9+.2*frnd()),dr=Math.abs(s)*w*.32,r=frr(.32,.55)*(.6+.4*Math.min(1,w/2));
+   fBlob(x+ax,y-dr,z+(1-Math.abs(s))*w*.6,r*1.15,r*.7,ftone(c,frnd()),ao*(.75+.25*Math.abs(s)),sv,s*.6,.55,.6,.5,.45);
+  }
+ }
+ fBlob(x,h-.2,z+.3,.12,.5,c,o,1,0,.6,.8,.2,.3);
+}
+// leaf colour variants (linear albedo) round a species' own
+const ftone=(c,j)=>[c[0]*(.85+.3*j),c[1]*(.9+.2*j),c[2]*(.8+.4*(1-j))];
+function fPark(){
+ const L=FOREST.L,rr=frr,rnd=frnd,G=[[.04,.08,.019],[.05,.096,.022],[.062,.105,.024],[.04,.072,.026],[.075,.11,.03]];
+ // back canopy: a continuous mass of crowns, darker
+ for(let x=0;x<L;x+=rr(4,6.5)){const rx=rr(3.4,5.2),t=rr(12.5,18.5);fCrown(x,t-rx*.85,rr(-14,-9),rx,rx*.85,ftone(G[0],rnd()),.6,1.1);}
+ // the tall trees of the edge
+ for(let x=rr(0,3);x<L-2;x+=rr(6,10)){
+  const sp=rnd(),z=rr(-6,-1),c=ftone(G[1+Math.floor(rnd()*3)],rnd());
+  if(sp<.12){// poplar: a narrow column
+   const h=rr(19,23),rx=rr(1.5,2.1);fTrunk(x,0,4,z-1,.22,[.05,.045,.038]);fCrown(x,h-h*.36,z,rx,h*.36,ftone(G[3],rnd()),.85,.7,1.2);
+  }else if(sp<.26){// birch: smaller, lighter, a white trunk
+   const h=rr(12,16),rx=rr(2.4,3.4);fTrunk(x,0,h*.55,z-.6,.15,[.3,.29,.26],rr(-.03,.03));fCrown(x,h-h*.3,z,rx,h*.3,ftone(G[4],rnd()),.9,.75);
+  }else{// plane / oak: a broad round crown on a stout trunk, often a second mass beside it
+   const h=rr(15,22.5),rx=rr(4,6.2),ry=h*rr(.34,.42),cy=h-ry;
+   fTrunk(x+rr(-.5,.5),0,cy-ry*.2,z-1.5,rr(.25,.4),sp<.6?[.085,.08,.068]:[.048,.042,.035],rr(-.04,.04));
+   fCrown(x,cy,z,rx,ry,c,.95,rr(.95,1.3));
+   if(rnd()<.6)fCrown(x+rr(-1,1)*rx*.7,cy-ry*rr(.3,.6),z+.8,rx*rr(.45,.65),ry*rr(.45,.6),ftone(c,rnd()),.85,.95);
+  }
+ }
+ // young trees and undergrowth in front
+ for(let x=rr(0,8);x<L-3;x+=rr(8,15)){const h=rr(6,10),rx=rr(1.8,3);fTrunk(x,0,h*.4,1,.12,[.06,.055,.045]);fCrown(x,h-rx*.9,1.8,rx,rx*.9,ftone(G[2],rnd()),.85,.7);}
+ for(let x=0;x<L;x+=rr(1,2.6))if(vnoise(x/9,0,5,1)>.38){const r=rr(.9,1.9);fCrown(x,r*.8,rr(3,6),r*1.2,r,ftone(G[1],rnd()),.72,.5);}
+}
+function fConifers(){
+ const L=FOREST.L,rr=frr,rnd=frnd,G=[[.02,.042,.02],[.025,.052,.022],[.03,.06,.024],[.05,.085,.025]];
+ for(let x=0;x<L;x+=rr(2.2,3.6))fSpire(x,rr(15,21),rr(-14,-8),G[0],.6,.25);
+ for(let x=rr(0,2);x<L-1;x+=rr(3.2,5.2)){
+  const z=rr(-6,0);
+  if(rnd()<.16){const h=rr(11,15),rx=rr(3,4.5);fTrunk(x,0,h*.5,z-1,.26,[.06,.055,.045]);fCrown(x,h-h*.35,z,rx,h*.35,ftone(G[3],rnd()),.85,1);}
+  else fSpire(x,rr(16,23),z,G[1+Math.floor(rnd()*2)],.9,rr(.08,.2));
+ }
+ for(let x=rr(0,5);x<L-2;x+=rr(5,11))fSpire(x,rr(3,7),rr(1.5,3.5),G[2],.85,.05);
+ for(let x=0;x<L;x+=rr(1.2,3))if(vnoise(x/8,1,5,1)>.45){const r=rr(.8,1.6);fCrown(x,r*.75,rr(3.5,6),r*1.2,r,ftone(G[3],rnd()),.7,.5);}
+}
+// leaf grain: value noise at 2, 4 and 8 texels, periodic across the strip so it tiles
+function fGrain(){
+ const g=new Float32Array(FN),O=[[2,.5],[4,.32],[8,.18]].map(([s,w])=>{
+  const gw=FW/s,lat=new Float32Array(gw*(Math.ceil(FR/s)+1)),X0=new Int32Array(FW),X1=new Int32Array(FW),TX=new Float32Array(FW);
+  for(let k=0;k<lat.length;k++)lat[k]=hash(k,s,77)*w;
+  for(let x=0;x<FW;x++){const ix=Math.floor(x/s);X0[x]=ix;X1[x]=(ix+1)%gw;TX[x]=sm(x/s-ix);}
+  return {s,gw,lat,X0,X1,TX};});
+ for(const {s,gw,lat,X0,X1,TX} of O)for(let y=0;y<FR;y++){
+  const iy=Math.floor(y/s),ty=sm(y/s-iy),r0=iy*gw,r1=r0+gw,o=y*FW;
+  for(let x=0;x<FW;x++){const tx=TX[x],a0=lat[r0+X0[x]],b0=lat[r1+X0[x]],a=a0+(lat[r0+X1[x]]-a0)*tx,b=b0+(lat[r1+X1[x]]-b0)*tx;g[o+x]+=a+(b-a)*ty;}
+ }
+ return g;
+}
+const FENC=new Uint8Array(4097);for(let i=0;i<=4096;i++)FENC[i]=Math.round(255*Math.sqrt(i/4096));
+// Behind the gaps: deep forest shade wherever the canopy is more than a couple of metres
+// overhead (an edge of woodland is opaque; only its top lets the sky through). Then pack the
+// row (uncovered texels take a mean leaf colour and a flat normal, so mips do not darken rims)
+// and return its canopy heights.
+function fFinish(row,data){
+ const m=FM,T=new Float32Array(FW),b0=row?.008:.011,b1=row?.012:.015,b2=row?.009:.009;
+ for(let x=0;x<FW;x++)for(let y=FR-1;y>=0;y--)if(fc[y*FW+x]>.02){T[x]=(y+1)/m;break;}
+ for(let x=0;x<FW;x++){const yb=Math.min(T[x]-(row?1.4:2.2)-1.5*fg[x+FW*40],T[x]*(row?.85:.75));
+  for(let py=0;py<FR&&(py+.5)/m<yb;py++){const k=py*FW+x;if(fz[k]>-1e9&&fc[k]>=1)continue;
+   const g=fg[k]*.7+.6;fc[k]=1;fz[k]=-1e3;fa[k*3]=b0*g;fa[k*3+1]=b1*g;fa[k*3+2]=b2*g;fn[k*2]=0;fn[k*2+1]=.3;fs[k]=.15;}}
+ const A=data.subarray(FN*8*row,FN*8*row+FN*4),B=data.subarray(FN*8*row+FN*4,FN*8*(row+1)),E=FENC;
+ for(let k=0,o=0;k<FN;k++,o+=4){
+  if(fz[k]>-1e9){
+   A[o]=E[Math.min(4096,fa[k*3]*16384|0)];A[o+1]=E[Math.min(4096,fa[k*3+1]*16384|0)];A[o+2]=E[Math.min(4096,fa[k*3+2]*16384|0)];
+   B[o]=127.5+127.5*fn[k*2]+.5|0;B[o+1]=127.5+127.5*fn[k*2+1]+.5|0;B[o+2]=255*Math.min(1,fs[k])+.5|0;
+  }else{A[o]=E[491];A[o+1]=E[901];A[o+2]=E[328];B[o]=128;B[o+1]=166;B[o+2]=153;}
+  A[o+3]=255*fc[k]+.5|0;B[o+3]=255;
+ }
+ const D=new Float32Array(FW);for(let x=0;x<FW;x++){let t=0;for(let j=-8;j<=8;j++)t=Math.max(t,T[(x+j+FW)%FW]);D[x]=t;}
+ return D;
+}
+let FMEMO=null;
+// The atlas painted elsewhere (the scenery worker, build.js) saves painting it again here.
+export function adoptForest(F){if(!FMEMO)FMEMO=F;}
+export function forestAtlas(){
+ if(FMEMO)return FMEMO;
+ const data=new Uint8Array(FN*16),top=[];
+ fg=fGrain();fc=new Float32Array(FN);fa=new Float32Array(FN*3);fn=new Float32Array(FN*2);fs=new Float32Array(FN);fz=new Float32Array(FN);
+ for(let row=0;row<2;row++){
+  fz.fill(-1e9);fc.fill(0);fa.fill(0);fn.fill(0);fs.fill(0);fseed=row*7919+101;
+  if(row)fConifers();else fPark();
+  top.push(fFinish(row,data));
+ }
+ fg=fc=fa=fn=fs=fz=null;
+ return FMEMO={width:FW,height:FR,layers:4,data,top};
+}

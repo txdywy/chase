@@ -5,13 +5,14 @@
 // worker fails) buildAsync resolves null and view.setTrack builds on the main thread as before.
 import {TRACKS,readCSV,modelTrack} from './sim.js?v=1';
 import {buildCircuit} from './circuit.js?v=4';
+import {forestAtlas} from './trees.js?v=1';
 
-// Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
-// with their own shader, so the discard it needs never slows down the solid surfaces.
-// Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then the
-// chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
+// Triangles of see-through materials (debris fence, forest-edge impostors) go last in the index
+// buffer and are drawn with their own shader, so the discard it needs never slows down the solid
+// surfaces. Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then
+// the chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
 export function splitCutout(v,i,detail=i.length){
- const n=i.length,out=new Uint32Array(n),kind=t=>{const k=v[i[t]*17+9];return k===16?3:t>=detail?2:k===17?1:0;};
+ const n=i.length,out=new Uint32Array(n),kind=t=>{const k=v[i[t]*17+9];return k===16||k===27?3:t>=detail?2:k===17?1:0;};
  const at=[0,0,0,0];for(let t=0;t<n;t+=3)at[kind(t)]+=3;
  const solid=at[0],leaf=solid+at[1],near=leaf+at[2],put=[0,solid,leaf,near];
  for(let t=0;t<n;t+=3){const o=put[kind(t)];out[o]=i[t];out[o+1]=i[t+1];out[o+2]=i[t+2];put[kind(t)]+=3;}
@@ -32,10 +33,14 @@ export function prepare(built){
 
 if(typeof WorkerGlobalScope!=='undefined'&&self instanceof WorkerGlobalScope){
  const models=new Map();   // track models, kept like the main thread's (a revisit only builds)
+ let forestSent=false;     // the painted forest edge (trees.js) goes to the renderer once
  self.onmessage=({data:{id,text,track}})=>{
   try{
    const meta=TRACKS[track],model=models.get(track)||modelTrack(readCSV(text),meta);models.set(track,model);
-   const b=prepare(buildCircuit(model,meta)),{transfer}=b;delete b.transfer;postMessage({id,built:b},transfer);
+   const b=prepare(buildCircuit(model,meta)),{transfer}=b;delete b.transfer;
+   // (its pixels move; the worker keeps the canopy heights, copied, for later circuits)
+   if(!forestSent){const F=forestAtlas();b.forest=F;transfer.push(F.data.buffer);forestSent=true;}
+   postMessage({id,built:b},transfer);
   }
   catch(e){postMessage({id,error:String(e)});}
  };

@@ -9,7 +9,7 @@ import {prepare} from './build.js?v=1';
 import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
-import {treeTemplates,drawLeaves} from './trees.js?v=1';
+import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=1';
 import {makeOverlay} from './overlay.js?v=1';
 
 // ---- small matrix kit (column-major) ----
@@ -188,7 +188,7 @@ export function makeView(canvas,root,opts={}){
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
   };
-  for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);}
+  for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
  }
  programs();
  function mesh({v,i}){
@@ -221,6 +221,17 @@ export function makeView(canvas,root,opts={}){
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);
   return treeGPU;
+ }
+ // Forest-edge treeline (albedo + coverage, normal + sun per row), unit 5, painted once.
+ let forest=null;
+ function forestTex(){
+  if(forest)return;
+  const F=forestAtlas();forest=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D_ARRAY,forest);
+  gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,F.width,F.height,F.layers,0,gl.RGBA,gl.UNSIGNED_BYTE,F.data);
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D_ARRAY,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.activeTexture(gl.TEXTURE0);
  }
 
  const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1));
@@ -278,6 +289,8 @@ export function makeView(canvas,root,opts={}){
   // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
   const T=built.trees,nt=T?T.inst.length/8:0;
   world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(T.species.length*4)}:null;
+  if(built.forest)adoptForest(built.forest);
+  forestTex();
   if(nt){treeMeshes();gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferData(gl.ARRAY_BUFFER,nt*32,gl.DYNAMIC_DRAW);}
   if(!signs){
    // Trackside sponsor atlas: drawn once (it holds every circuit's boards), sRGB so mipmaps
@@ -620,8 +633,9 @@ export function makeView(canvas,root,opts={}){
  // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.
  function drawTrees(frustum,time){
   const T=world.trees,inst=T.inst,lod=T.lod,cnt=T.count,S=T.species.length,ex=cam.eye[0],ez=cam.eye[2];
-  // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill)
-  const [r0,r1,r2]=[[0,0,330],[32,100,900],[75,300,1250]][quality],hi2=r0*r0,mid2=r1*r1,far2=r2*r2;
+  // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill; low
+  // stops at 240 m, where the painted forest edges carry the backdrop)
+  const [r0,r1,r2]=[[0,0,240],[32,100,900],[75,300,1250]][quality],hi2=r0*r0,mid2=r1*r1,far2=r2*r2;
   cnt.fill(0);
   for(const ch of world.chunks){
    if(ch.d2===undefined||ch.frame!==frameNo)continue;
