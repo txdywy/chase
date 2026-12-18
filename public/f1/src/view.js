@@ -13,18 +13,20 @@ import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=1';
 import {makeOverlay} from './overlay.js?v=1';
 
 // ---- small matrix kit (column-major) ----
-const M4=()=>new Float32Array(16);
-function mul(o,a,b){const r=new Float32Array(16);for(let c=0;c<4;c++)for(let w=0;w<4;w++)r[c*4+w]=a[w]*b[c*4]+a[4+w]*b[c*4+1]+a[8+w]*b[c*4+2]+a[12+w]*b[c*4+3];o.set(r);return o;}
+// Nothing here allocates per call (scratch matrices), so a frame leaves no garbage behind.
+const M4=()=>new Float32Array(16),MT=M4(),IT=M4();
+function mul(o,a,b){const r=MT;for(let c=0;c<4;c++)for(let w=0;w<4;w++)r[c*4+w]=a[w]*b[c*4]+a[4+w]*b[c*4+1]+a[8+w]*b[c*4+2]+a[12+w]*b[c*4+3];o.set(r);return o;}
 function persp(o,fov,asp,n,f){const t=1/Math.tan(fov/2);o.fill(0);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
 function ortho(o,h,n,f){o.fill(0);o[0]=1/h;o[5]=1/h;o[10]=-2/(f-n);o[14]=-(f+n)/(f-n);o[15]=1;return o;}
 function look(o,e,t,u){
  let zx=e[0]-t[0],zy=e[1]-t[1],zz=e[2]-t[2];let l=Math.hypot(zx,zy,zz)||1;zx/=l;zy/=l;zz/=l;
  let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx;l=Math.hypot(xx,xy,xz)||1;xx/=l;xy/=l;xz/=l;
  const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
- o.set([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);return o;
+ o[0]=xx;o[1]=yx;o[2]=zx;o[3]=0;o[4]=xy;o[5]=yy;o[6]=zy;o[7]=0;o[8]=xz;o[9]=yz;o[10]=zz;o[11]=0;
+ o[12]=-(xx*e[0]+xy*e[1]+xz*e[2]);o[13]=-(yx*e[0]+yy*e[1]+yz*e[2]);o[14]=-(zx*e[0]+zy*e[1]+zz*e[2]);o[15]=1;return o;
 }
 function invert(o,m){
- const a=m,b=new Float32Array(16);
+ const a=m,b=IT;
  b[0]=a[5]*a[10]*a[15]-a[5]*a[11]*a[14]-a[9]*a[6]*a[15]+a[9]*a[7]*a[14]+a[13]*a[6]*a[11]-a[13]*a[7]*a[10];
  b[4]=-a[4]*a[10]*a[15]+a[4]*a[11]*a[14]+a[8]*a[6]*a[15]-a[8]*a[7]*a[14]-a[12]*a[6]*a[11]+a[12]*a[7]*a[10];
  b[8]=a[4]*a[9]*a[15]-a[4]*a[11]*a[13]-a[8]*a[5]*a[15]+a[8]*a[7]*a[13]+a[12]*a[5]*a[11]-a[12]*a[7]*a[9];
@@ -44,22 +46,25 @@ function invert(o,m){
  const det=a[0]*b[0]+a[1]*b[4]+a[2]*b[8]+a[3]*b[12];for(let i=0;i<16;i++)o[i]=b[i]/(det||1);return o;
 }
 // Car pose: heading (hx, hz) is local -z; then pitch about x and roll about z.
+function axis(o,k,hx,hz,a,b,c){o[k]=-hz*a-hx*c;o[k+1]=b;o[k+2]=hx*a-hz*c;o[k+3]=0;}
 function carMatrix(o,x,y,z,hx,hz,pitch,roll){
  const cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll);
- const X=[-hz,0,hx],Y=[0,1,0],Z=[-hx,0,-hz];
- // R = Rx(pitch) * Rz(roll), columns in local space
- const c0=[cr,cp*sr,sp*sr],c1=[-sr,cp*cr,sp*cr],c2=[0,-sp,cp];
- const col=c=>[X[0]*c[0]+Y[0]*c[1]+Z[0]*c[2],X[1]*c[0]+Y[1]*c[1]+Z[1]*c[2],X[2]*c[0]+Y[2]*c[1]+Z[2]*c[2]];
- const a=col(c0),b=col(c1),c=col(c2);
- o.set([a[0],a[1],a[2],0,b[0],b[1],b[2],0,c[0],c[1],c[2],0,x,y,z,1]);return o;
+ // R = Rx(pitch) * Rz(roll), columns in local space (c0, c1, c2), taken to the world by the
+ // car's axes X = (-hz, 0, hx), Y = up, Z = (-hx, 0, -hz).
+ axis(o,0,hx,hz,cr,cp*sr,sp*sr);axis(o,4,hx,hz,-sr,cp*cr,sp*cr);axis(o,8,hx,hz,0,-sp,cp);
+ o[12]=x;o[13]=y;o[14]=z;o[15]=1;return o;
 }
 const xf=(m,p)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
-function planes(m){
- const r=k=>[m[k],m[4+k],m[8+k],m[12+k]],a=r(0),b=r(1),c=r(2),d=r(3),out=[];
- for(const [p,s] of [[a,1],[a,-1],[b,1],[b,-1],[c,1],[c,-1]]){const q=[d[0]+s*p[0],d[1]+s*p[1],d[2]+s*p[2],d[3]+s*p[3]],l=Math.hypot(q[0],q[1],q[2]);out.push(q.map(v=>v/l));}
+// Frustum: the six planes (left, right, bottom, top, near, far) of a view-projection matrix,
+// normalised, packed in out (24 numbers); visible() tests a bounding sphere against them.
+function planes(m,out=new Float64Array(24)){
+ for(let k=0;k<6;k++){
+  const r=k>>1,s=k&1?-1:1,a=m[3]+s*m[r],b=m[7]+s*m[4+r],c=m[11]+s*m[8+r],d=m[15]+s*m[12+r],l=Math.hypot(a,b,c);
+  out[k*4]=a/l;out[k*4+1]=b/l;out[k*4+2]=c/l;out[k*4+3]=d/l;
+ }
  return out;
 }
-const visible=(P,x,y,z,r)=>P.every(p=>p[0]*x+p[1]*y+p[2]*z+p[3]>-r);
+const visible=(P,x,y,z,r)=>{for(let k=0;k<24;k+=4)if(!(P[k]*x+P[k+1]*y+P[k+2]*z+P[k+3]>-r))return false;return true;};
 
 function noiseData(N=256){
  let seed=1337;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
@@ -88,6 +93,15 @@ const ENV={
  // Spa: moody grey Ardennes sky, mist in the forest, but the circuit stays readable.
  Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5a7fa6',hor:'#cfd7de',fog:.0022,haze:.45,cover:.78,dark:.66,hills:1.25,forest:1,skyline:0,exp:1.3},
 };
+// Per quality tier: car LOD thresholds (on-screen length, px: hi above the first, mid above the
+// second), and the ranges of the chunks' tree/leaf and detail/prop geometry (m).
+const CAR_LOD=[[260,70],[160,40],[90,28]],TREES=[320,800,1e9],PROPS=[170,320,520],UP=[0,1,0];
+// Instanced trees per tier: full crown (leaf cards) within the first range, lighter crown within
+// the second, a few-lobe silhouette to the third (where they shrink away).
+const TREE_LOD=[[0,0,240],[32,100,900],[75,300,1250]];
+const byD2=(a,b)=>a.d2-b.d2;
+// Camera buzz per surface (kerbs, verges, gravel), times speed.
+const BUZZ={kerb:1,runoff:.45,grass:1.3,gravel:2.2};
 // Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
 const STUDIO_BG=[.075,.08,.094];
 // Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
@@ -274,7 +288,11 @@ export function makeView(canvas,root,opts={}){
  let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,studio=false;
  const pace={n:0,sum:0,raw:0,slow:0,crawl:0};
  let overlay=null;
- const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
+ const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),mirror=M4(),frustum=new Float64Array(24);
+ // Cars to draw this frame: entries (matrix and animation uniforms) reused from frame to frame.
+ const list=[],pool=[],shown=[],sunEye=[0,0,0],sunAt=[0,0,0];
+ const entry=()=>{const k=pool[list.length]||(pool[list.length]={o:null,team:null,model:M4(),wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),
+  blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0});list.push(k);return k;};
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false};
  const state=new WeakMap();
@@ -294,7 +312,9 @@ export function makeView(canvas,root,opts={}){
   world={chunks:built.chunks.map(c=>({...mesh(c),solid:c.solid,leaf:c.leaf,detail:c.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees})),ground:mesh(built.ground)};
   // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
   const T=built.trees,nt=T?T.inst.length/8:0;
-  world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(T.species.length*4)}:null;
+  const NS=T?T.species.length:0;
+  world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(NS*4),off:new Int32Array(NS*4+1),fill:new Int32Array(NS*4),
+   tint:T.tint.map(p=>p.map(c=>Float32Array.from(c)))}:null;
   if(built.forest)adoptForest(built.forest);
   forestTex();
   if(nt){treeMeshes();gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferData(gl.ARRAY_BUFFER,nt*32,gl.DYNAMIC_DRAW);}
@@ -318,6 +338,9 @@ export function makeView(canvas,root,opts={}){
    fogDen:E.fog*(coarse?.8:1),exp:E.exp,skyA:[E.hills,E.forest,E.skyline,E.cover],skyB:[E.haze*(coarse?.7:1),E.dark,0,0],
   };
   env.fog=env.hor.map((c,i)=>c*.9+env.top[i]*.06);
+  // (typed arrays: the uniform calls read them without converting a JS array every frame)
+  for(const k of ['sun','sunCol','top','hor','ground','fog','skyA','skyB'])env[k]=Float32Array.from(env[k]);
+  env.clear=env.fog.map(c=>Math.min(1,c**(1/2.2)));
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function common(p){
@@ -342,7 +365,8 @@ export function makeView(canvas,root,opts={}){
   let l=liveries.get(team.id);
   if(!l){
    // Premultiplied sRGB texels (decoded in the shader) so mip levels keep clean logo edges.
-   l=livery(team);l.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,l.tex);
+   l=livery(team);for(const k of ['main','accent','trim','front','wing','finish','tyre'])l[k]=Float32Array.from(l[k]);l.helmet=l.helmet.map(c=>Float32Array.from(c));
+   l.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,l.tex);
    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,decals(l.spec));
    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
@@ -356,9 +380,9 @@ export function makeView(canvas,root,opts={}){
   return l;
  }
 
- // Place a car: returns its model matrix (in `model`) plus its animation uniforms. Every car (player
+ // Place a car: fills the draw entry k (model matrix and animation uniforms). Every car (player
  // and AI) is driven by the same sim fields: road-wheel angle, steering, flaps, gear/rpm, ERS, brake.
- function placeCar(o,q,hx,hz,dt,isPlayer,reduced){
+ function placeCar(k,o,q,hx,hz,dt,isPlayer,reduced){
   const s=carInfo(o),v=o.v||0,brake=+(o.brake||0),thr=o.throttle;
   if(dt>0){
    const a=(v-s.v)/dt;s.acc+=(a-s.acc)*Math.min(1,dt*6);s.v=v;
@@ -380,7 +404,7 @@ export function makeView(canvas,root,opts={}){
   // On the road's slope (the cross-section is level): pitched along the heading, rolled when the
   // car points across the slope. The studio floor is level at height 0.
   const gr=studio?0:q.g||0,ca=hx*q.tx+hz*q.tz,cb=hx*q.tz-hz*q.tx;
-  carMatrix(model,q.x,(studio?0:q.y||0)+heave-(reduced?0:s.sag),q.z,hx,hz,Math.atan(gr*ca)+(reduced?0:s.pitch),Math.atan(gr*cb)+(reduced?0:s.roll));
+  carMatrix(k.model,q.x,(studio?0:q.y||0)+heave-(reduced?0:s.sag),q.z,hx,hz,Math.atan(gr*ca)+(reduced?0:s.pitch),Math.atan(gr*cb)+(reduced?0:s.roll));
   // 2026 rear lights (centre light and endplate LEDs flash together): rapid flashes while the
   // MGU-K harvests off the brakes (lift-and-coast, super clipping), a double flash when the
   // battery is flat and the MGU-K delivers nothing. Braking itself shows no signal.
@@ -397,10 +421,29 @@ export function makeView(canvas,root,opts={}){
   const gear=o.gear??(v<1?0:clamp(Math.ceil(v/12.5),1,8)),
    rpm=o.rpm!==undefined?clamp((o.rpm-9500)/2500,0,1):gear?clamp((v-(gear-1)*12.5)/12.5,0,1):0;
   // Spokes blur into a disc from ~15 km/h; front wheels show the physical road-wheel angle (x2.5 so it reads).
-  return {wheel:[-(d/DIM.radius)%tau,-(d/DIM.rearRadius)%tau,-clamp(rw*2.5,-.4,.4),clamp((v-4)/10,0,1)],
-   anim:[-helm*1.7,s.flap,s.flap,0],dash:[rpm,gear,o.ers??.5,heat],blink};
+  const W=k.wheel,A=k.anim,D=k.dash;
+  W[0]=-(d/DIM.radius)%tau;W[1]=-(d/DIM.rearRadius)%tau;W[2]=-clamp(rw*2.5,-.4,.4);W[3]=clamp((v-4)/10,0,1);
+  A[0]=-helm*1.7;A[1]=s.flap;A[2]=s.flap;A[3]=0;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
+  k.o=o;k.team=o.team;k.x=q.x;k.z=q.z;k.hx=hx;k.hz=hz;k.blink=blink;k.player=isPlayer;
+  return k;
  }
 
+
+ // One car with the car program p bound: livery, animation and LOD by its length on screen
+ // (pxm: pixels per metre at 1 m), so phones, desktops and every tier switch models at the same
+ // apparent size rather than at fixed distances. m: a model matrix in place of the car's own.
+ function drawCar(p,k,m,pxm){
+  const L=teamPaint(k.team);
+  gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
+  gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
+  gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
+  gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
+  gl.uniform4fv(p.u.uDash,k.dash);
+  if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
+  gl.bindTexture(gl.TEXTURE_2D,L.tex);
+  const len=pxm/Math.max(1,Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2])),lod=CAR_LOD[quality];
+  draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
+ }
 
  // ---- race cameras (camera: 'chase' | 'cockpit' | 'tcam') ----
  // chase: chaseCamera() above, plus a little shake (never much) on kerbs, verges and impacts.
@@ -408,7 +451,7 @@ export function makeView(canvas,root,opts={}){
  //  its display at the bottom, front tyres at the sides; the head moves a little with the g-forces.
  // tcam: the camera pod on top of the airbox, looking over the helmet and the halo.
  // Returns the vertical half-angle tangent, the lens shift (NDC), near plane and up vector.
- const rc={lon:0,lat:0,kick:0,race:null,out:{tanV:.45,lens:0,near:.25,up:[0,1,0]}};
+ const rc={lon:0,lat:0,kick:0,race:null,up:[0,1,0],out:{tanV:.45,lens:0,near:.25,up:UP}};
  function raceCamera(g,q,hx,hz,model,dt,asp,reduced,mode){
   const o=rc.out,a=clamp((asp-.5)/.85,0,1),sp=reduced?0:clamp(g.v/95,0,1),t=performance.now()/1000,k=Math.min(1,dt*3);
   // A new race (start, retry, restart from the pause menu) starts with the camera behind the car.
@@ -416,7 +459,7 @@ export function makeView(canvas,root,opts={}){
   rc.lon+=(clamp(g.along??0,-45,16)-rc.lon)*k;rc.lat+=(clamp(g.alat??0,-60,60)-rc.lat)*Math.min(1,dt*4);
   // Shake: a jolt from barrier hits and contact (decays in about half a second) plus a fine
   // buzz on kerbs and verges that grows with speed. None with reduced motion.
-  const surf={kerb:1,runoff:.45,grass:1.3,gravel:2.2}[g.surface]||0;
+  const surf=BUZZ[g.surface]||0;
   rc.kick=Math.max(rc.kick*Math.exp(-dt*5),clamp(Math.max(g.impact||0,g.bump||0)/16,0,1));
   const buzz=reduced?0:clamp(g.v/25,0,1)*surf,jolt=reduced?0:rc.kick*rc.kick;
   const sy=(Math.sin(t*151)+Math.sin(t*233)*.6)*buzz+(Math.sin(t*57)+Math.sin(t*83)*.5)*jolt*4,sx=(Math.sin(t*127)*buzz+Math.sin(t*61)*jolt*4)*.6;
@@ -432,14 +475,14 @@ export function makeView(canvas,root,opts={}){
    // middle. Sky above the hoop is about 14% of the screen (was 27%), the road band about a third
    // taller, the rim and tub sit under the pedals and dash. Landscape shows the front tyres in full.
    const p=1-a,e=onboard?[lx+sx*.004,.82+.02*p+sy*.003,-.14-.08*p+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
-   cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=[model[4],model[5],model[6]];
+   cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=rc.up;o.up[0]=model[4];o.up[1]=model[5];o.up[2]=model[6];
    o.tanV=Math.max(onboard?.5:.47,(onboard?mixf(.32,.35,a):.56)/asp)*(1+(onboard?.05:.08)*sp);
    o.lens=onboard?mixf(0,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
    return o;
   }
   // (The chase camera is a pure function below, so the phone framing can be tested without WebGL.)
   chaseCamera(cam,track,g,q,hx,hz,dt,asp,reduced?0:rc.lon,reduced,sx,sy);
-  o.tanV=cam.tanV;o.lens=cam.lens;o.near=.25;o.up=[0,1,0];
+  o.tanV=cam.tanV;o.lens=cam.lens;o.near=.25;o.up=UP;
   return o;
  }
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
@@ -466,7 +509,8 @@ export function makeView(canvas,root,opts={}){
   // Heading = track tangent turned by the physical yaw (plus any body slip).
   const q=pose(track,g.s,g.x,qa),yaw=g.yaw+(g.slip||0),c=Math.cos(yaw),s=Math.sin(yaw);
   const hx=q.tx*c-q.tz*s,hz=q.tz*c+q.tx*s;
-  const me=placeCar(g,q,hx,hz,dt,true,reduced);const myModel=new Float32Array(model);
+  list.length=0;
+  const me=placeCar(entry(),g,q,hx,hz,dt,true,reduced),myModel=me.model;me.ghost=g.ghost>0?.4:0;
   // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
   // Parked, it shows no harvest flashes either (its trial state reads as lift-and-coast at speed).
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
@@ -475,7 +519,7 @@ export function makeView(canvas,root,opts={}){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
    lit={sun:L.map(v=>v/l),sunCol:[2.5,2.45,2.35],top:[.42,.43,.46],hor:[.06,.064,.072],ground:[.02,.021,.024],fog:STUDIO_BG.map(c=>c**2.2)};
   }else lit=null;
-  let fov,near=.25,up=[0,1,0],lens=0,lensX=0;
+  let fov,near=.25,up=UP,lens=0,lensX=0;
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
@@ -506,14 +550,12 @@ export function makeView(canvas,root,opts={}){
    fov=2*Math.atan(r.tanV);near=r.near;up=r.up;lens=r.lens;
   }
   persp(projM,fov,asp,near,1400);projM[8]=-lensX;projM[9]=-lens;look(view,cam.eye,cam.at,up);mul(vp,projM,view);
-  const frustum=planes(vp);
+  planes(vp,frustum);
 
   // ---- cars to draw ---- (front wheels show the physical road-wheel angle, x2.5 so it reads)
-  const list=[];
   me.anim[3]=cockpit&&!inspection&&!preview?1:0;
-  list.push({o:g,team:g.team,model:myModel,wheel:me.wheel,anim:me.anim,dash:me.dash,blink:me.blink,x:q.x,z:q.z,hx,hz,player:true,ghost:g.ghost>0?.4:0});
   carsU.fill(0);for(let i=0;i<8;i++){carsU[i*4]=1e6;carsU[i*4+2]=1;}
-  carsU.set([q.x,q.z,hx,hz],0);
+  carsU[0]=q.x;carsU[1]=q.z;carsU[2]=hx;carsU[3]=hz;
   let slot=1;
   for(const a of g.players){
    const gap=((a.s-g.s)%track.length+track.length*1.5)%track.length-track.length*.5;
@@ -521,17 +563,18 @@ export function makeView(canvas,root,opts={}){
    const r=pose(track,a.s,a.x,qc);
    if(!visible(frustum,r.x,r.y+.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
-   const info=placeCar(a,r,ax,az,dt,false,reduced);
-   list.push({o:a,team:a.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:info.blink,x:r.x,z:r.z,hx:ax,hz:az,ghost:a.ghost>0?.4:0});   // (see-through just after a recovery)
-   if(slot<8){carsU.set([r.x,r.z,ax,az],slot*4);slot++;}
+   placeCar(entry(),a,r,ax,az,dt,false,reduced).ghost=a.ghost>0?.4:0;   // (see-through just after a recovery)
+   if(slot<8){carsU[slot*4]=r.x;carsU[slot*4+1]=r.z;carsU[slot*4+2]=ax;carsU[slot*4+3]=az;slot++;}
   }
 
   // ---- sun shadow map around the player ----
   const half=quality===2?17:13;
   {
    const L=(lit||env).sun,cx=q.x+hx*6,cz=q.z+hz*6,cy=studio?0:q.y+(q.g||0)*6;
-   look(lightV,[cx+L[0]*90,cy+L[1]*90,cz+L[2]*90],[cx,cy,cz],[0,1,0]);ortho(lightP,half,1,200);mul(lightVP,lightP,lightV);
-   const o=xf(lightVP,[0,0,0]),tex=2/shadow.size;lightVP[12]+=Math.round(o[0]/tex)*tex-o[0];lightVP[13]+=Math.round(o[1]/tex)*tex-o[1];
+   sunEye[0]=cx+L[0]*90;sunEye[1]=cy+L[1]*90;sunEye[2]=cz+L[2]*90;sunAt[0]=cx;sunAt[1]=cy;sunAt[2]=cz;
+   look(lightV,sunEye,sunAt,UP);ortho(lightP,half,1,200);mul(lightVP,lightP,lightV);
+   // (texel snapping of the light-space origin, so the shadow edges do not crawl)
+   const ox=lightVP[12],oy=lightVP[13],tex=2/shadow.size;lightVP[12]+=Math.round(ox/tex)*tex-ox;lightVP[13]+=Math.round(oy/tex)*tex-oy;
   }
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
   if(quality>0){
@@ -547,48 +590,33 @@ export function makeView(canvas,root,opts={}){
   // one just put back on the track, which drives through the others for a moment).
   if(ghost&&!studio&&!preview){
    const r=pose(track,ghost.s,ghost.x,qc),ay=(ghost.yaw||0)+(ghost.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
-   const info=placeCar(ghost,r,ax,az,dt,false,reduced);
-   list.push({o:ghost,team:ghost.team,model:new Float32Array(model),wheel:info.wheel,anim:info.anim,dash:info.dash,blink:0,x:r.x,z:r.z,hx:ax,hz:az,ghost:clamp(ghost.alpha??.55,.05,.97)});
+   const k=placeCar(entry(),ghost,r,ax,az,dt,false,reduced);k.blink=0;k.ghost=clamp(ghost.alpha??.55,.05,.97);
   }
   // ---- main pass ----
   gl.viewport(0,H-ph,W,ph);
-  gl.clearColor(...(studio?STUDIO_BG:env.fog.map(c=>Math.min(1,c**(1/2.2)))),1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const bg=studio?STUDIO_BG:env.clear;gl.clearColor(bg[0],bg[1],bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
    const p=P.car;gl.useProgram(p.p);common(p);
-   const lod=[[260,70],[160,40],[90,28]][quality];
    gl.activeTexture(gl.TEXTURE2);
-   const drawCar=(k,m)=>{
-    const L=teamPaint(k.team);
-    gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
-    gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
-    gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
-    gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,L.tyre);
-    gl.uniform4fv(p.u.uDash,k.dash);
-    if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
-    gl.bindTexture(gl.TEXTURE_2D,L.tex);
-    // LOD by the car's length on screen (pixels), so phones, desktops and every tier switch
-    // models at the same apparent size rather than at fixed distances.
-    const len=5.4*ph/(2*Math.tan(fov/2))/Math.max(1,Math.hypot(k.x-cam.eye[0],k.z-cam.eye[2]));
-    draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
-   };
+   const pxm=5.4*ph/(2*Math.tan(fov/2));
    if(studio){
     // Showroom floor: the car mirrored below the floor first, then the floor blended over it
     // (a faint reflection that grows at grazing angles), then the car itself.
-    const k=list[0],m=new Float32Array(k.model);m[1]=-m[1];m[5]=-m[5];m[9]=-m[9];m[13]=-m[13];
-    gl.uniform1f(p.u.uShadowOn,0);drawCar(k,m);
+    const k=list[0],m=mirror;m.set(k.model);m[1]=-m[1];m[5]=-m[5];m[9]=-m[9];m[13]=-m[13];
+    gl.uniform1f(p.u.uShadowOn,0);drawCar(p,k,m,pxm);
     const w=P.world;gl.useProgram(w.p);common(w);gl.uniform4fv(w.u.uCars,carsU);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
     draw(studioFloor(q.x,q.z));gl.disable(gl.BLEND);
     gl.useProgram(p.p);common(p);gl.activeTexture(gl.TEXTURE2);
    }
-   for(const k of list)drawCar(k);
+   for(let i=0;i<list.length;i++)drawCar(p,list[i],null,pxm);
   }
-  const lights=g.lights,far=quality?1250:650,trees=[320,800,1e9][quality],props=[170,320,520][quality],shown=[];
-  frameNo++;
+  const lights=g.lights,far=quality?1250:650,trees=TREES[quality],props=PROPS[quality];
+  frameNo++;shown.length=0;
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;ch.frame=frameNo;shown.push(ch);}}
-  shown.sort((a,b)=>a.d2-b.d2);
+  shown.sort(byD2);
   {
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,signs);gl.activeTexture(gl.TEXTURE0);
@@ -647,11 +675,27 @@ export function makeView(canvas,root,opts={}){
  }
  // Trees by distance: near ones get the full crown (leaf cards and a ragged rim on the high
  // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.
+ // One instanced pass over the regrouped records: the first `levels` detail levels of every
+ // species, trunks and crowns (or, with cards, the leaf cards).
+ function treePass(p,levels,cards,r2,time){
+  const T=world.trees,G=treeMeshes(),S=T.species.length,cnt=T.count,off=T.off;
+  gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform3f(p.u.uTreeFar,r2*.82,r2,time);
+  if(p.u.uA2C)gl.uniform1f(p.u.uA2C,msaa?1:0);
+  for(let s=0;s<S;s++){
+   const g=G[T.species[s]];gl.uniform3fv(p.u.uTintA,T.tint[s][0]);gl.uniform3fv(p.u.uTintB,T.tint[s][1]);
+   for(let l=0;l<levels;l++){
+    const k=s*4+l,c=cnt[k],m=cards?g.cards[l]:g.lods[l];if(!c||!m)continue;
+    gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);
+    gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,off[k]*32);gl.vertexAttribPointer(6,4,gl.FLOAT,false,32,off[k]*32+16);
+    gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.type,0,c);
+   }
+  }
+ }
  function drawTrees(frustum,time){
   const T=world.trees,inst=T.inst,lod=T.lod,cnt=T.count,S=T.species.length,ex=cam.eye[0],ez=cam.eye[2];
   // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill; low
   // stops at 240 m, where the painted forest edges carry the backdrop)
-  const [r0,r1,r2]=[[0,0,240],[32,100,900],[75,300,1250]][quality],hi2=r0*r0,mid2=r1*r1,far2=r2*r2;
+  const R=TREE_LOD[quality],r2=R[2],hi2=R[0]*R[0],mid2=R[1]*R[1],far2=r2*r2;
   cnt.fill(0);
   for(const ch of world.chunks){
    if(ch.d2===undefined||ch.frame!==frameNo)continue;
@@ -663,36 +707,22 @@ export function makeView(canvas,root,opts={}){
    }
   }
   // offsets per (species, level), then copy the records into their groups
-  const off=new Int32Array(S*4+1);for(let k=0;k<S*4;k++)off[k+1]=off[k]+cnt[k];
+  const off=T.off,fill=T.fill,st=T.stage;for(let k=0;k<S*4;k++)off[k+1]=off[k]+cnt[k];
   if(!off[S*4])return;
-  const fill=off.slice(0,S*4),st=T.stage;
+  for(let k=0;k<S*4;k++)fill[k]=off[k];
   for(const ch of world.chunks){
    if(ch.frame!==frameNo)continue;
    const a=ch.trees[0],e=a+ch.trees[1];
    for(let j=a;j<e;j++){const l=lod[j];if(l===255)continue;const o=j*8,k=inst[o+7]*4+l,w=fill[k]++*8;for(let q=0;q<8;q++)st[w+q]=inst[o+q];}
   }
   gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,st,0,off[S*4]*8);
-  const G=treeMeshes();
-  const run=(p,levels,cards)=>{
-   gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform3f(p.u.uTreeFar,r2*.82,r2,time);
-   if(p.u.uA2C)gl.uniform1f(p.u.uA2C,msaa?1:0);
-   for(let s=0;s<S;s++){
-    const g=G[T.species[s]];gl.uniform3fv(p.u.uTintA,T.tint[s][0]);gl.uniform3fv(p.u.uTintB,T.tint[s][1]);
-    for(const l of levels){
-     const k=s*4+l,c=cnt[k],m=cards?g.cards[l]:g.lods[l];if(!c||!m)continue;
-     gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,treeBuf);
-     gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,off[k]*32);gl.vertexAttribPointer(6,4,gl.FLOAT,false,32,off[k]*32+16);
-     gl.drawElementsInstanced(gl.TRIANGLES,m.count,m.type,0,c);
-    }
-   }
-  };
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,leaves);gl.activeTexture(gl.TEXTURE0);
-  run(P.tree,[0,1,2],false);
+  treePass(P.tree,3,false,r2,time);
   // leaf cards: soft edges from alpha-to-coverage where multisampling is on (the canvas alpha
   // stays opaque: alpha writes are masked)
   if(quality>0){
    if(msaa){gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,false);}
-   run(P.treeCut,[0,1],true);
+   treePass(P.treeCut,2,true,r2,time);
    if(msaa){gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.colorMask(true,true,true,true);}
   }
   gl.bindVertexArray(null);
