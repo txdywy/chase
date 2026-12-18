@@ -20,8 +20,11 @@ async function shot(page,name){
 }
 
 function probe(){
- const stat={frames:[],calls:0,tris:0,glErrors:0,on:false};
+ const stat={frames:[],calls:0,tris:0,glErrors:0,on:false,timers:[]};
  window.__f1perf=stat;
+ // The music schedules notes from a timer, outside the animation frame: time those callbacks too.
+ const every=window.setInterval.bind(window);
+ window.setInterval=(cb,ms,...a)=>every(()=>{const s=performance.now();cb(...a);if(stat.on)stat.timers.push(performance.now()-s);},ms);
  const count=(proto)=>{
   if(!proto)return;
   const wrap=(name,prims)=>{const f=proto[name];if(!f)return;proto[name]=function(...a){if(stat.on){stat.calls++;stat.tris+=prims(a);}return f.apply(this,a);};};
@@ -109,13 +112,14 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   await m.getByRole('button',{name:'发车',exact:true}).tap();
   await launch(m,true);
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
-  await m.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
+  await m.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.timers=[];window.__f1perf.on=true;});
   await m.waitForFunction(()=>window.__f1perf.frames.length>=60,null,{timeout:200000});
-  const r=await m.evaluate(()=>{const s=window.__f1perf;s.on=false;return {frames:s.frames,dpr:devicePixelRatio,w:document.querySelector('#world').width,h:document.querySelector('#world').height,renderer:document.documentElement.dataset.renderer||'old',quality:document.documentElement.dataset.quality||'-'};});
+  const r=await m.evaluate(()=>{const s=window.__f1perf;s.on=false;return {frames:s.frames,timers:s.timers,dpr:devicePixelRatio,w:document.querySelector('#world').width,h:document.querySelector('#world').height,renderer:document.documentElement.dataset.renderer||'old',quality:document.documentElement.dataset.quality||'-'};});
   const js=r.frames.map(f=>f.js),calls=r.frames.map(f=>f.calls),tris=r.frames.map(f=>f.tris);
   const gaps=r.frames.slice(1).map((f,i)=>f.at-r.frames[i].at);
   console.log(`F1 perf (390x844 @3x, SwiftShader, ${r.frames.length} frames): JS median ${median(js).toFixed(2)} ms, p95 ${pct(js,.95).toFixed(2)} ms; `+
    `frame median ${median(gaps).toFixed(1)} ms; draw calls median ${median(calls)} (max ${Math.max(...calls)}), triangles median ${Math.round(median(tris))}; canvas ${r.w}x${r.h}; renderer ${r.renderer}, quality ${r.quality}`);
+  console.log(`F1 music scheduler (phone race): ${r.timers.length} ticks, median ${median(r.timers).toFixed(3)} ms, p95 ${pct(r.timers,.95).toFixed(3)} ms`);
   await shot(m,'f1-phone-race');
   await m.locator('#camera').tap();await m.waitForTimeout(400);
   await shot(m,'f1-phone-onboard');
@@ -131,6 +135,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1200000}, async
   assert.ok(r.frames.length>=60);
   assert.ok(median(calls)<=120,'draw calls '+median(calls));
   assert.ok(median(js)<8,'JS per frame '+median(js));
+  if(r.timers.length)assert.ok(median(r.timers)<2,'music scheduler per tick '+median(r.timers));
   assert.deepEqual(errors,[]);
   assert.equal(r.renderer,'full','the full renderer started (console: '+logs.join(' | ')+')');
   // The same budget at mid, the tier real phones start on (more programs, tree-card passes).

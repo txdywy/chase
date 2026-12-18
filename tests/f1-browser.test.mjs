@@ -16,6 +16,9 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   const errors=[],audioWarnings=[];p.on('pageerror',e=>errors.push(String(e)));
   p.on('console',m=>{if(/AudioContext|autoplay/i.test(m.text()))audioWarnings.push(m.text());});
   await p.addInitScript(()=>{
+   // (the music, which holds the shared audio context awake, is off here so the sound's own
+   // lifecycle shows; it is switched on in the garage at the end, and f1-music-browser covers it)
+   if(!localStorage.getItem('chase-formula26-prefs-v1'))localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({music:'off'}));
    window.decalUploads=0;
    const upload=WebGL2RenderingContext.prototype.texImage2D;
    WebGL2RenderingContext.prototype.texImage2D=function(...a){
@@ -28,7 +31,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   let fail=true;
   await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
   // Test hooks: the race state, to jump to the flag, and the sound.
-  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__audio=()=>audio;'});});
+  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__audio=()=>audio;window.__music=()=>music;'});});
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
   // Sound is on by default, but nothing is created before the first tap or key (no autoplay warning).
@@ -160,6 +163,13 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   // 声音 off is remembered (audio:'off'); nothing runs in the garage either way.
   await p.locator('#audio').click();assert.equal(await p.locator('#audio').textContent(),'声音关');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')).audio),'off');
+  await p.waitForFunction(()=>window.__audio().state==='suspended',null,{timeout:3000});
+  // ♪ 音乐 on: the garage track plays on the same context (kept awake while sound is off); off again, it sleeps.
+  await p.locator('#music').click();assert.equal(await p.locator('#music').getAttribute('aria-pressed'),'true');
+  await p.waitForFunction(()=>window.__audio().state==='running'&&window.__music().notes>8,null,{timeout:5000});
+  assert.equal(await p.evaluate(()=>window.__music().scene),'garage');
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')).music),'on');
+  await p.locator('#music').click();
   await p.waitForFunction(()=>window.__audio().state==='suspended',null,{timeout:3000});
   assert.deepEqual(audioWarnings,[],'no autoplay warnings');
   await p.close();

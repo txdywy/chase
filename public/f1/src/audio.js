@@ -9,7 +9,8 @@
 // nearby rivals with distance, pan and Doppler, and one-shots for the start lights, flags, pit
 // stops and the flag. About a dozen oscillators and one shared noise buffer: cheap on phones.
 // Sound is on by default and starts with the first tap (browsers allow nothing earlier); the
-// context is suspended whenever no race is running (garage, pause, results, hidden page).
+// context is suspended whenever no race is running (garage, pause, results, hidden page), unless
+// the background music (music.js, which shares this context) holds it awake.
 import {clamp} from './sim.js?v=1';
 
 // Harmonic amplitudes of one engine cycle: 6n = firing order and its harmonics, 3 + 6n = bank
@@ -25,14 +26,14 @@ function harmonics(on){
 const curve=k=>{const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}return c;};
 
 export function makeAudio(){
- let ctx=null,N=null,on=true,racing=false,lastT=0,quiet=0,doze=0,silent=null;
+ let ctx=null,N=null,on=true,racing=false,lastT=0,quiet=0,doze=0,silent=null,held=false;
  const AC=typeof window!=='undefined'&&(window.AudioContext||window.webkitAudioContext);
  const prev={cut:0,gear:1,impact:0,bump:0,boost:0,thr:0};
  const E={g:null,n:-1,launched:false,flag:null,recover:false,wrong:false,wrongAt:-9,pit:null};   // race-event edges, tracked even while silent
  const near=[{a:null,gap:0},{a:null,gap:0}];   // the two nearest rivals (reused: no garbage per frame)
 
  function build(){
-  try{ctx=new AC({latencyHint:'interactive'});}catch{ctx=new AC();}
+  context(true);
   const c=ctx,now=c.currentTime;
   const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=12;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;
   const master=c.createGain();master.gain.value=0;master.connect(comp);comp.connect(c.destination);
@@ -92,7 +93,7 @@ export function makeAudio(){
  function sleep(){
   clearTimeout(doze);
   doze=setTimeout(function z(){
-   if(!ctx||racing&&on)return;
+   if(!ctx||racing&&on||held)return;
    const left=quiet-ctx.currentTime;if(left>0&&on){doze=setTimeout(z,left*1000+60);return;}
    if(ctx.state==='running')ctx.suspend().catch(()=>{});
    silent?.pause();
@@ -113,13 +114,27 @@ export function makeAudio(){
   if(navigator.userActivation&&!navigator.userActivation.isActive)return;   // (a touch pointerdown is no gesture yet)
   try{
    mediaSession();
-   if(!ctx){
-    try{build();}catch{try{ctx?.close();}catch{}ctx=N=null;return;}   // (no half-built graph left behind)
+   if(!N){   // (the music may have made the context already)
+    const had=ctx;
+    try{build();}catch{if(!had){try{ctx?.close();}catch{}ctx=null;}N=null;return;}   // (no half-built graph left behind)
     race(racing);
    }else if(racing)wake();
   }catch{}
  }
- // The 声音 switch; gesture=false (the saved setting at load) only records it.
+ // The shared AudioContext, made on first use (create: inside a gesture) without the engine graph:
+// the music plays on it even while the sound effects are off.
+function context(create=false){
+ if(!ctx&&create&&AC){try{ctx=new AC({latencyHint:'interactive'});}catch{ctx=new AC();}}
+ return ctx;
+}
+// The music holds the context awake out of a race (garage, pause, results) and lets go when it
+// stops or the page is hidden; with nothing else playing the context is then suspended again.
+function hold(v){
+ held=!!v;if(!ctx)return;
+ if(held){try{mediaSession();}catch{}wake();}
+ else if(!(racing&&on&&N))sleep();
+}
+// The 声音 switch; gesture=false (the saved setting at load) only records it.
  function setOn(v,gesture=true){
   on=!!v;
   if(on&&gesture)unlock();
@@ -257,5 +272,5 @@ export function makeAudio(){
    if(vo.p)set(vo.p.pan,clamp(((n.a.x||0)-(g.x||0))/(Math.abs(n.gap)+3),-.85,.85),.05);
   }
  }
- return {unlock,setOn,race,update,sfx,get on(){return on;},get state(){return ctx?ctx.state:'none';}};
+ return {unlock,setOn,race,update,sfx,context,hold,get on(){return on;},get state(){return ctx?ctx.state:'none';}};
 }

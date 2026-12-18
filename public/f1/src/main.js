@@ -5,6 +5,7 @@ import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=1';
 import {makeAudio} from './audio.js?v=1';
+import {makeMusic} from './music.js?v=1';
 import {buildAsync} from './build.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
@@ -12,6 +13,7 @@ const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车�
 const DIFF=Object.keys(DIFFICULTY),LAPS=[2,3,5];
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
 let inspection=0, preview, loaded=new Map(), texts=new Map(), lineA=0, run=null;
+let fresh=false;   // the next setState('race') is a new race (start/restart), not a resume
 let lost=false,lostTimer=0,lostFrom=null;   // WebGL context lost (see the end of the file)
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
@@ -27,23 +29,33 @@ const P={
  grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=8?pref.grid:8,steerAssist:pref.steerAssist!==false,
  line:pref.line===true,throttle:pref.throttle==='manual'?'manual':'auto',steer:['drag','buttons','tilt'].includes(pref.steer)?pref.steer:'drag',
  camera:CAMERAS.includes(pref.camera)?pref.camera:'chase',tyre:COMPOUNDS[pref.tyre]?pref.tyre:'M',
+ music:pref.music!=='off',   // background music: its own switch, on unless the player turned it off
 };
 let camera=P.camera;
-function save(){try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({...P,sound:undefined,audio:P.sound?'on':'off',track:activeTrack,camera}));}catch{}}
+function save(){try{localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({...P,sound:undefined,audio:P.sound?'on':'off',music:P.music?'on':'off',track:activeTrack,camera}));}catch{}}
 function say(text){$('status').textContent=text;}
 
 // ---- sound ----
 // Browsers (iPhone Safari and WeChat above all) start audio only inside a tap or key press, and
 // suspend it after a phone call or a trip to the home screen: every gesture unlocks or resumes it
 // (nothing to do when it already runs). Race events play from audio.update (sim state edges).
-const audio=makeAudio();
+// The background music (music.js) plays on the same context: the module keeps it awake while music
+// plays, and the music ducks under the engine while the sound is on.
+const audio=makeAudio(),music=makeMusic({context:()=>audio.context(true),hold:v=>audio.hold(v)});
 function syncSound(){$('audio').textContent=P.sound?'声音开':'声音关';$('audio').setAttribute('aria-pressed',String(P.sound));}
-function toggleSound(){P.sound=!P.sound;syncSound();audio.setOn(P.sound);save();say(P.sound?'声音已开':'声音已关');}
-for(const type of ['pointerdown','pointerup','touchend','keydown','click'])addEventListener(type,()=>{if(P.sound)audio.unlock();},{capture:true,passive:true});
+function toggleSound(){P.sound=!P.sound;syncSound();audio.setOn(P.sound);music.setDuck(P.sound);save();say(P.sound?'声音已开':'声音已关');}
+function syncMusic(){const b=$('music');b.lastChild.textContent=P.music?'音乐开':'音乐关';b.setAttribute('aria-pressed',String(P.music));b.setAttribute('aria-label',P.music?'音乐开，点按关闭':'音乐关，点按打开');
+ const q=$('pause-music');q.textContent='♪ 音乐：'+(P.music?'开':'关');q.setAttribute('aria-pressed',String(P.music));}
+function toggleMusic(){P.music=!P.music;syncMusic();music.setOn(P.music);save();say(P.music?'音乐已开':'音乐已关');}
+// (sound first, so the music then joins the context the sound module made)
+for(const type of ['pointerdown','pointerup','touchend','keydown','click'])addEventListener(type,()=>{if(P.sound)audio.unlock();if(P.music)music.unlock();},{capture:true,passive:true});
+// A hidden page schedules nothing (timers are throttled there): the music fades and lets the context sleep.
+document.addEventListener('visibilitychange',()=>music.setHidden(document.hidden));
 // A mouse click leaves a HUD button focused; in a race the keyboard is for driving, so the
 // focus goes back to the page (a keyboard activation keeps it: e.detail is 0 then).
 const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
-syncSound();audio.setOn(P.sound,false);   // (the 声音 button is wired with tapAction below)
+syncSound();audio.setOn(P.sound,false);   // (the 声音 and 音乐 buttons are wired with tapAction below)
+syncMusic();music.setDuck(P.sound);music.setOn(P.music,false);
 
 // ---- a game screen, not a document (paddock.css turns selection, callouts and the tap flash off) ----
 // Nothing is ever text-selected or dragged out (a long press, a mouse drag off the top bar, a double
@@ -342,6 +354,8 @@ function setState(s){
  // (a selection made earlier, say in the garage, does not carry over into the race)
  if(s==='race'){input.start();getSelection?.()?.removeAllRanges();}else input.stop();
  audio.race(s==='race');
+ // Music scene: the garage track (garage, error), the race track, muffled when paused, fading at the flag.
+ music.setScene(s==='race'||s==='paused'||s==='result'?s:'garage',fresh);fresh=false;
 }
 const paintOpts=(extra={})=>({cockpit:camera==='cockpit',camera,reduced:reduced.matches,line:lineA,ghost:run?.ghostCar&&!run.ghostCar.hidden?run.ghostCar:null,...extra});
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;input.reset();}
@@ -355,7 +369,7 @@ function start(){
  run={t:0,k:0,offAt:0,rec:{s:[],x:[],h:[]},ghost,ghostCar:null,line:0,sectors:[],sectorAt:[1,2].map(k=>circuit.length*k/3),lastLights:-1,best:readBest()};
  if(ghost){const gt=TEAMS[ghost.team]||team();run.ghostCar={team:gt,s:ghost.s[0],x:ghost.x[0],yaw:0,slip:0,v:0,steering:0,ers:.6,aero:false};}
  lineA=P.line?1:0;
- setState('race');$('pause').textContent='暂停';
+ fresh=true;setState('race');$('pause').textContent='暂停';
  document.activeElement?.blur();
  $('sectors').hidden=P.mode!=='trial';$('gaps').hidden=P.mode!=='race';$('stint').hidden=P.mode!=='race';warned={};
  for(const i of $('sectors').children)i.className='';
@@ -402,10 +416,21 @@ function loop(now){
    gc.alpha=.95-.5*clamp((Math.hypot(gc.s-g.s,gc.x-g.x)-3)/8,0,1);gc.hidden=g.count>0;}
  }
  lights(g);hud();
- audio.update(g,camera==='cockpit');
+ audio.update(g,camera==='cockpit');tune(g);
  gl.paint(g,paintOpts({frame}));
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
+}
+// What the music hears each frame (one reused object; the music's timer reads it): the grid stays
+// calm until the car is launched, then the groove starts; closeness to a rival and BOOST raise the
+// intensity, and the final lap lifts it.
+const heard={count:9,lap:1,laps:2,progress:0,v:0,near:99,deploy:false};
+function tune(g){
+ const L=g.track.length,P=g.players||[];let near=99;
+ for(let i=0;i<P.length;i++){const a=P[i];if(a===g||a.done)continue;const d=Math.abs(((a.s-g.s)%L+L*1.5)%L-L*.5);if(d<near)near=d;}
+ heard.count=g.launched?g.count:Math.max(g.count,1);heard.lap=Math.min(g.laps,g.lap+1);heard.laps=g.laps;
+ heard.progress=clamp(g.s/(L*g.laps),0,1);heard.v=g.v;heard.near=near;heard.deploy=!!g.deploy;
+ music.race(heard);
 }
 // Start lights on the HUD in step with the gantry: one pair a second, all out = go (the beeps come
 // from audio.update).
@@ -669,6 +694,8 @@ tapAction($('resume'),()=>{if(state==='paused')togglePause();});
 tapAction($('recover'),recoverNow);
 tapAction($('camera'),e=>{changeCamera();unfocus(e);});
 tapAction($('audio'),e=>{toggleSound();unfocus(e);});
+tapAction($('music'),e=>{toggleMusic();unfocus(e);});
+$('pause-music').onclick=toggleMusic;   // (the pause menu's own switch: a small phone has no room for it in the top bar)
 addEventListener('blur',()=>{down.clear();if(state==='race')togglePause();else input.reset();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')togglePause();});
 $('start').onclick=start;$('restart').onclick=start;$('back').onclick=garage;
