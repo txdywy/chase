@@ -157,11 +157,15 @@ lookDialog.addEventListener('close',()=>{
 
 // Garage turntable: the full renderer slowly orbits the car (about 30 fps, never with reduced motion).
 let showRaf=0,showAt=0;
-// On a portrait phone the settings sheet sits at the bottom: the car takes the band above it,
-// under the top bar (fractions of the screen height; the renderer frames the car inside it).
+// Where the car may stand, in fractions of the screen (the renderer frames it there). Portrait: the
+// band between the top bar and the bottom settings sheet, [top, bottom]. Landscape: right of the side
+// sheet and, when that leaves room, above the track card, [top, bottom, left, right].
 function stage(){
- const a=app.getBoundingClientRect(),g=$('garage').getBoundingClientRect(),t=document.querySelector('.top').getBoundingClientRect();
- return a.height>0?[(t.bottom-a.top)/a.height,(g.top-a.top)/a.height]:null;
+ const a=app.getBoundingClientRect();if(!(a.height>0))return null;
+ const g=$('garage').getBoundingClientRect(),t=document.querySelector('.top').getBoundingClientRect(),c=$('preview').getBoundingClientRect();
+ const Y=v=>(v-a.top)/a.height,top=Y(t.bottom);
+ if(a.width<a.height*.9)return [top,Y(g.top)];
+ return [top,c.height>0&&Y(c.top)-top>.42?Y(c.top):1,(g.right-a.left)/a.width,1];
 }
 function showcase(){
  if(!gl||!preview)return;

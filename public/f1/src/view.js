@@ -415,10 +415,12 @@ export function makeView(canvas,root){
   if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
   if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
   const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
-  // Portrait garage: the turntable car is drawn in the band between the top bar and the settings
-  // sheet (opts.stage = [top, bottom], fractions of the height measured by main.js; else the top half).
+  // Garage turntable: opts.stage is the free part of the screen measured by main.js (fractions).
+  // Portrait, [top, bottom]: the car is drawn in the band between the top bar and the settings sheet
+  // (else the top half). Landscape, [top, bottom, left, right]: the box beside the side sheet.
   const W=canvas.width,H=canvas.height,small=W/H<.9,hero=preview&&small&&!inspection;
   const band=stage&&stage[1]-stage[0]>.12?[clamp(stage[0],0,.5),clamp(stage[1],.25,1)]:[0,.5];
+  const box=preview&&!small&&!inspection&&stage?.length===4&&stage[1]-stage[0]>.3&&stage[3]-stage[2]>.3?stage:null;
   const ph=hero?Math.round(H*band[1]):H,asp=W/ph;
 
   // ---- player car and camera ----
@@ -434,7 +436,7 @@ export function makeView(canvas,root){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.hypot(...L);
    lit={sun:L.map(v=>v/l),sunCol:[2.5,2.45,2.35],top:[.42,.43,.46],hor:[.06,.064,.072],ground:[.02,.021,.024],fog:STUDIO_BG.map(c=>c**2.2)};
   }else lit=null;
-  let fov,near=.25,up=[0,1,0],lens=0;
+  let fov,near=.25,up=[0,1,0],lens=0,lensX=0;
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
@@ -447,19 +449,24 @@ export function makeView(canvas,root){
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
    const ox=Math.sin(a),oz=Math.cos(a);
    cam.eye=[cx+(q.tx*oz+rx*ox)*R,2.18,cz+(q.tz*oz+rz*ox)*R];
-   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small?0:-2.1;
+   const fx=cx-cam.eye[0],fz=cz-cam.eye[2],fl=Math.hypot(fx,fz),sx=-fz/fl,sz=fx/fl,shift=small||box?0:-2.1;
    cam.at=[cx+sx*shift,.45,cz+sz*shift];fov=(small?.86:.62);cam.init=false;
    if(hero){
     // A launch-style hero shot: the turning car (about 5.7 m corner to corner) fills most of the
     // band's width and fits its height; the lens shift centres it between the top bar and the sheet.
     // A lower eye than the desktop turntable, like a launch photo: more flank, less tarmac.
     const k=band[0]/band[1];lens=-k;fov=2*Math.atan(Math.max(3.3/(R*asp),1.6/(R*(1-k))));cam.eye[1]=1.55;
+   }else if(box){
+    // Landscape: the same hero shot in the box beside the side sheet (and above the track card),
+    // centred there by an off-axis lens shift on both axes, so neither panel covers the car.
+    const hw=box[3]-box[2],hh=box[1]-box[0];lensX=box[2]+box[3]-1;lens=1-box[0]-box[1];
+    fov=2*Math.atan(Math.max(3.3/(R*asp*hw),1.6/(R*hh)));cam.eye[1]=1.7;
    }
   }else{
    const r=raceCamera(g,q,hx,hz,myModel,dt,asp,reduced,camera);
    fov=2*Math.atan(r.tanV);near=r.near;up=r.up;lens=r.lens;
   }
-  persp(projM,fov,asp,near,1400);projM[9]=-lens;look(view,cam.eye,cam.at,up);mul(vp,projM,view);
+  persp(projM,fov,asp,near,1400);projM[8]=-lensX;projM[9]=-lens;look(view,cam.eye,cam.at,up);mul(vp,projM,view);
   const frustum=planes(vp);
 
   // ---- cars to draw ---- (front wheels show the physical road-wheel angle, x2.5 so it reads)
