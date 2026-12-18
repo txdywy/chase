@@ -105,7 +105,12 @@ const BUZZ={kerb:1,runoff:.45,grass:1.3,gravel:2.2};
 // Livery studio: graphite backdrop (sRGB, also used by the floor shader) and showroom light levels.
 const STUDIO_BG=[.075,.08,.094];
 // Studio cameras per angle: azimuth from the nose (+ = car's right), distance, height, aim height.
-const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:2.52,R:7.0,h:2.1,y:.42},{a:1.08,R:4.4,h:7.6,y:.1}];
+// a: angle round the car from dead ahead, R: distance, h: eye height, y: aim height, z: aim point
+// behind the car's centre (m), f: field of view (landscape, portrait), w: width (m) kept in frame on a
+// narrow screen (default: the whole car). 尾翼 (3): low behind the car and a little off axis, so the
+// top flap's rear face (the sponsor, below the trailing edge) faces the lens and one endplate's
+// number reads too; the wing fills a phone's width, the tyres may crop.
+const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
 
 // ---- chase camera ----
 // Follows the car with a little heading lag, pulls back under acceleration and closes in under
@@ -529,10 +534,10 @@ export function makeView(canvas,root,opts={}){
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
-   fov=small?.78:.5;
-   const S=SHOTS[inspection]||SHOTS[1],ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.R*clamp(.454/(Math.tan(fov/2)*asp),1,2.6);
-   cam.eye=[q.x+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),q.z+(q.tz*oz+q.tx*ox)*R];
-   cam.at=[q.x-q.tx*.05,S.y,q.z-q.tz*.05];cam.init=false;
+   const S=SHOTS[inspection]||SHOTS[1],F=S.f||[.5,.78],z=S.z??.05;fov=F[small?1:0];
+   const ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.w?Math.max(S.R,S.w/(2*Math.tan(fov/2)*asp)):S.R*clamp(.454/(Math.tan(fov/2)*asp),1,2.6),cx=q.x-q.tx*z,cz=q.z-q.tz*z;
+   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),cz+(q.tz*oz+q.tx*ox)*R];
+   cam.at=[cx,S.y,cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;
