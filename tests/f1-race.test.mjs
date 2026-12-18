@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,step} from '../public/f1/src/sim.js?v=5';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,rivalsOf,stepGP,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor} from '../public/f1/src/racecontrol.js?v=1';
+import {TRACKS,TEAMS,DT,clamp,readCSV,modelTrack,pose,step} from '../public/f1/src/sim.js?v=6';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,rivalsOf,stepGP,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor} from '../public/f1/src/racecontrol.js?v=2';
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
 const PIT_ENTRY=-300;
 const bot=g=>({steer:clamp(-g.x*.42,-1,1),boost:true});
@@ -77,7 +77,8 @@ test('a crash brings out the safety car: the field closes up in order, nobody pa
   if(sc&&sc.kind==='sc'&&sc.phase!=='restart'){
    if(!deployed){deployed=x.t;spreadStart=q[0].s-q.at(-1).s;}
    const ids=q.map(c=>c===x?-1:x.players.indexOf(c)).join();
-   if(order&&order!==ids&&!x.players.some(a=>a.pit.phase)&&!x.pit.phase)swaps++;
+   // A car rejoining from the pit lane (a stop for a new nose, say) joins the queue: not a pass.
+   if(order&&order!==ids&&order.split(',').length===q.length&&!x.players.some(a=>a.pit.phase)&&!x.pit.phase)swaps++;
    order=ids;
    if(x.t-deployed>30){for(let k=1;k<q.length;k++)minGap=Math.min(minGap,q[k-1].s-q[k].s);spreadEnd=q[0].s-q.at(-1).s;tight=Math.max(tight,q.slice(1).filter((c,k)=>q[k].s-c.s<26).length);}
    maxOver=Math.max(maxOver,q[0].v-Math.min(bestAt(t,q[0].s)*.86,72));
@@ -165,7 +166,9 @@ test('stops are cheaper under the safety car, and rivals near their stop take it
 
 test('HUD helpers: interval gaps, pit window, blue flag',()=>{
  const t=model[0],g=makeGrandPrix(t,TEAMS[0],{laps:8,grid:'back',seed:3,incidents:false});
- for(let i=0;i<120*40;i++)stepGP(g,bot(g));
+ // Six seconds in, from the back: the field is still ahead (the bot no longer bounces off rivals,
+ // so a minute in it can already lead).
+ for(let i=0;i<120*6;i++)stepGP(g,bot(g));
  const gp=gaps(g);assert.ok(gp.ahead&&gp.ahead.sec>0&&gp.ahead.sec<60,'gap to the car ahead');
  if(gp.behind)assert.ok(gp.behind.sec>=0);
  assert.match(strategy(g).text,/进站窗口 第 \d+–\d+ 圈 · 换.胎|本圈进站最好/);

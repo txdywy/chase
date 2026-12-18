@@ -1,7 +1,7 @@
 // Garage options, HUD lines and the qualifying screen for the full race mode (racecontrol.js).
 // main.js calls into this module at a few points and stays unaware of the race-control details.
-import {step,stamp,pose} from './sim.js?v=5';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,stepGP,gaps,strategy,flag} from './racecontrol.js?v=1';
+import {step,stamp,pose} from './sim.js?v=6';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,stepGP,gaps,strategy,flag} from './racecontrol.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
 const $=id=>document.getElementById(id);
 const KEY='chase-formula26-gp-v1';

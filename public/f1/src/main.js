@@ -1,11 +1,12 @@
-import {DT,TRACKS,TEAMS,COMPOUNDS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,requestPit,pitOpen} from './sim.js?v=5';
-import {makeView} from './view.js?v=9';
-import {makeView as makeLite} from './view-lite.js?v=5';
+import {DT,TRACKS,TEAMS,COMPOUNDS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,requestPit,pitOpen} from './sim.js?v=6';
+import {wheelOff,PART} from './crash.js?v=1';
+import {makeView} from './view.js?v=10';
+import {makeView as makeLite} from './view-lite.js?v=6';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 import {makeAudio,gearOf} from './audio.js?v=2';
 import {makeMusic} from './music.js?v=1';
-import * as gp from './gp-ui.js?v=1';
+import * as gp from './gp-ui.js?v=2';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), skyCanvas=$('world');
 const input={steer:0,brake:false,boost:false};
@@ -234,7 +235,7 @@ function hud(force=false){
  $('track-state').textContent=P.phase?'维修区':g.rescue>0?'已放回赛道':g.wall?'贴墙 · '+away+'打方向':g.off?'越界 · '+away+'回赛道':g.deploy&&g.otm?'超车模式':g.deploy?'BOOST':g.otm?'超车模式可用':g.aero?'直线低阻':'赛道内';
  stint(g);
  const pitHint=P.phase==='in'?'进站中 · 限速 80 km/h':P.phase==='stop'?'换'+COMPOUNDS[g.ty.c].name+'胎'+(P.note?' + '+P.note:'')+' · '+Math.max(0,P.timer).toFixed(1)+' 秒':P.phase==='out'?'出站 · 换胎用时 '+P.last.toFixed(1)+' 秒':'';
- $('hint').textContent=pitHint||(g.rescue>0?'车停在场外，已放回赛道边':g.off&&g.offFor>.8?away+'拖动，开回赛道':g.t<6?'左右拖动转向 · 松手回正':warned.text&&g.t<warned.until?warned.text:'');
+ $('hint').textContent=pitHint||(g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':g.rescue>0?'车停在场外，已放回赛道边':g.off&&g.offFor>.8?away+'拖动，开回赛道':g.t<6?'左右拖动转向 · 松手回正':warned.text&&g.t<warned.until?warned.text:'');
  paintMap($('map'),g.track,g);
  gp.hud(g);
  
@@ -252,9 +253,11 @@ function stint(g){
  const done=g.s/g.track.length,rate=done>.35?(g.fuelStart-g.fuel)/done:1,spare=g.fuel/Math.max(.2,rate)-(g.laps-done);
  $('fuel-hud').textContent=g.fuel<=0?'油箱空了 · 省油模式':'油 '+(spare>=0?'+':'−')+Math.abs(spare).toFixed(1)+' 圈'+(spare<0?' · 松油门':'');
  $('fuel-hud').className=g.fuel<=0||spare<-.05?'bad':spare<.1?'warn':'';
- const health=Math.round(100-(g.dmg.wing*.7+g.dmg.body*.3)*100);
- $('car-hud').textContent='车况 '+health+'%'+(g.dmg.wing>.15?' · 前翼伤':'');
- $('car-hud').className=g.dmg.wing>.4?'bad':g.dmg.wing>.15?'warn':'';
+ // Condition: the front wing, the bodywork and the worst corner; a missing wheel is the worst.
+ const d=g.dmg,susp=d.susp?Math.max(...d.susp):0,off=wheelOff(g),wingGone=!!(d.lost&(PART.WL|PART.WR));
+ const health=off?Math.min(20,Math.round(100-(d.wing*.6+d.body*.25+susp*.15)*100)):Math.round(100-(d.wing*.6+d.body*.25+susp*.15)*100);
+ $('car-hud').textContent='车况 '+health+'%'+(off?' · 轮子掉了':susp>.3?' · 悬挂坏':'')+(wingGone?' · 前翼掉了':d.wing>.15?' · 前翼伤':'');
+ $('car-hud').className=off||d.wing>.4||susp>.6?'bad':d.wing>.15||susp>.3?'warn':'';
  const b=$('pit'),open=pitOpen(g),P=g.pit;
  b.disabled=!open&&!P.phase&&!P.want;
  b.classList.toggle('on',!!P.want||!!P.phase);
@@ -266,7 +269,9 @@ function stint(g){
  const say1=(k,text,sfx)=>{if(warned[k])return;warned[k]=1;warned.text=text;warned.until=g.t+4;sound.sfx[sfx]();};
  if(g.ty.wear>.7)say1('tyre',open?'轮胎快磨光了 · 考虑进站':'轮胎快磨光了 · 稳住开完','warn');
  if(spare<0&&done>.35)say1('fuel','油不够跑完 · 直道尾段早点松油','warn');
- if(g.dmg.wing>.15)say1('wing','前翼受损 · 进站可以换','warn');
+ if(off)say1('wheel','轮子掉了 · 慢慢开回维修区','warn');
+ else if(susp>.3)say1('susp','悬挂撞坏了 · 车往一边跑 · 进站能修','warn');
+ if(g.dmg.wing>.15)say1('wing',wingGone?'前翼掉了 · 进站换新的':'前翼受损 · 进站可以换','warn');
 }
 function pitButton(){
  if(!current||state!=='race'||!pitAllowed())return;
@@ -310,7 +315,12 @@ function loop(now){
  while(acc>=DT&&!current.done){gp.step1(current,input);acc-=DT;}
  const count=Math.max(0,Math.min(3,Math.ceil(current.count-.45)));
  if(lastCount!==count){lastCount=count;if(count>0)sound.sfx.light();else sound.sfx.go();}
- if(current.hits>lastHits){lastHits=current.hits;sound.sfx.hit(1);}
+ // Hits: loud as the impact; a rivals' crash close by is heard too (the view clears the events).
+ if(current.hits>lastHits){lastHits=current.hits;sound.sfx.hit(clamp(.5+(current.hitPow||0)*.6,.5,1.5));current.hitPow=0;}
+ else if(current.fx&&current.fx.length){
+  let loud=0;for(const e of current.fx)if(e.k==='hit'&&!e.heard&&e.car!==current){e.heard=1;const d=Math.abs(e.s-current.s);if(d<90)loud=Math.max(loud,clamp(e.p,0,1)*(1-d/90));}
+  if(loud>.08)sound.sfx.hit(loud);
+ }
  if(current.pit.phase!==pitSeen){
   const ph=current.pit.phase;pitSeen=ph;
   if(ph==='in')sound.sfx.limiter();else if(ph==='stop')sound.sfx.wheels();else if(ph==='out')sound.sfx.radio();
