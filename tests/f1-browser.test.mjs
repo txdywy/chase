@@ -86,6 +86,17 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await p.keyboard.up('Space');await p.waitForTimeout(100);
   assert.equal(await p.locator('#camera').textContent(),cam);assert.equal(await p.evaluate(()=>document.activeElement===document.body),true);
   await p.locator('#camera').click();
+  // A stray Tab while driving rings no HUD button and never leaves the page (which would pause);
+  // the pointer-only pedals are no Tab stops.
+  for(let i=0;i<3;i++)await p.keyboard.press('Tab');
+  assert.deepEqual(await p.evaluate(()=>[document.activeElement===document.body,document.querySelector('#app').dataset.view,['left','right','brake','boost'].map(id=>document.getElementById(id).tabIndex)]),[true,'race',[-1,-1,-1,-1]]);
+  // 暂停 becomes 继续 in the same place (the top bar keeps its shape): a second click on the same
+  // point resumes and never lands on 声音.
+  const snd=await p.locator('#audio').textContent(),pb=await p.locator('#pause').boundingBox(),px=pb.x+pb.width/2,py=pb.y+pb.height/2;
+  await p.mouse.click(px,py);await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  assert.deepEqual(await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return [e.id,e.textContent];},[px,py]),['pause','继续']);
+  await p.mouse.click(px,py);await p.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden'});
+  assert.deepEqual([await p.locator('#audio').textContent(),await p.locator('#pause').textContent()],[snd,'暂停']);
   // Off the track: nose into a barrier and stopped, ↓ held selects R (on the dash) and backs out;
   // stuck there for about 3 s, 回到赛道 appears with a hint, and R puts the car back on the track.
   const park=pg=>pg.evaluate(()=>{const g=window.__race(),t=g.track,L=t.layout,n=t.p.length;let i=Math.floor((g.s%t.length+t.length)%t.length/t.delta)+30;
@@ -141,6 +152,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await m.getByRole('button',{name:'看涂装'}).tap();
   const dialog=m.getByRole('dialog');
   await dialog.waitFor({state:'visible'});
+  // (the modal dialog too: the browser's own sheet makes a modal dialog selectable again)
+  assert.deepEqual(await m.evaluate(()=>['#livery-dialog','#livery-title','#close-livery','#side-livery'].map(s=>getComputedStyle(document.querySelector(s)).userSelect)),Array(4).fill('none'));
   assert.match(await dialog.innerText(),/#1 Lando Norris|#1  Lando Norris/);
   for(const angle of ['侧面','尾翼','车头']){
    const control=dialog.getByRole('button',{name:angle,exact:true});
@@ -231,6 +244,34 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause and mo
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
   await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
   await focusFree('resuming with a tap');
+  // A second tap on the same spot finds 继续 there (nothing moved under the finger): it resumes and
+  // never turns on 声音. No click follows a tap at all, so nothing is left to swallow.
+  const pz=await center('#pause',24);
+  await touch('touchStart',[pz]);await touch('touchEnd',[]);
+  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  assert.deepEqual(await m.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return [e.id,e.textContent];},[pz.x,pz.y]),['pause','继续']);
+  await m.waitForTimeout(150);await touch('touchStart',[{...pz,id:25}]);await touch('touchEnd',[]);
+  await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  assert.deepEqual(await m.evaluate(()=>[document.querySelector('#audio').textContent,document.querySelector('#pause').textContent]),['声音关','暂停']);
+  // While one thumb steers, the other finger's tap on 镜头 works (the browser sends no click for it).
+  const hold={id:26,x:110,y:300},held={...hold,x:170};
+  await touch('touchStart',[hold]);await touch('touchMove',[held]);
+  await m.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>62,null,{timeout:6500});
+  const camA=await m.locator('#camera').textContent(),cz=await center('#camera',27);
+  await touch('touchStart',[held,cz]);await touch('touchEnd',[cz]);await m.waitForTimeout(150);
+  assert.notEqual(await m.locator('#camera').textContent(),camA,'a second finger taps 镜头 while steering');
+  assert.ok(await tilt(m)>60,'the steering thumb keeps the wheel');
+  await touch('touchEnd',[]);
+  await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
+  // A finger on the picture just under 声音 (a real contact patch, which the browser's fuzzy tap
+  // target hands to the button) steers and never toggles the sound.
+  const ab=await m.locator('#audio').boundingBox(),fz={id:28,x:Math.round(ab.x+ab.width/2),y:Math.round(ab.y+ab.height+12),radiusX:20,radiusY:20};
+  assert.equal(await m.evaluate(([x,y])=>document.elementFromPoint(x,y).id,[fz.x,fz.y]),'world');
+  await touch('touchStart',[fz]);for(let i=1;i<=5;i++)await touch('touchMove',[{...fz,x:fz.x-i*14}]);
+  await m.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)<35,null,{timeout:6500});
+  await touch('touchEnd',[]);await m.waitForTimeout(150);
+  assert.equal(await m.locator('#audio').textContent(),'声音关','a touch beside 声音 does not press it');
+  await m.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,null,{timeout:6500});
   // On a phone: the brake pedal held at a standstill reverses, and 回到赛道 is a big tap target.
   const parkM=()=>m.evaluate(()=>{const g=window.__race(),t=g.track,L=t.layout,n=t.p.length;let i=Math.floor((g.s%t.length+t.length)%t.length/t.delta)+30;
    for(;!L.curv[i%n];i++);i%=n;const sd=L.outside[i];

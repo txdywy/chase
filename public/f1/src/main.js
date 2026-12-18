@@ -37,7 +37,7 @@ function toggleSound(){P.sound=!P.sound;syncSound();audio.setMuted(!P.sound);if(
 // A mouse click leaves a HUD button focused; in a race the keyboard is for driving, so the
 // focus goes back to the page (a keyboard activation keeps it: e.detail is 0 then).
 const unfocus=e=>{if(state==='race'&&e?.detail>0)e.currentTarget.blur();};
-$('audio').onclick=e=>{toggleSound();unfocus(e);};syncSound();audio.setMuted(!P.sound);
+syncSound();audio.setMuted(!P.sound);   // (the 声音 button is wired with tapAction below)
 
 // ---- a game screen, not a document (paddock.css turns selection, callouts and the tap flash off) ----
 // Nothing is ever text-selected or dragged out (a long press, a mouse drag off the top bar, a double
@@ -310,13 +310,15 @@ function paintMap(canvas,track,g){
 // ---- cameras ----
 function changeCamera(){camera=CAMERAS[(CAMERAS.indexOf(camera)+1)%CAMERAS.length];syncCamera();save();say('镜头：'+CAM_NAME[camera]);}
 function syncCamera(){$('camera').textContent=CAM_NAME[camera];$('pause-camera').textContent='镜头：'+CAM_NAME[camera];app.dataset.camera=camera;}
-$('camera').onclick=e=>{changeCamera();unfocus(e);};$('pause-camera').onclick=changeCamera;syncCamera();
+$('pause-camera').onclick=changeCamera;syncCamera();
 
 // ---- race flow ----
 function setState(s){
  state=s;app.dataset.view=s;if(s!=='race')app.classList.remove('deploying');$('race-ui').hidden=s==='garage'||s==='error'||s==='result';
  $('garage').hidden=s!=='garage';$('preview').hidden=s!=='garage';
- $('pause').hidden=s!=='race'&&s!=='paused';$('pause').disabled=s==='paused';$('camera').hidden=s!=='race';
+ // (the top bar keeps its shape in a race and paused: 镜头 keeps its slot (paddock.css hides it), and
+ // 暂停 turns into 继续 in place, so nothing slides under the finger that just paused)
+ const inRace=s==='race'||s==='paused';$('pause').hidden=!inRace;$('camera').hidden=!inRace;
  $('pause-screen').hidden=s!=='paused';$('result').hidden=s!=='result';
  $('fatal').hidden=s!=='error';syncLost();
  if(s!=='race'){$('recover').hidden=true;$('wrongway').hidden=true;wantRecover=false;}   // (hud() brings them back)
@@ -492,7 +494,7 @@ function startHint(g){
 }
 function togglePause(){
  if(state==='race'){
-  stop();stale=new Set(down);setState('paused');$('pause').textContent='已暂停';$('pause-line').checked=P.line;$('resume').focus();say('比赛已暂停');
+  stop();stale=new Set(down);setState('paused');$('pause').textContent='继续';$('pause-line').checked=P.line;$('resume').focus();say('比赛已暂停');
  }else if(state==='paused'&&!document.hidden&&!lost){
   audio.unlock();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();
   if(P.steer==='tilt')input.calibrate();
@@ -548,31 +550,41 @@ function end(){
 function garage(){
  stop();setState('garage');renderTeam();if(preview)showcase();$('start').focus();
 }
-// Give tap controls a direct touch release instead of waiting for a synthesized
-// click after a captured steering gesture. Native mouse/keyboard activation stays available.
-// The click the browser still sends after such a tap goes to whatever is under the finger by then
-// (paused, the top bar re-flows and 声音 slides under it), so that one click is swallowed.
-let ghostUntil=0;
-addEventListener('click',e=>{if(performance.now()<ghostUntil){ghostUntil=0;e.preventDefault();e.stopPropagation();}},true);
+// HUD buttons act on the touch's own release on the button, also for a second finger while the other
+// thumb steers (the browser sends no click for that tap). The touchend is cancelled, so no click
+// follows a tap at all: nothing lands on whatever moved under the finger, and no timer guard is
+// needed. A touch that landed on the picture beside a button never presses it: the browser's fuzzy
+// tap target hands such a finger (and its click) to the nearest button, though its point is off it;
+// in a race it steers instead. Mouse and keyboard click as usual.
+let lastType='';
+addEventListener('pointerdown',e=>{lastType=e.pointerType;},true);
+const off=(b,e,m)=>{const r=b.getBoundingClientRect();return e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m;};
 function tapAction(button,activate){
- let id=null,at=-Infinity;
+ let id=null;
  button.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||button.disabled)return;
+  if(off(button,e,2)){if(state==='race')input.grab(e);return;}
   id=e.pointerId;e.preventDefault();
  });
  button.addEventListener('pointerup',e=>{
-  if(id!==e.pointerId||e.pointerType!=='touch')return;
-  id=null;at=performance.now();ghostUntil=at+500;e.preventDefault();activate();
+  if(id!==e.pointerId)return;
+  id=null;e.preventDefault();
+  // (a finger that slid well off the button, say into a steering drag, was not a tap)
+  if(!button.disabled&&!off(button,e,16))activate();
  });
- for(const type of ['pointercancel','pointerleave'])button.addEventListener(type,e=>{if(id===e.pointerId)id=null;});
+ button.addEventListener('pointercancel',e=>{if(id===e.pointerId)id=null;});
+ // (audio.unlock again inside the touchend: some browsers count only it as the gesture for sound)
+ button.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault();audio.unlock();},{passive:false});
  button.addEventListener('click',e=>{
-  if((e.pointerType==='touch'||e.detail>0)&&performance.now()-at<900)return;
-  activate();
+  if(e.detail>0&&(e.pointerType||lastType)==='touch')return;
+  activate(e);
  });
 }
-tapAction($('pause'),()=>{if(state==='race')togglePause();});
+tapAction($('pause'),()=>togglePause());   // 暂停 in a race, 继续 (same place) when paused
 tapAction($('resume'),()=>{if(state==='paused')togglePause();});
 tapAction($('recover'),recoverNow);
+tapAction($('camera'),e=>{changeCamera();unfocus(e);});
+tapAction($('audio'),e=>{toggleSound();unfocus(e);});
 addEventListener('blur',()=>{down.clear();if(state==='race')togglePause();else input.reset();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='race')togglePause();});
 $('start').onclick=start;$('restart').onclick=start;$('back').onclick=garage;
@@ -585,7 +597,7 @@ $('reload').onclick=()=>location.reload();
 // circuit buffers) and the player carries on from the pause menu, the garage or the results.
 // Only if it never comes back does the reload screen show (settings and bests are already saved).
 function syncLost(){
- $('restoring').hidden=!lost||state==='error';for(const id of ['resume','restart','again'])$(id).disabled=lost;
+ $('restoring').hidden=!lost||state==='error';for(const id of ['resume','restart','again','pause'])$(id).disabled=lost;
  if(state==='garage'&&lost){$('start').disabled=true;$('start').firstChild.nodeValue='画面恢复中 ';}
 }
 function fatal(title,text){const f=$('fatal');f.querySelector('h2').textContent=title;f.querySelector('p').textContent=text;}

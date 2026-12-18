@@ -30,15 +30,19 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  const coarse=matchMedia('(pointer: coarse)');
 
  // ---- touch / mouse drag anywhere on the picture (relative to where the finger went down) ----
- canvas.addEventListener('pointerdown',e=>{
+ // (grab is also handed a finger that landed on the picture but that the browser's fuzzy tap target
+ // gave to a HUD button next to it: main.js passes it on, and the capture moves it to the canvas.)
+ function grab(e){
   // The first finger may already be holding a pedal: the canvas keeps its own owner, never
   // the browser's globally primary pointer, and a third finger is ignored.
-  if(!active||drag||e.button!==0)return;
+  if(!active||drag||e.button!==0)return false;
   const mouse=e.pointerType==='mouse';drag={id:e.pointerId,x0:e.clientX,x:e.clientX,mouse};source=mouse?'mouse':'touch';
   // (A finger launches; a mouse click on the picture, perhaps only to focus the window, does not.)
   if(!mouse)tapped=true;
   try{canvas.setPointerCapture(e.pointerId);}catch{}
- });
+  return true;
+ }
+ canvas.addEventListener('pointerdown',grab);
  canvas.addEventListener('pointermove',e=>{
   if(drag?.id!==e.pointerId)return;
   drag.x=e.clientX;follow();
@@ -72,6 +76,9 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)action('pause',e);return;}
   if(!active)return;
+  // A stray Tab while driving neither rings a HUD button nor leaves the page (which would pause);
+  // the pedals are no Tab stops at all, and Esc opens the menu, where Tab works as usual.
+  if(e.code==='Tab'){e.preventDefault();return;}
   if(!e.repeat&&e.code==='KeyC')return action('camera',e);
   if(!e.repeat&&e.code==='KeyL')return action('line',e);
   if(!e.repeat&&e.code==='KeyM')return action('mute',e);
@@ -191,7 +198,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;out.launch=false;mark();
  }
  return {
-  frame,reset,enableTilt,disableTilt,tiltSupported,
+  frame,reset,enableTilt,disableTilt,tiltSupported,grab,
   calibrate(){tiltZero=tiltRaw;},
   set(p){Object.assign(pref,p);if(pref.steer!=='tilt')disableTilt();},
   // True when tilt needs a permission prompt (iOS), which only a tap may trigger.

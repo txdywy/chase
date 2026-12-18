@@ -3,13 +3,16 @@
    no text selection, magnifier or iOS callout from a long press or a mouse drag, no drag images, no
    pull-to-refresh, no double-tap zoom (also set on every element, at no specificity, for browsers that
    reset touch-action inside the scrolling settings sheet). While driving nothing pans or zooms at all,
-   and the top bar lets a drag through to the steering picture except on its buttons. */
+   and the top bar lets a drag through to the steering picture except on its buttons. (The livery
+   dialog is named too: Chromium's UA sheet makes a modal dialog selectable again.) */
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}body{overscroll-behavior:none}
-#app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}:where(#app *){touch-action:manipulation}#app a{-webkit-user-drag:none}
+#app,#app dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#app{touch-action:manipulation}:where(#app *){touch-action:manipulation}#app a{-webkit-user-drag:none}
 #app[data-view=race]{touch-action:none}#app[data-view=race] .top-btn{touch-action:none}
 .top,.top .cluster{pointer-events:none}.top a,.top button{pointer-events:auto}
-/* (no one-tap exit while driving: the pause menu leads back to the garage) */
-#app[data-view=race] .top>a{visibility:hidden}
+/* (no one-tap exit while driving or paused: the pause menu leads back to the garage) */
+#app[data-view=race] .top>a,#app[data-view=paused] .top>a{visibility:hidden}
+/* (paused, 镜头 keeps its slot so 声音 and 继续 stay exactly where 声音 and 暂停 were) */
+#app[data-view=paused] #camera{visibility:hidden}
 /* Focus rings are for keyboard users: main.js sets #app.kbd on a key press and clears it on a tap or
    click, so the focus a script moves after a touch (pause, results, garage) never draws one. */
 #app:not(.kbd) :focus{outline:none}
