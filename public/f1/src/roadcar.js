@@ -11,7 +11,7 @@
 //  - a traction limit solved so that a standing start reaches 100 km/h in the published 0–100 time;
 //  - cornering and braking grip are estimates for the car's tyres (see garage-data.js), with the
 //    AMG's rated downforce adding grip with the square of speed.
-import {pose,clamp,mod} from './sim.js?v=5';
+import {pose,clamp,mod} from './sim.js?v=6';
 import {ROAD_CARS,wheelRadius} from './garage-data.js?v=1';
 
 const G=9.81,RHO=1.225,CRR=.013,ETA=.85,DRIVER=75,EPS=.0015,KMH100=100/3.6;

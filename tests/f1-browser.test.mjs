@@ -70,6 +70,7 @@ test('F1 garage, retry, 3D start, hand steering, pause and mobile layout', {time
   await p.locator('#team').selectOption('100');
   assert.match(await p.locator('#team-meta').innerText(),/478 PS[\s\S]*0–100 4\.7/);
   assert.equal(await p.locator('#guests button[data-key="f40"]').isDisabled(),true,'your own car is not a rival');
+  assert.equal(await p.locator('#mode option[value="real"]').isDisabled(),true,'真实正赛 stays F1 only');
   const amg=p.locator('#guests button[data-key="amg"]');
   if(await amg.getAttribute('aria-pressed')!=='true')await amg.click();
   assert.equal(await amg.getAttribute('aria-pressed'),'true');

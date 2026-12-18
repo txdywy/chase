@@ -29,7 +29,7 @@ export const COMPOUNDS={
  M:{id:'M',name:'中',grip:0,wear:.21,color:'#f4c63a'},
  H:{id:'H',name:'硬',grip:-.045,wear:.14,color:'#eef1f4'},
 };
-export const MODES={race:{laps:2,pit:true,rule:false},gp:{laps:4,pit:true,rule:true},trial:{laps:1,pit:false,rule:false}};
+export const MODES={race:{laps:2,pit:true,rule:false},gp:{laps:4,pit:true,rule:true},trial:{laps:1,pit:false,rule:false},real:{laps:8,pit:true,rule:true}};
 export const PIT={limit:22.2,entry:-300,merge:230,lose:10,repair:4.5};
 export function tyreGrip(ty){
  const c=COMPOUNDS[ty.c]||COMPOUNDS.M;
@@ -82,8 +82,9 @@ const PLANS=[['M',[2,'H']],['S',[2,'M']],['H',[3,'S']],['M',[3,'S']],['S',[2,'H'
 const SPRINT=['S','M','S','M','M','S','M'];
 export function boxAt(t,team){return -85+team.id*14.5;}
 // guests: road cars from the 名车车库 (roadcar.js) that join the field in place of the last F1 cars.
-export function makeRace(track,team,{mode='race',assist=true,equal=false,tyre='M',guests=[]}={}){
- const rule=MODES[mode]||MODES.race,laps=rule.laps,extra=guests.filter(x=>x.id!==team.id).slice(0,7);
+// laps overrides the mode's distance (the full race mode, racecontrol.js, lets the player pick it).
+export function makeRace(track,team,{mode='race',assist=true,equal=false,tyre='M',laps:distance=0,guests=[]}={}){
+ const rule=MODES[mode]||MODES.race,laps=distance>0?distance:rule.laps,extra=guests.filter(x=>x.id!==team.id).slice(0,7);
  const field=TEAMS.filter(x=>x.id!==team.id).slice(0,7-extra.length).concat(extra);
  const players=mode==='trial'?[]:field.map((car,i)=>{
   const plan=car.phys?['M']:mode==='gp'?PLANS[i%PLANS.length]:[SPRINT[i]];
@@ -186,7 +187,7 @@ export function step(g,input,dt=DT){
   g.t-=speed>0?Math.min(dt,over/speed):0;g.s=total;g.done=true;
   if(g.split.length<g.laps)g.split.push(g.t-g.lapAt);
   finishRace(g,end);
- }else g.place=1+g.players.filter(a=>a.done||a.s>g.s).length;
+ }else g.place=1+g.players.filter(a=>!a.out&&(a.done||a.s>g.s)).length;
 }
 function drive(g,input,dt){
  const t=g.track,car=g.team,team=spec(g,car),tg=tyreGrip(g.ty);
@@ -226,7 +227,7 @@ function drive(g,input,dt){
  g.fuel=Math.max(0,g.fuel-g.v*dt/t.length*throttle*g.burn*BURN);
  // Tyre wear by distance, more for sliding (steering at speed), the grass and the wall.
  const slip=Math.abs(g.steering)*Math.min(1,g.v/55);
- g.ty.wear=Math.min(1,g.ty.wear+(COMPOUNDS[g.ty.c].wear*team.deg)*(g.v*dt/t.length)*(1+slip*1.3+(off?1.2:0)+(g.wall?2:0)));
+ g.ty.wear=Math.min(1,g.ty.wear+(COMPOUNDS[g.ty.c].wear*team.deg*(g.wearK||1))*(g.v*dt/t.length)*(1+slip*1.3+(off?1.2:0)+(g.wall?2:0)));
  g.ty.cold=Math.max(0,g.ty.cold-dt*(.04+g.v*.0028));
  const fresh=g.contact<=0;g.contact=Math.max(0,g.contact-dt);g.wall=0;
  if(g.x<wallMin||g.x>wallMax){
@@ -258,6 +259,7 @@ function aiStep(g,dt,live){
  const t=g.track,total=g.laps*t.length;let ahead=Infinity;
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i],team=spec(g,a.team);
+  if(a.out){a.v=0;continue;}   // retired (racecontrol.js): parked, out of the order
   if(!a.done&&!a.pit.phase){
    const next=a.plan[0];let line=pitLine(t,a,g.laps);
    if(line!==null){
@@ -278,7 +280,7 @@ function aiStep(g,dt,live){
    const lateral=(i%2===0?-1:1)*(1.7+Math.sin(a.s*.016+i)*.6);
    a.x+=clamp(lateral-a.x,-4*dt,4*dt);
    if(!a.done){
-    a.ty.wear=Math.min(1,a.ty.wear+COMPOUNDS[a.ty.c].wear*team.deg*(a.v*dt/t.length));
+    a.ty.wear=Math.min(1,a.ty.wear+COMPOUNDS[a.ty.c].wear*team.deg*(g.wearK||1)*(a.v*dt/t.length));
     a.ty.cold=Math.max(0,a.ty.cold-dt*(.04+a.v*.0028));
    }
   }
@@ -302,21 +304,23 @@ function aiStep(g,dt,live){
 // they finish too. Classified time = race time + penalties; the player's place comes from it.
 // In the four-lap race a car that never changed compound gets 10 s, as the dry-tyre rule asks.
 // end: the clock at the end of the last step, where the rivals' positions were taken.
+// g.finishStep (racecontrol.js) keeps a safety car or VSC in force while they finish.
 export function finishRace(g,end=g.t){
  if(g.order)return g.order;
  const t0=g.t;let guard=0;
  if(g.rule&&new Set(g.hist).size<2){g.penalty+=PIT.lose;g.ruleMiss=true;}
  const clock={...g,players:g.players,t:end};
- while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;aiStep(clock,DT,false);}
+ while(g.players.some(a=>!a.done)&&guard++<120*900){clock.t+=DT;if(g.finishStep)g.finishStep(clock,DT,aiStep);else aiStep(clock,DT,false);}
  for(const a of g.players)if(!a.done){a.time=clock.t;a.done=true;}
  const best=g.split.length?Math.min(...g.split):Infinity;
  const rows=[{player:true,team:g.team,time:g.t,penalty:g.penalty,total:g.t+g.penalty,best,stops:g.stops,hist:g.hist.join('')},
-  ...g.players.map(a=>({player:false,team:a.team,time:a.time,penalty:0,total:a.time,best:a.best,stops:a.stops,hist:a.hist.join('')}))];
- rows.sort((a,b)=>a.total-b.total||(a.player?-1:1));
- rows.forEach((r,i)=>{r.place=i+1;r.gap=r.total-rows[0].total;});
+  ...g.players.map(a=>({player:false,team:a.team,time:a.out?Infinity:a.time,penalty:0,total:a.out?Infinity:a.time,best:a.best,stops:a.stops,hist:a.hist.join(''),out:!!a.out,lap:a.outLap||0}))];
+ // Retired cars come last, the one that went furthest first.
+ rows.sort((a,b)=>(!!a.out-!!b.out)||(a.out?b.lap-a.lap:a.total-b.total)||(a.player?-1:1));
+ rows.forEach((r,i)=>{r.place=i+1;r.gap=r.out?Infinity:r.total-rows[0].total;});
  g.order=rows;g.place=rows.findIndex(r=>r.player)+1;
  // Road order at the line, for the "penalties changed your place" note.
- g.roadPlace=1+g.players.filter(a=>a.time<t0-1e-9).length;
+ g.roadPlace=1+g.players.filter(a=>!a.out&&a.time<t0-1e-9).length;
  return rows;
 }
 export function stamp(time){if(!Number.isFinite(time))return '—';const unit=Math.round(time*1000);return Math.floor(unit/60000)+':'+String(Math.floor(unit/1000)%60).padStart(2,'0')+'.'+String(unit%1000).padStart(3,'0');}
