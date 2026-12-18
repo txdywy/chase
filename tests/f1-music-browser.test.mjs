@@ -51,11 +51,11 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
   for(const [k,s] of Object.entries(r)){
    assert.equal(s.bad,0,k+' has no NaN samples');
    assert.ok(s.peak<.98,k+' does not clip: '+s.peak);
-   assert.ok(s.rms>.004,k+' is audible: '+s.rms);
+   assert.ok(s.rms>(k==='grid'?.008:.03),k+' is audible: '+s.rms);
   }
   for(const k of ['raceCruise','raceBattle','finalLap']){
    assert.ok(r[k].rms<r.engine.rms*.8,k+' sits under the engine: '+r[k].rms+' vs '+r.engine.rms);
-   assert.ok(r[k].rms>r.engine.rms*.15,k+' is still heard over the engine: '+r[k].rms+' vs '+r.engine.rms);
+   assert.ok(r[k].rms>r.engine.rms*.2,k+' is still heard over the engine: '+r[k].rms+' vs '+r.engine.rms);
   }
   assert.ok(r.raceBattle.notes>r.raceCruise.notes,'a battle adds layers');
   assert.ok(r.finalLap.notes>r.raceCruise.notes,'the final lap adds the lead');

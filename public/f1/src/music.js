@@ -102,7 +102,8 @@ export function makeMusic(opts={}){
  const raw={count:9,lap:1,laps:2,progress:0,v:0,near:99,deploy:false};
  const live=new Set();
  let scheduled=0;
- const LEVEL={garage:.34,result:.28,paused:.15,race:.22};
+ // Master levels. Measured offline in CI: the race track sits roughly 10 dB under the engine.
+ const LEVEL={garage:.9,result:.7,paused:.3,race:.45};
  function bus(type,freq,q,gain,to){
   const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
   const g=ctx.createGain();g.gain.value=gain;f.connect(g);g.connect(to);return f;
@@ -116,7 +117,7 @@ export function makeMusic(opts={}){
    own=true;
    try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch{}
   }
-  limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-12;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.2;
+  limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-9;limiter.ratio.value=6;limiter.attack.value=.003;limiter.release.value=.2;
   muffle=ctx.createBiquadFilter();muffle.type='lowpass';muffle.frequency.value=18000;muffle.Q.value=.5;
   master=ctx.createGain();master.gain.value=0;
   master.connect(muffle);muffle.connect(limiter);limiter.connect(ctx.destination);
@@ -195,7 +196,8 @@ export function makeMusic(opts={}){
     if(wasGrid&&!m.grid){step=0;}
     wasGrid=m.grid;
     if(m.want&&!finalOn&&finalAt<0&&!m.grid){finalAt=(Math.floor(step/16)+(step%16>8?2:1))*16;riser(next,(finalAt-step)*sd);}
-    if(step===finalAt){finalOn=true;finalAt=-1;step=0;}
+    // >= rather than ===: a pause in scheduling (music off, page hidden) can jump past the boundary.
+    if(finalAt>=0&&step>=finalAt){finalOn=true;finalAt=-1;step=0;}
     if(step%16===0)barLevel=level;
     m.final=finalOn;m.level=barLevel;
    }
