@@ -69,7 +69,7 @@ export function makeAudio(){
   const ai=[0,1].map(()=>{const p=c.createStereoPanner?c.createStereoPanner():null,g=gain(0),lp=filt('lowpass',1500,.8,g);
    if(p){g.connect(p);p.connect(rivals);}else g.connect(rivals);
    return {o:osc(waveOn,40,lp),g,p,lp,car:null,d:0,t:0};});
-  N={master,bus,eng,tone,drive,gOn,gOff,fOn,fOff,rasp,raspG,turbo,turboG,mguk,kBand,kG,rev,revG,scrub,scrubG,kerb,kerbG,vergeG,verge,windG,wind,ai,buf,gain,filt};
+  N={master,bus,eng,tone,drive,gOn,gOff,fOn,fOff,rasp,raspG,turbo,turboG,mguk,kBand,kG,rev,revG,scrub,scrubG,kerb,kerbG,vergeG,verge,windG,wind,ai,buf};
  }
  // Every automation goes through here; values that did not change are skipped (cheap frames).
  const set=(p,v,tc=.03)=>{if(Math.abs(p._v-v)<=Math.abs(v)*.002+1e-5)return;p._v=v;p.setTargetAtTime(v,ctx.currentTime,tc);};
@@ -78,7 +78,8 @@ export function makeAudio(){
  // playing on older iOS so the Web Audio output is routed like music instead of ringer sounds.
  function mediaSession(){
   try{if(navigator.audioSession){navigator.audioSession.type='playback';return;}}catch{}
-  if(silent||!/iP(hone|ad|od)|Macintosh.*Mobile/.test(navigator.userAgent))return;
+  const ua=navigator.userAgent;   // (iPadOS asks for desktop pages: a "Macintosh" with a touch screen)
+  if(silent||!(/iP(hone|ad|od)/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))return;
   try{
    const rate=8000,n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
