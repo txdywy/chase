@@ -5,6 +5,7 @@ import {clamp,pose} from './sim.js?v=1';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
+import {prepare} from './build.js?v=1';
 import {Geo,lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
@@ -177,21 +178,11 @@ export function makeView(canvas,root,opts={}){
   for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);}
  }
  programs();
- // Triangles of see-through materials (debris fence) go last in the index buffer and are drawn
- // with their own shader, so the discard it needs never slows down the solid surfaces.
- // Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then the
- // chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
- function splitCutout(v,i,detail=i.length){
-  const solid=[],leaf=[],near=[],cut=[];
-  for(let t=0;t<i.length;t+=3){const k=v[i[t]*17+9];(k===16?cut:t>=detail?near:k===17?leaf:solid).push(i[t],i[t+1],i[t+2]);}
-  const L=solid.length+leaf.length;
-  return {i:Uint32Array.from(solid.concat(leaf,near,cut)),solid:solid.length,leaf:L,detail:L+near.length};
- }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   const S=68;[[0,3,0],[1,3,12],[2,3,24],[3,4,36],[4,4,52]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,S,o);});
-  const small=v.length/17<65536,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,small?new Uint16Array(i):i,gl.STATIC_DRAW);
+  const small=v.length/17<65536,ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,small&&!(i instanceof Uint16Array)?new Uint16Array(i):i,gl.STATIC_DRAW);
   gl.bindVertexArray(null);
   return {vao,vb,ib,count:i.length,type:small?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT};
  }
@@ -265,10 +256,11 @@ export function makeView(canvas,root,opts={}){
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
  }
- function setTrack(t,m){
+ // pre: the circuit already built and split off the main thread (build.js); without it, built here.
+ function setTrack(t,m,pre){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
-  track=t;meta=m;const built=buildCircuit(t,m);
-  world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i,c.detail),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees||[0,0]};}),ground:mesh(built.ground)};
+  track=t;meta=m;const built=pre||prepare(buildCircuit(t,m));
+  world={chunks:built.chunks.map(c=>({...mesh(c),solid:c.solid,leaf:c.leaf,detail:c.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees})),ground:mesh(built.ground)};
   // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
   const T=built.trees,nt=T?T.inst.length/8:0;
   world.trees=nt?{...T,n:nt,lod:new Uint8Array(nt),stage:new Float32Array(nt*8),count:new Int32Array(T.species.length*4)}:null;

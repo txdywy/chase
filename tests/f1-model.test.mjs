@@ -274,3 +274,24 @@ test('chase camera: on a portrait phone the car stays centred and whole through 
   }
  }
 });
+test('worker build: chunks split solid | foliage | props | fence with every triangle kept, buffers transferable',async()=>{
+ const {prepare}=await import('../public/f1/src/build.js');
+ const meta=TRACKS[2],c=buildCircuit(tracks[2],meta),tri=(i,t)=>[i[t],i[t+1],i[t+2]].join();
+ const before=c.chunks.map(ch=>({n:ch.i.length,d:ch.detail,set:new Map()}));
+ c.chunks.forEach((ch,k)=>{for(let t=0;t<ch.i.length;t+=3){const m=before[k].set,key=tri(ch.i,t);m.set(key,(m.get(key)||0)+1);}});
+ const p=prepare(c);
+ assert.equal(p.chunks.length,c.chunks.length);
+ p.chunks.forEach((ch,k)=>{
+  assert.equal(ch.i.length,before[k].n);assert.ok(0<=ch.solid&&ch.solid<=ch.leaf&&ch.leaf<=ch.detail&&ch.detail<=ch.i.length);
+  assert.ok(ch.v.length/STRIDE<65536?ch.i instanceof Uint16Array:ch.i instanceof Uint32Array);
+  const m=new Map(before[k].set);
+  for(let t=0;t<ch.i.length;t+=3){
+   const key=tri(ch.i,t),kind=ch.v[ch.i[t]*STRIDE+9];m.set(key,m.get(key)-1);
+   if(t<ch.solid)assert.ok(kind!==16&&kind!==17);else if(t<ch.leaf)assert.equal(kind,17);else if(t>=ch.detail)assert.equal(kind,16);
+  }
+  for(const x of m.values())assert.equal(x,0,'same triangles');
+ });
+ assert.equal(new Set(p.transfer).size,p.transfer.length);
+ assert.ok(p.transfer.every(b=>b instanceof ArrayBuffer));
+ structuredClone(p,{transfer:p.transfer});
+});

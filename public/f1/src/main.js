@@ -5,12 +5,13 @@ import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=1';
 import {makeAudio} from './audio.js?v=1';
+import {buildAsync} from './build.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
 const DIFF=['easy','medium','hard','expert'],LAPS=[2,3,5];
 let gl, circuit, activeTrack=0, current, state='garage', seq=0, raf=0,last=null,acc=0;
-let inspection=0, preview, loaded=new Map(), lineA=0, run=null;
+let inspection=0, preview, loaded=new Map(), texts=new Map(), lineA=0, run=null;
 let lost=false,lostTimer=0,lostFrom=null;   // WebGL context lost (see the end of the file)
 let pref={};
 try {pref=JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')||'{}')||{};}catch{}
@@ -157,7 +158,7 @@ lookDialog.addEventListener('close',()=>{
 });
 
 // Garage turntable: the full renderer slowly orbits the car (about 30 fps, never with reduced motion).
-let showRaf=0,showAt=0;
+let showRaf=0,showAt=0,building=false;
 // Where the car may stand, in fractions of the screen (the renderer frames it there). Portrait: the
 // band between the top bar and the bottom settings sheet, [top, bottom]. Landscape: right of the side
 // sheet and, when that leaves room, above the track card, [top, bottom, left, right].
@@ -176,36 +177,48 @@ function showcase(){
 function turn(now){
  showRaf=0;
  if(state!=='garage'||!preview||document.hidden||reduced.matches||inspection)return;
- if(now-showAt>=32){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000,stage:stage()});}
+ if(now-showAt>=32&&!building){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000,stage:stage()});}
  showRaf=requestAnimationFrame(turn);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='garage')showcase();});
 // (the sheet's height moves the band: e.g. the time trial hides the race-only settings)
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(state==='garage'&&preview&&!inspection)showcase();}).observe($('garage'));
 function routeText(id){return '/f1/data/'+id+'.csv?v=1';}
+// Resolves after the next frame has painted (or soon anyway in a hidden tab, where frames stop).
+const painted=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150);});
 async function selectTrack(i){
- const version=++seq;activeTrack=i;const t=TRACKS[i];save();bestNote();
+ const version=++seq;activeTrack=i;const t=TRACKS[i];save();bestNote();building=false;
  [...trackGroup.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  $('start').disabled=true;$('start').firstChild.nodeValue='正在载入 '+t.name+' ';$('loaderror').hidden=true;
  $('preview-data').replaceChildren();
  const label=document.createElement('strong');label.textContent=t.name+' / '+t.id.toUpperCase();
  const desc=document.createElement('small');desc.textContent=t.official+' m 官方长度 · '+t.note;$('preview-data').append(label,desc);
  try{
-  let ready=loaded.get(i);
-  if(!ready){
+  // The pressed card and the loading label paint before any heavy work.
+  await painted();if(version!==seq)return;
+  let text=texts.get(i);
+  if(!text){
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8000);
-   try{const r=await fetch(routeText(t.id),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);ready=modelTrack(readCSV(await r.text()),t);loaded.set(i,ready);}
+   try{const r=await fetch(routeText(t.id),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);text=await r.text();texts.set(i,text);}
    finally{clearTimeout(timer);}
+   if(version!==seq)return;
   }
+  // The scenery is built in a worker (build.js) while this thread models the track for the
+  // simulation (first visit only); then only the buffer upload runs here.
+  // (the turntable holds still meanwhile: the worker gets the CPU a phone has)
+  const job=document.documentElement.dataset.renderer==='full'?buildAsync(text,i):null;
+  let ready=loaded.get(i);
+  if(!ready){ready=modelTrack(readCSV(text),t);loaded.set(i,ready);await painted();}   // (the upload is a task of its own)
+  building=!!job;const built=job&&await job;if(version===seq)building=false;
   if(version!==seq||state!=='garage')return;
   // (with the GPU context gone the circuit is uploaded once it is back: see webglcontextrestored)
   if(lost)return syncLost();
-  circuit=ready;gl.setTrack(circuit,t);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;preview.x=0;preview.yaw=0;
+  circuit=ready;gl.setTrack(circuit,t,built||undefined);preview=makeRace(circuit,team(),{mode:'trial'});preview.s=0;preview.x=0;preview.yaw=0;
   $('inspect-livery').disabled=document.documentElement.dataset.renderer!=='full'||typeof lookDialog.showModal!=='function';
   paintMap($('garage-map'),circuit,null);showcase();$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
  }catch(e){
   if(version!==seq)return;
-  $('loaderror').hidden=false;$('loaderror').firstElementChild.textContent='赛道暂未载入。';
+  building=false;$('loaderror').hidden=false;$('loaderror').firstElementChild.textContent='赛道暂未载入。';
   $('start').firstChild.nodeValue='赛道未就绪 ';say('赛道暂未载入，可重试。');
  }
 }

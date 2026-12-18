@@ -88,4 +88,4 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 
 `python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理，`npm run e2e` 验证车库、移动触控和比赛入口。部署沿用现有 Cloudflare Worker。
 
-画面用 WebGL2 物理材质渲染（`view.js`：带金属颗粒和珠光的清漆车漆、哑光深色区、2×2 斜纹碳纤维、面板接缝、太阳阴影、天空与地平线反射、色调映射），赛车与赛道几何在 `car.js`、`circuit.js` 里现场生成，无贴图下载。手机默认中档，帧太慢会自动降档；加 `?q=low|mid|high` 可锁定档位。浏览器没有 WebGL2 或着色器出错时回退到原来的轻量渲染器 `view-lite.js`。`tests/f1-model.test.mjs` 检查模型比例和护墙不压赛道，`tests/f1-perf.test.mjs` 记录手机帧耗时并截图。
+画面用 WebGL2 物理材质渲染（`view.js`：带金属颗粒和珠光的清漆车漆、哑光深色区、2×2 斜纹碳纤维、面板接缝、太阳阴影、天空与地平线反射、色调映射），赛车与赛道几何在 `car.js`、`circuit.js` 里现场生成，无贴图下载。手机默认中档，帧太慢会自动降档；加 `?q=low|mid|high` 可锁定档位。浏览器没有 WebGL2 或着色器出错时回退到原来的轻量渲染器 `view-lite.js`。赛道场景在模块 Worker 里生成（`build.js`，不支持时退回主线程），点选赛道立即显示载入状态、车库不卡顿；手机切到后台等导致 WebGL 上下文丢失时，比赛自动暂停并提示“画面恢复中”，浏览器交回上下文后重建渲染器继续。`tests/f1-model.test.mjs` 检查模型比例和护墙不压赛道，`tests/f1-perf.test.mjs` 记录手机帧耗时并截图。
