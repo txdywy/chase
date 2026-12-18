@@ -61,7 +61,7 @@ export function pose(t,s,side=0,out={}){
 }
 export function makeRace(track,team,{mode='race',assist=true,equal=false}={}){
  const players=mode==='race'?TEAMS.filter(x=>x.id!==team.id).slice(0,7).map((car,i)=>({team:car,s:8+Math.floor(i/2)*11,x:i%2===0?-2.35:2.35,v:0,box:{}})):[];
- return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0};
+ return {track,team,mode,assist,equal,players,laps:mode==='race'?2:1,s:0,x:0,yaw:0,v:0,ers:.66,count:3.5,t:0,lapAt:0,split:[],place:players.length+1,penalty:0,hits:0,off:false,done:false,box:{},cool:0,deploy:false,aero:false,steering:0,wall:0,contact:0,offFor:0,slowFor:0,rescue:0,rescues:0};
 }
 function target(t,s,grip){
  const i=mod(Math.floor(s/t.delta),t.p.length);return t.best[i]*Math.sqrt(1+grip);
@@ -72,10 +72,17 @@ export function step(g,input,dt=DT){
  const t=g.track,car=g.team,grip=g.equal?0:car.grip,power=g.equal?0:car.power;
  const q=pose(t,g.s,0,g.box), roadMin=-q.l+.45, roadMax=q.r-.45;
  const off=g.x<roadMin||g.x>roadMax;g.off=off;
+ // Barrier faces come from the 3D scenery (track.walls: distance from the centre line per sample,
+ // 0 where none is drawn), so the car stops at the wall the player sees, not in the grass before it.
+ const wi=mod(Math.floor(g.s/t.delta),t.p.length),wl=t.walls?.[0][wi]||0,wr=t.walls?.[1][wi]||0;
+ const wallMin=wl>q.l+1.4?-(wl-.95):roadMin-5.4, wallMax=wr>q.r+1.4?wr-.95:roadMax+5.4;
  let steer=clamp(input.steer||0,-1,1);
  g.steering+=(steer-g.steering)*Math.min(1,dt*14);
  const push=clamp((g.v*g.v*q.k)/21,-1.7,1.7)*(g.assist?.30:.61);
- g.yaw+=(g.steering*(off?.49:.79)*(1+grip)-g.yaw-push*.37)*Math.min(1,dt*(off?6:10));
+ // On the grass the car still answers the wheel, and the slower it goes the further the nose can
+ // be pointed back towards the track, as a real car can at walking pace.
+ const slow=clamp((26-g.v)/26,0,1),reach=off?.62*(1+slow*.9):.79;
+ g.yaw+=(g.steering*reach*(1+grip)-g.yaw-push*(off?.3:.37))*Math.min(1,dt*(off?8:10));
  g.x+=Math.sin(g.yaw)*g.v*dt*.55;
  const braked=!!input.brake, demand=target(t,g.s,grip), automatic=g.assist&&g.v>demand;
  // Approximate usable straight zones from the recorded line. This is not the FIA zone map.
@@ -88,9 +95,23 @@ export function step(g,input,dt=DT){
  const drag=(g.v/((92+(g.aero?3.5:0))*(1+power)))**2;
  const accel=braked?-29:automatic?-Math.min(23,6+(g.v-demand)*2.7):(12.6*(1+power)+ (g.deploy?8:0))*(1-drag);
  g.v=clamp(g.v+(accel-(off?(7+g.v*.12):0))*dt,0,g.deploy?99:96);
- if(g.x<roadMin-5.4||g.x>roadMax+5.4){
-  g.x=clamp(g.x,roadMin-5.4,roadMax+5.4);
-  if(g.cool<=0){g.v*=.62;g.cool=.5;g.hits++;}
+ const fresh=g.contact<=0;g.contact=Math.max(0,g.contact-dt);g.wall=0;
+ if(g.x<wallMin||g.x>wallMax){
+  // The barrier turns the car along it. Arriving at the wall costs speed by the angle of the hit,
+  // so a glance costs little and a square hit a lot; staying on it is a scrape, never a string of
+  // fresh crashes, so a car leaning on the wall is not ground down and can steer straight off it.
+  const side=g.x>wallMax?1:-1;g.x=clamp(g.x,wallMin,wallMax);g.wall=side;g.contact=.6;
+  const into=Math.max(0,Math.sin(g.yaw)*side);
+  if(fresh&&g.cool<=0&&into>.1){g.v*=1-clamp(into*1.3,.08,.55);g.cool=.5;g.hits++;}
+  if(into>0)g.yaw-=side*Math.asin(Math.min(1,into))*.85;
+  g.v=Math.max(0,g.v-g.v*(.3+into*1.2)*dt);
+ }
+ // Marshals: a car beached off the track (barely moving, or off for a long time) is put back at the
+ // edge of the road, pointing down the track, with the time it lost already counted.
+ g.offFor=off?g.offFor+dt:0;g.slowFor=off&&g.v<4?g.slowFor+dt:0;g.rescue=Math.max(0,g.rescue-dt);
+ if(g.slowFor>1.6||g.offFor>6){
+  g.x=g.x>0?roadMax-.8:roadMin+.8;g.yaw=0;g.steering=0;g.v=Math.max(g.v,9);
+  g.offFor=0;g.slowFor=0;g.rescue=2.2;g.rescues++;g.wall=0;
  }
  if(off)g.penalty+=dt*.35;
  g.cool=Math.max(0,g.cool-dt);g.t+=dt;

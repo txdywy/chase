@@ -1,6 +1,6 @@
-import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=1';
-import {makeView} from './view.js?v=6';
-import {makeView as makeLite} from './view-lite.js?v=2';
+import {DT,TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,stamp,pose} from './sim.js?v=2';
+import {makeView} from './view.js?v=7';
+import {makeView as makeLite} from './view-lite.js?v=3';
 import {LIVERIES} from './liveries.js?v=1';
 import outlines from './outlines.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
@@ -190,6 +190,13 @@ skyCanvas.addEventListener('pointermove',e=>{
  pointer.value=Math.sign(delta)*clamp(x**1.13,0,1);setControls();
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])skyCanvas.addEventListener(type,e=>{if(pointer?.id===e.pointerId){pointer=null;setControls();}});
+// iOS Safari, WeChat and Android start a text selection (the blue box), a magnifier or a link
+// preview on a long press or a drag that crosses the HUD. Game surfaces swallow those gestures;
+// pointer events still arrive, so steering and pedals work as before. The top bar and dialogs keep
+// their normal taps.
+const quiet=e=>{if(state==='race'||state==='paused')e.preventDefault();};
+for(const el of [skyCanvas,$('race-ui')])el.addEventListener('touchstart',e=>{if(state==='race'&&e.cancelable)e.preventDefault();},{passive:false});
+for(const type of ['selectstart','contextmenu','dragstart'])document.addEventListener(type,quiet);
 const gameKeys=new Set(['ArrowLeft','ArrowRight','ArrowDown','KeyA','KeyD','KeyS','Space','ShiftLeft','ShiftRight','KeyE']);
 addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
@@ -221,8 +228,9 @@ function hud(force=false){
  $('place').textContent=g.mode==='race'?'P'+g.place+' / 8':'TIME TRIAL';
  $('lap').textContent='第 '+Math.min(g.laps,1+Math.floor(g.s/g.track.length))+' / '+g.laps+' 圈';
  $('time').textContent=stamp(g.t);
- $('track-state').textContent=g.off?'越界 · 减速':g.deploy?'BOOST':g.aero?'直线低阻':'赛道内';
- $('hint').textContent=g.t<6?'左右拖动转向 · 松手回正':'';
+ const away=g.off?(g.x>0?'往左':'往右'):'';
+ $('track-state').textContent=g.rescue>0?'已放回赛道':g.wall?'贴墙 · '+away+'打方向':g.off?'越界 · '+away+'回赛道':g.deploy?'BOOST':g.aero?'直线低阻':'赛道内';
+ $('hint').textContent=g.rescue>0?'车停在场外，已放回赛道边':g.off&&g.offFor>.8?away+'拖动，开回赛道':g.t<6?'左右拖动转向 · 松手回正':'';
  paintMap($('map'),g.track,g);
  sound(g.v,true,g.deploy,modGear(km));
 }

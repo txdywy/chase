@@ -56,6 +56,12 @@ export function buildCircuit(track,meta){
  const hasPit=(()=>{for(let i=-36;i<=30;i+=3){const q=at(i);const v=pt(q,-(q.l+27),0);if(clearance(v[0],v[2])<4||!wall[0][wrap(i)])return false;}return true;})();
  const hasStand=(()=>{for(let i=-28;i<=26;i+=3){const q=at(i),w=wall[1][wrap(i)];if(!w)return false;const v=pt(q,w+16,0);if(clearance(v[0],v[2])<4)return false;}return true;})();
  const pit=i=>hasPit&&start(i)&&wrap(i)!==n-36;
+ // Barrier faces for the physics, measured from the centre line per sample (0 = none drawn here):
+ // the pit wall, the concrete wall, or the tyre barrier in front of it on the outside of big corners.
+ const walls=[new Float32Array(n),new Float32Array(n)];
+ for(let i=0;i<n;i++)for(let s=0;s<2;s++){
+  const e=s?p[i].r:p[i].l;walls[s][i]=s===0&&pit(i)?e+2:wall[s][i]?wall[s][i]-(heavy[i]&&outside[i]===(s?1:-1)?1:0):0;
+ }
  const stand=i=>{const w=wrap(i);return hasStand&&(w<=26||w>=n-28);};
 
  const chunks=[];
@@ -194,7 +200,7 @@ export function buildCircuit(track,meta){
  let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q.x);x1=Math.max(x1,q.x);z0=Math.min(z0,q.z);z1=Math.max(z1,q.z);}
  const gnd=new Geo(),gc=lin(meta.palette[2]),F=1500;
  gnd.quad(gnd.add([x0-F,-.03,z0-F],UP,gc,GRASS),gnd.add([x1+F,-.03,z0-F],UP,gc,GRASS),gnd.add([x1+F,-.03,z1+F],UP,gc,GRASS),gnd.add([x0-F,-.03,z1+F],UP,gc,GRASS));
- return {chunks,ground:gnd.arrays(),gantry:Math.round(44/d)*d};
+ return {chunks,ground:gnd.arrays(),gantry:Math.round(44/d)*d,walls};
 }
 
 function tree(g,x,z,r,r2,id){

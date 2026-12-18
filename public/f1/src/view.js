@@ -1,10 +1,10 @@
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=1';
+import {clamp,pose} from './sim.js?v=2';
 import {decals} from './liveries.js?v=1';
 import {buildCar,livery} from './car.js?v=4';
-import {buildCircuit} from './circuit.js?v=3';
+import {buildCircuit} from './circuit.js?v=4';
 import {lin} from './mesh.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 
@@ -181,6 +181,7 @@ export function makeView(canvas,root){
  function setTrack(t,m){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=buildCircuit(t,m);
+  t.walls=built.walls;
   world={chunks:built.chunks.map(c=>{const sp=splitCutout(c.v,c.i),m=mesh({v:c.v,i:sp.i});return {...m,solid:sp.solid,leaf:sp.leaf,x:c.x,y:c.y,z:c.z,r:c.r};}),ground:mesh(built.ground)};
   const az=SUN_AZ[m.id]??1,el=.74;
   const sky0=lin(m.palette[0]),hor=lin(m.palette[1]),deep=lin('#3b74bd');
