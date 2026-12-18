@@ -295,3 +295,22 @@ test('worker build: chunks split solid | foliage | props | fence with every tria
  assert.ok(p.transfer.every(b=>b instanceof ArrayBuffer));
  structuredClone(p,{transfer:p.transfer});
 });
+test('adaptive quality: a crawling device drops to the lowest tier within seconds, one hitch never drops a tier',async()=>{
+ const {adapt}=await import('../public/f1/src/view.js');
+ // Feeds frames (ms) from tier q; returns [tier, seconds of play] when the tier first changes (or at the end).
+ const run=(frames,q=2)=>{const st={n:0,sum:0,raw:0,slow:0,crawl:0};let t=0;for(const f of frames){t+=f;const d=adapt(st,f,q);if(d)return [q-d,t/1000];}return [q,t/1000];};
+ const rep=(f,k)=>Array(k).fill(f);
+ // Under 2 fps (software GL behind a GPU name): lowest tier after four frames.
+ let [q,t]=run(rep(790,60));assert.equal(q,0);assert.ok(t<4,'800 ms frames: '+t+' s');
+ [q,t]=run(rep(383,60),1);assert.equal(q,0);assert.ok(t<2,'383 ms frames on mid: '+t+' s');
+ // 5 fps: straight to the lowest tier after 20 frames; 15 fps: one tier.
+ [q,t]=run(rep(200,60));assert.equal(q,0);assert.ok(t<=4.01);
+ [q]=run(rep(66,60));assert.equal(q,1);
+ // ~30 fps: one tier after a 90-frame window.
+ [q]=run(rep(30,200));assert.equal(q,1);
+ // 60 fps with hitches (one 1.5 s, one 0.6 s, two 300 ms in a row): no change.
+ const fast=rep(16.7,400);fast[50]=1500;fast[160]=600;fast[300]=fast[301]=300;
+ assert.equal(run(fast)[0],2);
+ // A short stall of three long frames is not a crawl either.
+ const stall=rep(16.7,300);stall[40]=stall[41]=stall[42]=900;assert.equal(run(stall)[0],2);
+});

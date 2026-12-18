@@ -134,6 +134,19 @@ function portrait(T,D,h){
 
 // opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
 // WebGL context keeps the tier the old one had adapted to).
+// Adaptive quality: how many tiers to step down after a race frame of `frame` ms (0, the first frame
+// after a start or a resume, is never timed). Frames over 39 ms count as slow. A 90-frame window
+// steps down a tier when a fifth of it is slow or its mean is over 26 ms, each frame capped at 100 ms
+// in that mean so one hitch on a fast machine cannot tip it; after 20 frames when most are slow
+// (straight to the lowest tier if those average over 150 ms); and four frames in a row over 250 ms
+// (under 4 fps, never a lone hitch) go straight to the lowest tier: one shader rebuild, not two.
+export function adapt(st,frame,quality){
+ st.n++;st.sum+=Math.min(frame,100);st.raw+=frame;if(frame>39)st.slow++;st.crawl=frame>250?st.crawl+1:0;
+ const most=st.n>=20&&st.slow>st.n*.8,drop=st.crawl>=4||most&&st.raw/st.n>150?quality:most||st.n>=90&&(st.sum/st.n>26||st.slow>st.n*.2)?1:0;
+ if(drop||st.n>=90){st.n=st.sum=st.raw=st.slow=st.crawl=0;}
+ return drop;
+}
+
 export function makeView(canvas,root,opts={}){
  const query=new URLSearchParams(location.search).get('q');
  const coarse=matchMedia('(pointer: coarse)').matches;
@@ -241,7 +254,8 @@ export function makeView(canvas,root,opts={}){
  let sparkNext=0;
  const empty=gl.createVertexArray();
 
- let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,n=0,sum=0,slow=0,studio=false;
+ let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,studio=false;
+ const pace={n:0,sum:0,raw:0,slow:0,crawl:0};
  let overlay=null;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),model=M4();
  const qa={},qb={},qc={};
@@ -407,7 +421,13 @@ export function makeView(canvas,root,opts={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
-  if(!locked&&frame>0&&frame<500&&quality>0){sum+=frame;n++;if(frame>39)slow++;if(n>=90||n>=20&&sum/n>120){if(sum/n>26||slow>n*.2){quality--;size();makeShadow();if(!quality)programs();}sum=0;n=0;slow=0;}}
+  // (Still crawling on the lowest tier, under 4-7 fps: the software renderer's resolution. Asked as
+  // if from the top tier, adapt() answers 2 only for such a crawl.)
+  if(!locked&&frame>0&&(quality>0||!soft)){
+   const drop=adapt(pace,frame,quality||2);
+   if(quality){if(drop){quality-=drop;size();makeShadow();if(!quality)programs();}}
+   else if(drop===2){soft=true;size();}
+  }
   const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
   // Garage turntable: opts.stage is the free part of the screen measured by main.js (fractions).
   // Portrait, [top, bottom]: the car is drawn in the band between the top bar and the settings sheet
