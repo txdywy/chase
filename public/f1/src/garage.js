@@ -1,7 +1,7 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=2';
-import {stamp} from './sim.js?v=7';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=3';
+import {stamp} from './sim.js?v=8';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();
@@ -42,9 +42,9 @@ export function roadMeta(t){
  out.push(sw);
  for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
  const spec=document.createElement('span');spec.className='road-spec';
- spec.textContent=r.ps+' PS · '+r.nm+' N·m · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
+ spec.textContent=r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
- est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g（估算）';
+ est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
  const src=document.createElement('a');src.href='/f1/sources.html#garage';src.className='road-src';src.textContent='数据来源';
  out.push(spec,est,src);
  return out;

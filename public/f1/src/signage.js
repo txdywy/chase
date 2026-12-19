@@ -2,7 +2,7 @@
 // canvas atlas at track load. Pure data at module level (Node tests import the cell table);
 // only drawSigns() touches the DOM. Boards are designed like real sponsor boards: one strong
 // colour field, a geometric logo and a clean wordmark. No real third-party brands.
-import {TEAMS} from './sim.js?v=7';
+import {TEAMS} from './sim.js?v=8';
 import {LIVERIES} from './liveries.js?v=2';
 
 // [wordmark, field, ink, accent, logo, style, tagline]

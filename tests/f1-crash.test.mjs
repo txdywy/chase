@@ -4,10 +4,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,PIT,clamp,readCSV,modelTrack,makeRace,step,pose,faces,stops} from '../public/f1/src/sim.js?v=7';
+import {TRACKS,TEAMS,CAR,PIT,clamp,readCSV,modelTrack,makeRace,step,pose,faces,stops} from '../public/f1/src/sim.js?v=8';
 import {overlap,span,hurt,repair,NOTE,PART,W_LOOSE} from '../public/f1/src/crash.js?v=2';
-import {makeGrandPrix} from '../public/f1/src/racecontrol.js?v=3';
-import {makeCrashFX,dmgUniforms,sag} from '../public/f1/src/crashfx.js?v=2';
+import {makeGrandPrix} from '../public/f1/src/racecontrol.js?v=4';
+import {makeCrashFX,dmgUniforms,sag} from '../public/f1/src/crashfx.js?v=3';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 const bot=g=>({steer:0,launch:g.count<=0});

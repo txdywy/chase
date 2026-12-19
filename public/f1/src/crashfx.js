@@ -8,7 +8,7 @@
 //    dark smoke from a badly damaged one.
 // All of it is visual only (Math.random is fine here) and runs on what the view shows, so a quiet
 // race costs nothing. Heights follow the road (pose().y): the circuits have real elevation.
-import {pose,faces,clamp} from './sim.js?v=7';
+import {pose,faces,clamp} from './sim.js?v=8';
 import {PART,WHEELS} from './crash.js?v=2';
 import {DIM} from './car.js?v=6';
 

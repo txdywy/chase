@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,PIT,clamp,readCSV,modelTrack,step,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=7';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=3';
+import {TRACKS,TEAMS,PIT,clamp,readCSV,modelTrack,step,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=8';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=4';
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // The player's car on the steering and braking assists, launched at the green light.
 const bot=g=>({steer:0,launch:g.count<=0});

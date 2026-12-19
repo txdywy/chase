@@ -3,8 +3,8 @@
 // times that on a phone) and hands the typed arrays back without copying, so picking a track never
 // freezes the garage: the main thread only uploads the buffers. Without module workers (or if the
 // worker fails) buildAsync resolves null and view.setTrack builds on the main thread as before.
-import {TRACKS,readCSV,modelTrack} from './sim.js?v=7';
-import {buildCircuit} from './circuit.js?v=5';
+import {TRACKS,readCSV,modelTrack} from './sim.js?v=8';
+import {buildCircuit} from './circuit.js?v=6';
 import {forestAtlas} from './trees.js?v=2';
 
 // Triangles of see-through materials (debris fence, forest-edge impostors) go last in the index
