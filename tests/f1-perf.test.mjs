@@ -155,6 +155,8 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await m.locator('#camera').tap();await m.waitForTimeout(400);
   await shot(m,'f1-phone-onboard');
   // Same phone at the tier a real phone starts on (the CI machine has no GPU, so auto picks low).
+  // (The low-tier race is closed first: it would keep racing beside this page and share the CPU.)
+  await m.close();
   const mm=await ctx.newPage();mm.on('pageerror',e=>errors.push(String(e)));
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
