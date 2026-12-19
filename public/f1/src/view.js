@@ -392,7 +392,7 @@ export function makeView(canvas,root,opts={}){
 
  function size(){
   const r=root.getBoundingClientRect();
-  ratio=studio?Math.min(devicePixelRatio||1,1.65):Math.min(devicePixelRatio||1,[1,1.5,2][quality])*[soft?.55:.8,.9,1][quality];
+  ratio=studio?Math.min(devicePixelRatio||1,1.65):Math.min(devicePixelRatio||1,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality]);   // (a software renderer draws fewer pixels on every tier)
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
   noiseAniso();
