@@ -195,7 +195,7 @@ function hold(v){
   if(E.g!==g){E.g=g;E.n=-1;E.launched=g.launched;E.flag=g.flag;E.recover=g.recover;E.wrong=g.wrong;E.wrongAt=-9;E.pit=ph;}
   if(n!==E.n){if(play)if(g.count>0&&n>0)(race?sfx.light:sfx.count)();else if(g.count<=0&&E.n>0)sfx.go();E.n=n;}
   if(g.launched&&!E.launched&&race&&play)sfx.launch();
-  if(g.flag!==E.flag&&g.flag&&play)(g.flag.kind==='penalty'||g.flag.kind==='jump'?sfx.warn:sfx.radio)();
+  if(g.flag!==E.flag&&g.flag&&play)(g.flag.kind==='penalty'||g.flag.kind==='jump'||g.flag.kind==='pass'?sfx.warn:sfx.radio)();
   if(g.recover&&!E.recover&&play)sfx.radio();
   if(g.wrong&&!E.wrong&&g.count<=0&&g.t-E.wrongAt>6){E.wrongAt=g.t;if(play)sfx.warn();}
   if(ph!==E.pit&&play){if(ph==='in')sfx.limiter();else if(ph==='stop')sfx.wheels();else if(ph==='out')sfx.radio();}
@@ -256,7 +256,7 @@ function hold(v){
   // Rivals: the two nearest cars within 160 m, Doppler from how fast the distance changes.
   const L=g.track.length,P=g.players||[],n0=near[0],n1=near[1],x0=N.ai[0],x1=N.ai[1];n0.a=n1.a=null;
   for(let i=0;i<P.length;i++){
-   const a=P[i],gap=((a.s-g.s)%L+L*1.5)%L-L*.5,d=Math.abs(gap);if(d>=160)continue;
+   const a=P[i],gap=((a.s-g.s)%L+L*1.5)%L-L*.5,d=Math.abs(gap);if(d>=160||a.out)continue;   // (a retired car is silent)
    if(!n0.a||d<Math.abs(n0.gap)){n1.a=n0.a;n1.gap=n0.gap;n0.a=a;n0.gap=gap;}else if(!n1.a||d<Math.abs(n1.gap)){n1.a=a;n1.gap=gap;}
   }
   for(let k=0;k<2;k++){const vo=N.ai[k];if(vo.car&&vo.car!==n0.a&&vo.car!==n1.a){vo.car=null;set(vo.g.gain,0,.08);}}

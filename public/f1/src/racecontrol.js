@@ -110,7 +110,8 @@ function schedule(laps,n,rand){
  }
  return out;
 }
-export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,steerAssist=true,equal=false,difficulty='medium',grid='pace',quali=null,incidents=true,seed=1}={}){
+// incSeed: the incidents' own seed (default: the race seed; a restart of the same race draws new ones).
+export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,steerAssist=true,equal=false,difficulty='medium',grid='pace',quali=null,incidents=true,seed=1,incSeed=seed}={}){
  laps=GP_LAPS.includes(laps)?laps:8;
  const g=makeRace(t,team,{mode:'race',laps,assist,steerAssist,equal,difficulty,grid:8,seed,tyre,wear:wearScale(laps)});
  const rand=rng(seed^0x51ed27);
@@ -123,7 +124,7 @@ export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,steerAssist=tr
  });
  g.place=g.grid;
  const n=g.players.length+1,size=Math.ceil((laps+1)*t.length/25)+8;
- g.rc={seed,laps,grid,quali,start:g.grid,sched:incidents?schedule(laps,g.players.length,rand):[],sc:null,yellow:null,pend:null,msg:null,
+ g.rc={seed,laps,grid,quali,start:g.grid,sched:incidents?schedule(laps,g.players.length,rng(incSeed^0x1ce5)):[],sc:null,yellow:null,pend:null,msg:null,
   sclog:[],pens:[],passes:0,blue:false,green:0,vbar:t.length/(t.ideal*1.03),
   marks:Array.from({length:n},()=>new Float32Array(size).fill(NaN)),idx:new Int32Array(n),prev:new Uint8Array(n),q:[]};
  g.ctl={pre,post};
@@ -327,8 +328,9 @@ export function gaps(g){
 export function pitLoss(g){
  const G=pitGeo(g.track),crew=g.equal?2.45:g.team.crew,sc=neutral(g)?g.rc.sc:null;
  const lane=(G.X0-G.W0)/PIT.limit+(G.W0-G.E0+G.X1-G.X0)/(PIT.limit*1.9)+crew+7,road=(G.X1-G.E0)/g.rc.vbar;
- // (Behind the safety car the queue closes up again whatever the stop cost: about 30% of it is left.)
- return !sc?lane-road:sc.kind==='sc'?.3*(lane-road):lane-road/VSC;
+ // (Behind the safety car the queue closes up again whatever the stop cost: about 30% of it is left;
+ // under the VSC the gaps stay, but the field covers less road meanwhile: about 55%.)
+ return (lane-road)*(!sc?1:sc.kind==='sc'?.3:.55);
 }
 // Laps a set of compound c lasts to the cliff at this car's wear (its own wear rate on this set
 // once it has done some laps on it, else the compound's nominal rate).

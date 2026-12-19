@@ -569,6 +569,7 @@ export function makeView(canvas,root,opts={}){
   carsU[0]=q.x;carsU[1]=q.z;carsU[2]=hx;carsU[3]=hz;
   let slot=1;
   for(const a of g.players){
+   if(a.hidden)continue;   // (a retired car the marshals have cleared away)
    const gap=((a.s-g.s)%track.length+track.length*1.5)%track.length-track.length*.5;
    if(gap<-30||gap>(quality?520:240))continue;
    const r=pose(track,a.s,a.x,qc);
