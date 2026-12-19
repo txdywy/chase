@@ -5,6 +5,9 @@
 //            riser and lifts a whole step (to B minor) with a lead melody on top.
 // The sequence is plain data read by notesAt(), which is pure and unit-tested. The player schedules
 // notes about 0.3 s ahead from a timer, so the game's animation frame only stores a few numbers.
+// It shares the sound module's AudioContext (opts.context(), one context is lighter on phones) and
+// asks it to stay awake while music plays (opts.hold(true)); that module otherwise suspends the
+// context whenever no race runs.
 // Phone speakers play little below 150 Hz: the bass is a sawtooth with a quiet sine an octave down,
 // and the kick has a click on top, so both still read on a phone.
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -97,7 +100,7 @@ export function raceMix(o){
 }
 
 export function makeMusic(opts={}){
- let ctx=null,own=false,on=false,scene='garage',want='garage',song=SONGS.garage,duck=true,hidden=false;
+ let ctx=null,own=false,on=false,scene='garage',want='garage',song=SONGS.garage,duck=true,hidden=false,fresh=false;
  let master,muffle,limiter,buses,noise,delay,timer=0,next=0,step=0,barLevel=.5,level=.5,finalOn=false,finalAt=-1,wasGrid=true;
  const raw={count:9,lap:1,laps:2,progress:0,v:0,near:99,deploy:false};
  const live=new Set();
@@ -112,6 +115,7 @@ export function makeMusic(opts={}){
   const shared=given||opts.context&&opts.context();
   if(shared)ctx=shared;
   else{
+   if(typeof window==='undefined')return false;
    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
    try{ctx=new AC({latencyHint:'playback'});}catch{ctx=new AC();}
    own=true;
@@ -216,8 +220,9 @@ export function makeMusic(opts={}){
   const t=ctx.currentTime,old=scene;scene=want;
   muffle.frequency.setTargetAtTime(scene==='paused'?700:18000,t,.08);
   const nextSong=scene==='race'||scene==='paused'?SONGS.race:SONGS.garage;
-  if(scene==='race'&&old!=='paused'){raw.count=9;raw.lap=1;raw.progress=0;raw.v=0;raw.near=99;raw.deploy=false;}
-  if(nextSong!==song||!old){
+  const restart=fresh;fresh=false;
+  if(scene==='race'&&(old!=='paused'||restart)){raw.count=9;raw.lap=1;raw.progress=0;raw.v=0;raw.near=99;raw.deploy=false;}
+  if(nextSong!==song||!old||restart){
    // A clean cut: fade out, silence anything still ringing, start the new song from the top.
    master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.05);
    for(const s of live)try{s.stop(t+.18);}catch{}
@@ -231,8 +236,13 @@ export function makeMusic(opts={}){
  // Call from inside a user gesture (pointerdown/touchend/keydown/click).
  function unlock(){
   if(!on)return;
-  if(!ctx){if(!build())return;scene='';next=0;delay.delayTime.value=stepDur()*3;}
+  if(!ctx){
+   // (a touch pointerdown is no gesture yet: wait for the touchend/click rather than make a context the browser blocks)
+   if(typeof navigator!=='undefined'&&navigator.userActivation&&!navigator.userActivation.isActive)return;
+   if(!build())return;scene='';next=0;delay.delayTime.value=stepDur()*3;
+  }
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  opts.hold?.(true);
   startTimer();tick();
  }
  function setOn(v,gesture=true){
@@ -242,11 +252,12 @@ export function makeMusic(opts={}){
    if(on)master.gain.setTargetAtTime(target(),t,.1);
    else{master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.05);for(const s of live)try{s.stop(t+.2);}catch{}}
   }
-  if(!on){stopTimer();if(own&&ctx)setTimeout(()=>{if(!on&&ctx.state==='running')ctx.suspend().catch(()=>{});},400);}
+  if(!on){stopTimer();opts.hold?.(false);if(own&&ctx)setTimeout(()=>{if(!on&&ctx.state==='running')ctx.suspend().catch(()=>{});},400);}
   else if(gesture)unlock();else startTimer();
  }
  // 'garage', 'race', 'paused' or 'result'.
- function setScene(s){want=s;if(ctx&&on&&ctx.state==='running')tick();}
+ // fresh: a new race on the same scene (再跑一次 / restart from the pause menu) starts the track again.
+ function setScene(s,isFresh=false){want=s;if(isFresh)fresh=true;if(ctx&&on&&ctx.state==='running')tick();}
  // Per frame during a race: just remembers the numbers; the timer reads them.
  function race(o){raw.count=o.count;raw.lap=o.lap;raw.laps=o.laps;raw.progress=o.progress;raw.v=o.v;raw.near=o.near;raw.deploy=o.deploy;}
  function setDuck(v){duck=!!v;if(ctx&&on&&scene)master.gain.setTargetAtTime(target(),ctx.currentTime,.2);}
@@ -255,8 +266,8 @@ export function makeMusic(opts={}){
   hidden=!!h;
   if(!ctx)return;
   const t=ctx.currentTime;
-  if(hidden){stopTimer();master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.05);}
-  else if(on){master.gain.setTargetAtTime(target(),t,.2);startTimer();}
+  if(hidden){stopTimer();opts.hold?.(false);master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(0,t,.05);}
+  else if(on){opts.hold?.(true);master.gain.setTargetAtTime(target(),t,.2);startTimer();}
  }
  return {unlock,setOn,setScene,race,setDuck,setHidden,
   get on(){return on;},get scene(){return scene||want;},get state(){return ctx?ctx.state:'none';},get notes(){return scheduled;},

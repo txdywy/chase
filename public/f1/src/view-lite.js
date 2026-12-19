@@ -1,6 +1,5 @@
-import {LIVERIES} from './liveries.js?v=1';
-import {clamp,pose,mod} from './sim.js?v=6';
-import {heading} from './crash.js?v=1';
+import {LIVERIES} from './liveries.js?v=2';
+import {clamp,pose,mod} from './sim.js?v=7';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
 const shade=(a,v)=>a.map(x=>Math.min(1,x*v));
 function mul(a,b,o){for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}
@@ -198,8 +197,8 @@ export function makeView(canvas,root){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);use(world.ground);
   const fx=cx-(preview?q.x-q.tz*showcase:ax),fz=cz-(preview?q.z+q.tx*showcase:az),ir=1/(Math.hypot(fx,fz)||1);
   for(const b of world.chunks){const dx=b.x-cx,dz=b.z-cz,reach=840+b.r;if(dx*dx+dz*dz<reach*reach&&(dx*fx+dz*fz)*ir<b.r+10)use(b);}
-  for(const a of g.players){const gap=mod(a.s-s+track.length*.5,track.length)-track.length*.5;if(gap>-22&&gap<510&&!a.hidden)draw(a.team,pose(track,a.s,a.x,carPose),heading(a));}
-  if(!cockpit)draw(g.team,q,heading(g),!preview);
+  for(const a of g.players){if(a.hidden)continue;const gap=mod(a.s-s+track.length*.5,track.length)-track.length*.5;if(gap>-22&&gap<510)draw(a.team,pose(track,a.s,a.x,carPose),(a.yaw||0)+(a.slip||0));}
+  if(!cockpit)draw(g.team,q,g.yaw+(g.slip||0),!preview);
  }
  size();return {size,setTrack,paint};
 }

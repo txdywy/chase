@@ -3,9 +3,9 @@
 // each body's well-known lines; there are no badges, logos or scanned assets.
 // Same vertex layout and local frame as car.js: x right, y up, -z forward, wheelbase centred on z = 0.
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
-import {Geo,lin} from './mesh.js?v=3';
-import {K} from './car.js?v=4';
-import {wheelRadius} from './garage-data.js?v=1';
+import {Geo,lin} from './mesh.js?v=4';
+import {K} from './car.js?v=6';
+import {wheelRadius} from './garage-data.js?v=2';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.06,0,1],LIGHT=[K.LIGHT,.35,0,0],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.34,0,.8];
@@ -113,9 +113,11 @@ export function buildRoadCar(spec,detail=1){
   g.tube([[s*A.w*.47,A.top-.01,A.z+.02],[s*B.w*.47,B.top-.01,B.z]],.03,.022,{sides:5,c:paint,m:PAINT});
   if(hi){
    // Door mirror on a short stalk.
-   const md=cb.a+.22,mz=dz(md),mx=W*half(md)/2;
+   // (on a stalk from the door top: the body's half-width at the belt line, from its section)
+   const md=cb.a+.22,mz=dz(md),t0=top(md),b0=Math.min(t0-.09,Math.max(under(md),arch(md))),ht=(t0-b0)/2,yy=Math.min(1,Math.abs(belt-.03-(t0+b0)/2)/ht);
+   const mx=W*half(md)/2*Math.pow(Math.max(0,1-yy**sq(md)),1/sq(md))+.05;
    g.loft([{z:mz-.08,x:s*(mx+.04),w:.12,top:belt+.12,bot:belt+.02,e:3},{z:mz+.04,x:s*(mx+.04),w:.14,top:belt+.13,bot:belt+.01,e:3}],{seg:10,sub:1,c:paint,m:PAINT});
-   g.box(s*(mx-.01),belt+.04,mz-.02,.1,.03,.05,black,C(.6));
+   g.box(s*(mx-.05),belt+.04,mz-.02,.14,.03,.05,black,C(.6));
   }
  }
 
@@ -129,11 +131,14 @@ export function buildRoadCar(spec,detail=1){
   g.lathe([x,R,z],[[Rr+.006,face],[Rr-.012,s*(h-.03)],[Rr-.02,s*(h-.07)]],{segs:hi?24:far?8:12,c:wheelCol,m:C(.28,.7,.4),e});
   g.lathe([x,R,z],[[Rr-.02,s*(h-.08)],[0,s*(h-.09)]],{segs:far?8:12,c:far?wheelCol:black,m:C(.7),e});
   if(far)return;
-  const hub=s*(h-.045);
+  // Spokes (vertex sub-flag .1) give way to a motion-blurred disc (.2) as the wheel speeds up,
+  // as on the F1 car (surfaceVS scales one in and the other out with the wheel speed).
+  const hub=s*(h-.045),es=[x,R,z,flag+.1],eb=[x,R,z,flag+.2];
   for(let k=0;k<(hi?spokes:Math.min(spokes,5));k++){
    const a=k*2*Math.PI/spokes,ca=Math.cos(a),sa=Math.sin(a);
-   g.tube([[x+hub,R+ca*.05,z+sa*.05],[x+hub,R+ca*(Rr-.025),z+sa*(Rr-.025)]],spokes>7?.016:.024,.02,{sides:4,up:[1,0,0],c:wheelCol,m:C(.28,.7,.4),e});
+   g.tube([[x+hub,R+ca*.05,z+sa*.05],[x+hub,R+ca*(Rr-.025),z+sa*(Rr-.025)]],spokes>7?.016:.024,.02,{sides:4,up:[1,0,0],c:wheelCol,m:C(.28,.7,.4),e:es});
   }
+  g.lathe([x,R,z],[[Rr-.022,hub],[.05,hub+s*.004]],{segs:hi?20:10,c:wheelCol.map(v=>v*.55),m:C(.4,.6,.3),e:eb});
   g.lathe([x,R,z],[[.06,s*(h-.06)],[.05,s*(h-.03)],[0,s*(h-.025)]],{segs:hi?10:6,c:spec.key==='f40'?steel:wheelCol,m:METAL,e});
  };
  const sp={f40:5,quattro:8,'22b':6,amg:10}[spec.key];
@@ -144,14 +149,17 @@ export function buildRoadCar(spec,detail=1){
 
  // ---- lights, grilles and the details that make each car recognisable ----
  const front=dz(0),tail=dz(L),fx=d=>W*half(d)/2;
- FEATURES[spec.key](g,{hi,far,G,S,W,H,L,dz,top,fx,front,tail,paint,trim,PAINT});
+ // Height of the body's upper surface at d, x (the loft's superellipse section), so lamps and
+ // scoops sit in the panels instead of floating on or sinking into them.
+ const sy=(d,x)=>{const t=top(d),b=Math.min(t-.09,Math.max(under(d),arch(d))),hw=W*half(d)/2,e=sq(d),u=Math.min(1,Math.abs(x)/hw);return (t+b)/2+(t-b)/2*Math.pow(Math.max(0,1-u**e),1/e);};
+ FEATURES[spec.key](g,{hi,far,G,S,W,H,L,dz,top,fx,front,tail,paint,trim,PAINT,sy});
  return g.arrays();
 }
 
 const FEATURES={
- f40(g,{hi,far,dz,top,fx,front,tail,paint,PAINT,W}){
+ f40(g,{hi,far,dz,top,fx,front,tail,paint,PAINT,W,sy}){
   // Low nose: rectangular lamp units in the front panel and a wide dark intake below.
-  for(const s of [-1,1])g.box(s*.6,.43,front+.18,.3,.08,.16,lamp,C(.12,0,1));
+  for(const s of [-1,1])g.box(s*.58,sy(.3,.58)-.018,dz(.3),.3,.04,.22,lamp,C(.12,0,1));
   g.box(0,.3,front+.05,W*.62,.1,.08,black,C(.8));
   // Full-width rear wing on side plates that grow out of the rear fenders.
   const wz=dz(4.08),span=fx(4.08)*2*.96;
@@ -184,10 +192,10 @@ const FEATURES={
   if(hi){g.lathe([.55,.28,tail-.03],[[.035,-.06],[.035,.03],[.028,.03]],{axis:'z',segs:10,c:steel,m:METAL});
    for(const s of [-1,1])g.box(s*(fx(2.6)+.004),.42,dz(2.6),.012,.06,1.5,black,C(.7));}
  },
- '22b'(g,{hi,far,dz,top,front,tail,W,paint,PAINT}){
+ '22b'(g,{hi,far,dz,top,front,tail,W,paint,PAINT,sy}){
   g.box(0,.4,front+.04,W*.6,.12,.06,black,C(.8));
   for(const s of [-1,1]){
-   g.box(s*.6,.63,front+.12,.34,.1,.18,lamp,C(.12,0,1));
+   g.box(s*.6,sy(.16,.6)-.045,dz(.16),.34,.07,.2,lamp,C(.12,0,1));
    g.lathe([s*.62,.36,front+.03],[[.055,-.02],[.055,.01],[0,.015]],{axis:'z',segs:hi?12:6,c:lamp,m:C(.1,0,1)});
   }
   // Bonnet scoop with its dark mouth.
@@ -199,14 +207,15 @@ const FEATURES={
   if(!far)g.wing({x0:-span/2,x1:span/2,z:wz-.05,y:top(4.12)+.17,chord:.3,aoa:-.1,th:.1,camber:-.04,steps:hi?5:3,c:paint,m:PAINT});
   else g.box(0,top(4.12)+.18,wz+.1,span,.04,.3,paint,PAINT);
   for(const s of [-1,1])g.box(s*.62,.8,tail-.01,.36,.12,.04,lin('#8e0c0c'),LIGHT);
+  g.box(0,.32,tail-.01,W*.8,.12,.04,black,C(.75));   // (the dark lower rear bumper)
   if(hi)g.lathe([-.55,.3,tail-.03],[[.045,-.06],[.045,.03],[.036,.03]],{axis:'z',segs:10,c:steel,m:METAL});
  },
- amg(g,{hi,far,dz,top,front,tail,W,fx}){
+ amg(g,{hi,far,dz,top,front,tail,W,fx,sy}){
   // Carbon splitter, the tall grille with vertical bars, slim headlamps.
   g.plateY([[-W*.44,front-.02],[W*.44,front-.02],[W*.45,front+.4],[-W*.45,front+.4]],.07,.095,black,CARBON);
   g.box(0,.31,front+.08,.78,.24,.04,black,C(.75));
   if(hi)for(let k=-7;k<=7;k++)g.box(k*.05,.31,front+.055,.012,.22,.03,steel,CHROME);
-  for(const s of [-1,1]){g.box(s*.66,.55,front+.36,.36,.06,.3,lamp,C(.1,0,1));g.box(s*.6,.22,front+.12,.32,.1,.06,black,C(.8));}
+  for(const s of [-1,1]){g.box(s*.6,sy(.42,.6)-.022,dz(.42),.34,.04,.3,lamp,C(.1,0,1));g.box(s*.6,.22,front+.12,.32,.1,.06,black,C(.8));}
   // Carbon bonnet centre with its outlet, and the two-tier carbon rear wing.
   g.loft([{z:dz(.45),w:.9,top:top(.45)+.012,bot:top(.45)-.03,e:4},{z:dz(1.2),w:1.05,top:top(1.2)+.012,bot:top(1.2)-.03,e:4},{z:dz(2.05),w:1.0,top:top(2.05)+.012,bot:top(2.05)-.03,e:4}],{seg:hi?14:8,sub:hi?2:1,c:black,m:CARBON});
   if(!far)g.box(0,top(.95)+.016,dz(.95),.5,.01,.3,black,C(.85));
@@ -218,7 +227,8 @@ const FEATURES={
    for(const s of [-1,1])g.plateX(s*span/2,[[wz-.15,top(4.3)+.15],[wz+.24,top(4.3)+.2],[wz+.2,top(4.3)+.36],[wz-.12,top(4.3)+.28]],.012,black,CARBON);
   }else g.box(0,top(4.3)+.24,wz,span,.05,.4,black,CARBON);
   // Slim tail lamps, carbon diffuser and four exhaust tips.
-  for(const s of [-1,1])g.box(s*.6,top(4.5)-.1,tail-.03,.5,.045,.04,lin('#900c0c'),LIGHT);
+  for(const s of [-1,1])g.box(s*.6,top(4.5)-.1,tail-.008,.5,.05,.04,lin('#900c0c'),LIGHT);
+  g.box(0,.3,tail-.01,W*.84,.2,.04,black,C(.75));
   g.plateY([[-W*.4,tail-.45],[W*.4,tail-.45],[W*.4,tail+.02],[-W*.4,tail+.02]],.12,.16,black,CARBON);
   if(hi)for(const s of [-1,1])for(const x of [.42,.56])g.lathe([s*x,.26,tail-.03],[[.045,-.06],[.045,.03],[.036,.03]],{axis:'z',segs:10,c:grey,m:METAL});
   if(!far)for(const s of [-1,1])g.box(s*(fx(1.35)+.003),.36,dz(1.35),.012,.12,.24,black,C(.8));

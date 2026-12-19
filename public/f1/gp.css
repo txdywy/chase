@@ -1,9 +1,14 @@
-/* Full race mode (racecontrol.js / gp-ui.js): garage options, gaps, strategy line and flags. */
-.gp-opts{display:flex;flex-wrap:wrap;align-items:center;gap:5px 10px;margin-top:6px}.gp-opts select{flex:1 1 150px}.gp-opts[hidden]{display:none}
-.gp-note{flex-basis:100%;margin:0;font-size:.64rem;color:var(--muted);line-height:1.35}
-.gp-line{display:grid;gap:1px;margin-top:3px;padding-top:3px;border-top:1px solid #ffffff22;font-size:.66rem;color:#d0dee6;white-space:nowrap}.gp-line[hidden]{display:none}.gp-line span:empty{display:none}
-.timing .gp-plan{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:150px;margin-top:2px;font-size:.62rem;line-height:1.25;color:#bfe9ff;white-space:normal}.timing .gp-plan[hidden]{display:none}.gp-plan.warn{color:#ffb35c}.gp-plan.bad{color:#ff6b6b;font-weight:900}.gp-plan.on{color:#ffe08a;font-weight:800}
-.flag{position:absolute;left:50%;top:calc(var(--safe-top) + 53px);transform:translateX(-50%);max-width:min(64vw,420px);padding:4px 10px;border-radius:5px;font-size:.72rem;font-weight:900;text-align:center;letter-spacing:.02em;background:#f4c63a;color:#151515;box-shadow:0 2px 0 #0007}
-.flag[hidden]{display:none}.flag[data-flag=sc]{background:#ffcf2e}.flag[data-flag=vsc]{background:#ffcf2e;outline:2px dashed #151515;outline-offset:-4px}.flag[data-flag=blue]{background:#2f78ff;color:#fff}.flag[data-flag=green]{background:#1fbf6b;color:#06140c}
-.result .classification li .gap{white-space:nowrap}
-@media(max-width:560px){.flag{top:auto;bottom:calc(var(--safe-bottom) + 184px);max-width:86vw;font-size:.66rem}.timing .gp-plan{max-width:118px}}
+/* The race weekend ("真实正赛", racecontrol.js / gp-ui.js): garage options, the strategy line in the timing tower and the race-control flags. */
+#app:not([data-mode=real]) .gp-only,#app[data-mode=real] .short-only{display:none}
+.gp-note{margin:6px 0 0;font-size:.68rem;line-height:1.45;color:var(--muted)}
+.gp-plan{margin-top:2px;padding-top:3px;border-top:1px solid #aab9ce22;font-size:.64rem;line-height:1.3;font-weight:800;color:#bfe9ff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gp-plan[hidden]{display:none}
+.gp-plan.warn{color:#ffb35c}.gp-plan.bad{color:#ff6b6b;font-weight:900}.gp-plan.on{color:#ffe08a}
+/* Race control: yellow (a hazard), the safety car and the VSC (yellow, the VSC dashed), blue (being lapped), green (racing again); a pass under them costs 5 s. */
+.flag[data-kind=yellow],.flag[data-kind=sc],.flag[data-kind=vsc]{background:#f4c63af2;border-color:#ffe08a;color:#151515}
+.flag[data-kind=yellow]::before,.flag[data-kind=sc]::before,.flag[data-kind=vsc]::before{background:#151515}
+.flag[data-kind=vsc]{outline:2px dashed #151515;outline-offset:-5px}
+.flag[data-kind=blue]{background:#1f5fd6f2;border-color:#7fb0ff;color:#fff}.flag[data-kind=blue]::before{background:#fff}
+.flag[data-kind=green]{background:#139a55f2;border-color:#6ff0a8;color:#04140b}.flag[data-kind=green]::before{background:#04140b}
+.flag[data-kind=pass]{border-color:#ff544d;background:#3b0f13f2;color:#ffd7d3}.flag[data-kind=pass]::before{background:#ff544d}
+/* (a phone in portrait: the race tower is taller with the strategy line, so the lights and the flags sit below it) */
+@media(max-width:660px) and (orientation:portrait){.gp-plan{font-size:.6rem;max-width:44vw}#app[data-mode=real][data-view=race] .flag,#app[data-mode=real][data-view=race] .lights{top:calc(var(--hud-top) + 186px)}#app[data-mode=real][data-view=race] .lights:not([hidden])~.flag{top:calc(var(--hud-top) + 186px + 2*clamp(16px,4.2vw,30px) + 30px)}}

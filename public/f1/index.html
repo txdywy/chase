@@ -4,9 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
-<link rel="stylesheet" href="/f1/paddock.css?v=7">
-<link rel="stylesheet" href="/f1/gp.css?v=1">
-<script type="module" src="/f1/src/main.js?v=13"></script>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/f1/paddock.css?v=8">
+<link rel="stylesheet" href="/f1/gp.css?v=2">
+<script type="module" src="/f1/src/main.js?v=14"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -15,7 +16,7 @@
 <header class="top">
  <a href="/" class="top-btn" aria-label="返回 Chase 首页">← <span>CHASE</span></a>
  <div class="wordmark">FORMULA<span>26</span></div>
- <div class="cluster"><button id="audio" class="top-btn" aria-pressed="false">声音关</button><button id="music" class="top-btn music-btn" aria-pressed="true" aria-label="音乐"><i aria-hidden="true">♪</i><span>音乐开</span></button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
+ <div class="cluster"><button id="audio" class="top-btn" aria-pressed="true">声音开</button><button id="music" class="top-btn music-btn" aria-pressed="true" aria-label="音乐开，点按关闭"><i aria-hidden="true">♪</i><span>音乐开</span></button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
 </header>
 <section id="garage" class="garage" aria-labelledby="title">
  <div class="kicker"><span></span> CHASE MOTORSPORT / 2026</div>
@@ -30,51 +31,91 @@
  <div class="guests" id="guests" role="group" aria-label="同场名车"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
- <div class="settings"><label for="mode" class="sr">比赛模式</label><select id="mode"><option value="race">冲刺赛 · 两圈 / 八车</option><option value="gp">正赛 · 四圈 / 至少进站一次</option><option value="real">真实正赛 · 排位 + 5–12 圈 / 安全车</option><option value="trial">计时赛 · 单圈冲刺</option></select>
- <label for="tyre" class="sr">起步轮胎</label><select id="tyre" class="tyre-select"><option value="S">起步：软胎 · 快但磨得快</option><option value="M" selected>起步：中性胎 · 均衡</option><option value="H">起步：硬胎 · 慢但耐跑</option></select>
- <label class="check"><input type="checkbox" id="assist" checked> 弯前制动辅助</label>
- <label class="check"><input type="checkbox" id="equal"> 同规格性能</label></div>
- <div id="gp-opts" class="gp-opts" hidden><label for="gp-laps" class="sr">正赛圈数</label><select id="gp-laps"><option value="5">5 圈 · 约 8 分钟</option><option value="8" selected>8 圈 · 约 13 分钟</option><option value="12">12 圈 · 约 20 分钟</option></select>
- <label for="gp-grid" class="sr">发车顺序</label><select id="gp-grid"><option value="quali">先跑一圈排位定发车位</option><option value="pace">按车队实力排发车位</option><option value="back">从最后发车 · 一路追</option></select>
- <label class="check"><input type="checkbox" id="gp-incidents" checked> 随机事故 / 安全车</label>
- <p class="gp-note">轮胎磨损按比赛长度换算：软胎撑不到半程，中性胎约三分之二，硬胎能跑完。必须用两种轮胎，安全车下进站更划算。</p></div>
+ <div class="settings">
+  <label class="field"><span>模式</span><select id="mode"><option value="race">正赛 · 八车</option><option value="real">真实正赛 · 排位 + 5–12 圈</option><option value="trial">计时赛 · 单圈</option></select></label>
+  <label class="field race-only"><span>难度</span><select id="difficulty"><option value="easy">新手</option><option value="medium">中等</option><option value="hard">困难</option><option value="expert">专家</option></select></label>
+  <div class="field race-only short-only"><span id="laps-label">圈数</span><div class="seg" id="laps" role="group" aria-labelledby="laps-label"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+  <label class="field" id="tyre-field"><span>轮胎</span><select id="tyre"><option value="S">软胎 · 快但磨得快</option><option value="M">中性胎 · 均衡</option><option value="H">硬胎 · 慢但耐跑</option></select></label>
+  <label class="field race-only short-only"><span>发车位</span><select id="grid"><option value="1">杆位</option><option value="2">第 2</option><option value="3">第 3</option><option value="4">第 4</option><option value="5">第 5</option><option value="6">第 6</option><option value="7">第 7</option><option value="8">第 8 · 末位</option></select></label>
+  <div class="field gp-only"><span id="gp-laps-label">正赛圈数</span><div class="seg" id="gp-laps" role="group" aria-labelledby="gp-laps-label"><button type="button" data-v="5">5</button><button type="button" data-v="8">8</button><button type="button" data-v="12">12</button></div></div>
+  <label class="field gp-only"><span>发车顺序</span><select id="gp-grid"><option value="quali">先跑排位定发车位</option><option value="pace">按车队实力</option><option value="back">最后发车 · 一路追</option></select></label>
+ </div>
+ <p class="gp-note gp-only">排位跑一圈飞驰圈（新软胎）。轮胎磨损按圈数换算：软胎撑不到半程，中性胎约三分之二，硬胎能跑完；必须用两种轮胎。会有黄旗、VSC 和安全车，安全车下进站更划算。</p>
+ <div class="toggles">
+  <label class="check"><input type="checkbox" id="assist" checked> 制动辅助</label>
+  <label class="check"><input type="checkbox" id="steer-assist" checked> 转向辅助</label>
+  <label class="check"><input type="checkbox" id="line"> 辅助线</label>
+  <label class="check"><input type="checkbox" id="equal"> 同规格性能</label>
+  <label class="check gp-only"><input type="checkbox" id="gp-incidents" checked> 事故 / 安全车</label>
+ </div>
+ <div class="settings">
+  <div class="field" id="throttle-row"><span id="throttle-label">油门</span><div class="seg" id="throttle" role="group" aria-labelledby="throttle-label"><button type="button" data-v="auto">自动</button><button type="button" data-v="manual">手动</button></div></div>
+  <div class="field" id="steer-row"><span id="steer-label">转向</span><div class="seg" id="steer-mode" role="group" aria-labelledby="steer-label"><button type="button" data-v="drag">拖动</button><button type="button" data-v="buttons">按键</button><button type="button" data-v="tilt" id="tilt-option">重力感应</button></div></div>
+ </div>
+ <p id="keys-help" class="keys-help"></p>
  </fieldset>
  <button id="start" class="primary" disabled>正在载入赛道 <span aria-hidden="true">↗</span></button>
  <p id="loaderror" class="warning" hidden><span></span> <button id="retry">重试</button></p>
+ <p id="best-note" class="best-note"></p>
  <footer>非官方作品 · <a href="/f1/sources.html">资料、授权与模拟边界</a></footer>
 </section>
 <aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>
 <dialog id="livery-dialog" class="livery-dialog" aria-labelledby="livery-title">
- <div class="livery-head"><div><p class="kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
+ <div class="livery-head"><div><p class="kicker" id="livery-kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
  <button id="close-livery" type="button" autofocus>返回车库</button></div>
  <div class="livery-angles" role="group" aria-label="查看角度">
  <button type="button" id="front-livery" aria-pressed="true">车头</button>
  <button type="button" id="side-livery" aria-pressed="false">侧面</button>
- <button type="button" id="rear-livery" aria-pressed="false">尾翼</button></div>
+ <button type="button" id="rear-livery" aria-pressed="false">尾翼</button>
+ <button type="button" id="top-livery" aria-pressed="false">俯视</button></div>
 </dialog>
 <section id="race-ui" class="race-ui" hidden aria-label="比赛仪表">
- <div class="timing"><small id="course-hud"></small><strong id="place"></strong><span id="lap"></span><span id="time"></span>
-  <div class="stint" id="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div>
-  <div id="gp-line" class="gp-line" hidden><span id="gp-ahead"></span><span id="gp-behind"></span></div><div id="gp-plan" class="gp-plan" hidden></div></div>
- <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="track-state">赛道内</small>
-  <button id="pit" class="pit-btn" type="button">进站</button>
-  <div id="pit-pick" class="pit-pick" hidden role="group" aria-label="选择换上的轮胎"><button type="button" data-c="S">软</button><button type="button" data-c="M">中</button><button type="button" data-c="H">硬</button></div></div>
- <div class="dash"><div class="speed"><strong id="speed">0</strong><small> KM/H</small><span id="gear">N</span></div><div class="meter"><i id="energy"></i></div><small id="assist-note">ERS</small><div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div></div>
- <div class="controls">
-  <button id="brake" class="pedal" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
-  <div class="steer" aria-label="方向按钮"><button id="left" aria-label="按住左转">‹</button><button id="right" aria-label="按住右转">›</button></div>
-  <button id="boost" class="pedal boost" aria-label="按住释放能量"><b>BOOST</b><small>SHIFT</small></button>
+ <div class="tower">
+  <div class="tower-head"><strong><span id="place">P8</span><small id="field" class="race-only">/8</small><b id="pen" class="pen"></b></strong><span id="lap">LAP 1/2</span></div>
+  <div class="clock"><span id="time">0:00.000</span><b id="delta" class="delta"></b></div>
+  <div class="laps-line"><span id="last-lap"></span><span id="best-lap"></span></div>
+  <div id="gaps" class="gaps"><span id="gap-ahead"></span><span id="gap-behind"></span></div>
+  <div id="stint" class="stint"><span id="tyre-hud" class="tyre-hud"><i id="tyre-dot"></i><b id="tyre-wear">中 100%</b></span><span id="fuel-hud">油 —</span><span id="car-hud">车况 100%</span></div>
+  <div id="gp-plan" class="gp-plan" hidden></div>
+  <div id="sectors" class="sectors" hidden><i>S1</i><i>S2</i><i>S3</i></div>
  </div>
- <div id="hint" class="hint" aria-hidden="true">左右拖动转向 · 松手回正</div>
+ <div class="mini"><canvas id="map" width="216" height="154" aria-hidden="true"></canvas><small id="course-hud"></small>
+  <button id="pit" class="pit-btn" type="button" hidden>进站换胎</button>
+  <div id="pit-pick" class="pit-pick" hidden role="group" aria-label="选择换上的轮胎"><button type="button" data-c="S">软<small>1</small></button><button type="button" data-c="M">中<small>2</small></button><button type="button" data-c="H">硬<small>3</small></button></div></div>
+ <div id="lights" class="lights" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i></div>
  <div id="signal" class="signal" aria-hidden="true"></div>
  <div id="flag" class="flag" hidden></div>
+ <div id="wrongway" class="wrongway" role="alert" hidden>逆行 · 请掉头</div>
+ <button id="recover" class="recover" type="button" hidden><b>回到赛道</b><small id="recover-key">R</small></button>
+ <div class="dash">
+  <div id="revs" class="revs" aria-hidden="true"></div>
+  <div class="speed"><span id="gear">N</span><strong id="speed">0</strong><small>KM/H</small></div>
+  <div class="ers"><small id="ers-mode">ERS</small><div class="meter"><i id="energy"></i></div><small id="aero-mode" class="aero">直线模式</small></div>
+  <div class="wheel-meter" aria-hidden="true"><i id="steering"></i></div>
+  <small id="track-state" class="track-state"></small>
+ </div>
+ <div class="controls">
+  <div class="steer" aria-label="方向按钮"><button id="left" tabindex="-1" aria-label="按住左转">‹</button><button id="right" tabindex="-1" aria-label="按住右转">›</button></div>
+  <button id="brake" class="pedal" tabindex="-1" aria-label="按住制动"><b>刹车</b><small>SPACE</small></button>
+  <button id="boost" class="pedal boost" tabindex="-1" aria-label="按住释放能量"><b>BOOST</b><small>SHIFT</small></button>
+ </div>
+ <div id="hint" class="hint" aria-hidden="true"></div>
 </section>
-<section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2><button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="back" class="secondary">返回车库</button></section>
+<section id="pause-screen" class="dialog" hidden aria-labelledby="paused-label"><div class="kicker">SESSION PAUSED</div><h2 id="paused-label">暂停进站</h2>
+ <div class="pause-opts"><label class="check"><input type="checkbox" id="pause-line"> 辅助线</label><span class="pause-btns"><button type="button" id="pause-camera" class="chip-btn">镜头：追尾</button><button type="button" id="pause-music" class="chip-btn" aria-pressed="true">♪ 音乐：开</button></span></div>
+ <button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="restart" class="secondary">重新开始</button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
  <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
- <div id="result-summary" class="summary"></div><div id="compare" class="summary compare" hidden></div><ol id="classification" class="classification" aria-label="完赛排名"></ol><div id="lap-times" class="lap-times"></div>
- <button id="again" class="primary">再跑一次 <span>↗</span></button><button id="garage-back" class="secondary">返回车库</button>
+ <div id="result-summary" class="summary"></div><div id="compare" class="summary compare" hidden></div>
+ <div class="result-board">
+ <table id="lap-table" class="lap-table"><thead><tr><th>圈</th><th>时间</th><th></th></tr></thead><tbody></tbody></table>
+ <div id="class-board" class="class-board"><div class="class-head" aria-hidden="true"><span>名次</span><span>车手</span><span>最快圈</span><span>差距</span></div>
+ <ol id="classification" class="classification" aria-label="完赛排名"></ol>
+ <p id="class-note" class="class-note" role="status" hidden>其余赛车冲线中…</p></div>
+ </div>
+ <div class="result-actions"><button id="again" class="primary">再跑一次 <span>↗</span></button><button id="garage-back" class="secondary">返回车库</button></div>
 </section>
+<p id="restoring" class="restoring" aria-hidden="true" hidden>画面恢复中…</p>
 <div id="fatal" class="dialog" hidden><h2>3D 画面暂不可用</h2><p>请用支持 WebGL 的浏览器，或尝试重新载入。</p><button id="reload" class="primary">重新载入</button><a href="/" class="secondary">返回 Chase</a></div>
 <p id="status" class="sr" role="status" aria-live="polite"></p>
 <noscript><p class="dialog">需要启用 JavaScript 才能开车。</p></noscript>

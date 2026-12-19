@@ -1,116 +1,101 @@
-// Garage options, HUD lines and the qualifying screen for the full race mode (racecontrol.js).
-// main.js calls into this module at a few points and stays unaware of the race-control details.
-import {step,stamp,pose} from './sim.js?v=6';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiTimes,gridOrder,stepGP,gaps,strategy,flag} from './racecontrol.js?v=2';
-import {LIVERIES} from './liveries.js?v=1';
+// The race weekend ("真实正赛", racecontrol.js) for main.js: which session the next start is
+// (qualifying first when the grid comes from it, then the race on that grid), the rivals' qualifying
+// laps worked out in slices while the player drives, the strategy line and flag on the HUD, and the
+// qualifying result screen. main.js calls in at a few points and stays unaware of race control.
+import {stamp} from './sim.js?v=7';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=3';
+import {LIVERIES} from './liveries.js?v=2';
+import {roadLivery} from './garage.js?v=2';
 const $=id=>document.getElementById(id);
-const KEY='chase-formula26-gp-v1';
-let pref={};try{pref=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch{}
-let sound=null,pending=null,lastFlag='',lastMsg=null;
-const code=team=>{const d=LIVERIES[team.model]?.driver||team.name;return d.split(' ').at(-1).slice(0,3).toUpperCase();};
-const isReal=()=>$('mode').value==='real';
+export {GP_LAPS};
+// pending: a qualifying result waiting for its race ({key, seed, quali, order}); session: the
+// qualifying run now ({key, seed, rivals: worker}); last: the race now, for 重新开始.
+let pending=null,session=null,last=null,sound=null,lastFlag='',lastMsg=null;
+const seed=()=>Math.random()*2**31|0;
+// Qualifying and its race belong together for one circuit, car and field.
+const keyOf=(track,team,P)=>[track.length,team.id,P.difficulty,P.equal,P.gpLaps].join(':');
+export function setup(audio){sound=audio;}
+// Forget the weekend (back to the garage, other settings).
+export function reset(){pending=null;session=null;last=null;}
+export const ready=()=>!!pending;
 
-export function setup(audio){
- sound=audio;
- const laps=$('gp-laps'),grid=$('gp-grid'),inc=$('gp-incidents');
- laps.value=String(GP_LAPS.includes(pref.laps)?pref.laps:8);grid.value=['quali','pace','back'].includes(pref.grid)?pref.grid:'quali';inc.checked=pref.incidents!==false;
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({laps:Number(laps.value),grid:grid.value,incidents:inc.checked}));}catch{}};
- for(const el of [laps,grid,inc])el.addEventListener('change',()=>{save();pending=null;});
- const sync=()=>{$('gp-opts').hidden=!isReal();pending=null;};
- $('mode').addEventListener('change',sync);sync();
-}
-function opts(){return {laps:Number($('gp-laps').value)||8,grid:$('gp-grid').value,incidents:$('gp-incidents').checked};}
-export const active=()=>isReal();
-// Forget a qualifying result when the player goes back to the garage or changes the setup.
-export function reset(){pending=null;}
-
-// The next session for the full race: qualifying first (if chosen and not run yet), then the race.
-export function create(track,team,{assist,equal,tyre}){
- const o=opts();
- if(o.grid==='quali'&&!(pending&&pending.track===track&&pending.team===team)){
-  return makeQuali(track,team,{assist,equal,laps:o.laps});
+// The next session: P is main.js's settings (gpLaps, gpGrid, incidents, difficulty, equal, assists,
+// tyre: the race's starting compound). restart: the same session again (pause menu).
+export function create(track,team,P,restart=false){
+ const key=keyOf(track,team,P),base={assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,difficulty:P.difficulty};
+ if(restart&&last&&last.key===key){
+  // The same race from the same grid; the incidents are drawn afresh.
+  last.n++;
+  return makeGrandPrix(track,team,{...base,laps:P.gpLaps,tyre:P.tyre,grid:last.grid,quali:last.quali,incidents:P.incidents,seed:last.seed,incSeed:last.seed+last.n*7919});
  }
- const quali=o.grid==='quali'?pending.quali:null;pending=null;
- return makeGrandPrix(track,team,{laps:o.laps,tyre,assist,equal,grid:o.grid,quali,incidents:o.incidents});
+ if(P.gpGrid==='quali'&&!(pending&&pending.key===key)){
+  if(!(restart&&session&&session.key===key)){const s=seed();session={key,seed:s,rivals:qualiRivals(track,team,{difficulty:P.difficulty,equal:P.equal,seed:s})};}
+  last=null;
+  return makeQuali(track,team,{...base,laps:P.gpLaps,seed:session.seed});
+ }
+ const q=P.gpGrid==='quali'?pending:null,s=q?q.seed:seed();
+ pending=null;session=null;
+ last={key,seed:s,grid:P.gpGrid,quali:q?q.quali:null,n:0};
+ return makeGrandPrix(track,team,{...base,laps:P.gpLaps,tyre:P.tyre,grid:P.gpGrid,quali:last.quali,incidents:P.incidents,seed:s});
 }
-export function step1(g,input){if(g.rc)stepGP(g,input);else step(g,input);}
+// Once a frame: the rivals' qualifying laps, a millisecond or two at a time.
+export function frame(ms=1.5){if(session&&!session.rivals.done)session.rivals.work(ms);}
 
-// HUD: race-control flag, gaps to the cars ahead and behind, and the strategy line.
-export function hud(g){
- const line=$('gp-line'),plan=$('gp-plan'),fl=$('flag');
+// HUD: interval gaps (racecontrol.js marks) for the tower, the strategy line, the flag (sounds on a
+// change) and a new race-control message (or null). put(id, text) writes only what changed.
+export function hud(g,put){
+ const plan=$('gp-plan');
  if(g.quali){
-  line.hidden=true;plan.hidden=false;
-  const flying=g.s>=g.track.length;
-  $('place').textContent='排位赛';
-  $('lap').textContent=flying?'飞驰圈':'暖胎 · 准备过线';
-  $('time').textContent=stamp(flying?g.t-g.lapAt:0);
-  plan.textContent=flying?'一圈定发车位 · 越界会加时':'过线开始计时';plan.className='gp-plan';
-  fl.hidden=true;return;
+  plan.hidden=false;
+  const text=g.done?'':g.started?'一圈定发车位 · 越界获利会加时':'过线开始计时 · 新软胎';
+  put('gp-plan',text);if(plan.className!=='gp-plan')plan.className='gp-plan';
+  return null;
  }
- if(!g.rc){line.hidden=true;plan.hidden=true;fl.hidden=true;return;}
- const gp=gaps(g),fmt=(x,sign)=>x?code(x.team)+' '+sign+x.sec.toFixed(1)+(x.lap?' · 领先你一圈':''):'';
- line.hidden=false;
- $('gp-ahead').textContent=gp.ahead?'前 '+fmt(gp.ahead,'+'):g.done?'':'领跑';
- $('gp-behind').textContent=gp.behind?'后 '+fmt(gp.behind,'−'):'';
- const s=strategy(g);plan.hidden=false;plan.textContent=s.text;plan.className='gp-plan'+(s.tone?' '+s.tone:'');
- const f=flag(g);
- fl.hidden=!f;if(f){fl.textContent=f.text;fl.dataset.flag=f.id;}
- const id=f?f.id:'';
+ if(!g.rc){if(!plan.hidden)plan.hidden=true;return null;}
+ const s=strategy(g),cls='gp-plan'+(s.tone?' '+s.tone:'');
+ plan.hidden=g.done||g.count>0;put('gp-plan',s.text);if(plan.className!==cls)plan.className=cls;
+ const f=flag(g),id=f?f.id:'';
  if(id!==lastFlag){
-  if(id==='sc'||id==='vsc'||id==='yellow')sound?.sfx.warn();else if(id==='green')sound?.sfx.radio();
+  if(id==='sc'||id==='vsc'||id==='yellow')sound?.sfx.warn();else if(id==='green'||id==='blue')sound?.sfx.radio();
   lastFlag=id;
  }
  const m=g.rc.msg;
- if(m&&m!==lastMsg){lastMsg=m;$('status').textContent=m.text;if(m.tone==='pen')sound?.sfx.warn();}
- // The safety car on the mini map.
- const sc=g.rc.sc;
- if(sc&&sc.kind==='sc'&&sc.phase!=='restart')mapMarker($('map'),g.track,sc.s);
+ if(m&&m!==lastMsg){lastMsg=m;return m;}
+ return null;
 }
-const mapCache=new WeakMap(),mp={};
-function mapMarker(canvas,track,s){
- let m=mapCache.get(track);
- if(!m){
-  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  for(const a of track.p){x0=Math.min(x0,a.x);x1=Math.max(x1,a.x);y0=Math.min(y0,a.z);y1=Math.max(y1,a.z);}
-  const k=Math.min((canvas.width-34)/(x1-x0),(canvas.height-26)/(y1-y0));
-  m={k,dx:(canvas.width-(x1-x0)*k)/2-x0*k,dy:(canvas.height-(y1-y0)*k)/2-y0*k};mapCache.set(track,m);
- }
- const q=pose(track,s,0,mp),ctx=canvas.getContext('2d'),x=m.dx+q.x*m.k,y=m.dy+q.z*m.k;
- ctx.fillStyle='#ffcf2e';ctx.strokeStyle='#11161d';ctx.lineWidth=1.5;ctx.beginPath();ctx.rect(x-4,y-4,8,8);ctx.fill();ctx.stroke();
-}
+export {flag,gaps};
 
-// After the flag: qualifying shows the grid and offers the race; a race adds its extra lines.
-// Returns true when it took over the result screen.
+// After the flag. Qualifying: the grid, and 开始正赛 (returns true: it took the result screen over).
+// A race: the race-control line for the summary (returns false).
 export function result(g){
  const again=$('again');
- if(g.quali){
-  const player=qualiLap(g),rivals=qualiTimes(g.track,g.team,{equal:g.equal,seed:Math.floor(player*1000)||7});
-  const quali={player,rivals};pending={track:g.track,team:g.team,quali};
-  const order=gridOrder(g.team,{grid:'quali',quali}),place=order.indexOf(-1)+1;
-  $('result-label').textContent='QUALIFYING · 排位赛';
-  $('result-title').textContent=Number.isFinite(player)?'排位第 '+place+' · 发车位 P'+place:'圈速作废 · 从最后发车';
-  $('finish-time').textContent=stamp(player);
-  $('result-summary').textContent=(g.penalty>0?'越界加时 +'+g.penalty.toFixed(2)+' 秒 · ':'')+'正赛 '+opts().laps+' 圈，起步胎在车库里选。';
-  const pole=Math.min(player,...rivals.map(r=>r.time));
-  $('classification').replaceChildren(...order.map((who,i)=>{
-   const li=document.createElement('li'),pos=document.createElement('span'),chip=document.createElement('span'),name=document.createElement('span'),gap=document.createElement('span');
-   const team=who<0?g.team:rivals[who].team,time=who<0?player:rivals[who].time;
-   li.className=who<0?'you':'';pos.className='pos';chip.className='chip';name.className='who';gap.className='gap';
-   pos.textContent='P'+(i+1);chip.style.background=team.color;name.textContent=who<0?'你':(LIVERIES[team.model]?.driver||team.name);
-   gap.textContent=i===0?stamp(time):Number.isFinite(time)?'+'+(time-pole).toFixed(3):'—';
-   li.append(pos,chip,name,gap);return li;
-  }));
-  $('classification').hidden=false;$('lap-times').textContent='';
-  again.firstChild.nodeValue='开始正赛 ';
-  return true;
- }
- again.firstChild.nodeValue='再跑一次 ';
- if(g.rc){
-  const R=g.rc,bits=['发车 P'+R.start];
-  for(const x of R.sclog)bits.push('第 '+x.lap+' 圈'+(x.kind==='sc'?'安全车':'VSC'));
-  if(R.passes)bits.push('黄旗/安全车下超车 '+R.passes+' 次 +'+R.passes*5+' 秒');
-  const out=g.players.filter(a=>a.out).length;if(out)bits.push(out+' 车退赛');
-  $('result-summary').textContent+=' · '+bits.join(' · ');
- }
- return false;
+ if(!g.quali){again.firstChild.nodeValue='再跑一次 ';return false;}
+ const S=session;if(!S)return false;
+ S.rivals.work(Infinity);   // (all seven laps: normally long done during the player's lap)
+ const player=qualiLap(g),rivals=S.rivals.rivals,quali={player,rivals};
+ const order=gridOrder(g.track,g.team,{grid:'quali',quali,seed:S.seed,difficulty:g.difficulty,equal:g.equal}),place=order.indexOf(-1)+1;
+ pending={key:S.key,seed:S.seed,quali,order};
+ $('result-label').textContent='QUALIFYING · 排位赛';
+ const title=$('result-title');title.replaceChildren(Number.isFinite(player)?'排位第 '+place+' · 发车位 P'+place:'没有圈速 · 最后发车');title.dataset.place=place;
+ $('finish-time').textContent=stamp(player);
+ const pole=Math.min(player,...rivals.map(r=>r.time));
+ $('result-summary').textContent=[(g.penalty>0?'越界获利加时 +'+g.penalty+' 秒':g.limits?'越界 '+g.limits+' 次，未获利不加时':'干净的一圈'),
+  Number.isFinite(player)&&place>1?'落后杆位 '+(player-pole).toFixed(3)+' 秒':'',
+  '正赛 '+g.quali.laps+' 圈 · 起步胎在车库里选 · 点「开始正赛」从 P'+place+' 发车'].filter(Boolean).join('\n');
+ const cls=$('classification');cls.replaceChildren();
+ order.forEach((who,k)=>{
+  const team=who<0?g.team:rivals[who].team,time=who<0?player:rivals[who].time,liv=team.road?roadLivery(team):LIVERIES[team.model];
+  const e=document.createElement('li');e.append(...['b','span','span','time','time'].map(n=>document.createElement(n)));
+  const [pos,code,name,best,gap]=e.children;
+  e.className=who<0?'me':'';e.style.setProperty('--team',team.color);
+  pos.textContent=String(k+1);code.textContent=liv.code;
+  name.replaceChildren(who<0?'你':liv.driver.split(' ').at(-1),Object.assign(document.createElement('small'),{className:'tm',textContent:' · '+team.name}));
+  best.textContent=Number.isFinite(time)?stamp(time):'—';best.className=time===pole?'fast':'';
+  gap.textContent=!Number.isFinite(time)?'无圈速':k===0?'杆位':'+'+(time-pole).toFixed(3);
+  cls.append(e);
+ });
+ $('class-board').hidden=false;$('class-note').hidden=true;
+ again.firstChild.nodeValue='开始正赛 ';
+ return true;
 }
+export {summary};

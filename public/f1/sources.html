@@ -1,9 +1,9 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料与授权 · FORMULA 26</title><link rel="stylesheet" href="/f1/credits.css?v=1"></head><body><main>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料与授权 · FORMULA 26</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/f1/credits.css?v=1"></head><body><main>
 <a href="/f1/">← 回到车库</a>
 <h1>资料与模拟边界</h1>
 <p>这是 CHASE 的独立、非官方网页赛车游戏，不隶属 FIA、Formula 1 或任何车队。车名及动力单元用于指示真实参赛车型。车身为程序生成的原创三维模型，涂装对照实车资料重绘，没有直接使用官方照片，也没有复制参考游戏的美术、代码与音频。引擎声、音效和背景音乐都是原创，用 Web Audio 在浏览器里实时合成，不加载任何音频文件。</p>
 <h2>赛道是真实路线，非激光扫描</h2>
-<p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔，首版赛道路面按二维平面建模，包括斯帕的 Eau Rouge / Raidillon。并非官方工程模型。</p>
+<p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔：各赛道的高程剖面是按公开的落差与坡度资料手工整理的近似形状（几个控制点平滑插值），并非测绘数据——斯帕约 100 m 落差（La Source 后下坡、Eau Rouge 谷底压缩、Raidillon 约 17% 爬坡、Kemmel 直道继续爬升、Les Combes 一带最高、下坡经 Pouhon 到 Stavelot 一带最低、再经 Blanchimont 爬回），银石约 11 m，蒙扎约 13 m，上海约 7 m。路面横向保持水平，没有倾斜（camber）；周围地形是由赛道高程外推并加上平缓起伏生成的示意。物理计入坡度方向的重力分量和竖向曲率带来的载荷变化（谷底压缩抓地更多、坡顶更少），AI 和制动辅助的速度规划也按此计算。并非官方工程模型。</p>
 <ul>
 <li><a href="/f1/data/Monza.csv">蒙扎原始坐标</a> · 模型 5,790.2 m / <a href="https://www.formula1.com/en/racing/2026/italy">官方 5,793 m</a></li>
 <li><a href="/f1/data/Silverstone.csv">银石原始坐标</a> · 模型 5,886.8 m / <a href="https://www.formula1.com/en/racing/2026/great-britain">官方 5,891 m</a></li>
@@ -16,17 +16,29 @@
 <li><a href="https://www.formula1.com/en/teams">Formula 1 车队及赛车名录</a>、<a href="https://www.formula1.com/en/latest/article/2026-regulations-explained-all-you-necessitate-to-know-about-f1s-new-power-units.14jfv7a36905uDJDdNyfQd">2026 动力单元分配</a>及<a href="https://www.formula1.com/en/latest/article/poll-vote-for-your-favourite-2026-f1-livery.3djb06tTuPzpKd1Jo4DG5w">真实涂装参考</a>。</li>
 <li><a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf">FIA 2026 技术规则</a>：1.6 L 涡轮增压 V6 混动、3,400 mm 最大轴距，ERS-K 电功率上限 350 kW。<a href="https://api.fia.com/events/fia-formula-one-world-championship/season-2026/italian-grand-prix/qualifying-classification">蒙扎排位测速点</a>用于校准游戏直道速度量级，不等于赛车固定极速。</li>
 <li><a href="https://www.mercedesamgf1.com/f1-w17-2026-technical-specifications">Mercedes W17 技术规格</a>、<a href="https://www.mclaren.com/racing/formula-1/2026/what-is-the-technical-specification-of-our-2026-formula-1/">McLaren MCL40 技术规格</a>、<a href="https://www.redbullracing.com/int-en/cars/rb22">Red Bull RB22 公开规格</a>。制造商没有公开完整的马力及空气动力曲线、轮胎特性和能量管理数据。游戏中 11 台车的动力、抓地与回收差异是小幅调校，不是实测车队排名；可打开同规格性能。</li>
-<li>自动油门、弯前制动提示、出界惩罚、能量回收和 BOOST 是简化规则。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。轮胎（软／中／硬三种配方、按距离和打滑磨损、约七成后掉性能、出站冷胎）、燃油（按圈计、满油稍重、见底只剩省油动力）、前翼与车身损伤、维修区限速 80 km/h 和换胎时间、超车模式、四圈正赛必须用两种轮胎（否则加 10 秒），以及各队的速度、护胎、油耗和换胎速度差异，都是简化的游戏调校，不是官方数据。没有模拟湿地、加油、全套规则或官方遥测。</li>
+<li>车身按 2026 技术规则的主要尺寸（最大轴距 3,400 mm、宽 1,900 mm、18 英寸轮毂、光环、可动前后翼襟翼、无下梁翼）由程序生成，是示意模型，不是任何车队的 CAD 外形；各队共用一个车身，只换涂装。</li>
+<li>碰撞用车身有向包围盒和冲量近似，失控、掉轮、前翼与悬挂损坏、碎片和烟雾的阈值与后果都是游戏设定，不是事故数据。冲出赛道后的倒车、沿护墙转出和“回到赛道”（放回身后无人的赛车线上，越界照常裁定）是为游戏性加的规则，真实比赛中没有。</li>
+<li>发车与判罚是简化规则：起步灯在五灯全亮后随机 0.2–3 秒熄灭；红灯亮着时起步按抢跑罚 5 秒（真实比赛也可能判通过维修区）。越界只在净获利时罚 3 秒，获利与否由游戏按物理模型估算：与同样入弯速度下赛道内最快的合法用时比较，不是赛会干事的实际裁决；罚时加到总成绩后重新排名，仍在最后一圈的赛车按其本场节奏估算完赛时间（结果页以 * 标出）。</li>
+<li>自动油门、弯前制动提示、能量回收和 BOOST 是简化规则。自动能量管理的部署比例、电量门限和直道末端的全油门回收（削峰）功率是游戏设定，用来让电量每圈循环，不是任何车队的真实策略；真实规则对每圈可回收的能量和超车模式另有限制，游戏没有逐条模拟。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。轮胎配方差异、温度窗口、磨损与“悬崖”，燃油消耗（按 V6 输出功率与约 47% 热效率估算）、车损和各队护胎/油耗/换胎差异都是游戏设定的量级，不是轮胎供应商或车队数据；超车模式按 2026 规则的思路（检测点 1 秒内、额外 0.5 MJ、功率保持到 337 km/h）简化实现。维修区限速 80 km/h、换胎与修车用时（按各队换胎速度另加随机波动），以及 4 圈以上比赛必须用两种轮胎（否则完赛加 10 秒）同样是简化的游戏规则。没有模拟湿地、比赛中加油、全套规则或官方遥测。</li>
 </ul>
-<h2>真实正赛模式的简化</h2><p>排位只跑一圈飞驰圈；正赛 5–12 圈是压缩比赛，轮胎磨损按圈数换算，让每个轮胎段占比赛的比例接近真实正赛。事故按随机种子发生，安全车、虚拟安全车（VSC）、黄旗和蓝旗沿用 FIA 规则的大意（禁止超车、跟车收拢、安全车进站后过控制线才能超车），速度上限和时长是游戏调校，不是官方 delta 时间。</p>
+<h2>操控、辅助与声音的模拟边界</h2>
+<ul>
+<li>转向输入表示“使用多少横向抓地力”，不是方向盘转角。拖动、按键、重力感应和手柄输入都经过死区、响应曲线和随车速收窄的舵量。制动辅助按带余量的制动包络在弯前减速，前车只在刹车区或即将追尾时才让它减速（直道上的尾流和 BOOST 不受影响），辅助刹车时同时收油；转向辅助在松开方向时先抑制横向漂移，再沿赛车线行驶，手动转向始终优先。关闭两项辅助后，制动点和走线都由玩家决定。</li>
+<li>辅助线沿游戏计算的赛车线绘制。颜色由当前车速、赛道曲率推算的过弯极限和制动距离得出：绿色可继续加速，黄色接近极限，红色需要制动。它不是实测走线、官方遥测或车队数据。</li>
+<li>计时赛幽灵车只保存本机最快的一个干净单圈，每 0.1 秒记录一次位置和朝向，仅存于浏览器，不上传。个人最好成绩按赛道、模式、车型和辅助组合分开保存。</li>
+<li>引擎和环境声由 Web Audio 实时合成：按转速生成 V6 点火频率及其谐波，并叠加换挡断油、涡轮与 ERS 啸声、轮胎、路肩、风噪、碰撞和对手车的多普勒效应，起跑灯、越界、冲线等提示音也是合成的。这是示意音色，不是录音，也不对应任何动力单元的真实声纹。</li>
+<li>背景音乐（车库曲与比赛曲）是为本游戏原创的曲子，同样用 Web Audio 实时合成，不加载任何音频文件或采样。</li>
+</ul>
+<p>赛道旁的广告牌、横幅和看台标识使用虚构的原创品牌，以及本站自己的 CHASE、FORMULA 26 和橘宝快逃标记。它们与任何现实企业无关，也不代表赞助关系。</p>
+<h2>真实正赛模式的简化</h2><p>排位只跑一圈飞驰圈，对手的圈速由游戏 AI 在同一套车辆模型上单独跑出，不是实测数据；正赛 5–12 圈是压缩比赛，轮胎磨损按圈数换算，让每个轮胎段占比赛的比例接近真实正赛。事故按随机种子发生，黄旗、安全车、虚拟安全车（VSC）和蓝旗沿用 FIA 规则的大意（禁止超车、跟车收拢、安全车进站后过控制线才能超车），限速比例、时长和 5 秒罚时的执行方式是游戏调校，不是官方 delta 时间或赛事干事的裁定。</p>
 <h2>2026 赛车涂装与车号</h2>
 <p>按各队赛季发布和实车照片校准漆面颜色、分色与主要标识，未收录各站纪念版。车身仍沿用共用模型；部分赞助标识是简化重绘，位置随模型调整。每队使用一名车手的号码：<a href="https://www.formula1.com/en/latest/article/all-the-2026-f1-driver-numbers-confirmed-in-full.5rh7o9mPntG7NerzVk9onc">F1 公布的车手号码</a>。</p>
 <p>涂装参考：<a href="https://www.mclaren.com/racing/formula-1/2026/mcl40-launch/">McLaren</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-mercedes-new-livery-for-2026.70sm6Znl139u64MesOt5Vf">Mercedes</a> · <a href="https://www.formula1.com/en/latest/article/gallery-every-angle-of-red-bulls-2026-livery.2wkyYJ754lp5juGmqEYlaf">Red Bull</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-ferraris-2026-f1-car.7HdOPtJJwN5VHJ8XAWVtuS">Ferrari</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-racing-bulls-2026-livery.4sFYb6zqwZulpzrmxlc2m3">Racing Bulls</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-haas-livery-design-for-2026.F8aBXbh0IdujXCPIf6ArC">Haas</a> · <a href="https://www.formula1.com/en/latest/article/gallery-check-out-every-angle-of-williams-new-livery-for-their-2026-f1-car.5I6ZzmDjZPrMpl9UByTQAV">Williams</a> · <a href="https://www.astonmartinf1.com/en-GB/news/announcement/aston-martin-aramco-launches-season-with-livery-reveal">Aston Martin</a> · <a href="https://www.formula1.com/en/latest/article/gallery-all-the-angles-of-audis-2026-f1-car.4i5FnqGOoH5jo67PRpyEud">Audi</a> · <a href="https://www.cadillacf1team.com/news/cadillac-formula-1-r-teams-2026-livery-debuts-on-track">Cadillac</a> · <a href="https://www.formula1.com/en/latest/article/gallery-see-all-the-angles-of-alpines-2026-f1-car.29Ovl5O6FJcTNQgwE4Fuwx.29Ovl5O6FJcTNQgwE4Fuwx">Alpine</a>。游戏不加载这些照片；品牌标识归各权利人，作品与车队、赛事和品牌无隶属或赞助关系。</p>
 <h2 id="garage">名车车库：真实参数与估算分开</h2>
-<p>四台公路车的外形由程序按官方长、宽、高、轴距、轮距和轮胎尺寸生成，是原创模型，不使用厂商标志或照片。动力按公开的功率、扭矩、整备质量（另加 75 kg 车手）、变速箱挡数和驱动方式计算；空气阻力由公开极速反推，起步牵引力按公开 0–100 km/h 时间校准。弯道和刹车抓地力、AMG 的下压力曲线、换挡耗时是按轮胎宽度和车型估算的游戏参数，厂商没有公开。名车不能进站、没有 ERS 和燃油消耗，同场时顶替最慢的 F1 车，计时赛不加入。</p>
+<p>四台公路车的外形由程序按官方长、宽、高、轴距、轮距和轮胎尺寸生成，是原创模型，不使用厂商标志或照片。它们和 F1 赛车用同一套物理（摩擦圆、坡度、路面、出界与倒车、回到赛道），数字换成各车自己的：质量按公开整备质量另加 75 kg 车手，后轮功率按公开功率的 85% 经各自挡数的变速箱输出，换挡有动力中断；风阻面积由公开极速反推，起步牵引按公开 0–100 km/h 时间校准。弯道和刹车抓地力、AMG 的下压力曲线、换挡耗时与断油转速是按轮胎宽度和车型估算的游戏参数，厂商没有公开。名车没有 ERS、主动空力和燃油消耗，不能进站，不受“两种轮胎”规则约束；同场时顶替 F1 对手、按自身速度排在发车格后部，计时赛不加入。</p>
 <ul>
 <li>法拉利 F40（1987）：2.9 L 双涡轮 V8，478 PS，577 N·m，1,254 kg，0–100 4.7 s，极速 321 km/h。<a href="https://en.wikipedia.org/wiki/Ferrari_F40">Wikipedia</a></li>
-<li>奥迪 Quattro（1980）：2.1 L 涡轮直列五缸，200 PS，285 N·m，1,300 kg，0–100 7.1 s，极速 222 km/h。轮距资料未公开，按车宽估。<a href="https://en.wikipedia.org/wiki/Audi_Quattro">Wikipedia</a> · <a href="https://www.ultimatespecs.com/car-specs/Audi/221/Audi-Quattro-.html">Ultimate Specs</a></li>
+<li>奥迪 quattro（1980）：2.1 L 涡轮直列五缸，200 PS，285 N·m，1,300 kg，0–100 7.1 s，极速 222 km/h。轮距资料未公开，按车宽估。<a href="https://en.wikipedia.org/wiki/Audi_Quattro">Wikipedia</a> · <a href="https://www.ultimatespecs.com/car-specs/Audi/221/Audi-Quattro-.html">Ultimate Specs</a></li>
 <li>斯巴鲁 Impreza 22B STi（1998）：2.2 L 涡轮水平对置四缸，280 PS，363 N·m，1,270 kg，0–100 5.3 s，极速 241 km/h。<a href="https://www.sti.jp/en/roadcars/1998/impreza-22b.html">STI 官方</a> · <a href="https://www.evo.co.uk/subaru/impreza/207472/subaru-impreza-22b-sti-1998-a-rally-inspired-icon">evo</a></li>
 <li>梅赛德斯-AMG GT Black Series（2021）：4.0 L 双涡轮 V8，730 PS，800 N·m，1,640 kg，0–100 3.2 s，极速 325 km/h。<a href="https://media.mbusa.com/releases/release-35650297d856e41f18a057160c0993ce-2021-mercedes-amg-gt-black-series-specifications">Mercedes-Benz USA</a> · <a href="https://media.mercedes-benz.ca/releases/release-97ed16fa779e41ce1c8368df0d0728c7-the-new-mercedes-amg-gt-black-series">Mercedes-Benz Canada</a></li>
 </ul>

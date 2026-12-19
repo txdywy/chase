@@ -1,7 +1,7 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=1';
-import {stamp} from './sim.js?v=6';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=2';
+import {stamp} from './sim.js?v=7';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();
@@ -27,7 +27,7 @@ export function guestPicker(box,player){
  function sync(){
   const me=player();
   for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id;b.disabled=own;b.setAttribute('aria-pressed',String(chosen.has(t.road.key)&&!own));b.title=own?'你正在开这台车':'';}
-  const n=guests(me).length;note.textContent=n?n+' 台名车顶替最慢的 F1 车上场 · 计时赛不加':'点选名车，和 F1 同场对比';
+  const n=guests(me).length;note.textContent=n?n+' 台名车顶替 F1 车上场 · 计时赛不加':'点选名车，和 F1 同场对比';
  }
  box.replaceChildren(label,...chips,note);sync();
  return sync;
@@ -49,15 +49,17 @@ export function roadMeta(t){
  out.push(spec,est,src);
  return out;
 }
-// After the flag: the road car's measured 0–100 and top speed, and the best lap against the F1 cars.
-export function compare(g){
- const lines=[],rows=g.order||[];
+// After the flag (rows: standings(g)): the road car's measured 0–100 (from the launch) and top speed,
+// and its best lap against the fastest F1 car (or, driving an F1 car, against the road cars).
+export function compare(g,rows){
+ const lines=[];
  if(g.team.road){
   const r=g.team.road;
-  lines.push(r.short+' 本场 0–100 '+(g.t100!=null?g.t100.toFixed(2)+' 秒':'未测到')+'（官方 '+r.zero100+' 秒）· 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（官方极速 '+r.vmax+'）');
+  // (0-100 is measured from the race start; a flying lap only has the top speed)
+  lines.push(r.short+(g.mode==='race'?' 本场 0–100 '+(g.t100?g.t100.toFixed(2)+' 秒':'未测到')+'（官方 '+r.zero100+' 秒）·':' 本圈')+' 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（官方极速 '+r.vmax+'）');
  }
  const mine=g.split.length?Math.min(...g.split):Infinity;
- const fastest=(pick)=>rows.filter(x=>!x.player&&pick(x)&&Number.isFinite(x.best)).sort((a,b)=>a.best-b.best)[0];
+ const fastest=pick=>rows.filter(x=>!x.player&&pick(x)&&x.best>0).sort((a,b)=>a.best-b.best)[0];
  const f1=fastest(x=>!x.team.road),road=fastest(x=>x.team.road);
  const diff=(a,b)=>{const d=a-b;return (d>0?'慢 ':'快 ')+Math.abs(d).toFixed(2)+' 秒';};
  if(Number.isFinite(mine)&&g.team.road&&f1)lines.push('你的最快圈 '+stamp(mine)+' · F1 最快圈 '+stamp(f1.best)+'（'+f1.team.name+'）· '+diff(mine,f1.best));
@@ -65,3 +67,5 @@ export function compare(g){
  if(Number.isFinite(mine)&&g.team.road&&road)lines.push('名车对手最快圈 '+stamp(road.best)+'（'+road.team.road.short+'）');
  return lines.join('\n');
 }
+// A road car's line in the timing tower and classification (an F1 car's comes from liveries.js).
+export const roadLivery=t=>({code:t.road.code,driver:t.road.short,number:''});

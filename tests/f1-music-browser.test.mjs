@@ -16,7 +16,7 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
   const p=await browser.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(url);
   const r=await p.evaluate(async()=>{
-   const {makeMusic}=await import('/f1/src/music.js?v=1'),{makeAudio}=await import('/f1/src/audio.js?v=2');
+   const {makeMusic}=await import('/f1/src/music.js?v=2'),{makeAudio}=await import('/f1/src/audio.js?v=3');
    const SR=22050,secs=8;
    const stats=b=>{let peak=0,sum=0,bad=0,n=0;
     for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=SR;i<d.length;i++){const x=d[i];if(!Number.isFinite(x)){bad++;continue;}const a=Math.abs(x);if(a>peak)peak=a;sum+=x*x;n++;}}
@@ -25,15 +25,20 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
     const c=new OfflineAudioContext(2,SR*secs,SR),m=makeMusic(),notes=m._render(c,scene,secs-.4,mix);
     return {...stats(await c.startRendering()),notes};
    }
-   // The engine as the game plays it at a steady speed: makeAudio on an offline context.
+   // The engine as the game plays it at a steady speed in 7th gear on full throttle: makeAudio on
+   // an offline context, fed a car state each 50 ms like the race loop does.
    async function engine(v){
     const c=new OfflineAudioContext(2,SR*secs,SR);Object.defineProperty(c,'state',{get:()=>'running'});
     const AC=window.AudioContext;window.AudioContext=function(){return c;};
+    // (unlock() waits for a user gesture; this page has none)
+    Object.defineProperty(navigator,'userActivation',{configurable:true,get:()=>({isActive:true})});
     try{
-     const s=makeAudio();s.setOn(true,false);s.unlock();
-     const o={v,playing:true,brake:false,deploy:false,harvest:false,slip:0,off:false,wall:false,pit:false,near:null};
+     const s=makeAudio();s.setOn(true,false);s.unlock();s.race(true);
+     const o={v,s:500,x:0,t:5,mode:'race',count:0,lights:0,launched:true,rpm:10800,gear:7,throttle:1,brake:0,deploy:false,clip:false,ers:.5,
+      alat:0,along:0,grip:20,under:0,surface:'asphalt',impact:0,bump:0,flag:null,recover:false,wrong:false,rgear:false,pit:{phase:null},
+      track:{length:5000},players:[]};
      for(let t=.05;t<secs-.1;t+=.05)c.suspend(t).then(()=>{s.update(o);c.resume();});
-    }finally{window.AudioContext=AC;}
+    }finally{window.AudioContext=AC;delete navigator.userActivation;}
     return stats(await c.startRendering());
    }
    const race={count:0,lap:1,laps:2,progress:.2,v:75,near:99,deploy:false};
@@ -65,7 +70,7 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });
 
-test('F1 music switch: plays after the first tap, stops, is remembered, fits a small phone', {timeout:180000}, async()=>{
+test('F1 music switch: plays after the first tap, stops, is remembered, fits a small phone and its pause menu', {timeout:180000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  let browser;
  try{
@@ -110,11 +115,59 @@ test('F1 music switch: plays after the first tap, stops, is remembered, fits a s
   await p.locator('#mode').selectOption('trial');
   await p.getByRole('button',{name:'发车',exact:true}).tap();
   await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:60000});
+  // (the flying lap's three-second countdown keeps the calm grid groove; the full track starts at the line)
+  await p.waitForTimeout(3500);
   const a=await p.evaluate(()=>window.__notes);await p.waitForTimeout(2000);
   assert.ok(await p.evaluate(()=>window.__notes)-a>20,'race music is playing');
   assert.equal(await button.isVisible(),false);
+  // Paused, 继续 stays where 暂停 was (the top-bar switch stays away) and the pause menu has its own switch.
+  const pz=await p.locator('#pause').boundingBox();
   await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
-  assert.equal(await button.isVisible(),true);
+  assert.equal(await button.isVisible(),false);
+  assert.deepEqual(await p.locator('#pause').boundingBox(),pz);
+  const pm=p.locator('#pause-music');
+  assert.equal(await pm.isVisible(),true);assert.equal(await pm.textContent(),'♪ 音乐：开');
+  await pm.tap();assert.equal(await pm.getAttribute('aria-pressed'),'false');
+  await p.waitForTimeout(500);const hush=await p.evaluate(()=>window.__notes);await p.waitForTimeout(1000);
+  assert.equal(await p.evaluate(()=>window.__notes),hush,'switched off from the pause menu');
+  assert.equal(await button.getAttribute('aria-pressed'),'false','both switches agree');
+  assert.deepEqual(errors,[]);
+ }finally{await browser?.close();await new Promise(r=>server.close(r));}
+});
+
+test('F1 race music waits for the launch, and a new race starts the track again', {timeout:240000}, async()=>{
+ const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
+ let browser;
+ try{
+  browser=await launch();
+  const ctx=await browser.newContext({viewport:{width:1280,height:720}});
+  await ctx.addInitScript(()=>{
+   window.__notes=0;
+   for(const k of ['createOscillator','createBufferSource']){const f=BaseAudioContext.prototype[k];BaseAudioContext.prototype[k]=function(...a){window.__notes++;return f.apply(this,a);};}
+   localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({audio:'off',mode:'race',laps:2,grid:4}));
+  });
+  const p=await ctx.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+  await p.goto(url);
+  await p.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
+  const rate=async ms=>{const a=await p.evaluate(()=>window.__notes);await p.waitForTimeout(ms);return (await p.evaluate(()=>window.__notes)-a)/ms*1000;};
+  await p.getByRole('button',{name:'发车',exact:true}).click();
+  // Lights out, nobody has launched the car: still the calm grid heartbeat.
+  await p.locator('#lights.out').waitFor({state:'attached',timeout:60000});
+  const grid=await rate(2500);
+  await p.keyboard.down('ArrowUp');
+  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>30,null,{timeout:60000});
+  await p.keyboard.up('ArrowUp');
+  const racing=await rate(2500);
+  console.log(`F1 race music: ${grid.toFixed(1)} notes/s on the grid, ${racing.toFixed(1)} notes/s racing`);
+  assert.ok(grid<12,'calm until the launch: '+grid);
+  assert.ok(racing>grid*2,'the groove starts with the launch: '+racing+' vs '+grid);
+  // Pause muffles (the race track keeps going), restart from the pause menu is a new race: grid again.
+  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  assert.ok(await rate(1500)>grid,'paused: the race track goes on, muffled');
+  await p.locator('#restart').click();
+  await p.waitForTimeout(1200);
+  assert.ok(await rate(2500)<12,'a restart is back on the calm grid');
+  assert.equal(await p.locator('#music').isVisible(),true,'desktop keeps the switch in a race');
   assert.deepEqual(errors,[]);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

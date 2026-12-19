@@ -1,17 +1,29 @@
+import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
+// Decal rectangles (pixels in the atlas) as GLSL constants.
+const R=k=>'vec4('+ATLAS[k].map(v=>v.toFixed(1)).join(',')+')';
 const common=`
 uniform vec3 uCam,uSun,uSunCol,uSkyTop,uSkyHor,uGround,uFogCol;
-uniform float uFogDen,uExposure;
+uniform float uFogDen,uExposure,uHaze;
+// Sky radiance: zenith-to-horizon gradient, ground below, and the sun's glow, which spreads
+// wider in hazy air (uHaze 0 clear .. 1 hazy).
 vec3 skyCol(vec3 d){
  vec3 c=mix(uSkyHor,uSkyTop,pow(clamp(d.y,0.,1.),.55));
  c=mix(c,uGround,smoothstep(.0,-.18,d.y));
  float s=max(dot(d,uSun),0.);
- return c+uSunCol*(pow(s,7.)*.05+pow(s,60.)*.2);
+ return c+uSunCol*(pow(s,7.)*(.04+.05*uHaze)+pow(s,60.)*.2+s*s*.025*uHaze);
 }
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 vec3 finish(vec3 c,vec2 fc){
+#ifdef CAR
+ // Cars: half of the curve follows luminance, so bright liveries keep their hue and saturation
+ // instead of drifting to pastel when the per-channel curve lifts the weak channels.
+ c*=uExposure;float l=dot(c,vec3(.2126,.7152,.0722));
+ c=pow(clamp(mix(aces(c),c*(aces(vec3(l)).x/max(l,1e-4)),.5),0.,1.),vec3(1./2.2));
+#else
  c=pow(aces(c*uExposure),vec3(1./2.2));
+#endif
  float n=fract(52.9829189*fract(dot(fc,vec2(.06711056,.00583715))));
  return c+(n-.5)/255.;
 }
@@ -21,10 +33,21 @@ precision highp float;
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNrm;layout(location=2) in vec3 aCol;layout(location=3) in vec4 aMat;layout(location=4) in vec4 aExt;
 uniform mat4 uVP;
 #ifdef CAR
-uniform mat4 uModel;uniform vec2 uWheel;
-// Damage (crash.js / crashfx.js): x lost parts, y front and z rear crumple, w parts kept alone
-// (a piece of debris); then left / right side dents, left / right front wing bend; bent corners.
+// uWheel: front spin, rear spin, front steer (rad), spoke blur 0..1. uAnim: steering-wheel angle, front-flap and
+// rear-flap opening (0..1, scaled by each element's own amplitude), driver hidden (cockpit view).
+uniform mat4 uModel;uniform vec4 uWheel,uAnim;
+// Damage (crash.js / crashfx.js): uDmgA x lost parts (bits), y front and z rear crumple, w parts
+// drawn alone (a piece of debris); uDmgB left / right side dents, left / right front wing bend;
+// uSusp bent corners FL FR RL RR.
 uniform vec4 uDmgA,uDmgB,uSusp;
+vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
+#endif
+#ifdef INST
+// Instanced trees: aI0 = (x, z, turn, ground height), aI1 = (crown scale, height, tint, species);
+// each tree's shape seed comes from where it stands.
+// uTreeFar: distance where trees start to shrink away, where they are gone, time (wind).
+layout(location=5) in vec4 aI0;layout(location=6) in vec4 aI1;
+uniform vec3 uTintA,uTintB,uTreeFar,uCam;
 #endif
 #ifndef DEPTH
 uniform mat4 uShadowVP;
@@ -36,45 +59,77 @@ out vec3 vLocal;out vec3 vLocalN;
 void main(){
  vec3 p=aPos,n=aNrm;
 #ifdef CAR
- // Parts that can come off: wheels (bits 4 8 16 32) and the two front wing halves (1 2).
- // Every triangle lies in one part, so a part folded onto one point simply disappears.
- int part=aExt.w>1.5?(aExt.x<0.?4:8):aExt.w>.5?(aExt.x<0.?16:32):abs(aMat.x-10.)<.5?(aExt.x<0.?1:2):0;
+ // Moving parts rotate about the pivot in their vertex extras; the flag selects the motion.
+ float id=floor(aExt.w+.02);
+ // Parts that can come off: the wheels (bits 4 8 front, 16 32 rear) and the front wing halves
+ // (1 2: its planes, flaps and endplates, the carbon footplates). Every triangle lies in one part
+ // (car.js splits the main plane at the centre line), so a part folded onto one point vanishes.
+ int part=id>.5&&id<2.5?(id>1.5?(aExt.x<0.?4:8):(aExt.x<0.?16:32)):aPos.z<-2.2&&(abs(aMat.x-10.)<.5||abs(aMat.x-2.)<.5&&abs(aPos.x)>.15)?(aPos.x<0.?1:2):0;
  int lost=int(uDmgA.x+.5),keep=int(uDmgA.w+.5);
- if(keep>0?(part&keep)==0:(part&lost)!=0)p=vec3(0.,-4.,0.);
- else{
+ if(keep>0?(part&keep)==0:(part&lost)!=0){p=vec3(0.,-4.,0.);id=0.;}
+ else if(uDmgA.y+uDmgA.z+uDmgB.x+uDmgB.y+uDmgB.z+uDmgB.w>0.){
   if(part==1||part==2){float b=part==1?uDmgB.z:uDmgB.w,k=smoothstep(.12,.95,abs(p.x));p.y-=b*.15*k;p.z+=b*.07*k*sin(p.x*7.);}
-  if(aExt.w<.5){
+  if(id<.5){
    float f=uDmgA.y,r=uDmgA.z,d=p.x<0.?uDmgB.x:uDmgB.y;
-   if(f>0.){float k=1.-smoothstep(-2.85,-1.35,p.z);p.z+=f*.32*k;p.y-=f*k*(.045+.035*sin(p.x*11.+p.z*6.));p.x*=1.-f*.1*k;}
-   if(r>0.){float k=smoothstep(1.45,2.5,p.z);p.z-=r*.28*k;p.y-=r*.07*k*(1.+sin(p.x*9.));}
+   if(f>0.){float k=1.-smoothstep(-2.9,-1.35,p.z);p.z+=f*.32*k;p.y-=f*k*(.045+.035*sin(p.x*11.+p.z*6.));p.x*=1.-f*.1*k;}
+   if(r>0.){float k=smoothstep(1.45,2.6,p.z);p.z-=r*.28*k;p.y-=r*.07*k*(1.+sin(p.x*9.));}
    if(d>0.){float k=smoothstep(.3,.8,abs(p.x))*(1.-smoothstep(.55,1.75,abs(p.z+.15)));p.x-=sign(p.x)*d*.17*k;p.y-=d*.03*k*sin(p.z*8.);}
   }
  }
- if(aExt.w>.5){
+ if(id>.5){
   vec3 c=aExt.xyz;p-=c;
-  float cs=cos(uWheel.x),sn=sin(uWheel.x);
-  p=vec3(p.x,cs*p.y-sn*p.z,sn*p.y+cs*p.z);n=vec3(n.x,cs*n.y-sn*n.z,sn*n.y+cs*n.z);
-  if(aExt.w>1.5){float c2=cos(uWheel.y),s2=sin(uWheel.y);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
-  // A bent corner: the wheel leans in at the top, toes out and sits lower and further in.
-  float b=aExt.w>1.5?(c.x<0.?uSusp.x:uSusp.y):(c.x<0.?uSusp.z:uSusp.w);
-  if(b>0.&&keep==0){
-   float a=b*.42*sign(c.x),ca=cos(a),sa=sin(a),t=b*.22*sign(c.x),ct=cos(t),st=sin(t);
-   p=vec3(ca*p.x-sa*p.y,sa*p.x+ca*p.y,p.z);n=vec3(ca*n.x-sa*n.y,sa*n.x+ca*n.y,n.z);
-   p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
-   p+=vec3(-sign(c.x)*b*.07,-b*.05,0.);
-  }
+  if(id<2.5){
+   // Spokes (sub-flag .1) give way to a motion-blurred disc (.2) as the wheel speeds up.
+   float sub=aExt.w-id;
+   if(sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;
+   float a=id>1.5?uWheel.x:uWheel.y;p=rotX(p,a);n=rotX(n,a);
+   if(id>1.5){float c2=cos(uWheel.z),s2=sin(uWheel.z);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
+   // A bent corner: the wheel leans in at the top, toes out and sits lower and further in.
+   float b=id>1.5?(c.x<0.?uSusp.x:uSusp.y):(c.x<0.?uSusp.z:uSusp.w);
+   if(b>0.&&keep==0){
+    float sg=sign(c.x),a=b*.42*sg,ca=cos(a),sa=sin(a),tt=b*.22*sg,ct=cos(tt),st=sin(tt);
+    p=vec3(ca*p.x-sa*p.y,sa*p.x+ca*p.y,p.z);n=vec3(ca*n.x-sa*n.y,sa*n.x+ca*n.y,n.z);
+    p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
+    p+=vec3(-sg*b*.07,-b*.05,0.);
+   }
+  }else if(id<3.5){mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;}
+  else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
+  else p*=1.-uAnim.w;
   p+=c;
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
 #else
+#ifdef INST
+ // Every tree bulges its crown its own way (low-frequency waves seeded per tree, the same at
+ // every level of detail) and sways a little in the wind; then it is scaled, turned and
+ // planted. Near the far limit it shrinks into the ground instead of popping out of view.
+ vec2 hs=fract(aI0.xy*vec2(.1031,.1103));hs+=dot(hs,hs.yx+33.33);float seed=fract((hs.x+hs.y)*hs.x);
+ float card=step(abs(aMat.x-26.),.5),fol=step(abs(aMat.x-17.),.5)+card,sd=seed*61.;
+ // (the bulge is kept in proportion to the crown's girth there, or a slim spire top would balloon)
+ p+=n*fol*.03*min(1.,length(p.xz)*4.)*(sin(p.x*9.+sd)+sin(p.y*7.3+sd*1.7)+sin(p.z*8.1-sd*2.3));
+ p.xz+=fol*p.y*p.y*.005*vec2(sin(uTreeFar.z*1.1+sd),cos(uTreeFar.z*.83+sd*1.3));
+ float cr=cos(aI0.z),sr=sin(aI0.z),fade=clamp((uTreeFar.y-distance(aI0.xy,uCam.xz))/(uTreeFar.y-uTreeFar.x),0.,1.);
+ vec3 q=p*vec3(aI1.x,aI1.y,aI1.x)*fade,m=normalize(n/vec3(aI1.x,aI1.y,aI1.x));
+ vec4 w=vec4(cr*q.x-sr*q.z+aI0.x,q.y+aI0.w,sr*q.x+cr*q.z+aI0.y,1.);vec3 wn=vec3(cr*m.x-sr*m.z,m.y,sr*m.x+cr*m.z);
+ if(card>.5){
+  // leaf cards face the camera round their centre (hanging sprays stay upright)
+  vec3 f=normalize(uCam-w.xyz),R=normalize(cross(vec3(0.,1.,0.),f)+vec3(1e-4,0.,0.)),U=aCol.z>0.?cross(f,R):vec3(0.,1.,0.);
+  w.xyz+=(R*aCol.x+U*aCol.y)*abs(aCol.z)*(aI1.x+aI1.y)*.5*fade;
+ }
+#else
  vec4 w=vec4(p,1.);vec3 wn=n;
+#endif
 #endif
  gl_Position=uVP*w;
 #ifndef DEPTH
  vPos=w.xyz;vNrm=wn;vCol=aCol;vMat=aMat;vExt=aExt;
  vShadow=uShadowVP*vec4(w.xyz+normalize(wn+1e-6)*.04,1.);
+#ifdef INST
+ if(fol>.5){vCol=(card>.5?vec3(1.):aCol)*mix(uTintA,uTintB,aI1.z);vExt.x=fract(aExt.x+seed*.37);}
+#endif
 #ifdef CAR
- vLocal=p;vLocalN=n;
+ // Paint and decals follow the rest pose, so they stay glued to moving parts.
+ vLocal=aPos;vLocalN=aNrm;
 #endif
 #endif
 }`;
@@ -85,14 +140,37 @@ precision highp float;precision highp sampler2DShadow;
 in vec3 vPos;in vec3 vNrm;in vec3 vCol;flat in vec4 vMat;in vec4 vExt;in vec4 vShadow;
 #ifdef CAR
 in vec3 vLocal;in vec3 vLocalN;
-uniform vec3 uMain,uAccent,uTrim,uFront,uWing;
-uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uRearVisible;
+uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
+uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
+// One team's build (view.js carProgram) has its livery id as a constant: the other teams' paint
+// code folds away.
+#ifdef LIVERY_ID
+#define LIV LIVERY_ID
+#else
+#define LIV uLivery
+#endif
 uniform sampler2D uDecals;uniform mat4 uModel;
 #else
-uniform vec4 uCars[8];uniform float uStart,uStudio;
+uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns,uLeaves;uniform mediump sampler2DArray uForest;
 #endif
 uniform sampler2D uNoise;uniform sampler2DShadow uShadowMap;uniform float uShadowOn;uniform vec2 uTexel;
 out vec4 outColor;
+// Material groups: a circuit draw only compiles the surface code its triangles use (a smaller
+// shader is faster wherever registers or code size limit the GPU): trees, the see-through
+// fence and treeline, the road group (tarmac, lines, kerbs, grass, gravel, walls, plain
+// surfaces; the ground field too), or everything (stands, lights, glazing, boards and the rest).
+#if defined(INST)
+#define K_TREE
+#elif defined(CUTOUT)
+#define K_CUTOUT
+#elif defined(ROAD)
+#define K_ROAD
+#else
+#define K_ROAD
+#define K_TREE
+#define K_CUTOUT
+#define K_STAND
+#endif
 ${common}
 const float PI=3.14159265;
 float shadowAt(){
@@ -105,22 +183,56 @@ float shadowAt(){
  vec2 e=smoothstep(0.,.06,p.xy)*smoothstep(1.,.94,p.xy);
  return mix(1.,s*.25,e.x*e.y);
 }
-vec3 envCol(vec3 r,float rough){
-#ifdef LITE
- return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
+#ifdef CAR
+// Showroom for the livery studio: a dark room with a large overhead softbox and two long side
+// strips, laid out in the car's own frame so every studio angle gets the same lighting.
+vec3 studioEnv(vec3 r,float rough){
+ vec3 d=vec3(dot(r,normalize(uModel[0].xyz)),r.y,dot(r,normalize(uModel[2].xyz)));
+ float b=.04+rough*.55;
+ vec3 c=mix(vec3(.010,.011,.014),vec3(.05,.054,.064),smoothstep(-.1,.6,d.y));
+ if(d.y>.05){vec2 q=d.xz/d.y;c+=vec3(2.3,2.26,2.15)*smoothstep(.5+b,.5-b,abs(q.x))*smoothstep(1.3+b,1.3-b,abs(q.y))*smoothstep(.05,.3,d.y)*(1.-.35*abs(q.y)/1.3);}
+ float sx=abs(d.x);
+ if(sx>.05){vec2 q=vec2(d.y,d.z)/sx;c+=vec3(1.05,1.1,1.2)*smoothstep(.12+b,.12-b,abs(q.x-.3))*smoothstep(1.2+b,1.2-b,abs(q.y));}
+ c=mix(c,vec3(.022,.023,.026),smoothstep(.0,-.06,d.y));
+ return c*mix(1.,.5,rough);
+}
 #endif
 #ifdef CAR
- // Lacquer mirrors the world: a crisp horizon with darker ground below it.
- if(rough<.06){
-  vec3 m=mix(uSkyHor,uSkyTop,pow(clamp(r.y,0.,1.),.55));
-  m=mix(m,uGround*1.25,smoothstep(.012,-.045,r.y));
-  float s=max(dot(r,uSun),0.);
-  return m+uSunCol*(pow(s,7.)*.05+pow(s,60.)*.2);
- }
+// Race-day reflections in car paint: the sky, deeper overhead; a ragged band of trackside scenery
+// (trees, stands, barriers) a few degrees above the horizon; darker asphalt below. Cars on TV
+// mirror their surroundings, so the bright horizon sky never washes a whole panel out. Rougher
+// finishes see wider transitions and, finally, the soft average of the hemisphere.
+vec3 carEnv(vec3 r,float rough){
+ float a=atan(r.x,r.z+1e-6),y=r.y,e=.004+rough*rough*.7;
+ float top=.11+.045*sin(a*5.+1.)+.022*sin(a*13.+.4)+.012*sin(a*37.+2.);
+ vec3 sky=mix(uSkyHor*.8,uSkyTop*.88,pow(clamp(y,0.,1.),.45));
+ vec3 scen=mix(uGround*1.4,uFogCol*.55,.35+.25*smoothstep(-.01,top,y));
+ vec3 c=mix(sky,scen,smoothstep(top+e,top-e,y));
+ c=mix(c,uGround*.85,smoothstep(.0,-.05-e,y));
+ vec3 soft=mix(mix(uSkyHor,uSkyTop,.45)*.75,uGround,smoothstep(.15,-.35,y));
+ c=mix(c,soft,clamp(rough*1.3-.15,0.,1.));
+ float s=max(dot(r,uSun),0.);
+ return c+uSunCol*pow(s,8.)*.04;
+}
+#endif
+vec3 envCol(vec3 r,float rough){
+#ifdef CAR
+ if(uStudio>.5)return studioEnv(r,rough);
+#ifdef LITE
+ // lowest tier: the plain sky / ground split, as the circuit's surfaces get it, not the band of
+ // trackside scenery (one call per lobe: base, clear coat and flakes)
+ return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround*.85,smoothstep(.0,-.3,r.y));
+#else
+ return carEnv(r,rough);
+#endif
+#else
+#ifdef LITE
+ return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
 #endif
  vec3 c=skyCol(r);
  vec3 soft=mix(mix(uSkyHor,uSkyTop,.45),uGround,smoothstep(.15,-.35,r.y));
  return mix(c,soft,clamp(rough*1.25,0.,1.));
+#endif
 }
 vec3 shade(vec3 base,float rough,float metal,float cc,vec3 N,vec3 V,float sh,float ao){
  rough=clamp(rough,.045,1.);
@@ -131,141 +243,303 @@ vec3 shade(vec3 base,float rough,float metal,float cc,vec3 N,vec3 V,float sh,flo
  float vis=.5/(nl*sqrt(nv*nv*(1.-a2)+a2)+nv*sqrt(nl*nl*(1.-a2)+a2)+1e-5);
  vec3 F=F0+(1.-F0)*pow(1.-vh,5.);
  vec3 diff=(1.-metal)*base;
- vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F)*uSunCol*nl*sh;
  vec4 r=rough*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04);
  float a004=min(r.x*r.x,exp2(-9.28*nv))*r.x+r.y;vec2 AB=vec2(-1.04,1.04)*a004+r.zw;
  vec3 R=reflect(-V,N);
  vec3 irr=mix(uGround*.9,mix(uSkyHor,uSkyTop,.55),N.y*.5+.5);
  float so=ao*mix(.55,1.,sh);
+#ifdef CAR
+ // A painted base coat sits under the clear coat, which carries the gloss instead: its own
+ // broad sun lobe and reflection would only lay a pale veil over the colour.
+ float bc=1.-.85*cc*(1.-metal);
+ vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F*bc)*uSunCol*nl*sh+diff*irr*ao+envCol(R,rough)*(F0*AB.x+AB.y)*so*bc;
+#else
+ vec3 col=(diff*(1.-F)/PI+min(D*vis,60.)*F)*uSunCol*nl*sh;
  col+=diff*irr*ao+envCol(R,rough)*(F0*AB.x+AB.y)*so;
+#endif
  if(cc>0.){
   float ca=.0049,dc=nh*nh*(ca-1.)+1.,Dc=ca/(PI*dc*dc);
+#ifdef CAR
+  // Roughness-aware Fresnel: orange peel and panel curvature keep a lacquer from turning into
+  // a perfect mirror of the horizon at grazing angles (F90 ~ .7 rather than 1).
+  float Fc=.04+.96*pow(1.-vh,5.),Fe=.04+.66*pow(1.-nv,5.);
+#else
   float Fc=.04+.96*pow(1.-vh,5.),Fe=.04+.96*pow(1.-nv,5.);
+#endif
   col*=1.-Fe*cc;
   col+=(min(Dc*.25/(vh*vh+1e-3),120.)*Fc*uSunCol*nl*sh+envCol(R,.04)*Fe*so)*cc;
  }
  return col;
 }
 float hash2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-#ifdef CAR
-// Panel-aware paint masks in car-local metres, shared by all three geometry LODs.
-float stripe(float d,float width){return 1.-smoothstep(width*.65,width,abs(d));}
-vec3 livery(vec3 p,int panel){
- float x=abs(p.x),z=p.z,y=p.y;
- if(panel==9)return uWing;
- if(panel==10){
-  float lip=(uLivery==6?stripe(z+2.26,.042)*smoothstep(.5,.85,x):smoothstep(.82,.89,x));
-  return mix(uFront,uTrim,lip*.94);
- }
- if(panel==1)return uAccent;
- if(uLivery==0){ // Papaya nose and prow, graphite sidepods and engine cover.
-  float d=y-.52+.18*z;
-  if(panel==8||panel==11)return mix(uAccent,uMain,smoothstep(.48,.55,y)*(1.-smoothstep(-.29,-.08,z)));
-  return mix(uMain,uAccent,smoothstep(-.04,.04,z)*(1.-smoothstep(-.02,.09,d)));
- }
- if(uLivery==1){ // Silver arrow bodywork; teal PETRONAS sweep over black.
-  float d=y-(.42-.11*z);
-  vec3 c=panel==8?uAccent:mix(uAccent,uMain,smoothstep(-.013,.026,d));
-  return mix(c,uTrim,stripe(panel==8?y-(.27-.1*z):d,.020));
- }
- if(uLivery==2){ // Gloss blue, yellow nose, red/yellow engine-cover motif.
-  float d=z+2.36-.42*x;
-  return mix(uMain,uTrim,(1.-smoothstep(-.011,.018,d))*smoothstep(.18,.3,y));
- }
- if(uLivery==3){ // Scuderia red, white shoulder band at the airbox/cockpit.
-  float d=y-(.57-.12*z);
-  if(panel==11)return uAccent;
-  return mix(uMain,uAccent,smoothstep(-.015,.014,d)*smoothstep(-1.,-.65,z)*(1.-smoothstep(.85,1.06,z)));
- }
- if(uLivery==4){ // Racing Bulls blue lower edge, white upper body.
-  float d=y-(.26+.09*z);
-  if(panel==11)return mix(uMain,vec3(1.,.49,.01),smoothstep(.76,.89,y)*(1.-smoothstep(.51,.65,z)));
-  return mix(mix(uAccent,uMain,smoothstep(-.026,.024,d)),uTrim,stripe(d,.019));
- }
- if(uLivery==5){ // Haas white side, black engine cover and fine red edge.
-  float d=y-(.32+.11*z);
-  if(panel==11)return mix(uAccent,uTrim,smoothstep(.77,.89,y));
-  return mix(mix(uAccent,uMain,smoothstep(-.025,.023,d)),uTrim,stripe(d,.019));
- }
- if(uLivery==6){ // Williams gloss blue / white sidepod panel.
-  float d=y-(.39-.16*z);
-  if(panel==8)return mix(uMain,uTrim,(1.-smoothstep(.075,.10,abs(d))));
-  return mix(uAccent,uMain,smoothstep(.19,.39,y));
- }
- if(uLivery==7){ // British racing green and the thin lime signature.
-  float d=y-(.275-.065*z);
-  return mix(mix(uAccent,uMain,smoothstep(-.04,.01,d)),uTrim,stripe(d,.015));
- }
- if(uLivery==8){ // Audi's titanium nose, black side and laser-red rear.
-  float d=z-(.55-.83*x);
-  if(panel==11)return mix(uMain,uTrim,smoothstep(.19,.72,z));
-  return mix(mix(uMain,uAccent,smoothstep(-.75,-.30,d)),uTrim,smoothstep(.17,.37,d));
- }
- if(uLivery==9){ // Cadillac's intentional side-to-side black/silver contrast.
-  return p.x<0.?mix(uAccent,uMain,smoothstep(.14,.2,y-.22*z)*.64):mix(uAccent,uMain,smoothstep(-.016,.022,y-.43-.14*z));
- }
- float d=y-(.41+.15*z); // Alpine blue / BWT pink.
- if(panel==0&&z<-1.05)return mix(uMain,uAccent,(1.-smoothstep(.10,.21,x))*smoothstep(-2.53,-2.34,z));
- return mix(panel==8?uTrim:uAccent,uMain,smoothstep(-.03,.025,d)*(1.-smoothstep(.50,1.32,z)));
+#ifndef CAR
+// Box-filtered pulse train (1 where fract(x) < duty) averaged over a footprint w, so painted
+// stripes, kerb blocks and mowing bands blend instead of aliasing in the distance.
+float pulseI(float x,float d){return floor(x)*d+min(fract(x),d);}
+float pulse(float x,float duty,float w){w=max(w,1e-4);return clamp((pulseI(x+w*.5,duty)-pulseI(x-w*.5,duty))/w,0.,1.);}
+// Crowd shirts per circuit: 0 Monza (tifosi red), 1 Silverstone (papaya, union blue),
+// 2 Shanghai (mixed, some red), 3 Spa (Dutch orange); the rest varied.
+vec3 crowd(float pal,float h){
+ float k=fract(h*7.13);
+ vec3 rnd=(.5+.5*cos(6.2832*(h*vec3(1.,.83,.71)+vec3(0.,.33,.67))))*.5+.04;
+ vec3 team=pal<.5?vec3(.6,.015,.02):pal<1.5?(h<.5?vec3(.85,.25,.02):vec3(.03,.06,.3)):pal<2.5?vec3(.58,.02,.02):vec3(.9,.27,.0);
+ float share=pal<.5?.48:pal<1.5?.28:pal<2.5?.2:.38;
+ vec3 c=k<share?team*(.8+.4*h):rnd;
+ return k>.92?vec3(.72):k>.85?vec3(.02):c;
 }
-// 2x2 twill carbon: tows alternate direction every two cells and catch the light along
-// their length. Returns the weave brightness (0..1, flattened once cells are sub-pixel).
-float twill(float px,out vec3 tow,out float blur){
+// Average shirt of a palette (what crowd() gives over many seats), for the far-stand blend.
+vec3 crowdMean(float pal){
+ vec3 team=pal<.5?vec3(.6,.015,.02):pal<1.5?vec3(.44,.155,.16):pal<2.5?vec3(.58,.02,.02):vec3(.9,.27,.0);
+ float share=pal<.5?.48:pal<1.5?.28:pal<2.5?.2:.38;
+ return team*share+vec3((.85-share)*.29+.0592);
+}
+// A waved flag over a few seats: tricolore, union blue, red with gold, Dutch / Belgian.
+vec3 flag(float pal,float x,float y,float h){
+ if(pal<.5)return x<.33?vec3(0.,.3,.08):x<.66?vec3(.8):vec3(.6,0.,.02);
+ if(pal<1.5)return abs(y-.62)<.08||abs(x-.5)<.06?vec3(.62,.02,.04):vec3(.01,.06,.3);
+ if(pal<2.5)return length(vec2(x-.25,y-.75))<.1?vec3(.9,.7,0.):vec3(.65,.01,.01);
+ return h<.02?(y>.7?vec3(.6,0.,.02):y>.45?vec3(.8):vec3(0.,.08,.4)):(x<.33?vec3(.01):x<.66?vec3(.9,.7,0.):vec3(.6,0.,.02));
+}
+#endif
+#ifdef CAR
+// Panel-aware paint masks in car-local metres (rest pose), shared by all three geometry LODs.
+// bare: share of the panel a team leaves as exposed lacquered carbon.
+float stripe(float d,float w){return 1.-smoothstep(w*.6,w,abs(d));}
+float above(float d,float w){return smoothstep(-w,w,d);}
+// Pixel footprint (m) of the current fragment, set once in main(); repeating livery bands use it
+// to filter themselves instead of aliasing into sparkles at a distance.
+float lpx;
+// Box-filtered pulse train: 1 where fract(x) < duty, averaged over a footprint w (in periods).
+float pulseI(float x,float d){return floor(x)*d+min(fract(x),d);}
+float bars(float x,float duty,float w){w=max(w,1e-4);return clamp((pulseI(x+w*.5,duty)-pulseI(x-w*.5,duty))/w,0.,1.);}
+vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
+ float x=abs(p.x),y=p.y,z=p.z,tip=smoothstep(.42,.92,x);
+ bare=0.;
+ bool fw=panel==10,rw=panel==9,pod=panel==8,cover=panel==11,body=panel==0;
+ bool fwMain=fw&&z<-2.49&&y<.118+.05*tip,fwPlate=fw&&x>.926,rwPlate=rw&&x>.467;
+ bool halo=body&&(y>.80||x<.04&&y>.67&&z<-.5&&z>-.86||x>.2&&y>.69&&z>-.15&&z<.25);
+ bool mirror=body&&x>.42&&y>.68&&z<-.55;
+ // Wing undersides are bare carbon on every car (the steep rear flaps show their painted face).
+ if(fw&&!fwPlate&&nr.y<-.35||rw&&!rwPlate&&nr.y<-.8)bare=1.;
+ if(panel==1)return uAccent;
+ vec3 c;
+ if(LIV==0){ // McLaren: papaya nose, top and wings; anthracite flanks, sidepods and airbox.
+  if(fw)return fwPlate?uAccent:fwMain?uWing:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  if(cover)return mix(uAccent,uMain,above(y-(.93-.2*z),.008));
+  if(halo||mirror)return uMain;
+  if(pod)return mix(uAccent,uMain,above(y-(.585-.1*z),.006)*(1.-above(z-.42,.01)));
+  return mix(uAccent,uMain,max(above(y-(.47+.06*z),.012),1.-smoothstep(-1.45,-1.15,z)));
+ }
+ if(LIV==1){ // Mercedes: darker silver top, black lower body, teal pinstripe and sidepod bars.
+  if(fw)return fwPlate?uAccent:fwMain?uMain:uTrim;
+  if(rw)return rwPlate?uMain:uWing;
+  if(halo||mirror)return uAccent;
+  float d=y-(.30+.15*z);
+  c=mix(uAccent,uMain,above(d,.012));
+  c=mix(c,uTrim,stripe(d-.035,.012));
+  if(pod)c=mix(c,uTrim,step(.575,y)*step(-.25,z)*step(z,.28)*bars(z*12.-.55,.45,lpx*12.));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.35,.6,z));
+  return c;
+ }
+ if(LIV==2){ // Red Bull: gloss metallic blue, yellow nose tip, navy lower edge, red pinstripe.
+  if(fw)return fwPlate?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  float d=y-(.20+.06*z);
+  c=mix(uAccent,uMain,above(d,.012));
+  c=mix(c,vec3(.75,.02,.04),stripe(d-.022,.008));
+  if(body)c=mix(c,uTrim,1.-smoothstep(-2.47,-2.43,z+.12*x));
+  return c;
+ }
+ if(LIV==3){ // Ferrari: lighter red, white upper bodywork and airbox, black wings, red endplates.
+  if(fw)return fwPlate?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  if(cover)return uAccent;
+  if(halo||mirror)return uMain;
+  return mix(uMain,uAccent,above(y-(.605-.06*z),.01)*smoothstep(-1.3,-1.,z)*(1.-smoothstep(1.2,1.5,z)));
+ }
+ if(LIV==4){ // Racing Bulls: white upper body, blue lower half and sweeping blue flourishes.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uTrim:uWing;
+  float d=y-(.30+.08*z);
+  c=mix(uAccent,uMain,above(d,.014));
+  c=mix(c,uTrim,stripe(d-.05,.014));
+  if(pod)c=mix(c,uAccent,stripe(y-(.50-.16*z),.03)*smoothstep(-.4,-.1,z));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.6,1.1,z));
+  return c;
+ }
+ if(LIV==5){ // Haas: white over a red lower body, black nose sides and cockpit front.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  c=mix(uTrim,uMain,above(y-(.30+.10*z),.012));
+  if(body&&z<-.62&&z>-2.5&&(abs(nr.x)>.6&&y<.5||nr.y>.75&&z>-1.1))c=uAccent;
+  if(cover)c=mix(uMain,uAccent,smoothstep(.5,.9,z));
+  return c;
+ }
+ if(LIV==6){ // Williams: gloss blue, black sweep to the rear, white cover and wings, light-blue pod panel.
+  if(fw)return fwPlate||!fwMain?uMain:uFront;
+  if(rw)return rwPlate?uMain:uWing;
+  c=mix(uAccent,uMain,above(y-(.30+.13*z),.012));
+  if(pod)c=mix(c,uTrim,stripe(y-(.415-.06*z),.07)*(1.-smoothstep(.75,1.,z)));
+  if(cover||body&&z>.3&&y>.66)c=uWing;
+  return c;
+ }
+ if(LIV==7){ // Aston Martin: racing green, dark lower body and a lime signature line.
+  if(fw)return fwPlate?uTrim:uFront;
+  if(rw)return rwPlate?uAccent:uWing;
+  float d=y-(.28-.05*z);
+  c=mix(uAccent,uMain,above(d,.02));
+  if(cover)c=mix(uMain,uAccent,smoothstep(.9,1.3,z));
+  return mix(c,uTrim,stripe(d,.013));
+ }
+ if(LIV==8){ // Audi: titanium front cut sharply into exposed carbon; lava-red inlets and edges.
+  if(fw)return fwPlate?uTrim:uMain;
+  if(rw){bare=1.;return uAccent;}
+  bare=cover?smoothstep(.15,.17,z):smoothstep(-.006,.006,z-(.62-1.1*(y-.35)));
+  if(pod&&(z<-.44||y<.25&&z>.5))return uTrim;
+  return uMain;
+ }
+ if(LIV==9){ // Cadillac: white left, black right; the black side mists to white in chevrons.
+  float L=1.-smoothstep(-.004,.004,p.x),fade=smoothstep(.45,1.55,z);
+  vec3 right=mix(uAccent,uMain,bars(z*10.-abs(y-.45)*7.,fade,lpx*14.)*.92);
+  if(rw)return rwPlate?mix(uAccent,uMain,L):uWing;
+  if(fw)return mix(uAccent,uMain,L);
+  return mix(right,uMain,L);
+ }
+ // Alpine: French blue front, BWT pink rear and nose tip.
+ if(fw)return fwPlate?uTrim:uFront;
+ if(rw)return rwPlate?uMain:uWing;
+ c=mix(uMain,uAccent,smoothstep(-.02,.02,z-(.55+.9*(y-.4))));
+ if(body&&z<-2.35)c=uAccent;
+ return c;
+}
+// 2x2 twill carbon (~4 mm tows): each tow floats over two crossing tows, then dives under; the
+// direction turns 90 degrees from float to float. prof is the tow's raised crown (0 in the gaps
+// at its sides and at its ends), so the pattern is continuous across every cell edge and has no
+// hard steps to alias. Returns the albedo factor, which settles on its mean (.85) as the cells
+// shrink towards a couple of pixels; sheen is the crown weight for the fibre highlight, faded
+// out with them; tow is the fibre direction in world space.
+float twill(float px,out vec3 tow,out float sheen){
  vec3 an=abs(vLocalN);bool sx=an.x>an.y&&an.x>an.z,sy=!sx&&an.y>an.z;
- vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=110.;
- vec2 cell=floor(q);float dir=mod(cell.x+cell.y,4.)<2.?1.:0.;
- vec2 f=fract(q);float fib=dir>.5?f.x:f.y;
- blur=clamp(px*110.*.8,0.,1.);
+ vec2 q=sx?vLocal.zy:sy?vLocal.xz:vLocal.xy;q*=240.;
+ vec2 cell=floor(q),f=fract(q);float k=mod(cell.x+cell.y,4.);bool dy=k<2.;
+ float fib=dy?f.x:f.y,al=(mod(k,2.)+(dy?f.y:f.x))*.5;
+ float prof=4.*fib*(1.-fib)*smoothstep(0.,.25,al)*smoothstep(1.,.75,al);
+ float blur=smoothstep(.12,.55,px*240.);
  vec3 ua=sx?vec3(0.,0.,1.):vec3(1.,0.,0.),ub=sx?vec3(0.,1.,0.):sy?vec3(0.,0.,1.):vec3(0.,1.,0.);
- tow=normalize(mat3(uModel)*(dir>.5?ub:ua));
- return mix(.55+1.8*fib*(1.-fib),.75,blur);
+ tow=normalize(mat3(uModel)*(dy?ub:ua));
+ sheen=prof*(1.-blur);
+ return mix(.7+.3*prof,.85,blur);
 }
 // Fine shut lines between body panels, with quarter-turn fasteners on the engine cover.
 // They fade into a slight tint once thinner than a pixel, so far cars stay clean.
 float seams(vec3 p,int panel,float px){
  float w=.0028,k=0.;
  float fade=clamp(w*2.5/max(px,1e-5),0.,1.);
- if(panel==0||panel==1)k=max(k,1.-smoothstep(w,w+px,abs(p.z+1.62))*step(.2,p.y));
- if(panel==11){
-  k=max(k,1.-smoothstep(w,w+px,abs(p.z-1.06)));
-  vec2 b=vec2(p.z-1.10,mod(p.y+.015,.075)-.0375);
-  k=max(k,(1.-smoothstep(.007,.007+px,length(b)))*.8);
+ if(panel==0){
+  k=max(k,(1.-smoothstep(w,w+px,abs(p.z+1.56)))*step(.2,p.y));
+  k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.21)))*step(.5,p.y)*step(.1,abs(p.x)));
+  vec2 b=vec2(p.z-.95,mod(p.y+.015,.07)-.035);
+  k=max(k,(1.-smoothstep(.0065,.0065+px,length(b)))*step(.5,p.y)*.8);
  }
- if(panel==8)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.24)))*step(.2,p.y));
+ if(panel==8)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-.25)))*step(.2,p.y));
+ if(panel==11)k=max(k,(1.-smoothstep(w,w+px,abs(p.z-1.12))));
  return k*fade;
 }
-vec4 mark(vec3 p,vec3 normal,int panel,float level){
- vec2 uv;float row;
- if(panel==0&&normal.y>.62&&p.z>-2.24&&p.z<-1.67&&abs(p.x)<.17){
-  uv=vec2(.5-p.x/.34,(-1.67-p.z)/.57);row=0.;
- }else if(panel==8&&abs(normal.x)>.57&&p.y>.27&&p.y<.52&&p.z>-.38&&p.z<1.02){
-  uv=vec2(.5-sign(p.x)*(p.z-.32)/1.40,(.52-p.y)/.25);row=1.;
- }else if(panel==9&&uRearVisible>.5&&abs(normal.x)<.42&&p.y>.94&&p.z>2.335&&abs(p.x)<.48){
-  // Upper flap chord; the car is conventionally viewed from the rear.
-  uv=vec2(.5+p.x/.96,(p.z-2.335)/.178);row=2.;
- }else if(panel==11&&abs(normal.x)>.61&&p.y>.69&&p.y<.92&&p.z>.26&&p.z<1.01){
-  uv=vec2(.5-sign(p.x)*(p.z-.635)/.75,(.92-p.y)/.23);row=3.;
- }else return vec4(0.);
- // Gradients are taken before clamping so mip selection remains stable on edges.
- return textureLod(uDecals,vec2(clamp(uv.x,.017,.983),(clamp(uv.y,.02,.98)+row)*.25),level);
+// Premultiplied decal lookup; the mip level follows the decal's own texel density and the
+// decal fades out once it would need levels beyond the padded atlas (no shimmer far away).
+vec4 atl(vec4 r,vec2 uv,float texels){
+ float l=log2(max(texels,1e-6));
+ vec4 t=textureLod(uDecals,(r.xy+clamp(uv,0.,1.)*r.zw)*vec2(1./1024.,1./512.),clamp(l,0.,3.));
+ return t*(1.-smoothstep(3.3,4.6,l));
 }
+// Where each decal sits on the bodywork (rest pose). Side decals read front-to-back on the
+// left and back-to-front on the right, as painted logos do; only outward faces get ink.
+vec4 mark(vec3 p,vec3 nr,int panel,float px){
+ float x=abs(p.x),sx=p.x<0.?-1.:1.,out_=nr.x*sx;
+ if(panel==0){
+  // Race number on the nose top, sized to its flat crown so no digit wraps over the sides;
+  // it reads from the front, as the rules ask.
+  if(nr.y>.5&&p.z>-2.44&&p.z<-2.08&&x<.09)return atl(${R('number')},vec2(.5-p.x/.18,(-2.08-p.z)/.36),px*1067.);
+  if(out_>.45&&p.z>-2.5&&p.z<-2.05&&p.y>.17&&p.y<.32)return atl(${R('nose')},vec2(.5-sx*(p.z+2.275)/.45,(.32-p.y)/.15),px*427.);
+  if(out_>.55&&p.z>-1.15&&p.z<-.62&&p.y>.48&&p.y<.579)return atl(${R('code')},vec2(.5-sx*(p.z+.885)/.53,(.579-p.y)/.099),px*725.);
+  if(nr.z<-.3&&x<.2&&p.y>.913&&p.y<.955&&p.z<-.38)return atl(${R('halo')},vec2(.5-p.x/.4,(.955-p.y)/.042),px*960.);
+  if(nr.z<-.3&&x>.43&&x<.58&&p.y>.6975&&p.y<.75&&p.z<-.6)return atl(${R('mirror')},vec2(.5-(p.x-sx*.505)/.15,(.75-p.y)/.0525),px*1067.);
+ }
+ if((panel==0||panel==11)&&out_>.45&&p.z>.30&&p.z<1.25&&p.y>.6025&&p.y<.84)return atl(${R('cover')},vec2(.5-sx*(p.z-.775)/.95,(.84-p.y)/.2375),px*606.);
+ if(panel==8&&out_>.5&&p.y>.30&&p.y<.525&&p.z>-.30&&p.z<1.0)return atl(${R('pod')},vec2(.5-sx*(p.z-.35)/1.30,(.525-p.y)/.225),px*640.);
+ if(panel==9){
+  if(x>.466&&out_>.5&&p.z>2.10&&p.z<2.60&&p.y>.67&&p.y<.951)return atl(${R('rearPlate')},vec2(.5-sx*(p.z-2.35)/.5,(.951-p.y)/.281),px*512.);
+  if(x<.46&&p.y>.88&&nr.z>.3&&p.z>2.445)return atl(${R('rear')},vec2(.5+p.x/.92,(2.535-p.z)/.087),px*696.);
+ }
+ if(panel==10&&x>.928&&out_>.5&&p.z>-2.84&&p.z<-2.30&&p.y>.06&&p.y<.279)return atl(${R('frontPlate')},vec2(.5-sx*(p.z+2.57)/.54,(.279-p.y)/.219),px*474.);
+ return vec4(0.);
+}
+// Steering-wheel display (rest-pose metres): 15 shift lights above a ~5-inch screen with the gear
+// in 3x5 pixel digits, the battery's state of charge on the left and data fields on the right.
+const int DIG[10]=int[10](31599,11415,29671,29647,23497,31183,31215,29257,31727,31695);
+vec3 dash(vec2 q){
+ if(q.y>.734){
+  float i=floor((q.x+.075)/.01),f=fract((q.x+.075)/.01);
+  vec3 led=i<5.?vec3(.05,1.,.1):i<10.?vec3(1.,.05,.03):vec3(.2,.35,1.);
+  return led*(step(i+.5,uDash.x*15.)*step(.15,f)*step(f,.85)*3.+.03);
+ }
+ vec2 uv=vec2((q.x+.05)/.1,(.728-q.y)/.052);
+ vec3 c=vec3(.008,.01,.016);
+ // panel frames
+ c+=vec3(.05,.06,.08)*(step(abs(uv.x-.3),.004)+step(abs(uv.x-.7),.004)+step(abs(uv.y-.12),.012)*step(.3,uv.x)*step(uv.x,.7));
+ vec2 g=vec2((uv.x-.42)/.16*3.,(uv.y-.2)/.66*5.);
+ if(g.x>=0.&&g.x<3.&&g.y>=0.&&g.y<5.){
+  int gi=int(clamp(uDash.y,0.,8.)+.5),bits=gi==0?24557:DIG[gi];
+  int b=(bits>>((4-int(g.y))*3+(2-int(g.x))))&1;
+  c+=vec3(1.)*float(b)*1.6;
+ }
+ // state of charge: vertical bar, green above a third, amber below
+ if(uv.x>.07&&uv.x<.15&&uv.y>.16&&uv.y<.9){
+  float lv=(.9-uv.y)/.74;
+  c+=(uDash.z>.33?vec3(.15,1.,.3):vec3(1.,.6,.05))*(step(lv,uDash.z)*step(.2,fract(lv*10.))*1.2+.04);
+ }
+ // data fields: delta bar, two rows of digits as dashes
+ if(uv.x>.75&&uv.x<.95){
+  if(uv.y>.18&&uv.y<.3)c+=vec3(.1,.9,.2)*step(uv.x,.75+.2*fract(uDash.x*3.7+.2))*.9;
+  if(uv.y>.42&&uv.y<.52||uv.y>.64&&uv.y<.74)c+=vec3(.8)*step(.35,fract(uv.x*22.))*.5;
+ }
+ if(uv.y<.1)c+=vec3(.1,.3,1.)*.35*step(.3,uv.x)*step(uv.x,.7);
+ return c;
+}
+#endif
+#ifdef CAR
+uniform float uGhost; // time-trial ghost (or a car just recovered): share of its pixels dithered away (0 = solid car)
 #endif
 void main(){
  vec3 V=normalize(uCam-vPos);
  vec3 ng=normalize(cross(dFdx(vPos),dFdy(vPos)));if(dot(ng,V)<0.)ng=-ng;
- vec3 N=normalize(vNrm);if(dot(N,ng)<0.)N=-N;
  int kind=int(vMat.x+.5);
+ // Two-sided surfaces shade the side facing the camera; closed foliage keeps its own normals
+ // (folds in a lumpy crown would otherwise light from inside).
+ vec3 N=normalize(vNrm);if(dot(N,ng)<0.&&kind!=17&&kind!=26)N=-N;
  vec3 base=vCol;float rough=vMat.y,metal=vMat.z,cc=vMat.w,ao=1.;vec3 emis=vec3(0.);
- float sh=shadowAt();
+ float sh=shadowAt(),alpha=1.,haze=1.;
 #ifdef CAR
  // Screen-space derivatives are taken once, outside any branch.
  float px=length(fwidth(vLocal));
- float decalLod=clamp(log2(max(1.,px*185.)),0.,3.);
+ vec3 rn=normalize(vLocalN);
  float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
- if(kind<=1||kind>=8){
-  base=livery(vLocal,kind);
-  vec4 ink=mark(vLocal,normalize(vLocalN),kind,decalLod);
-  base=mix(base,ink.rgb,ink.a);
+// (view.js draws the painted panels with a build that has only their branch (CBODY, one per team)
+// and every other part of the car with one that has all but it (CPART); the shared build has both)
+#ifndef CPART
+ if(kind<=1||kind>=8&&kind<=11){
+  float team;
+  lpx=px;base=livery(vLocal,rn,kind,team);
+  vec4 ink=mark(vLocal,rn,kind,px);
+  vec3 ic=pow(ink.rgb/max(ink.a,1e-3),vec3(2.2));
+  // Keep marks legible when a team's colour block runs under them (e.g. Cadillac's black side):
+  // dark ink on dark paint turns white, light ink on light paint turns dark.
+  float lb=dot(base,vec3(.2126,.7152,.0722)),li=dot(ic,vec3(.2126,.7152,.0722));
+  if(lb<.03&&li<.03)ic=vec3(.86);else if(lb>.5&&li>.5)ic=vec3(.008,.01,.016);
+  base=base*(1.-ink.a)+ic*ink.a;
+  // Real pigments reflect at most ~85% of a channel; the showroom keeps its own exposure.
+  base*=uStudio>.5?1.:.86;
   float lum=dot(base,vec3(.2126,.7152,.0722)),bare=1.-ink.a;
   // Metallic paint: a coloured base coat with aluminium flakes under the clear coat,
   // rather than a bare metal surface, so silver and titanium cars keep their colour.
@@ -273,31 +547,72 @@ void main(){
   rough=mix(uFinish.x,.38,ink.a);metal=0.;
   // Near-black panels are satin, as on most current cars; decals are flat ink under the lacquer.
   float satin=(1.-smoothstep(.012,.035,lum))*bare;
-  rough=mix(rough,.52,satin);cc*=1.-.55*satin;
+  rough=mix(rough,.5,satin);cc*=1.-.55*satin;
   pearl=smoothstep(.45,.75,lum)*bare;
+  float lo=kind==8?.21:.16;
+  float bare_c=max(kind==0||kind==8?(1.-smoothstep(lo-.005,lo+.005,vLocal.y))*smoothstep(-2.,-1.8,vLocal.z):0.,team*bare);
 #ifndef LITE
   base*=1.-.62*seams(vLocal,kind,px);
-  // Lower chassis and sidepod flanks are left as bare lacquered carbon, as on the real cars.
-  float lo=kind==8?.2:.16;
-  float bare_c=(kind==0||kind==8)?(1.-smoothstep(lo-.005,lo+.005,vLocal.y))*smoothstep(-2.,-1.8,vLocal.z):0.;
+  // Exposed lacquered carbon where real cars leave it unpainted (lower flanks, wing undersides).
   if(bare_c>0.){
-   float b;float w=twill(px,tow,b);
-   base=mix(base,vec3(.024,.026,.03)*mix(.55,1.25,w),bare_c);
-   rough=mix(rough,mix(.42,.26,w),bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
-   weave=w*(1.-b)*bare_c;
+   float w=twill(px,tow,weave);
+   base=mix(base,vec3(.024,.026,.03)*mix(.4,1.15,w),bare_c);
+   rough=mix(rough,mix(.4,.24,w),bare_c);cc=mix(cc,1.,bare_c);flake*=1.-bare_c;pearl*=1.-bare_c;
+   weave*=bare_c;
   }
+#else
+  base=mix(base,vec3(.028),bare_c);
 #endif
  }
- else if(kind==2){
+#endif
+#ifndef CBODY
+#ifndef CPART
+ else
+#endif
+ if(kind==2){
 #ifdef LITE
   base=vCol*.94;rough=.34;
 #else
-  float blur;weave=twill(px,tow,blur);
-  base=vCol*mix(.55,1.25,weave);rough=mix(.42,.26,weave);
-  weave*=1.-blur;
+  float w=twill(px,tow,weave);
+  base=vCol*mix(.4,1.15,w);rough+=mix(.1,-.08,w);
 #endif
  }
- else if(kind==6){emis=vec3(9.,.25,.12)*uRain+vec3(.25,.0,.0);base=vec3(.2,.01,.01);}
+ else if(kind==3){
+  // Tyre sidewall: the compound's coloured arcs and generic lettering on the outer face.
+  vec3 q=vLocal-vExt.xyz;
+  float hw=vExt.w>1.5?.14:.1875,side=q.x*sign(vExt.x),r=length(q.yz),s=(r-.236)/(vExt.y-.236);
+  // Slick tread: scrubbed matte rubber, a shade lighter than the satin sidewalls.
+  float tread=smoothstep(.86,.96,s)*(1.-smoothstep(hw*.8,hw*.97,abs(side)));
+  base=mix(base,vec3(.026,.026,.028),tread);rough=mix(.64,.95,tread);
+  if(vExt.w>.5&&side>hw*.7&&s>.05&&s<.9){
+   float a=atan(q.z,q.y),off=a-(abs(a)>1.5708?sign(a)*3.14159:0.),sector=step(abs(off),.42);
+   float band=(1.-sector)*step(.38,s)*step(s,.5);
+   base=mix(base,uTyre*.8,band);rough=mix(rough,.55,band);
+#ifndef LITE
+   vec4 t=atl(${R('tyre')},vec2(.5-sign(vExt.x)*off/.84,(.64-s)/.3),px*768.)*sector;
+   base=base*(1.-t.a)+vec3(.62)*t.a;
+#endif
+  }
+ }
+ // rear light: red LEDs, near-pure red emission so the tone curve keeps them deep red
+ else if(kind==6){emis=vec3(9.,.03,.01)*uRain+vec3(.25,.0,.0);base=vec3(.12,.006,.004);}
+ else if(kind>=14){
+  // Brake discs glow from dull red to orange with heat (uDash.w; the rears run cooler). The
+  // blurred spoke disc lets the glow and the rim's machined edge show through between spokes.
+  vec3 q=vLocal-vExt.xyz;float r=length(q.yz),heat=uDash.w*(vExt.z<0.?1.:.7);
+  vec3 glow=mix(vec3(.9,.07,.005),vec3(1.,.3,.04),heat)*heat*heat*2.6;
+  if(kind==14)emis=glow*smoothstep(.1,.16,r);
+  else{base=mix(base,vec3(.32,.33,.35),smoothstep(.2,.224,r)*.5);emis=glow*.4*smoothstep(.11,.15,r)*(1.-smoothstep(.155,.168,r));}
+ }
+ else if(kind==12){base=vec3(.004);emis=dash(vLocal.xy);}
+ else if(kind==13){
+  // Helmet: two-tone shell with a stripe over the crown.
+  vec3 q=vLocal-vec3(0.,.80,-.17);
+  base=mix(uHelmetB,uHelmetA,above(q.y-.01+.25*q.z,.006));
+  base=mix(base,uHelmetB,stripe(q.x,.016)*step(.06,q.y));
+  base=mix(base,uMain,stripe(q.y+.065+.2*q.z,.01));
+ }
+#endif
  ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
  float nv=max(dot(N,V),1e-3);
  // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).
@@ -308,44 +623,118 @@ void main(){
   float nl=max(dot(N,uSun),0.),nh=max(dot(N,Hs),0.),a2=.1296,dd=nh*nh*(a2-1.)+1.;
   vec3 tint=mix(base,vec3(dot(base,vec3(.333))),.25);
   // The flake lobe is broad, so a two-tone sky stands in for the full environment.
-  vec3 env=mix(mix(uSkyHor,uSkyTop,clamp(R.y,0.,1.)),uGround,smoothstep(.05,-.25,R.y));
+  vec3 env=envCol(R,.45);
   vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+env*ao*.55)*pow(nv,.35);
 #ifndef LITE
-  // Individual flakes glint in sunlight when they are larger than a pixel.
+  // Individual flakes glint in sunlight only when each covers a few pixels (sub-pixel glints
+  // sparkle from frame to frame).
   vec3 fc=floor(vLocal*700.);float h=hash2(fc.xy+fc.z*7.13);
   vec3 fn=normalize(N+(vec3(h,fract(h*37.1),fract(h*91.7))-.5)*.6);
-  float g=pow(max(dot(fn,Hs),0.),300.)*step(.55,h)*clamp(1.-px*350.,0.,1.);
+  float g=pow(max(dot(fn,Hs),0.),300.)*step(.55,h)*clamp(1.5-px*1100.,0.,1.);
   fl+=vec3(1.,.97,.92)*uSunCol*nl*sh*g*1.5;
 #endif
   col+=fl*flake;
  }
 #ifndef LITE
  if(weave>0.){
-  vec3 Hs=normalize(uSun+V);float th=dot(tow,Hs),sw=sqrt(max(1.-th*th,0.));
-  col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*pow(sw,90.)*.22*weave;
+  // Fibre sheen: anisotropic GGX, smooth along the tows and rough across them, so sunlight
+  // streaks across the fibres. Neighbouring floats (turned 90 degrees) catch it at different
+  // angles, which is what shows the weave. Bounded by N.H and Fresnel like any lobe, and faint:
+  // it lies under the clear coat, which carries the gloss.
+  vec3 Hs=normalize(uSun+V),T=normalize(tow-N*dot(tow,N)+1e-5),B=cross(N,T);
+  float th=dot(T,Hs)/.2,bh=dot(B,Hs)/.6,nh=max(dot(N,Hs),0.),d=th*th+bh*bh+nh*nh;
+  float D=1./(PI*.12*d*d),Fr=.04+.96*pow(1.-max(dot(V,Hs),0.),5.);
+  col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*min(D,20.)*Fr*.12*weave;
  }
 #endif
 #else
  vec2 wp=vPos.xz;
  vec4 n1=texture(uNoise,wp*.23);
 #ifdef LITE
- vec4 n2=n1.gbar;
+ vec4 n2=n1.gbar,n3=n1.barg;
 #else
- vec4 n2=texture(uNoise,wp*.021);
+ vec4 n2=texture(uNoise,wp*.021),n3=texture(uNoise,wp*1.93);
 #endif
+#if defined(K_ROAD)
  if(kind==10||kind==22){
-  float g=n1.r*.6+n1.g*.4;
-  base=vCol*(.74+.5*g)*(.84+.32*n2.b);
-  if(kind==10){float lat=vExt.y,rub=exp(-lat*lat*.3)*(.55+.45*n2.g);base*=1.-.24*rub;rough=.7+.22*n1.a-.1*rub;}
-  else rough=.66+.2*n1.a;
- }else if(kind==11){base=vCol*(.82+.25*n1.r);}
- else if(kind==12){float st=step(.5,fract(vExt.x*.5));base=mix(vec3(.55,.03,.025),vec3(.74),st)*(.84+.24*n1.r)*(.9+.2*n2.g);}
- else if(kind==13){
-  float mow=step(.5,fract(vExt.x/12.));
-  base=vCol*(.72+.42*n2.g)*(.86+.22*n1.r)*(vExt.x>0.?(mow>.5?1.08:.92):1.)*(.85+.3*n2.b);
- }else if(kind==14){base=vCol*(.62+.6*n1.r)*(.85+.3*n2.g);}
- else if(kind==15){base=vCol*(.8+.3*n2.g)*(.86+.2*n1.r)*mix(.5,1.,smoothstep(0.,.4,vExt.z));}
- else if(kind==16){
+  // Asphalt: aggregate at three scales; tarmac reads darker and finer than plain grey.
+  base=vCol*(.8+.4*(n1.r*.6+n1.g*.4))*(.86+.28*n2.b)*(.86+.28*n3.r);
+  rough=.8+.14*n1.a;
+  if(kind==10){
+   // Rubbered racing line (ext.w = offset from it): a band a car wide, darkest under the tyres,
+   // heavier where cars brake (ext.z); long skid streaks there; a rare, faint patch repair.
+   float lat=vExt.w,brake=vExt.z;
+   float rub=(exp(-lat*lat*.3)*.5+exp(-(abs(lat)-.82)*(abs(lat)-.82)*5.)*.5)*(.62+.38*n2.g)*(.55+.45*brake);
+   base*=1.-.34*rub;rough-=.16*rub;
+#ifndef LITE
+   float sk=smoothstep(.58,.74,texture(uNoise,vec2(lat*.62,vExt.x*.0042)).r)*brake*smoothstep(3.6,1.2,abs(lat));
+   base*=1.-.5*sk;rough-=.1*sk;
+   // (resurfaced F1 tracks are nearly uniform: under 1% of the 8.5 x 3.2 m cells hold a patch,
+   // a few per cent darker or lighter, inset by its own amount, with soft, slightly wavy edges)
+   vec2 pc=vec2(vExt.x/8.5,(vExt.y+40.)/3.2),pm=fract(pc)*vec2(8.5,3.2);float ph=hash2(floor(pc));
+   if(ph<.008){
+    vec2 c=floor(pc),i0=.4+vec2(hash2(c+3.1),hash2(c+7.7))*vec2(2.,.5),i1=.4+vec2(hash2(c+5.3),hash2(c+9.9))*vec2(2.,.5);
+    vec2 e=min(pm-i0,vec2(8.5,3.2)-i1-pm);
+    float in_=smoothstep(-.2,.25,min(e.x,e.y)+(n3.g-.5)*.3);
+    base*=mix(1.,ph<.005?.94:1.04,in_);
+   }
+#endif
+  }else{
+   // Run-off: plain tarmac; painted bands next to the kerbs (ext.w 2 / 3 = striped).
+   float st=vExt.w;
+   if(st>1.5){base=vCol*(.84+.3*n1.r)*(.9+.2*n2.g);rough=.62;
+    if(st>2.5)base*=mix(.78,1.08,pulse(vExt.x/2.,.5,fwidth(vExt.x)/2.));}
+   base*=mix(.86,1.,smoothstep(0.,.06,min(vExt.z,1.-vExt.z)));
+  }
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==11){base=vCol*(.8+.22*n1.r)*(.92+.12*n3.g);rough=.5;}
+#endif
+#if defined(K_ROAD)
+ if(kind==12){
+  // Kerbs: 1 m red/white blocks (box-filtered so far kerbs blend instead of shimmering);
+  // ext.w 0 raised sawtooth (ridged), 1 flat outer kerb, 2 yellow sausage with segment joints.
+  float t=vExt.w,fw=fwidth(vExt.x);
+  vec3 red=vec3(.56,.022,.018),wh=vec3(.76);
+  base=mix(wh,red,pulse(vExt.x*.5,.5,fw*.5));
+  if(t<.5)base*=mix(1.,.84+.3*pulse(vExt.x*2.4,.5,fw*2.4),clamp(1.-fw*6.,0.,1.));
+  if(t>1.5){base=vec3(.78,.52,.01);base*=mix(1.,.25,1.-pulse(vExt.x/2.4+.02,.96,fw/2.4));}
+  base*=(.84+.24*n1.r)*(.9+.2*n2.g);
+  base*=mix(.7,1.,smoothstep(0.,.08,min(vExt.z,1.-vExt.z)));
+  // worn edge: rubber picked up where tyres ride the kerb (next to the track), paint chipped
+  float rubK=smoothstep(.55,.05,vExt.z)*smoothstep(.35,.7,n2.r*.6+n1.g*.4);
+  base=mix(base,vec3(.05,.05,.055),rubK*.55);
+  base=mix(base,vec3(.3,.3,.29),smoothstep(.8,.9,n3.g)*.5);
+  rough=.45+.2*n3.r+.2*rubK;
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==13){
+  // Grass with mowing stripes: bands along the track on verges, broad diagonals elsewhere.
+  float q=vExt.w<.5?vExt.y/3.4:(wp.x*.71+wp.y*.71)/11.,mow=pulse(q,.5,fwidth(q));
+  base=vCol*(.66+.36*n2.g)*(.86+.22*n1.r)*mix(.9,1.08,mow)*(.84+.3*n2.b);
+#ifndef LITE
+  float dry=smoothstep(.55,.85,texture(uNoise,wp*.0023).b);
+  base*=mix(vec3(1.),vec3(1.18,1.08,.78),dry*.55);
+  base*=.92+.16*n3.g;
+#endif
+  rough=.92;
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==14){
+  // Gravel: pebbles from the fine white noise, raked tone, a darker edge where it meets tarmac.
+  float peb=smoothstep(.3,.8,n3.a);
+  base=vCol*(.66+.5*n1.r)*(.86+.28*n2.g)*(.78+.4*peb);
+  base*=mix(.8,1.,smoothstep(0.,.1,min(vExt.z,1.-vExt.z)));rough=.96;
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==15){base=vCol*(.8+.3*n2.g)*(.86+.2*n1.r)*(.94+.1*n3.r)*mix(.5,1.,smoothstep(0.,.4,vExt.z));}
+#endif
+#if defined(K_CUTOUT)
+ if(kind==16){
   vec2 q=vec2(vExt.x+vExt.z,vExt.x-vExt.z)/.13;
   vec2 gl=abs(fract(q-.5)-.5)/max(fwidth(q),vec2(1e-4));
   float wire=1.-min(min(gl.x,gl.y),1.);
@@ -354,25 +743,140 @@ void main(){
   float al=max(max(wire,distA),min(post,1.));
   float dith=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 #ifdef CUTOUT
-  if(al<dith)discard;
+  if(uA2C>.5){alpha=al;if(al<.01)discard;}else if(al<dith)discard;
 #endif
- }else if(kind==17){base=vCol*(.65+.55*n1.g)*(.85+.3*n2.r);}
- else if(kind==18){
-  // Spectators: one colour per seat, blended to the crowd's average once a seat is smaller than a pixel.
-  vec2 cell=floor(vec2(vExt.x/.55,vExt.w));float h=hash2(cell);
-  float blur=smoothstep(.12,.45,max(fwidth(vExt.x/.55),fwidth(vExt.z)*3.));
-  if(vExt.z>.35){
-   vec3 pc=h>.12?((.5+.5*cos(6.2832*(h*vec3(1.,.83,.71)+vec3(0.,.33,.67))))*.45+.05)*(step(.42,fract(vExt.x/.55))*.6+.4):vCol;
-   base=mix(pc,vec3(.2,.18,.17),blur);
-  }else base=vCol*(.8+.3*n1.r);
- }else if(kind==19){float on=step(vExt.w+.5,uStart);emis=vec3(14.,.35,.1)*on;base=mix(vec3(.08,.01,.01),vec3(.4,.02,.01),on);}
- else if(kind==20){float fr=step(fract(vExt.x/2.4),.05)+step(fract(vExt.z/1.85),.06);base=mix(vCol,vec3(.06),min(fr,1.));rough=mix(.05,.5,min(fr,1.));}
- else if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
+ }
+#endif
+#if defined(K_TREE)
+ if(kind==17||kind==26){
+  // Foliage, shaded as one soft volume per crown (normals lean out from the crown's centre,
+  // ext.y bakes its occlusion, ext.x a hue seed per tree). Lobes (17) break into leaf clumps
+  // from noise in three planar projections (1.6 m clumps, 0.4 m sprigs, leaf grain); leaf
+  // cards (26) show a cluster from the sprite atlas, alpha-to-coverage on its edges.
+  vec3 hueC=mix(vec3(1.),vec3(1.12,1.07,.76),fract(vExt.x*3.7)*.5);
+  if(kind==26){
+   vec2 lt=vExt.zw*vec2(textureSize(uLeaves,0));
+   vec4 lf=texture(uLeaves,vExt.zw);
+#ifdef CUTOUT
+   // coverage kept up in the coarse mip levels, so far clusters do not thin out to nothing
+   float lm=max(.5*log2(max(dot(dFdx(lt),dFdx(lt)),dot(dFdy(lt),dFdy(lt)))),0.),a=lf.a*(1.+lm*.32);
+   if(uA2C>.5){a=clamp((a-.5)/max(fwidth(a),.02)+.5,0.,1.);if(a<.02)discard;alpha=a;}else if(a<.5)discard;
+#endif
+   base=vCol*(.3+.85*lf.r)*hueC;
+   N=normalize(N+vec3(lf.g-.5,lf.g+lf.b-1.,lf.b-.5)*1.1);
+   ao=mix(.1,1.,vExt.y*vExt.y);
+  }else{
+#ifdef LITE
+   // lowest tier (far tree blobs, hedges): the vertex colour, the baked occlusion and the
+   // world noise already fetched; no triplanar clumps, no bent normals
+   base=vCol*(.78+.44*n1.r)*hueC;ao=vExt.y>0.?mix(.1,1.,vExt.y*vExt.y):1.;
+#else
+   vec3 an=abs(N);an/=an.x+an.y+an.z;vec3 P=vPos*.08;
+   vec4 c1=texture(uNoise,P.zy)*an.x+texture(uNoise,P.xz)*an.y+texture(uNoise,P.xy)*an.z;
+   float clump=smoothstep(.32,.68,c1.b*.7+c1.g*.3);
+   N=normalize(N+(c1.rgb-.5)*vec3(1.3,1.,1.3));
+   base=vCol*mix(.6,1.08,clump)*(.82+.36*c1.r)*hueC;
+   ao=(vExt.y>0.?mix(.1,1.,vExt.y*vExt.y):1.)*mix(.5,1.,clump);
+#endif
+  }
+  rough=.82;
+ }
+#endif
+#if defined(K_CUTOUT)
+ if(kind==27){
+  // Forest edge (circuit.js forest()): an impostor of the treeline painted by trees.js
+  // forestAtlas(). ext = [u, v, row, direction of increasing u along cross(up, normal)]. Layer
+  // 2 x row: albedo (sqrt-encoded) and coverage, cut out like the leaf cards; the next layer:
+  // the normal along / up and the sun that reaches the texel (the leaves in front shade those
+  // behind and below). Only the cutout program draws it.
+#ifdef CUTOUT
+#ifndef INST
+  vec2 uv=vExt.xy,ts=uv*vec2(textureSize(uForest,0).xy);float lay=vExt.z*2.;
+  vec4 al=texture(uForest,vec3(uv,lay));
+  // coverage kept up in the coarse mip levels, so a far canopy does not thin out to nothing
+  float lm=max(.5*log2(max(dot(dFdx(ts),dFdx(ts)),dot(dFdy(ts),dFdy(ts)))),0.),a=al.a*(1.+lm*.3);
+  if(uA2C>.5){a=clamp((a-.5)/max(fwidth(a),.02)+.5,0.,1.);if(a<.02)discard;alpha=a;}else if(a<.5)discard;
+  base=al.rgb*al.rgb*.25*vCol;
+  // the strip faces the viewer (from across the infield too); u runs along T
+  vec3 O=normalize(vec3(vNrm.x,0.,vNrm.z));if(dot(O,V)<0.)O=-O;
+#ifdef LITE
+  N=normalize(O+vec3(0.,.45,0.));sh*=.75;
+#else
+  vec4 nm=texture(uForest,vec3(uv,lay+1.));vec2 t=nm.xy*2.-1.;
+  vec3 T=normalize(vec3(vNrm.z,0.,-vNrm.x))*vExt.w;
+  N=normalize(O*sqrt(max(1.-dot(t,t),.04))+T*t.x+vec3(0.,t.y,0.));sh*=nm.b;
+#endif
+#endif
+#endif
+  // (a dark canopy is swamped by the bright airlight long before it is really far: a treeline
+  // keeps more of its green, as it does on camera)
+  rough=.9;haze=.6;
+ }
+#endif
+#if defined(K_STAND)
+ if(kind==18){
+  // Spectators, one per seat (ext.x along the stand, ext.z up the strip, ext.w row + 100 x
+  // palette): shirt, head, the odd empty seat and flag, an aisle of stairs every 16 seats.
+  // Prefiltered by the pixel footprint: edges soften with it, and from about four pixels per
+  // seat the pattern blends into the crowd's average colour, so far stands never shimmer.
+  float row=mod(vExt.w,100.),pal=floor(vExt.w/100.+.01),u=vExt.x/.56,v=vExt.z;
+  vec2 fw=max(vec2(fwidth(u),fwidth(v)),vec2(1e-3));float fp=max(fw.x,fw.y*1.4);
+  vec2 cell=vec2(floor(u),row);float h=hash2(cell),h2=hash2(cell+17.3),fu=fract(u)-.5;
+  vec3 shirt=crowd(pal,h),seat=vCol;
+  float body=smoothstep(fw.x,-fw.x,abs(fu+(h2-.5)*.08)-(.37-.08*v))*smoothstep(fw.y,-fw.y,v-.64);
+  float head=smoothstep(fw.x*1.3,-fw.x*1.3,length(vec2(fu*1.3+(h-.5)*.1,(v-.79)*1.9))-.27);
+  vec3 c=mix(seat*.45,shirt,body);
+  c=mix(c,mix(vec3(.5,.33,.23),vec3(.2,.12,.08),h2*h2),head);
+  if(h2<.06)c=seat*(.8+.2*v);
+  float fh=hash2(vec2(floor(u/5.),row+.5));
+  if(fh<.035&&v>.25){float fx=fract(u/5.);c=flag(pal,fx,v,fh);}
+  float aisle=1.-pulse(u/16.+.03,.875,fw.x/16.);
+  vec3 stair=vec3(.36,.36,.35)*(.75+.25*pulse(v*2.,.5,fw.y*2.));
+  vec3 mean=crowdMean(pal)*.45+vec3(.032,.02,.014)+seat*.2;
+  c=mix(mix(c,mean,smoothstep(.12,.45,fp)),stair,aisle);
+  base=c;rough=.8;
+ }
+#endif
+#if defined(K_STAND)
+ if(kind==19){
+  // start lights: red LED lenses. Emission is almost pure red, as the per-channel tone curve
+  // lifts weak green and blue towards peach; a lit lens outshines the sky it reflects and, like
+  // the glare round it on camera, the haze in front of it.
+  float on=step(vExt.w+.5,uStart);emis=vec3(7.,.018,.006)*on;base=mix(vec3(.05,.006,.005),vec3(.1,.004,.003),on);
+  rough=mix(rough,1.,on);ao=1.-.9*on;haze=1.-.75*on;}
+#endif
+#if defined(K_STAND)
+ if(kind==20){
+  // glazing: mullions every 2.4 m, spandrels every 1.85 m, box-filtered so far facades blend
+  float fx=fwidth(vExt.x/2.4),fz=fwidth(vExt.z/1.85),fr=max(pulse(vExt.x/2.4,.05,fx),pulse(vExt.z/1.85,.06,fz));
+  fr=vExt.x==0.&&vExt.z==0.?1.:mix(fr,.08,smoothstep(.4,1.,max(fx,fz)));
+  base=mix(vCol,vec3(.06),fr);rough=mix(.05,.5,fr);}
+#endif
+#if defined(K_ROAD)
+ if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
   float seam=step(fract(vExt.x/1.3),.03)+step(fract(vExt.z/.52),.05);base*=1.-.5*min(seam,1.);}
-#ifndef LITE
+#endif
+#if defined(K_STAND)
+ if(kind==24){
+  // Printed and LED sponsor boards from the sign atlas (ext.xy = atlas uv, ext.z = LED glow).
+  // Past the mip level where a cell's gutter would bleed, the board fades to its mean colour.
+  vec2 uv=vExt.xy,sz=vec2(textureSize(uSigns,0)),dx=dFdx(uv)*sz,dy=dFdy(uv)*sz;
+  float a2=dot(dx,dx),b2=dot(dy,dy),lod=max(.5*log2(max(min(a2,b2),1e-10)),.5*log2(max(max(a2,b2),1e-10))-3.);
+  float safe=log2(sz.x*6./2048.)-.4;
+  base=mix(texture(uSigns,uv).rgb,vCol,smoothstep(safe,safe+1.5,lod));
+  if(vExt.z>0.){emis=base*vExt.z*1.5;base*=.2;}
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==25){base=vCol*(.86+.2*n1.r);rough=.3+.25*n2.g;metal=.9;}
+#endif
+#if defined(K_ROAD)||defined(K_TREE)
+ if(kind==23){base*=.94+.12*n1.r;}
+#endif
+#if !defined(LITE)&&defined(K_ROAD)
  if(kind>=10&&kind<=14||kind==22){
   for(int i=0;i<8;i++){
-   vec4 c=uCars[i];vec2 dd=wp-c.xy;
+   vec4 c=uCars[i];if(c.x>1e5)break;vec2 dd=wp-c.xy;
    float f=dot(dd,c.zw),l=dot(dd,vec2(-c.w,c.z));
    float e=length(vec2(l/1.08,f/2.75));
    ao*=mix(.3,1.,smoothstep(.5,1.18,e));
@@ -380,46 +884,89 @@ void main(){
  }
 #endif
  if(uStudio>.5){
+  // Showroom floor: graphite under a soft pool of light, a soft contact shadow beneath the car,
+  // and a faint reflection of the mirrored car (stronger at grazing angles, none in the shadow).
   vec2 xy=wp-uCars[0].xy;float r2=dot(xy,xy),f=dot(xy,uCars[0].zw),l=dot(xy,vec2(-uCars[0].w,uCars[0].z));
-  base=mix(vec3(.021,.029,.047),vec3(.12,.144,.194),exp(-r2*.045));
-  rough=.79;ao=mix(.21,1.,smoothstep(.52,1.6,length(vec2(l/1.13,f/2.61))));
+  base=mix(vec3(.008,.0085,.01),vec3(.032,.033,.037),exp(-r2*.03));
+  rough=.5;metal=0.;cc=0.;
+  float e=length(vec2(l/1.02,f/2.5));
+  ao=mix(.1,1.,smoothstep(.3,1.5,e));
+  alpha=1.-(.05+.15*pow(1.-max(dot(N,V),0.),3.))*smoothstep(.6,1.2,e)*(1.-smoothstep(5.,9.,sqrt(r2)));
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
- if(kind==17){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*bs*.35*sh;}
+ // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
+#if !defined(LITE)&&(defined(K_TREE)||defined(K_CUTOUT))
+ if(kind==17||kind==26||kind==27){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
+#endif
+#endif
+ // The studio reflection (the car mirrored below the floor) fades with depth, like a satin floor.
+#ifdef CAR
+ if(uStudio>.5&&vPos.y<-.002)col*=exp(vPos.y*3.2);
 #endif
  vec3 dv=vPos-uCam;float dist=length(dv);
- float f=1.-exp(-pow(dist*uFogDen,1.35));
- vec3 fc=uFogCol+uSunCol*pow(max(dot(dv/dist,uSun),0.),8.)*.06;
+ float f=(1.-exp(-pow(dist*uFogDen,1.35)))*haze;
+ // aerial perspective: distance haze, brighter toward the sun (more so in hazy air)
+ vec3 fc=uFogCol+uSunCol*pow(max(dot(dv/dist,uSun),0.),6.)*(.05+.1*uHaze);
  col=mix(col,fc,clamp(f,0.,1.));
  vec3 rgb=finish(col,gl_FragCoord.xy);
 #ifndef CAR
- if(uStudio>.5)rgb=mix(rgb,vec3(.13,.16,.21),smoothstep(9.,32.,length(wp-uCars[0].xy)));
+ if(uStudio>.5)rgb=mix(rgb,vec3(.075,.08,.094),smoothstep(6.,16.,length(wp-uCars[0].xy)));
 #endif
- outColor=vec4(rgb,1.);
+#ifdef CAR
+ // Time-trial ghost, or a car just put back on the track (uGhost 0 for every other car): 4x4 ordered dither.
+ if(uGhost>0.){ivec2 q=ivec2(gl_FragCoord.xy);int b=q.x^q.y;if(float(((b&1)<<3)|((q.y&1)<<2)|(b&2)|((q.y>>1)&1))+.5<uGhost*16.)discard;}
+#endif
+ outColor=vec4(rgb,alpha);
 }`;
 export const skyVS=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));
 out vec2 vNdc;void main(){vNdc=P[gl_VertexID];gl_Position=vec4(vNdc,1.,1.);}`;
 export const skyFS=`#version 300 es
 precision highp float;
-in vec2 vNdc;uniform mat4 uInvVP;uniform sampler2D uNoise;uniform float uTime,uHills;out vec4 outColor;
+in vec2 vNdc;uniform mat4 uInvVP;uniform sampler2D uNoise;uniform float uTime;
+// uSkyA: distant hills, forest edge, city skyline, cloud cover. uSkyB: haze, cloud darkness.
+uniform vec4 uSkyA,uSkyB;out vec4 outColor;
 ${common}
+float h1(float n){return fract(sin(n*91.345)*43758.5453);}
 void main(){
  vec4 w=uInvVP*vec4(vNdc,1.,1.);vec3 d=normalize(w.xyz/w.w-uCam);
  vec3 c=skyCol(d);
- float az=atan(d.x,d.z)/6.2831853;
+ float az=atan(d.x,d.z)/6.2831853+.5,s=max(dot(d,uSun),0.);
+ // a whiter band of haze along the horizon
+ c=mix(c,uFogCol*1.04,exp(-max(d.y,0.)*(22.-10.*uSkyB.x))*(.35+.4*uSkyB.x));
+ c+=uSunCol*smoothstep(.99955,.9998,s)*(5.-3.*uSkyB.x);
  if(d.y>0.){
-  vec2 uv=d.xz/(d.y+.07)*.07+vec2(uTime*.0009,0.);
-  float n=texture(uNoise,uv).b*.62+texture(uNoise,uv*3.1).g*.38;
-  float cl=smoothstep(.52,.8,n)*smoothstep(.0,.22,d.y);
-  vec3 lit=mix(vec3(1.),uSunCol*.45+.55,.5)*(.82+.25*max(dot(d,uSun),0.));
-  c=mix(c,lit*mix(uSkyHor,vec3(1.),.6),cl*.78);
+  // Clouds on a plane above: two warped noise octaves; cover sets the threshold, darkness the
+  // grey of thick bases; the side toward the sun is lit, edges catch a silver lining.
+  vec2 uv=d.xz/(d.y+.06)*.055+vec2(uTime*.0008,uTime*.0002);
+  vec4 A=texture(uNoise,uv),B=texture(uNoise,uv*2.9+A.gb*.11);
+  float nn=A.b*.58+B.g*.3+texture(uNoise,uv*8.1+B.rg*.05).r*.12;
+  float cv=uSkyA.w,lo=.8-cv*.5;
+  float cl=smoothstep(lo,lo+.16,nn)*smoothstep(0.,.12,d.y),thick=smoothstep(lo+.05,lo+.34,nn);
+  vec3 lit=mix(vec3(1.02),uSunCol*.34,.3)*(.9+.35*pow(s,6.));
+  vec3 grey=mix(uSkyHor*.86,vec3(.46,.49,.54),.55);
+  vec3 cc=mix(lit,grey,thick*(.25+.75*uSkyB.y))+uSunCol*pow(s,10.)*(1.-thick)*.25;
+  c=mix(c,cc*mix(uSkyHor,vec3(1.),.7),cl*.92);
  }
- float h1=.006+uHills*(.022*texture(uNoise,vec2(az*3.,.31)).g+.012*texture(uNoise,vec2(az*11.,.62)).b);
- float h2=.002+uHills*(.012*texture(uNoise,vec2(az*5.,.13)).b+.006*texture(uNoise,vec2(az*17.,.83)).g);
- vec3 hillFar=mix(uGround,uFogCol,.72),hillNear=mix(uGround,uFogCol,.5);
- c=mix(c,hillFar,smoothstep(h1+.0015,h1-.0015,d.y));
- c=mix(c,hillNear,smoothstep(h2+.0012,h2-.0012,d.y));
+ // Horizon: rolling hills, then a forest edge of round crowns and a hazy city skyline, each
+ // fading into the haze; nearer layers are darker.
+ float n1=texture(uNoise,vec2(az*2.,.31)).g,n2=texture(uNoise,vec2(az*5.,.62)).b,n0=texture(uNoise,vec2(az*.7,.11)).b;
+ // long rolling ridges: low-frequency noise, the finer octave only nudging the outline
+ float hills=.003+uSkyA.x*(.016*n0*n0+.008*n1+.003*n2);
+ vec3 far=mix(uGround,uFogCol,.84),mid=mix(uGround*.85,uFogCol,.62),near=mix(uGround*.7,uFogCol,.45);
+ c=mix(c,far,smoothstep(hills+.0015,hills-.0015,d.y));
+ if(uSkyA.z>0.){
+  float col=floor(az*720.),hb=h1(col),sector=smoothstep(.12,.0,abs(fract(az-.62+.5)-.5)-.1);
+  float bh=(.003+.016*hb*hb*hb+(hb>.93?.012:0.))*sector*uSkyA.z;
+  c=mix(c,mix(vec3(.32,.35,.4),uFogCol,.72),step(d.y,bh)*step(.15,fract(az*720.))*step(.0,d.y)*sector);
+ }
+ if(uSkyA.y>0.){
+  float x=az*560.,k=floor(x),f=fract(x)-.5,hk=h1(k+7.),r=.45;
+  float tree=.0035+.0045*n1+.002*hk+sqrt(max(r*r-f*f,0.))*.006;
+  float x2=az*900.,f2=fract(x2)-.5,t2=.002+.0025*n2+sqrt(max(.2-f2*f2,0.))*.004;
+  c=mix(c,mid,smoothstep(tree*uSkyA.y+.0008,tree*uSkyA.y-.0008,d.y)*step(.01,uSkyA.y));
+  c=mix(c,near,smoothstep(t2*uSkyA.y+.0006,t2*uSkyA.y-.0006,d.y)*step(.5,uSkyA.y));
+ }
  c=mix(c,uFogCol,smoothstep(.0,-.02,d.y));
  outColor=vec4(finish(c,gl_FragCoord.xy),1.);
 }`;

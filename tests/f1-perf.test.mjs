@@ -47,7 +47,13 @@ async function sample(page,ms){
  await page.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
  await page.waitForTimeout(ms);
  return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
-  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:f[0]?.calls,quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
+  const c=f.map(x=>x.calls).sort((a,b)=>a-b);
+  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:c[c.length>>1],maxCalls:c.at(-1),quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
+}
+// Race start: wait for the lights to go out, then launch (a key press or a tap on the picture).
+async function launch(page,touch){
+ await page.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:400000});
+ if(touch)await page.touchscreen.tap(195,360);else await page.keyboard.press('ArrowUp');
 }
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN;};
 const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*p))]:NaN;};
@@ -86,42 +92,43 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await d.getByRole('button',{name:'发车',exact:true}).click();
   await d.waitForTimeout(500);
   await shot(d,'f1-desktop-grid');
+  await launch(d,false);
   await d.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
   console.log('F1 desktop race (q=high):',JSON.stringify(await sample(d,4000)));
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
-  // 名车车库: each road car in the garage and from the side, then an AMG race with the other three on the grid.
+  // 名车车库: each road car in the garage and from the side in the studio.
   await d.keyboard.press('Escape');await d.getByRole('button',{name:'返回车库'}).click();
   for(const id of ['100','101','102','103']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
-   for(const [angle,name] of [['侧面','side'],['车头','front'],['尾翼','rear']]){
-    await d.getByRole('dialog').getByRole('button',{name:angle,exact:true}).click();await d.waitForTimeout(250);
-    await shot(d,'f1-road-'+id+'-'+name);
-   }
+   await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(250);
+   await shot(d,'f1-road-'+id+'-side');
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   await dctx.close();
-  // The race runs on the middle tier at a smaller size: SwiftShader takes ~2 s a frame at q=high.
+  // An AMG race with the other three road cars on the grid, on the middle tier at a smaller size
+  // (SwiftShader takes ~2 s a frame at q=high): the same budget as the F1 field.
   const rctx=await browser.newContext({viewport:{width:960,height:540}});
   await rctx.addInitScript(probe);
   const r0=await rctx.newPage();
-  r0.on('pageerror',e=>errors.push(String(e)));r0.on('console',m=>{if(m.type()==='error'||m.type()==='warning')logs.push(m.text());});
+  r0.on('pageerror',e=>errors.push(String(e)));r0.on('console',x=>{if(x.type()==='error'||x.type()==='warning')logs.push(x.text());});
   await r0.goto(url+'?q=mid');
   await r0.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
-  await r0.locator('#team').selectOption('103');
+  await r0.locator('#team').selectOption('103');await r0.locator('#mode').selectOption('race');
   for(const key of ['f40','quattro','22b']){const b=r0.locator('#guests button[data-key="'+key+'"]');if(await b.getAttribute('aria-pressed')!=='true')await b.click();}
-  await r0.locator('#mode').selectOption('race');
   await r0.getByRole('button',{name:'发车',exact:true}).click();
   await r0.waitForTimeout(500);
   await shot(r0,'f1-road-grid');
+  await launch(r0,false);
   await r0.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
-  console.log('F1 road-car race (q=mid, 960x540):',JSON.stringify(await sample(r0,4000)));
-  await shot(r0,'f1-road-view-a');
+  const road=await sample(r0,4000);
+  console.log('F1 road-car race (q=mid, 960x540):',JSON.stringify(road));
+  await shot(r0,'f1-road-chase');
   await r0.keyboard.press('KeyC');await r0.waitForTimeout(500);
-  await shot(r0,'f1-road-view-b');
+  await shot(r0,'f1-road-bonnet');
   await rctx.close();
 
   // Phone: 390x844 at 3x, the size used for the main game's numbers.
@@ -134,6 +141,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await m.waitForTimeout(400);
   await shot(m,'f1-phone-garage');
   await m.getByRole('button',{name:'发车',exact:true}).tap();
+  await launch(m,true);
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
   await m.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.timers=[];window.__f1perf.on=true;});
   await m.waitForFunction(()=>window.__f1perf.frames.length>=60,null,{timeout:200000});
@@ -147,10 +155,14 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await m.locator('#camera').tap();await m.waitForTimeout(400);
   await shot(m,'f1-phone-onboard');
   // Same phone at the tier a real phone starts on (the CI machine has no GPU, so auto picks low).
+  // (The low-tier race is closed first: it would keep racing beside this page and share the CPU.)
+  await m.close();
   const mm=await ctx.newPage();mm.on('pageerror',e=>errors.push(String(e)));
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
-  console.log('F1 phone race (q=mid):',JSON.stringify(await sample(mm,8000)));
+  await launch(mm,true);await mm.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
+  const mid=await sample(mm,8000);
+  console.log('F1 phone race (q=mid):',JSON.stringify(mid));
   await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));
   assert.ok(r.frames.length>=60);
@@ -159,5 +171,12 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   if(r.timers.length)assert.ok(median(r.timers)<2,'music scheduler per tick '+median(r.timers));
   assert.deepEqual(errors,[]);
   assert.equal(r.renderer,'full','the full renderer started (console: '+logs.join(' | ')+')');
+  // The same budget at mid, the tier real phones start on (more programs, tree-card passes).
+  assert.deepEqual([mid.renderer,mid.quality],['full','mid'],'mid quality ran the full renderer');
+  assert.ok(mid.frames>=6,'mid frames '+mid.frames);
+  assert.ok(mid.calls<=120,'mid draw calls '+mid.calls);
+  assert.ok(mid.js<8,'mid JS per frame '+mid.js);
+  assert.ok(road.calls<=120,'road-car race draw calls '+road.calls);
+  assert.ok(road.js<8,'road-car race JS per frame '+road.js);
  }finally{await browser?.close();await new Promise(r=>server.close(r));}
 });

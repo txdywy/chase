@@ -38,46 +38,64 @@ export class Geo{
   for(const [n,a,b,cc,d] of F)this.quad(this.add(a,n,c,m,e),this.add(b,n,c,m,e),this.add(cc,n,c,m,e),this.add(d,n,c,m,e));
  }
  // Superellipse cross-sections along z, interpolated with Catmull-Rom so few keys give smooth bodies.
- // key: {z, x=0, w, top, bot, e=2.6}
+ // key: {z, x=0, w, top, bot, e=2.6, wt=w, wb=w, eb=e, dz=0}: wt/wb narrow the upper/lower half
+ // (tumblehome, sidepod undercut), eb squares off the lower half, dz slants the section (top forward).
+ // caps: true | false | [front, back]. Returns the first and last rings for stitching (lip()).
  loft(keys,{seg=20,sub=3,c,m,e,caps=true}={}){
-  const rows=[],K=keys.map(k=>({x:0,e:2.6,...k}));
+  const rows=[],F=['z','x','w','top','bot','e','wt','wb','eb','dz'];
+  const K=keys.map(k=>({x:0,e:2.6,dz:0,...k})).map(k=>({wt:k.w,wb:k.w,eb:k.e,...k}));
   const cr=(a,b,c,d,t)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
   for(let i=0;i<K.length-1;i++){
    const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)];
-   for(let s=0;s<sub;s++){const t=s/sub,r={};for(const f of ['z','x','w','top','bot','e'])r[f]=cr(a[f],b[f],c[f],d[f],t);rows.push(r);}
+   for(let s=0;s<sub;s++){const t=s/sub,r={};for(const f of F)r[f]=cr(a[f],b[f],c[f],d[f],t);rows.push(r);}
   }
   rows.push(K.at(-1));
+  const pt=(r,j)=>{
+   const th=2*Math.PI*j/seg,cs=Math.cos(th),sn=Math.sin(th),ex=2/Math.max(1.2,sn>=0?r.e:r.eb);
+   const hw=(sn>=0?r.w+(r.wt-r.w)*sn:r.w+(r.wb-r.w)*-sn)/2,cy=(r.top+r.bot)/2,ht=(r.top-r.bot)/2;
+   return [r.x+hw*Math.sign(cs)*Math.abs(cs)**ex,cy+ht*Math.sign(sn)*Math.abs(sn)**ex,r.z+r.dz*sn];
+  };
   const v0=this.n,i0=this.i.length,ring=[];
-  for(const r of rows){
-   const cy=(r.top+r.bot)/2,ht=(r.top-r.bot)/2,ex=2/Math.max(1.2,r.e),idx=[];
-   for(let j=0;j<seg;j++){
-    const th=2*Math.PI*j/seg,cs=Math.cos(th),sn=Math.sin(th);
-    idx.push(this.add([r.x+r.w/2*Math.sign(cs)*Math.abs(cs)**ex,cy+ht*Math.sign(sn)*Math.abs(sn)**ex,r.z],[0,1,0],c,m,e));
-   }
-   ring.push(idx);
-  }
+  for(const r of rows){const idx=[];for(let j=0;j<seg;j++)idx.push(this.add(pt(r,j),[0,1,0],c,m,e));ring.push(idx);}
   for(let k=0;k<ring.length-1;k++)for(let j=0;j<seg;j++){const a=ring[k][j],b=ring[k][(j+1)%seg],cc=ring[k+1][(j+1)%seg],d=ring[k+1][j];this.quad(a,b,cc,d);}
   this.smooth(v0,i0);
-  if(caps)for(const [r,dir] of [[rows[0],-1],[rows.at(-1),1]]){
-   const cy=(r.top+r.bot)/2,ht=(r.top-r.bot)/2,ex=2/Math.max(1.2,r.e),n=[0,0,dir];
-   const mid=this.add([r.x,cy,r.z],n,c,m,e),idx=[];
-   for(let j=0;j<seg;j++){const th=2*Math.PI*j/seg,cs=Math.cos(th),sn=Math.sin(th);idx.push(this.add([r.x+r.w/2*Math.sign(cs)*Math.abs(cs)**ex,cy+ht*Math.sign(sn)*Math.abs(sn)**ex,r.z],n,c,m,e));}
+  const cap=Array.isArray(caps)?caps:[caps,caps];
+  for(const [r,dir,on] of [[rows[0],-1,cap[0]],[rows.at(-1),1,cap[1]]]){
+   if(!on)continue;
+   const n=[0,0,dir],mid=this.add([r.x,(r.top+r.bot)/2,r.z],n,c,m,e),idx=[];
+   for(let j=0;j<seg;j++)idx.push(this.add(pt(r,j),n,c,m,e));
    for(let j=0;j<seg;j++)this.tri(mid,idx[j],idx[(j+1)%seg]);
   }
+  return {first:ring[0],last:ring.at(-1)};
+ }
+ // Closed band between two rings of equal length (an intake lip), with its own smooth normals.
+ lip(a,b,c,m,e){
+  const v0=this.n,i0=this.i.length,n=a.length,pos=q=>this.v.slice(q*STRIDE,q*STRIDE+3);
+  const A=a.map(q=>this.add(pos(q),[0,1,0],c,m,e)),B=b.map(q=>this.add(pos(q),[0,1,0],c,m,e));
+  for(let j=0;j<n;j++)this.quad(A[j],A[(j+1)%n],B[(j+1)%n],B[j]);
+  this.smooth(v0,i0);
+ }
+ // Smooth parametric patch: fn(u, v) -> [x, y, z] on a (nu+1) x (nv+1) grid (u wraps if wrap).
+ surf(nu,nv,fn,{c,m,e,wrap=false}={}){
+  const v0=this.n,i0=this.i.length,cols=wrap?nu:nu+1,g=[];
+  for(let b=0;b<=nv;b++)for(let a=0;a<cols;a++)g.push(this.add(fn(a/nu,b/nv),[0,1,0],c,m,e));
+  for(let b=0;b<nv;b++)for(let a=0;a<nu;a++){const a1=(a+1)%cols;this.quad(g[b*cols+a],g[b*cols+a1],g[(b+1)*cols+a1],g[(b+1)*cols+a]);}
+  this.smooth(v0,i0);
  }
  // Tube along a polyline with an elliptical section (rx sideways, ry towards the reference up).
- tube(pts,rx,ry,{sides=8,c,m,e,up=[0,1,0]}={}){
+ tube(pts,rx,ry,{sides=8,c,m,e,up=[0,1,0],scale}={}){
   const v0=this.n,i0=this.i.length,ring=[];
   for(let k=0;k<pts.length;k++){
    const a=pts[Math.max(0,k-1)],b=pts[Math.min(pts.length-1,k+1)];
    let t=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const tl=Math.hypot(...t)||1;t=t.map(x=>x/tl);
    let u=up;if(Math.abs(t[0]*u[0]+t[1]*u[1]+t[2]*u[2])>.95)u=[1,0,0];
    let s=[t[1]*u[2]-t[2]*u[1],t[2]*u[0]-t[0]*u[2],t[0]*u[1]-t[1]*u[0]];const sl=Math.hypot(...s);s=s.map(x=>x/sl);
-   const n=[s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0]],p=pts[k],idx=[];
-   for(let j=0;j<sides;j++){const th=2*Math.PI*j/sides,cs=Math.cos(th)*rx,sn=Math.sin(th)*ry;idx.push(this.add([p[0]+s[0]*cs+n[0]*sn,p[1]+s[1]*cs+n[1]*sn,p[2]+s[2]*cs+n[2]*sn],[0,1,0],c,m,e));}
+   const n=[s[1]*t[2]-s[2]*t[1],s[2]*t[0]-s[0]*t[2],s[0]*t[1]-s[1]*t[0]],p=pts[k],idx=[],f=scale?scale[k]:1;
+   for(let j=0;j<sides;j++){const th=2*Math.PI*j/sides,cs=Math.cos(th)*rx*f,sn=Math.sin(th)*ry*f;idx.push(this.add([p[0]+s[0]*cs+n[0]*sn,p[1]+s[1]*cs+n[1]*sn,p[2]+s[2]*cs+n[2]*sn],[0,1,0],c,m,e));}
    ring.push(idx);
   }
-  for(let k=0;k<ring.length-1;k++)for(let j=0;j<sides;j++)this.quad(ring[k][j],ring[k][(j+1)%sides],ring[k+1][(j+1)%sides],ring[k+1][j]);
+  // Wound so the smoothed normals point outwards (decals test the rest-pose normal).
+  for(let k=0;k<ring.length-1;k++)for(let j=0;j<sides;j++)this.quad(ring[k][j],ring[k+1][j],ring[k+1][(j+1)%sides],ring[k][(j+1)%sides]);
   this.smooth(v0,i0);
  }
  // Surface of revolution. profile: [[radius, along-axis offset]], axis 'x' | 'y' | 'z'.
@@ -95,25 +113,31 @@ export class Geo{
   for(let k=0;k<ring.length-1;k++)for(let j=0;j<segs;j++)this.quad(ring[k][j],ring[k][(j+1)%cols],ring[k+1][(j+1)%cols],ring[k+1][j]);
   this.smooth(v0,i0);
  }
- // Wing element: an airfoil section swept across x. y(x), chord(x) shape the span.
- wing({x0,x1,z,y,chord,aoa=0,th=.09,camber=-.05,yf=()=>0,cf=()=>1,zf=()=>0,steps=8,c,m,e}){
+ // Wing element: an airfoil section swept across x. y(x), chord(x), aoa offset af(x) shape the span.
+ // hinge: {flag, at} stores each station's pivot (at 0 = leading edge, 1 = trailing edge, or a fixed
+ // [y, z]) in the vertex extras so the shader can rotate the element about x (active aero flaps).
+ wing({x0,x1,z,y,chord,aoa=0,th=.09,camber=-.05,yf=()=>0,cf=()=>1,zf=()=>0,af=()=>0,steps=8,c,m,e,hinge}){
   const prof=[],N=7;
   const thick=t=>5*th*(.2969*Math.sqrt(t)-.126*t-.3516*t*t+.2843*t**3-.1036*t**4);
   const camb=t=>camber*(t<.4?(2*.4*t-t*t)/.16:((1-.8)+.8*t-t*t)/.36);
   for(let k=N;k>=0;k--){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)+thick(t)]);}
   for(let k=1;k<N;k++){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)-thick(t)]);}
-  const v0=this.n,i0=this.i.length,rows=[],ca=Math.cos(aoa),sa=Math.sin(aoa);
+  const v0=this.n,i0=this.i.length,rows=[];
   for(let s=0;s<=steps;s++){
-   const x=x0+(x1-x0)*s/steps,ch=chord*cf(x),yy=y+yf(x),zz=z+zf(x),idx=[];
-   for(const [t,h] of prof){const lz=t*ch,ly=h*ch;idx.push(this.add([x,yy+lz*sa+ly*ca,zz+lz*ca-ly*sa],[0,1,0],c,m,e));}
+   const x=x0+(x1-x0)*s/steps,ch=chord*cf(x),yy=y+yf(x),zz=z+zf(x),a=aoa+af(x),ca=Math.cos(a),sa=Math.sin(a),idx=[];
+   let ee=e;
+   if(hinge){const p=Array.isArray(hinge.at)?hinge.at:[yy+hinge.at*ch*sa,zz+hinge.at*ch*ca];ee=[x,p[0],p[1],hinge.flag];}
+   for(const [t,h] of prof){const lz=t*ch,ly=h*ch;idx.push(this.add([x,yy+lz*sa+ly*ca,zz+lz*ca-ly*sa],[0,1,0],c,m,ee));}
    rows.push(idx);
   }
   const P=prof.length;
-  for(let k=0;k<rows.length-1;k++)for(let j=0;j<P;j++)this.quad(rows[k][j],rows[k][(j+1)%P],rows[k+1][(j+1)%P],rows[k+1][j]);
+  // Wound so the smoothed normals point out of the section (the paint masks test the upper / lower face).
+  const fl=x1<x0;
+  for(let k=0;k<rows.length-1;k++)for(let j=0;j<P;j++){const a=rows[k][j],b=rows[k+1][j],c=rows[k+1][(j+1)%P],d=rows[k][(j+1)%P];fl?this.quad(a,d,c,b):this.quad(a,b,c,d);}
   this.smooth(v0,i0);
   for(const [r,dir] of [[rows[0],-1],[rows.at(-1),1]]){
-   const off=this.n,src=r.map(q=>this.v.slice(q*STRIDE,q*STRIDE+3));
-   for(const p of src)this.add(p,[dir,0,0],c,m,e);
+   const off=this.n,src=r.map(q=>this.v.slice(q*STRIDE,q*STRIDE+3)),ee=this.v.slice(r[0]*STRIDE+13,r[0]*STRIDE+17);
+   for(const p of src)this.add(p,[dir,0,0],c,m,ee);
    for(let j=1;j<P-1;j++)this.tri(off,off+j,off+j+1);
   }
  }
