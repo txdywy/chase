@@ -1,12 +1,13 @@
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=1';
+import {clamp,pose,TEAMS} from './sim.js?v=1';
 import {decals,COMPOUNDS} from './liveries.js?v=1';
 import {buildCar,livery,DIM} from './car.js?v=4';
 import {buildCircuit} from './circuit.js?v=4';
 import {prepare} from './build.js?v=1';
 import {Geo,lin} from './mesh.js?v=3';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=1';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS} from './shaders.js?v=5';
 import {drawSigns} from './signage.js?v=1';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=1';
@@ -259,7 +260,17 @@ export function makeView(canvas,root,opts={}){
   gl.activeTexture(gl.TEXTURE0);
  }
 
- const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1));
+ const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
+ // 名车车库 road cars: built on first use, three levels of detail each like the F1 car, plus the
+ // wheel radii for the spin and the bonnet / roof camera positions.
+ const roads=new Map();
+ function meshes(team){
+  if(!team.road)return F1;
+  let m=roads.get(team.id);
+  if(!m){const G=roadGeometry(team.road);m={hi:mesh(buildRoadCar(team.road,1)),lo:mesh(buildRoadCar(team.road,0)),far:mesh(buildRoadCar(team.road,-1)),
+   rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(team.id,m);}
+  return m;
+ }
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
  const noise=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noiseData());
@@ -299,6 +310,8 @@ export function makeView(canvas,root,opts={}){
  const entry=()=>{const k=pool[list.length]||(pool[list.length]={o:null,team:null,model:M4(),wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),
   blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0,tyre:null});list.push(k);return k;};
  // Sidewall colours of the compounds (a car's own tyres; a car without them shows its team's grid tyre).
+ // (Road cars: a plain sidewall, no compound band; their paint is in the vertices, so any F1 livery binds.)
+ const ROAD_TYRE=Float32Array.from([.03,.03,.032]);
  const TYRES={S:Float32Array.from(lin(COMPOUNDS[0])),M:Float32Array.from(lin(COMPOUNDS[1])),H:Float32Array.from(lin(COMPOUNDS[2]))};
  const qa={},qb={},qc={};
  const cam={hx:0,hz:-1,init:false};
@@ -420,7 +433,9 @@ export function makeView(canvas,root,opts={}){
   // battery is flat and the MGU-K delivers nothing. Braking itself shows no signal.
   const ph=t+s.phase,lift=thr!==undefined?thr<.15:s.acc<-4;
   const clip=brake<.02&&v>12&&(lift||thr>.9&&s.rise>.002),flat=thr>.5&&o.ers!==undefined&&o.ers<.02&&!o.deploy&&v>12;
-  const blink=clip?(ph*6%1<.5?1:0):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:0):0;
+  const road=o.team?.road,M=road?meshes(o.team):F1;
+  // (A road car has brake lamps, lit while the brakes are on, and no hybrid signals.)
+  const blink=road?(brake>.05?1:0):clip?(ph*6%1<.5?1:0):flat?(ph%.9<.07||ph%.9>.16&&ph%.9<.23?1:0):0;
   // Active aero: the sim's own flap travel when it has one, else the flaps follow o.aero in ~0.3 s.
   if(o.flap!==undefined)s.flap=o.flap;else if(dt>0)s.flap+=((o.aero?1:0)-s.flap)*Math.min(1,dt/.12);else s.flap=o.aero?1:0;
   // Steering: once rolling, the steering wheel and the front tyres show what the car actually
@@ -432,9 +447,9 @@ export function makeView(canvas,root,opts={}){
    rpm=o.rpm!==undefined?clamp((o.rpm-9500)/2500,0,1):gear?clamp((v-(gear-1)*12.5)/12.5,0,1):0;
   // Spokes blur into a disc from ~15 km/h; front wheels show the physical road-wheel angle (x2.5 so it reads).
   const W=k.wheel,A=k.anim,D=k.dash;
-  W[0]=-(d/DIM.radius)%tau;W[1]=-(d/DIM.rearRadius)%tau;W[2]=-clamp(rw*2.5,-.4,.4);W[3]=clamp((v-4)/10,0,1);
+  W[0]=-(d/(road?M.rF:DIM.radius))%tau;W[1]=-(d/(road?M.rR:DIM.rearRadius))%tau;W[2]=-clamp(rw*2.5,-.4,.4);W[3]=clamp((v-4)/10,0,1);
   // A broken front wing: its flaps hang down (the more damage, the further).
-  A[0]=-helm*1.7;A[1]=s.flap+clamp(o.dmgWing||0,0,1)*3.2;A[2]=s.flap;A[3]=0;k.tyre=TYRES[o.compound]||null;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
+  A[0]=-helm*1.7;A[1]=s.flap+clamp(o.dmgWing||0,0,1)*3.2;A[2]=s.flap;A[3]=0;k.tyre=road?ROAD_TYRE:TYRES[o.compound]||null;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
   k.o=o;k.team=o.team;k.x=q.x;k.z=q.z;k.hx=hx;k.hz=hz;k.blink=blink;k.player=isPlayer;
   return k;
  }
@@ -444,7 +459,7 @@ export function makeView(canvas,root,opts={}){
  // (pxm: pixels per metre at 1 m), so phones, desktops and every tier switch models at the same
  // apparent size rather than at fixed distances. m: a model matrix in place of the car's own.
  function drawCar(p,k,m,pxm){
-  const L=teamPaint(k.team);
+  const L=teamPaint(k.team.road?TEAMS[0]:k.team);
   gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
   gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
   gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
@@ -453,7 +468,8 @@ export function makeView(canvas,root,opts={}){
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
   gl.bindTexture(gl.TEXTURE_2D,L.tex);
   const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[quality];
-  draw(k.player?(quality||studio?carHi:carLo):len>lod[0]?carHi:len>lod[1]?carLo:carFar);
+  const M=meshes(k.team);
+  draw(k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far);
  }
 
  // ---- race cameras (camera: 'chase' | 'cockpit' | 'tcam') ----
@@ -485,7 +501,11 @@ export function makeView(canvas,root,opts={}){
    // way, the rim drops below the road ahead), the view tightens a little and the window fills the
    // middle. Sky above the hoop is about 14% of the screen (was 27%), the road band about a third
    // taller, the rim and tub sit under the pedals and dash. Landscape shows the front tyres in full.
-   const p=1-a,e=onboard?[lx+sx*.004,.82+.02*p+sy*.003,-.14-.08*p+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
+   const p=1-a,R=g.team.road&&meshes(g.team);
+   let e=onboard?[lx+sx*.004,.82+.02*p+sy*.003,-.14-.08*p+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
+   // A road car: the 车头 view is a bonnet camera, low ahead of the windscreen; the other onboard
+   // view sits on the roof above the windscreen.
+   if(R){const b=onboard?R.eye:R.roof;e=[b[0]+sx*.003,b[1]+sy*.003,b[2]+lz];aim=[lx*.3,b[1]-(onboard?.5:1.6),-30];}
    cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=rc.up;o.up[0]=model[4];o.up[1]=model[5];o.up[2]=model[6];
    o.tanV=Math.max(onboard?.5:.47,(onboard?mixf(.32,.35,a):.56)/asp)*(1+(onboard?.05:.08)*sp);
    o.lens=onboard?mixf(0,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;
@@ -593,7 +613,7 @@ export function makeView(canvas,root,opts={}){
    gl.bindFramebuffer(gl.FRAMEBUFFER,shadow.fb);gl.viewport(0,0,shadow.size,shadow.size);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,4);
    const p=P.depth;gl.useProgram(p.p);gl.uniformMatrix4fv(p.u.uVP,false,lightVP);
-   for(const k of list){if(Math.sqrt((k.x-q.x)**2+(k.z-q.z)**2)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);draw(carFar);}
+   for(const k of list){if(Math.sqrt((k.x-q.x)**2+(k.z-q.z)**2)>half+8)continue;gl.uniformMatrix4fv(p.u.uModel,false,k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);draw(meshes(k.team).far);}
    gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
@@ -645,10 +665,10 @@ export function makeView(canvas,root,opts={}){
   }
   // Racing-line overlay (辅助线, main.js fades it with opts.line): one blended ribbon on the road.
   if(line>0&&!studio&&!preview)(overlay||(overlay=makeOverlay(gl))).draw(track,g,vp,cam.eye,line,env.fogDen);
-  // Sparks
+  // Sparks (from the F1 car's titanium skids; a road car has none)
   if(quality>0&&!reduced&&!preview){
    const st=carInfo(g);
-   if(dt>0&&g.v>64&&Math.abs(q.k||0)<.006&&Math.random()<dt*14*(g.v-60)/30){
+   if(dt>0&&!g.team.road&&g.v>64&&Math.abs(q.k||0)<.006&&Math.random()<dt*14*(g.v-60)/30){
     for(let j=0;j<5;j++){
      const i=sparkNext;sparkNext=(sparkNext+1)%SPARKS;
      const side=(Math.random()-.5)*.9,p=xf(myModel,[side,.03,.2+Math.random()*1.1]);

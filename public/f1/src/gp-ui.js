@@ -5,6 +5,7 @@
 import {stamp} from './sim.js?v=1';
 import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=1';
 import {LIVERIES} from './liveries.js?v=1';
+import {roadLivery} from './garage.js?v=1';
 const $=id=>document.getElementById(id);
 export {GP_LAPS};
 // pending: a qualifying result waiting for its race ({key, seed, quali, order}); session: the
@@ -83,7 +84,7 @@ export function result(g){
   '正赛 '+g.quali.laps+' 圈 · 起步胎在车库里选 · 点「开始正赛」从 P'+place+' 发车'].filter(Boolean).join('\n');
  const cls=$('classification');cls.replaceChildren();
  order.forEach((who,k)=>{
-  const team=who<0?g.team:rivals[who].team,time=who<0?player:rivals[who].time,liv=LIVERIES[team.model];
+  const team=who<0?g.team:rivals[who].team,time=who<0?player:rivals[who].time,liv=team.road?roadLivery(team):LIVERIES[team.model];
   const e=document.createElement('li');e.append(...['b','span','span','time','time'].map(n=>document.createElement(n)));
   const [pos,code,name,best,gap]=e.children;
   e.className=who<0?'me':'';e.style.setProperty('--team',team.color);

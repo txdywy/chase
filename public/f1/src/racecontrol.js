@@ -339,6 +339,7 @@ const tyreLife=(g,c)=>CLIFF/rate(g,c);
 // A short strategy line: when to stop and onto what, or that the tyres will last.
 export function strategy(g){
  const len=g.track.length,lap=1+Math.floor(Math.max(0,g.s)/len),left=g.laps-Math.max(0,g.s)/len,need=new Set(g.stints).size<2;
+ if(g.rp)return {text:'公路车 · 原厂轮胎跑完全程，不进站',tone:''};   // (a road car never stops)
  if(g.pit.phase)return {text:'进站中',tone:'on'};
  if(!pitOpen(g))return {text:need?'没换第二种胎 · 完赛会罚 '+PIT.rule+' 秒':'最后一圈 · 全力推',tone:need?'bad':''};
  if(g.pit.want)return {text:'本圈结束进站 · 换'+COMPOUNDS[g.pit.want].name+'胎',tone:'on'};
