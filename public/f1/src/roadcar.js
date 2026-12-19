@@ -1,30 +1,64 @@
 // 名车车库 road cars as teams of the race. A road car is a team with `road`: its published
 // specification (garage-data.js) plus `phys`, the numbers sim.js drives it with (rp: the same car
 // model as the F1 car, with no ERS, active aero, fuel stops or tyre wear). Derived from published
-// figures only:
+// figures, with the estimates in garage-data.js est:
 //  - mass = kerb weight + a 75 kg driver;
-//  - power at the wheels = rated power x 85% drivetrain efficiency, through the car's own number of
-//    gears on a simple power curve, with a gap in drive at each upshift (longer for a manual);
-//  - drag area solved so that full power balances drag and rolling resistance at the top speed;
+//  - the engine: a torque curve through the published peak torque (and the revs it holds over) and
+//    peak power at its revs, falling to 88% of peak power at the rev limit; power at the wheels is 85%
+//    of the engine's (drivetrain losses);
+//  - the gearbox: each gear's road speed at the rev limit from the published ratios, final drive and
+//    rear tyre (the F40's are not published: its gears are spaced so top gear meets peak power at the
+//    top speed), with a gap in drive at each upshift (longer for a manual);
+//  - turbo engines: off boost only part of the torque (lag); boost builds over `spool` seconds once
+//    the revs pass the turbo's threshold and the throttle is open, and fades when it closes;
+//  - drag area solved so that the power at the top speed balances drag and rolling resistance;
 //  - the share of the friction circle the driven wheels put down (traction) solved so a standing
 //    start reaches 100 km/h in the published 0-100 time;
-//  - cornering and braking grip are estimates for the car's tyres (garage-data.js est), with the
-//    AMG's rated downforce adding grip with the square of speed.
-import {CAR,roadDrive,roadResist} from './sim.js?v=7';
+//  - balance at the limit from the weight on the front axle and the driven wheels: a nose-heavy car
+//    runs wide (push), a rear-driven car steps its tail out under power (kick, much less with four
+//    driven wheels) and a tail-heavy one tucks in when the driver lifts mid-corner (lift);
+//  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
+//    adding grip with the square of speed.
+import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=8';
 import {ROAD_CARS,wheelRadius} from './garage-data.js?v=3';
 
-const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6;
+const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 
+// Engine torque (N·m) at rpm from the published peaks: up to the torque peak from 55% (low revs),
+// flat over the published torque band, down to peak power's torque at its revs, then on to 88% of
+// peak power at the rev limit.
+export function torqueAt(spec,rpm){
+ const red=spec.est.redline,[t0,t1]=spec.rpm.torque,p=(spec.rpm.power[0]+spec.rpm.power[1])/2,w=r=>r*Math.PI/30;
+ const Tp=spec.kw*1000/w(p),Tr=.88*spec.kw*1000/w(red),T=spec.nm;
+ if(rpm<=t0){const u=Math.max(0,rpm/t0);return T*(.55+.45*u*u*(3-2*u));}
+ if(rpm<=t1)return T;
+ if(rpm<=p)return T+(Tp-T)*(rpm-t1)/(p-t1);
+ return Tp+(Tr-Tp)*Math.min(1,(rpm-p)/(red-p));
+}
+// Power at the wheels as a share of peak, sampled over the rev range (x = rpm / rev limit).
+function powerCurve(spec){
+ const red=spec.est.redline,out=new Float32Array(PW+1);let top=0;
+ for(let i=0;i<=PW;i++){const r=red*i/PW;out[i]=torqueAt(spec,r)*r*Math.PI/30;top=Math.max(top,out[i]);}
+ for(let i=0;i<=PW;i++)out[i]/=top;
+ return out;
+}
 export function physics(spec){
- const mass=spec.kg+DRIVER,P=spec.kw*1000*ETA,vmax=spec.vmax/3.6,n=spec.gears,c0=spec.est.lat;
- // Gear k tops out at top[k-1] (the rev limit); top gear meets peak power (90% of it) at vmax.
- const top=Array.from({length:n},(_,k)=>vmax/.9*((k+1)/n)**.8);
+ const mass=spec.kg+DRIVER,P=spec.kw*1000*ETA,vmax=spec.vmax/3.6,n=spec.gears,c0=spec.est.lat,red=spec.est.redline||7000,e=spec.est;
+ const tyre=wheelRadius(spec.tyres.rear,spec.tyres.rimR),pp=(spec.rpm.power[0]+spec.rpm.power[1])/2;
+ // Gear k tops out at top[k-1] (m/s at the rev limit).
+ const top=spec.ratios?spec.ratios.gears.map(g=>red/60*2*Math.PI*tyre/(g*spec.ratios.final))
+  :Array.from({length:n},(_,k)=>vmax*red/pp*((k+1)/n)**.8);
  // Downforce as extra normal acceleration per v^2 (1/m), and the grip it adds.
- const dpm=spec.est.down?spec.est.down*G/(mass*((spec.est.downAt||250)/3.6)**2):0;
- const lock=.55,wb=spec.dims.wheelbase;
- const rp={key:spec.key,mass,P,vmax,n,top,shift:spec.shift,redline:spec.est.redline||7000,c0,c1:c0*dpm,dpm,
-  bk:spec.est.brake/c0,roll:ROLL,cda:0,traction:.7,lock,wb,klock:Math.tan(lock)/wb};
- rp.cda=Math.max(.2,(P/vmax-mass*ROLL*(G+dpm*vmax*vmax))*2/(CAR.rho*vmax*vmax));
+ const dpm=e.down?e.down*G/(mass*((e.downAt||250)/3.6)**2):0;
+ const lock=.55,wb=spec.dims.wheelbase,awd=spec.drive==='AWD',front=e.front??.5;
+ const rp={key:spec.key,mass,P,vmax,n,top,shift:spec.shift,redline:red,c0,c1:c0*dpm,dpm,
+  bk:e.brake/c0,roll:ROLL,cda:0,traction:.7,lock,wb,klock:Math.tan(lock)/wb,
+  pw:powerCurve(spec),launch:spec.rpm.torque[0]/red,
+  lag:e.lag??1,boostX:(e.boost||0)/red,spool:e.spool||0,dct:spec.shift<.15,
+  drive:spec.drive,front,push:Math.min(1.4,Math.max(.8,1+2*(front-.5))),kick:awd?.35:1,kickV:awd?22:42,lift:Math.max(0,.5-front)*4};
+ // Power at the top speed: top gear at the revs that speed gives (the rev limit at most).
+ const xTop=Math.min(1,vmax/top[n-1]);
+ rp.cda=Math.max(.2,(P*roadPower(rp,xTop,n)/vmax-mass*ROLL*(G+dpm*vmax*vmax))*2/(CAR.rho*vmax*vmax));
  rp.traction=calibrate(rp,spec.zero100);
  return rp;
 }
@@ -34,9 +68,10 @@ export function power(rp,car,dt,thr=1){
  const v=car.v,a=roadDrive(rp,car,v,dt,thr),A=rp.c0*G+rp.c1*v*v;
  return Math.min(a,rp.traction*A)-roadResist(rp,v);
 }
-// Standing start, full throttle: seconds to `to` (default 100 km/h).
+// Standing start, full throttle: seconds to `to` (default 100 km/h). A launch: revs held and the
+// turbo already blowing as the clutch comes up (car.boost 1).
 export function sprint(rp,to=KMH100,limit=60){
- const car={v:0,gear:1,shift:0,rpm:0},dt=1/240;let t=0;
+ const car={v:0,gear:1,shift:0,rpm:0,boost:1},dt=1/240;let t=0;
  while(car.v<to&&t<limit){car.v=Math.min(rp.vmax*1.02,car.v+power(rp,car,dt)*dt);t+=dt;}
  return t;
 }

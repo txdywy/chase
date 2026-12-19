@@ -18,12 +18,13 @@ for(const f of files)for(const m of readFileSync(new URL(f,root),'utf8').matchAl
  (uses[t]??=[]).push({f,spec:m[2]+(m[3]?'?v='+m[3]:''),v:m[3]?+m[3]:0});
 }
 // ?v= of each file on origin/main when this branch was merged (what visitors' caches hold).
-const MAIN={'paddock.css':7,'gp.css':1,'credits.css':1,'src/main.js':13,'src/sim.js':6,'src/crash.js':1,'src/view.js':10,
- 'src/view-lite.js':6,'src/garage.js':1,'src/liveries.js':1,'src/outlines.js':1,'src/audio.js':2,'src/music.js':1,
- 'src/gp-ui.js':2,'src/racecontrol.js':2,'src/roadcar.js':1,'src/garage-data.js':1,'src/roadmodels.js':1,'src/car.js':5,
- 'src/mesh.js':3,'src/circuit.js':4,'src/shaders.js':6,'src/crashfx.js':1};
+const MAIN={'paddock.css':8,'gp.css':2,'credits.css':1,'src/main.js':14,'src/sim.js':7,'src/crash.js':2,'src/view.js':11,
+ 'src/view-lite.js':7,'src/garage.js':2,'src/liveries.js':2,'src/outlines.js':1,'src/audio.js':3,
+ 'src/music.js':2,'src/gp-ui.js':3,'src/racecontrol.js':3,'src/roadcar.js':2,'src/garage-data.js':2,
+ 'src/roadmodels.js':2,'src/car.js':6,'src/mesh.js':4,'src/circuit.js':5,'src/shaders.js':7,'src/crashfx.js':2,
+ 'src/build.js':2,'src/input.js':2,'src/layout.js':2,'src/overlay.js':2,'src/signage.js':2,'src/trees.js':2};
 // Byte-identical to origin/main, so they keep main's URL.
-const SAME=new Set(['credits.css','src/outlines.js']);
+const SAME=new Set(['credits.css','gp.css','paddock.css','src/car.js','src/crash.js','src/layout.js','src/liveries.js','src/mesh.js','src/music.js','src/outlines.js','src/shaders.js','src/trees.js']);
 
 test('f1 cache busters: every importer of a module uses the identical versioned specifier',()=>{
  assert.ok(Object.keys(uses).length>20);

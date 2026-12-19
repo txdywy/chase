@@ -11,7 +11,7 @@
 // Sound is on by default and starts with the first tap (browsers allow nothing earlier); the
 // context is suspended whenever no race is running (garage, pause, results, hidden page), unless
 // the background music (music.js, which shares this context) holds it awake.
-import {clamp} from './sim.js?v=7';
+import {clamp} from './sim.js?v=8';
 
 // Harmonic amplitudes of one engine cycle: 6n = firing order and its harmonics, 3 + 6n = bank
 // (half) orders, small other orders = cylinder-to-cylinder irregularity (the "firing-order feel").

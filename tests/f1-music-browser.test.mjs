@@ -16,7 +16,7 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
   const p=await browser.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(url);
   const r=await p.evaluate(async()=>{
-   const {makeMusic}=await import('/f1/src/music.js?v=2'),{makeAudio}=await import('/f1/src/audio.js?v=3');
+   const {makeMusic}=await import('/f1/src/music.js?v=2'),{makeAudio}=await import('/f1/src/audio.js?v=4');
    const SR=22050,secs=8;
    const stats=b=>{let peak=0,sum=0,bad=0,n=0;
     for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=SR;i<d.length;i++){const x=d[i];if(!Number.isFinite(x)){bad++;continue;}const a=Math.abs(x);if(a>peak)peak=a;sum+=x*x;n++;}}

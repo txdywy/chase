@@ -3,12 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile} from '../public/f1/src/sim.js?v=7';
+import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile} from '../public/f1/src/sim.js?v=8';
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=3';
-import {ROAD_TEAMS,roadTeam,sprint,power} from '../public/f1/src/roadcar.js?v=2';
-import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=2';
-import {compare} from '../public/f1/src/garage.js?v=2';
-import {gridOrder} from '../public/f1/src/racecontrol.js?v=3';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=3';
+import {roadDrive} from '../public/f1/src/sim.js?v=8';
+import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=3';
+import {compare} from '../public/f1/src/garage.js?v=3';
+import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE} from '../public/f1/src/mesh.js?v=4';
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
@@ -36,6 +37,58 @@ test('road car physics reproduce the published 0–100 km/h and top speed',()=>{
   assert.equal(car.gear,r.gears,'reaches top gear');
   assert.ok(car.rpm>rp.redline*.8&&car.rpm<=rp.redline);
  }
+});
+test('engine and gearbox from the published figures: torque and power peaks, ratios, rev limit',()=>{
+ for(const t of ROAD_TEAMS){
+  const r=t.road,rp=r.phys,w=rpm=>rpm*Math.PI/30;
+  // the torque curve holds the published peak over its band and gives the rated power at its revs
+  for(const rpm of r.rpm.torque)assert.ok(Math.abs(torqueAt(r,rpm)-r.nm)<1,r.key+' torque at '+rpm);
+  let best=0,at=0;for(let rpm=500;rpm<=r.est.redline;rpm+=10){const p=torqueAt(r,rpm)*w(rpm);if(p>best){best=p;at=rpm;}}
+  assert.ok(Math.abs(best/1000-r.kw)/r.kw<.02,r.key+' peak power '+best/1000+' kW');
+  assert.ok(at>=r.rpm.power[0]-150&&at<=r.rpm.power[1]+150,r.key+' peak power at '+at+' rpm');
+  for(let rpm=500;rpm<=r.est.redline;rpm+=50)assert.ok(torqueAt(r,rpm)<=r.nm+1e-6,'never above the published torque');
+  assert.ok(Math.abs(Math.max(...rp.pw)-1)<1e-6);
+  // each gear tops out at the rev limit at the road speed its ratio and the rear tyre give
+  assert.equal(rp.top.length,r.gears);
+  for(let k=1;k<rp.top.length;k++)assert.ok(rp.top[k]>rp.top[k-1]);
+  if(r.ratios){
+   const tyre=wheelRadius(r.tyres.rear,r.tyres.rimR);
+   r.ratios.gears.forEach((g,k)=>assert.ok(Math.abs(rp.top[k]-r.est.redline/60*2*Math.PI*tyre/(g*r.ratios.final))<1e-6));
+  }
+  // top gear still has revs to spare at the published top speed (the car is not rev-limited short of it)
+  assert.ok(rp.top.at(-1)>=rp.vmax*.995,r.key+' top gear '+rp.top.at(-1)*3.6);
+  // the drag area this gives is a road car's (Cd x frontal area, plus the AMG's wing)
+  assert.ok(rp.cda>.55&&rp.cda<1.05,r.key+' CdA '+rp.cda);
+ }
+ // published ratios where they exist: AMG seven, quattro and 22B five; the F40's are spaced
+ assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true]);
+});
+test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
+ const regain=t=>{
+  const rp=t.road.phys,c={v:rp.top[2]*.6,gear:3,shift:0,rpm:0,boost:1};
+  const full=roadDrive(rp,{...c},c.v,1/240,1);
+  for(let i=0;i<240*2;i++)roadDrive(rp,c,c.v,1/240,0);   // two seconds off the throttle
+  const off=roadDrive(rp,{...c},c.v,0,1);
+  let s=0;while(roadDrive(rp,c,c.v,1/240,1)<full*.9&&s<5)s+=1/240;
+  return {off:off/full,s};
+ };
+ const [f40,qua,b22,amg]=ROAD_TEAMS.map(regain);
+ for(const [t,x] of [[ROAD_TEAMS[0],f40],[ROAD_TEAMS[1],qua],[ROAD_TEAMS[2],b22],[ROAD_TEAMS[3],amg]])
+  assert.ok(Math.abs(x.off-t.road.est.lag)<.02,t.road.key+' off boost '+x.off);
+ assert.ok(qua.s>f40.s&&f40.s>b22.s&&b22.s>amg.s,'quattro '+qua.s+' F40 '+f40.s+' 22B '+b22.s+' AMG '+amg.s);
+ assert.ok(amg.s<.4&&qua.s>.8);
+ // a manual gearchange (foot off the throttle) lets some boost go; the AMG's twin-clutch box keeps it
+ const shift=t=>{const rp=t.road.phys,c={v:rp.top[2]*1.001,gear:3,shift:0,rpm:0,boost:1};roadDrive(rp,c,c.v,1/240,1);
+  assert.equal(c.gear,4);while(c.shift>0)roadDrive(rp,c,c.v,1/240,1);return c.boost;};
+ assert.ok(shift(ROAD_TEAMS[0])<.8&&shift(ROAD_TEAMS[3])>.98);
+});
+test('balance at the limit from the drivetrain and the weight on the front axle',()=>{
+ const [f40,qua,b22,amg]=ROAD_TEAMS.map(t=>t.road.phys);
+ assert.ok(qua.push>1&&b22.push>1&&f40.push<1&&amg.push<1,'the nose-heavy four-wheel-drive cars run wide');
+ assert.ok(f40.kick===1&&amg.kick===1&&qua.kick<.5&&b22.kick<.5,'the rear-driven cars step out under power');
+ assert.ok(f40.kickV>qua.kickV);
+ assert.ok(f40.lift>amg.lift&&amg.lift>0&&qua.lift===0&&b22.lift===0,'the mid-engined F40 tucks in most on a lift');
+ for(const t of ROAD_TEAMS)assert.equal(t.road.phys.drive,t.road.drive);
 });
 function lap(track,team){
  const g=makeRace(track,team,{mode:'trial'});g.count=0;const inp={steer:0};

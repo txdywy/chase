@@ -20,7 +20,7 @@ import {K} from './car.js?v=6';
 import {wheelRadius} from './garage-data.js?v=3';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
-const GLASS=[K.GLASS,.05,0,1],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.LIGHT,.12,0,1],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85];
+const GLASS=[K.GLASS,.05,0,1],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,1],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85];
 const CHROME=[K.METAL,.1,1,0],METAL=[K.METAL,.3,1,0],SATIN=[K.METAL,.45,.9,0];
 const black=lin('#0d0e11'),dark=lin('#1a1c20'),glass=lin('#0a0e14'),tyre=lin('#17181a'),lamp=lin('#e9eef4'),amber=lin('#d9821c'),grey=lin('#3a3d42'),steel=lin('#a9afb7'),
  red=lin('#8f0c0d'),smoke=lin('#2a1416'),mesh=lin('#141518'),disc=lin('#6c7076');
@@ -195,7 +195,7 @@ export function buildRoadCar(spec,detail=1){
 
  // ---- lower body ----
  const seg=hi?[3,3,4,3,1,1]:far?[1,1,1,1,1,0]:[2,2,2,2,1,1];
- const ds=new Set(),step=hi?.08:far?.32:.15,arcN=hi?9:far?3:5;
+ const ds=new Set(),step=hi?.08:far?.32:.18,arcN=hi?9:far?3:5;
  for(let d=0;d<L;d+=step)ds.add(+d.toFixed(4));ds.add(L);
  if(!far)for(const r of S.body)ds.add(r[0]);
  for(const [ad,r] of axles){
@@ -229,11 +229,12 @@ export function buildRoadCar(spec,detail=1){
  const sideX=(d,y)=>bodyX(d,y)+(F&&y<F.top?flareD(d):0);
  const topY=(d,x)=>{const p=prof(d);for(let i=0;i<5*4;i++){const a=p[i],b=p[i+1];if(!b)break;if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return B(d).yc;};
  if(F)for(const [ad,r] of axles)for(const sg of [-1,1]){
-  const a=ad-RA(r)-F.ext,b=ad+RA(r)+F.ext,n=hi?16:far?4:8,sec=[];
+  const a=ad-RA(r)-F.ext,b=ad+RA(r)+F.ext,n=hi?16:far?4:6,sec=[];
   for(let k=0;k<=n;k++){
-   const d=a+(b-a)*(.5-.5*Math.cos(Math.PI*k/n)),o=flareD(d)+.002,lo=Math.max(arch(d)+.004,B(d).yb+.03),top=F.top,X=y=>bodyX(d,y);
+   const d=a+(b-a)*(.5-.5*Math.cos(Math.PI*k/n)),o=flareD(d)+.002,lo=Math.max(arch(d)+.004,B(d).yb+.03),cr=Math.max(B(d).yh,arch(d)+.08),top=Math.min(F.top,cr-.05),X=y=>bodyX(d,y);
    const rr=F.round?.07:.018;
-   sec.push({d,pts:[[X(top+.06)-.003,top+.06],[X(top)+o*(F.round?.5:.92),top],[X(top-rr)+o,top-rr],[X(lo+.012)+o,lo+.012],[X(lo)+o-.014,lo],[X(lo)-.03,lo]]});
+   const yt=Math.min(top+.06,cr-.01);
+   sec.push({d,pts:[[X(yt)-.003,yt],[X(top)+o*(F.round?.5:.92),top],[X(top-rr)+o,top-rr],[X(lo+.012)+o,lo+.012],[X(lo)+o-.014,lo],[X(lo)-.03,lo]]});
   }
   // two strips (top face, outer face) with their own normals, so a box flare keeps a crisp edge
   const strip=(j0,j1)=>{const v1=g.n,i1=g.i.length,idx=sec.map(q=>q.pts.slice(j0,j1+1).map(([x,y])=>g.add([sg*x,y,dz(q.d)],[0,1,0],paint,PAINT)));
@@ -294,7 +295,7 @@ export function buildRoadCar(spec,detail=1){
  // ---- wheels: tyres from the real sizes, each car's own rim, brake disc and caliper ----
  const R=RIMS[spec.key];
  const wheel=(x,z,Rt,w,rim,flag)=>{
-  const e=[x,Rt,z,flag],s=Math.sign(x),h=w/2,Rr=rim*.0254/2,segs=hi?24:far?10:14;
+  const e=[x,Rt,z,flag],s=Math.sign(x),h=w/2,Rr=rim*.0254/2,segs=hi?24:far?10:12;
   const side=far?[[Rr,-h+.02],[Rt-.03,-h],[Rt,-h+.04],[Rt,h-.04],[Rt-.03,h],[Rr,h-.02]]
    :[[Rr+.004,-h+.012],[Rr+.03,-h],[Rt-.05,-h-.008],[Rt-.012,-h+.03],[Rt,0],[Rt-.012,h-.03],[Rt-.05,h+.008],[Rr+.03,h],[Rr+.004,h-.012]];
   g.lathe([x,Rt,z],side,{segs,c:tyre,m:RUBBER,e});
@@ -427,7 +428,7 @@ const FEATURES={
   if(!far)for(let k=0;k<(hi?8:4);k++){const d=3.12+k*(hi?.1:.2);g.box(0,topY(d,0)+.004,dz(d),1.0,.014,.045,black,C(.75));}
   // Tail: black mesh panel, two round lamps each side, triple exhaust, rear diffuser.
   patch(1,-G.W*.42,G.W*.42,.5,.86,mesh,C(.9),{taper:.04,nx:hi?8:2});
-  for(const s of [-1,1])for(const x of [.6,.8])g.lathe([s*x,.75,endZ(1,s*x,.75)-.004],[[.074,-.004],[.074,.008],[.062,.014],[0,.018]],{axis:'z',segs:hi?16:8,c:red,m:LENS});
+  for(const s of [-1,1])for(const x of [.6,.8])g.lathe([s*x,.75,endZ(1,s*x,.75)-.004],[[.074,-.004],[.074,.008],[.062,.014],[0,.018]],{axis:'z',segs:hi?16:8,c:red,m:LIGHT});
   if(hi)for(const x of [-.1,0,.1])g.lathe([x,.42,tail-.04],[[.042,-.1],[.042,.012],[.032,.012]],{axis:'z',segs:12,c:steel,m:METAL});
   g.plateY([[-G.W*.38,tail-.42],[G.W*.38,tail-.42],[G.W*.38,tail+.01],[-G.W*.38,tail+.01]],B(4.25).yb-.014,B(4.25).yb-.002,black,C(.85));
   // Flanks: the NACA duct on each door and the big intake ahead of each rear wheel.
@@ -450,7 +451,7 @@ const FEATURES={
   for(const s of [-1,1])g.box(s*.72,.37,front-.002,.14,.05,.006,amber,LENS);
   // Tail: lamp clusters each side of a dark reflector band, the rubber lip spoiler on the boot.
   g.box(0,.82,tail+.001,G.W*.9,.15,.012,black,C(.6));
-  for(const s of [-1,1]){g.box(s*.52,.82,tail+.002,.6,.13,.014,red,LENS);if(hi){g.box(s*.32,.82,tail+.004,.16,.13,.014,amber,LENS);g.box(s*.62,.82,tail+.006,.18,.05,.012,lin('#d8d8d8'),LENS);}}
+  for(const s of [-1,1]){g.box(s*.52,.82,tail+.002,.6,.13,.014,red,LIGHT);if(hi){g.box(s*.32,.82,tail+.004,.16,.13,.014,amber,LENS);g.box(s*.62,.82,tail+.006,.18,.05,.012,lin('#d8d8d8'),LENS);}}
   if(!far)g.loft([{z:dz(4.28),w:G.W*.82,top:.995,bot:.965,e:3},{z:dz(4.4),w:G.W*.8,top:1.0,bot:.97,e:3}],{seg:hi?12:8,sub:1,c:black,m:C(.6)});
   if(hi)g.lathe([.5,.27,tail-.06],[[.032,-.08],[.032,.03],[.026,.03]],{axis:'z',segs:10,c:steel,m:METAL});
   // Flanks: the rubbing strip along the doors, and the door handles.
@@ -486,7 +487,7 @@ const FEATURES={
    for(const s of [-1,1])g.plateX(s*span/2,[[wz-.02,wy-.05],[wz+.32,wy-.03],[wz+.3,wy+.08],[wz,wy+.06]],.012,paint,PAINT);}
   else g.box(0,wy+.02,wz+.15,span,.04,.3,paint,PAINT);
   // Tail: lamps along the boot edge, rear bumper, one big exhaust.
-  for(const s of [-1,1]){g.box(s*.58,.88,tail+.003,.5,.14,.014,red,LENS);if(hi){g.box(s*.4,.88,tail+.005,.12,.14,.014,lamp,LENS);g.box(s*.72,.88,tail+.005,.12,.06,.012,amber,LENS);}}
+  for(const s of [-1,1]){g.box(s*.58,.88,tail+.003,.5,.14,.014,red,LIGHT);if(hi){g.box(s*.4,.88,tail+.005,.12,.14,.014,lamp,LENS);g.box(s*.72,.88,tail+.005,.12,.06,.012,amber,LENS);}}
   g.box(0,.27,tail+.0,G.W*.78,.08,.03,black,C(.8));
   if(hi)g.lathe([.56,.29,tail-.04],[[.052,-.08],[.052,.03],[.042,.03]],{axis:'z',segs:12,c:steel,m:METAL});
   if(!far)for(const s of [-1,1]){mirror(g,s,dz(1.78),sideX(1.78,.88),.94,paint,PAINT,hi,.11);if(hi)g.box(s*(sideX(2.6,.82)+.004),.82,dz(2.6),.01,.025,.13,black,C(.5));}
@@ -518,7 +519,7 @@ const FEATURES={
    for(const s of [-1,1])g.plateX(s*span/2,[[wz-.16,wy-.08],[wz+.3,wy-.04],[wz+.27,wy+.13],[wz-.12,wy+.06]],.012,black,CARBON);
   }else g.box(0,wy+.04,wz,span,.05,.45,black,CARBON);
   // Ducktail lip, slim tail lamps, carbon diffuser with fins and four round tailpipes.
-  for(const s of [-1,1]){g.box(s*.62,topY(4.5,.62)-.07,tail-.02,.5,.05,.04,red,LENS);if(hi)g.box(s*.62,topY(4.5,.62)-.07,tail-.002,.46,.012,.01,lin('#ff3a2a'),LENS);}
+  for(const s of [-1,1]){g.box(s*.62,topY(4.5,.62)-.07,tail-.02,.5,.05,.04,red,LIGHT);if(hi)g.box(s*.62,topY(4.5,.62)-.07,tail-.002,.46,.012,.01,lin('#ff3a2a'),LIGHT);}
   g.box(0,.36,tail-.015,G.W*.82,.22,.04,black,C(.75));
   g.plateY([[-G.W*.4,tail-.42],[G.W*.4,tail-.42],[G.W*.4,tail+.005],[-G.W*.4,tail+.005]],B(4.5).yb-.03,B(4.5).yb-.01,black,CARBON);
   if(hi)for(const x of [-.3,-.1,.1,.3])g.plateX(x,[[tail-.38,B(4.5).yb-.02],[tail-.01,B(4.5).yb-.02],[tail-.01,B(4.5).yb+.1],[tail-.2,B(4.5).yb+.02]],.012,black,CARBON);

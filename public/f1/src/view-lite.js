@@ -1,5 +1,5 @@
 import {LIVERIES} from './liveries.js?v=2';
-import {clamp,pose,mod} from './sim.js?v=7';
+import {clamp,pose,mod} from './sim.js?v=8';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
 const shade=(a,v)=>a.map(x=>Math.min(1,x*v));
 function mul(a,b,o){for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];}

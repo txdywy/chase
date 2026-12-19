@@ -1,18 +1,18 @@
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose,TEAMS} from './sim.js?v=7';
+import {clamp,pose,TEAMS} from './sim.js?v=8';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
 import {buildCar,livery,DIM} from './car.js?v=6';
-import {buildCircuit} from './circuit.js?v=5';
-import {prepare} from './build.js?v=2';
+import {buildCircuit} from './circuit.js?v=6';
+import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=2';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=3';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=7';
-import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=2';
-import {drawSigns} from './signage.js?v=2';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
+import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
-import {makeOverlay} from './overlay.js?v=2';
+import {makeOverlay} from './overlay.js?v=3';
 
 // ---- small matrix kit (column-major) ----
 // Nothing here allocates per call (scratch matrices), so a frame leaves no garbage behind.

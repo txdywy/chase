@@ -239,23 +239,44 @@ function profile(t){
 // road car's own numbers: mass, grip c0 (g) and c1 (downforce grip per v^2), brakes bk (share of the
 // grip), drag area cda, rolling resistance roll and dpm (downforce per kg per v^2), traction (share of
 // the friction circle the driven wheels put down), steering klock/lock/wb, and a drivetrain of its own:
-// n gears topping out at top[k] (m/s), the rated power P (W, at the wheels) on a simple curve that
-// peaks at 90% of a gear's top speed, a gap in drive at each upshift (shift, s), rev limit redline.
+// n gears topping out at top[k] (m/s, at the rev limit), the rated power P (W, at the wheels) on the
+// engine's own curve pw (share of peak power by revs / rev limit; roadcar.js builds it from the
+// published torque and power peaks), a gap in drive at each upshift (shift, s), rev limit redline;
+// turbo engines have lag (share of power off boost), boostX (revs share where boost starts) and spool
+// (s to build it); balance at the limit: push, kick / kickV, lift (see drive).
 // No ERS, active aero, fuel stops or tyre wear: a road car runs its race on one set of tyres.
 const rcurve=x=>clamp(1-1.9*(x-.9)**2,.3,1);
-// Drive force per kg at throttle thr (before the traction limit); keeps c.gear, c.shift and c.rpm.
+// Share of peak power at revs x (share of the rev limit) in gear k. In first gear the clutch slips
+// up to the torque peak, so a car pulling away has its torque rather than idle's.
+export function roadPower(rp,x,k){
+ if(k===1)x=Math.max(x,rp.launch||0);
+ const t=rp.pw;if(!t)return rcurve(x);
+ const f=clamp(x,0,1)*(t.length-1),i=Math.min(t.length-2,Math.floor(f));
+ return t[i]+(t[i+1]-t[i])*(f-i);
+}
+// Drive force per kg at throttle thr (before the traction limit); keeps c.gear, c.shift, c.rpm and
+// c.boost (the turbo: 0 off boost to 1 full; a car that never ran starts on full boost).
 export function roadDrive(rp,c,v,dt,thr){
  let k=c.gear||1;
  while(k<rp.n&&v>=rp.top[k-1]){k++;c.shift=rp.shift;}
  while(k>1&&v<rp.top[k-2]*.9)k--;
- const x=clamp(v/rp.top[k-1],0,1);c.gear=k;c.rpm=rp.redline*Math.max(.13,x);
+ const x=clamp(v/rp.top[k-1],0,1);c.gear=k;c.rpm=rp.redline*Math.max(.13,k===1?Math.max(x,(rp.launch||0)*thr):x);
+ let f=1;
+ if(rp.spool){
+  // Boost follows the throttle once the revs are past the turbo's threshold, builds over spool and
+  // bleeds off a little quicker; a manual gearchange (foot off) lets some of it go, a twin-clutch
+  // box keeps it.
+  const b=c.boost??1,xr=c.rpm/rp.redline,want=c.shift>0&&!rp.dct?0:thr*clamp((xr-rp.boostX)/.12,0,1);
+  c.boost=b+(want-b)*(1-Math.exp(-dt/(want>b?rp.spool:rp.spool*.8)));
+  f=rp.lag+(1-rp.lag)*c.boost;
+ }
  if(c.shift>0){c.shift-=dt;return 0;}
- return thr*rp.P*rcurve(x)/(rp.mass*Math.max(v,.5));
+ return thr*rp.P*roadPower(rp,x,k)*f/(rp.mass*Math.max(v,.5));
 }
 // Drag and rolling resistance per kg (nz: the road's normal acceleration).
 export const roadResist=(rp,v,nz=G)=>.5*CAR.rho*rp.cda*v*v/rp.mass+rp.roll*(nz+rp.dpm*v*v);
 // The most power the box can put down at speed v (no shift gaps): for the speed profile.
-function roadPeak(rp,v){let a=0;for(let k=0;k<rp.n;k++)if(v<=rp.top[k]||k===rp.n-1)a=Math.max(a,rcurve(Math.min(1,v/rp.top[k])));return rp.P*a;}
+function roadPeak(rp,v){let a=0;for(let k=0;k<rp.n;k++)if(v<=rp.top[k]||k===rp.n-1)a=Math.max(a,roadPower(rp,Math.min(1,v/rp.top[k]),k+1));return rp.P*a;}
 // The road car's speed profile on the racing line, as profile() builds the F1 car's (corner speeds from
 // its grip, a forward pass with its power and traction, a backward pass with its brakes), cached per car.
 export function roadProfile(t,rp){
@@ -491,7 +512,7 @@ function drive(g,c,cmd,dt){
  const aB0=brk*A,aB=rp?aB0*rp.bk:aB0,latAv=Math.sqrt(Math.max(0,A*A-aB0*aB0))*(1-.1*wing),lock=(rp?rp.klock:KLOCK)*v*v;
  // Drivers and assists that manage the tyres (cmd.limit) never ask for more than is left.
  const aDem=clamp(u*A*1.05,-lock,lock);let aLat=cmd.limit?clamp(aDem,-latAv,latAv):aDem,under=0;
- if(Math.abs(aLat)>latAv){under=(Math.abs(aDem)-latAv)/Math.max(A,1);aLat=Math.sign(aDem)*latAv*(1-.12*Math.min(1,under*3));}
+ if(Math.abs(aLat)>latAv){under=(Math.abs(aDem)-latAv)/Math.max(A,1)*(rp?rp.push:1);aLat=Math.sign(aDem)*latAv*(1-.12*Math.min(1,under*3));}
  if(cmd.auto){
   if(brk>.02)thr=0;else if(under>0)thr*=Math.max(0,1-under*8);  // automatic throttle holds the car at the limit
   // Off the road (all four wheels) and heading further away from it, it lifts as a driver would:
@@ -538,7 +559,11 @@ function drive(g,c,cmd,dt){
  // Yaw follows the tyres with a little inertia; big lock and throttle at low speed can
  // step the rear out (more yaw, body angle). Backwards, the same lock turns the nose the other way.
  let rT=v>.5?dir*aLat/v:0,slipT=0;
- if(fwd&&spin>0&&v<32&&Math.abs(u)>.45){const o=Math.min(.6,spin)*(1-v/32)*Math.sign(u);rT+=o*.35;slipT=o*.22;}
+ // (A road car by its drivetrain and balance: a rear-driven one steps out under power up to higher
+ // speeds, four driven wheels hardly; a tail-heavy one tucks its nose in when lifting at the limit.)
+ const kv=rp?rp.kickV:32;
+ if(fwd&&spin>0&&v<kv&&Math.abs(u)>.45){const o=Math.min(.6,spin)*(1-v/kv)*Math.sign(u)*(rp?rp.kick:1);rT+=o*.35;slipT=o*.22;}
+ if(rp&&rp.lift&&fwd&&thr<.1&&brk<.05&&v>12&&latAv>1){const e=Math.abs(aLat)/latAv-.85;if(e>0){const o=rp.lift*Math.min(1,e/.15)*Math.sign(aLat);rT+=o*.06;slipT+=o*.05;}}
  c.r+=(rT-c.r)*(1-Math.exp(-dt/.07));c.slip+=(slipT-c.slip)*Math.min(1,dt*(slipT?3:5));
  // Speed. Forwards as ever; otherwise the signed speed along the car (+ forwards) takes the push of
  // the gear (reverse: slow and gentle; first gear stops a car rolling back, then drives it) and the
