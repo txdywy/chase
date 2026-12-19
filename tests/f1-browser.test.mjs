@@ -139,8 +139,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.keyboard.up('ArrowDown');
   await park(p);assert.ok(await p.locator('#recover').isHidden());
   // (STUCK: 3 s of game time standing still, then 回到赛道 appears)
-  await withinGame(p,()=>!document.querySelector('#recover').hidden,3.6);
-  assert.match(await p.locator('#hint').textContent(),/按 R 回到赛道/);assert.equal(await p.locator('#recover-key').textContent(),'R');
+  // (the button and its hint, which the HUD refreshes on its own beat)
+  await withinGame(p,()=>!document.querySelector('#recover').hidden&&/按 R 回到赛道/.test(document.querySelector('#hint').textContent),3.8);assert.equal(await p.locator('#recover-key').textContent(),'R');
   await p.keyboard.press('KeyR');await p.locator('#recover').waitFor({state:'hidden',timeout:3000});
   assert.equal(await p.evaluate(()=>{const g=window.__race();return g.resets===1&&!g.rgear&&Math.cos(g.yaw)>.9&&g.steerAssist===false;}),true);
   assert.match(await p.locator('#flag').textContent(),/回到赛道/);

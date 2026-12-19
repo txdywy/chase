@@ -625,6 +625,7 @@ export function makeView(canvas,root,opts={}){
   o.tanV=cam.tanV;o.lens=cam.lens;o.near=.25;o.up=UP;
   return o;
  }
+ let fence=null;
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
@@ -859,6 +860,7 @@ export function makeView(canvas,root,opts={}){
   }
   gl.bindVertexArray(null);
   if(hero){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
+  if(fence)gl.deleteSync(fence);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
  }
  // Trees by distance: near ones get the full crown (leaf cards and a ragged rim on the high
  // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.
@@ -915,5 +917,13 @@ export function makeView(canvas,root,opts={}){
   gl.bindVertexArray(null);
  }
  size();
- return {size,setTrack,paint,get animated(){return quality>0;},get quality(){return quality;}};
+ // idle(): the GPU has finished the last frame painted. The garage turntable paints only then, so a
+ // slow GPU never has frames queued behind the one on screen (the picture and the settings stay
+ // responsive; the race loop is paced by the browser itself).
+ function idle(){
+  if(!fence||gl.isContextLost())return true;
+  const s=gl.getSyncParameter(fence,gl.SYNC_STATUS);
+  return s===null||s===gl.SIGNALED;
+ }
+ return {size,setTrack,paint,idle,get animated(){return quality>0;},get quality(){return quality;}};
 }

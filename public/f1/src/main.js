@@ -247,7 +247,8 @@ function showcase(){
 function turn(now){
  showRaf=0;
  if(state!=='garage'||!preview||document.hidden||reduced.matches||inspection)return;
- if(now-showAt>=32&&!building){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000,stage:stage()});}
+ // (about 30 times a second, and only once the GPU has drawn the last frame: see view.js idle())
+ if(now-showAt>=32&&!building&&(!gl.idle||gl.idle()||now-showAt>2000)){showAt=now;gl.paint(preview,{preview:true,reduced:false,time:now/1000,stage:stage()});}
  showRaf=requestAnimationFrame(turn);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='garage')showcase();});
