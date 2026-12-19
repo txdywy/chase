@@ -96,7 +96,7 @@ const CARS={
  },
  // Audi quattro (1980): a flat bonnet with crisp edges, upright glass house with thin pillars,
  // flat vertical flanks and the squared box flares round all four wheels.
- quattro:{front:.98,flare:{top:.735,out:.042,ext:.1,ramp:.06,round:false},
+ quattro:{front:.98,flare:{top:.725,out:.04,ext:.12,ramp:.1,round:false,shelf:.025},
   body:[
    [0,0.7,0.76,0.69,0.95,0.8,0.56,0.79,0.45],
    [0.04,0.745,0.79,0.735,0.95,0.82,0.52,0.808,0.2],
@@ -233,7 +233,7 @@ export function buildRoadCar(spec,detail=1){
   for(let k=0;k<=n;k++){
    const d=a+(b-a)*(.5-.5*Math.cos(Math.PI*k/n)),o=flareD(d)+.002,lo=Math.max(arch(d)+.004,B(d).yb+.03),cr=Math.max(B(d).yh,arch(d)+.08),top=Math.min(F.top,cr-.05),X=y=>bodyX(d,y);
    const rr=F.round?.07:.018;
-   const yt=Math.min(top+.06,cr-.01);
+   const yt=Math.min(top+(F.shelf||.06),cr-.01);
    sec.push({d,pts:[[X(yt)-.003,yt],[X(top)+o*(F.round?.5:.92),top],[X(top-rr)+o,top-rr],[X(lo+.012)+o,lo+.012],[X(lo)+o-.014,lo],[X(lo)-.03,lo]]});
   }
   // two strips (top face, outer face) with their own normals, so a box flare keeps a crisp edge
