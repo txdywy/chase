@@ -505,7 +505,8 @@ export function makeView(canvas,root,opts={}){
    let e=onboard?[lx+sx*.004,.82+.02*p+sy*.003,-.14-.08*p+lz]:[sx*.003,1.135+sy*.004,.13],aim=onboard?[lx*.3,-1.45,-30]:[0,-3.5,-30];
    // A road car: the 车头 view is a bonnet camera, low ahead of the windscreen; the other onboard
    // view sits on the roof above the windscreen.
-   if(R){const b=onboard?R.eye:R.roof;e=[b[0]+sx*.003,b[1]+sy*.003,b[2]+lz];aim=[lx*.3,b[1]-(onboard?.5:1.6),-30];}
+   // (raised a little over the bonnet so it reads as a strip of paint, not a mirror at grazing angle)
+   if(R){const b=onboard?R.eye:R.roof;e=[b[0]+sx*.003,b[1]+(onboard?.1:0)+sy*.003,b[2]+lz];aim=[lx*.3,b[1]-(onboard?.35:1.6),-30];}
    cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=rc.up;o.up[0]=model[4];o.up[1]=model[5];o.up[2]=model[6];
    o.tanV=Math.max(onboard?.5:.47,(onboard?mixf(.32,.35,a):.56)/asp)*(1+(onboard?.05:.08)*sp);
    o.lens=onboard?mixf(0,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;

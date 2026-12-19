@@ -294,7 +294,8 @@ $('retry').onclick=()=>selectTrack(activeTrack);
 // (two-lap medium races and trials with the steering assist, the only options then) are still read.
 const assistCode=o=>(o.assist?'b':'-')+(o.steerAssist?'s':'-');
 // (Medium tyres, the default and the only tyres before compounds came, keep the earlier keys.)
-function bestKey(o=P,track=activeTrack){return ['chase-formula26-best-v2',TRACKS[track].id,o.mode==='race'?'race'+o.laps+'-'+o.difficulty:'trial',o.equal?'equal':o.car,assistCode(o)].join(':')+(o.tyre&&o.tyre!=='M'?':'+o.tyre:'');}
+// (A road car keeps its own bests: 同规格 and the compound are F1 settings.)
+function bestKey(o=P,track=activeTrack){const road=!!roadTeam(o.car);return ['chase-formula26-best-v2',TRACKS[track].id,o.mode==='race'?'race'+o.laps+'-'+o.difficulty:'trial',o.equal&&!road?'equal':o.car,assistCode(o)].join(':')+(o.tyre&&o.tyre!=='M'&&!road?':'+o.tyre:'');}
 function readBest(o=P,track=activeTrack){
  try{
   const v=Number(localStorage.getItem(bestKey(o,track)));if(v>0)return v;
@@ -557,7 +558,7 @@ function hud(force=false){
  const fl=$('flag');
  if(show){fl.hidden=false;fl.dataset.kind=f.kind;put('flag',f.kind==='reset'?'回到赛道 · 车辆已放回':f.kind==='jump'?'抢跑 · +'+f.add+' 秒罚时':f.kind==='penalty'?'+'+(f.add||3)+' 秒罚时 · 越界获利':'赛道界限 · 警告 '+f.n);}
  else if(!fl.hidden)fl.hidden=true;
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车 · A BOOST':coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车 · Shift BOOST'):
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
   !g.done&&g.pit.phase?pitHint(g):!g.done&&warned.text&&performance.now()<warned.until?warned.text:!g.done&&g.pit.want?pitHint(g):'');
  paintMap($('map'),g.track,g);
 }
@@ -714,7 +715,8 @@ function classify(g){
   // Tyres used, one compound letter per stint in its sidewall colour (as on the TV graphics).
   const ty=document.createElement('small');ty.className='ty';ty.title='轮胎 '+[...r.tyres].map(k=>COMPOUNDS[k]?.name||k).join('→');
   for(const k of r.tyres)ty.append(Object.assign(document.createElement('i'),{textContent:k,style:'--c:'+(COMPOUNDS[k]?.color||'#888')}));
-  who.replaceChildren(r.player?'你':liv.driver.split(' ').at(-1),ty,Object.assign(document.createElement('small'),{className:'tm',textContent:' · '+r.team.name}));
+  const rd=r.team.road;
+  who.replaceChildren(r.player?'你':rd?rd.short:liv.driver.split(' ').at(-1),ty,Object.assign(document.createElement('small'),{className:'tm',textContent:' · '+(rd?rd.year+' · '+rd.make:r.team.name)}));
   if(r.penalty){const pen=document.createElement('small');pen.className='pen';pen.title=r.rule?'没用两种轮胎 +'+PIT.rule+' 秒':'';pen.append(Object.assign(document.createElement('span'),{className:'tm',textContent:r.rule?'单一胎种 ':'含罚时 '}),'+'+r.penalty+' 秒');who.append(pen);}
   best.textContent=r.best?stamp(r.best):'';best.className=r.best===fast?'fast':'';
   gap.textContent=r.run?'赛道上…':!Number.isFinite(r.total)?'未完赛':r===lead?stamp(r.total):r.laps<lead.laps?'+'+(lead.laps-r.laps)+' 圈':'+'+Math.max(0,r.total-lead.total).toFixed(3);
