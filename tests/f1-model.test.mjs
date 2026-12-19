@@ -341,6 +341,12 @@ test('surface shader variants are balanced and keep derivatives out of the paint
   const cut=kinds(variant(surfaceFS,[...lite,'CUTOUT']));for(const k of [16,27])assert.ok(cut.has(k),'cutout '+k);
   const tree=kinds(variant(surfaceFS,[...lite,'INST']));for(const k of [17,23,26])assert.ok(tree.has(k),'tree '+k);
  }
+ // One team's build of the car shader (view.js carProgram): balanced, its livery id a constant.
+ for(const tier of [[],['LITE']]){
+  const v=variant('#define LIVERY_ID 3\n'+surfaceFS,[...tier,'CAR']);
+  let depth=0;for(const c of v){if(c==='{')depth++;if(c==='}')depth--;assert.ok(depth>=0);}assert.equal(depth,0);
+  assert.doesNotMatch(v.slice(v.indexOf('vec3 livery(')),/uLivery==/,'team builds branch on the constant');
+ }
  const car=variant(surfaceFS,['CAR']);
  assert.equal(car.match(/fwidth/g).length,1,'one derivative, taken before any branch');
  assert.match(car,/uniform mat4 uModel/);

@@ -203,9 +203,37 @@ export function makeView(canvas,root,opts={}){
   return {p,u};
  }
  let P;
+ // Per-team builds of the car shader (LIVERY_ID: only that team's paint code; the shared build
+ // holds all eleven): compiled in the background where KHR_parallel_shader_compile lets the page
+ // ask whether a build is done without waiting for it; until then (and without the extension)
+ // the shared build draws the car. Same paint code, so the same picture either way.
+ const parallel=gl.getExtension('KHR_parallel_shader_compile');
+ let teamCars=new Map();
+ function carProgram(id){
+  if(!parallel)return P.car;
+  let t=teamCars.get(id);
+  if(!t){
+   const lite=quality===0?'#define LITE\n':'',defs=lite+'#define CAR\n#define LIVERY_ID '+id+'\n',pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
+   const a=gl.createShader(gl.VERTEX_SHADER),b=gl.createShader(gl.FRAGMENT_SHADER),q=gl.createProgram();
+   gl.shaderSource(a,pre(surfaceVS));gl.shaderSource(b,pre(surfaceFS));gl.compileShader(a);gl.compileShader(b);
+   gl.attachShader(q,a);gl.attachShader(q,b);gl.linkProgram(q);
+   t={q,a,b,ready:null};teamCars.set(id,t);return P.car;
+  }
+  if(t.ready)return t.ready;
+  if(t.ready===false||!gl.getProgramParameter(t.q,parallel.COMPLETION_STATUS_KHR))return P.car;
+  gl.deleteShader(t.a);gl.deleteShader(t.b);
+  if(!gl.getProgramParameter(t.q,gl.LINK_STATUS)){gl.deleteProgram(t.q);t.ready=false;return P.car;}
+  const u={};for(let i=0,n=gl.getProgramParameter(t.q,gl.ACTIVE_UNIFORMS);i<n;i++){const info=gl.getActiveUniform(t.q,i);u[info.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(t.q,info.name);}
+  const was=gl.getParameter(gl.CURRENT_PROGRAM);
+  gl.useProgram(t.q);if(u.uNoise)gl.uniform1i(u.uNoise,0);if(u.uShadowMap)gl.uniform1i(u.uShadowMap,1);if(u.uDecals)gl.uniform1i(u.uDecals,2);
+  gl.useProgram(was);
+  t.ready={p:t.q,u};return P.car;   // (used from the next car on: this one's uniforms go to the shared build)
+ }
  function programs(){
   const lite=quality===0?'#define LITE\n':'';
   if(P)for(const k in P)gl.deleteProgram(P[k].p);
+  for(const t of teamCars.values()){if(t.ready)gl.deleteProgram(t.ready.p);else if(t.ready===null){gl.deleteProgram(t.q);gl.deleteShader(t.a);gl.deleteShader(t.b);}}
+  teamCars=new Map();
   P={
    world:program(surfaceVS,surfaceFS,lite),
    road:program(surfaceVS,surfaceFS,lite+'#define ROAD\n'),
@@ -708,7 +736,15 @@ export function makeView(canvas,root,opts={}){
     draw(studioFloor(q.x,q.z));gl.disable(gl.BLEND);
     gl.useProgram(p.p);common(p);gl.activeTexture(gl.TEXTURE2);
    }
-   for(let i=0;i<list.length;i++)drawCar(p,list[i],null,pxm);
+   // Each car with its team's own build of the car shader once that has compiled (in the
+   // background), else the shared one; the showroom keeps the shared one.
+   let cur=p;
+   for(let i=0;i<list.length;i++){
+    const k=list[i],c=studio?p:carProgram(teamPaint(k.team.road?TEAMS[0]:k.team).spec.id);
+    if(c!==cur){gl.useProgram(c.p);common(c);cur=c;}
+    drawCar(c,k,null,pxm);
+   }
+   if(cur!==p){gl.useProgram(p.p);common(p);}
    // Pieces that came off, each drawn with its car's mesh showing only that piece.
    for(const d of crash.debris){
     const m=d.model,dx=m[12]-cam.eye[0],dz=m[14]-cam.eye[2];

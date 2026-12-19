@@ -142,6 +142,13 @@ in vec3 vPos;in vec3 vNrm;in vec3 vCol;flat in vec4 vMat;in vec4 vExt;in vec4 vS
 in vec3 vLocal;in vec3 vLocalN;
 uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
 uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
+// One team's build (view.js carProgram) has its livery id as a constant: the other teams' paint
+// code folds away.
+#ifdef LIVERY_ID
+#define LIV LIVERY_ID
+#else
+#define LIV uLivery
+#endif
 uniform sampler2D uDecals;uniform mat4 uModel;
 #else
 uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns,uLeaves;uniform mediump sampler2DArray uForest;
@@ -316,7 +323,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  if(fw&&!fwPlate&&nr.y<-.35||rw&&!rwPlate&&nr.y<-.8)bare=1.;
  if(panel==1)return uAccent;
  vec3 c;
- if(uLivery==0){ // McLaren: papaya nose, top and wings; anthracite flanks, sidepods and airbox.
+ if(LIV==0){ // McLaren: papaya nose, top and wings; anthracite flanks, sidepods and airbox.
   if(fw)return fwPlate?uAccent:fwMain?uWing:uFront;
   if(rw)return rwPlate?uAccent:uWing;
   if(cover)return mix(uAccent,uMain,above(y-(.93-.2*z),.008));
@@ -324,7 +331,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(pod)return mix(uAccent,uMain,above(y-(.585-.1*z),.006)*(1.-above(z-.42,.01)));
   return mix(uAccent,uMain,max(above(y-(.47+.06*z),.012),1.-smoothstep(-1.45,-1.15,z)));
  }
- if(uLivery==1){ // Mercedes: darker silver top, black lower body, teal pinstripe and sidepod bars.
+ if(LIV==1){ // Mercedes: darker silver top, black lower body, teal pinstripe and sidepod bars.
   if(fw)return fwPlate?uAccent:fwMain?uMain:uTrim;
   if(rw)return rwPlate?uMain:uWing;
   if(halo||mirror)return uAccent;
@@ -335,7 +342,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(cover)c=mix(uMain,uAccent,smoothstep(.35,.6,z));
   return c;
  }
- if(uLivery==2){ // Red Bull: gloss metallic blue, yellow nose tip, navy lower edge, red pinstripe.
+ if(LIV==2){ // Red Bull: gloss metallic blue, yellow nose tip, navy lower edge, red pinstripe.
   if(fw)return fwPlate?uMain:uFront;
   if(rw)return rwPlate?uMain:uWing;
   float d=y-(.20+.06*z);
@@ -344,14 +351,14 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(body)c=mix(c,uTrim,1.-smoothstep(-2.47,-2.43,z+.12*x));
   return c;
  }
- if(uLivery==3){ // Ferrari: lighter red, white upper bodywork and airbox, black wings, red endplates.
+ if(LIV==3){ // Ferrari: lighter red, white upper bodywork and airbox, black wings, red endplates.
   if(fw)return fwPlate?uMain:uFront;
   if(rw)return rwPlate?uMain:uWing;
   if(cover)return uAccent;
   if(halo||mirror)return uMain;
   return mix(uMain,uAccent,above(y-(.605-.06*z),.01)*smoothstep(-1.3,-1.,z)*(1.-smoothstep(1.2,1.5,z)));
  }
- if(uLivery==4){ // Racing Bulls: white upper body, blue lower half and sweeping blue flourishes.
+ if(LIV==4){ // Racing Bulls: white upper body, blue lower half and sweeping blue flourishes.
   if(fw)return fwPlate?uTrim:uFront;
   if(rw)return rwPlate?uTrim:uWing;
   float d=y-(.30+.08*z);
@@ -361,7 +368,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(cover)c=mix(uMain,uAccent,smoothstep(.6,1.1,z));
   return c;
  }
- if(uLivery==5){ // Haas: white over a red lower body, black nose sides and cockpit front.
+ if(LIV==5){ // Haas: white over a red lower body, black nose sides and cockpit front.
   if(fw)return fwPlate?uTrim:uFront;
   if(rw)return rwPlate?uAccent:uWing;
   c=mix(uTrim,uMain,above(y-(.30+.10*z),.012));
@@ -369,7 +376,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(cover)c=mix(uMain,uAccent,smoothstep(.5,.9,z));
   return c;
  }
- if(uLivery==6){ // Williams: gloss blue, black sweep to the rear, white cover and wings, light-blue pod panel.
+ if(LIV==6){ // Williams: gloss blue, black sweep to the rear, white cover and wings, light-blue pod panel.
   if(fw)return fwPlate||!fwMain?uMain:uFront;
   if(rw)return rwPlate?uMain:uWing;
   c=mix(uAccent,uMain,above(y-(.30+.13*z),.012));
@@ -377,7 +384,7 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(cover||body&&z>.3&&y>.66)c=uWing;
   return c;
  }
- if(uLivery==7){ // Aston Martin: racing green, dark lower body and a lime signature line.
+ if(LIV==7){ // Aston Martin: racing green, dark lower body and a lime signature line.
   if(fw)return fwPlate?uTrim:uFront;
   if(rw)return rwPlate?uAccent:uWing;
   float d=y-(.28-.05*z);
@@ -385,14 +392,14 @@ vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
   if(cover)c=mix(uMain,uAccent,smoothstep(.9,1.3,z));
   return mix(c,uTrim,stripe(d,.013));
  }
- if(uLivery==8){ // Audi: titanium front cut sharply into exposed carbon; lava-red inlets and edges.
+ if(LIV==8){ // Audi: titanium front cut sharply into exposed carbon; lava-red inlets and edges.
   if(fw)return fwPlate?uTrim:uMain;
   if(rw){bare=1.;return uAccent;}
   bare=cover?smoothstep(.15,.17,z):smoothstep(-.006,.006,z-(.62-1.1*(y-.35)));
   if(pod&&(z<-.44||y<.25&&z>.5))return uTrim;
   return uMain;
  }
- if(uLivery==9){ // Cadillac: white left, black right; the black side mists to white in chevrons.
+ if(LIV==9){ // Cadillac: white left, black right; the black side mists to white in chevrons.
   float L=1.-smoothstep(-.004,.004,p.x),fade=smoothstep(.45,1.55,z);
   vec3 right=mix(uAccent,uMain,bars(z*10.-abs(y-.45)*7.,fade,lpx*14.)*.92);
   if(rw)return rwPlate?mix(uAccent,uMain,L):uWing;
