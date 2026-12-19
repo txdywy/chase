@@ -96,9 +96,9 @@ const ENV={
  Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5a7fa6',hor:'#cfd7de',fog:.0022,haze:.45,cover:.78,dark:.66,hills:1.25,forest:1,skyline:0,exp:1.3},
 };
 // Per quality tier: car LOD thresholds (on-screen length, px: hi above the first, mid above the
-// second; the low tier never draws the 24k-triangle hi mesh, its mid mesh is as detailed as the
-// old renderer's best), and the ranges of the chunks' tree/leaf and detail/prop geometry (m).
-const CAR_LOD=[[1e9,70],[160,40],[90,28]],TREES=[320,800,1e9],PROPS=[170,320,520],UP=[0,1,0];
+// second; the low tier never draws the 24k-triangle hi mesh, and the mid mesh, as detailed as the
+// old renderer's best, carries a car up to about a seventh of a 1280-px screen on the top two), and the ranges of the chunks' tree/leaf and detail/prop geometry (m).
+const CAR_LOD=[[1e9,70],[160,40],[150,32]],TREES=[320,800,1e9],PROPS=[170,320,520],UP=[0,1,0];
 // Instanced trees per tier: full crown (leaf cards) within the first range, lighter crown within
 // the second, a few-lobe silhouette to the third (where they shrink away).
 const TREE_LOD=[[0,0,240],[32,100,900],[75,300,1250]];
@@ -206,14 +206,15 @@ export function makeView(canvas,root,opts={}){
  // Per-team builds of the car shader (LIVERY_ID: only that team's paint code; the shared build
  // holds all eleven): compiled in the background where KHR_parallel_shader_compile lets the page
  // ask whether a build is done without waiting for it, the shared build drawing the car until
- // then. Without the extension only the player's car gets its own build, compiled when first
- // drawn (once per team and tier: in the garage or at the start, while nothing moves yet), and
- // the rivals keep the shared one. Same paint code, so the same picture either way.
+ // then. Without the extension the builds are compiled when first needed, the player's at once
+ // and the rivals' one a frame (once per team and tier: in the garage or on the grid, while
+ // nothing moves yet). Same paint code, so the same picture either way.
  const parallel=gl.getExtension('KHR_parallel_shader_compile');
  let teamCars=new Map();
+ let syncLeft=0;   // (without the extension: one rival's build may be compiled per frame)
  function carProgram(id,mine){
-  if(!parallel&&!mine)return P.car;
   let t=teamCars.get(id);
+  if(!parallel&&!t&&!mine){if(syncLeft<1)return P.car;syncLeft--;}
   if(!t){
    const lite=quality===0?'#define LITE\n':'',defs=lite+'#define CAR\n#define CBODY\n#define LIVERY_ID '+id+'\n',pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
    const a=gl.createShader(gl.VERTEX_SHADER),b=gl.createShader(gl.FRAGMENT_SHADER),q=gl.createProgram();
@@ -635,7 +636,7 @@ export function makeView(canvas,root,opts={}){
    if(quality){if(drop){quality-=drop;size();makeShadow();if(!quality)programs();}}
    else if(drop===2){soft=true;size();}
   }
-  const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;
+  const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;syncLeft=1;
   // Garage turntable: opts.stage is the free part of the screen measured by main.js (fractions).
   // Portrait, [top, bottom]: the car is drawn in the band between the top bar and the settings sheet
   // (else the top half). Landscape, [top, bottom, left, right]: the box beside the side sheet.
@@ -704,7 +705,9 @@ export function makeView(canvas,root,opts={}){
    if(!visible(frustum,r.x,r.y+.6,r.z,3.2)&&Math.abs(gap)>25)continue;
    const ay=(a.yaw||0)+(a.slip||0),ac=Math.cos(ay),as=Math.sin(ay),ax=r.tx*ac-r.tz*as,az=r.tz*ac+r.tx*as;
    placeCar(entry(),a,r,ax,az,dt,false,reduced).ghost=a.ghost>0?.4:0;   // (see-through just after a recovery)
-   if(slot<8){carsU[slot*4]=r.x;carsU[slot*4+1]=r.z;carsU[slot*4+2]=ax;carsU[slot*4+3]=az;slot++;}
+   // (contact shadows under the cars: only those near the camera, filled from slot 0, so the
+   // road shader stops at the first empty slot)
+   if(slot<8&&(r.x-cam.eye[0])**2+(r.z-cam.eye[2])**2<70*70){carsU[slot*4]=r.x;carsU[slot*4+1]=r.z;carsU[slot*4+2]=ax;carsU[slot*4+3]=az;slot++;}
   }
 
   // ---- sun shadow map around the player ----

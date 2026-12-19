@@ -876,7 +876,7 @@ void main(){
 #if !defined(LITE)&&defined(K_ROAD)
  if(kind>=10&&kind<=14||kind==22){
   for(int i=0;i<8;i++){
-   vec4 c=uCars[i];vec2 dd=wp-c.xy;
+   vec4 c=uCars[i];if(c.x>1e5)break;vec2 dd=wp-c.xy;
    float f=dot(dd,c.zw),l=dot(dd,vec2(-c.w,c.z));
    float e=length(vec2(l/1.08,f/2.75));
    ao*=mix(.3,1.,smoothstep(.5,1.18,e));

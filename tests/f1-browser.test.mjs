@@ -473,8 +473,9 @@ test('F1 results, personal bests and the ghost; the full renderer at mid quality
   assert.equal(await m.locator('html').getAttribute('data-renderer'),'full');
   await m.close();
   assert.deepEqual(errors,[]);assert.deepEqual(warnings.filter(w=>/FORMULA 26/.test(w)),[],'no renderer fallback');
-  // A two-lap race: launch after the lights, then the classification by race time.
-  await settled();await t.locator('#garage-back').click();await startButton(t).waitFor();
+  // A two-lap race: launch after the lights, then the classification by race time. (The results
+  // settled above; back on this page, its button takes the click.)
+  await t.bringToFront();await t.locator('#garage-back').click();await startButton(t).waitFor();
   await t.locator('#mode').selectOption('race');
   await fast(true);await startButton(t).click();
   await t.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:60000,polling:10});
