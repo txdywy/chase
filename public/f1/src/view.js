@@ -237,12 +237,14 @@ export function makeView(canvas,root,opts={}){
  }
  function programs(){
   const lite=quality===0?'#define LITE\n':'';
+  // (the road's lite build on a software renderer at any tier: the road covers most of the picture)
+  const softRoad=soft&&!lite?'#define LITE\n':'';
   if(P)for(const k in P)gl.deleteProgram(P[k].p);
   for(const t of teamCars.values()){if(t.ready)gl.deleteProgram(t.ready.p);else if(t.ready===null){gl.deleteProgram(t.q);gl.deleteShader(t.a);gl.deleteShader(t.b);}}
   teamCars=new Map();
   P={
    world:program(surfaceVS,surfaceFS,lite),
-   road:program(surfaceVS,surfaceFS,lite+'#define ROAD\n'),
+   road:program(surfaceVS,surfaceFS,lite+softRoad+'#define ROAD\n'),
    cut:program(surfaceVS,surfaceFS,lite+'#define CUTOUT\n'),
    tree:program(surfaceVS,surfaceFS,lite+'#define INST\n'),
    treeCut:program(surfaceVS,surfaceFS,lite+'#define INST\n#define CUTOUT\n'),
@@ -326,11 +328,12 @@ export function makeView(canvas,root,opts={}){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
  // Anisotropic filtering of the noise per tier (every surface and the clouds sample it up to three
- // times a pixel): 4x on the top tier, 2x on the middle one, none on the lowest.
+ // times a pixel): 4x on the top tier, 2x on the middle one, none on the lowest. None on a software
+ // renderer at any tier: there every extra tap is CPU time, a fifth of the frame on the top tier.
  let noiseAn=-1;
  function noiseAniso(){
   if(!aniso)return;
-  const n=Math.min([1,2,4][quality],gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));if(n===noiseAn)return;noiseAn=n;
+  const n=Math.min(soft?1:[1,2,4][quality],gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));if(n===noiseAn)return;noiseAn=n;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,n);
  }
  noiseAniso();
@@ -884,7 +887,8 @@ export function makeView(canvas,root,opts={}){
   const T=world.trees,inst=T.inst,lod=T.lod,cnt=T.count,S=T.species.length,ex=cam.eye[0],ez=cam.eye[2];
   // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill; low
   // stops at 240 m, where the painted forest edges carry the backdrop)
-  const R=TREE_LOD[quality],r2=R[2],hi2=R[0]*R[0],mid2=R[1]*R[1],far2=r2*r2;
+  const R=TREE_LOD[soft?Math.min(quality,1):quality];   // (a software renderer keeps the middle tier's tree distances)
+  const r2=R[2],hi2=R[0]*R[0],mid2=R[1]*R[1],far2=r2*r2;
   cnt.fill(0);
   for(const ch of world.chunks){
    if(ch.d2===undefined||ch.frame!==frameNo)continue;
