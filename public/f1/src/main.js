@@ -505,7 +505,9 @@ function pitHint(g){
 function hud(force=false){
  const g=current;if(!g)return;
  const now=performance.now();
- if(!g.off||g.count>0)run.offAt=g.t;   // (when the car last had wheels on the road: the rejoin hint waits a moment)
+ // (when the car last had wheels on the road: the rejoin hint waits a moment). The driving clock, not
+ // g.t: a time trial's lap clock stays at 0 on the run-up to the line, where the hint is needed too.
+ if(!g.off||g.count>0)run.offAt=run.t;
  // Dash (speed, gear, revs, ERS): about 30 times a second.
  if(force||now-lastDash>33){
   lastDash=now;
@@ -582,7 +584,7 @@ function hud(force=false){
   const r=g.rc&&!g.done?gp.flag(g):null;
   if(r){fl.hidden=false;fl.dataset.kind=r.id;put('flag',r.text);}else if(!fl.hidden)fl.hidden=true;
  }
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&run.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
   !g.done&&g.pit.phase?pitHint(g):!g.done&&warned.text&&performance.now()<warned.until?warned.text:!g.done&&g.pit.want?pitHint(g):'');
  paintMap($('map'),g.track,g);
 }
