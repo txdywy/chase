@@ -129,7 +129,8 @@ export function buildCar(detail=1){
  // ---- Front wing: full-span main plane, two active flaps (drop in straight mode), endplates ----
  {
   const tip=x=>smooth(.42,.92,Math.abs(x));
-  g.wing({x0:-.925,x1:.925,z:-2.86,y:.07,chord:.34,aoa:.07,th:.06,yf:x=>.035*tip(x),zf:x=>.03*tip(x),cf:x=>1-.16*tip(x),af:x=>.1*tip(x),steps:S(18,8,4),c:W,m:FRONT});
+  // (the main plane in two halves at the centre line: a damaged car can lose either one, shaders.js)
+  for(const s of [-1,1])g.wing({x0:s<0?-.925:0,x1:s<0?0:.925,z:-2.86,y:.07,chord:.34,aoa:.07,th:.06,yf:x=>.035*tip(x),zf:x=>.03*tip(x),cf:x=>1-.16*tip(x),af:x=>.1*tip(x),steps:S(9,4,2),c:W,m:FRONT});
   const flaps=[[-2.585,.13,.175,.30,4.14],[-2.455,.19,.135,.55,4.24]];
   for(const s of [-1,1])for(const [k,[z,y,ch,a,flag]] of flaps.entries()){
    if(far&&k===1)continue;

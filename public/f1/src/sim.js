@@ -11,6 +11,7 @@
 // road's elevation (layout.js) adds gravity along it, and its vertical curvature loads the tyres
 // in a compression and unloads them over a crest.
 import {layout,GARAGE} from './layout.js?v=1';
+import {contact,barrier,slide,span,hurt,repair,NOTE,needsFix,gripLeft,suspMax,wheelOff,retire,park,IMPACT} from './crash.js?v=1';
 export const DT=1/120;
 // aero: [drag, downforce] trim of the car for the circuit (Monza runs its skinny low-drag wings).
 export const TRACKS=[
@@ -359,7 +360,13 @@ function car(team,s,x,equal){
   // race control (racecontrol.js): retired (out: parked, classified last; hidden: cleared away by the
   // marshals, no longer on the track), speed cap (vcap m/s, 0 none: SC / VSC), no overtaking (nopass),
   // an incident under way (inc), grid slot (1 = pole)
-  out:false,hidden:false,vcap:0,nopass:false,inc:null,grid:0};
+  out:false,hidden:false,vcap:0,nopass:false,inc:null,grid:0,
+  // contact physics (crash.js): the car's box (body, cached), loose after a hit (sliding on its own:
+  // velocity along / across the track lvs lvx, yaw rate lw, time lt), damage by part (front wing
+  // halves wl wr, lost parts as PART bits, dents [front, rear, left, right], bent corners susp
+  // [FL, FR, RL, RR], hot: the last blow), wreck (s since it retired with a wheel off, 0 none),
+  // fx (the race's events for the renderer and the sound, on the player's car)
+  body:null,loose:false,lvs:0,lvx:0,lw:0,lt:0,wl:0,wr:0,lost:0,dent:[0,0,0,0],susp:[0,0,0,0],hot:0,wreck:0,fx:null};
 }
 // Settling: on a throwaway car, every field is written twice, numbers as fractions first. From then
 // on every number field holds a double and every field may change, so no car changes its hidden
@@ -460,8 +467,15 @@ function drive(g,c,cmd,dt){
  const row=h.w<.5?h.i:h.j,lane=!!c.pit.phase&&c.x<0,sL=lane?0:surfaceAt(t,row,c.x-.75),wl=lane?0:share[0],sr=lane?0:surfaceAt(t,row,c.x+.75),wr=lane?0:share[0];
  const mu=(1+(MU[sL]-1)*wl+1+(MU[sr]-1)*wr)*.5;
  c.surface=SURFACES[Math.max(sL,sr)];c.mu=mu;
+ // Knocked loose by a hit (crash.js): the car slides and spins on its own until it has it back.
+ if(c.loose){loose(g,c,cmd,dt,h,sl,mu,sL>1&&wl>.5||sr>1&&wr>.5);return;}
  let u=cmd.u,thr=cmd.thr,brk=cmd.brk;
  if(c.stun>0){c.stun=Math.max(0,c.stun-dt);u=0;thr=0;brk=Math.max(brk,.3);}
+ // Bent suspension pulls to its side, a corner without its wheel much more (crash.js damage).
+ if(c.lost||c.susp[0]+c.susp[1]+c.susp[2]+c.susp[3]>0){
+  const S=c.susp,off=wheelOff(c);u+=((S[1]+S[3]-S[0]-S[2])*.05+(off?(c.lost&40?.12:-.12):0))*Math.min(1,v/20);
+  if(off)thr=Math.min(thr,clamp((24-v)*.3,0,1));   // limping on three wheels
+ }
  // fwd: driving forwards in a forward gear (everything else: reverse gear, or rolling back).
  const rg=!!cmd.rev,fwd=!rg&&!c.rev,dir=c.rev?-1:1;
  // Active aero: the flaps open on a straight at full throttle and close on braking or turning.
@@ -470,7 +484,7 @@ function drive(g,c,cmd,dt){
  c.aero=open;c.flap=open?Math.min(1,c.flap+dt*2.5):Math.max(0,c.flap-dt*4);
  // Damage: a broken front wing loses front downforce (less grip, and the front gives up first:
  // understeer), damaged bodywork (floor, sidepods) downforce and drag.
- const df=(rp?1:dfT*(1-(1-CAR.dfLow)*c.flap))*(1-.12*c.dirty)*(1-.25*wing)*(1-.15*body),A=(rp?mu*(nz*rp.c0+rp.c1*df*v*v):gripAt(v,mu,df*dpk,nz))*pf.grip*tg;c.grip=A;
+ const df=(rp?1:dfT*(1-(1-CAR.dfLow)*c.flap))*(1-.12*c.dirty)*(1-.25*wing)*(1-.15*body),A=(rp?mu*(nz*rp.c0+rp.c1*df*v*v):gripAt(v,mu,df*dpk,nz))*pf.grip*tg*gripLeft(c);c.grip=A;
  // Friction circle. Braking has priority (locking the fronts = understeer); lateral demand
  // beyond what is left runs the car wide and scrubs speed.
  // (A road car's brakes can ask a little more of its tyres than its cornering figure, bk.)
@@ -550,7 +564,7 @@ function drive(g,c,cmd,dt){
  c.helm=(c.helm||0)+(c.wheel/lk-(c.helm||0))*Math.min(1,dt*20);
  c.off=sL>1&&wl>.5||sr>1&&wr>.5;
  c.cool=Math.max(0,c.cool-dt);c.impact=Math.max(0,c.impact-dt*40);c.bump=Math.max(0,c.bump-dt*40);
- wall(t,c,dt,rg?0:thr);
+ wall(g,c,dt,rg?0:thr);
  if(!rp)gears(c,dt);
  else{
   if(rg){c.gear=1;c.rpm=rp.redline*(.13+.2*thr);}
@@ -583,6 +597,15 @@ export function stops(t){
  }
  return t.stop=out;
 }
+// The barrier faces and the road edges at s, metres across (+ right): [wall left, wall right, road
+// left, road right] (the concrete a car's box stops at: stops() plus half a car's width; crash.js,
+// crashfx.js debris, tests). out: an array to fill (default: one reused array).
+const FF=[0,0,0,0];
+export function faces(t,s,out=FF){
+ const h=locate(t,s,hF),S=stops(t);
+ out[0]=-(lerp(S[0][h.i],S[0][h.j],h.w)+HALF);out[1]=lerp(S[1][h.i],S[1][h.j],h.w)+HALF;out[2]=-h.l;out[3]=h.r;return out;
+}
+const hF=HERE();
 // Where a car's centre stops on each side at h (located): bnd[0] left (x >= -bnd[0]), bnd[1] right
 // (x <= bnd[1]): stops(), except behind the pit wall, where a car in the pit lane is kept between the
 // pit wall and the garages (also over the sample where the wall begins or ends).
@@ -592,33 +615,61 @@ function bounds(t,c,h){
  if(c.pit.phase&&(L.pit[h.i]||L.pit[h.j])&&c.x<-(h.l+2.2)){bnd[0]=h.l+PIT.garage-HALF-.05;bnd[1]=-(h.l+PIT.wall+HALF+.05);return bnd;}
  const S=stops(t);bnd[0]=lerp(S[0][h.i],S[0][h.j],h.w);bnd[1]=lerp(S[1][h.i],S[1][h.j],h.w);return bnd;
 }
-// Barriers: the car centre stops at bounds(). A glancing impact slows the car by its angle and turns
-// it along the wall; nose (or tail) first, the car stops against it and rebounds a little, still
-// pointing at it (reverse out, or recover). A hard hit stuns the driver briefly. Pressed against it
-// nose first, slowly, driving (push: throttle) with the wheels steered away, the nose slides along
-// it and the car pivots off (a shallow nose-in needs no reverse).
-function wall(t,c,dt=0,push=0){
- const h=locate(t,c.s);bounds(t,c,h);
- const bL=bnd[0],bR=bnd[1];
+// A loose car, one step: crash.js scrubs its slide and spin (a little countersteer and the brake
+// from the driver; a rival just brakes and catches the spin), here it moves on the track: the
+// track frame turns under it with the road's curvature. The barrier and the gears carry on.
+function loose(g,c,cmd,dt,h,sl,mu,off){
+ const stun=c.stun>0,steer=stun?0:c.ai?-clamp(c.lw*.6,-1,1):cmd.u,thr=stun||c.ai?0:cmd.thr,brk=c.ai?1:stun?.3:cmd.brk;
+ c.stun=Math.max(0,c.stun-dt);
+ slide(c,dt,off,mu,steer,thr,brk);
+ const vs=c.loose?c.lvs:(c.rev?-c.v:c.v)*Math.cos(c.yaw),vx=c.loose?c.lvx:(c.rev?-c.v:c.v)*Math.sin(c.yaw);
+ const sc=Math.max(.2,1-h.k*c.x),ds=vs*sl.cos/sc,turn=h.k*ds*dt;
+ c.s+=ds/h.m*dt;c.x+=vx*dt;c.yaw=wrap(c.yaw+c.r*dt-turn);c.sdot=ds/h.m;
+ if(c.loose){const ct=Math.cos(turn),st=Math.sin(turn),a=c.lvs*ct+c.lvx*st;c.lvx=-c.lvs*st+c.lvx*ct;c.lvs=a;}
+ c.alat=0;c.along=0;c.brake=brk;c.throttle=0;c.under=c.loose?clamp(Math.abs(-vs*Math.sin(c.yaw)+vx*Math.cos(c.yaw))/8,0,1.5):0;c.steer=0;c.deploy=false;c.clip=false;c.aero=false;
+ c.flap=Math.max(0,c.flap-dt*4);c.helm+=(steer-c.helm)*Math.min(1,dt*10);c.off=off;
+ c.cool=Math.max(0,c.cool-dt);c.impact=Math.max(0,c.impact-dt*40);c.bump=Math.max(0,c.bump-dt*40);
+ wall(g,c,dt,0);
+ if(!c.rp)gears(c,dt);
+}
+// Barriers: the car's box stops at bounds() (the centre limits there, plus half a car's width: the
+// concrete), corner first, so a car turned across the track stops with its nose at the wall, not
+// in it. The corner that struck takes the hit (crash.js barrier): damage where it landed, and a hit
+// too hard for the tyres (or one with a big spin from the corner) leaves the car loose. Otherwise
+// a glancing impact slows the car by its angle and turns it along the wall; nose (or tail) first,
+// the car stops against it and rebounds a little, still pointing at it (reverse out, or recover).
+// A hard hit stuns the driver briefly. Pressed against it nose first, slowly, driving (push:
+// throttle) with the wheels steered away, the nose slides along it and the car pivots off (a
+// shallow nose-in needs no reverse).
+function wall(g,c,dt=0,push=0){
+ const t=g.track,h=locate(t,c.s);bounds(t,c,h);
+ const bL=bnd[0]+HALF,bR=bnd[1]+HALF;   // the faces
+ let sp=span(c);
  if(push>.1&&c.v<5){
-  const sd=c.x>bR-.1?1:c.x<-bL+.1?-1:0,d=wrap((Math.cos(c.yaw)>=0?0:Math.PI)-c.yaw);
-  if(sd&&Math.sin(c.yaw)*sd>.17&&c.steer*d>0)c.yaw=wrap(c.yaw+Math.sign(d)*Math.min(Math.abs(d),1.2*Math.min(1,Math.abs(c.steer))*Math.min(1,push*2)*dt));
+  const sd=c.x+sp[0]+sp[1]>bR-.1?1:c.x+sp[0]-sp[1]<-bL+.1?-1:0,d=wrap((Math.cos(c.yaw)>=0?0:Math.PI)-c.yaw);
+  if(sd&&Math.sin(c.yaw)*sd>.17&&c.steer*d>0){c.yaw=wrap(c.yaw+Math.sign(d)*Math.min(Math.abs(d),1.2*Math.min(1,Math.abs(c.steer))*Math.min(1,push*2)*dt));sp=span(c);}
  }
- const side=c.x>bR?1:c.x<-bL?-1:0;if(!side)return 0;
- c.x=side>0?bR:-bL;
- const dir=c.rev?-1:1,vn=dir*c.v*Math.sin(c.yaw)*side;if(vn<=0)return 0;
+ const over=c.x+sp[0]+sp[1]-bR,under=-bL-(c.x+sp[0]-sp[1]),side=over>0?1:under>0?-1:0;if(!side)return 0;
+ c.x-=side>0?over:-under;
+ const k=barrier(g,c,side);
+ if(k===1){
+  // (loose: crash.js answered the impact in full)
+  const vn=IMPACT.vn;c.impact=Math.max(c.impact,vn);
+  if(vn>1.5&&c.cool<=0){c.hits++;c.cool=.5;}
+  if(vn>8)c.stun=Math.max(c.stun,Math.min(1.2,vn*.07));
+  return vn;
+ }
+ const dir=c.rev?-1:1,vn=dir*c.v*Math.sin(c.yaw)*side;
+ if(vn<=0){if(k)c.r*=.5;return 0;}
  const vt=dir*c.v*Math.cos(c.yaw),e=.22,vt2=Math.sign(vt)*Math.max(0,Math.abs(vt)-.5*(1+e)*vn),lat=-side*e*vn,turn=Math.atan2(lat,vt2);
- if(!c.rev&&Math.abs(wrap(turn-c.yaw))<1){c.v=hypot(vt2,lat);c.yaw=turn;}
+ // (A slow touch by a corner of a car turned across the track does not swing it round: only a
+ // real glancing blow turns the car along the wall.)
+ if(!c.rev&&Math.abs(wrap(turn-c.yaw))<Math.min(1,.3+vn*.06)){c.v=hypot(vt2,lat);c.yaw=turn;}
  else{const w=vt2*Math.cos(c.yaw)+lat*Math.sin(c.yaw);c.rev=w<0;c.v=Math.abs(w);}
  c.r=0;c.impact=vn;
- if(vn>1.5&&c.cool<=0){c.hits++;c.cool=.5;damage(c,vn-2.5,c.rev?.15:1,.4);}
+ if(vn>1.5&&c.cool<=0){c.hits++;c.cool=.5;}
  if(vn>8)c.stun=Math.max(c.stun,Math.min(1.2,vn*.07));
  return vn;
-}
-// Damage from an impact of `hit` m/s beyond what the car shrugs off: front (share of it the front
-// wing takes: nose first 1, reversing into it little) and body (share the bodywork takes).
-function damage(c,hit,front,body){
- if(hit<=0)return;c.dmgWing=Math.min(1,c.dmgWing+hit*.045*front);c.dmgBody=Math.min(1,c.dmgBody+hit*.045*body);
 }
 // Seamless 8-speed box: up at 12,300 rpm, down when the lower gear fits (earlier under braking).
 function gears(c,dt){
@@ -850,7 +901,7 @@ const calm=(L,i,n)=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,i+k))>.006)retur
 const nextTurn=(L,i,n)=>{for(let k=2;k<n;k+=2){const q=at(L.lineK,i+k);if(Math.abs(q)>.008)return Math.sign(q);}return 0;};
 const paceOf=c=>(c.pace??.975)*Math.sqrt(c.perf.grip*c.tg*feel(c));
 // Damage as a share of the corner speed the plans may count on (downforce lost).
-const feel=c=>1-.12*c.dmgWing-.06*c.dmgBody;
+const feel=c=>(1-.12*c.dmgWing-.06*c.dmgBody)*gripLeft(c);
 const offOf=(t,o)=>o.x-lineAt(t,o.s,lnE).x;     // a car's offset from the racing line
 function pilot(g,a,cars,cmd,dt){
  const t=g.track,L=t.layout,h=locate(t,a.s),d=DIFFICULTY[g.difficulty],ln=lineAt(t,a.s,lnC),zone=(a.prof||t.prof).zone[h.i];
@@ -869,13 +920,13 @@ function pilot(g,a,cars,cmd,dt){
  let front=null,fd=1e9,rear=null,rd=1e9,yd=1e9;
  for(let k=0;k<cars.length;k++){
   const o=cars[k];
-  if(o===a||o.pin!==a.pin)continue;const ds=gapOf(t,a,o),crawl=!start&&o.v<6&&ds>0&&ds<far,dl=crawl?Math.abs(offOf(t,o)-a.x+ln.x):9;
+  if(o===a||o.pin!==a.pin)continue;const ds=gapOf(t,a,o),crawl=!start&&(o.v<6||o.loose)&&ds>0&&ds<far,dl=crawl?Math.abs(offOf(t,o)-a.x+ln.x):9;
   if(ds>0&&ds<fd&&(ds<80&&Math.abs(o.x-a.x)<WID+1.4||crawl&&dl<WID+1.4)){front=o;fd=ds;}
   if(crawl&&dl<8)yd=Math.min(yd,ds);   // (a yellow flag: a car stopped on or beside the road ahead)
   if(ds<0&&-ds<rd&&-ds<40){rear=o;rd=-ds;}
  }
  // Round a slow car the lane may use the road to half a metre from the white line.
- const slow=!!front&&front.v<6&&!start,sp=a.pass>0&&a.target?.v<6,em=slow||sp?.5:1.4;
+ const slow=!!front&&(front.v<6||front.loose)&&!start,sp=a.pass>0&&a.target?.v<6,em=slow||sp?.5:1.4;
  const edgeL=Math.min(ln.x,em-h.l),edgeR=Math.max(ln.x,h.r-em);
  // Overtake: closing on a car ahead on a straight or corner exit -> pull out on the side with
  // room, preferably the inside of the next corner (or stay on the side we are already on).
@@ -940,7 +991,7 @@ function pilot(g,a,cars,cmd,dt){
  // there, slow towards about 110 km/h instead (or crawl on from a standstill); committed to a side,
  // the brakes always leave the tyres most of their grip: steering round beats braking at speed.
  if(!start)for(let k=0;k<cars.length;k++){
-  const o=cars[k];if(o===a||o.v>=6||o.pin!==a.pin)continue;const d=gapOf(t,a,o);if(d<=0||d>far)continue;
+  const o=cars[k];if(o===a||o.v>=6&&!o.loose||o.pin!==a.pin)continue;const d=gapOf(t,a,o);if(d<=0||d>far)continue;
   const oo=d<30?o.x-ln.x:offOf(t,o),lo=Math.min(x-ln.x,a.x-ln.x)-2.1,hi=Math.max(x-ln.x,a.x-ln.x)+2.1;if(oo<lo||oo>hi)continue;
   const need=WID+.4-Math.abs(a.x-ln.x-oo),vv=Math.max(a.v,3),gap=d-LEN-1;let l=gapControl(a,o,d,LEN+10,20);
   if(a.pass>0&&a.target===o)l=gap>0&&gap/Math.max(1,vv-o.v)>need/Math.min(3,.4*vv)+.6?Math.max(-.4*a.grip,2.2*(Math.sqrt(900+24*Math.max(0,gap-2))-a.v)):Math.max(-.7*a.grip,l);
@@ -977,44 +1028,29 @@ function pilot(g,a,cars,cmd,dt){
  }
  return cmd;
 }
-// Car-to-car contact: boxes in (s, x); overlapping cars are pushed apart and exchange speed
-// (nose to tail along the track, wheel to wheel sideways). A car against the barrier cannot
-// give way, so the other one takes the whole push. A car just put back on the track (ghost > 0)
-// passes through the others until it is clear of them.
-// (A car moving backwards or turned across the track takes the push along its own axis.)
-const upright=c=>!c.rev&&Math.cos(c.yaw)>.25;
-const nudge=(c,d)=>{const w=(c.rev?-c.v:c.v)+d;c.rev=w<0;c.v=Math.abs(w);};
+// Car-to-car contact (crash.js): each car is its own box at its heading; overlapping boxes are
+// pushed apart and exchange an impulse at the contact point (restitution, friction, spin from an
+// off-centre hit), and hit too hard a car is knocked loose. A car against the barrier cannot give
+// way, so the other one takes the whole push. A car just put back on the track (ghost > 0)
+// passes through the others until it is clear of them. Cars out of the race are fixed obstacles.
 // Room between car c and the barrier on side sg (S: stops()).
 function roomTo(t,c,sg){const h=locate(t,c.s,hR);bounds(t,c,h);return Math.max(0,sg>0?bnd[1]-c.x:c.x+bnd[0]);}
+let RT=null;const room1=(c,sg)=>roomTo(RT,c,sg);
 function contacts(g,cars){
- const t=g.track;
+ // (A hit turns the cars a little, which can leave a sliver of overlap: a second pass settles it.)
+ if(pairs(g,cars))pairs(g,cars);
+}
+function pairs(g,cars){
+ const t=g.track;RT=t;let any=false;
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
   const a=cars[i],b=cars[j],ds=gapOf(t,a,b),dx=b.x-a.x;
-  if(Math.abs(ds)>=LEN||Math.abs(dx)>=WID||a.pin!==b.pin)continue;
-  if(a.ghost>0||b.ghost>0){for(const c of [a,b])if(c.ghost>0)c.ghost=Math.max(c.ghost,.25);continue;}
-  const ps=LEN-Math.abs(ds),px=WID-Math.abs(dx);let hit=0;
-  if(ps/LEN<px/WID){
-   const r=ds>0?a:b,f=ds>0?b:a;r.s-=ps/2;f.s+=ps/2;
-   if(upright(r)&&upright(f)){const rel=r.v-f.v;if(rel>0){const J=.6*rel;r.v-=J;f.v+=J;hit=rel;}}
-   else{const along=c=>(c.rev?-c.v:c.v)*Math.cos(c.yaw),rel=along(r)-along(f);if(rel>0){const J=.6*rel;nudge(r,-J*Math.cos(r.yaw));nudge(f,J*Math.cos(f.yaw));hit=rel;}}
-   if(hit>9)r.stun=Math.max(r.stun,.4);   // only the car that ran into the back is shaken
-   damage(r,hit-2.5,.9,.1);damage(f,hit-2.5,0,.35);   // (the nose of the one behind, the diffuser of the one ahead)
-  }else{
-   const sg=dx>0?1:dx<0?-1:a.n<b.n?1:-1;
-   const ma=Math.min(px/2,roomTo(t,a,-sg)),mb=Math.min(px-ma,roomTo(t,b,sg));a.x-=sg*(px-mb);b.x+=sg*mb;
-   const lat=c=>(c.rev?-c.v:c.v)*Math.sin(c.yaw),va=lat(a),vb=lat(b),rel=(va-vb)*sg;
-   if(rel>0){
-    for(const [c,vl] of [[a,va-.65*rel*sg],[b,vb+.65*rel*sg]]){
-     if(upright(c)){const vt=c.v*Math.cos(c.yaw)*.99;c.yaw=Math.atan2(vl,vt);c.v=hypot(vl,vt);}
-     else nudge(c,(vl-lat(c))*Math.sin(c.yaw));
-     c.r*=.5;
-    }
-    hit=rel;damage(a,rel-2,.3,.45);damage(b,rel-2,.3,.45);   // (wheel to wheel: endplates and sidepods)
-   }
-  }
-  if(hit>0)for(const c of [a,b])c.bump=Math.max(c.bump,hit);
-  if(hit>1.5)for(const c of [a,b])if(c.cool<=0){c.hits++;c.cool=.4;}
+  if(Math.abs(ds)>=7||Math.abs(dx)>=6||a.pin!==b.pin||a.hidden||b.hidden)continue;
+  if(a.ghost>0||b.ghost>0){if(Math.abs(ds)<LEN&&Math.abs(dx)<WID+.5){if(a.ghost>0)a.ghost=Math.max(a.ghost,.25);if(b.ghost>0)b.ghost=Math.max(b.ghost,.25);}continue;}
+  const hit=contact(g,a,b,ds,room1);
+  if(hit<0)any=true;else if(hit>0){any=true;a.bump=Math.max(a.bump,hit);b.bump=Math.max(b.bump,hit);}
+  if(hit>1.5){if(a.cool<=0){a.hits++;a.cool=.4;}if(b.cool<=0){b.hits++;b.cool=.4;}}
  }
+ return any;
 }
 // Overtake mode. At each detection point (the end of a straight-mode zone) an unlock from the last
 // one lapses, and a car within OTM.gap seconds of the next car ahead (on the road, still racing)
@@ -1126,7 +1162,7 @@ function aiPit(g,a){
  const line=nextPit(g,a);if(line<0||a.s-line<pitGeo(g.track).C0)return;
  const t=g.track,lap=Math.round(line/t.length),p=a.plan;let c='';
  if(p&&p.length&&p[0][0]<=lap)c=p.shift()[1];
- else if(a.wear>.8||a.dmgWing>.45){
+ else if(a.wear>.8||a.dmgWing>.45||needsFix(a)){
   const rest=g.laps-lap;
   for(const k of 'SMH')if(!c&&a.stints.indexOf(k)<0&&life(t,a,k)>=rest)c=k;
   for(const k of 'SMH')if(!c&&life(t,a,k)>=rest)c=k;
@@ -1139,7 +1175,7 @@ function aiPit(g,a){
 function boxStop(g,c){
  const P=c.pit;P.phase='stop';c.v=0;c.rev=false;c.r=0;c.slip=0;
  let time=(g.equal?EQUAL.crew:c.team.crew)+(rand(g)-.25)*PIT.spread;
- if(c.dmgWing>.15){time+=PIT.repair;c.dmgWing=0;P.note='换前翼';}else P.note='';
+ time+=repair(c,PIT.repair);P.note=NOTE.text;   // a new nose and wing, a corner straightened or a wheel refitted
  P.timer=P.last=time;
  c.compound=P.c;c.wear=0;c.temp=.85;c.tg=tyreGrip(c.compound,0,c.temp);c.stints+=P.c;c.stops++;
 }
@@ -1264,7 +1300,7 @@ export function recover(g,c=g){
  }
  const ln=lineAt(t,at),v=Math.min(12,.45*t.limit[ln.i]);
  Object.assign(c,{s:at,x:ln.x,yaw:Math.atan(ln.dx),v,r:v*ln.k,rev:false,slip:0,stun:0,impact:0,bump:0,flap:0,aero:false,deploy:false,clip:false,
-  brake:0,throttle:0,under:0,alat:0,along:0,wheel:0,helm:0,gear:1,shift:0,stuck:0,ghost:3,lane:0,resets:(c.resets||0)+1});
+  brake:0,throttle:0,under:0,alat:0,along:0,wheel:0,helm:0,gear:1,shift:0,stuck:0,ghost:3,lane:0,loose:false,lw:0,resets:(c.resets||0)+1});
  if(c===g)Object.assign(g,{steering:0,recover:false,rgear:false,revT:0,revLock:true,limit:false,wrong:false,hold:1,sideLane:0,flag:{kind:'reset',n:g.resets,t:g.t}});
  else Object.assign(c,{steering:0,pass:0,defend:0,err:0,target:null,back:0});
  return c;
@@ -1352,13 +1388,15 @@ export function step(g,input={},dt=DT){
  if(!g.launched)g.rpm=rpm+(held(g)-rpm)*Math.min(1,dt*6);   // revs held for the launch
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
-  if(a.out)continue;   // (retired: race control parks it)
+  if(a.out){if(a.wreck)wreck(g,a,dt);continue;}   // (retired: race control parks it, or a wreck is pushed off)
   if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;acmd.rev=false;}
   else aiCmd(g,a,cars,acmd,dt);
   drive(g,a,acmd,dt);
  }
  contacts(g,cars);
- for(let i=0;i<cars.length;i++){const c=cars[i];wall(t,c);c.pin=pinned(t,c);}
+ for(let i=0;i<cars.length;i++){const c=cars[i];wall(g,c);c.pin=pinned(t,c);}
+ // A rival with a wheel torn off retires (crash.js): it parks off the road, race control hears.
+ for(let i=0;i<g.players.length;i++){const a=g.players[i];if(a.lost&&!a.out&&!a.pit.phase)retire(g,a);}
  if(g.ctl)g.ctl.post(g,dt,false);
  if(!g.started&&g.s>=0){g.started=true;g.t=Math.min(dt,g.s/Math.max(g.sdot||1,1));g.lapAt=0;}
  if(g.started&&!g.pit.phase)limits(g);else g.limit=false;   // (the pit lane is no track-limits incident)
@@ -1383,6 +1421,14 @@ export function step(g,input={},dt=DT){
   g.done=true;g.runT=g.t;g.t=g.lapAt;g.s=g.laps*t.length;
  }
 }
+// A wreck (a rival out with a wheel torn off): it stops where its slide ended, the marshals push it
+// off the road beside the barrier, and once it is clear (30 s; race control's safety car may clear
+// it sooner) it is taken away (hidden).
+function wreck(g,a,dt){
+ a.v=0;const h=locate(g.track,a.s,hW);bounds(g.track,a,h);
+ const right=a.x>0;park(a,dt,right?h.r:-h.l,right?bnd[1]:-bnd[0]);
+ if(a.wreck>30&&!a.hidden){a.hidden=true;g.cars=null;}
+}
 // After the player's flag the rivals still racing drive on to their own (off screen, the same
 // physics and AI, no player car) until every car has a finish time; runOut(g, steps) advances it
 // at most that many fixed steps, so a frame can run it in slices. Returns true once all are home.
@@ -1396,9 +1442,10 @@ export function runOut(g,steps=Infinity){
   // (a car that never gets home, stuck for good, is classified where it stopped after 20 min)
   if(g.t>fin+1200){for(let i=0;i<P.length;i++)if(!P[i].done){P[i].done=true;P[i].time=Infinity;}left=0;break;}
   g.t+=dt;if(g.ctl)g.ctl.pre(g,dt,true);air(g,P);
-  for(let i=0;i<P.length;i++)if(!P[i].out){aiCmd(g,P[i],P,acmd,dt);drive(g,P[i],acmd,dt);}
-  contacts(g,P);if(g.ctl)g.ctl.post(g,dt,true);
-  for(let i=0;i<P.length;i++){const a=P[i];wall(t,a);a.pin=pinned(t,a);laps(g,a,dt);overtake(g,a,P);if(a.ghost>0)a.ghost=Math.max(0,a.ghost-dt);watch(g,a,dt);if(a.stuck>=STUCK+1)recover(g,a);}
+  for(let i=0;i<P.length;i++)if(!P[i].out){aiCmd(g,P[i],P,acmd,dt);drive(g,P[i],acmd,dt);}else if(P[i].wreck)wreck(g,P[i],dt);
+  contacts(g,P);
+  for(let i=0;i<P.length;i++){const a=P[i];if(a.lost&&!a.out&&!a.pit.phase)retire(g,a);}if(g.ctl)g.ctl.post(g,dt,true);
+  for(let i=0;i<P.length;i++){const a=P[i];wall(g,a);a.pin=pinned(t,a);laps(g,a,dt);overtake(g,a,P);if(a.ghost>0)a.ghost=Math.max(0,a.ghost-dt);watch(g,a,dt);if(a.stuck>=STUCK+1)recover(g,a);}
   left=0;for(let i=0;i<P.length;i++)if(!P[i].done)left++;
  }
  g.runT=g.t;g.t=fin;

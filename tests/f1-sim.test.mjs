@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js';
+import {overlap as boxOverlap,span} from '../public/f1/src/crash.js?v=1';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // 2026 qualifying poles (Monza, Silverstone, Shanghai, Spa) as a yardstick for the car model.
@@ -33,7 +34,8 @@ const manual=g=>{const t=g.track;lineAt(t,g.s,ln);lineAt(t,g.s+g.v*.1,ff);
  return {steer:clamp(g.v>1?kap*g.v*g.v/(1.05*Math.max(g.grip,5)):0,-1,1),brake:g.v>vt+1?clamp((g.v-vt)/6,0,1):0};};
 // The driver's launch: hands off, a press r seconds after the lights go out (a typical reaction).
 const go=(g,r=.2,extra={})=>({...extra,launch:g.count<=0&&g.t>=r});
-const overlap=(t,a,b)=>{const ds=((b.s-a.s)%t.length+t.length*1.5)%t.length-t.length/2;return Math.abs(ds)<CAR.length*.85&&Math.abs(b.x-a.x)<CAR.width*.85;};
+// Two cars inside each other: their real boxes (crash.js, at their headings) overlap by more than 5 cm.
+const overlap=(t,a,b)=>boxOverlap(t.length,a,b)>.05;
 
 test('all sampled centerlines close and lengths agree with FIA/F1 published distance within 0.12%',()=>{
  for(const [i,t] of model.entries()){
@@ -111,10 +113,13 @@ test('barriers slow and deflect the car, count hits, and stun only on hard hits'
   g.x=L.bound[1][i]-.1;g.yaw=yaw;g.r=0;let v=60;
   for(let n=0;n<40&&!g.impact;n++){v=g.v;step(g,{throttle:0,steer:0});}return [g,v];};
  const [scrape,v1]=hit(.015),[side,v2]=hit(.1),[hard,v3]=hit(.6);
- for(const g of [scrape,side,hard]){const i=Math.round(g.s/t.delta);assert.ok(g.impact>0);assert.ok(g.x<=L.bound[1][i]+.01);assert.ok(g.yaw<=.001);}
- assert.equal(scrape.hits,0);assert.equal(scrape.stun,0);assert.ok(scrape.v>v1-1);
- assert.equal(side.hits,1);assert.equal(side.stun,0);assert.ok(side.v<v2-2&&side.v>v2-6);
- assert.equal(hard.hits,1);assert.ok(hard.stun>0);assert.ok(hard.v<v3*.75);
+ for(const g of [scrape,side,hard]){const i=Math.round(g.s/t.delta);assert.ok(g.impact>0);assert.ok(g.x<=L.bound[1][i]+.01);}
+ // A scrape and a glancing hit turn the car along the wall; the glancing one bends the front wing.
+ for(const g of [scrape,side])assert.ok(g.yaw<=.001&&!g.loose);
+ assert.equal(scrape.hits,0);assert.equal(scrape.stun,0);assert.ok(scrape.v>v1-1);assert.equal(scrape.dmgWing,0);
+ assert.equal(side.hits,1);assert.equal(side.stun,0);assert.ok(side.v<v2-2&&side.v>v2-6);assert.ok(side.dmgWing>0&&side.dmgWing<.5);
+ // A hard one (34 m/s into the concrete, crash.js) spins the car off the wall, loose, the wing gone.
+ assert.equal(hard.hits,1);assert.ok(hard.stun>0);assert.ok(hard.loose&&Math.abs(hard.lw)>2&&hard.v<v3*.85);assert.ok(hard.lost&3);
 });
 
 test('track limits: a warning per incident, a penalty only for a net gain',()=>{
@@ -461,6 +466,8 @@ test('cars that took the flag before the player stay ahead; penalties only ever 
  // Two rivals cross the line in this step; the player crosses in the next one.
  for(const a of g.players){a.lap=1;}g.lap=1;g.launched=true;
  for(const [k,a] of g.players.slice(0,2).entries()){a.s=total-.3-k*.1;a.v=a.sdot=80;a.x=-3+k*6;a.react=0;}
+ // (the others are put on their last lap well behind, not on the grid the two finishers drive through)
+ g.players.slice(2).forEach((a,i)=>{a.s=total-500-i*30;});
  step(g,{});assert.ok(g.players[0].done&&g.players[1].done);assert.ok(!g.done);
  g.s=total-.2;g.v=g.sdot=95;g.x=0;step(g,{});
  assert.equal(g.done,true);assert.equal(g.s,total);
@@ -665,8 +672,8 @@ test('barrier: glancing it turns the car along it; nose first it stops still poi
  assert.ok(off.k<150&&!off.c.rev,'pivots off in '+(off.k*DT).toFixed(2)+' s');assert.ok(into.c.yaw*w.sd>1.1&&into.c.v<1,'stays pinned');
 });
 
-// (#15, ported) The barrier the car hits is the one on screen: the physics stops the car centre on
-// stops(t), which is the shared layout's barrier line (layout.bound, drawn by circuit.js) or, on the
+// (#15, ported) The barrier the car hits is the one on screen: the physics stops the car's box
+// (#21: its corners, at its heading) half a car's width beyond stops(t), which is the shared layout's barrier line (layout.bound, drawn by circuit.js) or, on the
 // inside of the tightest bends, the TecPro row that stands on it (tests/f1-model.test.mjs). Driven
 // at it, a car reaches that line, never beyond, and is not held up short of it in the grass.
 test('#15 barriers: the car stops exactly at the drawn barrier line, never short of it or beyond',()=>{
@@ -678,8 +685,9 @@ test('#15 barriers: the car stops exactly at the drawn barrier line, never short
    const g=solo(t,s,sd>0?q.r:-q.l,45,{assist:false,steerAssist:false});g.yaw=sd*.6;
    let far=-1e9;
    for(let m=0;m<240;m++){
-    step(g,{steer:sd});const j=Math.floor(g.s/t.delta)%n,f=(g.s/t.delta)%1,lim=S[sd>0?1:0][j]+(S[sd>0?1:0][(j+1)%n]-S[sd>0?1:0][j])*f;
-    assert.ok(g.x*sd<=lim+1e-6,`${t.meta.id} s ${s.toFixed(0)}: past the barrier`);far=Math.max(far,g.x*sd-lim);
+    // (the car's box, crash.js: its outermost corner stops at the face, half a car's width past the centre line stops())
+    step(g,{steer:sd});const j=Math.floor(g.s/t.delta)%n,f=(g.s/t.delta)%1,lim=S[sd>0?1:0][j]+(S[sd>0?1:0][(j+1)%n]-S[sd>0?1:0][j])*f+CAR.width/2,sp=span(g),out=(g.x+sp[0])*sd+sp[1];
+    assert.ok(out<=lim+1e-6,`${t.meta.id} s ${s.toFixed(0)}: past the barrier`);far=Math.max(far,out-lim);
    }
    assert.ok(far>-1e-6,`${t.meta.id} s ${s.toFixed(0)} side ${sd}: reached the barrier line (${far.toFixed(2)})`);
   }
@@ -692,7 +700,7 @@ test('#15 barriers: the car stops exactly at the drawn barrier line, never short
 // gravel trap (main had none). A hard hit nose first is a crash, not a scrape:
 // the car stops against the wall and backs or pivots off it (the barrier and off-track tests above).
 test('#15 barriers: scraping the wall keeps the speed, and steering away drives straight back',()=>{
- let slowest=1e9,worst=0,trapped=0,n=0,quick=0;
+ let slowest=1e9,worst=0,trapped=0,n=0,quick=0,crashed=0;
  for(const t of model)for(const sd of [-1,1])for(let s=150;s<t.length-700;s+=t.length/9){
   const S=stops(t),i=Math.floor(s/t.delta)%t.p.length,g=solo(t,s,sd*(S[sd>0?1:0][i]-.05),60,{assist:false,steerAssist:false});g.yaw=sd*.1;
   let touched=0,other=false;
@@ -702,15 +710,18 @@ test('#15 barriers: scraping the wall keeps the speed, and steering away drives 
   slowest=Math.min(slowest,g.v);assert.ok(g.v>15,`${t.meta.id} s ${s.toFixed(0)} side ${sd}: ground down to ${g.v.toFixed(1)} m/s`);
   // (a driver heading back at a shallow angle, then straight along the road, braking to 30 m/s
   // on the grass first: lock to the road at 200 km/h on grass would only cross to the far wall)
-  let k=0,gravel=false;for(;k<120*10&&!backOn(t,g);k++){
+  let k=0,gravel=false,crash=false;for(;k<120*10&&!backOn(t,g);k++){
    const p=pose(t,g.s),out=g.x>0?g.x-p.r+1:-g.x-p.l+1,yT=out>0?-Math.sign(g.x)*Math.min(.35,Math.atan(out/6)):-g.x*.04;
-   step(g,{steer:clamp((yT-g.yaw)*4,-1,1),brake:g.v>30&&(g.off||Math.abs(g.yaw)>.2)?1:0});gravel||=g.surface==='gravel';
+   step(g,{steer:clamp((yT-g.yaw)*4,-1,1),brake:g.v>30&&(g.off||Math.abs(g.yaw)>.2)?1:0});gravel||=g.surface==='gravel';crash||=g.loose;
   }
+  // (#21: this simple driver can overshoot across the road into the far wall at speed; that is a
+  // crash that spins the car, crash.js, not the way back from a scrape: counted, and rare)
+  if(crash){crashed++;n--;continue;}
   trapped+=gravel;if(!gravel){worst=Math.max(worst,k*DT);quick+=k<120*3;}
   assert.ok(k<120*(gravel?10:6)&&!g.resets,`${t.meta.id} s ${s.toFixed(0)} side ${sd}: back on the road (${(k*DT).toFixed(1)} s${gravel?', gravel':''})`);
  }
- assert.ok(n>=20,'scrapes: '+n);assert.ok(quick>=.8*(n-trapped),`back within 3 s: ${quick} of ${n-trapped}`);
- console.log(`   wall scrape (${n} runs): slowest ${slowest.toFixed(1)} m/s after 2 s, back on in ${worst.toFixed(2)} s at worst, ${quick} within 3 s (${trapped} via a gravel trap)`);
+ assert.ok(n>=20,'scrapes: '+n);assert.ok(crashed<=n/8,'crashed on the way back: '+crashed);assert.ok(quick>=.8*(n-trapped),`back within 3 s: ${quick} of ${n-trapped}`);
+ console.log(`   wall scrape (${n} runs): slowest ${slowest.toFixed(1)} m/s after 2 s, back on in ${worst.toFixed(2)} s at worst, ${quick} within 3 s (${trapped} via a gravel trap, ${crashed} crashed into the far wall)`);
 });
 
 test('recovery: offered after about 3 s stuck, back on the racing line behind, pointing the right way, slow, clear of the field, no gain',()=>{

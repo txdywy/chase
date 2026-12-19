@@ -1,4 +1,5 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=1';
+import {PART,wheelOff,suspMax} from './crash.js?v=1';
 import {makeView} from './view.js?v=5';
 import {makeView as makeLite} from './view-lite.js?v=2';
 import {LIVERIES} from './liveries.js?v=1';
@@ -581,9 +582,19 @@ function hud(force=false){
   const r=g.rc&&!g.done?gp.flag(g):null;
   if(r){fl.hidden=false;fl.dataset.kind=r.id;put('flag',r.text);}else if(!fl.hidden)fl.hidden=true;
  }
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
+ put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&g.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
   !g.done&&g.pit.phase?pitHint(g):!g.done&&warned.text&&performance.now()<warned.until?warned.text:!g.done&&g.pit.want?pitHint(g):'');
  paintMap($('map'),g.track,g);
+}
+// Car condition (crash.js damage): the front wing, the bodywork and the worst corner; a wheel gone is the worst.
+function condition(g){
+ const susp=suspMax(g),off=wheelOff(g),gone=!!(g.lost&(PART.WL|PART.WR)),h=Math.round(100-(g.dmgWing*.55+g.dmgBody*.3+susp*.15)*100);
+ put('car-hud','车况 '+(off?Math.min(20,h):h)+'%'+(off?' · 轮子掉了':susp>.3?' · 悬挂坏':'')+(gone?' · 前翼掉了':g.dmgWing>.2?' · 前翼伤':''));
+ const dc=off||g.dmgWing>.5||susp>.6?'bad':g.dmgWing>.2||g.dmgBody>.3||susp>.3?'warn':'';if($('car-hud').className!==dc)$('car-hud').className=dc;
+ const pit=pitOpen(g)&&!g.rp;   // (a road car never stops)
+ if(off)warn('wheel',pit?'轮子掉了 · 慢慢开回维修区':'轮子掉了 · 慢慢开到终点');
+ else if(susp>.3)warn('susp',pit?'悬挂撞坏了 · 车往一边跑 · 进站能修':'悬挂撞坏了 · 车往一边跑，压住方向');
+ if(g.dmgWing>.2)warn('wing',gone?(pit?'前翼掉了 · 进站换新的':'前翼掉了 · 转向不足，入弯慢一点'):pit?'前翼受损 · 进站可以换新前翼':'前翼受损 · 转向不足，入弯慢一点');
 }
 // Race engineer's notes in the hint line, each once a race (k), for four seconds.
 function warn(k,text){if(warned[k])return;warned[k]=1;warned.text=text;warned.until=performance.now()+4000;if(k!=='otm')audio.sfx.warn();}
@@ -592,8 +603,7 @@ function stint(g){
  // A road car: its own road tyres for the whole race and a full tank; only the car's condition counts.
  if(g.rp){
   css('tyre-dot','borderColor','#30343a');put('tyre-wear','原厂轮胎');put('fuel-hud','');
-  const health=Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100);put('car-hud','车况 '+health+'%');
-  const dc=g.dmgWing>.5?'bad':g.dmgWing>.2||g.dmgBody>.3?'warn':'';if($('car-hud').className!==dc)$('car-hud').className=dc;
+  condition(g);
   return;
  }
  const c=COMPOUNDS[g.compound],life=Math.round((1-g.wear)*100),L=g.track.length;
@@ -605,13 +615,10 @@ function stint(g){
  const done=clamp(g.s/L,0,g.laps),rate=done>.35?(g.fuel0-g.fuel)/done:g.track.burnLap*g.perf.power*g.burn,spare=g.fuel/Math.max(.05,rate)-(g.laps-done);
  put('fuel-hud',g.fuel<=0?'油箱空了':'油 '+(spare>=0?'+':'−')+Math.abs(spare).toFixed(1)+' 圈');
  const fc=g.fuel<=0||spare<0?'bad':spare<.15?'warn':'';if($('fuel-hud').className!==fc)$('fuel-hud').className=fc;
- const health=Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100);
- put('car-hud','车况 '+health+'%'+(g.dmgWing>.2?' · 前翼':''));
- const dc=g.dmgWing>.5?'bad':g.dmgWing>.2||g.dmgBody>.3?'warn':'';if($('car-hud').className!==dc)$('car-hud').className=dc;
+ condition(g);
  pitHUD(g);
  if(g.wear>.7)warn('tyre',pitOpen(g)?'轮胎快磨光了 · 考虑进站换胎':'轮胎快磨光了 · 抓地会骤降，刹车提前');
  if(g.fuel<=0)warn('dry','没油了 · 只剩省油功率');else if(spare<0&&done>.35)warn('fuel','油不够跑完 · 直道尾段早点松油');
- if(g.dmgWing>.2)warn('wing',pitOpen(g)?'前翼受损 · 进站可以换新前翼':'前翼受损 · 转向不足，入弯慢一点');
  // (a race of PIT.ruleLaps laps or more: the second compound, once, half way)
  if(g.laps>=PIT.ruleLaps&&g.lap>=Math.floor(g.laps/2)&&!g.stops&&!g.pit.want&&pitOpen(g))warn('rule','规则：至少要用两种轮胎 · 不进站完赛加 '+PIT.rule+' 秒');
 }

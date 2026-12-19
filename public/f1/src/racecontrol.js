@@ -127,7 +127,7 @@ export function makeGrandPrix(t,team,{laps=8,tyre='M',assist=true,steerAssist=tr
  g.rc={seed,laps,grid,quali,start:g.grid,sched:incidents?schedule(laps,g.players.length,rng(incSeed^0x1ce5)):[],sc:null,yellow:null,pend:null,msg:null,
   sclog:[],pens:[],passes:0,blue:false,green:0,vbar:t.length/(t.ideal*1.03),
   marks:Array.from({length:n},()=>new Float32Array(size).fill(NaN)),idx:new Int32Array(n),prev:new Uint8Array(n),q:[]};
- g.ctl={pre,post};
+ g.ctl={pre,post,crash};
  return g;
 }
 
@@ -151,10 +151,27 @@ function trigger(g,inc){
  if(R.sc||R.pend)return false;
  // Retired on the spot: classified behind every finisher (sim.js standings).
  a.out=true;a.done=true;a.time=Infinity;a.inc={kind:inc.kind,t:0,side};a.vcap=0;a.nopass=false;
+ if(inc.kind==='crash'){
+  // Into the barrier on the side it ends up (crash.js parts): that front corner and wing half are gone.
+  const r=side>0,q=g.fx||(g.fx=[]);
+  a.dmgWing=1;a.dmgBody=Math.max(a.dmgBody,.8);a.dent[0]=.8;a.dent[r?3:2]=.9;a.susp[r?1:0]=1;a.hot=1;
+  for(const bit of [r?2:1,r?8:4])if(!(a.lost&bit)){a.lost|=bit;q.push({k:'part',car:a,s:a.s,x:a.x,p:1,vs:a.v,vx:r?6:-6,part:bit,heard:false});}
+  if(r)a.wr=1;else a.wl=1;
+ }
  R.yellow={s:mod(a.s,t.length),car:a,until:9e9};
  say(R,inc.kind==='crash'?'黄旗 · 有车撞墙退赛':'黄旗 · 有车动力故障停在路边','yellow');
  R.pend={kind:inc.kind==='crash'?'sc':'vsc',at:inc.kind==='crash'?1.6:1.1};
  return true;
+}
+// A real collision (crash.js): a heavy hit waves a short yellow; a car torn up and out of the race
+// (a wheel gone) brings out the yellow and then the safety car, as a scripted crash does.
+function crash(g,c,kind,dv){
+ const R=g.rc;if(g.done||g.count>0)return;
+ const s=mod(c.s,g.track.length);
+ if(kind==='out'){
+  if(R.sc||R.pend)return;
+  R.yellow={s,car:c,until:9e9};say(R,'黄旗 · 有车撞坏退赛','yellow');R.pend={kind:'sc',at:1.6};
+ }else if(dv>9&&!R.yellow&&!R.sc){R.yellow={s,car:c,until:6};say(R,'黄旗 · 有车相撞 · 禁止超车','yellow');}
 }
 function leader(g,run){let lead=null;const all=g.cars||[g,...g.players];for(const c of all)if(live(c)&&!(run&&c===g)&&(!lead||c.s>lead.s))lead=c;return lead||g;}
 function deploy(g,kind,run){
@@ -265,7 +282,7 @@ function passes(g){
  const hold=held(g,g),yel=inYellow(g);if(!hold&&!yel)return;
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
-  if(R.prev[i]&&a.s<=g.s&&live(a)&&!a.inc&&!a.pit.phase&&a.v>=6){
+  if(R.prev[i]&&a.s<=g.s&&live(a)&&!a.inc&&!a.loose&&!a.pit.phase&&a.v>=6){
    const why=hold?R.sc.kind:'yellow';
    g.penalty+=5;R.passes++;R.pens.push({t:g.t,why});g.flag={kind:'pass',n:R.passes,t:g.t,add:5,why};
    say(R,(why==='sc'?'安全车':why==='vsc'?'VSC':'黄旗')+'下超车 · 罚时 +5 秒','pen',4);

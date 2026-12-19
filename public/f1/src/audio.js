@@ -253,8 +253,11 @@ function hold(v){
   const hit=Math.max((g.impact||0)-prev.impact,(g.bump||0)-prev.bump);
   if(hit>1.2)sfx.hit(clamp(hit/9,.15,1.6));
   prev.impact=g.impact||0;prev.bump=g.bump||0;
+  // A crash between rivals close by (crash.js events, before the view turns them into sparks) is heard too.
+  const L=g.track.length,q=g.fx;
+  if(q&&q.length&&hit<=1.2){let loud=0;for(let i=0;i<q.length;i++){const e=q[i];if(e.heard||e.k!=='hit'||e.car===g)continue;e.heard=true;const d=Math.abs(((e.s-g.s)%L+L*1.5)%L-L*.5);if(d<90)loud=Math.max(loud,clamp(e.p,0,1)*(1-d/90));}if(loud>.08)sfx.hit(loud);}
   // Rivals: the two nearest cars within 160 m, Doppler from how fast the distance changes.
-  const L=g.track.length,P=g.players||[],n0=near[0],n1=near[1],x0=N.ai[0],x1=N.ai[1];n0.a=n1.a=null;
+  const P=g.players||[],n0=near[0],n1=near[1],x0=N.ai[0],x1=N.ai[1];n0.a=n1.a=null;
   for(let i=0;i<P.length;i++){
    const a=P[i],gap=((a.s-g.s)%L+L*1.5)%L-L*.5,d=Math.abs(gap);if(d>=160||a.out)continue;   // (a retired car is silent)
    if(!n0.a||d<Math.abs(n0.gap)){n1.a=n0.a;n1.gap=n0.gap;n0.a=a;n0.gap=gap;}else if(!n1.a||d<Math.abs(n1.gap)){n1.a=a;n1.gap=gap;}
