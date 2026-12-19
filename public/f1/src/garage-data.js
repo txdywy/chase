@@ -8,7 +8,7 @@ export const ROAD_CARS=[
   key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari',year:1987,
   engine:'2.9 L 双涡轮 V8',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   ps:478,kw:352,nm:577,kg:1254,zero100:4.7,vmax:321,
-  dims:{length:4.43,width:1.97,height:1.124,wheelbase:2.45,trackF:1.594,trackR:1.606},
+  dims:{length:4.358,width:1.97,height:1.124,wheelbase:2.45,trackF:1.594,trackR:1.606},
   tyres:{front:'245/40 ZR17',rear:'335/35 ZR17',rimF:17,rimR:17},
   est:{lat:1.0,brake:1.05,down:0,redline:7750},
   paint:'#c4121a',trim:'#15161a',wheel:'#d9dbe0',

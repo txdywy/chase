@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile} from '../public/f1/src/sim.js?v=7';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=2';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=3';
 import {ROAD_TEAMS,roadTeam,sprint,power} from '../public/f1/src/roadcar.js?v=2';
 import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=2';
 import {compare} from '../public/f1/src/garage.js?v=2';
