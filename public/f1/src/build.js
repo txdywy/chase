@@ -11,12 +11,19 @@ import {forestAtlas} from './trees.js?v=2';
 // buffer and are drawn with their own shader, so the discard it needs never slows down the solid
 // surfaces. Before them: solid surfaces, foliage (low and mid tiers leave distant trees out), then
 // the chunk's small props (from index `detail` on in the circuit's buffer), drawn only up close.
+// The road group (ROAD below: tarmac, lines, kerbs, grass, gravel, walls and plain surfaces) comes
+// first, solid then props (indices 0..road, road..roadProps), and is drawn with a shader holding
+// only those materials; the stands, lights, glazing and boards follow (up to `solid`), then
+// foliage and their props, each range starting where the one before it ends.
+export const ROAD=new Set([10,11,12,13,14,15,21,22,23,25]);
 export function splitCutout(v,i,detail=i.length){
- const n=i.length,out=new Uint32Array(n),kind=t=>{const k=v[i[t]*17+9];return k===16||k===27?3:t>=detail?2:k===17?1:0;};
- const at=[0,0,0,0];for(let t=0;t<n;t+=3)at[kind(t)]+=3;
- const solid=at[0],leaf=solid+at[1],near=leaf+at[2],put=[0,solid,leaf,near];
- for(let t=0;t<n;t+=3){const o=put[kind(t)];out[o]=i[t];out[o+1]=i[t+1];out[o+2]=i[t+2];put[kind(t)]+=3;}
- return {i:out,solid,leaf,detail:near};
+ // 0 road solid, 1 road props, 2 other solid, 3 foliage, 4 other props, 5 see-through
+ const n=i.length,out=new Uint32Array(n),kind=t=>{const k=v[i[t]*17+9],r=ROAD.has(k);return k===16||k===27?5:t>=detail?(r?1:4):k===17?3:r?0:2;};
+ const at=[0,0,0,0,0,0];for(let t=0;t<n;t+=3)at[kind(t)]+=3;
+ const put=[0];for(let k=1;k<6;k++)put[k]=put[k-1]+at[k-1];
+ const road=put[1],roadProps=put[2],solid=put[3],leaf=put[4],near=put[5];
+ for(let t=0;t<n;t+=3){const k=kind(t),o=put[k];out[o]=i[t];out[o+1]=i[t+1];out[o+2]=i[t+2];put[k]+=3;}
+ return {i:out,road,roadProps,solid,leaf,detail:near};
 }
 // The renderer's form of a built circuit: each chunk's indices split as above (16-bit where the
 // vertices allow), plus the list of buffers a worker can transfer.
@@ -24,7 +31,7 @@ export function prepare(built){
  const transfer=[],small=v=>v.length/17<65536;
  const chunks=built.chunks.map(c=>{
   const sp=splitCutout(c.v,c.i,c.detail),i=small(c.v)?Uint16Array.from(sp.i):sp.i;transfer.push(c.v.buffer,i.buffer);
-  return {v:c.v,i,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees||[0,0]};
+  return {v:c.v,i,road:sp.road,roadProps:sp.roadProps,solid:sp.solid,leaf:sp.leaf,detail:sp.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees||[0,0]};
  });
  const g=built.ground,ground={v:g.v,i:small(g.v)?Uint16Array.from(g.i):Uint32Array.from(g.i)};transfer.push(ground.v.buffer,ground.i.buffer);
  if(built.trees)transfer.push(built.trees.inst.buffer);

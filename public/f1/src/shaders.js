@@ -148,6 +148,22 @@ uniform vec4 uCars[8];uniform float uStart,uStudio,uA2C;uniform sampler2D uSigns
 #endif
 uniform sampler2D uNoise;uniform sampler2DShadow uShadowMap;uniform float uShadowOn;uniform vec2 uTexel;
 out vec4 outColor;
+// Material groups: a circuit draw only compiles the surface code its triangles use (a smaller
+// shader is faster wherever registers or code size limit the GPU): trees, the see-through
+// fence and treeline, the road group (tarmac, lines, kerbs, grass, gravel, walls, plain
+// surfaces; the ground field too), or everything (stands, lights, glazing, boards and the rest).
+#if defined(INST)
+#define K_TREE
+#elif defined(CUTOUT)
+#define K_CUTOUT
+#elif defined(ROAD)
+#define K_ROAD
+#else
+#define K_ROAD
+#define K_TREE
+#define K_CUTOUT
+#define K_STAND
+#endif
 ${common}
 const float PI=3.14159265;
 float shadowAt(){
@@ -195,7 +211,13 @@ vec3 carEnv(vec3 r,float rough){
 vec3 envCol(vec3 r,float rough){
 #ifdef CAR
  if(uStudio>.5)return studioEnv(r,rough);
+#ifdef LITE
+ // lowest tier: the plain sky / ground split, as the circuit's surfaces get it, not the band of
+ // trackside scenery (one call per lobe: base, clear coat and flakes)
+ return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround*.85,smoothstep(.0,-.3,r.y));
+#else
  return carEnv(r,rough);
+#endif
 #else
 #ifdef LITE
  return mix(mix(uSkyHor,uSkyTop,clamp(r.y,0.,1.)),uGround,smoothstep(.0,-.3,r.y));
@@ -617,6 +639,7 @@ void main(){
 #else
  vec4 n2=texture(uNoise,wp*.021),n3=texture(uNoise,wp*1.93);
 #endif
+#if defined(K_ROAD)
  if(kind==10||kind==22){
   // Asphalt: aggregate at three scales; tarmac reads darker and finer than plain grey.
   base=vCol*(.8+.4*(n1.r*.6+n1.g*.4))*(.86+.28*n2.b)*(.86+.28*n3.r);
@@ -647,8 +670,13 @@ void main(){
     if(st>2.5)base*=mix(.78,1.08,pulse(vExt.x/2.,.5,fwidth(vExt.x)/2.));}
    base*=mix(.86,1.,smoothstep(0.,.06,min(vExt.z,1.-vExt.z)));
   }
- }else if(kind==11){base=vCol*(.8+.22*n1.r)*(.92+.12*n3.g);rough=.5;}
- else if(kind==12){
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==11){base=vCol*(.8+.22*n1.r)*(.92+.12*n3.g);rough=.5;}
+#endif
+#if defined(K_ROAD)
+ if(kind==12){
   // Kerbs: 1 m red/white blocks (box-filtered so far kerbs blend instead of shimmering);
   // ext.w 0 raised sawtooth (ridged), 1 flat outer kerb, 2 yellow sausage with segment joints.
   float t=vExt.w,fw=fwidth(vExt.x);
@@ -663,7 +691,10 @@ void main(){
   base=mix(base,vec3(.05,.05,.055),rubK*.55);
   base=mix(base,vec3(.3,.3,.29),smoothstep(.8,.9,n3.g)*.5);
   rough=.45+.2*n3.r+.2*rubK;
- }else if(kind==13){
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==13){
   // Grass with mowing stripes: bands along the track on verges, broad diagonals elsewhere.
   float q=vExt.w<.5?vExt.y/3.4:(wp.x*.71+wp.y*.71)/11.,mow=pulse(q,.5,fwidth(q));
   base=vCol*(.66+.36*n2.g)*(.86+.22*n1.r)*mix(.9,1.08,mow)*(.84+.3*n2.b);
@@ -673,13 +704,21 @@ void main(){
   base*=.92+.16*n3.g;
 #endif
   rough=.92;
- }else if(kind==14){
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==14){
   // Gravel: pebbles from the fine white noise, raked tone, a darker edge where it meets tarmac.
   float peb=smoothstep(.3,.8,n3.a);
   base=vCol*(.66+.5*n1.r)*(.86+.28*n2.g)*(.78+.4*peb);
   base*=mix(.8,1.,smoothstep(0.,.1,min(vExt.z,1.-vExt.z)));rough=.96;
- }else if(kind==15){base=vCol*(.8+.3*n2.g)*(.86+.2*n1.r)*(.94+.1*n3.r)*mix(.5,1.,smoothstep(0.,.4,vExt.z));}
- else if(kind==16){
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==15){base=vCol*(.8+.3*n2.g)*(.86+.2*n1.r)*(.94+.1*n3.r)*mix(.5,1.,smoothstep(0.,.4,vExt.z));}
+#endif
+#if defined(K_CUTOUT)
+ if(kind==16){
   vec2 q=vec2(vExt.x+vExt.z,vExt.x-vExt.z)/.13;
   vec2 gl=abs(fract(q-.5)-.5)/max(fwidth(q),vec2(1e-4));
   float wire=1.-min(min(gl.x,gl.y),1.);
@@ -690,7 +729,10 @@ void main(){
 #ifdef CUTOUT
   if(uA2C>.5){alpha=al;if(al<.01)discard;}else if(al<dith)discard;
 #endif
- }else if(kind==17||kind==26){
+ }
+#endif
+#if defined(K_TREE)
+ if(kind==17||kind==26){
   // Foliage, shaded as one soft volume per crown (normals lean out from the crown's centre,
   // ext.y bakes its occlusion, ext.x a hue seed per tree). Lobes (17) break into leaf clumps
   // from noise in three planar projections (1.6 m clumps, 0.4 m sprigs, leaf grain); leaf
@@ -722,7 +764,10 @@ void main(){
 #endif
   }
   rough=.82;
- }else if(kind==27){
+ }
+#endif
+#if defined(K_CUTOUT)
+ if(kind==27){
   // Forest edge (circuit.js forest()): an impostor of the treeline painted by trees.js
   // forestAtlas(). ext = [u, v, row, direction of increasing u along cross(up, normal)]. Layer
   // 2 x row: albedo (sqrt-encoded) and coverage, cut out like the leaf cards; the next layer:
@@ -750,7 +795,10 @@ void main(){
   // (a dark canopy is swamped by the bright airlight long before it is really far: a treeline
   // keeps more of its green, as it does on camera)
   rough=.9;haze=.6;
- }else if(kind==18){
+ }
+#endif
+#if defined(K_STAND)
+ if(kind==18){
   // Spectators, one per seat (ext.x along the stand, ext.z up the strip, ext.w row + 100 x
   // palette): shirt, head, the odd empty seat and flag, an aisle of stairs every 16 seats.
   // Prefiltered by the pixel footprint: edges soften with it, and from about four pixels per
@@ -771,20 +819,29 @@ void main(){
   vec3 mean=crowdMean(pal)*.45+vec3(.032,.02,.014)+seat*.2;
   c=mix(mix(c,mean,smoothstep(.12,.45,fp)),stair,aisle);
   base=c;rough=.8;
- }else if(kind==19){
+ }
+#endif
+#if defined(K_STAND)
+ if(kind==19){
   // start lights: red LED lenses. Emission is almost pure red, as the per-channel tone curve
   // lifts weak green and blue towards peach; a lit lens outshines the sky it reflects and, like
   // the glare round it on camera, the haze in front of it.
   float on=step(vExt.w+.5,uStart);emis=vec3(7.,.018,.006)*on;base=mix(vec3(.05,.006,.005),vec3(.1,.004,.003),on);
   rough=mix(rough,1.,on);ao=1.-.9*on;haze=1.-.75*on;}
- else if(kind==20){
+#endif
+#if defined(K_STAND)
+ if(kind==20){
   // glazing: mullions every 2.4 m, spandrels every 1.85 m, box-filtered so far facades blend
   float fx=fwidth(vExt.x/2.4),fz=fwidth(vExt.z/1.85),fr=max(pulse(vExt.x/2.4,.05,fx),pulse(vExt.z/1.85,.06,fz));
   fr=vExt.x==0.&&vExt.z==0.?1.:mix(fr,.08,smoothstep(.4,1.,max(fx,fz)));
   base=mix(vCol,vec3(.06),fr);rough=mix(.05,.5,fr);}
- else if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
+#endif
+#if defined(K_ROAD)
+ if(kind==21){float id=floor(vExt.x/1.3)+floor(vExt.z/.52)*3.;base=mod(id,2.)<1.?vCol:vec3(.72,.74,.78);
   float seam=step(fract(vExt.x/1.3),.03)+step(fract(vExt.z/.52),.05);base*=1.-.5*min(seam,1.);}
- else if(kind==24){
+#endif
+#if defined(K_STAND)
+ if(kind==24){
   // Printed and LED sponsor boards from the sign atlas (ext.xy = atlas uv, ext.z = LED glow).
   // Past the mip level where a cell's gutter would bleed, the board fades to its mean colour.
   vec2 uv=vExt.xy,sz=vec2(textureSize(uSigns,0)),dx=dFdx(uv)*sz,dy=dFdy(uv)*sz;
@@ -792,9 +849,15 @@ void main(){
   float safe=log2(sz.x*6./2048.)-.4;
   base=mix(texture(uSigns,uv).rgb,vCol,smoothstep(safe,safe+1.5,lod));
   if(vExt.z>0.){emis=base*vExt.z*1.5;base*=.2;}
- }else if(kind==25){base=vCol*(.86+.2*n1.r);rough=.3+.25*n2.g;metal=.9;}
- else if(kind==23){base*=.94+.12*n1.r;}
-#ifndef LITE
+ }
+#endif
+#if defined(K_ROAD)
+ if(kind==25){base=vCol*(.86+.2*n1.r);rough=.3+.25*n2.g;metal=.9;}
+#endif
+#if defined(K_ROAD)||defined(K_TREE)
+ if(kind==23){base*=.94+.12*n1.r;}
+#endif
+#if !defined(LITE)&&defined(K_ROAD)
  if(kind>=10&&kind<=14||kind==22){
   for(int i=0;i<8;i++){
    vec4 c=uCars[i];vec2 dd=wp-c.xy;
@@ -816,7 +879,7 @@ void main(){
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
  // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
-#ifndef LITE
+#if !defined(LITE)&&(defined(K_TREE)||defined(K_CUTOUT))
  if(kind==17||kind==26||kind==27){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}
 #endif
 #endif

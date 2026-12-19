@@ -286,18 +286,26 @@ test('signage atlas: cells fit and keep their gutters, brands are original',asyn
 });
 
 // Each program variant the renderer builds must at least be well formed once its defines are applied.
-test('surface shader variants are balanced and keep derivatives out of the paint branches',()=>{
- const variant=(src,defs)=>{
-  const out=[],stack=[];
+test('surface shader variants are balanced and keep derivatives out of the paint branches',async()=>{
+ // A small preprocessor for the shaders' conditionals: #ifdef / #ifndef / #if and #elif with
+ // defined(X), !, && and ||, #else, #endif, and #define inside a live branch.
+ const variant=(src,defs0)=>{
+  const out=[],stack=[],defs=new Set(defs0);
+  const test=e=>Function('d','return '+e.replace(/!?defined\((\w+)\)/g,(m,k)=>(m[0]==='!'?'!':'')+'d.has("'+k+'")'))(defs);
   for(const line of src.split('\n')){
-   const m=line.match(/^#(ifdef|ifndef|else|endif)\s*(\w*)/);
+   const m=line.match(/^#(ifdef|ifndef|if|elif|else|endif|define)\b\s*(.*)$/);
+   const live=()=>stack.every(f=>f.on);
    if(m){
-    if(m[1]==='ifdef'||m[1]==='ifndef')stack.push((m[1]==='ifdef')===defs.includes(m[2]));
-    else if(m[1]==='else')stack.push(!stack.pop());
-    else {assert.ok(stack.length,'stray #endif');stack.pop();}
+    const [,k,arg]=m;
+    if(k==='ifdef'||k==='ifndef'){const on=(k==='ifdef')===defs.has(arg.trim());stack.push({on,done:on});}
+    else if(k==='if'){const on=test(arg);stack.push({on,done:on});}
+    else if(k==='elif'){const f=stack.at(-1);assert.ok(f,'stray #elif');f.on=!f.done&&test(arg);f.done||=f.on;}
+    else if(k==='else'){const f=stack.at(-1);assert.ok(f,'stray #else');f.on=!f.done;f.done=true;}
+    else if(k==='endif'){assert.ok(stack.length,'stray #endif');stack.pop();}
+    else if(live())defs.add(arg.trim().split(/\s+/)[0]);
     continue;
    }
-   if(stack.every(Boolean))out.push(line);
+   if(live())out.push(line);
   }
   assert.equal(stack.length,0,'unclosed #if');
   return out.join('\n');
@@ -310,7 +318,7 @@ test('surface shader variants are balanced and keep derivatives out of the paint
   for(const tier of /^\s*lite\b/.test(arg)?[[],['LITE']]:[[]])built.push({fs,defs:[...tier,...defs]});
  }
  const names=built.map(b=>b.fs+':'+b.defs.join('+'));
- for(const want of ['surfaceFS:','surfaceFS:LITE','surfaceFS:CUTOUT','surfaceFS:INST','surfaceFS:INST+CUTOUT','surfaceFS:LITE+INST','surfaceFS:LITE+INST+CUTOUT','surfaceFS:CAR','surfaceFS:LITE+CAR','depthFS:CAR+DEPTH'])
+ for(const want of ['surfaceFS:','surfaceFS:LITE','surfaceFS:ROAD','surfaceFS:LITE+ROAD','surfaceFS:CUTOUT','surfaceFS:INST','surfaceFS:INST+CUTOUT','surfaceFS:LITE+INST','surfaceFS:LITE+INST+CUTOUT','surfaceFS:CAR','surfaceFS:LITE+CAR','depthFS:CAR+DEPTH'])
   assert.ok(names.includes(want),'view.js builds '+want+' (found '+names.join(', ')+')');
  const sources={surfaceFS,depthFS};
  for(const {fs,defs} of built){
@@ -320,6 +328,18 @@ test('surface shader variants are balanced and keep derivatives out of the paint
    let depth=0;for(const c of s){if(c==='{')depth++;if(c==='}')depth--;assert.ok(depth>=0);}
    assert.equal(depth,0,fs+' '+defs.join('+'));
   }
+ }
+ // Material groups (build.js ROAD): the road shader holds exactly the road group's surfaces, the
+ // tree and see-through shaders only theirs, and the full shader every kind.
+ const kinds=v=>new Set([...v.matchAll(/kind==(\d+)/g)].map(m=>+m[1]).filter(k=>k>=10&&k!==17&&k!==26||k===17||k===26));
+ const {ROAD}=await import('../public/f1/src/build.js');
+ for(const lite of [[],['LITE']]){
+  const road=kinds(variant(surfaceFS,[...lite,'ROAD'])),full=kinds(variant(surfaceFS,lite));
+  for(const k of ROAD)assert.ok(road.has(k),'the road shader shades kind '+k);
+  for(const k of road)assert.ok(ROAD.has(k)||k===17||k===26,'the road shader holds only the road group, not '+k);
+  for(const k of [10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27])assert.ok(full.has(k),'the full shader shades kind '+k);
+  const cut=kinds(variant(surfaceFS,[...lite,'CUTOUT']));for(const k of [16,27])assert.ok(cut.has(k),'cutout '+k);
+  const tree=kinds(variant(surfaceFS,[...lite,'INST']));for(const k of [17,23,26])assert.ok(tree.has(k),'tree '+k);
  }
  const car=variant(surfaceFS,['CAR']);
  assert.equal(car.match(/fwidth/g).length,1,'one derivative, taken before any branch');
@@ -381,19 +401,21 @@ test('chase camera: on a portrait phone the car stays centred and whole through 
   }
  }
 });
-test('worker build: chunks split solid | foliage | props | fence with every triangle kept, buffers transferable',async()=>{
- const {prepare}=await import('../public/f1/src/build.js');
+test('worker build: chunks split road | other solid | foliage | props | fence with every triangle kept, buffers transferable',async()=>{
+ const {prepare,ROAD}=await import('../public/f1/src/build.js');
  const meta=TRACKS[2],c=buildCircuit(tracks[2],meta),tri=(i,t)=>[i[t],i[t+1],i[t+2]].join();
  const before=c.chunks.map(ch=>({n:ch.i.length,d:ch.detail,set:new Map()}));
  c.chunks.forEach((ch,k)=>{for(let t=0;t<ch.i.length;t+=3){const m=before[k].set,key=tri(ch.i,t);m.set(key,(m.get(key)||0)+1);}});
  const p=prepare(c);
  assert.equal(p.chunks.length,c.chunks.length);
  p.chunks.forEach((ch,k)=>{
-  assert.equal(ch.i.length,before[k].n);assert.ok(0<=ch.solid&&ch.solid<=ch.leaf&&ch.leaf<=ch.detail&&ch.detail<=ch.i.length);
+  assert.equal(ch.i.length,before[k].n);assert.ok(0<=ch.road&&ch.road<=ch.roadProps&&ch.roadProps<=ch.solid&&ch.solid<=ch.leaf&&ch.leaf<=ch.detail&&ch.detail<=ch.i.length);
   assert.ok(ch.v.length/STRIDE<65536?ch.i instanceof Uint16Array:ch.i instanceof Uint32Array);
   const m=new Map(before[k].set);
   for(let t=0;t<ch.i.length;t+=3){
    const key=tri(ch.i,t),kind=ch.v[ch.i[t]*STRIDE+9];m.set(key,m.get(key)-1);
+   // (the road group is drawn with a shader that holds only those materials)
+   if(t<ch.roadProps)assert.ok(ROAD.has(kind),'road group: '+kind);else if(t<ch.solid)assert.ok(!ROAD.has(kind)&&kind!==16&&kind!==17&&kind!==27);
    if(t<ch.solid)assert.ok(kind!==16&&kind!==17);else if(t<ch.leaf)assert.equal(kind,17);else if(t>=ch.detail)assert.equal(kind,16);
   }
   for(const x of m.values())assert.equal(x,0,'same triangles');

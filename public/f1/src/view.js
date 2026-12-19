@@ -96,8 +96,9 @@ const ENV={
  Spa:{az:212,el:42,sun:[2.3,2.36,2.48],top:'#5a7fa6',hor:'#cfd7de',fog:.0022,haze:.45,cover:.78,dark:.66,hills:1.25,forest:1,skyline:0,exp:1.3},
 };
 // Per quality tier: car LOD thresholds (on-screen length, px: hi above the first, mid above the
-// second), and the ranges of the chunks' tree/leaf and detail/prop geometry (m).
-const CAR_LOD=[[260,70],[160,40],[90,28]],TREES=[320,800,1e9],PROPS=[170,320,520],UP=[0,1,0];
+// second; the low tier never draws the 24k-triangle hi mesh, its mid mesh is as detailed as the
+// old renderer's best), and the ranges of the chunks' tree/leaf and detail/prop geometry (m).
+const CAR_LOD=[[1e9,70],[160,40],[90,28]],TREES=[320,800,1e9],PROPS=[170,320,520],UP=[0,1,0];
 // Instanced trees per tier: full crown (leaf cards) within the first range, lighter crown within
 // the second, a few-lobe silhouette to the third (where they shrink away).
 const TREE_LOD=[[0,0,240],[32,100,900],[75,300,1250]];
@@ -207,6 +208,7 @@ export function makeView(canvas,root,opts={}){
   if(P)for(const k in P)gl.deleteProgram(P[k].p);
   P={
    world:program(surfaceVS,surfaceFS,lite),
+   road:program(surfaceVS,surfaceFS,lite+'#define ROAD\n'),
    cut:program(surfaceVS,surfaceFS,lite+'#define CUTOUT\n'),
    tree:program(surfaceVS,surfaceFS,lite+'#define INST\n'),
    treeCut:program(surfaceVS,surfaceFS,lite+'#define INST\n#define CUTOUT\n'),
@@ -216,7 +218,7 @@ export function makeView(canvas,root,opts={}){
    spark:program(sparkVS,sparkFS),
    smoke:program(smokeVS,smokeFS),
   };
-  for(const k of ['world','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
+  for(const k of ['world','road','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
  }
  programs();
  function mesh({v,i}){
@@ -279,7 +281,15 @@ export function makeView(canvas,root,opts={}){
  gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
- if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ // Anisotropic filtering of the noise per tier (every surface and the clouds sample it up to three
+ // times a pixel): 8x on the top tier, 2x on the middle one, none on the lowest.
+ let noiseAn=-1;
+ function noiseAniso(){
+  if(!aniso)return;
+  const n=Math.min([1,2,8][quality],gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));if(n===noiseAn)return;noiseAn=n;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,n);
+ }
+ noiseAniso();
  // Shadow map (a 4 px placeholder on low quality keeps the shadow sampler valid).
  let shadow=null;
  function makeShadow(){
@@ -338,12 +348,43 @@ export function makeView(canvas,root,opts={}){
   ratio=studio?Math.min(devicePixelRatio||1,1.65):Math.min(devicePixelRatio||1,[1,1.5,2][quality])*[soft?.55:.8,.9,1][quality];
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
+  noiseAniso();
+ }
+ // The ground field (one height field round the whole circuit, out to 1.5 km) in square tiles,
+ // its triangles regrouped tile by tile in rows, so only the tiles in view are drawn: a run of
+ // neighbouring tiles in view is one draw call. Same triangles, same order within a tile.
+ function groundTiles({v,i}){
+  const T=250,n=i.length/3,key=new Int32Array(n);let x0=1e9,z0=1e9;
+  for(let t=0;t<n;t++){const a=i[t*3]*17,b=i[t*3+1]*17,c=i[t*3+2]*17;x0=Math.min(x0,v[a],v[b],v[c]);z0=Math.min(z0,v[a+2],v[b+2],v[c+2]);}
+  let cols=1;
+  for(let t=0;t<n;t++){const a=i[t*3]*17,b=i[t*3+1]*17,c=i[t*3+2]*17,cx=(v[a]+v[b]+v[c])/3,tx=Math.floor((cx-x0)/T);if(tx+1>cols)cols=tx+1;}
+  for(let t=0;t<n;t++){const a=i[t*3]*17,b=i[t*3+1]*17,c=i[t*3+2]*17,cx=(v[a]+v[b]+v[c])/3,cz=(v[a+2]+v[b+2]+v[c+2])/3;key[t]=Math.floor((cz-z0)/T)*cols+Math.floor((cx-x0)/T);}
+  const order=Array.from({length:n},(_,t)=>t).sort((p,q)=>key[p]-key[q]||p-q);
+  const out=new (i instanceof Uint16Array?Uint16Array:Uint32Array)(i.length),tiles=[];let tile=null;
+  order.forEach((t,k)=>{
+   for(let j=0;j<3;j++)out[k*3+j]=i[t*3+j];
+   if(!tile||tile.key!==key[t]){tile={key:key[t],first:k*3,count:0,lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]};tiles.push(tile);}
+   tile.count+=3;
+   for(let j=0;j<3;j++){const o=i[t*3+j]*17;for(let a=0;a<3;a++){tile.lo[a]=Math.min(tile.lo[a],v[o+a]);tile.hi[a]=Math.max(tile.hi[a],v[o+a]);}}
+  });
+  const m=mesh({v,i:out}),bytes=m.type===gl.UNSIGNED_SHORT?2:4;
+  m.tiles=tiles.map(t=>({first:t.first*bytes,count:t.count,x:(t.lo[0]+t.hi[0])/2,y:(t.lo[1]+t.hi[1])/2,z:(t.lo[2]+t.hi[2])/2,
+   r:Math.sqrt((t.hi[0]-t.lo[0])**2+(t.hi[1]-t.lo[1])**2+(t.hi[2]-t.lo[2])**2)/2}));
+  return m;
+ }
+ function drawGround(m,frustum){
+  gl.bindVertexArray(m.vao);
+  let first=-1,count=0;
+  for(const t of m.tiles){
+   if(visible(frustum,t.x,t.y,t.z,t.r)){if(first>=0&&first+count*(m.type===gl.UNSIGNED_SHORT?2:4)===t.first)count+=t.count;else{if(count)gl.drawElements(gl.TRIANGLES,count,m.type,first);first=t.first;count=t.count;}}
+  }
+  if(count)gl.drawElements(gl.TRIANGLES,count,m.type,first);
  }
  // pre: the circuit already built and split off the main thread (build.js); without it, built here.
  function setTrack(t,m,pre){
   if(world){for(const c of world.chunks)drop(c);drop(world.ground);}
   track=t;meta=m;const built=pre||prepare(buildCircuit(t,m));
-  world={chunks:built.chunks.map(c=>({...mesh(c),solid:c.solid,leaf:c.leaf,detail:c.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees})),ground:mesh(built.ground)};
+  world={chunks:built.chunks.map(c=>({...mesh(c),road:c.road,roadProps:c.roadProps,solid:c.solid,leaf:c.leaf,detail:c.detail,x:c.x,y:c.y,z:c.z,r:c.r,trees:c.trees})),ground:groundTiles(built.ground)};
   // tree records, staging for the per-frame regrouping, and the stream buffer sized for all of them
   const T=built.trees,nt=T?T.inst.length/8:0;
   const NS=T?T.species.length:0;
@@ -681,10 +722,14 @@ export function makeView(canvas,root,opts={}){
   if(!studio)for(const ch of world.chunks){const dx=ch.x-cam.eye[0],dz=ch.z-cam.eye[2],d2=dx*dx+dz*dz;if(d2<(far+ch.r)**2&&visible(frustum,ch.x,ch.y,ch.z,ch.r)){ch.d2=d2;ch.frame=frameNo;shown.push(ch);}}
   shown.sort(byD2);
   {
+   // The road group first (its own smaller shader), with the ground field; then the rest of each
+   // chunk's solid surfaces, foliage and props in range with the full one.
+   const r=P.road;gl.useProgram(r.p);common(r);gl.uniform4fv(r.u.uCars,carsU);
+   for(const ch of shown){ch.near=ch.d2<(props+ch.r)**2;const n=ch.near?ch.roadProps:ch.road;if(n){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,n,ch.type,0);}}
+   if(!studio)drawGround(world.ground,frustum);
    const p=P.world;gl.useProgram(p.p);common(p);gl.uniform4fv(p.u.uCars,carsU);gl.uniform1f(p.u.uStart,lights);
    gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,signs);gl.activeTexture(gl.TEXTURE0);
-   for(const ch of shown){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,ch.d2<(props+ch.r)**2?ch.detail:ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid,ch.type,0);}
-   if(!studio)draw(world.ground);
+   for(const ch of shown){const end=ch.near?ch.detail:ch.d2<(trees+ch.r)**2?ch.leaf:ch.solid;if(end>ch.roadProps){gl.bindVertexArray(ch.vao);gl.drawElements(gl.TRIANGLES,end-ch.roadProps,ch.type,ch.roadProps*(ch.type===gl.UNSIGNED_SHORT?2:4));}}
   }
   if(!studio&&world.trees)drawTrees(frustum,now/1000);
   {
