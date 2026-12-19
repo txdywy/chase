@@ -1306,7 +1306,10 @@ export function recover(g,c=g){
  return c;
 }
 function judge(g){
- const L=g.lim,gain=legal(g,L.s,L.v,g.s)-(g.t-L.t);g.lim=null;
+ const L=g.lim;g.lim=null;
+ // (back on the track no further on than it left it, after reversing or a recovery behind: nothing gained)
+ if(!(g.s>L.s))return;
+ const gain=legal(g,L.s,L.v,g.s)-(g.t-L.t);
  if(gain>.1){g.penalty+=3;g.flag={kind:'penalty',n:g.limits,t:g.t,add:3,gain};}
 }
 // The fastest legal time from s0 (entered at speed v0) to s1 on the track: the ideal profile's

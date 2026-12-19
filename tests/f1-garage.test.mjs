@@ -8,6 +8,7 @@ import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=2';
 import {ROAD_TEAMS,roadTeam,sprint,power} from '../public/f1/src/roadcar.js?v=2';
 import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=2';
 import {compare} from '../public/f1/src/garage.js?v=2';
+import {gridOrder} from '../public/f1/src/racecontrol.js?v=3';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE} from '../public/f1/src/mesh.js?v=4';
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
@@ -143,4 +144,8 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
   const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
  }
+});
+test('race weekend pace grid: a road car is scored by its own pace, behind the F1 field',()=>{
+ for(const rt of ROAD_TEAMS)for(const seed of [1,5])assert.equal(gridOrder(monza,rt,{grid:'pace',seed}).at(-1),-1,rt.name);
+ assert.notEqual(gridOrder(monza,TEAMS[0],{grid:'pace',seed:1}).at(-1),-1,'a top F1 team is not last');
 });

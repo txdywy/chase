@@ -132,6 +132,11 @@ test('track limits: a warning per incident, a penalty only for a net gain',()=>{
  for(let i=0;i<20;i++)step(b,{throttle:0});b.x=0;
  const back=b.s;while(b.lim)step(b,{});
  assert.equal(b.limits,1);assert.equal(b.penalty,0);assert.equal(b.flag.kind,'warning');assert.ok(b.s>=back+100&&b.s<back+102);
+ // An incident still open while the car reverses far back (or is put back behind where it left):
+ // judged on rejoining like any other, with nothing gained and no error.
+ const r=solo(t,1000,0,30,{assist:false});r.x=pose(t,1000).r+1.2;step(r,{throttle:0});assert.ok(r.lim);
+ Object.assign(r,{s:400,x:0,yaw:0,r:0});for(let i=0;r.lim&&i<5000;i++)step(r,{});
+ assert.equal(r.lim,null);assert.equal(r.penalty,0);
  // Cutting the inside of the slowest corner of each circuit, faster than it can be taken: +3 s.
  for(const t of model){
   let im=0;for(let i=0;i<t.vmax.length;i++)if(t.vmax[i]<t.vmax[im])im=i;

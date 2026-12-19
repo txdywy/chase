@@ -7,7 +7,7 @@
 // overtaking, out/hidden: retired and cleared), via the hooks g.ctl.pre / g.ctl.post that the sim
 // calls every moving step (also while the rivals finish after the player's flag, runOut).
 // Deterministic: everything is drawn from the race seed, so a race replays exactly.
-import {COMPOUNDS,PIT,DIFFICULTY,GRID,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo} from './sim.js?v=7';
+import {COMPOUNDS,PIT,DIFFICULTY,GRID,EQUAL,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo,profileOf} from './sim.js?v=7';
 
 export const GP_LAPS=[5,8,12];
 export const GRIDS=['quali','pace','back'];
@@ -93,7 +93,9 @@ export function gridOrder(t,team,{grid='pace',equal=false,difficulty='medium',se
   return e.map(x=>({...x,time:Number.isFinite(x.time)?x.time:1e9})).sort((a,b)=>a.time-b.time||a.who-b.who).map(x=>x.who);
  }
  const d=DIFFICULTY[host.difficulty],pf=host.perf;
- const me=(equal?.985:team.skill)*d.pace*Math.sqrt(pf.grip)*(1+(pf.power-1)*.3)+rand()*.012;
+ // (a road car is scored like the road-car guests in makeRace(): by its own speed profile's lap)
+ const me=team.road?EQUAL.skill*d.pace*t.ideal/profileOf(t,team).ideal+rand()*.012
+  :(equal?.985:team.skill)*d.pace*Math.sqrt(pf.grip)*(1+(pf.power-1)*.3)+rand()*.012;
  const score=[{who:-1,v:me},...host.players.map((a,i)=>({who:i,v:a.q}))].sort((a,b)=>b.v-a.v).map(x=>x.who);
  return grid==='back'?[...score.filter(w=>w!==-1),-1]:score;
 }
