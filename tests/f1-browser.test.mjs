@@ -5,6 +5,18 @@ import {startServer} from '../scripts/serve.mjs';
 
 const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
 const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
+// Waits until fn(arg) holds within `game` seconds of the game's own driving clock (run.t), however
+// slowly the page draws: below 18 fps the simulation takes at most 55 ms a frame, so on the CI's
+// software renderer a game second can take several real ones. Fails as soon as that much game time
+// has passed without it (or after `cap` real milliseconds with the clock stopped).
+async function withinGame(p,fn,game,arg=null,cap=180000){
+ const t0=await p.evaluate(()=>window.__run().t);
+ await p.waitForFunction(([src,t0,game,arg])=>{
+  if((0,eval)('('+src+')')(arg))return true;
+  const t=window.__run().t;if(t-t0>game)throw new Error('not within '+game+' s of game time (now '+(t-t0).toFixed(2)+' s)');
+  return false;
+ },[String(fn),t0,game,arg],{timeout:cap,polling:50});
+}
 
 test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit stop and mobile layout', {timeout:300000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
@@ -31,7 +43,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   let fail=true;
   await p.route('**/data/Shanghai.csv?*',r=>{if(fail){fail=false;return r.abort();}return r.continue();});
   // Test hooks: the race state, to jump to the flag, and the sound.
-  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__audio=()=>audio;window.__music=()=>music;'});});
+  await p.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__run=()=>run;window.__audio=()=>audio;window.__music=()=>music;'});});
   assert.equal((await p.goto(url)).status(),200);
   await startButton(p).waitFor({timeout:10000});
   // Sound is on by default, but nothing is created before the first tap or key (no autoplay warning).
@@ -126,7 +138,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.waitForFunction(()=>document.querySelector('#gear').textContent==='R'&&document.querySelector('#track-state').textContent==='倒车'&&window.__race().rev,null,{timeout:5000});
   await p.keyboard.up('ArrowDown');
   await park(p);assert.ok(await p.locator('#recover').isHidden());
-  await p.locator('#recover').waitFor({timeout:6000});
+  // (STUCK: 3 s of game time standing still, then 回到赛道 appears)
+  await withinGame(p,()=>!document.querySelector('#recover').hidden,3.6);
   assert.match(await p.locator('#hint').textContent(),/按 R 回到赛道/);assert.equal(await p.locator('#recover-key').textContent(),'R');
   await p.keyboard.press('KeyR');await p.locator('#recover').waitFor({state:'hidden',timeout:3000});
   assert.equal(await p.evaluate(()=>{const g=window.__race();return g.resets===1&&!g.rgear&&Math.cos(g.yaw)>.9&&g.steerAssist===false;}),true);
@@ -444,7 +457,8 @@ test('F1 results, personal bests and the ghost; the full renderer at mid quality
   await settled();await fast(true);await t.locator('#again').click();
   await t.waitForFunction(()=>/^[+−±]\d+\.\d\d$/.test(document.querySelector('#delta').textContent),null,{timeout:60000,polling:20});
   await t.waitForFunction(()=>[...document.querySelector('#sectors').children].slice(0,2).every(e=>/^(fast|slow)$/.test(e.className)),null,{timeout:240000,polling:20});
-  const lap2=await finish(),s2=await store(),faster=await t.locator('#result-label').innerText()==='PERSONAL BEST · 新纪录';
+  // (settled here, before another page takes the focus: the result screen moves it to 再跑一次)
+  const lap2=await finish();await settled();const s2=await store(),faster=await t.locator('#result-label').innerText()==='PERSONAL BEST · 新纪录';
   assert.match(await t.locator('#result-summary').innerText(),faster?/已保存为幽灵车/:/幽灵车单圈 /);
   assert.ok(faster?Number(s2[bestK])<best1:Number(s2[bestK])===best1,'the best lap is kept');assert.equal(stamp(Number(s2[bestK])),faster?lap2:lap1);
   // Mid quality, the tier phones start on: the full renderer, the stored ghost and the racing line.

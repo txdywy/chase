@@ -525,6 +525,9 @@ void main(){
  float px=length(fwidth(vLocal));
  vec3 rn=normalize(vLocalN);
  float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
+// (view.js draws the painted panels with a build that has only their branch (CBODY, one per team)
+// and every other part of the car with one that has all but it (CPART); the shared build has both)
+#ifndef CPART
  if(kind<=1||kind>=8&&kind<=11){
   float team;
   lpx=px;base=livery(vLocal,rn,kind,team);
@@ -561,7 +564,12 @@ void main(){
   base=mix(base,vec3(.028),bare_c);
 #endif
  }
- else if(kind==2){
+#endif
+#ifndef CBODY
+#ifndef CPART
+ else
+#endif
+ if(kind==2){
 #ifdef LITE
   base=vCol*.94;rough=.34;
 #else
@@ -604,6 +612,7 @@ void main(){
   base=mix(base,uHelmetB,stripe(q.x,.016)*step(.06,q.y));
   base=mix(base,uMain,stripe(q.y+.065+.2*q.z,.01));
  }
+#endif
  ao=mix(.6,1.,smoothstep(.02,.36,vLocal.y));
  float nv=max(dot(N,V),1e-3);
  // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).

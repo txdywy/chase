@@ -205,29 +205,34 @@ export function makeView(canvas,root,opts={}){
  let P;
  // Per-team builds of the car shader (LIVERY_ID: only that team's paint code; the shared build
  // holds all eleven): compiled in the background where KHR_parallel_shader_compile lets the page
- // ask whether a build is done without waiting for it; until then (and without the extension)
- // the shared build draws the car. Same paint code, so the same picture either way.
+ // ask whether a build is done without waiting for it, the shared build drawing the car until
+ // then. Without the extension only the player's car gets its own build, compiled when first
+ // drawn (once per team and tier: in the garage or at the start, while nothing moves yet), and
+ // the rivals keep the shared one. Same paint code, so the same picture either way.
  const parallel=gl.getExtension('KHR_parallel_shader_compile');
  let teamCars=new Map();
- function carProgram(id){
-  if(!parallel)return P.car;
+ function carProgram(id,mine){
+  if(!parallel&&!mine)return P.car;
   let t=teamCars.get(id);
   if(!t){
-   const lite=quality===0?'#define LITE\n':'',defs=lite+'#define CAR\n#define LIVERY_ID '+id+'\n',pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
+   const lite=quality===0?'#define LITE\n':'',defs=lite+'#define CAR\n#define CBODY\n#define LIVERY_ID '+id+'\n',pre=s=>s.replace('#version 300 es','#version 300 es\n'+defs);
    const a=gl.createShader(gl.VERTEX_SHADER),b=gl.createShader(gl.FRAGMENT_SHADER),q=gl.createProgram();
    gl.shaderSource(a,pre(surfaceVS));gl.shaderSource(b,pre(surfaceFS));gl.compileShader(a);gl.compileShader(b);
    gl.attachShader(q,a);gl.attachShader(q,b);gl.linkProgram(q);
-   t={q,a,b,ready:null};teamCars.set(id,t);return P.car;
+   t={q,a,b,ready:null};teamCars.set(id,t);if(parallel)return P.car;
   }
   if(t.ready)return t.ready;
-  if(t.ready===false||!gl.getProgramParameter(t.q,parallel.COMPLETION_STATUS_KHR))return P.car;
+  if(t.ready===false||parallel&&!gl.getProgramParameter(t.q,parallel.COMPLETION_STATUS_KHR))return P.car;
+  if(!gl.getProgramParameter(t.q,gl.LINK_STATUS)){
+   console.warn('FORMULA 26: team car shader '+id+' did not build, the shared one draws it: '+(gl.getShaderInfoLog(t.b)||gl.getProgramInfoLog(t.q)));
+   gl.deleteShader(t.a);gl.deleteShader(t.b);gl.deleteProgram(t.q);t.ready=false;return P.car;
+  }
   gl.deleteShader(t.a);gl.deleteShader(t.b);
-  if(!gl.getProgramParameter(t.q,gl.LINK_STATUS)){gl.deleteProgram(t.q);t.ready=false;return P.car;}
   const u={};for(let i=0,n=gl.getProgramParameter(t.q,gl.ACTIVE_UNIFORMS);i<n;i++){const info=gl.getActiveUniform(t.q,i);u[info.name.replace(/\[0\]$/,'')]=gl.getUniformLocation(t.q,info.name);}
   const was=gl.getParameter(gl.CURRENT_PROGRAM);
   gl.useProgram(t.q);if(u.uNoise)gl.uniform1i(u.uNoise,0);if(u.uShadowMap)gl.uniform1i(u.uShadowMap,1);if(u.uDecals)gl.uniform1i(u.uDecals,2);
   gl.useProgram(was);
-  t.ready={p:t.q,u};return P.car;   // (used from the next car on: this one's uniforms go to the shared build)
+  t.ready={p:t.q,u};return parallel?P.car:t.ready;   // (in the background: used from the next frame on)
  }
  function programs(){
   const lite=quality===0?'#define LITE\n':'';
@@ -241,12 +246,13 @@ export function makeView(canvas,root,opts={}){
    tree:program(surfaceVS,surfaceFS,lite+'#define INST\n'),
    treeCut:program(surfaceVS,surfaceFS,lite+'#define INST\n#define CUTOUT\n'),
    car:program(surfaceVS,surfaceFS,lite+'#define CAR\n'),
+   carPart:program(surfaceVS,surfaceFS,lite+'#define CAR\n#define CPART\n'),
    depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
    sky:program(skyVS,skyFS),
    spark:program(sparkVS,sparkFS),
    smoke:program(smokeVS,smokeFS),
   };
-  for(const k of ['world','road','cut','tree','treeCut','car','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
+  for(const k of ['world','road','cut','tree','treeCut','car','carPart','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
  }
  programs();
  function mesh({v,i}){
@@ -292,14 +298,23 @@ export function makeView(canvas,root,opts={}){
   gl.activeTexture(gl.TEXTURE0);
  }
 
- const carHi=mesh(buildCar(1)),carLo=mesh(buildCar(0)),carFar=mesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
+ // Car meshes with the painted panels' triangles first (indices 0..body), drawn by the panel build
+ // of the car shader, then everything else (tyres, carbon, metal, cockpit), drawn by the parts build.
+ const BODY=new Set([0,1,8,9,10,11]);
+ function carMesh(a){
+  const n=a.i.length,out=new Uint32Array(n),isB=t=>BODY.has(a.v[a.i[t]*17+9]);let body=0;
+  for(let t=0;t<n;t+=3)if(isB(t))body+=3;
+  let b=0,o=body;for(let t=0;t<n;t+=3){const w=isB(t)?(b+=3)-3:(o+=3)-3;out[w]=a.i[t];out[w+1]=a.i[t+1];out[w+2]=a.i[t+2];}
+  const m=mesh({v:a.v,i:out});m.body=body;return m;
+ }
+ const carHi=carMesh(buildCar(1)),carLo=carMesh(buildCar(0)),carFar=carMesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
  // 名车车库 road cars: built on first use, three levels of detail each like the F1 car, plus the
  // wheel radii for the spin and the bonnet / roof camera positions.
  const roads=new Map();
  function meshes(team){
   if(!team.road)return F1;
   let m=roads.get(team.id);
-  if(!m){const G=roadGeometry(team.road);m={hi:mesh(buildRoadCar(team.road,1)),lo:mesh(buildRoadCar(team.road,0)),far:mesh(buildRoadCar(team.road,-1)),
+  if(!m){const G=roadGeometry(team.road);m={hi:carMesh(buildRoadCar(team.road,1)),lo:carMesh(buildRoadCar(team.road,0)),far:carMesh(buildRoadCar(team.road,-1)),
    rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(team.id,m);}
   return m;
  }
@@ -310,11 +325,11 @@ export function makeView(canvas,root,opts={}){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
  const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
  // Anisotropic filtering of the noise per tier (every surface and the clouds sample it up to three
- // times a pixel): 8x on the top tier, 2x on the middle one, none on the lowest.
+ // times a pixel): 4x on the top tier, 2x on the middle one, none on the lowest.
  let noiseAn=-1;
  function noiseAniso(){
   if(!aniso)return;
-  const n=Math.min([1,2,8][quality],gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));if(n===noiseAn)return;noiseAn=n;
+  const n=Math.min([1,2,4][quality],gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));if(n===noiseAn)return;noiseAn=n;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,n);
  }
  noiseAniso();
@@ -543,7 +558,8 @@ export function makeView(canvas,root,opts={}){
  // One car with the car program p bound: livery, animation and LOD by its length on screen
  // (pxm: pixels per metre at 1 m), so phones, desktops and every tier switch models at the same
  // apparent size rather than at fixed distances. m: a model matrix in place of the car's own.
- function drawCar(p,k,m,pxm){
+// part: 0 the whole car, 1 the painted panels, 2 the rest.
+ function drawCar(p,k,m,pxm,part=0){
   const L=teamPaint(k.team.road?TEAMS[0]:k.team);
   gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
   gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
@@ -554,7 +570,10 @@ export function makeView(canvas,root,opts={}){
   gl.bindTexture(gl.TEXTURE_2D,L.tex);
   const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[quality];
   const M=meshes(k.team);
-  draw(k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far);
+  const x=k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
+  if(!part)return draw(x);
+  const from=part===1?0:x.body,count=part===1?x.body:x.count-x.body;
+  if(count){gl.bindVertexArray(x.vao);gl.drawElements(gl.TRIANGLES,count,x.type,from*(x.type===gl.UNSIGNED_SHORT?2:4));}
  }
 
  // ---- race cameras (camera: 'chase' | 'cockpit' | 'tcam') ----
@@ -736,15 +755,20 @@ export function makeView(canvas,root,opts={}){
     draw(studioFloor(q.x,q.z));gl.disable(gl.BLEND);
     gl.useProgram(p.p);common(p);gl.activeTexture(gl.TEXTURE2);
    }
-   // Each car with its team's own build of the car shader once that has compiled (in the
-   // background), else the shared one; the showroom keeps the shared one.
-   let cur=p;
-   for(let i=0;i<list.length;i++){
-    const k=list[i],c=studio?p:carProgram(teamPaint(k.team.road?TEAMS[0]:k.team).spec.id);
-    if(c!==cur){gl.useProgram(c.p);common(c);cur=c;}
-    drawCar(c,k,null,pxm);
+   if(studio)for(let i=0;i<list.length;i++)drawCar(p,list[i],null,pxm);
+   else{
+    // The painted panels of each car with its team's own build once that has compiled (else the
+    // shared build), then every car's other parts with the parts build.
+    let cur=p;
+    for(let i=0;i<list.length;i++){
+     const k=list[i],c=carProgram(teamPaint(k.team.road?TEAMS[0]:k.team).spec.id,k.player);
+     if(c!==cur){gl.useProgram(c.p);common(c);cur=c;}
+     drawCar(c,k,null,pxm,1);
+    }
+    const r=P.carPart;gl.useProgram(r.p);common(r);
+    for(let i=0;i<list.length;i++)drawCar(r,list[i],null,pxm,2);
+    gl.useProgram(p.p);common(p);
    }
-   if(cur!==p){gl.useProgram(p.p);common(p);}
    // Pieces that came off, each drawn with its car's mesh showing only that piece.
    for(const d of crash.debris){
     const m=d.model,dx=m[12]-cam.eye[0],dz=m[14]-cam.eye[2];
