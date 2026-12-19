@@ -1,7 +1,7 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=1';
-import {stamp} from './sim.js?v=1';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=2';
+import {stamp} from './sim.js?v=7';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();

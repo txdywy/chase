@@ -1,4 +1,4 @@
-import {ATLAS} from './liveries.js?v=1';
+import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
 // Decal rectangles (pixels in the atlas) as GLSL constants.

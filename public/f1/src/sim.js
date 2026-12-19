@@ -10,8 +10,8 @@
 // Grip is a friction circle that grows with downforce; steering asks for a share of it. The
 // road's elevation (layout.js) adds gravity along it, and its vertical curvature loads the tyres
 // in a compression and unloads them over a crest.
-import {layout,GARAGE} from './layout.js?v=1';
-import {contact,barrier,slide,span,hurt,repair,NOTE,needsFix,gripLeft,suspMax,wheelOff,retire,park,IMPACT} from './crash.js?v=1';
+import {layout,GARAGE} from './layout.js?v=2';
+import {contact,barrier,slide,span,hurt,repair,NOTE,needsFix,gripLeft,suspMax,wheelOff,retire,park,IMPACT} from './crash.js?v=2';
 export const DT=1/120;
 // aero: [drag, downforce] trim of the car for the circuit (Monza runs its skinny low-drag wings).
 export const TRACKS=[

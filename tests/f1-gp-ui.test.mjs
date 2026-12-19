@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,readCSV,modelTrack,step} from '../public/f1/src/sim.js?v=1';
+import {TRACKS,TEAMS,readCSV,modelTrack,step} from '../public/f1/src/sim.js?v=7';
 const els=new Map();
 function el(id){
  const e={id,textContent:'',hidden:false,value:'',className:'',dataset:{},style:{setProperty(){}},children:[],firstChild:{nodeValue:''},
@@ -12,7 +12,7 @@ function el(id){
 }
 globalThis.document={getElementById:id=>{if(!els.has(id))els.set(id,el(id));return els.get(id);},createElement:()=>el('')};
 const $=id=>document.getElementById(id);
-const gp=await import('../public/f1/src/gp-ui.js?v=1');
+const gp=await import('../public/f1/src/gp-ui.js?v=3');
 const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/Shanghai.csv',import.meta.url),'utf8')),TRACKS[2]);
 const sfx=[];gp.setup({sfx:new Proxy({},{get:(o,k)=>()=>sfx.push(k)})});
 const put=(id,text)=>{$(id).textContent=text;};

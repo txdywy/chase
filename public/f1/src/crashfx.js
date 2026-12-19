@@ -8,9 +8,9 @@
 //    dark smoke from a badly damaged one.
 // All of it is visual only (Math.random is fine here) and runs on what the view shows, so a quiet
 // race costs nothing. Heights follow the road (pose().y): the circuits have real elevation.
-import {pose,faces,clamp} from './sim.js?v=1';
-import {PART,WHEELS} from './crash.js?v=1';
-import {DIM} from './car.js?v=4';
+import {pose,faces,clamp} from './sim.js?v=7';
+import {PART,WHEELS} from './crash.js?v=2';
+import {DIM} from './car.js?v=6';
 
 const BITS=[PART.FL,PART.FR,PART.RL,PART.RR];
 // Damage for the car shader: [lost, front dent, rear dent, keep | left dent, right dent, wing L

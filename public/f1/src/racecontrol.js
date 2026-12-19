@@ -7,7 +7,7 @@
 // overtaking, out/hidden: retired and cleared), via the hooks g.ctl.pre / g.ctl.post that the sim
 // calls every moving step (also while the rivals finish after the player's flag, runOut).
 // Deterministic: everything is drawn from the race seed, so a race replays exactly.
-import {COMPOUNDS,PIT,DIFFICULTY,GRID,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo} from './sim.js?v=1';
+import {COMPOUNDS,PIT,DIFFICULTY,GRID,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo} from './sim.js?v=7';
 
 export const GP_LAPS=[5,8,12];
 export const GRIDS=['quali','pace','back'];

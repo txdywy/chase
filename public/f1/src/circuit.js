@@ -4,11 +4,11 @@
 // full of spectators, the pit lane with team garages, gantries and trees. Everything is static
 // and split into chunks so the renderer can cull them; each chunk keeps its small props in a
 // trailing "detail" index range that is only drawn near the camera.
-import {Geo,lin} from './mesh.js?v=3';
-import {layout,GARAGE,garageTeam} from './layout.js?v=1';
-import {SIGN,CELLS,signAvg,teamField} from './signage.js?v=1';
-import {treeTemplates,reachBelow,SPECIES,FOREST,forestAtlas} from './trees.js?v=1';
-import {stops} from './sim.js?v=1';
+import {Geo,lin} from './mesh.js?v=4';
+import {layout,GARAGE,garageTeam} from './layout.js?v=2';
+import {SIGN,CELLS,signAvg,teamField} from './signage.js?v=2';
+import {treeTemplates,reachBelow,SPECIES,FOREST,forestAtlas} from './trees.js?v=2';
+import {stops} from './sim.js?v=7';
 
 export const S={ASPHALT:10,LINE:11,KERB:12,GRASS:13,GRAVEL:14,CONCRETE:15,FENCE:16,LEAF:17,CROWD:18,LAMP:19,GLASS:20,TECPRO:21,RUNOFF:22,PLAIN:23,SIGN:24,ARMCO:25,FOREST:27};
 const M=(k,r,mt=0,cc=0)=>[k,r,mt,cc];

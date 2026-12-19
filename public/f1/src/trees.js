@@ -10,7 +10,7 @@
 // Foliage vertex extras: [hue seed, baked occlusion, atlas u, atlas v]. Leaf cards keep their
 // centre as position and use the colour slot for the corner: [x, y, size] (size > 0 faces the
 // camera fully, size < 0 stays upright, for hanging sprays).
-import {Geo,lin} from './mesh.js?v=3';
+import {Geo,lin} from './mesh.js?v=4';
 
 export const LEAF=17,CARD=26;
 const BARK=[23,.92,0,0],FOL=[LEAF,.8,0,0],CRD=[CARD,.72,0,0];

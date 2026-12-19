@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js';
-import {overlap as boxOverlap,span} from '../public/f1/src/crash.js?v=1';
+import {overlap as boxOverlap,span} from '../public/f1/src/crash.js?v=2';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // 2026 qualifying poles (Monza, Silverstone, Shanghai, Spa) as a yardstick for the car model.

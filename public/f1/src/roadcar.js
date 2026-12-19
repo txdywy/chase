@@ -10,8 +10,8 @@
 //    start reaches 100 km/h in the published 0-100 time;
 //  - cornering and braking grip are estimates for the car's tyres (garage-data.js est), with the
 //    AMG's rated downforce adding grip with the square of speed.
-import {CAR,roadDrive,roadResist} from './sim.js?v=1';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=1';
+import {CAR,roadDrive,roadResist} from './sim.js?v=7';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=2';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6;
 

@@ -3,9 +3,9 @@
 // each body's well-known lines; there are no badges, logos or scanned assets.
 // Same vertex layout and local frame as car.js: x right, y up, -z forward, wheelbase centred on z = 0.
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
-import {Geo,lin} from './mesh.js?v=3';
-import {K} from './car.js?v=4';
-import {wheelRadius} from './garage-data.js?v=1';
+import {Geo,lin} from './mesh.js?v=4';
+import {K} from './car.js?v=6';
+import {wheelRadius} from './garage-data.js?v=2';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.06,0,1],LIGHT=[K.LIGHT,.35,0,0],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.34,0,.8];
