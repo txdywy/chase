@@ -572,7 +572,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniform4fv(p.u.uDash,k.dash);dmgSet(p,k.dmg);
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
   gl.bindTexture(gl.TEXTURE_2D,L.tex);
-  const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[quality];
+  const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[soft?Math.max(0,quality-1):quality];   // (a software renderer: the tier below's distances)
   const M=meshes(k.team);
   const x=k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
   if(!part)return draw(x);
@@ -887,7 +887,7 @@ export function makeView(canvas,root,opts={}){
   const T=world.trees,inst=T.inst,lod=T.lod,cnt=T.count,S=T.species.length,ex=cam.eye[0],ez=cam.eye[2];
   // (mid, the phone default, keeps alpha-tested cards to the nearer trees: they cost fill; low
   // stops at 240 m, where the painted forest edges carry the backdrop)
-  const R=TREE_LOD[soft?Math.min(quality,1):quality];   // (a software renderer keeps the middle tier's tree distances)
+  const R=TREE_LOD[soft?Math.max(0,quality-1):quality];   // (a software renderer: the tier below's distances)
   const r2=R[2],hi2=R[0]*R[0],mid2=R[1]*R[1],far2=r2*r2;
   cnt.fill(0);
   for(const ch of world.chunks){
