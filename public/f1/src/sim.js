@@ -231,7 +231,53 @@ function profile(t){
  let full=0;const detect=new Uint8Array(n);
  for(let i=0;i<n;i++){const dt=2*D[i]/(best[i]+best[(i+1)%n]);full+=zone[i]===0?dt:zone[i]===1?.6*dt:0;if(open[(i+n-1)%n]&&!open[i])detect[i]=1;}
  Object.assign(t,{best,limit,brakeZone:zone,open,lineD:D,vmax,ideal,detect,burnLap:.92*full*CAR.ice/(FUEL.eff*FUEL.lhv)});
+ // (the F1 car's profile, as a car reads it: c.prof; road cars have their own, roadProfile)
+ t.prof={best,limit,zone,ideal};t.roads=null;
 }
+// 名车车库 road cars (roadcar.js builds rp from the published figures): the same car model with the
+// road car's own numbers: mass, grip c0 (g) and c1 (downforce grip per v^2), brakes bk (share of the
+// grip), drag area cda, rolling resistance roll and dpm (downforce per kg per v^2), traction (share of
+// the friction circle the driven wheels put down), steering klock/lock/wb, and a drivetrain of its own:
+// n gears topping out at top[k] (m/s), the rated power P (W, at the wheels) on a simple curve that
+// peaks at 90% of a gear's top speed, a gap in drive at each upshift (shift, s), rev limit redline.
+// No ERS, active aero, fuel stops or tyre wear: a road car runs its race on one set of tyres.
+const rcurve=x=>clamp(1-1.9*(x-.9)**2,.3,1);
+// Drive force per kg at throttle thr (before the traction limit); keeps c.gear, c.shift and c.rpm.
+export function roadDrive(rp,c,v,dt,thr){
+ let k=c.gear||1;
+ while(k<rp.n&&v>=rp.top[k-1]){k++;c.shift=rp.shift;}
+ while(k>1&&v<rp.top[k-2]*.9)k--;
+ const x=clamp(v/rp.top[k-1],0,1);c.gear=k;c.rpm=rp.redline*Math.max(.13,x);
+ if(c.shift>0){c.shift-=dt;return 0;}
+ return thr*rp.P*rcurve(x)/(rp.mass*Math.max(v,.5));
+}
+// Drag and rolling resistance per kg (nz: the road's normal acceleration).
+export const roadResist=(rp,v,nz=G)=>.5*CAR.rho*rp.cda*v*v/rp.mass+rp.roll*(nz+rp.dpm*v*v);
+// The most power the box can put down at speed v (no shift gaps): for the speed profile.
+function roadPeak(rp,v){let a=0;for(let k=0;k<rp.n;k++)if(v<=rp.top[k]||k===rp.n-1)a=Math.max(a,rcurve(Math.min(1,v/rp.top[k])));return rp.P*a;}
+// The road car's speed profile on the racing line, as profile() builds the F1 car's (corner speeds from
+// its grip, a forward pass with its power and traction, a backward pass with its brakes), cached per car.
+export function roadProfile(t,rp){
+ const map=t.roads||(t.roads=new Map());let o=map.get(rp);if(o)return o;
+ const L=t.layout,p=t.p,n=p.length,K=L.lineK,D=t.lineD,top=rp.vmax*1.02;
+ const SL=Array.from({length:n},(_,i)=>slopeAt(L,i,i,0,SLOPE()));
+ const vmax=new Float32Array(n);
+ for(let i=0;i<n;i++){const den=Math.abs(K[i])-rp.c1-rp.c0*SL[i].kv;vmax[i]=den>0?Math.min(top,Math.sqrt(G*rp.c0*SL[i].cos/den)):top;}
+ const grip=(v,i)=>rp.c0*normalAt(v,SL[i])+rp.c1*v*v;
+ const acc=(v,i)=>{const a=grip(v,i),lat=v*v*K[i],tr=rp.traction*Math.sqrt(Math.max(0,a*a-lat*lat));return Math.min(roadPeak(rp,v)/(rp.mass*Math.max(v,2)),tr)-roadResist(rp,v,normalAt(v,SL[i]))-G*SL[i].sin;};
+ const dec=(v,i)=>{const a=grip(v,i),lat=v*v*Math.max(Math.abs(K[i]),Math.abs(at(K,i+1)));return rp.bk*Math.sqrt(Math.max(0,a*a-lat*lat))+roadResist(rp,v,normalAt(v,SL[i]))+G*SL[i].sin;};
+ let i0=0;for(let i=1;i<n;i++)if(vmax[i]<vmax[i0])i0=i;
+ const fw=new Float32Array(n);let v=vmax[i0];
+ for(let c=0;c<n;c++){const i=(i0+c)%n;v=Math.min(v,vmax[i]);fw[i]=v;v=Math.sqrt(Math.max(1,v*v+2*acc(v,i)*D[i]));}
+ const back=cap=>{const out=Float32Array.from(cap);let v=out[i0];
+  for(let c=1;c<=n;c++){const i=(i0-c+n)%n;let u=v;for(let r=0;r<3;r++)u=Math.min(out[i],Math.sqrt(v*v+2*dec(u,i)*D[i]));v=u;out[i]=v;}
+  return out;};
+ const best=back(fw),limit=back(vmax),zone=new Uint8Array(n);let ideal=0;
+ for(let i=0;i<n;i++){zone[i]=best[i]<fw[i]-.25?2:best[i]>=vmax[i]-.4&&vmax[i]<top-1?1:0;ideal+=2*D[i]/(best[i]+best[(i+1)%n]);}
+ o={best,limit,zone,ideal};map.set(rp,o);return o;
+}
+// A car's speed profile: the road car's own, else the F1 car's.
+export const profileOf=(t,team)=>team.road?roadProfile(t,team.road.phys):t.prof;
 // World pose at distance s and lateral offset side. Between samples the centre line is a cubic
 // Hermite curve through the samples along their tangents, so a car moves the way it points.
 export function pose(t,s,side=0,out={}){
@@ -301,6 +347,9 @@ function car(team,s,x,equal){
   // of that lap), behind the pit wall now (pin: such a car and the cars on the track never meet),
   // two-compound rule missed (+PIT.rule at the flag)
   pit:pitStop(),stops:0,plan:null,pin:false,ruleMiss:false,
+  // the car model: rp a road car's numbers (null: the F1 car), prof its speed profile (best, limit,
+  // zone, ideal); a road car's measured 0-100 km/h (s from the launch, 0: not yet) and top speed
+  rp:null,prof:null,t100:0,vtop:0,
   // the race and the player (makeRace)
   track:null,mode:'race',assist:true,steerAssist:true,equal:false,difficulty:'medium',laps:1,t:0,lapAt:0,split:null,place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,
   started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
@@ -326,10 +375,16 @@ function kit(c,t,compound,laps,temp){
  c.compound=COMPOUNDS[compound]?compound:'M';c.stints=c.compound;c.wear=0;c.temp=temp;c.tg=tyreGrip(c.compound,0,temp);
  c.fuel=c.fuel0=laps*t.burnLap*c.perf.power*c.burn*FUEL.margin+FUEL.sample;
 }
+// The car model: a road car runs on its own numbers and profile, with no ERS, fuel or tyre wear.
+function model(c,t){
+ c.prof=profileOf(t,c.team);if(!c.team.road)return;
+ c.rp=c.team.road.phys;c.ers=0;c.fuel=c.fuel0=0;c.compound='M';c.stints='';c.wear=0;c.temp=1;c.tg=1;c.rpm=c.rp.redline*.13;
+}
 // Race options: mode 'race'|'trial', assist (braking assist), steerAssist, equal (same spec),
 // laps (race), difficulty (AI), grid (1 = pole ... 8 = last), seed (lights and AI randomness),
 // tyre (the player's compound: 'S' | 'M' | 'H').
-export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,equal=false,laps=2,difficulty='medium',grid=8,seed=1,tyre='M'}={}){
+// guests: road cars from the 名车车库 (roadcar.js) that take the places of F1 rivals (never the player's own car).
+export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,equal=false,laps=2,difficulty='medium',grid=8,seed=1,tyre='M',guests=[]}={}){
  if(!track.limit){frame(track);layout(track);profile(track);}
  const race=mode==='race',slots=8,me=race?clamp(Math.round(grid)||slots,1,slots)-1:0;
  const g=car(team,0,0,equal);
@@ -342,25 +397,28 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
   const slot=GRID(me);g.s=slot.s;g.x=slot.x;
   // Seven rivals drawn from the other ten teams, lined up by a short "qualifying": quicker
   // car and driver further forward, with a little luck. The player takes the chosen box.
+  // Road-car guests take the last places of the seven; a road car qualifies by its own ideal lap.
   const pool=TEAMS.filter(x=>x.id!==team.id);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand(g)*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const field=pool.slice(0,7).map(o=>{const a=car(o,0,0,equal);a.skill=equal?EQUAL.skill:o.skill;a.pace=d.pace*o.skill;a.q=a.pace*Math.sqrt(a.perf.grip)*(1+(a.perf.power-1)*.3)+rand(g)*.012;return a;})
+  const extra=guests.filter((x,i)=>x&&x.road&&x.id!==team.id&&guests.findIndex(y=>y&&y.id===x.id)===i).slice(0,7);
+  const field=pool.slice(0,7-extra.length).concat(extra).map(o=>{const a=car(o,0,0,equal);a.skill=equal||o.road?EQUAL.skill:o.skill;a.pace=d.pace*a.skill;
+   a.q=o.road?a.pace*track.ideal/profileOf(track,o).ideal+rand(g)*.012:a.pace*Math.sqrt(a.perf.grip)*(1+(a.perf.power-1)*.3)+rand(g)*.012;return a;})
    .sort((a,b)=>b.q-a.q);
   let k=0;
   for(const a of field){
    if(k===me)k++;const pos=GRID(k++);a.s=a.gridS=pos.s;a.x=a.gridX=pos.x;a.n=g.players.length+1;
    a.react=d.react*(1.5-a.skill*.5)+rand(g)*.12;
-   kit(a,track,START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);a.plan=planFor(g,a);
+   kit(a,track,START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);model(a,track);a.plan=planFor(g,a);
    Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0,ai:true});
    g.players.push(a);
   }
   // Five red lights, one per second, then out after a random 0.2-3 s (the FIA's range).
   g.count0=g.count=5+.2+rand(g)*2.8;
-  kit(g,track,tyre,g.laps,.72);
+  kit(g,track,tyre,g.laps,.72);model(g,track);
  }else{
-  kit(g,track,tyre,1.05,1);
+  kit(g,track,tyre,1.05,1);model(g,track);
   // Time trial: a flying lap. The car waits 150 m before the line at speed; the clock starts at the line.
-  g.s=-150;const ln=lineAt(track,g.s);g.x=ln.x;g.v=track.best[ln.i]*.92;g.yaw=Math.atan(ln.dx);g.r=g.v*ln.k;g.ers=1;g.started=false;g.gear=7;
+  g.s=-150;const ln=lineAt(track,g.s);g.x=ln.x;g.v=g.prof.best[ln.i]*.92;g.yaw=Math.atan(ln.dx);g.r=g.v*ln.k;g.ers=g.rp?0:1;g.started=false;g.gear=g.rp?g.rp.n:7;
  }
  g.place=race?me+1:1;
  return g;
@@ -387,9 +445,11 @@ const slD=SLOPE();
 // The heading is free (a car can spin, turn round or face the wrong way). c.rev: the car is moving
 // backwards (reverse gear, or rolling back off a barrier); v is always the speed (>= 0).
 function drive(g,c,cmd,dt){
- const t=g.track,L=t.layout,v=c.v,pf=c.perf,aero=trim(t),dragT=aero[0],dfT=aero[1],h=locate(t,c.s),m=CAR.dry+c.fuel,sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
+ const t=g.track,L=t.layout,v=c.v,pf=c.perf,aero=trim(t),dragT=aero[0],dfT=aero[1],h=locate(t,c.s),sl=slopeAt(L,h.i,h.j,h.w,slD),nz=normalAt(v,sl);
+ // (a road car: its own model throughout, rp; see roadDrive)
+ const rp=c.rp,m=rp?rp.mass:CAR.dry+c.fuel;
  // (Downforce per kilogram: a heavier car, more fuel aboard, gets less grip from the same wings.)
- const dpk=CAR.mass/m,tg=c.tg,wing=c.dmgWing,body=c.dmgBody;
+ const dpk=rp?1:CAR.mass/m,tg=c.tg,wing=c.dmgWing,body=c.dmgBody;
  // (A car in the pit lane, or on its entry road or exit blend, is on tarmac beyond the left line.)
  const row=h.w<.5?h.i:h.j,lane=!!c.pit.phase&&c.x<0,sL=lane?0:surfaceAt(t,row,c.x-.75),wl=lane?0:share[0],sr=lane?0:surfaceAt(t,row,c.x+.75),wr=lane?0:share[0];
  const mu=(1+(MU[sL]-1)*wl+1+(MU[sr]-1)*wr)*.5;
@@ -400,14 +460,15 @@ function drive(g,c,cmd,dt){
  const rg=!!cmd.rev,fwd=!rg&&!c.rev,dir=c.rev?-1:1;
  // Active aero: the flaps open on a straight at full throttle and close on braking or turning.
  const flat=gripAt(v,mu,dfT*CAR.dfLow*dpk,nz)*pf.grip*tg;
- const open=fwd&&!!t.open[row]&&v>36&&brk<.02&&thr>.8&&Math.abs(c.alat)<.45*flat&&Math.abs(u)<.5&&mu>.99;
+ const open=!rp&&fwd&&!!t.open[row]&&v>36&&brk<.02&&thr>.8&&Math.abs(c.alat)<.45*flat&&Math.abs(u)<.5&&mu>.99;
  c.aero=open;c.flap=open?Math.min(1,c.flap+dt*2.5):Math.max(0,c.flap-dt*4);
  // Damage: a broken front wing loses front downforce (less grip, and the front gives up first:
  // understeer), damaged bodywork (floor, sidepods) downforce and drag.
- const df=dfT*(1-(1-CAR.dfLow)*c.flap)*(1-.12*c.dirty)*(1-.25*wing)*(1-.15*body),A=gripAt(v,mu,df*dpk,nz)*pf.grip*tg;c.grip=A;
+ const df=(rp?1:dfT*(1-(1-CAR.dfLow)*c.flap))*(1-.12*c.dirty)*(1-.25*wing)*(1-.15*body),A=(rp?mu*(nz*rp.c0+rp.c1*df*v*v):gripAt(v,mu,df*dpk,nz))*pf.grip*tg;c.grip=A;
  // Friction circle. Braking has priority (locking the fronts = understeer); lateral demand
  // beyond what is left runs the car wide and scrubs speed.
- const aB=brk*A,latAv=Math.sqrt(Math.max(0,A*A-aB*aB))*(1-.1*wing),lock=KLOCK*v*v;
+ // (A road car's brakes can ask a little more of its tyres than its cornering figure, bk.)
+ const aB0=brk*A,aB=rp?aB0*rp.bk:aB0,latAv=Math.sqrt(Math.max(0,A*A-aB0*aB0))*(1-.1*wing),lock=(rp?rp.klock:KLOCK)*v*v;
  // Drivers and assists that manage the tyres (cmd.limit) never ask for more than is left.
  const aDem=clamp(u*A*1.05,-lock,lock);let aLat=cmd.limit?clamp(aDem,-latAv,latAv):aDem,under=0;
  if(Math.abs(aLat)>latAv){under=(Math.abs(aDem)-latAv)/Math.max(A,1);aLat=Math.sign(aDem)*latAv*(1-.12*Math.min(1,under*3));}
@@ -422,23 +483,29 @@ function drive(g,c,cmd,dt){
  // The MGU-K never pushes harder than the tyres can put down (traction control); BOOST is the
  // driver's override: full MGU-K power from the battery (to 290 km/h, then the taper), and in
  // overtake mode to 337 km/h, from its extra energy first.
- const ot=c.otm&&c.otmE>0,boost=fwd&&!!cmd.boost&&(c.ers>.001||ot)&&thr>.5&&brk<.02;
+ const ot=c.otm&&c.otmE>0,boost=!rp&&fwd&&!!cmd.boost&&(c.ers>.001||ot)&&thr>.5&&brk<.02;
  // (Traction: the tyres' share of the friction circle; loose surfaces spin the wheels.)
  const trac=(1+(TRAC[sL]-1)*wl+1+(TRAC[sr]-1)*wr)*.5;
- const tr=CAR.traction*trac*Math.sqrt(Math.max(0,A*A-aLat*aLat)),pIce=rg?0:thr*CAR.ice*pf.power*(c.fuel>0?1:FUEL.dry);
- let pe=boost?CAR.mguk*taper(v,c.otm):thr>.02?autoMGUK(v,c.ers)*thr:0,clip=0;
- if(pe<0){clip=thr>.9?-pe*pf.regen:0;pe=0;}
- if(!fwd){pe=0;clip=0;}   // (no deployment or harvesting while reversing)
- if(c.ers<=0&&!(boost&&ot))pe=0;else pe=Math.min(pe,Math.max(0,tr*m*Math.max(v,2)-pIce));
- c.deploy=boost&&pe>0;c.clip=clip>0;
- let aD=(pIce+pe-clip)/(m*Math.max(v,2)),spin=0;
+ const tr=(rp?rp.traction:CAR.traction)*trac*Math.sqrt(Math.max(0,A*A-aLat*aLat)),pIce=rg||rp?0:thr*CAR.ice*pf.power*(c.fuel>0?1:FUEL.dry);
+ let pe=0,clip=0,aD,spin=0;
+ // (a road car: its engine through its own gears, no hybrid; see roadDrive)
+ if(rp){aD=rg?0:roadDrive(rp,c,v,dt,thr);c.deploy=false;c.clip=false;}
+ else{
+  pe=boost?CAR.mguk*taper(v,c.otm):thr>.02?autoMGUK(v,c.ers)*thr:0;
+  if(pe<0){clip=thr>.9?-pe*pf.regen:0;pe=0;}
+  if(!fwd){pe=0;clip=0;}   // (no deployment or harvesting while reversing)
+  if(c.ers<=0&&!(boost&&ot))pe=0;else pe=Math.min(pe,Math.max(0,tr*m*Math.max(v,2)-pIce));
+  c.deploy=boost&&pe>0;c.clip=clip>0;
+  aD=(pIce+pe-clip)/(m*Math.max(v,2));
+ }
  if(aD>tr){spin=(aD-tr)/Math.max(tr,1);aD=tr;}
- const cda=CAR.cda*dragT*(1-(1-CAR.cdaLow/CAR.cda)*c.flap)*(1-.3*c.tow)*(1+.08*body),grav=-G*sl.sin*Math.cos(c.yaw);  // (slope pull along the car)
- let aX=aD-aB-.5*CAR.rho*cda*v*v/m-rollAt(v,df*dpk,nz)-((D0[sL]+D1[sL]*v)*wl+(D0[sr]+D1[sr]*v)*wr)*.5-under*A*.25+grav;
+ const cda=(rp?rp.cda:CAR.cda*dragT*(1-(1-CAR.cdaLow/CAR.cda)*c.flap))*(1-.3*c.tow)*(1+.08*body),grav=-G*sl.sin*Math.cos(c.yaw);  // (slope pull along the car)
+ let aX=aD-aB-.5*CAR.rho*cda*v*v/m-(rp?rp.roll*(nz+rp.dpm*df*v*v):rollAt(v,df*dpk,nz))-((D0[sL]+D1[sL]*v)*wl+(D0[sr]+D1[sr]*v)*wr)*.5-under*A*.25+grav;
  // Energy: harvest under braking, when lifting, and from the V6's spare output at part
- // throttle (load shifting); spend on deployment.
+ // throttle (load shifting); spend on deployment. (A road car only has its engine braking.)
  let ph=clip;
- if(!fwd)ph=0;
+ if(rp){ph=0;if(fwd&&thr<.15&&v>8)aX-=.6+.004*v;}
+ else if(!fwd)ph=0;
  else if(brk>.02)ph=Math.min(CAR.mguk,.5*m*aB*v)*pf.regen;
  else if(thr<.15&&v>8){ph=Math.min(120e3,m*v*2)*pf.regen;aX-=ph/(m*v);}
  else if(thr<.9&&v>8)ph=Math.min(150e3,CAR.ice*(1-thr)*.6)*pf.regen;
@@ -447,7 +514,7 @@ function drive(g,c,cmd,dt){
  c.ers=clamp(c.ers+(ph*.9*dt-pb)/CAR.store,0,1);
  // Fuel burnt by the V6.
  if(pIce>0)c.fuel=Math.max(0,c.fuel-pIce*c.burn/(FUEL.eff*FUEL.lhv)*dt);
- tyres(c,t,v,A,aLat,aB+aD,under+.5*spin+2*Math.abs(c.slip),(sL===1?wl:0)+(sr===1?wr:0),(sL>2?wl:0)+(sr>2?wr:0),dt);
+ if(!rp)tyres(c,t,v,A,aLat,aB+aD,under+.5*spin+2*Math.abs(c.slip),(sL===1?wl:0)+(sr===1?wr:0),(sL>2?wl:0)+(sr>2?wr:0),dt);
  // Yaw follows the tyres with a little inertia; big lock and throttle at low speed can
  // step the rear out (more yaw, body angle). Backwards, the same lock turns the nose the other way.
  let rT=v>.5?dir*aLat/v:0,slipT=0;
@@ -470,13 +537,20 @@ function drive(g,c,cmd,dt){
  c.alat=c.r*v1;c.along=aX;c.brake=brk;c.throttle=thr;c.under=under;c.steer=u;
  if(c.ai)c.steering+=(clamp(u,-1,1)-c.steering)*Math.min(1,dt*14);
  // Road-wheel angle: geometry (wheelbase x path curvature) plus the front tyres' slip angle.
- c.wheel=v1>1?clamp(Math.atan(CAR.wheelbase*(aLat/(v1*v1)))+.06*aLat/Math.max(A,1)+under*.08*Math.sign(u),-CAR.lock,CAR.lock):clamp(u,-1,1)*CAR.lock;
+ const wb=rp?rp.wb:CAR.wheelbase,lk=rp?rp.lock:CAR.lock;
+ c.wheel=v1>1?clamp(Math.atan(wb*(aLat/(v1*v1)))+.06*aLat/Math.max(A,1)+under*.08*Math.sign(u),-lk,lk):clamp(u,-1,1)*lk;
  // Steering-wheel position (-1..1 = full lock, + right) as applied, assists included: the road
  // wheels through the fixed steering ratio, behind the hands' short lag (the cockpit wheel shows it).
- c.helm=(c.helm||0)+(c.wheel/CAR.lock-(c.helm||0))*Math.min(1,dt*20);
+ c.helm=(c.helm||0)+(c.wheel/lk-(c.helm||0))*Math.min(1,dt*20);
  c.off=sL>1&&wl>.5||sr>1&&wr>.5;
  c.cool=Math.max(0,c.cool-dt);c.impact=Math.max(0,c.impact-dt*40);c.bump=Math.max(0,c.bump-dt*40);
- wall(t,c,dt,rg?0:thr);gears(c,dt);
+ wall(t,c,dt,rg?0:thr);
+ if(!rp)gears(c,dt);
+ else{
+  if(rg){c.gear=1;c.rpm=rp.redline*(.13+.2*thr);}
+  // The player's measured 0-100 km/h (from the launch) and top speed, for the comparison at the flag.
+  if(c===g&&g.launched){if(!c.t100&&g.mode==='race'&&v1>=100/3.6)c.t100=Math.max(DT,g.t-(g.react||0));if(v1>c.vtop)c.vtop=v1;}
+ }
 }
 // Tyres, every step: the tread temperature heads for a working point set by how hard the tyres
 // work (share of the friction circle used, sliding), quicker for softer compounds and when warming
@@ -559,17 +633,18 @@ function gears(c,dt){
 // off: lateral offset from the racing line (inside of a bend = tighter radius = slower).
 const LOOK=[1,2.5,6];
 // The braking envelope at s, scaled by pace and narrowed for an offset `off` from the racing line.
-function envelope(t,s,pace,off){
+// (lim: the car's own limit speeds, c.prof.limit; a road car's differ from the F1 car's)
+function envelope(t,s,pace,off,lim=t.limit){
  const L=t.layout,f=mod(s,t.length)/t.delta,i=Math.floor(f)%t.p.length,j=(i+1)%t.p.length,w=f-Math.floor(f);
- return lerp(t.limit[i],t.limit[j],w)*pace*Math.sqrt(clamp(1-lerp(L.lineK[i],L.lineK[j],w)*off,.6,1));
+ return lerp(lim[i],lim[j],w)*pace*Math.sqrt(clamp(1-lerp(L.lineK[i],L.lineK[j],w)*off,.6,1));
 }
 function pacing(g,c,pace,limit,out,off=0){
  const t=g.track,h=locate(t,c.s),v=c.v,v2=v*v,L=t.layout;
- const lead=Math.max(4,v*.15),vt0=envelope(t,c.s,pace,off);let prof=1e9;
- for(let k=0;k<3;k++){const d=lead*LOOK[k],vt=envelope(t,c.s+d,pace,off);prof=Math.min(prof,(vt*vt-v2)/(2*d));}
+ const lim=(c.prof||t.prof).limit,lead=Math.max(4,v*.15),vt0=envelope(t,c.s,pace,off,lim);let prof=1e9;
+ for(let k=0;k<3;k++){const d=lead*LOOK[k],vt=envelope(t,c.s+d,pace,off,lim);prof=Math.min(prof,(vt*vt-v2)/(2*d));}
  const want=Math.min(prof,limit);
  // (drag and an uphill slope slow the car without the brakes; downhill the brakes do more)
- const dragT=trim(t)[0],A=Math.max(c.grip,5),resist=.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass+G*slopeAt(L,h.i,h.j,h.w).sin;
+ const dragT=trim(t)[0],A=Math.max(c.grip,5),rp=c.rp,resist=(rp?.5*CAR.rho*rp.cda*v2/rp.mass:.5*CAR.rho*CAR.cda*dragT*v2/CAR.mass)+G*slopeAt(L,h.i,h.j,h.w).sin;
  out.brk=want<0?clamp((-want-resist)/A,0,1):0;
  // Trail braking: leave the tyres the lateral grip this part of the corner needs.
  const aL=v2*Math.abs(lerp(L.lineK[h.i],L.lineK[h.j],h.w));
@@ -595,7 +670,7 @@ function gapControl(c,o,d,want=LEN+1.5+c.v*.18,dec=0){
 // away and the player is not already pulling out of line. When the car ahead brakes, or our own
 // braking point is less than 0.6 s away, it keeps the usual following gap behind it.
 function assistGap(t,g,o,d,i){
- const n=t.p.length,soon=Math.ceil(g.v*.6/t.delta),zone=t.brakeZone[i]===2||t.brakeZone[(i+soon)%n]===2;
+ const n=t.p.length,soon=Math.ceil(g.v*.6/t.delta),Z=(g.prof||t.prof).zone,zone=Z[i]===2||Z[(i+soon)%n]===2;
  if(zone||o.along<-3||o.brake>.05)return gapControl(g,o,d);
  const close=g.v-o.v;if(close<=0)return gapControl(g,o,d,LEN+1,7);
  // Where the two will be sideways when the gap is gone (lateral speed and acceleration: a car
@@ -689,7 +764,7 @@ function playerCmd(g,input,cmd,dt){
   if(!g.rgear){g.revT=!g.revLock&&g.v<.4&&brakeIn>.3&&(auto||thrIn<.1)?g.revT+dt:0;if(g.revT>=.35)g.rgear=true;}
   else if(brakeIn<.05&&(auto||thrIn>.05)&&(g.v<.4||!g.rev)){g.rgear=false;g.revT=0;}
  }
- g.brakeZone=t.brakeZone[h.i];
+ const Z=(g.prof||t.prof).zone;g.brakeZone=Z[h.i];
  if(g.rgear){
   g.assistSteer=0;g.lane=g.x-ln.x;g.sideLane=0;
   Object.assign(cmd,{u:clamp(u,-1,1),thr:brakeIn,brk:brakeIn>.05?0:auto||thrIn>.05?1:.05,boost:false,auto:false,limit:false,rev:true});
@@ -699,7 +774,7 @@ function playerCmd(g,input,cmd,dt){
  // While steering, the lane is where the car is heading to settle (offset + drift for 0.5 s).
  const drift=clamp((Math.tan(clamp(g.yaw,-1.2,1.2))*(1-h.k*g.x)-ln.dx)*g.v*.5,-2.5,2.5);
  if(hands||!g.steerAssist||Math.abs(g.x-ln.x-g.lane)>4)g.lane=g.x-ln.x+(hands?drift:0);
- else{const back=dt*(t.brakeZone[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
+ else{const back=dt*(Z[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
  // The feed-forward of the bend (hands on or off) fades out as the car turns across the track and
  // is gone when it rolls backwards: it only ever steers with the road, never the wrong way round.
  const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1);
@@ -769,7 +844,7 @@ const paceOf=c=>(c.pace??.975)*Math.sqrt(c.perf.grip*c.tg*feel(c));
 const feel=c=>1-.12*c.dmgWing-.06*c.dmgBody;
 const offOf=(t,o)=>o.x-lineAt(t,o.s,lnE).x;     // a car's offset from the racing line
 function pilot(g,a,cars,cmd,dt){
- const t=g.track,L=t.layout,h=locate(t,a.s),d=DIFFICULTY[g.difficulty],ln=lineAt(t,a.s,lnC),zone=t.brakeZone[h.i];
+ const t=g.track,L=t.layout,h=locate(t,a.s),d=DIFFICULTY[g.difficulty],ln=lineAt(t,a.s,lnC),zone=(a.prof||t.prof).zone[h.i];
  // Late-braking mistakes and lap-to-lap spread.
  if(zone===2&&a.zone!==2&&rand(g)<d.slip)a.err=2.5;
  if(zone===1)a.defended=false;               // one defensive move per straight
@@ -938,7 +1013,7 @@ function overtake(g,c,cars){
  if(!t.detect[i])return;
  c.otm=false;c.otmE=0;
  // (From the second lap, as DRS was: not in the queue off the grid.)
- if(c.done||g.mode!=='race'||c.rev||c.lap<1||c.pit.phase)return;
+ if(c.done||g.mode!=='race'||c.rev||c.lap<1||c.pit.phase||c.rp)return;   // (a road car has no hybrid)
  let d=1e9;for(let k=0;k<cars.length;k++){const o=cars[k];if(o!==c&&!o.done&&!o.pit.phase){const q=gapOf(t,c,o);if(q>0&&q<d)d=q;}}
  if(d/Math.max(c.v,10)<OTM.gap){c.otm=true;c.otmE=OTM.energy;}
 }
@@ -988,13 +1063,13 @@ function pitSpeed(g,c,s){
  if(P.phase==='in')v=Math.min(v,rel<G.W0-8?Math.sqrt(VLAN*VLAN+2*22*(G.W0-8-rel)):VLAN,Math.sqrt(2*5*Math.max(0,P.box-rel))+.1);
  else if(rel<G.X0)v=Math.min(v,VLAN);
  // (on the road: the envelope, narrowed for the offset from the racing line)
- return rel<G.W0||rel>=G.X0?Math.min(v,envelope(t,s,paceOf(c)*.97,x-lineAt(t,s,lnP).x)):v;
+ return rel<G.W0||rel>=G.X0?Math.min(v,envelope(t,s,paceOf(c)*.97,x-lineAt(t,s,lnP).x,(c.prof||t.prof).limit)):v;
 }
 // Commit: the lap line of the next stop a car could still make, or -1 when none is left before the
 // flag (a stop belongs to the end of a lap, and the last lap has none: the pit lane crosses the finish).
 function nextPit(g,c){
  const t=g.track,len=t.length,G=pitGeo(t);
- if(g.mode!=='race'||!t.layout.hasPit||c.done)return -1;
+ if(g.mode!=='race'||!t.layout.hasPit||c.done||c.rp)return -1;   // (a road car never stops)
  let line=(Math.floor(c.s/len)+1)*len;if(c.s-line>G.C0+PIT_WIN)line+=len;
  return line<(g.laps-1)*len+len/2?line:-1;
 }
@@ -1106,7 +1181,7 @@ function aiCmd(g,a,cars,cmd,dt){
 }
 // Two-compound rule (race of PIT.ruleLaps laps or more): checked as a car takes the flag.
 function rule(g,c){
- if(g.mode!=='race'||g.laps<PIT.ruleLaps)return;
+ if(g.mode!=='race'||g.laps<PIT.ruleLaps||c.rp)return;
  for(let i=1;i<c.stints.length;i++)if(c.stints[i]!==c.stints[0])return;
  c.penalty+=PIT.rule;c.ruleMiss=true;
 }
@@ -1237,6 +1312,8 @@ const CMD=()=>({u:.5,thr:.5,brk:.5,boost:false,auto:true,limit:false,rev:false})
 //  fuel   fuel fuel0 (kg) burn(team factor)    damage dmgWing dmgBody (0..1)
 //  OTM    otm(overtake mode unlocked for this straight) otmE(its extra energy left, J)
 //  AI     n pace skill pass side defend squeezed react
+// Revs held on the grid for the launch (a road car: about 60% of its redline).
+const held=c=>c.rp?c.rp.redline*.6:10500;
 export function step(g,input={},dt=DT){
  if(g.done)return;
  const t=g.track,cars=g.cars||(g.cars=[g,...g.players]);
@@ -1245,7 +1322,7 @@ export function step(g,input={},dt=DT){
  if(g.count>0){
   g.count=Math.max(0,g.count-dt);
   g.lights=g.mode==='race'&&g.count>0?clamp(Math.floor(g.count0-g.count),0,5):0;
-  for(let i=0;i<cars.length;i++){const c=cars[i];if(c.v<1){c.gear=1;c.rpm+=(10500-c.rpm)*Math.min(1,dt*6);}}
+  for(let i=0;i<cars.length;i++){const c=cars[i];if(c.v<1){c.gear=1;c.rpm+=(held(c)-c.rpm)*Math.min(1,dt*6);}}
   if(g.lights>0&&!g.launched&&!g.jump&&launching(input)){g.jump=true;g.penalty+=JUMP;g.flag={kind:'jump',n:0,t:0,add:JUMP};}
   return;
  }
@@ -1258,7 +1335,7 @@ export function step(g,input={},dt=DT){
  if(g.pit.want&&!g.pit.phase&&g.launched){const line=nextPit(g,g);if(line<0)g.pit.want='';else if(g.s-line>=pitGeo(t).C0)enterPit(g,g,line,g.pit.want);}
  air(g,cars);
  const rpm=g.rpm;drive(g,g,g.pit.phase&&pitCmd(g,g,cars,pcmd,dt)||playerCmd(g,input,pcmd,dt),dt);
- if(!g.launched)g.rpm=rpm+(10500-rpm)*Math.min(1,dt*6);   // revs held for the launch
+ if(!g.launched)g.rpm=rpm+(held(g)-rpm)*Math.min(1,dt*6);   // revs held for the launch
  for(let i=0;i<g.players.length;i++){
   const a=g.players[i];
   if(g.t<a.react){acmd.u=0;acmd.thr=0;acmd.brk=1;acmd.boost=false;acmd.auto=true;acmd.rev=false;}

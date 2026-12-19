@@ -7,6 +7,7 @@ import {makeInput} from './input.js?v=1';
 import {makeAudio} from './audio.js?v=1';
 import {makeMusic} from './music.js?v=1';
 import {buildAsync} from './build.js?v=1';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=1';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -23,7 +24,7 @@ if(typeof pref!=='object'||Array.isArray(pref))pref={};
 // not read).
 const P={
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
- car:Number.isInteger(pref.car)&&TEAMS[pref.car]?pref.car:0,
+ car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
  mode:pref.mode==='trial'?'trial':'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
  difficulty:DIFF.includes(pref.difficulty)?pref.difficulty:'medium',laps:LAPS.includes(pref.laps)?pref.laps:2,
  grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=8?pref.grid:8,steerAssist:pref.steerAssist!==false,
@@ -124,9 +125,18 @@ for(const [i,t] of TRACKS.entries()){
 for(const team of TEAMS){
  const op=document.createElement('option');op.value=team.id;op.textContent=team.name+' · '+team.model;$('team').append(op);
 }
+fillGarage($('team'));   // (the F1 teams and the 名车车库 road cars, in two groups)
 $('team').value=String(P.car);$('mode').value=P.mode;$('assist').checked=P.assist;$('equal').checked=P.equal;
 $('difficulty').value=P.difficulty;$('grid').value=String(P.grid);$('tyre').value=P.tyre;$('steer-assist').checked=P.steerAssist;$('line').checked=P.line;
-function team(){return TEAMS[Number($('team').value)]||TEAMS[0];}
+function team(){const id=Number($('team').value);return roadTeam(id)||TEAMS[id]||TEAMS[0];}
+// A car's driver code and name for the HUD and the classification (a road car: its short name).
+const livOf=t=>t.road?roadLivery(t):LIVERIES[t.model];
+const syncGuests=guestPicker($('guests'),team);
+// 同场名车 only joins a race; a road car has no tyre choice (one set of road tyres, no pit stops).
+function roadRules(){
+ const road=!!team().road;
+ $('guests').hidden=$('mode').value!=='race';$('tyre').disabled=road;$('tyre-field').title=road?'公路车：原厂轮胎，不进站':'';
+}
 // Segmented choices (圈数, 油门, 转向): buttons with aria-pressed.
 function seg(id,value,on){
  const box=$(id),mark=v=>{for(const b of box.children)b.setAttribute('aria-pressed',String(b.dataset.v===String(v)));};
@@ -161,6 +171,12 @@ function keysHelp(){
 }
 addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
+ syncGuests();roadRules();
+ if(team().road){
+  $('team-meta').replaceChildren(...roadMeta(team()));readSettings();save();bestNote();
+  if(preview&&state==='garage'){preview.team=team();showcase();}
+  return;
+ }
  const t=team(),p=$('team-meta'),l=document.createElement('span');l.className='livery';l.setAttribute('aria-hidden','true');
  const spec=LIVERIES[t.model];
  for(const c of [spec.main,spec.secondary,spec.trim]){const k=document.createElement('i');k.style.backgroundColor=c;l.append(k);}
@@ -182,7 +198,7 @@ function readSettings(){
  app.dataset.mode=P.mode;
 }
 $('team').onchange=renderTeam;$('equal').onchange=renderTeam;
-for(const id of ['mode','assist','difficulty','grid','steer-assist','line','tyre'])$(id).onchange=()=>{readSettings();save();bestNote();if(id==='tyre'&&preview){preview.compound=P.tyre;if(state==='garage')showcase();}};
+for(const id of ['mode','assist','difficulty','grid','steer-assist','line','tyre'])$(id).onchange=()=>{readSettings();if(id==='mode')roadRules();save();bestNote();if(id==='tyre'&&preview){preview.compound=P.tyre;if(state==='garage')showcase();}};
 function setLine(on){P.line=on;$('line').checked=on;$('pause-line').checked=on;save();say(on?'辅助线已开启':'辅助线已关闭');}
 $('pause-line').onchange=e=>setLine(e.target.checked);
 const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery','top-livery'];
@@ -194,9 +210,10 @@ function inspect(angle){
 for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
- const t=team(),spec=LIVERIES[t.model];
- $('livery-title').textContent=t.name+' · '+t.model;
- $('livery-driver').textContent='#'+spec.number+'  '+spec.driver;
+ const t=team(),spec=livOf(t);
+ $('livery-kicker').lastChild.textContent=t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
+ $('livery-title').textContent=t.road?t.name:t.name+' · '+t.model;
+ $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine:'#'+spec.number+'  '+spec.driver;
  lookDialog.showModal();app.classList.add('inspecting');inspect(1);
 };
 $('close-livery').onclick=()=>lookDialog.close();
@@ -367,7 +384,7 @@ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;input.res
 function start(){
  if(!circuit||lost||(state!=='garage'&&state!=='result'&&state!=='paused'))return;
  readSettings();audio.unlock();stop();save();
- current=makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0});
+ current=makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0,guests:P.mode==='race'?guests(team()):[]});
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
@@ -377,7 +394,9 @@ function start(){
  fresh=true;setState('race');$('pause').textContent='暂停';
  document.activeElement?.blur();
  $('sectors').hidden=P.mode!=='trial';$('gaps').hidden=P.mode!=='race';$('stint').hidden=P.mode!=='race';warned={};
- $('pit').hidden=P.mode!=='race';$('pit-pick').hidden=true;pitShown='';
+ $('pit').hidden=P.mode!=='race'||!!current.rp;$('pit-pick').hidden=true;pitShown='';
+ // A road car has no hybrid: no BOOST button, the ERS meter shows the revs.
+ $('boost').hidden=!!current.rp;app.dataset.road=current.rp?'on':'';
  for(const i of $('sectors').children)i.className='';
  if(P.steer==='tilt')input.calibrate();
  say(P.mode==='race'?'发车：五盏红灯熄灭后点击屏幕或按油门起步，红灯亮着时起步算抢跑。':'计时赛：冲过起点线开始计时。');
@@ -458,7 +477,7 @@ const put=(id,text)=>{const e=$(id);if(e.textContent!==text)e.textContent=text;}
 const styled={},css=(id,k,v)=>{if(styled[id+k]!==v){styled[id+k]=v;$(id).style[k]=v;}};
 const revs=$('revs');for(let i=0;i<15;i++)revs.append(document.createElement('i'));
 let lastHUD=-1,lastDash=-1,lastRev=-1,otmShown=false,warned={};
-const code=t=>LIVERIES[t.model].code;
+const code=t=>livOf(t).code;
 // The pit stop on the hint line: what the car is doing in the pit lane, or the stop asked for.
 function pitHint(g){
  const P=g.pit;
@@ -476,18 +495,19 @@ function hud(force=false){
   lastDash=now;
   const km=Math.round(g.v*3.6);put('speed',String(km));put('gear',g.rgear?'R':km<4&&g.count>0?'N':String(g.gear));
   // Shift lights: green, red, blue; all flash at the shift point.
-  const lit=clamp(Math.ceil((g.rpm-9600)/2700*15),0,15),flash=g.rpm>12250&&g.gear<8;
+  // (A road car: the same lights over the top quarter of its own rev range.)
+  const rp=g.rp,lit=rp?clamp(Math.ceil((g.rpm/rp.redline-.74)/.24*15),0,15):clamp(Math.ceil((g.rpm-9600)/2700*15),0,15),flash=rp?g.rpm>rp.redline*.97&&g.gear<rp.n:g.rpm>12250&&g.gear<8;
   const rv=flash?(Math.floor(now/70)%2?16:0):lit;
   if(rv!==lastRev){lastRev=rv;for(let i=0;i<15;i++)revs.children[i].className=rv===16||i<rv?(i<5?'g':i<10?'r':'b'):'';}
   // (styles too only when they change: no style work for an idle meter)
-  css('energy','transform','scaleX('+g.ers.toFixed(3)+')');css('steering','left',(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%');
+  css('energy','transform','scaleX('+(rp?clamp(g.rpm/rp.redline,0,1):g.ers).toFixed(3)+')');css('steering','left',(50+clamp(g.steering,-1,1)*46).toFixed(1)+'%');
   const harvest=g.count<=0&&(g.clip||g.brake>.05||g.throttle<.15)&&g.v>8;
   // (Below the reserve the automatic deployment stops: what is left is for BOOST.)
   // Overtake mode (unlocked within a second of the car ahead at the detection point) shows in the
   // same place, gold, and on the BOOST button, until the end of the straight it is for.
-  const low=g.ers<CAR.reserve,mode=g.deploy?(g.otm?'超车模式':'BOOST'):g.otm?'超车可用':harvest?'回收':low?'电量低':'部署';
+  const low=!rp&&g.ers<CAR.reserve,mode=rp?g.team.road.gearbox+' · 转速':g.deploy?(g.otm?'超车模式':'BOOST'):g.otm?'超车可用':harvest?'回收':low?'电量低':'部署';
   put('ers-mode',mode);   // ("ERS · " in front comes from the style sheet, dropped on narrow phones)
-  app.dataset.ers=g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
+  app.dataset.ers=rp?'deploy':g.deploy?'boost':harvest?'harvest':low?'low':'deploy';
   if(otmShown!==g.otm){otmShown=g.otm;app.dataset.otm=g.otm?'on':'';$('boost').classList.toggle('otm',g.otm);if(g.otm){audio.sfx.radio();warn('otm','超车模式 · 本段直道按住 BOOST');}}
   $('aero-mode').classList.toggle('on',!!g.aero);
   app.classList.toggle('deploying',!!g.deploy&&!reduced.matches);
@@ -545,6 +565,13 @@ function hud(force=false){
 function warn(k,text){if(warned[k])return;warned[k]=1;warned.text=text;warned.until=performance.now()+4000;if(k!=='otm')audio.sfx.warn();}
 // Tyres (compound, tread left, temperature), fuel to spare at the flag and car condition (race).
 function stint(g){
+ // A road car: its own road tyres for the whole race and a full tank; only the car's condition counts.
+ if(g.rp){
+  css('tyre-dot','borderColor','#30343a');put('tyre-wear','原厂轮胎');put('fuel-hud','');
+  const health=Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100);put('car-hud','车况 '+health+'%');
+  const dc=g.dmgWing>.5?'bad':g.dmgWing>.2||g.dmgBody>.3?'warn':'';if($('car-hud').className!==dc)$('car-hud').className=dc;
+  return;
+ }
  const c=COMPOUNDS[g.compound],life=Math.round((1-g.wear)*100),L=g.track.length;
  css('tyre-dot','borderColor',c.color);
  const state=g.temp<.85?' · 冷':g.temp>1.15?' · 过热':g.wear>.7?' · 衰退':'';
@@ -646,8 +673,9 @@ function end(){
  if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
  if(limitPen)lines.push('越界罚时 +'+limitPen.toFixed(0)+' 秒（'+g.limits+' 次越界）');else if(g.limits)lines.push('越界 '+g.limits+' 次，未获利不罚时');
  // The car at the flag: tyres used and left, fuel left, damage.
- if(race)lines.push('轮胎 '+[...g.stints].map(k=>COMPOUNDS[k].name).join('→')+(g.stops?' · 进站 '+g.stops+' 次（停车 '+g.pit.last.toFixed(1)+' 秒）':' · 未进站')+(g.ruleMiss?' · 没用两种轮胎 +'+PIT.rule+' 秒':''));
- if(race)lines.push(COMPOUNDS[g.compound].name+'胎剩 '+Math.round((1-g.wear)*100)+'% · 剩油 '+g.fuel.toFixed(1)+' kg'+(g.dmgWing+g.dmgBody>.01?' · 车况 '+Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100)+'%':''));
+ if(race&&g.rp)lines.push(g.team.road.tyres.front+(g.team.road.tyres.rear!==g.team.road.tyres.front?' / '+g.team.road.tyres.rear:'')+' 原厂轮胎 · 不进站'+(g.dmgWing+g.dmgBody>.01?' · 车况 '+Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100)+'%':''));
+ else if(race)lines.push('轮胎 '+[...g.stints].map(k=>COMPOUNDS[k].name).join('→')+(g.stops?' · 进站 '+g.stops+' 次（停车 '+g.pit.last.toFixed(1)+' 秒）':' · 未进站')+(g.ruleMiss?' · 没用两种轮胎 +'+PIT.rule+' 秒':''));
+ if(race&&!g.rp)lines.push(COMPOUNDS[g.compound].name+'胎剩 '+Math.round((1-g.wear)*100)+'% · 剩油 '+g.fuel.toFixed(1)+' kg'+(g.dmgWing+g.dmgBody>.01?' · 车况 '+Math.round(100-(g.dmgWing*.6+g.dmgBody*.4)*100)+'%':''));
  lines.push((pb?'新个人最好 ':'个人最好 ')+stamp(pb?total:best)+(best&&pb?'（快 '+(best-total).toFixed(3)+' 秒）':''));
  if(!race&&run.ghost&&!ghostSaved)lines.push('幽灵车单圈 '+stamp(run.ghost.lap));
  if(ghostSaved)lines.push('已保存为幽灵车，下次计时赛同场竞速');
@@ -659,12 +687,12 @@ function end(){
  if(!race&&run.sectors.length===2){const s=[run.sectors[0],run.sectors[1]-run.sectors[0],g.t-run.sectors[1]];const tr=body.insertRow();tr.insertCell().textContent='分段';tr.insertCell().textContent=s.map(x=>x.toFixed(2)).join(' / ');tr.insertCell();}
  // Classification (race): the rivals still out drive on to the flag in slices of a few ms a frame
  // (runOut), and the table fills in as they cross the line.
- $('classification').replaceChildren();$('class-board').hidden=!race;
+ $('classification').replaceChildren();$('class-board').hidden=!race;$('compare').hidden=true;
  if(race)classify(g);
  // Focus the title first (read out by screen readers); 再跑一次 takes it once the results have settled.
  title.tabIndex=-1;title.focus({preventScroll:true});clearTimeout(focusTimer);
  focusTimer=setTimeout(()=>{if(state==='result'&&document.activeElement===title)$('again').focus({preventScroll:true});},SETTLE);
- if(!race)say('飞驰圈完成，'+stamp(total));bestNote();
+ if(!race){const c=compare(g,[]);$('compare').textContent=c;$('compare').hidden=!c;say('飞驰圈完成，'+stamp(total));}bestNote();
 }
 // One slice of the run-out (about 4 ms), then the classification and, once it can no longer change
 // (every car home, or the run-out clock past the player's classified time), the place in the title.
@@ -679,7 +707,7 @@ function classify(g){
  rows.forEach((r,k)=>{
   const e=li[k]||cls.appendChild(document.createElement('li'));
   if(!e.firstChild)e.append(...['b','span','span','time','time'].map(n=>document.createElement(n)));
-  const [pos,code,who,best,gap]=e.children,liv=LIVERIES[r.team.model];
+  const [pos,code,who,best,gap]=e.children,liv=livOf(r.team);
   e.className=(r.player?'me':'')+(r.run?' run':'');e.style.setProperty('--team',r.team.color);
   pos.textContent=String(k+1);code.textContent=liv.code;
   // (the team name gives way on a narrow board; a penalty note never does)
@@ -702,6 +730,7 @@ function classify(g){
   say('第 '+place+' 名'+(moved?'（含罚时）':'')+'，'+stamp(me.total));
   cls.children[place-1].scrollIntoView({block:'nearest'});   // (the player's row in view in a short board)
  }
+ if(home){const c=compare(g,rows);$('compare').textContent=c;$('compare').hidden=!c;}
  if(!home)requestAnimationFrame(()=>classify(g));
 }
 function garage(){

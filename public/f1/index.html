@@ -24,16 +24,17 @@
  <fieldset><legend><b>01</b> 赛道</legend>
  <div id="tracks" class="track-grid" aria-label="赛道"></div></fieldset>
  <fieldset><legend><b>02</b> 赛车</legend>
- <div class="car-picker"><label for="team" class="sr">选择车队</label><select id="team" aria-describedby="team-meta"></select>
+ <div class="car-picker"><label for="team" class="sr">选择赛车</label><select id="team" aria-describedby="team-meta"></select>
  <button type="button" id="inspect-livery" aria-haspopup="dialog" disabled>看涂装</button></div>
  <div class="team-meta" id="team-meta"></div>
+ <div class="guests" id="guests" role="group" aria-label="同场名车"></div>
  </fieldset>
  <fieldset><legend><b>03</b> 发车设置</legend>
  <div class="settings">
   <label class="field"><span>模式</span><select id="mode"><option value="race">正赛 · 八车</option><option value="trial">计时赛 · 单圈</option></select></label>
   <label class="field race-only"><span>难度</span><select id="difficulty"><option value="easy">新手</option><option value="medium">中等</option><option value="hard">困难</option><option value="expert">专家</option></select></label>
   <div class="field race-only"><span id="laps-label">圈数</span><div class="seg" id="laps" role="group" aria-labelledby="laps-label"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
-  <label class="field"><span>轮胎</span><select id="tyre"><option value="S">软胎 · 快但磨得快</option><option value="M">中性胎 · 均衡</option><option value="H">硬胎 · 慢但耐跑</option></select></label>
+  <label class="field" id="tyre-field"><span>轮胎</span><select id="tyre"><option value="S">软胎 · 快但磨得快</option><option value="M">中性胎 · 均衡</option><option value="H">硬胎 · 慢但耐跑</option></select></label>
   <label class="field race-only"><span>发车位</span><select id="grid"><option value="1">杆位</option><option value="2">第 2</option><option value="3">第 3</option><option value="4">第 4</option><option value="5">第 5</option><option value="6">第 6</option><option value="7">第 7</option><option value="8">第 8 · 末位</option></select></label>
  </div>
  <div class="toggles">
@@ -55,7 +56,7 @@
 </section>
 <aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>
 <dialog id="livery-dialog" class="livery-dialog" aria-labelledby="livery-title">
- <div class="livery-head"><div><p class="kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
+ <div class="livery-head"><div><p class="kicker" id="livery-kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
  <button id="close-livery" type="button" autofocus>返回车库</button></div>
  <div class="livery-angles" role="group" aria-label="查看角度">
  <button type="button" id="front-livery" aria-pressed="true">车头</button>
@@ -99,7 +100,7 @@
  <button id="resume" class="primary">继续比赛 <span>↗</span></button><button id="restart" class="secondary">重新开始</button><button id="back" class="secondary">返回车库</button></section>
 <section id="result" class="dialog result" hidden aria-labelledby="result-title">
  <div class="kicker" id="result-label">CHEQUERED FLAG</div><h2 id="result-title">冲线</h2><p id="finish-time" class="chrono"></p>
- <div id="result-summary" class="summary"></div>
+ <div id="result-summary" class="summary"></div><div id="compare" class="summary compare" hidden></div>
  <div class="result-board">
  <table id="lap-table" class="lap-table"><thead><tr><th>圈</th><th>时间</th><th></th></tr></thead><tbody></tbody></table>
  <div id="class-board" class="class-board"><div class="class-head" aria-hidden="true"><span>名次</span><span>车手</span><span>最快圈</span><span>差距</span></div>

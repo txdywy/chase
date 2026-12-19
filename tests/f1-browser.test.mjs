@@ -38,7 +38,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   const sound=()=>p.evaluate(()=>window.__audio().state);
   assert.equal(await p.locator('#audio').textContent(),'声音开');assert.equal(await sound(),'none');
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
-  assert.equal(await p.locator('#team option').count(),11);
+  assert.equal(await p.locator('#team optgroup').first().locator('option').count(),11);
+  assert.equal(await p.locator('#team option').count(),15,'11 F1 cars and 4 road cars');
   for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
    await p.locator('#team').selectOption(String(team));
    assert.equal(await p.locator('#team-meta [data-car-number]').getAttribute('data-car-number'),String(no));
@@ -160,6 +161,32 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.keyboard.press('Enter');await p.waitForFunction(()=>document.querySelector('#app').dataset.view==='race',null,{timeout:5000});
   assert.equal(await p.locator('#time').innerText(),'0:00.000');
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  // 名车车库: a road car with its real figures, driven in a race with another road car on the F1 grid.
+  await p.locator('#team').selectOption('100');
+  assert.match(await p.locator('#team-meta').innerText(),/478 PS[\s\S]*0–100 4\.7/);
+  assert.equal(await p.locator('#guests').isHidden(),true,'no guests in a time trial');
+  await p.locator('#mode').selectOption('race');
+  assert.equal(await p.locator('#guests button[data-key="f40"]').isDisabled(),true,'your own car is not a rival');
+  assert.equal(await p.locator('#tyre').isDisabled(),true,'road tyres only');
+  const amg=p.locator('#guests button[data-key="amg"]');
+  if(await amg.getAttribute('aria-pressed')!=='true')await amg.click();
+  assert.equal(await amg.getAttribute('aria-pressed'),'true');
+  await p.getByRole('button',{name:'看涂装'}).click();
+  assert.match(await p.getByRole('dialog').innerText(),/法拉利 F40[\s\S]*1987 · 2\.9 L/);
+  await p.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
+  await startButton(p).click();
+  await p.waitForFunction(()=>document.querySelector('#lights')?.classList.contains('out'),null,{timeout:60000});
+  await p.keyboard.press('ArrowUp');
+  await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:60000});
+  assert.match(await p.locator('#gear').innerText(),/^[1-5]$/);
+  assert.match(await p.locator('#ers-mode').innerText(),/5 速手动/);
+  assert.equal(await p.locator('#pit').isHidden(),true,'road cars do not pit');
+  assert.equal(await p.locator('#boost').isHidden(),true,'no hybrid, no BOOST');
+  assert.match(await p.locator('#tyre-wear').innerText(),/原厂轮胎/);
+  assert.equal(await p.evaluate(()=>window.__race().players.filter(a=>a.team.road).map(a=>a.team.road.key).join()),'amg');
+  await p.keyboard.press('Escape');await p.getByRole('button',{name:'返回车库'}).click();
+  await amg.click();assert.equal(await amg.getAttribute('aria-pressed'),'false');
+  await p.locator('#team').selectOption('3');await p.locator('#mode').selectOption('trial');
   // 声音 off is remembered (audio:'off'); nothing runs in the garage either way.
   await p.locator('#audio').click();assert.equal(await p.locator('#audio').textContent(),'声音关');
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')).audio),'off');
