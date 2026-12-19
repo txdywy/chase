@@ -137,6 +137,17 @@ test('overtaking under the VSC costs 5 s',()=>{
  assert.ok(g.s>a.s,'the player went past');assert.equal(g.penalty,5);assert.equal(g.rc.passes,1);assert.equal(g.flag.kind,'pass');
 });
 
+test('overtaking in a yellow zone costs 5 s (main #19 intent)',()=>{
+ const t=model[0],g=makeGrandPrix(t,TEAMS[0],{laps:8,seed:1,incidents:false});
+ g.count=0;g.launched=true;g.react=0;g.s=2000;g.v=60;g.x=0;
+ g.players.forEach((a,i)=>{a.s=4000+i*300;a.react=0;});
+ const a=g.players[0];a.s=2030;a.x=3;a.v=30;
+ g.rc.yellow={s:2200,car:g.players[1],until:99};
+ for(let i=0;i<120*6&&a.s>g.s;i++){step(g,{steer:clamp(-g.x*.3,-1,1)});g.v=Math.max(g.v,40);a.v=Math.min(a.v,7);}
+ assert.ok(g.s>a.s,'the player went past');assert.equal(g.penalty,5);assert.equal(g.rc.passes,1);
+ assert.equal(g.flag.why,'yellow');
+});
+
 test('after the SC goes in, passing before the line still costs 5 s',()=>{
  const t=model[0],g=makeGrandPrix(t,TEAMS[0],{laps:8,seed:1,incidents:false});
  g.count=0;g.launched=true;g.react=0;g.s=2000;g.v=60;g.x=0;

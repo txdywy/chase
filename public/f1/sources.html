@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料与授权 · FORMULA 26</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/f1/credits.css?v=1"></head><body><main>
 <a href="/f1/">← 回到车库</a>
 <h1>资料与模拟边界</h1>
-<p>这是 CHASE 的独立、非官方网页赛车游戏，不隶属 FIA、Formula 1 或任何车队。车名及动力单元用于指示真实参赛车型。车身为程序生成的原创三维模型，涂装对照实车资料重绘，没有直接使用官方照片，也没有复制参考游戏的美术、代码与音频。</p>
+<p>这是 CHASE 的独立、非官方网页赛车游戏，不隶属 FIA、Formula 1 或任何车队。车名及动力单元用于指示真实参赛车型。车身为程序生成的原创三维模型，涂装对照实车资料重绘，没有直接使用官方照片，也没有复制参考游戏的美术、代码与音频。引擎声、音效和背景音乐都是原创，用 Web Audio 在浏览器里实时合成，不加载任何音频文件。</p>
 <h2>赛道是真实路线，非激光扫描</h2>
 <p>中心线基于 TUMFTM/Racetrack Database 提供的 OpenStreetMap 数据，宽度为上游估计。渲染使用 4 米重采样，道缘、围栏和景观是示意；数据不含海拔：各赛道的高程剖面是按公开的落差与坡度资料手工整理的近似形状（几个控制点平滑插值），并非测绘数据——斯帕约 100 m 落差（La Source 后下坡、Eau Rouge 谷底压缩、Raidillon 约 17% 爬坡、Kemmel 直道继续爬升、Les Combes 一带最高、下坡经 Pouhon 到 Stavelot 一带最低、再经 Blanchimont 爬回），银石约 11 m，蒙扎约 13 m，上海约 7 m。路面横向保持水平，没有倾斜（camber）；周围地形是由赛道高程外推并加上平缓起伏生成的示意。物理计入坡度方向的重力分量和竖向曲率带来的载荷变化（谷底压缩抓地更多、坡顶更少），AI 和制动辅助的速度规划也按此计算。并非官方工程模型。</p>
 <ul>
@@ -17,7 +17,7 @@
 <li><a href="https://www.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_21_-_2026-10-19.pdf">FIA 2026 技术规则</a>：1.6 L 涡轮增压 V6 混动、3,400 mm 最大轴距，ERS-K 电功率上限 350 kW。<a href="https://api.fia.com/events/fia-formula-one-world-championship/season-2026/italian-grand-prix/qualifying-classification">蒙扎排位测速点</a>用于校准游戏直道速度量级，不等于赛车固定极速。</li>
 <li><a href="https://www.mercedesamgf1.com/f1-w17-2026-technical-specifications">Mercedes W17 技术规格</a>、<a href="https://www.mclaren.com/racing/formula-1/2026/what-is-the-technical-specification-of-our-2026-formula-1/">McLaren MCL40 技术规格</a>、<a href="https://www.redbullracing.com/int-en/cars/rb22">Red Bull RB22 公开规格</a>。制造商没有公开完整的马力及空气动力曲线、轮胎特性和能量管理数据。游戏中 11 台车的动力、抓地与回收差异是小幅调校，不是实测车队排名；可打开同规格性能。</li>
 <li>发车与判罚是简化规则：起步灯在五灯全亮后随机 0.2–3 秒熄灭；红灯亮着时起步按抢跑罚 5 秒（真实比赛也可能判通过维修区）。越界只在净获利时罚 3 秒，获利与否由游戏按物理模型估算：与同样入弯速度下赛道内最快的合法用时比较，不是赛会干事的实际裁决；罚时加到总成绩后重新排名，仍在最后一圈的赛车按其本场节奏估算完赛时间（结果页以 * 标出）。</li>
-<li>自动油门、弯前制动提示、能量回收和 BOOST 是简化规则。自动能量管理的部署比例、电量门限和直道末端的全油门回收（削峰）功率是游戏设定，用来让电量每圈循环，不是任何车队的真实策略；真实规则对每圈可回收的能量和超车模式另有限制，游戏没有逐条模拟。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。轮胎配方差异、温度窗口、磨损与“悬崖”，燃油消耗（按 V6 输出功率与约 47% 热效率估算）、车损和各队护胎/油耗/换胎差异都是游戏设定的量级，不是轮胎供应商或车队数据；超车模式按 2026 规则的思路（检测点 1 秒内、额外 0.5 MJ、功率保持到 337 km/h）简化实现。没有模拟湿地、全套规则或官方遥测。</li>
+<li>自动油门、弯前制动提示、能量回收和 BOOST 是简化规则。自动能量管理的部署比例、电量门限和直道末端的全油门回收（削峰）功率是游戏设定，用来让电量每圈循环，不是任何车队的真实策略；真实规则对每圈可回收的能量和超车模式另有限制，游戏没有逐条模拟。低阻翼根据赛道曲率自动切换，仅模拟轻微减阻，不对应 FIA 官网开放区或精确翼片动作，和 ERS BOOST 是两件事。轮胎配方差异、温度窗口、磨损与“悬崖”，燃油消耗（按 V6 输出功率与约 47% 热效率估算）、车损和各队护胎/油耗/换胎差异都是游戏设定的量级，不是轮胎供应商或车队数据；超车模式按 2026 规则的思路（检测点 1 秒内、额外 0.5 MJ、功率保持到 337 km/h）简化实现。维修区限速 80 km/h、换胎与修车用时（按各队换胎速度另加随机波动），以及 4 圈以上比赛必须用两种轮胎（否则完赛加 10 秒）同样是简化的游戏规则。没有模拟湿地、比赛中加油、全套规则或官方遥测。</li>
 </ul>
 <h2>操控、辅助与声音的模拟边界</h2>
 <ul>
