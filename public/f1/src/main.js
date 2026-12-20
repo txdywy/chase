@@ -432,7 +432,8 @@ function start(again=false){
  for(const i of $('sectors').children)i.className='';
  if(P.steer==='tilt')input.calibrate();
  say(g.quali?'排位赛：新软胎跑一圈飞驰圈，冲过起点线开始计时，圈速决定正赛发车位。':race?(g.rc?'真实正赛 '+g.laps+' 圈，从第 '+g.grid+' 位发车。':'')+'发车：五盏红灯熄灭后点击屏幕或按油门起步，红灯亮着时起步算抢跑。':'计时赛：冲过起点线开始计时。');
- hud(true);gl.paint(current,paintOpts());raf=requestAnimationFrame(loop);
+ // Clear the previous session's GO indication before the first grid frame.
+ lights(g);hud(true);gl.paint(current,paintOpts());raf=requestAnimationFrame(loop);
 }
 // Fixed 1/120 s steps. Run time counts whole steps since the green light (the step that puts the
 // lights out moves nothing): the ghost is recorded every 12 steps, exactly every 0.1 s.

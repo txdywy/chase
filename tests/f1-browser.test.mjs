@@ -189,6 +189,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   assert.match(await p.getByRole('dialog').innerText(),/法拉利 F40[\s\S]*1987 · 2\.9 L/);
   await p.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   await startButton(p).click();
+  assert.equal(await p.evaluate(()=>document.querySelector('#lights').classList.contains('out')),false,'no stale GO signal from the time trial');
   await p.waitForFunction(()=>document.querySelector('#lights')?.classList.contains('out'),null,{timeout:60000});
   await p.keyboard.press('ArrowUp');
   await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:60000});
