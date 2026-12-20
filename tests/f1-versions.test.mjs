@@ -45,3 +45,11 @@ test('f1 cache busters: files changed since origin/main carry a newer ?v= than m
  let git=null;try{git=f=>execFileSync('git',['show','origin/main:'+dir+f],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']});git('index.html');}catch{git=null;}
  if(git)for(const k of SAME)assert.equal(git(k),readFileSync(new URL(dir+k,root),'utf8'),k+' differs from origin/main: bump its ?v=');
 });
+
+test('the site homepage serves the same F1 game, with the original site title',async()=>{
+ const {homepage}=await import('../scripts/home.mjs');
+ const game=readFileSync(new URL('public/f1/index.html',root),'utf8');
+ const html=homepage(game);
+ assert.match(html,/<title>橘宝快逃 CHASE<\/title>/);
+ assert.equal(html.replace(/<title>.*?<\/title>/,''),game.replace(/<title>.*?<\/title>/,''));
+});

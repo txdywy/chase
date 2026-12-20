@@ -2,7 +2,7 @@
 
 橘猫“橘宝”踩着滑板逃离巨型扫地机器人的 3D 跑酷小游戏。纯前端（WebGL / [three.js](https://threejs.org/) + Web Audio），打包成一个 JS 文件，没有图片和音频文件：角色、街道、贴图、音效和音乐都是代码实时生成的。手机（iOS / Android / 微信内置浏览器）和电脑都能玩。
 
-预计上线地址：https://chase.hackx64.eu.org
+[橘宝快逃原版](https://chase.hackx64.eu.org/chase/) 已移至 `/chase/`。[首页](https://chase.hackx64.eu.org/) 和 [/f1/](https://chase.hackx64.eu.org/f1/) 均直接显示 FORMULA 26。只需维护 `public/f1/index.html`，Wrangler 每次部署自动生成根首页。
 
 ## 怎么玩
 
@@ -34,7 +34,7 @@ npm test             # 打包结果是否最新 + 版本号检查 + 逻辑单元
 npx playwright install chromium && npm run e2e   # 浏览器冒烟测试，截图在 test-results/screens
 ```
 
-源码在 `src/`，改完运行 `npm run build`，把生成的 `public/js/chase.js` 一起提交（部署不需要构建，直接发 `public/`）。打包后会给 `index.html` 里的脚本地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查打包和版本号有没有漏。
+源码在 `src/`，改完运行 `npm run build`，把生成的 `public/js/chase.js` 一起提交（部署不需要构建，直接发 `public/`）。打包后会给 `chase/index.html` 里的脚本地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查打包和版本号有没有漏。
 
 浏览器测试在无头 Chromium 里用软件渲染 WebGL（SwiftShader），帧率远低于真手机，所以测试按游戏内时间等待；性能测试检查的是绘制次数、三角形数和每帧 JS 耗时。
 

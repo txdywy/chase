@@ -26,7 +26,7 @@ let base;
 
 before(async () => {
   server = await startServer(0);
-  base = `http://127.0.0.1:${server.address().port}/`;
+  base = `http://127.0.0.1:${server.address().port}/chase/`;
   browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 });
 after(async () => {

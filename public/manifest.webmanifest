@@ -2,7 +2,7 @@
   "name": "橘宝快逃 CHASE",
   "short_name": "橘宝快逃",
   "description": "橘猫踩滑板逃离扫地机器人的跑酷小游戏",
-  "start_url": "./",
+  "start_url": "./chase/",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",

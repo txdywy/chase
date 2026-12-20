@@ -12,7 +12,7 @@ const jsDir = join(root, 'js');
 const check = process.argv.includes('--check');
 
 const files = new Map(); // relative path -> text
-files.set('index.html', readFileSync(join(root, 'index.html'), 'utf8'));
+files.set('chase/index.html', readFileSync(join(root, 'chase/index.html'), 'utf8'));
 for (const f of readdirSync(jsDir)) if (f.endsWith('.js')) files.set('js/' + f, readFileSync(join(jsDir, f), 'utf8'));
 const original = new Map(files);
 
@@ -27,7 +27,7 @@ for (let pass = 0; pass < 8; pass++) {
   for (const [p, t] of files) if (p.startsWith('js/')) hashes.set(p, hashOf(t));
   for (const [p, t] of files) {
     let next;
-    if (p === 'index.html') {
+    if (p === 'chase/index.html') {
       next = t.replace(HTML_REF, (m, a, ref, b) => {
         if (!hashes.has(ref)) throw new Error(`index.html references missing ${ref}`);
         return `${a}${ref}?v=${hashes.get(ref)}${b}`;

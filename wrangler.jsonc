@@ -1,5 +1,5 @@
 {
-  // Cloudflare Workers static assets: serves ./public as is, no build step.
+  // Cloudflare Workers static assets: serves ./public after syncing the F1 homepage.
   "name": "chase",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
@@ -7,6 +7,8 @@
   "routes": [
     { "pattern": "chase.hackx64.eu.org", "custom_domain": true }
   ],
+  // Generate the homepage from the same source on every preview and deploy.
+  "build": { "command": "node scripts/home.mjs" },
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"
