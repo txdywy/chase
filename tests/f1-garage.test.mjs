@@ -7,11 +7,11 @@ import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,req
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=3';
 import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=3';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
-import {buildRoadCar,roadEye} from '../public/f1/src/roadmodels.js?v=3';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=4';
 import {compare} from '../public/f1/src/garage.js?v=3';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
 const monza=load(0),spa=load(3);
 
@@ -201,4 +201,71 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
 test('race weekend pace grid: a road car is scored by its own pace, behind the F1 field',()=>{
  for(const rt of ROAD_TEAMS)for(const seed of [1,5])assert.equal(gridOrder(monza,rt,{grid:'pace',seed}).at(-1),-1,rt.name);
  assert.notEqual(gridOrder(monza,TEAMS[0],{grid:'pace',seed:1}).at(-1),-1,'a top F1 team is not last');
+});
+
+// Orthographic depth from the rear. A pipe can have the correct dimensions but be
+// completely buried behind the bumper, even though the mesh passes all bounds checks.
+function rearSurface({v,i},x,y){
+ let depth=-Infinity,kind=null;
+ for(let t=0;t<i.length;t+=3){
+  const a=i[t]*STRIDE,b=i[t+1]*STRIDE,c=i[t+2]*STRIDE;
+  const bx=v[b]-v[a],by=v[b+1]-v[a+1],cx=v[c]-v[a],cy=v[c+1]-v[a+1];
+  const det=bx*cy-by*cx;
+  if(Math.abs(det)<1e-10)continue;
+  const dx=x-v[a],dy=y-v[a+1],u=(dx*cy-dy*cx)/det,w=(bx*dy-by*dx)/det;
+  if(u<0||w<0||u+w>1)continue;
+  const z=(1-u-w)*v[a+2]+u*v[b+2]+w*v[c+2];
+  if(z>depth){depth=z;kind=v[a+9];}
+ }
+ return kind;
+}
+test('garage: visible exhaust rims and open centres on the chase-facing bumper',()=>{
+ const outlets={
+  f40:[[-.11,.222,.05],[0,.222,.041],[.11,.222,.05]],
+  quattro:[[-.574,.236,.033],[-.497,.236,.033]],
+  '22b':[[-.541,.211,.062]],
+  amg:[-.694,-.557,.557,.694].map(x=>[x,.265,.06]),
+ };
+ for(const spec of ROAD_CARS){
+  for(const lod of [1,0]){
+   const mesh=buildRoadCar(spec,lod);
+   for(const [x,y,r] of outlets[spec.key]){
+    const tag=spec.key+' LOD '+lod+' outlet at '+x;
+    assert.equal(rearSurface(mesh,x+r*.88,y+.05*r),K.METAL,tag);
+    assert.equal(rearSurface(mesh,x+.03*r,y+.04*r),K.COLOR,tag+' open centre');
+   }
+  }
+ }
+});
+test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=9');
+ for(const spec of ROAD_CARS){
+  const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
+  let n=0;
+  for(const vertex of i){
+   const k=vertex*STRIDE;
+   if([1.2,2.2].includes(Math.round(v[k+16]*10)/10))continue;
+   for(let j=0;j<3;j++)assert.equal(a[n++],v[k+j],spec.key);
+   for(let j=0;j<3;j++){const c=a[n++];assert.ok(c>=0&&c<=1);}
+  }
+  assert.equal(a.length,n);
+  assert.ok(n<i.length*6);
+ }
+});
+
+test('shadow offset points out of the painted rear bumper at every detail level',()=>{
+ for(const spec of ROAD_CARS){
+  const {L,z0}=roadGeometry(spec),paint=lin(spec.paint);
+  for(const lod of [1,0,-1]){
+   const {v}=buildRoadCar(spec,lod);
+   let count=0;
+   for(let k=0;k<v.length;k+=STRIDE){
+    if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>.68)continue;
+    if(!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5))continue;
+    assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
+    count++;
+   }
+   assert.ok(count>0,spec.key+' bumper samples');
+  }
+ }
 });

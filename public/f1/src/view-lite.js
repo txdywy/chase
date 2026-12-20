@@ -1,3 +1,6 @@
+import {buildRoadCar} from './roadmodels.js?v=4';
+import {STRIDE} from './mesh.js?v=4';
+import {K} from './car.js?v=6';
 import {LIVERIES} from './liveries.js?v=2';
 import {clamp,pose,mod} from './sim.js?v=8';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
@@ -102,13 +105,27 @@ function wheels(mesh,cx,cz){
  }
 }
 // Road cars from the 名车车库: a body, the glass house and the wheels at the real dimensions.
-function roadShape(r){
- const d=r.dims,m=new Mesh(),main=C(r.paint),dark=C('#121418'),glass=C('#1b232d');
- m.box(0,.14,0,d.width*.97,.66,d.length*.97,main);
- m.box(0,.8,d.length*.04,d.width*.74,d.height-.8,d.length*.36,glass);
- m.box(0,.2,-d.length*.485,d.width*.9,.16,.05,dark);
- for(const s of [-1,1]){m.box(s*d.width*.33,.68,d.length*.485,.3,.08,.03,C('#c01616'));wheels(m,s*d.trackF/2,-d.wheelbase/2);wheels(m,s*d.trackR/2,d.wheelbase/2);}
- return new Float32Array(m.a);
+// Bake the road model once into the WebGL1 renderer's position / sRGB buffer.
+// It has no material or animation pass. Keep the spokes and omit their speed blur discs.
+export function roadShape(r){
+ const {v,i}=buildRoadCar(r,0),col=new Float32Array(v.length/STRIDE*3);
+ for(let j=0;j<v.length/STRIDE;j++){
+  const k=j*STRIDE,kind=v[k+9];
+  const light=.63+.29*v[k+4]-.09*v[k+3]-.08*v[k+5];
+  for(let a=0;a<3;a++){
+   const value=v[k+6+a]**(1/2.2);
+   col[3*j+a]=kind===K.LIGHT?(a===0?.8:.075):value*light+(kind===K.GLASS?.085:0);
+  }
+ }
+ const out=new Float32Array(i.length*6);
+ let n=0;
+ for(const j of i){
+  const k=j*STRIDE,flag=v[k+16];
+  if(flag-Math.floor(flag)>.15)continue;
+  for(let a=0;a<3;a++)out[n++]=v[k+a];
+  for(let a=0;a<3;a++)out[n++]=col[3*j+a];
+ }
+ return out.subarray(0,n);
 }
 function carShape(team){
  if(team.road)return roadShape(team.road);
