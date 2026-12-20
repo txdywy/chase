@@ -80,6 +80,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   // Studio close-ups of the paint: a gloss red car from the side, a metallic silver car head-on.
   await d.getByRole('button',{name:'看涂装'}).click();
   await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(300);
+  assert.ok(await d.locator('#road-finish').isHidden());
   await shot(d,'f1-desktop-livery-side');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   await d.locator('#team').selectOption('1');await d.waitForTimeout(300);
@@ -106,8 +107,18 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
    await d.getByRole('button',{name:'看涂装'}).click();
    await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(250);
    await shot(d,'f1-road-'+id+'-side');
+   assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
+   await d.locator('#road-club').click();
+   assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
+   await shot(d,'f1-road-'+id+'-club');
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
+  await d.reload();
+  await d.locator('#team').selectOption('100');
+  await d.locator('#inspect-livery').click();
+  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
+  await d.locator('#road-stock').click();
+  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'false');
   await dctx.close();
   // An AMG race with the other three road cars on the grid, on the middle tier at a smaller size
   // (SwiftShader takes ~2 s a frame at q=high): the same budget as the F1 field.

@@ -1,7 +1,7 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=8';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=13';
-import {makeView as makeLite} from './view-lite.js?v=9';
+import {makeView} from './view.js?v=14';
+import {makeView as makeLite} from './view-lite.js?v=10';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=3';
@@ -9,6 +9,7 @@ import {makeAudio} from './audio.js?v=4';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=3';
 import * as gp from './gp-ui.js?v=4';
+import {ROAD_PAINT} from './roadpaint.js?v=1';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=3';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
@@ -25,6 +26,7 @@ if(typeof pref!=='object'||Array.isArray(pref))pref={};
 // on unless the player turned it off (audio:'off'; an older 'sound' setting defaulted to off and is
 // not read).
 const P={
+ roadPaint:Object.fromEntries(Object.keys(ROAD_PAINT).map(key=>[key,pref.roadPaint?.[key]===true])),
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
  car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
  mode:['trial','real'].includes(pref.mode)?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
@@ -212,6 +214,20 @@ function inspect(angle){
  for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));
  showcase();
 }
+function syncFinish(){
+ const key=team().road?.key;
+ $('road-finish').hidden=!key;
+ if(!key)return;
+ $('road-club').textContent=ROAD_PAINT[key].label+' · '+ROAD_PAINT[key].number;
+ $('road-club').style.setProperty('--ink',ROAD_PAINT[key].accent);
+ $('road-stock').style.setProperty('--ink',team().road.paint);
+ $('road-club').setAttribute('aria-pressed',String(P.roadPaint[key]));
+ $('road-stock').setAttribute('aria-pressed',String(!P.roadPaint[key]));
+}
+for(const id of ['road-stock','road-club'])$(id).onclick=()=>{
+ const key=team().road?.key;if(!key)return;
+ P.roadPaint[key]=id==='road-club';save();syncFinish();showcase();
+};
 for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
@@ -219,7 +235,7 @@ $('inspect-livery').onclick=()=>{
  $('livery-kicker').lastChild.textContent=t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
  $('livery-title').textContent=t.road?t.name:t.name+' · '+t.model;
  $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine:'#'+spec.number+'  '+spec.driver;
- lookDialog.showModal();app.classList.add('inspecting');inspect(1);
+ syncFinish();lookDialog.showModal();app.classList.add('inspecting');inspect(1);
 };
 $('close-livery').onclick=()=>lookDialog.close();
 lookDialog.addEventListener('close',()=>{
@@ -857,7 +873,7 @@ function createView(opts){
   // (the probe's context is released at once: browsers cap live contexts and drop the oldest)
   const probe=document.createElement('canvas').getContext('webgl2');probe?.getExtension('WEBGL_lose_context')?.loseContext();
   if(probe){
-   try{const v=makeView(skyCanvas,app,opts);document.documentElement.dataset.renderer='full';return v;}
+   try{const v=makeView(skyCanvas,app,{...opts,roadPaint:P.roadPaint});document.documentElement.dataset.renderer='full';return v;}
    catch(e){if(ctxLost())throw e;console.warn('FORMULA 26: full renderer unavailable, using the light one.',e);}
   }
  }

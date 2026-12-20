@@ -7,8 +7,9 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=6';
 import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=4';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=7';
+import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=1';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=5';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=8';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
 import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -113,6 +114,10 @@ const STUDIO_BG=[.075,.08,.094];
 // narrow screen (default: the whole car). 尾翼 (3): low behind the car and a little off axis, so the
 // top flap's rear face (the sponsor, below the trailing edge) faces the lens and one endplate's
 // number reads too; the wing fills a phone's width, the tyres may crop.
+const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
+ {a:-Math.PI/2,R:8.5,h:1.28,y:.54,z:.06,f:[.386,.76]},
+ {a:Math.PI-.54,R:6.08,h:1.45,y:.57,z:.89,f:[.42,.76],w:4.35},
+ {a:1.402,R:4.4,h:7.35,y:.49,z:.04,f:[.545,.82]}];
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
 
 // ---- chase camera ----
@@ -311,7 +316,7 @@ export function makeView(canvas,root,opts={}){
   const m=mesh({v:a.v,i:out});m.body=body;return m;
  }
  const carHi=carMesh(buildCar(1)),carLo=carMesh(buildCar(0)),carFar=carMesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
- // 名车车库 road cars: built on first use, three levels of detail each like the F1 car, plus the
+ // 名车车库 road cars: three distance levels plus a lazy close-up, with the
  // wheel radii for the spin and the bonnet / roof camera positions.
  const roads=new Map();
  function meshes(team){
@@ -381,7 +386,7 @@ export function makeView(canvas,root,opts={}){
  const entry=()=>{const k=pool[list.length]||(pool[list.length]={o:null,team:null,model:M4(),wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),
   blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0,tyre:null,dmg:new Float32Array(12)});list.push(k);return k;};
  // Sidewall colours of the compounds (a car's own tyres; a car without them shows its team's grid tyre).
- // (Road cars: a plain sidewall, no compound band; their paint is in the vertices, so any F1 livery binds.)
+ // (Road cars: a plain sidewall, no compound band; the selected finish is bound in drawCar.)
  const ROAD_TYRE=Float32Array.from([.03,.03,.032]);
  const TYRES={S:Float32Array.from(lin(COMPOUNDS[0])),M:Float32Array.from(lin(COMPOUNDS[1])),H:Float32Array.from(lin(COMPOUNDS[2]))};
  const qa={},qb={},qc={};
@@ -483,20 +488,24 @@ export function makeView(canvas,root,opts={}){
   floor={...mesh(f.arrays()),x,z};return floor;
  }
  function carInfo(o){let s=state.get(o);if(!s){s={pitch:0,roll:0,v:o.v||0,acc:0,ers:o.ers??0,rise:0,heat:0,sag:0,flap:o.aero?1:0,phase:Math.random(),dist:o.s||0};state.set(o,s);}return s;}
+ function decalTexture(source,maxLevel){
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,source);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,maxLevel);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return tex;
+ }
  function teamPaint(team){
   let l=liveries.get(team.id);
   if(!l){
    // Premultiplied sRGB texels (decoded in the shader) so mip levels keep clean logo edges.
    l=livery(team);for(const k of ['main','accent','trim','front','wing','finish','tyre'])l[k]=Float32Array.from(l[k]);l.helmet=l.helmet.map(c=>Float32Array.from(c));
-   l.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,l.tex);
-   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,decals(l.spec));
-   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,3);
-   gl.generateMipmap(gl.TEXTURE_2D);
+   l.tex=decalTexture(decals(l.spec),3);
    liveries.set(team.id,l);
   }
   return l;
@@ -571,10 +580,16 @@ export function makeView(canvas,root,opts={}){
   gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,k.tyre||L.tyre);
   gl.uniform4fv(p.u.uDash,k.dash);dmgSet(p,k.dmg);
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
-  gl.bindTexture(gl.TEXTURE_2D,L.tex);
+  const M=meshes(k.team),key=k.team.road?.key,club=!!(key&&opts.roadPaint?.[key]);
+  gl.uniform1i(p.u.uRoad,key?ROAD_PAINT[key].id:0);gl.uniform1i(p.u.uClub,club);
+  if(club&&!M.tex)M.tex=decalTexture(roadDecals(key),5);
+  gl.bindTexture(gl.TEXTURE_2D,club?M.tex:L.tex);
   const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[soft?Math.max(0,quality-1):quality];   // (a software renderer: the tier below's distances)
-  const M=meshes(k.team);
-  const x=k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
+  // Only the inspected or player road car receives the close mesh. Rivals keep
+  // their normal distance LODs and the shadow pass still uses the far silhouette.
+  const close=key&&k.player&&(studio||quality===2);
+  if(close&&!M.close)M.close=carMesh(buildRoadCar(k.team.road,2));
+  const x=close?M.close:k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
   if(!part)return draw(x);
   const from=part===1?0:x.body,count=part===1?x.body:x.count-x.body;
   if(count){gl.bindVertexArray(x.vao);gl.drawElements(gl.TRIANGLES,count,x.type,from*(x.type===gl.UNSIGNED_SHORT?2:4));}
@@ -667,8 +682,13 @@ export function makeView(canvas,root,opts={}){
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
-   const S=SHOTS[inspection]||SHOTS[1],F=S.f||[.5,.78],z=S.z??.05;fov=F[small?1:0];
-   const ox=Math.sin(S.a),oz=Math.cos(S.a),R=S.w?Math.max(S.R,S.w/(2*Math.tan(fov/2)*asp)):S.R*clamp(.454/(Math.tan(fov/2)*asp),1,2.6),cx=q.x-q.tx*z,cz=q.z-q.tz*z;
+   const S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1],F=S.f||[.5,.78],z=S.z??.05;fov=F[small?1:0];
+   // Turn a road car lengthwise on a portrait screen for the overhead view.
+   const portraitTop=g.team.road&&small&&inspection===4;
+   const angle=portraitTop?.21:S.a,ox=Math.sin(angle),oz=Math.cos(angle);
+   const span=portraitTop?.208:g.team.road?.345:.454,half=Math.tan(fov/2)*asp;
+   const R=S.w?Math.max(S.R,S.w/(2*half)):S.R*clamp(span/half,1,2.6);
+   const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),cz+(q.tz*oz+q.tx*ox)*R];
    cam.at=[cx,S.y,cz];cam.init=false;
   }else if(preview){
@@ -768,7 +788,8 @@ export function makeView(canvas,root,opts={}){
     // shared build), then every car's other parts with the parts build.
     let cur=p;
     for(let i=0;i<list.length;i++){
-     const k=list[i],c=carProgram(teamPaint(k.team.road?TEAMS[0]:k.team).spec.id,k.player);
+     const k=list[i];if(k.team.road)continue;
+     const c=carProgram(teamPaint(k.team).spec.id,k.player);
      if(c!==cur){gl.useProgram(c.p);common(c);cur=c;}
      drawCar(c,k,null,pxm,1);
     }

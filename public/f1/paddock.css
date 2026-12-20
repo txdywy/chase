@@ -123,3 +123,17 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 /* 名车车库: guest chips (同场名车), the road car's spec lines, the comparison after the flag */
 .guests{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:7px;font-size:.68rem;color:var(--muted)}.guests[hidden]{display:none}.guests-label{font-weight:800;color:#e3eaf0;margin-right:2px}.guest{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:3px 8px;border:1px solid var(--border);border-radius:14px;background:#1d2833;color:#cfd9e2;font-size:.68rem;font-weight:750}.guest i{width:8px;height:8px;border-radius:50%}.guest[aria-pressed=true]{background:#e8edf2;color:#121a23;border-color:#fff}.guest:disabled{opacity:.4}.guests-note{flex-basis:100%;font-size:.62rem}.road-spec{width:100%;color:#eef3f6;font-weight:750}.road-est{width:100%;font-size:.64rem}.road-src{font-size:.64rem;color:#a9d6ff}.compare{color:#fff;font-weight:700;white-space:pre-line}
 #app[data-road=on] #ers-mode::before{content:''}#app[data-road=on] .ers .aero{visibility:hidden}
+
+.road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap}
+.road-finish[hidden]{display:none}
+.road-finish button:before{content:'';display:inline-block;width:16px;height:10px;background:var(--ink);margin-right:8px;transform:skewX(-20deg);box-shadow:0 0 0 1px #ffffff50}
+.road-finish button[aria-pressed=true]{background:#354252;border-color:#f6f7fa}
+@media(max-height:540px) and (orientation:landscape){
+ .road-finish{bottom:calc(var(--safe-bottom) + 8px);left:var(--safe-left);transform:none}
+ .livery-dialog:has(.road-finish:not([hidden])) .livery-angles{left:auto;right:var(--safe-right);transform:none}
+}
+@media(max-height:400px) and (orientation:landscape){
+ .livery-dialog:has(.road-finish:not([hidden])) .livery-head h2{font-size:1.1rem}
+ .livery-dialog:has(.road-finish:not([hidden])) #livery-driver{display:none}
+ .livery-dialog:has(.road-finish:not([hidden])) .livery-angles button{min-width:48px}
+}

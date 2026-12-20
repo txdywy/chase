@@ -1,5 +1,5 @@
 // 名车车库 (road cars): published figures, the physics calibrated from them on the Frenet car model,
-// guests in a race, no pit stops, and the meshes (three levels of detail at the real dimensions).
+// guests in a race, no pit stops, and the meshes (four levels of detail at the real dimensions).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +7,8 @@ import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,req
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=3';
 import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=3';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=4';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=5';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=1';
 import {compare} from '../public/f1/src/garage.js?v=3';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
@@ -26,6 +27,10 @@ test('garage data: four real cars, each with a source and self-consistent figure
   assert.match(c.code,/^[0-9A-Z]{3}$/);
  }
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
+ // The fragment shader selects the material recipe by ID. Keep the IDs stable
+ // even if the team picker changes order.
+ assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4]);
+ assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,4);
 });
 test('road car physics reproduce the published 0–100 km/h and top speed',()=>{
  for(const t of ROAD_TEAMS){
@@ -167,35 +172,38 @@ function box(v,skip){
  for(let k=0;k<v.length;k+=STRIDE){if(skip&&skip(v,k))continue;for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],v[k+a]);hi[a]=Math.max(hi[a],v[k+a]);}}
  return [lo,hi];
 }
-test('road car meshes: valid, real length/width/height/wheelbase, symmetric, wheels flagged, three detail levels',()=>{
+test('road car meshes: valid, real length/width/height/wheelbase, symmetric, wheels flagged, four detail levels',()=>{
  for(const c of ROAD_TEAMS.map(t=>t.road)){
   for(const k of ['paint','trim','wheel'])assert.match(c[k],/^#[0-9a-f]{6}$/,c.key+' '+k);
-  const m=[1,0,-1].map(d=>buildRoadCar(c,d));
+  const m=[2,1,0,-1].map(d=>buildRoadCar(c,d));
   for(const {v,i} of m){
    assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
    const n=v.length/STRIDE;for(const x of i)assert.ok(x<n);for(const x of v)assert.ok(Number.isFinite(x));
    for(let k=0;k<n;k++){const o=k*STRIDE+3;assert.ok(Math.abs(Math.hypot(v[o],v[o+1],v[o+2])-1)<1e-3,'unit normals');}
   }
-  assert.ok(m[0].i.length>m[1].i.length*1.5&&m[1].i.length>m[2].i.length,'detail levels get lighter');
-  assert.ok(m[0].i.length/3<12000,'cheaper than the F1 car');
-  const [lo,hi]=box(m[0].v);
-  assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
-  assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
-  assert.ok(lo[1]>=-.001&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
-  const [flo,fhi]=box(m[2].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
-  let f=0,r=0,fz=0,rz=0,spokes=0,blur=0;
-  for(let k=0;k<m[0].v.length;k+=STRIDE){
-   const w=m[0].v[k+16],id=Math.floor(w+1e-4),sub=Math.round((w-id)*10);
-   if(id===2){f++;fz+=m[0].v[k+2];}if(id===1){r++;rz+=m[0].v[k+2];}
-   if(id===1||id===2){if(sub===1)spokes++;if(sub===2)blur++;}
+  assert.ok(m[0].i.length>m[1].i.length&&m[1].i.length>m[2].i.length*1.5&&m[2].i.length>m[3].i.length,'detail levels get lighter');
+  assert.ok(m[0].i.length/3<=32000&&m[0].v.length/STRIDE<=22000,'close mesh budget');
+  assert.ok(m[1].i.length/3<12000,'cheaper than the F1 car');
+  const [flo,fhi]=box(m[3].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
+  for(const mesh of m.slice(0,2)){
+   const [lo,hi]=box(mesh.v);
+   assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
+   assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
+   assert.ok(lo[1]>=-.001&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
+   let f=0,r=0,fz=0,rz=0,spokes=0,blur=0;
+   for(let k=0;k<mesh.v.length;k+=STRIDE){
+    const w=mesh.v[k+16],id=Math.floor(w+1e-4),sub=Math.round((w-id)*10);
+    if(id===2){f++;fz+=mesh.v[k+2];}if(id===1){r++;rz+=mesh.v[k+2];}
+    if(id===1||id===2){if(sub===1)spokes++;if(sub===2)blur++;}
+   }
+   assert.ok(f>200&&r>200,c.key+' wheels');
+   assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
+   assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
+   const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,K.LIGHT])assert.ok(kinds.has(k),c.key+' material '+k);
+   assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
+   const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
-  assert.ok(f>200&&r>200,c.key+' wheels');
-  assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
-  assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
-  const kinds=new Set();for(let k=9;k<m[0].v.length;k+=STRIDE)kinds.add(m[0].v[k]);
-  for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,K.LIGHT])assert.ok(kinds.has(k),c.key+' material '+k);
-  assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
-  const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
  }
 });
 test('race weekend pace grid: a road car is scored by its own pace, behind the F1 field',()=>{
@@ -227,7 +235,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   amg:[-.694,-.557,.557,.694].map(x=>[x,.265,.06]),
  };
  for(const spec of ROAD_CARS){
-  for(const lod of [1,0]){
+  for(const lod of [2,1,0]){
    const mesh=buildRoadCar(spec,lod);
    for(const [x,y,r] of outlets[spec.key]){
     const tag=spec.key+' LOD '+lod+' outlet at '+x;
@@ -238,7 +246,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=9');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=10');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -256,7 +264,7 @@ test('WebGL1 garage uses the same body and wheel positions, without the speed bl
 test('shadow offset points out of the painted rear bumper at every detail level',()=>{
  for(const spec of ROAD_CARS){
   const {L,z0}=roadGeometry(spec),paint=lin(spec.paint);
-  for(const lod of [1,0,-1]){
+  for(const lod of [2,1,0,-1]){
    const {v}=buildRoadCar(spec,lod);
    let count=0;
    for(let k=0;k<v.length;k+=STRIDE){

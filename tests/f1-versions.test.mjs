@@ -24,7 +24,7 @@ const MAIN={'paddock.css':8,'gp.css':2,'credits.css':1,'src/main.js':14,'src/sim
  'src/roadmodels.js':2,'src/car.js':6,'src/mesh.js':4,'src/circuit.js':5,'src/shaders.js':7,'src/crashfx.js':2,
  'src/build.js':2,'src/input.js':2,'src/layout.js':2,'src/overlay.js':2,'src/signage.js':2,'src/trees.js':2};
 // Byte-identical to origin/main, so they keep main's URL.
-const SAME=new Set(['credits.css','gp.css','paddock.css','src/car.js','src/crash.js','src/layout.js','src/liveries.js','src/mesh.js','src/music.js','src/outlines.js','src/shaders.js','src/trees.js']);
+const SAME=new Set(['credits.css','gp.css','src/car.js','src/crash.js','src/layout.js','src/liveries.js','src/mesh.js','src/music.js','src/outlines.js','src/trees.js']);
 
 test('f1 cache busters: every importer of a module uses the identical versioned specifier',()=>{
  assert.ok(Object.keys(uses).length>20);
