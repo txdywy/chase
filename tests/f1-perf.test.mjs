@@ -111,6 +111,14 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
    await d.locator('#road-club').click();
    assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
    await shot(d,'f1-road-'+id+'-club');
+   if(id==='100'){
+    const dialog=d.getByRole('dialog');
+    await d.mouse.move(480,300);await d.mouse.down();
+    assert.ok(await dialog.evaluate(el=>el.classList.contains('dragging')));
+    await d.mouse.move(735,300,{steps:3});await d.mouse.up();
+    await shot(d,'f1-road-orbit');
+    assert.ok(await dialog.evaluate(el=>!el.classList.contains('dragging')));
+   }
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   await d.reload();

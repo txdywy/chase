@@ -1,15 +1,16 @@
+import {reflectionProbe} from './roadprobe.js?v=1';
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose,TEAMS} from './sim.js?v=8';
+import {clamp,pose} from './sim.js?v=8';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
 import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=6';
 import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=1';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=5';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=8';
+import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=2';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=6';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=9';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
 import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -263,6 +264,19 @@ export function makeView(canvas,root,opts={}){
   for(const k of ['world','road','cut','tree','treeCut','car','carPart','sky']){const p=P[k];gl.useProgram(p.p);if(p.u.uNoise)gl.uniform1i(p.u.uNoise,0);if(p.u.uShadowMap)gl.uniform1i(p.u.uShadowMap,1);if(p.u.uDecals)gl.uniform1i(p.u.uDecals,2);if(p.u.uSigns)gl.uniform1i(p.u.uSigns,3);if(p.u.uLeaves)gl.uniform1i(p.u.uLeaves,4);if(p.u.uForest)gl.uniform1i(p.u.uForest,5);}
  }
  programs();
+ // Compile this variant only when a road car first appears. The gallery can
+ // use the full finish even on a device that races on the reduced tier.
+ function streetProgram(){
+  const low=!quality&&!showroom,key=low?'streetLite':'street';
+  if(!P[key]){
+   const lite=low?'#define LITE\n':'';
+   const p=P[key]=program(surfaceVS,surfaceFS,lite+'#define CAR\n#define CPART\n#define STREET\n');
+   gl.useProgram(p.p);
+   gl.uniform1i(p.u.uNoise,0);gl.uniform1i(p.u.uShadowMap,1);gl.uniform1i(p.u.uDecals,2);
+   if(p.u.uScene)gl.uniform1i(p.u.uScene,6);
+  }
+  return P[key];
+ }
  function mesh({v,i}){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
@@ -306,14 +320,14 @@ export function makeView(canvas,root,opts={}){
   gl.activeTexture(gl.TEXTURE0);
  }
 
- // Car meshes with the painted panels' triangles first (indices 0..body), drawn by the panel build
- // of the car shader, then everything else (tyres, carbon, metal, cockpit), drawn by the parts build.
+ // Split F1 panels from mechanical parts, or opaque road-car surfaces from glazing.
+ // Both material groups share one set of vertices, with a single contiguous index range each.
  const BODY=new Set([0,1,8,9,10,11]);
- function carMesh(a){
-  const n=a.i.length,out=new Uint32Array(n),isB=t=>BODY.has(a.v[a.i[t]*17+9]);let body=0;
+ function carMesh(a,glazed=false){
+  const n=a.i.length,out=new Uint32Array(n),isB=t=>glazed?a.v[a.i[t]*17+9]!==5:BODY.has(a.v[a.i[t]*17+9]);let body=0;
   for(let t=0;t<n;t+=3)if(isB(t))body+=3;
   let b=0,o=body;for(let t=0;t<n;t+=3){const w=isB(t)?(b+=3)-3:(o+=3)-3;out[w]=a.i[t];out[w+1]=a.i[t+1];out[w+2]=a.i[t+2];}
-  const m=mesh({v:a.v,i:out});m.body=body;return m;
+  const m=mesh({v:a.v,i:out});m.body=body;m.glazed=glazed;return m;
  }
  const carHi=carMesh(buildCar(1)),carLo=carMesh(buildCar(0)),carFar=carMesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
  // 名车车库 road cars: three distance levels plus a lazy close-up, with the
@@ -322,7 +336,7 @@ export function makeView(canvas,root,opts={}){
  function meshes(team){
   if(!team.road)return F1;
   let m=roads.get(team.id);
-  if(!m){const G=roadGeometry(team.road);m={hi:carMesh(buildRoadCar(team.road,1)),lo:carMesh(buildRoadCar(team.road,0)),far:carMesh(buildRoadCar(team.road,-1)),
+  if(!m){const G=roadGeometry(team.road);m={G,hi:carMesh(buildRoadCar(team.road,1)),lo:carMesh(buildRoadCar(team.road,0)),far:carMesh(buildRoadCar(team.road,-1)),
    rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(team.id,m);}
   return m;
  }
@@ -377,6 +391,7 @@ export function makeView(canvas,root,opts={}){
  // A piece of debris drawn as a car entry (the car mesh showing only that part).
  const piece={o:null,team:null,model:null,wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),dmg:null,blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0,tyre:null};
 
+ let showroom=false,streetStudio=false,capture=false,probe=null;
  let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,studio=false;
  const pace={n:0,sum:0,raw:0,slow:0,crawl:0};
  let overlay=null;
@@ -397,7 +412,11 @@ export function makeView(canvas,root,opts={}){
 
  function size(){
   const r=root.getBoundingClientRect();
-  ratio=studio?Math.min(devicePixelRatio||1,1.65):Math.min(devicePixelRatio||1,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality]);   // (a software renderer draws fewer pixels on every tier)
+  const dpr=devicePixelRatio||1;
+  // Supersample fine pinstripes and spokes in the stationary inspector. Cap
+  // the extra pixels on large displays and leave the racing resolution alone.
+  if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
+  else ratio=studio?Math.min(dpr,1.65):Math.min(dpr,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality]);
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
   noiseAniso();
@@ -474,7 +493,7 @@ export function makeView(canvas,root,opts={}){
   const u=p.u,E=lit||env;
   gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
   gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
-  if(u.uStudio)gl.uniform1f(u.uStudio,studio?1:0);
+  if(u.uStudio)gl.uniform1f(u.uStudio,streetStudio?2:studio?1:0);
   gl.uniform1f(u.uFogDen,studio?0:env.fogDen);gl.uniform1f(u.uExposure,studio?1.1:env.exp);if(u.uHaze)gl.uniform1f(u.uHaze,studio?0:env.skyB[0]);
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
@@ -568,28 +587,59 @@ export function makeView(canvas,root,opts={}){
  }
 
 
- // One car with the car program p bound: livery, animation and LOD by its length on screen
- // (pxm: pixels per metre at 1 m), so phones, desktops and every tier switch models at the same
- // apparent size rather than at fixed distances. m: a model matrix in place of the car's own.
-// part: 0 the whole car, 1 the painted panels, 2 the rest.
+ // Rivals and low-tier races use the opaque distance meshes. The middle
+ // tier keeps glazing and the cabin, with simpler seats, panels and wheels.
+ function playerMesh(M,spec){
+  const fine=showroom||quality===2,key=fine?'studio':'close';
+  return M[key]??=carMesh(buildRoadCar(spec,fine?3:2),true);
+ }
+ function drawStreet(k,m,x,M,glazing){
+  const p=streetProgram(),u=p.u,{G}=M,{key,tyres}=k.team.road,c=G.S.cabin;
+  gl.useProgram(p.p);common(p);
+  if(m)gl.uniform1f(u.uShadowOn,0);
+  gl.uniformMatrix4fv(u.uModel,false,m||k.model);
+  gl.uniform4fv(u.uWheel,k.wheel);gl.uniform4fv(u.uAnim,k.anim);dmgSet(p,k.dmg);
+  gl.uniform1f(u.uRain,k.blink);gl.uniform4fv(u.uDash,k.dash);gl.uniform1f(u.uGhost,k.ghost||0);
+  const club=!!opts.roadPaint?.[key];
+  gl.uniform1i(u.uRoad,ROAD_PAINT[key].id);gl.uniform1i(u.uClub,club);
+  gl.uniform1i(u.uCapture,capture);gl.uniform1i(u.uGlazing,glazing);
+  gl.uniform4f(u.uAxles,G.zf,G.zr,G.rF,G.rR);
+  gl.uniform4f(u.uCabin,G.z0+c.a,G.z0+c.d,c.base,key==='quattro'?.035:.096);
+  gl.uniform2f(u.uRims,tyres.rimF*.0127,tyres.rimR*.0127);
+  gl.activeTexture(gl.TEXTURE2);
+  if(club&&!M.tex)M.tex=decalTexture(roadDecals(key,quality===2?2:1),6);
+  gl.bindTexture(gl.TEXTURE_2D,club?M.tex:noise);
+  if(!x.glazed||m){draw(x);return;}
+  // Close-ups use real glass. Draw the far windows, then the near ones,
+  // after all opaque geometry (including the track and the sky).
+  gl.bindVertexArray(x.vao);
+  if(!glazing){gl.drawElements(gl.TRIANGLES,x.body,x.type,0);return;}
+  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+  gl.enable(gl.CULL_FACE);
+  const start=x.body*(x.type===gl.UNSIGNED_SHORT?2:4);
+  gl.cullFace(gl.FRONT);gl.drawElements(gl.TRIANGLES,x.count-x.body,x.type,start);
+  gl.cullFace(gl.BACK);gl.drawElements(gl.TRIANGLES,x.count-x.body,x.type,start);
+  gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);
+ }
+ // pxm gives the apparent length at one metre. For F1, part selects
+ // the whole car (0), the painted panels (1) or the remaining parts (2).
  function drawCar(p,k,m,pxm,part=0){
-  const L=teamPaint(k.team.road?TEAMS[0]:k.team);
+  const M=meshes(k.team),len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2));
+  const lod=CAR_LOD[soft?Math.max(0,quality-1):quality];
+  const x=k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
+  if(k.team.road){
+   const street=k.player&&(showroom||quality)?playerMesh(M,k.team.road):x;
+   drawStreet(k,m,street,M,false);
+   gl.useProgram(p.p);return;
+  }
+  const L=teamPaint(k.team);
   gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
   gl.uniform3fv(p.u.uMain,L.main);gl.uniform3fv(p.u.uAccent,L.accent);gl.uniform3fv(p.u.uTrim,L.trim);gl.uniform3fv(p.u.uFront,L.front);gl.uniform3fv(p.u.uWing,L.wing);
   gl.uniform2fv(p.u.uFinish,L.finish);gl.uniform1i(p.u.uLivery,L.spec.id);gl.uniform1f(p.u.uRain,k.blink);
   gl.uniform3fv(p.u.uHelmetA,L.helmet[0]);gl.uniform3fv(p.u.uHelmetB,L.helmet[1]);gl.uniform3fv(p.u.uTyre,k.tyre||L.tyre);
   gl.uniform4fv(p.u.uDash,k.dash);dmgSet(p,k.dmg);
   if(p.u.uGhost)gl.uniform1f(p.u.uGhost,k.ghost||0);
-  const M=meshes(k.team),key=k.team.road?.key,club=!!(key&&opts.roadPaint?.[key]);
-  gl.uniform1i(p.u.uRoad,key?ROAD_PAINT[key].id:0);gl.uniform1i(p.u.uClub,club);
-  if(club&&!M.tex)M.tex=decalTexture(roadDecals(key),5);
-  gl.bindTexture(gl.TEXTURE_2D,club?M.tex:L.tex);
-  const len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2)),lod=CAR_LOD[soft?Math.max(0,quality-1):quality];   // (a software renderer: the tier below's distances)
-  // Only the inspected or player road car receives the close mesh. Rivals keep
-  // their normal distance LODs and the shadow pass still uses the far silhouette.
-  const close=key&&k.player&&(studio||quality===2);
-  if(close&&!M.close)M.close=carMesh(buildRoadCar(k.team.road,2));
-  const x=close?M.close:k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
+  gl.bindTexture(gl.TEXTURE_2D,L.tex);
   if(!part)return draw(x);
   const from=part===1?0:x.body,count=part===1?x.body:x.count-x.body;
   if(count){gl.bindVertexArray(x.vao);gl.drawElements(gl.TRIANGLES,count,x.type,from*(x.type===gl.UNSIGNED_SHORT?2:4));}
@@ -644,10 +694,12 @@ export function makeView(canvas,root,opts={}){
   return o;
  }
  let fence=null;
- function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
+ function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,orbit=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
-  if(studio!==Boolean(inspection)){studio=Boolean(inspection);size();}
+  showroom=preview||!!inspection;
+  const roadShot=!!(inspection&&g.team.road);
+  if(studio!==!!inspection||streetStudio!==roadShot){studio=!!inspection;streetStudio=roadShot;size();}
   // (Still crawling on the lowest tier, under 4-7 fps: the software renderer's resolution. Asked as
   // if from the top tier, adapt() answers 2 only for such a crawl.)
   if(!locked&&frame>0&&(quality>0||!soft)){
@@ -682,12 +734,16 @@ export function makeView(canvas,root,opts={}){
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
-   const S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1],F=S.f||[.5,.78],z=S.z??.05;fov=F[small?1:0];
+   const S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1],F=S.f||[.5,.78];
+   // Ease the close rear view back to a centred full-car framing on rotation.
+   const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
+   const z=(S.z??.05)*(1-turn)+.05*turn;fov=F[small?1:0];
+   if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
    // Turn a road car lengthwise on a portrait screen for the overhead view.
    const portraitTop=g.team.road&&small&&inspection===4;
-   const angle=portraitTop?.21:S.a,ox=Math.sin(angle),oz=Math.cos(angle);
+   const angle=(portraitTop?.21:S.a)+(g.team.road?orbit:0),ox=Math.sin(angle),oz=Math.cos(angle);
    const span=portraitTop?.208:g.team.road?.345:.454,half=Math.tan(fov/2)*asp;
-   const R=S.w?Math.max(S.R,S.w/(2*half)):S.R*clamp(span/half,1,2.6);
+   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):S.R*clamp(span/half,1,2.6);
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),cz+(q.tz*oz+q.tx*ox)*R];
    cam.at=[cx,S.y,cz];cam.init=false;
@@ -763,6 +819,12 @@ export function makeView(canvas,root,opts={}){
   if(crashOf!==g){crash.clear();crashOf=g;}
   const fxOn=!studio&&!preview,puffs=fxOn&&quality>0&&!reduced;
   crash.frame(g,track,list,dt,fxOn);
+  capture=!!(g.team.road&&!studio&&(quality||preview));
+  if(capture){
+   probe??=reflectionProbe(gl,program,quality===2?128:64);
+   if(probe)probe(world,q,env.sun,signs,preview);
+   else capture=false;
+  }
   // ---- main pass ----
   gl.viewport(0,H-ph,W,ph);
   const bg=studio?STUDIO_BG:env.clear;gl.clearColor(bg[0],bg[1],bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -882,6 +944,11 @@ export function makeView(canvas,root,opts={}){
    gl.uniform1f(p.u.uTime,now/1000);gl.uniform4fv(p.u.uSkyA,env.skyA);gl.uniform4fv(p.u.uSkyB,env.skyB);
    gl.depthMask(false);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);
   }
+  if(g.team.road&&(showroom||quality)){
+   const M=meshes(g.team);
+   drawStreet(me,null,playerMesh(M,g.team.road),M,true);
+   gl.activeTexture(gl.TEXTURE0);
+  }
   gl.bindVertexArray(null);
   if(hero){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
   if(fence)gl.deleteSync(fence);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
@@ -950,5 +1017,5 @@ export function makeView(canvas,root,opts={}){
   const s=gl.getSyncParameter(fence,gl.SYNC_STATUS);
   return s===null||s===gl.SIGNALED;
  }
- return {size,setTrack,paint,idle,get animated(){return quality>0;},get quality(){return quality;}};
+ return {size,setTrack,paint,idle,orbit:true,get animated(){return quality>0;},get quality(){return quality;}};
 }

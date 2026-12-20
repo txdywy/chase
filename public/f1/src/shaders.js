@@ -1,3 +1,4 @@
+import {roadFinish} from './roadfinish.js?v=1';
 import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
@@ -92,7 +93,16 @@ void main(){
     p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
     p+=vec3(-sg*b*.07,-b*.05,0.);
    }
-  }else if(id<3.5){mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;}
+  }else if(id<3.5){
+#ifdef STREET
+   // The street-car column is raked. Rotate in its own plane.
+   p=rotX(p,.235545);n=rotX(n,.235545);
+#endif
+   mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;
+#ifdef STREET
+   p=rotX(p,-.235545);n=rotX(n,-.235545);
+#endif
+  }
   else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
   else p*=1.-uAnim.w;
   p+=c;
@@ -141,7 +151,6 @@ in vec3 vPos;in vec3 vNrm;in vec3 vCol;flat in vec4 vMat;in vec4 vExt;in vec4 vS
 #ifdef CAR
 in vec3 vLocal;in vec3 vLocalN;
 uniform vec3 uMain,uAccent,uTrim,uFront,uWing,uHelmetA,uHelmetB,uTyre;
-uniform int uRoad;uniform bool uClub;
 uniform vec2 uFinish;uniform int uLivery;uniform float uRain,uStudio;uniform vec4 uDash;
 // One team's build (view.js carProgram) has its livery id as a constant: the other teams' paint
 // code folds away.
@@ -313,41 +322,9 @@ float lpx;
 // Box-filtered pulse train: 1 where fract(x) < duty, averaged over a footprint w (in periods).
 float pulseI(float x,float d){return floor(x)*d+min(fract(x),d);}
 float bars(float x,float duty,float w){w=max(w,1e-4);return clamp((pulseI(x+w*.5,duty)-pulseI(x-w*.5,duty))/w,0.,1.);}
-// Road panels share the CAR clear-coat and metallic flake lobes. The club atlas uses
-// two 4.8 x 1.2 m flank strips and a 4.8 x 2.4 m top view, premultiplied in sRGB.
-vec3 roadFinish(vec3 base,vec3 p,vec3 n,float px,inout float flake,inout float pearl){
- if(uRoad==1)base*=vec3(1.38,.66,.44);
- if(uRoad==2){base*=vec3(1.04,1.05,1.12);pearl=.68;flake=.11;}
- if(uRoad==3){base*=vec3(.47,1.82,1.53);flake=.78;}
- if(uRoad==4){base*=vec3(1.44,.78,.34);flake=.36;}
- if(uClub){
-  float s=p.z/4.8+.5;
-  vec3 a=abs(n);
-  bool flank=abs(p.x)>.665&&a.x>.16&&a.z<.82&&p.y<1.15;
-  bool top=a.y>.36&&p.y>.34&&abs(p.x)<.8;
-  if(uRoad==4&&abs(p.x)<.2)top=p.y>.885||p.z<0.&&p.y>.59;
-  if(flank||top){
-   vec2 uv=flank?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-p.y/4.8):vec2(s,.75+p.x/4.8);
-   vec4 d=textureLod(uDecals,uv,clamp(log2(max(px*148.,1.)),0.,5.));
-   vec3 ink=pow(d.rgb/max(d.a,.001),vec3(2.2));
-   if(flank&&uRoad==4)d.a*=1.-smoothstep(1.79,2.04,p.z);
-   base=mix(base,ink,d.a);flake*=1.-d.a*.92;
-  }
- }
- return base;
-}
-// Broad luminous studio walls give a continuous reflection on compound curves.
-// Vary their apparent height with position, as with a nearby photographic strip light.
-vec3 roadReflection(vec3 r,float rough){
- vec3 d=vec3(dot(r,uModel[0].xyz),dot(r,uModel[1].xyz),dot(r,uModel[2].xyz));
- d=normalize(d+vLocal*vec3(.21,.27,.12));
- float side=abs(d.x),front=abs(d.z),h=d.y;
- float w=.027+.26*rough;
- float rail=1.-smoothstep(.027,.027+w,abs(h-.25*side-.16));
- float wall=smoothstep(-.16,.29,h)*(1.-smoothstep(.38,.68,h));
- float rim=1.-smoothstep(.025,.025+w,abs(h-.12-.55*front));
- return vec3(.84,.91,1.)*(rail*side*1.95+wall*.46)+vec3(1.,.94,.87)*rim*front*1.28;
-}
+#ifdef STREET
+${roadFinish}
+#endif
 vec3 livery(vec3 p,vec3 nr,int panel,out float bare){
  float x=abs(p.x),y=p.y,z=p.z,tip=smoothstep(.42,.92,x);
  bare=0.;
@@ -559,6 +536,10 @@ void main(){
 #ifdef CAR
  // Screen-space derivatives are taken once, outside any branch.
  float px=length(fwidth(vLocal));
+#ifdef STREET
+ float cone=length(fwidth(N));
+ vec3 col=street(kind,N,V,sh,px,cone,alpha);
+#else
  vec3 rn=normalize(vLocalN);
  float flake=0.,pearl=0.,weave=0.;vec3 tow=vec3(0.);
 // (view.js draws the painted panels with a build that has only their branch (CBODY, one per team)
@@ -605,41 +586,7 @@ void main(){
 #ifndef CPART
  else
 #endif
- if(uRoad!=0&&kind==7&&cc>.99){
-  base=roadFinish(base,vLocal,rn,px,flake,pearl);
-  metal=0.;rough=.23;
-  // A darker return under the doors and at the root of the glasshouse.
-  base*=.56+.44*smoothstep(.12,.71,vLocal.y);
-  if(uStudio>.5)base*=.78+.22*smoothstep(.31,1.,vLocal.y);
- }
- else if(uRoad!=0&&kind==5){
-  // Tinted laminated glass. Dark seats and the cowl sit behind the specular layer.
-  vec3 ray=vec3(dot(V,uModel[0].xyz),dot(V,uModel[1].xyz),dot(V,uModel[2].xyz));
-  float head=uRoad==1?.936:uRoad==4?1.025:1.10;
-  // Project into the interior before shading the two rounded headrests.
-  float through=clamp((vLocal.z-(uRoad==4?.71:.29))*sign(ray.z)/max(abs(ray.z),.15),.08,1.7);
-  vec3 p=vLocal-ray*through;
-  vec2 h=vec2((abs(p.x)-.365)*7.5,(p.y-head+.07)*8.);
-  float rest=1.-smoothstep(.81,1.09,length(max(abs(h)-vec2(.33,.05),0.)));
-  float back=1.-smoothstep(.76,1.21,length(vec2(h.x*.55,max(0.,h.y+1.20))));
-  float seat=max(back,rest)*smoothstep(.57,.87,abs(ray.z));
-  float light=smoothstep(head-.36,head+.17,vLocal.y);
-  base=mix(vec3(.004,.008,.013),vec3(.028,.052,.076),light)*(1.-.38*seat);
-  if(uRoad==1&&vLocal.z>.53)base*=.28;
-  else if(vLocal.z>.97){
-   float heater=bars(vLocal.y*37.,.045,px*27.);
-   base+=vec3(.016,.009,.005)*heater;
-  }
-  metal=.12;cc=.74;rough=.12;
- }
- else if(uRoad!=0&&kind==7&&rough>.83){
-  // Perforated grilles, filtered by the existing screen footprint.
-  vec2 uv=vec2(abs(rn.x)>.7?vLocal.z:vLocal.x,vLocal.y)*78.;
-  uv.x+=.5*mod(floor(uv.y),2.);
-  float holes=smoothstep(.28,.47,length(fract(uv)-.5));
-  base+=vec3(.028)*mix(.26,holes,1.-smoothstep(.004,.015,px));
- }
- else if(kind==2){
+ if(kind==2){
 #ifdef LITE
   base=vCol*.94;rough=.34;
 #else
@@ -654,15 +601,7 @@ void main(){
   // Slick tread: scrubbed matte rubber, a shade lighter than the satin sidewalls.
   float tread=smoothstep(.86,.96,s)*(1.-smoothstep(hw*.8,hw*.97,abs(side)));
   base=mix(base,vec3(.026,.026,.028),tread);rough=mix(.64,.95,tread);
-  if(uRoad!=0){
-   float rim=uRoad==2?.191:uRoad==4?(vExt.w>1.5?.241:.254):.216;
-   float u=(r-rim)/(vExt.y-rim);
-   base=vec3(.014,.015,.017)*(.71+.31*smoothstep(.12,.6,u));
-   float rib=stripe(u-.25,.023)+stripe(u-.73,.018);
-   base+=vec3(.014)*rib*(1.-smoothstep(.002,.009,px));
-   rough=mix(.54,.87,smoothstep(.64,.95,u));
-  }
-  else if(vExt.w>.5&&side>hw*.7&&s>.05&&s<.9){
+  if(vExt.w>.5&&side>hw*.7&&s>.05&&s<.9){
    float a=atan(q.z,q.y),off=a-(abs(a)>1.5708?sign(a)*3.14159:0.),sector=step(abs(off),.42);
    float band=(1.-sector)*step(.38,s)*step(s,.5);
    base=mix(base,uTyre*.8,band);rough=mix(rough,.55,band);
@@ -673,12 +612,6 @@ void main(){
   }
  }
  // rear light: red LEDs, near-pure red emission so the tone curve keeps them deep red
- else if(kind==6&&uRoad!=0){
-  float prism=bars(vLocal.y*120.,.48,px*110.);
-  base=vec3(.32,.002,.004)*(.64+.36*prism);
-  rough=.17;cc=.91;
-  emis=vec3(1.,.009,.002)*(.095+uRain*5.)*(.69+.31*prism);
- }
  else if(kind==6){emis=vec3(9.,.03,.01)*uRain+vec3(.25,.0,.0);base=vec3(.12,.006,.004);}
  else if(kind>=14){
   // Brake discs glow from dull red to orange with heat (uDash.w; the rears run cooler). The
@@ -702,19 +635,10 @@ void main(){
  // Pearl whites drift slightly cool at grazing angles; flake paint darkens off-axis (flop).
  base*=mix(vec3(1.),vec3(.95,.985,1.05),pearl*(1.-nv)*(1.-nv));
  vec3 col=shade(base*(1.-.45*flake*(1.-nv*.6)),rough,metal,cc,N,V,sh,ao)+emis;
- if(uRoad!=0&&uStudio>.5){
-  float fres=.045+.37*pow(1.-nv,4.);
-  vec3 fill=roadReflection(reflect(-V,N),rough);
-  col+=fill*(cc*fres+base*metal*.33)*(1.-rough*.8)*ao;
-  float rim=pow(1.-nv,3.);
-  float flank=abs(dot(N,uModel[0].xyz));
-  float strip=smoothstep(.28,.72,vLocal.y)*(1.-smoothstep(.72,1.1,vLocal.y));
-  col+=base*(.048+.138*flank*strip+.066*rim)*ao;
- }
  if(flake>0.){
   vec3 Hs=normalize(uSun+V),R=reflect(-V,N);
   float nl=max(dot(N,uSun),0.),nh=max(dot(N,Hs),0.),a2=.1296,dd=nh*nh*(a2-1.)+1.;
-  vec3 tint=mix(base,vec3(dot(base,vec3(.333))),uRoad==3?.075:.25);
+  vec3 tint=mix(base,vec3(dot(base,vec3(.333))),.25);
   // The flake lobe is broad, so a two-tone sky stands in for the full environment.
   vec3 env=envCol(R,.45);
   vec3 fl=tint*(min(a2/(PI*dd*dd),8.)*.25*uSunCol*nl*sh+env*ao*.55)*pow(nv,.35);
@@ -739,6 +663,7 @@ void main(){
   float D=1./(PI*.12*d*d),Fr=.04+.96*pow(1.-max(dot(V,Hs),0.),5.);
   col+=vec3(.8,.82,.86)*uSunCol*max(dot(N,uSun),0.)*sh*min(D,20.)*Fr*.12*weave;
  }
+#endif
 #endif
 #else
  vec2 wp=vPos.xz;
@@ -987,6 +912,18 @@ void main(){
   alpha=1.-(.05+.15*pow(1.-max(dot(N,V),0.),3.))*smoothstep(.6,1.2,e)*(1.-smoothstep(5.,9.,sqrt(r2)));
  }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
+ if(uStudio>1.5){
+  // The floor receives the wide softbox and the much smaller contact shadows.
+  vec2 xy=wp-uCars[0].xy;
+  vec2 car=abs(vec2(dot(xy,vec2(-uCars[0].w,uCars[0].z)),dot(xy,uCars[0].zw)));
+  vec2 under=max(car-vec2(.67,1.73),vec2(0.));
+  vec2 tyre=(car-vec2(.79,1.29))*vec2(5.8,4.);
+  float aoFloor=.065+.935*smoothstep(.06,.98,length(under));
+  aoFloor*=1.-.91*exp(-dot(tyre,tyre));
+  float pool=.019+.095*exp(-dot(xy,xy)*.064)+.042*exp(-.64*(car.x-2.32)*(car.x-2.32)-.08*car.y*car.y);
+  col=vec3(.84,.91,1.)*pool*aoFloor;
+  alpha=1.-.15*smoothstep(.14,1.13,length(under));
+ }
  // foliage: light scattered through the leaves (toward the sun) and wrapped round the crown
 #if !defined(LITE)&&(defined(K_TREE)||defined(K_CUTOUT))
  if(kind==17||kind==26||kind==27){float bs=pow(max(dot(-V,uSun),0.),4.);col+=base*uSunCol*(bs*.35+(.5+.5*dot(N,uSun))*.1)*sh;}

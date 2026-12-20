@@ -81,6 +81,8 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 #inspect-livery,.livery-dialog button{min-height:44px;border:1px solid var(--border);border-radius:6px;background:#151e2ae8;color:#f1f5fa;padding:0 10px;font-size:.75rem;font-weight:800}
 #inspect-livery:disabled{opacity:.42}
 .livery-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;color:#fafbff;background:transparent;overflow:hidden}
+.livery-dialog.orbit{touch-action:none;user-select:none;cursor:grab}
+.livery-dialog.orbit.dragging{cursor:grabbing}
 .livery-dialog::backdrop{background:linear-gradient(180deg,#0b1118ed 0%,transparent 32%,transparent 66%,#0b1118e6 100%)}
 #app.inspecting .vignette{background:none}
 #app.inspecting .preview,#app.inspecting .garage,#app.inspecting .top{visibility:hidden}

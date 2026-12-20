@@ -1,7 +1,7 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=8';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=14';
-import {makeView as makeLite} from './view-lite.js?v=10';
+import {makeView} from './view.js?v=15';
+import {makeView as makeLite} from './view-lite.js?v=11';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=3';
@@ -9,7 +9,7 @@ import {makeAudio} from './audio.js?v=4';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=3';
 import * as gp from './gp-ui.js?v=4';
-import {ROAD_PAINT} from './roadpaint.js?v=1';
+import {ROAD_PAINT} from './roadpaint.js?v=2';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=3';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
@@ -209,11 +209,31 @@ for(const id of ['mode','assist','difficulty','grid','steer-assist','line','tyre
 function setLine(on){P.line=on;$('line').checked=on;$('pause-line').checked=on;save();say(on?'辅助线已开启':'辅助线已关闭');}
 $('pause-line').onchange=e=>setLine(e.target.checked);
 const lookDialog=$('livery-dialog'),lookButtons=['front-livery','side-livery','rear-livery','top-livery'];
+let orbit=0,drag=null,orbitFrame=0;
+function stopOrbit(){
+ drag=null;lookDialog.classList.remove('dragging');
+ cancelAnimationFrame(orbitFrame);orbitFrame=0;
+}
 function inspect(angle){
- inspection=angle;
+ stopOrbit();inspection=angle;orbit=0;
  for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));
  showcase();
 }
+// A horizontal swipe rotates the current camera around the body. Use pointer
+// capture so the gesture continues over buttons without activating them.
+lookDialog.addEventListener('pointerdown',e=>{
+ if(!lookDialog.classList.contains('orbit')||!e.isPrimary||e.button||e.target.closest('button'))return;
+ drag={id:e.pointerId,x:e.clientX,start:orbit};
+ lookDialog.setPointerCapture(e.pointerId);lookDialog.classList.add('dragging');
+});
+lookDialog.addEventListener('pointermove',e=>{
+ if(e.pointerId!==drag?.id)return;
+ orbit=drag.start+(e.clientX-drag.x)*2*Math.PI/lookDialog.clientWidth;
+ if(!orbitFrame)orbitFrame=requestAnimationFrame(()=>{orbitFrame=0;if(inspection)showcase();});
+});
+lookDialog.addEventListener('lostpointercapture',e=>{
+ if(e.pointerId===drag?.id){drag=null;lookDialog.classList.remove('dragging');}
+});
 function syncFinish(){
  const key=team().road?.key;
  $('road-finish').hidden=!key;
@@ -234,12 +254,14 @@ $('inspect-livery').onclick=()=>{
  const t=team(),spec=livOf(t);
  $('livery-kicker').lastChild.textContent=t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
  $('livery-title').textContent=t.road?t.name:t.name+' · '+t.model;
- $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine:'#'+spec.number+'  '+spec.driver;
+ const rotate=!!(t.road&&gl.orbit);
+ lookDialog.classList.toggle('orbit',rotate);
+ $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine+(rotate?' · 左右拖动旋转':''):'#'+spec.number+'  '+spec.driver;
  syncFinish();lookDialog.showModal();app.classList.add('inspecting');inspect(1);
 };
 $('close-livery').onclick=()=>lookDialog.close();
 lookDialog.addEventListener('close',()=>{
- inspection=0;app.classList.remove('inspecting');showcase();
+ stopOrbit();inspection=orbit=0;app.classList.remove('inspecting');showcase();
  $('inspect-livery').focus();
 });
 
@@ -257,7 +279,7 @@ function stage(){
 }
 function showcase(){
  if(!gl||!preview)return;
- gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection,stage:stage()});
+ gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection,orbit,stage:stage()});
  if(gl.animated&&!reduced.matches&&!showRaf)showRaf=requestAnimationFrame(turn);
 }
 function turn(now){

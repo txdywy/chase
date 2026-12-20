@@ -318,7 +318,7 @@ test('surface shader variants are balanced and keep derivatives out of the paint
   for(const tier of /^\s*lite\b/.test(arg)?[[],['LITE']]:[[]])built.push({fs,defs:[...tier,...defs]});
  }
  const names=built.map(b=>b.fs+':'+b.defs.join('+'));
- for(const want of ['surfaceFS:','surfaceFS:LITE','surfaceFS:ROAD','surfaceFS:LITE+ROAD','surfaceFS:CUTOUT','surfaceFS:INST','surfaceFS:INST+CUTOUT','surfaceFS:LITE+INST','surfaceFS:LITE+INST+CUTOUT','surfaceFS:CAR','surfaceFS:LITE+CAR','depthFS:CAR+DEPTH'])
+ for(const want of ['surfaceFS:','surfaceFS:LITE','surfaceFS:ROAD','surfaceFS:LITE+ROAD','surfaceFS:CUTOUT','surfaceFS:INST','surfaceFS:INST+CUTOUT','surfaceFS:LITE+INST','surfaceFS:LITE+INST+CUTOUT','surfaceFS:CAR','surfaceFS:LITE+CAR','surfaceFS:CAR+CPART+STREET','surfaceFS:LITE+CAR+CPART+STREET','depthFS:CAR+DEPTH'])
   assert.ok(names.includes(want),'view.js builds '+want+' (found '+names.join(', ')+')');
  const sources={surfaceFS,depthFS};
  for(const {fs,defs} of built){
