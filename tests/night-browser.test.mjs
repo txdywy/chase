@@ -19,7 +19,7 @@ test('Chase X works at desktop and narrow iPhone sizes, with restart and pause',
     const res=await desktop.goto(url);
     assert.equal(res.status(),200);
     await desktop.getByRole('heading',{name:'夜班特快'}).waitFor();
-    assert.equal(await desktop.getByRole('link',{name:'返回原版'}).getAttribute('href'),'/');
+    assert.equal(await desktop.getByRole('link',{name:'返回原版'}).getAttribute('href'),'/chase/');
     assert.equal(await desktop.locator('#road').evaluate(c=>c.getContext('2d').getImageData(20,20,1,1).data[3]),255);
     await desktop.getByRole('button',{name:'出发'}).click();
     await desktop.keyboard.press('ArrowLeft');
