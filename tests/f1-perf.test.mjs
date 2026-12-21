@@ -100,7 +100,12 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
   // 名车车库: each road car in the garage and from the side in the studio.
-  await d.keyboard.press('Escape');await d.getByRole('button',{name:'返回车库'}).click();
+  await d.keyboard.press('Escape');
+  // The studio stills need the final pose. SwiftShader can queue the entire
+  // hood animation while it is still drawing the first close-up. Only this
+  // gallery uses reduced motion. The timed driving samples use other contexts.
+  await d.emulateMedia({reducedMotion:'reduce'});
+  await d.getByRole('button',{name:'返回车库'}).click();
   for(const id of ['100','101','102','103','104']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
@@ -117,7 +122,9 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
     assert.equal(await d.locator('#road-club').innerText(),'钛灰红线');
     await d.locator('#road-hood').click();
     assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'true');
-    await d.waitForTimeout(750);
+    assert.equal(await d.locator('#front-livery').getAttribute('aria-pressed'),'true');
+    // Let Chrome present the open engine bay before capturing the canvas.
+    await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
     await shot(d,'f1-road-104-open');
     await d.locator('#road-hood').click();
     assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'false');

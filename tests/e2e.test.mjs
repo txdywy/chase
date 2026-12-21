@@ -66,6 +66,8 @@ async function swipe(page, cdp, dx, dy) {
 }
 
 test('phone: title, touch start, swipes move the cat', async () => {
+  // A real CDP swipe spans multiple rendered frames. Leave time for all
+  // four gestures before the tutorial van reaches the centre lane at 75 m.
   const { context, page, errors } = await open({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -73,7 +75,7 @@ test('phone: title, touch start, swipes move the cat', async () => {
     hasTouch: true,
     userAgent:
       'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47 NetType/WIFI Language/zh_CN',
-  });
+  }, '?ts=0.6');
   await page.waitForTimeout(600);
   await shot(page, 'phone-title');
   await page.tap('#startBtn');
