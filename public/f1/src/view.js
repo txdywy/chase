@@ -8,9 +8,9 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=6';
 import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=2';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=6';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=9';
+import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=3';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=7';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=10';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
 import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -335,9 +335,11 @@ export function makeView(canvas,root,opts={}){
  const roads=new Map();
  function meshes(team){
   if(!team.road)return F1;
-  let m=roads.get(team.id);
-  if(!m){const G=roadGeometry(team.road);m={G,hi:carMesh(buildRoadCar(team.road,1)),lo:carMesh(buildRoadCar(team.road,0)),far:carMesh(buildRoadCar(team.road,-1)),
-   rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(team.id,m);}
+  const slate=team.road.key==='mustang'&&!!opts.roadPaint?.mustang;
+  const key=slate?'mustang-slate':team.id;
+  let m=roads.get(key);
+  if(!m){const G=roadGeometry(team.road);m={G,slate,hi:carMesh(buildRoadCar(team.road,1,slate)),lo:carMesh(buildRoadCar(team.road,0,slate)),far:carMesh(buildRoadCar(team.road,-1,slate)),
+   rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(key,m);}
   return m;
  }
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
@@ -581,7 +583,7 @@ export function makeView(canvas,root,opts={}){
   const W=k.wheel,A=k.anim,D=k.dash;
   W[0]=-(d/(road?M.rF:DIM.radius))%tau;W[1]=-(d/(road?M.rR:DIM.rearRadius))%tau;W[2]=-clamp(rw*2.5,-.4,.4);W[3]=clamp((v-4)/10,0,1);
   // A broken front wing: its flaps hang down (the more damage, the further).
-  A[0]=-helm*1.7;A[1]=s.flap+clamp(o.dmgWing||0,0,1)*3.2;A[2]=s.flap;A[3]=0;k.tyre=road?ROAD_TYRE:TYRES[o.compound]||null;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
+  A[0]=-helm*1.7;A[1]=road?0:s.flap+clamp(o.dmgWing||0,0,1)*3.2;A[2]=s.flap;A[3]=0;k.tyre=road?ROAD_TYRE:TYRES[o.compound]||null;D[0]=rpm;D[1]=gear;D[2]=o.ers??.5;D[3]=heat;
   k.o=o;k.team=o.team;k.x=q.x;k.z=q.z;k.hx=hx;k.hz=hz;k.blink=blink;k.player=isPlayer;
   return k;
  }
@@ -591,7 +593,7 @@ export function makeView(canvas,root,opts={}){
  // tier keeps glazing and the cabin, with simpler seats, panels and wheels.
  function playerMesh(M,spec){
   const fine=showroom||quality===2,key=fine?'studio':'close';
-  return M[key]??=carMesh(buildRoadCar(spec,fine?3:2),true);
+  return M[key]??=carMesh(buildRoadCar(spec,fine?3:2,M.slate),true);
  }
  function drawStreet(k,m,x,M,glazing){
   const p=streetProgram(),u=p.u,{G}=M,{key,tyres}=k.team.road,c=G.S.cabin;
@@ -607,8 +609,8 @@ export function makeView(canvas,root,opts={}){
   gl.uniform4f(u.uCabin,G.z0+c.a,G.z0+c.d,c.base,key==='quattro'?.035:.096);
   gl.uniform2f(u.uRims,tyres.rimF*.0127,tyres.rimR*.0127);
   gl.activeTexture(gl.TEXTURE2);
-  if(club&&!M.tex)M.tex=decalTexture(roadDecals(key,quality===2?2:1),6);
-  gl.bindTexture(gl.TEXTURE_2D,club?M.tex:noise);
+  if(club&&key!=='mustang'&&!M.tex)M.tex=decalTexture(roadDecals(key,quality===2?2:1),6);
+  gl.bindTexture(gl.TEXTURE_2D,club&&M.tex?M.tex:noise);
   if(!x.glazed||m){draw(x);return;}
   // Close-ups use real glass. Draw the far windows, then the near ones,
   // after all opaque geometry (including the track and the sky).
@@ -694,7 +696,7 @@ export function makeView(canvas,root,opts={}){
   return o;
  }
  let fence=null;
- function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,orbit=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
+ function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,orbit=0,hood=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   showroom=preview||!!inspection;
@@ -724,6 +726,10 @@ export function makeView(canvas,root,opts={}){
   const me=placeCar(entry(),g,q,hx,hz,dt,true,reduced),myModel=me.model;me.ghost=g.ghost>0?.4:0;
   // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
   // Parked, it shows no harvest flashes either (its trial state reads as lift-and-coast at speed).
+  // A closed bonnet is always used on track. The lid shares the same
+  // transform in the main pass, its reflection and the depth pass.
+  hood=inspection&&g.team.road?.key==='mustang'?clamp(hood,0,1):0;
+  if(hood)me.anim[1]=hood*2.14;
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
@@ -737,16 +743,19 @@ export function makeView(canvas,root,opts={}){
    const S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1],F=S.f||[.5,.78];
    // Ease the close rear view back to a centred full-car framing on rotation.
    const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
-   const z=(S.z??.05)*(1-turn)+.05*turn;fov=F[small?1:0];
+   const focus=inspection===1?hood:0;
+   const gt=g.team.road?.key==='mustang'&&inspection===1;
+   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-(gt?.184*Math.cos(orbit)*(1-focus):0);fov=F[small?1:0];
    if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
    // Turn a road car lengthwise on a portrait screen for the overhead view.
    const portraitTop=g.team.road&&small&&inspection===4;
-   const angle=(portraitTop?.21:S.a)+(g.team.road?orbit:0),ox=Math.sin(angle),oz=Math.cos(angle);
-   const span=portraitTop?.208:g.team.road?.345:.454,half=Math.tan(fov/2)*asp;
-   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):S.R*clamp(span/half,1,2.6);
+   const angle=(portraitTop?.21:S.a-.23*focus)+(g.team.road?orbit:0),ox=Math.sin(angle),oz=Math.cos(angle);
+   const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
+   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):(S.R-3.2*focus)*clamp(span/half,1,2.6);
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
-   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,S.h*(small&&inspection!==4?1.12:1)*Math.sqrt(R/S.R),cz+(q.tz*oz+q.tx*ox)*R];
-   cam.at=[cx,S.y,cz];cam.init=false;
+   const height=S.h+3.53*focus-(gt?.32*(1-focus):0);
+   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/(S.R-3.2*focus)),cz+(q.tz*oz+q.tx*ox)*R];
+   cam.at=[cx,S.y+.55*focus+.33*(hood-focus),cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;

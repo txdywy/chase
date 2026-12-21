@@ -1,6 +1,6 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=3';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=4';
 import {stamp} from './sim.js?v=8';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
@@ -10,8 +10,8 @@ try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chos
 // Puts the F1 teams already in the list under one heading and the road cars under another.
 export function fillGarage(select){
  const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
- const road=document.createElement('optgroup');road.label='名车车库 · 公路车';
- for(const t of ROAD_TEAMS){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.name+' · '+t.road.year;road.append(op);}
+ const road=document.createElement('optgroup');road.label='名车车库';
+ for(const t of ROAD_TEAMS){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year;road.append(op);}
  select.replaceChildren(f1,road);
 }
 // Toggle chips: which road cars join the race as rivals (the slowest F1 cars make room).
@@ -35,14 +35,16 @@ export function guestPicker(box,player){
 export function guests(me){return ROAD_TEAMS.filter(t=>chosen.has(t.road.key)&&t.id!==me.id);}
 
 // Garage line for a road car: real figures first, then the two estimates, marked as such.
-export function roadMeta(t){
+export function roadMeta(t,alternate=false){
  const r=t.road,out=[];
  const sw=document.createElement('span');sw.className='livery road-swatch';sw.setAttribute('aria-hidden','true');
- for(const c of [r.paint,r.trim,r.wheel]){const k=document.createElement('i');k.style.backgroundColor=c;sw.append(k);}
+ const colors=alternate&&r.key==='mustang'?['#ac9f91','#b11b22',r.wheel]:[r.paint,r.trim,r.wheel];
+ for(const c of colors){const k=document.createElement('i');k.style.backgroundColor=c;sw.append(k);}
  out.push(sw);
  for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
  const spec=document.createElement('span');spec.className='road-spec';
- spec.textContent=r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
+ spec.textContent=r.estimated?'E85 · 1300 hp · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
+  r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
  const src=document.createElement('a');src.href='/f1/sources.html#garage';src.className='road-src';src.textContent='数据来源';
@@ -56,7 +58,8 @@ export function compare(g,rows){
  if(g.team.road){
   const r=g.team.road;
   // (0-100 is measured from the race start; a flying lap only has the top speed)
-  lines.push(r.short+(g.mode==='race'?' 本场 0–100 '+(g.t100?g.t100.toFixed(2)+' 秒':'未测到')+'（官方 '+r.zero100+' 秒）·':' 本圈')+' 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（官方极速 '+r.vmax+'）');
+  const ref=r.estimated?'模拟':'官方';
+  lines.push(r.short+(g.mode==='race'?' 本场 0–100 '+(g.t100?g.t100.toFixed(2)+' 秒':'未测到')+'（'+ref+' '+r.zero100+' 秒）·':' 本圈')+' 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（'+ref+'极速 '+r.vmax+'）');
  }
  const mine=g.split.length?Math.min(...g.split):Infinity;
  const fastest=pick=>rows.filter(x=>!x.player&&pick(x)&&x.best>0).sort((a,b)=>a.best-b.best)[0];

@@ -1,16 +1,16 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=8';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=15';
-import {makeView as makeLite} from './view-lite.js?v=11';
+import {makeView} from './view.js?v=16';
+import {makeView as makeLite} from './view-lite.js?v=12';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=3';
 import {makeAudio} from './audio.js?v=4';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=3';
-import * as gp from './gp-ui.js?v=4';
-import {ROAD_PAINT} from './roadpaint.js?v=2';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=3';
+import * as gp from './gp-ui.js?v=5';
+import {ROAD_PAINT} from './roadpaint.js?v=3';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=4';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -180,7 +180,7 @@ addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
  syncGuests();roadRules();
  if(team().road){
-  $('team-meta').replaceChildren(...roadMeta(team()));readSettings();save();bestNote();
+  $('team-meta').replaceChildren(...roadMeta(team(),P.roadPaint[team().road.key]));readSettings();save();bestNote();
   if(preview&&state==='garage'){preview.team=team();showcase();}
   return;
  }
@@ -234,11 +234,34 @@ lookDialog.addEventListener('pointermove',e=>{
 lookDialog.addEventListener('lostpointercapture',e=>{
  if(e.pointerId===drag?.id){drag=null;lookDialog.classList.remove('dragging');}
 });
+let hood=0,hoodFrame=0,hoodOpen=false;
+function hoodControl(open){
+ hoodOpen=open;
+ $('road-hood').textContent=open?'关机盖':'开机盖';
+ $('road-hood').setAttribute('aria-expanded',String(open));
+}
+$('road-hood').onclick=()=>{
+ if(!inspection||team().road?.key!=='mustang')return;
+ cancelAnimationFrame(hoodFrame);
+ hoodControl(!hoodOpen);
+ if(hoodOpen)inspect(1);
+ const start=performance.now(),from=hood,to=Number(hoodOpen);
+ function lift(now){
+  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/620));
+  hood=from+(to-from)*t*t*(3-2*t);
+  showcase();
+  if(t<1)hoodFrame=requestAnimationFrame(lift);
+ }
+ lift(start);
+};
 function syncFinish(){
  const key=team().road?.key;
  $('road-finish').hidden=!key;
  if(!key)return;
- $('road-club').textContent=ROAD_PAINT[key].label+' · '+ROAD_PAINT[key].number;
+ const gt=key==='mustang';
+ $('road-hood').hidden=!gt||!gl.orbit;
+ $('road-stock').textContent=gt?'电镀靛蓝':'原厂配色';
+ $('road-club').textContent=ROAD_PAINT[key].label+(gt?'':' · '+ROAD_PAINT[key].number);
  $('road-club').style.setProperty('--ink',ROAD_PAINT[key].accent);
  $('road-stock').style.setProperty('--ink',team().road.paint);
  $('road-club').setAttribute('aria-pressed',String(P.roadPaint[key]));
@@ -246,14 +269,16 @@ function syncFinish(){
 }
 for(const id of ['road-stock','road-club'])$(id).onclick=()=>{
  const key=team().road?.key;if(!key)return;
- P.roadPaint[key]=id==='road-club';save();syncFinish();showcase();
+ P.roadPaint[key]=id==='road-club';save();
+ if(key==='mustang')$('team-meta').replaceChildren(...roadMeta(team(),P.roadPaint[key]));
+ syncFinish();showcase();
 };
 for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
  const t=team(),spec=livOf(t);
- $('livery-kicker').lastChild.textContent=t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
- $('livery-title').textContent=t.road?t.name:t.name+' · '+t.model;
+ $('livery-kicker').lastChild.textContent=t.road?.key==='mustang'?' RLC / 2022 FORD MUSTANG':t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
+ $('livery-title').textContent=t.road?.key==='mustang'?'Shelby GT500 Code Red':t.road?t.name:t.name+' · '+t.model;
  const rotate=!!(t.road&&gl.orbit);
  lookDialog.classList.toggle('orbit',rotate);
  $('livery-driver').textContent=t.road?t.road.year+' · '+t.road.engine+(rotate?' · 左右拖动旋转':''):'#'+spec.number+'  '+spec.driver;
@@ -261,6 +286,7 @@ $('inspect-livery').onclick=()=>{
 };
 $('close-livery').onclick=()=>lookDialog.close();
 lookDialog.addEventListener('close',()=>{
+ cancelAnimationFrame(hoodFrame);hoodControl(false);hood=0;
  stopOrbit();inspection=orbit=0;app.classList.remove('inspecting');showcase();
  $('inspect-livery').focus();
 });
@@ -279,7 +305,7 @@ function stage(){
 }
 function showcase(){
  if(!gl||!preview)return;
- gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection,orbit,stage:stage()});
+ gl.paint(preview,{preview:true,reduced:reduced.matches,time:performance.now()/1000,inspection,orbit,hood,stage:stage()});
  if(gl.animated&&!reduced.matches&&!showRaf)showRaf=requestAnimationFrame(turn);
 }
 function turn(now){

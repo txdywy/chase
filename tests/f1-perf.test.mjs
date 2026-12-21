@@ -101,7 +101,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await shot(d,'f1-desktop-onboard');
   // 名车车库: each road car in the garage and from the side in the studio.
   await d.keyboard.press('Escape');await d.getByRole('button',{name:'返回车库'}).click();
-  for(const id of ['100','101','102','103']){
+  for(const id of ['100','101','102','103','104']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
@@ -111,6 +111,17 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
    await d.locator('#road-club').click();
    assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
    await shot(d,'f1-road-'+id+'-club');
+   assert.equal(await d.locator('#road-hood').isVisible(),id==='104');
+   if(id==='104'){
+    assert.equal(await d.locator('#road-stock').innerText(),'电镀靛蓝');
+    assert.equal(await d.locator('#road-club').innerText(),'钛灰红线');
+    await d.locator('#road-hood').click();
+    assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'true');
+    await d.waitForTimeout(750);
+    await shot(d,'f1-road-104-open');
+    await d.locator('#road-hood').click();
+    assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'false');
+   }
    if(id==='100'){
     const dialog=d.getByRole('dialog');
     await d.mouse.move(480,300);await d.mouse.down();
@@ -128,7 +139,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await d.locator('#road-stock').click();
   assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'false');
   await dctx.close();
-  // An AMG race with the other three road cars on the grid, on the middle tier at a smaller size
+  // An AMG race with three road rivals on the grid, on the middle tier at a smaller size
   // (SwiftShader takes ~2 s a frame at q=high): the same budget as the F1 field.
   const rctx=await browser.newContext({viewport:{width:960,height:540}});
   await rctx.addInitScript(probe);

@@ -70,7 +70,7 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // Decal atlas, unpremultiply sRGB before moving to linear colour. Clamp each
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
- if(!uClub)return vec4(0.);
+ if(!uClub||uRoad==5)return vec4(0.);
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
  bool tail=p.z>1.78&&a.z>.55&&p.y<1.;
@@ -111,6 +111,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool paint=kind==7&&coat>.99;
+ float tape=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
@@ -123,6 +124,19 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==2){base*=vec3(1.012,.965,.90);clear=.155;pearl=.45;flake=.065;}
   if(uRoad==3){base*=vec3(.19,1.88,1.41);flake=.84;pearl=.7;clear=.107;}
   if(uRoad==4){base*=vec3(1.48,.64,.18);flake=.32;clear=.115;}
+  if(uRoad==5){
+   // Translucent dye over a polished, plated base. Use the open bonnet's
+   // rest coordinates so the two ribbons stay registered through the hinge.
+   float aa=clamp(px*.75,.001,.038);
+   float stripe=panel(abs(p.x)-.138,.115,aa);
+   float rocker=panel(p.y-.285-.008*p.z,.043,aa)*panel(p.z+.18+.35*(p.y-.285),.751,aa)*smoothstep(.72,.83,abs(p.x));
+   tape=uClub?rocker:stripe;
+   vec3 dye=uClub?mix(vec3(.47,.413,.348),vec3(.68,.003,.009),rocker):
+                      mix(vec3(.00032,.085,.99),vec3(.093,.677,.988),stripe);
+   // Absorption through the clear colour coat increases at grazing angles.
+   base=pow(dye,vec3(1.+.31*(1.-nv)));
+   metal=.98;rough=.179;clear=.094;
+  }
   vec4 ink=clubInk(p,n,px);
   base=mix(base,ink.rgb,ink.a);
   flake*=1.-ink.a;pearl*=1.-ink.a;
@@ -136,7 +150,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   vec2 uv=p.xz+vec2(.41,.86)*p.y;
   vec4 grain=textureLod(uNoise,uv*1.05,log2(max(1.,px*185.)));
   float detail=1.-smoothstep(.002,.012,px);
-  N=normalize(N+mat3(uModel)*(grain.rga-.5)*vec3(.008,.006,.009)*detail);
+  float peel=uRoad==5?.16:1.;
+  N=normalize(N+mat3(uModel)*(grain.rga-.5)*vec3(.008,.006,.009)*detail*peel);
   float glint=smoothstep(.71,.97,grain.a)*detail*flake*.67;
   emission+=glint*(.06+pow(max(0.,dot(N,H)),30.))*(studio?vec3(.56):uSunCol)*nl*sh;
 #endif
@@ -144,14 +159,18 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Real geometry is visible through both panes on the close mesh.
   float f=.041+.959*nv5;
   vec3 env=reflection(reflect(-V,N),.064,cone)*mix(.8,1.,sh);
-  float heater=p.z>.94&&uRoad!=1?bars(p.y*36.,.037,px*32.):0.;
+  float heater=p.z>.94&&uRoad!=1&&uRoad!=5?bars(p.y*36.,.037,px*32.):0.;
   vec3 tint=mix(vec3(.009,.019,.024),vec3(.021,.043,.059),smoothstep(.77,1.31,p.y));
   if(uRoad==1&&p.z>.53)tint*=.26;
-  float opacity=(uRoad==4?.48:.405)+.42*f;
+  float opacity=(uRoad==5?.68:uRoad==4?.48:.405)+.42*f;
+  if(uRoad==5){
+   tint*=.57;
+   if(abs(n.x)<.48)env*=.46;
+  }
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-(uRoad==1?.691:uRoad==2?.814:uRoad==3?.836:.866));
   opacity=mix(opacity,.83,rim);
-  if(uGlazing)alpha=gl_FrontFacing?opacity:.69;
+  if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
   else alpha=1.;
   vec3 light=gl_FrontFacing?env*f:vec3(0.);
   if(studio&&gl_FrontFacing){
@@ -160,6 +179,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    light+=vec3(.018,.029,.04)*softbox;
   }
   light+=uSunCol*(studio?.22:1.)*sh*nl*specular(.135,nl,nv,max(dot(N,H),0.),cone)*(.042+.958*vh5);
+  if(uRoad==5)light*=.54;
   return tint+light/max(.48,alpha)+vec3(.02,.012,.006)*heater;
  }else if(kind==2){
   // Lacquered carbon. Filter the weave away before it falls below pixel size.
@@ -199,18 +219,28 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float prism=bars(uv.x*98.,.55,px*82.)*.56+bars(uv.y*133.,.53,px*107.)*.44;
   base*=.49+prism*.94;metal=.28;clear=.097;
  }else if(kind==7&&rough>.83){
-  vec2 uv=vec2(abs(n.x)>.7?p.z:p.x,p.y)*79.;
-  uv.x+=.5*mod(floor(uv.y),2.);
-  float edge=smoothstep(.33,.51,length(fract(uv)-.5));
-  base=base*.31+vec3(.045)*mix(edge,.25,smoothstep(.003,.014,px));
-  ao*=.65;
+  if(uRoad==5&&p.z< -2.08&&p.y>.149&&p.y<.726){
+   // Regular hexagonal core with a narrow bevel along each stamped edge.
+   vec2 uv=p.xy*26.;
+   vec2 s=vec2(1.,1.73205),a=mod(uv,s)-s*.5,b=mod(uv+s*.5,s)-s*.5;
+   vec2 cell=abs(dot(a,a)<dot(b,b)?a:b);
+   float e=max(cell.x,dot(cell,vec2(.5,.866025)));
+   base=vec3(.001)+vec3(.038)*mix(smoothstep(.33,.48,e),.28,smoothstep(.004,.022,px));
+   rough=.41;metal=.28;
+  }else{
+   vec2 uv=vec2(abs(n.x)>.7?p.z:p.x,p.y)*79.;
+   uv.x+=.5*mod(floor(uv.y),2.);
+   float edge=smoothstep(.33,.51,length(fract(uv)-.5));
+   base=base*.31+vec3(.045)*mix(edge,.25,smoothstep(.003,.014,px));
+   ao*=.65;
+  }
  }else if(kind==14||kind==15){
   vec3 q=p-vExt.xyz;
   float r=length(q.yz),heat=uDash.w*(vExt.z<0.?1.:.7);
   float rings=bars(r*173.,.52,px*120.);
   base*=.64+.33*rings;
 #ifndef LITE
-  if(kind==14&&(uRoad==1||uRoad==4)&&r>.095){
+  if(kind==14&&(uRoad==1||uRoad==4||uRoad==5)&&r>.095){
    float row=floor(r*57.);
    vec2 hole=fract(vec2(r*57.,atan(q.y,q.z+.00001)*(14./PI)+row*.28))-.5;
    base*=mix(.17,1.,smoothstep(.125,.269+px*17.,length(hole)));
@@ -232,6 +262,34 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  }
  vec3 col=base*(irr*ao+key)*(.955*(1.-metal));
  vec3 env=reflection(R,coat>.5?clear:rough,cone);
+ if(paint&&uRoad==5){
+  if(studio){
+   // The long softbox and the negative fill below it reflect in the chrome.
+   // Their height changes with both incident angle and position in the bay.
+   vec3 r=transpose(mat3(uModel))*R;
+   float h=r.y+.198*(p.y-.64)-.035*r.z;
+   float b=.023+min(.066,cone);
+   float wall=smoothstep(.04,.54,abs(r.x));
+   float band=panel(h+.046,.075,.036+b);
+   float low=panel(h+.442,.062,.053+b);
+   float gradient=mix(.65,1.65,smoothstep(-.15,.01,h));
+   vec3 cards=vec3(.007+.89*gradient*band+.36*low+1.4*panel(h-.271,.033,b));
+   env=env*.255+mix(vec3(.017),cards,wall);
+  }else env=env*.73+vec3(.028);
+  // Separate, tinted reflection from the plating and untinted dielectric
+  // highlight. At the limits of the light panels the dye shifts toward cyan.
+  float lum=dot(env,vec3(.22,.69,.09));
+  if(!uClub){
+   base.g*=mix(mix(.53,1.84,smoothstep(.12,1.37,lum)),1.,tape);
+   base.b*=1.-.26*(1.-tape)*(1.-smoothstep(.08,.44,lum));
+  }
+  vec3 plated=base*(env+irr*(studio?.033:.093)+key*.019);
+  // Printed stripes return more diffuse fill than bare plated metal.
+  plated+=tape*(uClub?vec3(.045,.001,.001):vec3(.011,.14,.24))*(studio?1.:.48);
+  float edge=.005+.38*nv5,fade=ao*mix(.51,1.,sh);
+  vec3 gleam=specular(clear,nl,nv,nh,cone)*(.039+.84*vh5)*uSunCol*nl*sh*(studio?.28:1.);
+  return (plated*(1.-edge)+env*(edge+.033*smoothstep(1.41,2.32,lum)))*fade+gleam;
+ }
  // Vertical alloy surfaces pick up a wide fill card low on the studio wall.
  // Keep the black wheel's clear highlights separate from its dark substrate.
  if(vExt.w>.5&&vExt.w<2.5&&kind!=3){
@@ -239,6 +297,12 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(kind==7&&uRoad==4){coat=.68;clear=.19;}
  }
  if(kind==4)env+=vec3(.115,.123,.131);
+ if(uRoad==5&&kind==2&&p.y>1.06)env*=.22;
+ if(uRoad==5&&vExt.w<.5&&p.z<-.80&&p.z> -2.20&&abs(p.x)<.67&&p.y<.88){
+  // The fenders and cowl block most of the light in the lower engine bay.
+  float light=mix(.27,.94,smoothstep(.53,.85,p.y))*(1.-.47*smoothstep(.46,.67,abs(p.x)));
+  env*=light;col*=light;
+ }
  float so=ao*mix(.55,1.,sh);
  float spec=specular(rough,nl,nv,nh,cone);
  vec3 F0=mix(vec3(.039),base,metal);

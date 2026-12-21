@@ -127,9 +127,13 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 #app[data-road=on] #ers-mode::before{content:''}#app[data-road=on] .ers .aero{visibility:hidden}
 
 .road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap}
-.road-finish[hidden]{display:none}
-.road-finish button:before{content:'';display:inline-block;width:16px;height:10px;background:var(--ink);margin-right:8px;transform:skewX(-20deg);box-shadow:0 0 0 1px #ffffff50}
-.road-finish button[aria-pressed=true]{background:#354252;border-color:#f6f7fa}
+.road-finish[hidden],#road-hood[hidden]{display:none}
+@media(max-width:350px),(max-height:540px) and (max-width:720px) and (orientation:landscape){
+ .road-finish:has(#road-hood:not([hidden])) button{padding:0 6px}
+ .road-finish:has(#road-hood:not([hidden]))+ .livery-angles button{min-width:44px;padding:0 6px}
+}
+.road-finish button:not(#road-hood):before{content:'';display:inline-block;width:16px;height:10px;background:var(--ink);margin-right:8px;transform:skewX(-20deg);box-shadow:0 0 0 1px #ffffff50}
+#road-hood[aria-expanded=true],.road-finish button[aria-pressed=true]{background:#354252;border-color:#f6f7fa}
 @media(max-height:540px) and (orientation:landscape){
  .road-finish{bottom:calc(var(--safe-bottom) + 8px);left:var(--safe-left);transform:none}
  .livery-dialog:has(.road-finish:not([hidden])) .livery-angles{left:auto;right:var(--safe-right);transform:none}

@@ -1,7 +1,8 @@
 // 名车车库 road cars as teams of the race. A road car is a team with `road`: its published
 // specification (garage-data.js) plus `phys`, the numbers sim.js drives it with (rp: the same car
 // model as the F1 car, with no ERS, active aero, fuel stops or tyre wear). Derived from published
-// figures, with the estimates in garage-data.js est:
+// figures and garage-data.js estimates. For the Code Red custom build, several
+// targets including acceleration and top speed are game calibration (estimated):
 //  - mass = kerb weight + a 75 kg driver;
 //  - the engine: a torque curve through the published peak torque (and the revs it holds over) and
 //    peak power at its revs, falling to 88% of peak power at the rev limit; power at the wheels is 85%
@@ -20,7 +21,7 @@
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
 import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=8';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=3';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=4';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 

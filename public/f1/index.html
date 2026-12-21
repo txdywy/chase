@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>CHASE / FORMULA 26 · 方程式赛车</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/f1/paddock.css?v=10">
+<link rel="stylesheet" href="/f1/paddock.css?v=11">
 <link rel="stylesheet" href="/f1/gp.css?v=2">
-<script type="module" src="/f1/src/main.js?v=18"></script>
+<script type="module" src="/f1/src/main.js?v=19"></script>
 </head>
 <body>
 <main id="app" data-view="garage">
@@ -63,9 +63,10 @@
 <dialog id="livery-dialog" class="livery-dialog" aria-labelledby="livery-title">
  <div class="livery-head"><div><p class="kicker" id="livery-kicker"><span></span> 2026 / LIVERY</p><h2 id="livery-title"></h2><p id="livery-driver"></p></div>
  <button id="close-livery" type="button" autofocus>返回车库</button></div>
- <div class="road-finish" id="road-finish" role="group" aria-label="选择涂装" hidden>
+ <div class="road-finish" id="road-finish" role="group" aria-label="涂装和车身" hidden>
  <button type="button" id="road-stock" aria-pressed="true">原厂配色</button>
- <button type="button" id="road-club" aria-pressed="false"></button></div>
+ <button type="button" id="road-club" aria-pressed="false"></button>
+ <button type="button" id="road-hood" hidden aria-expanded="false">开机盖</button></div>
  <div class="livery-angles" role="group" aria-label="查看角度">
  <button type="button" id="front-livery" aria-pressed="true">车头</button>
  <button type="button" id="side-livery" aria-pressed="false">侧面</button>

@@ -1,5 +1,6 @@
 // 名车车库: real road cars, with the published figures they are built and tuned from.
-// Everything outside `est` comes from the listed sources (manufacturer, a period magazine or a
+// Except for the track special marked estimated, figures outside `est` come from
+// the listed sources (manufacturer, a period magazine or a
 // reference that cites one): power and torque with the revs they peak at, mass, dimensions,
 // tyres, 0-100, top speed and, where published, the gear and final-drive ratios. Not published as
 // single figures, so `est` holds our own estimates, labelled 估算 in the garage: cornering and
@@ -70,6 +71,24 @@ export const ROAD_CARS=[
   sources:[
    ['Mercedes-Benz USA 新闻资料：2021 AMG GT Black Series 规格（功率与转速、扭矩与转速、七挡齿比、主减速比、整备质量、尺寸、轮胎、极速）','https://media.mbusa.com/releases/release-35650297d856e41f18a057160c0993ce-2021-mercedes-amg-gt-black-series-specifications'],
    ['Mercedes-Benz Canada 新闻资料：The new Mercedes-AMG GT Black Series（0–100 3.2 s、极速 325 km/h、下压力）','https://media.mercedes-benz.ca/releases/release-97ed16fa779e41ce1c8368df0d0728c7-the-new-mercedes-amg-gt-black-series'],
+  ],
+ },
+ {
+  // The RLC casting dictates the styling. The simulator uses Shelby's E85 output,
+  // the donor GT500's ratios and a simulated final drive, mass and speed targets.
+  key:'mustang',code:'GT5',name:'福特野马 Shelby GT500 Code Red',short:'GT500',make:'Ford · RLC',year:2022,
+  engine:'5.2 L 双涡轮 V8',layout:'前置后驱',gearbox:'7 速双离合',drive:'RWD',gears:7,shift:.08,
+  estimated:true,ps:1318,kw:969,nm:1356,kg:1851,zero100:3.2,vmax:385,rpm:{torque:[4300,5700],power:[7200,7200]},
+  ratios:{gears:[3.14,2.05,1.43,1.10,.86,.68,.56],final:4.10},
+  dims:{length:4.813,width:2.055,height:1.364,wheelbase:2.720,trackF:1.621,trackR:1.69},
+  tyres:{front:'305/30 R20',rear:'345/30 R20',rimF:20,rimR:20},
+  est:{lat:1.08,brake:1.16,down:125,downAt:250,redline:7500,front:.55,lag:.54,boost:2350,spool:.29},
+  paint:'#114abc',trim:'#5fd7ff',wheel:'#16161b',
+  sources:[
+   ['Shelby American · Code Red（E85 动力和轮胎）','https://shelby.com/Vehicles/Shelby-GT500-Code-Red/'],
+   ['Ford · 2022 Mustang（基础车型尺寸、齿比）','https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2022/mustang/2022-Mustang-Tech-Specs.pdf'],
+   ['Mattel · RLC GT500 Code Red 靛蓝','https://creations.mattel.com/products/hot-wheels-rlc-2022-ford-mustang-shelby-gt500-code-red-jjy59'],
+   ['Mattel · RLC GT500 Code Red 钛灰','https://creations.mattel.com/products/hot-wheels-rlc-22-ford-mustang-hwf05'],
   ],
  },
 ];

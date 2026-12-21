@@ -4,20 +4,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile} from '../public/f1/src/sim.js?v=8';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=3';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=3';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=4';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=4';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=6';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=2';
-import {compare} from '../public/f1/src/garage.js?v=3';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=7';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=3';
+import {compare} from '../public/f1/src/garage.js?v=4';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
 const monza=load(0),spa=load(3);
 
-test('garage data: four real cars, each with a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg']);
+test('garage data: five cars, each with a source and self-consistent figures',()=>{
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -29,10 +29,10 @@ test('garage data: four real cars, each with a source and self-consistent figure
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
  // The fragment shader selects the material recipe by ID. Keep the IDs stable
  // even if the team picker changes order.
- assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4]);
- assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,4);
+ assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5]);
+ assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,5);
 });
-test('road car physics reproduce the published 0–100 km/h and top speed',()=>{
+test('road car physics reproduce the specified 0–100 km/h and top speed',()=>{
  for(const t of ROAD_TEAMS){
   const rp=t.road.phys,r=t.road;
   assert.ok(Math.abs(sprint(rp)-r.zero100)<.06,r.key+' 0–100 '+sprint(rp));
@@ -66,7 +66,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(rp.cda>.55&&rp.cda<1.05,r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's are spaced
- assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true]);
+ assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true]);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -151,7 +151,7 @@ test('guests take F1 places, race to the flag and are classified; a road car can
  const p=makeRace(monza,ROAD_TEAMS[1],{mode:'race',guests:[ROAD_TEAMS[1]]});
  assert.ok(p.players.every(a=>!a.team.road),'own car is not added twice');
  assert.equal(requestPit(p,'H'),false);
- assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,4);
+ assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,5);
  assert.equal(makeRace(monza,me,{mode:'trial',guests}).players.length,0,'no guests in a time trial');
 });
 test('road car off the track: gravel slows it, reverse gear backs it out, the marshals put it back',()=>{
@@ -208,6 +208,44 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   }
  }
 });
+test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lower LODs',()=>{
+ const spec=ROAD_CARS.find(c=>c.key==='mustang');
+ const {S,z0}=roadGeometry(spec);
+ const spokes=[];
+ for(const slate of [false,true]){
+  const {v,i}=buildRoadCar(spec,3,slate);
+  assert.ok(v.length/STRIDE<45000&&i.length<=67000*3);
+  let moving=0,wheel=0,engine=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   const flag=v[k+16],z=v[k+2]-z0,y=v[k+1];
+   if(Math.abs(flag-2.1)<.001)wheel++;
+   if(flag===4.5){
+    moving++;
+    assert.ok(Math.abs(v[k+15]-z0-S.hood.end)<1e-5);
+    assert.ok(v[k+13]===0);
+    assert.ok(z>S.hood.start-.02&&z<S.hood.end+.02);
+   }else if(Math.abs(v[k])<.43&&z>.42&&z<1.38&&y>.58){
+    // No closed deck can overlap the engine when the other triangles lift.
+    assert.ok(y<.89,'fixed part above the bay');
+    if(v[k+9]===K.METAL)engine++;
+   }
+  }
+  assert.ok(moving>900&&engine>200);
+  spokes.push(wheel);
+  for(let p=0;p<i.length;p+=3){
+   const hinged=j=>v[i[p+j]*STRIDE+16]===4.5;
+   assert.ok(hinged(0)===hinged(1)&&hinged(1)===hinged(2),'hinge never stretches a face');
+  }
+  for(const d of [-1,0,1,2]){
+   const mesh=buildRoadCar(spec,d,slate);
+   for(let k=16;k<mesh.v.length;k+=STRIDE)assert.notEqual(mesh.v[k],4.5);
+  }
+ }
+ assert.ok(spokes[0]>spokes[1]);
+ const g=makeRace(monza,ROAD_TEAMS.find(t=>t.road.key==='mustang'),{mode:'race'});
+ assert.doesNotMatch(compare(g,[]),/官方/);
+});
+
 test('race weekend pace grid: a road car is scored by its own pace, behind the F1 field',()=>{
  for(const rt of ROAD_TEAMS)for(const seed of [1,5])assert.equal(gridOrder(monza,rt,{grid:'pace',seed}).at(-1),-1,rt.name);
  assert.notEqual(gridOrder(monza,TEAMS[0],{grid:'pace',seed:1}).at(-1),-1,'a top F1 team is not last');
@@ -234,6 +272,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   f40:[[-.11,.222,.05],[0,.222,.041],[.11,.222,.05]],
   quattro:[[-.574,.236,.033],[-.497,.236,.033]],
   '22b':[[-.541,.211,.062]],
+  mustang:[-.703,-.565,.565,.703].map(x=>[x,.232,.061]),
   amg:[-.694,-.557,.557,.694].map(x=>[x,.265,.06]),
  };
  for(const spec of ROAD_CARS){
@@ -248,7 +287,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=11');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=12');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;

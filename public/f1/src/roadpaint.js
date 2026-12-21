@@ -6,6 +6,7 @@ export const ROAD_PAINT={
  quattro:{id:2,number:'80',label:'阿尔卑斯',accent:'#d5271b'},
  '22b':{id:3,number:'22',label:'山道拉力',accent:'#f5d234'},
  amg:{id:4,number:'63',label:'黑橙冲刺',accent:'#191b20'},
+ mustang:{id:5,number:'500',label:'钛灰红线',accent:'#ac9f91'},
 };
 export function roadDecals(key,scale=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;

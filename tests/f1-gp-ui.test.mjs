@@ -12,7 +12,7 @@ function el(id){
 }
 globalThis.document={getElementById:id=>{if(!els.has(id))els.set(id,el(id));return els.get(id);},createElement:()=>el('')};
 const $=id=>document.getElementById(id);
-const gp=await import('../public/f1/src/gp-ui.js?v=4');
+const gp=await import('../public/f1/src/gp-ui.js?v=5');
 const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/Shanghai.csv',import.meta.url),'utf8')),TRACKS[2]);
 const sfx=[];gp.setup({sfx:new Proxy({},{get:(o,k)=>()=>sfx.push(k)})});
 const put=(id,text)=>{$(id).textContent=text;};
