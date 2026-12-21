@@ -9,8 +9,8 @@ import {buildCircuit} from './circuit.js?v=6';
 import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
 import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=3';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=7';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=10';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=8';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=11';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
 import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -745,17 +745,24 @@ export function makeView(canvas,root,opts={}){
    const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
    const focus=inspection===1?hood:0;
    const gt=g.team.road?.key==='mustang'&&inspection===1;
-   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-(gt?.184*Math.cos(orbit)*(1-focus):0);fov=F[small?1:0];
+   const offset=gt?.177*Math.cos(S.a+orbit)*(1-focus):0;
+   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset;
+   fov=F[small?1:0];
    if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
    // Turn a road car lengthwise on a portrait screen for the overhead view.
    const portraitTop=g.team.road&&small&&inspection===4;
    const angle=(portraitTop?.21:S.a-.23*focus)+(g.team.road?orbit:0),ox=Math.sin(angle),oz=Math.cos(angle);
    const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
-   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):(S.R-3.2*focus)*clamp(span/half,1,2.6);
+   const distance=S.R-3.2*focus;
+   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6);
+   // Photograph the casting with a longer lens at wheel-arch height. Keep
+   // the same framing and ease back into the engine close-up as it opens.
+   const lensScale=gt?1+.45*(1-focus):1;
+   if(gt)fov=2*Math.atan(Math.tan(fov*.5)/lensScale);
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
-   const height=S.h+3.53*focus-(gt?.32*(1-focus):0);
-   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/(S.R-3.2*focus)),cz+(q.tz*oz+q.tx*ox)*R];
-   cam.at=[cx,S.y+.55*focus+.33*(hood-focus),cz];cam.init=false;
+   const height=S.h+3.53*focus-(gt?.596*(1-focus):0);
+   cam.eye=[cx+(q.tx*oz-q.tz*ox)*R*lensScale,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/distance),cz+(q.tz*oz+q.tx*ox)*R*lensScale];
+   cam.at=[cx,S.y+.55*focus+.33*(hood-focus)+(gt?.062*(1-focus):0),cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;

@@ -225,8 +225,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    vec2 s=vec2(1.,1.73205),a=mod(uv,s)-s*.5,b=mod(uv+s*.5,s)-s*.5;
    vec2 cell=abs(dot(a,a)<dot(b,b)?a:b);
    float e=max(cell.x,dot(cell,vec2(.5,.866025)));
-   base=vec3(.001)+vec3(.038)*mix(smoothstep(.33,.48,e),.28,smoothstep(.004,.022,px));
-   rough=.41;metal=.28;
+   // The recessed openings receive far less studio fill than their edges.
+   float bevel=mix(smoothstep(.33,.48,e),.28,smoothstep(.004,.022,px));
+   base=vec3(.001+.038*bevel);
+   ao*=.12+.59*bevel;
+   rough=.61-.2*bevel;metal=.28;
   }else{
    vec2 uv=vec2(abs(n.x)>.7?p.z:p.x,p.y)*79.;
    uv.x+=.5*mod(floor(uv.y),2.);

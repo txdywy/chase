@@ -7,7 +7,7 @@ import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,req
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=4';
 import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=4';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=7';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=8';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=3';
 import {compare} from '../public/f1/src/garage.js?v=4';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
@@ -210,7 +210,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
 });
 test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lower LODs',()=>{
  const spec=ROAD_CARS.find(c=>c.key==='mustang');
- const {S,z0}=roadGeometry(spec);
+ const {S,z0,rF,rR,WB}=roadGeometry(spec);
+ // From the side, the RLC tyres span just over a quarter of the wheelbase.
+ for(const r of [rF,rR])assert.ok(2*r/WB>.26&&2*r/WB<.29);
  const spokes=[];
  for(const slate of [false,true]){
   const {v,i}=buildRoadCar(spec,3,slate);
@@ -234,6 +236,12 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
   spokes.push(wheel);
   for(let p=0;p<i.length;p+=3){
    const hinged=j=>v[i[p+j]*STRIDE+16]===4.5;
+   // A missing flank index used to turn into vertex zero on upload, pulling
+   // triangles across the wheelbase even though every index was in range.
+   for(let j=0;j<3;j++){
+    const a=i[p+j]*STRIDE,b=i[p+(j+1)%3]*STRIDE;
+    assert.ok(Math.abs(v[a+2]-v[b+2])<spec.dims.wheelbase*.65,'no face bridges distant body sections');
+   }
    assert.ok(hinged(0)===hinged(1)&&hinged(1)===hinged(2),'hinge never stretches a face');
   }
   for(const d of [-1,0,1,2]){
@@ -281,13 +289,14 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
    for(const [x,y,r] of outlets[spec.key]){
     const tag=spec.key+' LOD '+lod+' outlet at '+x;
     assert.equal(rearSurface(mesh,x+r*.88,y+.05*r),K.METAL,tag);
+    if(spec.key==='mustang')assert.equal(rearSurface(mesh,x+.05*r,y+.88*r),K.METAL,tag+' clear of diffuser');
     assert.equal(rearSurface(mesh,x+.03*r,y+.04*r),K.COLOR,tag+' open centre');
    }
   }
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=12');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=13');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
