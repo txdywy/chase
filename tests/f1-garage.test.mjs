@@ -8,7 +8,7 @@ import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=4';
 import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=4';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
 import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=8';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=3';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=3';
 import {compare} from '../public/f1/src/garage.js?v=4';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
@@ -31,6 +31,26 @@ test('garage data: five cars, each with a source and self-consistent figures',()
  // even if the team picker changes order.
  assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5]);
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,5);
+});
+test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
+ const names=new Set();
+ for(const c of ROAD_CARS){
+  const {finishes}=ROAD_PAINT[c.key];
+  assert.ok(finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons');
+  assert.ok(!finishes[0].art,'the first finish is the plain factory colour');
+  assert.ok(finishes.some(f=>f.art),c.key+' has a livery');
+  for(const f of finishes){
+   names.add(f.name);
+   for(const k of ['ink','paint'])assert.match(f[k],/^#[0-9a-f]{6}$/,f.name+' '+k);
+   assert.equal(f.coat.length,4);assert.ok(f.coat.every(v=>v>=0&&v<=1),f.name+' recipe');
+   if(c.key==='mustang')assert.match(f.stripe,/^#[0-9a-f]{6}$/,'plated cars have a second colour');
+  }
+  // Saves from before there were four finishes held true or false.
+  assert.equal(finishOf(c.key,true),1);
+  for(const bad of [false,undefined,null,-1,9,1.5,'2'])assert.equal(finishOf(c.key,bad),0);
+  assert.equal(finishOf(c.key,finishes.length-1),finishes.length-1);
+ }
+ assert.equal(names.size,ROAD_CARS.reduce((n,c)=>n+ROAD_PAINT[c.key].finishes.length,0),'no two finishes share a name');
 });
 test('road car physics reproduce the specified 0–100 km/h and top speed',()=>{
  for(const t of ROAD_TEAMS){
@@ -279,9 +299,9 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  const outlets={
   f40:[[-.11,.222,.05],[0,.222,.041],[.11,.222,.05]],
   quattro:[[-.574,.236,.033],[-.497,.236,.033]],
-  '22b':[[-.541,.211,.062]],
+  '22b':[[-.45,.215,.052]],
   mustang:[-.703,-.565,.565,.703].map(x=>[x,.232,.061]),
-  amg:[-.694,-.557,.557,.694].map(x=>[x,.265,.06]),
+  amg:[-.685,-.545,.545,.685].map(x=>[x,.292,.056]),
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){

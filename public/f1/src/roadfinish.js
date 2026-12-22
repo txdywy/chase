@@ -2,7 +2,9 @@
 // blending of pigments are linear until the common exposure and tone curve.
 export const roadFinish=`
 uniform int uRoad;
-uniform bool uClub,uGlazing,uCapture;
+uniform bool uClub,uGlazing,uCapture; // uClub: artwork on the paint (GT500: the rocker stripe)
+uniform vec3 uPaint,uStripe;  // body colour over the mesh's own (GT500: dye and stripe)
+uniform vec4 uCoat; // flake, pearl, clear-coat roughness, satin film
 uniform vec4 uAxles; // front & rear centres along z, radii
 uniform vec4 uCabin; // windscreen foot, rear screen foot, half width, corner pull
 uniform vec2 uRims;  // front and rear wheel metal radii
@@ -12,37 +14,30 @@ uniform highp samplerCube uScene;
 float panel(float x,float r,float blur){
  return 1.-smoothstep(r-blur,r+blur,abs(x));
 }
-// A finite studio. Reflecting into the walls rather than using a highlight stuck
-// to the camera gives long, moving bands of light across curved sheet metal.
+// A finite studio, lit the way cars are photographed: one softbox longer than the car overhead,
+// walls that fade from light at eye height to dark at the floor, and one thin tube along each side.
+// Reflecting into the walls of a room, rather than using a highlight stuck to the camera, gives long
+// bands of light that travel along the sheet metal as the car turns: one clean line down each shoulder.
 vec3 photoBay(vec3 ray,float blur){
  vec3 p=vLocal-vec3(0.,.78,0.);
  vec3 r=transpose(mat3(uModel))*ray;
- vec3 farSide=(vec3(4.6,3.4,5.8)-sign(r)*p)/max(abs(r),vec3(.0001));
+ vec3 farSide=(vec3(4.6,3.1,6.2)-sign(r)*p)/max(abs(r),vec3(.0001));
  float dist=min(farSide.x,min(farSide.y,farSide.z));
  vec3 hit=p+r*dist;
- float b=.035+dist*blur;
- float h=hit.y,d=abs(hit.x),z=abs(hit.z);
- // Neutral sweep, black flags and a diffused graduated backdrop.
- vec3 env=vec3(.016,.021,.03)+vec3(.12,.145,.18)*smoothstep(-.3,2.8,h);
- float side=smoothstep(4.4-b,4.6+b,d);
- float end=smoothstep(5.6-b,5.8+b,z);
- float roof=smoothstep(3.23-b,3.4+b,h);
- float glow=exp(-.65*(h-1.)*(h-1.));
- env+=glow*(.15+.24*end)*vec3(.8,.87,1.);
- // Cool suspended diffusion fabric with a dark negative-fill stripe on one side.
- float key=panel(hit.x+.47,1.64,b)*panel(hit.z+.2,3.92,b);
- float strip=panel(hit.x-2.26,.24,b)*panel(hit.z-.28,3.48,b);
- env+=roof*(key*(3.15+.36*hit.z)+strip*5.6)*vec3(.96,.98,1.);
- // Tall edge cards and side strip boxes. Keep long, uninterrupted specular lines.
- float rail=panel(h-1.56-.075*hit.z,.23,b)*panel(hit.z,4.62,b);
- float low=panel(h+.13,.056,b*.76)*panel(hit.z-.14,3.25,b);
- float wall=panel(h-.67,.52,b*.85)*panel(hit.z+.7,3.75,b);
- float uprights=panel(z-4.52,.39,b)*panel(h-1.05,1.55,b);
- env+=side*((rail*4.6+low*1.45+wall*1.05)*vec3(.85,.935,1.)+uprights*2.9);
- env+=end*vec3(1.,.935,.82)*(panel(h-1.94,.61,b)*panel(hit.x+.42,3.3,b)*3.75
-      +panel(d-2.83,.36,b)*panel(h-.81,1.24,b)*2.85);
- float floorLight=.045+.11*smoothstep(.05,.75,-r.y);
- return mix(env,vec3(floorLight),smoothstep(.12-blur,.38+blur,-r.y));
+ float b=.04+dist*blur,h=hit.y,d=abs(hit.x),z=abs(hit.z);
+ float side=smoothstep(4.4-b,4.6+b,d),end=smoothstep(6.-b,6.2+b,z),roof=smoothstep(2.95-b,3.1+b,h);
+ // graduated walls: dark at the floor, light at the height of the glass, darker again above
+ float wall=smoothstep(-.62-b,.95+b,h)*(1.-.72*smoothstep(1.1,2.9,h));
+ vec3 env=vec3(.013,.016,.021)+vec3(.74,.84,1.)*wall*(.42*side+.6*end);
+ // overhead softbox, brightest down the middle and falling off towards its long edges
+ float box=panel(hit.x,1.42,.16+b)*panel(hit.z,3.7,.45+b);
+ env+=roof*box*(3.5-.95*d*d)*vec3(1.,.99,.97);
+ // a tube light along each wall and a tall soft card beyond each corner
+ env+=side*panel(h-1.98,.13,.03+b)*panel(hit.z,4.5,.5+b)*4.6*vec3(.94,.97,1.);
+ env+=end*panel(d-2.1,.95,.3+b)*panel(h-.95,.8,.25+b)*1.5*vec3(1.,.96,.9);
+ // satin floor: a little of the softbox comes back up beside the car
+ float ground=smoothstep(.0,.9,-r.y);
+ return mix(env,vec3(.028,.031,.037)+vec3(.06,.064,.07)*ground,smoothstep(.02-blur,.10+blur,-(h+.70)));
 }
 vec3 reflection(vec3 ray,float rough,float footprint){
  float blur=rough*rough+.5*min(footprint,.1);
@@ -76,15 +71,13 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  bool tail=p.z>1.78&&a.z>.55&&p.y<1.;
  bool side=!tail&&abs(p.x)>.665&&a.x>.16&&a.z<.82&&p.y<1.15;
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<.8;
- if(uRoad==4&&abs(p.x)<.2)top=p.y>.885||(p.z<0.&&p.y>.59);
- if(!(tail||side||top))return vec4(0.);
+  if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);
  vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/4.8);
  if(tail)uv=vec2(.5+p.x/4.8,1.25-h);
  uv.y*=.8;
  float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
  vec4 d=textureLod(uDecals,uv,min(lod,5.));
- if(side&&uRoad==4)d*=1.-smoothstep(1.79,2.04,p.z);
  return vec4(pow(d.rgb/max(d.a,.001),vec3(2.2)),d.a);
 }
 // GGX with correlated Smith visibility. Small lights broaden with the pixel's
@@ -120,10 +113,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   coat=1.;metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour
   // travel in blue mica, very little in the warm white and solid red finishes.
-  if(uRoad==1){base*=vec3(1.48,.48,.32);clear=.132;}
-  if(uRoad==2){base*=vec3(1.012,.965,.90);clear=.155;pearl=.45;flake=.065;}
-  if(uRoad==3){base*=vec3(.19,1.88,1.41);flake=.84;pearl=.7;clear=.107;}
-  if(uRoad==4){base*=vec3(1.48,.64,.18);flake=.32;clear=.115;}
+  base*=uPaint;flake=uCoat.x;pearl=uCoat.y;clear=uCoat.z;
   if(uRoad==5){
    // Translucent dye over a polished, plated base. Use the open bonnet's
    // rest coordinates so the two ribbons stay registered through the hinge.
@@ -131,8 +121,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    float stripe=panel(abs(p.x)-.138,.115,aa);
    float rocker=panel(p.y-.285-.008*p.z,.043,aa)*panel(p.z+.18+.35*(p.y-.285),.751,aa)*smoothstep(.72,.83,abs(p.x));
    tape=uClub?rocker:stripe;
-   vec3 dye=uClub?mix(vec3(.47,.413,.348),vec3(.68,.003,.009),rocker):
-                      mix(vec3(.00032,.085,.99),vec3(.093,.677,.988),stripe);
+   vec3 dye=mix(uPaint,uStripe,tape);
    // Absorption through the clear colour coat increases at grazing angles.
    base=pow(dye,vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=.094;
@@ -141,7 +130,6 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   base=mix(base,ink.rgb,ink.a);
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
-  if(uRoad==4&&ink.a>.01)clear+=.185*ink.a*(1.-smoothstep(.02,.13,ink.r));
   base*=mix(vec3(1.),vec3(.68,.85,1.15),pearl*(1.-nv));
   base*=1.-flake*.59*(1.-nv*.7);
 #ifndef LITE
@@ -193,7 +181,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float lit=mix(abs(dot(H,uModel[0].xyz)),abs(dot(H,uModel[2].xyz)),orientation);
   pattern=mix(.5,(1.-thread*.7)*(.32+lit),1.-smoothstep(.001,.007,px));
 #endif
-  base=vec3(.009,.011,.014)*(.6+1.45*pattern);metal=.32;coat=.62;clear=.235;
+  base=vec3(.009,.011,.014)*(.6+1.45*pattern);metal=.10;rough=max(rough,.42);coat=.85;clear=.13;
  }else if(kind==3){
   vec3 q=p-vExt.xyz;float r=length(q.yz),rim=vExt.w>1.5?uRims.x:uRims.y;
   float t=(r-rim)/max(.01,vExt.y-rim);
@@ -258,10 +246,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  vec3 irr=mix(uGround*.74,mix(uSkyHor,uSkyTop,.57),N.y*.5+.5);
  vec3 key=uSunCol*(nl*sh/PI);
  if(studio){
-  irr=vec3(.11,.123,.145)+vec3(.22)*(.5+.5*N.y);
-  irr+=vec3(.24,.245,.255)*side*smoothstep(.12,.83,p.y);
-  irr+=vec3(.19)*max(0.,dot(N,uModel[2].xyz));
-  key*=.86;
+  // What the same softbox, walls and floor give a matt surface: form from above, dark towards the sill.
+  float up=.5+.5*N.y;
+  irr=vec3(.045,.05,.06)+vec3(.86,.855,.84)*up*up*up;
+  irr+=vec3(.17,.185,.21)*(1.-up*up)*smoothstep(-.35,.55,N.y+.55*(p.y-.35));
+  key*=.62;
  }
  vec3 col=base*(irr*ao+key)*(.955*(1.-metal));
  vec3 env=reflection(R,coat>.5?clear:rough,cone);
@@ -282,13 +271,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Separate, tinted reflection from the plating and untinted dielectric
   // highlight. At the limits of the light panels the dye shifts toward cyan.
   float lum=dot(env,vec3(.22,.69,.09));
-  if(!uClub){
+  if(uPaint.b>uPaint.r*2.){
    base.g*=mix(mix(.53,1.84,smoothstep(.12,1.37,lum)),1.,tape);
    base.b*=1.-.26*(1.-tape)*(1.-smoothstep(.08,.44,lum));
   }
   vec3 plated=base*(env+irr*(studio?.033:.093)+key*.019);
   // Printed stripes return more diffuse fill than bare plated metal.
-  plated+=tape*(uClub?vec3(.045,.001,.001):vec3(.011,.14,.24))*(studio?1.:.48);
+  plated+=tape*uStripe*vec3(.10,.2,.24)*(studio?1.:.48);
   float edge=.005+.38*nv5,fade=ao*mix(.51,1.,sh);
   vec3 gleam=specular(clear,nl,nv,nh,cone)*(.039+.84*vh5)*uSunCol*nl*sh*(studio?.28:1.);
   return (plated*(1.-edge)+env*(edge+.033*smoothstep(1.41,2.32,lum)))*fade+gleam;
@@ -313,7 +302,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  col+=weight*((F0+(1.-F0)*vh5)*spec*uSunCol*nl*sh
     +env*(F0+(1.-F0)*nv5*(1.-rough))*(1.-.6*rough)*so);
  if(flake>0.){
-  vec3 pigment=mix(base,vec3(dot(base,vec3(.21,.72,.07))),uRoad==3?.052:.20);
+  vec3 pigment=mix(base,vec3(dot(base,vec3(.21,.72,.07))),uCoat.y>.5?.052:.20);
   float glint=specular(.49,nl,nv,nh,cone);
   col+=pigment*flake*(glint*.43*uSunCol*nl*sh+reflection(R,.46,cone)*so*.43)*sqrt(nv);
  }

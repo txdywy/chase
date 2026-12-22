@@ -8,9 +8,9 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=6';
 import {prepare} from './build.js?v=3';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals} from './roadpaint.js?v=3';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=3';
 import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=8';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=11';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=11';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
 import {drawSigns} from './signage.js?v=3';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -287,6 +287,7 @@ export function makeView(canvas,root,opts={}){
    carPart:program(surfaceVS,surfaceFS,lite+'#define CAR\n#define CPART\n'),
    depth:program(surfaceVS,depthFS,'#define CAR\n#define DEPTH\n'),
    sky:program(skyVS,skyFS),
+   bay:program(skyVS,bayFS),
    spark:program(sparkVS,sparkFS),
    smoke:program(smokeVS,smokeFS),
   };
@@ -364,7 +365,7 @@ export function makeView(canvas,root,opts={}){
  const roads=new Map();
  function meshes(team){
   if(!team.road)return F1;
-  const slate=team.road.key==='mustang'&&!!opts.roadPaint?.mustang;
+  const slate=team.road.key==='mustang'&&finishOf('mustang',opts.roadPaint?.mustang)>0;
   const key=slate?'mustang-slate':team.id;
   let m=roads.get(key);
   if(!m){const G=roadGeometry(team.road);m={G,slate,hi:carMesh(buildRoadCar(team.road,1,slate)),lo:carMesh(buildRoadCar(team.road,0,slate)),far:carMesh(buildRoadCar(team.road,-1,slate)),
@@ -524,7 +525,7 @@ export function makeView(canvas,root,opts={}){
   const u=p.u,E=lit||env;
   gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
   gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
-  if(u.uStudio)gl.uniform1f(u.uStudio,streetStudio?2:studio?1:0);
+  if(u.uStudio)gl.uniform1f(u.uStudio,streetStudio?2:studio?3:0);
   gl.uniform1f(u.uFogDen,studio?0:env.fogDen);gl.uniform1f(u.uExposure,studio?1.1:env.exp);if(u.uHaze)gl.uniform1f(u.uHaze,studio?0:env.skyB[0]);
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
@@ -624,6 +625,18 @@ export function makeView(canvas,root,opts={}){
   const fine=showroom||quality===2,key=fine?'studio':'close';
   return M[key]??=carMesh(buildRoadCar(spec,fine?3:2,M.slate),true);
  }
+ // A finish as the shader takes it: the colour relative to the paint baked into the mesh (whose
+ // darker shades, in the shut lines and ducts, follow it), or for the GT500 the dye itself.
+ const finishes=new Map();
+ function finish(key,n,stock){
+  const id=key+n;let f=finishes.get(id);
+  if(!f){
+   const {paint,stripe,coat,art}=ROAD_PAINT[key].finishes[n],to=lin(paint),from=lin(stock);
+   f={art,paint:Float32Array.from(key==='mustang'?to:to.map((c,i)=>c/Math.max(from[i],1e-4))),stripe:Float32Array.from(lin(stripe||'#000000')),coat:Float32Array.from(coat)};
+   finishes.set(id,f);
+  }
+  return f;
+ }
  function drawStreet(k,m,x,M,glazing){
   const p=streetProgram(),u=p.u,{G}=M,{key,tyres}=k.team.road,c=G.S.cabin;
   gl.useProgram(p.p);common(p);
@@ -631,14 +644,18 @@ export function makeView(canvas,root,opts={}){
   gl.uniformMatrix4fv(u.uModel,false,m||k.model);
   gl.uniform4fv(u.uWheel,k.wheel);gl.uniform4fv(u.uAnim,k.anim);dmgSet(p,k.dmg);
   gl.uniform1f(u.uRain,k.blink);gl.uniform4fv(u.uDash,k.dash);gl.uniform1f(u.uGhost,k.ghost||0);
-  const club=!!opts.roadPaint?.[key];
+  const nf=finishOf(key,opts.roadPaint?.[key]),F=finish(key,nf,k.team.road.paint),club=!!F.art;
   gl.uniform1i(u.uRoad,ROAD_PAINT[key].id);gl.uniform1i(u.uClub,club);
+  gl.uniform3fv(u.uPaint,F.paint);gl.uniform3fv(u.uStripe,F.stripe);gl.uniform4fv(u.uCoat,F.coat);
   gl.uniform1i(u.uCapture,capture);gl.uniform1i(u.uGlazing,glazing);
   gl.uniform4f(u.uAxles,G.zf,G.zr,G.rF,G.rR);
   gl.uniform4f(u.uCabin,G.z0+c.a,G.z0+c.d,c.base,key==='quattro'?.035:.096);
   gl.uniform2f(u.uRims,tyres.rimF*.0127,tyres.rimR*.0127);
   gl.activeTexture(gl.TEXTURE2);
-  if(club&&key!=='mustang'&&!M.tex)M.tex=decalTexture(roadDecals(key,quality===2?2:1),6);
+  if(club&&key!=='mustang'&&M.art!==F.art){
+   if(M.tex)gl.deleteTexture(M.tex);
+   M.tex=decalTexture(roadDecals(key,quality===2?2:1,F.art),6);M.art=F.art;
+  }
   gl.bindTexture(gl.TEXTURE_2D,club&&M.tex?M.tex:noise);
   if(!x.glazed||m){draw(x);return;}
   // Close-ups use real glass. Draw the far windows, then the near ones,
@@ -873,6 +890,11 @@ export function makeView(canvas,root,opts={}){
   // ---- main pass ----
   gl.viewport(0,H-ph,W,ph);
   const bg=studio?STUDIO_BG:env.clear;gl.clearColor(bg[0],bg[1],bg[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  if(studio){
+   // The studio wall behind the car, before anything else (it writes no depth).
+   const p=P.bay;gl.useProgram(p.p);invert(inv,vp);gl.uniformMatrix4fv(p.u.uInvVP,false,inv);gl.uniform3fv(p.u.uCam,cam.eye);
+   gl.depthMask(false);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+  }
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {

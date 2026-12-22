@@ -35,10 +35,10 @@ export function guestPicker(box,player){
 export function guests(me){return ROAD_TEAMS.filter(t=>chosen.has(t.road.key)&&t.id!==me.id);}
 
 // Garage line for a road car: real figures first, then the two estimates, marked as such.
-export function roadMeta(t,alternate=false){
+export function roadMeta(t,finish=null){
  const r=t.road,out=[];
  const sw=document.createElement('span');sw.className='livery road-swatch';sw.setAttribute('aria-hidden','true');
- const colors=alternate&&r.key==='mustang'?['#ac9f91','#b11b22',r.wheel]:[r.paint,r.trim,r.wheel];
+ const colors=finish?[finish.paint,finish.stripe||finish.ink,r.wheel]:[r.paint,r.trim,r.wheel];
  for(const c of colors){const k=document.createElement('i');k.style.backgroundColor=c;sw.append(k);}
  out.push(sw);
  for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}

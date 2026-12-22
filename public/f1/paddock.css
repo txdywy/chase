@@ -127,7 +127,9 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 #app[data-road=on] #ers-mode::before{content:''}#app[data-road=on] .ers .aero{visibility:hidden}
 
 .road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap}
-.road-finish[hidden],#road-hood[hidden]{display:none}
+.road-finish[hidden],.road-finish button[hidden]{display:none}
+/* four finishes and the bonnet share one line on a phone: the swatch over the name */
+@media(max-width:480px){.road-finish{gap:4px}.road-finish button{padding:0 7px;font-size:.7rem}.road-finish button:not(#road-hood):before{display:block;width:auto;height:6px;margin:0 2px 4px;transform:none}}
 @media(max-width:350px),(max-height:540px) and (max-width:720px) and (orientation:landscape){
  .road-finish:has(#road-hood:not([hidden])) button{padding:0 6px}
  .road-finish:has(#road-hood:not([hidden]))+ .livery-angles button{min-width:44px;padding:0 6px}

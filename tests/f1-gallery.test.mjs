@@ -1,4 +1,4 @@
-// The 名车车库 in pictures: every road car in the garage and in the studio, in both finishes.
+// The 名车车库 in pictures: every road car in the garage and in the studio, in its finishes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
@@ -41,6 +41,12 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
     await d.locator('#road-hood').click();
     assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'false');
    }
+   // The other finishes: the last one drawn is a livery on every car but the GT500, which has three.
+   assert.equal(await d.locator('#road-art').isVisible(),id!=='104');
+   await d.locator(id==='104'?'#road-alt':'#road-art').click();
+   assert.equal(await d.locator('#road-finish [aria-pressed=true]').count(),1);
+   await d.getByRole('dialog').getByRole('button',{name:'尾翼',exact:true}).click();await d.waitForTimeout(250);
+   await shot(d,'f1-road-'+id+'-art');
    if(id==='100'){
     const dialog=d.getByRole('dialog');
     await d.mouse.move(480,300);await d.mouse.down();
@@ -54,9 +60,9 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.reload();
   await d.locator('#team').selectOption('100');
   await d.locator('#inspect-livery').click();
-  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
+  assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'true','the finish is remembered');
   await d.locator('#road-stock').click();
-  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'false');
+  assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   assert.deepEqual(errors,[]);
  }finally{
   await browser?.close();await new Promise(r=>server.close(r));

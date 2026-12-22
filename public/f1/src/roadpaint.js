@@ -1,182 +1,264 @@
-// Original club racing liveries. The two flanks are separate so that the numerals
-// always read correctly, plus a top projection and a separate rear panel.
-// One premultiplied atlas per selected car, in the same texture slot as F1 decals.
-export const ROAD_PAINT={
- f40:{id:1,number:'40',label:'意式耐力',accent:'#fff5d9'},
- quattro:{id:2,number:'80',label:'阿尔卑斯',accent:'#d5271b'},
- '22b':{id:3,number:'22',label:'山道拉力',accent:'#f5d234'},
- amg:{id:4,number:'63',label:'黑橙冲刺',accent:'#191b20'},
- mustang:{id:5,number:'500',label:'钛灰红线',accent:'#ac9f91'},
+// The finishes of the 名车车库 road cars: two plain colours and two original liveries each (the GT500
+// has three plated colours). Every name, stripe and board on them is made up for this game.
+// paint: the body colour (sRGB). coat: [flake, pearl, clear-coat roughness, satin], see roadfinish.js:
+// how much metal flake lies in the base, how far the colour travels towards the edges, how sharp the
+// lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
+// For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
+const FINISH={
+ f40:[
+  {name:'赛车红',ink:'#c4121a',paint:'#cf0d12',coat:[0,0,.09,0]},
+  {name:'意式耐力',ink:'#fff5d9',paint:'#c80c12',coat:[0,0,.09,0],art:1},
+  {name:'摩德纳黄',ink:'#f5c400',paint:'#f2b705',coat:[0,.1,.09,0]},
+  {name:'午夜蓝箭',ink:'#1c3f95',paint:'#12296b',coat:[.45,.35,.085,0],art:2},
+ ],
+ quattro:[
+  {name:'阿尔卑斯白',ink:'#e9e6dc',paint:'#ebe7dc',coat:[.03,.3,.10,0]},
+  {name:'雪山拉力',ink:'#d5271b',paint:'#efece3',coat:[.03,.3,.10,0],art:1},
+  {name:'火星红',ink:'#9c1a1c',paint:'#8f1115',coat:[.5,.25,.095,0]},
+  {name:'林道夜赛',ink:'#ffd21f',paint:'#0f3f2d',coat:[.4,.3,.095,0],art:2},
+ ],
+ '22b':[
+  {name:'山道蓝',ink:'#1f4fa8',paint:'#0a55c2',coat:[.72,.6,.09,0]},
+  {name:'山道拉力',ink:'#f5d234',paint:'#0a55c2',coat:[.72,.6,.09,0],art:1},
+  {name:'雪地白',ink:'#f4f6f8',paint:'#eceff1',coat:[.05,.35,.09,0]},
+  {name:'橘宝号',ink:'#ff8a1f',paint:'#fbf3e4',coat:[.03,.3,.09,0],art:2},
+ ],
+ amg:[
+  {name:'岩浆橙',ink:'#ef5a12',paint:'#f0520d',coat:[.34,.15,.09,0]},
+  {name:'黑橙冲刺',ink:'#191b20',paint:'#f0520d',coat:[.34,.15,.09,0],art:1},
+  {name:'哑光石墨',ink:'#5b6068',paint:'#4a4f57',coat:[.5,.1,.30,1]},
+  {name:'北环夜行',ink:'#b7f52a',paint:'#17191d',coat:[.35,.2,.22,.7],art:2},
+ ],
+ mustang:[
+  {name:'电镀靛蓝',ink:'#114abc',paint:'#0050fe',stripe:'#56d5fe',coat:[0,0,.094,0]},
+  {name:'钛灰红线',ink:'#ac9f91',paint:'#b5aa9f',stripe:'#d60505',coat:[0,0,.094,0],art:1},
+  {name:'熔岩红',ink:'#c1121f',paint:'#f01010',stripe:'#e9e4dc',coat:[0,0,.094,0]},
+ ],
 };
-export function roadDecals(key,scale=1){
+export const ROAD_PAINT={
+ f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},
+};
+for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
+// A saved choice: a finish number; older saves held only "livery on" (true) or off.
+export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(saved)?saved:0;return ROAD_PAINT[key]?.finishes[n]?n:0;};
+
+// Artwork: one square atlas of four projections in a 1024 x 1280 design space (the shader's clubInk
+// reads it back): the two flanks, the plan view and the tail. Everything is placed in metres:
+// side (z from the middle of the wheelbase, height), top (z, distance from the centre line),
+// tail (across, height). Both flanks are drawn from one design, lettering set after the mirroring.
+const M=1024/4.8,BLACK='#101318',WHITE='#fdf9ee';
+export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
- // Four projections in one square atlas, in a 1024 by 1280 design space.
- // The height is scaled with its matching UV in clubInk.
  c.scale(scale,.8*scale);
- const black='#12161b',white='#fff9e9',gold='#ffdc23',red='#ec3024';
- function polygon(fill,...points){
-  c.fillStyle=fill;c.beginPath();
-  for(const [x,y] of points)c.lineTo(x,y);
-  c.closePath();c.fill();
- }
- function rect(fill,x,y,w,h){c.fillStyle=fill;c.fillRect(x,y,w,h);}
- function lettering(text,x,y,size,color,italic=false){
-  c.fillStyle=color;c.font=(italic?'italic ':'')+'900 '+size+'px Arial, sans-serif';
-  c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y);
- }
- function pin(col,width,...pts){
-  c.beginPath();for(const [x,y] of pts)c.lineTo(x,y);
-  c.lineWidth=width;c.strokeStyle=col;c.lineJoin='round';c.stroke();
- }
- function roundel(x,y,s){
-  for(const [radius,color] of [[s+3,black],[s,white]]){
-   c.fillStyle=color;c.beginPath();c.arc(x,y,radius,0,Math.PI*2);c.fill();
+ let X,Y,flip=false;
+ const path=(pts,close=true)=>{
+  c.beginPath();
+  for(const [i,p] of pts.entries()){
+   if(!i)c.moveTo(X(p[0]),Y(p[1]));
+   else if(p.length===6)c.bezierCurveTo(X(p[0]),Y(p[1]),X(p[2]),Y(p[3]),X(p[4]),Y(p[5]));
+   else c.lineTo(X(p[0]),Y(p[1]));
   }
- }
- for(let side=0;side<2;side++){
-  c.save();c.translate(side*1024,side*256);c.scale(side?-1:1,1);
-  c.beginPath();c.rect(0,0,1024,256);c.clip();
-  // x = (local z + 2.4) * 1024/4.8, y = (1.2 - height) * 1024/4.8.
-  let x=460,y=128,size=64,ink=black;
-  if(key==='f40'){
-   rect(white,0,205,1024,17);rect('#087448',0,201,1024,5);
-   rect('#a70518',0,219,1024,5);
-   rect(white,74,196,873,2.2);rect(black,74,224,873,2);
-   // Italian endurance stripes and a double-keyed painted roundel.
-   rect(white,336,186,76,6);rect('#087448',336,186,25,6);rect('#e62e2d',387,186,25,6);
-   size=40;roundel(x,y,28);
-   c.beginPath();c.arc(x,y,25,0,Math.PI*2);c.lineWidth=.9;c.strokeStyle=black;c.stroke();
-   for(let i=0;i<3;i++)polygon(white,[699+i*22,95],[714+i*22,95],[761+i*22,41],[746+i*22,41]);
-   pin(white,2,[771,95],[815,45],[887,45]);
-  }else if(key==='quattro'){
-   // Three stepped colours sweep from the sill into the rear quarter.
-   for(const [j,col] of [black,'#86898c',red].entries()){
-    const d=j*38;
-    polygon(col,[55,222-d*.5],[493,222-d*.5],[749-d,48],[961,48],[958,88],[745,90],[492,239-d*.5],[55,239-d*.5]);
-   }
-   polygon(black,[0,58],[175,58],[278,185],[0,199]);
-   polygon(red,[52,55],[110,55],[229,177],[171,177]);
-   pin(black,2.3,[307,177],[467,177],[691,41],[928,41]);
-   pin(red,3,[314,212],[489,212],[742,92],[934,92]);
-   x=440;y=118;size=55;
-   rect(black,x-49,y-44,98,84);rect(white,x-46,y-32,92,68);
-   rect(red,x-46,y-41,92,7);
-  }else if(key==='22b'){
-   c.fillStyle=gold;
-   c.beginPath();c.moveTo(290,218);c.bezierCurveTo(487,191,603,31,902,61);
-   c.bezierCurveTo(630,77,606,197,290,218);c.fill();
-   c.beginPath();c.moveTo(423,210);c.quadraticCurveTo(604,176,666,124);
-   c.quadraticCurveTo(622,199,423,210);c.fill();
-   c.strokeStyle='#85cbf8';c.lineWidth=2.2;c.beginPath();c.moveTo(304,210);
-   c.bezierCurveTo(522,174,575,24,903,54);c.stroke();
-   // Diminishing pennants echo the sweep of the flared rear shoulder.
-   for(let i=0;i<4;i++){
-    const x=546+16*i,y=170-i*7;
-    polygon(i===0?white:gold,[x,y],[x+13,y-7],[x+20,y-22],[x+8,y-15]);
-   }
-   x=438;y=128;size=58;
-   rect('#121e42',x-53,y-49,106,99);rect(white,x-49,y-31,98,77);
-   rect(gold,x-49,y-45,98,11);
-   pin(gold,3,[302,221],[495,221],[664,181]);
-   for(let i=0;i<4;i++)rect(white,536+i*17,210,12,4);
-  }else{
-   // A satin wedge with progressively smaller contrasting lozenges.
-   polygon(black,[104,229],[431,181],[832,56],[1010,37],[1010,237],[519,237]);
-   for(let i=0;i<20;i++)for(let j=0;j<8;j++){
-    const x=487+22*i+7*j,y=212-j*19;
-    if(y<188-.31*(x-431)||x>941)continue;
-    const r=1.3+6.7*Math.sin(i*Math.PI/20);
-    polygon(j%2?'#41474d':'#333840',[x-r,y+r],[x+r*.1,y+r],[x+r*1.6,y-r],[x+r*.5,y-r]);
-   }
-   pin(white,4.3,[328,198],[431,181],[832,56],[977,41]);
-   pin(black,2.4,[377,181],[440,170],[837,47]);
-   pin('#f55a12',3,[323,220],[517,220],[689,193]);
-   x=500;y=120;ink=white;
-   polygon(black,[x-58,y+44],[x-39,y-46],[x+58,y-46],[x+39,y+44]);
-   rect('#ff6215',x-40,y-45,94,5);
+  if(close)c.closePath();
+ };
+ const fill=(col,...pts)=>{path(pts);c.fillStyle=col;c.fill();};
+ const line=(col,w,...pts)=>{path(pts,false);c.strokeStyle=col;c.lineWidth=w*M;c.lineJoin='round';c.stroke();};
+ const disc=(col,x,y,r)=>{c.beginPath();c.arc(X(x),Y(y),r*M,0,Math.PI*2);c.fillStyle=col;c.fill();};
+ // Lettering stands upright whatever side it is on: size is the capital height in metres.
+ const word=(text,x,y,size,col,{slant=0,turn=0,align='center'}={})=>{
+  c.save();c.translate(X(x),Y(y));if(flip)c.scale(-1,1);if(turn)c.rotate(turn);
+  c.font=(slant?'italic ':'')+'900 '+size*M*1.38+'px Arial, Helvetica, sans-serif';
+  c.fillStyle=col;c.textAlign=flip&&align!=='center'?(align==='left'?'right':'left'):align;c.textBaseline='middle';c.fillText(text,0,0);c.restore();
+ };
+ const plate=(x,y,w,h,bg,ink,edge=BLACK,bar='')=>{
+  fill(edge,[x-w/2-.012,y-h/2-.012],[x+w/2+.012,y-h/2-.012],[x+w/2+.012,y+h/2+.012],[x-w/2-.012,y+h/2+.012]);
+  fill(bg,[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]);
+  if(bar){fill(edge,[x-w/2,y+h/2-.062],[x+w/2,y+h/2-.062],[x+w/2,y+h/2],[x-w/2,y+h/2]);word(bar,x,y+h/2-.03,.026,bg);}
+  word(number,x,y-(bar?.028:0),h*(bar?.52:.62),ink);
+ };
+ const roundel=(x,y,r,bg=WHITE,ink=BLACK,ring=BLACK)=>{disc(ring,x,y,r+.014);disc(bg,x,y,r);disc(ring,x,y,r-.012);disc(bg,x,y,r-.02);word(number,x,y,r*.98,ink,{slant:1});};
+ const both=fn=>{
+  for(let s=0;s<2;s++){
+   c.save();c.beginPath();c.rect(0,s*256,1024,256);c.clip();c.translate(0,s*256);
+   if(s){c.translate(1024,0);c.scale(-1,1);}
+   flip=!!s;X=z=>(z+2.4)*M;Y=h=>256-h*M;fn();c.restore();
   }
-  if(side){c.translate(1024,0);c.scale(-1,1);x=1024-x;}
-  const at=n=>side?1024-n:n;
-  // Type is set after mirroring the artwork. Both doors read left to right.
-  if(key==='f40'){
-   lettering('CORSA',at(377),175,16,white,true);
-   lettering('GT',at(633),139,12,white,true);
-   lettering('ITALIA',x,y+19,5.5,black);
-  }else if(key==='quattro'){
-   lettering('ALPEN',at(569),121,22,black,true);
-   lettering('BERG  /  1980',x,y-37,6.5,white);
-   lettering('CLIMB',at(588),137,8,black);
-   lettering('SPORT',at(346),129,12,black,true);
-  }else if(key==='22b'){
-   lettering('MOUNTAIN   RALLY',x,y-38,8,black);
-   lettering('STAGE',at(647),118,19,'#102b6b',true);
-   lettering('AWD',at(346),151,18,gold,true);
-   lettering('RACING',at(348),166,8,white);
-  }else{
-   lettering('BLACK',at(625),154,20,white,true);
-   lettering('S P R I N T',at(631),168,9,'#ff782f');
-   lettering('GT',at(415),157,15,black,true);
-   lettering('PRO',x,y+32,8,'#fc7418',true);
-  }
-  lettering(number,x,y+(key==='f40'?-1:key==='amg'?0:7),size,ink,key!=='quattro');
-  c.restore();
- }
- // The full top view spans 4.8 m front to rear and 2.4 m across.
- c.save();c.translate(0,512);
- if(key==='f40'){
-  rect(white,0,236,1024,40);rect('#087448',0,236,1024,10);rect('#c81920',0,266,1024,10);
-  rect(white,0,230,1024,2);rect(white,0,280,1024,2);
-  roundel(181,256,49);
- }else if(key==='quattro'){
-  for(const [i,col] of [black,'#888b90',red].entries()){
-   polygon(col,[0,61+i*33],[350,61+i*33],[630,139+i*33],[1024,139+i*33],[1024,169+i*33],[620,169+i*33],[335,91+i*33],[0,91+i*33]);
-  }
-  c.save();c.translate(173,295);c.rotate(Math.PI/2);
-  lettering('ALPEN',0,0,42,black,true);
-  rect(red,-79,22,158,7);c.restore();
-  rect(black,502,178,148,156);rect(white,506,182,140,148);
- }else if(key==='22b'){
-  for(const s of [-1,1])polygon(gold,[55,256+s*83],[312,256+s*129],[367,256+s*155],[159,256+s*120]);
-  rect(gold,505,182,142,148);rect('#102b6b',511,188,130,136);
-  c.save();c.translate(143,256);c.rotate(Math.PI/2);lettering('STAGE',0,0,42,white,true);c.restore();
- }else{
-  rect(black,0,231,1024,50);rect(white,0,224,1024,3);rect(white,0,285,1024,3);
-  rect('#f46c1f',0,268,1024,3);
-  c.save();c.translate(229,256);c.rotate(Math.PI/2);lettering('63',-3,0,32,white,true);c.restore();
- }
- if(key!=='amg'){
-  c.translate(key==='f40'?181:576,256);c.rotate(Math.PI/2);
-  lettering(number,0,3,key==='f40'?65:94,key==='22b'?gold:black,true);
- }
- c.restore();
- // The rear is seen at speed. Keep the lettering large and the graphics
- // clear of the light clusters, registration plates and exhaust outlets.
- c.translate(0,1024);
- if(key==='f40'){
-  rect(white,492,59,40,145);rect('#087448',492,59,10,145);rect('#b51821',522,59,10,145);
-  rect(white,486,59,2,145);rect(white,536,59,2,145);
-  lettering('CORSA',397,178,17,white,true);
-  for(let j=0;j<3;j++)polygon(white,[605+18*j,187],[616+18*j,187],[630+18*j,167],[619+18*j,167]);
- }else if(key==='quattro'){
-  for(const [j,ink] of [red,'#888b90',black].entries()){
-   const x=j*16;
-   polygon(ink,[337,117],[438-x,117],[410-x,146],[337,146]);
-  }
-  lettering('ALPEN',513,132,25,black,true);
-  rect(red,566,120,90,4);rect('#85878b',566,127,90,4);rect(black,566,134,90,4);
- }else if(key==='22b'){
-  lettering('STAGE',523,90,21,gold,true);
-  for(const d of [-1,1]){
-   pin(gold,6,[512+d*58,182],[512+d*120,164],[512+d*173,158]);
-   pin(white,2,[512+d*67,187],[512+d*123,172],[512+d*171,166]);
-  }
-  lettering('22',604,151,28,white,true);
- }else{
-  rect(black,487,42,50,123);rect(white,480,42,3,123);rect(white,541,42,3,123);
-  rect('#f46c1f',497,42,3,123);
-  for(let j=0;j<3;j++)polygon(black,[390+j*14,149],[397+j*14,149],[415+j*14,126],[408+j*14,126]);
-  lettering('63',613,134,33,black,true);
- }
+  flip=false;
+ };
+ const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+2.4)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
+ const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();X=x=>512+x*M;Y=h=>1280-h*M;fn();c.restore();};
+ const sides=fn=>{fn(1);fn(-1);};
+ ART[key][art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number});
  return canvas;
 }
+
+const GREEN='#0a7a43',RED='#c3101a';
+const ART={
+ f40:[
+  // 意式耐力: a white sash with a tricolour edge climbs from the front wheel to the tail and crosses the deck.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   both(()=>{
+    const band=(col,a,b)=>fill(col,[-1.02,.12+a],[-.55,.12+a,.35,.36+a,.95,.64+a],[1.30,.80+a,1.7,.86+a,2.4,.88+a],[2.4,.88+b],[1.7,.86+b,1.30,.80+b,.95,.64+b],[.35,.36+b,-.55,.12+b,-1.02,.12+b]);
+    band(WHITE,-.02,.20);band(GREEN,.205,.245);band(RED,-.075,-.028);band('#7d060b',-.13,-.08);
+    roundel(-.18,.585,.155);
+    word('CORSA',.44,.275,.085,WHITE,{slant:1});
+    word('PETRAXA',-.66,.565,.038,WHITE);word('AEROVANCE',-.66,.515,.024,'#ffd9d2');
+    line(WHITE,.006,[-1.9,.36],[-1.62,.375]);
+   });
+   top(()=>{
+    fill(WHITE,[-2.4,-.10],[2.4,-.10],[2.4,.10],[-2.4,.10]);
+    fill(GREEN,[-2.4,-.155],[2.4,-.155],[2.4,-.108],[-2.4,-.108]);fill(RED,[-2.4,.108],[2.4,.108],[2.4,.155],[-2.4,.155]);
+    fill('#7d060b',[-2.4,.155],[2.4,.155],[2.4,.175],[-2.4,.175]);
+    roundel(-1.36,0,.24);
+    sides(s=>{fill(WHITE,[1.25,s*.98],[1.9,s*.98],[2.2,s*.62],[1.62,s*.62]);});
+   });
+   tail(()=>{word('CORSA',-.36,.36,.075,WHITE,{slant:1});word('40',.40,.36,.10,WHITE,{slant:1});fill(WHITE,[-.10,.0],[.10,.0],[.10,.44],[-.10,.44]);fill(GREEN,[-.155,.0],[-.108,.0],[-.108,.44],[-.155,.44]);fill(RED,[.108,.0],[.155,.0],[.155,.44],[.108,.44]);});
+  },
+  // 午夜蓝箭: nested arrowheads in white and signal orange point down the road.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   const O='#ff6a13';
+   both(()=>{
+    const arrow=(col,z,w)=>fill(col,[z,.49],[z+.62,.92],[z+.62+w,.92],[z+w,.49],[z+.62+w,.06],[z+.62,.06]);
+    fill(WHITE,[.62,.49],[1.24,.92],[2.4,.92],[2.4,.06],[1.24,.06]);
+    arrow(O,.36,.17);arrow(WHITE,.12,.12);arrow(O,-.04,.07);
+    fill(O,[-2.4,.405],[-.10,.455],[-.10,.525],[-2.4,.475]);line(WHITE,.008,[-2.4,.392],[-.12,.442]);
+    word('HELIOR',1.80,.775,.05,'#12296b',{slant:1});word('SILIQA',1.80,.715,.026,O);
+    roundel(-.42,.60,.15,WHITE,'#12296b','#12296b');
+    word('VELTRIX',-.46,.30,.055,WHITE,{slant:1});
+   });
+   top(()=>{
+    sides(s=>{fill(WHITE,[-2.2,0],[-1.05,s*.62],[-.86,s*.62],[-1.86,0]);fill(O,[-1.80,0],[-.80,s*.62],[-.70,s*.62],[-1.64,0]);fill(WHITE,[1.24,s*1.2],[1.24,s*.80],[1.78,s*.55],[2.4,s*.55],[2.4,s*1.2]);fill(O,[1.02,s*1.2],[1.02,s*.86],[1.74,s*.50],[2.4,s*.50],[2.4,s*.55],[1.78,s*.55],[1.18,s*.85],[1.18,s*1.2]);});
+   });
+   tail(()=>{fill(WHITE,[-1,.0],[1,.0],[1,.45],[-1,.45]);fill(O,[-1,.40],[1,.40],[1,.45],[-1,.45]);word('40',.50,.345,.08,'#12296b',{slant:1});word('HELIOR',-.46,.345,.05,'#12296b',{slant:1});});
+  },
+ ],
+ quattro:[
+  // 雪山拉力: stepped slabs in three colours lean into the wind and run over the shoulders onto the deck.
+  ({fill,line,word,plate,both,top,tail,sides})=>{
+   const G='#8b9096',R='#d3201c';
+   both(()=>{
+    const slab=(col,z,w)=>fill(col,[z,.0],[z+w,.0],[z+w+.86,1.2],[z+.86,1.2]);
+    slab(R,.62,.62);slab(G,.44,.13);slab(BLACK,.18,.21);slab(R,.06,.07);
+    fill(BLACK,[1.02,.0],[2.4,.0],[2.4,.30],[1.235,.30]);
+    fill(R,[-2.4,.52],[-1.58,.52],[-1.30,.90],[-2.4,.90]);fill(G,[-1.55,.52],[-1.47,.52],[-1.19,.90],[-1.27,.90]);fill(BLACK,[-1.44,.52],[-1.30,.52],[-1.02,.90],[-1.16,.90]);
+    line(BLACK,.012,[-1.6,.235],[.30,.235]);line(R,.007,[-1.6,.215],[.28,.215]);
+    plate(-.38,.625,.44,.40,WHITE,BLACK,BLACK,'BERG 1980');
+    word('ALPEN',1.42,.80,.062,WHITE,{slant:1});
+    word('PAYLUME',-.38,.345,.036,BLACK);
+   });
+   top(()=>{sides(s=>{
+    fill(R,[1.12,s*1.2],[1.74,s*1.2],[2.1,s*.30],[1.48,s*.30]);fill(G,[.94,s*1.2],[1.07,s*1.2],[1.43,s*.30],[1.30,s*.30]);fill(BLACK,[.68,s*1.2],[.89,s*1.2],[1.25,s*.30],[1.04,s*.30]);
+    fill(R,[-2.4,s*1.2],[-1.37,s*1.2],[-1.02,s*.36],[-1.42,s*.36],[-2.4,s*.62]);fill(G,[-1.29,s*1.2],[-1.21,s*1.2],[-.86,s*.36],[-.94,s*.36]);fill(BLACK,[-1.18,s*1.2],[-1.04,s*1.2],[-.69,s*.36],[-.83,s*.36]);
+   });
+   word('ALPEN',-1.55,0,.16,BLACK,{slant:1,turn:-Math.PI/2});word('80',.30,0,.42,BLACK,{turn:-Math.PI/2});});
+   tail(()=>{fill(R,[-.9,.52],[-.34,.52],[-.22,.66],[-.9,.66]);fill(G,[-.30,.52],[-.24,.52],[-.12,.66],[-.18,.66]);fill(BLACK,[-.20,.52],[-.10,.52],[.02,.66],[-.08,.66]);word('ALPEN',.42,.595,.078,BLACK,{slant:1});});
+  },
+  // 林道夜赛: forest green, a stepped yellow and white belt, a yellow bonnet against the dazzle.
+  ({fill,line,word,plate,both,top,tail,sides})=>{
+   const Yl='#ffcf14',DG='#0a2c20';
+   both(()=>{
+    fill(Yl,[-2.4,.50],[.15,.50],[.40,.74],[2.4,.74],[2.4,.90],[.30,.90],[.03,.64],[-2.4,.64]);
+    fill(WHITE,[-2.4,.455],[.18,.455],[.43,.695],[2.4,.695],[2.4,.725],[.40,.725],[.16,.485],[-2.4,.485]);
+    for(let i=0;i<5;i++)fill(i%2?WHITE:Yl,[.62+i*.17,.17],[.70+i*.17,.17],[.90+i*.17,.44],[.82+i*.17,.44]);
+    plate(-.42,.60,.46,.38,Yl,BLACK,BLACK,'NACHT');
+    word('SCHNEE',1.0,.82,.075,DG,{slant:1});word('ALTIMERE',-1.83,.57,.034,DG,{slant:1});
+    line(Yl,.008,[-1.55,.20],[.60,.20]);
+   });
+   top(()=>{
+    fill(BLACK,[-1.95,-.62],[-.98,-.62],[-.98,.62],[-1.95,.62]);
+    sides(s=>{fill(Yl,[-2.4,s*.62],[-.75,s*.62],[-.75,s*1.2],[-2.4,s*1.2]);fill(WHITE,[-2.4,s*.585],[-.75,s*.585],[-.75,s*.61],[-2.4,s*.61]);fill(Yl,[-.6,s*.30],[1.4,s*.30],[1.4,s*.44],[-.6,s*.44]);});
+    word('80',.35,0,.34,WHITE,{turn:-Math.PI/2});
+   });
+   tail(()=>{fill(Yl,[-1,.52],[1,.52],[1,.635],[-1,.635]);word('SCHNEE',-.40,.578,.07,DG,{slant:1});word('80',.52,.578,.085,DG,{slant:1});});
+  },
+ ],
+ '22b':[
+  // 山道拉力: contour lines of a mountain pass rise towards the tail over a solid yellow ridge.
+  ({c,fill,line,word,plate,both,top,tail,sides})=>{
+   const Yl='#ffd21a',ridge=(z,k)=>.10+.60*Math.max(0,(z+1.15)/3.55)**1.25+.035*Math.sin(z*5.1+k*.35)*(1+.12*k)+.022*Math.sin(z*11.3-k*.8);
+   both(()=>{
+    const crest=k=>Array.from({length:61},(_,i)=>{const z=-1.2+3.6*i/60;return [z,ridge(z,k)+k*(.030+.010*k*.35)];});
+    fill(Yl,...crest(0),[2.4,0],[-1.2,0]);
+    for(let k=1;k<=8;k++)line(k%4===0?WHITE:Yl,k%4===0?.010:.0065,...crest(k));
+    plate(-.33,.62,.42,.38,WHITE,BLACK,'#0a1f57','MOUNTAIN');
+    word('STAGE',.62,.185,.052,'#0a2a78',{slant:1});word('VELTRIX',-.33,.335,.038,WHITE,{slant:1});
+   });
+   top(()=>{
+    sides(s=>{for(let k=0;k<7;k++)line(k%4===0?WHITE:Yl,k%4===0?.012:.008,...Array.from({length:41},(_,i)=>{const z=-2.3+1.5*i/40;return [z,s*(.34+.055*k+.10*Math.sin(z*2.1+.4+k*.22)+.02*Math.sin(z*9+k))];}));});
+    word('22',.30,0,.40,WHITE,{turn:-Math.PI/2});
+    sides(s=>fill(Yl,[1.35,s*1.2],[2.4,s*1.2],[2.4,s*.78],[1.70,s*.78]));
+   });
+   tail(()=>{word('STAGE',0,.80,.075,Yl,{slant:1});fill(Yl,[-1,.12],[1,.12],[1,.28],[-1,.28]);word('22',.55,.40,.10,WHITE,{slant:1});});
+  },
+  // 橘宝号: the runner's ginger cat rides along: tabby stripes for a tail, a face on the door, paws behind.
+  ({c,fill,line,disc,word,plate,both,top,tail,sides})=>{
+   const O='#ff8419',D='#d85f06',P='#ff9fa6',INK='#3a2012';
+   const face=(x,y,r,turn=0)=>{
+    const rot=(a,b)=>[x+r*(a*Math.cos(turn)-b*Math.sin(turn)),y+r*(a*Math.sin(turn)+b*Math.cos(turn))];
+    const tri=(col,...p)=>fill(col,...p.map(q=>rot(...q)));
+    sides(s=>{tri(INK,[s*.97,.24],[s*.815,1.30],[s*.12,.84]);tri(O,[s*.93,.28],[s*.80,1.22],[s*.18,.82]);tri(P,[s*.80,.48],[s*.735,1.0],[s*.38,.78]);});
+    disc(INK,...rot(0,0),r*1.03);disc(O,...rot(0,0),r);
+    sides(s=>disc(WHITE,...rot(s*.27,-.40),r*.36));disc(WHITE,...rot(0,-.55),r*.32);
+    tri(D,[-.07,.98],[.07,.98],[.045,.52],[-.045,.52]);sides(s=>tri(D,[s*.22,.95],[s*.35,.90],[s*.23,.55],[s*.17,.58]));
+    sides(s=>{disc(INK,...rot(s*.40,.02),r*.17);disc('#ffffff',...rot(s*.40+.05,.09),r*.06);line(INK,r*.035,rot(s*.62,-.30),rot(s*1.10,-.22));line(INK,r*.035,rot(s*.62,-.42),rot(s*1.08,-.48));tri(D,[s*.98,.12],[s*.70,.16],[s*.99,.02]);});
+    tri(P,[-.10,-.18],[.10,-.18],[0,-.30]);
+    line(INK,r*.045,rot(-.20,-.42),rot(-.09,-.50),rot(0,-.42),rot(.09,-.50),rot(.20,-.42));
+   };
+   const paw=(x,y,r,col)=>{disc(col,x,y,r);for(const [a,b] of [[-.95,.75],[-.35,1.25],[.35,1.25],[.95,.75]])disc(col,x+a*r,y+b*r,r*.40);};
+   both(()=>{
+    fill(O,[.62,.0],[.58,.34,.86,.62,1.02,1.2],[2.4,1.2],[2.4,.0]);
+    for(let i=0;i<5;i++){const z=1.02+i*.27;fill(D,[z,1.2],[z+.02,.92,z+.05,.80,z+.085,.66],[z+.12,.80,z+.13,.94,z+.12,1.2]);}
+    fill(WHITE,[.62,.0],[.62,.10,.68,.17,.80,.215],[1.3,.27],[2.4,.27],[2.4,.0]);
+    face(-.30,.575,.215);
+    paw(.36,.44,.040,O);paw(.52,.62,.034,P);paw(.30,.72,.030,O);
+    word('CHASE',.12,.245,.058,O,{slant:1});
+    fill(O,[-2.4,.0],[-1.55,.0],[-1.42,.12],[-1.35,.21],[-2.4,.21]);
+    word('NYAN GP',1.87,.44,.036,WHITE,{slant:1});
+   });
+   top(()=>{
+    c.save();face(-1.42,0,.34,Math.PI/2);c.restore();
+    sides(s=>{fill(O,[1.02,s*1.2],[2.4,s*1.2],[2.4,s*.0],[1.62,s*.0],[1.40,s*.30,1.18,s*.55,1.02,s*1.2]);for(let i=0;i<4;i++)fill(D,[1.30+i*.27,s*1.2],[1.33+i*.27,s*.72],[1.40+i*.27,s*1.2]);});
+    word('22',.35,0,.34,O,{turn:-Math.PI/2});
+   });
+   tail(()=>{fill(O,[-1,.62],[1,.62],[1,1.2],[-1,1.2]);for(let i=0;i<5;i++)fill(D,[-.29+i*.13,.95],[-.23+i*.13,.95],[-.26+i*.13,.80]);paw(.56,.40,.045,O);word('22',.0,.725,.09,WHITE);});
+  },
+ ],
+ amg:[
+  // 黑橙冲刺: a black wedge breaks up into flying shards towards the nose.
+  ({fill,line,word,plate,both,top,tail,sides})=>{
+   const O='#ff6414';
+   both(()=>{
+    fill(BLACK,[-.55,.0],[.55,.55],[1.35,.90],[1.9,1.2],[2.4,1.2],[2.4,.0]);
+    for(let r=0;r<9;r++)for(let k=0;k<13;k++){
+     const z=-1.72+k*.155+r*.115,h=.17+r*.082,d=(h-(.27*(z+.55)+.0))/.55-.06;if(d<.02||d>.8||h<.5*(z+.55))continue;
+     const q=.066*(1-d)**1.25;if(q<.008)continue;
+     fill(BLACK,[z-q*1.7,h-q*.62],[z+q*.7,h-q*.62],[z+q*1.7,h+q*.62],[z-q*.7,h+q*.62]);
+    }
+    line(WHITE,.016,[-.62,.0],[.53,.575],[1.33,.925],[1.86,1.2]);line(O,.010,[-.40,.0],[.60,.50],[1.40,.845],[2.05,1.2]);
+    word('63',.36,.32,.21,WHITE,{slant:1});word('BLACK SPRINT',-.28,.83,.036,BLACK,{slant:1});
+   });
+   top(()=>{
+    fill(BLACK,[-2.4,-.085],[2.4,-.085],[2.4,.085],[-2.4,.085]);
+    sides(s=>{line(WHITE,.012,[-2.4,s*.112],[2.4,s*.112]);fill(BLACK,[1.55,s*1.2],[2.4,s*1.2],[2.4,s*.60],[2.1,s*.60]);line(WHITE,.016,[1.50,s*1.2],[2.06,s*.60]);});
+    word('63',-1.93,0,.12,WHITE,{slant:1,turn:-Math.PI/2});
+   });
+   tail(()=>{sides(s=>fill(BLACK,[s*.95,.60],[s*.50,.60],[s*.60,.70],[s*.95,.70]));});
+  },
+  // 北环夜行: the made-up forest circuit drawn in acid green down the flanks of a satin black car.
+  ({c,fill,line,word,plate,both,top,tail,sides})=>{
+   const L='#b7f52a';
+   const lap=(ox,oy,s)=>[[0,0],[.10,.06,.20,-.02,.31,.03],[.40,.07,.42,.20,.55,.19],[.66,.18,.62,.05,.76,.04],[.92,.03,.92,.22,1.06,.24],[1.20,.26,1.22,.10,1.36,.13],[1.52,.17,1.44,.36,1.62,.38],[1.78,.39,1.80,.22,1.98,.24]].map(p=>p.map((v,i)=>i%2?oy+v*s:ox+v*s));
+   both(()=>{
+    for(let k=5;k>=0;k--)line(k?['','#90c31c','#6d9517','#4b6712','#33450f','#22300d'][k]:L,k?.006:.020,...lap(-.95-.05*k,.30+.036*k,1.62));
+    fill(L,[-2.4,.0],[2.4,.0],[2.4,.155],[-2.4,.155]);
+    word('63',-.22,.665,.20,L,{slant:1});
+    word('NORDWALD',.38,.245,.040,L,{slant:1});word('20.8 KM',.38,.19,.024,'#8f9a80');
+   });
+   top(()=>{
+    sides(s=>{fill(L,[-2.4,s*.155],[2.4,s*.155],[2.4,s*.175],[-2.4,s*.175]);fill(L,[-2.4,s*1.2],[-1.75,s*1.2],[-1.95,s*.70],[-2.4,s*.50]);});
+    word('63',-1.95,0,.13,L,{slant:1,turn:-Math.PI/2});
+   });
+   tail(()=>{fill(L,[-.95,.632],[.95,.632],[.95,.655],[-.95,.655]);word('NORDWALD',0,.70,.045,L,{slant:1});});
+  },
+ ],
+};
