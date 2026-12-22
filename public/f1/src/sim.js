@@ -834,7 +834,7 @@ function yieldTo(t,c,cars,x,band=ROOM+.3){
 // does not race for one who does not: after ASSIST.idle s without a hand on the wheel its
 // authority over the bend fades to ASSIST.floor, so a car left alone runs wide in the corners
 // (it is only kept from leaving the road for good) and a race with no input scores no points.
-export const ASSIST={idle:1,fade:1,floor:.4};
+export const ASSIST={idle:1,fade:1,floor:.6};
 const PACE=()=>({brk:.5,thr:.5,lift:false}),lnA=LINE(),lnB=LINE(),pc=PACE();
 function playerCmd(g,input,cmd,dt){
  const t=g.track,h=locate(t,g.s),gk=g.perf.grip,cars=g.cars,ln=lineAt(t,g.s,lnB),hands=Math.abs(g.steering)>=.06;
@@ -867,11 +867,12 @@ function playerCmd(g,input,cmd,dt){
  else{const back=dt*(Z[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
  // The feed-forward of the bend (hands on or off) fades out as the car turns across the track and
  // is gone when it rolls backwards: it only ever steers with the road, never the wrong way round.
- const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1)*auth;
+ const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1);
  // Off the road, or turned well away from the track, with the hands off: the steering assist
  // keeps turning with the bend while it aims the car back at the track at a shallow angle (never
  // straight across it), fading in as the hands come off; on the road it lines the car up with the
- // racing line. A hand on the wheel never switches it off: the feed-forward stays.
+ // racing line. (Bringing a car back always has full authority, however long the hands are off.)
+ // A hand on the wheel never switches it off: the feed-forward stays.
  const out=g.x>0?g.x-h.r:-g.x-h.l;
  if(g.steerAssist&&!hands&&(out>.6||Math.cos(g.yaw)<.75)){
   const yT=out>.6?-Math.sign(g.x)*Math.min(.45,Math.atan((out+1.5)/Math.max(8,g.v*1.2))):Math.atan(ln.dx);
@@ -887,7 +888,7 @@ function playerCmd(g,input,cmd,dt){
   const lf=fit(t,h.i,g.lane,g.v,1.2),xT=clamp(ln.x+room(t,g,cars,lf,LEN,ln),-h.l-1,h.r+1),side=xT-ln.x-lf;
   const dl=clamp((side-(g.sideLane||0))/dt,-8,8)/Math.max(g.v,8);g.sideLane=side;
   // Letting go first damps the drift across the track, then holds the lane.
-  const hd=Math.min(1,g.hold*4),k=ff.k*fs+(hd>0?hd*auth*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
+  const hd=Math.min(1,g.hold*4),k=ff.k*fs*auth+(hd>0?hd*auth*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
   g.assistSteer=toU(g,k);u+=g.assistSteer;
  }else g.assistSteer=0;
  let brk=brakeIn,thr=thrIn;
