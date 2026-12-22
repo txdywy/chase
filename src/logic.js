@@ -247,7 +247,7 @@ export function createGame(opts = {}) {
     events: [],
     pruneT: 0,
   };
-  g.nextRowZ = g.nextU = g.tutorial === 0 ? TUTORIAL[0].gap : 42;
+  g.nextRowZ = g.nextU = g.tutorial === 0 ? TUTORIAL[0].gap : g.demo ? 16 : 42;
   return g;
 }
 
@@ -361,13 +361,14 @@ function spawnRowWith(g) {
   let depth = 0;
   const n = lanes.filter((t) => t && t !== 'x').length;
   const front = [0, 0, 0];
+  const paint = Math.floor(r() * PAINTS);
   for (let l = 0; l < 3; l++) {
     const t = lanes[l];
     if (!t || t === 'x') continue;
     const off = tut || n < 2 ? 0 : r() * (n === 3 ? 1.6 : 4);
     const o = addObstacle(g, t, l - 1, z + off);
     front[l] = off;
-    o.paint = Math.floor(r() * PAINTS);
+    o.paint = (paint + l * 3) % PAINTS; // no two alike side by side
     if (pull) o.to = pull.to - 1;
     else if (t === 'van' && !tut && dif > 0.03 && r() < 0.5) o.drop = true;
     depth = Math.max(depth, off + o.d);

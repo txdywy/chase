@@ -535,8 +535,26 @@ function perfStats(reset) {
   const f = perfBuf.map((p) => p[1]);
   return { n: perfBuf.length, cpu50: q(c, 0.5), cpu95: q(c, 0.95), frame50: q(f, 0.5), frame95: q(f, 0.95) };
 }
+// For tests: play on by hand, a sixtieth at a time, until something is so, and stop the clock there.
+let filmed = false;
+function film(seconds, until) {
+  filmed = true;
+  for (let i = 0; i < seconds * 60 && !(until && until(game)); i++) {
+    step(game, TICK);
+    step(game, TICK);
+    handleEvents();
+    render(1, 1 / 60);
+  }
+  updateHud(0);
+  render(1, 0);
+}
 function frame(ts) {
   if (!running) return;
+  if (filmed) {
+    last = ts;
+    requestAnimationFrame(frame);
+    return;
+  }
   const t0 = performance.now();
   let dt = (ts - last) / 1000;
   last = ts;
@@ -683,6 +701,7 @@ window.__chase = {
   },
   start: startGame,
   act,
+  film,
   steer: (x) => steerTo(game, x),
   place: (type, lane, ahead) => addObstacle(game, type, lane, game.z + ahead), // (tests set scenes with this)
   pause,

@@ -570,10 +570,10 @@ export class World {
     // portrait phones: sit higher and further back and widen the view so all three lanes fit
     const port = clamp((1.3 - asp) / 0.85, 0, 1);
     this.port = port;
-    // low and close behind the cat: the road rushes past and vans tower over it
+    // just high enough to see a car's roof over the cat's ears, still low enough for vans to tower over it
     c.baseFov = 57 + port * 20;
-    c.back = 3.4 + port * 0.5;
-    c.hgt = 1.4 + port * 0.3;
+    c.back = 3.9 + port * 0.5;
+    c.hgt = 2.3 + port * 0.3;
     c.look = 5.5 + port * 0.5;
     this.camera.aspect = asp;
     this.camera.updateProjectionMatrix();

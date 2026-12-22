@@ -205,7 +205,7 @@ test('phone landscape renders the stumble and chaser', async () => {
 test('phone: overtaking, on a roof, under a trailer, a lane change', async () => {
   const { context, page, errors } = await open(
     { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
-    '?seed=5&shots=1&ts=0.35'
+    '?seed=5'
   );
   await page.tap('#startBtn');
   await untilGame(page, () => window.__chase.mode === 'play' && window.__chase.game.t > 0.4);
@@ -219,24 +219,32 @@ test('phone: overtaking, on a roof, under a trailer, a lane change', async () =>
       c.steer(0);
       new Function('c', 'g', src)(c, g);
     }, fn);
-  await scene(`c.place('car',-1,9).paint=0;c.place('van',0,16);c.place('semi',1,11).paint=0;c.place('bus',-1,26).paint=0;c.place('car',1,34).paint=4;c.place('car',0,34).paint=1`);
-  await page.waitForTimeout(250);
+  const film = (seconds, until) => page.evaluate(([s, u]) => window.__chase.film(s, u && new Function('g', `return ${u}`)), [seconds, until]);
+  const g = (expr) => page.evaluate((e) => new Function('g', `return ${e}`)(window.__chase.game), expr);
+  await scene(`c.place('car',-1,14).paint=0;c.place('van',0,24);c.place('semi',1,17).paint=0;c.place('bus',-1,32).paint=0;c.place('car',1,40).paint=4;c.place('car',0,42).paint=1`);
+  await film(0.35);
   await shot(page, 'traffic');
-  await scene(`c.place('car',0,3).paint=1;c.place('car',-1,12).paint=4;c.place('van',1,9);c.act('jump')`);
-  await untilGame(page, () => window.__chase.game.floor > 1 && window.__chase.game.grounded, null, 30000);
+  await scene(`c.place('car',0,14).paint=1;c.place('car',-1,26).paint=4;c.place('van',1,22)`);
+  await film(3, `g.obstacles[0].z - g.z < 2.6`);
+  await page.evaluate(() => window.__chase.act('jump'));
+  await film(2, `g.grounded && g.floor > 1`);
+  assert.ok(await g('g.floor > 1'), 'on the roof of the car');
   await shot(page, 'on-car');
-  await scene(`c.place('semi',0,3.5).paint=1;c.place('car',-1,14).paint=2;c.place('bus',1,20).paint=2;c.act('slide')`);
-  await untilGame(page, () => window.__chase.game.under && window.__chase.game.under.z < window.__chase.game.z - 4, null, 30000);
+  await scene(`c.place('semi',0,14).paint=1;c.place('car',-1,28).paint=2;c.place('bus',1,34).paint=2`);
+  await film(3, `g.obstacles[0].z - g.z < 2.6`);
+  await page.evaluate(() => window.__chase.act('slide'));
+  await film(2, `g.under && g.under.z < g.z - 5.5`);
+  assert.ok(await g('!!g.under'), 'under the trailer');
   await shot(page, 'under-semi');
-  assert.equal(await page.evaluate(() => window.__chase.game.stumbles), 0);
-  await scene(`c.steer(-0.62);c.place('bus',-1,-3).x-=0.05;const o=c.place('van',1,24);o.to=0;c.place('car',1,40)`);
-  await page.evaluate(() => { const o = window.__chase.game.obstacles[0]; o.x = -2.25; window.__chase.steer(-0.7); });
-  await untilGame(page, () => window.__chase.game.obstacles.some((o) => o.pull > 0.35 || o.passed), null, 30000);
+  await scene(`c.place('bus',-1,10);const o=c.place('van',1,48);o.to=0;c.place('car',1,62)`);
+  await page.evaluate(() => window.__chase.steer(-0.66));
+  await film(5, `g.obstacles[1].pull > 0.4`);
   await shot(page, 'pulling-out');
-  await scene(`g.y=3;c.place('bus',0,-2).paint=4;c.place('car',1,6).paint=6;c.place('van',-1,12)`);
-  await untilGame(page, () => window.__chase.game.grounded && window.__chase.game.floor > 2, null, 30000);
-  await page.waitForTimeout(300);
+  await scene(`g.y=3.2;g.grounded=false;c.place('bus',0,-1).paint=4;c.place('car',1,12).paint=6;c.place('van',-1,18)`);
+  await film(0.3);
+  assert.ok(await g('g.floor > 2 && g.grounded'), 'on the bus');
   await shot(page, 'on-bus');
+  assert.equal(await g('g.stumbles'), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });
