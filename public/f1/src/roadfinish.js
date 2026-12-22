@@ -8,6 +8,7 @@ uniform vec4 uCoat; // flake, pearl, clear-coat roughness, satin film
 uniform vec4 uAxles; // front & rear centres along z, radii
 uniform vec4 uCabin; // windscreen foot, rear screen foot, half width, corner pull
 uniform vec2 uRims;  // front and rear wheel metal radii
+uniform float uFrit; // height of the dark band along the bottom of the glass
 #ifndef LITE
 uniform highp samplerCube uScene;
 #endif
@@ -103,8 +104,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  bool studio=uStudio>.5;
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
- bool paint=kind==7&&coat>.99;
- float tape=0.;
+ bool paint=kind==7&&coat>.99,plated=uRoad>4;
+ float tape=0.,print=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
@@ -127,11 +128,16 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    // Absorption through the clear colour coat increases at grazing angles.
    base=pow(dye,vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=.094;
+  }else if(plated){
+   // The other plated cars: the same dye over chrome, in the paint baked into the mesh.
+   base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
+   metal=.98;rough=.179;clear=uCoat.z;
   }
   vec4 ink=clubInk(p,n,px);
-  base=mix(base,ink.rgb,ink.a);
+  base=mix(base,ink.rgb,ink.a);print=plated?ink.a:0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
+  if(plated)pearl=0.;
   base*=mix(vec3(1.),vec3(.68,.85,1.15),pearl*(1.-nv));
   base*=1.-flake*.59*(1.-nv*.7);
 #ifndef LITE
@@ -140,7 +146,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   vec2 uv=p.xz+vec2(.41,.86)*p.y;
   vec4 grain=textureLod(uNoise,uv*1.05,log2(max(1.,px*185.)));
   float detail=1.-smoothstep(.002,.012,px);
-  float peel=uRoad==5?.16:1.-uCoat.w;
+  float peel=plated?.16:1.-uCoat.w;
   N=normalize(N+mat3(uModel)*(grain.rga-.5)*vec3(.008,.006,.009)*detail*peel);
   float glint=smoothstep(.71,.97,grain.a)*detail*flake*.67;
   emission+=glint*(.06+pow(max(0.,dot(N,H)),30.))*(studio?vec3(.56):uSunCol)*nl*sh;
@@ -158,7 +164,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    if(abs(n.x)<.48)env*=.46;
   }
   // The darker perimeter frit follows the rake of the glass.
-  float rim=1.-smoothstep(.009,.047,p.y-(uRoad==1?.691:uRoad==2?.814:uRoad==3?.836:.866));
+  float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   opacity=mix(opacity,.83,rim);
   if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
   else alpha=1.;
@@ -233,7 +239,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float rings=bars(r*173.,.52,px*120.);
   base*=.64+.33*rings;
 #ifndef LITE
-  if(kind==14&&(uRoad==1||uRoad==4||uRoad==5)&&r>.095){
+  if(kind==14&&uRoad!=2&&uRoad!=3&&uRoad!=8&&r>.095){
    float row=floor(r*57.);
    vec2 hole=fract(vec2(r*57.,atan(q.y,q.z+.00001)*(14./PI)+row*.28))-.5;
    base*=mix(.17,1.,smoothstep(.125,.269+px*17.,length(hole)));
@@ -256,8 +262,9 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  }
  vec3 col=base*(irr*ao+key)*(.955*(1.-metal));
  vec3 env=reflection(R,coat>.5?clear:rough,cone);
- if(paint&&uRoad==5){
-  if(studio){
+ if(paint&&plated){
+  if(uRoad>5)env=env*(studio?.78:.9)+vec3(studio?.055:.03);
+  else if(studio){
    // The long softbox and the negative fill below it reflect in the chrome.
    // Their height changes with both incident angle and position in the bay.
    vec3 r=transpose(mat3(uModel))*R;
@@ -273,15 +280,19 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Separate, tinted reflection from the plating and untinted dielectric
   // highlight. At the limits of the light panels the dye shifts toward cyan.
   float lum=dot(env,vec3(.22,.69,.09));
-  if(uPaint.b>uPaint.r*2.){
+  if(uRoad==5&&uPaint.b>uPaint.r*2.){
    base.g*=mix(mix(.53,1.84,smoothstep(.12,1.37,lum)),1.,tape);
    base.b*=1.-.26*(1.-tape)*(1.-smoothstep(.08,.44,lum));
   }
   vec3 plated=base*(env+irr*(studio?.033:.093)+key*.019);
+  // Candy over bright metal: light scattered back by the sheet under the dye keeps it glowing in the shade.
+  if(uRoad>5)plated+=base*(irr*ao+key*1.15)*uCoat.y;
   // Printed stripes return more diffuse fill than bare plated metal.
   plated+=tape*uStripe*vec3(.10,.2,.24)*(studio?1.:.48);
-  float edge=.005+.38*nv5,fade=ao*mix(.51,1.,sh);
+  float edge=(uRoad>5?.032:.005)+.38*nv5,fade=ao*mix(.51,1.,sh);
   vec3 gleam=specular(clear,nl,nv,nh,cone)*(.039+.84*vh5)*uSunCol*nl*sh*(studio?.28:1.);
+  // Tampo print on the plating is an opaque enamel: matt colour under the same clear coat.
+  if(print>0.)plated=mix(plated,base*((irr*ao+key)*.955+env*.42),print);
   return (plated*(1.-edge)+env*(edge+.033*smoothstep(1.41,2.32,lum)))*fade+gleam;
  }
  // Vertical alloy surfaces pick up a wide fill card low on the studio wall.

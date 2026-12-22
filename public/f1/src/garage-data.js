@@ -77,6 +77,7 @@ export const ROAD_CARS=[
   // The RLC casting dictates the styling. The simulator uses Shelby's E85 output,
   // the donor GT500's ratios and a simulated final drive, mass and speed targets.
   key:'mustang',code:'GT5',name:'福特野马 Shelby GT500 Code Red',short:'GT500',make:'Ford · RLC',year:2022,
+  rlc:'RLC / 2022 FORD MUSTANG',title:'Shelby GT500 Code Red',
   engine:'5.2 L 双涡轮 V8',layout:'前置后驱',gearbox:'7 速双离合',drive:'RWD',gears:7,shift:.08,
   estimated:true,ps:1318,kw:969,nm:1356,kg:1851,zero100:3.2,vmax:385,rpm:{torque:[4300,5700],power:[7200,7200]},
   ratios:{gears:[3.14,2.05,1.43,1.10,.86,.68,.56],final:4.10},
@@ -89,6 +90,24 @@ export const ROAD_CARS=[
    ['Ford · 2022 Mustang（基础车型尺寸、齿比）','https://media.ford.com/content/dam/fordmedia/North%20America/US/product/2022/mustang/2022-Mustang-Tech-Specs.pdf'],
    ['Mattel · RLC GT500 Code Red 靛蓝','https://creations.mattel.com/products/hot-wheels-rlc-2022-ford-mustang-shelby-gt500-code-red-jjy59'],
    ['Mattel · RLC GT500 Code Red 钛灰','https://creations.mattel.com/products/hot-wheels-rlc-22-ford-mustang-hwf05'],
+  ],
+ },
+ {
+  // The full-size donor is the last five-speed 930; the wide arches, wheels and wing are a Japanese
+  // workshop's bolt-on kit, as on the casting. Its engine is left standard.
+  key:'rwb',code:'930',name:'RWB 保时捷 930',short:'RWB 930',make:'Porsche · RWB',year:1989,rlc:'RLC / RWB PORSCHE 930',
+  engine:'3.3 L 涡轮水平对置六缸',layout:'后置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.3,
+  ps:300,kw:221,nm:430,kg:1335,zero100:5.2,vmax:260,rpm:{torque:[4000,4000],power:[5500,5500]},
+  ratios:{gears:[3.154,1.789,1.269,.967,.756],final:3.444},
+  dims:{length:4.291,width:1.97,height:1.25,wheelbase:2.272,trackF:1.585,trackR:1.622},
+  tyres:{front:'255/35 R18',rear:'315/30 R18',rimF:18,rimR:18},
+  est:{lat:1.12,brake:1.12,down:60,downAt:250,redline:6800,front:.38,lag:.42,boost:3000,spool:.6},
+  paint:'#ff7c0c',trim:'#121316',wheel:'#1b1c1f',
+  sources:[
+   ['auto-data.net · 911 Turbo 3.3（930）','https://www.auto-data.net/en/porsche-911-3.3-turbo-300hp-6654'],
+   ['Turbosition · 930 技术数据（1989 五速箱）','https://turbosition.com/en/porsche-930/technical-specifications'],
+   ['Mattel · RLC RWB Porsche 930 青金版','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-rwb-porsche-930-jjy69'],
+   ['Mattel · RLC RWB Porsche 930 橙色版','https://creations.mattel.com/products/rlc-porsche-930-jlj20'],
   ],
  },
 ];
