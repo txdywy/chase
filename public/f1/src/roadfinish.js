@@ -28,7 +28,7 @@ vec3 photoBay(vec3 ray,float blur){
  float side=smoothstep(4.4-b,4.6+b,d),end=smoothstep(6.-b,6.2+b,z),roof=smoothstep(2.95-b,3.1+b,h);
  // graduated walls: dark at the floor, light at the height of the glass, darker again above
  float wall=smoothstep(-.62-b,.95+b,h)*(1.-.72*smoothstep(1.1,2.9,h));
- vec3 env=vec3(.013,.016,.021)+vec3(.74,.84,1.)*wall*(.42*side+.6*end);
+ vec3 env=vec3(.013,.016,.021)+vec3(.74,.84,1.)*wall*(.5*side+.66*end);
  // overhead softbox, brightest down the middle and falling off towards its long edges
  float box=panel(hit.x,1.42,.16+b)*panel(hit.z,3.7,.45+b);
  env+=roof*box*(3.5-.95*d*d)*vec3(1.,.99,.97);
@@ -249,8 +249,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // What the same softbox, walls and floor give a matt surface: form from above, dark towards the sill.
   float up=.5+.5*N.y;
   irr=vec3(.045,.05,.06)+vec3(.86,.855,.84)*up*up*up;
-  irr+=vec3(.17,.185,.21)*(1.-up*up)*smoothstep(-.35,.55,N.y+.55*(p.y-.35));
-  key*=.62;
+  irr+=vec3(.27,.285,.31)*(1.-up*up)*smoothstep(-.35,.55,N.y+.55*(p.y-.35));
+  key*=.72;
  }
  vec3 col=base*(irr*ao+key)*(.955*(1.-metal));
  vec3 env=reflection(R,coat>.5?clear:rough,cone);

@@ -1071,8 +1071,8 @@ const FEATURES={
   g.plateY([[-.93,dz(.60)],[-.915,dz(.27)],[-.80,dz(.10)],[-.52,dz(.005)],[0,dz(-.022)],[.52,dz(.005)],[.80,dz(.10)],[.915,dz(.27)],[.93,dz(.60)]],.074,.098,dark,CARBON);
   twin(()=>{
    // The wide grille: an open mouth, a dark core and upright bars that follow the nose.
-   const mouth=[[-.02,.225,.578],[.2,.228,.574],[.36,.236,.55],[.49,.262,.492],[.575,.312,.42],[.60,.35,.385]];
-   const edge=blob(front,mouth,black,grille,.004,{n:26,across:6,r0:0,r1:.05,rim:[.009,dark,gloss,.012]});
+   const mouth=[[-.02,.215,.576],[.22,.215,.572],[.36,.217,.543],[.47,.222,.482],[.55,.232,.408],[.60,.25,.345],[.622,.27,.315]];
+   const edge=blob(front,mouth,black,grille,.004,{n:30,across:6,r0:0,r1:.035,rim:[.009,dark,gloss,.012]});
    if(!far)for(let j=0;j<8;j++){
     const x=.036+j*.0735,[lo,up]=edge(x+.004);
     if(hero||close){
@@ -1126,7 +1126,8 @@ const FEATURES={
    }
    g.plateX(.958,[[dz(1.42),.115],[dz(3.08),.115],[dz(3.17),.30],[dz(3.10),.205],[dz(2.7),.158],[dz(1.5),.158]],.03,dark,CARBON);
    // Dark carbon lower body: it wraps from the wheel arch round the corner under the bumper crease.
-   patch(stern,[[0,.13,.60],[.3,.13,.605],[.62,.135,.60],[.80,.15,.578],[.86,.16,.565],[.96,.165,.555],[1.10,.165,.55],[1.28,.16,.535],[1.44,.16,.50],[1.545,.16,.47]],dark,CARBON,.009,hi?4:3,5);
+   patch(stern,[[0,.11,.60],[.3,.11,.605],[.62,.11,.60],[.80,.105,.578],[.86,.10,.565],[.96,.10,.555],[1.10,.10,.55],[1.28,.10,.535],[1.44,.10,.50],[1.545,.10,.47]],dark,CARBON,.012,hero?3:hi?4:3,hero?11:5);
+   if(!far)patch(stern,[[.3,.10,.20],[.80,.10,.205],[1.0,.10,.20],[1.50,.10,.19]],dark,CARBON,.026,hero?5:3,2);
    // Slim tail lamps: smoked lens, a ribbon of light, a clear lower edge; black boot lip between them.
    blob(stern,[[.40,.795,.812],[.50,.772,.838],[.66,.762,.848],[.84,.768,.846],[.96,.776,.838],[1.07,.79,.822]],smoke,LENS,.007,{n:34,across:4,r0:.05,r1:.04,rim:[.004,black,gloss,.007]});
    blob(stern,[[.455,.80,.812],[.58,.788,.826],[.84,.79,.826],[1.03,.798,.816]],red,LIGHT,.012,{n:26,across:2,r0:.03,r1:.03});
@@ -1140,7 +1141,6 @@ const FEATURES={
     for(const x of [.545,.685])pipe(x,.292,.056,.10);
     blob(rear,[[-.02,.12,.33],[.30,.12,.335],[.42,.13,.27]],black,rubber,.011,{n:10,across:4,r0:0,r1:.03});
     for(const x of [.10,.24,.375])g.plateX(x,[[dz(4.18),.10],[dz(4.50),.09],[dz(4.606),.20],[dz(4.604),.33],[dz(4.48),.33]],.014,dark,CARBON);
-    if(hi)line(rear,[[0,.605],[.3,.61],[.62,.605],[.80,.58],[.86,.55]],.003,black,seal,.008);
    }
    // Swept swan-neck supports hang the main plane from above, small angled plates close its ends.
    const neck=range(hero?14:close?8:5,t=>{const y=.90+.345*t,z=4.12+.20*Math.sin(t*1.6)**1.4+.10*t;return [y,z,.10-.045*Math.sin(Math.PI*unit(t*1.05))];});
