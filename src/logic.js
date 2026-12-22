@@ -206,7 +206,7 @@ export function createGame(opts = {}) {
     vx: 0,
     dir: 0, // a steering key held down: -1, 0, 1
     dirT: 0,
-    edge: 0,
+    push: 0,
     lane: 0, // the lane the cat is in now
     y: 0,
     py: 0,
@@ -426,12 +426,15 @@ function spawnRowWith(g) {
 // Steer to a place across the road (metres from its middle).
 export function steerTo(g, x) {
   if (g.over) return;
-  const to = clamp(x, -X_MAX, X_MAX);
-  const past = Math.abs(x) > X_MAX + 0.25 ? Math.sign(x) : 0;
-  if (past && past !== g.edge && Math.abs(g.x) > X_MAX - 0.3) ev(g, 'edge', past);
-  if (past) g.edge = past;
-  else if (Math.abs(x) < X_MAX - 0.3) g.edge = 0;
-  g.tx = to;
+  g.tx = clamp(x, -X_MAX, X_MAX);
+  // pushing on at the kerb: one bump, until it turns back
+  if (g.tx === x) {
+    if (Math.abs(x) < X_MAX - 0.3) g.push = 0;
+  } else if (Math.abs(g.x) > X_MAX - 0.3) {
+    const before = g.push;
+    g.push += Math.abs(x - g.tx);
+    if (before < 0.5 && g.push >= 0.5) ev(g, 'edge', Math.sign(x));
+  }
 }
 export function steerBy(g, dx) {
   steerTo(g, g.tx + dx);
