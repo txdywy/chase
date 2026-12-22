@@ -482,7 +482,56 @@ export const ROAD_CARS=[
    ["Mattel · RLC '21 Ford Bronco",'https://creations.mattel.com/products/hot-wheels-rlc-exclusive-21-ford-bronco-with-chase-version-jjy74'],
   ],
  },
+ {
+  // The maker gives power, torque and mass but no lap or launch figures: speeds and grip are estimates.
+  key:'huayra',code:'H21',name:'帕加尼 Huayra R 赛道版',short:'Huayra R',make:'Pagani · RLC',year:2021,rlc:"RLC / '21 PAGANI HUAYRA R",
+  engine:'6.0 L 自吸 V12',layout:'中置后驱',gearbox:'6 速序列式',drive:'RWD',gears:6,shift:.05,
+  ps:850,kw:625,nm:750,kg:1050,zero100:2.9,vmax:340,rpm:{torque:[5500,7900],power:[8250,8250]},
+  dims:{length:4.64,width:2.036,height:1.240,wheelbase:2.795,trackF:1.665,trackR:1.650},
+  tyres:{front:'275/30 R19',rear:'325/25 R19',rimF:19,rimR:19},
+  est:{lat:1.55,brake:1.55,down:1.6,redline:9000,front:.44},
+  paint:'#b9bdc2',trim:'#121316',wheel:'#15161a',
+  open:{name:['掀后舱盖','合后舱盖'],view:2,angle:.92,shot:{a:-Math.PI/2+.42,R:8.6,h:3.1,y:1.02,z:.62}},
+  sources:[
+   ['Pagani · Huayra R（发动机、功率、扭矩、质量、转速、变速箱）','https://www.pagani.com/huayra-r/'],
+   ["Mattel · RLC '21 Pagani Huayra R",'https://creations.mattel.com/products/red-line-club-exclusive-21-pagani-huayra-r-jcp22'],
+  ],
+ },
+ {
+  // Power, mass and sizes as published; torque, launch and top speed are estimates.
+  key:'p312',code:'312',name:'法拉利 312 P 原型赛车',short:'312 P',make:'Ferrari · RLC',year:1969,rlc:'RLC / 1969 FERRARI 312 P',
+  engine:'3.0 L V12',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.2,
+  estimated:true,headline:'耐力赛 V12 · 430 bhp / 9800 rpm',ps:436,kw:321,nm:333,kg:680,zero100:3.4,vmax:318,rpm:{torque:[7600,7600],power:[9800,9800]},
+  dims:{length:4.230,width:1.980,height:.890,wheelbase:2.370,trackF:1.485,trackR:1.500},
+  tyres:{front:'240/48 R15',rear:'330/42 R15',rimF:15,rimR:15},
+  est:{lat:1.35,brake:1.30,down:.5,redline:10400,front:.42},
+  paint:'#c8100c',trim:'#121316',wheel:'#9a7a2a',
+  open:{name:['掀后车身','合后车身'],view:3,angle:-.95,shot:{a:Math.PI-.80,R:6.6,h:2.05,y:.74,z:.62}},
+  sources:[
+   ['Supercars.net · 1969 Ferrari 312 P（功率、转速、质量、尺寸、轮距、变速箱）','https://www.supercars.net/blog/1969-ferrari-312-p'],
+   ['Ultimatecarpage · Ferrari 312 P','https://www.ultimatecarpage.com/spec/1049/Ferrari-312-P-Berlinetta.html'],
+   ['Mattel · RLC Ferrari 312 P','https://creations.mattel.com/products/hot-wheels-red-line-club-ferrari-312p-jpm48'],
+  ],
+ },
+ {
+  // A fantasy truck: sizes scaled from the casting, everything mechanical an estimate for a tuned flat four.
+  key:'rockster',code:'R64',name:'大众 T1 Rockster 圣诞越野皮卡',short:'T1 Rockster',make:'Volkswagen · RLC',year:1964,rlc:'RLC / VOLKSWAGEN T1 ROCKSTER',
+  engine:'2.3 L 水平对置四缸',layout:'后置四驱',gearbox:'4 速手动',drive:'AWD',gears:4,shift:.4,
+  estimated:true,headline:'改装风冷水平对置四缸 · 约 180 hp',ps:182,kw:134,nm:240,kg:1680,zero100:10.5,vmax:155,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:4.09,width:2.14,height:2.55,wheelbase:2.400,trackF:1.740,trackR:1.740},
+  tyres:{front:'400/62 R22',rear:'400/62 R22',rimF:22,rimR:22},
+  est:{lat:.80,brake:.82,down:0,redline:6200,front:.46,cda:1.9},
+  paint:'#b80d16',trim:'#efece4',wheel:'#c9ced4',
+  open:{name:['掀起车身','放下车身'],view:2,angle:-.52,shot:{a:-Math.PI/2-.52,R:11.4,h:2.3,y:1.55,z:.10}},
+  sources:[
+   ['Mattel · RLC Volkswagen T1 Rockster','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-volkswagen-rockster-jjy61'],
+  ],
+ },
 ];
+// The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
+// came out earlier, or is no club release.
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster']};
+export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
  const m=/(\d+)\/(\d+)/.exec(size);if(!m)return .32;

@@ -9,6 +9,7 @@ import {openers26b} from './road26b.js?v=1';
 import {openers26c} from './road26c.js?v=1';
 import {openers26d} from './road26d.js?v=1';
 import {openers26e} from './road26e.js?v=1';
+import {openers26f} from './road26f.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // ---- cutting ----
@@ -306,6 +307,7 @@ export function openers(kit){
  return {
  ...openers26(kit,{lid,doors,tools,carve,moving,above,each,lacquer}),
  ...openers26b(kit,{lid,doors,tools,carve,moving,above,each,lacquer,rb26,flatSix}),
+ ...openers26f(kit,{tools,carve,moving,beside,hull,each,lacquer}),
  ...openers26e(kit,{doors,tools,carve,moving,each,lacquer}),
  ...openers26d(kit,{lid,tools,carve,moving,beside,hull,each,lacquer}),
  ...openers26c(kit,{lid,tools,carve,moving,above,beside,hull,each,lacquer}),
