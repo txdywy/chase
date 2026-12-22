@@ -133,9 +133,8 @@ const F={A:[[0,6,2,0,4,6],[.8,4,3.2,4]],B:[[0,0,0,6,3,6,4,5,4,4,3,3,0,3],[0,0,3,
   R:[[0,6,0,0,3,0,4,1,4,2.2,3,3.2,0,3.2],[2.2,3.2,4,6]],S:[[4,1,3,0,1,0,0,1,0,2.2,1,3,3,3,4,3.8,4,5,3,6,1,6,0,5]],T:[[0,0,4,0],[2,0,2,6]],U:[[0,0,0,5,1,6,3,6,4,5,4,0]],V:[[0,0,2,6,4,0]],W:[[0,0,1,6,2,2,3,6,4,0]],Y:[[0,0,2,3,4,0],[2,3,2,6]],Z:[[0,0,4,0,0,6,4,6]],
   0:[[1,0,3,0,4,1,4,5,3,6,1,6,0,5,0,1,1,0]],1:[[1,1,2,0,2,6]],2:[[0,1,1,0,3,0,4,1,4,2,0,6,4,6]],3:[[0,.8,1,0,3,0,4,1,4,2.2,3,3,1.4,3],[3,3,4,3.8,4,5,3,6,1,6,0,5.2]],4:[[3,6,3,0,0,4,4,4]],5:[[4,0,0,0,0,2.6,3,2.6,4,3.6,4,5,3,6,1,6,0,5.2]],6:[[4,.8,3,0,1,0,0,1,0,5,1,6,3,6,4,5,4,3.6,3,2.8,0,2.8]],9:[[0,5.2,1,6,3,6,4,5,4,1,3,0,1,0,0,1,0,2.4,1,3.2,4,3.2]],'-':[[.8,3,3.2,3]]};
 
-export function clubFeatures(kit){
- const {C,GLASS,LIGHT,LENS,CARBON,WING,CHROME,METAL,black,dark,lamp,amber,grey,steel,red,smoke,mesh,rubber,enamel,grille,seal,range,tint,grid}=kit;
- const white=[.80,.79,.76],satin=C(.42,.1,.35);
+// Small parts the feature functions share (also those of roadicons.js).
+export function clubTools({grid,range}){
  // Lettering cut from strips and laid on a surface: at(x, y, lift) with x, y in metres round the middle.
  const letters=(g,at,text,cx,cy,w,h,col,mat,{lift=.004,pen=.13,gap=1.45,flip=false}={})=>{
   const n=text.length,cw=w/(n*gap-(gap-1)),k=cw/4,q=h/6,r=pen*h/2;
@@ -162,6 +161,13 @@ export function clubFeatures(kit){
   return (r,h,a)=>o.map((v,k)=>v+r*(Math.cos(a)*x[k]+Math.sin(a)*y[k])+h*z[k]);
  };
  const spin=(g,at,profile,n,c,m)=>grid(g,range(n,t=>profile.map(([r,h])=>at(r,h,t*2*Math.PI))),c,m);
+ return {letters,stud,turned,spin};
+}
+
+export function clubFeatures(kit){
+ const {C,GLASS,LIGHT,LENS,CARBON,WING,CHROME,METAL,black,dark,lamp,amber,grey,steel,red,smoke,mesh,rubber,enamel,grille,seal,range,tint,grid}=kit;
+ const white=[.80,.79,.76],satin=C(.42,.1,.35);
+ const {letters,stud,turned,spin}=clubTools(kit);
 
  return {
  rwb(ctx){

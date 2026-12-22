@@ -145,6 +145,74 @@ export const ROAD_CARS=[
    ['Mattel · RLC 55 Chevy Bel Air Gasser 粉色版','https://creations.mattel.com/products/hot-wheels-rlc-2025-la-convention-car-gasser-jcp37'],
   ],
  },
+ {
+  // The casting is the race-ready two-door. Power, weight and the five-speed box are those of the 1971
+  // Trans-Am car as Nissan lists it; its gear ratios are not published and the rest is estimated.
+  key:'d510',code:'510',name:'Datsun 510 赛车版',short:'Datsun 510',make:'Datsun · RLC',year:1971,rlc:"RLC / '71 DATSUN 510",
+  engine:'2.0 L 直列四缸',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.24,
+  estimated:true,headline:'赛用自吸 · 190 hp',ps:193,kw:142,nm:218,kg:857,zero100:5.4,vmax:220,rpm:{torque:[5000,5000],power:[6500,6500]},
+  ratios:null,
+  dims:{length:4.12,width:1.67,height:1.33,wheelbase:2.42,trackF:1.40,trackR:1.40},
+  tyres:{front:'205/55 R14',rear:'225/50 R14',rimF:14,rimR:14},
+  est:{lat:1.08,brake:1.08,down:0,redline:7400,front:.53},
+  paint:'#6a22c4',trim:'#121316',wheel:'#b98a34',
+  sources:[
+   ['Nissan USA · 1971 Datsun BRE 510 #46（发动机、功率、五速箱、质量）','https://usa.nissannews.com/en-US/releases/1971-datsun-bre-510-46-trans-am-2-5-champion'],
+   ['Nissan Heritage · Bluebird 1600SSS Coupe（原车长度、轴距）','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/datsun_bluebird_1600sss_coupe.html'],
+   ['Mattel · RLC 71 Datsun 510 紫色版','https://creations.mattel.com/products/red-line-club-exclusive-71-datsun-510-jjy57'],
+  ],
+ },
+ {
+  // (The published ratios, 2.256 to 0.775 with a 4.09 final drive, would run out of revs in fifth
+  // well short of the quoted top speed, so the gears are spaced as the F40's are.)
+  key:'countach',code:'LP5',name:'兰博基尼 Countach LP500 S',short:'Countach',make:'Lamborghini · RLC',year:1982,rlc:'RLC / LAMBORGHINI COUNTACH LP500 S',
+  engine:'4.8 L V12',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.34,
+  ps:375,kw:276,nm:410,kg:1490,zero100:5.6,vmax:290,rpm:{torque:[4500,4500],power:[7000,7000]},
+  ratios:null,
+  dims:{length:4.14,width:2,height:1.07,wheelbase:2.45,trackF:1.532,trackR:1.606},
+  tyres:{front:'205/50 R15',rear:'345/35 R15',rimF:15,rimR:15},
+  est:{lat:1.02,brake:1.04,down:0,redline:7600,front:.41},
+  paint:'#f2b400',trim:'#121316',wheel:'#b9bec6',
+  sources:[
+   ['LamboCars · Countach LP500 S（功率、尺寸、轮距、轮胎、配重、0–100）','https://lambocars.com/countach-lp500-s-specs-performance/'],
+   ['auto-data.net · Countach LP500 S（扭矩、极速 290 km/h）','https://www.auto-data.net/en/lamborghini-countach-lp500-s-375hp-3074'],
+   ['Mattel · RLC Countach LP500 S','https://creations.mattel.com/products/rlc-exclusive-lamborghini-countach-lp500-s'],
+  ],
+ },
+ {
+  // (6.50-15 cross-plies, written as the metric size of the same diameter; top speed for the 3.64 axle)
+  key:'sl300',code:'3SL',name:'奔驰 300 SL 鸥翼',short:'300 SL',make:'Mercedes-Benz · RLC',year:1955,rlc:"RLC / '55 MERCEDES-BENZ 300 SL",
+  engine:'3.0 L 直列六缸',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.36,
+  ps:215,kw:158,nm:274,kg:1295,zero100:10,vmax:235,rpm:{torque:[4600,4600],power:[5800,5800]},
+  ratios:{gears:[3.34,1.97,1.39,1],final:3.64},
+  dims:{length:4.52,width:1.79,height:1.3,wheelbase:2.4,trackF:1.385,trackR:1.435},
+  tyres:{front:'185/85 R15',rear:'185/85 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.82,down:0,redline:6600,front:.49},
+  paint:'#8c0a16',trim:'#121316',wheel:'#c9ced4',
+  sources:[
+   ['Mercedes-Benz Public Archive · 300 SL（功率、齿比、质量、尺寸、轮距、0–100）','https://mercedes-benz-publicarchive.com/marsClassic/en/instance/ko/300-SL--W-198-I-1954---1957.xhtml?oid=4699'],
+   ['auto motor und sport · 300 SL（扭矩、主减速比 3.64）','https://www.auto-motor-und-sport.de/test/mercedes-300-sl/technische-daten/'],
+   ['Jalopnik · 300 SL 各主减速比的极速','https://www.jalopnik.com/2326562/mercedes-300sl-gullwing-top-speed-final-drive-ratio/'],
+   ['Hot Wheels Wiki · RLC 55 Mercedes-Benz 300 SL','https://hotwheels.fandom.com/wiki/%2755_Mercedes-Benz_300_SL'],
+  ],
+ },
+ {
+  // A custom, not a catalogue car: Volkswagen's shell lowered over one published mid-engined build.
+  key:'dragbus',code:'T1B',name:'大众 T1 Drag Bus',short:'Drag Bus',make:'Volkswagen · RLC',year:1963,rlc:'RLC / VOLKSWAGEN DRAG BUS',
+  engine:'5.8 L 机械增压 V8',layout:'中置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.2,
+  estimated:true,headline:'罗茨增压 · 600 hp',ps:608,kw:447,nm:760,kg:1480,zero100:3.6,vmax:234,rpm:{torque:[4200,4200],power:[6200,6200]},
+  ratios:{gears:[2.52,1.52,1],final:3.7},
+  dims:{length:4.28,width:1.75,height:1.76,wheelbase:2.4,trackF:1.44,trackR:1.40},
+  tyres:{front:'165/80 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.88,brake:.90,redline:6470,front:.42,cda:1.04},
+  paint:'#06a3a0',trim:'#eeebe4',wheel:'#c9ced4',
+  sources:[
+   ['Dimensions.com · Type 2 Microbus（长度、轴距、原车宽高）','https://dimensions.com/element/volkswagen-type-2-microbus'],
+   ['Engine Swap Depot · 中置 355 立方英寸增压 V8 的 T1（约 600 hp、TH-350）','https://engineswapdepot.com/?p=1552'],
+   ['Mattel · RLC Volkswagen Drag Bus 青色版','https://creations.mattel.com/products/rlc-selections-volkswagen-drag-bus-hwf24'],
+   ['Mattel · RLC Volkswagen Drag Bus 粉白版','https://creations.mattel.com/pages/hot-wheels-collectors-past-drops-rlc-volkswagen-drag-bus'],
+  ],
+ },
 ];
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

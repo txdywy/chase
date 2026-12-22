@@ -20,7 +20,7 @@ const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACK
 const monza=load(0),spa=load(3);
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser']);
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -32,7 +32,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
  // The fragment shader selects the material recipe by ID. Keep the IDs stable
  // even if the team picker changes order.
- assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5,6,7,8]);
+ assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5,6,7,8,9,10,11,12]);
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,ROAD_CARS.length);
 });
 test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
@@ -89,8 +89,8 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   // the drag area this gives is a road car's (Cd x frontal area, plus the AMG's wing)
   assert.ok(rp.cda>.55&&rp.cda<1.05,r.key+' CdA '+rp.cda);
  }
- // published ratios where they exist: AMG seven, quattro and 22B five; the F40's are spaced
- assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true,true,true,true]);
+ // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
+ assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true,true,true,true,false,false,true,true]);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -322,6 +322,10 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   rwb:[-.40,0,.40].map(x=>[x,.236,.05]),
   r34:[[-.47,.208,.062]],
   gasser:[], // its headers end behind the front wheels
+  d510:[[-.40,.222,.040]],
+  countach:[-.235,-.115,.115,.235].map(x=>[x,.272,.044]),
+  sl300:[[-.42,.262,.034]],
+  dragbus:[-.20,.20].map(x=>[x,.42,.064]),
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){
@@ -353,12 +357,13 @@ test('WebGL1 garage uses the same body and wheel positions, without the speed bl
 
 test('shadow offset points out of the painted rear bumper at every detail level',()=>{
  for(const spec of ROAD_CARS){
-  const {L,z0}=roadGeometry(spec),paint=lin(spec.paint);
+  // (on a car with a low tail the deck, which faces up, starts below .68 m)
+  const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(.68,S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
    const {v}=buildRoadCar(spec,lod);
    let count=0;
    for(let k=0;k<v.length;k+=STRIDE){
-    if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>.68)continue;
+    if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>top)continue;
     if(!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5))continue;
     assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
     count++;

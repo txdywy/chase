@@ -18,7 +18,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   // hood animation while it is still drawing the first close-up. Only this
   // gallery uses reduced motion. The timed driving samples use other contexts.
   await d.emulateMedia({reducedMotion:'reduce'});
-  for(const id of ['100','101','102','103','104','105','106','107']){
+  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
