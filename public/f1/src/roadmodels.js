@@ -8,15 +8,7 @@ import {K} from './car.js?v=6';
 import {wheelRadius} from './garage-data.js?v=15';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {SHAPES26,WHEELS26,features26} from './road26.js?v=2';
-import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=1';
-import {SHAPES26C,WHEELS26C,features26c} from './road26c.js?v=1';
-import {SHAPES26D,WHEELS26D,features26d} from './road26d.js?v=1';
-import {SHAPES26E,WHEELS26E,features26e} from './road26e.js?v=1';
-import {SHAPES26F,WHEELS26F,features26f} from './road26f.js?v=2';
-import {SHAPES26G,WHEELS26G,features26g} from './road26g.js?v=1';
-import {SHAPES26H,WHEELS26H,features26h} from './road26h.js?v=1';
-import {openers} from './roadopen.js?v=8';
+import {openers} from './roadopen.js?v=9';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -120,7 +112,12 @@ const CARS={
 };
 
 // The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
-Object.assign(CARS,SHAPES,ICONS,SHAPES26,SHAPES26B,SHAPES26C,SHAPES26D,SHAPES26E,SHAPES26F,SHAPES26G,SHAPES26H);
+Object.assign(CARS,SHAPES,ICONS);
+// The other cars come in files of their own (road26*.js), which roadload.js fetches when one is wanted.
+const PACK_WHEELS={};
+export function addRoadCars({shapes,wheels,features,openers:open}){
+ Object.assign(CARS,shapes);Object.assign(PACK_WHEELS,wheels);Object.assign(FEATURES,features(KIT));Object.assign(OPENERS,open(OPEN_KIT,MORE));
+}
 
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
@@ -748,7 +745,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key]||WHEELS26B[key]||WHEELS26C[key]||WHEELS26D[key]||WHEELS26E[key]||WHEELS26F[key]||WHEELS26G[key]||WHEELS26H[key],lock=key==='f40',alloy=key==='quattro';
+ const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
  const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
@@ -1029,19 +1026,12 @@ function details(ctx){
  ctx.tail=all.tail;ctx.frame=all.frame;
 }
 
+const KIT={C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin};
 // The fascias and aero packages. All distances below are in car-local metres.
 const FEATURES={
  mustang,
- ...clubFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
- ...iconFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
- ...features26({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26b({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26f({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26g({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26h({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26e({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26d({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
- ...features26c({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
+ ...clubFeatures(KIT),
+ ...iconFeatures(KIT),
  f40({g,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,pipe,plate,twin,wrap}){
   // Deep front lip, cooling mouths, indicators under glass and shut pop-up lids.
   g.plateY([[-.854,dz(.48)],[-.837,dz(.16)],[-.7,dz(.049)],[0,dz(.009)],[.7,dz(.049)],[.837,dz(.16)],[.854,dz(.48)]],.091,.133,black,rubber);
@@ -1335,7 +1325,8 @@ const FEATURES={
  },
 };
 
-const OPENERS=openers({C,CARBON,CHROME,METAL,LENS,PAINTED:K.COLOR,black,dark,lamp,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,pair,lin});
+const OPEN_KIT={C,CARBON,CHROME,METAL,LENS,PAINTED:K.COLOR,black,dark,lamp,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,pair,lin};
+const {cars:OPENERS,more:MORE}=openers(OPEN_KIT);
 
 // Opening parts turn by half of uAnim.y about the pivot in their vertices (flag 7: across the car, see
 // shaders.js). Only the inspection mesh is cut open below the bonnet.

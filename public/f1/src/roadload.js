@@ -1,0 +1,23 @@
+// The garage's cars by the file that models them. The first ones are part of the game; the rest are
+// fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
+// costs nothing until it is used.
+import {addRoadCars} from './roadmodels.js?v=20';
+
+const FILES=[
+ ['e30 nsx golf',()=>import('./road26.js?v=3')],
+ ['r32 z240 targa',()=>import('./road26b.js?v=2')],
+ ['s1 k720 j2000',()=>import('./road26c.js?v=2')],
+ ['demon f100 cobra',()=>import('./road26d.js?v=2')],
+ ['javelin fleetline bronco',()=>import('./road26e.js?v=2')],
+ ['huayra p312 rockster',()=>import('./road26f.js?v=3')],
+ // (the F40 and the 22B are part of the game, but what is under their lids is not)
+ ['nova p959 f40',()=>import('./road26g.js?v=2')],
+ ['ht fd 22b',()=>import('./road26h.js?v=2')],
+];
+const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false};return keys.split(' ').map(k=>[k,f]);}));
+// (a failed download is tried again the next time the car is asked for)
+const load=f=>f.job??=f.get().then(m=>{addRoadCars(m.pack);f.here=true;}).catch(e=>{f.job=null;throw e;});
+
+const missing=teams=>[...new Set(teams.map(t=>file.get(t.road?.key)).filter(f=>f&&!f.here))];
+export const carsReady=teams=>!missing(teams).length;
+export const loadCars=teams=>Promise.all(missing(teams).map(load));

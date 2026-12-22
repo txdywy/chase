@@ -1,7 +1,7 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=29';
-import {makeView as makeLite} from './view-lite.js?v=25';
+import {makeView} from './view.js?v=30';
+import {makeView as makeLite} from './view-lite.js?v=26';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
@@ -11,6 +11,7 @@ import {buildAsync} from './build.js?v=5';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
 import * as gp from './gp-ui.js?v=17';
 import {ROAD_PAINT,finishOf} from './roadpaint.js?v=14';
+import {carsReady,loadCars} from './roadload.js?v=1';
 import {setupInstall} from './install.js?v=1';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=16';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
@@ -185,7 +186,7 @@ function renderTeam(){
  syncGuests();roadRules();
  if(team().road){
   $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[team().road.key].finishes[P.roadPaint[team().road.key]]));readSettings();save();bestNote();
-  if(preview&&state==='garage'){preview.team=team();showcase();}
+  showTeam();
   return;
  }
  const t=team(),p=$('team-meta'),l=document.createElement('span');l.className='livery';l.setAttribute('aria-hidden','true');
@@ -201,7 +202,19 @@ function renderTeam(){
   const b=document.createElement('b');b.textContent=v;const w=document.createElement('span');w.append(name+' ',b);perf.append(w);
  }
  p.replaceChildren(l,driver,tech,style,perf);readSettings();save();bestNote();
- if(preview&&state==='garage'){preview.team=t;showcase();}
+ showTeam();
+}
+// Puts the chosen car on the turntable, once its model is here: until then the last one stays.
+let wanted=0;
+async function showTeam(){
+ const t=team(),n=++wanted;
+ if(!carsReady([t])){
+  $('team-meta').setAttribute('aria-busy','true');
+  try{await loadCars([t]);}
+  catch{if(n===wanted)say('车模暂未载入，请检查网络后再选一次。');return;}
+  finally{if(n===wanted)$('team-meta').removeAttribute('aria-busy');}
+ }
+ if(n===wanted&&preview&&state==='garage'){preview.team=t;showcase();}
 }
 function readSettings(){
  Object.assign(P,{car:Number($('team').value),mode:$('mode').value,assist:$('assist').checked,equal:$('equal').checked,difficulty:$('difficulty').value,
@@ -348,6 +361,8 @@ async function selectTrack(i){
   let ready=loaded.get(i);
   if(!ready){ready=modelTrack(readCSV(text),t);loaded.set(i,ready);await painted();}   // (the upload is a task of its own)
   building=!!job;const built=job&&await job;if(version===seq)building=false;
+  // (the car on the turntable may have a model file of its own)
+  await loadCars([team()]);
   if(version!==seq||state!=='garage')return;
   // (with the GPU context gone the circuit is uploaded once it is back: see webglcontextrestored)
   if(lost)return syncLost();
@@ -477,10 +492,22 @@ async function keepAwake(on){
 }
 // The settings a session's personal best is kept under (the weekend's qualifying has its own).
 const bestOf=g=>g?.quali?{...P,mode:'quali',tyre:'M'}:P;
+// A race whose cars are still on their way starts when they are here.
+let fetching=false;
+async function startLater(cars,again){
+ if(fetching)return;
+ fetching=true;audio.unlock();const from=state,b=$('start');b.disabled=true;b.firstChild.nodeValue='正在载入车模 ';
+ let ok=true;try{await loadCars(cars);}catch{ok=false;}
+ fetching=false;b.disabled=false;b.firstChild.nodeValue='发车 ';
+ if(!ok)say('车模暂未载入，请检查网络后重试。');else if(state===from)start(again);
+}
 // again: 重新开始 from the pause menu (the race weekend restarts the same session).
 function start(again=false){
  if(!circuit||lost||(state!=='garage'&&state!=='result'&&state!=='paused'))return;
- readSettings();audio.unlock();stop();save();
+ readSettings();
+ const cars=P.mode==='race'?[team(),...guests(team())]:[team()];
+ if(!carsReady(cars)){startLater(cars,again);return;}
+ audio.unlock();stop();save();
  // The race weekend: qualifying first (when the grid comes from it), then the race on that grid.
  current=P.mode==='real'?gp.create(circuit,team(),P,again===true):
   makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0,guests:P.mode==='race'?guests(team()):[]});
