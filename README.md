@@ -58,7 +58,7 @@ public/            三个游戏的静态文件
   f1/              FORMULA 26（也是首页）
   x/               夜班特快
   _headers         缓存和安全响应头（Cloudflare 读取）
-scripts/           build.mjs（打包）、stamp.mjs（橘宝快逃的版本号）、site.mjs（由 public/ 生成要发布的 dist/）、home.mjs（根首页）、serve.mjs（本地服务器）、verify-live.mjs（部署后核对线上版本）
+scripts/           build.mjs（打包）、stamp.mjs（橘宝快逃的版本号）、site.mjs（由 public/ 生成要发布的 dist/）、serve.mjs（本地服务器）、verify-live.mjs（部署后核对线上版本）
 tests/             单元测试和浏览器测试
 ```
 
@@ -81,6 +81,8 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 ## FORMULA 26 /f1
 
 [打开方程式赛车](https://chase.hackx64.eu.org/f1/)（非官方）。与原版、/x 独立，文件在 `public/f1/`，ES 模块直接发布、无需打包、零运行时依赖，不下载任何图片或音频。手机和电脑都能玩。
+
+**加到手机桌面**：车库底部「加到手机桌面」。安卓浏览器直接弹出安装；iPhone 用「分享 → 添加到主屏幕」；微信里先在浏览器打开。从图标打开是全屏（`app.webmanifest`、`install.js`）。
 
 **模式**：正赛（8 车，2/3/5 圈，对手难度四档，可选发车位）、真实正赛（排位 + 5/8/12 圈）、计时赛（单圈，带幽灵车）。赛道：蒙扎、银石、上海、斯帕。
 

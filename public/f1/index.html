@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
-<title>CHASE / FORMULA 26 · 方程式赛车</title>
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>FORMULA 26 · 方程式赛车</title>
+<meta property="og:title" content="FORMULA 26 · 方程式赛车"><meta property="og:description" content="四条真实赛道、十一支车队和名车车库，手机和电脑都能跑。">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FORMULA 26">
+<link rel="icon" href="/f1/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/f1/icon-180.png">
+<link rel="manifest" href="/f1/app.webmanifest">
 <link rel="stylesheet" href="/f1/paddock.css?v=11">
 <link rel="stylesheet" href="/f1/gp.css?v=2">
 <script type="module" src="/f1/src/main.js?v=21"></script>
@@ -58,6 +62,7 @@
  <button id="start" class="primary" disabled>正在载入赛道 <span aria-hidden="true">↗</span></button>
  <p id="loaderror" class="warning" hidden><span></span> <button id="retry">重试</button></p>
  <p id="best-note" class="best-note"></p>
+ <div class="install" hidden><button type="button" id="install" aria-expanded="false">＋ 加到手机桌面</button><p id="install-help" role="status" hidden></p></div>
  <footer>非官方作品 · <a href="/f1/sources.html">资料、授权与模拟边界</a> · <a href="/chase/">橘宝快逃</a> · <a href="/x/">夜班特快</a></footer>
 </section>
 <aside id="preview" class="preview" aria-hidden="true"><canvas id="garage-map" width="274" height="160"></canvas><div id="preview-data"></div></aside>

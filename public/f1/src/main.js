@@ -11,6 +11,7 @@ import {buildAsync} from './build.js?v=4';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=2';
 import * as gp from './gp-ui.js?v=6';
 import {ROAD_PAINT,finishOf} from './roadpaint.js?v=3';
+import {setupInstall} from './install.js?v=1';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=5';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
@@ -956,5 +957,6 @@ function createView(opts){
  document.documentElement.dataset.renderer='lite';
  return makeLite(skyCanvas,app);
 }
+setupInstall($('install'),$('install-help'));
 try { gl=createView();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);readSettings();selectTrack(P.track);renderTeam(); }
 catch {setState('error');}

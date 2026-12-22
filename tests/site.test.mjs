@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {site} from '../scripts/site.mjs';
-import {homepage} from '../scripts/home.mjs';
 import {headerRules} from '../scripts/serve.mjs';
 
 const root=new URL('../',import.meta.url),files=site();
@@ -31,10 +30,38 @@ test('the source keeps one ?v= per file too (Node and the browser load a module 
  }
 });
 
-test('the homepage is the F1 page under the site title',()=>{
+test('the homepage is the F1 page, under its own name',()=>{
  const html=files.get('index.html');
- assert.match(html,/<title>橘宝快逃 CHASE<\/title>/);
- assert.equal(html,homepage(files.get('f1/index.html')));
+ assert.match(html,/<title>FORMULA 26 · 方程式赛车<\/title>/);
+ assert.equal(html,files.get('f1/index.html'));
+ assert.match(files.get('f1/index.html'),/apple-mobile-web-app-title" content="FORMULA 26"/);
+ assert.match(readFileSync(new URL('public/chase/index.html',root),'utf8'),/<title>橘宝快逃 CHASE<\/title>/,'the runner keeps its own');
+});
+
+test('home-screen icons: every picture exists in the size it claims, on iPhone and Android',()=>{
+ const png=f=>{const b=readFileSync(new URL('public'+f,root));assert.equal(b.toString('latin1',1,4),'PNG',f);return b.readUInt32BE(16)+'x'+b.readUInt32BE(20);};
+ for(const [page,base,manifest,touch] of [['f1/index.html','/','/f1/app.webmanifest','/f1/icon-180.png'],['chase/index.html','/','/manifest.webmanifest','/icon-180.png']]){
+  const html=readFileSync(new URL('public/'+page,root),'utf8'),href=rel=>new URL(new RegExp('rel="'+rel+'" href="([^"]+)"').exec(html)[1],'http://x'+base).pathname;
+  assert.equal(href('manifest'),manifest);assert.equal(href('apple-touch-icon'),touch);assert.equal(png(touch),'180x180');
+  const m=JSON.parse(readFileSync(new URL('public'+manifest,root),'utf8')),big=m.icons.filter(i=>i.type==='image/png');
+  assert.ok(big.some(i=>i.sizes==='512x512'));assert.ok(m.icons.some(i=>/maskable/.test(i.purpose||'')));
+  for(const i of big)assert.equal(png(new URL(i.src,'http://x'+manifest).pathname),i.sizes,i.src);
+  const start=new URL(m.start_url,'http://x'+manifest).pathname;assert.equal(start,'/'+page.replace('index.html',''),'the icon opens its own game');
+  assert.ok(start.startsWith(new URL(m.scope,'http://x'+manifest).pathname));
+ }
+});
+
+test('加到桌面: the right way in for each browser, and nothing where it cannot work',async()=>{
+ const {installWay,INSTALL_HELP}=await import('../public/f1/src/install.js?v=1');
+ const iphone='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1',android='Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile';
+ assert.equal(installWay({ua:iphone,touch:true}),'ios');
+ assert.equal(installWay({ua:'Mozilla/5.0 (Macintosh) Safari',touch:true}),'ios','an iPad says it is a Mac');
+ assert.equal(installWay({ua:iphone+' MicroMessenger/8.0',touch:true}),'inapp');
+ assert.equal(installWay({ua:android,touch:true}),'android');
+ assert.equal(installWay({ua:android,touch:true,prompt:{}}),'prompt');
+ assert.equal(installWay({ua:'Mozilla/5.0 (Windows NT 10.0) Chrome',touch:false}),null);
+ for(const ua of [iphone,android])assert.equal(installWay({ua,touch:true,prompt:{},standalone:true}),null,'already opened from the icon');
+ for(const w of ['inapp','ios','android'])assert.ok(INSTALL_HELP[w].length>8);
 });
 
 test('headers: hashed files are kept for good, pages are always checked, the security policy is on all',()=>{

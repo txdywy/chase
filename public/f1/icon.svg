@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#34414e"/>
+  <path d="M0 0 H330 L0 420 Z" fill="#3c4a58"/>
+  <path d="M512 262 A330 330 0 0 0 262 512 L512 512 Z" fill="#1f7a4d"/>
+  <path d="M520 240 A350 350 0 0 0 240 520" fill="none" stroke="#f4f6f8" stroke-width="40"/>
+  <path d="M520 240 A350 350 0 0 0 240 520" fill="none" stroke="#ff4b42" stroke-width="40" stroke-dasharray="50 50"/>
+  <g transform="translate(232 232) rotate(40)">
+    <path d="M-88 -128 h44 v78 h-44 z M44 -128 h44 v78 h-44 z M-98 64 h52 v86 h-52 z M46 64 h52 v86 h-52 z" fill="#05070a"/>
+    <path d="M-60 -92 L60 -78 M60 -92 L-60 -78 M-66 100 L66 112" stroke="#8b97a3" stroke-width="8"/>
+    <path d="M-92 -186 Q0 -206 92 -186 L92 -154 Q0 -172 -92 -154 Z" fill="#f4f6f8"/>
+    <path d="M-13 -196 L13 -196 L26 -60 L62 -14 L58 74 L28 118 L22 168 L-22 168 L-28 118 L-58 74 L-62 -14 L-26 -60 Z" fill="#ff4b42"/>
+    <path d="M-62 -14 L-58 74 L-34 108 L-34 0 Z M62 -14 L58 74 L34 108 L34 0 Z" fill="#c92c2a"/>
+    <path d="M-20 -46 Q0 -60 20 -46 L22 22 Q0 36 -22 22 Z" fill="#11161d"/>
+    <circle cx="0" cy="-2" r="16" fill="#ffd34d"/>
+    <path d="M-22 14 Q-24 -46 0 -48 Q24 -46 22 14 M0 -48 L0 -70" fill="none" stroke="#f4f6f8" stroke-width="7"/>
+    <path d="M-7 40 h14 v110 h-14 z" fill="#f4f6f8"/>
+    <path d="M-78 158 h156 v34 h-156 z" fill="#f4f6f8"/>
+    <path d="M-78 170 h156 v9 h-156 z" fill="#ff4b42"/>
+  </g>
+</svg>

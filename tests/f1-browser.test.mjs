@@ -368,7 +368,9 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await parkM();await m.locator('#recover').waitFor({timeout:6000});
   const rb=await m.locator('#recover').boundingBox();assert.ok(rb.height>=44&&rb.width>=120,'a big target');
   for(const id of ['#brake','#boost']){const o=await m.locator(id).boundingBox();assert.ok(rb.y+rb.height<=o.y||o.x+o.width<=rb.x||rb.x+rb.width<=o.x,'clear of '+id);}
-  assert.equal(await m.locator('#recover-key').textContent(),'');assert.match(await m.locator('#hint').textContent(),/点「回到赛道」/);
+  // (the hint line refreshes on its own beat, up to 100 ms after the button appears)
+  await m.waitForFunction(()=>/点「回到赛道」/.test(document.querySelector('#hint').textContent),null,{timeout:3000});
+  assert.equal(await m.locator('#recover-key').textContent(),'');
   await tapCDP(m.locator('#recover'));await m.locator('#recover').waitFor({state:'hidden',timeout:3000});
   assert.equal(await m.evaluate(()=>window.__race().resets),1);await focusFree('a tap on 回到赛道');
   await m.evaluate(()=>{window.__race().steerAssist=true;});
