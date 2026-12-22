@@ -344,9 +344,9 @@ export function openers(kit){
  // A small four standing upright behind the front axle, red-topped, blown by a belt-driven centrifugal
  // supercharger at its front corner; pink wherever the workshop had paint left.
  s2000(ctx,parts){
-  const {g,dz,paint,PAINT}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.842,1.355];
-  lid(ctx,parts,{outline:[[.420,.106],[.520,.126],[.602,.40],[.640,.80],[.660,1.18],[.650,1.335],[0,1.355]],hinge,floor:.32,narrow:.52,
-   ribs:[[.018,[[.05,.20],[.36,.22],[.48,.34],[.56,1.16],[.48,1.26],[.05,1.27]]],[.014,[[.14,.30],[.46,1.18]]]]});
+  const {g,dz,paint,PAINT}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.820,1.470];
+  lid(ctx,parts,{outline:[[.200,.150],[.285,.165],[.375,.55],[.485,1.00],[.572,1.36],[.575,1.44],[.520,1.462],[0,1.470]],hinge,floor:.32,narrow:.50,
+   ribs:[[.018,[[.05,.24],[.22,.25],[.30,.50],[.46,1.22],[.42,1.36],[.05,1.38]]],[.014,[[.10,.34],[.38,1.28]]]]});
   // Radiator lying back behind the bumper, slam panel, hoses, twin fans.
   box(0,.575,.185,.86,.024,.075,paint,PAINT);
   box(0,.455,.265,.70,.23,.050,black,grille);form(0,[[.238,.70,.565,.610],[.292,.70,.565,.610]],alloy,METAL,{e:5,seg:12,sub:1});cap(-.22,.618,.265,.020,steel,METAL);
