@@ -3,8 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,makeRace,PIT,clamp,readCSV,modelTrack,step as step0,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=9';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=5';
+import {TRACKS,TEAMS,makeRace,PIT,clamp,readCSV,modelTrack,step as step0,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=10';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=6';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};

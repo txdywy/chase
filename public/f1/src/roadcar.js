@@ -20,8 +20,8 @@
 //    driven wheels) and a tail-heavy one tucks in when the driver lifts mid-corner (lift);
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
-import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=9';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=6';
+import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=10';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=7';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 
@@ -60,7 +60,9 @@ export function physics(spec){
  // Power at the top speed: top gear at the revs that speed gives (the rev limit at most).
  // (the box changes up at the rev limit: a tall last gear may be an overdrive that the top speed never needs)
  const kTop=Math.min(n,top.filter(v=>v<vmax).length+1),xTop=Math.min(1,vmax/top[kTop-1]);
- rp.cda=Math.max(.2,(P*roadPower(rp,xTop,kTop)/vmax-mass*ROLL*(G+dpm*vmax*vmax))*2/(CAR.rho*vmax*vmax));
+ // (a car geared for the drag strip runs out of revs, not power: its drag area is an estimate instead)
+ rp.revLimited=!!e.cda;
+ rp.cda=e.cda||Math.max(.2,(P*roadPower(rp,xTop,kTop)/vmax-mass*ROLL*(G+dpm*vmax*vmax))*2/(CAR.rho*vmax*vmax));
  rp.traction=calibrate(rp,spec.zero100);
  return rp;
 }

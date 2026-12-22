@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step as step0,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js?v=9';
+import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step as step0,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js?v=10';
 import {overlap as boxOverlap,span} from '../public/f1/src/crash.js?v=2';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
@@ -857,7 +857,7 @@ test('touch drag reaches full lock at any speed and any screen width (assists of
  globalThis.addEventListener=()=>{};globalThis.matchMedia=()=>({matches:true});
  Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[]},configurable:true});
  try{
-  const {makeInput}=await import('../public/f1/src/input.js?v=4');
+  const {makeInput}=await import('../public/f1/src/input.js?v=5');
   for(const W of [390,844,1280])for(const assist of [false,true]){
    const canvas=el(),inp=makeInput({canvas,app:{clientWidth:W},buttons:{}});inp.set({assist,steer:'drag'});inp.start();
    const ev=(t,x)=>canvas.l[t].forEach(f=>f({pointerId:1,clientX:x,button:0,pointerType:'touch'}));
@@ -876,7 +876,7 @@ test('touch drag reaches full lock at any speed and any screen width (assists of
 });
 
 // ---- Tyres, fuel, damage, team differences, overtake mode (ported from the main game's #17) ----
-import {COMPOUNDS,tyreGrip,FUEL,OTM,EQUAL} from '../public/f1/src/sim.js?v=9';
+import {COMPOUNDS,tyreGrip,FUEL,OTM,EQUAL} from '../public/f1/src/sim.js?v=10';
 // One flying lap, hands off with both assists: wear, fuel, temperature at the line.
 const flying=(t,team,opt={},input=()=>({}))=>{const g=makeRace(t,team,{mode:'trial',...opt});for(let i=0;!g.done&&i<120*150;i++)step(g,input(g));return g;};
 test('tyres: softs grip more and wear faster; worn, cold or overheated tyres lose grip; the cliff past 70%',()=>{
@@ -986,7 +986,7 @@ test('overtake mode: within 1 s at the detection point, BOOST gets extra energy 
 });
 
 // ---- Pit stops, the rivals' plans and the two-compound rule (ported from the main game's #17) ----
-import {PIT,boxAt,requestPit,pitOpen} from '../public/f1/src/sim.js?v=9';
+import {PIT,boxAt,requestPit,pitOpen} from '../public/f1/src/sim.js?v=10';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};

@@ -78,6 +78,37 @@ export const SHAPES={
    return w-.012*(1-Math.sin(Math.min(1,t*1.6)*Math.PI/2))-.018*t**4+Math.max(o,skirt)+line+step;
   },
  },
+ // A mid-fifties two-door sedan stood up on a straight front axle: tall round-cornered glasshouse,
+ // hooded lamps on the wing tips, front arches cut high, and no bonnet at all over the engine.
+ gasser:{
+  front:.72,length:4.79,fairing:.12,crisp:.016,ownDoors:true,eye:.345,
+  shoulder:[.105,.080],sill:.40,flare:[0,.5,.6],
+  arches:[[.455,.118,.095,.985],[.385,-.002,.03,.955]],
+  body:[[0,1.066,1.074,.835],[.04,1.100,1.106,.876],[.12,1.126,1.130,.908],[.35,1.140,1.142,.925],[.72,1.147,1.149,.932],[1.40,1.152,1.150,.932],[1.9,1.140,1.140,.930],[2.55,1.116,1.120,.930],
+   [2.85,1.104,1.112,.934],[3.25,1.104,1.104,.938],[3.76,1.104,1.092,.938],[4.2,1.076,1.074,.932],[4.52,1.034,1.060,.920],[4.70,.994,1.050,.902],[4.79,.955,1.028,.885]],
+  nose:[[.565,.060],[.590,.018],[.625,.004],[.665,.024],[.70,.044],[.80,.046],[.86,.030],[.93,.014],[.99,.010]],
+  tail:[[.465,.085],[.52,.045],[.60,.016],[.72,.004],[.86,0],[.94,.010]],
+  sweep:[.055,.060],
+  roof:[[1.63,1.330],[1.73,1.462],[1.82,1.516],[1.98,1.536],[2.35,0],[2.80,1.535],[3.06,1.500],[3.28,1.424],[3.44,1.325],[3.60,1.205]],pull:.07,
+  cabin:{a:1.50,b:1.83,c:3.32,d:3.74,base:.775,roof:.655,door:2.68,quarter:3.46,crown:.078,round:.125,blend:.30,margin:[.955,.945],trim:.030,paint:'#eeebe4',frit:1.128,chrome:true,pull:[.215,.045,-.070,-.150]},
+  seat:2.42,trimming:['#1c1a1e','#d43a8a'],
+  lid:{start:.100,end:1.36,half:d=>.545+.055*smooth((d-.1)/.9),open:.56},
+  cuts:[[0,.05,.10,.15,.21,.28,.36,.44,.52,.60,.67,.74,.80,.86,.91,.95,1],[0,.09,.19,.31,.44,.57,.68,.79,.88,1]],
+  bonnet(d,x,{w,yc,yh,t,f}){
+   // ahead of the well only the wings stand up; between them the grille's top rail lies low
+   if(d<.101&&x<.52)return .950;
+   return yc+(yh-yc)*f*f+.010*Math.sin(t*Math.PI)*(d>1.4?1:0)+(d>3.8?-.014*smooth((d-3.8)/.4)*(1-f):0);
+  },
+  sideWidth(d,y,{w,t,axles}){
+   const [f,b]=axles;let o=0;
+   // a rolled lip round each opening, a soft crown through the doors, tucked under at the sill
+   for(const [a,cy,R,k] of [[f[0],f[1]+.118,.455,.022],[b[0],b[1],.385,.016]]){const q=Math.hypot(d-a,Math.max(0,y-cy))-R;o=Math.max(o,k*Math.exp(-((q/.085)**2)));}
+   const crown=.016*Math.sin(Math.PI*Math.min(1,t*1.15)),fin=d>3.4?-.012*smooth((d-3.3)/1.0)*Math.exp(-(((y-.90)/.10)**2)):0;
+   return w-.004+crown+o+fin-.030*t**4;
+  },
+  hem:(d,open)=>Math.max(open,d<.75?.565:d<3.6?mix(.446,.382,unit((d-1.2)/2)):mix(.405,.465,smooth((d-4.0)/.6))),
+  floor:d=>d<.75?.55:d<3.6?mix(.436,.372,unit((d-1.2)/2)):mix(.395,.455,smooth((d-4.0)/.6)),
+ },
 };
 
 // ---- wheels (see RIMS in roadmodels.js) ----
@@ -85,6 +116,8 @@ export const WHEELS={
  rwb:{count:6,width:.026,lip:.030,twist:0,caliper:'#b9912f',dish:.070,polished:true,matt:true,hub:true,taper:[.80,.82,1.06,1.30],
   front:{count:6,width:.026,lip:.026,twist:0,caliper:'#b9912f',dish:.034,polished:true,matt:true,hub:true,taper:[.80,.82,1.06,1.30]}},
  r34:{count:5,width:.031,lip:.018,twist:0,caliper:'#b3161c',dish:.014,matt:true,cap:'#c8161d',taper:[.86,.84,.94,1.22]},
+ gasser:{count:5,width:.030,lip:.020,twist:0,dish:.030,polished:true,hub:true,taper:[1.0,1.35,2.0,2.35],
+  front:{count:5,width:.030,lip:.020,twist:0,dish:.012,polished:true,hub:true,taper:[1.0,1.35,2.0,2.35]}},
 };
 
 // Single-stroke capitals on a 4 by 6 grid, for lettering cut from thin strips.
@@ -342,6 +375,119 @@ export function clubFeatures(kit){
   const px=-.47,py=.208,pr=.062,end=dz(4.6)+.022,n=hero?30:close?22:hi?14:8;
   g.lathe([px,py,end],[[pr,-.24],[pr,0],[pr*.80,0],[pr*.80,-.05]],{axis:'z',segs:n,c:bronze,m:pipeM});
   g.lathe([px,py,end],[[pr*.81,-.026],[.0005,-.028]],{axis:'z',segs:n,c:black,m:grille});
+ },
+ gasser(ctx){
+  const {g,hero,close,hi,far,paint,PAINT,B,front,rear,bonnet,side,dz,band,patch,line,twin,blob,stern,plate,S,G}=ctx;
+  const shut=tint(paint,.18),iron=C(.42,.5,.2),copper=[.42,.13,.045],{rF,rR,zf,zr}=G;
+  const rod=(pts,r,c=steel,m=CHROME,sides)=>g.tube(pts.map(([x,h,d])=>[x,h,dz(d)]),r,r,{sides:sides||(hero?12:close?8:hi?5:4),c,m,up:[0,1,0]});
+  const drum=(o,axis,prof,c=steel,m=CHROME,n)=>g.lathe([o[0],o[1],dz(o[2])],prof,{axis,segs:n||(hero?28:close?18:hi?9:6),c,m});
+  const box=(x,y,d,w,h,l,c=steel,m=CHROME)=>g.box(x,y,dz(d),w,h,l,c,m);
+  // A bar with a rounded face following a path in plan: [x, d] points, face section [height, out].
+  const bar=(path,sec,c,m)=>{
+   grid(g,path.map(([x,d],i)=>{const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,nd=(b[0]-a[0])/l;
+    return sec.map(([y,o])=>[x+nx*o,y,dz(d+nd*o)]);}),c,m);
+  };
+  twin(()=>{
+   // Lamps in the hooded wing tips: chrome ring, fluted lens, and the oval turn signals below.
+   const n=close?(hero?36:22):hi?12:8;
+   const at=turned([.708,.962,dz(.052)],[.05,.03,-1]);
+   if(!far){spin(g,at,[[.126,-.10],[.128,.024],[.122,.036],[.112,.030]],n,paint,PAINT);if(hi)spin(g,at,[[.112,.030],[.107,.034],[.101,.022]],n,steel,CHROME);}
+   spin(g,at,[[.103,.020],[.080,.036],[.045,.046],[.0005,.050]],n,[.80,.80,.80],LENS);
+   if(!far){
+    const low=(k,l)=>range(n,t=>{const a=t*2*Math.PI,x=.715+.100*k*Math.cos(a),y=.752+.044*k*Math.sin(a);return front(x,y,l);});
+    const rings=[[1.08,.000],[1.04,.016],[.96,.014]],lens=[[.97,.014],[.6,.027],[.01,.031]];
+    grid(g,rings.map(([k,l])=>low(k,l)),steel,CHROME);
+    grid(g,lens.map(([k,l])=>low(k,l)),[.80,.78,.74],LENS);
+    // Trim: the spear along the wing, the step down behind the door, the sweep to the tail.
+    const chrome=(pts,w=.011,l=.008)=>line(side,pts,w,[.66,.68,.70],C(.22,.15,.7),l,true);
+    chrome([[.10,1.000],[.17,1.000],[.26,.999],[.37,.999],[.5,.998],[.72,.995],[1.0,.990],[1.44,.980]]);
+    chrome([[2.50,.768],[2.9,.764],[3.25,.758]],.011);
+    chrome([[2.98,1.035],[2.90,.90],[2.83,.775]],.010);
+    chrome([[4.02,.735],[4.30,.722],[4.62,.712],[4.66,.60],[4.70,.545]],.010);
+    // Door, wing and boot seams.
+    if(hi){
+     line(side,[[1.535,1.050],[1.520,.80],[1.520,.500],[1.545,.462],[2.60,.440],[2.655,.465],[2.672,.60],[2.680,.85],[2.680,1.030]],.0042,shut,seal,.004);
+     line(bonnet,[[3.80,0],[3.80,.56],[3.88,.640],[4.30,.640],[4.68,.600]],.0036,shut,seal,.004);
+    }
+    patch(side,[[2.440,.985,.995],[2.46,.976,1.004],[2.60,.978,1.004],[2.62,.984,.998]],steel,CHROME,.018,2);
+    if(hi)drum([side(2.62,.90)[0]+.004,.90,2.62],'x',[[.016,0],[.014,.010],[.0005,.012]],steel,CHROME,10);
+   }
+   // Tail lamps: a small red dome over a clear foot, in the ends of the fins.
+   blob(rear,[[.790,.900,.965],[.830,.900,1.000],[.872,.900,.968]],red,LIGHT,.022,{n:12,across:4,r0:.012,r1:.012,rim:[.006,steel,METAL,.016]});
+   blob(rear,[[.788,.855,.897],[.874,.855,.897]],[.74,.74,.75],LENS,.020,{n:8,across:3,r0:.012,r1:.012});
+   // Rear bumper: one deep chrome blade that turns forward round the corner.
+   bar([...range(far?2:6,t=>[.78*t,4.815-.055*t*t]),...range(far?1:6,t=>{const a=t*Math.PI/2;return [.822+.098*Math.sin(a),4.655+.105*Math.cos(a)];}),[.920,4.46]],
+    far?[[.40,0],[.47,.05],[.54,0]]:[[.396,-.02],[.402,.020],[.425,.044],[.470,.052],[.512,.042],[.534,.018],[.538,-.02]],steel,CHROME);
+   if(far)return;
+   // Fender-well headers: four pipes out over the frame into a slashed collector behind the wheel.
+   for(let j=0;j<(hi?4:2);j++){const k=hi?j:j*2;rod([[.40,.93-.012*k,.62+k*.115],[.60,.95-.008*k,.66+k*.10],[.76,.90-.012*k,.80+k*.065],[.84,.80,.94+k*.035],[.875,.72,1.03+k*.018]],.024,steel,CHROME,hi?undefined:4);}
+   rod([[.868,.755,1.00],[.895,.66,1.09],[.930,.545,1.20],[.955,.450,1.29]],.052);
+   const m=turned([.957,.444,dz(1.295)],[.24,-.90,.86]);
+   if(hi)spin(g,m,[[.050,.004],[.043,.004],[.040,-.03],[.0005,-.032]],close?18:10,black,grille);
+   // Straight axle on leaf springs, ladder bars and the frame rail between the wheels.
+   rod([[0,rF,S.front],[.66,rF,S.front]],.036);
+   rod([[.42,rF+.075,S.front-.42],[.42,rF+.030,S.front-.18],[.42,rF+.024,S.front+.18],[.42,rF+.085,S.front+.44]],.020,dark,iron);
+   box(.42,.475,2.05,.075,.09,2.35,dark,iron);
+   rod([[.50,rR-.07,3.50],[.47,.345,2.35]],.018,grey,iron);rod([[.50,rR+.08,3.52],[.47,.345,2.35]],.016,grey,iron);
+   rod([[.50,.41,3.05],[.50,.300,3.02]],.010,grey,iron);
+   // Whitewall days are over: a thin coloured line on each tyre.
+   for(const [x,z,r,w,f] of [[G.trackF/2,zf,rF,G.wF,2],[G.trackR/2,zr,rR,G.wR,1]]){
+    const q=S.redline||.80,rim=.1905;
+    g.lathe([x,r,z],[[rim+(r-rim)*(q-.045),w/2+.0045],[rim+(r-rim)*q,w/2+.0065],[rim+(r-rim)*(q+.045),w/2+.0045]],{segs:hero?56:close?36:14,c:[.58,.006,.045],m:C(.6),e:[x,r,z,f]});
+   }
+   // Inner wings and radiator support, seen through the open bay and the arches.
+   if(hi)grid(g,range(4,t=>{const d=mix(.16,1.36,t);return [[.60,1.06,dz(d)],[.585,.74,dz(d)],[.52,.58,dz(d)]];}),black,rubber);
+  });
+  // Grille: a wide rounded mouth of dark egg-crate inside a chrome rail.
+  twin(()=>{
+   blob(front,[[-.02,.682,.918],[.46,.682,.918],[.578,.700,.900]],black,grille,.012,{n:16,across:4,r0:0,r1:.055,rim:[.016,steel,CHROME,.018]});
+   if(hi){for(let j=0;j<(close?5:3);j++){const y=close?.718+j*.041:.735+j*.065;band(front,0,.545,y-.003,y+.003,grey,iron,.018,4);}
+    if(close)for(let j=0;j<13;j++)band(front,.02+j*.042,.025+j*.042,.692,.908,grey,iron,.017,1);}
+  });
+  // Tube bumper carrying the round spun tank, and the black pan under it.
+  if(!far){
+   rod([[-.50,.590,-.045],[-.25,.590,-.050],[.25,.590,-.050],[.50,.590,-.045]],.034);
+   twin(()=>{drum([.50,.590,-.045],'x',[[.047,-.02],[.047,.030],[.034,.040],[.0005,.042]]);rod([[.44,.590,-.04],[.44,.56,.12],[.44,.53,.40]],.024,dark,iron);});
+   drum([0,.582,-.058],'x',[[.0005,-.200],[.052,-.190],[.080,-.150],[.084,-.10],[.084,.10],[.080,.150],[.052,.190],[.0005,.200]]);
+   if(hi)for(const x of [-.115,.115])drum([x,.582,-.058],'x',[[.0845,-.012],[.088,-.010],[.088,.010],[.0845,.012]],black,rubber);
+   grid(g,[[.500,.545,-.005],[.485,.40,.030],[.440,.300,.085]].map(([w,y,d])=>range(4,t=>[mix(-w,w,t),y,dz(d)])),dark,satin,true);
+   grid(g,[[.400,.300,.075],[.390,.180,.105],[.370,.130,.150]].map(([w,y,d])=>range(4,t=>[mix(-w,w,t),y,dz(d)])),grey,iron,true);
+  }
+  // Radiator: polished top tank over a copper core.
+  box(0,.985,.235,.70,.11,.075,copper,C(.4,.7,.2));
+  if(hi)for(let j=0;j<(close?22:6);j++){const n=close?22:6;box(-.335+.67*j/(n-1),.985,.194,.012,.105,.012,[.62,.24,.09],METAL);}
+  g.loft([{z:dz(.180),w:.72,top:1.085,bot:1.035,e:5},{z:dz(.300),w:.72,top:1.085,bot:1.035,e:5}],{seg:close?16:8,sub:1,c:steel,m:CHROME});
+  // The engine: iron block, finned covers, a big roots blower and two four-barrels in the open air.
+  box(0,.76,.86,.42,.36,.66,dark,iron);
+  box(0,1.000,.86,.24,.10,.60,steel,METAL);
+  g.loft([[.560,.300,1.045,1.230],[.600,.330,1.040,1.240],[1.060,.330,1.040,1.240],[1.100,.300,1.045,1.230]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4.2})),{seg:hero?24:close?16:8,sub:1,c:steel,m:CHROME});
+  if(hi)for(let j=0;j<(close?9:3);j++){const n=close?9:3;box(0,1.142,.625+.41*j/(n-1),.350,.205,.012,steel,CHROME);}
+  for(const d of [.715,.955]){
+   box(0,1.265,d,.215,.055,.185,steel,CHROME);
+   if(!far){
+    drum([0,1.292,d],'y',[[.080,0],[.080,.045],[.066,.050],[.066,.085],[.0005,.092]],steel,CHROME);
+    if(hi)drum([0,1.378,d],'y',[[.036,0],[.036,.022],[.0005,.026]],black,rubber,10);
+    if(close)for(const x of [-.105,.105])drum([x,1.292,d],'y',[[.020,0],[.020,.030],[.0005,.032]],steel,CHROME,10);
+   }
+  }
+  if(!far){
+   twin(()=>{
+    // Valve covers lying over on each bank, their fins, plug leads and the magneto.
+    const v0=g.n;g.loft([{z:dz(.570),x:0,w:.150,top:.050,bot:-.045,e:3.4},{z:dz(1.150),x:0,w:.150,top:.050,bot:-.045,e:3.4}],{seg:close?14:8,sub:1,c:steel,m:CHROME});
+    const a=-.62,co=Math.cos(a),sn=Math.sin(a);
+    for(let i=v0;i<g.n;i++){const o=i*17,x=g.v[o],y=g.v[o+1],nx=g.v[o+3],ny=g.v[o+4];g.v[o]=.300+x*co-y*sn;g.v[o+1]=.985+x*sn+y*co;g.v[o+3]=nx*co-ny*sn;g.v[o+4]=nx*sn+ny*co;}
+    if(close)for(let j=0;j<4;j++)rod([[.375,.945,.66+j*.13],[.30,1.075,.70+j*.115],[.12,1.055,1.16]],.0065,[.55,.02,.03],rubber,4);
+   });
+   // Belt drive on the nose: crank and blower pulleys with a wide toothed belt.
+   drum([0,1.135,.530],'z',[[.0005,-.055],[.050,-.055],[.078,-.050],[.078,.02]]);
+   drum([0,.800,.505],'z',[[.0005,-.030],[.060,-.030],[.095,-.026],[.095,.045]]);
+   twin(()=>grid(g,[[.081,1.140],[.098,.800]].map(([x,y])=>[[x,y,dz(.478)],[x,y,dz(.545)]]),black,rubber));
+   if(close){drum([.30,.93,.40],'y',[[.070,-.10],[.070,.02],[.062,.05],[.030,.06],[.0005,.062]],black,satin);rod([[-.12,1.05,.27],[-.16,1.04,.42],[-.10,.98,.56]],.032,dark,rubber);}
+   // Rear axle housing and its polished cover.
+   rod([[-.66,rR,S.front+G.WB],[.66,rR,S.front+G.WB]],.045,dark,iron);
+   drum([0,rR,S.front+G.WB+.06],'z',[[.150,-.12],[.150,.02],[.110,.075],[.0005,.095]],steel,METAL);
+  }
+  if(!far)plate(.700,.180);
  },
  };
 }

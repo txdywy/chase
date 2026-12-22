@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js?v=9';
+import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js?v=10';
 import {buildCar,livery,K,DIM,FLAG} from '../public/f1/src/car.js';
 import {ATLAS,LIVERIES} from '../public/f1/src/liveries.js';
-import {buildCircuit,S} from '../public/f1/src/circuit.js?v=7';
+import {buildCircuit,S} from '../public/f1/src/circuit.js?v=8';
 import {STRIDE} from '../public/f1/src/mesh.js';
 import {surfaceFS,surfaceVS,depthFS} from '../public/f1/src/shaders.js';
 const tracks=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
@@ -137,7 +137,7 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
  }
 });
 test('inside of the tightest bends: where the physics stops a car short of the wall, a TecPro row stands on that line',async()=>{
- const {stops}=await import('../public/f1/src/sim.js?v=9');
+ const {stops}=await import('../public/f1/src/sim.js?v=10');
  for(const [n,t] of tracks.entries()){
   const c=buildCircuit(t,TRACKS[n]),L=t.layout,ST=stops(t),pts=[];
   for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.TECPRO)pts.push([ch.v[k],ch.v[k+2]]);
@@ -272,7 +272,7 @@ test('elevation: the road follows the profile, the ground stays under it, trees 
  }
 });
 test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
- const {SIGN,CELLS,BRANDS,ATLAS_BASE,GUTTER}=await import('../public/f1/src/signage.js?v=4');
+ const {SIGN,CELLS,BRANDS,ATLAS_BASE,GUTTER}=await import('../public/f1/src/signage.js?v=5');
  const px=CELLS.map(([u,v,w,h])=>[u*ATLAS_BASE-GUTTER,v*ATLAS_BASE-GUTTER,w*ATLAS_BASE+2*GUTTER,h*ATLAS_BASE+2*GUTTER].map(Math.round));
  for(const [x,y,w,h] of px)assert.ok(x>=0&&y>=0&&x+w<=ATLAS_BASE&&y+h<=ATLAS_BASE&&w>2*GUTTER&&h>2*GUTTER);
  for(let a=0;a<px.length;a++)for(let b=a+1;b<px.length;b++){const A=px[a],B=px[b];
@@ -371,8 +371,8 @@ test('shared layout: barriers outside the white lines, racing line inside them a
 
 // Chase and cockpit cameras against the real sim: hands off with the assists, 60 frames a second.
 test('chase camera: on a portrait phone the car stays centred and whole through the corners; the cockpit wheel turns with the car',async()=>{
- const {makeRace,step,pose}=await import('../public/f1/src/sim.js?v=9');
- const {chaseCamera}=await import('../public/f1/src/view.js?v=20');
+ const {makeRace,step,pose}=await import('../public/f1/src/sim.js?v=10');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=21');
  const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  // car corners in the car frame (+x right, +z backwards): tyres, rear wing tips, nose
  const pts=[[.93,0,2.04],[-.93,0,2.04],[.93,.71,1.68],[-.93,.71,1.68],[.92,0,-2.07],[-.92,0,-2.07],[.5,.95,2.3],[-.5,.95,2.3],[0,.3,-2.75]];
@@ -431,7 +431,7 @@ test('worker build: chunks split road | other solid | foliage | props | fence wi
  structuredClone(p,{transfer:p.transfer});
 });
 test('adaptive quality: a crawling device drops to the lowest tier within seconds, one hitch never drops a tier',async()=>{
- const {adapt}=await import('../public/f1/src/view.js?v=20');
+ const {adapt}=await import('../public/f1/src/view.js?v=21');
  // Feeds frames (ms) from tier q; returns [tier, seconds of play] when the tier first changes (or at the end).
  const run=(frames,q=2)=>{const st={n:0,sum:0,raw:0,slow:0,crawl:0};let t=0;for(const f of frames){t+=f;const d=adapt(st,f,q);if(d)return [q-d,t/1000];}return [q,t/1000];};
  const rep=(f,k)=>Array(k).fill(f);
@@ -452,8 +452,8 @@ test('adaptive quality: a crawling device drops to the lowest tier within second
 
 // A car pinned against the barrier, at any heading: the chase camera stays on the track side of the wall.
 test('chase camera never ends up behind the wall when the car is pinned against it',async()=>{
- const {makeRace,pose}=await import('../public/f1/src/sim.js?v=9');
- const {chaseCamera}=await import('../public/f1/src/view.js?v=20');
+ const {makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=21');
  const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[1].id+'.csv',import.meta.url),'utf8')),TRACKS[1]);
  const g=makeRace(track,TEAMS[0],{mode:'trial'}),L=track.layout,n=track.p.length;let checked=0,worst=-9;
  for(let k=40;k<n-40;k+=37)for(const side of [0,1])for(let yaw=-2.8;yaw<3;yaw+=.4){
