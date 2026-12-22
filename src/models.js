@@ -10,6 +10,8 @@ import {
   CapsuleGeometry,
   IcosahedronGeometry,
   PlaneGeometry,
+  Shape,
+  ShapeGeometry,
   Float32BufferAttribute,
   Matrix4,
   Euler,
@@ -195,7 +197,18 @@ export function semiModel() {
   return { body: merge(body), col: merge(col), tex, glow: merge(glow) };
 }
 
-export const blinkModel = () => merge([P(rbox(0.26, 0.2, 0.08, 0.03), '#ffa51e')]);
+// the turn signal: a lit arrow on a dark board, big enough to read three seconds ahead (points to +x)
+export function blinkModel() {
+  const a = new Shape();
+  a.moveTo(0.23, 0);
+  a.lineTo(0.0, 0.2);
+  a.lineTo(0.0, 0.08);
+  a.lineTo(-0.22, 0.08);
+  a.lineTo(-0.22, -0.08);
+  a.lineTo(0.0, -0.08);
+  a.lineTo(0.0, -0.2);
+  return merge([P(rbox(0.62, 0.52, 0.05, 0.02), '#17191e'), P(new ShapeGeometry(a), '#ffc21a', [0, 0, 0.035])]);
+}
 
 // ------------------------------------------------------------ pickups
 export function fishModel() {

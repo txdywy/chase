@@ -118,7 +118,7 @@ const PAINT = {
   semi: cols(['#2f74b5', '#c4473b', '#3b8f6a', '#d78a2a', '#5c6672', '#2f74b5', '#7b59ad', '#c4473b']),
 };
 // where a vehicle's blinkers are: from its middle, and up
-const BLINK = { car: [0.76, 0.74], van: [0.86, 1.28], bus: [0.88, 1.42], semi: [0.86, 1.42] };
+const BLINK = { car: [0.55, 0.68], van: [0.6, 1.5], bus: [0.66, 1.42], semi: [0.66, 1.66] };
 
 // ------------------------------------------------------------ helpers
 const _m = new Matrix4();
@@ -1014,7 +1014,8 @@ export class World {
       if (o.blink > 0 && (o.blink * 3.2) % 1 < 0.55) {
         const b = BLINK[o.type];
         _m2.copy(_m);
-        _m2.multiply(_m3.makeTranslation(Math.sign(o.to - o.lane) * b[0], b[1], o.d / 2));
+        const s = Math.sign(o.to - o.lane);
+        _m2.multiply(_m3.makeRotationZ(s < 0 ? Math.PI : 0).setPosition(s * b[0], b[1], o.d / 2 + 0.03));
         this.blinks.push(_m2);
       }
       const sh = this.SH[o.type];
