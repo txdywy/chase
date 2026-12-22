@@ -9,10 +9,15 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request replaces the run still going. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,25 +27,41 @@ jobs:
       - run: npm ci
       - name: Unit tests and cache-stamp check
         run: npm test
+      - name: Validate Worker
+        run: npx --yes wrangler@4.170.0 deploy --dry-run
+
+  # The browser tests draw WebGL on the CPU: side by side they take a third of the time.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [chase, f1, screens, gallery, perf]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
-      - name: Browser smoke test
-        run: npm run e2e
+      - name: Browser tests
+        run: npm run e2e:${{ matrix.suite }}
         env:
           PRINT_SHOTS: "1"
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: screenshots-${{ matrix.suite }}
           path: test-results/screens
           if-no-files-found: ignore
-      - name: Validate Worker
-        run: npx --yes wrangler@4.170.0 deploy --dry-run
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: test
+    needs: [test, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: cloudflare-chase-production
@@ -51,7 +72,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      # Runs finish in any order: an older commit must never replace a newer one that is already live.
+      - name: Is this still the newest commit?
+        id: newest
+        run: |
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ -n "$head" && "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::main has moved on to $head: its own run deploys it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Deploy Worker
+        if: steps.newest.outputs.skip != 'true'
         run: |
           if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
             echo "::error::Deployment blocked. Add Cloudflare Actions secrets and run CI again."
@@ -61,8 +92,6 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Verify game homepage
-        run: |
-          curl -fsS --retry 12 --retry-all-errors --retry-delay 10 --max-time 15 \
-            https://chase.hackx64.eu.org/ -o "$RUNNER_TEMP/home.html"
-          grep -F '<title>橘宝快逃 CHASE</title>' "$RUNNER_TEMP/home.html"
+      - name: Verify the live site is this version
+        if: steps.newest.outputs.skip != 'true'
+        run: node scripts/verify-live.mjs https://chase.hackx64.eu.org

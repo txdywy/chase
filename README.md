@@ -2,7 +2,7 @@
 
 橘猫“橘宝”踩着滑板逃离巨型扫地机器人的 3D 跑酷小游戏。纯前端（WebGL / [three.js](https://threejs.org/) + Web Audio），打包成一个 JS 文件，没有图片和音频文件：角色、街道、贴图、音效和音乐都是代码实时生成的。手机（iOS / Android / 微信内置浏览器）和电脑都能玩。
 
-[橘宝快逃原版](https://chase.hackx64.eu.org/chase/) 已移至 `/chase/`。[首页](https://chase.hackx64.eu.org/) 和 [/f1/](https://chase.hackx64.eu.org/f1/) 均直接显示 FORMULA 26。只需维护 `public/f1/index.html`，Wrangler 每次部署自动生成根首页。
+[橘宝快逃原版](https://chase.hackx64.eu.org/chase/) 已移至 `/chase/`。[首页](https://chase.hackx64.eu.org/) 和 [/f1/](https://chase.hackx64.eu.org/f1/) 均直接显示 FORMULA 26，[/x/](https://chase.hackx64.eu.org/x/) 是夜班特快。只需维护 `public/`：每次部署前 `scripts/site.mjs` 自动生成 `dist/`（根首页，加上按内容哈希的模块地址）。
 
 ## 怎么玩
 
@@ -28,13 +28,15 @@
 ```sh
 npm install          # three.js、esbuild 和测试用的 Playwright（都只在开发时用）
 npm run watch        # 改 src/ 自动重新打包（另开一个终端跑 npm run dev）
-npm run dev          # http://127.0.0.1:8080
+npm run dev          # http://127.0.0.1:8080 是 F1，/chase/ 是橘宝快逃，/x/ 是夜班特快
 npm run build        # 打包成 public/js/chase.js 并更新版本号
 npm test             # 打包结果是否最新 + 版本号检查 + 逻辑单元测试
-npx playwright install chromium && npm run e2e   # 浏览器冒烟测试，截图在 test-results/screens
+npx playwright install chromium && npm run e2e   # 全部浏览器测试（可单跑 e2e:chase、e2e:f1、e2e:screens、e2e:gallery、e2e:perf），截图在 test-results/screens
 ```
 
-源码在 `src/`，改完运行 `npm run build`，把生成的 `public/js/chase.js` 一起提交（部署不需要构建，直接发 `public/`）。打包后会给 `chase/index.html` 里的脚本地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查打包和版本号有没有漏。
+橘宝快逃的源码在 `src/`，改完运行 `npm run build`，把生成的 `public/js/chase.js` 一起提交。打包后会给 `chase/index.html` 里的脚本地址加上内容哈希（`?v=...`），这样 `/js/*` 可以永久缓存，发新版时浏览器又能立刻拿到新文件。CI 会检查打包和版本号有没有漏。
+
+F1 和夜班特快不用打包。源码里的 `?v=数字` 只要求同一文件处处一致，**改文件不必再手动加号**：部署时 `scripts/site.mjs` 把每个模块和样式的 `?v=` 换成内容哈希，浏览器长期缓存，只重新下载改过的文件；F1 页面还会列出全部模块（modulepreload），手机一次并行取完。
 
 浏览器测试在无头 Chromium 里用软件渲染 WebGL（SwiftShader），帧率远低于真手机，所以测试按游戏内时间等待；性能测试检查的是绘制次数、三角形数和每帧 JS 耗时。
 
@@ -48,25 +50,28 @@ src/
   tex.js           代码生成的贴图（路面、毛皮、纸箱、楼面……）
   art.js           场景配色和标题画面的猫脸
   audio.js         Web Audio 合成音效和音乐
+  swipe.js         手指轨迹变成换道、跳、下铲（纯函数）
   main.js          输入、界面、音效和主循环
-public/            直接部署的静态站点
-  index.html       页面、界面和样式
-  js/chase.js      打包结果（npm run build 生成，要提交）
+public/            三个游戏的静态文件
+  chase/           橘宝快逃的页面、界面和样式
+  js/chase.js      橘宝快逃的打包结果（npm run build 生成，要提交）
+  f1/              FORMULA 26（也是首页）
+  x/               夜班特快
   _headers         缓存和安全响应头（Cloudflare 读取）
-scripts/           build.mjs（打包）、stamp.mjs（版本号）、serve.mjs（本地服务器）
+scripts/           build.mjs（打包）、stamp.mjs（橘宝快逃的版本号）、site.mjs（由 public/ 生成要发布的 dist/）、home.mjs（根首页）、serve.mjs（本地服务器）、verify-live.mjs（部署后核对线上版本）
 tests/             单元测试和浏览器测试
 ```
 
 ## 部署到 Cloudflare
 
-[橘宝快逃](https://chase.hackx64.eu.org/) 由 Worker `chase` 直接提供 `public/` 下的静态文件。自定义域名由 `wrangler.jsonc` 管理。
+整个站点由 Worker `chase` 提供 `dist/` 下的静态文件（Wrangler 部署前运行 `scripts/site.mjs` 由 `public/` 生成）。自定义域名由 `wrangler.jsonc` 管理。
 
-GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。推送到 `main` 后，CI 测试和 Wrangler 预检通过才会部署并检查首页。也可以在 Actions → CI 选择 `main` 手动运行。拉取请求只做测试和预检。
+GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。推送到 `main` 后，单元测试、五组并行的浏览器测试和 Wrangler 预检都通过才会部署，部署后核对四个页面是不是这一版；期间 `main` 又有新提交时，旧提交不再部署，免得盖掉新版。也可以在 Actions → CI 选择 `main` 手动运行。拉取请求只做测试和预检。
 
 ## 橘宝快逃 X · 夜班特快
 
 - [开玩 /x/](https://chase.hackx64.eu.org/x/)：独立的 Canvas 2D 夜行模式，不更改原版渲染、玩法或记录。
-- 左右滑动、触屏按钮、方向键或 A/D 换道。六条鱼干触发 3 秒冲刺。同一北京时间日期内的街道固定；个人最好成绩只保存在当前浏览器。
+- 左右滑动（一划换一道）、触屏按钮、方向键或 A/D 换道。六条鱼干触发 3 秒冲刺。同一北京时间日期内的街道固定；个人最好成绩只保存在当前浏览器。
 - 源码 `public/x/`，随现有 Worker 静态发布，无需额外打包、账户或第三方资源。
 
 ## FORMULA 26 /f1
@@ -95,8 +100,8 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 - **声音与音乐**：默认开，第一次点屏幕或按键即解锁，iPhone 静音键下也能出声（`audio.js`）：V6 点火谐波随转速与挡位、换挡与降挡爆裂、涡轮与 ERS、轮胎、路肩、风噪、近处对手的多普勒、起跑灯、碰撞、进站与冲线。原创背景音乐实时合成（`music.js`）：车库曲与比赛曲（起步后鼓点进来，缠斗与 BOOST 加层，最后一圈升调），压在引擎声下；顶栏与暂停菜单里的「♪ 音乐」单独开关。切到后台时停止。
 - **设置**：难度、圈数、发车位、起步轮胎、辅助、油门、同规格性能、转向方式、镜头、声音与音乐都保存在本机；个人最好成绩按赛道、模式、车型和辅助组合分开保存。
 
-**渲染**：WebGL2 物理材质（`view.js`、`shaders.js`：GGX 与清漆、天空反射、太阳阴影、雾与 ACES 色调映射）。画质三档，手机默认中档，帧太慢自动降档，`?q=low|mid|high` 可锁定；没有 WebGL2 或着色器出错时回退到轻量渲染器 `view-lite.js`（平面赛道）。WebGL 上下文丢失时比赛自动暂停，恢复后重建渲染器继续。为省显卡，着色器按用途拆成小份：路面材质（沥青、路肩、草地、墙等）、看台与广告牌、树、护网与林带各用只含自己材质的版本；赛车车身每支车队一个专属版（支持后台编译的浏览器在后台编，不支持时只给玩家车编），轮胎、碳纤维和座舱等零件另用一版；地形按 250 m 分块只画视野里的块；低画质用中等精度车模、简化的车漆反射，噪声贴图的各向异性过滤按画质 1/2/4 倍。没有显卡、靠 CPU 软件渲染时（无论哪档）：分辨率降到低画质的比例，噪声不做各向异性过滤，路面用简化着色，树和对手车按低一档的距离换简模，真显卡上的画面不受影响。
+**渲染**：WebGL2 物理材质（`view.js`、`shaders.js`：GGX 与清漆、天空反射、太阳阴影、雾与 ACES 色调映射）。画质三档，手机默认中档，`?q=low|mid|high` 可锁定。帧太慢时先少画一半像素，还不够才降档；少画像素也不见快，说明屏幕本身被限制在 30 帧（iPhone 低电量模式），就恢复并保持原画质。画面按时钟补足物理步之间的零头，并抹平手机帧时间戳的毫秒误差（`motion.js`），任何刷新率下匀速行驶时每帧位移一致；没有 WebGL2 或着色器出错时回退到轻量渲染器 `view-lite.js`（平面赛道）。WebGL 上下文丢失时比赛自动暂停，恢复后重建渲染器继续。为省显卡，着色器按用途拆成小份：路面材质（沥青、路肩、草地、墙等）、看台与广告牌、树、护网与林带各用只含自己材质的版本；赛车车身每支车队一个专属版（支持后台编译的浏览器在后台编，不支持时只给玩家车编），轮胎、碳纤维和座舱等零件另用一版；地形按 250 m 分块只画视野里的块；低画质用中等精度车模、简化的车漆反射，噪声贴图的各向异性过滤按画质 1/2/4 倍。没有显卡、靠 CPU 软件渲染时（无论哪档）：分辨率降到低画质的比例，噪声不做各向异性过滤，路面用简化着色，树和对手车按低一档的距离换简模，真显卡上的画面不受影响。
 
-**测试**：`python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理、AI、模型、正赛规则、碰撞和模块缓存版本号；`npm run e2e` 验证车库、触控、比赛流程、音乐，并记录手机帧耗时与截图（`tests/f1-perf.test.mjs`）。部署沿用现有 Cloudflare Worker。
+**测试**：`python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理、AI、模型、正赛规则、碰撞、画面流畅度和模块地址；`npm run e2e` 验证车库、触控、比赛流程、音乐，横屏手机、小屏手机和平板的布局（带线上的安全响应头），并记录手机帧耗时与截图（`tests/f1-perf.test.mjs`、`tests/f1-gallery.test.mjs`）。部署沿用现有 Cloudflare Worker。
 
 车名、动力单元和车队配色只用于指示真实参赛车型，部分赞助标识为简化重绘；游戏不加载官方图片，与 FIA、Formula 1、各车队及品牌无隶属或赞助关系，性能差异是模拟调校。资料、授权与模拟边界见 [/f1/sources.html](https://chase.hackx64.eu.org/f1/sources.html)。

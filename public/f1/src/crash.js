@@ -195,7 +195,7 @@ export function contact(g,a,b,gap,room){
  support(A,n0,n1,SA);support(B,-n0,-n1,SB);
  const p0=(SA[0]+SB[0])/2,p1=(SA[1]+SB[1])/2;
  const ra0=p0-A.cs,ra1=p1-A.cx,rb0=p0-B.cs,rb1=p1-B.cx;
- const va=fa?VA.fill(0):vel(a,VA),vb=fb?VB.fill(0):vel(b,VB);
+ const va=fa&&!a.v?VA.fill(0):vel(a,VA),vb=fb&&!b.v?VB.fill(0):vel(b,VB);
  // Velocity of each car at the contact point (w × r = w·(-r_x, r_s)).
  const pa0=va[0]-va[2]*ra1,pa1=va[1]+va[2]*ra0,pb0=vb[0]-vb[2]*rb1,pb1=vb[1]+vb[2]*rb0;
  const r0=pb0-pa0,r1=pb1-pa1,vn=r0*n0+r1*n1;

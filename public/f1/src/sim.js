@@ -799,6 +799,7 @@ function room(t,c,cars,lane,ahead,mine=null,own=null){
   const s=dx<0?-1:dx>0?1:c.n>o.n?1:-1,ho=locate(t,o.s,hR),lo=mine&&Math.abs(ds)<LEN+1?mine:own&&o.v<6&&Math.abs(ds)<LEN+6?own:lineAt(t,o.s,lnR);
   // Its lane a quarter of a second from now (lateral speed relative to the line).
   const ol=o.x-lo.x+(Math.sin(o.yaw)-lo.dx*Math.cos(o.yaw))*o.v*.25;
+  if(ds<-LEN*.85&&Math.abs(c.x-(own||mine).x-ol)<1.4)continue;
   const need=ds<-LEN*.6?WID+.5:ROOM;
   if(s<0)ub=Math.min(ub,Math.min(ol,ho.r-1-lo.x)-need);else lb=Math.max(lb,Math.max(ol,1-ho.l-lo.x)+need);
  }
@@ -926,7 +927,7 @@ const calm=(L,i,n)=>{for(let k=0;k<n;k++)if(Math.abs(at(L.lineK,i+k))>.006)retur
 const nextTurn=(L,i,n)=>{for(let k=2;k<n;k+=2){const q=at(L.lineK,i+k);if(Math.abs(q)>.008)return Math.sign(q);}return 0;};
 const paceOf=c=>(c.pace??.975)*Math.sqrt(c.perf.grip*c.tg*feel(c));
 // Damage as a share of the corner speed the plans may count on (downforce lost).
-const feel=c=>(1-.12*c.dmgWing-.06*c.dmgBody)*gripLeft(c);
+const feel=c=>(1-.28*c.dmgWing-.12*c.dmgBody)*gripLeft(c);
 const offOf=(t,o)=>o.x-lineAt(t,o.s,lnE).x;     // a car's offset from the racing line
 function pilot(g,a,cars,cmd,dt){
  const t=g.track,L=t.layout,h=locate(t,a.s),d=DIFFICULTY[g.difficulty],ln=lineAt(t,a.s,lnC),zone=(a.prof||t.prof).zone[h.i];
@@ -1342,19 +1343,19 @@ function judge(g){
 // power with BOOST, the flaps open and a full tow wherever the corners allow. A car that beats
 // it can only have done so off the track.
 function legal(g,s0,v0,s1){
- const t=g.track,L=t.layout,K=L.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,[dragT,dfT]=trim(t),m=CAR.mass,o=SLOPE();
+ const t=g.track,L=t.layout,K=L.lineK,D=t.lineD,n=t.p.length,d=t.delta,pf=g.perf,rp=g.rp,[dragT,dfT]=rp?[1,1]:trim(t),m=rp?rp.mass:CAR.mass,c0=rp?rp.c0*1.03:CAR.c0,c1=rp?rp.c1*1.03:CAR.c1,o=SLOPE();
  const a=Math.floor(s0/d),cap=new Float32Array(Math.ceil(s1/d)-a+Math.ceil(300/d)+2);
- for(let k=0;k<cap.length;k++){const i=mod(a+k,n);slopeAt(L,i,i,0,o);const den=Math.abs(K[i])-(CAR.c1*dfT+CAR.c0*o.kv)*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*CAR.c0*o.cos*pf.grip/den)):VTOP;}
+ for(let k=0;k<cap.length;k++){const i=mod(a+k,n);slopeAt(L,i,i,0,o);const den=Math.abs(K[i])-(c1*dfT+c0*o.kv)*pf.grip;cap[k]=den>0?Math.min(VTOP,Math.sqrt(G*c0*o.cos*pf.grip/den)):VTOP;}
  for(let k=cap.length-2;k>=0;k--){
   const i=mod(a+k,n),u=cap[k+1],kk=Math.max(Math.abs(K[i]),Math.abs(K[(i+1)%n]));let w=u;slopeAt(L,i,i,0,o);
-  for(let r=0;r<2;r++){const A=gripAt(w,1,dfT,normalAt(w,o))*pf.grip,lat=w*w*kk;w=Math.min(cap[k],Math.sqrt(u*u+2*(Math.sqrt(Math.max(0,A*A-lat*lat))+.5*CAR.rho*CAR.cda*dragT*w*w/m+G*o.sin)*D[i]));}
+  for(let r=0;r<2;r++){const A=(normalAt(w,o)*c0+c1*dfT*w*w)*pf.grip,lat=w*w*kk;w=Math.min(cap[k],Math.sqrt(u*u+2*((rp?rp.bk:1)*Math.sqrt(Math.max(0,A*A-lat*lat))+.5*CAR.rho*(rp?rp.cda:CAR.cda*dragT)*w*w/m+G*o.sin)*D[i]));}
   cap[k]=w;
  }
- const cda=CAR.cdaLow*dragT*.7,capAt=x=>{const f=x/d-a,k=Math.min(cap.length-2,Math.floor(f));return lerp(cap[k],cap[k+1],f-k);};
+ const cda=(rp?rp.cda:CAR.cdaLow*dragT)*.7,capAt=x=>{const f=x/d-a,k=Math.min(cap.length-2,Math.floor(f));return lerp(cap[k],cap[k+1],f-k);};
  let s=s0,v=Math.min(v0,capAt(s0)),T=0;
  for(let k=a;s<s1;k++){
   const e=Math.min(s1,(k+1)*d),dl=Math.max(0,e-s)*D[mod(k,n)]/d;slopeAt(L,mod(k,n),mod(k,n),0,o);
-  const acc=Math.min((CAR.ice*pf.power+CAR.mguk*taper(v,true))/(m*Math.max(v,2)),CAR.traction*gripAt(v,1,dfT,normalAt(v,o))*pf.grip)-.5*CAR.rho*cda*v*v/m-G*o.sin;
+  const acc=Math.min((rp?roadPeak(rp,v):CAR.ice*pf.power+CAR.mguk*taper(v,true))/(m*Math.max(v,2)),(rp?rp.traction:CAR.traction)*(normalAt(v,o)*c0+c1*dfT*v*v)*pf.grip)-.5*CAR.rho*cda*v*v/m-G*o.sin;
   const v1=Math.min(Math.sqrt(Math.max(1,v*v+2*acc*dl)),capAt(e));
   T+=2*dl/(v+v1);s=e;v=v1;
  }

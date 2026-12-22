@@ -213,6 +213,7 @@ void main() {
 export class World {
   constructor(canvas, opts = {}) {
     const low = !!opts.low;
+    this.calm = !!opts.calm; // prefers-reduced-motion: no camera shake or rumble
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: !low,
@@ -575,6 +576,11 @@ export class World {
     this.applyPR();
     return true;
   }
+  // back up one step (degrade() brought nothing)
+  sharpen() {
+    this.prScale = Math.min(1, this.prScale + 0.15);
+    this.applyPR();
+  }
 
   // ---------------------------------------------------------- effects
   emit(x, y, z, vx, vy, vz, life, s, col, g = 0, drag = 0) {
@@ -728,6 +734,7 @@ export class World {
     c.kick = Math.max(0, c.kick - dt * 0.6);
     let shx = 0;
     let shy = 0;
+    if (this.calm) c.shake = 0;
     if (c.shake > 0) {
       const m = c.shake * c.shake * 0.35;
       shx = (Math.random() - 0.5) * m;
@@ -735,7 +742,7 @@ export class World {
       c.shake = Math.max(0, c.shake - dt * 1.5);
     }
     // a little high-speed rumble
-    const rum = (speedT * 0.012 + boost * 0.02) * Math.sin(t * 53);
+    const rum = this.calm ? 0 : (speedT * 0.012 + boost * 0.02) * Math.sin(t * 53);
     // when the vacuum is right behind, pull up and back so it looms in the bottom of the frame
     this.dangerS = (this.dangerS || 0) + ((this.danger || 0) - (this.dangerS || 0)) * (1 - Math.exp(-dt * 3));
     const dz = this.dangerS;

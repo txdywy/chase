@@ -16,8 +16,25 @@
 /js/*
   Cache-Control: public, max-age=31536000, immutable
 
-/x/*
-  Cache-Control: no-cache
+# Pages keep Cloudflare's default (checked again on every visit). The game modules and styles are asked
+# for by a hash of their content (scripts/site.mjs), so a copy never goes stale.
+/f1/src/*
+  Cache-Control: public, max-age=31536000, immutable
 
-/f1/*
-  Cache-Control: no-cache
+/f1/paddock.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/f1/gp.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/f1/data/*
+  Cache-Control: public, max-age=604800
+
+/x/night.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/x/route.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/x/night.css
+  Cache-Control: public, max-age=31536000, immutable

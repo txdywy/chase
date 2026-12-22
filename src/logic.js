@@ -377,7 +377,10 @@ export function input(g, act) {
     ev(g, 'lane', d);
   } else if (act === 'jump') {
     if (g.grounded) doJump(g);
-    else g.jumpBuf = JUMP.buffer;
+    else {
+      g.jumpBuf = JUMP.buffer;
+      g.slideQueued = false; // (the last wish counts: a dive, then up, lands into a jump)
+    }
   } else if (act === 'slide') {
     if (!g.grounded) {
       g.vy = Math.min(g.vy, -JUMP.fastFall);
@@ -424,14 +427,18 @@ function collide(g, o) {
     ev(g, 'smash', o.type);
     return;
   }
-  if (g.invulnT > 0) return;
+  // (what the cat is already passing through while protected never catches it when that runs out:
+  // the last metres of a boost inside a van, or just after a stumble)
+  if (g.invulnT > 0) o.spared = true;
+  if (o.spared) return;
   const pen = g.z + PLAYER.depth / 2 - o.z;
   const side = pen > 0.6 + (o.active ? o.v * 0.05 : 0);
   if (side) {
     // bumped into it while changing lanes: bounce back
-    let back = g.laneFrom;
-    if (back * LANE_W === o.x || back === g.lane) back = g.lane + (g.x < o.x ? -1 : 1);
-    back = clamp(back, -1, 1);
+    // (away from it, on the side the cat is on: two quick moves past a van start from its own lane)
+    const at = Math.round(o.x / LANE_W);
+    let back = at + (g.x < o.x ? -1 : 1);
+    if (back < -1 || back > 1) back = at - (g.x < o.x ? -1 : 1);
     g.lane = back;
     g.laneFrom = back;
     g.x += (g.x < o.x ? -1 : 1) * 0.15;

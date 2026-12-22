@@ -176,6 +176,21 @@ test('phone landscape renders the stumble and chaser', async () => {
   await untilGame(page, (t0) => window.__chase.game.t > t0 + 0.8, t0);
   await shot(page, 'landscape-stumble');
   assert.equal(await page.evaluate(() => window.__chase.game.stumbles), 1);
+  // the result card on a phone on its side: 再来一局 is on screen, and the card scrolls by touch
+  await page.evaluate(() => Object.assign(window.__chase.game, { over: true, cause: 'caught' }));
+  await page.waitForSelector('#over', { state: 'visible', timeout: 60000 });
+  await page.waitForTimeout(500);
+  await shot(page, 'landscape-over');
+  const again = await page.locator('#again').boundingBox();
+  assert.ok(again.y >= 0 && again.y + again.height <= 390, `再来一局 on screen: ${JSON.stringify(again)}`);
+  assert.equal(
+    await page.evaluate(() => {
+      const t = (el) => el.dispatchEvent(new Event('touchmove', { bubbles: true, cancelable: true }));
+      return `${t(document.querySelector('#over .card'))} ${t(document.querySelector('#c'))}`;
+    }),
+    'true false',
+    'a touch scrolls the card but never the page behind it'
+  );
   assert.deepEqual(errors, []);
   await context.close();
 });

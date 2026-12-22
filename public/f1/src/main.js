@@ -8,6 +8,7 @@ import {makeInput} from './input.js?v=3';
 import {makeAudio} from './audio.js?v=4';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=3';
+import {makePacer,makeLookahead,ahead} from './motion.js?v=1';
 import * as gp from './gp-ui.js?v=5';
 import {ROAD_PAINT} from './roadpaint.js?v=3';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=4';
@@ -449,12 +450,29 @@ function setState(s){
  if(s!=='race'){$('recover').hidden=true;$('wrongway').hidden=true;$('pit-pick').hidden=true;wantRecover=false;}   // (hud() brings them back)
  // (a selection made earlier, say in the garage, does not carry over into the race)
  if(s==='race'){input.start();getSelection?.()?.removeAllRanges();}else input.stop();
- audio.race(s==='race');
+ audio.race(s==='race');keepAwake(s==='race');
  // Music scene: the garage track (garage, error), the race track, muffled when paused, fading at the flag.
  music.setScene(s==='race'||s==='paused'||s==='result'?s:'garage',fresh);fresh=false;
 }
 const paintOpts=(extra={})=>({cockpit:camera==='cockpit',camera,reduced:reduced.matches,line:lineA,ghost:run?.ghostCar&&!run.ghostCar.hidden?run.ghostCar:null,...extra});
-function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;input.reset();}
+// Between two steps the cars are drawn a fraction of a step on, and frame times are evened out (motion.js).
+const pacer=makePacer(),between=makeLookahead(),everyone=g=>[g,...g.players];
+let field=null,rolling=0;   // the cars of the race now; seconds left of the soft restart after a pause
+const SOFT=.9;
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=null;acc=0;pacer.reset();input.reset();}
+// The screen stays on while driving: with tilt steering or a gamepad nothing touches it for minutes.
+let awake=null,wantAwake=false,asking=false;
+async function keepAwake(on){
+ wantAwake=on;
+ if(!on){awake?.release().catch(()=>{});awake=null;return;}
+ if(awake||asking||!navigator.wakeLock)return;
+ asking=true;
+ try{
+  const w=await navigator.wakeLock.request('screen');
+  if(wantAwake){awake=w;w.addEventListener('release',()=>{if(awake===w)awake=null;});}else w.release().catch(()=>{});
+ }catch{}
+ asking=false;
+}
 // The settings a session's personal best is kept under (the weekend's qualifying has its own).
 const bestOf=g=>g?.quali?{...P,mode:'quali',tyre:'M'}:P;
 // again: 重新开始 from the pause menu (the race weekend restarts the same session).
@@ -465,6 +483,7 @@ function start(again=false){
  current=P.mode==='real'?gp.create(circuit,team(),P,again===true):
   makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0,guests:P.mode==='race'?guests(team()):[]});
  const g=current,race=g.mode==='race';
+ field=everyone(g);between.mark(field);rolling=0;
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
@@ -492,7 +511,7 @@ function simulate(elapsed){
  const g=current,o=input.frame(g,elapsed);
  acc+=elapsed;
  while(acc>=DT&&!g.done){
-  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;step(g,back?{...o,recover:true}:o);acc-=DT;
+  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;between.mark(field);step(g,back?{...o,recover:true}:o);acc-=DT;
   if(g.count>0)continue;
   if(moving)run.k++;
   run.t=run.k*DT;
@@ -508,14 +527,18 @@ function simulate(elapsed){
 }
 function loop(now){
  if(state!=='race')return;
- const frame=last===null?0:now-last;last=now;const elapsed=Math.min(.055,frame/1000);
- simulate(elapsed);
+ const frame=last===null?0:now-last;last=now;let elapsed=Math.min(.055,pacer.next(frame)/1000);
  const g=current;
+ // Carrying on after a pause, time runs up from a third of its pace: the thumbs find the wheel again
+ // before the car is back at 300 km/h.
+ if(rolling>0){const k=1-.67*rolling/SOFT;rolling-=elapsed;elapsed*=k;}
+ simulate(elapsed);
+ const k=g.done||g.count>0?0:ahead(acc);
  // Racing-line overlay fades in and out with the setting.
  lineA=clamp(lineA+((P.line?1:0)-lineA)*Math.min(1,elapsed*5),0,1);
  // Ghost replay (time trial): position at the same run time, faded out next to the player.
  if(run.ghost&&run.ghostCar){
-  const G=run.ghost,f=run.t/G.dt,i=Math.min(G.n-2,Math.floor(f)),w=clamp(f-i,0,1),gc=run.ghostCar;
+  const G=run.ghost,f=(run.t+k*DT)/G.dt,i=Math.min(G.n-2,Math.floor(f)),w=clamp(f-i,0,1),gc=run.ghostCar;
   if(f>=G.n-1)gc.hidden=true;
   else{gc.s=G.s[i]+(G.s[i+1]-G.s[i])*w;gc.x=G.x[i]+(G.x[i+1]-G.x[i])*w;gc.yaw=G.h[i]+(G.h[i+1]-G.h[i])*w;gc.v=(G.s[i+1]-G.s[i])/G.dt;
    // See-through share for the dithered ghost: half when apart, almost gone when overlapping.
@@ -524,7 +547,7 @@ function loop(now){
  lights(g);hud();
  if(g.quali)gp.frame();   // (the rivals' qualifying laps, a little each frame)
  audio.update(g,camera==='cockpit');tune(g);
- gl.paint(g,paintOpts({frame}));
+ between.show(field,k);gl.paint(g,paintOpts({frame,elapsed}));between.restore(field);
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
 }
@@ -749,7 +772,7 @@ function togglePause(){
  }else if(state==='paused'&&!document.hidden&&!lost){
   audio.unlock();setState('race');$('pause').textContent='暂停';document.activeElement?.blur();
   if(P.steer==='tilt')input.calibrate();
-  raf=requestAnimationFrame(loop);say('比赛继续');
+  rolling=current.count>0?0:SOFT;raf=requestAnimationFrame(loop);say('比赛继续');
  }
 }
 function end(){

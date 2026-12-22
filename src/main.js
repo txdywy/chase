@@ -3,12 +3,14 @@ import { TICK, STUMBLE, createGame, step, input, score, botThink, clamp } from '
 import { drawCatFace } from './art.js';
 import { Sound } from './audio.js';
 import { World } from './world.js';
+import { createSwipe } from './swipe.js';
 
 const params = new URLSearchParams(location.search);
 const BOT = params.get('bot') === '1';
 const TS = clamp(Number(params.get('ts')) || 1, 0.05, 1); // slow motion for screenshots
 const SEED = params.has('seed') ? Number(params.get('seed')) >>> 0 : null;
 const LOW = params.get('q') === 'low';
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
@@ -32,7 +34,7 @@ const store = {
 
 let world = null;
 try {
-  world = new World(canvas, { low: LOW, preserve: params.get('shots') === '1' });
+  world = new World(canvas, { low: LOW, calm: CALM, preserve: params.get('shots') === '1' });
 } catch (e) {
   console.error(e);
 }
@@ -52,8 +54,11 @@ let acc = 0;
 let last = 0;
 let running = false;
 let hitstop = 0;
+const SOFT = 0.8;
+let soft = 0; // seconds left of the soft restart after a pause: time runs up from a third of its pace
 let dieT = 0;
 let best = Number(store.get('chase.best', 0)) || 0;
+let runBest = best; // the best when this run started (a pause may already have saved a better one)
 let tutDone = store.get('chase.tut', '0') === '1';
 let demoT = 0;
 
@@ -76,7 +81,7 @@ function floatText(text, color, big = false) {
 }
 function flash(color, a) {
   flashEl.style.background = color;
-  flashA = a;
+  flashA = CALM ? a * 0.3 : a;
 }
 function render(alpha, dt) {
   const g = game;
@@ -258,12 +263,36 @@ function screen(id) {
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
 }
 
+// Best score, today's best (like a daily board, but kept on this phone) and the tutorial, from the run
+// as it stands: at its end, and also when a paused run is left or the page goes to the background.
+function saveScore() {
+  const sc = score(game);
+  const isBest = sc > best;
+  if (isBest) {
+    best = sc;
+    store.set('chase.best', best);
+  }
+  const day = new Date().toLocaleDateString('sv');
+  const prev = store.get('chase.day', '') === day ? Number(store.get('chase.dayBest', 0)) || 0 : 0;
+  const dayBest = Math.max(prev, sc);
+  store.set('chase.day', day);
+  store.set('chase.dayBest', dayBest);
+  if (game.z > 250 && !tutDone) {
+    tutDone = true;
+    store.set('chase.tut', '1');
+  }
+  return { sc, isBest, dayBest };
+}
+
 function startGame() {
+  if (mode === 'pause') saveScore();
   sound.unlock();
+  runBest = best;
   game = createGame({ seed: SEED ?? undefined, tutorial: !tutDone });
   mode = 'play';
   acc = 0;
   hitstop = 0;
+  soft = 0;
   dieT = 0;
   if (world) world.reset();
   flashA = 0;
@@ -278,6 +307,7 @@ function startGame() {
 }
 
 function toTitle() {
+  if (mode === 'pause') saveScore();
   game = createGame({ demo: true, seed: 7 });
   mode = 'title';
   if (world) world.reset();
@@ -296,24 +326,11 @@ function gameOver() {
   sound.stopWind();
   sound.setDanger(0);
   const g = game;
-  const sc = score(g);
-  const isBest = sc > best;
-  if (isBest) {
-    best = sc;
-    store.set('chase.best', best);
-  }
-  // today's best, like a daily board but kept on this phone
-  const day = new Date().toLocaleDateString('sv');
-  const prev = store.get('chase.day', '') === day ? Number(store.get('chase.dayBest', 0)) || 0 : 0;
-  const dayBest = Math.max(prev, sc);
-  store.set('chase.day', day);
-  store.set('chase.dayBest', dayBest);
+  const before = runBest;
+  const { sc, dayBest } = saveScore();
+  const isBest = sc > before;
   $('oDay').textContent = dayBest;
   drawCatFace(160, g.cause === 'crash' ? 'dizzy' : 'scared', overFace);
-  if (g.z > 250) {
-    tutDone = true;
-    store.set('chase.tut', '1');
-  }
   $('overTitle').textContent = g.cause === 'crash' ? '撞上快递车了！' : '被扫地机吸走了！';
   $('overTip').textContent =
     g.cause === 'crash'
@@ -344,6 +361,7 @@ function pause() {
 function resume() {
   if (mode !== 'pause') return;
   mode = 'play';
+  soft = SOFT;
   screen(null);
   sound.unlock();
   sound.startMusic();
@@ -378,6 +396,8 @@ window.addEventListener('keydown', (e) => {
     } else if (code === 'KeyP' || code === 'Escape') pause();
     return;
   }
+  // (a button reached with Tab presses itself: 回主页, 声音, 重新开始)
+  if ((code === 'Space' || code === 'Enter') && e.target?.closest?.('.screen button, .screen a')) return;
   if ((mode === 'title' || mode === 'over') && (code === 'Space' || code === 'Enter')) {
     e.preventDefault();
     startGame();
@@ -387,7 +407,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-const touch = { on: false, id: -1, x: 0, y: 0, t: 0, axis: '', n: 0 };
+const touch = { on: false, id: -1 };
+const swipe = createSwipe();
 canvas.addEventListener(
   'pointerdown',
   (e) => {
@@ -396,10 +417,7 @@ canvas.addEventListener(
     e.preventDefault();
     touch.on = true;
     touch.id = e.pointerId;
-    touch.x = e.clientX;
-    touch.y = e.clientY;
-    touch.axis = '';
-    touch.n = 0;
+    swipe.down(e.clientX, e.clientY, e.timeStamp);
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch (err) {}
@@ -413,29 +431,14 @@ canvas.addEventListener(
     e.preventDefault();
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
     const list = evs && evs.length ? evs : [e];
-    for (const pe of list) swipeCheck(pe.clientX, pe.clientY);
+    for (const pe of list) swipeCheck(pe.clientX, pe.clientY, pe.timeStamp || e.timeStamp);
   },
   { passive: false }
 );
-function swipeCheck(x, y) {
-  const dx = x - touch.x;
-  const dy = y - touch.y;
-  const base = clamp(Math.min(window.innerWidth, window.innerHeight) * 0.035, 12, 26);
-  const adx = Math.abs(dx);
-  const ady = Math.abs(dy);
-  if (adx < base && ady < base) return;
-  const dir = adx > ady ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'jump' : 'slide';
-  // one swipe = one move; a drag that turns (e.g. left then up) can chain a second move
-  if (dir === touch.axis) {
-    touch.x = x;
-    touch.y = y;
-    return;
-  }
-  act(dir);
-  touch.axis = dir;
-  touch.n++;
-  touch.x = x;
-  touch.y = y;
+function swipeCheck(x, y, t) {
+  const first = clamp(Math.min(window.innerWidth, window.innerHeight) * 0.035, 12, 26);
+  const move = swipe.move(x, y, t, first);
+  if (move) act(move);
 }
 const endTouch = (e) => {
   if (e.pointerId === touch.id) touch.on = false;
@@ -443,7 +446,8 @@ const endTouch = (e) => {
 canvas.addEventListener('pointerup', endTouch);
 canvas.addEventListener('pointercancel', endTouch);
 // stop iOS / WeChat from scrolling, zooming or bouncing the page
-document.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+// (a card taller than a phone on its side still scrolls)
+document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('.card')) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 
@@ -471,10 +475,17 @@ function syncMute() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause();
+    if (mode === 'pause') saveScore();
     sound.suspend();
   } else sound.resume();
 });
 window.addEventListener('blur', pause);
+// The phone took the GPU away (a backgrounded tab, low memory): stop the clock while nothing is drawn.
+// three.js rebuilds itself when it comes back.
+canvas.addEventListener('webglcontextlost', pause);
+canvas.addEventListener('webglcontextrestored', () => {
+  if (!running) renderOnce();
+});
 window.addEventListener('resize', () => {
   resize();
   if (!running) renderOnce();
@@ -483,6 +494,8 @@ window.addEventListener('resize', () => {
 // ------------------------------------------------------------ loop
 let ema = 16;
 let slowT = 0;
+let tried = 0; // frame time (ms) when the resolution was last lowered
+let capped = false;
 let cpu = 0;
 // recent frames, for the perf test: [js ms, frame ms]
 const perfBuf = [];
@@ -507,14 +520,30 @@ function frame(ts) {
   if (!(dt > 0)) dt = 0;
   if (dt > 0.1) dt = 0.1;
   dt *= TS;
+  const real = dt;
+  if (soft > 0 && mode === 'play') {
+    dt *= 1 - (0.67 * soft) / SOFT;
+    soft -= real;
+  }
 
-  if (mode === 'play' && dt > 0) {
-    ema += (dt * 1000 - ema) * 0.05;
-    if (ema > 21) slowT += dt;
-    else slowT = Math.max(0, slowT - dt);
+  if (mode === 'play' && real > 0) {
+    ema += (real * 1000 - ema) * 0.05;
+    if (ema > 21 && !capped) slowT += real;
+    else {
+      slowT = Math.max(0, slowT - real);
+      if (!slowT) tried = 0; // (fast enough again: a later slow spell is judged on its own)
+    }
     if (slowT > 2.5) {
       slowT = 0;
-      if (world) world.degrade();
+      // Fewer pixels brought nothing: the display itself is capped (iPhone Low Power Mode runs at 30
+      // a second). The sharper picture comes back, and stays.
+      if (tried && ema > tried * 0.9) {
+        capped = true;
+        if (world) world.sharpen();
+      } else {
+        tried = ema;
+        if (world) world.degrade();
+      }
     }
   }
 

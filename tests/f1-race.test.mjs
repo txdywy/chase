@@ -223,3 +223,18 @@ test('incidents are drawn from the seed: same seed, same race',()=>{
  const r=[1,2].map(()=>{const g=makeGrandPrix(model[2],TEAMS[3],{laps:5,seed:17});g.rc.sched=[{lap:2,frac:.2,car:2,kind:'crash'},{lap:3,frac:.5,car:4,kind:'spin'}];run(g);return [g.t,g.penalty,...g.players.map(a=>a.s)].join();});
  assert.equal(r[0],r[1]);
 });
+
+test('a scripted wreck that stops on the road is cleared off it, and a yellow zone binds the rivals too',()=>{
+ const t=model[0];
+ const g=makeGrandPrix(t,TEAMS[1],{laps:5,seed:7,incidents:false,grid:'back'});
+ g.count=0;g.launched=true;g.react=0;
+ const a=g.players[0];a.out=a.done=true;a.inc={kind:'crash',t:5,side:1};Object.assign(a,{s:984,x:2.2,v:0,yaw:.6,slip:0});
+ g.rc.yellow={s:984,until:60,car:a};
+ const b=g.players[1];Object.assign(b,{s:800,v:60});
+ step(g,{});
+ assert.ok(b.nopass,'a rival inside the yellow zone may not pass');
+ assert.ok(g.players.filter(c=>c!==b&&c!==a).every(c=>!c.nopass),'the others may');
+ for(let k=0;k<120*15;k++)step(g,{});
+ const f=t.p[Math.round(a.s/t.delta)%t.p.length];
+ assert.ok(a.x>f.r-.5||a.x<-f.l+.5||a.hidden,'the marshals pushed it aside: x '+a.x.toFixed(1));
+});

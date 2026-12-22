@@ -18,6 +18,10 @@ export class Sound {
   }
 
   unlock() {
+    // (iPhone: play with the silent switch on too, like the F1 game)
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) {}
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -86,7 +90,12 @@ export class Sound {
       wn.connect(this.windF).connect(this.wind).connect(this.sfx);
       wn.start(0, 0.37);
     }
-    if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
+    if (this.ctx.state !== 'running')
+      this.ctx.resume().then(() => {
+        // the start chime asked for while the sound was still waking up
+        if (this.late && performance.now() - this.late.at < 400) this.play(...this.late.args);
+        this.late = null;
+      }, () => {});
   }
 
   setMuted(m) {
@@ -143,7 +152,10 @@ export class Sound {
   }
 
   play(name, a, b) {
-    if (!this.ok) return;
+    if (!this.ok) {
+      if (name === 'start' && this.ctx && !this.muted) this.late = { at: performance.now(), args: [name] };
+      return;
+    }
     switch (name) {
       case 'lane':
         this.noise(0.09, 1400, 0.22, 'bandpass', 1.2, 0, a > 0 ? 3200 : 900);

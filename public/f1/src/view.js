@@ -179,6 +179,35 @@ export function adapt(st,frame,quality){
  return drop;
 }
 
+// What to do about slow frames: adapt() above says when they are slow; before a whole tier goes (thinner
+// scenery, plainer paint, new shaders), the picture is drawn with half the pixels for 45 frames.
+// - Much faster (a GPU short of fill rate): it stays there, and only a further slow window drops the tier.
+// - No faster, at a steady 30 a second: the display itself is capped (iPhone Low Power Mode, a
+//   battery saver). Nothing would help, so the full picture comes back and is kept while the pace holds.
+// - No faster and slower than that (the CPU, or far too much to draw): the tier goes, as it always did.
+// On the lowest tier (floor) a lower resolution that brings nothing is tried once. Returns {drop, scale}: tiers to step down and the share of the resolution to draw at.
+export const LESS=.72,PROBE=45;
+export const governor=()=>({n:0,sum:0,raw:0,slow:0,crawl:0,scale:1,probe:0,at:0,took:0,cap:0,drop:0});
+export function govern(st,frame,quality,floor=false){
+ st.drop=0;
+ if(st.probe){
+  // (the first frames after the change still show the old size)
+  if(++st.probe>6){st.took+=Math.min(frame,100);}
+  if(frame>250){st.probe=0;st.scale=1;st.drop=quality;return st;}
+  if(st.probe<PROBE+6)return st;
+  const mean=st.took/PROBE;st.probe=0;st.n=st.sum=st.raw=st.slow=st.crawl=0;
+  if(mean<st.at*.88)return st;
+  st.scale=1;
+  if(st.at<37||floor)st.cap=st.at;else st.drop=1;
+  return st;
+ }
+ const n=st.n+1,mean=(st.sum+Math.min(frame,100))/n,drop=adapt(st,frame,quality);
+ if(!drop)return st;
+ if(st.cap){if(mean<st.cap*1.2)return st;st.cap=0;}
+ if(drop===1&&st.scale===1&&mean<60){st.probe=1;st.at=mean;st.took=0;st.scale=LESS;return st;}
+ st.drop=drop;st.scale=1;return st;
+}
+
 // opts.quality: the tier to start on instead of the device guess (a renderer rebuilt after a lost
 // WebGL context keeps the tier the old one had adapted to).
 export function makeView(canvas,root,opts={}){
@@ -395,7 +424,7 @@ export function makeView(canvas,root,opts={}){
 
  let showroom=false,streetStudio=false,capture=false,probe=null;
  let frameNo=0,track=null,world=null,meta=null,env=null,lit=null,floor=null,signs=null,ratio=1,last=0,studio=false;
- const pace={n:0,sum:0,raw:0,slow:0,crawl:0};
+ const pace=governor();
  let overlay=null;
  const view=M4(),projM=M4(),vp=M4(),inv=M4(),lightV=M4(),lightP=M4(),lightVP=M4(),mirror=M4(),frustum=new Float64Array(24);
  // Cars to draw this frame: entries (matrix and animation uniforms) reused from frame to frame.
@@ -418,7 +447,7 @@ export function makeView(canvas,root,opts={}){
   // Supersample fine pinstripes and spokes in the stationary inspector. Cap
   // the extra pixels on large displays and leave the racing resolution alone.
   if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
-  else ratio=studio?Math.min(dpr,1.65):Math.min(dpr,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality]);
+  else ratio=studio?Math.min(dpr,1.65):Math.min(dpr,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality])*pace.scale;
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
   noiseAniso();
@@ -696,7 +725,7 @@ export function makeView(canvas,root,opts={}){
   return o;
  }
  let fence=null;
- function paint(g,{cockpit=false,reduced=false,frame=0,preview=false,time=0,inspection=0,orbit=0,hood=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
+ function paint(g,{cockpit=false,reduced=false,frame=0,elapsed=0,preview=false,time=0,inspection=0,orbit=0,hood=0,camera=cockpit?'cockpit':'chase',line=0,ghost=null,stage=null}={}){
   cockpit=camera==='cockpit';
   if(!track||gl.isContextLost())return;
   showroom=preview||!!inspection;
@@ -705,11 +734,11 @@ export function makeView(canvas,root,opts={}){
   // (Still crawling on the lowest tier, under 4-7 fps: the software renderer's resolution. Asked as
   // if from the top tier, adapt() answers 2 only for such a crawl.)
   if(!locked&&frame>0&&(quality>0||!soft)){
-   const drop=adapt(pace,frame,quality||2);
-   if(quality){if(drop){quality-=drop;size();makeShadow();if(!quality)programs();}}
-   else if(drop===2){soft=true;size();}
+   const was=pace.scale,{drop,scale}=govern(pace,frame,quality||2,!quality);
+   if(quality){if(drop){quality-=drop;size();makeShadow();if(!quality)programs();}else if(scale!==was)size();}
+   else if(drop===2){soft=true;size();}else if(scale!==was)size();
   }
-  const now=performance.now(),dt=last?Math.min(.05,(now-last)/1000):0;last=now;syncLeft=1;
+  const now=performance.now(),dt=elapsed>0?elapsed:last?Math.min(.05,(now-last)/1000):0;last=now;syncLeft=1;
   // Garage turntable: opts.stage is the free part of the screen measured by main.js (fractions).
   // Portrait, [top, bottom]: the car is drawn in the band between the top bar and the settings sheet
   // (else the top half). Landscape, [top, bottom, left, right]: the box beside the side sheet.
