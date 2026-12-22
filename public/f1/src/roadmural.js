@@ -1,150 +1,140 @@
-// The valkyrie painted down the flanks of the S2000: an original figure, drawn here in curves, after the
-// airbrushed comic-style portraits that street-racing cars of the early 2000s wore on their doors.
+// The livery of the S2000: a comic-style portrait with her hair streaming back over the door, a feathered
+// shoulder, and white scribbles, after the graphics on the casting and the film car. Redrawn here in
+// curves from photographs of the casting; no lettering, no makers' marks.
 // Metres throughout, like the other artwork (roadpaint.js): z from the middle of the wheelbase, height.
 const mix=(a,b,t)=>a+(b-a)*t;
-export function valkyrie({c,fill,line,disc,word,both,top,tail,sides,X,Y,metre},K){
+export function valkyrie({c,disc,both,top,X,Y,metre},K){
  // A closed or open Catmull-Rom curve through the points, as Bezier pieces for the canvas.
  const trace=(pts,closed)=>{
   const n=pts.length,at=i=>closed?pts[(i+n)%n]:pts[Math.max(0,Math.min(n-1,i))];
   c.beginPath();c.moveTo(X(pts[0][0]),Y(pts[0][1]));
   for(let i=0;i<(closed?n:n-1);i++){
-   const [a,b,d,e]=[at(i-1),at(i),at(i+1),at(i+2)];
-   c.bezierCurveTo(X(b[0]+(d[0]-a[0])/6),Y(b[1]+(d[1]-a[1])/6),X(d[0]-(e[0]-b[0])/6),Y(d[1]-(e[1]-b[1])/6),X(d[0]),Y(d[1]));
+   const [a,b,d,e]=[at(i-1),at(i),at(i+1),at(i+2)],q=7;
+   c.bezierCurveTo(X(b[0]+(d[0]-a[0])/q),Y(b[1]+(d[1]-a[1])/q),X(d[0]-(e[0]-b[0])/q),Y(d[1]-(e[1]-b[1])/q),X(d[0]),Y(d[1]));
   }
   if(closed)c.closePath();
  };
- const ramp=(cols,[x0,y0],[x1,y1])=>{const g=c.createLinearGradient(X(x0),Y(y0),X(x1),Y(y1));cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k));return g;};
- const shape=(pts,col,w=.004,ink=K.ink)=>{trace(pts,true);c.fillStyle=col;c.fill();if(w){c.strokeStyle=ink;c.lineWidth=w*metre;c.lineJoin='round';c.stroke();}};
- const stroke=(pts,col,w)=>{trace(pts,false);c.strokeStyle=col;c.lineWidth=w*metre;c.lineCap=c.lineJoin='round';c.stroke();};
- // A lock of hair or a stroke of the brush: a spine that swells to `w` and runs out to a point.
- const lock=(spine,w,col,ink=.0035,swell=.35)=>{
+ const pen=(col,w)=>{c.strokeStyle=col;c.lineWidth=w*metre;c.lineCap=c.lineJoin='round';c.stroke();};
+ const stroke=(pts,col,w)=>{trace(pts,false);pen(col,w);};
+ // A stroke of the brush: a spine that swells to w and runs out to a point at both ends.
+ const brush=(spine,w,col)=>{
   const n=spine.length,left=[],right=[];
   spine.forEach(([x,y],i)=>{
-   const a=spine[Math.max(0,i-1)],b=spine[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,t=i/(n-1);
-   const r=w/2*(t<swell?mix(ink?.55:.08,1,Math.sin(t/swell*Math.PI/2)):Math.pow(1-(t-swell)/(1-swell),.8));
+   const a=spine[Math.max(0,i-1)],b=spine[Math.min(n-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,r=w/2*Math.sin(Math.PI*i/(n-1))**.7;
    left.push([x-(b[1]-a[1])/l*r,y+(b[0]-a[0])/l*r]);right.push([x+(b[1]-a[1])/l*r,y-(b[0]-a[0])/l*r]);
   });
-  shape([...left.slice(0,-1),spine[n-1],...right.slice(0,-1).reverse()],col,ink);
+  trace([...left,...right.slice(1,-1).reverse()],true);c.fillStyle=col;c.fill();
  };
- // One feather: from its root along an angle, blunt-ended, with a quill.
- const feather=(x,y,a,l,w,col,ink=.003)=>{
-  const at=(u,v)=>[x+l*u*Math.cos(a)-w*v*Math.sin(a)-l*.10*u*u*Math.sin(a),y+l*u*Math.sin(a)+w*v*Math.cos(a)+l*.10*u*u*Math.cos(a)];
-  shape([at(0,-.18),at(.35,-.48),at(.75,-.46),at(.96,-.20),at(1,.08),at(.88,.36),at(.5,.50),at(.15,.34)],col,ink);
-  if(ink)stroke([at(.12,.03),at(.5,.04),at(.82,.03)],K.plume[2],.0022);
- };
- // A spread wing: rows of feathers, the long ones underneath.
- const wing=(x,y,a,size,n=7,turn=1)=>{
-  for(const [row,len,shade] of [[0,1,1],[1,.66,0]])for(let i=n-1;i>=0;i--){
-   const t=i/(n-1),b=a+turn*(t*.95-.12*row),l=size*len*(1-.50*t);
-   feather(x+turn*0+Math.cos(a)*size*.10*t,y+Math.sin(a)*size*.04*t,b,l,size*.17,ramp([K.plume[shade],K.plume[shade],K.plume[shade+1]],[x,y],[x+l*Math.cos(b),y+l*Math.sin(b)]));
-  }
- };
- const petal=(x,y,r,a)=>{const at=(u,v)=>[x+r*(u*Math.cos(a)-v*Math.sin(a)),y+r*(u*Math.sin(a)+v*Math.cos(a))];shape([at(-1,0),at(-.2,.55),at(.8,.42),at(.62,0),at(.8,-.42),at(-.2,-.55)],K.plume[0],0);};
- const star=(x,y,r)=>fill(K.glow,[x,y+r],[x+r*.16,y+r*.16],[x+r*.7,y],[x+r*.16,y-r*.16],[x,y-r],[x-r*.16,y-r*.16],[x-r*.7,y],[x-r*.16,y+r*.16]);
 
  both(()=>{
-  // Brush strokes of speed along the sill and over the front wing.
-  lock([[-1.80,.50],[-1.30,.700],[-.70,.640],[-.10,.44],[.95,.285]],.12,K.flash,0,.5);
-  lock([[-1.60,.62],[-1.20,.745],[-.70,.70],[-.35,.60]],.030,K.glow,0,.5);
-  lock([[-.88,.235],[-.30,.300],[.35,.265],[.95,.250]],.050,K.glow,0,.5);
-  lock([[1.95,.52],[1.70,.66],[1.20,.745],[.55,.70],[.10,.55]],.13,K.flash,0,.5);
+  // The figure is plotted on a sheet laid over the flank, 680 units to the metre, u towards the nose.
+  const P=([u,v])=>[1.2-(u-441)/680,.325+(462-.0637*(u-441)-v)/680],Q=a=>a.map(P);
+  const shape=(pts,col,w=.0052)=>{trace(Q(pts),true);c.fillStyle=col;c.fill();if(w)pen(K.ink,w);};
+  const ink=(pts,w=.0042,col=K.ink)=>stroke(Q(pts),col,w),dab=(pts,w,col=K.light)=>brush(Q(pts),w,col);
+  const ramp=(a,b,...cols)=>{const [p,q]=Q([a,b]),g=c.createLinearGradient(X(p[0]),Y(p[1]),X(q[0]),Y(q[1]));cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k));return g;};
 
-  // Her wing, folded back along the rear quarter.
-  wing(.30,.36,.10,1.06,7,.62);
+  // Scribbles in white, drawn with a loose double line.
+  const scribble=(pts,w=.0085)=>{stroke(Q(pts),K.light,w);stroke(Q(pts.map(([u,v],i)=>[u+9*Math.sin(i*1.7+.6),v+8*Math.cos(i*1.3)])),K.light,w*.62);};
+  scribble([[690,358],[702,322],[748,330],[758,290],[727,250],[745,212],[790,226],[822,290],[832,318]]);
+  scribble([[1405,502],[1416,470],[1480,482],[1562,496],[1550,440],[1508,392],[1525,368],[1580,388],[1652,430],[1642,372],[1584,302],[1570,254],[1600,240],[1650,292],[1700,352],[1786,444]]);
+  scribble([[1690,336],[1742,372],[1800,404]],.007);
+  scribble([[312,218],[268,190],[222,140],[182,143],[164,180],[198,206],[246,244]]);
+  scribble([[200,206],[158,238],[186,282],[216,252],[180,224],[132,258],[150,310],[172,280],[130,268],[108,310],[132,344],[88,350],[126,366]],.006);
 
-  // Hair streaming out behind her: broad locks with finer ones laid between them.
-  const H=(a,b,cols=K.hair)=>ramp(cols,a,b);
-  const mane=[[.080,[[-.10,.60],[.08,.500],[.24,.400],[.40,.330],[.60,.310],[.80,.345]]],[.100,[[-.10,.62],[.10,.565],[.30,.475],[.52,.470],[.74,.530],[.94,.545]]],
-   [.120,[[-.10,.66],[.12,.660],[.36,.590],[.62,.630],[.92,.690],[1.24,.680]]],[.115,[[-.12,.70],[.12,.735],[.40,.700],[.72,.745],[1.10,.750],[1.52,.785]]],
-   [.050,[[-.08,.55],[.10,.440],[.24,.320],[.36,.262],[.50,.255]]],[.050,[[-.05,.60],[.16,.520],[.38,.415],[.60,.415],[.76,.450]]],[.052,[[-.05,.64],[.18,.615],[.42,.535],[.70,.575],[1.02,.610]]],
-   [.050,[[-.05,.69],[.20,.700],[.48,.650],[.82,.705],[1.22,.728]]],[.036,[[-.05,.72],[.20,.770],[.50,.745],[.85,.780],[1.20,.790]]]];
-  for(const [w,p] of mane){
-   lock(p,w,H(p[0],p.at(-1)),.0042,.34);
-   if(w>.07)for(const [d,k,q] of [[.24,K.hair[2],.0032],[-.02,K.hair[2],.0026],[-.24,K.hair[1],.0042]])stroke(p.slice(1,-1).map(([x,y],i)=>[x,y+w*d*(1-.22*i)]),k,q);
+  // The parts of the figure, back to front; first all of them once as a white halo.
+  // (the tail end hangs a little lower than on the sheet, to stay clear of the window line)
+  const droop=([u,v])=>[u,v+16*Math.min(1,Math.max(0,(960-u)/200))];
+  const tail=[[284,90],[340,78],[410,66],[470,82],[540,92],[625,68],[690,92],[750,108],[830,104],[930,92],[1000,94],[1062,82],[1112,88],[1130,122],[1050,142],[960,130],[900,150],[830,142],[760,152],[700,160],[640,158],[590,140],[540,128],[480,142],[430,155],[370,140]].map(droop);
+  const hooks=[[[782,138],[796,178],[840,206],[826,166],[850,136]],[[872,134],[880,180],[932,200],[988,158],[935,170],[908,150],[914,124]]];
+  const mass=[[1028,196],[1040,146],[1090,112],[1150,98],[1220,120],[1254,146],[1286,158],[1312,206],[1306,240],[1286,268],[1274,306],[1254,376],[1236,350],[1216,376],[1150,392],[1086,372],[1050,330],[1046,250]];
+  const wing=[[1062,352],[1002,352],[962,312],[900,300],[842,314],[834,338],[772,346],[744,364],[762,376],[734,394],[800,400],[870,404],[950,392],[1040,400],[1100,408],[1108,384]];
+  const drape=[[738,392],[702,436],[704,500],[714,542],[782,492],[852,440],[1000,450],[1010,432],[930,404],[800,396]];
+  const arm=[[1180,440],[1186,458],[1250,466],[1308,476],[1334,514],[1362,516],[1350,478],[1320,448],[1272,402],[1226,384],[1160,398],[1120,404]];
+  c.save();for(const s of [tail,...hooks,mass,wing,arm]){trace(Q(s),true);pen(K.light,.026);}
+  stroke(Q([[248,80],[290,91]].map(droop)),K.light,.012);trace(Q([[1050,250],[1010,262],[1030,300],[1064,308]]),true);pen(K.light,.018);c.restore();
+
+  const hair=ramp([1000,90],[1300,300],K.mid,K.deep);
+  // feathers hanging from the shoulder, running out into the paint
+  shape(drape,ramp([760,390],[740,550],K.mid,K.fade),0);
+  for(const [a,b,w] of [[[742,404],[712,520],.020],[[790,412],[730,528],.018],[[846,452],[800,520],.014]])dab([a,[(a[0]+b[0])/2-8,(a[1]+b[1])/2],b],w,K.pale);
+  for(const [u,l] of [[770,120],[812,100],[866,84],[896,82],[926,70],[954,56],[978,40]])dab([[u,440],[u-10,440+l*.5],[u-24,440+l]],.011,K.mid);
+  ink([[738,392],[702,436],[712,470]],.004);ink([[800,402],[756,452],[716,540]],.0036);ink([[852,440],[790,486],[730,536]],.0036);
+  // (a fringe of soft plumes, combed back towards the wheel)
+  for(let i=0;i<8;i++){const u=1000-i*24,v=436-i*2,l=34+13*(i%3)+i*3;brush(Q([[u,v],[u-12,v+l*.45],[u-34,v+l]]),.017,K.ink);brush(Q([[u,v+3],[u-11,v+l*.44],[u-30,v+l*.86]]),.0095,i%2?K.pale:K.mid);}
+
+  shape(wing,ramp([900,300],[900,404],K.pale,K.skin,K.mid));
+  for(const p of [[[850,330],[905,318],[968,340]],[[790,356],[860,352],[950,372]],[[770,384],[850,380],[930,388]]])dab(p,.013);
+  for(const p of [[[836,338],[900,336],[978,362],[1040,366]],[[764,374],[850,366],[960,384]],[[880,302],[930,326],[990,352]],[[800,398],[870,392],[940,396]]])ink(p,.0044);
+  dab([[980,356],[1030,372],[1084,392]],.016,K.mid);
+  shape(arm,ramp([1180,390],[1350,510],K.skin,K.mid));
+  for(let i=0;i<7;i++){const u=1306-i*19,v=462-i*4;brush(Q([[u,v],[u-10,v+9],[u-30,v+15+i%2*4]]),.0125,K.ink);brush(Q([[u,v+1],[u-10,v+9],[u-27,v+14]]),.0065,i%2?K.pale:K.mid);}
+  dab([[1222,396],[1272,420],[1316,456]],.010);ink([[1176,436],[1240,436],[1312,462],[1348,508]],.0044);
+
+  // Her hair, tied high and blown straight back.
+  shape(tail,ramp([700,60],[700,165],K.pale,K.mid));
+  for(const h of hooks)shape(h,K.mid);
+  dab([[330,96],[400,92],[470,112],[540,112]].map(droop),.020);dab([[606,96],[640,104],[700,122],[790,124]].map(droop),.017);dab([[800,150],[816,176],[832,196]],.008);dab([[892,140],[904,172],[956,176]],.010);dab([[930,112],[1000,110],[1076,100]],.012);
+  for(const p of [[[430,140],[500,124],[580,132],[650,146],[740,140]],[[820,126],[900,112],[990,112],[1060,100]],[[960,130],[1030,116],[1100,104]]])ink(p.map(droop),.0040);
+  dab([[350,122],[420,146],[490,132]].map(droop),.012,K.deep);dab([[590,130],[660,152],[760,144]].map(droop),.012,K.deep);
+  shape(mass,hair);
+  shape([[1036,150],[1062,132],[1086,150],[1070,176],[1042,180]],K.mid,.0040);
+
+  // Face, turned three quarters to the front and looking down past the wheel.
+  shape([[1092,214],[1084,290],[1066,332],[1084,374],[1112,396],[1150,400],[1186,388],[1208,362],[1222,322],[1234,286],[1240,228],[1170,204]],K.skin,.0046);
+  shape([[1066,332],[1040,384],[1100,408],[1118,396],[1088,376]],K.shade,.0036);
+  dab([[1094,250],[1090,310],[1108,372]],.020,K.shade);dab([[1110,384],[1150,394],[1190,382]],.010,K.shade);
+  // ear
+  shape([[1078,246],[1050,246],[1038,268],[1044,298],[1066,308],[1082,288]],K.skin,.0044);ink([[1066,260],[1050,270],[1056,292]],.0036);
+  // near eye: long, half closed, looking down; the far one mostly behind her hair
+  const lids=[[1122,314],[1140,302],[1164,297],[1190,304],[1176,316],[1148,321]];
+  shape(lids,K.light,0);
+  c.save();trace(Q(lids),true);c.clip();
+  disc(K.ink,...P([1164,310]),.0170);disc(K.mid,...P([1165,313]),.0105);disc(K.ink,...P([1165,312]),.0050);disc(K.light,...P([1158,306]),.0038);c.restore();
+  brush(Q([[1106,322],[1124,310],[1144,298],[1166,294],[1184,299],[1198,308]]),.0125,K.ink);ink([[1116,302],[1140,287],[1168,284],[1190,292]],.0028);ink([[1136,323],[1156,326],[1176,319]],.0026);
+  brush(Q([[1112,288],[1136,270],[1164,268],[1192,280]]),.0100,K.ink);
+  brush(Q([[1212,306],[1222,301],[1236,308]]),.0100,K.ink);brush(Q([[1208,284],[1222,280],[1238,288]]),.0080,K.ink);
+  dab([[1128,328],[1138,340],[1134,354]],.010);
+  ink([[1203,318],[1213,340],[1206,348],[1194,346]],.0034);dab([[1198,322],[1204,338]],.006);
+  shape([[1164,371],[1178,364],[1188,367],[1200,365],[1194,375],[1178,379]],K.mid,0);ink([[1160,371],[1180,372],[1202,367]],.0032);
+
+  // Fringe: dark hair swept over from the crown in pointed locks, each with its streak of light.
+  const root=[1128,120],locks=[[1066,178,1064,250,30,.55,.60],[1092,170,1084,238,32,.95,.85],[1122,166,1112,264,36,.70,.55],[1156,164,1150,236,38,1.05,.90],[1190,166,1196,262,36,.60,.70],[1222,172,1232,238,34,1.00,.80],[1250,186,1262,266,30,.50,.60],[1274,204,1284,262,24,.70,.75]];
+  shape([[1046,222],[1056,164],[1106,126],[1170,116],[1240,138],[1282,180],[1292,226],[1262,218],[1180,200],[1090,206]],hair,0);
+  for(const [u,v,p,q,w] of locks)shape([[u-w*.62,v],[u,v-14],[u+w*.62,v+2],[p+w*.42,(v+q)/2+6],[p+2,q],[p-w*.34,(v+q)/2+4]],hair,.0034);
+  shape([[1056,178],[1100,140],[1170,128],[1240,148],[1284,194],[1262,192],[1180,182],[1090,184]],hair,0);
+  for(const [u,v,p,q,w,wide,reach] of locks)for(const [o,k,e] of [[-.24,.34,.92],[.06,.50,1],[.30,.26,.70]])brush(Q([[mix(root[0],u,.60)+o*w*.5,v-20-6*k],[u+o*w,v+2],[mix(u,p,.5)+o*w,mix(v,q,.42*e)],[p+o*w*.5,mix(v,q,reach*e)]]),w*k*wide*.0011,K.light);
+  ink([[1062,160],[1120,128],[1196,126],[1268,162]],.0036);ink([[1100,112],[1160,106],[1226,126]],.0032);dab([[1090,136],[1150,116],[1214,124]],.007,K.pale);
+  brush(Q([[1118,236],[1100,280],[1072,328],[1034,360],[996,372]]),.020,K.ink);brush(Q([[1116,240],[1098,284],[1070,328],[1036,356]]),.011,K.mid);
+  brush(Q([[1284,206],[1288,250],[1268,300],[1258,340],[1252,388]]),.034,K.ink);brush(Q([[1284,214],[1284,252],[1267,296],[1257,348]]),.021,K.mid);dab([[1276,262],[1262,300],[1254,356]],.0095);
+  dab([[1300,196],[1300,226],[1290,254]],.0070);
+
+  // The scribble that crosses in front of her.
+  scribble([[1030,496],[1040,466],[1090,470],[1152,502],[1132,452],[1104,426],[1124,408],[1160,430],[1192,480],[1242,512]]);
+
+  // Pips: white discs with a black hourglass; and a scatter of dots.
+  for(const u of [[40,293],[90,278],[820,243],[978,240],[865,290],[1325,275],[1440,298],[1305,340]]){
+   const [x,y]=P(u),r=.0195;disc(K.light,x,y,r);c.beginPath();c.moveTo(X(x-r*.5),Y(y+r*.62));c.lineTo(X(x+r*.5),Y(y+r*.62));c.lineTo(X(x-r*.5),Y(y-r*.62));c.lineTo(X(x+r*.5),Y(y-r*.62));c.closePath();c.fillStyle='#16121a';c.fill();
   }
-
-  // From here on a head of about 27 cm, in its own units: P(u, v), one unit is half the height of the face.
-  const o=[-.130,.572],s=.134,P=(u,v)=>[o[0]+u*s,o[1]+v*s],Q=a=>a.map(([u,v])=>P(u,v)),px=w=>w*s;
-  // Neck, gorget and shoulder plates.
-  shape(Q([[-.25,-.8],[-.22,-1.45],[-.45,-1.75],[.75,-1.75],[.46,-1.40],[.42,-.6]]),ramp([K.skin[1],K.skin[2]],P(-.3,-1),P(.5,-1.5)),.0035);
-  shape(Q([[-.55,-1.55],[-.05,-1.92],[.62,-1.50],[1.15,-1.75],[1.75,-2.10],[1.95,-2.75],[-1.35,-2.75],[-1.20,-2.10],[-.90,-1.78]]),ramp(K.steel,P(-.6,-1.5),P(1,-2.8)),.0045);
-  shape(Q([[-.60,-1.50],[-.05,-1.88],[.66,-1.44],[.74,-1.60],[-.05,-2.12],[-.72,-1.66]]),ramp(K.gold,P(-.5,-1.4),P(.6,-2)),.0035);
-  shape(Q([[.95,-1.62],[1.55,-1.60],[2.05,-1.98],[2.20,-2.62],[1.70,-2.40],[1.20,-2.30],[.90,-2.05]]),ramp(K.steel,P(1,-1.6),P(2.1,-2.6)),.0045);
-  stroke(Q([[1.00,-1.98],[1.45,-2.04],[1.95,-2.36]]),K.gold[1],.0075);stroke(Q([[1.08,-1.74],[1.52,-1.72],[1.90,-1.98]]),K.steel[0],.0050);
-  shape(Q([[-1.02,-1.72],[-1.42,-1.98],[-1.52,-2.60],[-1.15,-2.40],[-.86,-2.02]]),ramp(K.steel,P(-1,-1.7),P(-1.5,-2.6)),.0045);
-  shape(Q([[-.05,-2.10],[.12,-2.30],[-.05,-2.52],[-.22,-2.30]]),K.eye[1],.0035);disc('#ffffff',...P(-.09,-2.24),px(.045));
-
-  // Back of the head, ear side locks.
-  shape(Q([[-.72,.55],[-.45,1.12],[.15,1.32],[.78,1.05],[1.10,.40],[1.12,-.35],[.90,-.95],[.55,-.70],[.60,.10],[-.55,.30]]),H(P(0,1.2),P(1,-.9)),.0045);
-
-  // Face, turned a little towards the front of the car.
-  shape(Q([[-.80,.30],[-.80,-.10],[-.70,-.45],[-.45,-.80],[-.20,-1.02],[-.02,-1.02],[.28,-.80],[.60,-.42],[.76,.02],[.72,.55],[.10,.95],[-.60,.80]]),ramp(K.skin,P(-.7,.4),P(.8,-.9)),.0045);
-  // shade under the fringe and blush
-  shape(Q([[-.76,.30],[-.40,.18],[.10,.26],[.66,.10],[.72,.55],[.10,.80],[-.66,.70]]),K.skin[2],0);
-  for(const [u,v,r] of [[-.56,-.42,.15],[.36,-.42,.18]]){const g=c.createRadialGradient(X(P(u,v)[0]),Y(P(u,v)[1]),0,X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre);g.addColorStop(0,K.blush+'cc');g.addColorStop(1,K.blush+'00');c.fillStyle=g;c.beginPath();c.arc(X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre,0,7);c.fill();}
-  // Eyes: sharp upper lids, tall irises lit from below.
-  for(const [u,w,k] of [[-.46,.21,-1],[.26,.27,1]]){
-   const v=-.10,white=Q([[u-w,v+.02],[u-w*.55,v+.20],[u+w*.25,v+.22],[u+w,v+.08],[u+w*.62,v-.17],[u-w*.45,v-.18]]);
-   shape(white,'#fffdfd',0);
-   c.save();trace(white,true);c.clip();
-   const e=P(u-.03,v+.01);
-   c.beginPath();c.ellipse(X(e[0]),Y(e[1]),px(.150)*metre,px(.215)*metre,0,0,7);c.fillStyle=ramp(K.eye,P(u,v+.2),P(u,v-.2));c.fill();c.strokeStyle=K.ink;c.lineWidth=px(.03)*metre;c.stroke();
-   c.beginPath();c.ellipse(X(e[0]),Y(e[1]),px(.062)*metre,px(.100)*metre,0,0,7);c.fillStyle=K.ink;c.fill();
-   disc('#ffffff',...P(u-.085,v+.095),px(.052));disc('#ffffff',...P(u+.045,v-.085),px(.028));
-   c.restore();
-   stroke(Q([[u-w*1.02,v+.00],[u-w*.55,v+.205],[u+w*.25,v+.235],[u+w*1.02,v+.09]]),K.ink,px(.062));
-   // lashes at the outer corner, a fine lower lid, the brow
-   const q=k>0?[[u+w*.8,v+.15],[u+w*1.12,v+.09],[u+w*1.42,v+.20]]:[[u-w*.8,v+.12],[u-w*1.08,v+.04],[u-w*1.32,v+.13]];
-   lock(Q(q),px(.09),K.ink,0,.4);
-   stroke(Q([[u-w*.35,v-.195],[u+w*.2,v-.205],[u+w*.62,v-.165]]),K.lips[1],px(.022));
-   stroke(Q(k>0?[[u-w*.95,v+.36],[u-w*.1,v+.47],[u+w*1.0,v+.36]]:[[u-w*.85,v+.36],[u+w*.1,v+.45],[u+w*.95,v+.35]]),K.lips[1],px(.045));
-  }
-  stroke(Q([[-.17,-.36],[-.215,-.455],[-.155,-.475]]),K.lips[1],px(.030));
-  // Lips: a small closed smile.
-  shape(Q([[-.29,-.660],[-.19,-.625],[-.135,-.640],[-.08,-.622],[.06,-.650],[-.03,-.735],[-.14,-.755],[-.23,-.725]]),K.lips[0],0);
-  stroke(Q([[-.31,-.655],[-.14,-.680],[.09,-.635]]),K.lips[1],px(.024));stroke(Q([[-.17,-.715],[-.09,-.715]]),'#ffd0df',px(.025));
-
-  // Fringe swept back from a parting over the near eye, and a long lock in front of the ear.
-  const F=H(P(-.3,1.1),P(.3,.1),[K.hair[0],K.hair[0],K.hair[1]]);
-  lock(Q([[.62,.70],[.80,.20],[.78,-.40],[.92,-.95],[.78,-1.50]]),px(.34),H(P(.6,.8),P(.8,-1.5)),.0040,.35);
-  lock(Q([[-.70,.62],[-.92,.20],[-.90,-.35],[-1.05,-.85]]),px(.24),H(P(-.7,.6),P(-1,-.9)),.0040,.35);
-  lock(Q([[-.15,1.02],[-.55,.72],[-.74,.38],[-.72,.12]]),px(.36),F,.0038,.35);
-  lock(Q([[-.10,1.04],[-.32,.70],[-.40,.38],[-.33,.14]]),px(.34),F,.0038,.35);
-  lock(Q([[-.05,1.05],[.05,.72],[.03,.42],[-.08,.20]]),px(.36),F,.0038,.35);
-  lock(Q([[-.02,1.05],[.34,.76],[.42,.42],[.34,.18]]),px(.38),F,.0038,.35);
-  lock(Q([[.02,1.05],[.58,.80],[.78,.42],[.74,.08]]),px(.36),F,.0038,.35);
-
-  // Helm: a gold circlet that dips to a point over the brow, a crest, and a wing at the temple.
-  shape(Q([[-.80,.66],[-.52,.86],[-.16,.74],[.24,.90],[.92,.64],[.98,.84],[.62,1.22],[.05,1.46],[-.48,1.26],[-.78,.92]]),ramp(K.steel,P(-.5,1.4),P(.9,.7)),.0045);
-  stroke(Q([[-.50,1.12],[-.05,1.32],[.50,1.18]]),'#ffffff',px(.055));
-  shape(Q([[-.86,.60],[-.50,.78],[-.17,.52],[.22,.82],[.95,.54],[1.00,.72],[.26,1.02],[-.16,.80],[-.52,.98],[-.86,.78]]),ramp(K.gold,P(-.4,1),P(.4,.5)),.0040);
-  shape(Q([[-.17,.98],[-.06,.78],[-.17,.56],[-.28,.78]]),K.eye[1],.0035);disc('#ffffff',...P(-.20,.84),px(.040));
-  wing(...P(.62,.80),.30,.250,6,.85);
-  shape(Q([[.62,1.08],[.88,.84],[.66,.56],[.42,.82]]),ramp(K.gold,P(.5,1),P(.8,.6)),.0040);
-  disc(K.eye[1],...P(.65,.82),px(.085));disc('#ffffff',...P(.62,.86),px(.03));
-
-  // Petals and glints on the wind, and her name along the sill.
-  for(const [x,y,r,a] of [[-.62,.700,.020,.4],[-.50,.43,.024,-.5],[-.74,.50,.016,1.1],[.72,.400,.018,.3],[1.62,.620,.020,-.2],[1.42,.560,.015,.8],[-1.70,.60,.015,.2]])petal(x,y,r,a);
-  for(const [x,y,r] of [[-.56,.560,.046],[.66,.745,.030],[1.80,.720,.040],[-.70,.330,.028]])star(x,y,r);
-  c.save();c.shadowColor=K.ink;c.shadowBlur=0;c.shadowOffsetX=.008*metre;c.shadowOffsetY=.008*metre;word('VALKYRIE',.42,.222,.062,K.word,{slant:1});c.restore();
+  for(const u of [[925,280],[945,290],[966,282],[1270,372],[1296,376],[1314,374],[1398,354],[1440,362],[1376,398],[1424,396],[1402,440],[1640,320],[1674,282],[1698,276],[1732,340],[1700,450],[1722,468],[1690,322],[1642,284],[1576,388],[1790,408]])disc(K.light,...P(u),.0088);
  });
 
  top(()=>{
-  // Bonnet: a pair of wings opening from a jewel, a blade of light down the middle; two strokes on the boot.
-  const x0=-1.18;
-  sides(s=>{
-   for(let i=0;i<6;i++){const t=i/5,a=s*(1.32-.98*t),l=.50-.10*t+(i===0?-.06:0);
-    // (the plan view has z across and the car's width down: feathers are drawn directly in it)
-    const at=(u,v)=>[x0+.02+l*u*Math.cos(a)-s*.075*v*Math.sin(Math.abs(a)),s*.03+l*u*Math.sin(a)+s*.075*v*Math.cos(a)];
-    shape([at(0,-.15),at(.4,-.5),at(.8,-.45),at(1,0),at(.8,.45),at(.35,.42)],i%2?K.plume[1]:K.plume[0],.0045);stroke([at(.15,0),at(.8,0)],K.plume[2],.003);}
-   // swirls curling off the wings towards the lamps
-   const curl=(x,y,r,a,turns,w,col)=>lock(Array.from({length:22},(_,i)=>{const t=i/21,q=a+s*turns*t*Math.PI*2,k=r*(1-.80*t);return [x+k*Math.cos(q),s*y+k*Math.sin(q)];}),w,col,0,.30);
-   curl(-1.50,.40,.135,s*-.6,1.15,.034,K.flash);curl(-1.50,.40,.110,s*-.4,1.05,.012,K.glow);curl(-.98,.50,.080,s*2.4,1.1,.022,K.flash);
-   lock([[-1.92,s*.10],[-1.60,s*.20],[-1.30,s*.34],[-1.10,s*.50]],.045,K.flash,0,.5);
-   lock([[1.25,s*.18],[1.55,s*.30],[1.68,s*.34],[1.78,s*.36]],.06,K.flash,0,.5);lock([[1.30,s*.12],[1.55,s*.22],[1.75,s*.27]],.022,K.glow,0,.5);
-  });
-  fill(K.gold[1],[x0-.52,0],[x0-.05,.040],[x0+.42,0],[x0-.05,-.040]);fill(K.gold[0],[x0-.52,0],[x0-.05,.040],[x0+.42,0]);
-  shape([[x0-.13,0],[x0-.02,.075],[x0+.09,0],[x0-.02,-.075]],ramp(K.gold,[x0,-.07],[x0,.07]),.0045);shape([[x0-.08,0],[x0-.02,.042],[x0+.04,0],[x0-.02,-.042]],K.eye[1],.003);
+  const W=K.light,dot=(z,x,r=.010)=>disc(W,z,x,r);
+  // A braid of two strands down the middle: along the roof, then over the boot.
+  const braid=(a,b,n,amp)=>{
+   for(const s of [-1,1])stroke(Array.from({length:n*8+1},(_,i)=>{const t=i/(n*8);return [a+(b-a)*t,s*amp*(1-.25*t)*Math.sin(t*n*Math.PI+.35)];}),W,.0105);
+   for(let i=0;i<n;i++){const z=a+(b-a)*(i+.45)/n;dot(z,(i%2?1:-1)*amp*1.45,.0085);dot(z+.022,(i%2?1:-1)*amp*1.75,.006);}
+  };
+  braid(.46,1.00,7,.050);braid(1.40,1.86,5,.052);
+  // The bonnet: a vine that starts as a flame behind the nose and winds back to the screen, a sprig each side.
+  for(const [w,p] of [[.030,[[-1.80,.00],[-1.70,.035],[-1.60,.020],[-1.50,.060]]],[.026,[[-1.78,.00],[-1.68,-.030],[-1.58,-.005],[-1.46,-.045]]],[.022,[[-1.70,.055],[-1.60,.070],[-1.50,.035],[-1.42,.055]]]])brush(p,w,W);
+  stroke([[-1.52,.02],[-1.44,.075],[-1.36,.050],[-1.38,-.030],[-1.30,-.080],[-1.22,-.030],[-1.26,.045],[-1.18,.085],[-1.10,.035],[-1.13,-.040],[-1.05,-.060],[-.97,-.010],[-.91,.035],[-.84,.000],[-.77,-.025],[-.70,.012],[-.60,.004]],W,.0125);
+  stroke([[-1.50,-.03],[-1.42,-.070],[-1.33,-.020],[-1.30,.060],[-1.22,.060],[-1.17,-.010],[-1.10,-.075],[-1.02,-.020],[-1.00,.040],[-.93,.000],[-.86,-.030],[-.78,.020],[-.70,-.010],[-.60,.004]],W,.0090);
+  for(const [z,x] of [[-1.46,.115],[-1.40,-.115],[-1.27,.120],[-1.21,-.110],[-1.07,.095],[-1.00,-.090],[-.88,.080],[-.80,-.070]])dot(z,x);
+  for(const s of [-1,1]){
+   stroke([[-1.10,s*.205],[-1.13,s*.240],[-1.09,s*.270],[-1.04,s*.245],[-1.06,s*.205],[-1.00,s*.180],[-.92,s*.225],[-.84,s*.265],[-.76,s*.225],[-.70,s*.245],[-.60,s*.235]],W,.0115);
+   stroke([[-1.04,s*.250],[-.96,s*.265],[-.90,s*.210],[-.82,s*.215],[-.74,s*.255],[-.62,s*.225]],W,.0080);
+   for(const [z,x] of [[-1.16,.190],[-1.00,.290],[-.93,.165],[-.80,.300],[-.72,.190]])dot(z,s*x,.0085);
+  }
  });
- tail(()=>{word('VALKYRIE',0,.800,.048,K.word,{slant:1});});
 }

@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=9';
+import {wheelRadius} from './garage-data.js?v=10';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=3';
-import {openers} from './roadopen.js?v=2';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=4';
+import {openers} from './roadopen.js?v=3';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -506,11 +506,13 @@ function cabin(ctx){
    const l=Math.hypot(1,ny,nz);g.v[k+3]=1/l;g.v[k+4]=ny/l;g.v[k+5]=nz/l;
   }
  };
+ // (oval: a backlight with rounded corners, drawn in towards its upper and lower edges)
+ const oval=(k,t)=>k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;
  pair(g,()=>{
   const rim=[];
   for(let k=0;k<3;k++){
    const sheet=(l,r,t0,t1,col,mat,nu,nt)=>{
-    const sample=fn=>range(nt,v=>range(nu,u=>fn(mix(t0,t1,v),mix(l,r,u))));
+    const sample=fn=>range(nt,v=>{const t=mix(t0,t1,v),e=oval(k,t);return range(nu,u=>fn(t,mix(l<1?l*e:l,r<1?r*e:r,u)));});
     const pane=(t,u)=>screen(k,t,u);
     grid(g,sample(pane),col,mat,false,hero?sample((t,u)=>normalAt(pane,t,u)):null);
    };
@@ -519,10 +521,11 @@ function cabin(ctx){
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
     sheet(0,margin,0,1,glass,GLASS,N,step);
     sheet(margin,margin+.026,0,1,black,seal,1,step);
-    sheet(margin+.026,1,0,1,paint,PAINT,1,step);
+    // (pillars: the screen's own dark surround runs right out to its edge)
+    if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
     if(!far){
      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
-      const p=screen(k,v,u*margin);p[1]+=.004;return p;
+      const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
      })),black,seal);
      trim(0,.034);trim(.969,.031);
      if(hi&&k===0){
@@ -562,17 +565,19 @@ function cabin(ctx){
    return [paneX(at,y),y,dz(at)];
   };
   const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
+  // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
+  const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
   if(amg||f40)stations.push(quarter-.32);
   if(gt)stations.push(quarter-.013,quarter-.084,first+.197,first+.27,door+.14);
   const zs=[...new Set(stations)].sort((p,q)=>p-q);
   const bands=[[],[],[],[]];
   for(const z of zs){
    if(z>quarter)break;
-   const h=Math.max(.001,top(z)[1]-belt(z)),q=unit((quarter-z)/(amg||f40?.38:.23));
+   const h=Math.max(.001,top(z)[1]-belt(z)),q=unit((quarter-z)/(drop||(amg||f40?.38:.23)));
    const bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
     unit((.024/h+(amg?.13:.028)*(1-q))*smooth(q*3));
    const upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
-    Math.max(bottom,Math.min(1-.041/h,smooth(q)*.94,unit((z-first)/.14)));
+    Math.max(bottom,Math.min(1-(S.cabin.header||.041)/h,drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/.14)));
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
   }
@@ -586,7 +591,11 @@ function cabin(ctx){
    flank(bands[1].slice(end),glass,GLASS);
   }
   flank(bands[2],rail,RAIL);
-  flank(bands[3],S.cabin.frame?black:paint,S.cabin.frame?seal:PAINT);
+  if(S.cabin.pillars){
+   // The windscreen's surround is one dark piece down to the scuttle; the painted roof starts behind it.
+   const n=zs.findIndex(z=>z>=b+pull[1]-1e-6);
+   flank(bands[3].slice(0,n+1),black,seal);flank(bands[3].slice(n),paint,PAINT);
+  }else flank(bands[3],S.cabin.frame?black:paint,S.cabin.frame?seal:PAINT);
   // The first sail panel section shares the cut points at the rear edge of the side window.
   const aft=zs.filter(z=>z>=quarter);
   const baseRow=[bands[0].at(-1)[0],bands[0].at(-1)[1],...bands[3].at(-1)];
@@ -698,13 +707,13 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
    if(far){ring([[rr+.005,h],[.03,h-.018],[0,h]],rim,mat);continue;}
     const inner=rr-R.lip;
    ring([[rr+.008,h-.002],[rr,h+.001],[inner,h-R.lip],[inner,q-.091]],rim,mat);
-   ring([[inner,q-.088],[.001,q-.088]],dark,rubber,hi?16:10);
-   ring([[inner-.016,q-.068],[.048,q-.068]],disc,[K.DISC,.38,.77,0],hi?20:12);
+   ring([[inner,q-(R.lace?.030:.088)],[.001,q-(R.lace?.030:.088)]],R.lace?black:dark,R.lace?grille:rubber,hi?16:10);
+   if(!R.lace)ring([[inner-.016,q-.068],[.048,q-.068]],disc,[K.DISC,.38,.77,0],hi?20:12);
    if(close){
     if(gt||R.polished){
      ring([[rr+.002,h+.001],[rr-.006,h+.005],[rr-.016,h+.001],[inner,h-.012]],slate&&gt?rim:lamp,slate&&gt?mat:CHROME);
     }else ring([[rr-.003,h+.001],[rr-.007,h+.003],[rr-.009,h]],steel,METAL);
-    ring([[inner-.031,q-.067],[inner-.038,q-.066]],steel,METAL,32);
+    if(!R.lace)ring([[inner-.031,q-.067],[inner-.038,q-.066]],steel,METAL,32);
     ring([[.087,q-.065],[.051,q-.064]],dark,METAL,24);
    }
    if(hi&&R.caliper)g.box(x+q-.053,r+.02,z+inner-.046,.025,.144,.054,lin(R.caliper),enamel);
@@ -733,6 +742,24 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      const a=(j+.5)*2*Math.PI/n+(2*t-1)*(Math.PI/n-open(q));
      return [x+hub-.022+.016*smooth((q-.03)/.10)-R.lip*smooth((q-.13)/.05),r+q*Math.cos(a),z+q*Math.sin(a)];
     })),rim,mat,false,null,es);
+   }else if(R.lace){
+    // A lattice: from a keyhole loop at the hub a stem forks to meet its neighbours', and forks again at the rim.
+    const w=R.width,p=Math.PI/n,ribbon=pts=>{
+     const v=g.n,i=g.i.length,at=(q,a,u,o)=>{const c=Math.cos(a),s=Math.sin(a);return [x+hub-.004+.010*smooth((q-.10)/.12)-o,r+q*c-u[0],z+q*s-u[1]];};
+     const xy=pts.map(([q,a])=>[q*Math.cos(a),q*Math.sin(a)]),rows=pts.map(([q,a],k)=>{
+      const f=xy[Math.max(0,k-1)],t=xy[Math.min(pts.length-1,k+1)],l=Math.hypot(t[0]-f[0],t[1]-f[1])||1,nx=(f[1]-t[1])/l,ny=(t[0]-f[0])/l;
+      return (hero?[[-1,.012],[-.72,0],[.72,0],[1,.012]]:[[-1,.002],[1,.002]]).map(([m,o])=>g.add(at(q,a,[nx*w*m,ny*w*m],o),[1,0,0],rim,mat,es));
+     });
+     for(let k=1;k<rows.length;k++)for(let l=1;l<rows[0].length;l++)g.quad(rows[k-1][l-1],rows[k][l-1],rows[k][l],rows[k-1][l]);
+     g.smooth(v,i);
+    };
+    for(let j=0;j<n;j++){
+     const a=(2*j+1)*p,k=inner;
+     for(const s of [-1,1]){
+      ribbon(hi?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
+      ribbon([[k*.74,a+s*p*.95],[k*.84,a+s*p*.86],[k*1.01,a+s*p*.58]]);
+     }
+    }
    }else for(let j=0;j<n;j++)for(const s of R.split?[-1,1]:[0]){
     const a=j*2*Math.PI/n+(gt&&!slate?Math.PI/n:0);
     const spoke=(rad,t,width,offset)=>{
@@ -750,7 +777,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     for(let k=0;k<rows.length-1;k++)for(let l=0;l<rows[0].length-1;l++)g.quad(idx[k][l],idx[k+1][l],idx[k+1][l+1],idx[k][l+1]);
     g.smooth(v,i);
    }
-   ring([[inner,q-.026],[.05,q-.021]],tint(rim,.42),[K.BLUR,.4,.5,.3],hi?20:12,[...centre,flag+.2]);
+   ring([[inner,q-(R.lace?.018:.026)],[.05,q-(R.lace?.014:.021)]],tint(rim,.42),[K.BLUR,.4,.5,.3],hi?20:12,[...centre,flag+.2]);
    ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],R.cap?lin(R.cap):R.hub?steel:rim,R.cap?enamel:R.hub?METAL:mat,hi?12:8);
    if(hi){
     if(!R.cap)ring([[.032,q-.01],[.027,q+.002],[.001,q+.002]],lock||gt?steel:dark,METAL,lock?6:12);
