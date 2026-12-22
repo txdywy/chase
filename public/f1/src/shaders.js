@@ -4,6 +4,8 @@ import {ATLAS} from './liveries.js?v=2';
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
 // Decal rectangles (pixels in the atlas) as GLSL constants.
 const R=k=>'vec4('+ATLAS[k].map(v=>v.toFixed(1)).join(',')+')';
+// The wall behind a car in the studio: a soft wash of light at floor level, dark overhead.
+export const bayWall=`vec3 bayWall(float e){return mix(vec3(.052,.056,.066),vec3(.215,.228,.25),exp(-abs(e)*(e>0.?7.5:16.)));}`;
 const common=`
 uniform vec3 uCam,uSun,uSunCol,uSkyTop,uSkyHor,uGround,uFogCol;
 uniform float uFogDen,uExposure,uHaze;
@@ -199,17 +201,23 @@ float shadowAt(){
  return mix(1.,s*.25,e.x*e.y);
 }
 #ifdef CAR
-// Showroom for the livery studio: a dark room with a large overhead softbox and two long side
-// strips, laid out in the car's own frame so every studio angle gets the same lighting.
+// The photo bay round a Formula car, in the car's own frame so every angle gets the same light: one long
+// softbox overhead, walls that fade from light at eye height to dark at the floor, a thin tube along each
+// side (roadfinish.js lights the road cars the same way). The ray is followed to the wall of a room, so
+// the bands of light run along the bodywork instead of sitting still on it.
 vec3 studioEnv(vec3 r,float rough){
- vec3 d=vec3(dot(r,normalize(uModel[0].xyz)),r.y,dot(r,normalize(uModel[2].xyz)));
- float b=.04+rough*.55;
- vec3 c=mix(vec3(.010,.011,.014),vec3(.05,.054,.064),smoothstep(-.1,.6,d.y));
- if(d.y>.05){vec2 q=d.xz/d.y;c+=vec3(2.3,2.26,2.15)*smoothstep(.5+b,.5-b,abs(q.x))*smoothstep(1.3+b,1.3-b,abs(q.y))*smoothstep(.05,.3,d.y)*(1.-.35*abs(q.y)/1.3);}
- float sx=abs(d.x);
- if(sx>.05){vec2 q=vec2(d.y,d.z)/sx;c+=vec3(1.05,1.1,1.2)*smoothstep(.12+b,.12-b,abs(q.x-.3))*smoothstep(1.2+b,1.2-b,abs(q.y));}
- c=mix(c,vec3(.022,.023,.026),smoothstep(.0,-.06,d.y));
- return c*mix(1.,.5,rough);
+ vec3 d=vec3(dot(r,normalize(uModel[0].xyz)),r.y,dot(r,normalize(uModel[2].xyz))),p=vLocal-vec3(0.,.7,0.);
+ vec3 far=(vec3(4.6,3.1,6.8)-sign(d)*p)/max(abs(d),vec3(1e-4));
+ float t=min(far.x,min(far.y,far.z)),b=.05+t*rough*rough*.9;
+ vec3 hit=p+d*t;float h=hit.y,x=abs(hit.x),z=abs(hit.z);
+ float side=smoothstep(4.4-b,4.6+b,x),end=smoothstep(6.6-b,6.8+b,z),roof=smoothstep(2.95-b,3.1+b,h);
+ float wall=smoothstep(-.6-b,1.+b,h)*(1.-.72*smoothstep(1.1,2.9,h));
+ vec3 c=vec3(.012,.015,.02)+vec3(.74,.84,1.)*wall*(.36*side+.5*end);
+ float box=smoothstep(1.35+b,1.2-b,x)*smoothstep(4.6+b,3.8-b,z);
+ c+=roof*box*(3.1-.8*x*x)*vec3(1.,.99,.97);
+ c+=side*smoothstep(.17+b,.1-b,abs(h-1.9))*smoothstep(5.2+b,4.4-b,z)*3.6*vec3(.94,.97,1.);
+ c=mix(c,vec3(.026,.029,.034),smoothstep(.0-b,.12+b,-(h+.62)));
+ return c*mix(1.,.6,rough);
 }
 #endif
 #ifdef CAR
@@ -529,6 +537,7 @@ vec3 dash(vec2 q){
 #ifdef CAR
 uniform float uGhost; // time-trial ghost (or a car just recovered): share of its pixels dithered away (0 = solid car)
 #endif
+${bayWall}
 void main(){
  vec3 V=normalize(uCam-vPos);
  vec3 ng=normalize(cross(dFdx(vPos),dFdy(vPos)));if(dot(ng,V)<0.)ng=-ng;
@@ -906,23 +915,16 @@ void main(){
   }
  }
 #endif
- if(uStudio>.5){
-  // Showroom floor: graphite under a soft pool of light, a soft contact shadow beneath the car,
-  // and a faint reflection of the mirrored car (stronger at grazing angles, none in the shadow).
-  vec2 xy=wp-uCars[0].xy;float r2=dot(xy,xy),f=dot(xy,uCars[0].zw),l=dot(xy,vec2(-uCars[0].w,uCars[0].z));
-  base=mix(vec3(.008,.0085,.01),vec3(.032,.033,.037),exp(-r2*.03));
-  rough=.5;metal=0.;cc=0.;
-  float e=length(vec2(l/1.02,f/2.5));
-  ao=mix(.1,1.,smoothstep(.3,1.5,e));
-  alpha=1.-(.05+.15*pow(1.-max(dot(N,V),0.),3.))*smoothstep(.6,1.2,e)*(1.-smoothstep(5.,9.,sqrt(r2)));
- }
  vec3 col=shade(base,rough,metal,cc,N,V,sh,ao)+emis;
- if(uStudio>1.5){
-  // The floor receives the wide softbox and the much smaller contact shadows.
+ if(uStudio>.5){
+  // Studio floor: a pool of light under the wide softbox, contact shadows beneath the car, and a faint
+  // reflection of the mirrored car.
   vec2 xy=wp-uCars[0].xy;
   vec2 car=abs(vec2(dot(xy,vec2(-uCars[0].w,uCars[0].z)),dot(xy,uCars[0].zw)));
-  vec2 under=max(car-vec2(.67,1.73),vec2(0.));
-  vec2 tyre=(car-vec2(.79,1.29))*vec2(5.8,4.);
+  // (uStudio 3: a Formula car, narrow between four wheels that stand further apart)
+  bool open=uStudio>2.5;
+  vec2 under=max(car-(open?vec2(.42,2.15):vec2(.67,1.73)),vec2(0.));
+  vec2 tyre=(car-(open?vec2(.78,1.7):vec2(.79,1.29)))*vec2(5.8,4.)*(open?.8:1.);
   float aoFloor=.065+.935*smoothstep(.06,.98,length(under));
   aoFloor*=1.-.91*exp(-dot(tyre,tyre));
   float pool=.019+.095*exp(-dot(xy,xy)*.064)+.042*exp(-.64*(car.x-2.32)*(car.x-2.32)-.08*car.y*car.y);
@@ -945,7 +947,7 @@ void main(){
  col=mix(col,fc,clamp(f,0.,1.));
  vec3 rgb=finish(col,gl_FragCoord.xy);
 #ifndef CAR
- if(uStudio>.5)rgb=mix(rgb,vec3(.075,.08,.094),smoothstep(6.,16.,length(wp-uCars[0].xy)));
+ if(uStudio>.5)rgb=mix(rgb,bayWall((vPos.y-uCam.y)/dist),smoothstep(2.6,9.,length(wp-uCars[0].xy)));
 #endif
 #ifdef CAR
  // Time-trial ghost, or a car just put back on the track (uGhost 0 for every other car): 4x4 ordered dither.
@@ -953,6 +955,12 @@ void main(){
 #endif
  outColor=vec4(rgb,alpha);
 }`;
+export const bayFS=`#version 300 es
+precision highp float;
+in vec2 vNdc;uniform mat4 uInvVP;uniform vec3 uCam;out vec4 outColor;
+${bayWall}
+void main(){vec4 w=uInvVP*vec4(vNdc,1.,1.);vec3 c=bayWall(normalize(w.xyz/w.w-uCam).y);
+ outColor=vec4(c+(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.,1.);}`;
 export const skyVS=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1.,-1.),vec2(3.,-1.),vec2(-1.,3.));
 out vec2 vNdc;void main(){vNdc=P[gl_VertexID];gl_Position=vec4(vNdc,1.,1.);}`;

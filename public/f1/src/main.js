@@ -10,7 +10,7 @@ import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=4';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=2';
 import * as gp from './gp-ui.js?v=6';
-import {ROAD_PAINT} from './roadpaint.js?v=3';
+import {ROAD_PAINT,finishOf} from './roadpaint.js?v=3';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=5';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
@@ -27,7 +27,7 @@ if(typeof pref!=='object'||Array.isArray(pref))pref={};
 // on unless the player turned it off (audio:'off'; an older 'sound' setting defaulted to off and is
 // not read).
 const P={
- roadPaint:Object.fromEntries(Object.keys(ROAD_PAINT).map(key=>[key,pref.roadPaint?.[key]===true])),
+ roadPaint:Object.fromEntries(Object.keys(ROAD_PAINT).map(key=>[key,finishOf(key,pref.roadPaint?.[key])])),
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
  car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
  mode:['trial','real'].includes(pref.mode)&&!(pref.mode==='real'&&roadTeam(pref.car))?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
@@ -183,7 +183,7 @@ addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
  syncGuests();roadRules();
  if(team().road){
-  $('team-meta').replaceChildren(...roadMeta(team(),P.roadPaint[team().road.key]));readSettings();save();bestNote();
+  $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[team().road.key].finishes[P.roadPaint[team().road.key]]));readSettings();save();bestNote();
   if(preview&&state==='garage'){preview.team=team();showcase();}
   return;
  }
@@ -257,23 +257,23 @@ $('road-hood').onclick=()=>{
  }
  lift(start);
 };
+const FINISH_BUTTONS=['road-stock','road-club','road-alt','road-art'];
 function syncFinish(){
  const key=team().road?.key;
  $('road-finish').hidden=!key;
  if(!key)return;
  const gt=key==='mustang';
  $('road-hood').hidden=!gt||!gl.orbit;
- $('road-stock').textContent=gt?'电镀靛蓝':'原厂配色';
- $('road-club').textContent=ROAD_PAINT[key].label+(gt?'':' · '+ROAD_PAINT[key].number);
- $('road-club').style.setProperty('--ink',ROAD_PAINT[key].accent);
- $('road-stock').style.setProperty('--ink',team().road.paint);
- $('road-club').setAttribute('aria-pressed',String(P.roadPaint[key]));
- $('road-stock').setAttribute('aria-pressed',String(!P.roadPaint[key]));
+ // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
+ for(const [n,id] of FINISH_BUTTONS.entries()){
+  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));
+  if(f){b.textContent=f.name;b.style.setProperty('--ink',f.ink);}
+ }
 }
-for(const id of ['road-stock','road-club'])$(id).onclick=()=>{
+for(const [n,id] of FINISH_BUTTONS.entries())$(id).onclick=()=>{
  const key=team().road?.key;if(!key)return;
- P.roadPaint[key]=id==='road-club';save();
- if(key==='mustang')$('team-meta').replaceChildren(...roadMeta(team(),P.roadPaint[key]));
+ P.roadPaint[key]=n;save();
+ $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[key].finishes[n]));
  syncFinish();showcase();
 };
 for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
