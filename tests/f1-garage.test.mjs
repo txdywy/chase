@@ -9,7 +9,7 @@ import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadca
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
 import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=11';
 import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=6';
-import {compare} from '../public/f1/src/garage.js?v=8';
+import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=8';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
@@ -177,6 +177,19 @@ test('guests take F1 places, race to the flag and are classified; a road car can
  assert.equal(requestPit(p,'H'),false);
  assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,Math.min(7,ROAD_TEAMS.length));
  assert.equal(makeRace(monza,me,{mode:'trial',guests}).players.length,0,'no guests in a time trial');
+});
+test('guest chips: seven places on the grid, and only the cars that race are lit',()=>{
+ const el=()=>({dataset:{},style:{},attrs:{},kids:[],append(...k){this.kids.push(...k);},replaceChildren(...k){this.kids=k;},setAttribute(k,v){this.attrs[k]=v;}});
+ const was=globalThis.document;globalThis.document={createElement:el};
+ try{
+  let me=TEAMS[0];const box=el(),sync=guestPicker(box,()=>me),chips=box.kids.filter(k=>k.dataset.key),lit=()=>chips.filter(b=>b.attrs['aria-pressed']==='true');
+  assert.equal(chips.length,ROAD_TEAMS.length);
+  for(const b of chips)if(!b.disabled)b.onclick();
+  assert.equal(guests(me).length,7);assert.deepEqual(lit().map(b=>b.dataset.key),guests(me).map(t=>t.road.key));
+  const last=chips.find(b=>b.attrs['aria-pressed']==='false');assert.equal(last.disabled,true,'full: the eighth waits');
+  chips[0].onclick();assert.equal(last.disabled,false);last.onclick();assert.equal(lit().length,7);assert.ok(guests(me).some(t=>t.road.key===last.dataset.key));
+  me=ROAD_TEAMS[1];sync();assert.ok(!guests(me).includes(me)&&chips[1].disabled&&chips[1].attrs['aria-pressed']==='false');
+ }finally{globalThis.document=was;}
 });
 test('road car off the track: gravel slows it, reverse gear backs it out, the marshals put it back',()=>{
  const g=makeRace(monza,ROAD_TEAMS[2],{mode:'race',laps:2,grid:1,seed:2});const inp={steer:0,launch:false};

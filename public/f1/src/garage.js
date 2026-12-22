@@ -25,9 +25,10 @@ export function guestPicker(box,player){
  });
  const note=document.createElement('small');note.className='guests-note';
  function sync(){
-  const me=player();
-  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id;b.disabled=own;b.setAttribute('aria-pressed',String(chosen.has(t.road.key)&&!own));b.title=own?'你正在开这台车':'';}
-  const n=guests(me).length;note.textContent=n?n+' 台名车顶替 F1 车上场'+(n===7?'，已满 7 台':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
+  // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
+  const me=player(),on=guests(me),n=on.length;
+  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';}
+  note.textContent=n?n+' 台名车顶替 F1 车上场'+(n===7?'，已满 7 台':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
  }
  box.replaceChildren(label,...chips,note);sync();
  return sync;
