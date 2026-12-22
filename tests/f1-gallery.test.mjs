@@ -65,13 +65,16 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   // On a phone all the finishes (and the GT500's bonnet) stay on one line inside the screen.
-  for(const [id,width,height] of [['102',390,844],['104',390,844],['100',320,568],['104',320,568]]){
+  for(const [id,width,height] of [['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320]]){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{
     const q=[...el.querySelectorAll('button')].filter(b=>!b.hidden).map(b=>b.getBoundingClientRect());
     return {left:Math.min(...q.map(r=>r.left)),right:Math.max(...q.map(r=>r.right)),lines:new Set(q.map(r=>Math.round(r.top))).size,height:Math.min(...q.map(r=>r.height))};
    });
+   // (on its side the finishes sit left and the angles right of the same line)
+   const angles=await d.locator('.livery-angles').boundingBox();
+   if(width>height)assert.ok(row.right<=angles.x,id+' finishes clear of the angles: '+row.right+' '+angles.x);
    assert.ok(row.left>=0&&row.right<=width&&row.lines===1&&row.height>=40,id+' at '+width+': '+JSON.stringify(row));
    await d.waitForTimeout(250);
    await shot(d,'f1-road-'+id+'-phone'+width);
