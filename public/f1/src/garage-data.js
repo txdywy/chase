@@ -245,6 +245,56 @@ export const ROAD_CARS=[
    ['Orange Track Diecast · 风火轮速激 S2000（硬顶车模）','https://orangetrackdiecast.com/2016/11/11/fast-furious-honda-s2000/'],
   ],
  },
+ {
+  // The 1991 casting: the last catalysed 2.3, on wider gold ten-spokes than the factory's.
+  key:'e30',code:'E30',name:'宝马 M3 E30',short:'M3 E30',make:'BMW · RLC',year:1991,rlc:'RLC / 1991 BMW M3',
+  engine:'2.3 L 直列四缸',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.27,
+  ps:215,kw:158,nm:230,kg:1200,zero100:6.7,vmax:241,rpm:{torque:[4600,4600],power:[6750,6750]},
+  ratios:{gears:[3.72,2.40,1.77,1.26,1],final:3.25},
+  dims:{length:4.345,width:1.68,height:1.37,wheelbase:2.565,trackF:1.414,trackR:1.435},
+  tyres:{front:'225/35 R19',rear:'225/35 R19',rimF:19,rimR:19},
+  est:{lat:.98,brake:1.02,down:0,redline:7250,front:.52},
+  paint:'#a8aa12',trim:'#121316',wheel:'#c08a34',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.74,R:7.2,h:1.86,y:.66,z:.02}},
+  sources:[
+   ['auto-data.net · M3 Coupe (E30) 2.3 215 Hp（功率、扭矩、质量、尺寸、轮距、0–100、极速）','https://www.auto-data.net/en/bmw-m3-coupe-e30-2.3-215hp-cat-9888'],
+   ['auto motor und sport · BMW M3 E30（五挡齿比、主减速比 3.25）','https://www.auto-motor-und-sport.de/oldtimer/bmw-m3-e30-1988-250000-dollar/technische-daten/'],
+   ['Mattel · RLC 1991 BMW M3 橄榄绿','https://creations.mattel.com/en-ch/products/rlc-exclusive-1991-bmw-m3-jjy68'],
+  ],
+ },
+ {
+  key:'nsx',code:'NSX',name:'本田 NSX',short:'NSX',make:'Honda · RLC',year:1994,rlc:'RLC / 1994 NSX',
+  engine:'3.0 L V6',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.27,
+  ps:274,kw:201,nm:284,kg:1370,zero100:5.9,vmax:270,rpm:{torque:[5400,5400],power:[7300,7300]},
+  ratios:{gears:[3.071,1.727,1.230,.967,.771],final:4.062},
+  dims:{length:4.405,width:1.81,height:1.17,wheelbase:2.53,trackF:1.51,trackR:1.53},
+  tyres:{front:'225/35 R19',rear:'255/35 R19',rimF:19,rimR:19},
+  est:{lat:1.04,brake:1.06,down:0,redline:8000,front:.42},
+  paint:'#0c62f4',trim:'#121316',wheel:'#b4b9c0',
+  open:{name:['开后舱','关后舱'],view:3,angle:-.80,shot:{a:Math.PI-.66,R:5.7,h:2.50,y:.72,z:.92,f:[.42,.76],w:3.5}},
+  sources:[
+   ['auto-data.net · Honda NSX I 3.0 24V VTEC (NA1)（功率、扭矩、质量、尺寸、轮距、0–100、极速）','https://www.auto-data.net/en/honda-nsx-i-coupe-3.0-24v-vtec-na1-274hp-12365'],
+   ['Acura · 1993 NSX 规格（五挡齿比、主减速比 4.062、前后配重 42/58、8000 rpm 红线）','https://acuranews.com/en-US/releases/release-051b48cb4f8b5927c5bc5a004c34c115-1993-acura-nsx-specifications'],
+   ['Mattel · RLC 1994 NSX 湛蓝','https://creations.mattel.com/products/rlc-exclusive-1994-acura-nsx-jjy73'],
+  ],
+ },
+ {
+  // The engine is the standard GTI's; the arches, wheels and stance are the casting's.
+  key:'golf',code:'GTI',name:'大众 Golf GTI Mk1',short:'Golf GTI',make:'Volkswagen · RLC',year:1976,rlc:'RLC / 1976 VOLKSWAGEN GOLF MK1 GTI',
+  engine:'1.6 L 直列四缸',layout:'前置前驱',gearbox:'4 速手动',drive:'FWD',gears:4,shift:.30,
+  ps:110,kw:81,nm:140,kg:810,zero100:9,vmax:180,rpm:{torque:[5000,5000],power:[6100,6100]},
+  ratios:{gears:[3.45,1.94,1.37,.97],final:3.70},
+  dims:{length:3.725,width:1.75,height:1.30,wheelbase:2.4,trackF:1.49,trackR:1.50},
+  tyres:{front:'215/55 R14',rear:'215/55 R14',rimF:14,rimR:14},
+  est:{lat:.94,brake:.98,down:0,redline:6900,front:.62},
+  paint:'#5fb4dc',trim:'#f07c14',wheel:'#eef0f2',
+  open:{name:['开机盖','关机盖'],view:1,angle:.98,shot:{a:.66,R:5.7,h:2.60,y:.72,z:-.78}},
+  sources:[
+   ['auto motor und sport · VW Golf I GTI 1976（功率、扭矩、四挡齿比、主减速比、轴距）','https://www.auto-motor-und-sport.de/test/vw-golf-1-gti/technische-daten/'],
+   ['auto-data.net · Golf I 1.6 GTI 110 Hp（质量、0–100、极速）','https://auto-data.net/en/volkswagen-golf-i-3-door-1.6-gti-110hp-8796'],
+   ['Mattel · RLC 1976 Volkswagen Golf MK1 GTI 蓝橙版','https://creations.mattel.com/en-gb/products/rlc-exclusive-volkswagen-golf-jjy63'],
+  ],
+ },
 ];
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

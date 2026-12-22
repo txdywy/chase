@@ -4,6 +4,7 @@
 // ones are given a hinge (shaders.js, parts 7 to 9) and what they uncover is modelled behind them.
 import {STRIDE} from './mesh.js?v=4';
 import {clubTools} from './roadclub.js?v=4';
+import {openers26} from './road26.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // ---- cutting ----
@@ -223,6 +224,7 @@ export function openers(kit){
  const each=(n,a,b,fn)=>{for(let j=0;j<n;j++)fn(mix(a,b,n>1?j/(n-1):.5),j);};
 
  return {
+ ...openers26(kit,{lid,doors,tools,carve,moving,above,each,lacquer}),
  // The tail lid with its tray and wing, over an air-cooled flat six under its fan.
  rwb(ctx,parts){
   const {g,G,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.835,3.46];

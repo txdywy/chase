@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {startServer} from '../scripts/serve.mjs';
+import {ROAD_CARS} from '../public/f1/src/garage-data.js';
 
 const startButton=p=>p.getByRole('button',{name:'发车',exact:true});
 const tilt=p=>p.locator('#steering').evaluate(e=>parseFloat(e.style.left)||50);
@@ -51,7 +52,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   assert.equal(await p.locator('#audio').textContent(),'声音开');assert.equal(await sound(),'none');
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
   assert.equal(await p.locator('#team optgroup').first().locator('option').count(),11);
-  assert.equal(await p.locator('#team option').count(),24,'11 F1 cars and 13 road cars');
+  assert.equal(await p.locator('#team option').count(),11+ROAD_CARS.length,'eleven F1 cars and every road car');
   for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
    await p.locator('#team').selectOption(String(team));
    assert.equal(await p.locator('#team-meta [data-car-number]').getAttribute('data-car-number'),String(no));

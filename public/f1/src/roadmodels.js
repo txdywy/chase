@@ -5,10 +5,11 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=10';
+import {wheelRadius} from './garage-data.js?v=11';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=4';
-import {openers} from './roadopen.js?v=3';
+import {SHAPES26,WHEELS26,features26} from './road26.js?v=1';
+import {openers} from './roadopen.js?v=4';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -112,7 +113,7 @@ const CARS={
 };
 
 // The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
-Object.assign(CARS,SHAPES,ICONS);
+Object.assign(CARS,SHAPES,ICONS,SHAPES26);
 
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
@@ -428,6 +429,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    const cap=decks[k],d=rows[k][0],base=flanks[k].map(p=>p[1]).reverse();
    const lines=base.map(y=>cap.map(([x])=>end(x*sideWidth(d,y)/cap.at(-1)[0],y)));
    // Round the shoulders into the face without stretching a single triangle across the corner.
+   if(S.cuts&&close){const low=lines.at(-1);lines.push(...[.4,.75].map(t=>cap.map(([x,y],i)=>end(x,mix(low[i][1],y,t)))));}
    lines.push(cap);
    const start=g.n;
    // Keep reflections straight across the bumper, independent of the denser
@@ -620,6 +622,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  const {a,b,c,d}=S.cabin,box=key==='quattro',rally=key==='22b'||S.rhd,f40=key==='f40';
  const top=G.H-.106,seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
  const h=B(seat).yc-.025,dx=box?.343:.36;
+ const whole=f40||key==='mustang'||S.trimming?.[2];
  const cloth=C(.78),leather=C(.51,.04),suede=lin(S.trimming?.[0]??(key==='mustang'?(slate?'#cc1824':'#0a78d1'):f40?'#cf161b':rally?'#244795':box?'#514b47':'#292933'));
  const seam=S.trimming?lin(S.trimming[1]):key==='mustang'?lin('#ea1321'):f40?red:rally?lin('#4187c4'):box?lin('#816b52'):lin('#de6129');
  const form=(x,z,rows,col,mat=leather,tilt=0)=>g.loft(rows.map(([off,w,bot,top])=>({
@@ -628,11 +631,11 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  const rod=(pts,r,c,m=leather)=>g.tube(pts,r,r,{sides:hero?6:4,c,m,up:[0,0,1]});
  pair(g,()=>{
   const shoulder=top-(box?.141:.098),middle=(shoulder+h)*.5;
-  form(dx,seat,[[-.094,.29,h,shoulder-.045],[-.04,.429,h,shoulder],[.052,.39,h,shoulder-.01]],f40||key==='mustang'?suede:dark,cloth,.055);
+  form(dx,seat,[[-.094,.29,h,shoulder-.045],[-.04,.429,h,shoulder],[.052,.39,h,shoulder-.01]],whole?suede:dark,cloth,.055);
   form(dx,seat,[[-.111,.227,h,shoulder-.04],[-.082,.286,h,shoulder-.035]],suede,cloth,.055);
   for(const sign of [-1,1]){
    const x=dx+sign*.164;
-   form(x,seat,[[-.17,.037,h,middle],[-.099,.114,h,shoulder-.039],[.017,.101,h,shoulder-.037]],f40||key==='mustang'?suede:dark,leather,.045);
+   form(x,seat,[[-.17,.037,h,middle],[-.099,.114,h,shoulder-.039],[.017,.101,h,shoulder-.037]],whole?suede:dark,leather,.045);
    if(!hero)continue;
    rod([[x,h,dz(seat-.195)],[x,middle,dz(seat-.14)],[dx+sign*.144,shoulder-.056,dz(seat-.094)],
     [dx+sign*.106,shoulder-.025,dz(seat-.077)]],.005,seam);
@@ -647,7 +650,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
    }
   }
   const bottom=top-(box?.116:.147);
-  form(dx,seat,[[.004,.171,bottom+.008,top-.015],[.042,.235,bottom,top],[.11,.216,bottom+.01,top-.012]],f40||key==='mustang'?suede:dark,leather,.012);
+  form(dx,seat,[[.004,.171,bottom+.008,top-.015],[.042,.235,bottom,top],[.11,.216,bottom+.01,top-.012]],whole?suede:dark,leather,.012);
   if(!box&&hero)form(dx,seat,[[-.002,.115,top-.076,top-.043],[.012,.154,top-.089,top-.028]],f40?dark:suede,cloth);
   if(rally||box)form(dx,c+.15,[[-.064,.193,B(c).yc-.03,B(c).yc+.105],[.06,.243,B(c).yc-.02,B(c).yc+.096]],dark);
  });
@@ -695,7 +698,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
+ const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key],lock=key==='f40',alloy=key==='quattro';
  const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
@@ -800,6 +803,7 @@ const LETTERS={
  2:['004043030646'],B:['06003041423303','3344453606'],M:['0600234046'],G:['400006464323'],
  R:['06003041423303','1346'],3:['00404606','0343'],5:['400003434606'],
  1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],K:['0006','400346'],
+ E:['40000646','0333'],N:['06004640'],X:['0046','4006'],I:['2026'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or
@@ -970,6 +974,7 @@ const FEATURES={
  mustang,
  ...clubFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
  ...iconFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
+ ...features26({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  f40({g,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,pipe,plate,twin,wrap}){
   // Deep front lip, cooling mouths, indicators under glass and shut pop-up lids.
   g.plateY([[-.854,dz(.48)],[-.837,dz(.16)],[-.7,dz(.049)],[0,dz(.009)],[.7,dz(.049)],[.837,dz(.16)],[.854,dz(.48)]],.091,.133,black,rubber);

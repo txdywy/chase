@@ -5,6 +5,7 @@
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {valkyrie} from './roadmural.js?v=3';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=1';
 const FINISH={
  f40:[
   {name:'赛车红',ink:'#c4121a',paint:'#cf0d12',coat:[0,0,.09,0]},
@@ -89,6 +90,7 @@ export const ROAD_PAINT={
  f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},gasser:{id:8,number:'55'},
  d510:{id:9,number:'18'},countach:{id:10,number:'82'},sl300:{id:11,number:'54'},dragbus:{id:12,number:'21'},s2000:{id:13,number:'20'},
 };
+Object.assign(FINISH,FINISH26);Object.assign(ROAD_PAINT,PAINT26);
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
 export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(saved)?saved:0;return ROAD_PAINT[key]?.finishes[n]?n:0;};
@@ -139,7 +141,7 @@ export function roadDecals(key,scale=1,art=1){
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+2.4)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();X=x=>512+x*M;Y=h=>1280-h*M;fn();c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
- ART[key][art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M});
+ (ART[key]||ART26[key])[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
  return canvas;
 }
 

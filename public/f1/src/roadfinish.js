@@ -71,7 +71,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  vec3 a=abs(n);
  bool tall=uRoad==8||uRoad==12;
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
- bool side=!tail&&abs(p.x)>.665&&a.x>.16&&a.z<.82&&p.y<1.15;
+ bool side=!tail&&abs(p.x)>(uRoad==16?.56:.665)&&a.x>.16&&a.z<.82&&p.y<1.15;
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);
@@ -137,7 +137,16 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    metal=.98;rough=.179;clear=uCoat.z;
   }
   vec4 ink=clubInk(p,n,px);
-  base=mix(base,ink.rgb,ink.a);print=plated?ink.a:0.;
+  float mask=0.;
+  if(uRoad==16){
+   // The hatchback's bolt-on arches and sills wear the second colour, printed over the plating.
+   float aa=clamp(px*.75,.001,.03);
+   float q=min(length(p.yz-uAxles.zx)-uAxles.z,length(p.yz-uAxles.wy)-uAxles.w);
+   mask=(1.-smoothstep(.139-aa,.139+aa,q))*step(.70,abs(p.x));
+   mask=max(mask,(1.-smoothstep(.345-aa,.345+aa,p.y))*step(uAxles.x,p.z)*step(p.z,uAxles.y)*step(.60,abs(p.x)));
+   base=mix(base,uStripe,mask);
+  }
+  base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,mask):0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
   if(plated)pearl=0.;
