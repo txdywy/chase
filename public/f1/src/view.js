@@ -2,19 +2,19 @@ import {reflectionProbe} from './roadprobe.js?v=1';
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=9';
+import {clamp,pose} from './sim.js?v=10';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
 import {buildCar,livery,DIM} from './car.js?v=6';
-import {buildCircuit} from './circuit.js?v=7';
-import {prepare} from './build.js?v=4';
+import {buildCircuit} from './circuit.js?v=8';
+import {prepare} from './build.js?v=5';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=5';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=10';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=13';
-import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=4';
-import {drawSigns} from './signage.js?v=4';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=6';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=11';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=14';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=5';
+import {drawSigns} from './signage.js?v=5';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
-import {makeOverlay} from './overlay.js?v=4';
+import {makeOverlay} from './overlay.js?v=5';
 
 // ---- small matrix kit (column-major) ----
 // Nothing here allocates per call (scratch matrices), so a frame leaves no garbage behind.
@@ -823,7 +823,9 @@ export function makeView(canvas,root,opts={}){
    const angle=(portraitTop?.21:S.a-.23*focus)+(g.team.road?orbit:0),ox=Math.sin(angle),oz=Math.cos(angle);
    const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
    const distance=S.R-3.2*focus;
-   const R=S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6);
+   // (a car that stands tall and long: a step further back, aiming a little higher)
+   const back=g.team.road?.dims.height>1.5?1.15:1;
+   const R=back*(S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6));
    // Photograph the casting with a longer lens at wheel-arch height. Keep
    // the same framing and ease back into the engine close-up as it opens.
    const lensScale=gt?1+.45*(1-focus):1;
@@ -831,7 +833,7 @@ export function makeView(canvas,root,opts={}){
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
    const height=S.h+3.53*focus-(gt?.596*(1-focus):0);
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R*lensScale,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/distance),cz+(q.tz*oz+q.tx*ox)*R*lensScale];
-   cam.at=[cx,S.y+.55*focus+.33*(hood-focus)+(gt?.062*(1-focus):0),cz];cam.init=false;
+   cam.at=[cx,S.y+(back>1?.10:0)+.55*focus+.33*(hood-focus)+(gt?.062*(1-focus):0),cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;

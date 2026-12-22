@@ -1,7 +1,7 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=7';
-import {stamp} from './sim.js?v=9';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=8';
+import {stamp} from './sim.js?v=10';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();
@@ -25,14 +25,16 @@ export function guestPicker(box,player){
  });
  const note=document.createElement('small');note.className='guests-note';
  function sync(){
-  const me=player();
-  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id;b.disabled=own;b.setAttribute('aria-pressed',String(chosen.has(t.road.key)&&!own));b.title=own?'你正在开这台车':'';}
-  const n=guests(me).length;note.textContent=n?n+' 台名车顶替 F1 车上场 · 计时赛不加':'点选名车，和 F1 同场对比';
+  // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
+  const me=player(),on=guests(me),n=on.length;
+  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';}
+  note.textContent=n?n+' 台名车顶替 F1 车上场'+(n===7?'，已满 7 台':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
  }
  box.replaceChildren(label,...chips,note);sync();
  return sync;
 }
-export function guests(me){return ROAD_TEAMS.filter(t=>chosen.has(t.road.key)&&t.id!==me.id);}
+// (the grid has seven places beside the player's)
+export function guests(me){return ROAD_TEAMS.filter(t=>chosen.has(t.road.key)&&t.id!==me.id).slice(0,7);}
 
 // Garage line for a road car: real figures first, then the two estimates, marked as such.
 export function roadMeta(t,finish=null){
@@ -43,7 +45,7 @@ export function roadMeta(t,finish=null){
  out.push(sw);
  for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
  const spec=document.createElement('span');spec.className='road-spec';
- spec.textContent=r.estimated?'E85 · 1300 hp · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
+ spec.textContent=r.estimated?(r.headline||'E85 · 1300 hp')+' · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
   r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';

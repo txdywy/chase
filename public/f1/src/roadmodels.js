@@ -5,8 +5,8 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=6';
-import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=2';
+import {wheelRadius} from './garage-data.js?v=7';
+import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=3';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -125,7 +125,7 @@ export function roadGeometry(spec){
 export function roadEye(spec){
  const G=roadGeometry(spec),c=G.S.cabin;
  const height=table(['yc'],G.S.body,G.S.fairing)(c.a).yc+(G.S.rake?(G.zr-G.z0-c.a)*G.S.rake:0);
- return [0,height+.135,G.z0+c.a-.12];
+ return [0,height+(G.S.eye||.135),G.z0+c.a-.12];
 }
 
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t));
@@ -294,14 +294,15 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  if(lid)rows.push([lid.start,S.sill],[lid.end,S.sill]);
  if(hood)rows.push([hood.start,S.sill],[hood.end,S.sill]);
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
- for(const [a,r] of axles){
-  const R=r+clearance;
+ // (arches: [radius, lift of its centre above the hub, first and last share of the half circle] per axle)
+ const arches=axles.map(([a,r],k)=>[a,...(S.arches?.[k]?[S.arches[k][0],r+S.arches[k][1],S.arches[k][2],S.arches[k][3]]:[r+clearance,r,0,1])]);
+ for(const [a,R,r,t0,t1] of arches){
   for(let j=rows.length-1;j>=0;j--)if(Math.abs(rows[j][0]-a)<R+.027)rows.splice(j,1);
   for(const s of [-1,1]){
    rows.push([a+s*(R+.022),S.sill]);
    if(!far)rows.push([a+s*(R+.106),S.sill]);
   }
-  rows.push(...range(n,t=>[a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)]));
+  rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
  }
  const spacing=hero?(hood?.058:.047):close?.086:.22;
  rows.sort((a,b)=>a[0]-b[0]);
@@ -309,7 +310,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   // (its two ends fall clear of the wheel openings' fan of rows)
   for(let j=rows.length-1;j>0;j--)if(rows[j][0]-rows[j-1][0]<1e-4)rows.splice(j,1);
  }
- if(hi)for(let d=spacing;d<L;d+=spacing)if(rows.every(([z])=>Math.abs(d-z)>spacing*.31)&&axles.every(([a,r])=>Math.abs(d-a)>r+.09))rows.push([d,S.sill]);
+ if(hi)for(let d=spacing;d<L;d+=spacing)if(rows.every(([z])=>Math.abs(d-z)>spacing*.31)&&arches.every(([a,R])=>Math.abs(d-a)>(S.arches?R+.03:R-clearance+.09)))rows.push([d,S.sill]);
  rows.sort((a,b)=>a[0]-b[0]);
  const decks=[],flanks=[],edges=[],inside=[],floor=[],deckNormals=[],sideNormals=[];
  const shoulder=(d,a)=>{
@@ -376,7 +377,15 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    };
    sheet(0,a,0);sheet(a,b,cut);sheet(b,rows.length-1,0);
    const first=g.n;
-   if(lid)sheet(a,b,0,cut+1,lin(lid.c),lid.carbon?CARBON:C(...lid.m));
+   if(lid&&!lid.open)sheet(a,b,0,cut+1,lin(lid.c),lid.carbon?CARBON:C(...lid.m));
+   else if(lid){
+    // No bonnet: a black well between the wings, its walls dropping from the edge of the opening.
+    const deep=lid.open,wall=decks.slice(a,b+1).map(r=>r[cut]);
+    const down=([x,y,z],k)=>[x-.012*k,mix(y,deep,k),z];
+    grid(g,wall.map(p=>[0,.12,1].map(k=>down(p,k))),black,rubber,true);
+    grid(g,wall.map(([x,,z])=>[[0,deep,z],[x-.012,deep,z]]),black,rubber);
+    for(const [r,flip] of [[a,true],[b,false]])grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);
+   }
    else{sheet(a,b,0,cut+1);hinge(g,first,G);}
   }else grid(g,decks,paint,enamel,false,hi?deckNormals:null);
   grid(g,flanks.slice(1,-1),paint,PAINT,false,hi?sideNormals.slice(1,-1):null);
@@ -409,10 +418,9 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    }
   }
   if(far)return;
-  for(const [a,r] of axles){
-   const R=r+clearance;
-   const path=range(n,t=>{
-    const u=-Math.cos(t*Math.PI),v=Math.sin(t*Math.PI);
+  for(const [a,R,r,t0,t1] of arches){
+   const path=range(n,q=>{
+    const t=mix(t0,t1,q),u=-Math.cos(t*Math.PI),v=Math.sin(t*Math.PI);
     const lip=key==='mustang'?[[0,0],[.012,.009],[.031,.003]]:[[0,0],[.009,.01],[.027,.003]];
     return lip.map(([dr,dx])=>side(a+u*(R+dr),r+v*(R+dr),dx));
    });
@@ -424,7 +432,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
 // Glass, seals and painted pillars use common edges instead of a second shell just above
 // the glass. A curved screen meets a narrower roof, with extra rake towards the corners.
 function cabin(ctx){
- const {g,G,S,key,hero,close,hi,far,paint,PAINT,dz,bonnet}=ctx;
+ const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
+ const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?C(.2,.02,.85):ctx.PAINT;
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
  const {crown=box?.026:gt?.051:.046,round=box?.035:.096}=S.cabin;
@@ -435,7 +444,8 @@ function cabin(ctx){
  // paint and the two screens share the tangent at both glass headers.
  const curve=S.roof&&[[a,Y[0]],...S.roof.map(([z,y])=>[z,y||H-crown]),[d,Y[3]]];
  const fastback=curve&&fair(curve.map(p=>p[0]),curve.map(p=>p[1]),S.pull||.3);
- const pull=[round,round*.68,-round*.64,-round];
+ const pull=S.cabin.pull||[round,round*.68,-round*.64,-round];
+ const rail=S.cabin.chrome?steel:black,RAIL=S.cabin.chrome?METAL:seal;
  // Side glass bends as a single shallow cylindrical surface. Use its inverse for
  // the roof rail, so the pane and the windscreen cannot drift apart on a bend.
  const beltLine=z=>mix(belt(a),belt(d),unit((z-a)/(d-a)));
@@ -542,16 +552,16 @@ function cabin(ctx){
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
   }
-  flank(bands[0],black,seal);
+  flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(amg||S.cabin.pillarless)flank(bands[1],glass,GLASS);
   else{
    const start=zs.indexOf(door-.032),end=zs.indexOf(door+.032);
    flank(bands[1].slice(0,start+1),glass,GLASS);
-   flank(bands[1].slice(start,end+1),dark,seal);
+   flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
    flank(bands[1].slice(end),glass,GLASS);
   }
-  flank(bands[2],black,seal);
+  flank(bands[2],rail,RAIL);
   flank(bands[3],S.cabin.frame?black:paint,S.cabin.frame?seal:PAINT);
   // The first sail panel section shares the cut points at the rear edge of the side window.
   const aft=zs.filter(z=>z>=quarter);
@@ -729,7 +739,7 @@ const LETTERS={
  F:['0040','0006','0333'],4:['0003','0343','3036'],0:['0040460600'],
  Q:['0040460600','2446'],U:['00064640'],A:['06004046','0343'],
  2:['004043030646'],B:['06003041423303','3344453606'],M:['0600234046'],G:['400006464323'],
- R:['06003041423303','1346'],3:['00404606','0343'],
+ R:['06003041423303','1346'],3:['00404606','0343'],5:['400003434606'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or

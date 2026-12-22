@@ -4,7 +4,7 @@
 // along the braking envelope (track.limit, scaled like the braking assist) and the ideal
 // profile's limit zones (track.brakeZone). One dynamic buffer, one draw call, depth-tested just
 // above the road and blended over it.
-import {clamp,pose,lineAt,CAR} from './sim.js?v=9';
+import {clamp,pose,lineAt,CAR} from './sim.js?v=10';
 
 const VS=`#version 300 es
 layout(location=0) in vec3 aP;layout(location=1) in vec2 aUV;layout(location=2) in vec4 aC;

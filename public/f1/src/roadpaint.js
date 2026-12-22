@@ -46,9 +46,15 @@ const FINISH={
   {name:'紫蓝变色',ink:'#5a35c8',paint:'#4a1cb8',stripe:'#0a86c8',coat:[.85,.16,.18,0]},
   {name:'电镀海湾蓝',ink:'#0c62d8',paint:'#0a58de',coat:[0,.22,.18,0],wheel:'#c9ced4'},
  ],
+ gasser:[
+  {name:'电镀粉',ink:'#e0208e',paint:'#e8189a',coat:[0,.24,.16,0]},
+  {name:'粉白双拼',ink:'#fff0f6',paint:'#e8189a',coat:[0,.24,.16,0],art:1},
+  {name:'电镀冰蓝',ink:'#1b8fd0',paint:'#1488d8',coat:[0,.24,.16,0]},
+  {name:'墨夜火焰',ink:'#ff7a10',paint:'#34303a',coat:[0,.20,.14,0],art:2},
+ ],
 };
 export const ROAD_PAINT={
- f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},
+ f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},gasser:{id:8,number:'55'},
 };
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
@@ -306,6 +312,27 @@ const ART={
    });
    top(()=>{sides(s=>{fill(O,[.70,s*.62],[2.4,s*.36],[2.4,s*.50],[.92,s*.78]);line(I,.012,[.70,s*.59],[2.4,s*.33]);});fill(I,[-.55,-.20],[1.0,-.20],[1.0,.20],[-.55,.20]);fill(O,[-.55,-.15],[1.0,-.15],[1.0,.15],[-.55,.15]);});
    tail(()=>{word('MIKAN',0,.755,.085,O,{slant:1});line(O,.008,[-.30,.70],[.30,.70]);});
+  },
+ ],
+ gasser:[
+  // 粉白双拼: white deck and rear quarters down to the trim that sweeps to the tail.
+  ({fill,line,both,top,tail,sides})=>{
+   const W='#f2efe8',S='#b9bec4';
+   both(()=>{
+    fill(W,[.84,1.16],[.78,1.02],[.655,.775],[1.05,.764],[1.55,.750],[2.08,.728],[2.52,.712],[2.56,.44],[2.4,.44],[2.4,1.16]);
+    line(S,.018,[.84,1.16],[.78,1.02],[.655,.775],[.33,.768]);line(S,.018,[.655,.775],[1.55,.750],[2.40,.716]);
+   });
+   top(()=>{fill(W,[.66,-1],[2.4,-1],[2.4,1],[.66,1]);});
+   tail(()=>{fill(W,[-1.1,.46],[1.1,.46],[1.1,1.1],[-1.1,1.1]);});
+  },
+  // 墨夜火焰: hot-rod flames licking back from the wing tips, orange over a yellow heart.
+  ({fill,both,word,tail})=>{
+   const flame=(col,g)=>fill(col,[-2.4,1.06-g],[-2.0,1.09-g,-1.5,1.09-g,-1.05,1.04-g],[-.75,1.0-g*.6,-.45,1.02-g*.4,-.10,1.055],[-.48,.985,-.80,.965+g*.3,-.92,.925+g*.4],
+     [-1.02,.90+g*.2,-.86,.86-g*.1,-.60,.865-g*.2],[-.25,.87-g*.2,.10,.905,.62,.955],[.16,.835,-.22,.79+g*.4,-.52,.775+g*.5],[-.72,.765+g*.4,-.66,.715,-.42,.705-g*.2],[-.10,.69,.05,.70,.34,.725],
+     [.0,.63,-.30,.585+g*.4,-.62,.58+g*.5],[-.86,.58+g*.3,-1.2,.72+g*.2,-1.55,.80+g],[-1.9,.84+g,-2.2,.80+g,-2.4,.78+g]);
+   both(()=>{
+    flame('#d8300a',-.010);flame('#ff7d10',.008);flame('#ffc92e',.034);word('MIKAN SPEED',.60,.60,.060,'#ffc21a',{slant:1});});
+   tail(()=>{word('MIKAN SPEED',0,.845,.060,'#ffc21a',{slant:1});});
   },
  ],
 };

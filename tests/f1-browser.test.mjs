@@ -51,7 +51,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   assert.equal(await p.locator('#audio').textContent(),'声音开');assert.equal(await sound(),'none');
   assert.equal(await p.locator('html').getAttribute('data-renderer'),'full');
   assert.equal(await p.locator('#team optgroup').first().locator('option').count(),11);
-  assert.equal(await p.locator('#team option').count(),18,'11 F1 cars and 7 road cars');
+  assert.equal(await p.locator('#team option').count(),19,'11 F1 cars and 8 road cars');
   for(const [team,no] of [1,63,3,16,30,87,55,14,27,77,10].entries()){
    await p.locator('#team').selectOption(String(team));
    assert.equal(await p.locator('#team-meta [data-car-number]').getAttribute('data-car-number'),String(no));
@@ -419,7 +419,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
 test('F1 results, personal bests and the ghost; the full renderer at mid quality', {timeout:600000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
- const {stamp}=await import('../public/f1/src/sim.js?v=9');
+ const {stamp}=await import('../public/f1/src/sim.js?v=10');
  let browser;
  try{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});

@@ -261,6 +261,7 @@ export function roadDrive(rp,c,v,dt,thr){
  while(k<rp.n&&v>=rp.top[k-1]){k++;c.shift=rp.shift;}
  while(k>1&&v<rp.top[k-2]*.9)k--;
  const x=clamp(v/rp.top[k-1],0,1);c.gear=k;c.rpm=rp.redline*Math.max(.13,k===1?Math.max(x,(rp.launch||0)*thr):x);
+ if(rp.revLimited&&k===rp.n&&v>=rp.top[k-1])return 0;
  let f=1;
  if(rp.spool){
   // Boost follows the throttle once the revs are past the turbo's threshold, builds over spool and

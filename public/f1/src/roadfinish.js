@@ -69,9 +69,10 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
- bool tail=p.z>1.78&&a.z>.55&&p.y<1.;
+ bool tall=uRoad==8;
+ bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
  bool side=!tail&&abs(p.x)>.665&&a.x>.16&&a.z<.82&&p.y<1.15;
- bool top=a.y>.36&&p.y>.34&&abs(p.x)<.8;
+ bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);
  vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/4.8);

@@ -127,6 +127,24 @@ export const ROAD_CARS=[
    ['Mattel · RLC Skyline GT-R (R34) 变色版','https://creations.mattel.com/products/hot-wheels-rlc-nissan-skyline-gt-r-r34-hwf14'],
   ],
  },
+ {
+  // A period drag-strip build, not a catalogue car: the shell's dimensions are Chevrolet's, the engine,
+  // box and axle follow one published build, and what it does on the road is the game's estimate.
+  key:'gasser',code:'G55',name:'雪佛兰 Bel Air 55 Gasser',short:'55 Gasser',make:'Chevrolet · RLC',year:1955,rlc:"RLC / '55 CHEVY BEL AIR GASSER",
+  engine:'7.8 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.22,
+  estimated:true,headline:'罗茨增压 · 750 hp',ps:760,kw:559,nm:949,kg:1450,zero100:3.1,vmax:222,rpm:{torque:[4500,4500],power:[6000,6000]},
+  ratios:{gears:[2.20,1.64,1.28,1],final:4.11},
+  dims:{length:4.97,width:1.88,height:1.617,wheelbase:2.921,trackF:1.52,trackR:1.47},
+  tyres:{front:'165/80 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.92,brake:.90,redline:6800,front:.51,cda:1.04},
+  paint:'#e8189a',trim:'#121316',wheel:'#c9ced4',
+  sources:[
+   ['OverDrive Magazine · 1955 Chevrolet 参数表','https://over-drive-magazine.com/2023/05/23/1955-chevrolet-full-size-cars-fact-sheet'],
+   ['Motortopia · 55 Chevy Gasser（476 立方英寸增压 V8、M-22、4.11）','https://www.motortopia.com/?p=25002'],
+   ['In The Garage Media · 55 Chevy A/Gas','https://inthegaragemedia.com/?p=28985'],
+   ['Mattel · RLC 55 Chevy Bel Air Gasser 粉色版','https://creations.mattel.com/products/hot-wheels-rlc-2025-la-convention-car-gasser-jcp37'],
+  ],
+ },
 ];
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

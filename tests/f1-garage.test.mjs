@@ -3,14 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=9';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=6';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=7';
-import {roadDrive} from '../public/f1/src/sim.js?v=9';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=10';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=5';
-import {compare} from '../public/f1/src/garage.js?v=7';
-import {gridOrder} from '../public/f1/src/racecontrol.js?v=5';
+import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=7';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=8';
+import {roadDrive} from '../public/f1/src/sim.js?v=10';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=11';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=6';
+import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=8';
+import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
@@ -20,7 +20,7 @@ const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACK
 const monza=load(0),spa=load(3);
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34']);
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -32,7 +32,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
  // The fragment shader selects the material recipe by ID. Keep the IDs stable
  // even if the team picker changes order.
- assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5,6,7]);
+ assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5,6,7,8]);
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,ROAD_CARS.length);
 });
 test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
@@ -90,7 +90,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(rp.cda>.55&&rp.cda<1.05,r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's are spaced
- assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true,true,true]);
+ assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true,true,true,true]);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -175,8 +175,21 @@ test('guests take F1 places, race to the flag and are classified; a road car can
  const p=makeRace(monza,ROAD_TEAMS[1],{mode:'race',guests:[ROAD_TEAMS[1]]});
  assert.ok(p.players.every(a=>!a.team.road),'own car is not added twice');
  assert.equal(requestPit(p,'H'),false);
- assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,ROAD_TEAMS.length);
+ assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,Math.min(7,ROAD_TEAMS.length));
  assert.equal(makeRace(monza,me,{mode:'trial',guests}).players.length,0,'no guests in a time trial');
+});
+test('guest chips: seven places on the grid, and only the cars that race are lit',()=>{
+ const el=()=>({dataset:{},style:{},attrs:{},kids:[],append(...k){this.kids.push(...k);},replaceChildren(...k){this.kids=k;},setAttribute(k,v){this.attrs[k]=v;}});
+ const was=globalThis.document;globalThis.document={createElement:el};
+ try{
+  let me=TEAMS[0];const box=el(),sync=guestPicker(box,()=>me),chips=box.kids.filter(k=>k.dataset.key),lit=()=>chips.filter(b=>b.attrs['aria-pressed']==='true');
+  assert.equal(chips.length,ROAD_TEAMS.length);
+  for(const b of chips)if(!b.disabled)b.onclick();
+  assert.equal(guests(me).length,7);assert.deepEqual(lit().map(b=>b.dataset.key),guests(me).map(t=>t.road.key));
+  const last=chips.find(b=>b.attrs['aria-pressed']==='false');assert.equal(last.disabled,true,'full: the eighth waits');
+  chips[0].onclick();assert.equal(last.disabled,false);last.onclick();assert.equal(lit().length,7);assert.ok(guests(me).some(t=>t.road.key===last.dataset.key));
+  me=ROAD_TEAMS[1];sync();assert.ok(!guests(me).includes(me)&&chips[1].disabled&&chips[1].attrs['aria-pressed']==='false');
+ }finally{globalThis.document=was;}
 });
 test('road car off the track: gravel slows it, reverse gear backs it out, the marshals put it back',()=>{
  const g=makeRace(monza,ROAD_TEAMS[2],{mode:'race',laps:2,grid:1,seed:2});const inp={steer:0,launch:false};
@@ -308,6 +321,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   amg:[-.685,-.545,.545,.685].map(x=>[x,.292,.056]),
   rwb:[-.40,0,.40].map(x=>[x,.236,.05]),
   r34:[[-.47,.208,.062]],
+  gasser:[], // its headers end behind the front wheels
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){
@@ -322,7 +336,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=16');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=17');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
