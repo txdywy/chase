@@ -341,6 +341,59 @@ export function openers(kit){
   drum([-.40,.600,.36],'y',[[.050,-.10],[.050,.07],[.018,.085],[.018,.100],[.0005,.101]],steel,CHROME,18);
   moving(ctx,hinge,()=>{for(const s of [-1,1])box(s*.40,.715,.115,.05,.03,.07,grey,METAL);});
  },
+ // A small four standing upright behind the front axle, red-topped, blown by a belt-driven centrifugal
+ // supercharger at its front corner; pink wherever the workshop had paint left.
+ s2000(ctx,parts){
+  const {g,dz,paint,PAINT}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.842,1.355];
+  lid(ctx,parts,{outline:[[.420,.106],[.520,.126],[.602,.40],[.640,.80],[.660,1.18],[.650,1.335],[0,1.355]],hinge,floor:.32,narrow:.52,
+   ribs:[[.018,[[.05,.20],[.36,.22],[.48,.34],[.56,1.16],[.48,1.26],[.05,1.27]]],[.014,[[.14,.30],[.46,1.18]]]]});
+  // Radiator lying back behind the bumper, slam panel, hoses, twin fans.
+  box(0,.575,.185,.86,.024,.075,paint,PAINT);
+  box(0,.455,.265,.70,.23,.050,black,grille);form(0,[[.238,.70,.565,.610],[.292,.70,.565,.610]],alloy,METAL,{e:5,seg:12,sub:1});cap(-.22,.618,.265,.020,steel,METAL);
+  pair(g,()=>{drum([.17,.455,.300],'z',[[.112,-.01],[.112,.020],[.104,.024],[.100,.0]],black,satin,24);drum([.17,.455,.310],'z',[[.030,-.02],[.030,.012],[.0005,.014]],grey,satin,12);
+   for(let j=0;j<5;j++){const a=j*2*Math.PI/5,at=(r,b,z)=>[.17+r*Math.cos(a+b),.455+r*Math.sin(a+b),dz(.306+z)];grid(g,[.028,.066,.099].map(r=>[at(r,-.24,-.008),at(r,.24,.010)]),grey,satin);}});
+  pipe([[-.24,.590,.290],[-.22,.625,.40],[-.12,.620,.52],[-.09,.600,.62]],.022,lin('#ff4f9f'),rubber,10);
+  // Block and head, the wrinkle-red cover with its raised spine, coils' cover, filler.
+  box(0,.500,.93,.25,.26,.52,alloy,cast);box(0,.590,.925,.29,.06,.54,alloy,cast);
+  const crimson=lin('#c0141c');
+  form(0,[[.655,.250,.605,.690],[.685,.285,.600,.712],[1.165,.285,.600,.712],[1.195,.250,.605,.690]],crimson,C(.50,.15,.35),{e:4.5,seg:20});
+  form(0,[[.70,.080,.70,.728],[1.15,.080,.70,.728]],black,satin,{e:5,seg:10,sub:1});
+  each(4,.76,1.09,d=>box(0,.731,d,.050,.008,.036,grey,satin));
+  pair(g,()=>each(4,.70,1.15,d=>drum([.118,.708,d],'y',[[.008,0],[.007,.007],[.0005,.008]],steel,CHROME,6)));
+  drum([.085,.712,.735],'y',[[.027,-.01],[.027,.013],[.022,.020],[.0005,.021]],black,enamel,14);
+  pair(g,()=>rod([[.142,.655,.70],[.142,.655,1.15]],.005,steel,CHROME,5));
+  // Belt drive at the front: crank, idler and the supercharger's own small pulley.
+  const pulley=(x,y,r)=>drum([x,y,.625],'z',[[.0005,-.028],[r*.35,-.028],[r*.55,-.018],[r*.92,-.018],[r,-.012],[r*.93,0],[r,.012],[r,.022]],alloy,METAL,20);
+  pulley(0,.440,.070);pulley(.125,.505,.036);pulley(-.115,.520,.040);pulley(.262,.600,.034);
+  const belt=[[-.045,.386],[.055,.396],[.155,.485],[.292,.585],[.278,.632],[.236,.624],[.05,.560],[-.105,.560],[-.153,.530],[-.150,.495]];
+  g.tube([...belt,belt[0],belt[1]].map(([x,y])=>[x,y,dz(.612)]),.004,.011,{sides:5,c:black,m:rubber,up:[0,0,1]});
+  // The blower: a polished snail, its bypass, and the charge pipe round to the plenum.
+  drum([.262,.600,.700],'z',[[.045,-.060],[.052,-.050],[.052,.0],[.092,.006],[.108,.026],[.108,.058],[.092,.078],[.048,.086],[.046,.120],[.038,.120],[.036,.06]],steel,CHROME,30);
+  g.tube(range(18,t=>{const a=-.5+t*4.6,r=.088+.012*t;return [.262+r*Math.cos(a),.600+r*Math.sin(a),dz(.742)];}),.026,.026,{sides:10,c:steel,m:CHROME,up:[0,0,1],scale:range(18,t=>.70+.42*t)});
+  drum([.262,.600,.835],'z',[[.046,-.02],[.046,.02]],lin('#2d59a8'),rubber,16);
+  pipe([[.262,.600,.840],[.275,.610,.95],[.340,.625,1.03]],.040,black,rubber,14);
+  drum([.365,.640,1.12],'z',[[.0005,-.11],[.040,-.108],[.052,-.085],[.074,.085],[.074,.105],[.0005,.108]],lin('#ff4f9f'),C(.75),22);
+  pipe([[.215,.530,.70],[.10,.560,.555],[-.06,.625,.535],[-.23,.650,.57],[-.290,.655,.70]],.033,steel,CHROME,14);
+  for(const [x,y,d] of [[-.262,.654,.625]])drum([x,y,d],'z',[[.040,-.022],[.040,.022]],lin('#2d59a8'),rubber,14);
+  // Plenum with four short runners, fuel rail, throttle; four-into-two header on the other side.
+  form(-.310,[[.70,.090,.600,.690],[.73,.115,.592,.702],[1.09,.115,.592,.702],[1.12,.090,.600,.690]],alloy,METAL,{e:3,seg:16});
+  each(4,.76,1.07,d=>pipe([[-.270,.640,d],[-.205,.625,d],[-.135,.600,d]],.022,alloy,METAL,10));
+  rod([[-.200,.672,.72],[-.200,.672,1.11]],.009,lin('#ff4f9f'),METAL,8);each(4,.76,1.07,d=>rod([[-.200,.668,d],[-.170,.628,d]],.008,black,satin,6));
+  each(4,.76,1.07,d=>pipe([[.130,.560,d],[.195,.550,d],[.235,.470,mix(d,.95,.4)],[.240,.370,mix(d,1.0,.7)]],.019,[.55,.50,.46],C(.42,.6,.2),8));
+  // Strut towers in the body colour and the brace across them, battery, reservoirs, brake servo.
+  pair(g,()=>{
+   form(.465,[[.68,.10,.40,.655],[.74,.16,.40,.690],[.88,.16,.40,.690],[.94,.10,.40,.655]],paint,PAINT,{e:2.4,seg:16});
+   drum([.455,.692,.81],'y',[[.056,0],[.056,.008],[.028,.012],[.018,.022],[.0005,.024]],steel,METAL,18);
+   each(3,0,2,(_,j)=>{const a=j*2.094;drum([.455+.040*Math.cos(a),.699,.81+.040*Math.sin(a)],'y',[[.007,0],[.006,.009],[.0005,.010]],steel,CHROME,6);});
+  });
+  rod([[-.445,.715,.81],[-.38,.738,.81],[.38,.738,.81],[.445,.715,.81]],.013,steel,CHROME,10);
+  box(-.37,.665,1.235,.19,.14,.12,lin('#4a4d54'),satin);box(-.37,.737,1.235,.192,.010,.122,lin('#ff4f9f'),enamel);for(const x of [-.43,-.31])cap(x,.745,1.235,.010,x<-.4?red:grey,enamel);
+  drum([.18,.660,1.265],'z',[[.092,-.05],[.098,0],[.092,.03]],black,enamel,22);drum([.18,.660,1.215],'z',[[.026,-.07],[.026,0]],alloy,METAL,12);
+  drum([.18,.700,1.165],'y',[[.026,0],[.026,.038],[.0005,.040]],lin('#d9d6c2'),satin,12);
+  drum([-.450,.580,.50],'y',[[.045,-.12],[.045,.045],[.022,.056],[.022,.070],[.0005,.072]],lin('#cfd0c8'),satin,14);
+  box(.43,.590,.46,.14,.12,.17,black,satin);
+  each(4,.76,1.07,(d,j)=>pipe([[.02,.735,d],[.10,.742,d+.012],[.165,.700,1.16],[.18,.62,1.24]],.0045,j%2?lin('#ff4f9f'):black,rubber,4));
+ },
  // Two long doors on a tuck-and-roll cabin.
  gasser(ctx,parts){
   doors(ctx,parts,{seam:[[1.535,1.050],[1.520,.80],[1.520,.500],[1.545,.462],[2.60,.440],[2.655,.465],[2.672,.60],[2.680,.85],[2.680,1.030]],
