@@ -155,6 +155,14 @@ export function busModel() {
   ];
   for (const y of [0.82, 0.95, 1.08]) col.push(P(new BoxGeometry(1.2, 0.03, 0.03), '#5a626b', [0, y, 4.21]));
   for (const z of [-2.6, -0.9, 0.8, 2.5]) for (const s of [-1, 1]) col.push(P(new BoxGeometry(0.03, 0.84, 0.09), '#f4f1ea', [s * 1.03, 2.02, z]));
+  // the roof, for whoever runs along it: two hatches, a cooler, gutters
+  for (const z of [2.3, -2.4]) {
+    col.push(P(rbox(0.86, 0.05, 0.86, 0.02), '#d9dcd6', [0, 2.955, z]));
+    col.push(P(rbox(0.62, 0.05, 0.62, 0.02), '#8d969c', [0, 2.965, z]));
+  }
+  col.push(P(rbox(1.3, 0.05, 1.7, 0.02), '#c9cdc8', [0, 2.955, 0]));
+  for (let i = 0; i < 6; i++) col.push(P(new BoxGeometry(1.1, 0.03, 0.07), '#6f787f', [0, 2.985, -0.62 + i * 0.25]));
+  for (const s of [-1, 1]) col.push(P(new BoxGeometry(0.05, 0.03, 7.9), '#f4f1ea', [s * 0.86, 2.95, 0]));
   wheels(col, 0.44, 0.28, [-0.9, 0.9], [2.35, -2.75]);
   const glow = merge([
     P(rbox(0.17, 0.5, 0.05, 0.02), '#ff3128', [-0.88, 1.0, 4.19]),
@@ -174,6 +182,7 @@ export function semiModel() {
   for (const x of [-0.62, -0.28, 0.28, 0.62]) col.push(P(new BoxGeometry(0.12, 0.05, 0.05), '#aeb4bb', [x, 1.95, 4.49]));
   col.push(P(new BoxGeometry(0.025, 2.0, 0.02), '#20242a', [0, 2.24, 4.455]));
   for (const s of [-1, 1]) col.push(P(new BoxGeometry(0.12, 0.13, 8.6), '#3a4048', [s * 0.52, 1.1, 0]));
+  for (let i = 0; i < 9; i++) body.push(P(new BoxGeometry(1.86, 0.03, 0.3), '#e4e4e4', [0, 3.3, -3.9 + i * 0.97]));
   for (const z of [-3.4, -1.7, 0, 1.7]) col.push(P(new BoxGeometry(1.7, 0.08, 0.12), '#3a4048', [0, 1.12, z]));
   wheels(col, 0.46, 0.26, [-0.87, 0.87], [3.5, 2.5, -3.3]);
   for (const s of [-1, 1]) col.push(P(rbox(0.3, 0.42, 0.03, 0.01), '#22252b', [s * 0.87, 0.55, 4.1]));

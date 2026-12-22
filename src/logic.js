@@ -802,6 +802,8 @@ export function step(g, dt = TICK) {
     if (g.over) return;
   }
 
+  if (was && !g.under && g.jumpBuf > 0 && g.grounded) doJump(g); // asked for under the trailer
+
   // pickups
   const ph = g.slideT > 0 ? 0.3 : 0.6;
   for (let i = 0; i < g.pickups.length; i++) {

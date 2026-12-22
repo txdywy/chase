@@ -238,7 +238,7 @@ test('phone: overtaking, on a roof, under a trailer, a lane change', async () =>
   await shot(page, 'under-semi');
   await scene(`c.place('bus',-1,10);const o=c.place('van',1,48);o.to=0;c.place('car',1,62)`);
   await page.evaluate(() => window.__chase.steer(-0.66));
-  await film(5, `g.obstacles[1].pull > 0.4`);
+  await film(5, `g.obstacles[1].pull > 0.4 && (g.obstacles[1].blink * 3.2) % 1 < 0.4`);
   await shot(page, 'pulling-out');
   await scene(`g.y=3.2;g.grounded=false;c.place('bus',0,-1).paint=4;c.place('car',1,12).paint=6;c.place('van',-1,18)`);
   await film(0.3);

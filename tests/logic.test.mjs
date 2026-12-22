@@ -233,6 +233,7 @@ test('slide under a trailer: one flick lasts until it is through, and a jump wai
   });
   assert.equal(g.stumbles, 0);
   assert.ok(types(g).includes('duck'));
+  assert.ok(types(g).includes('jump'), 'it comes on the way out');
 });
 
 test('tripping over a car throws the cat onto it; a trailer knocks it flat: never through either', () => {
