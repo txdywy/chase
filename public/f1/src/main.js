@@ -264,8 +264,8 @@ function syncFinish(){
  $('road-hood').hidden=!gt||!gl.orbit;
  // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
  for(const [n,id] of FINISH_BUTTONS.entries()){
-  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;if(!f)continue;
-  b.textContent=f.name;b.style.setProperty('--ink',f.ink);b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));
+  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));
+  if(f){b.textContent=f.name;b.style.setProperty('--ink',f.ink);}
  }
 }
 for(const [n,id] of FINISH_BUTTONS.entries())$(id).onclick=()=>{

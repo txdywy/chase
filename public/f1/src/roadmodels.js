@@ -1135,11 +1135,11 @@ const FEATURES={
    if(!far){
     if(close)for(let j=0;j<11;j++)band(rear,.49+j*.032,.502+j*.032,.793,.823,lin('#ff6a5a'),LIGHT,.015,1);
     blob(rear,[[-.02,.742,.764],[.40,.745,.762]],black,grille,.006,{n:10,across:2,r0:0,r1:.03});
-    blob(rear,[[.56,.455,.468],[.66,.452,.474],[.76,.458,.47]],red,LENS,.012,{n:8,across:2});
+    blob(rear,[[.56,.455,.468],[.66,.452,.474],[.76,.458,.47]],red,LENS,.018,{n:8,across:2});
     // Exhaust recess with two round tips each side, and the deep diffuser between them.
-    blob(rear,[[.45,.215,.30],[.52,.185,.395],[.72,.19,.40],[.80,.225,.35]],black,grille,.010,{n:16,across:5,r0:.03,r1:.03,rim:[.012,dark,CARBON,.016]});
+    blob(rear,[[.45,.215,.30],[.52,.185,.395],[.72,.19,.40],[.80,.225,.35]],black,grille,.017,{n:16,across:5,r0:.03,r1:.03,rim:[.012,dark,CARBON,.021]});
     for(const x of [.545,.685])pipe(x,.292,.056,.10);
-    blob(rear,[[-.02,.12,.33],[.30,.12,.335],[.42,.13,.27]],black,rubber,.011,{n:10,across:4,r0:0,r1:.03});
+    blob(rear,[[-.02,.12,.33],[.30,.12,.335],[.42,.13,.27]],black,rubber,.018,{n:10,across:4,r0:0,r1:.03});
     for(const x of [.10,.24,.375])g.plateX(x,[[dz(4.18),.10],[dz(4.50),.09],[dz(4.606),.20],[dz(4.604),.33],[dz(4.48),.33]],.014,dark,CARBON);
    }
    // Swept swan-neck supports hang the main plane from above, small angled plates close its ends.
