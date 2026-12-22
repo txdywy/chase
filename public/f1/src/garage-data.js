@@ -391,6 +391,97 @@ export const ROAD_CARS=[
    ['Mattel · RLC Pontiac J2000','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-pontiac-j2000-jjy71'],
   ],
  },
+ {
+  key:'demon',code:'170',name:'道奇挑战者 SRT Demon 170',short:'Demon 170',make:'Dodge · RLC',year:2023,rlc:"RLC / '23 DODGE CHALLENGER SRT DEMON 170",
+  engine:'6.2 L 机械增压 V8',layout:'前置后驱',gearbox:'8 速自动',drive:'RWD',gears:8,shift:.12,
+  ps:1039,kw:764,nm:1281,kg:1941,zero100:2.3,vmax:346,rpm:{torque:[4200,4200],power:[6500,6500]},
+  ratios:{gears:[4.71,3.14,2.10,1.67,1.29,1.00,.84,.67],final:3.09},
+  dims:{length:5.016,width:2.002,height:1.459,wheelbase:2.950,trackF:1.61,trackR:1.668},
+  tyres:{front:'245/55 R18',rear:'315/50 R17',rimF:18,rimR:17},
+  est:{lat:1.14,brake:1.04,down:20,downAt:250,redline:7000,front:.55},
+  paint:'#d23a1c',trim:'#121316',wheel:'#6d7177',
+  open:{name:['开机盖','关机盖'],view:1,angle:.86,shot:{a:.56,R:6.5,h:2.85,y:.74,z:-1.15}},
+  sources:[
+   ['auto-data.net · Challenger SRT Demon 170（功率、扭矩、质量、尺寸、轮距、极速；官方 0–60 mph 1.66 s 是直线赛道成绩，这里的 0–100 按普通路面估算）','https://www.auto-data.net/en/dodge-challenger-iii-facelift-2018-srt-demon-170-6.2-hemi-v8-900-1025hp-ethanol-torqueflite-49070'],
+   ['MotorMatchup · 2023 Challenger SRT Demon 170（变速箱与主减速比、红线、轴荷）','https://www.motormatchup.com/catalog/Dodge/Challenger/2023/SRT-Demon-170'],
+   ["Mattel · RLC '23 Dodge Challenger SRT Demon 170",'https://creations.mattel.com/products/hot-wheels-rlc-exclusive-dodge-challenger-jjy53'],
+  ],
+ },
+ {
+  // The standard truck's 292 V8; mass, gearing and speeds are estimates for the lowered custom, sizes are the casting's.
+  key:'f100',code:'F62',name:'福特 F-100 一体式皮卡',short:'F-100',make:'Ford · RLC',year:1962,rlc:"RLC / '62 FORD F100",
+  engine:'4.8 L V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.4,
+  estimated:true,headline:'292 V8 · 低趴皮卡',ps:162,kw:119,nm:366,kg:1590,zero100:11.6,vmax:168,rpm:{torque:[1800,2000],power:[4000,4000]},
+  dims:{length:4.77,width:1.95,height:1.425,wheelbase:2.896,trackF:1.60,trackR:1.58},
+  tyres:{front:'205/45 R17',rear:'215/50 R17',rimF:17,rimR:17},
+  est:{lat:.92,brake:.92,down:0,redline:4600,front:.56,cda:1.0},
+  paint:'#12809a',trim:'#c9ccd0',wheel:'#c9ced4',
+  open:{name:['开机盖','关机盖'],view:1,angle:.86,shot:{a:.56,R:6.5,h:2.85,y:.76,z:-1.15}},
+  sources:[
+   ['auto-data.net · F-100 4.8 V8（功率、扭矩、轴距、三挡手动）','https://www.auto-data.net/en/ford-f-series-f-100-iv-4.8-292-v8-160hp-40247'],
+   ["Mattel · RLC '62 Ford F100",'https://creations.mattel.com/products/rlc-exclusive-ford-f100-jjy60'],
+  ],
+ },
+ {
+  key:'cobra',code:'427',name:'谢尔比 Cobra 427 S/C',short:'Cobra 427',make:'Shelby · RLC',year:1965,rlc:'RLC / 1965 SHELBY COBRA 427 S/C',
+  engine:'7.0 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.3,
+  ps:416,kw:306,nm:626,kg:1035,zero100:4.6,vmax:265,rpm:{torque:[2800,2800],power:[5600,5600]},
+  ratios:{gears:[2.20,1.66,1.31,1.00],final:3.03},
+  dims:{length:3.962,width:1.727,height:1.245,wheelbase:2.286,trackF:1.397,trackR:1.372},
+  tyres:{front:'235/50 R15',rear:'295/50 R15',rimF:15,rimR:15},
+  est:{lat:.98,brake:.98,down:0,redline:6500,front:.48},
+  paint:'#c80a12',trim:'#121316',wheel:'#8d9298',
+  open:{name:['开机盖','关机盖'],view:2,angle:-.86,shot:{a:-Math.PI/2+.20,R:5.3,h:2.95,y:.74,z:-.45}},
+  sources:[
+   ['Supercars.net · 1966 Shelby Cobra 427 S/C（功率、扭矩、质量、尺寸、轮距、变速箱）','https://www.supercars.net/blog/1966-shelby-cobra-427-sc/'],
+   ['MotorMatchup · Shelby Cobra 427（主减速比 3.03、红线、轴荷）','https://www.motormatchup.com/catalog/Shelby/Cobra'],
+   ['Mattel · RLC 1965 Shelby Cobra 427 S/C','https://creations.mattel.com/products/rlc-1965-shelby-cobra-427-sc-jjy67'],
+  ],
+ },
+ {
+  // The standard car's 401 with a blower the maker drew on it: output, mass and speeds are estimates; sizes are the casting's.
+  key:'javelin',code:'J71',name:'AMC Javelin AMX 街头怪兽',short:'Javelin AMX',make:'AMC · RLC',year:1971,rlc:"RLC / '71 AMC JAVELIN AMX",
+  engine:'6.6 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.3,
+  estimated:true,headline:'401 V8 加罗茨增压 · 约 600 hp',ps:608,kw:447,nm:830,kg:1620,zero100:4.1,vmax:232,rpm:{torque:[3400,3400],power:[5600,5600]},
+  dims:{length:4.55,width:1.945,height:1.60,wheelbase:2.794,trackF:1.560,trackR:1.600},
+  tyres:{front:'235/55 R15',rear:'345/61 R15',rimF:15,rimR:15},
+  est:{lat:.90,brake:.90,down:0,redline:6200,front:.55,cda:1.0},
+  paint:'#0a52b4',trim:'#121316',wheel:'#c2c6cb',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.74,R:7.8,h:2.35,y:.92,z:.02}},
+  sources:[
+   ['AMX-perience · 1971 Javelin AMX（401 发动机、轴距、车宽、轮距）','https://www.amx-perience.com/articles/1971JavelinAMX.php'],
+   ["Mattel · RLC '71 AMC Javelin AMX",'https://creations.mattel.com/products/rlc-exclusive-71-amc-javelin-amx-jjy58'],
+  ],
+ },
+ {
+  // The standard car had 90 bhp; the lowered custom gets a warmed-over six so that it can finish a race. Estimates.
+  key:'fleetline',code:'F48',name:'雪佛兰 Fleetline 低趴改装',short:'Fleetline',make:'Chevrolet · RLC',year:1948,rlc:"RLC / '48 CHEVY FLEETLINE",
+  engine:'3.5 L 直列六缸',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.4,
+  estimated:true,headline:'改装直列六缸 · 约 160 hp',ps:162,kw:119,nm:330,kg:1430,zero100:10.8,vmax:172,rpm:{torque:[2200,2200],power:[4200,4200]},
+  dims:{length:4.76,width:1.86,height:1.37,wheelbase:2.946,trackF:1.44,trackR:1.44},
+  tyres:{front:'155/65 R15',rear:'155/65 R15',rimF:15,rimR:15},
+  est:{lat:.88,brake:.90,down:0,redline:4900,front:.54,cda:.95},
+  paint:'#d49a0c',trim:'#c9ccd0',wheel:'#d8a020',
+  open:{name:['升起车身','放下车身'],view:2,angle:.27,shot:{a:-Math.PI/2-.50,R:8.8,h:1.55,y:.90,z:-.20}},
+  sources:[
+   ['conceptcarz · Chevrolet Fleetline（原厂六缸、质量、长度、轴距）','https://www.conceptcarz.com/s1621/chevrolet-fleetline.aspx'],
+   ["Mattel · RLC '48 Chevy Fleetline",'https://creations.mattel.com/products/rlc-1948-chevy-fleetline-jjy66'],
+  ],
+ },
+ {
+  key:'bronco',code:'B21',name:'福特 Bronco 两门版',short:'Bronco',make:'Ford · RLC',year:2021,rlc:"RLC / '21 FORD BRONCO",
+  engine:'2.7 L 双涡轮 V6',layout:'前置四驱',gearbox:'10 速自动',drive:'AWD',gears:10,shift:.14,
+  ps:335,kw:246,nm:563,kg:2130,zero100:6.6,vmax:185,rpm:{torque:[3100,3100],power:[5250,5250]},
+  dims:{length:4.36,width:1.93,height:1.91,wheelbase:2.55,trackF:1.62,trackR:1.62},
+  tyres:{front:'305/62 R20',rear:'305/62 R20',rimF:20,rimR:20},
+  est:{lat:.82,brake:.86,down:0,redline:6000,front:.55,cda:1.6,lag:.6,boost:2200,spool:.3},
+  paint:'#ae0e18',trim:'#121316',wheel:'#15161a',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.72,R:7.8,h:2.45,y:1.02,z:.02}},
+  sources:[
+   ['Ford · 2022 Bronco Technical Specifications（2.7 L、十挡、轴距、尺寸）','https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2022/specs/2022-Ford-Bronco-Technical-Specifications.pdf'],
+   ["Mattel · RLC '21 Ford Bronco",'https://creations.mattel.com/products/hot-wheels-rlc-exclusive-21-ford-bronco-with-chase-version-jjy74'],
+  ],
+ },
 ];
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
