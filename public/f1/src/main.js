@@ -511,8 +511,8 @@ const PER=Math.round(.1/DT);
 // Back onto the track (the HUD button, R or pad Y), taken on the next step while the sim offers it.
 function recoverNow(){if(state==='race'&&current?.recover&&!current.done)wantRecover=true;}
 function simulate(elapsed){
- const g=current,o=input.frame(g,elapsed);
  acc+=elapsed;
+ const g=current,o=input.frame(g,elapsed,acc>=DT);
  while(acc>=DT&&!g.done){
   const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;between.mark(field);step(g,back?{...o,recover:true}:o);acc-=DT;
   if(g.count>0)continue;
