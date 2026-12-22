@@ -1,8 +1,8 @@
-// Three Red Line Club releases of 2026, drawn from the maker's photographs of the castings and the
+// The first three Red Line Club releases of 2026, drawn from the maker's photographs of the castings and the
 // full-size cars' published dimensions: a box-flared saloon with opening doors, a mid-engined coupe
 // with its lamps up, and a small hatchback in endurance colours. Section tables, wheels, fascias and
 // opening parts, by hand like those of roadicons.js. No scans, no third-party meshes, no badges.
-import {clubTools} from './roadclub.js?v=4';
+import {clubTools} from './roadclub.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -95,16 +95,16 @@ export const WHEELS26={
  golf:{matt:true,count:8,width:.0245,lip:.020,twist:0,caliper:'#33363a',dish:.066,hub:true,taper:[.92,.92,1.12,1.45]},
 };
 
-export function features26(kit){
- const {C,LIGHT,LENS,CHROME,METAL,black,dark,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,lin}=kit;
- const {letters,spin,turned,shop}=clubTools(kit);
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),clear=[.78,.79,.80],bright=[.62,.65,.68],deep=[.004,.005,.007],ink=[.010,.011,.013],scarlet=[.42,.010,.012],orange=[.70,.17,.012];
+// Shapes shared by all of this year's cars.
+export function forms26(kit){
+ const {range,grid}=kit,{shop}=clubTools(kit);
  const dense=(pts,gap=.06)=>pts.flatMap((p,i)=>i?range(Math.ceil(Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])/gap),t=>pts[i-1].map((v,k)=>mix(v,p[k],t))).slice(1):[p]);
  const ringOf=(a,b,lo,hi,r=.012)=>[[a+r,lo],[b-r,lo],[b,lo+r],[b,hi-r],[b-r,hi],[a+r,hi],[a,hi-r],[a,lo+r],[a+r,lo]];
  // A bumper blade round both corners: section [height, out] pushed off the skin in one even sweep.
- const blade=(ctx,f,from,sec,c,m,{end=1.02,back=false}={})=>{
+ // (tuck: how much narrower it runs, for a deep blade that must not stand out at the sides)
+ const blade=(ctx,f,from,sec,c,m,{end=1.02,back=false,tuck=0}={})=>{
   const {g,dz,hero,far,hi}=ctx,N=24,y=sec[Math.floor(sec.length/2)][0];
-  let p=range(N,t=>{const q=f(mix(end,from,t),y,.016);return [q[0],q[2]-dz(0)];});
+  let p=range(N,t=>{const q=f(mix(end,from,t),y,.016);return [q[0]*(1-tuck),q[2]-dz(0)];});
   for(let k=0;k<8;k++)p=p.map((v,i)=>i&&i<N?v.map((c,j)=>(p[i-1][j]+2*c+p[i+1][j])/4):v);
   const n=far?4:hero?24:hi?12:6,path=range(n,t=>p[Math.round(t*N)]);
   shop(ctx).bar(back?path.reverse():path,sec,c,m);
@@ -123,6 +123,14 @@ export function features26(kit){
    return [p[0],h,p[2]];
   })),c,m);
  };
+ return {dense,ringOf,blade,arch};
+}
+
+export function features26(kit){
+ const {C,LIGHT,LENS,CHROME,METAL,black,dark,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,lin}=kit;
+ const {letters,spin,turned,shop}=clubTools(kit);
+ const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),clear=[.78,.79,.80],bright=[.62,.65,.68],deep=[.004,.005,.007],ink=[.010,.011,.013],scarlet=[.42,.010,.012],orange=[.70,.17,.012];
+ const {dense,ringOf,blade,arch}=forms26(kit);
 
  return {
  e30(ctx){

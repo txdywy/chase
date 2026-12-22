@@ -1,7 +1,7 @@
 // More of the most wanted RLC castings, drawn like those of roadclub.js: a boxy saloon on bolted-on
 // flares, a wedge, a round fifties coupe and a bus. Section tables, wheels and fascias, by hand from
 // the full-size cars' published dimensions. No scans, no third-party meshes, no badges or logos.
-import {clubTools} from './roadclub.js?v=4';
+import {clubTools} from './roadclub.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // Bolted-on arches thin out towards their feet, so they meet the sill without a step.
 const foot=h=>mix(.30,1,smooth((h+.03)/.24));

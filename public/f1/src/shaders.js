@@ -1,4 +1,4 @@
-import {roadFinish} from './roadfinish.js?v=7';
+import {roadFinish} from './roadfinish.js?v=8';
 import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
@@ -114,9 +114,10 @@ void main(){
   else if(id<6.5)p*=1.-uAnim.w;
   else{
    // Opening bonnets, doors and bodies of the road cars (roadopen.js): about an axis across the
-   // car (7), upright (8) or lengthwise (9). The last two swing outwards on both sides.
-   float a=(aExt.w-id)*uAnim.y*(id<7.5?1.:sign(c.x)),co=cos(a),si=sin(a);
-   if(id<7.5){p=rotX(p,a);n=rotX(n,a);}
+   // car (7), upright (8) or lengthwise (9). Those two swing outwards on both sides; (10) is like (7)
+   // turning the other way, for a car that opens in two halves.
+   float a=(aExt.w-id)*uAnim.y*(id<7.5?1.:id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
+   if(id<7.5||id>9.5){p=rotX(p,a);n=rotX(n,a);}
    else if(id<8.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
    else{p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
   }

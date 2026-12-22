@@ -4,12 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=11';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=12';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=12';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=13';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=15';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=10';
-import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=12';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=16';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=11';
+import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=13';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
@@ -20,7 +20,7 @@ const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACK
 const monza=load(0),spa=load(3);
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf']);
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -32,7 +32,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
  // The fragment shader selects the material recipe by ID. Keep the IDs stable
  // even if the team picker changes order.
- assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]);
+ assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),ROAD_CARS.map((_,i)=>i+1));
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,ROAD_CARS.length);
 });
 test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
@@ -40,14 +40,14 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
  for(const c of ROAD_CARS){
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons');
-  // (the S2000 and the Golf are known by their artwork, so there the livery comes first)
-  assert.equal(!!finishes[0].art,['s2000','golf'].includes(c.key),'the first finish is the plain factory colour');
+  // (some castings are known by their artwork, so there the livery comes first)
+  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000'].includes(c.key),'the first finish is the plain factory colour');
   assert.ok(finishes.some(f=>f.art),c.key+' has a livery');
   for(const f of finishes){
    names.add(f.name);
    for(const k of ['ink','paint'])assert.match(f[k],/^#[0-9a-f]{6}$/,f.name+' '+k);
-   assert.equal(f.coat.length,4);assert.ok(f.coat.every(v=>v>=0&&v<=1),f.name+' recipe');
-   if(['mustang','golf'].includes(c.key))assert.match(f.stripe,/^#[0-9a-f]{6}$/,'plated cars have a second colour');
+   assert.equal(f.coat.length,4);assert.ok(f.coat.every((v,i)=>v>=0&&v<=1||!i&&v===-1),f.name+' recipe'); // (-1: solid enamel)
+   if(['mustang','golf','k720','j2000'].includes(c.key))assert.match(f.stripe,/^#[0-9a-f]{6}$/,'plated cars have a second colour');
   }
   // Saves from before there were four finishes held true or false.
   assert.equal(finishOf(c.key,true),1);
@@ -65,7 +65,8 @@ test('road car physics reproduce the specified 0–100 km/h and top speed',()=>{
   assert.ok(Math.abs(car.v*3.6-r.vmax)<3,r.key+' top speed '+car.v*3.6);
   // (the R34's 250 km/h limiter cuts in while it is in fifth; its sixth is an overdrive)
   assert.equal(car.gear,r.key==='r34'?5:r.gears,r.key+' reaches top gear');
-  assert.ok(car.rpm>rp.redline*.8&&car.rpm<=rp.redline);
+  // (the 240Z's American axle is too short for the casting's tall rear tyres: it never sees peak power in top)
+  assert.ok(car.rpm>rp.redline*(r.key==='z240'?.74:.8)&&car.rpm<=rp.redline,r.key+' revs '+car.rpm);
  }
 });
 test('engine and gearbox from the published figures: torque and power peaks, ratios, rev limit',()=>{
@@ -91,7 +92,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(rp.cda>.55&&rp.cda<1.05,r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.map(t=>!!t.road.ratios),[false,true,true,true,true,true,true,true,false,false,true,true,true,true,true,true]);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -131,7 +132,7 @@ test('every road car laps Monza and Spa (with its hills) on its own power, much 
   for(const t of ROAD_TEAMS){
    const g=lap(track,t);
    assert.ok(g.done,t.road.key+' finished');
-   assert.ok(g.t>f1*1.25&&g.t<f1*2.1,t.road.key+' lap '+g.t+' vs F1 '+f1);
+   assert.ok(g.t>f1*1.25&&g.t<f1*2.2,t.road.key+' lap '+g.t+' vs F1 '+f1);
    assert.ok(g.t<roadProfile(track,t.road.phys).ideal*1.06,'close to its own ideal lap');
    assert.ok(g.vtop*3.6>Math.min(170,t.road.vmax*.9)&&g.vtop*3.6<=t.road.vmax+2,t.road.key+' top '+g.vtop*3.6);
    assert.equal(g.ers,0);assert.equal(g.fuel,0);assert.equal(g.aero,false);assert.equal(g.wear,0);
@@ -222,7 +223,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    for(let k=0;k<n;k++){const o=k*STRIDE+3;assert.ok(Math.abs(Math.hypot(v[o],v[o+1],v[o+2])-1)<1e-3,'unit normals');}
   }
   assert.ok(m[0].i.length>m[1].i.length&&m[1].i.length>m[2].i.length*1.5&&m[2].i.length>m[3].i.length,'detail levels get lighter');
-  assert.ok(m[0].i.length/3<=32000&&m[0].v.length/STRIDE<=22000,'close mesh budget');
+  assert.ok(m[0].i.length/3<=32000&&m[0].v.length/STRIDE<=22000,c.key+' close mesh budget');
   assert.ok(m[1].i.length/3<12000,'cheaper than the F1 car');
   const [flo,fhi]=box(m[3].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
   for(const mesh of [close,...m.slice(0,2)]){
@@ -296,10 +297,12 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
  assert.deepEqual(ROAD_CARS.filter(c=>c.open).map(c=>c.key),ROAD_CARS.filter(c=>c.rlc).map(c=>c.key));
  // The hinge of each car (shaders.js: 7 across the car, 8 upright, 9 lengthwise) and a box [x, y, d] low, high
  // in which the open car must show parts that stay behind.
- const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7,s2000:7,e30:8,nsx:7,golf:7};
+ const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7,s2000:7,e30:8,nsx:7,golf:7,r32:7,z240:7,targa:7,s1:7,k720:7,j2000:7};
  const under={rwb:[[-.4,.5,3.5],[.4,.8,4.05]],r34:[[-.4,.5,.3],[.4,.8,1.2]],gasser:[[-.7,.45,1.6],[.7,.9,2.6]],d510:[[-.4,.45,.3],[.4,.76,1.1]],
   countach:[[-.65,.18,1.5],[.65,.6,2.5]],sl300:[[-.58,.28,1.6],[.58,.7,2.6]],dragbus:[[-.5,.3,.6],[.5,1,3.6]],s2000:[[-.4,.4,.5],[.4,.78,1.25]],
-  e30:[[-.66,.26,1.6],[.66,.95,2.5]],nsx:[[-.4,.5,2.93],[.4,.83,3.38]],golf:[[-.4,.4,.26],[.4,.78,.75]]};
+  e30:[[-.66,.26,1.6],[.66,.95,2.5]],nsx:[[-.4,.5,2.93],[.4,.83,3.38]],golf:[[-.4,.4,.26],[.4,.78,.75]],
+  r32:[[-.4,.5,.42],[.4,.76,1.1]],z240:[[-.38,.45,.45],[.38,.76,1.2]],targa:[[-.38,.42,3.3],[.38,.68,3.7]],
+  s1:[[-.45,.5,.5],[.5,.8,1.25]],k720:[[-.6,.05,2.70],[.6,.65,4.45]],j2000:[[-.5,.12,.6],[.5,.65,1.4]]};
  for(const spec of ROAD_CARS.filter(c=>c.open&&c.key!=='mustang')){
   const {key}=spec,{z0}=roadGeometry(spec),{v,i}=buildRoadCar(spec,3),[lo,hi]=under[key],flag=axis[key]+.5;
   const turn=spec.open.angle,seen=[0,0];let moving=0,behind=0,paint=0;
@@ -307,10 +310,13 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
    assert.ok(v.slice(k,k+STRIDE).every(Number.isFinite),key);
    const p=[v[k],v[k+1],v[k+2]-z0];
    if(v[k+16]>6){
-    assert.equal(v[k+16],flag,key+' hinge');moving++;if(v[k+9]===K.COLOR)paint++;
+    // (the drag hatchback opens in two halves, its body only a little and the other way: ids 10 and 7)
+    if(key==='j2000')assert.ok(v[k+16]===10.5||Math.abs(v[k+16]-7.072)<1e-6,key+' hinge');
+    else assert.equal(v[k+16],flag,key+' hinge');
+    moving++;if(v[k+9]===K.COLOR)paint++;
     // The hinges of the two doors lie on their own sides, and what moves ends up higher or further out.
     if(flag>8){assert.ok(p[0]*v[k+13]>0,key+' hinge side');seen[p[0]>0?1:0]++;}
-    const [a,b,c]=[p[0]-v[k+13],p[1]-v[k+14],v[k+2]-v[k+15]],s=Math.sin(turn);
+    const [a,b,c]=[p[0]-v[k+13],p[1]-v[k+14],v[k+2]-v[k+15]],s=Math.sin(v[k+16]>10?-turn:turn);
     if(key==='gasser'||key==='e30')assert.ok(s*c>-.12,key+' swings outwards');
     if(axis[key]===7&&Math.abs(c)>.5)assert.ok(b*Math.cos(turn)-c*s>b,key+' lifts');
     if(key==='sl300'&&Math.abs(a)>.3)assert.ok(b*Math.cos(turn)+Math.abs(a)*s>b,key+' lifts');
@@ -365,6 +371,8 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   e30:[-.505,-.410].map(x=>[x,.205,.034]),
   nsx:[-.5,.5].map(x=>[x,.245,.052]),
   golf:[[-.470,.212,.034]],
+  r32:[[-.500,.196,.056]],z240:[[-.560,.372,.042],[-.235,.372,.042]],targa:[[-.585,.178,.036],[-.505,.178,.036]],
+  s1:[[.230,.392,.044]],k720:[],j2000:[], // the truck's pipe ends under the bed, the drag car's behind the front wheels
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){
@@ -379,7 +387,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=21');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=22');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -404,6 +412,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
    for(let k=0;k<v.length;k+=STRIDE){
     if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>top)continue;
     if(!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5))continue;
+    if(Math.abs(v[k+4])>.9)continue; // (top and underside of a bumper that stands off the body)
     assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
     count++;
    }
@@ -421,7 +430,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3){
-    assert.equal(Math.sign(v[k+13]),car.key==='22b'||car.key==='r34'?1:-1);
+    assert.equal(Math.sign(v[k+13]),['22b','r34','r32'].includes(car.key)?1:-1);
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;

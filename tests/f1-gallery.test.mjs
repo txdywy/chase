@@ -18,7 +18,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   // hood animation while it is still drawing the first close-up. Only this
   // gallery uses reduced motion. The timed driving samples use other contexts.
   await d.emulateMedia({reducedMotion:'reduce'});
-  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115']){
+  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115','116','117','118','119','120','121']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
@@ -31,7 +31,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    assert.equal(await d.locator('#road-hood').isVisible(),+id>=104);
    if(+id>104){
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front'}[id]||'side';
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear'}[id]||'side';
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');

@@ -4,7 +4,7 @@ export const roadFinish=`
 uniform int uRoad;
 uniform bool uClub,uGlazing,uCapture; // uClub: artwork on the paint (GT500: the rocker stripe)
 uniform vec3 uPaint,uStripe;  // body colour over the mesh's own (GT500: dye and stripe)
-uniform vec4 uCoat; // flake, pearl, clear-coat roughness, satin film
+uniform vec4 uCoat; // flake (below zero on the later cars: solid enamel, no plating), pearl, clear-coat roughness, satin film
 uniform vec4 uAxles; // front & rear centres along z, radii
 uniform vec4 uCabin; // windscreen foot, rear screen foot, half width, corner pull
 uniform vec2 uRims;  // front and rear wheel metal radii
@@ -71,7 +71,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  vec3 a=abs(n);
  bool tall=uRoad==8||uRoad==12;
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
- bool side=!tail&&abs(p.x)>(uRoad==16?.56:.665)&&a.x>.16&&a.z<.82&&p.y<1.15;
+ bool side=!tail&&abs(p.x)>(uRoad==16?.56:.665)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<1.15;
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);
@@ -132,8 +132,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   }else if(plated){
    // The other plated cars: the same dye over chrome, in the paint baked into the mesh.
    // (colour travel: some dyes turn to a second colour as the panel curves away)
-   base=mix(base,uStripe,flake*smoothstep(.15,.85,1.-nv));flake=0.;
-   base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
+   base=mix(base,uStripe,max(flake,0.)*smoothstep(.15,.85,1.-nv));flake=0.;
+   if(uRoad==22){
+    // Sprayed fade: the second colour along the sills, rising towards the tail, the paint above it.
+    float t=smoothstep(-2.1,.6,p.z),lo=mix(.225,.330,t);
+    base=mix(uStripe,base,smoothstep(lo,lo+mix(.165,.400,t),p.y));
+   }
+   if(uCoat.x>=0.)base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=uCoat.z;
   }
   vec4 ink=clubInk(p,n,px);
@@ -146,7 +151,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    mask=max(mask,(1.-smoothstep(.345-aa,.345+aa,p.y))*step(uAxles.x,p.z)*step(p.z,uAxles.y)*step(.60,abs(p.x)));
    base=mix(base,uStripe,mask);
   }
-  base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,mask):0.;
+  base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
   if(plated)pearl=0.;
