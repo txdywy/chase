@@ -114,6 +114,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Separate colour and flake layers under dielectric clear. Strong colour
   // travel in blue mica, very little in the warm white and solid red finishes.
   base*=uPaint;flake=uCoat.x;pearl=uCoat.y;clear=uCoat.z;
+  // A satin film over the paint: no lacquer gloss building up at grazing angles, a soft sheen instead.
+  coat=1.-.45*uCoat.w;rough=mix(rough,.46,uCoat.w);
   if(uRoad==5){
    // Translucent dye over a polished, plated base. Use the open bonnet's
    // rest coordinates so the two ribbons stay registered through the hinge.
@@ -138,7 +140,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   vec2 uv=p.xz+vec2(.41,.86)*p.y;
   vec4 grain=textureLod(uNoise,uv*1.05,log2(max(1.,px*185.)));
   float detail=1.-smoothstep(.002,.012,px);
-  float peel=uRoad==5?.16:1.;
+  float peel=uRoad==5?.16:1.-uCoat.w;
   N=normalize(N+mat3(uModel)*(grain.rga-.5)*vec3(.008,.006,.009)*detail*peel);
   float glint=smoothstep(.71,.97,grain.a)*detail*flake*.67;
   emission+=glint*(.06+pow(max(0.,dot(N,H)),30.))*(studio?vec3(.56):uSunCol)*nl*sh;

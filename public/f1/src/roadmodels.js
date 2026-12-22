@@ -733,12 +733,13 @@ function details(ctx){
   }
   // A shut line is about a pixel wide in the garage and on track. A round bead there breaks up into bright
   // and dark dots, so it is a flat ribbon: a little wider, shaded with the panel it lies on, and lighter.
-  const seam=m===seal&&Math.max(...c)<.05,w=ctx.hero?width*1.2:Math.max(width*1.35,.0052);
+  // (as paint, it also takes the finish that the car wears)
+  const dark=Math.max(...c)<.05,seam=m===seal&&c!==grey,w=ctx.hero?width*1.2:Math.max(width*1.35,.0052);
   if(ctx.hero&&!seam&&!flat){g.tube(pts.map(([x,y])=>f(x,y,lift)),width,width,{sides:4,c,m,up:[0,1,0]});return;}
   grid(g,pts.map((p,j)=>{
    const a=pts[Math.max(0,j-1)],b=pts[Math.min(j+1,pts.length-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/l*w,ny=(b[0]-a[0])/l*w;
    return [f(p[0]-nx,p[1]-ny,lift),f(p[0]+nx,p[1]+ny,lift)];
-  }),seam?c.map((v,i)=>mix(v,paint[i],.3)):c,seam?PAINT:m,f===front||f===side||f===nose||f===prow);
+  }),seam&&dark?c.map((v,i)=>mix(v,paint[i],.3)):c,seam?PAINT:m,f===front||f===side||f===nose||f===prow);
  };
  const pipe=(x,y,r,offset=.056)=>{
   const z=Math.min(dz(G.L)+.018,rear(x,y,offset)[2]),n=ctx.hero?28:close?22:hi?(key==='amg'?10:14):key==='amg'?6:8;
@@ -869,7 +870,7 @@ const FEATURES={
    if(hero){
     // Rolled surround and a recessed, closely spaced radiator core.
     const lip=[[0,.165],[.23,.168],[.38,.173],[.416,.195],[.435,.224],[.435,.282],[.41,.306],[.38,.317],[.21,.322],[0,.325]];
-    line(front,lip,.008,tint(paint,.53),enamel,.012,true);
+    line(front,lip,.008,tint(paint,.53),PAINT,.012,true);
     for(let i=1;i<=7;i++)band(front,0,.39,.174+.017*i,.178+.017*i,grey,grille,.011,9);
    }
    patch(front,[[.505,.191,.304],[.664,.193,.301],[.728,.219,.282]],black,grille,.011,3);
