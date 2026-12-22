@@ -8,9 +8,9 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=7';
 import {prepare} from './build.js?v=4';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=3';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=8';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=11';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=4';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=9';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=12';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=4';
 import {drawSigns} from './signage.js?v=4';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -119,6 +119,8 @@ const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
  {a:-Math.PI/2,R:8.5,h:1.28,y:.54,z:.06,f:[.386,.76]},
  {a:Math.PI-.54,R:6.08,h:1.45,y:.57,z:.89,f:[.42,.76],w:4.35},
  {a:1.402,R:4.4,h:7.35,y:.49,z:.04,f:[.545,.82]}];
+// Bottom edge of the side glass (its dark printed band), where it is not the usual height.
+const FRIT={f40:.691,quattro:.814,'22b':.836};
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
 
 // ---- chase camera ----
@@ -384,8 +386,9 @@ export function makeView(canvas,root,opts={}){
  const roads=new Map();
  function meshes(team){
   if(!team.road)return F1;
-  const slate=team.road.key==='mustang'&&finishOf('mustang',opts.roadPaint?.mustang)>0;
-  const key=slate?'mustang-slate':team.id;
+  // A finish can bring its own wheels: the GT500's second set, or another colour of the same ones.
+  const rk=team.road.key,nf=finishOf(rk,opts.roadPaint?.[rk]),slate=rk==='mustang'?nf>0:ROAD_PAINT[rk].finishes[nf].wheel||false;
+  const key=slate?rk+slate:team.id;
   let m=roads.get(key);
   if(!m){const G=roadGeometry(team.road);m={G,slate,hi:carMesh(buildRoadCar(team.road,1,slate)),lo:carMesh(buildRoadCar(team.road,0,slate)),far:carMesh(buildRoadCar(team.road,-1,slate)),
    rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(key,m);}
@@ -669,6 +672,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniform1i(u.uCapture,capture);gl.uniform1i(u.uGlazing,glazing);
   gl.uniform4f(u.uAxles,G.zf,G.zr,G.rF,G.rR);
   gl.uniform4f(u.uCabin,G.z0+c.a,G.z0+c.d,c.base,key==='quattro'?.035:.096);
+  gl.uniform1f(u.uFrit,FRIT[key]??c.frit??.866);
   gl.uniform2f(u.uRims,tyres.rimF*.0127,tyres.rimR*.0127);
   gl.activeTexture(gl.TEXTURE2);
   if(club&&key!=='mustang'&&M.art!==F.art){
