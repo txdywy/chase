@@ -16,7 +16,7 @@ test('F1 music renders cleanly and sits under the engine', {timeout:180000}, asy
   const p=await browser.newPage();const errors=[];p.on('pageerror',e=>errors.push(String(e)));
   await p.goto(url);
   const r=await p.evaluate(async()=>{
-   const {makeMusic}=await import('/f1/src/music.js?v=2'),{makeAudio}=await import('/f1/src/audio.js?v=4');
+   const {makeMusic}=await import('/f1/src/music.js?v=2'),{makeAudio}=await import('/f1/src/audio.js?v=5');
    const SR=22050,secs=8;
    const stats=b=>{let peak=0,sum=0,bad=0,n=0;
     for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=SR;i<d.length;i++){const x=d[i];if(!Number.isFinite(x)){bad++;continue;}const a=Math.abs(x);if(a>peak)peak=a;sum+=x*x;n++;}}
@@ -122,7 +122,7 @@ test('F1 music switch: plays after the first tap, stops, is remembered, fits a s
   assert.equal(await button.isVisible(),false);
   // Paused, 继续 stays where 暂停 was (the top-bar switch stays away) and the pause menu has its own switch.
   const pz=await p.locator('#pause').boundingBox();
-  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'比赛暂停'}).waitFor();
   assert.equal(await button.isVisible(),false);
   assert.deepEqual(await p.locator('#pause').boundingBox(),pz);
   const pm=p.locator('#pause-music');
@@ -162,7 +162,7 @@ test('F1 race music waits for the launch, and a new race starts the track again'
   assert.ok(grid<12,'calm until the launch: '+grid);
   assert.ok(racing>grid*2,'the groove starts with the launch: '+racing+' vs '+grid);
   // Pause muffles (the race track keeps going), restart from the pause menu is a new race: grid again.
-  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'比赛暂停'}).waitFor();
   assert.ok(await rate(1500)>grid,'paused: the race track goes on, muffled');
   await p.locator('#restart').click();
   await p.waitForTimeout(1200);

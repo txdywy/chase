@@ -32,7 +32,7 @@ for(const [name,width,height] of SCREENS)test('F1 on a '+name+' touch screen ('+
    assert.ok(a.x>=-1&&a.y>=-1&&a.r<=width+1&&a.b<=height+1,a.s+' is on screen');
    for(const b of live)if(a.s<b.s)assert.ok(Math.min(a.r,b.r)-Math.max(a.x,b.x)<=1||Math.min(a.b,b.b)-Math.max(a.y,b.y)<=1,a.s+' covers '+b.s);
   }
-  await p.locator('#pause').tap();await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  await p.locator('#pause').tap();await p.getByRole('heading',{name:'比赛暂停'}).waitFor();
   await shot(p,'f1-'+name+'-pause');
   await p.locator('#back').scrollIntoViewIfNeeded();
   const back=await p.locator('#back').boundingBox();assert.ok(back.y>=0&&back.y+back.height<=height+1,'返回车库 can be reached');
