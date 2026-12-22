@@ -3,6 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=13';
+
+// GALLERY=2/4: the second of four parts of the car list, so that the continuous build can draw them side by side.
+const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
+const ids=ROAD_TEAMS.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
 
 test('F1 road cars in the garage and the studio: angles, finishes, the open bonnet, drag to look round', {timeout:900000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
@@ -18,7 +23,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   // hood animation while it is still drawing the first close-up. Only this
   // gallery uses reduced motion. The timed driving samples use other contexts.
   await d.emulateMedia({reducedMotion:'reduce'});
-  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111','112','113','114','115','116','117','118','119','120','121']){
+  for(const id of ids){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
@@ -31,7 +36,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    assert.equal(await d.locator('#road-hood').isVisible(),+id>=104);
    if(+id>104){
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear'}[id]||'side';
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front'}[id]||'side';
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');
@@ -68,6 +73,8 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    }
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
+  assert.deepEqual(errors,[]);
+  if(part>1)return; // (what follows does not depend on the car: once is enough)
   await d.reload();
   await d.locator('#team').selectOption('100');
   await d.locator('#inspect-livery').click();
