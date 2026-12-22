@@ -5,7 +5,7 @@
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=1';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=2';
 const FINISH={
  f40:[
   {name:'赛车红',ink:'#c4121a',paint:'#cf0d12',coat:[0,0,.09,0]},
@@ -118,8 +118,8 @@ export function roadDecals(key,scale=1,art=1){
  const line=(col,w,...pts)=>{path(pts,false);c.strokeStyle=col;c.lineWidth=w*M;c.lineJoin='round';c.stroke();};
  const disc=(col,x,y,r)=>{c.beginPath();c.arc(X(x),Y(y),r*M,0,Math.PI*2);c.fillStyle=col;c.fill();};
  // Lettering stands upright whatever side it is on: size is the capital height in metres.
- const word=(text,x,y,size,col,{slant=0,turn=0,align='center'}={})=>{
-  c.save();c.translate(X(x),Y(y));if(flip)c.scale(-1,1);if(turn)c.rotate(turn);
+ const word=(text,x,y,size,col,{slant=0,turn=0,align='center',squash=1}={})=>{
+  c.save();c.translate(X(x),Y(y));if(flip)c.scale(-1,1);if(turn)c.rotate(turn);if(squash!==1)c.scale(squash,1);
   c.font=(slant?'italic ':'')+'900 '+size*M*1.38+'px Arial, Helvetica, sans-serif';
   c.fillStyle=col;c.textAlign=flip&&align!=='center'?(align==='left'?'right':'left'):align;c.textBaseline='middle';c.fillText(text,0,0);c.restore();
  };

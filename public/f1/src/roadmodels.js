@@ -5,11 +5,13 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=11';
-import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=4';
-import {SHAPES26,WHEELS26,features26} from './road26.js?v=1';
-import {openers} from './roadopen.js?v=4';
+import {wheelRadius} from './garage-data.js?v=12';
+import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
+import {SHAPES26,WHEELS26,features26} from './road26.js?v=2';
+import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=1';
+import {SHAPES26C,WHEELS26C,features26c} from './road26c.js?v=1';
+import {openers} from './roadopen.js?v=5';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -113,7 +115,7 @@ const CARS={
 };
 
 // The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
-Object.assign(CARS,SHAPES,ICONS,SHAPES26);
+Object.assign(CARS,SHAPES,ICONS,SHAPES26,SHAPES26B,SHAPES26C);
 
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
@@ -462,6 +464,8 @@ function cabin(ctx){
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
  const {crown=box?.026:gt?.051:.046,round=box?.035:.096}=S.cabin;
+ // (targa: a hoop in its own colour behind the doors, ending at `hoop`, and glass from there back)
+ const bar=S.cabin.targa;
  const arc=(u,v,t,h)=>mix(u,v,t)+4*t*(1-t)*h;
  const belt=z=>bonnet(z,base)[1]-.023;
  const D=[a,b,c,d],Y=[belt(a),H-crown,H-crown,belt(d)];
@@ -518,13 +522,13 @@ function cabin(ctx){
     const pane=(t,u)=>screen(k,t,u);
     grid(g,sample(pane),col,mat,false,hero?sample((t,u)=>normalAt(pane,t,u)):null);
    };
-   if(k===1)sheet(0,1,0,1,amg?black:paint,amg?CARBON:PAINT,N,step);
+   if(k===1)sheet(0,1,0,1,amg?black:bar?lin(bar.c):paint,amg?CARBON:bar?seal:PAINT,N,step);
    else{
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
     sheet(0,margin,0,1,glass,GLASS,N,step);
-    sheet(margin,margin+.026,0,1,black,seal,1,step);
+    if(!(bar&&k===2))sheet(margin,margin+.026,0,1,black,seal,1,step);
     // (pillars: the screen's own dark surround runs right out to its edge)
-    if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
+    if(bar&&k===2);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
     if(!far){
      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
       const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
@@ -569,6 +573,7 @@ function cabin(ctx){
   const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
+  if(bar)stations.push(bar.hoop);
   if(amg||f40)stations.push(quarter-.32);
   if(gt)stations.push(quarter-.013,quarter-.084,first+.197,first+.27,door+.14);
   const zs=[...new Set(stations)].sort((p,q)=>p-q);
@@ -597,13 +602,17 @@ function cabin(ctx){
    // The windscreen's surround is one dark piece down to the scuttle; the painted roof starts behind it.
    const n=zs.findIndex(z=>z>=b+pull[1]-1e-6);
    flank(bands[3].slice(0,n+1),black,seal);flank(bands[3].slice(n),paint,PAINT);
-  }else flank(bands[3],S.cabin.frame?black:paint,S.cabin.frame?seal:PAINT);
+  }else flank(bands[3],S.cabin.frame||bar?black:paint,S.cabin.frame||bar?seal:PAINT);
   // The first sail panel section shares the cut points at the rear edge of the side window.
   const aft=zs.filter(z=>z>=quarter);
   const baseRow=[bands[0].at(-1)[0],bands[0].at(-1)[1],...bands[3].at(-1)];
   const sail=aft.map(z=>[point(z,0),point(z,.2),point(z,.4),point(z,1)]);
   sail[0]=baseRow;
-  flank(sail,paint,PAINT);
+  if(bar){
+   const n=aft.findIndex(z=>z>=bar.hoop-1e-6);
+   flank(sail.slice(0,n+1),lin(bar.c),seal);flank(sail.slice(n),glass,GLASS);
+   if(!far)flank(aft.slice(n).map(z=>{const h=Math.max(.02,top(z)[1]-belt(z));return [0,Math.min(1,.022/h)].map(t=>{const p=point(z,t);p[0]+=.003;return p;});}),black,seal);
+  }else flank(sail,paint,PAINT);
   if(key==='mustang'&&close){
    // The small silver fuel cap sits flush in the sloping sail panel.
    const z=3.755,y=belt(z)+.09;
@@ -698,7 +707,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key],lock=key==='f40',alloy=key==='quattro';
+ const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key]||WHEELS26B[key]||WHEELS26C[key],lock=key==='f40',alloy=key==='quattro';
  const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
@@ -804,6 +813,8 @@ const LETTERS={
  R:['06003041423303','1346'],3:['00404606','0343'],5:['400003434606'],
  1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],K:['0006','400346'],
  E:['40000646','0333'],N:['06004640'],X:['0046','4006'],I:['2026'],
+ Z:['00400646'],V:['002640'],W:['0016223640'],H:['0006','4046','0343'],J:['4045361605'],D:['06003041453606'],
+ 6:['400006464303'],7:['004016'],8:['0040460600','0343'],9:['064640000343'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or
@@ -975,6 +986,8 @@ const FEATURES={
  ...clubFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
  ...iconFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
  ...features26({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
+ ...features26b({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
+ ...features26c({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  f40({g,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,pipe,plate,twin,wrap}){
   // Deep front lip, cooling mouths, indicators under glass and shut pop-up lids.
   g.plateY([[-.854,dz(.48)],[-.837,dz(.16)],[-.7,dz(.049)],[0,dz(.009)],[.7,dz(.049)],[.837,dz(.16)],[.854,dz(.48)]],.091,.133,black,rubber);

@@ -21,7 +21,7 @@
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
 import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=11';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=12';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 
@@ -48,7 +48,8 @@ export function physics(spec){
  const tyre=wheelRadius(spec.tyres.rear,spec.tyres.rimR),pp=(spec.rpm.power[0]+spec.rpm.power[1])/2;
  // Gear k tops out at top[k-1] (m/s at the rev limit).
  const top=spec.ratios?spec.ratios.gears.map(g=>red/60*2*Math.PI*tyre/(g*spec.ratios.final))
-  :Array.from({length:n},(_,k)=>vmax*red/pp*((k+1)/n)**.8);
+  // (unpublished ratios: top gear at peak power, or at the rev limit where the gearing sets the top speed)
+  :Array.from({length:n},(_,k)=>vmax*(e.cda?1:red/pp)*((k+1)/n)**.8);
  // Downforce as extra normal acceleration per v^2 (1/m), and the grip it adds.
  const dpm=e.down?e.down*G/(mass*((e.downAt||250)/3.6)**2):0;
  const lock=.55,wb=spec.dims.wheelbase,awd=spec.drive==='AWD',fwd=spec.drive==='FWD',front=e.front??.5;

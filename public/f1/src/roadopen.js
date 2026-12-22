@@ -3,8 +3,10 @@
 // is cut: the closed car is built first, then its triangles are divided along the shut lines, the moving
 // ones are given a hinge (shaders.js, parts 7 to 9) and what they uncover is modelled behind them.
 import {STRIDE} from './mesh.js?v=4';
-import {clubTools} from './roadclub.js?v=4';
-import {openers26} from './road26.js?v=1';
+import {clubTools} from './roadclub.js?v=5';
+import {openers26} from './road26.js?v=2';
+import {openers26b} from './road26b.js?v=1';
+import {openers26c} from './road26c.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // ---- cutting ----
@@ -145,6 +147,83 @@ export function openers(kit){
   }),grey,satin));});
  };
 
+ // ---- engines that sit in more than one car ----
+ const each=(n,a,b,fn)=>{for(let j=0;j<n;j++)fn(mix(a,b,n>1?j/(n-1):.5),j);};
+ // An air-cooled flat six behind the axle, its fan upright in the middle.
+ const flatSix=(ctx,{shroud,finish,fan})=>{
+  const {g,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx);
+  // Crankcase, cylinder shrouds, and the fan standing up behind them in its ring.
+  box(0,.47,3.68,.40,.16,.34,dark,cast);
+  form(0,[[3.50,.94,.52,.655],[3.56,.98,.50,.675],[3.86,.98,.50,.675],[3.93,.90,.52,.655]],shroud,finish,{e:5,seg:20});
+  each(5,-.40,.40,x=>x&&box(x,.679,3.70,.012,.010,.34,black,satin));
+  drum([0,.640,3.90],'z',[[.150,-.16],[.150,.045],[.143,.052],[.132,.045],[.128,-.06]],alloy,METAL,32);
+  drum([0,.640,3.90],'z',[[.128,-.050],[.0005,-.052]],black,rubber,20);
+  for(let j=0;j<11;j++){const a=j*2*Math.PI/11,at=(r,b,z)=>[r*Math.cos(a+b),.640+r*Math.sin(a+b),dz(3.90+z)];grid(g,[.052,.090,.126].map(r=>[at(r,-.10,.020),at(r,.16,-.030)]),fan,C(.35,.4,.4));}
+  drum([0,.640,3.90],'z',[[.054,-.04],[.054,.030],[.040,.044],[.012,.046],[.0005,.052]],alloy,METAL,20);
+  rod([[0,.640,3.945],[-.02,.47,3.945]],.012,black,rubber,6);
+  // Intake: one plenum along the top, three runners a side, the boost pipe and its hose clips.
+  form(0,[[3.52,.16,.700,.775],[3.56,.20,.690,.785],[3.70,.20,.690,.785],[3.74,.15,.700,.775]],alloy,cast,{seg:16});
+  pair(g,()=>{
+   each(3,3.55,3.71,d=>pipe([[.08,.735,d],[.20,.755,d],[.285,.735,d],[.300,.66,d]],.024,alloy,METAL,10));
+   each(3,3.55,3.71,d=>{drum([.300,.690,d],'y',[[.031,-.010],[.031,.010]],black,rubber,12);});
+   // Hot air hoses down to the heater boxes, cam covers far out.
+   pipe([[.36,.675,3.52],[.42,.690,3.60],[.455,.62,3.68],[.46,.46,3.70]],.034,[.35,.16,.05],rubber,10);
+   box(.455,.545,3.76,.05,.12,.40,black,satin);
+  });
+  pipe([[.10,.745,3.60],[.20,.795,3.53],[.38,.770,3.60],[.42,.70,3.86],[.40,.56,3.96]],.032,steel,CHROME,12);
+  for(const [x,y,d] of [[.405,.730,3.76]])drum([x,y,d],'z',[[.036,-.012],[.036,.012]],blue,rubber,14);
+  // Coil, oil filler, ignition box and its loom.
+  drum([-.36,.735,3.88],'x',[[.0005,-.070],[.028,-.068],[.028,.060],[.012,.064],[.012,.085],[.0005,.086]],black,enamel,14);
+  drum([.30,.715,3.93],'y',[[.030,-.06],[.030,.020],[.036,.022],[.036,.038],[.0005,.040]],lin('#d9b23a'),enamel,14);
+  box(-.38,.725,3.60,.11,.05,.15,grey,cast);
+  pipe([[-.33,.735,3.88],[-.24,.76,3.83],[-.15,.72,3.80]],.007,red,rubber,5);
+  each(6,-.27,.27,(x,j)=>pipe([[x*.4,.73,3.80],[x,.715,3.82],[x*1.2,.665,3.76]],.0055,j%2?red:black,rubber,4));
+ };
+ // A straight six across two cam covers, plenum on one side and two turbos on the other.
+ const rb26=(ctx,{cap:top=.775}={})=>{
+  const {g,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx);
+  // Slam panel, radiator with its shroud and twin fans, strut brace.
+  box(0,.735,.135,1.05,.030,.130,liner,satin);for(const x of [-.30,.30])box(x,.752,.150,.10,.012,.05,steel,METAL);
+  box(0,.575,.225,.74,.30,.055,dark,grille);form(0,[[.200,.76,.715,.765],[.255,.76,.715,.765]],alloy,METAL,{e:5,seg:12,sub:1});
+  box(0,.585,.262,.70,.31,.020,black,satin);cap(.27,top,.228,.022,steel,METAL);
+  // Block, the two cam covers with the coil cover between, timing cover and oil cap.
+  box(0,.555,.74,.30,.26,.78,dark,cast);
+  const crimson=lin('#a3161d');
+  pair(g,()=>form(.082,[[.375,.105,.660,.735],[.40,.125,.655,.748],[1.09,.125,.655,.748],[1.115,.105,.660,.735]],crimson,C(.45,.2,.45),{e:4,seg:12}));
+  form(0,[[.42,.060,.68,.752],[1.07,.060,.68,.752]],black,satin,{e:5,seg:10,sub:1});
+  each(6,.47,1.03,d=>{box(0,.756,d,.030,.010,.046,grey,satin);pair(g,()=>drum([.125,.742,d],'y',[[.008,0],[.007,.007],[.0005,.008]],steel,METAL,6));});
+  box(0,.600,.345,.27,.27,.035,black,satin);
+  for(const [x,y,r] of [[-.082,.690,.052],[.082,.690,.052],[0,.480,.060],[.13,.560,.040]])drum([x,y,.330],'z',[[.0005,-.030],[r*.4,-.030],[r*.8,-.022],[r,-.020],[r,.010]],alloy,METAL,18);
+  drum([.085,.757,.455],'y',[[.026,-.01],[.026,.012],[.022,.018],[.0005,.019]],black,enamel,12);
+  // Intake on one side: plenum, six runners, throttle; two turbos and their pipes on the other.
+  const L=-1;
+  form(L*.330,[[.42,.105,.640,.735],[.45,.125,.630,.748],[1.03,.125,.630,.748],[1.06,.105,.640,.735]],alloy,METAL,{e:3,seg:16});
+  each(6,.48,1.0,d=>pipe([[L*.300,.665,d],[L*.215,.640,d],[L*.150,.625,d]],.022,alloy,METAL,8));
+  pipe([[L*.330,.690,.43],[L*.330,.700,.34],[L*.40,.66,.26],[L*.47,.52,.22]],.036,steel,CHROME,12);
+  rod([[L*.262,.700,.45],[L*.262,.700,1.03]],.010,lin('#2d59a8'),METAL,8);
+  for(const d of [.56,.84]){
+   drum([.300,.600,d],'z',[[.0005,-.075],[.036,-.074],[.040,-.050],[.070,-.045],[.074,-.015],[.050,0],[.030,.012],[.055,.020],[.060,.055],[.0005,.060]],alloy,METAL,20);
+   pipe([[.170,.640,d+.03],[.225,.630,d+.035],[.290,.625,d+.035]],.024,[.30,.19,.12],cast,8);
+   pipe([[.300,.610,d-.07],[.330,.665,d-.10],[.375,.690,d-.05],[.400,.690,.44]],.028,black,rubber,10);
+  }
+  box(.262,.665,.72,.13,.012,.42,alloy,METAL);
+  form(.40,[[.29,.20,.61,.74],[.32,.23,.60,.752],[.45,.23,.60,.752],[.48,.20,.61,.74]],black,satin,{e:5,seg:12});
+  // Strut towers and the brace across, battery, reservoirs, fuse box.
+  pair(g,()=>{
+   form(.455,[[.72,.10,.45,.735],[.79,.17,.45,.755],[.93,.17,.45,.755],[1.0,.10,.45,.735]],black,satin,{e:2.4,seg:14});
+   drum([.445,.755,.86],'y',[[.062,0],[.062,.008],[.030,.012],[.020,.024],[.0005,.026]],steel,METAL,18);
+   each(3,0,2,(_,j)=>{const a=j*2.094;drum([.445+.044*Math.cos(a),.763,.86+.044*Math.sin(a)],'y',[[.008,0],[.007,.010],[.0005,.011]],steel,CHROME,6);});
+  });
+  rod([[-.43,.782,.86],[-.38,.796,.86],[.38,.796,.86],[.43,.782,.86]],.015,steel,CHROME,10);
+  box(-.40,.690,1.17,.17,.13,.12,liner,satin);box(-.40,.757,1.17,.172,.012,.122,lin('#e8c53a'),enamel);
+  for(const x of [-.455,-.345])cap(x,.765,1.17,.011,x<-.4?red:grey,enamel);
+  box(.44,.700,1.17,.13,.10,.12,lin('#cfd0c8'),satin);cap(.44,.758,1.17,.030,black);
+  drum([.20,.690,1.19],'z',[[.105,-.05],[.110,.0],[.105,.03]],black,enamel,22);drum([.20,.690,1.14],'z',[[.030,-.08],[.030,0]],alloy,METAL,12);
+  drum([-.47,.690,.44],'y',[[.050,-.14],[.050,.05],[.024,.062],[.024,.078],[.0005,.080]],lin('#cfd0c8'),satin,14);
+  pipe([[-.10,.735,.29],[-.12,.745,.33],[-.05,.690,.37]],.022,black,rubber,8);
+  rod([[.50,.700,.20],[.30,.745,1.25]],.006,grey,METAL,5);
+ };
+
  // ---- behind a door ----
  // seam: the door's cut below the glass, [d, y]; post: where its window begins behind the windscreen
  // pillar; roof: [front, rear, half width] of the piece of roof that lifts with a gullwing.
@@ -221,42 +300,18 @@ export function openers(kit){
  };
 
  // A row of `n` things between two stations.
- const each=(n,a,b,fn)=>{for(let j=0;j<n;j++)fn(mix(a,b,n>1?j/(n-1):.5),j);};
 
  return {
  ...openers26(kit,{lid,doors,tools,carve,moving,above,each,lacquer}),
+ ...openers26b(kit,{lid,doors,tools,carve,moving,above,each,lacquer,rb26,flatSix}),
+ ...openers26c(kit,{lid,tools,carve,moving,above,beside,hull,each,lacquer}),
  // The tail lid with its tray and wing, over an air-cooled flat six under its fan.
  rwb(ctx,parts){
   const {g,G,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.835,3.46];
   const [t0,t1]=ctx.tail;
   lid(ctx,parts,{outline:[[.500,3.49],[.500,3.62],[.508,3.96],[.505,4.045],[0,4.045]],hinge,floor:.40,narrow:.50,depth:.05,
    carry:(c,t)=>t>=t0&&t<t1});
-  // Crankcase, cylinder shrouds, and the fan standing up behind them in its ring.
-  box(0,.47,3.68,.40,.16,.34,dark,cast);
-  form(0,[[3.50,.94,.52,.655],[3.56,.98,.50,.675],[3.86,.98,.50,.675],[3.93,.90,.52,.655]],lin('#b3261c'),enamel,{e:5,seg:20});
-  each(5,-.40,.40,x=>x&&box(x,.679,3.70,.012,.010,.34,black,satin));
-  drum([0,.640,3.90],'z',[[.150,-.16],[.150,.045],[.143,.052],[.132,.045],[.128,-.06]],alloy,METAL,32);
-  drum([0,.640,3.90],'z',[[.128,-.050],[.0005,-.052]],black,rubber,20);
-  for(let j=0;j<11;j++){const a=j*2*Math.PI/11,at=(r,b,z)=>[r*Math.cos(a+b),.640+r*Math.sin(a+b),dz(3.90+z)];grid(g,[.052,.090,.126].map(r=>[at(r,-.10,.020),at(r,.16,-.030)]),lin('#d9a43a'),C(.35,.4,.4));}
-  drum([0,.640,3.90],'z',[[.054,-.04],[.054,.030],[.040,.044],[.012,.046],[.0005,.052]],alloy,METAL,20);
-  rod([[0,.640,3.945],[-.02,.47,3.945]],.012,black,rubber,6);
-  // Intake: one plenum along the top, three runners a side, the boost pipe and its hose clips.
-  form(0,[[3.52,.16,.700,.775],[3.56,.20,.690,.785],[3.70,.20,.690,.785],[3.74,.15,.700,.775]],alloy,cast,{seg:16});
-  pair(g,()=>{
-   each(3,3.55,3.71,d=>pipe([[.08,.735,d],[.20,.755,d],[.285,.735,d],[.300,.66,d]],.024,alloy,METAL,10));
-   each(3,3.55,3.71,d=>{drum([.300,.690,d],'y',[[.031,-.010],[.031,.010]],black,rubber,12);});
-   // Hot air hoses down to the heater boxes, cam covers far out.
-   pipe([[.36,.675,3.52],[.42,.690,3.60],[.455,.62,3.68],[.46,.46,3.70]],.034,[.35,.16,.05],rubber,10);
-   box(.455,.545,3.76,.05,.12,.40,black,satin);
-  });
-  pipe([[.10,.745,3.60],[.20,.795,3.53],[.38,.770,3.60],[.42,.70,3.86],[.40,.56,3.96]],.032,steel,CHROME,12);
-  for(const [x,y,d] of [[.405,.730,3.76]])drum([x,y,d],'z',[[.036,-.012],[.036,.012]],blue,rubber,14);
-  // Coil, oil filler, ignition box and its loom.
-  drum([-.36,.735,3.88],'x',[[.0005,-.070],[.028,-.068],[.028,.060],[.012,.064],[.012,.085],[.0005,.086]],black,enamel,14);
-  drum([.30,.715,3.93],'y',[[.030,-.06],[.030,.020],[.036,.022],[.036,.038],[.0005,.040]],lin('#d9b23a'),enamel,14);
-  box(-.38,.725,3.60,.11,.05,.15,grey,cast);
-  pipe([[-.33,.735,3.88],[-.24,.76,3.83],[-.15,.72,3.80]],.007,red,rubber,5);
-  each(6,-.27,.27,(x,j)=>pipe([[x*.4,.73,3.80],[x,.715,3.82],[x*1.2,.665,3.76]],.0055,j%2?red:black,rubber,4));
+  flatSix(ctx,{shroud:lin('#b3261c'),finish:enamel,fan:lin('#d9a43a')});
   // Stay of the lid.
   moving(ctx,hinge,()=>pair(g,()=>rod([[.46,.775,3.56],[.46,.775,3.98]],.008,black,rubber,5)));
  },
@@ -265,46 +320,7 @@ export function openers(kit){
   const {g,S,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.835,1.315];
   lid(ctx,parts,{outline:[...range(8,t=>{const d=mix(.076,1.316,t);return [S.lid.half(d)+.003,d];})],hinge,floor:.36,
    ribs:[[.020,[[.05,.17],[.40,.20],[.55,.32],[.57,.95],[.53,1.22],[.05,1.24]]],[.016,[[.16,.74],[.42,1.18]]]]});
-  // Slam panel, radiator with its shroud and twin fans, strut brace.
-  box(0,.735,.135,1.05,.030,.130,liner,satin);for(const x of [-.30,.30])box(x,.752,.150,.10,.012,.05,steel,METAL);
-  box(0,.575,.225,.74,.30,.055,dark,grille);form(0,[[.200,.76,.715,.765],[.255,.76,.715,.765]],alloy,METAL,{e:5,seg:12,sub:1});
-  box(0,.585,.262,.70,.31,.020,black,satin);cap(.27,.775,.228,.022,steel,METAL);
-  // Block, the two cam covers with the coil cover between, timing cover and oil cap.
-  box(0,.555,.74,.30,.26,.78,dark,cast);
-  const crimson=lin('#a3161d');
-  pair(g,()=>form(.082,[[.375,.105,.660,.735],[.40,.125,.655,.748],[1.09,.125,.655,.748],[1.115,.105,.660,.735]],crimson,C(.45,.2,.45),{e:4,seg:12}));
-  form(0,[[.42,.060,.68,.752],[1.07,.060,.68,.752]],black,satin,{e:5,seg:10,sub:1});
-  each(6,.47,1.03,d=>{box(0,.756,d,.030,.010,.046,grey,satin);pair(g,()=>drum([.125,.742,d],'y',[[.008,0],[.007,.007],[.0005,.008]],steel,METAL,6));});
-  box(0,.600,.345,.27,.27,.035,black,satin);
-  for(const [x,y,r] of [[-.082,.690,.052],[.082,.690,.052],[0,.480,.060],[.13,.560,.040]])drum([x,y,.330],'z',[[.0005,-.030],[r*.4,-.030],[r*.8,-.022],[r,-.020],[r,.010]],alloy,METAL,18);
-  drum([.085,.757,.455],'y',[[.026,-.01],[.026,.012],[.022,.018],[.0005,.019]],black,enamel,12);
-  // Intake on one side: plenum, six runners, throttle; two turbos and their pipes on the other.
-  const L=-1;
-  form(L*.330,[[.42,.105,.640,.735],[.45,.125,.630,.748],[1.03,.125,.630,.748],[1.06,.105,.640,.735]],alloy,METAL,{e:3,seg:16});
-  each(6,.48,1.0,d=>pipe([[L*.300,.665,d],[L*.215,.640,d],[L*.150,.625,d]],.022,alloy,METAL,8));
-  pipe([[L*.330,.690,.43],[L*.330,.700,.34],[L*.40,.66,.26],[L*.47,.52,.22]],.036,steel,CHROME,12);
-  rod([[L*.262,.700,.45],[L*.262,.700,1.03]],.010,lin('#2d59a8'),METAL,8);
-  for(const d of [.56,.84]){
-   drum([.300,.600,d],'z',[[.0005,-.075],[.036,-.074],[.040,-.050],[.070,-.045],[.074,-.015],[.050,0],[.030,.012],[.055,.020],[.060,.055],[.0005,.060]],alloy,METAL,20);
-   pipe([[.170,.640,d+.03],[.225,.630,d+.035],[.290,.625,d+.035]],.024,[.30,.19,.12],cast,8);
-   pipe([[.300,.610,d-.07],[.330,.665,d-.10],[.375,.690,d-.05],[.400,.690,.44]],.028,black,rubber,10);
-  }
-  box(.262,.665,.72,.13,.012,.42,alloy,METAL);
-  form(.40,[[.29,.20,.61,.74],[.32,.23,.60,.752],[.45,.23,.60,.752],[.48,.20,.61,.74]],black,satin,{e:5,seg:12});
-  // Strut towers and the brace across, battery, reservoirs, fuse box.
-  pair(g,()=>{
-   form(.455,[[.72,.10,.45,.735],[.79,.17,.45,.755],[.93,.17,.45,.755],[1.0,.10,.45,.735]],black,satin,{e:2.4,seg:14});
-   drum([.445,.755,.86],'y',[[.062,0],[.062,.008],[.030,.012],[.020,.024],[.0005,.026]],steel,METAL,18);
-   each(3,0,2,(_,j)=>{const a=j*2.094;drum([.445+.044*Math.cos(a),.763,.86+.044*Math.sin(a)],'y',[[.008,0],[.007,.010],[.0005,.011]],steel,CHROME,6);});
-  });
-  rod([[-.43,.782,.86],[-.38,.796,.86],[.38,.796,.86],[.43,.782,.86]],.015,steel,CHROME,10);
-  box(-.40,.690,1.17,.17,.13,.12,liner,satin);box(-.40,.757,1.17,.172,.012,.122,lin('#e8c53a'),enamel);
-  for(const x of [-.455,-.345])cap(x,.765,1.17,.011,x<-.4?red:grey,enamel);
-  box(.44,.700,1.17,.13,.10,.12,lin('#cfd0c8'),satin);cap(.44,.758,1.17,.030,black);
-  drum([.20,.690,1.19],'z',[[.105,-.05],[.110,.0],[.105,.03]],black,enamel,22);drum([.20,.690,1.14],'z',[[.030,-.08],[.030,0]],alloy,METAL,12);
-  drum([-.47,.690,.44],'y',[[.050,-.14],[.050,.05],[.024,.062],[.024,.078],[.0005,.080]],lin('#cfd0c8'),satin,14);
-  pipe([[-.10,.735,.29],[-.12,.745,.33],[-.05,.690,.37]],.022,black,rubber,8);
-  rod([[.50,.700,.20],[.30,.745,1.25]],.006,grey,METAL,5);
+  rb26(ctx);
  },
  // Two side-draught twin-choke carburettors on a small four, the lid hinged at the front.
  d510(ctx,parts){

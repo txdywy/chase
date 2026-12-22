@@ -46,7 +46,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [chase, f1, screens, gallery, perf]
+        suite: [chase, f1, screens, perf]
+        part: [1/1]
+        # (the picture of every road car, in four parts: the garage keeps growing)
+        include:
+          - {suite: gallery, part: 1/4}
+          - {suite: gallery, part: 2/4}
+          - {suite: gallery, part: 3/4}
+          - {suite: gallery, part: 4/4}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,11 +70,12 @@ jobs:
         run: npm run e2e:${{ matrix.suite }}
         env:
           PRINT_SHOTS: "1"
+          GALLERY: ${{ matrix.part }}
       - name: Upload screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots-${{ matrix.suite }}
+          name: screenshots-${{ matrix.suite }}-${{ strategy.job-index }}
           path: test-results/screens
           if-no-files-found: ignore
 
