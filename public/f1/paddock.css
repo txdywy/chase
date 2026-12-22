@@ -128,12 +128,11 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 
 .road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap}
 .road-finish[hidden],.road-finish button[hidden]{display:none}
-@media(max-width:350px),(max-height:540px) and (max-width:720px) and (orientation:landscape){
- .road-finish:has(#road-hood:not([hidden])) button{padding:0 6px}
- .road-finish:has(#road-hood:not([hidden]))+ .livery-angles button{min-width:44px;padding:0 6px}
-}
+/* what opens (bonnet, doors, body) stands on a line of its own over the finishes where the screen is narrow */
+@media(max-width:560px),(max-height:540px) and (orientation:landscape){#road-hood{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%)}}
+@media(max-height:540px) and (orientation:landscape){#road-hood{left:0;transform:none}}
 .road-finish button:not(#road-hood):before{content:'';display:inline-block;width:16px;height:10px;background:var(--ink);margin-right:8px;transform:skewX(-20deg);box-shadow:0 0 0 1px #ffffff50}
-/* four finishes and the bonnet share one line on a phone: the swatch over the name */
+/* four finishes share one line on a phone: the swatch over the name */
 @media(max-width:480px),(max-height:540px) and (max-width:720px) and (orientation:landscape){.road-finish{gap:4px}.road-finish button{padding:0 7px;font-size:.7rem}.road-finish button:not(#road-hood):before{display:block;width:auto;height:6px;margin:0 2px 4px;transform:none}}
 #road-hood[aria-expanded=true],.road-finish button[aria-pressed=true]{background:#354252;border-color:#f6f7fa}
 @media(max-height:540px) and (orientation:landscape){

@@ -69,7 +69,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
- bool tall=uRoad==8;
+ bool tall=uRoad==8||uRoad==12;
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
  bool side=!tail&&abs(p.x)>.665&&a.x>.16&&a.z<.82&&p.y<1.15;
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
@@ -158,7 +158,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Real geometry is visible through both panes on the close mesh.
   float f=.041+.959*nv5;
   vec3 env=reflection(reflect(-V,N),.064,cone)*mix(.8,1.,sh);
-  float heater=p.z>.94&&uRoad!=1&&uRoad!=5?bars(p.y*36.,.037,px*32.):0.;
+  float heater=p.z>.94&&uRoad!=1&&uRoad!=5&&uRoad<10?bars(p.y*36.,.037,px*32.):0.;
   vec3 tint=mix(vec3(.009,.019,.024),vec3(.021,.043,.059),smoothstep(.77,1.31,p.y));
   if(uRoad==1&&p.z>.53)tint*=.26;
   float opacity=(uRoad==5?.68:uRoad==4?.48:.405)+.42*f;
@@ -242,7 +242,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float rings=bars(r*173.,.52,px*120.);
   base*=.64+.33*rings;
 #ifndef LITE
-  if(kind==14&&uRoad!=2&&uRoad!=3&&uRoad!=8&&r>.095){
+  if(kind==14&&uRoad!=2&&uRoad!=3&&uRoad!=8&&uRoad<9&&r>.095){
    float row=floor(r*57.);
    vec2 hole=fract(vec2(r*57.,atan(q.y,q.z+.00001)*(14./PI)+row*.28))-.5;
    base*=mix(.17,1.,smoothstep(.125,.269+px*17.,length(hole)));

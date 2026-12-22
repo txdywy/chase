@@ -6,7 +6,9 @@
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
 import {wheelRadius} from './garage-data.js?v=7';
-import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=3';
+import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=1';
+import {openers} from './roadopen.js?v=1';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -109,8 +111,8 @@ const CARS={
  },
 };
 
-// The RLC-inspired cars (roadclub.js) bring their own section functions along with their tables.
-Object.assign(CARS,SHAPES);
+// The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
+Object.assign(CARS,SHAPES,ICONS);
 
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
@@ -125,7 +127,7 @@ export function roadGeometry(spec){
 export function roadEye(spec){
  const G=roadGeometry(spec),c=G.S.cabin;
  const height=table(['yc'],G.S.body,G.S.fairing)(c.a).yc+(G.S.rake?(G.zr-G.z0-c.a)*G.S.rake:0);
- return [0,height+(G.S.eye||.135),G.z0+c.a-.12];
+ return [0,height+(G.S.eye||.135),G.z0+Math.max(.02,c.a-.12)];
 }
 
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t));
@@ -148,7 +150,7 @@ function normalAt(fn,u,v,sign=1,h=.0015){
  const nx=y*t-z*s,ny=z*r-x*t,nz=x*s-y*r,l=Math.hypot(nx,ny,nz);
  return l>1e-10?[sign*nx/l,sign*ny/l,sign*nz/l]:null;
 }
-function grid(g,rows,c,m,reverse=false,normals=null){
+function grid(g,rows,c,m,reverse=false,normals=null,extra=undefined){
  // The shadow pass offsets along the vertex normal. Orient the skin outwards even
  // for the surfaces which the colour pass shades on both sides.
  if(reverse){
@@ -163,7 +165,7 @@ function grid(g,rows,c,m,reverse=false,normals=null){
   const next=[];
   for(const p of row){
    const prev=row[next.length-1];
-   next.push(prev&&p.every((x,j)=>x===prev[j])?next.at(-1):g.add(p,[0,1,0],c,m));
+   next.push(prev&&p.every((x,j)=>x===prev[j])?next.at(-1):g.add(p,[0,1,0],c,m,extra));
   }
   if(last&&last.length!==next.length)throw new Error('Unequal row lengths on a road car panel');
   if(last)for(let k=1;k<next.length;k++){
@@ -263,21 +265,42 @@ export function buildRoadCar(spec,detail=1,slate=false){
   return skin(x,mix(yc,yh,valley?f*f:f)+crown+spine+lift,d);
  }
  const ctx={g,G,S,key,slate,spec,code:spec.code,hero,close,hi,far,paint,trim,PAINT,dz,front,rear,B,bonnet,side,axles};
+ // (where each stage begins in the index list: roadopen.js cuts the opening parts out of them)
+ const parts={};
  body(ctx,shoulderAt,skin,sideWidth);
+ parts.cabin=g.i.length;
  cabin(ctx);
+ parts.interior=g.i.length;
  if(close)interior(ctx);
  const sheet=g.n;
  wheels(ctx,spec);
  const rolling=g.n;
+ parts.features=g.i.length;
  details(ctx);
+ if(hero&&OPENERS[key])OPENERS[key](ctx,parts);
  // A car that sits nose-high: everything but the wheels shears up towards the front about the rear axle.
  if(S.rake)for(let i=0;i<g.n;i++)if(i<sheet||i>=rolling){
   const o=i*STRIDE,lift=(G.zr-g.v[o+2])*S.rake;
   g.v[o+1]+=lift;
   const nz=g.v[o+5]+g.v[o+4]*S.rake,l=Math.hypot(g.v[o+3],g.v[o+4],nz);g.v[o+3]/=l;g.v[o+4]/=l;g.v[o+5]=nz/l;
-  if(g.v[o+16]===3)g.v[o+14]+=(G.zr-g.v[o+15])*S.rake;
+  if(g.v[o+16]===3||g.v[o+16]>6)g.v[o+14]+=(G.zr-g.v[o+15])*S.rake;
  }
+ if(hero&&OPENERS[key])compact(g);
  return g.arrays();
+}
+// Drop the vertices that no triangle uses any more, and share those that the cutting left double.
+function compact(g){
+ const seen=new Map(),same=new Map(),v=[];
+ g.i=g.i.map(k=>{
+  let n=seen.get(k);
+  if(n===undefined){
+   const row=g.v.slice(k*STRIDE,k*STRIDE+STRIDE),id=row.map(x=>Math.round(x*2e4)).join();
+   n=same.get(id);if(n===undefined){same.set(id,n=v.length/STRIDE);v.push(...row);}
+   seen.set(k,n);
+  }
+  return n;
+ });
+ g.v=v;g.n=v.length/STRIDE;
 }
 
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel
@@ -529,6 +552,7 @@ function cabin(ctx){
    const i=Math.max(1,rim.findIndex(p=>p[2]>=dz(z)-1e-6)),p=rim[i-1],q=rim[i];
    return p.map((v,k)=>mix(v,q[k],unit((dz(z)-p[2])/(q[2]-p[2]))));
   };
+  ctx.rail=top;
   const point=(z,t)=>{
    // Keep the roof seam on the actual rim. Below it, rake the B pillar
    // and sample both rails at the displaced station so the glass follows it.
@@ -662,7 +686,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key],lock=key==='f40',alloy=key==='quattro';
+ const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
  const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
@@ -684,7 +708,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     ring([[.087,q-.065],[.051,q-.064]],dark,METAL,24);
    }
    if(hi&&R.caliper)g.box(x+q-.053,r+.02,z+inner-.046,.025,.144,.054,lin(R.caliper),enamel);
-   const n=close&&alloy?15:R.count,es=[...centre,flag+.1];
+   const hub=q,n=close&&alloy?15:R.count,es=[...centre,flag+.1];
    if(hero){
     // Turned lip, tyre bead, centre-lock recess and fasteners on the split rim.
     ring([[rr+.016,h-.003],[rr+.01,h+.001],[rr+.007,h]],tyre,RUBBER);
@@ -701,7 +725,15 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      }
     }
    }
-   for(let j=0;j<n;j++)for(const s of R.split?[-1,1]:[0]){
+   if(R.holes){
+    // A dished disc with round holes: the webs between them, each running from hole edge to hole edge.
+    const [rc,h]=R.holes,r1=inner+.004,open=q=>Math.abs(q-rc)<h?Math.acos((q*q+rc*rc-h*h)/(2*q*rc)):0;
+    const at=[.030,...range(hero?12:close?8:4,t=>rc-h*Math.cos(t*Math.PI)),r1];
+    for(let j=0;j<n;j++)grid(g,at.map(q=>range(hero?6:close?4:2,t=>{
+     const a=(j+.5)*2*Math.PI/n+(2*t-1)*(Math.PI/n-open(q));
+     return [x+hub-.022+.016*smooth((q-.03)/.10)-R.lip*smooth((q-.13)/.05),r+q*Math.cos(a),z+q*Math.sin(a)];
+    })),rim,mat,false,null,es);
+   }else for(let j=0;j<n;j++)for(const s of R.split?[-1,1]:[0]){
     const a=j*2*Math.PI/n+(gt&&!slate?Math.PI/n:0);
     const spoke=(rad,t,width,offset)=>{
      const angle=a+R.twist*t+s*(R.split||0)*(.52+t*.65),co=Math.cos(angle),sn=Math.sin(angle);
@@ -740,6 +772,7 @@ const LETTERS={
  Q:['0040460600','2446'],U:['00064640'],A:['06004046','0343'],
  2:['004043030646'],B:['06003041423303','3344453606'],M:['0600234046'],G:['400006464323'],
  R:['06003041423303','1346'],3:['00404606','0343'],5:['400003434606'],
+ 1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or
@@ -899,13 +932,17 @@ function details(ctx){
   g.loft([[-.087,.06,.021],[-.042,.167,.048],[.04,.183,.052]].map(([v,w,r])=>({z:dz(z+v),x,w,top:h+r,bot:h-r,e:key==='quattro'?4:2.4})),{seg:close?20:hi?12:6,sub:close?3:1,c:mc,m:mm});
   g.loft([{z:dz(z+.04),x,w:.161,top:h+.043,bot:h-.043},{z:dz(z+.043),x,w:.154,top:h+.039,bot:h-.039}],{seg:hi?10:6,sub:1,c:steel,m:CHROME});
  });
- FEATURES[key]({...ctx,patch,band,line,pipe,plate,twin,wrap,nose,blob,prow,stern});
+ const all={...ctx,patch,band,line,pipe,plate,twin,wrap,nose,blob,prow,stern};
+ FEATURES[key](all);
+ // (index ranges a car's own features report for its opening parts)
+ ctx.tail=all.tail;ctx.frame=all.frame;
 }
 
 // The fascias and aero packages. All distances below are in car-local metres.
 const FEATURES={
  mustang,
  ...clubFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
+ ...iconFeatures({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair}),
  f40({g,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,pipe,plate,twin,wrap}){
   // Deep front lip, cooling mouths, indicators under glass and shut pop-up lids.
   g.plateY([[-.854,dz(.48)],[-.837,dz(.16)],[-.7,dz(.049)],[0,dz(.009)],[.7,dz(.049)],[.837,dz(.16)],[.854,dz(.48)]],.091,.133,black,rubber);
@@ -1199,11 +1236,13 @@ const FEATURES={
  },
 };
 
-// The road chassis shares the renderer's pivoted front-flap channel (flag 4,
-// half of uAnim.y). Only the inspection mesh is cut open below the bonnet.
+const OPENERS=openers({C,CARBON,CHROME,METAL,LENS,PAINTED:K.COLOR,black,dark,lamp,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,pair,lin});
+
+// Opening parts turn by half of uAnim.y about the pivot in their vertices (flag 7: across the car, see
+// shaders.js). Only the inspection mesh is cut open below the bonnet.
 function hinge(g,start,G){
  for(let i=start*STRIDE;i<g.n*STRIDE;i+=STRIDE){
-  g.v[i+13]=0;g.v[i+14]=.927;g.v[i+15]=G.z0+G.S.hood.end;g.v[i+16]=4.5;
+  g.v[i+13]=0;g.v[i+14]=.927;g.v[i+15]=G.z0+G.S.hood.end;g.v[i+16]=7.5;
  }
 }
 

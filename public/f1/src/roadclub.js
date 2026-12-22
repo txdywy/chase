@@ -133,9 +133,9 @@ const F={A:[[0,6,2,0,4,6],[.8,4,3.2,4]],B:[[0,0,0,6,3,6,4,5,4,4,3,3,0,3],[0,0,3,
   R:[[0,6,0,0,3,0,4,1,4,2.2,3,3.2,0,3.2],[2.2,3.2,4,6]],S:[[4,1,3,0,1,0,0,1,0,2.2,1,3,3,3,4,3.8,4,5,3,6,1,6,0,5]],T:[[0,0,4,0],[2,0,2,6]],U:[[0,0,0,5,1,6,3,6,4,5,4,0]],V:[[0,0,2,6,4,0]],W:[[0,0,1,6,2,2,3,6,4,0]],Y:[[0,0,2,3,4,0],[2,3,2,6]],Z:[[0,0,4,0,0,6,4,6]],
   0:[[1,0,3,0,4,1,4,5,3,6,1,6,0,5,0,1,1,0]],1:[[1,1,2,0,2,6]],2:[[0,1,1,0,3,0,4,1,4,2,0,6,4,6]],3:[[0,.8,1,0,3,0,4,1,4,2.2,3,3,1.4,3],[3,3,4,3.8,4,5,3,6,1,6,0,5.2]],4:[[3,6,3,0,0,4,4,4]],5:[[4,0,0,0,0,2.6,3,2.6,4,3.6,4,5,3,6,1,6,0,5.2]],6:[[4,.8,3,0,1,0,0,1,0,5,1,6,3,6,4,5,4,3.6,3,2.8,0,2.8]],9:[[0,5.2,1,6,3,6,4,5,4,1,3,0,1,0,0,1,0,2.4,1,3.2,4,3.2]],'-':[[.8,3,3.2,3]]};
 
-export function clubFeatures(kit){
- const {C,GLASS,LIGHT,LENS,CARBON,WING,CHROME,METAL,black,dark,lamp,amber,grey,steel,red,smoke,mesh,rubber,enamel,grille,seal,range,tint,grid}=kit;
- const white=[.80,.79,.76],satin=C(.42,.1,.35);
+// Small parts the feature functions share (also those of roadicons.js and roadopen.js).
+export function clubTools({grid,range,steel,CHROME,METAL,LENS,black,grille}){
+ const clear=[.78,.79,.80];
  // Lettering cut from strips and laid on a surface: at(x, y, lift) with x, y in metres round the middle.
  const letters=(g,at,text,cx,cy,w,h,col,mat,{lift=.004,pen=.13,gap=1.45,flip=false}={})=>{
   const n=text.length,cw=w/(n*gap-(gap-1)),k=cw/4,q=h/6,r=pen*h/2;
@@ -162,6 +162,41 @@ export function clubFeatures(kit){
   return (r,h,a)=>o.map((v,k)=>v+r*(Math.cos(a)*x[k]+Math.sin(a)*y[k])+h*z[k]);
  };
  const spin=(g,at,profile,n,c,m)=>grid(g,range(n,t=>profile.map(([r,h])=>at(r,h,t*2*Math.PI))),c,m);
+ // Tools bound to one car at one level of detail.
+ const shop=ctx=>{
+  const {g,hero,close,hi,dz}=ctx;
+  const rod=(pts,r,c=steel,m=CHROME,sides)=>g.tube(pts.map(([x,h,d])=>[x,h,dz(d)]),r,r,{sides:sides||(hero?12:close?8:hi?5:4),c,m,up:[0,1,0]});
+  const drum=(o,axis,prof,c=steel,m=CHROME,n)=>g.lathe([o[0],o[1],dz(o[2])],prof,{axis,segs:n||(hero?28:close?18:hi?10:6),c,m});
+  const box=(x,y,d,w,h,l,c=steel,m=CHROME)=>g.box(x,y,dz(d),w,h,l,c,m);
+  // A blade with a rounded face along a path in plan: [x, d] points, section [height, out].
+  const bar=(path,sec,c,m)=>grid(g,path.map(([x,d],i)=>{
+   const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,nd=(b[0]-a[0])/l;
+   return sec.map(([y,o])=>[x+nx*o,y,dz(d+nd*o)]);
+  }),c,m);
+  // An open-ended pipe pointing straight back.
+  const tip=(x,y,d,r,c=steel,m=METAL)=>{
+   const n=hero?28:close?20:hi?14:8;
+   drum([x,y,d],'z',[[r,-.20],[r,0],[r*.80,0],[r*.80,-.05]],c,m,n);
+   drum([x,y,d],'z',[[r*.81,-.026],[.0005,-.028]],black,grille,n);
+  };
+  // A round lamp set in a surface: bezel, reflector and a domed lens about a tilted axis.
+  const lamp=(o,ax,r,{ring=steel,ringM=CHROME,c=clear,m=LENS,out=.022,bucket=.05,shell=null}={})=>{
+   const at=turned([o[0],o[1],dz(o[2])],ax),n=close?(hero?34:20):hi?12:7;
+   if(ctx.far){spin(g,at,[[r,0],[.0005,out]],n,c,m);return at;}
+   if(shell)spin(g,at,[[r*1.20,-bucket],[r*1.18,-.012],[r*1.08,.006]],n,shell,ctx.PAINT);
+   spin(g,at,[[r*1.12,shell?-.004:-bucket],[r*1.13,.004],[r*1.06,.012],[r*.97,.004]],n,ring,ringM);
+   spin(g,at,[[r*.98,.003],[r*.78,.003+out*.55],[r*.42,.003+out*.9],[.0005,.003+out]],n,c,m);
+   return at;
+  };
+  return {rod,drum,box,bar,tip,lamp};
+ };
+ return {letters,stud,turned,spin,shop};
+}
+
+export function clubFeatures(kit){
+ const {C,GLASS,LIGHT,LENS,CARBON,WING,CHROME,METAL,black,dark,lamp,amber,grey,steel,red,smoke,mesh,rubber,enamel,grille,seal,range,tint,grid}=kit;
+ const white=[.80,.79,.76],satin=C(.42,.1,.35);
+ const {letters,stud,turned,spin}=clubTools(kit);
 
  return {
  rwb(ctx){
@@ -232,6 +267,7 @@ export function clubFeatures(kit){
    grid(g,range(close?4:2,t=>range(close?16:8,u=>glassAt(mix(.735,.968,t),mix(-.925,.925,u),.006))),white,enamel);
    if(hi)letters(g,(x,y,l)=>glassAt(.852+y,-x,.006+l),'KATZENWELT',0,0,1.26,.112,[.02,.02,.022],enamel,{pen:.25,gap:1.4});
   }
+  ctx.tail=[g.i.length];
   // The tea-tray tail: a tray of louvres inside a rolled lip, its corners swept up to carry the wing.
   const lobe=x=>smooth((Math.abs(x)-.415)/.10);
   const shell=x=>{
@@ -268,6 +304,7 @@ export function clubFeatures(kit){
    g.plateX(.505,[[dz(3.80),1.02],[dz(3.785),1.245],[dz(3.95),1.268],[dz(4.00),1.04]],.040,dark,satin);
    if(hero)for(const [z,y] of [[3.84,1.09],[3.95,1.10]])g.lathe([.526,y,dz(z)],[[.012,0],[.010,.006],[.0004,.007]],{segs:8,c:steel,m:METAL});
   });
+  ctx.tail.push(g.i.length);
   // Under the cut-away tail: engine, white headers, a cross silencer and three slash tips.
   if(!far){
    const y=.236,tube=(pts,r,c=white,m=ceramic)=>g.tube(pts.map(([x,h,d])=>[x,h,dz(d)]),r,r,{sides:hero?12:close?8:hi?6:5,c,m,up:[0,1,0]});

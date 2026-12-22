@@ -77,7 +77,7 @@ void main(){
  if(keep>0?(part&keep)==0:(part&lost)!=0){p=vec3(0.,-4.,0.);id=0.;}
  else if(uDmgA.y+uDmgA.z+uDmgB.x+uDmgB.y+uDmgB.z+uDmgB.w>0.){
   if(part==1||part==2){float b=part==1?uDmgB.z:uDmgB.w,k=smoothstep(.12,.95,abs(p.x));p.y-=b*.15*k;p.z+=b*.07*k*sin(p.x*7.);}
-  if(id<.5){
+  if(id<.5||id>6.5){
    float f=uDmgA.y,r=uDmgA.z,d=p.x<0.?uDmgB.x:uDmgB.y;
    if(f>0.){float k=1.-smoothstep(-2.9,-1.35,p.z);p.z+=f*.32*k;p.y-=f*k*(.045+.035*sin(p.x*11.+p.z*6.));p.x*=1.-f*.1*k;}
    if(r>0.){float k=smoothstep(1.45,2.6,p.z);p.z-=r*.28*k;p.y-=r*.07*k*(1.+sin(p.x*9.));}
@@ -111,7 +111,15 @@ void main(){
 #endif
   }
   else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
-  else p*=1.-uAnim.w;
+  else if(id<6.5)p*=1.-uAnim.w;
+  else{
+   // Opening bonnets, doors and bodies of the road cars (roadopen.js): about an axis across the
+   // car (7), upright (8) or lengthwise (9). The last two swing outwards on both sides.
+   float a=(aExt.w-id)*uAnim.y*(id<7.5?1.:sign(c.x)),co=cos(a),si=sin(a);
+   if(id<7.5){p=rotX(p,a);n=rotX(n,a);}
+   else if(id<8.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
+   else{p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
+  }
   p+=c;
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;

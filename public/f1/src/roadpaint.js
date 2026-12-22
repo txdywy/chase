@@ -52,9 +52,34 @@ const FINISH={
   {name:'电镀冰蓝',ink:'#1b8fd0',paint:'#1488d8',coat:[0,.24,.16,0]},
   {name:'墨夜火焰',ink:'#ff7a10',paint:'#34303a',coat:[0,.20,.14,0],art:2},
  ],
+ d510:[
+  {name:'电镀紫',ink:'#7a2ed6',paint:'#6a22c4',coat:[0,.22,.16,0]},
+  {name:'18 号战车',ink:'#f4f1e8',paint:'#6a22c4',coat:[0,.22,.16,0],art:1},
+  {name:'电镀蜜柑',ink:'#ff6a10',paint:'#f4600a',coat:[0,.30,.17,0],wheel:'#23262b'},
+  {name:'三色耐力',ink:'#d3202a',paint:'#e4e6ea',coat:[0,.30,.18,0],art:2,wheel:'#c9ced4'},
+ ],
+ countach:[
+  {name:'电镀柠黄',ink:'#f5b800',paint:'#f2b400',coat:[0,.32,.17,0]},
+  {name:'黑金楔形',ink:'#d9ab4e',paint:'#24272e',coat:[0,.18,.14,0],art:1,wheel:'#b08a3c'},
+  {name:'电镀曜黑',ink:'#4a4f59',paint:'#24272e',coat:[0,.18,.14,0]},
+  {name:'赤色夜航',ink:'#e01818',paint:'#d40e12',coat:[0,.24,.16,0],art:2},
+ ],
+ sl300:[
+  {name:'电镀牛血红',ink:'#9c0f1c',paint:'#8c0a16',coat:[0,.20,.15,0]},
+  {name:'银箭 54',ink:'#d3d8de',paint:'#c3c9d0',coat:[0,.20,.16,0],art:1,wheel:'#8c0a16'},
+  {name:'电镀橄榄',ink:'#7d8a1e',paint:'#6f7d12',coat:[0,.24,.16,0]},
+  {name:'千里公路',ink:'#1f5fae',paint:'#0d4a9c',coat:[0,.22,.16,0],art:2},
+ ],
+ dragbus:[
+  {name:'电镀湖青',ink:'#0aa8a4',paint:'#06a3a0',coat:[0,.30,.17,0]},
+  {name:'糖果条纹',ink:'#ff7ab8',paint:'#e8308e',coat:[0,.26,.16,0],art:1},
+  {name:'电镀橙汁',ink:'#ff7a1a',paint:'#f56a08',coat:[0,.32,.17,0]},
+  {name:'鱼干外送',ink:'#ffc21a',paint:'#1a3f9a',coat:[0,.22,.15,0],art:2},
+ ],
 };
 export const ROAD_PAINT={
  f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},gasser:{id:8,number:'55'},
+ d510:{id:9,number:'18'},countach:{id:10,number:'82'},sl300:{id:11,number:'54'},dragbus:{id:12,number:'21'},
 };
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
@@ -333,6 +358,90 @@ const ART={
    both(()=>{
     flame('#d8300a',-.010);flame('#ff7d10',.008);flame('#ffc92e',.034);word('MIKAN SPEED',.60,.60,.060,'#ffc21a',{slant:1});});
    tail(()=>{word('MIKAN SPEED',0,.845,.060,'#ffc21a',{slant:1});});
+  },
+ ], d510:[
+  // 18 号战车: a white bonnet and roof, a white sash along the doors with the number board, orange pinline.
+  ({fill,line,word,roundel,both,top,tail})=>{
+   const O='#ff7a14';
+   both(()=>{
+    fill(WHITE,[-2.4,.33],[2.4,.33],[2.4,.565],[-2.4,.565]);
+    line(O,.022,[-2.4,.592],[2.4,.592]);line(O,.010,[-2.4,.306],[2.4,.306]);
+    roundel(-.10,.520,.180,WHITE,BLACK,BLACK);
+    word('MIKAN',.44,.445,.085,'#4a1596',{slant:1});word('KATZENWELT',-.55,.445,.036,'#4a1596',{slant:1});
+   });
+   top(()=>{fill(WHITE,[-2.4,-.30],[2.4,-.30],[2.4,.30],[-2.4,.30]);for(const s of [-1,1])line(O,.018,[-2.4,s*.330],[2.4,s*.330]);word('18',-1.05,0,.34,BLACK,{turn:-Math.PI/2});});
+   tail(()=>{word('MIKAN',0,.755,.050,WHITE,{slant:1});});
+  },
+  // 三色耐力: red over the shoulders and a blue wedge along the sill of a bright silver car.
+  ({fill,line,word,roundel,both,top,tail})=>{
+   const R='#cf1b24',B='#143a8c';
+   both(()=>{
+    fill(R,[-2.4,.640],[-.95,.640],[.10,.700],[2.4,.700],[2.4,1.0],[-2.4,1.0]);
+    fill(B,[-2.4,.0],[2.4,.0],[2.4,.470],[1.10,.400],[-.60,.300],[-2.4,.300]);
+    line(WHITE,.014,[-2.4,.316],[-.60,.316],[1.10,.416],[2.4,.486]);
+    roundel(.02,.520,.165,WHITE,BLACK,B);word('CHASE',-.60,.500,.070,B,{slant:1});
+   });
+   top(()=>{for(const s of [-1,1])fill(R,[-2.4,s*.34],[-.9,s*.46],[2.4,s*.46],[2.4,s*1.0],[-2.4,s*1.0]);fill(B,[-2.4,-.10],[2.4,-.10],[2.4,.10],[-2.4,.10]);word('18',-1.05,0,.30,WHITE,{turn:-Math.PI/2});});
+   tail(()=>{word('CHASE',0,.755,.050,B,{slant:1});});
+  },
+ ],
+ countach:[
+  // 黑金楔形: gold keylines that follow the wedge, a gold blade along the skirt.
+  ({fill,line,word,both,top,tail,sides})=>{
+   const G='#d9ab4e';
+   both(()=>{
+    line(G,.009,[-2.4,.385],[-1.2,.470],[.2,.545],[2.4,.655]);line(G,.004,[-2.4,.365],[-1.2,.450],[.2,.525],[2.4,.635]);
+    fill(G,[-.80,.170],[.85,.170],[.80,.212],[-.70,.212]);word('LP 82',-.42,.330,.060,G,{slant:1});
+   });
+   top(()=>sides(s=>{line(G,.010,[-2.1,s*.22],[-1.05,s*.40]);line(G,.005,[-2.1,s*.25],[-1.05,s*.43]);line(G,.010,[1.10,s*.60],[1.95,s*.62]);}));
+   tail(()=>{line(G,.008,[-.80,.785],[.80,.785]);});
+  },
+  // 赤色夜航: a black lower half torn into speed lines, white number on the nose.
+  ({fill,line,word,both,top,tail,sides})=>{
+   both(()=>{
+    fill(BLACK,[-2.4,.0],[2.4,.0],[2.4,.560],[.95,.455],[-.4,.385],[-2.4,.300]);
+    for(let k=0;k<3;k++)line(k===1?WHITE:BLACK,.010-.002*k,[-1.9+k*.12,.335+k*.026],[-.4,.410+k*.026],[.95,.482+k*.028],[2.4,.590+k*.030]);
+    word('AEROVANCE',-.30,.300,.046,WHITE,{slant:1});
+   });
+   top(()=>{fill(BLACK,[-2.4,-.16],[-1.0,-.30],[-1.0,.30],[-2.4,.16]);sides(s=>line(WHITE,.010,[-2.4,s*.19],[-1.0,s*.335]));word('82',-1.42,0,.24,WHITE,{turn:-Math.PI/2});});
+   tail(()=>{word('AEROVANCE',0,.780,.036,WHITE,{slant:1});});
+  },
+ ],
+ sl300:[
+  // 银箭 54: silver with one dark red band over the car and plain race numbers.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   const R='#8c0a16';
+   both(()=>{roundel(.14,.690,.105,WHITE,BLACK,R);line(R,.010,[-1.0,.340],[1.0,.340]);});
+   top(()=>{fill(R,[-2.4,-.15],[2.4,-.15],[2.4,.15],[-2.4,.15]);sides(s=>line(R,.012,[-2.4,s*.185],[2.4,s*.185]));word('54',-1.10,0,.22,WHITE,{turn:-Math.PI/2});});
+  },
+  // 千里公路: a thousand-mile road car: cream numbers painted by hand on the doors, bonnet and tail.
+  ({fill,line,word,both,top,tail,sides})=>{
+   const W='#f6eedb',R='#cf1b24';
+   both(()=>{word('54',.14,.690,.200,W);line(W,.014,[-1.05,.330],[1.05,.330]);line(R,.007,[-1.05,.305],[1.05,.305]);});
+   top(()=>{word('54',-1.05,.0,.30,W,{turn:-Math.PI/2});sides(s=>{line(W,.030,[-2.0,s*.40],[-.62,s*.46]);line(R,.010,[-2.0,s*.43],[-.62,s*.49]);});});
+  },
+ ],
+ dragbus:[
+  // 糖果条纹: upright pink and white candy stripes along the lower body, a script over them.
+  ({fill,line,word,both})=>{
+   const W='#fff4f9';
+   both(()=>{
+    for(let z=-2.4;z<2.4;z+=.150)fill(W,[z,.0],[z+.072,.0],[z+.072,.500],[z,.500]);
+    fill(W,[-2.4,.500],[2.4,.500],[2.4,.545],[-2.4,.545]);
+    word('CANDY PAWS',.16,.745,.150,W,{slant:1});line(W,.010,[-.62,.640],[.94,.640]);
+   });
+  },
+  // 鱼干外送: the delivery bus of the runner's cat, with a dried fish along each side.
+  ({fill,line,disc,word,both})=>{
+   const Y='#ffc21a',W='#fdf6e6',N='#122c6c';
+   both(()=>{
+    fill(Y,[-2.4,.0],[2.4,.0],[2.4,.460],[-2.4,.400]);line(W,.014,[-2.4,.425],[2.4,.485]);
+    // the fish: body, tail fin, ribs, eye
+    fill(W,[-.66,.790],[-.50,.905,-.10,.905,.26,.800],[.44,.900],[.40,.790],[.44,.680],[.26,.780],[-.10,.675,-.50,.675,-.66,.790]);
+    for(let i=0;i<4;i++)line(N,.012,[-.28+i*.125,.850-i*.010],[-.24+i*.125,.790],[-.28+i*.125,.730+i*.010]);
+    disc(N,-.520,.815,.020);
+    word('小鱼干',.86,.800,.130,Y);word('24H EXPRESS',.10,.560,.060,W,{slant:1});
+   });
   },
  ],
 };
