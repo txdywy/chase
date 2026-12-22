@@ -4,6 +4,7 @@
 // how much metal flake lies in the base, how far the colour travels towards the edges, how sharp the
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
+import {valkyrie} from './roadmural.js?v=1';
 const FINISH={
  f40:[
   {name:'赛车红',ink:'#c4121a',paint:'#cf0d12',coat:[0,0,.09,0]},
@@ -76,10 +77,17 @@ const FINISH={
   {name:'电镀橙汁',ink:'#ff7a1a',paint:'#f56a08',coat:[0,.32,.17,0]},
   {name:'鱼干外送',ink:'#ffc21a',paint:'#1a3f9a',coat:[0,.22,.15,0],art:2},
  ],
+ // (this car is known by its artwork, so the livery comes first)
+ s2000:[
+  {name:'粉色女武神',ink:'#ff3d9a',paint:'#ff2f92',coat:[0,.30,.15,0],art:1},
+  {name:'超宝素粉',ink:'#ff86c0',paint:'#ff2f92',coat:[0,.30,.15,0]},
+  {name:'超宝明黄',ink:'#ffc400',paint:'#ffb800',coat:[0,.32,.16,0],wheel:'#23262b'},
+  {name:'夜樱女武神',ink:'#5b2a86',paint:'#3c1466',coat:[0,.22,.15,0],art:2,wheel:'#d9ab4e'},
+ ],
 };
 export const ROAD_PAINT={
  f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},gasser:{id:8,number:'55'},
- d510:{id:9,number:'18'},countach:{id:10,number:'82'},sl300:{id:11,number:'54'},dragbus:{id:12,number:'21'},
+ d510:{id:9,number:'18'},countach:{id:10,number:'82'},sl300:{id:11,number:'54'},dragbus:{id:12,number:'21'},s2000:{id:13,number:'20'},
 };
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
@@ -131,7 +139,7 @@ export function roadDecals(key,scale=1,art=1){
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+2.4)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();X=x=>512+x*M;Y=h=>1280-h*M;fn();c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
- ART[key][art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number});
+ ART[key][art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M});
  return canvas;
 }
 
@@ -443,5 +451,11 @@ const ART={
     word('小鱼干',.86,.800,.130,Y);word('24H EXPRESS',.10,.560,.060,W,{slant:1});
    });
   },
+ ],
+ s2000:[
+  // 粉色女武神: the winged rider in white, silver and gold on candy pink.
+  tools=>valkyrie(tools,{ink:'#4a0a35',hair:['#fff8dc','#ffe08e','#e79a35'],plume:['#ffffff','#ffd9ec','#f79ac8'],gold:['#ffe9a0','#e6a92c','#8a5310'],steel:['#eef1fb','#a9b1d6','#4d4f86'],eye:['#3b1a78','#8a4be0','#e2b8ff'],glow:'#ffffff',flash:'#7a1fa8',word:'#ffffff'}),
+  // 夜樱女武神: the same rider by night, rose hair and petals over deep violet.
+  tools=>valkyrie(tools,{ink:'#1c0630',hair:['#ffd9ec','#ff86bf','#c2307f'],plume:['#f3ecff','#c3a8f0','#7c55c4'],gold:['#ffe9a0','#e6a92c','#8a5310'],steel:['#f4e6c4','#c99a44','#6a4312'],eye:['#7a1048','#ff3d8f','#ffd0e4'],glow:'#ffb3d9',flash:'#ff4f9f',word:'#ffd9ec'}),
  ],
 };

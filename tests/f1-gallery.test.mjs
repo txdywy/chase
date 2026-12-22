@@ -18,7 +18,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   // hood animation while it is still drawing the first close-up. Only this
   // gallery uses reduced motion. The timed driving samples use other contexts.
   await d.emulateMedia({reducedMotion:'reduce'});
-  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111']){
+  for(const id of ['100','101','102','103','104','105','106','107','108','109','110','111','112']){
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
@@ -31,7 +31,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    assert.equal(await d.locator('#road-hood').isVisible(),+id>=104);
    if(+id>104){
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front'}[id]||'side';
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front'}[id]||'side';
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');
@@ -76,7 +76,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320]]){
+  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320]]){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{

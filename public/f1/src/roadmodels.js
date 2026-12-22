@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=7';
+import {wheelRadius} from './garage-data.js?v=8';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=1';
-import {openers} from './roadopen.js?v=1';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=2';
+import {openers} from './roadopen.js?v=2';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -772,7 +772,7 @@ const LETTERS={
  Q:['0040460600','2446'],U:['00064640'],A:['06004046','0343'],
  2:['004043030646'],B:['06003041423303','3344453606'],M:['0600234046'],G:['400006464323'],
  R:['06003041423303','1346'],3:['00404606','0343'],5:['400003434606'],
- 1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],
+ 1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],K:['0006','400346'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or
