@@ -130,6 +130,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    metal=.98;rough=.179;clear=.094;
   }else if(plated){
    // The other plated cars: the same dye over chrome, in the paint baked into the mesh.
+   // (colour travel: some dyes turn to a second colour as the panel curves away)
+   base=mix(base,uStripe,flake*smoothstep(.15,.85,1.-nv));flake=0.;
    base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=uCoat.z;
   }
@@ -263,7 +265,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  vec3 col=base*(irr*ao+key)*(.955*(1.-metal));
  vec3 env=reflection(R,coat>.5?clear:rough,cone);
  if(paint&&plated){
-  if(uRoad>5)env=env*(studio?.78:.9)+vec3(studio?.055:.03);
+  if(uRoad>5){
+   env=env*(studio?.78:.9)+vec3(studio?.055:.03);
+   // The less fill under the dye, the more it is a mirror: deep darks between hot lights.
+   env*=mix(1.,min(2.1,.12+2.2*dot(env,vec3(.22,.69,.09))),clamp(1.-uCoat.y*3.,0.,1.));
+  }
   else if(studio){
    // The long softbox and the negative fill below it reflect in the chrome.
    // Their height changes with both incident angle and position in the bay.

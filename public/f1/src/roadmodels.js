@@ -5,8 +5,8 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=5';
-import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=1';
+import {wheelRadius} from './garage-data.js?v=6';
+import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=2';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -283,13 +283,15 @@ export function buildRoadCar(spec,detail=1,slate=false){
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel
 // only. The rolled lip turns inwards to meet a dark liner, with a flat floor between the tyres.
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
- const {L}=G,gt=key==='mustang',hood=hero&&S.hood;
+ const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid;
  const amg=key==='amg';
  const n=hero?(gt?32:amg?34:38):close?(gt||amg?22:24):hi?(amg?13:14):far?6:10;
  const cols=hero?(gt||amg?16:18):close?(amg?9:10):hi?5:far?2:4;
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
- const cut=13;
+ // lid: a bonnet in another material, {start, end, half(d), c, m}, on columns of its own at every detail.
+ const cut=lid?Math.max(1,Math.round(cols*.78)):13;
+ if(lid)rows.push([lid.start,S.sill],[lid.end,S.sill]);
  if(hood)rows.push([hood.start,S.sill],[hood.end,S.sill]);
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
  for(const [a,r] of axles){
@@ -302,6 +304,11 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   rows.push(...range(n,t=>[a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)]));
  }
  const spacing=hero?(hood?.058:.047):close?.086:.22;
+ rows.sort((a,b)=>a[0]-b[0]);
+ if(lid){
+  // (its two ends fall clear of the wheel openings' fan of rows)
+  for(let j=rows.length-1;j>0;j--)if(rows[j][0]-rows[j-1][0]<1e-4)rows.splice(j,1);
+ }
  if(hi)for(let d=spacing;d<L;d+=spacing)if(rows.every(([z])=>Math.abs(d-z)>spacing*.31)&&axles.every(([a,r])=>Math.abs(d-a)>r+.09))rows.push([d,S.sill]);
  rows.sort((a,b)=>a[0]-b[0]);
  const decks=[],flanks=[],edges=[],inside=[],floor=[],deckNormals=[],sideNormals=[];
@@ -315,7 +322,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
   // Snap a column to the bonnet shut line, leaving matching edges on both panels.
-  const xAt=t=>!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
+  const xAt=t=>lid?(t*cols<=cut?lid.half(d)*t*cols/cut:mix(lid.half(d),w-rx,(t*cols-cut)/(cols-cut))):!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
   const deck=range(cols,t=>bonnet(d,xAt(t)));
   const normals=hi?range(cols,t=>normalAt(bonnet,d,xAt(t))):[];
   for(let j=1;j<=archSamples;j++){
@@ -361,16 +368,16 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  }
  pair(g,()=>{
   const enamel=close?C(PAINT[1],PAINT[2],1.02):PAINT;
-  if(hood){
-   const a=rows.findIndex(r=>r[0]===hood.start),b=rows.findIndex(r=>r[0]===hood.end);
-   const sheet=(l,r,from,to)=>{
+  if(hood||lid){
+   const {start,end}=hood||lid,a=rows.findIndex(r=>r[0]===start),b=rows.findIndex(r=>r[0]===end);
+   const sheet=(l,r,from,to,c=paint,m=enamel)=>{
     const part=m=>m.slice(l,r+1).map(row=>row.slice(from,to));
-    grid(g,part(decks),paint,enamel,false,part(deckNormals));
+    grid(g,part(decks),c,m,false,hi?part(deckNormals):null);
    };
    sheet(0,a,0);sheet(a,b,cut);sheet(b,rows.length-1,0);
    const first=g.n;
-   sheet(a,b,0,cut+1);
-   hinge(g,first,G);
+   if(lid)sheet(a,b,0,cut+1,lin(lid.c),lid.carbon?CARBON:C(...lid.m));
+   else{sheet(a,b,0,cut+1);hinge(g,first,G);}
   }else grid(g,decks,paint,enamel,false,hi?deckNormals:null);
   grid(g,flanks.slice(1,-1),paint,PAINT,false,hi?sideNormals.slice(1,-1):null);
   // Stitch bumper creases to the side profile by merging both edge lists in height order.
@@ -702,10 +709,10 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     g.smooth(v,i);
    }
    ring([[inner,q-.026],[.05,q-.021]],tint(rim,.42),[K.BLUR,.4,.5,.3],hi?20:12,[...centre,flag+.2]);
-   ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],R.hub?steel:rim,R.hub?METAL:mat,hi?12:8);
+   ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],R.cap?lin(R.cap):R.hub?steel:rim,R.cap?enamel:R.hub?METAL:mat,hi?12:8);
    if(hi){
-    ring([[.032,q-.01],[.027,q+.002],[.001,q+.002]],lock||gt?steel:dark,METAL,lock?6:12);
-    if(!lock)for(let j=0;j<5;j++){
+    if(!R.cap)ring([[.032,q-.01],[.027,q+.002],[.001,q+.002]],lock||gt?steel:dark,METAL,lock?6:12);
+    if(!lock&&!R.cap)for(let j=0;j<5;j++){
      const a=j*2*Math.PI/5;
      const y=r+.041*Math.cos(a),zz=z+.041*Math.sin(a);
      const lug=Array.from({length:5},(_,k)=>g.add([x+q-.009,y+.006*Math.cos(2*Math.PI*k/5),zz+.006*Math.sin(2*Math.PI*k/5)],[1,0,0],steel,METAL,es));
@@ -722,6 +729,7 @@ const LETTERS={
  F:['0040','0006','0333'],4:['0003','0343','3036'],0:['0040460600'],
  Q:['0040460600','2446'],U:['00064640'],A:['06004046','0343'],
  2:['004043030646'],B:['06003041423303','3344453606'],M:['0600234046'],G:['400006464323'],
+ R:['06003041423303','1346'],3:['00404606','0343'],
 };
 
 // A strip of [distance, low, high] sections in the coordinates of a skin (end, flank or
