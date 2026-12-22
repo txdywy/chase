@@ -32,13 +32,16 @@ export const SHAPES={
    const base=w+.012*Math.sin(Math.PI*t)-.022*t**3;let pod=0;
    axles.forEach(([a,r],k)=>{
     const rad=Math.hypot(d-a,Math.max(0,y-r)),amp=k?.184:.128;
-    pod=Math.max(pod,amp*smooth((r+(k?.355:.325)-rad)/(k?.255:.235)));
+    // (the front one runs out long towards the bumper, so the two meet in one sweep)
+    const out=k?mix(.300,.355,smooth((d-a+.2)/.4)):mix(.395,.325,smooth((d-a+.35)/.35)),fade=k?.300:mix(.330,.250,smooth((d-a+.35)/.35));
+    pod=Math.max(pod,amp*smooth((r+out-rad)/fade));
    });
    const [f,b]=axles,along=unit((d-f[0])/(b[0]-f[0]));
    const skirt=d>f[0]&&d<b[0]?mix(.122,.172,along)*smooth((.325-y)/.040):0;
-   const bumper=d<.9?.060*smooth((.50-y)/.07)*smooth((d-.02)/.25):0;
+   const bumper=d<.9?.060*smooth((.56-y)/.20)*smooth((d-.02)/.25)*smooth((.9-d)/.3):0;
    const p=.004+Math.abs(pod-skirt);
-   return base+Math.max((pod+skirt+p)/2-.002,bumper);
+   const wide=(pod+skirt+p)/2-.002;
+   return bumper?base+(wide+bumper+Math.hypot(wide-bumper,.022))/2-.011*smooth(bumper/.03):base+wide;
   },
   hem:(d,open)=>d>3.45&&open<=.0751?mix(.350,.440,smooth((d-3.56)/.2)):open,
   floor:d=>d>3.4?mix(.066,.33,smooth((d-3.42)/.2)):.066,
@@ -70,10 +73,14 @@ export const SHAPES={
    let o=0;
    axles.forEach(([a,r],k)=>{
     const u=d-a,q=Math.hypot(u/(k&&u<0?1.75:k?1.30:1.22),Math.max(0,y-r)*(k?1.0:1.04)),R=r+(k?.315:.300);
-    o=Math.max(o,(k?.052:.044)*smooth((R-q)/.235));
+    o=Math.max(o,(k?.050:.042)*smooth((R-.012-q)/(.175+(k?.12*smooth((-u-.25)/.35):0))));
+    // the rolled edge round the opening
+    const lip=Math.hypot(u,Math.max(0,y-r))-r-.024;o+=.009*Math.exp(-((lip/.022)**2))*smooth((y-.2)/.1);
    });
    const [f,b]=axles,skirt=d>f[0]&&d<b[0]?.046*smooth((.300-y)/.030)*smooth((d-f[0]-f[1]-.03)/.10):0;
-   const line=.006*Math.exp(-(((y-.535)/.030)**2))*smooth((d-1.3)/.2)*smooth((3.1-d)/.3);
+   // the crease through the door, sharp above and fading below, and the undercut that lightens the sill
+   const c=y-mix(.500,.560,unit((d-1.3)/1.6)),line=(c>0?.013*Math.exp(-c/.045):.013*Math.exp(-((c/.030)**2)))*smooth((d-1.22)/.2)*smooth((3.05-d)/.3)
+    -.014*Math.exp(-(((y-.385)/.060)**2))*smooth((d-1.25)/.2)*smooth((3.10-d)/.25);
    const step=d>4.0?.012*smooth((.606-y)/.05)*smooth((d-4.02)/.14):0;
    return w-.012*(1-Math.sin(Math.min(1,t*1.6)*Math.PI/2))-.018*t**4+Math.max(o,skirt)+line+step;
   },
@@ -361,10 +368,9 @@ export function clubFeatures(kit){
    const foot=bonnet(4.23,.36)[1];
    g.loft([{z:dz(4.10),x:.365,w:.13,top:foot+.022,bot:foot-.02,e:4},{z:dz(4.37),x:.365,w:.19,top:foot+.024,bot:foot-.02,e:4}],{seg:close?12:8,sub:1,c:dark,m:satin});
    g.plateX(.365,[[dz(4.15),foot+.01],[dz(4.185),1.225],[dz(4.335),1.232],[dz(4.335),foot+.01]],.062,dark,satin);
-   g.plateX(.800,[[dz(4.110),1.225],[dz(4.125),1.262],[dz(4.19),1.288],[dz(4.48),1.282],[dz(4.535),1.262],[dz(4.545),1.196],[dz(4.50),1.150],[dz(4.42),1.138],[dz(4.30),1.155],[dz(4.17),1.190]],.030,dark,satin);
+   g.plateX(.800,[[dz(4.110),1.225],[dz(4.125),1.262],[dz(4.19),1.288],[dz(4.48),1.282],[dz(4.535),1.262],[dz(4.545),1.196],[dz(4.50),1.150],[dz(4.42),1.138],[dz(4.30),1.155],[dz(4.17),1.190]],.036,dark,satin);
   });
-  g.wing({x0:-.790,x1:.790,z:dz(4.135),y:1.246,chord:.360,aoa:-.10,th:.11,camber:.035,te:.03,steps:hero?20:close?12:hi?6:2,c:dark,m:WING});
-  if(hi)g.wing({x0:-.785,x1:.785,z:dz(4.40),y:1.180,chord:.115,aoa:-.16,th:.10,camber:.03,te:.05,steps:close?8:4,c:black,m:WING});
+  g.wing({x0:-.790,x1:.790,z:dz(4.135),y:1.236,chord:.385,aoa:-.05,th:.20,camber:.02,te:.09,steps:hero?20:close?12:hi?6:2,c:dark,m:WING});
   if(!far){
    // Clear and coloured lamps either side of the plate.
    blob(rear,[[-.400,.402,.470],[-.262,.402,.470]],bright,LENS,.006,{n:10,across:3,r0:.014,r1:.014,rim:[.005,shut,PAINT,.006]});
