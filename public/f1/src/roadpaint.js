@@ -5,10 +5,10 @@
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=4';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=5';
 const FINISH={
  f40:[
-  {name:'赛车红',ink:'#c4121a',paint:'#cf0d12',coat:[0,0,.09,0]},
+  {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},
   {name:'意式耐力',ink:'#fff5d9',paint:'#c80c12',coat:[0,0,.09,0],art:1},
   {name:'摩德纳黄',ink:'#f5c400',paint:'#f2b705',coat:[0,.1,.09,0]},
   {name:'午夜蓝箭',ink:'#1c3f95',paint:'#12296b',coat:[.45,.35,.085,0],art:2},
@@ -22,7 +22,7 @@ const FINISH={
  '22b':[
   {name:'山道蓝',ink:'#1f4fa8',paint:'#0a55c2',coat:[.72,.6,.09,0]},
   {name:'山道拉力',ink:'#f5d234',paint:'#0a55c2',coat:[.72,.6,.09,0],art:1},
-  {name:'雪地白',ink:'#f4f6f8',paint:'#eceff1',coat:[.05,.35,.09,0]},
+  {name:'电镀枪灰粉线',ink:'#e0305c',paint:'#59534d',coat:[0,.16,.10,0],art:3},
   {name:'橘宝号',ink:'#ff8a1f',paint:'#fbf3e4',coat:[.03,.3,.09,0],art:2},
  ],
  amg:[
@@ -274,6 +274,12 @@ const ART={
     word('22',.35,0,.34,O,{turn:-Math.PI/2});
    });
    tail(()=>{fill(O,[-1,.62],[1,.62],[1,1.2],[-1,1.2]);for(let i=0;i<5;i++)fill(D,[-.29+i*.13,.95],[-.23+i*.13,.95],[-.26+i*.13,.80]);paw(.56,.40,.045,O);word('22',.0,.725,.09,WHITE);});
+  },
+  // 电镀枪灰粉线: one line of deep pink along the sill between the wheels, an outlined word at its front end.
+  ({fill,line,word,both,tail})=>{
+   const P='#ff3a68';
+   both(()=>{fill(P,[-.545,.262],[.860,.268],[.860,.322],[-.520,.316]);word('CHASE',-.685,.290,.066,P,{slant:1});});
+   tail(()=>word('CHASE',-.300,.690,.052,P,{slant:1}));
   },
  ],
  amg:[

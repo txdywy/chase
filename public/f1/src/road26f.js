@@ -104,9 +104,9 @@ export function parts26(kit){
  const turning=({g,G},k,s,fn)=>{const v=g.n;fn();for(let i=v;i<g.n;i++){const o=i*17;g.v[o+13]=s*(k?G.trackR:G.trackF)/2;g.v[o+14]=k?G.rR:G.rF;g.v[o+15]=k?G.zr:G.zf;g.v[o+16]=k?1:2;}};
  // A ring let into the face of both tyres or rims of an axle: [radius, out from the tyre's side].
  const hoop=(ctx,k,profile,c,m,n)=>{if(!ctx.hi)return;const {g,G}=ctx,X=(k?G.trackR:G.trackF)/2,h=(k?G.wR:G.wF)/2;ctx.twin(()=>turning(ctx,k,1,()=>g.lathe([X,k?G.rR:G.rF,k?G.zr:G.zf],profile.map(([r,o])=>[r,h+o]),{segs:n||(ctx.hero?44:ctx.close?24:12),c,m})));};
- const branded=(ctx,k,text,r,h,arc)=>{
+ const branded=(ctx,k,text,r,h,arc,at=0)=>{
   const {g,G}=ctx,z=k?G.zr:G.zf,R=k?G.rR:G.rF,x=(k?G.trackR:G.trackF)/2+(k?G.wR:G.wF)/2;
-  for(const s of [-1,1])turning(ctx,k,s,()=>letters(g,(u,y,l)=>{const a=u/r;return [s*(x+.0035+l),R+(r+y)*Math.cos(a),z-s*(r+y)*Math.sin(a)];},text,0,0,arc,h,[.86,.86,.83],seal,{lift:.002,pen:.20,gap:1.25}));
+  for(const s of [-1,1])turning(ctx,k,s,()=>letters(g,(u,y,l)=>{const a=at+u/r;return [s*(x+.0035+l),R+(r+y)*Math.cos(a),z-s*(r+y)*Math.sin(a)];},text,0,0,arc,h,[.86,.86,.83],seal,{lift:.002,pen:.20,gap:1.25}));
  };
  const tag=(ctx,y,z,f,text,c=[.02,.02,.022],t=[.86,.66,.05],w=.270,h=.118)=>{
   const {g}=ctx;g.box(0,y,z,w,h,.012,c,enamel);

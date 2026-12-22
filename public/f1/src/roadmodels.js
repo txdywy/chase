@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=14';
+import {wheelRadius} from './garage-data.js?v=15';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {SHAPES26,WHEELS26,features26} from './road26.js?v=2';
@@ -13,8 +13,10 @@ import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=1';
 import {SHAPES26C,WHEELS26C,features26c} from './road26c.js?v=1';
 import {SHAPES26D,WHEELS26D,features26d} from './road26d.js?v=1';
 import {SHAPES26E,WHEELS26E,features26e} from './road26e.js?v=1';
-import {SHAPES26F,WHEELS26F,features26f} from './road26f.js?v=1';
-import {openers} from './roadopen.js?v=7';
+import {SHAPES26F,WHEELS26F,features26f} from './road26f.js?v=2';
+import {SHAPES26G,WHEELS26G,features26g} from './road26g.js?v=1';
+import {SHAPES26H,WHEELS26H,features26h} from './road26h.js?v=1';
+import {openers} from './roadopen.js?v=8';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -84,7 +86,7 @@ const CARS={
    [1.32,.685,.746,.929],[1.59,.722,.745,.913],[2.05,.746,.757,.894],[2.43,.77,.784,.904],
    [2.78,.798,.827,.938],[3.04,.817,.865,.96],[3.4,.84,.873,.973],[3.97,.853,.88,.97],[4.358,.864,.87,.944]],
   nose:[[.118,.03],[.175,0],[.32,.004],[.37,.017],[.42,.058]],tail:[[.118,.20],[.22,.064],[.38,.017],[.43,0],[.495,.01],[.54,.031],[.82,.031],[.87,.014]],
-  sweep:[.154,.096],cabin:{a:1.30,b:2.095,c:2.60,d:4.03,base:.754,roof:.58,door:2.59,quarter:2.93},
+  sweep:[.154,.096],columns:12,fan:26,cuts:[[0,.05,.11,.18,.26,.35,.44,.53,.62,.71,.80,.90,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]],cabin:{a:1.30,b:2.095,c:2.60,d:4.03,base:.754,roof:.58,door:2.59,quarter:2.93},
  },
  quattro:{
   front:.98,shoulder:[.047,.039],sill:.145,flare:[.040,.50,.71],
@@ -118,7 +120,7 @@ const CARS={
 };
 
 // The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
-Object.assign(CARS,SHAPES,ICONS,SHAPES26,SHAPES26B,SHAPES26C,SHAPES26D,SHAPES26E,SHAPES26F);
+Object.assign(CARS,SHAPES,ICONS,SHAPES26,SHAPES26B,SHAPES26C,SHAPES26D,SHAPES26E,SHAPES26F,SHAPES26G,SHAPES26H);
 
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
@@ -314,8 +316,8 @@ function compact(g){
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
  const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid};
  const amg=key==='amg';
- const n=hero?(gt?32:amg?34:38):close?(gt||amg?22:24):hi?(amg?13:14):far?6:10;
- // (columns: fewer across a deck that lies under shells of its own)
+ const n=hero?S.fan||(gt?32:amg?34:38):close?(gt||amg?22:24):hi?(amg?13:14):far?6:10;
+ // (fan: rows round each wheel opening, for a car whose panels are drawn twice; columns: fewer across a deck that lies under shells of its own)
  const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?5:far?2:4;
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
@@ -334,7 +336,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   }
   rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
  }
- const spacing=hero?(hood?.058:.047):close?.086:.22;
+ const spacing=hero?(hood||S.fan?.060:.047):close?.086:.22;
  rows.sort((a,b)=>a[0]-b[0]);
  if(lid){
   // (its two ends fall clear of the wheel openings' fan of rows)
@@ -612,12 +614,14 @@ function cabin(ctx){
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
   if(bar)stations.push(bar.hoop);
   if(amg||f40)stations.push(quarter-.32);
+  // taper: the length over which a pointed side window closes
+  if(S.cabin.taper)for(const t of [.12,.3,.5,.7,.85,1])stations.push(quarter-S.cabin.taper*t);
   if(gt)stations.push(quarter-.013,quarter-.084,first+.197,first+.27,door+.14);
   const zs=[...new Set(stations)].sort((p,q)=>p-q);
   const bands=[[],[],[],[]];
   for(const z of zs){
    if(z>quarter)break;
-   const h=Math.max(.001,top(z)[1]-belt(z)),q=unit((quarter-z)/(drop||(amg||f40?.38:.23)));
+   const h=Math.max(.001,top(z)[1]-belt(z)),q=unit((quarter-z)/(drop||S.cabin.taper||(amg||f40?.38:.23)));
    const bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
     unit((.024/h+(amg?.13:.028)*(1-q))*smooth(q*3));
    const upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
@@ -744,7 +748,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key]||WHEELS26B[key]||WHEELS26C[key]||WHEELS26D[key]||WHEELS26E[key]||WHEELS26F[key],lock=key==='f40',alloy=key==='quattro';
+ const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||WHEELS26[key]||WHEELS26B[key]||WHEELS26C[key]||WHEELS26D[key]||WHEELS26E[key]||WHEELS26F[key]||WHEELS26G[key]||WHEELS26H[key],lock=key==='f40',alloy=key==='quattro';
  const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
@@ -804,7 +808,13 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      for(let k=1;k<rows.length;k++)for(let l=1;l<rows[0].length;l++)g.quad(rows[k-1][l-1],rows[k][l-1],rows[k][l],rows[k-1][l]);
      g.smooth(v,i);
     };
-    for(let j=0;j<n;j++){
+    // (2: the close mesh of a modular race wheel, two sets of ribs crossing between a solid centre and the rim)
+    if(R.lace===2){
+     ring([[inner*.44,q-.034],[inner*.42,q-.012],[inner*.36,q-.006],[inner*.20,q-.006]],rim,mat,hi?30:12);
+     for(let j=0;j<n;j++)for(const s of [-1,1])ribbon((hero?[.40,.52,.66,.82,1.01]:[.40,.70,1.01]).map(t=>[inner*t,2*p*j+s*p*2.1*(t-.40)/.61]));
+     for(let j=0;j<(hero?n:0);j++){const a=2*p*j,b=(u,o)=>[x+q+o,r+(inner*.94+u[0])*Math.cos(a)-u[1]*Math.sin(a),z+(inner*.94+u[0])*Math.sin(a)+u[1]*Math.cos(a)];grid(g,range(6,t=>{const w=t*2*Math.PI;return [b([.0045*Math.cos(w),.0045*Math.sin(w)],-.006),b([.001*Math.cos(w),.001*Math.sin(w)],.004)];}),rim,mat);}
+    }
+    for(let j=0;j<(R.lace===2?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
       ribbon(hi?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
@@ -1027,6 +1037,8 @@ const FEATURES={
  ...features26({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  ...features26b({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  ...features26f({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
+ ...features26g({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
+ ...features26h({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  ...features26e({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  ...features26d({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
  ...features26c({C,GLASS,LIGHT,LENS,RUBBER,CARBON,WING,CHROME,METAL,black,dark,glass,tyre,lamp,amber,grey,steel,red,smoke,mesh,disc,rubber,enamel,grille,seal,mix,unit,smooth,range,tint,grid,pair,lin}),
