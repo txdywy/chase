@@ -217,7 +217,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
-  await m.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;'});});
+  await m.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__run=()=>run;'});});
   await m.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');
    localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({track:0,car:0,mode:'race',assist:true,equal:true,sound:false}));
    localStorage.setItem('chase-formula26-best-v1:Monza:race:equal:assist','200.5');});
