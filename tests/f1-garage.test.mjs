@@ -214,7 +214,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   for(const k of ['paint','trim','wheel'])assert.match(c[k],/^#[0-9a-f]{6}$/,c.key+' '+k);
   const m=[2,1,0,-1].map(d=>buildRoadCar(c,d));
   const close=buildRoadCar(c,3);
-  assert.ok(close.i.length>m[0].i.length&&close.i.length/3<=67000&&close.v.length/STRIDE<45000,c.key+' studio mesh budget');
+  assert.ok(close.i.length>m[0].i.length&&close.i.length/3<=(c.open&&c.key!=='mustang'?80000:67000)&&close.v.length/STRIDE<(c.open&&c.key!=='mustang'?52000:45000),c.key+' studio mesh budget');
   for(const {v,i} of [close,...m]){
    assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);
    const n=v.length/STRIDE;for(const x of i)assert.ok(x<n);for(const x of v)assert.ok(Number.isFinite(x));
@@ -258,7 +258,7 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
   for(let k=0;k<v.length;k+=STRIDE){
    const flag=v[k+16],z=v[k+2]-z0,y=v[k+1];
    if(Math.abs(flag-2.1)<.001)wheel++;
-   if(flag===4.5){
+   if(flag===7.5){
     moving++;
     assert.ok(Math.abs(v[k+15]-z0-S.hood.end)<1e-5);
     assert.ok(v[k+13]===0);
@@ -272,7 +272,7 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
   assert.ok(moving>900&&engine>200);
   spokes.push(wheel);
   for(let p=0;p<i.length;p+=3){
-   const hinged=j=>v[i[p+j]*STRIDE+16]===4.5;
+   const hinged=j=>v[i[p+j]*STRIDE+16]===7.5;
    // A missing flank index used to turn into vertex zero on upload, pulling
    // triangles across the wheelbase even though every index was in range.
    for(let j=0;j<3;j++){
@@ -283,12 +283,45 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
   }
   for(const d of [-1,0,1,2]){
    const mesh=buildRoadCar(spec,d,slate);
-   for(let k=16;k<mesh.v.length;k+=STRIDE)assert.notEqual(mesh.v[k],4.5);
+   for(let k=16;k<mesh.v.length;k+=STRIDE)assert.notEqual(mesh.v[k],7.5);
   }
  }
  assert.ok(spokes[0]>spokes[1]);
  const g=makeRace(monza,ROAD_TEAMS.find(t=>t.road.key==='mustang'),{mode:'race'});
  assert.doesNotMatch(compare(g,[]),/官方/);
+});
+
+test('RLC cars: bonnets, doors and bodies come away whole, over something modelled behind them',()=>{
+ assert.deepEqual(ROAD_CARS.filter(c=>c.open).map(c=>c.key),ROAD_CARS.filter(c=>c.rlc).map(c=>c.key));
+ // The hinge of each car (shaders.js: 7 across the car, 8 upright, 9 lengthwise) and a box [x, y, d] low, high
+ // in which the open car must show parts that stay behind.
+ const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7};
+ const under={rwb:[[-.4,.5,3.5],[.4,.8,4.05]],r34:[[-.4,.5,.3],[.4,.8,1.2]],gasser:[[-.7,.45,1.6],[.7,.9,2.6]],d510:[[-.4,.45,.3],[.4,.76,1.1]],
+  countach:[[-.65,.18,1.5],[.65,.6,2.5]],sl300:[[-.58,.28,1.6],[.58,.7,2.6]],dragbus:[[-.5,.3,.6],[.5,1,3.6]]};
+ for(const spec of ROAD_CARS.filter(c=>c.open&&c.key!=='mustang')){
+  const {key}=spec,{z0}=roadGeometry(spec),{v,i}=buildRoadCar(spec,3),[lo,hi]=under[key],flag=axis[key]+.5;
+  const turn=spec.open.angle,seen=[0,0];let moving=0,behind=0,paint=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   assert.ok(v.slice(k,k+STRIDE).every(Number.isFinite),key);
+   const p=[v[k],v[k+1],v[k+2]-z0];
+   if(v[k+16]>6){
+    assert.equal(v[k+16],flag,key+' hinge');moving++;if(v[k+9]===K.COLOR)paint++;
+    // The hinges of the two doors lie on their own sides, and what moves ends up higher or further out.
+    if(flag>8){assert.ok(p[0]*v[k+13]>0,key+' hinge side');seen[p[0]>0?1:0]++;}
+    const [a,b,c]=[p[0]-v[k+13],p[1]-v[k+14],v[k+2]-v[k+15]],s=Math.sin(turn);
+    if(key==='gasser')assert.ok(s*c>-.12,key+' swings outwards');
+    if(axis[key]===7&&Math.abs(c)>.5)assert.ok(b*Math.cos(turn)-c*s>b,key+' lifts');
+    if(key==='sl300'&&Math.abs(a)>.3)assert.ok(b*Math.cos(turn)+Math.abs(a)*s>b,key+' lifts');
+   }else if(v[k+16]<.5&&p.every((x,j)=>x>=lo[j]&&x<=hi[j]))behind++;
+  }
+  assert.ok(moving>1500&&paint>300&&behind>900,key+' '+[moving,paint,behind]);
+  if(flag>8)assert.ok(Math.abs(seen[0]-seen[1])<.01*seen[0],key+' both doors '+seen);
+  for(let p=0;p<i.length;p+=3){
+   const [a,b,c]=[0,1,2].map(j=>v.slice(i[p+j]*STRIDE+13,i[p+j]*STRIDE+17).join());
+   if([0,1,2].some(j=>v[i[p+j]*STRIDE+16]>6))assert.ok(a===b&&b===c,key+' no face spans the shut line');
+  }
+  for(const d of [-1,0,1,2]){const mesh=buildRoadCar(spec,d);for(let k=16;k<mesh.v.length;k+=STRIDE)assert.ok(mesh.v[k]<6);}
+ }
 });
 
 test('race weekend pace grid: a road car is scored by its own pace, behind the F1 field',()=>{

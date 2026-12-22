@@ -241,14 +241,14 @@ lookDialog.addEventListener('lostpointercapture',e=>{
 let hood=0,hoodFrame=0,hoodOpen=false;
 function hoodControl(open){
  hoodOpen=open;
- $('road-hood').textContent=open?'关机盖':'开机盖';
+ $('road-hood').textContent=(team().road?.open?.name||['开机盖','关机盖'])[Number(open)];
  $('road-hood').setAttribute('aria-expanded',String(open));
 }
 $('road-hood').onclick=()=>{
- if(!inspection||team().road?.key!=='mustang')return;
+ if(!inspection||!team().road?.open)return;
  cancelAnimationFrame(hoodFrame);
  hoodControl(!hoodOpen);
- if(hoodOpen)inspect(1);
+ if(hoodOpen)inspect(team().road.open.view);
  const start=performance.now(),from=hood,to=Number(hoodOpen);
  function lift(now){
   const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/620));
@@ -263,8 +263,7 @@ function syncFinish(){
  const key=team().road?.key;
  $('road-finish').hidden=!key;
  if(!key)return;
- const gt=key==='mustang';
- $('road-hood').hidden=!gt||!gl.orbit;
+ $('road-hood').hidden=!team().road.open||!gl.orbit;hoodControl(hoodOpen);
  // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
  for(const [n,id] of FINISH_BUTTONS.entries()){
   const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));

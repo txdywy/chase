@@ -135,38 +135,10 @@ export const ICON_WHEELS={
 
 export function iconFeatures(kit){
  const {C,GLASS,LIGHT,LENS,CARBON,WING,CHROME,METAL,black,dark,amber,grey,steel,red,smoke,rubber,enamel,grille,seal,range,tint,grid}=kit;
- const {letters,stud,turned,spin}=clubTools(kit);
+ const {letters,stud,turned,spin,shop}=clubTools(kit);
  const satin=C(.42,.1,.35),iron=C(.42,.5,.2),white=[.80,.79,.76],clear=[.78,.79,.80],bright=[.62,.65,.68],deep=[.004,.005,.007];
  // A path with enough points on it to follow a swept bumper.
  const dense=(pts,gap=.06)=>pts.flatMap((p,i)=>i?range(Math.ceil(Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])/gap),t=>pts[i-1].map((v,k)=>mix(v,p[k],t))).slice(1):[p]);
- // Tools bound to one car at one level of detail.
- const shop=ctx=>{
-  const {g,hero,close,hi,dz}=ctx;
-  const rod=(pts,r,c=steel,m=CHROME,sides)=>g.tube(pts.map(([x,h,d])=>[x,h,dz(d)]),r,r,{sides:sides||(hero?12:close?8:hi?5:4),c,m,up:[0,1,0]});
-  const drum=(o,axis,prof,c=steel,m=CHROME,n)=>g.lathe([o[0],o[1],dz(o[2])],prof,{axis,segs:n||(hero?28:close?18:hi?10:6),c,m});
-  const box=(x,y,d,w,h,l,c=steel,m=CHROME)=>g.box(x,y,dz(d),w,h,l,c,m);
-  // A blade with a rounded face along a path in plan: [x, d] points, section [height, out].
-  const bar=(path,sec,c,m)=>grid(g,path.map(([x,d],i)=>{
-   const a=path[Math.max(0,i-1)],b=path[Math.min(path.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l,nd=(b[0]-a[0])/l;
-   return sec.map(([y,o])=>[x+nx*o,y,dz(d+nd*o)]);
-  }),c,m);
-  // An open-ended pipe pointing straight back.
-  const tip=(x,y,d,r,c=steel,m=METAL)=>{
-   const n=hero?28:close?20:hi?14:8;
-   drum([x,y,d],'z',[[r,-.20],[r,0],[r*.80,0],[r*.80,-.05]],c,m,n);
-   drum([x,y,d],'z',[[r*.81,-.026],[.0005,-.028]],black,grille,n);
-  };
-  // A round lamp set in a surface: bezel, reflector and a domed lens about a tilted axis.
-  const lamp=(o,ax,r,{ring=steel,ringM=CHROME,c=clear,m=LENS,out=.022,bucket=.05,shell=null}={})=>{
-   const at=turned([o[0],o[1],dz(o[2])],ax),n=close?(hero?34:20):hi?12:7;
-   if(ctx.far){spin(g,at,[[r,0],[.0005,out]],n,c,m);return at;}
-   if(shell)spin(g,at,[[r*1.20,-bucket],[r*1.18,-.012],[r*1.08,.006]],n,shell,ctx.PAINT);
-   spin(g,at,[[r*1.12,shell?-.004:-bucket],[r*1.13,.004],[r*1.06,.012],[r*.97,.004]],n,ring,ringM);
-   spin(g,at,[[r*.98,.003],[r*.78,.003+out*.55],[r*.42,.003+out*.9],[.0005,.003+out]],n,c,m);
-   return at;
-  };
-  return {rod,drum,box,bar,tip,lamp};
- };
 
  return {
  d510(ctx){
@@ -400,17 +372,7 @@ export function iconFeatures(kit){
    // Tail lamps, then the cut-away hatch with the headers coming out of it.
    {const p=stern(.655,.700);lamp([.655,.700,p[2]-dz(0)-.004],[.30,.02,1],.045,{c:red,m:LIGHT,out:.022,bucket:.03});}
    blob(rear,[[-.02,.345,.800],[.44,.345,.800],[.505,.375,.770]],deep,grille,.004,{n:18,across:4,r0:0,r1:.07,rim:[.010,steel,METAL,.007]});
-   if(hi){
-    line(rear,dense([[0,.880],[.50,.880],[.555,.840],[.565,.78],[.565,.36]]),.0032,shut,seal,.003);
-    // four pipes a side come out over the axle, fall side by side and meet in a collector
-    for(let j=0;j<4;j++){const k=j/3;rod([[mix(.110,.415,k),.735,4.02],[mix(.112,.412,k),.728,4.085],[mix(.120,.392,k),.690,4.128],[mix(.140,.345,k),.600,4.150],[mix(.168,.272,k),.510,4.152],[mix(.186,.218,k),.450,4.140]],.0205,steel,CHROME,hero?10:close?7:4);}
-    rod([[.200,.500,4.148],[.200,.452,4.140],[.200,.425,4.120]],.052);
-   }
-   // One flared pipe a side.
-   drum([.200,.420,4.225],'z',[[.040,-.130],[.044,-.09],[.060,-.02],[.064,0],[.052,0],[.050,-.05]],steel,METAL,hero?28:close?20:hi?14:8);
-   drum([.200,.420,4.225],'z',[[.053,-.026],[.0005,-.028]],black,grille,hero?28:close?20:hi?14:8);
-   // Inner works between the big tyres: axle, tubs.
-   rod([[0,rR,ax],[.58,rR,ax]],.045,dark,iron);
+   if(hi)line(rear,dense([[0,.880],[.50,.880],[.555,.840],[.565,.78],[.565,.36]]),.0032,shut,seal,.003);
   });
   if(!far){
    // The post in the split windscreen, and the folding cloth top.
@@ -419,6 +381,22 @@ export function iconFeatures(kit){
    grid(g,range(close?14:4,t=>range(close?8:3,u=>sun(mix(.10,.66,t),mix(-.56,.56,u),.008+(close?.004*Math.abs(Math.sin(t*Math.PI*7)):0)))),[.075,.080,.088],C(.80));
    if(hi)for(const s of [-1,1])grid(g,range(8,t=>[.555,.590].map(u=>sun(mix(.095,.665,t),s*u,.010))),steel,METAL);
    plate(.965,.150);
+  }
+  // What stays on the chassis when the body tips up (roadopen.js): headers, axle, engine.
+  ctx.frame=g.i.length;
+  if(!far){
+   twin(()=>{
+    if(hi){
+     // four pipes a side come out over the axle, fall side by side and meet in a collector
+     for(let j=0;j<4;j++){const k=j/3;rod([[mix(.110,.415,k),.735,4.02],[mix(.112,.412,k),.728,4.085],[mix(.120,.392,k),.690,4.128],[mix(.140,.345,k),.600,4.150],[mix(.168,.272,k),.510,4.152],[mix(.186,.218,k),.450,4.140]],.0205,steel,CHROME,hero?10:close?7:4);}
+     rod([[.200,.500,4.148],[.200,.452,4.140],[.200,.425,4.120]],.052);
+    }
+    // One flared pipe a side.
+    drum([.200,.420,4.225],'z',[[.040,-.130],[.044,-.09],[.060,-.02],[.064,0],[.052,0],[.050,-.05]],steel,METAL,hero?28:close?20:hi?14:8);
+    drum([.200,.420,4.225],'z',[[.053,-.026],[.0005,-.028]],black,grille,hero?28:close?20:hi?14:8);
+    // Inner works between the big tyres: axle, tubs.
+    rod([[0,rR,ax],[.58,rR,ax]],.045,dark,iron);
+   });
    drum([0,rR,ax+.10],'z',[[.150,-.12],[.150,.02],[.110,.075],[.0005,.095]],steel,METAL);
   }
   // Seen through the glass: a blown V8 standing where the rear seats were.

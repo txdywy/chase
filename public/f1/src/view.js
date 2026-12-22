@@ -795,10 +795,11 @@ export function makeView(canvas,root,opts={}){
   const me=placeCar(entry(),g,q,hx,hz,dt,true,reduced),myModel=me.model;me.ghost=g.ghost>0?.4:0;
   // The showroom car stands still (its wheels do not roll), so show the spokes rather than the blur.
   // Parked, it shows no harvest flashes either (its trial state reads as lift-and-coast at speed).
-  // A closed bonnet is always used on track. The lid shares the same
+  // Bonnets and doors are always shut on track. An open one shares the same
   // transform in the main pass, its reflection and the depth pass.
-  hood=inspection&&g.team.road?.key==='mustang'?clamp(hood,0,1):0;
-  if(hood)me.anim[1]=hood*2.14;
+  const open=g.team.road?.open;
+  hood=inspection&&open?clamp(hood,0,1):0;
+  if(hood)me.anim[1]=hood*2*open.angle;
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
@@ -809,10 +810,16 @@ export function makeView(canvas,root,opts={}){
   if(inspection){
    // Showroom angles; on a portrait phone the camera backs off so the whole car fits.
    // The distance keeps the desktop's horizontal framing (fov .5 at 16:9) whatever the aspect.
-   const S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1],F=S.f||[.5,.78];
+   let S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1];
+   // Move round to what has been opened.
+   if(hood&&open.shot&&inspection===open.view){
+    const from=S,to={...S,...open.shot};S={...to};
+    for(const k of ['a','R','h','y','z','w'])if(from[k]!==undefined)S[k]=from[k]+(to[k]-from[k])*hood;
+   }
+   const F=S.f||[.5,.78];
    // Ease the close rear view back to a centred full-car framing on rotation.
    const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
-   const focus=inspection===1?hood:0;
+   const focus=inspection===1&&!open?.shot?hood:0;
    const gt=g.team.road?.key==='mustang'&&inspection===1;
    const offset=gt?.177*Math.cos(S.a+orbit)*(1-focus):0;
    const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset;
@@ -833,7 +840,7 @@ export function makeView(canvas,root,opts={}){
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
    const height=S.h+3.53*focus-(gt?.596*(1-focus):0);
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R*lensScale,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/distance),cz+(q.tz*oz+q.tx*ox)*R*lensScale];
-   cam.at=[cx,S.y+(back>1?.10:0)+.55*focus+.33*(hood-focus)+(gt?.062*(1-focus):0),cz];cam.init=false;
+   cam.at=[cx,S.y+(back>1?.10:0)+.55*focus+(open?.shot?0:.33*(hood-focus))+(gt?.062*(1-focus):0),cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;

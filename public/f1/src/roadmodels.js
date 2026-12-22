@@ -8,6 +8,7 @@ import {K} from './car.js?v=6';
 import {wheelRadius} from './garage-data.js?v=7';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=4';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=1';
+import {openers} from './roadopen.js?v=1';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -264,21 +265,42 @@ export function buildRoadCar(spec,detail=1,slate=false){
   return skin(x,mix(yc,yh,valley?f*f:f)+crown+spine+lift,d);
  }
  const ctx={g,G,S,key,slate,spec,code:spec.code,hero,close,hi,far,paint,trim,PAINT,dz,front,rear,B,bonnet,side,axles};
+ // (where each stage begins in the index list: roadopen.js cuts the opening parts out of them)
+ const parts={};
  body(ctx,shoulderAt,skin,sideWidth);
+ parts.cabin=g.i.length;
  cabin(ctx);
+ parts.interior=g.i.length;
  if(close)interior(ctx);
  const sheet=g.n;
  wheels(ctx,spec);
  const rolling=g.n;
+ parts.features=g.i.length;
  details(ctx);
+ if(hero&&OPENERS[key])OPENERS[key](ctx,parts);
  // A car that sits nose-high: everything but the wheels shears up towards the front about the rear axle.
  if(S.rake)for(let i=0;i<g.n;i++)if(i<sheet||i>=rolling){
   const o=i*STRIDE,lift=(G.zr-g.v[o+2])*S.rake;
   g.v[o+1]+=lift;
   const nz=g.v[o+5]+g.v[o+4]*S.rake,l=Math.hypot(g.v[o+3],g.v[o+4],nz);g.v[o+3]/=l;g.v[o+4]/=l;g.v[o+5]=nz/l;
-  if(g.v[o+16]===3)g.v[o+14]+=(G.zr-g.v[o+15])*S.rake;
+  if(g.v[o+16]===3||g.v[o+16]>6)g.v[o+14]+=(G.zr-g.v[o+15])*S.rake;
  }
+ if(hero&&OPENERS[key])compact(g);
  return g.arrays();
+}
+// Drop the vertices that no triangle uses any more, and share those that the cutting left double.
+function compact(g){
+ const seen=new Map(),same=new Map(),v=[];
+ g.i=g.i.map(k=>{
+  let n=seen.get(k);
+  if(n===undefined){
+   const row=g.v.slice(k*STRIDE,k*STRIDE+STRIDE),id=row.map(x=>Math.round(x*2e4)).join();
+   n=same.get(id);if(n===undefined){same.set(id,n=v.length/STRIDE);v.push(...row);}
+   seen.set(k,n);
+  }
+  return n;
+ });
+ g.v=v;g.n=v.length/STRIDE;
 }
 
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel
@@ -530,6 +552,7 @@ function cabin(ctx){
    const i=Math.max(1,rim.findIndex(p=>p[2]>=dz(z)-1e-6)),p=rim[i-1],q=rim[i];
    return p.map((v,k)=>mix(v,q[k],unit((dz(z)-p[2])/(q[2]-p[2]))));
   };
+  ctx.rail=top;
   const point=(z,t)=>{
    // Keep the roof seam on the actual rim. Below it, rake the B pillar
    // and sample both rails at the displaced station so the glass follows it.
@@ -909,7 +932,10 @@ function details(ctx){
   g.loft([[-.087,.06,.021],[-.042,.167,.048],[.04,.183,.052]].map(([v,w,r])=>({z:dz(z+v),x,w,top:h+r,bot:h-r,e:key==='quattro'?4:2.4})),{seg:close?20:hi?12:6,sub:close?3:1,c:mc,m:mm});
   g.loft([{z:dz(z+.04),x,w:.161,top:h+.043,bot:h-.043},{z:dz(z+.043),x,w:.154,top:h+.039,bot:h-.039}],{seg:hi?10:6,sub:1,c:steel,m:CHROME});
  });
- FEATURES[key]({...ctx,patch,band,line,pipe,plate,twin,wrap,nose,blob,prow,stern});
+ const all={...ctx,patch,band,line,pipe,plate,twin,wrap,nose,blob,prow,stern};
+ FEATURES[key](all);
+ // (index ranges a car's own features report for its opening parts)
+ ctx.tail=all.tail;ctx.frame=all.frame;
 }
 
 // The fascias and aero packages. All distances below are in car-local metres.
@@ -1210,11 +1236,13 @@ const FEATURES={
  },
 };
 
-// The road chassis shares the renderer's pivoted front-flap channel (flag 4,
-// half of uAnim.y). Only the inspection mesh is cut open below the bonnet.
+const OPENERS=openers({C,CARBON,CHROME,METAL,LENS,PAINTED:K.COLOR,black,dark,lamp,amber,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,pair,lin});
+
+// Opening parts turn by half of uAnim.y about the pivot in their vertices (flag 7: across the car, see
+// shaders.js). Only the inspection mesh is cut open below the bonnet.
 function hinge(g,start,G){
  for(let i=start*STRIDE;i<g.n*STRIDE;i+=STRIDE){
-  g.v[i+13]=0;g.v[i+14]=.927;g.v[i+15]=G.z0+G.S.hood.end;g.v[i+16]=4.5;
+  g.v[i+13]=0;g.v[i+14]=.927;g.v[i+15]=G.z0+G.S.hood.end;g.v[i+16]=7.5;
  }
 }
 
