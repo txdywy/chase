@@ -3,16 +3,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=8';
+import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=9';
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=4';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=4';
-import {roadDrive} from '../public/f1/src/sim.js?v=8';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=5';
+import {roadDrive} from '../public/f1/src/sim.js?v=9';
 import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=8';
 import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=3';
-import {compare} from '../public/f1/src/garage.js?v=4';
-import {gridOrder} from '../public/f1/src/racecontrol.js?v=4';
+import {compare} from '../public/f1/src/garage.js?v=5';
+import {gridOrder} from '../public/f1/src/racecontrol.js?v=5';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+// The player car as the tests' autopilot: with no input the steering assist keeps its full
+// authority (g.pilot; in the game it fades after a second without a hand on the wheel).
+const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
 const monza=load(0),spa=load(3);
 
@@ -316,7 +319,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=13');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=14');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;

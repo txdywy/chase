@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js';
+import {TRACKS,TEAMS,CAR,DT,GRID,STUCK,clamp,readCSV,modelTrack,pose,lineAt,makeRace,step as step0,runOut,standings,stamp,recover,stops} from '../public/f1/src/sim.js?v=9';
 import {overlap as boxOverlap,span} from '../public/f1/src/crash.js?v=2';
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
@@ -857,7 +857,7 @@ test('touch drag reaches full lock at any speed and any screen width (assists of
  globalThis.addEventListener=()=>{};globalThis.matchMedia=()=>({matches:true});
  Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>[]},configurable:true});
  try{
-  const {makeInput}=await import('../public/f1/src/input.js');
+  const {makeInput}=await import('../public/f1/src/input.js?v=4');
   for(const W of [390,844,1280])for(const assist of [false,true]){
    const canvas=el(),inp=makeInput({canvas,app:{clientWidth:W},buttons:{}});inp.set({assist,steer:'drag'});inp.start();
    const ev=(t,x)=>canvas.l[t].forEach(f=>f({pointerId:1,clientX:x,button:0,pointerType:'touch'}));
@@ -876,7 +876,7 @@ test('touch drag reaches full lock at any speed and any screen width (assists of
 });
 
 // ---- Tyres, fuel, damage, team differences, overtake mode (ported from the main game's #17) ----
-import {COMPOUNDS,tyreGrip,FUEL,OTM,EQUAL} from '../public/f1/src/sim.js';
+import {COMPOUNDS,tyreGrip,FUEL,OTM,EQUAL} from '../public/f1/src/sim.js?v=9';
 // One flying lap, hands off with both assists: wear, fuel, temperature at the line.
 const flying=(t,team,opt={},input=()=>({}))=>{const g=makeRace(t,team,{mode:'trial',...opt});for(let i=0;!g.done&&i<120*150;i++)step(g,input(g));return g;};
 test('tyres: softs grip more and wear faster; worn, cold or overheated tyres lose grip; the cliff past 70%',()=>{
@@ -986,7 +986,10 @@ test('overtake mode: within 1 s at the detection point, BOOST gets extra energy 
 });
 
 // ---- Pit stops, the rivals' plans and the two-compound rule (ported from the main game's #17) ----
-import {PIT,boxAt,requestPit,pitOpen} from '../public/f1/src/sim.js';
+import {PIT,boxAt,requestPit,pitOpen} from '../public/f1/src/sim.js?v=9';
+// The player car as the tests' autopilot: with no input the steering assist keeps its full
+// authority (g.pilot; in the game it fades after a second without a hand on the wheel).
+const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
 // Hands off with both assists, the launch as soon as the lights go out.
 const bot=g=>step(g,go(g,0));
 const inLane=(t,c)=>{const q=t.p[Math.floor(((c.s%t.length)+t.length)%t.length/t.delta)];return c.x<-(q.l+PIT.wall);};
@@ -1065,4 +1068,17 @@ test('a crowded pit lane: every rival stops on the same lap, waits for a clear l
  assert.equal(order.length,8,'every car stopped and left');assert.ok(cars.every(c=>c.stops===1&&c.pit.phase===''));
  assert.equal(over,0,'nobody inside another car');assert.equal(hits,0,'no contact in the pit lane');
  assert.ok(Object.keys(g.pit).join()===Object.keys(g.players[0].pit).join());
+});
+
+test('the assists help a driver, they do not race for one: no input at all from P8 on medium scores no points',()=>{
+ // Only the launch after lights out, both assists on (the game's defaults), the real fade of the
+ // steering assist (g.pilot false): a car left alone runs wide in the corners and drops back.
+ for(const [ti,seed] of [[0,11],[3,14]]){
+  const g=makeRace(model[ti],TEAMS[0],{laps:5,seed,grid:8,difficulty:'medium'});g.pilot=false;
+  for(let n=0;!g.done&&n<120*60*25;n++)step0(g,g.count>0?{}:{launch:true,recover:g.recover});
+  runOut(g);
+  const place=standings(g).findIndex(r=>r.player)+1;
+  assert.equal(g.done,true,TRACKS[ti].id+' finishes');
+  assert.ok(place>5,TRACKS[ti].id+': a car with no input finished P'+place);
+ }
 });

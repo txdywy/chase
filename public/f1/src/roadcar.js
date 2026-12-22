@@ -20,7 +20,7 @@
 //    driven wheels) and a tail-heavy one tucks in when the driver lifts mid-corner (lift);
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
-import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=8';
+import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=9';
 import {ROAD_CARS,wheelRadius} from './garage-data.js?v=4';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;

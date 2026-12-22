@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,PIT,clamp,readCSV,modelTrack,step,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=8';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=4';
+import {TRACKS,TEAMS,makeRace,PIT,clamp,readCSV,modelTrack,step as step0,runOut,standings,pitGeo} from '../public/f1/src/sim.js?v=9';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,pitLoss,neutral,wearScale,planFor,bestAt} from '../public/f1/src/racecontrol.js?v=5';
+// The player car as the tests' autopilot: with no input the steering assist keeps its full
+// authority (g.pilot; in the game it fades after a second without a hand on the wheel).
+const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 // The player's car on the steering and braking assists, launched at the green light.
 const bot=g=>({steer:0,launch:g.count<=0});
@@ -237,4 +240,20 @@ test('a scripted wreck that stops on the road is cleared off it, and a yellow zo
  for(let k=0;k<120*15;k++)step(g,{});
  const f=t.p[Math.round(a.s/t.delta)%t.p.length];
  assert.ok(a.x>f.r-.5||a.x<-f.l+.5||a.hidden,'the marshals pushed it aside: x '+a.x.toFixed(1));
+});
+
+test('after the chequered flag nobody pits: the tyres in the classification are the ones the two-compound rule judged',()=>{
+ // The player takes the flag early (moved on to its last lap), so lapped rivals finish before their
+ // planned stop: they must not stop after the flag, and a +10 s note goes with a single compound.
+ for(const [ti,seed,jump] of [[0,3,1],[2,5,1],[1,4,2]]){
+  const t=model[ti],len=t.length,g=makeRace(t,TEAMS[0],{laps:5,seed,grid:1});
+  for(let n=0;!g.done&&n<120*60*25;n++){
+   step(g,g.count>0?{}:{launch:true});
+   if(g.lap===jump&&g.s>len*(jump+.3)&&g.s<len*(jump+.5))g.s+=len*(5-jump);
+  }
+  runOut(g);
+  const rows=standings(g);
+  assert.ok(rows.some(r=>r.rule),TRACKS[ti].id+': some rival missed its stop');
+  for(const r of rows)if(r.rule)assert.equal(new Set(r.tyres).size,1,TRACKS[ti].id+' '+r.team.name+' '+r.tyres+' with a single-compound penalty');
+ }
 });

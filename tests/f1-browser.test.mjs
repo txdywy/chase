@@ -125,9 +125,9 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   // 暂停 becomes 继续 in the same place (the top bar keeps its shape): a second click on the same
   // point resumes and never lands on 声音.
   const snd=await p.locator('#audio').textContent(),pb=await p.locator('#pause').boundingBox(),px=pb.x+pb.width/2,py=pb.y+pb.height/2;
-  await p.mouse.click(px,py);await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  await p.mouse.click(px,py);await p.getByRole('heading',{name:'比赛暂停'}).waitFor();
   assert.deepEqual(await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return [e.id,e.textContent];},[px,py]),['pause','继续']);
-  await p.mouse.click(px,py);await p.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden'});
+  await p.mouse.click(px,py);await p.getByRole('heading',{name:'比赛暂停'}).waitFor({state:'hidden'});
   assert.deepEqual([await p.locator('#audio').textContent(),await p.locator('#pause').textContent()],[snd,'暂停']);
   // Off the track: nose into a barrier and stopped, ↓ held selects R (on the dash) and backs out;
   // stuck there for about 3 s, 回到赛道 appears with a hint, and R puts the car back on the track.
@@ -146,7 +146,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   // (the flag line refreshes on the HUD's 100 ms beat, after the button: waited for in game time)
   await withinGame(p,()=>/回到赛道/.test(document.querySelector('#flag').textContent),1);
   await p.evaluate(()=>{window.__race().steerAssist=true;});
-  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'暂停进站'}).waitFor();
+  await p.keyboard.press('Escape');await p.getByRole('heading',{name:'比赛暂停'}).waitFor();
   // (paused from the keyboard, the focused 继续比赛 shows its ring)
   assert.deepEqual(await p.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','solid']);
   const t=await p.locator('#time').innerText();await p.waitForTimeout(200);assert.equal(await p.locator('#time').innerText(),t);
@@ -156,7 +156,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.waitForFunction(t=>document.querySelector('#time').textContent!==t,t,{timeout:20000});
   // Restart from the pause menu: a fresh run, the clock back at zero.
   await p.keyboard.press('Escape');await p.getByRole('button',{name:'重新开始'}).click();
-  await p.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden'});
+  await p.getByRole('heading',{name:'比赛暂停'}).waitFor({state:'hidden'});
   assert.equal(await p.locator('#time').innerText(),'0:00.000');
   // Braking over the line never skips the results: Space held (auto-repeat) across the flag and
   // released on the result screen, a fresh Space tap, then Enter once the results have settled.
@@ -323,22 +323,22 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
     await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   };
   await tapCDP(m.getByRole('button',{name:'暂停',exact:true}));
-  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  await m.getByRole('heading',{name:'比赛暂停'}).waitFor({timeout:5000});
   // The tap pauses on release; the click the browser sends after it must not press 声音, which the
   // re-flowing top bar slides under the finger. The menu focuses 继续比赛 (for keyboards) without a ring.
   await m.waitForTimeout(150);assert.equal(await m.locator('#audio').textContent(),'声音开','the tap on 暂停 presses nothing else');
   assert.deepEqual(await m.evaluate(()=>[document.activeElement.id,getComputedStyle(document.activeElement).outlineStyle]),['resume','none']);
   await tapCDP(m.getByRole('button',{name:'继续比赛'}));
-  await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  await m.getByRole('heading',{name:'比赛暂停'}).waitFor({state:'hidden',timeout:5000});
   await focusFree('resuming with a tap');
   // A second tap on the same spot finds 继续 there (nothing moved under the finger): it resumes and
   // never turns on 声音. No click follows a tap at all, so nothing is left to swallow.
   const pz=await center('#pause',24);
   await touch('touchStart',[pz]);await touch('touchEnd',[]);
-  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  await m.getByRole('heading',{name:'比赛暂停'}).waitFor({timeout:5000});
   assert.deepEqual(await m.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return [e.id,e.textContent];},[pz.x,pz.y]),['pause','继续']);
   await m.waitForTimeout(150);await touch('touchStart',[{...pz,id:25}]);await touch('touchEnd',[]);
-  await m.getByRole('heading',{name:'暂停进站'}).waitFor({state:'hidden',timeout:5000});
+  await m.getByRole('heading',{name:'比赛暂停'}).waitFor({state:'hidden',timeout:5000});
   assert.deepEqual(await m.evaluate(()=>[document.querySelector('#audio').textContent,document.querySelector('#pause').textContent]),['声音开','暂停']);
   // While one thumb steers, the other finger's tap on 镜头 works (the browser sends no click for it).
   const hold={id:26,x:110,y:300},held={...hold,x:170};
@@ -399,7 +399,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   // A lost WebGL context pauses the race behind a notice; once restored the renderer is rebuilt
   // and the race carries on (no "unsupported browser" screen).
   await m.evaluate(()=>{window.__lc=document.querySelector('#world').getContext('webgl2').getExtension('WEBGL_lose_context');window.__lc.loseContext();});
-  await m.getByRole('heading',{name:'暂停进站'}).waitFor({timeout:5000});
+  await m.getByRole('heading',{name:'比赛暂停'}).waitFor({timeout:5000});
   assert.ok(await m.locator('#restoring').isVisible());assert.ok(await m.locator('#resume').isDisabled());assert.ok(await m.locator('#fatal').isHidden());
   await m.evaluate(()=>window.__lc.restoreContext());
   await m.locator('#restoring').waitFor({state:'hidden',timeout:15000});
@@ -419,7 +419,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
 test('F1 results, personal bests and the ghost; the full renderer at mid quality', {timeout:600000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
- const {stamp}=await import('../public/f1/src/sim.js');
+ const {stamp}=await import('../public/f1/src/sim.js?v=9');
  let browser;
  try{
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});

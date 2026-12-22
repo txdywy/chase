@@ -1,18 +1,18 @@
-import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=8';
+import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=9';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=17';
-import {makeView as makeLite} from './view-lite.js?v=13';
+import {makeView} from './view.js?v=18';
+import {makeView as makeLite} from './view-lite.js?v=14';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
-import {makeInput} from './input.js?v=3';
-import {makeAudio} from './audio.js?v=4';
+import {makeInput} from './input.js?v=4';
+import {makeAudio} from './audio.js?v=5';
 import {makeMusic} from './music.js?v=2';
-import {buildAsync} from './build.js?v=3';
-import {makePacer,makeLookahead,ahead} from './motion.js?v=1';
-import * as gp from './gp-ui.js?v=5';
+import {buildAsync} from './build.js?v=4';
+import {makePacer,makeLookahead,ahead} from './motion.js?v=2';
+import * as gp from './gp-ui.js?v=6';
 import {ROAD_PAINT,finishOf} from './roadpaint.js?v=3';
 import {setupInstall} from './install.js?v=1';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=4';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=5';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -31,8 +31,8 @@ const P={
  roadPaint:Object.fromEntries(Object.keys(ROAD_PAINT).map(key=>[key,finishOf(key,pref.roadPaint?.[key])])),
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
  car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
- mode:['trial','real'].includes(pref.mode)?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
- difficulty:DIFF.includes(pref.difficulty)?pref.difficulty:'medium',laps:LAPS.includes(pref.laps)?pref.laps:2,
+ mode:['trial','real'].includes(pref.mode)&&!(pref.mode==='real'&&roadTeam(pref.car))?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
+ difficulty:DIFF.includes(pref.difficulty)?pref.difficulty:'medium',laps:pref.mode==='gp'?5:LAPS.includes(pref.laps)?pref.laps:2,   // main's 'gp' (正赛 · 四圈) maps to the 5-lap race
  grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=8?pref.grid:8,steerAssist:pref.steerAssist!==false,
  line:pref.line===true,throttle:pref.throttle==='manual'?'manual':'auto',steer:['drag','buttons','tilt'].includes(pref.steer)?pref.steer:'drag',
  camera:CAMERAS.includes(pref.camera)?pref.camera:'chase',tyre:COMPOUNDS[pref.tyre]?pref.tyre:'M',
@@ -140,9 +140,11 @@ function team(){const id=Number($('team').value);return roadTeam(id)||TEAMS[id]|
 // A car's driver code and name for the HUD and the classification (a road car: its short name).
 const livOf=t=>t.road?roadLivery(t):LIVERIES[t.model];
 const syncGuests=guestPicker($('guests'),team);
-// 同场名车 only joins a race; a road car has no tyre choice (one set of road tyres, no pit stops).
+// 同场名车 only joins a race; a road car has no tyre choice (one set of road tyres, no pit stops),
+// and 真实正赛 (qualifying, compulsory stop, race control) is F1 only, as on main.
 function roadRules(){
- const road=!!team().road;
+ const road=!!team().road,real=$('mode').querySelector('option[value="real"]');
+ real.disabled=road;if(road&&$('mode').value==='real'){$('mode').value='race';readSettings();}
  $('guests').hidden=$('mode').value!=='race';$('tyre').disabled=road;$('tyre-field').title=road?'公路车：原厂轮胎，不进站':'';
 }
 // Segmented choices (圈数, 油门, 转向): buttons with aria-pressed.
@@ -674,7 +676,9 @@ function hud(force=false){
   const r=g.rc&&!g.done?gp.flag(g):null;
   if(r){fl.hidden=false;fl.dataset.kind=r.id;put('flag',r.text);}else if(!fl.hidden)fl.hidden=true;
  }
- put('hint',race&&!g.done&&(!g.launched||g.t-g.react<2.5)?startHint(g):!g.done&&g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&run.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
+ const rcMsg=!g.done&&g.launched&&warned.text&&performance.now()<warned.until;
+ // Race-control radio (yellow, SC, penalties) outranks the generic start and control hints.
+ put('hint',race&&!g.done&&!g.launched?startHint(g):rcMsg?warned.text:race&&!g.done&&g.t-g.react<2.5?startHint(g):!g.done&&g.loose?'失控打滑 · 松油门，往车尾甩的方向打方向':!g.done&&g.launched&&(g.recover||g.rgear||g.v<8&&(g.stuck>1.2||g.wrong))?stuckHint(g):!g.done&&g.launched&&g.off&&run.t-run.offAt>.8?backHint(g):g.t<(g.react||0)+5&&!g.done?(input.source==='pad'?'左摇杆转向 · '+(P.throttle==='manual'?'RT 油门 · ':'')+'LT 刹车'+(g.rp?'':' · A BOOST'):coarse.matches?(P.steer==='tilt'?'倾斜手机转向':P.steer==='buttons'?'按住 ‹ › 转向':'左右拖动转向 · 松手回正'):'←→ 转向 · ↓ 刹车'+(g.rp?'':' · Shift BOOST')):
   !g.done&&g.pit.phase?pitHint(g):!g.done&&warned.text&&performance.now()<warned.until?warned.text:!g.done&&g.pit.want?pitHint(g):'');
  paintMap($('map'),g.track,g);
 }

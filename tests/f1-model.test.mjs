@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js';
+import {TRACKS,TEAMS,readCSV,modelTrack} from '../public/f1/src/sim.js?v=9';
 import {buildCar,livery,K,DIM,FLAG} from '../public/f1/src/car.js';
 import {ATLAS,LIVERIES} from '../public/f1/src/liveries.js';
-import {buildCircuit,S} from '../public/f1/src/circuit.js';
+import {buildCircuit,S} from '../public/f1/src/circuit.js?v=7';
 import {STRIDE} from '../public/f1/src/mesh.js';
 import {surfaceFS,surfaceVS,depthFS} from '../public/f1/src/shaders.js';
 const tracks=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8'))));
@@ -137,7 +137,7 @@ test('every circuit builds valid scenery, with barriers and props clear of the c
  }
 });
 test('inside of the tightest bends: where the physics stops a car short of the wall, a TecPro row stands on that line',async()=>{
- const {stops}=await import('../public/f1/src/sim.js');
+ const {stops}=await import('../public/f1/src/sim.js?v=9');
  for(const [n,t] of tracks.entries()){
   const c=buildCircuit(t,TRACKS[n]),L=t.layout,ST=stops(t),pts=[];
   for(const ch of c.chunks)for(let k=0;k<ch.v.length;k+=STRIDE)if(ch.v[k+9]===S.TECPRO)pts.push([ch.v[k],ch.v[k+2]]);
@@ -272,7 +272,7 @@ test('elevation: the road follows the profile, the ground stays under it, trees 
  }
 });
 test('signage atlas: cells fit and keep their gutters, brands are original',async()=>{
- const {SIGN,CELLS,BRANDS,ATLAS_BASE,GUTTER}=await import('../public/f1/src/signage.js');
+ const {SIGN,CELLS,BRANDS,ATLAS_BASE,GUTTER}=await import('../public/f1/src/signage.js?v=4');
  const px=CELLS.map(([u,v,w,h])=>[u*ATLAS_BASE-GUTTER,v*ATLAS_BASE-GUTTER,w*ATLAS_BASE+2*GUTTER,h*ATLAS_BASE+2*GUTTER].map(Math.round));
  for(const [x,y,w,h] of px)assert.ok(x>=0&&y>=0&&x+w<=ATLAS_BASE&&y+h<=ATLAS_BASE&&w>2*GUTTER&&h>2*GUTTER);
  for(let a=0;a<px.length;a++)for(let b=a+1;b<px.length;b++){const A=px[a],B=px[b];
@@ -371,15 +371,15 @@ test('shared layout: barriers outside the white lines, racing line inside them a
 
 // Chase and cockpit cameras against the real sim: hands off with the assists, 60 frames a second.
 test('chase camera: on a portrait phone the car stays centred and whole through the corners; the cockpit wheel turns with the car',async()=>{
- const {makeRace,step,pose}=await import('../public/f1/src/sim.js');
- const {chaseCamera}=await import('../public/f1/src/view.js');
+ const {makeRace,step,pose}=await import('../public/f1/src/sim.js?v=9');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=18');
  const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  // car corners in the car frame (+x right, +z backwards): tyres, rear wing tips, nose
  const pts=[[.93,0,2.04],[-.93,0,2.04],[.93,.71,1.68],[-.93,.71,1.68],[.92,0,-2.07],[-.92,0,-2.07],[.5,.95,2.3],[-.5,.95,2.3],[0,.3,-2.75]];
  for(const [n,t] of TRACKS.entries()){
   const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t);
   for(const asp of [390/844,16/9]){
-   const g=makeRace(track,TEAMS[0],{mode:'trial'}),c={init:false};let worst=0,edge=0,lo=1,hi=-1,sky=[1,-1],frames=0,turned=0,helm=0;
+   const g=makeRace(track,TEAMS[0],{mode:'trial'}),c={init:false};g.pilot=true;let worst=0,edge=0,lo=1,hi=-1,sky=[1,-1],frames=0,turned=0,helm=0;
    for(let f=0;f<60*110&&!g.done;f++){
     step(g,{});step(g,{});if(g.count>0)continue;
     const q=pose(track,g.s,g.x,{}),yaw=g.yaw+(g.slip||0),hx=q.tx*Math.cos(yaw)-q.tz*Math.sin(yaw),hz=q.tz*Math.cos(yaw)+q.tx*Math.sin(yaw);
@@ -431,7 +431,7 @@ test('worker build: chunks split road | other solid | foliage | props | fence wi
  structuredClone(p,{transfer:p.transfer});
 });
 test('adaptive quality: a crawling device drops to the lowest tier within seconds, one hitch never drops a tier',async()=>{
- const {adapt}=await import('../public/f1/src/view.js');
+ const {adapt}=await import('../public/f1/src/view.js?v=18');
  // Feeds frames (ms) from tier q; returns [tier, seconds of play] when the tier first changes (or at the end).
  const run=(frames,q=2)=>{const st={n:0,sum:0,raw:0,slow:0,crawl:0};let t=0;for(const f of frames){t+=f;const d=adapt(st,f,q);if(d)return [q-d,t/1000];}return [q,t/1000];};
  const rep=(f,k)=>Array(k).fill(f);
@@ -448,4 +448,24 @@ test('adaptive quality: a crawling device drops to the lowest tier within second
  assert.equal(run(fast)[0],2);
  // A short stall of three long frames is not a crawl either.
  const stall=rep(16.7,300);stall[40]=stall[41]=stall[42]=900;assert.equal(run(stall)[0],2);
+});
+
+// A car pinned against the barrier, at any heading: the chase camera stays on the track side of the wall.
+test('chase camera never ends up behind the wall when the car is pinned against it',async()=>{
+ const {makeRace,pose}=await import('../public/f1/src/sim.js?v=9');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=18');
+ const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[1].id+'.csv',import.meta.url),'utf8')),TRACKS[1]);
+ const g=makeRace(track,TEAMS[0],{mode:'trial'}),L=track.layout,n=track.p.length;let checked=0,worst=-9;
+ for(let k=40;k<n-40;k+=37)for(const side of [0,1])for(let yaw=-2.8;yaw<3;yaw+=.4){
+  if(!L.wall[side][k])continue;
+  const s=k*track.delta,sg=side?1:-1;g.s=s;g.x=sg*L.bound[side][k];g.yaw=yaw;g.v=0;
+  const q=pose(track,s,g.x,{}),hx=q.tx*Math.cos(yaw)-q.tz*Math.sin(yaw),hz=q.tz*Math.cos(yaw)+q.tx*Math.sin(yaw);
+  const c=chaseCamera({init:false},track,g,q,hx,hz,0,16/9);
+  // where the eye is across the road: the nearest centre-line point within 20 m
+  let best=1e9,bs=s;for(let d=-20;d<=20;d+=.25){const p=pose(track,s+d,0,{}),e=(p.x-c.eye[0])**2+(p.z-c.eye[2])**2;if(e<best){best=e;bs=s+d;}}
+  const p=pose(track,bs,0,{}),lat=-(c.eye[0]-p.x)*p.tz+(c.eye[2]-p.z)*p.tx,j=((Math.round(bs/track.delta)%n)+n)%n,w=lat>0?L.wall[1][j]:L.wall[0][j];
+  if(!w)continue;checked++;worst=Math.max(worst,Math.abs(lat)-w);
+ }
+ assert.ok(checked>100,'cases '+checked);
+ assert.ok(worst<.5,'eye '+worst.toFixed(2)+' m beyond the wall');
 });

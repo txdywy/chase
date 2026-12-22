@@ -2,19 +2,19 @@ import {reflectionProbe} from './roadprobe.js?v=1';
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
-import {clamp,pose} from './sim.js?v=8';
+import {clamp,pose} from './sim.js?v=9';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
 import {buildCar,livery,DIM} from './car.js?v=6';
-import {buildCircuit} from './circuit.js?v=6';
-import {prepare} from './build.js?v=3';
+import {buildCircuit} from './circuit.js?v=7';
+import {prepare} from './build.js?v=4';
 import {Geo,lin} from './mesh.js?v=4';
 import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=3';
 import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=8';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=11';
-import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=3';
-import {drawSigns} from './signage.js?v=3';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=4';
+import {drawSigns} from './signage.js?v=4';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
-import {makeOverlay} from './overlay.js?v=3';
+import {makeOverlay} from './overlay.js?v=4';
 
 // ---- small matrix kit (column-major) ----
 // Nothing here allocates per call (scratch matrices), so a frame leaves no garbage behind.
@@ -151,7 +151,26 @@ export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy
  const jx=sx*.012,jy=sy*.01,y0=q.y||0,cs=Math.cos(c.slope),sn=Math.sin(c.slope),ph=Math.atan(mixf(f.pitch,0,a));
  const back=D*cs+(h+jy)*sn,up=(h+jy)*cs-D*sn,lc=40*Math.cos(c.slope-ph),ls=40*Math.sin(c.slope-ph);
  c.eye=[q.x-c.hx*back-c.hz*jx,y0+up,q.z-c.hz*back+c.hx*jx];
- c.at=[c.eye[0]+ax*lc,c.eye[1]+ls,c.eye[2]+az*lc];
+ // Never behind the barrier: a car pinned against the wall (or turned across the road) would swing
+ // the boom out over the fence. Where the eye would cross the wall (at the eye's own distance along
+ // the road, half a metre inside it) the boom swings round the car towards the road, at the same
+ // length and a little higher, and looks back at the car, as a TV crane would. (Not in the pit
+ // lane: that is behind the pit wall.)
+ const L=track.layout;let vx=ax,vz=az;
+ if(L&&!(g.pit&&g.pit.phase)){
+  const ex=c.eye[0]-q.x,ez=c.eye[2]-q.z,el=-ex*q.tz+ez*q.tx,es=ex*q.tx+ez*q.tz,n=L.wall[0].length;
+  // (the nearest wall over the boom's reach along the road: walls taper in and out)
+  const sg=el>0?1:-1,W=L.wall[el>0?1:0],Bd=L.bound[el>0?1:0],B=Math.sqrt(ex*ex+ez*ez);let lim=1e9;
+  for(let d=-1;d<=1;d++){const i=((Math.round((g.s+d*B)/track.delta)%n)+n)%n;lim=Math.min(lim,(W[i]||Bd[i]+.95)-.5);}
+  const room=Math.max(0,lim-sg*g.x);   // metres from the car to that line, on the eye's side (a wall tapering in: none)
+  if(sg*el>room){
+   const lo=(es>0?1:-1)*Math.sqrt(Math.max(0,B*B-room*room)),lt=sg*room;
+   const nx=q.tx*lo-q.tz*lt,nz=q.tz*lo+q.tx*lt;
+   c.eye[0]=q.x+nx;c.eye[2]=q.z+nz;c.eye[1]+=.6*clamp((sg*el-room)/2,0,1);
+   vx=-nx/(B||1);vz=-nz/(B||1);
+  }
+ }
+ c.at=[c.eye[0]+vx*lc,c.eye[1]+ls,c.eye[2]+vz*lc];
  // (Wide phone-landscape screens lift the car a little clear of the dash at the bottom.)
  c.lens=mixf(f.lens,.15,a)+.12*clamp((asp-1.85)/.35,0,1);
  return c;

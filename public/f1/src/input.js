@@ -2,7 +2,7 @@
 // simulation's command {steer, brake, boost, throttle?, launch}. steer is lateral demand as a share of the
 // available grip (+ right), so every source is shaped by speed: the same thumb travel asks for
 // less at 300 km/h, keys ramp in more slowly, and the response stays fine around the centre.
-import {clamp} from './sim.js?v=8';
+import {clamp} from './sim.js?v=9';
 
 const lerp=(a,b,t)=>a+(b-a)*t;
 // Exponential response: linear near the centre for fine corrections, steeper towards full lock.

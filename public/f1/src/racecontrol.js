@@ -7,7 +7,7 @@
 // overtaking, out/hidden: retired and cleared), via the hooks g.ctl.pre / g.ctl.post that the sim
 // calls every moving step (also while the rivals finish after the player's flag, runOut).
 // Deterministic: everything is drawn from the race seed, so a race replays exactly.
-import {COMPOUNDS,PIT,DIFFICULTY,GRID,EQUAL,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo,profileOf} from './sim.js?v=8';
+import {COMPOUNDS,PIT,DIFFICULTY,GRID,EQUAL,clamp,mod,makeRace,step,lineAt,tyreGrip,pitOpen,pitGeo,profileOf} from './sim.js?v=9';
 
 export const GP_LAPS=[5,8,12];
 export const GRIDS=['quali','pace','back'];
@@ -390,7 +390,7 @@ export function flag(g){
 export function summary(g){
  const R=g.rc;if(!R)return [];
  const bits=['发车 P'+R.start+(R.quali?'（排位）':R.grid==='back'?'（末位）':'')];
- for(const x of R.sclog)bits.push('第 '+x.lap+' 圈'+(x.kind==='sc'?'安全车':'VSC'));
+ for(const x of R.sclog)bits.push('第 '+x.lap+' 圈'+(x.kind==='sc'?'安全车':' VSC'));
  if(R.passes)bits.push('黄旗/安全车下超车 '+R.passes+' 次 +'+R.passes*5+' 秒');
  const out=g.players.filter(a=>a.out).length;if(out)bits.push(out+' 车退赛');
  return [bits.join(' · ')];
