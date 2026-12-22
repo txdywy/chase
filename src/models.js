@@ -72,22 +72,6 @@ export function boxModel() {
   return { tex };
 }
 
-export function barModel() {
-  // road barrier: striped board 0.9 m above the road on two posts, warning lamps
-  const tex = merge([P(rbox(2.3, 0.34, 0.12, 0.03), '#ffffff', [0, 1.07, 0])]);
-  const col = merge([
-    P(cyl(0.06, 0.06, 1.3, 10), '#d9dde3', [-1.05, 0.65, 0.05]),
-    P(cyl(0.06, 0.06, 1.3, 10), '#d9dde3', [1.05, 0.65, 0.05]),
-    P(rbox(0.45, 0.08, 0.5, 0.03), '#3a3f47', [-1.05, 0.04, 0.05]),
-    P(rbox(0.45, 0.08, 0.5, 0.03), '#3a3f47', [1.05, 0.04, 0.05]),
-  ]);
-  const glow = merge([
-    P(sph(0.09, 10, 8), '#ffb21e', [-1.05, 1.34, 0.05]),
-    P(sph(0.09, 10, 8), '#ffb21e', [1.05, 1.34, 0.05]),
-  ]);
-  return { tex, col, glow };
-}
-
 export function vanModel() {
   // delivery van seen from behind: 2 m wide, 3 m tall, 3.4 m long
   const col = [];
@@ -110,26 +94,99 @@ export function vanModel() {
   return { col: merge(col), tex, glow };
 }
 
-export function carModel() {
-  // remote-control toy car driving at the player: chunky, bright red, big tyres
-  const col = [];
-  col.push(P(rbox(1.15, 0.36, 1.45, 0.12, 3), '#e8293b', [0, 0.42, 0]));
-  col.push(P(rbox(0.85, 0.3, 0.72, 0.12, 3), '#ff4b5c', [0, 0.72, -0.08]));
-  col.push(P(rbox(0.8, 0.22, 0.05, 0.03), '#1b2633', [0, 0.73, 0.29], [-0.4, 0, 0]));
-  col.push(P(rbox(1.2, 0.08, 0.32, 0.03), '#1d1f24', [0, 0.82, -0.62]));
-  col.push(P(cyl(0.015, 0.015, 0.9, 5), '#222', [0.38, 1.1, -0.45], [0.2, 0, 0]));
-  for (const sx of [-0.58, 0.58])
-    for (const sz of [0.48, -0.48]) {
-      col.push(P(cyl(0.27, 0.27, 0.26, 16), '#1b1d22', [sx, 0.27, sz], [0, 0, HALF]));
-      col.push(P(cyl(0.13, 0.13, 0.28, 10), '#ffd23f', [sx * 1.01, 0.27, sz], [0, 0, HALF]));
-    }
-  const glow = merge([
-    P(sph(0.1, 10, 8), '#fff6c8', [-0.36, 0.46, 0.73]),
-    P(sph(0.1, 10, 8), '#fff6c8', [0.36, 0.46, 0.73]),
-    P(sph(0.06, 8, 6), '#4fd6ff', [-0.38, 1.55, -0.36]),
-  ]);
-  return { col: merge(col), glow };
+// a box whose top is smaller than its bottom: bonnets, cabins, windscreens
+function taper(w0, d0, w1, d1, h, dz = 0) {
+  const g = new BoxGeometry(1, 1, 1);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const top = p.getY(i) > 0;
+    p.setXYZ(i, p.getX(i) * (top ? w1 : w0), p.getY(i) * h, p.getZ(i) * (top ? d1 : d0) + (top ? dz : 0));
+  }
+  g.computeVertexNormals();
+  return g;
 }
+
+function wheels(list, r, w, xs, zs, hub = '#c5cad1') {
+  for (const x of xs)
+    for (const z of zs) {
+      list.push(P(cyl(r, r, w, 18), '#22252b', [x, r, z], [0, 0, HALF]));
+      list.push(P(cyl(r * 0.55, r * 0.55, w + 0.02, 12), hub, [x * 1.005, r, z], [0, 0, HALF]));
+    }
+}
+
+// Cars, buses and trailers come in several colours: `body` is white and takes the colour of its
+// instance, `col` keeps its own.
+export function carModel() {
+  // a small saloon: 1.76 m wide, roof at 1.22 m, 3.4 m long. Low enough to jump onto.
+  const body = [
+    P(rbox(1.76, 0.4, 3.36, 0.15, 3), '#ffffff', [0, 0.47, 0]),
+    P(taper(1.7, 3.2, 1.56, 2.98, 0.17), '#ffffff', [0, 0.735, 0]),
+    P(taper(1.27, 1.42, 1.2, 1.3, 0.06), '#ffffff', [0, 1.19, 0.2]),
+  ];
+  for (const s of [-1, 1]) body.push(P(rbox(0.07, 0.42, 0.16, 0.02), '#ffffff', [s * 0.68, 0.98, 0.9], [0.62, 0, s * 0.26]));
+  const col = [
+    P(taper(1.52, 2.36, 1.26, 1.4, 0.36, 0.06), '#1d2833', [0, 0.99, 0.14]),
+    P(rbox(1.72, 0.17, 0.16, 0.05), '#2a2e35', [0, 0.33, 1.63]),
+    P(rbox(1.72, 0.17, 0.16, 0.05), '#2a2e35', [0, 0.33, -1.63]),
+    P(rbox(0.46, 0.14, 0.03, 0.01), '#f3f1ea', [0, 0.52, 1.69]),
+    P(rbox(0.2, 0.05, 0.03, 0.01), '#d8dce2', [0, 0.69, 1.68]),
+    P(cyl(0.045, 0.045, 0.12, 8), '#8b9098', [0.52, 0.24, 1.68], [HALF, 0, 0]),
+  ];
+  for (const s of [-1, 1]) col.push(P(rbox(0.16, 0.1, 0.1, 0.03), '#2a2e35', [s * 0.9, 0.86, -0.72]));
+  wheels(col, 0.31, 0.22, [-0.78, 0.78], [1.04, -1.06]);
+  const glow = merge([
+    P(rbox(0.4, 0.13, 0.05, 0.02), '#ff3128', [-0.6, 0.6, 1.675]),
+    P(rbox(0.4, 0.13, 0.05, 0.02), '#ff3128', [0.6, 0.6, 1.675]),
+    P(rbox(0.36, 0.035, 0.03, 0.01), '#ff3128', [0, 1.13, 0.96]),
+  ]);
+  return { body: merge(body), col: merge(col), glow };
+}
+
+export function busModel() {
+  // a city bus: 2.04 m wide, 2.95 m tall, 8.4 m long
+  const body = [P(rbox(2.02, 2.5, 8.36, 0.16, 3), '#ffffff', [0, 1.7, 0])];
+  const col = [
+    P(rbox(2.05, 0.84, 7.5, 0.05), '#22303c', [0, 2.02, -0.2]),
+    P(rbox(1.56, 0.8, 0.05, 0.03), '#22303c', [0, 2.05, 4.175]),
+    P(rbox(2.05, 0.2, 8.2, 0.04), '#f4f1ea', [0, 1.36, 0]),
+    P(rbox(1.3, 0.42, 0.05, 0.02), '#33393f', [0, 0.95, 4.175]),
+    P(rbox(2.0, 0.24, 0.2, 0.06), '#2b2f35', [0, 0.5, 4.12]),
+    P(rbox(0.5, 0.15, 0.03, 0.01), '#f3f1ea', [0, 0.62, 4.23]),
+  ];
+  for (const y of [0.82, 0.95, 1.08]) col.push(P(new BoxGeometry(1.2, 0.03, 0.03), '#5a626b', [0, y, 4.21]));
+  for (const z of [-2.6, -0.9, 0.8, 2.5]) for (const s of [-1, 1]) col.push(P(new BoxGeometry(0.03, 0.84, 0.09), '#f4f1ea', [s * 1.03, 2.02, z]));
+  wheels(col, 0.44, 0.28, [-0.9, 0.9], [2.35, -2.75]);
+  const glow = merge([
+    P(rbox(0.17, 0.5, 0.05, 0.02), '#ff3128', [-0.88, 1.0, 4.19]),
+    P(rbox(0.17, 0.5, 0.05, 0.02), '#ff3128', [0.88, 1.0, 4.19]),
+    P(rbox(0.95, 0.2, 0.05, 0.02), '#ffb21e', [0, 2.7, 4.18]),
+  ]);
+  return { body: merge(body), col: merge(col), glow };
+}
+
+export function semiModel() {
+  // a container on a skeleton trailer: the belly is 1.05 m up and the middle is clear between the
+  // wheels, so a cat lying flat on a skateboard fits underneath. The striped sill says: duck.
+  const body = [P(rbox(2.02, 2.16, 8.9, 0.04, 1), '#ffffff', [0, 2.22, 0])];
+  const col = [];
+  for (let i = 0; i < 9; i++) for (const s of [-1, 1]) body.push(P(new BoxGeometry(0.05, 1.9, 0.42), '#e4e4e4', [s * 1.015, 2.24, -3.9 + i * 0.97]));
+  for (const x of [-0.62, -0.28, 0.28, 0.62]) col.push(P(cyl(0.022, 0.022, 1.9, 6), '#d5d9de', [x, 2.24, 4.475]));
+  for (const x of [-0.62, -0.28, 0.28, 0.62]) col.push(P(new BoxGeometry(0.12, 0.05, 0.05), '#aeb4bb', [x, 1.95, 4.49]));
+  col.push(P(new BoxGeometry(0.025, 2.0, 0.02), '#20242a', [0, 2.24, 4.455]));
+  for (const s of [-1, 1]) col.push(P(new BoxGeometry(0.12, 0.13, 8.6), '#3a4048', [s * 0.52, 1.1, 0]));
+  for (const z of [-3.4, -1.7, 0, 1.7]) col.push(P(new BoxGeometry(1.7, 0.08, 0.12), '#3a4048', [0, 1.12, z]));
+  wheels(col, 0.46, 0.26, [-0.87, 0.87], [3.5, 2.5, -3.3]);
+  for (const s of [-1, 1]) col.push(P(rbox(0.3, 0.42, 0.03, 0.01), '#22252b', [s * 0.87, 0.55, 4.1]));
+  const tex = merge([P(rbox(2.02, 0.26, 0.08, 0.02), '#ffffff', [0, 1.2, 4.47])]);
+  const glow = [
+    P(rbox(0.26, 0.13, 0.05, 0.02), '#ff3128', [-0.84, 1.0, 4.47]),
+    P(rbox(0.26, 0.13, 0.05, 0.02), '#ff3128', [0.84, 1.0, 4.47]),
+  ];
+  for (const z of [-3, -1, 1, 3]) for (const s of [-1, 1]) glow.push(P(new BoxGeometry(0.03, 0.07, 0.14), '#ffb21e', [s * 1.03, 1.2, z]));
+  return { body: merge(body), col: merge(col), tex, glow: merge(glow) };
+}
+
+export const blinkModel = () => merge([P(rbox(0.26, 0.2, 0.08, 0.03), '#ffa51e')]);
 
 // ------------------------------------------------------------ pickups
 export function fishModel() {

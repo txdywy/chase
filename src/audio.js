@@ -168,6 +168,7 @@ export class Sound {
         break;
       case 'land':
         this.noise(0.06, 500, 0.18, 'lowpass', 0.7);
+        if (a > 0) this.tone(190, 120, 0.09, 'triangle', 0.16); // a tin roof
         break;
       case 'slide':
       case 'dive':
@@ -208,9 +209,16 @@ export class Sound {
       case 'boostEnd':
         this.tone(660, 330, 0.25, 'triangle', 0.12);
         break;
-      case 'car':
-        this.tone(520, 560, 0.14, 'square', 0.06);
-        this.tone(520, 560, 0.14, 'square', 0.06, 0.18);
+      case 'pull': // a vehicle signals and pulls out: two ticks of its blinker
+        this.tone(1250, 1100, 0.03, 'square', 0.05);
+        this.tone(900, 800, 0.03, 'square', 0.05, 0.16);
+        break;
+      case 'drop':
+        this.noise(0.12, 420, 0.28, 'lowpass', 1);
+        this.tone(170, 110, 0.1, 'triangle', 0.12, 0.02);
+        break;
+      case 'scrape':
+        this.noise(0.22, 3600, 0.2, 'bandpass', 2.5, 0, 2200);
         break;
       case 'caught':
         this.noise(1.1, 200, 0.5, 'bandpass', 1.5, 0, 3000);

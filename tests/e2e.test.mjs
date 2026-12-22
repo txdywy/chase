@@ -53,7 +53,7 @@ const untilGame = (page, fn, arg, timeout = 90000) => page.waitForFunction(fn, a
 const state = (page) =>
   page.evaluate(() => {
     const g = window.__chase.game;
-    return { mode: window.__chase.mode, z: g.z, t: g.t, lane: g.lane, grounded: g.grounded, slideT: g.slideT, over: g.over, frameMs: window.__chase.frameMs, cpuMs: window.__chase.cpuMs, quality: window.__chase.quality, cause: g.cause, stumbles: g.stumbles };
+    return { mode: window.__chase.mode, z: g.z, t: g.t, lane: g.lane, x: g.x, grounded: g.grounded, slideT: g.slideT, over: g.over, frameMs: window.__chase.frameMs, cpuMs: window.__chase.cpuMs, quality: window.__chase.quality, cause: g.cause, stumbles: g.stumbles };
   });
 
 async function swipe(page, cdp, dx, dy) {
@@ -67,7 +67,7 @@ async function swipe(page, cdp, dx, dy) {
   await send('touchEnd', [], 5);
 }
 
-test('phone: title, touch start, swipes move the cat', async () => {
+test('phone: title, touch start, a finger steers, jumps and slides', async () => {
   // A real CDP swipe spans multiple rendered frames. Leave time for all
   // four gestures before the tutorial van reaches the centre lane at 75 m.
   const { context, page, errors } = await open({
@@ -84,12 +84,12 @@ test('phone: title, touch start, swipes move the cat', async () => {
   await page.waitForFunction(() => window.__chase.mode === 'play');
   const cdp = await context.newCDPSession(page);
   await page.waitForTimeout(300);
-  // swipe left: lane -1
-  await swipe(page, cdp, -120, 0);
-  await untilGame(page, () => window.__chase.game.lane === -1, null, 10000);
-  // swipe right: back to the middle
-  await swipe(page, cdp, 120, 0);
-  await untilGame(page, () => window.__chase.game.lane === 0, null, 10000);
+  // drag left: the cat follows, as far as the finger went (66 px to a lane)
+  await swipe(page, cdp, -66, 0);
+  await untilGame(page, () => Math.abs(window.__chase.game.x + 2.2) < 0.25, null, 10000);
+  // and part of the way back: it stops between the lanes
+  await swipe(page, cdp, 36, 0);
+  await untilGame(page, () => Math.abs(window.__chase.game.x + 1) < 0.25, null, 10000);
   // swipe up: jump. (A slow software-rendered frame can outlast the whole jump, so count
   // the jump events rather than looking for the cat in the air.)
   const n = (type) => page.evaluate((t) => window.__chase.counts[t] || 0, type);
@@ -101,7 +101,7 @@ test('phone: title, touch start, swipes move the cat', async () => {
   const downs = (await n('slide')) + (await n('dive'));
   await swipe(page, cdp, 0, 120);
   await untilGame(page, (s) => (window.__chase.counts.slide || 0) + (window.__chase.counts.dive || 0) > s, downs, 10000);
-  await untilGame(page, () => window.__chase.game.z > 20);
+  await untilGame(page, () => window.__chase.game.z > 30);
   await shot(page, 'phone-play');
   assert.deepEqual(errors, []);
   await context.close();
@@ -128,10 +128,13 @@ test('desktop: keyboard controls, pause, crash and game over', async () => {
   await shot(page, 'desktop-title');
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__chase.mode === 'play');
-  await page.keyboard.press('ArrowRight');
-  await untilGame(page, () => window.__chase.game.lane === 1, null, 10000);
-  await page.keyboard.press('KeyA');
-  await untilGame(page, () => window.__chase.game.lane === 0, null, 10000);
+  await page.keyboard.down('ArrowRight');
+  await untilGame(page, () => window.__chase.game.x > 1.6, null, 10000);
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.down('KeyA');
+  await untilGame(page, () => window.__chase.game.x < 0.6, null, 10000);
+  await page.keyboard.up('KeyA');
+  await page.evaluate(() => { window.__chase.game.tx = 0; });
   await page.keyboard.press('Space');
   await untilGame(page, () => (window.__chase.counts.jump || 0) > 0, null, 10000);
   await untilGame(page, () => window.__chase.game.grounded, null, 20000);
@@ -167,10 +170,10 @@ test('phone landscape renders the stumble and chaser', async () => {
   );
   await page.tap('#startBtn');
   await page.waitForTimeout(400);
-  // put a box right in front of the cat to show the stumble + vacuum closing in
+  // put a parcel right in front of the cat to show the stumble + vacuum closing in
   await page.evaluate(() => {
     const g = window.__chase.game;
-    g.obstacles.push({ type: 'box', lane: 0, x: 0, z: g.z + 9, d: 1, hw: 0.78, h: 0.95, kind: 'low', v: 0, active: false, hit: false, hitT: 0, passed: false, cleared: false, close: false, hdir: 0 });
+    window.__chase.place('box', 0, g.speed * 0.4);
   });
   await untilGame(page, () => window.__chase.game.stumbles === 1);
   // let the camera pull back so the vacuum looms behind the cat
@@ -193,6 +196,47 @@ test('phone landscape renders the stumble and chaser', async () => {
     'true false',
     'a touch scrolls the card but never the page behind it'
   );
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+// What the traffic looks like up close, from the camera of a phone: the back of each kind of vehicle,
+// on top of a car and a bus, under a trailer, one pulling out, and past a bus with a hand's breadth to spare.
+test('phone: overtaking, on a roof, under a trailer, a lane change', async () => {
+  const { context, page, errors } = await open(
+    { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+    '?seed=5&shots=1&ts=0.35'
+  );
+  await page.tap('#startBtn');
+  await untilGame(page, () => window.__chase.mode === 'play' && window.__chase.game.t > 0.4);
+  // an empty road, then a scene set by hand
+  const scene = (fn) =>
+    page.evaluate((src) => {
+      const c = window.__chase, g = c.game;
+      g.tutorial = -1;
+      g.obstacles.length = g.pickups.length = g.rows.length = 0;
+      Object.assign(g, { nextRowZ: g.z + 1e6, stumbleT: 0, slideT: 0, invulnT: 0, gap: 30, y: 0, vy: 0, grounded: true, speed: 30 });
+      c.steer(0);
+      new Function('c', 'g', src)(c, g);
+    }, fn);
+  await scene(`c.place('car',-1,9).paint=0;c.place('van',0,16);c.place('semi',1,11).paint=0;c.place('bus',-1,26).paint=0;c.place('car',1,34).paint=4;c.place('car',0,34).paint=1`);
+  await page.waitForTimeout(250);
+  await shot(page, 'traffic');
+  await scene(`c.place('car',0,3).paint=1;c.place('car',-1,12).paint=4;c.place('van',1,9);c.act('jump')`);
+  await untilGame(page, () => window.__chase.game.floor > 1 && window.__chase.game.grounded, null, 30000);
+  await shot(page, 'on-car');
+  await scene(`c.place('semi',0,3.5).paint=1;c.place('car',-1,14).paint=2;c.place('bus',1,20).paint=2;c.act('slide')`);
+  await untilGame(page, () => window.__chase.game.under && window.__chase.game.under.z < window.__chase.game.z - 4, null, 30000);
+  await shot(page, 'under-semi');
+  assert.equal(await page.evaluate(() => window.__chase.game.stumbles), 0);
+  await scene(`c.steer(-0.62);c.place('bus',-1,-3).x-=0.05;const o=c.place('van',1,24);o.to=0;c.place('car',1,40)`);
+  await page.evaluate(() => { const o = window.__chase.game.obstacles[0]; o.x = -2.25; window.__chase.steer(-0.7); });
+  await untilGame(page, () => window.__chase.game.obstacles.some((o) => o.pull > 0.35 || o.passed), null, 30000);
+  await shot(page, 'pulling-out');
+  await scene(`g.y=3;c.place('bus',0,-2).paint=4;c.place('car',1,6).paint=6;c.place('van',-1,12)`);
+  await untilGame(page, () => window.__chase.game.grounded && window.__chase.game.floor > 2, null, 30000);
+  await page.waitForTimeout(300);
+  await shot(page, 'on-bus');
   assert.deepEqual(errors, []);
   await context.close();
 });

@@ -1,9 +1,9 @@
 // 橘宝快逃 CHASE — input, UI, sound and the main loop. The 3D view lives in world.js.
-import { TICK, STUMBLE, createGame, step, input, score, botThink, clamp } from './logic.js';
+import { TICK, STUMBLE, LANE_W, createGame, addObstacle, step, input, steerTo, steerBy, hold, score, botPlay, clamp } from './logic.js';
 import { drawCatFace } from './art.js';
 import { Sound } from './audio.js';
 import { World } from './world.js';
-import { createSwipe } from './swipe.js';
+import { createDrag } from './swipe.js';
 
 const params = new URLSearchParams(location.search);
 const BOT = params.get('bot') === '1';
@@ -60,7 +60,6 @@ let dieT = 0;
 let best = Number(store.get('chase.best', 0)) || 0;
 let runBest = best; // the best when this run started (a pause may already have saved a better one)
 let tutDone = store.get('chase.tut', '0') === '1';
-let demoT = 0;
 
 // ------------------------------------------------------------ DOM effects (text pops, flash, danger glow)
 const fxLayer = $('fx');
@@ -156,7 +155,7 @@ function handleEvents() {
   for (let i = 0; i < ev.length; i++) {
     const e = ev[i];
     counts[e.type] = (counts[e.type] || 0) + 1;
-    if (mode === 'title' && e.type !== 'lane' && e.type !== 'jump' && e.type !== 'land') continue;
+    if (mode === 'title' && e.type !== 'jump' && e.type !== 'land') continue;
     if (mode !== 'title') sound.play(e.type, e.a, e.b);
     if (world) world.fx(e.type, e.a, g, e.b);
     switch (e.type) {
@@ -173,10 +172,10 @@ function handleEvents() {
         vibrate(12);
         break;
       case 'hop':
-        floatText('漂亮！+10', '#ffffff');
+        floatText(`${e.b === 'box' ? '跳过去' : e.b === 'car' ? '踩过车顶' : '车顶狂奔'}！+${e.a}`, '#ffffff');
         break;
       case 'duck':
-        floatText('滑过去！+10', '#ffffff');
+        floatText(`钻过车底！+${e.a}`, '#ffffff');
         break;
       case 'stumble':
         moodT.ouch = 0.9;
@@ -185,8 +184,10 @@ function handleEvents() {
         floatText('绊倒了！扫地机追上来了', '#ff6b7d', true);
         vibrate([40, 30, 60]);
         break;
-      case 'bump':
+      case 'scrape':
+        vibrate(8);
         break;
+      case 'bump':
       case 'edge':
         break;
       case 'smash':
@@ -289,6 +290,7 @@ function startGame() {
   sound.unlock();
   runBest = best;
   game = createGame({ seed: SEED ?? undefined, tutorial: !tutDone });
+  letGo();
   mode = 'play';
   acc = 0;
   hitstop = 0;
@@ -331,10 +333,10 @@ function gameOver() {
   const isBest = sc > before;
   $('oDay').textContent = dayBest;
   drawCatFace(160, g.cause === 'crash' ? 'dizzy' : 'scared', overFace);
-  $('overTitle').textContent = g.cause === 'crash' ? '撞上快递车了！' : '被扫地机吸走了！';
+  $('overTitle').textContent = g.cause === 'crash' ? (g.by === 'bus' ? '追尾大巴了！' : '追尾快递车了！') : '被扫地机吸走了！';
   $('overTip').textContent =
     g.cause === 'crash'
-      ? '快递车是硬的，只能换道躲开。'
+      ? '快递车和大巴太高，只能从旁边超过去。轿车能跳上去，长挂车能钻过去。'
       : '绊倒一次后 5 秒内再绊倒，就会被吸走。吃到猫薄荷能甩开它。';
   $('oDist').textContent = Math.floor(g.z);
   $('oFish').textContent = g.fish;
@@ -351,6 +353,7 @@ function gameOver() {
 
 function pause() {
   if (mode !== 'play') return;
+  letGo();
   mode = 'pause';
   sound.stopMusic();
   sound.stopWind();
@@ -375,11 +378,10 @@ function act(a) {
   input(game, a);
 }
 
+const STEER_KEYS = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 };
+const held = []; // steering keys down, the newest last
+const steerKeys = () => hold(game, held.length ? STEER_KEYS[held[held.length - 1]] : 0);
 const KEYS = {
-  ArrowLeft: 'left',
-  KeyA: 'left',
-  ArrowRight: 'right',
-  KeyD: 'right',
   ArrowUp: 'jump',
   KeyW: 'jump',
   Space: 'jump',
@@ -393,6 +395,12 @@ window.addEventListener('keydown', (e) => {
     if (KEYS[code]) {
       e.preventDefault();
       if (!e.repeat) act(KEYS[code]);
+    } else if (STEER_KEYS[code]) {
+      e.preventDefault();
+      if (!held.includes(code)) {
+        held.push(code);
+        steerKeys();
+      }
     } else if (code === 'KeyP' || code === 'Escape') pause();
     return;
   }
@@ -407,8 +415,20 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+window.addEventListener('keyup', (e) => {
+  const i = held.indexOf(e.code);
+  if (i < 0) return;
+  held.splice(i, 1);
+  steerKeys();
+});
+function letGo() {
+  held.length = 0;
+  steerKeys();
+  touch.on = false;
+}
+
 const touch = { on: false, id: -1 };
-const swipe = createSwipe();
+const drag = createDrag();
 canvas.addEventListener(
   'pointerdown',
   (e) => {
@@ -417,7 +437,7 @@ canvas.addEventListener(
     e.preventDefault();
     touch.on = true;
     touch.id = e.pointerId;
-    swipe.down(e.clientX, e.clientY, e.timeStamp);
+    drag.down(e.clientX, e.clientY, e.timeStamp);
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch (err) {}
@@ -431,14 +451,17 @@ canvas.addEventListener(
     e.preventDefault();
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
     const list = evs && evs.length ? evs : [e];
-    for (const pe of list) swipeCheck(pe.clientX, pe.clientY, pe.timeStamp || e.timeStamp);
+    for (const pe of list) dragTo(pe.clientX, pe.clientY, pe.timeStamp || e.timeStamp);
   },
   { passive: false }
 );
-function swipeCheck(x, y, t) {
-  const first = clamp(Math.min(window.innerWidth, window.innerHeight) * 0.035, 12, 26);
-  const move = swipe.move(x, y, t, first);
-  if (move) act(move);
+// One lane is about a thumb's width: 66 px on a 390 px phone, never more than 80.
+const PX_PER_LANE = () => clamp(Math.min(W, H) * 0.17, 48, 80);
+function dragTo(x, y, t) {
+  const m = drag.move(x, y, t, clamp(Math.min(W, H) * 0.045, 15, 30));
+  if (mode !== 'play') return;
+  if (m.dx) steerBy(game, (m.dx / PX_PER_LANE()) * LANE_W);
+  if (m.act) act(m.act);
 }
 const endTouch = (e) => {
   if (e.pointerId === touch.id) touch.on = false;
@@ -553,11 +576,7 @@ function frame(ts) {
       acc += dt;
       let n = 0;
       while (acc >= TICK && n < 14) {
-        if (mode === 'title') demoPilot();
-        else if (BOT) {
-          const a = botThink(game);
-          if (a) input(game, a);
-        }
+        if (BOT || mode === 'title') botPlay(game);
         step(game, TICK);
         acc -= TICK;
         n++;
@@ -568,7 +587,7 @@ function frame(ts) {
     handleEvents();
     if (mode === 'play') {
       updateHud(dt);
-      sound.setTempo(clamp((game.speed - 15) / 31, 0, 1));
+      sound.setTempo(clamp((game.speed - 20) / 27, 0, 1));
       sound.setWind(clamp((game.speed - 12) / 34, 0, 1), game.boostT > 0 ? 1 : 0);
       if (game.over) {
         mode = 'dying';
@@ -612,16 +631,6 @@ function ensureLoop() {
 
 function renderOnce() {
   render(1, 0);
-}
-
-function demoPilot() {
-  demoT -= TICK;
-  if (demoT <= 0) {
-    demoT = 0.8 + Math.random() * 1.4;
-    const r = Math.random();
-    if (r < 0.7) input(game, game.lane === -1 ? 'right' : game.lane === 1 ? 'left' : Math.random() < 0.5 ? 'left' : 'right');
-    else input(game, 'jump');
-  }
 }
 
 // ------------------------------------------------------------ boot
@@ -674,6 +683,8 @@ window.__chase = {
   },
   start: startGame,
   act,
+  steer: (x) => steerTo(game, x),
+  place: (type, lane, ahead) => addObstacle(game, type, lane, game.z + ahead), // (tests set scenes with this)
   pause,
   resume,
 };
