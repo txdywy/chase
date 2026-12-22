@@ -59,8 +59,50 @@ export const FINISH26={
   {name:'电镀葡萄紫',ink:'#7a2cc0',paint:'#5a16a0',stripe:'#b01478',coat:[0,.24,.15,0]},
   {name:'加州海风',ink:'#46b4f0',paint:'#e8ecef',stripe:'#1468d0',coat:[-1,.24,.13,0],art:2},
  ],
+ // (a dye that glows orange face on and pink wherever a panel turns away)
+ demon:[
+  {name:'电镀恶魔粉',ink:'#ff3aa0',paint:'#d23a1c',stripe:'#ff1f9c',coat:[1,.26,.14,0]},
+  {name:'零百一秒七',ink:'#c9ced4',paint:'#d23a1c',stripe:'#ff1f9c',coat:[1,.26,.14,0],art:1},
+  {name:'电镀李子紫',ink:'#7a2cc0',paint:'#3c1690',stripe:'#b01cb0',coat:[.8,.24,.15,0]},
+  {name:'直线加速夜',ink:'#e8ff3a',paint:'#1a1c22',stripe:'#3a3f4c',coat:[.4,.18,.14,0],art:2},
+ ],
+ // (stripe: the enamel above the waist)
+ f100:[
+  {name:'湖水蓝双拼',ink:'#2a9ab4',paint:'#12809a',stripe:'#e6dcc2',coat:[0,.30,.14,0]},
+  {name:'樱桃双拼',ink:'#b0141e',paint:'#980a14',stripe:'#ece4d0',coat:[0,.26,.14,0]},
+  {name:'橄榄双拼',ink:'#6e7a2c',paint:'#5a6a14',stripe:'#20221e',coat:[0,.26,.14,0],wheel:'#b08a3c'},
+  {name:'冲浪店送货车',ink:'#ffb84a',paint:'#12809a',stripe:'#e6dcc2',coat:[0,.30,.14,0],art:1},
+ ],
+ // (stripe: the pair of ribbons, on the finishes that wear them)
+ cobra:[
+  {name:'毒蛇红白带',ink:'#e01820',paint:'#c80a12',stripe:'#f2f0ea',coat:[0,.28,.12,0],art:1},
+  {name:'电镀毒蛇红',ink:'#c80a12',paint:'#c80a12',stripe:'#f2f0ea',coat:[0,.28,.12,0]},
+  {name:'湛蓝白带',ink:'#1c50c8',paint:'#0c2f9c',stripe:'#f2f0ea',coat:[0,.26,.13,0],art:1},
+  {name:'黑金 427',ink:'#d8a83a',paint:'#15171c',stripe:'#c8942c',coat:[0,.18,.13,0],art:2},
+ ],
+ // (three colours along the body, in roadfinish.js, on the finishes whose satin share is not nought)
+ javelin:[
+  {name:'街头怪兽三色',ink:'#2478d8',paint:'#0a52b4',stripe:'#e8e8e4',coat:[0,.26,.13,.01],art:1},
+  {name:'电镀标枪蓝',ink:'#1470d8',paint:'#0a52b4',coat:[0,.26,.13,0]},
+  {name:'电镀酸橙绿',ink:'#6cc018',paint:'#4a9a0a',coat:[0,.26,.14,0]},
+  {name:'赛道火线',ink:'#ff7a1c',paint:'#17191e',coat:[0,.18,.13,0],art:2},
+ ],
+ // (stripe: roof and boot)
+ fleetline:[
+  {name:'金棕双拼',ink:'#e0a818',paint:'#d49a0c',stripe:'#6a2014',coat:[0,.24,.13,.01]},
+  {name:'镀铬追逐版 48',ink:'#dfe3e8',paint:'#dadde2',stripe:'#0c0d10',coat:[0,.12,.10,0]},
+  {name:'翡翠银顶',ink:'#1c9a6a',paint:'#0a7048',stripe:'#a8b0b8',coat:[0,.24,.14,0]},
+  {name:'周日巡游',ink:'#e86a9a',paint:'#5a1690',stripe:'#d8c8a0',coat:[0,.24,.14,0],art:1},
+ ],
+ // (stripe: the hard top)
+ bronco:[
+  {name:'越野红白带',ink:'#c8141c',paint:'#ae0e18',stripe:'#e2d8c0',coat:[0,.26,.13,0],art:1},
+  {name:'镀铬追逐版 21',ink:'#dfe3e8',paint:'#cfd3d8',stripe:'#101114',coat:[0,.12,.10,0],art:2,wheel:'#c9ced4'},
+  {name:'电镀湖蓝白顶',ink:'#2a90c8',paint:'#1478b0',stripe:'#e6e2d6',coat:[0,.26,.14,0]},
+  {name:'沙漠黎明',ink:'#ffb04a',paint:'#c86a1c',stripe:'#2a2420',coat:[0,.26,.14,0],art:3},
+ ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -293,6 +335,82 @@ export const ART26={
     word('PACIFIC',1.72,.500,.070,B,{slant:1});
    });
    top(()=>sides(s=>{line(L,.026,[-2.1,s*.34],[-.75,s*.48]);line(B,.014,[-2.1,s*.39],[-.75,s*.53]);}));
+  },
+ ],
+ demon:[
+  // 零百一秒七: a white timing slip along the door and thin lines off the front wheel.
+  ({fill,line,word,both,tail})=>{
+   const W='#f4f3ee',K='#101318';
+   both(()=>{
+    fill(W,[-.72,.300],[1.02,.300],[1.02,.345],[-.72,.345]);fill(K,[-.72,.262],[1.02,.262],[1.02,.292],[-.72,.292]);
+    word('REDLINE STRIP',.15,.3225,.030,K);
+    word('170',.62,.560,.200,W,{slant:1});for(let i=0;i<5;i++)line(W,.007,[-.95,.470+i*.040],[.10-i*.070,.470+i*.040]);
+    word('8.91 SEC',-.30,.720,.050,W,{slant:1});
+   });
+   tail(()=>word('LAUNCH',-.52,.640,.050,W,{slant:1}));
+  },
+  // 直线加速夜: acid flames streaming back over black.
+  ({fill,line,word,both})=>{
+   const Y='#e8ff3a',G='#46d83a',D='#1c5a24';
+   both(()=>{
+    for(const [c,o,k] of [[D,.0,1],[G,.012,.80],[Y,.024,.56]])fill(c,...run([[-2.30,.30+o],[-1.4,.27+o],[-.6,.29+o],[1.9*k,.31+o]]),...run([[1.9*k,.31+o],[.9*k,.40],[.35*k,.375],[1.30*k,.52],[.45*k,.555],[-.10,.50],[.60*k,.68],[-.30,.70-o],[-.95,.62-o],[-1.7,.68-o],[-2.30,.60-o]]));
+    word('MIDNIGHT 170',1.15,.800,.044,Y,{slant:1});
+   });
+  },
+ ],
+ f100:[
+  // 冲浪店送货车: a shop sign on the door, a board along the bed.
+  ({c,fill,line,disc,word,both,top,sides})=>{
+   const W='#efe6cf',O='#ff9a3a',R='#d8402a';
+   both(()=>{
+    disc(O,.0,.500,.170);for(let i=0;i<4;i++)line('#12809a',.012+i*.004,[-.18,.470-i*.036],[.18,.470-i*.036]);
+    word('CHASE',-.0,.690,.060,W);word('SURF SHOP',.0,.225,.046,W);
+    fill(W,...run([[.62,.70],[1.1,.735],[1.8,.735],[2.35,.70]]),...run([[2.35,.70],[1.8,.665],[1.1,.665],[.62,.70]]));line(R,.012,[.68,.70],[2.28,.70]);
+   });
+   top(()=>sides(s=>{line(R,.026,[.62,s*.40],[2.42,s*.40]);line(O,.026,[.62,s*.44],[2.42,s*.44]);line('#12809a',.026,[.62,s*.48],[2.42,s*.48]);}));
+  },
+ ],
+ cobra:[
+  // 毒蛇红白带: the ribbons alone (roadfinish.js), a fine script on the wing.
+  ({word,both})=>{both(()=>word('CHASE',-.40,.700,.020,'#f2f0ea'));},
+  // 黑金 427: gold ribbons, a roundel on the door and a gold pinstripe.
+  ({line,word,roundel,both})=>{
+   const G='#d8a83a',W='#f2efe4';
+   both(()=>{roundel(.16,.560,.170,W,G,'#101318');line(G,.009,[-1.0,.330],[.85,.330]);line(G,.004,[-1.0,.350],[.85,.350]);});
+  },
+ ],
+ javelin:[
+  // 街头怪兽三色: the colours alone (roadfinish.js), a line of script behind the door.
+  ({word,both})=>{both(()=>word('STREET SERIES',.10,.700,.030,'#101318'));},
+  // 赛道火线: an orange spear along the flank, a roundel on the door.
+  ({fill,line,word,roundel,both,top,sides})=>{
+   const O='#ff7a1c',Y='#ffc23a',W='#f4f3ee';
+   both(()=>{fill(O,[-2.2,.90],[-.6,.96],[2.1,1.08],[2.1,.98],[-.6,.88],[-2.2,.80]);line(Y,.014,[-2.2,.775],[-.6,.855],[2.1,.955]);roundel(.02,.900,.150,W,O,'#101318');});
+   top(()=>sides(s=>{line(O,.050,[-.25,s*.16],[2.15,s*.16]);line(Y,.014,[-.25,s*.205],[2.15,s*.205]);}));
+  },
+ ],
+ fleetline:[
+  // 周日巡游: hand-laid pinstripes and scallops in gold and rose.
+  ({fill,line,word,both,top,sides})=>{
+   const G='#e8c060',P='#f08ab4';
+   both(()=>{
+    for(const [z,w] of [[-.58,.62],[.56,.44]])fill(P,...run([[z,.60],[z+w*.4,.585],[z+w,.500]]),...run([[z+w,.500],[z+w*.4,.545],[z,.54]]));
+    line(G,.007,...run([[-.62,.80],[-.2,.79],[.3,.77],[.85,.70]]));line(G,.005,...run([[-.62,.48],[-.2,.50],[.3,.46],[.85,.40]]));
+    word('DOMINGO',.18,.330,.066,G,{slant:1});
+   });
+   top(()=>sides(s=>{line(G,.008,...run([[-1.95,s*.05],[-1.6,s*.20],[-1.1,s*.32],[-.75,s*.46]]));line(P,.014,...run([[-1.95,s*.02],[-1.6,s*.12],[-1.1,s*.22],[-.75,s*.36]]));}));
+  },
+ ],
+ bronco:[
+  // 越野红白带: two cream ribbons to a matt patch before the screen.
+  ({fill,top,sides})=>{const W='#e2d8c0',K='#0c0d10';top(()=>{sides(s=>fill(W,[-1.90,s*.115],[-1.18,s*.115],[-1.06,s*.300],[-1.06,s*.520],[-1.10,s*.520],[-1.24,s*.235],[-1.90,s*.235]));fill(K,[-1.155,-.120],[-1.035,-.300],[-1.035,-.560],[-.66,-.600],[-.66,.600],[-1.035,.560],[-1.035,.300],[-1.155,.120]);});},
+  // 镀铬追逐版 21: black over the bonnet, red ribbons.
+  ({fill,top,sides})=>{const K='#0c0d10',R='#b0141c';top(()=>{fill(K,[-1.90,-.42],[-1.10,-.60],[-.66,-.62],[-.66,.62],[-1.10,.60],[-1.90,.42]);sides(s=>fill(R,[-1.90,s*.030],[-1.10,s*.030],[-1.10,s*.150],[-1.90,s*.150]));});},
+  // 沙漠黎明: bands of a sunrise over dunes along the doors.
+  ({fill,line,both,top,sides})=>{
+   const S=['#5c1a2a','#a8321e','#e8641c','#ffb04a','#ffe0a0'];
+   both(()=>S.forEach((q,k)=>fill(q,...run([[-1.75,.86+k*.045],[-.8,.80+k*.045],[.1,.87+k*.045],[1.1,.80+k*.045],[1.95,.88+k*.045]]),...run([[1.95,.835+k*.045],[1.1,.755+k*.045],[.1,.825+k*.045],[-.8,.755+k*.045],[-1.75,.815+k*.045]]))));
+   top(()=>sides(s=>S.slice(1).forEach((q,k)=>line(q,.030,[-1.88,s*(.10+k*.050)],[-.75,s*(.18+k*.060)]))));
   },
  ],
 };

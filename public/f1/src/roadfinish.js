@@ -106,11 +106,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool paint=kind==7&&coat>.99,plated=uRoad>4;
- float tape=0.,print=0.;
+ float tape=0.,print=0.,two=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
-  bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset;
+  bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25; // (not on an open car)
   if(inside)return vec3(.006,.008,.012)*(.54+.3*nv);
   coat=1.;metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour
@@ -138,11 +138,55 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
     float t=smoothstep(-2.1,.6,p.z),lo=mix(.225,.330,t);
     base=mix(uStripe,base,smoothstep(lo,lo+mix(.165,.400,t),p.y));
    }
+   if(uRoad==24){
+    // The two-tone truck: solid enamel above the ledge, but for the tailgate, the roof and the back of the cab.
+    float aa=clamp(px*.75,.001,.02);
+    two=smoothstep(.786-aa,.786+aa,p.y);
+    two*=1.-smoothstep(2.55-aa,2.55+aa,p.z)*(1.-smoothstep(.800-aa,.800+aa,abs(p.x)))*(1.-smoothstep(.45,.6,n.y));
+    two=max(two,smoothstep(2.50,2.51,p.z)*smoothstep(.792-aa,.792+aa,abs(p.x))*smoothstep(.640-aa,.640+aa,p.y));
+    float back=smoothstep(-aa,aa,p.z-(.31-.21*(p.y-.98)))*(1.-smoothstep(.48,.50,p.z))*smoothstep(.978-aa,.978+aa,p.y);
+    float lid=smoothstep(1.352,1.358,p.y)*smoothstep(.80,.88,n.y)*(1.-smoothstep(.565-aa,.565+aa,abs(p.x)))*step(-.42,p.z);
+    two*=1.-max(back,lid);
+    base=mix(base,uStripe,two);
+   }
+   if(uRoad==26&&uClub&&uCoat.w>0.){
+    // Three colours along the coupe, divided by two slanting lines: the paint, the second colour, red.
+    float aa=clamp(px*.75,.001,.02),d=p.z+2.31;
+    float a=p.y>1.21?2.035:2.27+(1.19-p.y)*.376,b=3.17+(1.587-p.y)*.742;
+    vec3 tail=vec3(.42,.006,.012);
+    two=smoothstep(a-aa,a+aa,d);
+    float rest=smoothstep(b-aa,b+aa,d),rib=panel(p.x,.060,aa)*step(1.49,p.y)*step(2.03,d);
+    base=mix(base,uStripe,two);base=mix(base,tail,max(rest,rib*two));two*=1.-rest;
+   }
+   if(uRoad==27){
+    // Roof and boot in the second colour above the belt; the wings fade warmer towards their edges.
+    float aa=clamp(px*.75,.001,.02),d=p.z+2.058;
+    float belt=d<2.6?mix(.884,.872,(d-1.47)/1.13):d<3.18?mix(.872,.853,(d-2.6)/.58):d<3.64?mix(.853,.814,(d-3.18)/.46):d<4.03?mix(.814,.736,(d-3.64)/.39):mix(.736,.42,(d-4.03)/.40);
+    two=smoothstep(belt-aa,belt+aa,p.y)*max(step(1.02,p.y),step(1.47,d));
+    {float half_=mix(.508,.625,clamp((4.43-d)/.43,0.,1.))-.10*smoothstep(.45,.28,p.y);two=max(two,step(3.9,d)*(1.-smoothstep(half_-aa,half_+aa,abs(p.x)))*step(.28,p.y));}
+    float warm=smoothstep(.70,.34,p.y)*max(1.-smoothstep(.7,1.80,d),smoothstep(3.0,3.9,d))*.75+(1.-smoothstep(-.02,.22,d))*.45;
+    base*=mix(vec3(1.),vec3(1.02,.52,.35),clamp(warm,0.,1.)*step(.005,uCoat.w));
+    base=mix(base,uStripe,two);two=0.;
+   }
+   if(uRoad==28){
+    // The off-roader's hard top.
+    float aa=clamp(px*.75,.001,.02);
+    two=max(smoothstep(1.390-aa,1.390+aa,p.y)*smoothstep(.655,.657,p.z),smoothstep(1.765-aa,1.765+aa,p.y)*smoothstep(-.22,-.215,p.z));
+    // and the arches, whatever stands within a ring round each wheel
+    vec2 q=vec2(min(abs(p.z+1.275),abs(p.z-1.275)),max(p.y-.623,0.));
+    two=max(two,(1.-smoothstep(.533-aa,.533+aa,length(q)))*step(p.y,1.2));
+    base=mix(base,uStripe,two);
+   }
    if(uCoat.x>=0.)base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=uCoat.z;
   }
   vec4 ink=clubInk(p,n,px);
-  float mask=0.;
+  float mask=two;
+  if(uRoad==25&&uClub){
+   // The roadster's pair of ribbons, from the chin over both lids to the tail.
+   float aa=clamp(px*.75,.001,.02);
+   mask=panel(abs(p.x)-.124,.094,aa);base=mix(base,uStripe,mask);
+  }
   if(uRoad==16){
    // The hatchback's bolt-on arches and sills wear the second colour, printed over the plating.
    float aa=clamp(px*.75,.001,.03);

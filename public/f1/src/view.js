@@ -8,9 +8,9 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=8';
 import {prepare} from './build.js?v=5';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=11';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=16';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=16';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=12';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=17';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=17';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=5';
 import {drawSigns} from './signage.js?v=5';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
@@ -801,6 +801,7 @@ export function makeView(canvas,root,opts={}){
   hood=inspection&&open?clamp(hood,0,1):0;
   if(hood)me.anim[1]=hood*2*open.angle;
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
+  if(studio)me.wheel[0]=me.wheel[1]=0; // (and with the lettering on its tyres the right way up)
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
   if(studio){
    const rx=-q.tz,rz=q.tx,L=[-.28*rx+.36*q.tx,.89,-.28*rz+.36*q.tz],l=Math.sqrt(L[0]*L[0]+L[1]*L[1]+L[2]*L[2]);
