@@ -39,7 +39,7 @@ import {
   ShapeGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { SEG, LANE_W, ROAD_HALF, hash32, clamp, smooth } from './logic.js';
+import { TICK, SEG, LANE_W, ROAD_HALF, hash32, clamp, smooth } from './logic.js';
 import { BIOMES } from './art.js';
 import * as T from './tex.js';
 import * as M from './models.js';
@@ -110,10 +110,20 @@ const PAL = BIOMES.map((b, i) => {
 
 const BUILD_COLS = ['#f3d9c6', '#cfe0ee', '#f6e7b8', '#d9e8d0', '#efc9c9', '#e3d6ef', '#f4f1ea', '#c9dbe6', '#f0d0b0'].map((h) => new Color(h));
 const BUILD_H = [7, 10.5, 14, 19];
+// body colours of the traffic, by the vehicle's `paint`
+const cols = (list) => list.map((h) => new Color(h));
+const PAINT = {
+  car: cols(['#e5463c', '#2f79d8', '#f5f4ef', '#39404a', '#f4b52c', '#2fa384', '#a9b2bc', '#e982a6']),
+  bus: cols(['#2f9e6e', '#e5533f', '#2f79d8', '#f0a02e', '#2f9e6e', '#8a5bc4', '#2f79d8', '#e5533f']),
+  semi: cols(['#2f74b5', '#c4473b', '#3b8f6a', '#d78a2a', '#5c6672', '#2f74b5', '#7b59ad', '#c4473b']),
+};
+// where a vehicle's blinkers are: from its middle, and up
+const BLINK = { car: [0.55, 0.68], van: [0.6, 1.5], bus: [0.66, 1.42], semi: [0.66, 1.66] };
 
 // ------------------------------------------------------------ helpers
 const _m = new Matrix4();
 const _m2 = new Matrix4();
+const _m3 = new Matrix4();
 const _q = new Quaternion();
 const _e = new Euler();
 const _p = new Vector3();
@@ -127,13 +137,14 @@ function compose(x, y, z, rx, ry, rz, sx, sy = sx, sz = sx) {
 }
 
 class Batch {
-  constructor(scene, geo, mat, cap) {
+  constructor(scene, geo, mat, cap, tint = false) {
     this.mesh = new InstancedMesh(geo, mat, cap);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     this.cap = cap;
     this.n = 0;
+    if (tint) this.mesh.setColorAt(0, new Color(1, 1, 1)); // (so its shader is ready before the start)
     scene.add(this.mesh);
   }
   begin() {
@@ -356,16 +367,20 @@ export class World {
     const stripeMat = bent(new MeshLambertMaterial({ map: T.stripeTex(), vertexColors: true }));
     const vanBackMat = bent(new MeshLambertMaterial({ map: T.vanBackTex(), vertexColors: true }));
     const box = M.boxModel();
-    const bar = M.barModel();
     const van = M.vanModel();
     const car = M.carModel();
+    const bus = M.busModel();
+    const semi = M.semiModel();
+    const glow = this.glowMat;
     this.ob = {
-      box: [new Batch(S, box.tex, cardMat, 30)],
-      bar: [new Batch(S, bar.tex, stripeMat, 20), new Batch(S, bar.col, this.colMat, 20), new Batch(S, bar.glow, this.glowMat, 20)],
-      van: [new Batch(S, van.col, shiny, 30), new Batch(S, van.tex, vanBackMat, 30), new Batch(S, van.glow, this.glowMat, 30)],
-      car: [new Batch(S, car.col, shiny, 12), new Batch(S, car.glow, this.glowMat, 12)],
+      box: [new Batch(S, box.tex, cardMat, 8)],
+      van: [new Batch(S, van.col, shiny, 30), new Batch(S, van.tex, vanBackMat, 30), new Batch(S, van.glow, glow, 30)],
+      car: [new Batch(S, car.body, shiny, 40, true), new Batch(S, car.col, shiny, 40), new Batch(S, car.glow, glow, 40)],
+      bus: [new Batch(S, bus.body, shiny, 16, true), new Batch(S, bus.col, shiny, 16), new Batch(S, bus.glow, glow, 16)],
+      semi: [new Batch(S, semi.body, shiny, 24, true), new Batch(S, semi.col, this.colMat, 24), new Batch(S, semi.tex, stripeMat, 24), new Batch(S, semi.glow, glow, 24)],
     };
-    this.SH = { box: [1.9, 1.3], bar: [2.6, 0.7], van: [2.6, 4.2], car: [1.6, 1.9] };
+    this.blinks = new Batch(S, M.blinkModel(), glow, 24);
+    this.SH = { box: [1.9, 1.3], van: [2.6, 4.3], car: [2.3, 4.1], bus: [2.7, 9.4], semi: [2.7, 9.8] };
 
     // pickups
     this.fishMat = bent(new MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0xffffff, emissive: 0x4a3000 }));
@@ -555,10 +570,10 @@ export class World {
     // portrait phones: sit higher and further back and widen the view so all three lanes fit
     const port = clamp((1.3 - asp) / 0.85, 0, 1);
     this.port = port;
-    // low and close behind the cat: the road rushes past and vans tower over it
+    // just high enough to see a car's roof over the cat's ears, still low enough for vans to tower over it
     c.baseFov = 57 + port * 20;
-    c.back = 3.4 + port * 0.5;
-    c.hgt = 1.4 + port * 0.3;
+    c.back = 3.9 + port * 0.5;
+    c.hgt = 2.3 + port * 0.3;
     c.look = 5.5 + port * 0.5;
     this.camera.aspect = asp;
     this.camera.updateProjectionMatrix();
@@ -616,7 +631,7 @@ export class World {
     switch (type) {
       case 'jump':
       case 'land':
-        for (let k = 0; k < 10; k++) this.emit(cp.x + (R() - 0.5) * 0.7, 0.1, cp.z + (R() - 0.2) * 0.8, (R() - 0.5) * 3, 0.5 + R() * 1.5, 2 + R() * 3, 0.45, 0.22, '#e9e4da', 3, 2);
+        for (let k = 0; k < 10; k++) this.emit(cp.x + (R() - 0.5) * 0.7, cp.y + 0.1, cp.z + (R() - 0.2) * 0.8, (R() - 0.5) * 3, 0.5 + R() * 1.5, 2 + R() * 3, 0.45, 0.22, '#e9e4da', 3, 2);
         if (type === 'land') c.kick = Math.max(c.kick, 0.08);
         break;
       case 'lane':
@@ -642,8 +657,10 @@ export class World {
         c.shake = 0.5;
         for (let k = 0; k < 16; k++) this.emit(cp.x + (R() - 0.5) * 0.8, 0.4 + R() * 0.6, cp.z - 0.5, (R() - 0.5) * 6, 2 + R() * 4, (R() - 0.5) * 4, 0.6, 0.18, k & 1 ? '#ffffff' : '#ffb36b', 9, 1);
         break;
+      case 'scrape':
       case 'bump':
-        c.shake = Math.max(c.shake, 0.3);
+        c.shake = Math.max(c.shake, type === 'bump' ? 0.3 : 0.12);
+        for (let k = 0; k < 12; k++) this.emit(cp.x + a * 0.4, cp.y + 0.2 + R() * 0.5, cp.z + (R() - 0.5) * 0.6, -a * (0.5 + R() * 3), 1 + R() * 3, 4 + R() * 8, 0.35, 0.09, k & 1 ? '#ffd76a' : '#fff6d8', 12, 0.5);
         break;
       case 'edge':
         c.shake = Math.max(c.shake, 0.1);
@@ -670,6 +687,16 @@ export class World {
   }
 
   // ---------------------------------------------------------- per frame
+  // is the camera under a trailer, or about to follow the cat there?
+  belly(g, px, pz, back) {
+    const at = pz - back;
+    for (const o of g.obstacles) {
+      if (o.kind !== 'high' || o.hit || Math.abs(o.x - px) > 1.3 || (!o.below && !o.spared)) continue;
+      if (at > o.z - (g.speed - g.vt) * 0.16 - 0.4 && at < o.z + o.d + 0.3) return true;
+    }
+    return false;
+  }
+
   render(g, alpha, dt, mode) {
     this.time += dt;
     const t = this.time;
@@ -712,7 +739,7 @@ export class World {
     this.applyBiome(pz);
 
     // ---- camera
-    const speedT = clamp((g.speed - 15) / 31, 0, 1);
+    const speedT = clamp((g.speed - 20) / 27, 0, 1);
     const boost = g.boostT > 0 ? 1 : 0;
     const dying = mode === 'dying' || mode === 'over';
     const D = this.updateDeath(g, px, py, pz, dt, dying);
@@ -726,7 +753,13 @@ export class World {
     }
     const kx = 1 - Math.exp(-dt * 13);
     c.x += (px * 0.88 - c.x) * kx;
-    const ty = c.hgt + py * 0.38 + (g.slideT > 0 ? -0.25 : 0);
+    // on a roof it climbs with the cat; under a trailer it dives in behind it
+    const fl = py > 0.2 ? Math.min(g.floor, py) : 0;
+    this.floorS = (this.floorS || 0) + (fl - (this.floorS || 0)) * (1 - Math.exp(-dt * 6));
+    const dive = !dying && py < 1 && this.belly(g, px, pz, c.back);
+    this.lowS = (this.lowS || 0) + ((dive ? 1 : 0) - (this.lowS || 0)) * (1 - Math.exp(-dt * (dive ? 24 : 9)));
+    const low = this.lowS;
+    const ty = c.hgt + py * 0.38 + this.floorS * 0.45 + (g.slideT > 0 ? -0.25 : 0);
     c.y += (ty - c.y) * (1 - Math.exp(-dt * 7));
     const fovT = c.baseFov + speedT * 9 + boost * 8 - (g.stumbleT > 0 ? 3 : 0);
     c.fov += (fovT - c.fov) * (1 - Math.exp(-dt * 3));
@@ -748,8 +781,8 @@ export class World {
     const dz = this.dangerS;
     const back = c.back + (dying ? 1.2 : 0) + boost * 0.35 - speedT * 0.25 + dz * 3.4;
     const cam = this.camera;
-    cam.position.set(c.x + shx, c.y - c.kick + shy + rum + dz * 1.35, wz + back);
-    cam.lookAt(c.x * 0.9 + px * 0.12, 0.75 + py * 0.55 - c.kick * 0.5, wz - c.look);
+    cam.position.set(c.x + shx, MathUtils.lerp(c.y - c.kick + rum + dz * 1.35, 0.62, low) + shy, wz + back);
+    cam.lookAt(c.x * 0.9 + px * 0.12, MathUtils.lerp(0.75 + py * 0.55 - c.kick * 0.5, 0.66, low), wz - c.look);
     if (D) {
       // the knock-out moment: swing round to the side so you see the cat's face
       const k = smooth(clamp(D.t / 0.95, 0, 1));
@@ -791,8 +824,9 @@ export class World {
 
     this.updateScenery(pz);
     this.shadows.begin();
-    this.updateObstacles(g, pz, t);
-    this.updatePickups(g, pz, px, py, t, dt);
+    const lag = (1 - alpha) * TICK;
+    this.updateObstacles(g, pz, t, lag);
+    this.updatePickups(g, pz, px, py, t, lag);
     this.updateCat(g, px, py, wz, t, dt, mode);
     this.updateVacuum(g, px, pz, t, dt, mode);
     this.shadows.end();
@@ -931,28 +965,39 @@ export class World {
     this.bush.end();
   }
 
-  shadow(x, z, w, d, a = 1) {
-    compose(x, 0.02, z, 0, 0, 0, w, 1, d);
+  shadow(x, z, w, d, a = 1, y = 0) {
+    compose(x, y + 0.02, z, 0, 0, 0, w, 1, d);
     if (a < 1) _m.scale(_s.set(a, 1, a));
     this.shadows.push(_m);
   }
 
-  updateObstacles(g, pz, t) {
+  updateObstacles(g, pz, t, lag) {
     for (const k in this.ob) for (const b of this.ob[k]) b.begin();
+    this.blinks.begin();
+    const camX = this.camera.position.x;
     for (const o of g.obstacles) {
-      if (o.z > pz + DRAW || o.z + o.d < pz - 9) continue;
+      if (o.z > pz + DRAW || o.z + o.d < pz - 11) continue;
+      // overtaken, and now between the camera and the cat: out of the picture
+      if (o.z + o.d < pz - 0.5 && Math.abs(o.x - camX) < o.hw + 0.45 && !g.over && !o.hit && !(o.kind === 'high' && this.lowS > 0.5) && !(o.over && o.h < 1.5)) continue;
       const list = this.ob[o.type];
       let x = o.x;
-      let y = 0;
-      const z = -(o.z + o.d / 2);
+      let y = o.y;
+      // (the picture lies between two steps of the simulation: so do the wheels)
+      const z = -(o.z - (o.hit ? 0 : o.drives ? g.vt : o.v) * lag + o.d / 2);
       let rx = 0;
       let ry = 0;
       let rz = 0;
       let sc = 1;
-      if (o.type === 'car') {
-        y = Math.abs(Math.sin(t * 22 + o.z)) * 0.03;
-        rz = Math.sin(t * 9 + o.z) * 0.03;
-      }
+      if (o.drives) {
+        const k = o.paint * 1.7 + o.lane;
+        y += Math.abs(Math.sin(t * 11 + k)) * 0.012;
+        rz = Math.sin(t * 2.3 + k) * 0.006;
+        if (o.pull > 0 && o.pull < 1) {
+          const s = Math.sign(o.to - o.lane) * o.pull * (1 - o.pull);
+          ry = -s * 0.55;
+          rz -= s * 0.12;
+        }
+      } else if (o.y > 0) rx = -o.y * 1.1;
       if (o.hit) {
         const h = o.hitT;
         if (h > 1.4) continue;
@@ -964,23 +1009,32 @@ export class World {
         sc = h > 0.9 ? Math.max(0.01, 1 - (h - 0.9) * 2) : 1;
       }
       compose(x, y, z, rx, ry, rz, sc);
-      for (const b of list) b.push(_m);
+      const paint = PAINT[o.type];
+      for (let i = 0; i < list.length; i++) list[i].push(_m, paint && i === 0 ? paint[o.paint % paint.length] : undefined);
+      if (o.blink > 0 && (o.blink * 3.2) % 1 < 0.55) {
+        const b = BLINK[o.type];
+        _m2.copy(_m);
+        const s = Math.sign(o.to - o.lane);
+        _m2.multiply(_m3.makeRotationZ(s < 0 ? Math.PI : 0).setPosition(s * b[0], b[1], o.d / 2 + 0.03));
+        this.blinks.push(_m2);
+      }
       const sh = this.SH[o.type];
       if (!o.hit || o.hitT < 0.5) this.shadow(x, z, sh[0], sh[1], o.hit ? 1 - o.hitT : 1);
     }
     for (const k in this.ob) for (const b of this.ob[k]) b.end();
+    this.blinks.end();
   }
 
-  updatePickups(g, pz, px, py, t) {
+  updatePickups(g, pz, px, py, t, lag) {
     this.fish.begin();
     this.nip.begin();
     this.halo.begin();
     const cz = -pz;
     for (const p of g.pickups) {
-      if (p.z > pz + DRAW * 0.8 || p.z < pz - 6) continue;
+      if (p.z > pz + DRAW * 0.7 || p.z < pz - 6) continue;
       let x = p.x;
       let y = p.y + Math.sin(t * 4 + p.z) * 0.08;
-      let z = -p.z;
+      let z = -(p.z - g.vt * lag);
       let sc = 1;
       if (p.taken) {
         const f = clamp(p.t / 0.22, 0, 1);
@@ -1015,13 +1069,12 @@ export class World {
     }
     let D = this.death;
     if (!D) {
-      D = this.death = { t: 0, cause: g.cause, x0: px, y0: py, z0: -pz, pos: new Vector3(px, py, -pz), focus: new Vector3(), rot: 0, sc: 1, side: px > 0.5 ? -1 : 1 };
+      D = this.death = { t: 0, cause: g.cause, x0: px, y0: py, z0: -pz, pos: new Vector3(px, py, -pz), focus: new Vector3(), rot: 0, sc: 1, side: px > 0.5 ? -1 : 1, from: pz };
       if (D.cause === 'crash') {
-        let van = null;
-        for (const o of g.obstacles) if (o.kind === 'wall' && Math.abs(o.x - g.x) < 1.6 && o.z > g.z - 2 && o.z < g.z + 4) van = o;
+        const van = g.struck;
         D.x1 = van ? van.x : px;
         D.z1 = van ? -(van.z + 1.1) : -(pz + 1.5);
-        D.y1 = van ? 2.74 : 0;
+        D.y1 = van ? van.h : 0;
       } else {
         D.x1 = this.vac.x;
         D.z1 = -(pz - g.gap) + 0.2;
@@ -1031,12 +1084,13 @@ export class World {
     // a beat of slow motion right at the hit
     D.t += dt * (D.t < 0.3 ? 0.45 : 1);
     const t = D.t;
+    const on = D.from - pz; // everything still rolls on while the traffic brakes
     if (D.cause === 'crash') {
       // bounce off the back doors, somersault and land on the roof
       const u = clamp(t / 0.8, 0, 1);
       const e = smooth(u);
       const land = t > 0.8 ? Math.abs(Math.sin((t - 0.8) * 9)) * 0.25 * Math.exp(-(t - 0.8) * 5) : 0;
-      D.pos.set(D.x0 + (D.x1 - D.x0) * e, D.y0 + (D.y1 - D.y0) * e + Math.sin(Math.PI * u) * 2.3 + land, D.z0 + (D.z1 - D.z0) * e + Math.sin(Math.PI * u) * 0.9);
+      D.pos.set(D.x0 + (D.x1 - D.x0) * e, D.y0 + (D.y1 - D.y0) * e + Math.sin(Math.PI * u) * 2.3 + land, D.z0 + (D.z1 - D.z0) * e + Math.sin(Math.PI * u) * 0.9 + on);
       D.rot = -Math.PI * 2 * smooth(u);
       D.sc = 1;
       D.focus.copy(D.pos);
@@ -1045,10 +1099,10 @@ export class World {
       const u = clamp((t - 0.35) / 0.75, 0, 1);
       const e = u * u * u;
       const lift = Math.min(t / 0.35, 1) * 0.7;
-      D.pos.set(D.x0 + (D.x1 - D.x0) * e + Math.sin(t * 40) * 0.04 * (1 - u), D.y0 + lift * (1 - e) + (D.y1 - D.y0) * e, D.z0 + (D.z1 - D.z0) * e);
+      D.pos.set(D.x0 + (D.x1 - D.x0) * e + Math.sin(t * 40) * 0.04 * (1 - u), D.y0 + lift * (1 - e) + (D.y1 - D.y0) * e, D.z0 + (D.z1 - D.z0) * e + on);
       D.rot = e * 9;
       D.sc = 1 - e * 0.85;
-      D.focus.set((D.x0 + D.x1) / 2, 0.6, (D.z0 + D.z1) / 2);
+      D.focus.set((D.x0 + D.x1) / 2, 0.6, (D.z0 + D.z1) / 2 + on);
     }
     return D;
   }
@@ -1126,8 +1180,8 @@ export class World {
       const sh = (1 / (1 + hy * 0.6)) * D.sc;
       if (D.cause !== 'crash' || D.t < 0.5) this.shadow(D.pos.x, D.pos.z, 0.95 * sh, 1.5 * sh, 1);
     } else {
-      const sh = 1 / (1 + py * 0.6);
-      this.shadow(px, wz, 0.95 * sh, 1.5 * sh, 1);
+      const sh = 1 / (1 + Math.max(0, py - g.floor) * 0.6);
+      this.shadow(px, wz, 0.95 * sh, 1.5 * sh, 1, g.floor);
     }
   }
 
@@ -1232,6 +1286,8 @@ export class World {
     this.vx = 0;
     this.danger = 0;
     this.dangerS = 0;
+    this.floorS = 0;
+    this.lowS = 0;
     this.death = null;
     for (const p of this.parts) p.on = false;
   }

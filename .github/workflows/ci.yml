@@ -25,7 +25,16 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # A checkout without the build tools can still commit the runner's bundle: when it is out of date,
+      # the fresh one is printed here (gzip, base64), as the screenshots are.
+      - name: Is the committed bundle up to date?
+        run: |
+          node scripts/build.mjs --check && exit 0
+          node scripts/build.mjs
+          gzip -9nc public/js/chase.js | base64 -w 3000 | sed 's/^/BUNDLE /'
+          exit 1
       - name: Unit tests and cache-stamp check
+        if: ${{ !cancelled() }}
         run: npm test
       - name: Validate Worker
         run: npx --yes wrangler@4.170.0 deploy --dry-run
@@ -47,6 +56,9 @@ jobs:
       - run: npm ci
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
+      - name: Build the runner from its sources
+        if: matrix.suite == 'chase'
+        run: npm run build
       - name: Browser tests
         run: npm run e2e:${{ matrix.suite }}
         env:

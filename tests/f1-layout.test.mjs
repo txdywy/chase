@@ -7,6 +7,7 @@ import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
 
 const SCREENS=[['landscape',844,390],['small',320,568],['tablet',820,1180]];
+const IPHONE='Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const HUD=['.tower','.mini','.dash','#brake','#boost','#audio','#pause','#camera','.wordmark'];
 
 for(const [name,width,height] of SCREENS)test('F1 on a '+name+' touch screen ('+width+'x'+height+'): garage, race and pause fit', {timeout:300000}, async()=>{
@@ -14,13 +15,20 @@ for(const [name,width,height] of SCREENS)test('F1 on a '+name+' touch screen ('+
  let browser;
  try{
   browser=await open();
-  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:true,hasTouch:true}),p=await ctx.newPage(),errors=[];
+  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,isMobile:true,hasTouch:true,...(name==='small'?{userAgent:IPHONE}:{})}),p=await ctx.newPage(),errors=[];
   p.on('pageerror',e=>errors.push(String(e)));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   await p.goto(url+'?q=low');
   const start=p.getByRole('button',{name:'发车',exact:true});await start.waitFor({timeout:20000});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no sideways scrolling');
   const box=await start.boundingBox();assert.ok(box.y>=0&&box.y+box.height<=height+1,'the start button is on screen: '+JSON.stringify(box));
   await shot(p,'f1-'+name+'-garage');
+  if(name==='small'){ // 加到手机桌面, at the end of the garage: says how, and is not under the start button
+   const b=p.locator('#install');await b.scrollIntoViewIfNeeded();await b.tap();
+   await p.locator('#install-help').waitFor();assert.match(await p.locator('#install-help').textContent(),/添加到主屏幕/);
+   const r=await p.locator('#install-help').boundingBox(),s=await start.boundingBox();
+   assert.ok(r.x>=0&&r.x+r.width<=width&&(r.y+r.height<=s.y+1||r.y>=s.y+s.height-1),'the help can be read: '+JSON.stringify([r,s]));
+   await shot(p,'f1-small-install');
+  }
   await start.tap();
   await p.locator('#lights.out').waitFor({state:'attached',timeout:120000});
   await p.touchscreen.tap(width*.5,height*.55);
