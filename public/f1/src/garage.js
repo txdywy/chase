@@ -1,36 +1,55 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=14';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=15';
 import {stamp} from './sim.js?v=10';
+import {releaseYear} from './garage-data.js?v=14';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();
 try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chosen=new Set(a.filter(k=>ROAD_TEAMS.some(t=>t.road.key===k)));}catch{}
 
-// Puts the F1 teams already in the list under one heading and the road cars under another.
+// The road cars under headings: the ones that are no club release first, then the Red Line Club cars by
+// the year they came out, newest first.
+const HEADINGS=(()=>{
+ const club=ROAD_TEAMS.filter(t=>t.road.rlc),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
+ return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
+})();
+// Puts the F1 teams already in the list under one heading and the road cars under theirs.
 export function fillGarage(select){
  const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
- const road=document.createElement('optgroup');road.label='名车车库';
- for(const t of ROAD_TEAMS){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
- select.replaceChildren(f1,road);
+ const roads=HEADINGS.map(([label,list])=>{const road=document.createElement('optgroup');road.label=label;
+ for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
+ return road;});
+ select.replaceChildren(f1,...roads);
 }
-// Toggle chips: which road cars join the race as rivals (the slowest F1 cars make room).
+// Toggle chips: which road cars join the race as rivals (the slowest F1 cars make room). Folded, the row
+// shows the first few and whichever are chosen; the button at its end brings out the rest under their headings.
+const FEW=5;
 export function guestPicker(box,player){
+ let open=false;
  const label=document.createElement('span');label.className='guests-label';label.textContent='同场名车';
- const chips=ROAD_TEAMS.map(t=>{
+ const heads=[],chips=HEADINGS.flatMap(([name,list])=>{
+  const h=document.createElement('span');h.className='guests-head';h.textContent=name;heads.push(h);
+  return list.map(chip);
+ });
+ function chip(t){
   const b=document.createElement('button');b.type='button';b.className='guest';b.dataset.key=t.road.key;
   const dot=document.createElement('i');dot.style.background=t.road.paint;b.append(dot,t.road.short);
   b.onclick=()=>{const k=t.road.key;if(chosen.has(k))chosen.delete(k);else chosen.add(k);sync();try{localStorage.setItem(KEY,JSON.stringify([...chosen]));}catch{}};
   return b;
- });
+ }
+ const more=document.createElement('button');more.type='button';more.className='guest guests-more';more.onclick=()=>{open=!open;sync();};
  const note=document.createElement('small');note.className='guests-note';
  function sync(){
   // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
   const me=player(),on=guests(me),n=on.length;
-  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';}
+  for(const [i,b] of chips.entries()){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&i>=FEW;}
+  for(const h of heads)h.hidden=!open;
+  const rest=chips.filter(b=>b.hidden).length;more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起':'更多 '+rest+' 台';more.hidden=!open&&!rest;
+  box.dataset.open=open?'on':'off';
   note.textContent=n?n+' 台名车顶替 F1 车上场'+(n===7?'，已满 7 台':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
  }
- box.replaceChildren(label,...chips,note);sync();
+ let at=0;box.replaceChildren(label,...HEADINGS.flatMap(([,list],k)=>[heads[k],...chips.slice(at,at+=list.length)]),more,note);sync();
  return sync;
 }
 // (the grid has seven places beside the player's)

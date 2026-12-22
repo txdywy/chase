@@ -101,8 +101,26 @@ export const FINISH26={
   {name:'电镀湖蓝白顶',ink:'#2a90c8',paint:'#1478b0',stripe:'#e6e2d6',coat:[0,.26,.14,0]},
   {name:'沙漠黎明',ink:'#ffb04a',paint:'#c86a1c',stripe:'#2a2420',coat:[0,.26,.14,0],art:3},
  ],
+ huayra:[
+  {name:'电镀珍珠银',ink:'#c9ced4',paint:'#b9bdc2',coat:[0,.24,.17,0]},
+  {name:'碳影流光',ink:'#ff6a1a',paint:'#1b1e24',coat:[0,.18,.14,0],art:1},
+  {name:'电镀利古里亚蓝',ink:'#1a50c0',paint:'#0c3aa4',coat:[0,.24,.15,0],wheel:'#b08a3c'},
+  {name:'三色赛道日 16',ink:'#1c9a58',paint:'#e4e6ea',coat:[0,.30,.18,0],art:2,wheel:'#c9ced4'},
+ ],
+ p312:[
+  {name:'赛道红 1 号',ink:'#d3141c',paint:'#c8100c',coat:[-1,0,0,0],art:1},
+  {name:'赛道红素车',ink:'#a80e12',paint:'#c8100c',coat:[-1,0,0,0]},
+  {name:'电镀熔金',ink:'#e0a020',paint:'#c88a14',coat:[0,.26,.15,0]},
+  {name:'深蓝私人车队 312',ink:'#ffd23a',paint:'#0a2c74',coat:[-1,0,0,0],art:2},
+ ],
+ rockster:[
+  {name:'圣诞红白',ink:'#d3141c',paint:'#b80d16',coat:[0,.24,.15,0]},
+  {name:'电镀松林绿',ink:'#1f8a4a',paint:'#0c6a34',coat:[0,.24,.15,0]},
+  {name:'雪夜星光',ink:'#8ab8f0',paint:'#143a8c',coat:[0,.24,.15,0],art:1},
+  {name:'姜饼 25',ink:'#e09048',paint:'#a8581c',coat:[0,.26,.14,0],art:2,wheel:'#b08a3c'},
+ ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -411,6 +429,69 @@ export const ART26={
    const S=['#5c1a2a','#a8321e','#e8641c','#ffb04a','#ffe0a0'];
    both(()=>S.forEach((q,k)=>fill(q,...run([[-1.75,.86+k*.045],[-.8,.80+k*.045],[.1,.87+k*.045],[1.1,.80+k*.045],[1.95,.88+k*.045]]),...run([[1.95,.835+k*.045],[1.1,.755+k*.045],[.1,.825+k*.045],[-.8,.755+k*.045],[-1.75,.815+k*.045]]))));
    top(()=>sides(s=>S.slice(1).forEach((q,k)=>line(q,.030,[-1.88,s*(.10+k*.050)],[-.75,s*(.18+k*.060)]))));
+  },
+ ],
+ huayra:[
+  // 碳影流光: strakes of orange drawn out of the nose, over the wings and along the door.
+  ({fill,line,word,both,top,sides})=>{
+   const O='#ff6a1a',Y='#ffb04a',G='#5a616c';
+   both(()=>{
+    fill(O,...run([[-.62,.640],[.10,.560],[.80,.560],[1.70,.720]]),...run([[1.70,.690],[.80,.505],[.10,.505],[-.62,.622]]));
+    line(Y,.009,...run([[-.62,.600],[.10,.470],[.80,.470],[1.70,.665]]));line(G,.006,...run([[-.62,.575],[.10,.435],[.80,.435],[1.70,.640]]));
+    word('NOTTURNO',.02,.620,.040,O,{slant:1});
+   });
+   top(()=>sides(s=>{fill(O,...run([[-2.24,s*.20],[-1.70,s*.27],[-1.15,s*.43]]),...run([[-1.15,s*.50],[-1.70,s*.33],[-2.24,s*.23]]));line(Y,.009,...run([[-2.24,s*.17],[-1.70,s*.235],[-1.15,s*.39]]));line(O,.030,...run([[.95,s*.50],[1.5,s*.46],[2.2,s*.42]]));}));
+  },
+  // 三色赛道日 16: the Italian colours sweeping back from the front wheel, a number on the door.
+  ({fill,line,word,roundel,both,top,sides})=>{
+   const G='#0a7a43',R='#c3101a',K='#101318';
+   both(()=>{
+    for(const [q,o] of [[G,0],[R,-.092]])fill(q,...run([[-.70,.440+o],[.15,.375+o],[.95,.440+o],[1.75,.700+o]]),...run([[1.75,.632+o],[.95,.360+o],[.15,.300+o],[-.70,.395+o]]));
+    roundel(-.10,.560,.140);word('PETRAXA',.47,.590,.036,K,{slant:1});
+   });
+   top(()=>{sides(s=>line(K,.008,...run([[-2.24,s*.150],[-1.70,s*.185],[-1.15,s*.26]])));fill(G,[-2.24,-.12],[-1.15,-.19],[-1.15,-.07],[-2.24,-.045]);fill(R,[-2.24,.12],[-1.15,.19],[-1.15,.07],[-2.24,.045]);});
+  },
+ ],
+ p312:[
+  // 赛道红 1 号: white discs with a plain figure one on the nose, both doors and the tail deck, a few small stickers.
+  ({line,disc,word,both,top,plate})=>{
+   const W='#f4f3ee',K='#0c0d10',Y='#f4c414';
+   both(()=>{
+    disc(W,-.215,.480,.196);word('1',-.215,.476,.250,K);
+    disc(Y,.055,.560,.030);word('C',.055,.560,.030,K);disc(W,.445,.560,.034);disc('#c3101a',.445,.560,.026);disc(W,.445,.560,.014);
+    disc(Y,1.780,.500,.058);word('VELTRIX',1.780,.500,.017,'#c3101a');
+    disc('#1d5fc0',1.620,.660,.036);word('MIKAN',1.620,.660,.013,W);
+    word('HELIOR',-1.70,.335,.026,W);
+   });
+   top(()=>{disc(W,-1.590,0,.215);word('1',-1.590,0,.250,K,{turn:-Math.PI/2});disc(W,1.500,-.060,.215);word('1',1.500,-.060,.250,K,{turn:Math.PI/2});});
+  },
+  // 深蓝私人车队 312: a broad yellow band from nose to tail and yellow boards for the number.
+  ({fill,line,disc,word,both,top})=>{
+   const Y='#ffd23a',W='#f4f3ee',B='#0a2c74';
+   both(()=>{disc(Y,-.215,.480,.200);disc(W,-.215,.480,.180);word('312',-.215,.477,.140,B);line(Y,.014,[-.62,.315],[.60,.315]);word('SILIQA',.47,.560,.032,Y,{slant:1});});
+   top(()=>{fill(Y,[-2.4,-.17],[2.4,-.17],[2.4,.17],[-2.4,.17]);for(const s of [-1,1])line(Y,.012,[-2.4,s*.205],[2.4,s*.205]);word('312',-1.590,0,.170,B,{turn:-Math.PI/2});word('312',1.500,0,.170,B,{turn:Math.PI/2});});
+  },
+ ],
+ rockster:[
+  // 雪夜星光: snowflakes over the roof.
+  ({line,disc,top})=>{
+   const W='#eef4ff',L='#8ab8f0';
+   top(()=>{
+    for(const [z,x,r] of [[-.95,-.32,.17],[-.42,.28,.21],[-.30,-.40,.10],[-1.12,.30,.10],[-.72,-.02,.08],[-.18,-.10,.07]])for(let k=0;k<6;k++){
+     const a=k*Math.PI/3+z,u=[Math.cos(a),Math.sin(a)],n=[-u[1],u[0]];line(W,r*.09,[z,x],[z+u[0]*r,x+u[1]*r]);
+     for(const q of [-1,1])line(W,r*.07,[z+u[0]*r*.55,x+u[1]*r*.55],[z+(u[0]*.80+q*n[0]*.24)*r,x+(u[1]*.80+q*n[1]*.24)*r]);
+    }
+    for(let k=0;k<40;k++)disc(k%3?L:W,-1.28+(k*.618%1)*1.30,-.60+(k*.377%1)*1.20,.006+.006*(k%3));
+   });
+  },
+  // 姜饼 25: icing piped round the roof, sugar buttons and the date.
+  ({line,disc,word,top})=>{
+   const W='#fbf3e4',D=['#d3141c','#1f8a4a','#ffc21a'];
+   top(()=>{
+    for(const x of [-.56,.56]){const a=[];for(let k=0;k<=44;k++)a.push([-1.24+k*.028,x+.026*Math.sin(k*Math.PI/2)]);line(W,.018,...a);}
+    word('25',-.62,0,.34,W,{turn:-Math.PI/2});
+    for(let k=0;k<6;k++)for(const s of [-1,1])disc(D[(k+(s>0?1:0))%3],-1.12+k*.20,s*.42,.030);
+   });
   },
  ],
 };
