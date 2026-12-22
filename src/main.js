@@ -59,7 +59,7 @@ let soft = 0; // seconds left of the soft restart after a pause: time runs up fr
 let dieT = 0;
 let best = Number(store.get('chase.best', 0)) || 0;
 let runBest = best; // the best when this run started (a pause may already have saved a better one)
-let tutDone = store.get('chase.tut', '0') === '1';
+let tutDone = store.get('chase.tut2', '0') === '1'; // (2: the lesson for drag steering and traffic)
 
 // ------------------------------------------------------------ DOM effects (text pops, flash, danger glow)
 const fxLayer = $('fx');
@@ -280,7 +280,7 @@ function saveScore() {
   store.set('chase.dayBest', dayBest);
   if (game.z > 250 && !tutDone) {
     tutDone = true;
-    store.set('chase.tut', '1');
+    store.set('chase.tut2', '1');
   }
   return { sc, isBest, dayBest };
 }
