@@ -220,6 +220,7 @@ test('slide under a trailer: one flick lasts until it is through, and a jump wai
   const g = quietGame();
   const semi = place(g, 'semi', 0, 10);
   let slid = false;
+  let asked = false;
   run(g, 3, (gg) => {
     if (!slid && (semi.z - gg.z) / (gg.speed - gg.vt) < 0.18) {
       input(gg, 'slide');
@@ -227,7 +228,8 @@ test('slide under a trailer: one flick lasts until it is through, and a jump wai
     }
     if (gg.under) {
       assert.ok(gg.y === 0 && gg.slideT > 0);
-      input(gg, 'jump');
+      if (!asked) input(gg, 'jump'); // once, right at the start
+      asked = true;
       assert.ok(gg.grounded, 'no jumping under there');
     }
   });

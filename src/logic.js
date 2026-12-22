@@ -466,6 +466,7 @@ export function input(g, act) {
     } else {
       if (g.slideT <= 0.05) ev(g, 'slide');
       g.slideT = SLIDE_TIME;
+      g.jumpBuf = 0;
     }
   }
 }
@@ -679,7 +680,7 @@ export function step(g, dt = TICK) {
     g.comboT -= dt;
     if (g.comboT <= 0) g.combo = 0;
   }
-  if (g.jumpBuf > 0) g.jumpBuf -= dt;
+  if (g.jumpBuf > 0 && !g.under) g.jumpBuf -= dt; // (under a trailer it waits for the way out)
 
   // forward speed
   const target = g.demo ? 18 : baseSpeed(g.z) * (g.boostT > 0 ? BOOST.mult : 1);
