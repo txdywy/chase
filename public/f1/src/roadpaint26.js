@@ -82,7 +82,7 @@ export const ART26={
     word('silica',-.580,.640,.046,INK);line(INK,.006,[-.665,.606],[-.495,.606]);
     word('MIKAN',-.580,.545,.038,INK,{slant:1});line(INK,.007,[-.660,.514],[-.500,.514]);
     // two lucky horseshoes on the pillar
-    for(const [a,b] of [[1.140,.950],[1.262,.912]])for(const [col,w] of [['#6b2c06',.036],[O,.026]])line(col,w,[a-.030,b+.052],[a-.052,b-.010,a-.046,b-.052,a+.010,b-.052],[a+.062,b-.046,a+.056,b+.006,a+.022,b+.056]);
+    for(const [a,b] of [[1.120,.980],[1.240,.958]])for(const [col,w] of [['#6b2c06',.036],[O,.026]])line(col,w,[a-.030,b+.052],[a-.052,b-.010,a-.046,b-.052,a+.010,b-.052],[a+.062,b-.046,a+.056,b+.006,a+.022,b+.056]);
    });
   },
   // 橘猫拉力: orange tabby stripes over silver, paw prints up the door.
