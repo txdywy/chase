@@ -119,8 +119,32 @@ export const FINISH26={
   {name:'雪夜星光',ink:'#8ab8f0',paint:'#143a8c',coat:[0,.24,.15,0],art:1},
   {name:'姜饼 25',ink:'#e09048',paint:'#a8581c',coat:[0,.26,.14,0],art:2,wheel:'#b08a3c'},
  ],
+ nova:[
+  {name:'电镀水蓝白条',ink:'#2aa4d8',paint:'#2a9ccb',coat:[0,.24,.15,0],art:1},
+  {name:'糖果酸橙白条',ink:'#8ac828',paint:'#5c9a10',coat:[0,.24,.15,0],art:1},
+  {name:'电镀梅子紫',ink:'#7a2a78',paint:'#5a1458',coat:[0,.24,.15,0]},
+  {name:'午夜烈焰 350',ink:'#ff8a1f',paint:'#15171c',coat:[0,.18,.13,0],art:2},
+ ],
+ p959:[
+  {name:'电镀深紫',ink:'#6a2a9c',paint:'#5a2088',coat:[0,.22,.14,0]},
+  {name:'沙海拉力 59',ink:'#2a62c8',paint:'#e6e8ea',coat:[0,.26,.15,0],art:1,wheel:'#e6e6e2'},
+  {name:'电镀石榴红',ink:'#a01430',paint:'#7c0a1e',coat:[0,.24,.14,0]},
+  {name:'银箭晨雾',ink:'#c3ccd6',paint:'#a9b2bb',coat:[0,.20,.14,0],art:2,wheel:'#c9ced4'},
+ ],
+ ht:[
+  {name:'电镀粉白包围',ink:'#e0479f',paint:'#e63a9e',coat:[.55,.24,.15,0],stripe:'#e0301f'},
+  {name:'电镀赛道银',ink:'#c3c9cf',paint:'#aab0b6',coat:[0,.20,.14,0]},
+  {name:'电镀群青',ink:'#2456c8',paint:'#0f3aa0',coat:[0,.24,.15,0],wheel:'#b08a3c'},
+  {name:'五十胜 73',ink:'#e8402a',paint:'#eceae2',coat:[-1,.24,.13,0],stripe:'#eceae2',art:1},
+ ],
+ fd:[
+  {name:'电镀粉变色橙红',ink:'#e0479f',paint:'#e4359a',coat:[.85,.22,.14,0],stripe:'#e2401a'},
+  {name:'电镀向日葵黄',ink:'#f4cc14',paint:'#e2b406',coat:[0,.24,.15,0],wheel:'#23262b'},
+  {name:'电镀孔雀蓝紫',ink:'#2a6ad0',paint:'#0f4aa8',coat:[.8,.24,.15,0],stripe:'#5a22a8'},
+  {name:'山道新月 13',ink:'#7fe0ff',paint:'#1a1c26',coat:[0,.18,.13,0],art:1},
+ ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -492,6 +516,59 @@ export const ART26={
     word('25',-.62,0,.34,W,{turn:-Math.PI/2});
     for(let k=0;k<6;k++)for(const s of [-1,1])disc(D[(k+(s>0?1:0))%3],-1.12+k*.20,s*.42,.030);
    });
+  },
+ ],
+ nova:[
+  // 电镀水蓝白条: two broad white ribbons with a fine line round each, on the bonnet and the boot.
+  ({fill,line,top,sides})=>{
+   const W='#f4f3ee';
+   top(()=>sides(s=>{for(const [a,b] of [[-2.035,-.815],[1.86,2.47]]){fill(W,[a,s*.036],[b,s*.036],[b,s*.262],[a,s*.262]);line(W,.006,[a,s*.020],[b,s*.020]);line(W,.006,[a,s*.280],[b,s*.280]);}}));
+  },
+  // 午夜烈焰: three layers of flame licking back from the front wheel over black.
+  ({fill,line,word,both,top,sides})=>{
+   const Y='#ffd23c',O='#ff7a1a',R='#b81c10';
+   both(()=>{
+    for(const [c,o,k] of [[R,0,1],[O,.014,.82],[Y,.030,.60]])fill(c,...run([[-2.2,.24+o],[-1.4,.62+o*.4],[-.95,.66],[-.5,.36+o],[1.55*k-.3,.30+o]]),...run([[1.55*k-.3,.30+o],[.55*k-.2,.40],[.10*k-.2,.40],[1.15*k-.2,.52],[.25*k-.2,.565],[-.30,.53],[.75*k-.2,.70-o*.3],[-.10*k-.2,.725-o*.6],[-.75,.70-o*.6],[-1.4,.78-o*.6],[-2.2,.72-o]]));
+    word('350',.95,.275,.105,Y,{slant:1});
+   });
+   top(()=>sides(s=>{for(const [c,o,k] of [[R,0,1],[O,.02,.80],[Y,.04,.58]])fill(c,...run([[-2.10,s*(.06+o)],[-1.60,s*(.10+o)],[-1.60+.95*k,s*.16]]),...run([[-1.60+.95*k,s*.16],[-1.50,s*.24],[-1.55+.62*k,s*.34],[-1.60,s*.40],[-1.62+.75*k,s*.54],[-1.75,s*(.60-o)],[-2.10,s*(.62-o)]]));}));
+  },
+ ],
+ p959:[
+  // 沙海拉力: blue, red and gold ribbons climb from the nose to the tail over pearl, a number on the door.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   const B='#1c4fb8',R='#d3202a',G='#d8a02c',at=(o,w)=>[...run([[-2.0,.40+o],[-1.2,.50+o],[-.5,.40+o],[.5,.42+o],[1.1,.62+o],[2.1,.72+o]]),...run([[-2.0,.40+o+w],[-1.2,.50+o+w],[-.5,.40+o+w],[.5,.42+o+w],[1.1,.62+o+w],[2.1,.72+o+w]]).reverse()];
+   both(()=>{fill(B,...at(-.075,.060));fill(R,...at(-.010,.040));fill(G,...at(.034,.022));roundel(-.02,.560,.150,PAPER,INK,INK);word('DUNE RALLY',.10,.330,.050,B,{slant:1});word('MIKAN',1.60,.500,.050,INK,{slant:1});});
+   top(()=>{sides(s=>{fill(B,[-1.95,s*.30],[-.62,s*.44],[-.62,s*.54],[-1.95,s*.38]);line(R,.030,[-1.95,s*.27],[-.62,s*.41]);line(G,.016,[-1.95,s*.245],[-.62,s*.385]);});word('59',-1.18,0,.30,INK,{turn:-Math.PI/2});});
+   tail(()=>word('DUNE RALLY',0,.420,.050,B,{slant:1}));
+  },
+  // 银箭晨雾: bands of mist in cool greys along the lower body, a thin teal thread above them.
+  ({fill,line,both,top,sides})=>{
+   both(()=>{for(const [k,q] of ['#3c4650','#5a6670','#7c8892'].entries())fill(q,...run([[-2.1,.20+k*.06],[-1.0,.30+k*.05],[0,.26+k*.05],[1.0,.40+k*.05],[2.1,.46+k*.05]]),...run([[2.1,.42+k*.05],[1.0,.35+k*.05],[0,.21+k*.05],[-1.0,.25+k*.05],[-2.1,.13+k*.06]]));line('#1a9a96',.010,...run([[-2.1,.40],[-1.0,.455],[0,.415],[1.0,.555],[2.1,.615]]));});
+   top(()=>sides(s=>line('#1a9a96',.014,[-1.9,s*.20],[-.62,s*.30])));
+  },
+ ],
+ ht:[
+  // 五十胜 73: a works racer's red flash from the grille to the tail on white, number boards.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   const R='#d8301c',N='#17233f';
+   both(()=>{fill(R,[-2.2,.62],[-.85,.62],[-.55,.47],[2.4,.47],[2.4,.60],[-.45,.60],[-.75,.745],[-2.2,.745]);line(N,.012,[-2.2,.600],[-.87,.600],[-.57,.450],[2.4,.450]);roundel(-.02,.560,.165,PAPER,INK,N);word('HAKO RACING',.62,.665,.044,N,{slant:1});});
+   top(()=>{fill(R,[-.70,-.16],[2.5,-.16],[2.5,.16],[-.70,.16]);sides(s=>line(N,.014,[-.70,s*.190],[2.5,s*.190]));});
+   tail(()=>word('MIKAN',0,.690,.045,N,{slant:1}));
+  },
+ ],
+ fd:[
+  // 山道新月: a thin moon on the door, ridges in blue dusk behind it and one bright line of road.
+  ({c,fill,disc,line,word,both,top,sides,X,Y,metre})=>{
+   const L='#7fe0ff',A='#26406e',B='#182c50';
+   both(()=>{
+    c.save();c.beginPath();c.arc(X(.02),Y(.560),.140*metre,0,Math.PI*2);c.arc(X(.075),Y(.585),.122*metre,0,Math.PI*2,true);c.fillStyle='#ffe9a8';c.fill('evenodd');c.restore();
+    fill(A,...run([[-2.2,.30],[-1.5,.46],[-.8,.32],[-.1,.40],[.6,.30],[1.3,.52],[1.8,.44],[2.3,.58]]),[2.3,0],[-2.2,0]);fill(B,...run([[-2.2,.18],[-1.2,.30],[-.4,.22],[.5,.27],[1.3,.36],[2.3,.38]]),[2.3,0],[-2.2,0]);
+    line(L,.012,...run([[-2.2,.36],[-1.2,.42],[-.6,.26],[.2,.33],[.8,.24],[1.4,.46],[2.3,.50]]));
+    for(let i=0;i<26;i++)disc('#eaf6ff',-1.8+(i*.618%1)*3.6,.60+(i*.377%1)*.24,.003+(i%3)*.0022);
+    word('13',1.72,.655,.095,L,{slant:1});word('TOUGE CLUB',-.30,.200,.036,L,{slant:1});
+   });
+   top(()=>sides(s=>line(L,.012,...run([[-1.85,s*.06],[-1.5,s*.22],[-1.1,s*.16],[-.62,s*.36]]))));
   },
  ],
 };

@@ -372,7 +372,7 @@ test('shared layout: barriers outside the white lines, racing line inside them a
 // Chase and cockpit cameras against the real sim: hands off with the assists, 60 frames a second.
 test('chase camera: on a portrait phone the car stays centred and whole through the corners; the cockpit wheel turns with the car',async()=>{
  const {makeRace,step,pose}=await import('../public/f1/src/sim.js?v=10');
- const {chaseCamera}=await import('../public/f1/src/view.js?v=28');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=29');
  const norm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  // car corners in the car frame (+x right, +z backwards): tyres, rear wing tips, nose
  const pts=[[.93,0,2.04],[-.93,0,2.04],[.93,.71,1.68],[-.93,.71,1.68],[.92,0,-2.07],[-.92,0,-2.07],[.5,.95,2.3],[-.5,.95,2.3],[0,.3,-2.75]];
@@ -431,7 +431,7 @@ test('worker build: chunks split road | other solid | foliage | props | fence wi
  structuredClone(p,{transfer:p.transfer});
 });
 test('adaptive quality: a crawling device drops to the lowest tier within seconds, one hitch never drops a tier',async()=>{
- const {adapt}=await import('../public/f1/src/view.js?v=28');
+ const {adapt}=await import('../public/f1/src/view.js?v=29');
  // Feeds frames (ms) from tier q; returns [tier, seconds of play] when the tier first changes (or at the end).
  const run=(frames,q=2)=>{const st={n:0,sum:0,raw:0,slow:0,crawl:0};let t=0;for(const f of frames){t+=f;const d=adapt(st,f,q);if(d)return [q-d,t/1000];}return [q,t/1000];};
  const rep=(f,k)=>Array(k).fill(f);
@@ -453,7 +453,7 @@ test('adaptive quality: a crawling device drops to the lowest tier within second
 // A car pinned against the barrier, at any heading: the chase camera stays on the track side of the wall.
 test('chase camera never ends up behind the wall when the car is pinned against it',async()=>{
  const {makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
- const {chaseCamera}=await import('../public/f1/src/view.js?v=28');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=29');
  const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[1].id+'.csv',import.meta.url),'utf8')),TRACKS[1]);
  const g=makeRace(track,TEAMS[0],{mode:'trial'}),L=track.layout,n=track.p.length;let checked=0,worst=-9;
  for(let k=40;k<n-40;k+=37)for(const side of [0,1])for(let yaw=-2.8;yaw<3;yaw+=.4){

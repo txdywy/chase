@@ -12,7 +12,7 @@
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 export const ROAD_CARS=[
  {
-  key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari',year:1987,
+  key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari · RLC',year:1987,rlc:'RLC / FERRARI F40',
   engine:'2.9 L 双涡轮 V8',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   ps:478,kw:352,nm:577,kg:1254,zero100:4.7,vmax:321,rpm:{torque:[4000,4000],power:[7000,7000]},
   // (No reliable published ratios for the five-speed box: spaced so fifth meets peak power at vmax.)
@@ -20,11 +20,13 @@ export const ROAD_CARS=[
   dims:{length:4.358,width:1.97,height:1.124,wheelbase:2.45,trackF:1.594,trackR:1.606},
   tyres:{front:'245/40 ZR17',rear:'335/35 ZR17',rimF:17,rimR:17},
   est:{lat:1.0,brake:1.05,down:0,redline:7750,front:.42,lag:.5,boost:2800,spool:.5},
-  paint:'#c4121a',trim:'#15161a',wheel:'#d9dbe0',
+  paint:'#c00a12',trim:'#15161a',wheel:'#d9dbe0',
+  open:{name:['前后盖打开','前后盖合上'],view:2,angle:-.98,shot:{a:-Math.PI/2-.30,R:9.6,h:2.8,y:1.02,z:.05}},
   sources:[
    ['Wikipedia: Ferrari F40（发动机、功率 7000 rpm、扭矩 4000 rpm、整备质量、0–100 实测 4.7 s、极速）','https://en.wikipedia.org/wiki/Ferrari_F40'],
    ['auto motor und sport：Ferrari F40 技术数据（长 4358 mm、宽、高、轴距、扭矩）','https://www.auto-motor-und-sport.de/oldtimer/ferrari-f40-im-fahrbericht-den-teufel-im-leib/technische-daten/'],
    ['Ultimate Specs: Ferrari F40（长 4358 mm、前后轮距、轮胎）','https://www.ultimatespecs.com/car-specs/Ferrari/17162/Ferrari-F40-.html'],
+   ['Mattel · RLC Ferrari F40','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-ferrari-f40-jjy72'],
   ],
  },
  {
@@ -44,7 +46,7 @@ export const ROAD_CARS=[
   ],
  },
  {
-  key:'22b',code:'22B',name:'斯巴鲁 Impreza 22B STi',short:'22B',make:'Subaru',year:1998,
+  key:'22b',code:'22B',name:'斯巴鲁 Impreza 22B STi',short:'22B',make:'Subaru · RLC',year:1998,rlc:'RLC / 1998 SUBARU IMPREZA WRX STi',
   engine:'2.2 L 涡轮水平对置四缸',layout:'前置四驱',gearbox:'5 速手动',drive:'AWD',gears:5,shift:.3,
   ps:280,kw:206,nm:363,kg:1270,zero100:5.3,vmax:241,rpm:{torque:[3200,3200],power:[6000,6000]},
   // (Final drive 4.444 from the STi 22B data sheet; another reference gives 3.416, which would leave
@@ -54,10 +56,12 @@ export const ROAD_CARS=[
   tyres:{front:'235/40 R17',rear:'235/40 R17',rimF:17,rimR:17},
   est:{lat:1.0,brake:1.05,down:0,redline:7900,front:.6,lag:.6,boost:2600,spool:.32},
   paint:'#1f4fa8',trim:'#121316',wheel:'#c9a54a',
+  open:{name:['开机盖','关机盖'],view:2,angle:1.02,shot:{a:-Math.PI/2+.42,R:5.9,h:2.95,y:.78,z:-1.10}},
   sources:[
    ['supercars.net: 1998 Subaru Impreza WRX STi 22B（功率 6000 rpm、尺寸、轮距、五挡齿比、轮胎）','https://www.supercars.net/blog/1998-subaru-impreza-wrx-sti-22b'],
    ['Impreza 22B 技术资料页（扭矩 3200 rpm、主减速比 4.444、整备质量）','https://www.oocities.org/scooby22b2000/techspec.html'],
    ['evo：Subaru Impreza 22B STi（0–100 5.3 s、极速 150 mph、整备质量）','https://www.evo.co.uk/subaru/impreza/207472/subaru-impreza-22b-sti-1998-a-rally-inspired-icon'],
+   ['Mattel · RLC 1998 Subaru Impreza WRX STi','https://creations.mattel.com/products/rlc-exclusive-98-subaru-impreza-wrx-sti-jjy62'],
   ],
  },
  {
@@ -527,10 +531,71 @@ export const ROAD_CARS=[
    ['Mattel · RLC Volkswagen T1 Rockster','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-volkswagen-rockster-jjy61'],
   ],
  },
+ {
+  // A street-strip car: the size and engine family of the 1972 coupe, its tuning an estimate.
+  key:'nova',code:'N72',name:'雪佛兰 Nova SS 街头直线版',short:'Nova SS',make:'Chevrolet · RLC',year:1972,rlc:'RLC / 1972 CHEVY NOVA SS',
+  engine:'5.7 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.25,
+  estimated:true,headline:'改装 350 V8 · 约 400 hp',ps:405,kw:298,nm:560,kg:1450,zero100:4.7,vmax:262,rpm:{torque:[4200,4200],power:[5800,5800]},
+  dims:{length:4.68,width:1.90,height:1.290,wheelbase:2.819,trackF:1.530,trackR:1.450},
+  tyres:{front:'185/54 R16',rear:'345/50 R18',rimF:16,rimR:18},
+  est:{lat:.95,brake:.95,down:0,redline:6500,front:.55},
+  paint:'#2a9ccb',trim:'#c9ccd0',wheel:'#6e7074',
+  open:{name:['掀起车头','合上车头'],view:1,angle:-1.02,shot:{a:-Math.PI/2+.62,R:7.4,h:2.2,y:.72,z:-1.25}},
+  sources:[
+   ['MotorMatchup · 1971 Chevrolet Nova SS 350（原厂轴距、质量、功率）','https://www.motormatchup.com/catalog/Chevrolet/Nova/1971/SS-350-2DR-Coupe'],
+   ['Mattel · RLC sELECTIONs 1972 Chevy Nova SS','https://creations.mattel.com/products/rlc-exclusive-selections-1972-chevy-nova-ss-jlx17'],
+  ],
+ },
+ {
+  key:'p959',code:'959',name:'保时捷 959',short:'959',make:'Porsche · RLC',year:1987,rlc:'RLC / PORSCHE 959',
+  engine:'2.8 L 双涡轮水平对置六缸',layout:'后置四驱',gearbox:'6 速手动',drive:'AWD',gears:6,shift:.3,
+  ps:450,kw:331,nm:500,kg:1450,zero100:3.9,vmax:315,rpm:{torque:[5000,5000],power:[6500,6500]},
+  ratios:null,
+  dims:{length:4.110,width:1.840,height:1.230,wheelbase:2.272,trackF:1.550,trackR:1.510},
+  tyres:{front:'235/36 R19',rear:'275/32 R19',rimF:19,rimR:19},
+  est:{lat:1.02,brake:1.05,down:20,downAt:250,redline:7000,front:.40,lag:.5,boost:3400,spool:.6},
+  paint:'#5a2088',trim:'#121316',wheel:'#a87a1e',
+  open:{name:['开后盖','关后盖'],view:3,angle:-.80,shot:{a:Math.PI-.66,R:5.6,h:2.15,y:.80,z:1.35,f:[.42,.76],w:3.3}},
+  sources:[
+   ['auto-data.net · Porsche 959 2.8 AWD（功率、扭矩、质量、0–100、极速）','https://auto-data.net/en/porsche-959-2.8-450hp-awd-6701'],
+   ['Mattel · RLC sELECTIONs Porsche 959','https://creations.mattel.com/products/rlc-exclusive-selections-porsche-959-jlx18'],
+  ],
+ },
+ {
+  key:'ht',code:'KPG',name:'日产 Skyline H/T 2000GT-R 粉色年会版',short:'Skyline H/T',make:'Nissan · RLC',year:1972,rlc:'RLC / 1972 SKYLINE H/T 2000GT-R',
+  engine:'2.0 L 直列六缸 DOHC',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,
+  ps:160,kw:118,nm:176,kg:1100,zero100:8.6,vmax:200,rpm:{torque:[5600,5600],power:[7000,7000]},
+  ratios:null,
+  dims:{length:4.260,width:1.720,height:1.280,wheelbase:2.570,trackF:1.420,trackR:1.420},
+  tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
+  est:{lat:.95,brake:.96,down:0,redline:7500,front:.55},
+  paint:'#e63a9e',trim:'#c9ccd0',wheel:'#a9adb2',
+  open:{name:['开机盖','关机盖'],view:2,angle:-1.02,shot:{a:-Math.PI/2-.16,R:6.4,h:3.10,y:.78,z:-.86}},
+  sources:[
+   ['日产历史车馆 · Skyline Hardtop 2000GT-R（功率、扭矩、质量、尺寸、轴距、轮距）','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_hardtop_2000gt-r.html'],
+   ['Mattel · RLC 1972 Skyline H/T 2000GT-R','https://creations.mattel.com/products/rlc-exclusive-1972-skyline-ht-2000gt-r-jkc01'],
+  ],
+ },
+ {
+  key:'fd',code:'FD3',name:'马自达 RX-7 R1 粉色年会版',short:'RX-7 R1',make:'Mazda · RLC',year:1993,rlc:'RLC / 1993 MAZDA RX-7 R1',
+  engine:'1.3 L 双转子双涡轮',layout:'前中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.26,
+  ps:259,kw:190,nm:294,kg:1290,zero100:5.3,vmax:250,rpm:{torque:[5000,5000],power:[6500,6500]},
+  ratios:{gears:[3.483,2.015,1.391,1,.719],final:4.1},
+  dims:{length:4.110,width:1.780,height:1.170,wheelbase:2.425,trackF:1.500,trackR:1.500},
+  tyres:{front:'225/40 R17',rear:'255/38 R17',rimF:17,rimR:17},
+  est:{lat:1.04,brake:1.08,down:18,downAt:250,redline:8000,front:.50,lag:.35,boost:2600,spool:.5},
+  paint:'#e4359a',trim:'#121316',wheel:'#c9ccd0',
+  open:{name:['开机盖','关机盖'],view:2,angle:1.02,shot:{a:-Math.PI/2+.42,R:5.6,h:2.75,y:.70,z:-1.10}},
+  sources:[
+   ['auto-data.net · Mazda RX-7 III（FD）255 hp（功率、扭矩、质量、尺寸、极速）','https://www.auto-data.net/en/mazda-rx-7-iii-fd-wankel-twin-turbo-255hp-11128'],
+   ['MotorMatchup · 1993 Mazda RX-7（各挡速比、红线转速）','https://www.motormatchup.com/catalog/Mazda/RX_7/1993/Base-2DR-Coupe'],
+   ['Mattel · RLC 1993 Mazda RX-7 R1','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-1993-mazda-rx-7-r1-jkc06'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

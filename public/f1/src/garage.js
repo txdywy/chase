@@ -1,8 +1,8 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=15';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=16';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=14';
+import {releaseYear} from './garage-data.js?v=15';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
 let chosen=new Set();
@@ -43,7 +43,7 @@ export function guestPicker(box,player){
  function sync(){
   // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
   const me=player(),on=guests(me),n=on.length;
-  for(const [i,b] of chips.entries()){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&i>=FEW;}
+  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&ROAD_TEAMS.indexOf(t)>=FEW;}
   for(const h of heads)h.hidden=!open;
   const rest=chips.filter(b=>b.hidden).length;more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起':'更多 '+rest+' 台';more.hidden=!open&&!rest;
   box.dataset.open=open?'on':'off';
