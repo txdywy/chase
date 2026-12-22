@@ -145,3 +145,6 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
  .livery-dialog:has(.road-finish:not([hidden])) #livery-driver{display:none}
  .livery-dialog:has(.road-finish:not([hidden])) .livery-angles button{min-width:48px}
 }
+.install{display:grid;justify-items:center;gap:4px;margin:8px 0 0;font-size:.72rem;color:var(--muted)}.install[hidden],.install p[hidden]{display:none}
+.install button{min-height:44px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:transparent;color:#cfd9e2;font-weight:750}
+.install p{margin:0;max-width:34em;text-align:center;line-height:1.5}

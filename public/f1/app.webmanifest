@@ -1,0 +1,20 @@
+{
+  "id": "/f1/",
+  "name": "FORMULA 26 · 方程式赛车",
+  "short_name": "FORMULA 26",
+  "description": "四条真实赛道、十一支车队和名车车库，手机上就能跑的非官方方程式赛车",
+  "lang": "zh-CN",
+  "start_url": "/f1/",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#11161d",
+  "theme_color": "#11161d",
+  "categories": ["games"],
+  "icons": [
+    {"src": "/f1/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/f1/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/f1/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -9,7 +9,6 @@ import {readFileSync,readdirSync,writeFileSync,mkdirSync,rmSync,cpSync} from 'no
 import {createHash} from 'node:crypto';
 import {join,dirname,posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {homepage} from './home.mjs';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),pub=join(root,'public');
 const APPS=['f1/','x/'];
@@ -40,7 +39,7 @@ export function site(){
  const page='f1/index.html',tag='<script type="module" src="/'+main;
  if(files.get(page).split(tag).length!==2)throw new Error('Expected one main module in '+page);
  files.set(page,files.get(page).replace(tag,links+'\n'+tag));
- files.set('index.html',homepage(files.get(page)));
+ files.set('index.html',files.get(page)); // (/ is the same page as /f1/)
  return files;
 }
 

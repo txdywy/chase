@@ -8,7 +8,9 @@ import {K} from './car.js?v=6';
 import {wheelRadius} from './garage-data.js?v=4';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
-const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85];
+const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
+ // the wings: satin lacquer, so their long thin edges do not glitter
+ WING=[K.CARBON,.5,0,.3];
 const CHROME=[K.METAL,.1,1,0],METAL=[K.METAL,.3,1,0];
 const black=lin('#0d0e11'),dark=lin('#1a1c20'),glass=lin('#15202d'),tyre=lin('#17181a'),lamp=lin('#e9eef4'),amber=lin('#d9821c'),grey=lin('#3a3d42'),steel=lin('#a9afb7'),
  red=lin('#8f0c0d'),smoke=lin('#2a1416'),mesh=lin('#141518'),disc=lin('#6c7076');
@@ -917,7 +919,7 @@ const FEATURES={
     return [[x-.026,y,r],[x-.026,y,f+.043],[x-.019,y,f+.009],[x,y,f],[x+.019,y,f+.009],[x+.026,y,f+.043],[x+.026,y,r],[x-.026,y,r]];
    }),paint,PAINT,true);
   });
-  g.wing({x0:-.92,x1:.92,z:dz(3.985),y:1.084,chord:.322,aoa:.058,th:.126,camber:-.024,steps:far?1:4,c:paint,m:PAINT});
+  g.wing({x0:-.92,x1:.92,z:dz(3.985),y:1.084,chord:.322,aoa:.058,th:.126,camber:-.024,te:.04,steps:far?1:4,c:paint,m:PAINT});
   // Recessed grille with concentric bezels, separate light cores and three hollow outlets.
   twin(()=>{
    patch(rear,[[0,.515,.817],[.76,.515,.817],[.889,.54,.807],[.91,.591,.778]],mesh,grille,.009,hi?5:3,2);
@@ -1055,7 +1057,7 @@ const FEATURES={
   g.plateZ(dz(.961),[[-.245,.838],[.245,.838],[.225,.884],[-.225,.884]],.012,black,grille);
   if(close)for(const y of [.852,.868])g.box(0,y,dz(.955),.46,.004,.01,grey,seal);
   // The plane, the lip it rises from and the high brake lamp in it.
-  g.wing({x0:-.695,x1:.695,z:dz(4.115),y:1.262,chord:.215,aoa:.10,th:.13,camber:-.03,steps:hi?6:2,c:paint,m:PAINT});
+  g.wing({x0:-.695,x1:.695,z:dz(4.105),y:1.252,chord:.25,aoa:.15,th:.155,camber:-.035,te:.075,steps:hi?6:2,c:paint,m:PAINT});
   g.wing({x0:-.60,x1:.60,z:dz(4.06),y:.998,chord:.25,aoa:-.02,th:.12,camber:.0,steps:hi?6:2,c:paint,m:PAINT});
   if(!far)band((x,y,l)=>[x,y,dz(4.312)+l],-.14,.14,.998,1.014,red,LIGHT,.004,4);
   if(close){
@@ -1145,13 +1147,13 @@ const FEATURES={
    }
    // Swept swan-neck supports hang the main plane from above, small angled plates close its ends.
    const neck=range(hero?14:close?8:5,t=>{const y=.90+.345*t,z=4.12+.20*Math.sin(t*1.6)**1.4+.10*t;return [y,z,.10-.045*Math.sin(Math.PI*unit(t*1.05))];});
-   for(const x of [.40,.418])grid(g,neck.map(([y,z,w])=>[[x,y,dz(z-w)],[x,y,dz(z+w*.55)]]),dark,CARBON,x>.41);
-   grid(g,neck.map(([y,z,w])=>[[.40,y,dz(z-w)],[.418,y,dz(z-w)]]),dark,CARBON);grid(g,neck.map(([y,z,w])=>[[.418,y,dz(z+w*.55)],[.40,y,dz(z+w*.55)]]),dark,CARBON);
-   g.plateX(.885,[[dz(4.13),1.085],[dz(4.50),1.12],[dz(4.545),1.29],[dz(4.36),1.30],[dz(4.10),1.20]],.016,dark,CARBON);
+   for(const x of [.40,.418])grid(g,neck.map(([y,z,w])=>[[x,y,dz(z-w)],[x,y,dz(z+w*.55)]]),dark,WING,x>.41);
+   grid(g,neck.map(([y,z,w])=>[[.40,y,dz(z-w)],[.418,y,dz(z-w)]]),dark,WING);grid(g,neck.map(([y,z,w])=>[[.418,y,dz(z+w*.55)],[.40,y,dz(z+w*.55)]]),dark,WING);
+   g.plateX(.885,[[dz(4.13),1.085],[dz(4.50),1.12],[dz(4.545),1.29],[dz(4.36),1.30],[dz(4.10),1.20]],.016,dark,WING);
   });
   plate(.53);
-  g.wing({x0:-.88,x1:.88,z:dz(4.13),y:1.155,chord:.30,aoa:.10,th:.10,camber:-.05,zf:x=>.05*x*x,steps:hero?5:hi?3:1,c:dark,m:CARBON});
-  if(!far)g.wing({x0:-.877,x1:.877,z:dz(4.36),y:1.215,chord:.16,aoa:.36,th:.11,camber:-.05,zf:x=>.05*x*x,steps:hero?5:close?3:hi?2:1,c:dark,m:CARBON});
+  g.wing({x0:-.88,x1:.88,z:dz(4.13),y:1.155,chord:.30,aoa:.10,th:.125,camber:-.05,te:.045,zf:x=>.05*x*x,steps:hero?5:hi?3:1,c:dark,m:WING});
+  if(!far)g.wing({x0:-.877,x1:.877,z:dz(4.36),y:1.215,chord:.16,aoa:.36,th:.14,camber:-.05,te:.10,zf:x=>.05*x*x,steps:hero?5:close?3:hi?2:1,c:dark,m:WING});
  },
 };
 
@@ -1309,8 +1311,8 @@ function mustang(ctx){
   line(front,[[-.018,.581],[-.023,.601],[-.009,.614],[.014,.613],[.025,.6],[.018,.584],[-.018,.547],[-.022,.528],[-.01,.521],[.024,.523]],.008,red,enamel,.035);
   line(front,[[-.002,.603],[.013,.596],[.012,.58],[-.004,.572],[.017,.548],[.019,.525]],.005,steel,METAL,.037);
  }
- g.wing({x0:-.838,x1:.838,z:dz(4.473),y:1.28,chord:.338,aoa:.19,th:.157,camber:-.048,
-  zf:x=>-.096*x*x,yf:x=>.023*x*x,steps:close?14:4,c:dark,m:CARBON});
+ g.wing({x0:-.838,x1:.838,z:dz(4.473),y:1.28,chord:.338,aoa:.19,th:.157,camber:-.048,te:.04,
+  zf:x=>-.096*x*x,yf:x=>.023*x*x,steps:close?14:4,c:dark,m:WING});
  if(!far){
   band(rear,-.19,.19,.391,.543,grey,METAL,.017,6,3);
   band(rear,-.179,.179,.398,.537,black,seal,.023,6,3);

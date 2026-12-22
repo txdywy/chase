@@ -114,14 +114,15 @@ export class Geo{
   this.smooth(v0,i0);
  }
  // Wing element: an airfoil section swept across x. y(x), chord(x), aoa offset af(x) shape the span.
+ // te: thickness of a blunt trailing edge (share of the chord): a knife edge breaks up into dots.
  // hinge: {flag, at} stores each station's pivot (at 0 = leading edge, 1 = trailing edge, or a fixed
  // [y, z]) in the vertex extras so the shader can rotate the element about x (active aero flaps).
- wing({x0,x1,z,y,chord,aoa=0,th=.09,camber=-.05,yf=()=>0,cf=()=>1,zf=()=>0,af=()=>0,steps=8,c,m,e,hinge}){
+ wing({x0,x1,z,y,chord,aoa=0,th=.09,camber=-.05,yf=()=>0,cf=()=>1,zf=()=>0,af=()=>0,steps=8,c,m,e,hinge,te=0}){
   const prof=[],N=7;
   const thick=t=>5*th*(.2969*Math.sqrt(t)-.126*t-.3516*t*t+.2843*t**3-.1036*t**4);
   const camb=t=>camber*(t<.4?(2*.4*t-t*t)/.16:((1-.8)+.8*t-t*t)/.36);
-  for(let k=N;k>=0;k--){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)+thick(t)]);}
-  for(let k=1;k<N;k++){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)-thick(t)]);}
+  for(let k=N;k>=0;k--){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)+thick(t)+te*t/2]);}
+  for(let k=1;k<(te?N+1:N);k++){const t=(1-Math.cos(Math.PI*k/N))/2;prof.push([t,camb(t)-thick(t)-te*t/2]);}
   const v0=this.n,i0=this.i.length,rows=[];
   for(let s=0;s<=steps;s++){
    const x=x0+(x1-x0)*s/steps,ch=chord*cf(x),yy=y+yf(x),zz=z+zf(x),a=aoa+af(x),ca=Math.cos(a),sa=Math.sin(a),idx=[];

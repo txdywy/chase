@@ -183,7 +183,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float lit=mix(abs(dot(H,uModel[0].xyz)),abs(dot(H,uModel[2].xyz)),orientation);
   pattern=mix(.5,(1.-thread*.7)*(.32+lit),1.-smoothstep(.001,.007,px));
 #endif
-  base=vec3(.009,.011,.014)*(.6+1.45*pattern);metal=.10;rough=max(rough,.42);coat=.85;clear=.13;
+  base=vec3(.009,.011,.014)*(.6+1.45*pattern);metal=.10;rough=max(rough,.42);clear=mix(.30,.13,smoothstep(.3,.85,coat));
  }else if(kind==3){
   vec3 q=p-vExt.xyz;float r=length(q.yz),rim=vExt.w>1.5?uRims.x:uRims.y;
   float t=(r-rim)/max(.01,vExt.y-rim);
