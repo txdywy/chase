@@ -58,8 +58,9 @@ export function compare(g,rows){
  if(g.team.road){
   const r=g.team.road;
   // (0-100 is measured from the race start; a flying lap only has the top speed)
-  const ref=r.estimated?'模拟':'官方';
-  lines.push(r.short+(g.mode==='race'?' 本场 0–100 '+(g.t100?g.t100.toFixed(2)+' 秒':'未测到')+'（'+ref+' '+r.zero100+' 秒）·':' 本圈')+' 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（'+ref+'极速 '+r.vmax+'）');
+  // (from the back of the grid the cars ahead hold the launch up: then it says nothing about the car)
+  const ref=r.estimated?'模拟':'官方',held=g.t100>r.zero100*1.25;
+  lines.push(r.short+(g.mode==='race'?' 本场 0–100 '+(g.t100?g.t100.toFixed(2)+' 秒'+(held?' 受前车阻挡':''):'未测到')+'（'+ref+' '+r.zero100+' 秒）·':' 本圈')+' 最高 '+Math.round((g.vtop||0)*3.6)+' km/h（'+ref+'极速 '+r.vmax+'）');
  }
  const mine=g.split.length?Math.min(...g.split):Infinity;
  const fastest=pick=>rows.filter(x=>!x.player&&pick(x)&&x.best>0).sort((a,b)=>a.best-b.best)[0];

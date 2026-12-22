@@ -5,65 +5,14 @@
 // The counters wrap the WebGL API from an init script, so they work for any renderer.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdirSync} from 'node:fs';
-import {chromium} from 'playwright';
 import {startServer} from '../scripts/serve.mjs';
-
-const SHOTS='test-results/screens';
-mkdirSync(SHOTS,{recursive:true});
-const PRINT=process.env.PRINT_SHOTS==='1';
-async function shot(page,name){
- await page.screenshot({path:`${SHOTS}/${name}.png`,timeout:120000});
- if(!PRINT)return;
- const b64=(await page.screenshot({type:'jpeg',quality:62,scale:'css',timeout:120000})).toString('base64');
- for(let i=0,k=0;i<b64.length;i+=3000,k++)console.log(`SHOT ${name} ${k} ${b64.slice(i,i+3000)}`);
-}
-
-function probe(){
- const stat={frames:[],calls:0,tris:0,glErrors:0,on:false,timers:[]};
- window.__f1perf=stat;
- // The music schedules notes from a timer, outside the animation frame: time those callbacks too.
- const every=window.setInterval.bind(window);
- window.setInterval=(cb,ms,...a)=>every(()=>{const s=performance.now();cb(...a);if(stat.on)stat.timers.push(performance.now()-s);},ms);
- const count=(proto)=>{
-  if(!proto)return;
-  const wrap=(name,prims)=>{const f=proto[name];if(!f)return;proto[name]=function(...a){if(stat.on){stat.calls++;stat.tris+=prims(a);}return f.apply(this,a);};};
-  const tri=(mode,n)=>mode===4?n/3:mode===5||mode===6?Math.max(0,n-2):0;
-  wrap('drawArrays',a=>tri(a[0],a[2]));
-  wrap('drawElements',a=>tri(a[0],a[1]));
-  wrap('drawArraysInstanced',a=>tri(a[0],a[2])*a[3]);
-  wrap('drawElementsInstanced',a=>tri(a[0],a[1])*a[4]);
- };
- count(window.WebGLRenderingContext?.prototype);count(window.WebGL2RenderingContext?.prototype);
- const raf=window.requestAnimationFrame.bind(window);
- window.requestAnimationFrame=cb=>raf(t=>{
-  const c0=stat.calls,t0=stat.tris,s=performance.now();
-  cb(t);
-  if(stat.on&&stat.calls>c0)stat.frames.push({js:performance.now()-s,calls:stat.calls-c0,tris:stat.tris-t0,at:s});
- });
-}
-// JS time and interval of animation frames over a few seconds, in whatever state the page is.
-async function sample(page,ms){
- await page.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
- await page.waitForTimeout(ms);
- return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
-  const c=f.map(x=>x.calls).sort((a,b)=>a-b);
-  return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:c[c.length>>1],maxCalls:c.at(-1),quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});
-}
-// Race start: wait for the lights to go out, then launch (a key press or a tap on the picture).
-async function launch(page,touch){
- await page.waitForFunction(()=>document.querySelector('#lights').classList.contains('out'),null,{timeout:400000});
- if(touch)await page.touchscreen.tap(195,360);else await page.keyboard.press('ArrowUp');
-}
-const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:NaN;};
-const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.min(b.length-1,Math.floor(b.length*p))]:NaN;};
+import {open,shot,probe,sample,launch,median,pct} from './f1-shots.mjs';
 
 test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
- const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'];
  let browser;
  try{
-  browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args});
+  browser=await open();
   const errors=[],logs=[];
   // Desktop: garage showcase, chase camera at speed, onboard camera.
   const dctx=await browser.newContext({viewport:{width:1280,height:720}});
@@ -99,52 +48,6 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await shot(d,'f1-desktop-chase');
   await d.keyboard.press('KeyC');await d.waitForTimeout(500);
   await shot(d,'f1-desktop-onboard');
-  // 名车车库: each road car in the garage and from the side in the studio.
-  await d.keyboard.press('Escape');
-  // The studio stills need the final pose. SwiftShader can queue the entire
-  // hood animation while it is still drawing the first close-up. Only this
-  // gallery uses reduced motion. The timed driving samples use other contexts.
-  await d.emulateMedia({reducedMotion:'reduce'});
-  await d.getByRole('button',{name:'返回车库'}).click();
-  for(const id of ['100','101','102','103','104']){
-   await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
-   await shot(d,'f1-road-'+id+'-garage');
-   await d.getByRole('button',{name:'看涂装'}).click();
-   await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(250);
-   await shot(d,'f1-road-'+id+'-side');
-   assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
-   await d.locator('#road-club').click();
-   assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
-   await shot(d,'f1-road-'+id+'-club');
-   assert.equal(await d.locator('#road-hood').isVisible(),id==='104');
-   if(id==='104'){
-    assert.equal(await d.locator('#road-stock').innerText(),'电镀靛蓝');
-    assert.equal(await d.locator('#road-club').innerText(),'钛灰红线');
-    await d.locator('#road-hood').click();
-    assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'true');
-    assert.equal(await d.locator('#front-livery').getAttribute('aria-pressed'),'true');
-    // Let Chrome present the open engine bay before capturing the canvas.
-    await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
-    await shot(d,'f1-road-104-open');
-    await d.locator('#road-hood').click();
-    assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'false');
-   }
-   if(id==='100'){
-    const dialog=d.getByRole('dialog');
-    await d.mouse.move(480,300);await d.mouse.down();
-    assert.ok(await dialog.evaluate(el=>el.classList.contains('dragging')));
-    await d.mouse.move(735,300,{steps:3});await d.mouse.up();
-    await shot(d,'f1-road-orbit');
-    assert.ok(await dialog.evaluate(el=>!el.classList.contains('dragging')));
-   }
-   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
-  }
-  await d.reload();
-  await d.locator('#team').selectOption('100');
-  await d.locator('#inspect-livery').click();
-  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
-  await d.locator('#road-stock').click();
-  assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'false');
   await dctx.close();
   // An AMG race with three road rivals on the grid, on the middle tier at a smaller size
   // (SwiftShader takes ~2 s a frame at q=high): the same budget as the F1 field.

@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile} from '../public/f1/src/sim.js?v=8';
+import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=8';
 import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=4';
 import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=4';
 import {roadDrive} from '../public/f1/src/sim.js?v=8';
@@ -352,5 +352,20 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    else if(Math.abs(z)>.15)panes[2+Number(z>0)]++;
   }
   assert.ok(wheel>60&&deck>100&&seats.every(n=>n>30)&&panes.every(n=>n>40),car.key+' seats '+seats+' panes '+panes);
+ }
+});
+
+test('track limits judge a road car by its own pace: a cut corner costs 3 s, a clean lap nothing',()=>{
+ for(const t of [monza,spa]){
+  let im=0;for(let i=0;i<t.vmax.length;i++)if(t.vmax[i]<t.vmax[im])im=i;
+  const sA=im*t.delta,side=Math.sign(t.layout.lineK[im]);
+  for(const team of ROAD_TEAMS){
+   const c=makeRace(t,team,{mode:'trial'});Object.assign(c,{count:0,s:sA-40,x:0,v:0,yaw:0,r:0,started:true});
+   while(c.s<sA+40){const q=pose(t,c.s),i=Math.floor(c.s/t.delta)%t.p.length;c.x=side>0?q.r+1.4:-q.l-1.4;c.yaw=c.r=0;c.v=c.prof.limit[i]*1.25;step(c,{});}
+   const l=lineAt(t,c.s);c.x=l.x;c.yaw=Math.atan(l.dx);for(let n=0;c.lim&&n<2400;n++)step(c,{});
+   assert.equal(c.penalty,3,team.road.key+' cutting at 1.25x its own corner speed');
+   const g=makeRace(t,team,{mode:'trial'});for(let n=0;!g.done&&n<120*400;n++)step(g,{steer:0,launch:g.count<=0});
+   assert.ok(g.done&&g.penalty===0,team.road.key+' clean lap: +'+g.penalty+' s');
+  }
  }
 });

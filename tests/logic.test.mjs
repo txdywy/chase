@@ -17,6 +17,7 @@ import {
   OPENING_Z,
   spawnRow,
 } from '../src/logic.js';
+import { createSwipe } from '../src/swipe.js';
 
 function quietGame(opts = {}) {
   const g = createGame({ seed: 1, ...opts });
@@ -273,4 +274,70 @@ test('the tutorial teaches each move once and the game keeps spawning', () => {
   assert.equal(hints.length, 4);
   assert.equal(g.over, false);
   assert.ok(g.obstacles.length > 0);
+});
+
+test('two quick moves into the side of a van bounce the cat away from it, never into it', () => {
+  const g = quietGame();
+  input(g, 'left');
+  run(g, 0.5);
+  const van = place(g, 'van', 0, -0.5);
+  input(g, 'right');
+  input(g, 'right');
+  run(g, 0.4);
+  assert.ok(types(g).includes('bump'));
+  assert.ok(Math.abs(g.x - van.x) >= van.hw, `clear of the van: x ${g.x.toFixed(2)}`);
+});
+
+test('up after a dive wins: the cat lands into a jump', () => {
+  const g = quietGame();
+  input(g, 'jump');
+  run(g, 0.25);
+  input(g, 'slide');
+  input(g, 'jump');
+  g.events.length = 0;
+  run(g, 0.15);
+  assert.ok(types(g).includes('jump') && !types(g).includes('slide'));
+});
+
+test('a boost that runs out inside a van does not trip the cat', () => {
+  const g = quietGame();
+  place(g, 'van', 0, 0.5);
+  g.boostT = 0;
+  g.invulnT = 0.1;
+  run(g, 1);
+  assert.equal(g.stumbles, 0);
+  assert.equal(g.over, false);
+});
+
+test('swipes: one flick is one move, arcs and rebounds add none, a clear turn or a rest starts another', () => {
+  const play = (points, first = 14) => {
+    const s = createSwipe();
+    const out = [];
+    s.down(...points[0]);
+    for (const p of points.slice(1)) {
+      const m = s.move(...p, first);
+      if (m) out.push(m);
+    }
+    return out.join('>');
+  };
+  // [x, y, ms] along a path of (dx, dy) strokes at 8 ms a point
+  const path = (...strokes) => {
+    let x = 200, y = 500, t = 0;
+    const p = [[x, y, t]];
+    for (const [dx, dy, ms] of strokes) {
+      const n = Math.max(1, Math.round(ms / 8));
+      for (let i = 1; i <= n; i++) p.push([x + (dx * i) / n, y + (dy * i) / n, t + (ms * i) / n]);
+      x += dx; y += dy; t += ms;
+    }
+    return p;
+  };
+  assert.equal(play(path([-90, 0, 90])), 'left');
+  assert.equal(play(path([0, -16, 24])), 'jump', 'a short flick is enough');
+  assert.equal(play(path([-60, 6, 60], [-40, 30, 60])), 'left', 'the arc of a thumb');
+  assert.equal(play(path([-90, 0, 90], [18, 4, 40])), 'left', 'the rebound at the end');
+  assert.equal(play(path([-70, 0, 70], [0, -70, 70])), 'left>jump', 'a clear turn');
+  assert.equal(play(path([-60, 0, 60], [60, 0, 60])), 'left>right');
+  assert.equal(play(path([-50, 0, 60], [0, 0, 200], [-50, 0, 60])), 'left>left', 'left, rest, left');
+  assert.equal(play([[200, 500, 0], [150, 500, 60], [145, 500, 260], [135, 500, 268], [105, 500, 290]]), 'left>left', 'a finger at rest sends nothing');
+  assert.equal(play([[200, 500, 0], [230, 500, 150], [260, 500, 300], [290, 500, 450], [320, 500, 600]]), 'right', 'points held up by slow frames');
 });

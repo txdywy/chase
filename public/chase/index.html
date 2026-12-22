@@ -78,6 +78,8 @@
         width: min(420px, 100%);
         max-height: 100%;
         overflow: auto;
+        touch-action: pan-y;
+        overscroll-behavior: contain;
         background: rgba(255, 246, 233, 0.94);
         border: 4px solid var(--ink);
         border-radius: 26px;
@@ -210,6 +212,24 @@
         display: inline-flex;
         gap: 6px;
         align-items: center;
+      }
+      .more {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 14px;
+      }
+      .more a {
+        padding: 9px 14px;
+        border-radius: 99px;
+        color: var(--ink);
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--teal);
+        outline-offset: 2px;
       }
       .mute.off {
         opacity: 0.6;
@@ -459,6 +479,22 @@
         .how {
           grid-template-columns: repeat(4, 1fr);
         }
+        #over .tip {
+          display: none;
+        }
+        #over .stats .big b {
+          font-size: 26px;
+        }
+        #over .stats b {
+          font-size: 16px;
+        }
+        #over .btn {
+          font-size: 19px;
+          padding: 7px 0 5px;
+        }
+        #over .row {
+          margin-top: 9px;
+        }
       }
       #fx,
       #flash,
@@ -563,6 +599,7 @@
           <span>最高分 <b id="best">0</b></span>
           <button class="mute" aria-pressed="false"><span aria-hidden="true">♪</span><span>声音：开</span></button>
         </div>
+        <nav class="more" aria-label="更多游戏"><a href="/x/">夜班特快</a><a href="/">F1 赛车</a></nav>
       </div>
     </section>
 
@@ -608,6 +645,6 @@
         <p>这个游戏需要 WebGL。请换用最新版的 Chrome、Safari 或微信，或者在设置里打开硬件加速后再试。</p>
       </div>
     </div>
-    <script type="module" src="js/chase.js?v=4d21f383d3"></script>
+    <script type="module" src="js/chase.js?v=5a396a2e2a"></script>
   </body>
 </html>

@@ -6,9 +6,9 @@ const portrait = $('portrait').getContext('2d');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const stage = document.createElement('canvas');
 const bg = stage.getContext('2d', {alpha:false});
-const seed = dateSeed();
-let w = 1, h = 1, dpr = 1, state = 'intro', run = makeRun(seed);
-let best = 0, sound = false, audio, master, raf = 0, last = null, acc = 0, quality = 2, slow = 0, sample = 0, samples = 0;
+let w = 1, h = 1, dpr = 1, state = 'intro', run = makeRun(dateSeed());
+let best = 0, sound = false, audio, master, raf = 0, last = null, acc = 0, quality = 2, slow = 0, sample = 0, samples = 0, tried = 0, capped = false, soft = 0, moved = 0;
+const SOFT = .8;   // after a pause time runs up from a third of its pace
 let feedback = 0, eventKind = '', pointer = null, toastTimer, prevHud = '', rafNeeded = false;
 const pips = Array.from($('pips').children);
 try {
@@ -26,7 +26,8 @@ function unlock() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!audio && AC) {audio = new AC(); master = audio.createGain(); master.gain.value = .20; master.connect(audio.destination);}
-    if (audio?.state === 'suspended') audio.resume().catch(() => {});
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    if (audio && audio.state !== 'running') audio.resume().catch(() => {});
   } catch {}
 }
 function tone(frequency, final, duration, wave = 'sine', delay = 0) {
@@ -221,21 +222,28 @@ function loop(now) {
   if(state!=='playing') return;
   const elapsed=last===null?0:now-last;last=now;
   if(elapsed>0&&elapsed<110) {sample+=elapsed;samples++; if(samples===75){
-    if(sample/samples>27)slow++;else slow=0;
+    const mean=sample/samples;
+    if(mean>27)slow++;else slow=0;
     sample=0;samples=0;
-    if(slow>=2&&quality>0){quality--;slow=0;resize();}
+    // (Fewer pixels brought nothing: the display itself is capped, as in iPhone Low Power Mode at 30 a
+    // second. The sharper picture comes back, and stays.)
+    if(tried&&!capped){if(mean>tried*.9){capped=true;quality++;resize();}tried=0;slow=0;}
+    else if(slow>=2&&quality>0&&!capped){quality--;tried=mean;slow=0;resize();}
   }}
-  const dt=Math.min(.05,elapsed/1000);
+  let dt=Math.min(.05,elapsed/1000);
+  if(soft>0){const k=1-.67*soft/SOFT;soft-=dt;dt*=k;}
   acc+=dt;
   let cue=null;
-  while(acc>=STEP && !run.ended){const e=tick(run);if(e)cue=e;acc-=STEP;}
+  while(acc>=STEP && !run.ended){moved=-run.z;const e=tick(run);moved+=run.z;if(e)cue=e;acc-=STEP;}
   if(cue==='crash'){end();return;}
   if(cue==='fish'){tone(620,900,.10);if(run.combo>1)show('鱼干 × '+run.combo,cue,.38);}
   if(cue==='boost'){tone(330,625,.14,'triangle');tone(560,1120,.2,'triangle',.10);show('鱼干冲刺！',cue,1);}
   if(cue==='dodge'){tone(300,670,.13,'triangle');show('贴边！',cue,.56);}
   if(cue==='break'){tone(185,90,.12,'triangle');show('冲开路障！',cue,.44);}
   if(feedback>0) {feedback-=dt;if(feedback<=0){$('callout').textContent='';eventKind='';}}
-  updateHud();render();
+  // (drawn a fraction of a step on, where the clock really is: whole steps alone make the road judder)
+  updateHud();
+  const z=run.z;run.z+=moved*acc/STEP;render();run.z=z;
   if(Math.floor(run.t*12)!==Math.floor((run.t-dt)*12) || cue) face();
   schedule();
 }
@@ -243,7 +251,7 @@ function show(text, kind, seconds) { $('callout').textContent=text;eventKind=kin
 function start() {
   if(state!=='intro'&&state!=='over')return;
   unlock();stopFlow();clearTimeout(toastTimer);
-  run=makeRun(seed);state='playing';eventKind='';feedback=0;prevHud='';
+  run=makeRun(dateSeed());state='playing';soft=moved=0;eventKind='';feedback=0;prevHud='';
   $('intro').hidden=true;$('finish').hidden=true;$('stopped').hidden=true;
   $('hud').hidden=false;$('touch').hidden=false;$('face').hidden=false;$('pause').disabled=false;
   $('share').textContent='分享成绩';$('callout').textContent='';$('pause').textContent='暂停';
@@ -254,7 +262,7 @@ function pause() {
     stopFlow();state='paused';$('touch').hidden=true;$('stopped').hidden=false;$('pause').textContent='继续';
     $('resume').focus();announce('已暂停');
   } else if(state==='paused'&&!document.hidden) {
-    unlock();state='playing';$('stopped').hidden=true;$('touch').hidden=false;$('pause').textContent='暂停';$('pause').focus();schedule();
+    unlock();state='playing';soft=SOFT;$('stopped').hidden=true;$('touch').hidden=false;$('pause').textContent='暂停';$('pause').focus();schedule();
   }
 }
 function end() {
@@ -268,7 +276,11 @@ function end() {
 }
 function changeLane(dir) {if(state==='playing')steer(run,dir);}
 $('start').onclick=start;$('again').onclick=start;$('pause').onclick=pause;$('resume').onclick=pause;
-$('left').onclick=()=>changeLane(-1);$('right').onclick=()=>changeLane(1);
+// (on the press, not the release, and for any finger; a click with detail 0 comes from the keyboard)
+for(const [id,dir] of [['left',-1],['right',1]]){
+  $(id).addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();changeLane(dir);}});
+  $(id).addEventListener('click',e=>{if(e.detail===0)changeLane(dir);});
+}
 $('sound').onclick=()=>{sound=!sound;persist('sound',sound?'1':'0');soundUI();if(sound){unlock();if(master&&audio)master.gain.setValueAtTime(.20,audio.currentTime);}else if(master&&audio)master.gain.setValueAtTime(0,audio.currentTime);};
 $('share').onclick=async()=>{
   if(state!=='over')return;
@@ -279,15 +291,22 @@ $('share').onclick=async()=>{
   catch{if(state==='over')$('share').textContent='复制不可用';announce('当前浏览器无法复制成绩');}
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('share').textContent='分享成绩',1800);
 };
+// One stroke, one lane: the next one in the same touch takes a turn back or a short rest. The newest
+// finger steers, so a thumb left lying on the glass never blocks the other one.
 canvas.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary || e.button!==0 || state!=='playing')return;
-  pointer={id:e.pointerId,x:e.clientX};
+  if(e.button!==0 || state!=='playing')return;
+  pointer={id:e.pointerId,x:e.clientX,last:e.clientX,at:e.timeStamp,dir:0};
   try{canvas.setPointerCapture(e.pointerId);}catch{}
 });
 canvas.addEventListener('pointermove',e=>{
-  if(pointer?.id!==e.pointerId)return;
-  const dx=e.clientX-pointer.x, threshold=clamp(w*.095,25,43);
-  if(Math.abs(dx)>=threshold){const steps=Math.min(2,Math.floor(Math.abs(dx)/threshold));for(let i=0;i<steps;i++)changeLane(Math.sign(dx));pointer.x=e.clientX;}
+  const p=pointer;if(p?.id!==e.pointerId)return;
+  const x=e.clientX,threshold=clamp(w*.075,20,34);
+  if(p.dir&&e.timeStamp-p.at>120){p.dir=0;p.x=p.last;}
+  if(Math.abs(x-p.last)>1.5)p.at=e.timeStamp;
+  p.last=x;
+  if(p.dir&&(x-p.x)*p.dir>0){p.x=x;return;}   // (going on the same way)
+  const dx=x-p.x;
+  if(Math.abs(dx)>=threshold){p.dir=Math.sign(dx);p.x=x;changeLane(p.dir);}
 });
 for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,e=>{if(pointer?.id===e.pointerId)pointer=null;});
 addEventListener('keydown',e=>{

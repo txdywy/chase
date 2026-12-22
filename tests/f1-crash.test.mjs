@@ -184,3 +184,18 @@ test('a race replays exactly with the contact physics (seeded, no randomness)',(
  const t=model[2],run=()=>{const g=makeGrandPrix(t,TEAMS[3],{laps:5,seed:11});for(let i=0;i<120*90;i++)step(g,bot(g));return [g.s,g.x,...g.players.flatMap(a=>[a.s,a.x,a.lost,a.dmgBody])].join();};
  assert.equal(run(),run());
 });
+
+test('running into a car that is crashing but still rolling counts the real closing speed, not its full speed',()=>{
+ const t=model[0],at=straight(t),[g,a]=duel(t);
+ put(g,at,0,82);put(a,at+7,0,79);a.out=true;a.done=true;   // (a scripted retirement: rolling to a stop)
+ let hit=0,v=82;for(let k=0;k<240;k++){step(g,{steer:0});hit=Math.max(hit,g.bump||0);v=Math.min(v,g.v);if(hit)break;}
+ assert.ok(g.dmgWing<.5&&v>60,'a 3 m/s touch: slowest '+v.toFixed(1)+' m/s, wing '+g.dmgWing.toFixed(2));
+});
+
+test('with a broken front wing the assists still get round without hitting a wall',()=>{
+ for(const t of model){
+  const g=makeRace(t,TEAMS[4],{mode:'trial'});let hits=0;
+  for(let n=0;!g.done&&n<120*260;n++){g.dmgWing=1;const h=g.hits||0;step(g,bot(g));if((g.hits||0)>h)hits++;}
+  assert.ok(g.done&&hits===0,hits+' wall hits');
+ }
+});

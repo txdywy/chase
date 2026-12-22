@@ -62,6 +62,8 @@ export function qualiRivals(t,team,{difficulty='medium',equal=false,seed=1}={}){
   g.players=[a];g.cars=[a];g.count=0;g.s=t.length*.5;g.rng=(seed^(i+1)*0x9e3779b9)|0;
   const ln=lineAt(t,-600);
   Object.assign(a,{compound:'S',stints:'S',wear:0,temp:1,tg:tyreGrip('S',0,1),react:0,s:-600,x:ln.x,lane:0,gridS:-1e5,v:t.best[ln.i]*.9,yaw:Math.atan(ln.dx),gear:7,lap:-1,plan:[]});
+  // (on medium a lap with no input at all used to take pole at every circuit: the field pushes a little harder)
+  if(difficulty==='medium')a.pace*=1.025;
   return {g,a,t0:NaN,n:0};
  }
  function work(ms=3){
@@ -189,7 +191,8 @@ function deploy(g,kind,run){
 function caps(g,run){
  const R=g.rc,sc=R.sc,t=g.track,all=g.cars||[g,...g.players];
  for(const c of all){c.vcap=0;c.nopass=false;}
- if(!sc)return;
+ // (a yellow zone binds the rivals as it does the player, who pays 5 s for a pass there)
+ if(!sc){if(R.yellow)for(const c of g.players)if(live(c)&&inYellow(g,c))c.nopass=true;return;}
  if(sc.kind==='vsc'){
   for(const c of all)if(live(c)&&!(run&&c===g)){c.nopass=true;if(!c.pit.phase&&!c.inc)c.vcap=vscAt(t,c.s);}
   return;
@@ -209,13 +212,14 @@ function caps(g,run){
   c.vcap=clamp(aV+(aS-c.s-SAFE.follow),6,far);
  }
 }
-// Rivals due to stop within two laps come in under the SC or VSC, when a stop costs much less.
+// Rivals due to stop within two laps (one in a five-lap race, where the next set would not last)
+// come in under the SC or VSC, when a stop costs much less.
 function cheapStops(g){
  const t=g.track,len=t.length,C0=pitGeo(t).C0;
  for(const a of g.players){
   if(!live(a)||a.pit.phase||!a.plan||!a.plan.length)continue;
   const next=(Math.floor(a.s/len)+1),p=a.plan[0];
-  if(p[0]>next&&p[0]-next<=2&&a.s-next*len<C0&&next<g.laps)p[0]=next;
+  if(p[0]>next&&p[0]-next<=(g.laps<8?1:2)&&a.s-next*len<C0&&next<g.laps)p[0]=next;
  }
 }
 function pre(g,dt,run){
@@ -229,7 +233,7 @@ function pre(g,dt,run){
  }
  if(R.pend){R.pend.at-=dt;if(R.pend.at<=0){deploy(g,R.pend.kind,run);R.pend=null;}}
  const sc=R.sc;
- if(sc&&sc.kind==='sc'&&sc.phase!=='restart'){sc.v=Math.min(bestAt(t,sc.s)*VSC,SAFE.sc);sc.s+=sc.v*dt;}
+ if(sc&&sc.kind==='sc'&&sc.phase!=='restart'){const q=sc.phase==='in';sc.v=Math.min(bestAt(t,sc.s)*(q?.78:VSC),q?68:SAFE.sc);sc.s+=sc.v*dt;}
  if(neutral(g))cheapStops(g);
  caps(g,run);
  if(!run)for(let i=0;i<g.players.length;i++)R.prev[i]=g.players[i].s>g.s?1:0;
@@ -269,13 +273,13 @@ function incidents(g,dt){
   }else{a.v=Math.max(0,a.v-(a.v>30?7:4.5)*dt);const dx=clamp(park-a.x,-3,3);a.yaw=Math.atan2(dx*.5,Math.max(a.v,4));}
   // (out of the race: the sim no longer drives it, so it moves here; the barrier still stops it)
   a.s+=a.v*Math.cos(a.yaw)*dt;a.x+=a.v*Math.sin(a.yaw)*dt;a.sdot=a.v;
-  a.throttle=0;a.brake=a.v>1?.6:0;
+  a.throttle=0;a.brake=a.v>1?.6:0;if(a.v===0&&!a.wreck)a.wreck=1e-6;
  }
  const R=g.rc;
  if(R.yellow){R.yellow.until-=dt;if(R.yellow.until<=0){R.yellow=null;if(!R.sc)say(R,'黄旗解除','green',2);}}
 }
 // The yellow zone: from 280 m before the incident to 30 m past it.
-function inYellow(g){const y=g.rc.yellow;if(!y)return false;const d=mod(y.s-g.s,g.track.length);return d<280||d>g.track.length-30;}
+function inYellow(g,c=g){const y=g.rc.yellow;if(!y)return false;const d=mod(y.s-c.s,g.track.length);return d<280||d>g.track.length-30;}
 // Overtaking under the SC or VSC (until the line after the SC goes in) or in a yellow zone costs
 // 5 s. Passing a car that spun, stopped, retired, crawls or is in the pit lane is allowed.
 function passes(g){
@@ -301,7 +305,7 @@ function control(g,dt,run){
  else if(sc.phase==='out'){
   const lead=leader(g,run);
   // In when the track is clear, the leader is right behind it and the queue has formed (or it has been out long).
-  if(sc.t>=sc.clear&&sc.s-lead.s<60&&(sc.spread<sc.n*SAFE.follow*1.6+40||sc.t>sc.clear+60)){
+  if(sc.t>=sc.clear&&sc.s-lead.s<60&&(sc.spread<sc.n*SAFE.follow*1.6+40||sc.t>sc.clear+30)){
    clear();sc.phase='in';sc.line=(Math.floor(sc.s/t.length)+1)*t.length;
    if(sc.s-sc.line>pitGeo(t).E0-60)sc.line+=t.length;
    say(R,'安全车本圈进站','sc',5);

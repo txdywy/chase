@@ -60,6 +60,11 @@ out vec3 vLocal;out vec3 vLocalN;
 void main(){
  vec3 p=aPos,n=aNrm;
 #ifdef CAR
+#ifndef STREET
+ // From the driver's seat two eyes see round the halo's centre pillar; one lens a hand's breadth away
+ // shows it as a post across the road (a quarter of a phone's width). It is drawn slimmer there.
+ if(uAnim.w>.5&&abs(p.x)<.04&&p.z>-.9&&p.z<-.5&&p.y>.68&&p.y<.925)p.x*=mix(1.,.42,smoothstep(.68,.75,p.y));
+#endif
  // Moving parts rotate about the pivot in their vertex extras; the flag selects the motion.
  float id=floor(aExt.w+.02);
  // Parts that can come off: the wheels (bits 4 8 front, 16 32 rear) and the front wing halves
