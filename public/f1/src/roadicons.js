@@ -157,8 +157,8 @@ export const ICON_WHEELS={
  // a disc with five round holes: [distance from the hub, radius]
  countach:{count:5,width:.050,lip:.016,twist:0,dish:.046,polished:true,holes:[.121,.036],
   front:{count:5,width:.050,lip:.016,twist:0,dish:.018,polished:true,holes:[.121,.036]}},
- // seven fine blades running out over a stepped lip
- s2000:{count:7,width:.017,lip:.024,twist:0,caliper:'#ff4f9f',dish:.026,polished:true,hub:true,taper:[.95,.86,1.05,1.55]},
+ // a concave multi-spoke, like the rubber-tyred wheels of the casting
+ s2000:{count:10,width:.0125,lip:.014,twist:0,caliper:'#3f1280',dish:.050,polished:true,taper:[1.05,.90,.95,1.25]},
  sl300:{count:10,width:.013,lip:.020,twist:0,dish:.020,polished:true,hub:true,taper:[.95,.95,1.15,1.5]},
  dragbus:{count:5,width:.030,lip:.022,twist:0,dish:.040,polished:true,hub:true,taper:[1.0,1.25,1.8,2.2],
   front:{count:5,width:.030,lip:.020,twist:0,dish:.010,polished:true,hub:true,taper:[1.0,1.25,1.8,2.2]}},

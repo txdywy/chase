@@ -66,7 +66,7 @@ export function valkyrie({c,fill,line,disc,word,both,top,tail,sides,X,Y,metre},K
   // From here on a head of about 27 cm, in its own units: P(u, v), one unit is half the height of the face.
   const o=[-.130,.572],s=.134,P=(u,v)=>[o[0]+u*s,o[1]+v*s],Q=a=>a.map(([u,v])=>P(u,v)),px=w=>w*s;
   // Neck, gorget and shoulder plates.
-  shape(Q([[-.25,-.8],[-.22,-1.45],[-.45,-1.75],[.75,-1.75],[.46,-1.40],[.42,-.6]]),ramp(['#ffe3d6','#f2ad9e'],P(-.3,-1),P(.5,-1.5)),.0035);
+  shape(Q([[-.25,-.8],[-.22,-1.45],[-.45,-1.75],[.75,-1.75],[.46,-1.40],[.42,-.6]]),ramp([K.skin[1],K.skin[2]],P(-.3,-1),P(.5,-1.5)),.0035);
   shape(Q([[-.55,-1.55],[-.05,-1.92],[.62,-1.50],[1.15,-1.75],[1.75,-2.10],[1.95,-2.75],[-1.35,-2.75],[-1.20,-2.10],[-.90,-1.78]]),ramp(K.steel,P(-.6,-1.5),P(1,-2.8)),.0045);
   shape(Q([[-.60,-1.50],[-.05,-1.88],[.66,-1.44],[.74,-1.60],[-.05,-2.12],[-.72,-1.66]]),ramp(K.gold,P(-.5,-1.4),P(.6,-2)),.0035);
   shape(Q([[.95,-1.62],[1.55,-1.60],[2.05,-1.98],[2.20,-2.62],[1.70,-2.40],[1.20,-2.30],[.90,-2.05]]),ramp(K.steel,P(1,-1.6),P(2.1,-2.6)),.0045);
@@ -78,10 +78,10 @@ export function valkyrie({c,fill,line,disc,word,both,top,tail,sides,X,Y,metre},K
   shape(Q([[-.72,.55],[-.45,1.12],[.15,1.32],[.78,1.05],[1.10,.40],[1.12,-.35],[.90,-.95],[.55,-.70],[.60,.10],[-.55,.30]]),H(P(0,1.2),P(1,-.9)),.0045);
 
   // Face, turned a little towards the front of the car.
-  shape(Q([[-.80,.30],[-.80,-.10],[-.70,-.45],[-.45,-.80],[-.20,-1.02],[-.02,-1.02],[.28,-.80],[.60,-.42],[.76,.02],[.72,.55],[.10,.95],[-.60,.80]]),ramp(['#fff1e8','#ffdfd0','#f8b9ab'],P(-.7,.4),P(.8,-.9)),.0045);
+  shape(Q([[-.80,.30],[-.80,-.10],[-.70,-.45],[-.45,-.80],[-.20,-1.02],[-.02,-1.02],[.28,-.80],[.60,-.42],[.76,.02],[.72,.55],[.10,.95],[-.60,.80]]),ramp(K.skin,P(-.7,.4),P(.8,-.9)),.0045);
   // shade under the fringe and blush
-  shape(Q([[-.76,.30],[-.40,.18],[.10,.26],[.66,.10],[.72,.55],[.10,.80],[-.66,.70]]),'#f3b4a8',0);
-  for(const [u,v,r] of [[-.56,-.42,.15],[.36,-.42,.18]]){const g=c.createRadialGradient(X(P(u,v)[0]),Y(P(u,v)[1]),0,X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre);g.addColorStop(0,'#ff7f9ecc');g.addColorStop(1,'#ff7f9e00');c.fillStyle=g;c.beginPath();c.arc(X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre,0,7);c.fill();}
+  shape(Q([[-.76,.30],[-.40,.18],[.10,.26],[.66,.10],[.72,.55],[.10,.80],[-.66,.70]]),K.skin[2],0);
+  for(const [u,v,r] of [[-.56,-.42,.15],[.36,-.42,.18]]){const g=c.createRadialGradient(X(P(u,v)[0]),Y(P(u,v)[1]),0,X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre);g.addColorStop(0,K.blush+'cc');g.addColorStop(1,K.blush+'00');c.fillStyle=g;c.beginPath();c.arc(X(P(u,v)[0]),Y(P(u,v)[1]),px(r*1.5)*metre,0,7);c.fill();}
   // Eyes: sharp upper lids, tall irises lit from below.
   for(const [u,w,k] of [[-.46,.21,-1],[.26,.27,1]]){
    const v=-.10,white=Q([[u-w,v+.02],[u-w*.55,v+.20],[u+w*.25,v+.22],[u+w,v+.08],[u+w*.62,v-.17],[u-w*.45,v-.18]]);
@@ -96,13 +96,13 @@ export function valkyrie({c,fill,line,disc,word,both,top,tail,sides,X,Y,metre},K
    // lashes at the outer corner, a fine lower lid, the brow
    const q=k>0?[[u+w*.8,v+.15],[u+w*1.12,v+.09],[u+w*1.42,v+.20]]:[[u-w*.8,v+.12],[u-w*1.08,v+.04],[u-w*1.32,v+.13]];
    lock(Q(q),px(.09),K.ink,0,.4);
-   stroke(Q([[u-w*.35,v-.195],[u+w*.2,v-.205],[u+w*.62,v-.165]]),'#a34a63',px(.022));
-   stroke(Q(k>0?[[u-w*.95,v+.36],[u-w*.1,v+.47],[u+w*1.0,v+.36]]:[[u-w*.85,v+.36],[u+w*.1,v+.45],[u+w*.95,v+.35]]),'#8a4668',px(.045));
+   stroke(Q([[u-w*.35,v-.195],[u+w*.2,v-.205],[u+w*.62,v-.165]]),K.lips[1],px(.022));
+   stroke(Q(k>0?[[u-w*.95,v+.36],[u-w*.1,v+.47],[u+w*1.0,v+.36]]:[[u-w*.85,v+.36],[u+w*.1,v+.45],[u+w*.95,v+.35]]),K.lips[1],px(.045));
   }
-  stroke(Q([[-.17,-.36],[-.215,-.455],[-.155,-.475]]),'#c0626a',px(.030));
+  stroke(Q([[-.17,-.36],[-.215,-.455],[-.155,-.475]]),K.lips[1],px(.030));
   // Lips: a small closed smile.
-  shape(Q([[-.29,-.660],[-.19,-.625],[-.135,-.640],[-.08,-.622],[.06,-.650],[-.03,-.735],[-.14,-.755],[-.23,-.725]]),'#e63d78',0);
-  stroke(Q([[-.31,-.655],[-.14,-.680],[.09,-.635]]),'#7a1238',px(.024));stroke(Q([[-.17,-.715],[-.09,-.715]]),'#ffd0df',px(.025));
+  shape(Q([[-.29,-.660],[-.19,-.625],[-.135,-.640],[-.08,-.622],[.06,-.650],[-.03,-.735],[-.14,-.755],[-.23,-.725]]),K.lips[0],0);
+  stroke(Q([[-.31,-.655],[-.14,-.680],[.09,-.635]]),K.lips[1],px(.024));stroke(Q([[-.17,-.715],[-.09,-.715]]),'#ffd0df',px(.025));
 
   // Fringe swept back from a parting over the near eye, and a long lock in front of the ear.
   const F=H(P(-.3,1.1),P(.3,.1),[K.hair[0],K.hair[0],K.hair[1]]);
@@ -137,6 +137,9 @@ export function valkyrie({c,fill,line,disc,word,both,top,tail,sides,X,Y,metre},K
     // (the plan view has z across and the car's width down: feathers are drawn directly in it)
     const at=(u,v)=>[x0+.02+l*u*Math.cos(a)-s*.075*v*Math.sin(Math.abs(a)),s*.03+l*u*Math.sin(a)+s*.075*v*Math.cos(a)];
     shape([at(0,-.15),at(.4,-.5),at(.8,-.45),at(1,0),at(.8,.45),at(.35,.42)],i%2?K.plume[1]:K.plume[0],.0045);stroke([at(.15,0),at(.8,0)],K.plume[2],.003);}
+   // swirls curling off the wings towards the lamps
+   const curl=(x,y,r,a,turns,w,col)=>lock(Array.from({length:22},(_,i)=>{const t=i/21,q=a+s*turns*t*Math.PI*2,k=r*(1-.80*t);return [x+k*Math.cos(q),s*y+k*Math.sin(q)];}),w,col,0,.30);
+   curl(-1.50,.40,.135,s*-.6,1.15,.034,K.flash);curl(-1.50,.40,.110,s*-.4,1.05,.012,K.glow);curl(-.98,.50,.080,s*2.4,1.1,.022,K.flash);
    lock([[-1.92,s*.10],[-1.60,s*.20],[-1.30,s*.34],[-1.10,s*.50]],.045,K.flash,0,.5);
    lock([[1.25,s*.18],[1.55,s*.30],[1.68,s*.34],[1.78,s*.36]],.06,K.flash,0,.5);lock([[1.30,s*.12],[1.55,s*.22],[1.75,s*.27]],.022,K.glow,0,.5);
   });
