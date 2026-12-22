@@ -4,14 +4,6 @@
 // ones are given a hinge (shaders.js, parts 7 to 9) and what they uncover is modelled behind them.
 import {STRIDE} from './mesh.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
-import {openers26} from './road26.js?v=2';
-import {openers26b} from './road26b.js?v=1';
-import {openers26c} from './road26c.js?v=1';
-import {openers26d} from './road26d.js?v=1';
-import {openers26e} from './road26e.js?v=1';
-import {openers26f} from './road26f.js?v=2';
-import {openers26g} from './road26g.js?v=1';
-import {openers26h} from './road26h.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // ---- cutting ----
@@ -103,6 +95,7 @@ function carve({g,G},rules,{black,rubber}){
 
 // Opening parts of one car: called once the closed car is complete, `parts` holds where in the index
 // list its body, cabin and own features begin.
+// `more` is what the other cars' files need to cut theirs open.
 export function openers(kit){
  const {C,CHROME,METAL,black,dark,lamp,grey,steel,red,rubber,enamel,grille,seal,range,grid,pair,lin}=kit;
  const {shop}=clubTools(kit),satin=C(.42,.1,.35),iron=C(.42,.5,.2),hide=C(.55,.03,.05),carpet=C(.86),cast=C(.36,.75,.1);
@@ -306,15 +299,7 @@ export function openers(kit){
 
  // A row of `n` things between two stations.
 
- return {
- ...openers26(kit,{lid,doors,tools,carve,moving,above,each,lacquer}),
- ...openers26b(kit,{lid,doors,tools,carve,moving,above,each,lacquer,rb26,flatSix}),
- ...openers26h(kit,{lid,tools,moving,each}),
- ...openers26g(kit,{tools,carve,moving,above,beside,each,lacquer,flatSix}),
- ...openers26f(kit,{tools,carve,moving,beside,hull,each,lacquer}),
- ...openers26e(kit,{doors,tools,carve,moving,each,lacquer}),
- ...openers26d(kit,{lid,tools,carve,moving,beside,hull,each,lacquer}),
- ...openers26c(kit,{lid,tools,carve,moving,above,beside,hull,each,lacquer}),
+ const cars={
  // The tail lid with its tray and wing, over an air-cooled flat six under its fan.
  rwb(ctx,parts){
   const {g,G,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.835,3.46];
@@ -490,4 +475,5 @@ export function openers(kit){
   box(-.47,.45,2.30,.18,.18,.25,black,satin);for(const d of [2.22,2.38])cap(-.47,.548,d,.012,d<2.3?red:grey,enamel);
  },
  };
+ return {cars,more:{lid,doors,tools,carve,moving,above,beside,hull,each,lacquer,rb26,flatSix}};
 }

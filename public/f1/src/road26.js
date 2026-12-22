@@ -429,3 +429,6 @@ export function openers26(kit,{lid,doors,tools,carve,moving,above,each,lacquer})
  },
  };
 }
+
+// What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
+export const pack={shapes:SHAPES26,wheels:WHEELS26,features:features26,openers:openers26};
