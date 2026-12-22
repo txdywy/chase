@@ -4,10 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {TRACKS,TEAMS,CAR,PIT,clamp,readCSV,modelTrack,makeRace,step,pose,faces,stops} from '../public/f1/src/sim.js?v=8';
+import {TRACKS,TEAMS,CAR,PIT,clamp,readCSV,modelTrack,makeRace,step as step0,pose,faces,stops} from '../public/f1/src/sim.js?v=9';
 import {overlap,span,hurt,repair,NOTE,PART,W_LOOSE} from '../public/f1/src/crash.js?v=2';
-import {makeGrandPrix} from '../public/f1/src/racecontrol.js?v=4';
-import {makeCrashFX,dmgUniforms,sag} from '../public/f1/src/crashfx.js?v=3';
+import {makeGrandPrix} from '../public/f1/src/racecontrol.js?v=5';
+import {makeCrashFX,dmgUniforms,sag} from '../public/f1/src/crashfx.js?v=4';
+// The player car as the tests' autopilot: with no input the steering assist keeps its full
+// authority (g.pilot; in the game it fades after a second without a hand on the wheel).
+const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
 
 const model=TRACKS.map(t=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+t.id+'.csv',import.meta.url),'utf8')),t));
 const bot=g=>({steer:0,launch:g.count<=0});

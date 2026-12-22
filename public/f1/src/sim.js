@@ -376,6 +376,7 @@ function car(team,s,x,equal){
   track:null,mode:'race',assist:true,steerAssist:true,equal:false,difficulty:'medium',laps:1,t:0,lapAt:0,split:null,place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,
   started:false,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,count:0,count0:0,lights:0,rng:0,players:null,seed:0,ahead:null,behind:null,n:0,launched:false,react:null,
   jump:false,rgear:false,revT:0,revLock:false,recover:false,wrong:false,cars:null,runT:0,wearK:1,ctl:null,
+  idle:0,pilot:null,   // s since a hand was last on the wheel; pilot true: tests' autopilot (the assist keeps full authority)
   // a rival's driver (makeRace; pace .975 is the player's own reference in paceOf)
   ai:false,skill:1,pace:.975,q:0,gridS:0,gridX:0,noise:0,noiseLap:0,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0,
   // race control (racecontrol.js): retired (out: parked, classified last; hidden: cleared away by the
@@ -829,12 +830,18 @@ function yieldTo(t,c,cars,x,band=ROOM+.3){
 // Player: steering wheel, steering assist, braking assist, automatic throttle, reverse gear.
 // Steering assist = feed-forward of the racing line's curvature (only corrections needed);
 // with the hands off it also holds the lane the driver chose (drifting back to the racing
-// line, faster in corners) and keeps clear of cars alongside.
+// line, faster in corners) and keeps clear of cars alongside. It helps a driver who steers, it
+// does not race for one who does not: after ASSIST.idle s without a hand on the wheel its
+// authority over the bend fades to ASSIST.floor, so a car left alone runs wide in the corners
+// (it is only kept from leaving the road for good) and a race with no input scores no points.
+export const ASSIST={idle:1,fade:1,floor:.4};
 const PACE=()=>({brk:.5,thr:.5,lift:false}),lnA=LINE(),lnB=LINE(),pc=PACE();
 function playerCmd(g,input,cmd,dt){
  const t=g.track,h=locate(t,g.s),gk=g.perf.grip,cars=g.cars,ln=lineAt(t,g.s,lnB),hands=Math.abs(g.steering)>=.06;
  let u=g.steering;
  g.hold+=((hands?0:1)-g.hold)*Math.min(1,dt*(hands?8:2.5));
+ g.idle=hands||!g.launched?0:g.idle+dt;
+ const auth=g.pilot===true?1:clamp(1-(g.idle-ASSIST.idle)/ASSIST.fade*(1-ASSIST.floor),ASSIST.floor,1);
  const brakeIn=typeof input.brake==='number'?clamp(input.brake,0,1):input.brake?1:0;
  const auto=input.throttle==null,thrIn=auto?1:clamp(+input.throttle||0,0,1);
  // Reverse gear: at a standstill, holding the brake for a third of a second engages it, and the
@@ -860,7 +867,7 @@ function playerCmd(g,input,cmd,dt){
  else{const back=dt*(Z[h.i]?1.6:.5);g.lane-=clamp(g.lane,-back,back);}
  // The feed-forward of the bend (hands on or off) fades out as the car turns across the track and
  // is gone when it rolls backwards: it only ever steers with the road, never the wrong way round.
- const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1);
+ const ff=lineAt(t,g.s+g.v*.07,lnA),fs=g.rev?0:clamp(Math.cos(g.yaw)/.75,0,1)*auth;
  // Off the road, or turned well away from the track, with the hands off: the steering assist
  // keeps turning with the bend while it aims the car back at the track at a shallow angle (never
  // straight across it), fading in as the hands come off; on the road it lines the car up with the
@@ -880,7 +887,7 @@ function playerCmd(g,input,cmd,dt){
   const lf=fit(t,h.i,g.lane,g.v,1.2),xT=clamp(ln.x+room(t,g,cars,lf,LEN,ln),-h.l-1,h.r+1),side=xT-ln.x-lf;
   const dl=clamp((side-(g.sideLane||0))/dt,-8,8)/Math.max(g.v,8);g.sideLane=side;
   // Letting go first damps the drift across the track, then holds the lane.
-  const hd=Math.min(1,g.hold*4),k=ff.k*fs+(hd>0?hd*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
+  const hd=Math.min(1,g.hold*4),k=ff.k*fs+(hd>0?hd*auth*follow(g,h.k,xT,ln.dx+dl,0,lc,lc*1.15,g.hold/hd):0);
   g.assistSteer=toU(g,k);u+=g.assistSteer;
  }else g.assistSteer=0;
  let brk=brakeIn,thr=thrIn;
@@ -1144,6 +1151,7 @@ function pitSpeed(g,c,s){
 function nextPit(g,c){
  const t=g.track,len=t.length,G=pitGeo(t);
  if(g.mode!=='race'||!t.layout.hasPit||c.done||c.rp)return -1;   // (a road car never stops)
+ if(flagAt(g)<=g.t)return -1;   // once the chequered flag is out nobody starts a stop (a lapped car's next crossing is its last)
  let line=(Math.floor(c.s/len)+1)*len;if(c.s-line>G.C0+PIT_WIN)line+=len;
  return line<(g.laps-1)*len+len/2?line:-1;
 }
@@ -1203,7 +1211,8 @@ function boxStop(g,c){
  let time=(g.equal?EQUAL.crew:c.team.crew)+(rand(g)-.25)*PIT.spread;
  time+=repair(c,PIT.repair);P.note=NOTE.text;   // a new nose and wing, a corner straightened or a wheel refitted
  P.timer=P.last=time;
- c.compound=P.c;c.wear=0;c.temp=.85;c.tg=tyreGrip(c.compound,0,c.temp);c.stints+=P.c;c.stops++;
+ // A car that took the flag on its way in keeps the tyres its two-compound check was judged on.
+ if(!c.done){c.compound=P.c;c.wear=0;c.temp=.85;c.tg=tyreGrip(c.compound,0,c.temp);c.stints+=P.c;c.stops++;}
 }
 // Safe release: nobody coming down the pit lane alongside the box or about to be.
 function clearToGo(g,c,cars){

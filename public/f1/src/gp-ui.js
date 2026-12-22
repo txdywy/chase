@@ -2,10 +2,10 @@
 // (qualifying first when the grid comes from it, then the race on that grid), the rivals' qualifying
 // laps worked out in slices while the player drives, the strategy line and flag on the HUD, and the
 // qualifying result screen. main.js calls in at a few points and stays unaware of race control.
-import {stamp} from './sim.js?v=8';
-import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=4';
+import {stamp} from './sim.js?v=9';
+import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=5';
 import {LIVERIES} from './liveries.js?v=2';
-import {roadLivery} from './garage.js?v=4';
+import {roadLivery} from './garage.js?v=5';
 const $=id=>document.getElementById(id);
 export {GP_LAPS};
 // pending: a qualifying result waiting for its race ({key, seed, quali, order}); session: the

@@ -2,7 +2,7 @@
 // display wants one, so a frame shows two steps, the next one or three, and at 300 km/h each step is
 // 0.7 m of road: without the two helpers here the scenery visibly judders. Neither touches the race
 // itself, which stays on its fixed steps.
-import {DT} from './sim.js?v=8';
+import {DT} from './sim.js?v=9';
 
 // Frame times as the display really paces them. requestAnimationFrame timestamps wobble (iPhone
 // Safari rounds them to whole milliseconds: 16, 17, 17), so ordinary frames follow their own running
