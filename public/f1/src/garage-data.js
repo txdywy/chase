@@ -110,6 +110,23 @@ export const ROAD_CARS=[
    ['Mattel · RLC RWB Porsche 930 橙色版','https://creations.mattel.com/products/rlc-porsche-930-jlj20'],
   ],
  },
+ {
+  key:'r34',code:'R34',name:'日产 Skyline GT-R R34',short:'GT-R R34',make:'Nissan · RLC',year:1999,rlc:'RLC / NISSAN SKYLINE GT-R',
+  engine:'2.6 L 双涡轮直列六缸',layout:'前置四驱',gearbox:'6 速手动',drive:'AWD',gears:6,shift:.28,
+  ps:280,kw:206,nm:392,kg:1560,zero100:5.4,vmax:250,rpm:{torque:[4400,4400],power:[6800,6800]},
+  ratios:{gears:[3.827,2.360,1.685,1.312,1,.793],final:3.545},
+  dims:{length:4.6,width:1.785,height:1.36,wheelbase:2.665,trackF:1.48,trackR:1.49},
+  tyres:{front:'245/40 R18',rear:'245/40 R18',rimF:18,rimR:18},
+  est:{lat:1.04,brake:1.08,down:40,downAt:250,redline:8000,front:.55,lag:.55,boost:3200,spool:.45},
+  paint:'#d20c4a',trim:'#121316',wheel:'#85613f',
+  sources:[
+   ['J-Garage · BNR34 技术数据','https://j-garage.com/nissan/skyline34spec2.html'],
+   ['Supercar Nostalgia · R34 GT-R','https://supercarnostalgia.com/blog/nissan-r34-skyline-gt-r'],
+   ['supercars.net · 1999 Skyline GT-R','https://www.supercars.net/blog/1999-nissan-skyline-gtr'],
+   ['Mattel · RLC Skyline GT-R (BNR34) 酒红版','https://creations.mattel.com/products/hot-wheels-selections-car-2-hwf25'],
+   ['Mattel · RLC Skyline GT-R (R34) 变色版','https://creations.mattel.com/products/hot-wheels-rlc-nissan-skyline-gt-r-r34-hwf14'],
+  ],
+ },
 ];
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

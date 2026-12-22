@@ -40,9 +40,15 @@ const FINISH={
   {name:'电镀墨黑',ink:'#3a3e46',paint:'#2a2e36',coat:[0,.25,.15,0],wheel:'#b08a3c'},
   {name:'橙底白带',ink:'#fff5e6',paint:'#ff7c0c',coat:[0,.34,.18,0],art:2},
  ],
+ r34:[
+  {name:'电镀酒红',ink:'#b0123a',paint:'#d20c4a',coat:[0,.10,.18,0]},
+  {name:'夜行金橘',ink:'#8a3aa8',paint:'#8a2f9c',coat:[0,.16,.16,0],art:1,wheel:'#23262b'},
+  {name:'紫蓝变色',ink:'#5a35c8',paint:'#4a1cb8',stripe:'#0a86c8',coat:[.85,.16,.18,0]},
+  {name:'电镀海湾蓝',ink:'#0c62d8',paint:'#0a58de',coat:[0,.22,.18,0],wheel:'#c9ced4'},
+ ],
 };
 export const ROAD_PAINT={
- f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},
+ f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},r34:{id:7,number:'34'},
 };
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
@@ -285,6 +291,21 @@ const ART={
    both(()=>{word('930',1.12,.745,.050,W,{slant:1});});
    top(()=>{fill(W,[-1.82,-.088],[-.60,-.088],[-.60,.088],[-1.82,.088]);sides(s=>line(W,.007,[-1.82,s*.108],[-.60,s*.108]));});
    tail(()=>{word('KATZENWELT',0,.835,.080,W,{slant:1});});
+  },
+ ],
+ r34:[
+  // 夜行金橘: midnight purple with a tangerine wedge that climbs from the sill to the boot, cut by an ink line.
+  ({fill,line,word,roundel,both,top,tail,sides})=>{
+   const O='#ff6d12',I='#14181f';
+   both(()=>{
+    fill(I,[-1.10,.18],[-.20,.18],[1.15,.62],[2.4,.78],[2.4,.95],[1.05,.80],[-.42,.33],[-1.10,.255]);
+    fill(O,[-.55,.18],[.42,.18],[1.32,.50],[2.4,.64],[2.4,.755],[1.18,.60],[-.05,.205]);
+    line(WHITE,.007,[-1.10,.272],[-.43,.348],[1.04,.822],[2.4,.972]);
+    roundel(-.12,.625,.135);
+    word('MIKAN',.44,.365,.095,WHITE,{slant:1});word('NIGHT RUN',-.62,.225,.034,WHITE,{slant:1});
+   });
+   top(()=>{sides(s=>{fill(O,[.70,s*.62],[2.4,s*.36],[2.4,s*.50],[.92,s*.78]);line(I,.012,[.70,s*.59],[2.4,s*.33]);});fill(I,[-.55,-.20],[1.0,-.20],[1.0,.20],[-.55,.20]);fill(O,[-.55,-.15],[1.0,-.15],[1.0,.15],[-.55,.15]);});
+   tail(()=>{word('MIKAN',0,.755,.085,O,{slant:1});line(O,.008,[-.30,.70],[.30,.70]);});
   },
  ],
 };
