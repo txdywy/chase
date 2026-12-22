@@ -20,7 +20,8 @@ test('every local module and style is asked for by its content hash, one URL eac
  const modules=readdirSync(new URL('public/f1/src/',root)).filter(f=>f.endsWith('.js'));
  for(const m of modules)assert.ok(urls.has('f1/src/'+m),m+' is never used');
  const page=files.get('f1/index.html'),early=[...page.matchAll(/<link rel="modulepreload" href="\/f1\/src\/([\w-]+\.js)\?v=/g)].map(m=>m[1]);
- assert.deepEqual([...early,'main.js'].sort(),modules.sort(),'the page lists every module once');
+ // (analytics.js is a plain deferred script, not a module.)
+ assert.deepEqual([...early,'main.js','analytics.js'].sort(),modules.sort(),'the page lists every module once');
 });
 
 test('the source keeps one ?v= per file too (Node and the browser load a module once per URL)',()=>{

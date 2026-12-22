@@ -62,6 +62,10 @@ scripts/           build.mjs（打包）、stamp.mjs（橘宝快逃的版本号�
 tests/             单元测试和浏览器测试
 ```
 
+## F1 访问统计
+
+在 `public/f1/index.html` 的 `data-ga-id` 填写 GA4 网站数据流的衡量 ID（`G-…`），留空即停用。正式站 `/` 与 `/f1/` 共用同一数据流，按实际访问路径区分页面。标签异步加载，关闭 Google Signals 和广告个性化信号。本地调试、原版跑酷和夜班版均不加载标签。发布后可在 GA4 实时报告中核对页面访问。
+
 ## 部署到 Cloudflare
 
 整个站点由 Worker `chase` 提供 `dist/` 下的静态文件（Wrangler 部署前运行 `scripts/site.mjs` 由 `public/` 生成）。自定义域名由 `wrangler.jsonc` 管理。
