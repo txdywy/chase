@@ -4,12 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=10';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=11';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=11';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=12';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=14';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=9';
-import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=11';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=15';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=10';
+import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=12';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
@@ -379,7 +379,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=20');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=21');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;

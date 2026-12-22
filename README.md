@@ -100,7 +100,7 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
     - [Countach LP500 S](https://creations.mattel.com/products/rlc-exclusive-lamborghini-countach-lp500-s)：楔形车身、NACA 风道、肩部进气箱、五圆孔轮圈、百叶发动机盖和尾翼。
     - [300 SL](https://hotwheels.fandom.com/wiki/%2755_Mercedes-Benz_300_SL)：机盖双鼓包、轮眉、侧面镀铬风道和开到车顶的鸥翼门缝。
     - [T1 Drag Bus](https://creations.mattel.com/products/rlc-selections-volkswagen-drag-bus-hwf24)：对开前风挡、V 形车头、车顶小窗和卷篷，后舱是看得见的增压 V8，两束排气从尾部伸出。
-  - 本田 S2000 对应 2023 年[风火轮 NFT Garage 速激系列](https://creations.mattel.com/products/hot-wheels-nft-fast-furious-hxx84)的兑换版实体车（[HWW93](https://hotwheels.fandom.com/wiki/Virtual_Garage)）：粉色 Spectraflame 漆、镀铬内凹多辐轮圈；车侧图案用片中车的深紫加白；硬顶参考[2016 年版车模](https://orangetrackdiecast.com/2016/11/11/fast-furious-honda-s2000/)。车门上的女武神是原创人物，由代码绘制（`roadmural.js`），没有照搬车模或片中的喷绘；另有素粉、明黄和夜樱女武神三款。「开机盖」可以看到机械增压四缸，这是游戏加的，查到的车模资料没有提到开启结构。
+  - 本田 S2000 对应 2023 年[风火轮 NFT Garage 速激系列](https://creations.mattel.com/products/hot-wheels-nft-fast-furious-hxx84)的兑换版实体车（[HWW93](https://hotwheels.fandom.com/wiki/Virtual_Garage)）：粉色 Spectraflame 漆。车身比例、硬顶和小后窗、一体式尾翼、双层前唇、网状轮圈和涂装构图都按 NFT 卡面图和同款车模的实拍照片量取；车侧人物、羽毛、涂鸦线条和车顶花纹由代码重新绘制（`roadmural.js`），不含厂标和文字；另有素粉、明黄和夜樱女武神三款。「开机盖」可以看到机械增压四缸，这是游戏加的，查到的车模资料没有提到开启结构。
   - 2026 年发售的三辆在 `road26.js` 和 `roadpaint26.js`，对照美泰商品页的实物图量比例，默认漆面就是 2026 年的发售配色：
     - M3 E30：前倾车头和四圆灯、方正轮拱、五组双辐金色轮圈、高脚尾翼、棕色内饰，电镀青橄榄漆。
     - NSX：升起并点亮的跳灯、黑色机盖和车顶、门后侧进气口、贯穿尾灯和低尾翼，电镀湛蓝漆。

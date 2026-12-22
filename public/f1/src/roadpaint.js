@@ -4,7 +4,7 @@
 // how much metal flake lies in the base, how far the colour travels towards the edges, how sharp the
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
-import {valkyrie} from './roadmural.js?v=2';
+import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=1';
 const FINISH={
  f40:[
@@ -80,8 +80,8 @@ const FINISH={
  ],
  // (this car is known by its artwork, so the livery comes first)
  s2000:[
-  {name:'NFT 女武神',ink:'#ff3d9a',paint:'#ff2f92',coat:[0,.30,.15,0],art:1},
-  {name:'电镀素粉',ink:'#ff86c0',paint:'#ff2f92',coat:[0,.30,.15,0]},
+  {name:'NFT 女武神',ink:'#ff3d80',paint:'#ff2a72',coat:[0,.30,.15,0],art:1},
+  {name:'电镀素粉',ink:'#ff86b0',paint:'#ff2a72',coat:[0,.30,.15,0]},
   {name:'电镀明黄',ink:'#ffc400',paint:'#ffb800',coat:[0,.32,.16,0],wheel:'#23262b'},
   {name:'夜樱女武神',ink:'#5b2a86',paint:'#3c1466',coat:[0,.22,.15,0],art:2,wheel:'#d9ab4e'},
  ],
@@ -455,9 +455,9 @@ const ART={
   },
  ],
  s2000:[
-  // NFT 女武神: airbrushed in deep purple and white alone, the colours of the film car's graphics.
-  tools=>valkyrie(tools,{ink:'#2c0a52',hair:['#ffffff','#e6d6fb','#7b45bd'],plume:['#ffffff','#e3d3f8','#9a6ad2'],gold:['#ffffff','#a77ddd','#4a1a86'],steel:['#efe6fc','#8f5fcb','#3d1273'],eye:['#2c0a52','#6a2bb5','#d9c2fa'],skin:['#ffffff','#f6eefd','#cdb2ee'],blush:'#b98be6',lips:['#6a2bb5','#4a1a86'],glow:'#ffffff',flash:'#3f1280',word:'#ffffff'}),
-  // 夜樱女武神: the same rider by night, rose hair and petals over deep violet.
-  tools=>valkyrie(tools,{ink:'#1c0630',hair:['#ffd9ec','#ff86bf','#c2307f'],plume:['#f3ecff','#c3a8f0','#7c55c4'],gold:['#ffe9a0','#e6a92c','#8a5310'],steel:['#f4e6c4','#c99a44','#6a4312'],eye:['#7a1048','#ff3d8f','#ffd0e4'],skin:['#fff1e8','#ffdfd0','#f8b9ab'],blush:'#ff7f9e',lips:['#e63d78','#8a3060'],glow:'#ffb3d9',flash:'#ff4f9f',word:'#ffd9ec'}),
+  // NFT 女武神: magenta, violet and white over the pink, as on the casting.
+  tools=>valkyrie(tools,{ink:'#4b1287',deep:'#8e1391',mid:'#c41ba4',pale:'#f3a9d8',light:'#fff6fb',skin:'#e8336f',shade:'#c01f74',fade:'#c41ba400'}),
+  // 夜樱女武神: the same drawing by night, in rose and lilac over deep violet.
+  tools=>valkyrie(tools,{ink:'#1c0630',deep:'#8a1c74',mid:'#e0489f',pale:'#ffc4de',light:'#ffe6f1',skin:'#a855c9',shade:'#7d36a6',fade:'#e0489f00'}),
  ],
 };
