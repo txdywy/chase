@@ -21,7 +21,7 @@
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
 import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=9';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=10';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 
@@ -51,12 +51,12 @@ export function physics(spec){
   :Array.from({length:n},(_,k)=>vmax*red/pp*((k+1)/n)**.8);
  // Downforce as extra normal acceleration per v^2 (1/m), and the grip it adds.
  const dpm=e.down?e.down*G/(mass*((e.downAt||250)/3.6)**2):0;
- const lock=.55,wb=spec.dims.wheelbase,awd=spec.drive==='AWD',front=e.front??.5;
+ const lock=.55,wb=spec.dims.wheelbase,awd=spec.drive==='AWD',fwd=spec.drive==='FWD',front=e.front??.5;
  const rp={key:spec.key,mass,P,vmax,n,top,shift:spec.shift,redline:red,c0,c1:c0*dpm,dpm,
   bk:e.brake/c0,roll:ROLL,cda:0,traction:.7,lock,wb,klock:Math.tan(lock)/wb,
   pw:powerCurve(spec),launch:spec.rpm.torque[0]/red,
   lag:e.lag??1,boostX:(e.boost||0)/red,spool:e.spool||0,dct:spec.shift<.15,
-  drive:spec.drive,front,push:Math.min(1.4,Math.max(.8,1+2*(front-.5))),kick:awd?.35:1,kickV:awd?22:42,lift:Math.max(0,.5-front)*4};
+  drive:spec.drive,front,push:Math.min(1.4,Math.max(.8,1+2*(front-.5))),kick:fwd?.15:awd?.35:1,kickV:fwd?16:awd?22:42,lift:Math.max(0,.5-front)*4};
  // Power at the top speed: top gear at the revs that speed gives (the rev limit at most).
  // (the box changes up at the rev limit: a tall last gear may be an overdrive that the top speed never needs)
  const kTop=Math.min(n,top.filter(v=>v<vmax).length+1),xTop=Math.min(1,vmax/top[kTop-1]);
