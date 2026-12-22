@@ -1,6 +1,6 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=5';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=6';
 import {stamp} from './sim.js?v=9';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1';
@@ -11,7 +11,7 @@ try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chos
 export function fillGarage(select){
  const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
  const road=document.createElement('optgroup');road.label='名车车库';
- for(const t of ROAD_TEAMS){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year;road.append(op);}
+ for(const t of ROAD_TEAMS){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.rlc?' · RLC':'');road.append(op);}
  select.replaceChildren(f1,road);
 }
 // Toggle chips: which road cars join the race as rivals (the slowest F1 cars make room).

@@ -34,9 +34,15 @@ const FINISH={
   {name:'钛灰红线',ink:'#ac9f91',paint:'#b5aa9f',stripe:'#d60505',coat:[0,0,.094,0],art:1},
   {name:'熔岩红',ink:'#c1121f',paint:'#f01010',stripe:'#e9e4dc',coat:[0,0,.094,0]},
  ],
+ rwb:[
+  {name:'电镀亮橙',ink:'#ff7a10',paint:'#ff7c0c',coat:[0,.34,.18,0]},
+  {name:'电镀青金',ink:'#0c93a0',paint:'#06a0ae',coat:[0,.34,.18,0],art:1,wheel:'#8f5f33'},
+  {name:'电镀墨黑',ink:'#3a3e46',paint:'#2a2e36',coat:[0,.25,.15,0],wheel:'#b08a3c'},
+  {name:'橙底白带',ink:'#fff5e6',paint:'#ff7c0c',coat:[0,.34,.18,0],art:2},
+ ],
 };
 export const ROAD_PAINT={
- f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},
+ f40:{id:1,number:'40'},quattro:{id:2,number:'80'},'22b':{id:3,number:'22'},amg:{id:4,number:'63'},mustang:{id:5,number:'500'},rwb:{id:6,number:'93'},
 };
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
@@ -259,6 +265,26 @@ const ART={
     word('63',-1.95,0,.13,L,{slant:1,turn:-Math.PI/2});
    });
    tail(()=>{fill(L,[-.95,.632],[.95,.632],[.95,.655],[-.95,.655]);word('NORDWALD',0,.70,.045,L,{slant:1});});
+  },
+ ],
+ rwb:[
+  // 青金: gold pinstripes and a gold script along the skirt, over teal plating.
+  ({fill,line,word,both,top,tail,sides})=>{
+   const G='#d9ab4e';
+   both(()=>{
+    word('KATZENWELT',.02,.205,.082,G,{slant:1});
+    line(G,.008,[-.62,.125],[.66,.125]);line(G,.004,[-.62,.108],[.66,.108]);
+    word('930',1.12,.745,.050,G,{slant:1});
+   });
+   top(()=>sides(s=>{line(G,.012,[-1.82,s*.150],[-.62,s*.150]);line(G,.005,[-1.82,s*.172],[-.62,s*.172]);}));
+   tail(()=>{word('KATZENWELT',0,.835,.080,G,{slant:1});line(G,.006,[-.42,.765],[.42,.765]);});
+  },
+  // 白带: one broad white band with fine lines beside it, up the bonnet and over the tail.
+  ({fill,line,word,both,top,tail,sides})=>{
+   const W='#f7f3ea';
+   both(()=>{word('930',1.12,.745,.050,W,{slant:1});});
+   top(()=>{fill(W,[-1.82,-.088],[-.60,-.088],[-.60,.088],[-1.82,.088]);sides(s=>line(W,.007,[-1.82,s*.108],[-.60,s*.108]));});
+   tail(()=>{word('KATZENWELT',0,.835,.080,W,{slant:1});});
   },
  ],
 };
