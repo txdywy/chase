@@ -361,8 +361,8 @@ async function selectTrack(i){
   let ready=loaded.get(i);
   if(!ready){ready=modelTrack(readCSV(text),t);loaded.set(i,ready);await painted();}   // (the upload is a task of its own)
   building=!!job;const built=job&&await job;if(version===seq)building=false;
-  // (the car on the turntable may have a model file of its own)
-  await loadCars([team()]);
+  // (the car on the turntable may have a model file of its own; another may be chosen while it arrives)
+  while(!carsReady([team()]))await loadCars([team()]);
   if(version!==seq||state!=='garage')return;
   // (with the GPU context gone the circuit is uploaded once it is back: see webglcontextrestored)
   if(lost)return syncLost();
@@ -496,9 +496,12 @@ const bestOf=g=>g?.quali?{...P,mode:'quali',tyre:'M'}:P;
 let fetching=false;
 async function startLater(cars,again){
  if(fetching)return;
- fetching=true;audio.unlock();const from=state,b=$('start');b.disabled=true;b.firstChild.nodeValue='正在载入车模 ';
+ fetching=true;audio.unlock();const from=state,track=seq,b=$('start');b.disabled=true;b.firstChild.nodeValue='正在载入车模 ';
  let ok=true;try{await loadCars(cars);}catch{ok=false;}
- fetching=false;b.disabled=false;b.firstChild.nodeValue='发车 ';
+ fetching=false;
+ // (another circuit was picked meanwhile: selectTrack has the button now, and nothing starts)
+ if(track!==seq)return;
+ b.disabled=false;b.firstChild.nodeValue='发车 ';
  if(!ok)say('车模暂未载入，请检查网络后重试。');else if(state===from)start(again);
 }
 // again: 重新开始 from the pause menu (the race weekend restarts the same session).
