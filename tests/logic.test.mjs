@@ -338,4 +338,6 @@ test('swipes: one flick is one move, arcs and rebounds add none, a clear turn or
   assert.equal(play(path([-70, 0, 70], [0, -70, 70])), 'left>jump', 'a clear turn');
   assert.equal(play(path([-60, 0, 60], [60, 0, 60])), 'left>right');
   assert.equal(play(path([-50, 0, 60], [0, 0, 200], [-50, 0, 60])), 'left>left', 'left, rest, left');
+  assert.equal(play([[200, 500, 0], [150, 500, 60], [145, 500, 260], [135, 500, 268], [105, 500, 290]]), 'left>left', 'a finger at rest sends nothing');
+  assert.equal(play([[200, 500, 0], [230, 500, 150], [260, 500, 300], [290, 500, 450], [320, 500, 600]]), 'right', 'points held up by slow frames');
 });

@@ -59,10 +59,12 @@ const state = (page) =>
 async function swipe(page, cdp, dx, dy) {
   const x = 195;
   const y = 600;
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-  for (let i = 1; i <= 4; i++)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 4, y: y + (dy * i) / 4 }] });
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  // (points 16 ms apart, as a finger makes them, however long the software renderer takes per frame)
+  const at = Date.now() / 1000;
+  const send = (type, touchPoints, i) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: at + i * 0.016 });
+  await send('touchStart', [{ x, y }], 0);
+  for (let i = 1; i <= 4; i++) await send('touchMove', [{ x: x + (dx * i) / 4, y: y + (dy * i) / 4 }], i);
+  await send('touchEnd', [], 5);
 }
 
 test('phone: title, touch start, swipes move the cat', async () => {

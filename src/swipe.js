@@ -2,7 +2,9 @@
 // The first move needs only a flick (`first` px). A second move in the same touch needs a clear stroke
 // of its own (left, then up), so neither the arc of a thumb nor its rebound at the end adds one.
 // A finger that has rested for a moment starts afresh: left, rest, left again without lifting.
+// (Slow means slow: a stroke whose points arrive late, when the phone drops frames, is still one stroke.)
 const REST = 120; // ms
+const SLOW = 0.15; // px a ms over that rest
 const CHAIN = 2.2; // times `first`
 
 export function createSwipe() {
@@ -17,7 +19,7 @@ export function createSwipe() {
       axis = '';
     },
     move(x, y, t, first) {
-      if (axis && t - moved > REST) {
+      if (axis && t - moved > REST && Math.abs(x - px) + Math.abs(y - py) < (t - moved) * SLOW) {
         axis = '';
         ox = px;
         oy = py;
