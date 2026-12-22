@@ -25,8 +25,8 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  const pref={manual:false,steer:'drag',assist:true};
  let active=false,drag=null,dragV=0,keyV=0,btnV=0,tiltV=0,padV=0,brakeT=0,keyBrakeT=0,thrV=0;
  let tilt=null,tiltRaw=null,tiltZero=null,pad=null,padPrev=[],padSeen=false,source='none',timer=0;
- // A launch press (race start) is latched until the next frame, so a quick tap between two slow
- // frames still counts. A pad button still held from the menu (A resumes and is also BOOST) does
+ // A launch press (race start) is latched until a frame that moves the race on, so a quick tap between
+ // two slow frames, or just before one too short for a step of the simulation, still counts. A pad button still held from the menu (A resumes and is also BOOST) does
  // not count until it has been let go.
  let tapped=false,fresh=false;
  const coarse=matchMedia('(pointer: coarse)');
@@ -137,7 +137,8 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
  addEventListener('gamepadconnected',()=>{padSeen=true;watchPads();});addEventListener('gamepaddisconnected',watchPads);
 
  // ---- one frame: every source shaped and combined (dt in seconds, g = the player's car) ----
- function frame(g,dt){
+ // steps: whether the simulation takes at least one step in this frame.
+ function frame(g,dt,steps=true){
   if(!active){out.steer=0;out.brake=0;out.boost=false;out.throttle=undefined;out.launch=false;return out;}
   readPad();
   const v=g?.v||0,sf=clamp((v-25)/60,0,1),hi=clamp((v-40)/50,0,1),assist=pref.assist;
@@ -193,7 +194,7 @@ export function makeInput({canvas,app,buttons,action=()=>{}}){
   }else out.throttle=undefined;
   // Launch with the automatic throttle: the throttle key or trigger, BOOST, a finger on the
   // picture (held, or tapped since the last frame).
-  const launch=tapped||!!drag&&!drag.mouse||key('throttle')||padThr>.3||out.boost;tapped=false;
+  const launch=tapped||!!drag&&!drag.mouse||key('throttle')||padThr>.3||out.boost;if(steps)tapped=false;
   if(fresh&&!launch)fresh=false;
   out.launch=launch&&!fresh;if(fresh)out.boost=false;
   mark();

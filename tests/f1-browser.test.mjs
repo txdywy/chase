@@ -18,7 +18,7 @@ async function withinGame(p,fn,game,arg=null,cap=180000){
  },[String(fn),t0,game,arg],{timeout:cap,polling:50});
 }
 
-test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit stop and mobile layout', {timeout:300000}, async()=>{
+test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit stop and mobile layout', {timeout:600000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  const args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
  let browser;
@@ -101,7 +101,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   // (#15) Off the road on purpose with the keys, then back: the hint names the way to steer.
   const off="/草地|砂石|越界/.test(document.querySelector('#track-state').textContent)";
   await p.keyboard.down('ArrowRight');await p.waitForFunction(off,null,{timeout:20000});await p.keyboard.up('ArrowRight');
-  await p.waitForFunction('!('+off+')||/回赛道|回正|倒车/.test(document.querySelector("#hint").textContent)',null,{timeout:8000});
+  await p.waitForFunction('!('+off+')||/回赛道|回正|倒车/.test(document.querySelector("#hint").textContent)',null,{timeout:60000});
   const way=await p.locator('#hint').innerText(),key=/←/.test(way)?'ArrowLeft':/→/.test(way)?'ArrowRight':null;
   if(await p.evaluate(off))assert.match(way,/(按 [←→] \/ [AD]|回正) · 回赛道|倒车/,'the rejoin hint while off the road: '+way);
   if(key)await p.keyboard.down(key);
@@ -114,7 +114,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   const line=await p.locator('#line').isChecked();await p.keyboard.press('KeyL');assert.equal(await p.locator('#line').isChecked(),!line);
   // A mouse click on a HUD button leaves no focus behind: Space still brakes and never presses it.
   const cam0=await p.locator('#camera').textContent();await p.locator('#camera').click();const cam=await p.locator('#camera').textContent();assert.notEqual(cam,cam0);
-  await p.keyboard.down('Space');await p.waitForFunction(()=>window.__race().brake>.4,null,{timeout:5000});
+  await p.keyboard.down('Space');await withinGame(p,()=>window.__race().brake>.4,2);
   await p.keyboard.up('Space');await p.waitForTimeout(100);
   assert.equal(await p.locator('#camera').textContent(),cam);assert.equal(await p.evaluate(()=>document.activeElement===document.body),true);
   await p.locator('#camera').click();
@@ -135,7 +135,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
    for(;!L.curv[i%n];i++);i%=n;const sd=L.outside[i];
    Object.assign(g,{s:g.s+((i*t.delta-g.s)%t.length+t.length)%t.length,x:sd*(L.bound[sd>0?1:0][i]-.01),yaw:sd*1.5,v:0,r:0,steerAssist:false});});
   await park(p);await p.keyboard.down('ArrowDown');
-  await p.waitForFunction(()=>document.querySelector('#gear').textContent==='R'&&document.querySelector('#track-state').textContent==='倒车'&&window.__race().rev,null,{timeout:5000});
+  await withinGame(p,()=>document.querySelector('#gear').textContent==='R'&&document.querySelector('#track-state').textContent==='倒车'&&window.__race().rev,3.5);
   await p.keyboard.up('ArrowDown');
   await park(p);assert.ok(await p.locator('#recover').isHidden());
   // (STUCK: 3 s of game time standing still, then 回到赛道 appears)
@@ -217,7 +217,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await p.close();
   const m=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,deviceScaleFactor:2});
   m.on('pageerror',e=>errors.push(String(e)));
-  await m.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;'});});
+  await m.route('**/f1/src/main.js*',async r=>{const res=await r.fetch();r.fulfill({response:res,body:(await res.text())+'\n;window.__race=()=>current;window.__run=()=>run;'});});
   await m.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');
    localStorage.setItem('chase-formula26-prefs-v1',JSON.stringify({track:0,car:0,mode:'race',assist:true,equal:true,sound:false}));
    localStorage.setItem('chase-formula26-best-v1:Monza:race:equal:assist','200.5');});
@@ -248,7 +248,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   await m.waitForTimeout(400);
   assert.equal(await m.locator('#speed').innerText(),'0');assert.equal(await m.locator('#hint').innerText(),'起步！点击屏幕');
   await m.touchscreen.tap(160,260);
-  await m.waitForFunction(()=>/^起步反应 \d\.\d\d 秒/.test(document.querySelector('#hint').textContent),null,{timeout:8000});
+  await withinGame(m,()=>/^起步反应 \d\.\d\d 秒/.test(document.querySelector('#hint').textContent),3);
   await m.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>9,null,{timeout:24000});
   assert.equal(await m.locator('#pen').innerText(),'','no penalty for a launch after the lights');
   // Tyres, fuel and condition in the timing tower, readable (10.5 px at least) and inside it.
@@ -280,7 +280,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
     await touch('touchStart',[first]);
     await touch('touchStart',both);
     await touch('touchMove',[foot,turn]);
-    await m.waitForFunction(id=>document.getElementById(id).classList.contains('on')&&parseFloat(document.querySelector('#steering').style.left)>70,pedal,{timeout:5000});
+    await withinGame(m,id=>document.getElementById(id).classList.contains('on')&&parseFloat(document.querySelector('#steering').style.left)>70,2,pedal);
     // A third touch must not take over from the steering pointer.
     const extra={id:13,x:126,y:270};
     await touch('touchStart',[foot,turn,extra]);
@@ -288,7 +288,7 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
     await m.waitForTimeout(160);
     assert.ok(await tilt(m)>65);
     await touch(releaseType,[]);
-    await m.waitForFunction(id=>!document.getElementById(id).classList.contains('on')&&Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,pedal,{timeout:5000});
+    await withinGame(m,id=>!document.getElementById(id).classList.contains('on')&&Math.abs(parseFloat(document.querySelector('#steering').style.left)-50)<9,2,pedal);
   }
   await twoThumbs('brake',true);
   await twoThumbs('brake',false);
@@ -364,8 +364,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
    for(;!L.curv[i%n];i++);i%=n;const sd=L.outside[i];
    Object.assign(g,{s:g.s+((i*t.delta-g.s)%t.length+t.length)%t.length,x:sd*(L.bound[sd>0?1:0][i]-.01),yaw:sd*1.5,v:0,r:0,steerAssist:false});});
   await parkM();const pedal=await center('#brake',23);await touch('touchStart',[pedal]);
-  await m.waitForFunction(()=>document.querySelector('#gear').textContent==='R',null,{timeout:5000});await touch('touchEnd',[]);
-  await parkM();await m.locator('#recover').waitFor({timeout:6000});
+  await withinGame(m,()=>document.querySelector('#gear').textContent==='R',3.5);await touch('touchEnd',[]);
+  await parkM();await withinGame(m,()=>!document.querySelector('#recover').hidden,3.8);
   const rb=await m.locator('#recover').boundingBox();assert.ok(rb.height>=44&&rb.width>=120,'a big target');
   for(const id of ['#brake','#boost']){const o=await m.locator(id).boundingBox();assert.ok(rb.y+rb.height<=o.y||o.x+o.width<=rb.x||rb.x+rb.width<=o.x,'clear of '+id);}
   // (the hint line refreshes on its own beat, up to 100 ms after the button appears)

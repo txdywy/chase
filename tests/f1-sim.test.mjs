@@ -845,6 +845,11 @@ test('controls: R asks for the recovery, pad Y for the recovery-or-camera; rever
   assert.deepEqual(said,['recover','y'],'Y on the press');
   // Reverse is the sim's (the brake held at a standstill): the input layer just reports the brake.
   key('ArrowDown');let o;for(let i=0;i<20;i++)o=inp.frame({v:0},1/60);assert.ok(o.brake>.9);
+  // A press and release that falls on a frame too short for a simulation step is not lost.
+  key('ArrowUp');L.keyup.forEach(f=>f({code:'ArrowUp',preventDefault(){}}));
+  assert.equal(inp.frame({v:0},.004,false).launch,true);
+  assert.equal(inp.frame({v:0},1/60).launch,true,'still there for the frame that steps');
+  assert.equal(inp.frame({v:0},1/60).launch,false,'and only once');
  }finally{globalThis.addEventListener=saved.addEventListener;globalThis.matchMedia=saved.matchMedia;if(saved.nav)Object.defineProperty(globalThis,'navigator',saved.nav);else delete globalThis.navigator;}
 });
 
