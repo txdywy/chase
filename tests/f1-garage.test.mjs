@@ -679,3 +679,18 @@ test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',(
   assert.ok(Math.abs(2*r/c.dims.length-photo)<.027,key+' physical rear tyre/body ratio');
  }
 });
+
+// The dyed-glass shader uses the vertex material opt-in, not the RGB value
+// alone. Each physical 2020 Chase edition must retain its specific glazing at
+// every LOD without changing the separately released, untinted 2019 donors.
+test('Hot Wheels id 2020 Chase glazing uses the visible, edition-local shader opt-in',()=>{
+ const cases={'id-gjp02':['#9f9358','id-fxb30'],'id-gjp03':['#a7b4bd','id-fxb25'],'id-gjp04':['#60829c','id-fxb34']};
+ for(const [key,[hex,donorKey]] of Object.entries(cases))for(const lod of [-1,0,1,2,3]){
+  const color=lin(hex),c=ROAD_CARS.find(x=>x.key===key),donor=ROAD_CARS.find(x=>x.key===donorKey);
+  const {v}=buildRoadCar(c,lod),stock=buildRoadCar(donor,lod).v;
+  let dyed=0,glass=0;
+  for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS){glass++;if(color.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5)&&v[k+11]>.8)dyed++;}
+  assert.ok(glass>0&&dyed===glass,key+' LOD '+lod+' dyed '+dyed+'/'+glass);
+  for(let k=0;k<stock.length;k+=STRIDE)if(stock[k+9]===K.GLASS)assert.ok(stock[k+11]<=.8,donorKey+' ordinary glazing unchanged');
+ }
+});
