@@ -1198,12 +1198,43 @@ export const ROAD_CARS=[
    ['Mattel · RLC Blown Delivery','https://creations.mattel.com/products/rlc-exclusive-2022-collector-nationals-blown-delivery-hgk65'],
   ],
  },
+ {
+  // (a casting's own design: length, height and tyres are read off it on the 115-inch wheelbase of the pick-up it is drawn from)
+  key:'fleetside',code:'CFS',name:'雪佛兰 Custom Fleetside（1968）',short:'Custom Fleetside',make:'Chevrolet · RLC',year:1968,rlc:'RLC / CUSTOM FLEETSIDE PINK EDITIONS',
+  engine:'6.5 L V8 396 八喉直喷',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  ratios:{gears:[2.52,1.88,1.46,1],final:3.07},
+  estimated:true,headline:'八支进气喇叭 · 约 420 hp',ps:426,kw:313,nm:590,kg:1650,zero100:6.0,vmax:215,rpm:{torque:[3800,3800],power:[5600,5600]},
+  dims:{length:4.790,width:1.900,height:1.480,wheelbase:2.921,trackF:1.610,trackR:1.610},
+  tyres:{front:'215/55 R15',rear:'215/55 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.82,down:0,redline:6000,front:.56},
+  paint:'#ff2f6e',trim:'#e9e7e0',wheel:'#d2d6da',
+  open:{name:['掀开货斗盖','合上货斗盖'],view:3,angle:-.80,shot:{a:Math.PI-.72,R:7.4,h:3.1,y:.80,z:.90}},
+  sources:[
+   ['Wikipedia · Chevrolet C/K second generation（115 英寸轴距、396 发动机）','https://en.wikipedia.org/wiki/Chevrolet_C/K_(second_generation)'],
+   ['Mattel · RLC Custom Fleetside','https://creations.mattel.com/products/rlc-exclusive-2022-pink-editions-custom-fleetside-hgk70'],
+  ],
+ },
+ {
+  // (the casting keeps the real truck's length and width; its wheelbase, height and tyres are read off it at that scale)
+  key:'hauler',code:'HPH',name:'福特 Hi-Po Hauler（1961 Econoline 改装）',short:'Hi-Po Hauler',make:'Ford · RLC',year:1961,rlc:'RLC / HI-PO HAULER',
+  engine:'机械增压 V8',layout:'中后置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.24,
+  estimated:true,headline:'罗茨增压中置 · 750 hp',ps:760,kw:559,nm:980,kg:1480,zero100:3.9,vmax:205,rpm:{torque:[4200,4200],power:[6200,6200]},
+  dims:{length:4.310,width:1.930,height:1.740,wheelbase:2.600,trackF:1.600,trackR:1.420},
+  tyres:{front:'195/25 R16',rear:'325/20 R19',rimF:16,rimR:19},
+  est:{lat:.82,brake:.80,down:0,redline:6700,front:.44,cda:1.30},
+  paint:'#108ae0',trim:'#e4dcc8',wheel:'#d2d6da',
+  open:{name:['打开车门','关上车门'],view:2,angle:1.12,shot:{a:1.05,R:6.8,h:2.3,y:.80,z:-.60}},
+  sources:[
+   ['Wikipedia · Ford Econoline first generation（车长、车宽）','https://en.wikipedia.org/wiki/Ford_E-Series'],
+   ['Mattel · RLC Hi-Po Hauler（750 匹）','https://creations.mattel.com/products/rlc-hi-po-hauler'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
