@@ -3,59 +3,154 @@
 import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=28';
 import {stamp} from './sim.js?v=10';
 import {releaseYear} from './garage-data.js?v=27';
+import {ROAD_PAINT} from './roadpaint.js?v=26';
 export {ROAD_TEAMS,roadTeam};
-const KEY='chase-formula26-guests-v1';
-let chosen=new Set();
-try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chosen=new Set(a.filter(k=>ROAD_TEAMS.some(t=>t.road.key===k)));}catch{}
+const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
+const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',hundred:'风火轮 100%'};
+const isHundred=r=>r.series==='100% 限定'||Number.isInteger(r.hundredReleaseYear);
+export const seriesOf=t=>!t.road?'f1':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.rlc?'rlc':'road';
+const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
+const words=s=>normalize(s).split(' ').filter(Boolean);
+export const matchesCatalog=(text,query)=>words(query).every(w=>text.includes(w));
 
-// The road cars under headings: the ones that are no club release first, then the Red Line Club cars by
-// the year they came out, newest first.
-const HEADINGS=(()=>{
- const isNFT=t=>t.road.series==='NFT 限定',isID=t=>t.road.series==='id 限定',club=ROAD_TEAMS.filter(t=>t.road.rlc&&!isNFT(t)&&!isID(t)),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
- const nfts=ROAD_TEAMS.filter(isNFT),drops=[...new Set(nfts.map(t=>t.road.nftDrop).filter(Boolean))],ids=ROAD_TEAMS.filter(isID),idYears=[...new Set(ids.map(t=>t.road.idReleaseYear))].sort((a,b)=>a-b);
- return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t)&&!isID(t))],...idYears.map(y=>['风火轮 id · '+y,ids.filter(t=>t.road.idReleaseYear===y)]),...drops.map(drop=>['风火轮 NFT · '+drop,nfts.filter(t=>t.road.nftDrop===drop)]),['风火轮 NFT · 主题限定',nfts.filter(t=>!t.road.nftDrop)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
-})();
-// Puts the F1 teams already in the list under one heading and the road cars under theirs.
-export function fillGarage(select){
- const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
- const roads=HEADINGS.map(([label,list])=>{const road=document.createElement('optgroup');road.label=label;
- for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.road.idReleaseYear?t.name+' · '+(t.road.physicalSku||'员工礼品'):t.name+' · '+t.road.year+(t.road.series||t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
- return road;});
- select.replaceChildren(f1,...roads);
+// The index is small metadata only: no physics, meshes or atlas generation
+// during browsing. The search string is built once, including edition and
+// physical SKU (distinct from a real-world prototype's year).
+export function makeGarageCatalog(teams,yearOf=releaseYear,paint=ROAD_PAINT){
+ const list=teams.filter(t=>t.road),byKey=new Map(),byId=new Map(),groups=new Map();
+ for(const [i,t] of list.entries()){
+  const r=t.road,series=seriesOf(t),y=series==='hundred'?r.hundredReleaseYear:series==='rlc'?yearOf(r.key):series==='id'?r.idReleaseYear:null;
+  const group=series==='nft'?(r.nftDrop||'主题限定'):['hundred','id','rlc'].includes(series)?(y||'更早'):'';
+  const label=SERIES_LABELS[series]+(group?' · '+group:'');
+  const key=series+':'+group,g=groups.get(key)||{series,group,label,items:[]};
+  const item={t,i,series,label,text:normalize([t.name,r.short,r.name,r.key,r.make,r.year,r.physicalSku,r.physicalEdition,r.sku,r.idReleaseYear,r.hundredReleaseYear,r.nftDrop,r.collection,r.series,label].join(' '))};
+  g.items.push(item);groups.set(key,g);byKey.set(r.key,item);byId.set(t.id,item);
+ }
+ // Keep the legacy native option groups in the same order; append 100%.
+ const order=['road','id','nft','rlc','hundred'];
+ const headings=[...groups.values()].sort((a,b)=>order.indexOf(a.series)-order.indexOf(b.series)||
+  (a.series==='rlc'?(Number(b.group)||0)-(Number(a.group)||0):a.series==='id'||a.series==='hundred'?(Number(a.group)||0)-(Number(b.group)||0):a.series==='nft'?Number(a.group==='主题限定')-Number(b.group==='主题限定'):0));
+ const entries=list.map(t=>byKey.get(t.road.key));
+ // Bundled models can share a SKU and name while being distinct physical
+ // colours. Keep the regular label concise, then disambiguate collisions
+ // with the exact observed factory-finish label or physical edition key.
+ const count=(fn)=>{const m=new Map();for(const e of entries){const k=fn(e);m.set(k,(m.get(k)||0)+1);}return m;};
+ const baseLabels=count(e=>carLabel(e.t)),shortLabels=count(e=>e.t.road.short),labelSet=new Set();
+ for(const e of entries){
+  const r=e.t.road,sku=r.physicalSku||r.sku||'',base=carLabel(e.t),edition=String(r.physicalEdition||'');
+  const variant=String(r.variantLabel||r.editionLabel||r.colorLabel||paint[r.key]?.finishes?.[0]?.name||edition);
+  let short=variant;
+  for(const x of [r.name,r.short,sku])if(x)short=short.replace(String(x),'');
+  short=short.replace(/100%|原版|原实物|factory|original|stock/gi,'').replace(/^[\s·:–-]+|[\s·:–-]+$/g,'').trim();
+  if(!short)short=edition;
+  short=Array.from(short).slice(-20).join('');
+  e.optionLabel=baseLabels.get(base)>1?base+' · '+short:base;
+  if(labelSet.has(e.optionLabel))e.optionLabel+=' · '+(edition||r.key);
+  labelSet.add(e.optionLabel);
+  e.identity=[e.t.name,sku,variant,edition].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
+  e.chipLabel=r.short+(isHundred(r)&&shortLabels.get(r.short)>1?' · '+(baseLabels.get(base)>1?short:sku||short):'');
+  e.text=normalize(e.text+' '+variant+' '+edition);
+ }
+ return {teams:list,entries,headings,byKey,byId};
 }
-// Toggle chips: which road cars join the race as rivals (the slowest F1 cars make room). Folded, the row
-// shows the first few and whichever are chosen; the button at its end brings out the rest under their headings.
-const FEW=5;
-export function guestPicker(box,player){
- let open=false;
- const teamsByKey=new Map(ROAD_TEAMS.map((t,i)=>[t.road.key,{t,i}]));
- const label=document.createElement('span');label.className='guests-label';label.textContent='同场名车';
- const heads=[],chips=HEADINGS.flatMap(([name,list])=>{
-  const h=document.createElement('span');h.className='guests-head';h.textContent=name;heads.push(h);
-  return list.map(chip);
- });
- function chip(t){
-  const b=document.createElement('button');b.type='button';b.className='guest';b.dataset.key=t.road.key;
-  const dot=document.createElement('i');dot.style.background=t.road.paint;b.append(dot,t.road.short);
-  b.onclick=()=>{const k=t.road.key;if(chosen.has(k))chosen.delete(k);else chosen.add(k);sync();try{localStorage.setItem(KEY,JSON.stringify([...chosen]));}catch{}};
+const CATALOG=makeGarageCatalog(ROAD_TEAMS);
+const defaultSelection=()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');return new Set(Array.isArray(a)?a.filter(k=>CATALOG.byKey.has(k)).slice(0,8):[]);}catch{return new Set();}};
+const chosen=defaultSelection();
+export function rivalCars(catalog,selection,me){
+ return [...selection].map(k=>catalog.byKey.get(k)).filter(e=>e&&e.t.id!==me.id).sort((a,b)=>a.i-b.i).slice(0,7).map(e=>e.t);
+}
+export const guests=me=>rivalCars(CATALOG,chosen,me);
+const accepts=(e,filter,query)=>(filter==='all'||e.series===filter)&&matchesCatalog(e.text,query);
+const makeOption=(value,label)=>{const op=document.createElement('option');op.value=String(value);op.textContent=label;return op;};
+function fillSeries(select,catalog,{f1=false}={}){
+ if(!select)return;
+ const present=new Set(catalog.entries.map(e=>e.series));
+ select.replaceChildren(makeOption('all','全部系列'),...(f1?[makeOption('f1',SERIES_LABELS.f1)]:[]),...Object.entries(SERIES_LABELS).filter(([k])=>present.has(k)).map(([k,v])=>makeOption(k,v)));
+ select.value='all';
+}
+function carLabel(t){
+ const r=t.road;
+ return r.key==='mustang'?'福特野马 GT500 · Code Red':r.idReleaseYear||isHundred(r)?t.name+' · '+(r.physicalSku||r.sku||'员工礼品'):t.name+' · '+r.year+(r.series||r.rlc?' · '+(r.series||'RLC'):'');
+}
+// The player uses a native select even for a large collection. Search and
+// series controls narrow the list but NEVER change the selected team.
+// If the current choice does not match, keep it in a labelled pinned group.
+export function fillGarage(select,{query,series,status,catalog=CATALOG}={}){
+ const f1=[...select.querySelectorAll('option')].map(o=>({id:o.value,label:o.textContent,text:normalize(o.textContent+' F1 2026'),series:'f1'}));
+ fillSeries(series,catalog,{f1:true});
+ const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;g.append(...items);return g;};
+ function sync(){
+  const current=select.value,q=query?.value||'',f=series?.value||'all',groups=[],match=new Set();
+  const acceptF1=f1.filter(x=>accepts(x,f,q));
+  if(acceptF1.length){acceptF1.forEach(e=>match.add(String(e.id)));groups.push(group(SERIES_LABELS.f1,acceptF1.map(x=>makeOption(x.id,x.label))));}
+  for(const g of catalog.headings){const matches=g.items.filter(e=>accepts(e,f,q));if(!matches.length)continue;
+   matches.forEach(e=>match.add(String(e.t.id)));groups.push(group(g.label,matches.map(({t,optionLabel})=>makeOption(t.id,optionLabel))));
+  }
+  const old=catalog.byId.get(Number(current)),oldF1=f1.find(x=>x.id===current);
+  if(!match.has(current)&&(old||oldF1))groups.unshift(group('当前选择（已保留）',[makeOption(current,old?old.optionLabel:oldF1.label)]));
+  select.replaceChildren(...groups);
+  if(current&&[...select.options].some(o=>o.value===current))select.value=current;
+  if(status)status.textContent=q||f!=='all'?match.size+' 台匹配'+(!match.has(current)&&(old||oldF1)?' · 当前选择已保留':''):'';
+ }
+ if(query)query.oninput=sync;if(series)series.onchange=sync;sync();return sync;
+}
+
+// Only the first few/selected chips are mounted while folded; expanding opens
+// a bounded result page, with independent query and category filters.
+// No hidden list of hundreds of nodes, no one-click rival overflow: at most 7
+// active rivals, including legacy saves when a saved rival becomes the driver.
+export function guestPicker(box,player,{catalog=CATALOG,selection=chosen,persist=selection===chosen}={}){
+ let open=false,page=0,chipCache=new Map();
+ const el=(tag,cls='')=>{const n=document.createElement(tag);if(cls)n.className=cls;return n;};
+ const label=el('span','guests-label');label.textContent='同场名车';
+ const pinned=el('div','guest-list');pinned.setAttribute('aria-label','已选或常用名车');
+ const toolbar=el('div','guest-filters'),query=el('input');query.type='search';query.placeholder='搜索对手 / 款号';query.autocomplete='off';query.setAttribute('aria-label','搜索同场名车');
+ const series=el('select');series.setAttribute('aria-label','同场名车系列');fillSeries(series,catalog);toolbar.append(query,series);
+ const results=el('div','guest-list');results.setAttribute('aria-label','同场名车搜索结果');
+ const pagination=el('div','guest-pagination'),prev=el('button','guest'),next=el('button','guest'),pageText=el('span','guest-page');
+ prev.type=next.type='button';prev.textContent='‹ 上页';next.textContent='下页 ›';prev.setAttribute('aria-label','同场名车上一页');next.setAttribute('aria-label','同场名车下一页');pageText.setAttribute('role','status');pageText.setAttribute('aria-live','polite');pagination.append(prev,pageText,next);
+ const more=el('button','guest guests-more');more.type='button';
+ const note=el('small','guests-note');note.setAttribute('role','status');
+ const save=()=>{if(persist)try{localStorage.setItem(KEY,JSON.stringify([...selection]));}catch{}};
+ function chip(item,me,active){
+  const {t}=item,k=t.road.key;
+  let b=chipCache.get(k);
+  if(!b){b=el('button','guest');b.type='button';b.dataset.key=k;
+   const dot=el('i');dot.style.background=t.road.paint;dot.setAttribute('aria-hidden','true');b.append(dot,item.chipLabel);b.setAttribute('aria-label',item.identity);chipCache.set(k,b);
+   b.onclick=()=>{const current=player();if(current.id===t.id)return;
+    if(selection.has(k))selection.delete(k);
+    else{if(rivalCars(catalog,selection,current).length>=7||selection.size>=8)return;selection.add(k);}
+    save();sync();
+   };
+  }
+  const own=t.id===me.id,inn=active.has(k),waiting=selection.has(k)&&!own&&!inn,full=active.size===7&&!inn&&!waiting;
+  b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=item.identity+(own?' · 你正在开这台车':waiting?' · 已保留但本场未上场，点按取消':full?' · 最多 7 台，先取消一台':'');
   return b;
  }
- const more=document.createElement('button');more.type='button';more.className='guest guests-more';more.onclick=()=>{open=!open;sync();};
- const note=document.createElement('small');note.className='guests-note';
  function sync(){
-  // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
-  const me=player(),on=guests(me),n=on.length;
-  for(const b of chips){const {t,i}=teamsByKey.get(b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&i>=FEW;}
-  for(const h of heads)h.hidden=!open;
-  const rest=chips.filter(b=>b.hidden).length;more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起':'更多 '+rest+' 台';more.hidden=!open&&!rest;
+  const focus=document.activeElement?.dataset?.key,me=player(),active=new Set(rivalCars(catalog,selection,me).map(t=>t.road.key));
+  const selected=[...selection].map(k=>catalog.byKey.get(k)).filter(Boolean).sort((a,b)=>a.i-b.i);
+  const shown=open?selected:[...new Map([...catalog.entries.slice(0,FEW),...selected].map(e=>[e.t.road.key,e])).values()];
+  const pinnedKeys=new Set(shown.map(e=>e.t.road.key));
+  pinned.replaceChildren(...shown.map(e=>chip(e,me,active)));
+  const q=query.value||'',f=series.value||'all',filtered=open?catalog.entries.filter(e=>!pinnedKeys.has(e.t.road.key)&&accepts(e,f,q)):[];
+  const pages=Math.max(1,Math.ceil(filtered.length/PAGE));page=Math.max(0,Math.min(page,pages-1));
+  const visible=open?filtered.slice(page*PAGE,(page+1)*PAGE):[];
+  results.replaceChildren(...visible.map(e=>chip(e,me,active)));
+  const keep=new Set([...shown,...visible].map(e=>e.t.road.key));for(const k of chipCache.keys())if(!keep.has(k))chipCache.delete(k);
+  toolbar.hidden=results.hidden=!open;pagination.hidden=!open;
+  prev.disabled=page===0;next.disabled=page===pages-1;
+  pageText.textContent=filtered.length?(page+1)+' / '+pages+' · '+filtered.length+' 台匹配':'没有其他匹配车型';
+  const rest=catalog.entries.length-shown.length;more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起':'更多 '+rest+' 台';more.hidden=!open&&rest===0;
   box.dataset.open=open?'on':'off';
-  note.textContent=n?n+' 台名车顶替 F1 车上场'+(n===7?'，已满 7 台':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
+  const waiting=selected.filter(e=>e.t.id!==me.id&&!active.has(e.t.road.key)).length;
+  note.textContent=active.size?active.size+' 台名车顶替 F1 车上场'+(active.size===7?'，已满 7 台':'')+(waiting?'，另有 '+waiting+' 台保留未上场':'')+' · 计时赛不加':'点选名车，和 F1 同场对比';
+  const restore=focus&&chipCache.get(focus);if(restore&&!restore.disabled&&document.activeElement!==restore)restore.focus?.({preventScroll:true});
  }
- let at=0;box.replaceChildren(label,...HEADINGS.flatMap(([,list],k)=>[heads[k],...chips.slice(at,at+=list.length)]),more,note);sync();
- return sync;
+ query.oninput=()=>{page=0;sync();};series.onchange=()=>{page=0;sync();};prev.onclick=()=>{page--;sync();};next.onclick=()=>{page++;sync();};
+ more.onclick=()=>{open=!open;sync();};
+ box.replaceChildren(label,pinned,toolbar,results,pagination,more,note);sync();return sync;
 }
-// (the grid has seven places beside the player's)
-export function guests(me){return ROAD_TEAMS.filter(t=>chosen.has(t.road.key)&&t.id!==me.id).slice(0,7);}
 
 // Garage line for a road car: real figures first, then the two estimates, marked as such.
 export function roadMeta(t,finish=null){
@@ -70,7 +165,7 @@ export function roadMeta(t,finish=null){
   r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
- const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')||r.key.startsWith('id-')?r.key:'garage');src.className='road-src';src.textContent='数据来源';
+ const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')||r.key.startsWith('id-')||isHundred(r)?r.key:'garage');src.className='road-src';src.textContent='数据来源';
  out.push(spec,est,src);
  return out;
 }

@@ -30,6 +30,8 @@
  <fieldset><legend><b>01</b> 赛道</legend>
  <div id="tracks" class="track-grid" aria-label="赛道"></div></fieldset>
  <fieldset><legend><b>02</b> 赛车</legend>
+ <div class="car-filters"><label for="car-search" class="sr">搜索车型或款号</label><input id="car-search" type="search" placeholder="搜索车型 / 款号" autocomplete="off" aria-describedby="car-search-status"><label for="car-series" class="sr">车型系列</label><select id="car-series" aria-label="车型系列"></select></div>
+ <p id="car-search-status" class="car-search-status" role="status" aria-live="polite"></p>
  <div class="car-picker"><label for="team" class="sr">选择赛车</label><select id="team" aria-describedby="team-meta"></select>
  <button type="button" id="inspect-livery" aria-haspopup="dialog" disabled>看涂装</button></div>
  <div class="team-meta" id="team-meta"></div>

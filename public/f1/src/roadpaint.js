@@ -7,6 +7,7 @@
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=1';
 import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=1';
+import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=1';
 import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=17';
 const FINISH={
@@ -95,13 +96,16 @@ export const ROAD_PAINT={
 };
 Object.assign(FINISH,FINISH26);Object.assign(ROAD_PAINT,PAINT26);
 ROAD_PAINT['veneno-nft']=NFT_PAINT;
-Object.assign(ROAD_PAINT,PACK_PAINT,ID_PAINT);
+Object.assign(ROAD_PAINT,PACK_PAINT,ID_PAINT,HUNDRED_PAINT);
 // Larger independent series need their own physical atlas scale, not growing
 // lists of shader-specific numeric IDs. Prior RLC/NFT mappings are unchanged.
-for(const c of ID_CARS){const d=c.dims;ROAD_PAINT[c.key].atlas={half:Math.max(2.4,d.length*.56),y:Math.min(1,1.55/d.height),side:d.width*.34,...c.atlas};}
+for(const c of [...ID_CARS,...HUNDRED_CARS]){const d=c.dims;ROAD_PAINT[c.key].atlas={half:Math.max(2.4,d.length*.56),y:Math.min(1,1.55/d.height),side:d.width*.34,...c.atlas};}
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
 export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(saved)?saved:0;return ROAD_PAINT[key]?.finishes[n]?n:0;};
+// Only non-factory choices are persisted. Old saves with hundreds of zeroes
+// or booleans remain compatible; unknown/invalid editions are discarded.
+export const savedPaintChoices=saved=>Object.fromEntries(Object.entries(saved&&typeof saved==='object'?saved:{}).filter(([k])=>Object.hasOwn(ROAD_PAINT,k)).map(([k,v])=>[k,finishOf(k,v)]).filter(([,v])=>v!==0));
 
 // Artwork: one square atlas of four projections in a 1024 x 1280 design space (the shader's clubInk
 // reads it back): the two flanks, the plan view and the tail. Everything is placed in metres:
@@ -153,7 +157,7 @@ export function roadDecals(key,scale=1,art=1){
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+half)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();sy=atlasY;X=x=>512+x*M;Y=h=>1280-h*M*sy;fn();sy=1;c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
- (key==='veneno-nft'?[venenoArt]:(ID_ART[key]||NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
+ (key==='veneno-nft'?[venenoArt]:(HUNDRED_ART[key]||ID_ART[key]||NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
  return canvas;
 }
 

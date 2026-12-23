@@ -1,0 +1,41 @@
+// Physical Hot Wheels 100% collector releases. Register only verified, modelled
+// road-car editions. Full mesh packs are dynamic imports (no modulepreload).
+// Each entry: {cars:CARS,paint:PAINT,art:ART,load:()=>dynamicImporter()}.
+// CARS use stable numeric id, key, physicalSku, physicalEdition, hundredReleaseYear
+// (toy year; year remains prototype year), series:'100% 限定', ordinary road spec.
+// Pack meshes retain the roadmodels.js pack contract. Do not put gallery-only
+// motorcycles, boats, trailers or transformations in this racing registry.
+import {CARS as C0,PAINT as P0,ART as A0} from './road100-early-a-data.js?v=1';
+import {CARS as C1,PAINT as P1,ART as A1} from './road100-99-a-data.js?v=1';
+import {CARS as C2,PAINT as P2,ART as A2} from './road100-mid-a-data.js?v=1';
+import {CARS as C3,PAINT as P3,ART as A3} from './road100-late-a-data.js?v=1';
+const PACKS=[
+ {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
+ {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
+ {cars:C2,paint:P2,art:A2,load:()=>import('./road100-mid-a.js?v=1')},
+ {cars:C3,paint:P3,art:A3,load:()=>import('./road100-late-a.js?v=1')}
+];
+
+export function makeHundredRegistry(packs){
+ const cars=[],paint={},art={},files=[],ids=new Set(),keys=new Set(),editions=new Set();
+ for(const pack of packs){
+  if(!Array.isArray(pack.cars)||!pack.paint||!pack.art||typeof pack.load!=='function')throw new Error('Invalid 100% pack metadata');
+  for(const c of pack.cars){
+   if(!Number.isInteger(c.id)||c.id<2000||typeof c.key!=='string'||!c.key||!c.physicalSku||!c.physicalEdition||!Number.isInteger(c.hundredReleaseYear)||c.series!=='100% 限定'||
+    c.kind&&!['car','car-with-trailer'].includes(c.kind))throw new Error('Invalid 100% road edition '+c.key);
+   if(ids.has(c.id)||keys.has(c.key)||editions.has(c.physicalEdition))throw new Error('Duplicate 100% physical edition '+c.key);
+   const p=pack.paint[c.key];
+   if(!p||p.id!==c.id||!Array.isArray(p.finishes)||p.finishes.length<3||p.finishes.length>4||
+     p.finishes.some(f=>f.art&&typeof pack.art[c.key]?.[f.art-1]!=='function'))throw new Error('Invalid 100% finish registration '+c.key);
+   ids.add(c.id);keys.add(c.key);editions.add(c.physicalEdition);
+   cars.push(c);paint[c.key]=p;if(pack.art[c.key])art[c.key]=pack.art[c.key];
+  }
+  files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
+ }
+ return {cars,paint,art,files};
+}
+const reg=makeHundredRegistry(PACKS);
+export const HUNDRED_CARS=reg.cars;
+export const HUNDRED_PAINT=reg.paint;
+export const HUNDRED_ART=reg.art;
+export const HUNDRED_FILES=reg.files;

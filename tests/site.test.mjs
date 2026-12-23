@@ -20,9 +20,19 @@ test('every local module and style is asked for by its content hash, one URL eac
  for(const m of modules)assert.ok(urls.has('f1/src/'+m),m+' is never used');
  const page=files.get('f1/index.html'),early=[...page.matchAll(/<link rel="modulepreload" href="\/f1\/src\/([\w-]+\.js)\?v=/g)].map(m=>m[1]);
  // (analytics.js is a plain deferred script, not a module; the garage's later cars are fetched when chosen.)
- const later=modules.filter(m=>/^road(?:2[2-6]\w?|nft(?:-s[0-9]+|-special)?|id-(?:18|19[a-f]|2[0-2][a-z]))\.js$/.test(m));assert.ok(later.length>=8);
- for(const m of later)assert.ok([files.get('f1/src/roadload.js'),files.get('f1/src/roadnft-registry.js'),files.get('f1/src/roadid-registry.js')].some(s=>s?.includes("import('./"+m+'?v=')),m+' has no loader');
- assert.deepEqual([...early,...later,'main.js','analytics.js'].sort(),modules.sort(),'the page lists every module once');
+ const loaderFiles=['roadload.js','roadnft-registry.js','roadid-registry.js','road100-registry.js'];
+ const direct=[...new Set(loaderFiles.flatMap(f=>[...files.get('f1/src/'+f).matchAll(/import\(['"]\.\/([\w-]+\.js)\?v=/g)].map(m=>m[1])))];
+ assert.ok(direct.length>=8);
+ for(const m of direct)assert.ok(!early.includes(m),m+' mesh is incorrectly preloaded');
+ // A lazy pack may have its own geometry toolbox; its static imports are
+ // lazy too unless also required by early metadata. Compute the closure
+ // rather than hard-code an ever-growing list of collector pack filenames.
+ const late=new Set();
+ function walk(m){if(early.includes(m)||late.has(m))return;assert.ok(modules.includes(m),m+' missing');late.add(m);
+  for(const [,,spec] of files.get('f1/src/'+m).matchAll(LOCAL))if(spec.startsWith('./'))walk(spec.slice(2));
+ }
+ direct.forEach(walk);
+ assert.deepEqual([...early,...late,'main.js','analytics.js'].sort(),modules.sort(),'the page lists every module once');
 });
 
 test('the source keeps one ?v= per file too (Node and the browser load a module once per URL)',()=>{

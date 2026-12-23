@@ -9,7 +9,7 @@ import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadca
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
 import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=32';
 import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=26';
-import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=28';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=28';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
@@ -24,7 +24,7 @@ assert.equal(carsReady(ROAD_TEAMS),false,'most cars are fetched when they are ch
 await loadCars(ROAD_TEAMS);assert.ok(carsReady(ROAD_TEAMS));
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.filter(c=>!c.key.startsWith('nft-')&&!c.key.startsWith('id-')).map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','grosser','veneno-nft']);
+ assert.deepEqual(ROAD_CARS.filter(c=>!c.key.startsWith('nft-')&&!c.key.startsWith('id-')&&c.series!=='100% 限定').map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','grosser','veneno-nft']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -112,7 +112,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(r.id>=901?rp.cda>.35&&rp.cda<2.8:rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4,grosser:1.6})[r.key]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')&&!t.road.key.startsWith('id-')).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','grosser','veneno-nft']);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')&&!t.road.key.startsWith('id-')&&t.road.series!=='100% 限定').map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','grosser','veneno-nft']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -200,21 +200,34 @@ test('guests take F1 places, race to the flag and are classified; a road car can
  assert.equal(makeRace(monza,me,{mode:'race',guests:ROAD_TEAMS.concat(ROAD_TEAMS)}).players.filter(a=>a.team.road).length,Math.min(7,ROAD_TEAMS.length));
  assert.equal(makeRace(monza,me,{mode:'trial',guests}).players.length,0,'no guests in a time trial');
 });
-test('guest chips: seven places on the grid, and only the cars that race are lit',()=>{
+test('guest chips: bounded page, seven places and only real rivals lit',()=>{
  const el=()=>({hidden:false,dataset:{},style:{},attrs:{},kids:[],append(...k){this.kids.push(...k);},replaceChildren(...k){this.kids=k;},setAttribute(k,v){this.attrs[k]=v;}});
  const was=globalThis.document;globalThis.document={createElement:el};
+ const all=e=>e.kids.flatMap(k=>typeof k==='object'?[k,...all(k)]:[]);
  try{
-  let me=TEAMS[0];const box=el(),sync=guestPicker(box,()=>me),chips=box.kids.filter(k=>k.dataset.key),lit=()=>chips.filter(b=>b.attrs['aria-pressed']==='true');
-  assert.equal(chips.length,ROAD_TEAMS.length);
-  // folded: the first few and the chosen ones; the button brings out the rest
-  const more=box.kids.find(k=>k.className==='guest guests-more'),out=()=>chips.filter(b=>!b.hidden).length;
-  const tenth=chips.find(b=>b.dataset.key===ROAD_TEAMS[9].road.key);assert.equal(out(),5);tenth.onclick();assert.equal(out(),6);tenth.onclick();
-  more.onclick();assert.equal(out(),chips.length);assert.equal(more.attrs['aria-expanded'],'true');more.onclick();assert.equal(out(),5);
-  for(const b of chips)if(!b.disabled)b.onclick();
-  assert.equal(guests(me).length,7);assert.deepEqual(lit().map(b=>b.dataset.key).sort(),guests(me).map(t=>t.road.key).sort());
-  const last=chips.find(b=>b.attrs['aria-pressed']==='false');assert.equal(last.disabled,true,'full: the eighth waits');
-  chips[0].onclick();assert.equal(last.disabled,false);last.onclick();assert.equal(lit().length,7);assert.ok(guests(me).some(t=>t.road.key===last.dataset.key));
-  me=ROAD_TEAMS[1];sync();const own=chips.find(b=>b.dataset.key===me.road.key);assert.ok(!guests(me).includes(me)&&own.disabled&&own.attrs['aria-pressed']==='false');
+  const many=Array.from({length:1100},(_,i)=>({id:2000+i,name:'Model '+i,road:{key:'h100-'+i,name:'Model '+i,short:'Model '+i,series:'100% 限定',physicalSku:'SKU'+i,hundredReleaseYear:1997+(i%12),paint:'#fff'}}));
+  const catalog=makeGarageCatalog(many),selection=new Set();
+  let me=TEAMS[0];const box=el(),sync=guestPicker(box,()=>me,{catalog,selection}),chips=()=>all(box).filter(k=>k.dataset.key),lit=()=>chips().filter(b=>b.attrs['aria-pressed']==='true');
+  const more=all(box).find(k=>k.className==='guest guests-more'),search=all(box).find(k=>k.attrs['aria-label']==='搜索同场名车'),next=all(box).find(k=>k.attrs['aria-label']==='同场名车下一页');
+  assert.equal(chips().length,5,'only the folded visible cars are mounted');
+  more.onclick();assert.equal(chips().length,24,'bounded page of 1100 cars');assert.equal(more.attrs['aria-expanded'],'true');
+  next.onclick();assert.ok(chips().every(b=>Number(b.dataset.key.split('-')[1])>=0));assert.equal(chips().length,24);
+  for(let i=0;i<7;i++)chips().find(b=>b.attrs['aria-pressed']!=='true'&&!b.disabled).onclick();
+  assert.equal(rivalCars(catalog,selection,me).length,7);assert.equal(lit().length,7);
+  const remaining=chips().find(b=>b.attrs['aria-pressed']==='false');assert.ok(remaining.disabled);
+  search.value='SKU1099';search.oninput();assert.equal(chips().length,8,'seven pinned choices and one matching result');
+  assert.ok(chips().some(b=>b.dataset.key==='h100-1099'));assert.equal(lit().length,7);
+  lit()[0].onclick();const target=chips().find(b=>b.dataset.key==='h100-1099');assert.equal(target.disabled,false);target.onclick();
+  assert.equal(lit().length,7);assert.ok(rivalCars(catalog,selection,me).some(t=>t.id===3099));
+  more.onclick();assert.equal(lit().length,7);assert.ok(chips().length<=12);
+  me=many[1099];sync();const own=chips().find(b=>b.dataset.key===me.road.key);assert.ok(own.disabled&&own.attrs['aria-pressed']==='false');assert.equal(rivalCars(catalog,selection,me).length,6);
+  // The driver's old selection may be retained while another rival fills its
+  // place; switching driver never lights eight cars, and the waiting one can
+  // be removed instead of a hidden, permanently stuck selection.
+  more.onclick();search.value='SKU1098';search.oninput();chips().find(b=>b.dataset.key==='h100-1098').onclick();
+  assert.equal(selection.size,8);me=TEAMS[0];sync();assert.equal(lit().length,7);const waiting=chips().find(b=>b.title.includes('保留但'));assert.ok(waiting&&!waiting.disabled);waiting.onclick();assert.equal(selection.size,7);
+  search.value='not in catalog';search.oninput();assert.equal(lit().length,7);
+  assert.equal(seriesOf(many[0]),'hundred');assert.ok(matchesCatalog(catalog.entries[1099].text,'ＳＫＵ１０９９ 100%'));assert.equal(catalog.entries.length,1100);
  }finally{globalThis.document=was;}
 });
 test('road car off the track: gravel slows it, reverse gear backs it out, the marshals put it back',()=>{
@@ -318,7 +331,7 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
 });
 
 test('RLC cars: bonnets, doors and bodies come away whole, over something modelled behind them',()=>{
- assert.deepEqual(ROAD_CARS.filter(c=>c.open).map(c=>c.key),ROAD_CARS.filter(c=>c.rlc).map(c=>c.key));
+ assert.deepEqual(ROAD_CARS.filter(c=>c.open&&c.series!=='100% 限定').map(c=>c.key),ROAD_CARS.filter(c=>c.rlc).map(c=>c.key));
  // The hinge of each car (shaders.js: 7 across the car, 8 upright, 9 lengthwise, 12 across but standing off the car, 14 straight up, 18 the leaves of a bonnet that folds along its middle) and a box [x, y, d] low, high
  // in which the open car must show parts that stay behind.
  const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7,s2000:7,e30:8,nsx:7,golf:7,r32:7,z240:7,targa:7,s1:7,k720:7,j2000:7,demon:7,f100:7,cobra:7,javelin:8,fleetline:7,bronco:8,huayra:7,p312:7,rockster:7,nova:7,p959:7,ht:7,fd:7,f499:7,p4:7,supra:7,itr:7,e36:7,etype:7,e46:7,gt40:7,charger:7,cobrar:7,typhoon:7,ss454:7,sr5:7,brookwood:7,miura:7,fox93:7,cuda:7,tradesman:8,jesko:12,mcf1:13,ss69:7,boss302:7,g63:7,impala:7,monte:7,c10:14,w200:7,wagon:18,lincoln:8,kawabug:7,s964:7,mangusta:9,snova:8,camaro67:7,vette:7,bosshoss:8,willys:7,ford32:8,delivery:8,fleetside:7,hauler:8,grosser:8,f40:7,'22b':7};
@@ -338,7 +351,7 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
   c10:[[-.60,.25,.3],[.60,.80,4.6]],w200:[[-.60,.9,.25],[.60,1.40,1.05]],wagon:[[-.27,1.04,.37],[.27,1.42,.95]],lincoln:[[-.84,.27,1.75],[.84,.83,3.55]],kawabug:[[-.31,.27,3.27],[.31,.68,3.50]],s964:[[-.45,.40,3.3],[.45,.80,3.8]],mangusta:[[-.40,.30,2.65],[.40,.83,3.6]],snova:[[-.60,.38,1.40],[.60,.95,2.75]],camaro67:[[-.60,.40,.3],[.60,.90,1.4]],vette:[[-.42,.32,.55],[.42,.76,1.5]],bosshoss:[[-.60,.31,1.70],[.60,.85,2.85]],willys:[[-.4,.5,.4],[.4,1.15,1.25]],ford32:[[-.5,.40,1.5],[.5,1.02,2.5]],delivery:[[-.70,.46,2.1],[.70,1.66,4.56]],fleetside:[[-.74,.50,2.85],[.74,.96,4.55]],hauler:[[-.70,.45,.40],[.70,1.10,1.60]],grosser:[[-.80,.25,1.60],[.80,.90,3.60]],
   mcf1:[[-.7,.16,1.5],[.7,.86,2.8]],ss69:[[-.5,.42,.4],[.5,.80,1.25]],boss302:[[-.5,.42,.4],[.5,.82,1.3]],g63:[[-.5,.9,.25],[.5,1.36,1.1]],
   f40:[[-.6,.2,3.0],[.6,.78,4.2]],'22b':[[-.45,.4,.3],[.45,.78,1.2]]};
- for(const spec of ROAD_CARS.filter(c=>c.open&&c.key!=='mustang')){
+ for(const spec of ROAD_CARS.filter(c=>c.rlc&&c.open&&c.key!=='mustang')){
   const {key}=spec,{z0}=roadGeometry(spec),{v,i}=buildRoadCar(spec,3),[lo,hi]=under[key],flag=axis[key]+.5;
   const turn=spec.open.angle,seen=[0,0];let moving=0,behind=0,paint=0;
   for(let k=0;k<v.length;k+=STRIDE){
@@ -512,6 +525,22 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
+  // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
+  // not two raised individual buckets. Verify each cushion/backrest on both sides.
+  if(car.key==='100-fairlane-16452'){
+   for(const [hex,lo,hi] of [['#a71c20',2.1,2.66],['#efece2',2.5,2.85],['#a71c20',2.8,3.3],['#efece2',3.15,3.45]]){
+    const color=lin(hex),n=[0,0];
+    for(let k=0;k<v.length;k+=STRIDE)if(Math.abs(v[k])>.35&&Math.abs(v[k])<.64&&v[k+1]>.54&&v[k+1]<1.1&&v[k+2]-z0>lo&&v[k+2]-z0<hi&&v[k+9]===K.COLOR&&color.every((x,i)=>Math.abs(x-v[k+6+i])<1e-5))n[+(v[k]>0)]++;
+    assert.ok(n.every(x=>x>=12),car.key+' physical two-tone bench '+n);
+   }
+   assert.ok(wheel>60&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' open top and side glass');continue;
+  }
+  // Both exact 1999 Porsche open roadsters have low seats and a single
+  // windscreen, no full side or rear glass. Keep their genuine wheel, low
+  // bucket shapes and floor, rather than adding fake glazing to fit a coupe.
+  if(['100-19486-boxster','100-19486-550'].includes(car.key)){
+   assert.ok(wheel>100&&seats.every(n=>n>20)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open cockpit');continue;
+  }
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
   // Assert the actual physical cockpit layout rather than adding a fictitious passenger seat.
   if(['id-fxb09','id-fxb10','id-fxb11','id-gjp00'].includes(car.key)){
@@ -707,5 +736,41 @@ test('Hot Wheels id 2020 Chase glazing uses the visible, edition-local shader op
   for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS){glass++;if(color.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5)&&v[k+11]>.8)dyed++;}
   assert.ok(glass>0&&dyed===glass,key+' LOD '+lod+' dyed '+dyed+'/'+glass);
   for(let k=0;k<stock.length;k+=STRIDE)if(stock[k+9]===K.GLASS)assert.ok(stock[k+11]<=.8,donorKey+' ordinary glazing unchanged');
+ }
+});
+
+test('100% first physical edition roster stays exact with distinct set components',()=>{
+ const manifest=JSON.parse(readFileSync(new URL('../docs/hw100-wave1.json',import.meta.url),'utf8'));
+ assert.equal(manifest.roster.length,24);
+ const actual=ROAD_CARS.filter(c=>c.series==='100% 限定');
+ assert.ok(actual.length>=24);
+ const byId=new Map(actual.map(c=>[c.id,c]));
+ for(const r of manifest.roster){
+  const c=byId.get(r.id);assert.ok(c,'missing original '+r.id);
+  assert.deepEqual([c.key,c.physicalSku,c.physicalEdition,c.hundredReleaseYear,c.year,!!c.open],[r.key,r.sku,r.edition,r.toyYear,r.vehicleYear,r.opens]);
+  assert.equal(ROAD_PAINT[c.key].finishes[0].name,r.originalFinish);
+  assert.equal(c.estimated,true,'physics estimates must stay labelled '+c.key);
+  assert.ok(c.sources.length>=2,c.key+' requires model-specific evidence');
+ }
+ const base=manifest.roster.map(x=>byId.get(x.id));
+ assert.equal(new Set(base.map(c=>c.physicalEdition)).size,24);
+ assert.equal(base.filter(c=>c.physicalSku==='16452').length,2);
+ assert.equal(base.filter(c=>c.physicalSku==='19486').length,3);
+ assert.equal(base.filter(c=>c.open).length,15);
+});
+
+// Every real 100% opener is a separate rigid painted section over the fixed chassis.
+test('100% actual opening parts are isolated to hero meshes and never split a triangle',()=>{
+ for(const c of ROAD_CARS.filter(c=>c.series==='100% 限定')){
+  const {v,i}=buildRoadCar(c,3);let moving=0,paint=0,lift=0;
+  for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]>6){
+   assert.equal(v[k+16],7.5,c.key+' crosswise hinge');moving++;if(v[k+9]===K.COLOR)paint++;
+   const y=v[k+1]-v[k+14],z=v[k+2]-v[k+15],a=c.open.angle;
+   if(Math.abs(z)>.25&&y*Math.cos(a)-z*Math.sin(a)>y+.03)lift++;
+  }
+  if(c.open)assert.ok(moving>1500&&paint>1000&&lift>500,c.key+' real moving shell '+[moving,paint,lift]);
+  else assert.equal(moving,0,c.key+' no invented opener');
+  for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(x=>x*STRIDE);if(q.some(x=>v[x+16]>6)){const a=q.map(x=>v.slice(x+13,x+17).join());assert.equal(a[0],a[1],c.key);assert.equal(a[1],a[2],c.key);}}
+  for(const d of [-1,0,1,2]){const m=buildRoadCar(c,d);for(let k=16;k<m.v.length;k+=STRIDE)assert.ok(m.v[k]<6,c.key+' moving detail on road mesh');}
  }
 });
