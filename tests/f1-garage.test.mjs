@@ -511,7 +511,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   const custom=centralSeat>30&&['nft-hnv35','nft-hnv33'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
-  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2),car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
+  // The real Bone Shaker has open side windows, a separate chopped roof and
+  // only a front windscreen. Validate the real cockpit, not fictitious glass.
+  const bone=car.key==='nft-hlp65';
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2);
+  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
 

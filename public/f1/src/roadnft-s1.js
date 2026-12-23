@@ -1,5 +1,6 @@
 // Models of five actual Series 1 redemptions. Original station sections
 // authored from photographs of each physical casting. Independent of RLC.
+import {STRIDE} from './mesh.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -94,10 +95,18 @@ export function features(kit){
    twin(()=>{box(.595,1.42,2.20,.058,.066,.91,paint,PAINT);
     rod([[.625,.88,1.70],[.595,1.42,1.76]],.035,paint,PAINT);
     rod([[.625,.90,2.69],[.595,1.42,2.64]],.042,paint,PAINT);
-    if(hi){box(.31,1.015,2.40,.38,.32,.12,gray,satin);box(.31,.885,2.17,.38,.10,.36,gray,satin);}
+    if(hi){const leather=C(.68,.03,.36);g.loft([[2.28,.36,.875,1.125],[2.34,.39,.88,1.185],[2.42,.35,.88,1.18]].map(([d,w,bot,top])=>({x:.31,z:dz(d),w,bot,top,e:3.2})),{seg:close?14:8,sub:close?2:1,c:gray,m:leather});box(.31,.885,2.17,.38,.10,.36,gray,leather);}
     // Four separately curved zoomie pipes; their exposed chrome is a signature of the casting.
     for(let j=0;j<(hi?4:2);j++) rod([[.29,.77,.92+j*.135],[.48,.68,.96+j*.135],[.60,.42,1.08+j*.135],[.79,.32,1.22+j*.135]],.035,...chrome,close?10:5);
    });box(0,1.42,1.76,1.20,.066,.065,paint,PAINT);box(0,1.42,2.64,1.20,.066,.065,paint,PAINT);
+   if(close){
+    box(0,.945,1.91,1.06,.08,.14,ink,C(.50));
+    const x=-.305,y=1.02,d=1.99,stem=g.n,at=(t,r)=>[x+r*Math.cos(t),y+r*Math.sin(t),dz(d-.22*r*Math.sin(t))];
+    g.tube(range(hero?32:22,t=>at(t*2*Math.PI,.118)),.012,.012,{sides:6,c:ink,m:C(.55),up:[0,0,1]});
+    for(const t of [0,Math.PI,Math.PI*1.5])g.tube([at(t,.008),at(t,.113)],.010,.010,{sides:5,c:steel,m:CHROME,up:[0,0,1]});
+    g.lathe([x,y,dz(d)],[[.037,-.013],[.037,.012],[.001,.018]],{axis:'z',segs:12,c:steel,m:CHROME});
+    for(let j=stem*STRIDE;j<g.n*STRIDE;j+=STRIDE){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=dz(d);g.v[j+16]=3;}
+   }
    // A skull in chrome with two recessed eye sockets and scalloped jaw.
    g.loft([[.012,.171,.315,.676],[.035,.212,.302,.735],[.075,.247,.29,.76],[.16,.235,.34,.705]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2})),{seg:hi?20:10,sub:1,c:steel,m:CHROME});
    twin(()=>{drum([.105,.596,.014],'z',[[.066,-.008],[.051,-.016],[.001,-.016]],ink,grille,hi?14:6);});
