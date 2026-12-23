@@ -48,15 +48,18 @@ jobs:
       matrix:
         suite: [chase, f1, screens, perf]
         part: [1/1]
-        # (the picture of every road car, in seven parts: the garage keeps growing)
+        # (the picture of every road car, in ten parts: the garage keeps growing)
         include:
-          - {suite: gallery, part: 1/7}
-          - {suite: gallery, part: 2/7}
-          - {suite: gallery, part: 3/7}
-          - {suite: gallery, part: 4/7}
-          - {suite: gallery, part: 5/7}
-          - {suite: gallery, part: 6/7}
-          - {suite: gallery, part: 7/7}
+          - {suite: gallery, part: 1/10}
+          - {suite: gallery, part: 2/10}
+          - {suite: gallery, part: 3/10}
+          - {suite: gallery, part: 4/10}
+          - {suite: gallery, part: 5/10}
+          - {suite: gallery, part: 6/10}
+          - {suite: gallery, part: 7/10}
+          - {suite: gallery, part: 8/10}
+          - {suite: gallery, part: 9/10}
+          - {suite: gallery, part: 10/10}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
