@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=24';
+import {wheelRadius} from './garage-data.js?v=25';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=13';
+import {openers} from './roadopen.js?v=14';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -315,7 +315,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  const amg=key==='amg';
  const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
  // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
- const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?5:far?2:4;
+ const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?S.thin?4:5:far?2:4;
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
  // lid: a bonnet in another material, {start, end, half(d), c, m}, on columns of its own at every detail.
@@ -329,7 +329,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   for(let j=rows.length-1;j>=0;j--)if(Math.abs(rows[j][0]-a)<R+.027)rows.splice(j,1);
   for(const s of [-1,1]){
    rows.push([a+s*(R+.022),S.sill]);
-   if(!far)rows.push([a+s*(R+.106),S.sill]);
+   if(!far&&a+s*(R+.106)<L-.006)rows.push([a+s*(R+.106),S.sill]);
   }
   rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
  }
@@ -400,7 +400,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const flank=heights.map(y=>side(d,y));
   flanks.push(flank);
   if(hi)sideNormals.push(heights.map(y=>sideFrame(d,y)));
-  const edge=flank.at(-1),well=S.well||.53,inner=skin(well,y0,d),base=S.floor?S.floor(d):S.sill-.009;
+  const edge=flank.at(-1),well=(typeof S.well==='function'?S.well(d):S.well)||.53,inner=skin(well,y0,d),base=S.floor?S.floor(d):S.sill-.009;
   edges.push([edge,skin(edge[0]-.021,y0+.004,d)]);
   inside.push([edges.at(-1)[1],inner,skin(well,base,d)]); // (well: how far in the wheel wells reach)
   floor.push([skin(0,base,d),inside.at(-1)[2]]);
@@ -517,11 +517,12 @@ function cabin(ctx){
  // Side glass bends as a single shallow cylindrical surface. Use its inverse for
  // the roof rail, so the pane and the windscreen cannot drift apart on a bend.
  const beltLine=z=>mix(belt(a),belt(d),unit((z-a)/(d-a)));
+ // (flat: the straight sides of a van)
  const slope=(base-roof)/(H-crown-beltLine(b));
  const plan=S.cabin.plan||(()=>0); // (plan: how much narrower the cabin is there than its base; cover: half the width that is dark under it)
  const paneX=(z,y)=>{
   const h=y-beltLine(z);
-  return base-plan(z)-slope*h+(box?.008:.024)*Math.sin(7*h)+.012*Math.cos(3*(z-b));
+  return base-plan(z)-slope*h+(S.cabin.flat?0:(box?.008:.024)*Math.sin(7*h)+.012*Math.cos(3*(z-b)));
  };
  const step=hero?(gt?18:22):close?12:hi?5:far?2:4,N=hero?(gt?21:24):close?(gt?11:12):hi?6:far?2:4;
  function screen(k,t,u){
@@ -670,9 +671,10 @@ function cabin(ctx){
 
 // The silhouettes seen through the glass belong to the car in 3D. A tilted
 // superellipse gives the seat back its rake and the headrest its rounded edges.
+// (low: how much lower than usual the seats and the mirror sit, under a roof that rises from a low front)
 function interior({g,key,G,S,B,dz,hero,slate}){
  const {a,b,c,d}=S.cabin,box=key==='quattro',rally=key==='22b'||S.rhd,f40=key==='f40';
- const top=G.H-.106,seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
+ const top=G.H-.106-(S.cabin.low||0),seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
  const h=B(seat).yc-.025,dx=box?.343:S.central?.385:.36;
  const whole=f40||key==='mustang'||S.trimming?.[2];
  const cloth=C(.78),leather=C(.51,.04),suede=lin(S.trimming?.[0]??(key==='mustang'?(slate?'#cc1824':'#0a78d1'):f40?'#cf161b':rally?'#244795':box?'#514b47':'#292933'));
@@ -724,7 +726,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  for(let j=stem*STRIDE;j<g.n*STRIDE;j+=STRIDE){
   g.v[j+13]=x;g.v[j+14]=y+.018;g.v[j+15]=dz(z);g.v[j+16]=3;
  }
- const mirror=G.H-(S.length?.135:.112);
+ const mirror=G.H-(S.length?.135:.112)-(S.cabin.low||0);
  rod([[0,mirror,dz(b+.041)],[0,mirror+(S.length?.045:.083),dz(b+(S.length?.03:0))]],.009,black);
  form(0,b,[[.013,.197,mirror-.029,mirror+.028],[.048,.212,mirror-.033,mirror+.035]],black);
  if(f40){
@@ -756,10 +758,10 @@ const RIMS={
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
  const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
- const rim=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
+ const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
-   const R=flag===2&&R0.front||R0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
+   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
     [[rr,-h],[r-.028,-h],[r-.004,-h+.017],[r,h-.027],[r-.009,h-.008],[r-.032,h+.003],[rr+.006,h-.003]];

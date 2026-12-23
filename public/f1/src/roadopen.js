@@ -226,24 +226,25 @@ export function openers(kit){
  // ---- behind a door ----
  // seam: the door's cut below the glass, [d, y]; post: where its window begins behind the windscreen
  // pillar; roof: [front, rear, half width] of the piece of roof that lifts with a gullwing; shelf: how far in
- // from the flank the door's top reaches.
- const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0],shelf=.16})=>{
+ // from the flank the door's top reaches; top: the height of its upper edge, for a door that stops short of the
+ // roof rail in a painted side of its own.
+ const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0],shelf=.16,top=9,lining})=>{
   const {g,G,S,B,bonnet,side,rail,dz}=ctx,{base,a}=S.cabin,[id,hx,hy,hd]=hinge;
   const rules=[];
   const lower=hull([...seam,[seam[0][0],B(seam[0][0]).yh+.035],[rear,B(rear).yh+.035]]);
   // The window follows the roof rail a finger's breadth under it, up to the lifting piece of roof if there is one.
-  const line=range(10,t=>mix(post,rear,t)).filter(d=>!roof||d<roof[0]||d>roof[1]).map(d=>[d,rail(d)[1]-(roof?.030:.014)]);
+  const line=range(10,t=>mix(post,rear,t)).filter(d=>!roof||d<roof[0]||d>roof[1]).map(d=>[d,Math.min(top,rail(d)[1]-(roof?.030:.014))]);
   if(roof)line.push([roof[0],G.H+.1],[roof[1],G.H+.1]);
   const upper=hull([...line,[post-.02,B(post).yc-.10],[rear,B(rear).yc-.10]]);
-  const cloth=lin(S.trimming[0]);
+  const cloth=lin(S.trimming[0]),lined=lining||cloth;
   const jamb=([x,y,d])=>[Math.sign(x)*Math.min(Math.abs(x),tub.w),y,d];
   for(const s of [-1,1]){
    const hinge=[id,s*hx,hy,hd],inside=x=>[-s,0,0,-x];
    if(mirror)rules.push({pick:([x,y,d],t)=>t>=parts.features&&x*s>mirror[0]&&y>mirror[1]&&d>mirror[2]&&d<mirror[3],hinge});
-   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+.05&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-shelf,cut:[...beside(lower),inside(base-.02)],hinge,
-    back:(r,t)=>lacquer(r)&&t<parts.cabin&&r[4]<.75?[.042,cloth,hide]:null,jamb});
-   rules.push({pick:([x],t)=>t>=parts.cabin&&t<parts.interior&&x*s>0||t>=parts.features&&roof&&x*s>roof[2]-.02,cut:[...beside(upper),inside(roof?roof[2]:S.cabin.roof-.05)],hinge,
-    back:(r,t)=>lacquer(r)&&t<parts.features?[.022,cloth,hide]:null,jamb:p=>jamb([p[0]-s*.03,p[1]-(roof?.02:0),p[2]])});
+   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+(top<9&&t>=parts.features?.004:.05)&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-shelf,cut:[...beside(lower),inside(base-.02)],hinge,
+    back:(r,t)=>lacquer(r)&&t<parts.cabin&&r[4]<.75?[.042,lined,hide]:null,jamb});
+   rules.push({pick:([x,y,d],t)=>t>=parts.cabin&&t<parts.interior&&x*s>0||t>=parts.features&&(roof?x*s>roof[2]-.02:top<9&&x*s>S.cabin.roof-.05&&y>B(Math.max(0,d)).yh),cut:[...beside(upper),inside(roof?roof[2]:S.cabin.roof-.05)],hinge,
+    back:(r,t)=>lacquer(r)&&(top<9||t<parts.features)?[.022,lined,hide]:null,jamb:p=>jamb([p[0]-s*.03,p[1]-(roof?.02:0),p[2]])});
   }
   // The sheet across the car at the height of the sills goes: a footwell takes its place.
   rules.push({pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<base+.02&&y>bonnet(d,x)[1]-.05,cut:above([[base-.02,a+.06],[-base+.02,a+.06],[base-.02,tub.d1],[-base+.02,tub.d1]])});

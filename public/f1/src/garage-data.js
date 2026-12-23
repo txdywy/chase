@@ -1155,12 +1155,55 @@ export const ROAD_CARS=[
    ['Mattel · RLC Mustang Boss Hoss','https://creations.mattel.com/products/rlc-exclusive-mustang-boss-hoss-hgw16'],
   ],
  },
+ {
+  key:'willys',code:'W41',name:'威利斯 41 Gasser 圣诞版（1941）',short:'41 Willys',make:'Willys · RLC',year:1941,rlc:"RLC / '41 WILLYS GASSER",
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'罗茨增压 · 约 650 hp',ps:659,kw:485,nm:870,kg:1230,zero100:3.6,vmax:225,rpm:{torque:[4200,4200],power:[6000,6000]},
+  dims:{length:4.040,width:1.740,height:1.765,wheelbase:2.642,trackF:1.340,trackR:1.440},
+  tyres:{front:'135/60 R15',rear:'315/75 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.82,down:0,redline:6600,front:.50,cda:1.00},
+  paint:'#a00c1c',trim:'#b01822',wheel:'#d2d6da',
+  open:{name:['掀起车头','合上车头'],view:2,angle:-1.18,shot:{a:.92,R:7.2,h:2.9,y:.86,z:-.75}},
+  sources:[
+   ['Wikipedia · Willys Americar（轴距与年款）','https://en.wikipedia.org/wiki/Willys_Americar'],
+   ["Mattel · RLC '41 Willys Gasser",'https://creations.mattel.com/products/rlc-exclusive-41-willys-gasser-holiday-car-hgw22'],
+  ],
+ },
+ {
+  key:'ford32',code:'F32',name:'福特 32 五窗轿跑热棒（1932）',short:'32 Ford',make:'Ford · RLC',year:1932,rlc:"RLC / '32 FORD",
+  engine:'5.7 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.22,
+  estimated:true,headline:'罗茨增压 · 约 550 hp',ps:558,kw:410,nm:760,kg:1080,zero100:3.7,vmax:215,rpm:{torque:[4000,4000],power:[6000,6000]},
+  dims:{length:3.500,width:1.900,height:1.545,wheelbase:2.692,trackF:1.600,trackR:1.540},
+  tyres:{front:'135/60 R17',rear:'365/50 R18',rimF:17,rimR:18},
+  est:{lat:.86,brake:.84,down:0,redline:6500,front:.48,cda:.95},
+  paint:'#980b1b',trim:'#c25a10',wheel:'#d2d6da',
+  open:{name:['打开车门','关上车门'],view:2,angle:1.12,shot:{a:1.05,R:6.6,h:2.3,y:.72,z:-.10}},
+  sources:[
+   ['Wikipedia · 1932 Ford（轴距与年款）','https://en.wikipedia.org/wiki/1932_Ford'],
+   ["Mattel · RLC '32 Ford",'https://creations.mattel.com/products/rlc-exclusive-32-ford-hgw19'],
+  ],
+ },
+ {
+  // (a casting's own design: length, height and tyres are read off it on the 112-inch wheelbase of the van it is drawn from)
+  key:'delivery',code:'BDL',name:'Blown Delivery 厢式热棒（1934）',short:'Blown Delivery',make:'Ford · RLC',year:1934,rlc:'RLC / BLOWN DELIVERY',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.24,
+  estimated:true,headline:'罗茨增压厢车 · 约 600 hp',ps:608,kw:447,nm:850,kg:1520,zero100:4.4,vmax:200,rpm:{torque:[4000,4000],power:[5800,5800]},
+  dims:{length:4.690,width:1.860,height:1.810,wheelbase:2.845,trackF:1.600,trackR:1.580},
+  tyres:{front:'235/30 R20',rear:'265/35 R23',rimF:20,rimR:23},
+  est:{lat:.80,brake:.80,down:0,redline:6300,front:.50,cda:1.30},
+  paint:'#ec1c90',trim:'#d8d2c6',wheel:'#d2d6da',
+  open:{name:['打开尾门','关上尾门'],view:3,angle:1.62,shot:{a:2.42,R:8.2,h:2.2,y:.84,z:.20}},
+  sources:[
+   ['Wikipedia · 1933–1934 Ford（112 英寸轴距）','https://en.wikipedia.org/wiki/1933_Ford'],
+   ['Mattel · RLC Blown Delivery','https://creations.mattel.com/products/rlc-exclusive-2022-collector-nationals-blown-delivery-hgk65'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
