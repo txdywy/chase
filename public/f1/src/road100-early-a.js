@@ -119,6 +119,17 @@ function features(kit){
    // V-shaped pressed grille: each chrome horizontal bar shortens toward its lower point.
    for(let j=0;j<(hi?15:7);j++){const t=j/(hi?14:6),y=.24+t*.43,w=.075+.34*t;ctx.twin(()=>line(prow,[[0,y],[w*.72,y+.025*t],[w,y+.043*t]],.009,bright,CHROME,.024));}
    seams(ctx,1.47,2.68,.98,.32);tailTips(ctx,.06,.20,.040);
+   // Exact SKU's rear photo (6810) shows a small horizontally rounded dark rear
+   // light in the cloth top, not a full fastback screen. Retain the surrounding roof.
+   const rearLight=(factor,c,mat,offset)=>{
+    const rows=range(hi?14:5,t=>range(hi?18:8,x=>{
+     const v=2*t-1,wide=.57*Math.sqrt(Math.max(.002,1-v*v))*(1-.10*v);
+     const p=ctx.screen(2,.55+v*.145*factor,(2*x-1)*wide*factor);
+     p[1]+=offset*.38;p[2]+=offset;return p;
+    }));
+    grid(g,rows,c,mat);
+   };
+   rearLight(1,black,seal,.007);rearLight(.92,dark,GLASS,.012);
   },
   '100-vern-luce-15798'(ctx){const {g,G,paint,PAINT,twin,line,prow,stern,side,hi,hero}=ctx,{rod,box,tip}=shop(ctx);
    // True exposed running gear: two longitudinal rails, beam front axle, angled links, individual springs.
