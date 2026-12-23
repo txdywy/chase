@@ -67,7 +67,7 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
- bool pods=uRoad==36;if(pods||uRoad>46&&uRoad<50)p/=1.125; // (a car longer than the atlas)
+ bool pods=uRoad==36||uRoad==60;if(uRoad==59||uRoad==60)p/=1.25;else if(pods||uRoad>46&&uRoad<50)p/=1.125; // (a car longer than the atlas)
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
  bool tall=uRoad==8||uRoad==12;
@@ -93,7 +93,7 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w);
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59?9.:0.)); // (a skirt hides the rear wheel)
  float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,.092,d));
  return (.36+.64*smoothstep(.018,.53,p.y))*(1.-.38*arch);
 }

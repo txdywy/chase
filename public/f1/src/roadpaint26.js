@@ -225,6 +225,18 @@ export const FINISH26={
   {name:'电镀松绿',ink:'#1a9a5a',paint:'#0a6a38',stripe:'#0a6a38',coat:[0,.24,.13,0]},
  ],
  // (known by its scallops)
+ monte:[
+  {name:'电镀蓝绿飘带',ink:'#1fb8c8',paint:'#12a4b8',coat:[0,.18,.10,0],art:1},
+  {name:'电镀葡萄紫飘带',ink:'#8a4ad8',paint:'#6a2cb8',coat:[0,.20,.12,0],art:2},
+  {name:'电镀烟熏银',ink:'#a8aeb4',paint:'#80868c',coat:[0,.14,.10,0]},
+  {name:'糖果苹果红 75',ink:'#e0202c',paint:'#a80c18',coat:[0,.24,.14,0],art:3},
+ ],
+ impala:[
+  {name:'电镀亮红金线白顶',ink:'#e02430',paint:'#c80f1c',coat:[0,.20,.12,0],art:1},
+  {name:'电镀午夜蓝金线白顶',ink:'#2a5cd0',paint:'#123c9c',coat:[0,.20,.12,0],art:2},
+  {name:'电镀翠玉白顶',ink:'#1ca070',paint:'#107850',coat:[0,.22,.13,0]},
+  {name:'纯黑金线白顶',ink:'#4a4c52',paint:'#18191c',coat:[-1,.16,.05,0],art:1},
+ ],
  g63:[
   {name:'电镀湛海蓝',ink:'#2a6cf0',paint:'#0f4ccc',coat:[0,.22,.13,0]},
   {name:'电镀赤铜',ink:'#d0703a',paint:'#9c4416',coat:[0,.20,.12,0]},
@@ -286,7 +298,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -294,6 +306,9 @@ const run=(pts,n=6)=>pts.flatMap((p,i)=>{
  const a=pts[Math.max(0,i-1)],b=pts[i+1],c=pts[Math.min(pts.length-1,i+2)];
  return Array.from({length:n},(_,k)=>{const t=k/n;return [0,1].map(j=>.5*(2*p[j]+(b[j]-a[j])*t+(2*a[j]-5*p[j]+4*b[j]-c[j])*t*t+(3*p[j]-a[j]-3*b[j]+c[j])*t**3));});
 });
+// Points of four numbers (a control point and an end) as cubics, the only curve that roadpaint.js draws.
+const bend=pts=>pts.map((p,i)=>{if(p.length!==4)return p;const [a,b]=pts[i-1].slice(-2);return [a+(p[0]-a)*2/3,b+(p[1]-b)*2/3,p[2]+(p[0]-p[2])*2/3,p[3]+(p[1]-p[3])*2/3,p[2],p[3]];});
+const smoothd=t=>{const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u);};
 const mixd=(a,b,t)=>a+(b-a)*t;
 export const ART26={
  e30:[
@@ -969,6 +984,79 @@ export const ART26={
    }));
   };
   return [scallops('#74e4fa','#e2f8fb','#d0a040'),scallops('#e58fe0','#fbe3f8','#d8b25a')];
+ })(),
+ impala:(()=>{
+  // Gold pinstripe along the flank, framed bars above the sill, stepped bars between leaf outlines on both lids.
+  const lines=(E,Y)=>({fill,line:draw,word,both,top,sides,disc})=>{
+   const line=(c,w,...p)=>draw(c,w,...bend(p));
+   const G='#dba82c',S=d=>d-2.2415;
+   const frame=(a,b,y0,y1,bars,w=.0105)=>{const r=.034;line(E,w,[S(a+r),y0],[S(b-r),y0],[S(b),y0,S(b),y0+r],[S(b),y1-r],[S(b),y1,S(b-r),y1],[S(a+r),y1],[S(a),y1,S(a),y1-r],[S(a),y0+r],[S(a),y0,S(a+r),y0]);for(const [p,q] of bars)fill(Y,[S(p),y0+.036],[S(q),y0+.036],[S(q),y1-.036],[S(p),y1-.036]);};
+   both(()=>{
+    fill(G,[S(.012),.578],[S(1.6),.594],[S(3.6),.596],[S(5.16),.578],[S(5.16),.612],[S(3.6),.634],[S(1.6),.632],[S(.012),.612]);
+    frame(1.255,3.340,.166,.284,[[1.305,1.520],[1.610,2.100],[2.190,2.735],[2.850,3.270]]);
+    frame(4.220,5.060,.200,.290,[]);fill(Y,[S(4.275),.230],[S(5.005),.236],[S(5.005),.262],[S(4.275),.262]);
+    line(E,.0105,[S(3.350),.176],[S(3.470),.314,S(3.753),.314],[S(4.036),.314,S(4.170),.200]);fill(Y,[S(3.520),.226],[S(3.940),.226],[S(3.900),.260],[S(3.560),.260]);
+    disc(G,S(4.905),.462,.034);disc(E,S(4.905),.462,.020);word('CHASER',S(4.690),.462,.036,G);
+   });
+   top(()=>{
+    // (from the point near the nose, or the tail, back to the glass: at(u, x), u from 0 to 1)
+    for(const [d0,d1] of [[.42,1.33],[5.02,4.08]]){const at=(u,x)=>[S(d0+(d1-d0)*u),x];
+     line(G,.012,at(0,0),at(1,0));
+     // three fingers a side, each a rounded outline with bars in it, the outer ones shorter
+     sides(s=>{for(const [x,u0,u1,b] of [[.082,.03,.97,[[.09,.30],[.35,.60],[.65,.90]]],[.196,.14,.90,[[.20,.40],[.45,.63],[.68,.84]]],[.306,.30,.80,[[.36,.54],[.59,.74]]]]){
+      const h=.046,e=(u,v)=>at(u,s*(x+v-.050*((u-.55)/.45)**2)),r=.055;
+      line(E,.0105,e(u0+r,-h),e((u0+u1)/2,-h),e(u1-r,-h),[...e(u1,-h),...e(u1,0)],[...e(u1,h),...e(u1-r,h)],e((u0+u1)/2,h),e(u0+r,h),[...e(u0,h),...e(u0,0)],[...e(u0,-h),...e(u0+r,-h)]);
+      for(const [p,q] of b)fill(Y,e(p,-.017),e(q,-.017),e(q,.017),e(p,.017));}
+     });}
+   });
+  };
+  return [lines('#f0604c','#f8bc28'),lines('#7fb4f0','#f8d060')];
+ })(),
+ monte:(()=>{
+  // Ribbons that follow the wings: over the front wheel and down across the door, over the rear one to the tail,
+  // tapering to a point, with a framed wedge behind each wheel; the same bands run over lids and roof.
+  const ribbons=(N,L,W)=>({fill:paint,line:draw,both,top,sides})=>{
+   const line=(c,w,...p)=>draw(c,w,...bend(p)),fill=(c,...p)=>paint(c,...bend(p));
+   const S=d=>d-2.373,q=p=>p.map((v,i)=>i%2?v:S(v)),P=pts=>pts.map(q);
+   const fore=[[.215,.655],[.55,.672],[.95,.672],[1.45,.612],[2.10,.466],[2.70,.330],[3.02,.262]],aft=[[3.115,.330],[3.170,.460],[3.300,.560],[3.480,.622],[3.78,.652],[4.20,.640],[4.70,.600],[5.12,.560]];
+   // (off: how far under the crest; both sets close up towards their point)
+   const ribbon=(pts,o,w,col,keep)=>{const p=run(pts,8),m=p.length,at=(i,v)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(m-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),k=v*keep(i/(m-1))/l;return [S(p[i][0]+(b[1]-a[1])*k),p[i][1]-(b[0]-a[0])*k];};
+    fill(col,...p.map((_,i)=>at(i,o)),...p.map((_,i)=>at(m-1-i,o+w)));};
+   const f=t=>1-.86*smoothd((t-.42)/.58),a=t=>.62+.38*smoothd(t/.4);
+   both(()=>{
+    // front corner: the bands turn down ahead of the wheel
+    for(const [o,w,col] of [[0,.013,W],[.018,.052,N],[.075,.013,W],[.092,.036,L],[.134,.022,N]]){
+     ribbon(fore,o,w,col,f);
+     const x=.215-.115+o,y=.655-o;fill(col,...P([[x+.115-o*0,y],[x,y,x,y-.100],[x+.012,.190],[x+.012+w,.190],[x+w,y-.100],[x+w,y-w,x+.115,y-w]]));
+    }
+    for(const [o,w,col] of [[0,.012,W],[.017,.046,N],[.068,.012,W],[.084,.030,L],[.119,.020,N]])ribbon(aft,o,w,col,a);
+    const wedge=(p,k)=>{fill(N,...P(p));const cx=p.reduce((s,v)=>s+v[0],0)/p.length,cy=p.reduce((s,v)=>s+v[1],0)/p.length,sh=(v,m)=>[cx+(v[0]-cx)*(1-m*.22),cy+(v[1]-cy)*(1-m)];fill(W,...P(p.map(v=>sh(v,k))));fill(L,...P(p.map(v=>sh(v,k+.14))));};
+    // the sail behind the small window: a framed wedge
+    fill(W,...P([[3.145,.905],[3.160,1.130],[3.300,1.110],[3.620,.905]]));fill(N,...P([[3.160,.915],[3.174,1.118],[3.292,1.098],[3.590,.915]]));fill(L,...P([[3.200,.945],[3.208,1.085],[3.280,1.066],[3.480,.945]]));
+    wedge([[1.315,.415],[1.60,.392],[2.10,.318],[2.62,.236],[1.360,.232]],.20);
+    wedge([[4.300,.226],[4.440,.402],[4.80,.392],[5.060,.366],[5.060,.232]],.18);
+   });
+   top(()=>{
+    fill(N,...P([[.16,0],[.16,.330],[.40,.395],[1.56,.560],[1.60,.400],[1.60,0]]));fill(N,...P([[.16,0],[.16,-.330],[.40,-.395],[1.56,-.560],[1.60,-.400],[1.60,0]]));
+    fill(N,...P([[2.30,-.52],[3.36,-.52],[3.36,.52],[2.30,.52]]));fill(N,...P([[3.94,-.62],[5.02,-.60],[5.02,.60],[3.94,.62]]));
+    line(W,.007,...P([[.18,0],[1.58,0]]));
+    sides(s=>{
+     line(W,.011,...P([[1.58,s*.535],[.42,s*.372],[.19,s*.335,.19,s*.270],[.19,s*.120],[.19,s*.045,.40,s*.045],[1.58,s*.050]]));
+     line(L,.028,...P([[1.56,s*.440],[.56,s*.300],[.36,s*.265,.36,s*.200],[.36,s*.105,.56,s*.105],[1.56,s*.130]]));
+     line(W,.007,...P([[1.56,s*.350],[.74,s*.235],[.60,s*.170,.78,s*.165],[1.56,s*.200]]));
+     // roof: long narrow loops, open at the front
+     for(const [x,w,e,col] of [[.470,.012,3.33,W],[.415,.026,3.24,L],[.350,.010,3.34,W],[.270,.024,3.12,L],[.205,.010,3.34,W],[.130,.022,3.20,L],[.060,.010,3.34,W]])line(col,w,...P([[2.32,s*(x-.03)],[2.60,s*x],[e,s*(x+.012)]]));
+     // boot: a leaf in the middle, loops outside it
+     line(W,.012,...P([[3.96,s*.560],[4.60,s*.545],[4.98,s*.530,4.98,s*.400],[4.98,s*.270,4.70,s*.300],[4.05,s*.420]]));line(L,.030,...P([[3.98,s*.490],[4.62,s*.470],[4.86,s*.450,4.86,s*.390],[4.86,s*.350,4.66,s*.375],[4.10,s*.460]]));
+     line(W,.010,...P([[3.98,s*.055],[4.20,s*.060,4.36,s*.150],[4.52,s*.240,4.66,s*.120],[4.76,s*.040,4.92,s*.004]]));line(L,.020,...P([[4.00,s*.150],[4.22,s*.170,4.34,s*.235],[4.50,s*.300,4.66,s*.225]]));
+     fill(L,...P([[4.40,0],[4.46,s*.075,4.60,s*.045],[4.68,s*.020,4.74,0]]));fill(W,...P([[4.90,s*.03],[4.82,s*.10,4.84,s*.19],[4.90,s*.12,4.96,s*.10]]));
+    });
+   });
+  };
+  return [ribbons('#124a6c','#7fdcd6','#dff6f4'),ribbons('#2c1258','#e08ad0','#f6dcf0'),
+   // 糖果苹果红 75: fine gold lines over the crests, a number on the door.
+   ({line,word,both,top,sides})=>{const G='#e6b84a',S=d=>d-2.373;both(()=>{for(const o of [.030,.052])line(G,o<.04?.012:.006,...run([[.12,.625],[.55,.660],[.95,.668],[1.45,.612],[2.10,.470],[2.75,.320]].map(([d,y])=>[S(d),y-o])));for(const o of [.030,.052])line(G,o<.04?.012:.006,...run([[3.20,.480],[3.38,.590],[3.62,.655],[3.95,.672],[4.50,.640],[5.12,.590]].map(([d,y])=>[S(d),y-o])));word('75',S(2.20),.640,.130,G,{slant:1});});
+    top(()=>sides(s=>{line(G,.012,[S(.16),s*.330],[S(1.56),s*.500]);line(G,.006,[S(.16),s*.300],[S(1.56),s*.465]);line(G,.012,[S(3.96),s*.560],[S(5.05),s*.540]);}));}];
  })(),
  g63:[
   // 越野白彩带 44: three bands that run back along the doors and climb behind them, a number on the front door.

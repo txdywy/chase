@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=21';
+import {wheelRadius} from './garage-data.js?v=22';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=13';
@@ -822,7 +822,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     for(let j=0;j<(R.lace===2?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
-      ribbon(hi?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
+      ribbon(close?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
       ribbon([[k*.74,a+s*p*.95],[k*.84,a+s*p*.86],[k*1.01,a+s*p*.58]]);
      }
     }
