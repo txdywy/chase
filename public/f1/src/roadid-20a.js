@@ -53,7 +53,8 @@ function features(kit){
  // repurpose a different body template.
  const rgb=(g,k,color)=>{g.v[k+6]=color[0];g.v[k+7]=color[1];g.v[k+8]=color[2];};
  const match=(g,k,color)=>Math.abs(g.v[k+6]-color[0])+Math.abs(g.v[k+7]-color[1])+Math.abs(g.v[k+8]-color[2])<.003;
- const glass=(ctx,color)=>{for(let k=0;k<ctx.g.v.length;k+=STRIDE)if(ctx.g.v[k+9]===5)rgb(ctx.g,k,color);};
+ // The dyed-glass shader reads vMat.z: RGB alone would leave the ordinary tint.
+ const glass=(ctx,color)=>{for(let k=0;k<ctx.g.v.length;k+=STRIDE)if(ctx.g.v[k+9]===5){rgb(ctx.g,k,color);ctx.g.v[k+11]=.86;}};
  const newWheels=(ctx,{rim=null,tire=null})=>{
   const {g,G,spec,hero,close,hi,far}=ctx,N=hero?64:close?44:hi?26:far?10:16;
   for(const [track,z,r,w,inch,flag] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1]])for(const sign of [-1,1]){
