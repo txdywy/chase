@@ -948,10 +948,74 @@ export const ROAD_CARS=[
    ['Mattel · RLC Mercedes-AMG G 63 4x4²','https://creations.mattel.com/products/hot-wheels-rlc-mercedes-amg-g-63-4x42-hmy21'],
   ],
  },
+ {
+  // (the standard car stood 1.410 m high on fourteen-inch wheels: height, wheels and track are the lowered casting's)
+  key:'impala',code:'I64',name:'雪佛兰 Impala SS 低趴改装（1964）',short:'64 Impala SS',make:'Chevrolet · RLC',year:1964,rlc:"RLC / 1964 CHEVY IMPALA SS",
+  engine:'6.7 L V8 409',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.34,
+  ratios:{gears:[2.20,1.64,1.28,1],final:2.73},
+  estimated:true,headline:'液压低趴 · 409 V8 · 340 hp / 5000 rpm',ps:345,kw:254,nm:569,kg:1790,zero100:7.8,vmax:196,rpm:{torque:[3200,3200],power:[5000,5000]},
+  dims:{length:5.331,width:2.022,height:1.290,wheelbase:3.023,trackF:1.660,trackR:1.500},
+  tyres:{front:'155/65 R13',rear:'155/65 R13',rimF:13,rimR:13},
+  est:{lat:.72,brake:.74,down:0,redline:5400,front:.55},
+  paint:'#c80f1c',trim:'#e6dfd4',wheel:'#d8a020',
+  open:{name:['升起车身','放下车身'],view:2,angle:.20,shot:{a:-Math.PI/2-.50,R:9.4,h:1.55,y:.84,z:-.10}},
+  sources:[
+   ['Over-Drive Magazine · 1964 Chevrolet Fact Sheet（尺寸、轴距、409 V8 功率与扭矩转速、齿比）','https://over-drive-magazine.com/2022/08/02/1964-chevrolet-full-size-cars'],
+   ['Mattel · RLC 1964 Chevy Impala SS','https://creations.mattel.com/products/hot-wheels-rlc-1964-chevrolet-impala-hwf20'],
+  ],
+ },
+ {
+  // (the standard car stood 1.339 m high on fifteen-inch wheels: height, wheels and track are the lowered casting's)
+  key:'monte',code:'MC5',name:'雪佛兰 Monte Carlo 低趴改装（1975）',short:'75 Monte Carlo',make:'Chevrolet · RLC',year:1975,rlc:"RLC / 1975 CHEVROLET MONTE CARLO",
+  engine:'5.7 L V8 350',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'液压低趴 · 145 hp / 3800 rpm',ps:147,kw:108,nm:339,kg:1781,zero100:12.5,vmax:168,rpm:{torque:[2200,2200],power:[3800,3800]},
+  dims:{length:5.413,width:1.971,height:1.250,wheelbase:2.946,trackF:1.620,trackR:1.610},
+  tyres:{front:'155/70 R13',rear:'155/70 R13',rimF:13,rimR:13},
+  est:{lat:.72,brake:.74,down:0,redline:4600,front:.56},
+  paint:'#12a4b8',trim:'#d8dde0',wheel:'#d8dbde',
+  open:{name:['升起车身','放下车身'],view:2,angle:.20,shot:{a:-Math.PI/2-.50,R:9.4,h:1.55,y:.84,z:-.10}},
+  sources:[
+   ['Classic Decoder · 1975 Chevrolet Monte Carlo（350 V8 功率、扭矩、转速、尺寸、质量）','https://www.classicdecoder.com/research/1975-chevrolet-monte-carlo'],
+   ['Mattel · RLC 1975 Chevrolet Monte Carlo','https://creations.mattel.com/products/rlc-75-chevy-monte-carlo-hwf19'],
+  ],
+ },
+ {
+  // (length, height and tyres are the lowered casting's: the real truck is 4.743 m by 1.803 m)
+  key:'c10',code:'C10',name:'雪佛兰 C-10 皮卡（1969）',short:'69 C-10',make:'Chevrolet · RLC',year:1969,rlc:'RLC / 1969 CHEVY C-10',
+  engine:'6.6 L V8 396',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  ratios:{gears:[2.48,1.48,1],final:3.07},
+  estimated:true,headline:'气动悬挂短斗皮卡 · 310 hp / 4800 rpm',ps:314,kw:231,nm:542,kg:1720,zero100:7.9,vmax:190,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.835,width:2.000,height:1.475,wheelbase:2.921,trackF:1.603,trackR:1.603},
+  tyres:{front:'255/45 R20',rear:'255/45 R20',rimF:20,rimR:20},
+  est:{lat:.78,brake:.80,down:0,redline:5200,front:.57},
+  paint:'#1436b4',trim:'#17181b',wheel:'#e6e9ec',
+  open:{name:['升高悬挂、开机盖','放低悬挂、关机盖'],view:1,angle:1.00,shot:{a:.70,R:7.4,h:2.7,y:.80,z:-.70}},
+  sources:[
+   ['Over-Drive Magazine · 1968 Chevrolet Pickup Fact Sheet（同代车的尺寸、轮距、396 V8 功率与扭矩转速、齿比）','https://over-drive-magazine.com/2024/04/26/1968-chevrolet-pickup-suburban-fact-sheet/'],
+   ['Oldride · 1969 Chevrolet C10（轴距、长度、轮距、出厂质量）','https://www.oldride.com/library/1969_chevrolet_c10.html'],
+   ['Mattel · RLC 1969 Chevy C-10','https://creations.mattel.com/products/hot-wheels-rlc-1969-chevy-c-truck-hwf22'],
+  ],
+ },
+ {
+  // (track, height and tyres are the lifted casting's, its length from its proportions on the real 146-inch wheelbase)
+  key:'w200',code:'W2D',name:'道奇 W200 Power Wagon 四门皮卡（1964）',short:'64 Power Wagon',make:'Dodge · RLC',year:1964,rlc:'RLC / 1964 DODGE W200 POWER WAGON',
+  engine:'6.8 L V8 413 交叉进气',layout:'前置四驱',gearbox:'3 速自动',drive:'AWD',gears:3,shift:.36,
+  estimated:true,headline:'升高四驱四门皮卡 · 410 hp 楔形头 V8',ps:416,kw:306,nm:624,kg:2230,zero100:8.6,vmax:195,rpm:{torque:[4000,4000],power:[5400,5400]},
+  dims:{length:5.775,width:2.060,height:2.066,wheelbase:3.708,trackF:1.740,trackR:1.740},
+  tyres:{front:'330/75 R18',rear:'330/75 R18',rimF:18,rimR:18},
+  est:{lat:.62,brake:.68,down:0,redline:5800,front:.57},
+  paint:'#7c7a10',trim:'#1b1a1a',wheel:'#26272a',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.00,shot:{a:.66,R:8.6,h:3.9,y:1.15,z:-1.15}},
+  sources:[
+   ['Oldride · 1963 Dodge W200（四门版轴距与出厂质量）','https://www.oldride.com/library/1963_dodge_d100.html'],
+   ['HowStuffWorks · 1962 Dodge Dart 413（413 发动机功率、扭矩）','https://musclecars.howstuffworks.com/classic-muscle-cars/1962-dodge-dart-413.htm'],
+   ['Mattel · RLC 1964 Dodge Power Wagon','https://creations.mattel.com/products/hot-wheels-rlc-1964-dodge-w200-power-wagon-hwf09'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

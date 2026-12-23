@@ -67,7 +67,7 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
- bool pods=uRoad==36;if(pods||uRoad>46&&uRoad<50)p/=1.125; // (a car longer than the atlas)
+ bool pods=uRoad==36||uRoad==60;if(uRoad==59||uRoad==60||uRoad==62)p/=1.25;else if(pods||uRoad>46&&uRoad<50||uRoad==61)p/=1.125; // (a car longer than the atlas)
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
  bool tall=uRoad==8||uRoad==12;
@@ -93,8 +93,10 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w);
- float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,.092,d));
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59?9.:0.)); // (a skirt hides the rear wheel)
+ // (the wings of the pick-up on air springs come down over the tyres: its openings are flatter and wider)
+ if(uRoad==61)d=length(vec2(p.y-uAxles.z+.226,abs(p.z-(uAxles.x+uAxles.y)*.5)-(uAxles.y-uAxles.x)*.5))-.455;
+ float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,uRoad==61?.030:.092,d));
  return (.36+.64*smoothstep(.018,.53,p.y))*(1.-.38*arch);
 }
 vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alpha){
@@ -107,13 +109,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool paint=kind==7&&coat>.99,plated=uRoad>4;
- float tape=0.,print=0.,two=0.;
+ float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
   bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25&&uRoad!=30; // (not on an open car)
   if(inside)return vec3(.006,.008,.012)*(.54+.3*nv);
-  coat=1.;metal=0.;
+  coat=1.;seam=step(.2,metal);metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour
   // travel in blue mica, very little in the warm white and solid red finishes.
   base*=uPaint;flake=uCoat.x;pearl=uCoat.y;clear=uCoat.z;
@@ -207,6 +209,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   }
   vec4 ink=clubInk(p,n,px);
   if(uRoad==48)ink.a*=max(step(abs(p.x),.72),step(.509,length(vec2(p.z-uAxles.x,max(0.,p.y-uAxles.z-.170))))); // (none on the flares)
+  ink.rgb*=1.-.86*seam; // (a shut line runs on through the artwork)
   float mask=two;
   if(uRoad==25&&uClub){
    // The roadster's pair of ribbons, from the chin over both lids to the tail.

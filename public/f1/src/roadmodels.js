@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=21';
+import {wheelRadius} from './garage-data.js?v=22';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=13';
@@ -348,7 +348,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),x=sideWidth(d,yh-ry);
   return skin(mix(w-rx,x,Math.sin(a)),yh-ry*(1-Math.cos(a)),d);
  };
- const sideFrame=(d,y)=>normalAt(side,d,y,-1,key==='quattro'?.006:d<.4||L-d<.4?.054:.022);
+ const sideFrame=(d,y)=>normalAt(side,d,y,-1,key==='quattro'?.006:S.fold?.007:d<.4||L-d<.4?.054:.022);
  const archSamples=hero?(gt?10:12):close?(gt?7:8):hi?(gt?3:4):far?1:2;
  for(const [d,opening] of rows){
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
@@ -822,7 +822,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     for(let j=0;j<(R.lace===2?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
-      ribbon(hi?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
+      ribbon(close?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
       ribbon([[k*.74,a+s*p*.95],[k*.84,a+s*p*.86],[k*1.01,a+s*p*.58]]);
      }
     }
@@ -904,13 +904,14 @@ function details(ctx){
   }
   // A shut line is about a pixel wide in the garage and on track. A round bead there breaks up into bright
   // and dark dots, so it is a flat ribbon: a little wider, shaded with the panel it lies on, and lighter.
-  // (as paint, it also takes the finish that the car wears)
+  // (as paint, it also takes the finish that the car wears; .30, where paint has .045, tells the shader that
+  // artwork laid over it is to be darkened too)
   const dark=Math.max(...c)<.05,seam=m===seal&&c!==grey,w=ctx.hero?width*1.2:Math.max(width*1.35,.0052);
   if(ctx.hero&&!seam&&!flat){g.tube(pts.map(([x,y])=>f(x,y,lift)),width,width,{sides:4,c,m,up:[0,1,0]});return;}
   grid(g,pts.map((p,j)=>{
    const a=pts[Math.max(0,j-1)],b=pts[Math.min(j+1,pts.length-1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/l*w,ny=(b[0]-a[0])/l*w;
    return [f(p[0]-nx,p[1]-ny,lift),f(p[0]+nx,p[1]+ny,lift)];
-  }),seam&&dark?S.ownDoors?tint(paint,.2):c.map((v,i)=>mix(v,paint[i],.3)):c,seam?PAINT:m,f===front||f===side||f===nose||f===prow);
+  }),seam&&dark?S.ownDoors?tint(paint,.2):c.map((v,i)=>mix(v,paint[i],.3)):c,seam?S.ownDoors?C(PAINT[1],.30,PAINT[3]):PAINT:m,f===front||f===side||f===nose||f===prow);
  };
  const pipe=(x,y,r,offset=.056)=>{
   const z=Math.min(dz(G.L)+.018,rear(x,y,offset)[2]),n=ctx.hero?28:close?22:hi?(key==='amg'?10:14):key==='amg'?6:8;

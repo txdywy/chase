@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=26';
+import {addRoadCars} from './roadmodels.js?v=27';
 
 const FILES=[
  ['e30 nsx golf',()=>import('./road26.js?v=3')],
@@ -22,6 +22,9 @@ const FILES=[
  ['mcf1',()=>import('./road24.js?v=1')],
  ['ss69 boss302',()=>import('./road24b.js?v=1')],
  ['g63',()=>import('./road24c.js?v=1')],
+ ['impala monte',()=>import('./road24d.js?v=1')],
+ ['c10',()=>import('./road24e.js?v=1')],
+ ['w200',()=>import('./road24f.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
