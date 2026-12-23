@@ -86,9 +86,20 @@ function calibrate(rp,target){
  return hi;
 }
 
+// Catalog metadata must not run forty acceleration calibrations for every
+// parked model at startup. The deterministic profile is created once for
+// an actual player/guest and then retains the original ordinary value shape.
+function roadSpec(spec){
+ const road={...spec,roll:wheelRadius(spec.tyres.rear,spec.tyres.rimR)};
+ Object.defineProperty(road,'phys',{enumerable:true,configurable:true,get(){
+  const phys=physics(spec);Object.defineProperty(road,'phys',{value:phys,enumerable:true,configurable:true,writable:true});return phys;
+ }});
+ return road;
+}
 export const ROAD_TEAMS=ROAD_CARS.map((spec,i)=>({
  id:spec.id??100+i,name:spec.name,model:spec.short,pu:spec.engine,color:spec.paint,accent:spec.trim,
  style:spec.layout+' · '+spec.gearbox,power:0,grip:0,regen:0,deg:1,burn:1,crew:3,skill:1,
- road:{...spec,phys:physics(spec),roll:wheelRadius(spec.tyres.rear,spec.tyres.rimR)},
+ road:roadSpec(spec),
 }));
-export const roadTeam=id=>ROAD_TEAMS.find(t=>t.id===id)||null;
+const teamsById=new Map(ROAD_TEAMS.map(t=>[t.id,t]));
+export const roadTeam=id=>teamsById.get(id)||null;

@@ -108,7 +108,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320]];
+  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320],['1311',320,568],['1328',568,320],['1437',390,844],['1507',568,320]];
   for(const [id,width,height] of mobileCases.filter((_,i)=>!mobile||i%parts===part-1)){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();

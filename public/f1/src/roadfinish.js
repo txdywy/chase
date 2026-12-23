@@ -273,6 +273,9 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    tint*=.57;
    if(abs(n.x)<.48)env*=.46;
   }
+  // Some physical ID releases have visibly dyed transparent plastic. Only
+  // exact-edition vertices explicitly marked by the pack opt into color.
+  if(uRoad>=1200&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   opacity=mix(opacity,.83,rim);

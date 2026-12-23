@@ -29,7 +29,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
   assert.ok(c.dims.wheelbase<c.dims.length&&c.dims.trackF<c.dims.width&&c.dims.trackR<c.dims.width);
-  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(c.key==='rockster'?.55:['g63','w200'].includes(c.key)?.48:c.key==='wagon'?.50:.45),c.key+' rear wheel radius '+r);
+  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({ 'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81 })[c.key]??(c.key==='rockster'?.55:['g63','w200'].includes(c.key)?.48:c.key==='wagon'?.50:.45)),c.key+' rear wheel radius '+r);
   assert.equal(roadTeam(ROAD_TEAMS.find(t=>t.road.key===c.key).id).road.key,c.key);
   assert.match(c.code,/^[0-9A-Z]{3}$/);
  }
@@ -487,7 +487,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -506,36 +506,36 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The two narrow fantasy formula bodies have one central bucket instead of
   // two seats; verify its geometry via the centre of the cockpit and wheel flag.
   let centralSeat=0;
-  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
    const d0=v[k+2]-z0;
    if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
   }
-  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key);
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
   // Assert the actual physical cockpit layout rather than adding a fictitious passenger seat.
-  if(['id-fxb09','id-fxb10','id-fxb11'].includes(car.key)){
+  if(['id-fxb09','id-fxb10','id-fxb11','id-gjp00'].includes(car.key)){
    assert.equal(wheel,0,car.key+' no steering wheel in the physical creature shell');
    assert.deepEqual(seats,[0,0]);assert.ok(deck>100);
    assert.deepEqual(panes,[0,0,detail===2?256:624,0],car.key+' central canopy');continue;
   }
   // The Arachnorod has an exposed central engine and red aft molded canopy;
   // the physical toy has no conventional visible cockpit under that bubble.
-  if(car.key==='id-fxb12'){
-   const ruby=lin('#b30a20');let redCanopy=0;
+  if(['id-fxb12','id-gtd67'].includes(car.key)){
+   const ruby=lin(car.key==='id-gtd67'?'#d7b832':'#b30a20');let redCanopy=0;
    for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS&&v[k+2]-z0>2.7&&ruby.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5))redCanopy++;
    assert.equal(wheel,0);assert.deepEqual(seats,[0,0]);assert.ok(deck>100&&redCanopy>100,car.key+' exposed motor aft canopy');
    assert.deepEqual(panes,[0,0,detail===2?256:624,0]);continue;
   }
   // The four armored Batmobile castings have an armored central capsule with
   // narrow glazing, not transparent conventional two-seat car interiors.
-  if(['id-fxb24','id-fxb26','id-fxb27','id-fxb28'].includes(car.key)){
+  if(['id-fxb24','id-fxb26','id-fxb27','id-fxb28','id-gtd61','id-hbf92'].includes(car.key)){
    let armor=0;for(let k=0;k<v.length;k+=STRIDE){const zz=v[k+2]-z0;if(v[k+9]===K.COLOR&&Math.abs(v[k])<.30&&zz>a&&zz<d&&v[k+1]>.7)armor++;}
    assert.ok(S.cabin.closed&&S.cabin.solo&&wheel===0&&deck>300&&panes[0]>250&&panes[1]>250&&panes[2]>500&&panes[3]===0&&armor>600,car.key+' closed armored capsule');continue;
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
-  const bone=['nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19'].includes(car.key);
+  const bone=['nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
   const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||car.key==='id-fxb49'&&j<2);
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
@@ -656,5 +656,41 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
  if(c.id===1207)counts=[n((x,y,d,k)=>Math.abs(x)<.16&&y>1.30&&d>2.3&&d<3.9&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)<.38&&y>.79&&y<1.10&&d>1.6&&d<2.5&&color(k,'#e6d93c')),n((x,y,d,k)=>Math.abs(x)>.60&&y>.18&&y<.6&&d<1&&color(k,c.paint))];
  if(c.id===1208)counts=[n((x,y,d,k)=>Math.abs(x)<.14&&y>1.15&&d>1.65&&d<2.6&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)<.14&&y>1.15&&d>3.8&&d<4.6&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)>.62&&y<.48&&y>.08&&d>1.25&&d<3.1&&color(k,'#26e1df'))];
  assert.ok(counts.every((x,j)=>x>((c.id===1207&&j===1||c.id===1208&&j<2)?12:30)),c.key+' sculpted creature parts');
+ }
+});
+
+// The library grows by hundreds of physical editions. Loading its metadata
+// must not calibrate any parked vehicle, and selected physics is memoized.
+test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=27')]);
+ assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
+ for(const t of [teams[0],teams.at(-1)]){
+  assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
+  assert.deepEqual(p,compute(specs.find(c=>c.key===t.road.key)));
+ }
+ assert.equal(teams.filter(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function').length,teams.length-2);
+});
+
+// Four fantasy physical releases have oversized rear tires, not ordinary
+// road-car wheel ratios. Verify the approximate photographed silhouette.
+test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',()=>{
+ for(const [key,photo] of Object.entries({'id-hbg17':.275,'id-hbg20':.195,'id-hbg23':.191,'id-hbg29':.330})){
+  const c=ROAD_CARS.find(c=>c.key===key),r=wheelRadius(c.tyres.rear,c.tyres.rimR);
+  assert.ok(Math.abs(2*r/c.dims.length-photo)<.027,key+' physical rear tyre/body ratio');
+ }
+});
+
+// The dyed-glass shader uses the vertex material opt-in, not the RGB value
+// alone. Each physical 2020 Chase edition must retain its specific glazing at
+// every LOD without changing the separately released, untinted 2019 donors.
+test('Hot Wheels id 2020 Chase glazing uses the visible, edition-local shader opt-in',()=>{
+ const cases={'id-gjp02':['#9f9358','id-fxb30'],'id-gjp03':['#a7b4bd','id-fxb25'],'id-gjp04':['#60829c','id-fxb34']};
+ for(const [key,[hex,donorKey]] of Object.entries(cases))for(const lod of [-1,0,1,2,3]){
+  const color=lin(hex),c=ROAD_CARS.find(x=>x.key===key),donor=ROAD_CARS.find(x=>x.key===donorKey);
+  const {v}=buildRoadCar(c,lod),stock=buildRoadCar(donor,lod).v;
+  let dyed=0,glass=0;
+  for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS){glass++;if(color.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5)&&v[k+11]>.8)dyed++;}
+  assert.ok(glass>0&&dyed===glass,key+' LOD '+lod+' dyed '+dyed+'/'+glass);
+  for(let k=0;k<stock.length;k+=STRIDE)if(stock[k+9]===K.GLASS)assert.ok(stock[k+11]<=.8,donorKey+' ordinary glazing unchanged');
  }
 });

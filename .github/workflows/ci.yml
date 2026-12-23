@@ -48,34 +48,45 @@ jobs:
       matrix:
         suite: [chase, f1, screens, perf]
         part: [1/1]
-        # (the picture of every road car, in twenty-six parts: the garage keeps growing)
+        # (the picture of every road car, in thirty-seven parts: the garage keeps growing)
         include:
-          - {suite: gallery, part: 1/26}
-          - {suite: gallery, part: 2/26}
-          - {suite: gallery, part: 3/26}
-          - {suite: gallery, part: 4/26}
-          - {suite: gallery, part: 5/26}
-          - {suite: gallery, part: 6/26}
-          - {suite: gallery, part: 7/26}
-          - {suite: gallery, part: 8/26}
-          - {suite: gallery, part: 9/26}
-          - {suite: gallery, part: 10/26}
-          - {suite: gallery, part: 11/26}
-          - {suite: gallery, part: 12/26}
-          - {suite: gallery, part: 13/26}
-          - {suite: gallery, part: 14/26}
-          - {suite: gallery, part: 15/26}
-          - {suite: gallery, part: 16/26}
-          - {suite: gallery, part: 17/26}
-          - {suite: gallery, part: 18/26}
-          - {suite: gallery, part: 19/26}
-          - {suite: gallery, part: 20/26}
-          - {suite: gallery, part: 21/26}
-          - {suite: gallery, part: 22/26}
-          - {suite: gallery, part: 23/26}
-          - {suite: gallery, part: 24/26}
-          - {suite: gallery, part: 25/26}
-          - {suite: gallery, part: 26/26}
+          - {suite: gallery, part: 1/37}
+          - {suite: gallery, part: 2/37}
+          - {suite: gallery, part: 3/37}
+          - {suite: gallery, part: 4/37}
+          - {suite: gallery, part: 5/37}
+          - {suite: gallery, part: 6/37}
+          - {suite: gallery, part: 7/37}
+          - {suite: gallery, part: 8/37}
+          - {suite: gallery, part: 9/37}
+          - {suite: gallery, part: 10/37}
+          - {suite: gallery, part: 11/37}
+          - {suite: gallery, part: 12/37}
+          - {suite: gallery, part: 13/37}
+          - {suite: gallery, part: 14/37}
+          - {suite: gallery, part: 15/37}
+          - {suite: gallery, part: 16/37}
+          - {suite: gallery, part: 17/37}
+          - {suite: gallery, part: 18/37}
+          - {suite: gallery, part: 19/37}
+          - {suite: gallery, part: 20/37}
+          - {suite: gallery, part: 21/37}
+          - {suite: gallery, part: 22/37}
+          - {suite: gallery, part: 23/37}
+          - {suite: gallery, part: 24/37}
+          - {suite: gallery, part: 25/37}
+          - {suite: gallery, part: 26/37}
+          - {suite: gallery, part: 27/37}
+          - {suite: gallery, part: 28/37}
+          - {suite: gallery, part: 29/37}
+          - {suite: gallery, part: 30/37}
+          - {suite: gallery, part: 31/37}
+          - {suite: gallery, part: 32/37}
+          - {suite: gallery, part: 33/37}
+          - {suite: gallery, part: 34/37}
+          - {suite: gallery, part: 35/37}
+          - {suite: gallery, part: 36/37}
+          - {suite: gallery, part: 37/37}
           - {suite: gallery, part: "mobile:1/2"}
           - {suite: gallery, part: "mobile:2/2"}
     steps:

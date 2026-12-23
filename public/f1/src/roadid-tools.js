@@ -73,6 +73,7 @@ export function idHardware(kit){
   for(const [track,z,r,w,inch,flag,over] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2,front],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1,rear]])for(const sign of [-1,1]){
    const opt={face,metal,band,bandSegments,bandDuty,rimColor,tireColor,series,sideText,print,...over},rr=inch*.0127,half=w*.5,x=sign*track/2,
        e=[x,r,z,flag+.1],n=[sign,0,0],R=rr*.986;
+   if(opt.skip)continue; // one axle can have a different physical wheel family
    const white=lin(opt.face),M=opt.metal?CHROME:opaque;
    // Angle convention starts at 12 o'clock and reads across in the same direction on
    // both outside faces: never simply mirror the letters.
@@ -151,10 +152,10 @@ export function idHardware(kit){
  // coil traces and a restrained label. Never create another buried wheel/axle.
  // Per-model center in longitudinal metres from front bumper, span/width in
  // metres, measured from exact view when available. Omit if unknown.
- function underside(ctx,{center=null,length=null,width=null,caseColor='#9d9e9f',label='HOT WHEELS iD',evidence=null}={}){
+ function underside(ctx,{center=null,length=null,width=null,caseColor='#9d9e9f',label='HOT WHEELS iD',evidence=null,verifiedBottom=false}={}){
   if(ctx.skipIdHardware)return; // the donor's NFC inlay is not an edition guarantee
   const {g,G,S,dz,close,hi,far}=ctx;
-  if(!hi||far||center==null||!evidence)return;
+  if(!hi||far||center==null||!evidence||!verifiedBottom)return; // exact underside photograph required
   if(typeof evidence!=='string'||!/^https:\/\//.test(evidence))throw Error('chip inlay needs physical photo source');
   const d0=G.S.front,d1=d0+G.WB,
     l=clamp(length??G.WB*.56,.30,Math.max(.31,G.WB*.78)),wid=clamp(width??G.W*.54,.18,.98);
