@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=24';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=25';
 
-// GALLERY=2/7: the second of seven parts of the car list, so that the continuous build can draw them side by side.
+// GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
 const ids=ROAD_TEAMS.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
 

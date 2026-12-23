@@ -1111,12 +1111,56 @@ export const ROAD_CARS=[
    ['Mattel · RLC 66 Super Nova','https://creations.mattel.com/products/rlc-exclusive-66-super-nova-hnl16'],
   ],
  },
+ {
+  key:'camaro67',code:'C67',name:'雪佛兰 Custom Camaro（1967）',short:'Custom Camaro',make:'Chevrolet · RLC',year:1967,rlc:'RLC / CUSTOM CAMARO 20TH ANNIVERSARY',
+  engine:'6.5 L V8 396 L78',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  ratios:{gears:[2.20,1.64,1.27,1],final:3.31},
+  estimated:true,headline:'全车电镀 · 375 hp / 5600 rpm',ps:380,kw:280,nm:563,kg:1620,zero100:6.4,vmax:225,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:4.691,width:1.842,height:1.306,wheelbase:2.746,trackF:1.560,trackR:1.550},
+  tyres:{front:'235/60 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6000,front:.57},
+  paint:'#d9dcde',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.86,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Wikipedia · Chevrolet Camaro (first generation)（1967 年款尺寸、轴距、L78 功率）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)'],
+   ['HowStuffWorks · 1967 Chevrolet Camaro SS 396（发动机、变速箱、终传比）','https://auto.howstuffworks.com/1967-chevrolet-camaro-ss-396.htm'],
+   ['Mattel · RLC Custom Camaro 20th Anniversary','https://creations.mattel.com/products/rlc-exclusive-custom-camaro-rlc-20th-anniversary-hry34'],
+  ],
+ },
+ {
+  key:'vette',code:'C68',name:'雪佛兰 Custom Corvette（1968）',short:'Custom Corvette',make:'Chevrolet · RLC',year:1968,rlc:'RLC / CUSTOM CORVETTE',
+  engine:'7.0 L V8 427 L71',layout:'前中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'435 hp / 5800 rpm · 前翻机盖',ps:441,kw:324,nm:624,kg:1450,zero100:5.7,vmax:250,rpm:{torque:[4000,4000],power:[5800,5800]},
+  dims:{length:4.636,width:1.753,height:1.214,wheelbase:2.489,trackF:1.491,trackR:1.509},
+  tyres:{front:'225/70 R15',rear:'255/70 R15',rimF:15,rimR:15},
+  est:{lat:.86,brake:.88,down:0,redline:6400,front:.50},
+  paint:'#0b0b0e',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:-.86,shot:{a:.86,R:6.4,h:3.0,y:.62,z:-1.05}},
+  sources:[
+   ['Unique Cars and Parts · 1968 Corvette 427 L71（功率、极速、尺寸、轮距）','https://www.uniquecarsandparts.com.au/specifications/chevrolet/1968_chevrolet_corvette_427_l71'],
+   ['Mattel · RLC Custom Corvette','https://creations.mattel.com/products/rlc-exclusive-custom-corvette-hck29'],
+  ],
+ },
+ {
+  key:'bosshoss',code:'BHS',name:'福特 Mustang Boss Hoss（1967 改装）',short:'Boss Hoss',make:'Ford · RLC',year:1967,rlc:'RLC / MUSTANG BOSS HOSS',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.26,
+  estimated:true,headline:'无盖增压 V8 · 约 580 hp',ps:588,kw:432,nm:780,kg:1450,zero100:4.0,vmax:258,rpm:{torque:[4200,4200],power:[5800,5800]},
+  dims:{length:4.663,width:1.801,height:1.311,wheelbase:2.743,trackF:1.510,trackR:1.500},
+  tyres:{front:'225/60 R15',rear:'285/60 R15',rimF:15,rimR:15},
+  est:{lat:.84,brake:.86,down:0,redline:6400,front:.56},
+  paint:'#7f9414',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.78,R:7.2,h:1.70,y:.66,z:.02}},
+  sources:[
+   ['OverDrive Magazine · 1967 Ford Mustang 参数表（轴距、高度、轮距、齿比）','https://over-drive-magazine.com/2023/05/31/1967-ford-mustang-fact-sheet/'],
+   ['Mattel · RLC Mustang Boss Hoss','https://creations.mattel.com/products/rlc-exclusive-mustang-boss-hoss-hgw16'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
