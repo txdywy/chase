@@ -248,7 +248,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float heater=p.z>.94&&uRoad!=1&&uRoad!=5&&uRoad<10?bars(p.y*36.,.037,px*32.):0.;
   vec3 tint=mix(vec3(.009,.019,.024),vec3(.021,.043,.059),smoothstep(.77,1.31,p.y));
   if(uRoad==1&&p.z>.53)tint*=.26;
-  float opacity=(uRoad==5?.68:uRoad==4?.48:.405)+.42*f;
+  float opacity=(uRoad==900?.77:uRoad==5?.68:uRoad==4?.48:.405)+.42*f;
+  if(uRoad==900){tint*=.57;env*=.82;} // light smoke glazing on HXV27 diecast
   if(uRoad==5){
    tint*=.57;
    if(abs(n.x)<.48)env*=.46;
