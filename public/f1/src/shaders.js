@@ -120,12 +120,12 @@ void main(){
    // slants from the roof down and out to the foot of the windscreen. (14) goes straight up, a body on its springs,
    // and (15) with it while turning like (7).
    float a=(aExt.w-id)*uAnim.y*(id<7.5||id>11.5?1.:id>10.5?-sign(c.x):id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
-   if(id>13.5)p.y+=.15*si;
    if(id>13.5&&id<14.5);
    else if(id>12.5&&id<13.5){vec3 q=vec3(sign(c.x)*.477,-.375,-.795);a*=-sign(c.x);co=cos(a);si=sin(a);p=p*co+cross(q,p)*si+q*dot(q,p)*(1.-co);n=n*co+cross(q,n)*si+q*dot(q,n)*(1.-co);}
    else if(id<7.5||id>9.5&&id<10.5||id>11.5){p=rotX(p,a);n=rotX(n,a);if(id>11.5&&id<12.5)p.x+=sign(c.x)*.24*abs(si);}
    else if(id<8.5||id>10.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
    else{p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
+   if(id>13.5)p.y+=.15*si; // (after the turn, so that the bonnet's hinge keeps to the body)
   }
   p+=c;
  }
