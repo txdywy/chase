@@ -24,17 +24,22 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   // gallery uses reduced motion. The timed driving samples use other contexts.
   await d.emulateMedia({reducedMotion:'reduce'});
   for(const id of ids){
+   const road=ROAD_TEAMS.find(t=>String(t.id)===id).road;
    await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
    await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(250);
    await shot(d,'f1-road-'+id+'-side');
    assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
+   if(road.key==='veneno-nft'){
+    assert.equal(await d.locator('#road-stock').innerText(),'NFT 电镀紫');
+    assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/NFT/);
+   }
    await d.locator('#road-club').click();
    assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
    await shot(d,'f1-road-'+id+'-club');
-   assert.equal(await d.locator('#road-hood').isVisible(),+id>=104||id==='100'||id==='102');
-   if(+id>104||id==='100'||id==='102'){
+   assert.equal(await d.locator('#road-hood').isVisible(),!!road.open);
+   if(road.open&&id!=='104'){
     // The other RLC cars open too, each seen from its own side.
     const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear'}[id]||'side';
     await button.click();
@@ -83,7 +88,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320]]){
+  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320]]){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{
@@ -94,7 +99,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    const angles=await d.locator('.livery-angles').boundingBox();
    if(width>height)assert.ok(row.right<=angles.x,id+' finishes clear of the angles: '+row.right+' '+angles.x);
    assert.ok(row.left>=0&&row.right<=width&&row.lines===1&&row.height>=40,id+' at '+width+': '+JSON.stringify(row));
-   if(+id>=104){
+   if(ROAD_TEAMS.find(t=>String(t.id)===id).road.open){
     const b=await d.locator('#road-hood').boundingBox(),f=await d.locator('#road-stock').boundingBox(),h=await d.locator('.livery-head').boundingBox();
     assert.ok(b.x>=0&&b.x+b.width<=width&&b.height>=40&&b.y+b.height<=f.y,id+' at '+width+': '+JSON.stringify([b,f,h]));
     await d.locator('#road-hood').click();

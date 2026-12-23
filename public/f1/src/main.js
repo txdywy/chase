@@ -293,7 +293,7 @@ for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
  const t=team(),spec=livOf(t);
- $('livery-kicker').lastChild.textContent=t.road?.rlc?' '+t.road.rlc:t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
+ $('livery-kicker').lastChild.textContent=t.road?.collection?' '+t.road.collection:t.road?.rlc?' '+t.road.rlc:t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
  $('livery-title').textContent=t.road?.title?t.road.title:t.road?t.name:t.name+' · '+t.model;
  const rotate=!!(t.road&&gl.orbit);
  lookDialog.classList.toggle('orbit',rotate);

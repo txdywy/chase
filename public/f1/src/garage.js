@@ -11,14 +11,14 @@ try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chos
 // The road cars under headings: the ones that are no club release first, then the Red Line Club cars by
 // the year they came out, newest first.
 const HEADINGS=(()=>{
- const club=ROAD_TEAMS.filter(t=>t.road.rlc),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
- return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
+ const isNFT=t=>t.road.series==='NFT 限定',club=ROAD_TEAMS.filter(t=>t.road.rlc&&!isNFT(t)),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
+ return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t))],['风火轮 NFT · 限定',ROAD_TEAMS.filter(isNFT)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
 })();
 // Puts the F1 teams already in the list under one heading and the road cars under theirs.
 export function fillGarage(select){
  const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
  const roads=HEADINGS.map(([label,list])=>{const road=document.createElement('optgroup');road.label=label;
- for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
+ for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.series||t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
  return road;});
  select.replaceChildren(f1,...roads);
 }
