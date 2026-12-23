@@ -6,12 +6,14 @@ export const VENENO={
  key:'veneno-nft',id:900,code:'VEN',name:'兰博基尼 Veneno · NFT',short:'Veneno',make:'Lamborghini · Hot Wheels NFT',year:2013,series:'NFT 限定',collection:'NFT GARAGE / LAMBORGHINI · HXV27 (2024)',
  engine:'6.5 L 自然吸气 V12',layout:'中置四驱',gearbox:'7 速 ISR 序列式',drive:'AWD',gears:7,shift:.08,
  ps:750,kw:552,nm:690,kg:1450,zero100:2.8,vmax:355,rpm:{torque:[5500,5500],power:[8400,8400]},ratios:null,
- dims:{length:5.020,width:2.075,height:1.165,wheelbase:2.700,trackF:1.720,trackR:1.700},
+ // Diecast silhouette dimensions normalised to the real wheelbase, not claimed factory dimensions.
+ dims:{length:5.020,width:2.16,height:1.22,wheelbase:2.700,trackF:1.720,trackR:1.700},
  tyres:{front:'255/30 ZR20',rear:'355/25 ZR21',rimF:20,rimR:21},
  est:{lat:1.20,brake:1.25,down:150,downAt:250,redline:8500,front:.43},
  paint:'#4e157b',trim:'#0b0b0e',wheel:'#111114',
  sources:[
   ['LamboCars · Veneno（动力、干重、尺寸、轮距、轮胎、极速）','https://www.lambocars.com/veneno-specs-performance/'],
+  ['HWC Garage · HXV27 实物五角度（侧面比例/轮圈/尾翼/移印）','https://www.hwcgarage.com/en/vehicle/lamborghini-veneno-2023-violet-hxv27'],
   ['Hot Wheels 实物 HXV27：Spectraflame 紫、编号 1、Real Riders 十辐','https://warmwheels.com/hw/lamborghini-veneno/spectraflame-purple-2023-rr10sp'],
   ['实物背面：紫色尾翼、中央鲨鱼鳍及黑色扩散器','https://www.ebay.com/itm/186498652714'],
   ['Mattel · NFT Lamborghini 系列主题图','https://creations.mattel.com/collections/catalog-series-4'],
@@ -44,7 +46,7 @@ export function venenoArt({fill,line,word,both,top,tail,disc}){
   word('HWNFTG',-.535,.408,.023,white,{squash:.96});
   // Fine tricolore on the low flank; keep clear of the number and intake.
   for(const [i,c] of [green,white,red].entries()){
-   const y=.354+i*.014;line(c,.014,[-.725,y-.012],[-.49,y],[-.286,y+.019]);
+   const o=i*.026;line(c,.024,[.63-o,.785],[.47-o,.677],[.27-o,.382+o*.20],[-.31,.351+o]);
   }
   // Tiny painted marker strips on the two fender ends, viewed on the toy.
   line('#b7b8bb',.018,[-2.00,.369],[-1.91,.373]);

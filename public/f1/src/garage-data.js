@@ -237,7 +237,8 @@ export const ROAD_CARS=[
   engine:'2.0 L 机械增压直列四缸',layout:'前中置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.24,
   estimated:true,headline:'机械增压 · 约 340 hp',ps:345,kw:254,nm:305,kg:1290,zero100:6.0,vmax:260,rpm:{torque:[7000,7000],power:[8300,8300]},
   ratios:{gears:[3.133,2.045,1.481,1.161,.971,.811],final:4.756},
-  dims:{length:4.12,width:1.86,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
+  // Visible dimensions reflect the diecast side silhouette, with its original real-car wheelbase.
+  dims:{length:4.28,width:1.93,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
   tyres:{front:'225/30 R20',rear:'265/30 R20',rimF:20,rimR:20},
   est:{lat:.94,brake:1.0,down:0,redline:8900,front:.49},
   paint:'#ff2a72',trim:'#f1e9ec',wheel:'#dfe3e8',
@@ -246,6 +247,7 @@ export const ROAD_CARS=[
    ['Petersen 汽车博物馆 · 片中 2001 款 S2000（约 340 hp、18 英寸轮圈、女性漫画喷绘）','https://www.petersen.org/vehicle-spotlights/2001-honda-s2000-from-2-fast-2-furious'],
    ['Honda · 2002 S2000 规格（齿比、轴距、前后配重、整备质量）','https://hondanews.com/en-US/releases/release-ac6c52b46473ca4f83631d004c34c7ed-2002-honda-s2000-specifications'],
    ['片中车改装清单与实测（增压器、轮胎、0–60 mph 5.7 s、0.94 g）','https://www.wikiwirral.co.uk/forums/ubbthreads.php/topics/121849/honda-s2000-2-fast-2-furious-suki.html'],
+   ['HWC Garage · HWW93 实物侧面比例','https://www.hwcgarage.com/en/vehicle/honda-s2000-2023-rose-hww93'],
    ['Hot Wheels Wiki · NFT Garage 速激系列 S2000（HWW93，粉色 Spectraflame 漆，MCRR 轮圈，2,500 台）','https://hotwheels.fandom.com/wiki/Virtual_Garage'],
    ['Mattel · 速激 NFT 卡包（集齐可兑换 S2000 实体车）','https://creations.mattel.com/products/hot-wheels-nft-fast-furious-hxx84'],
    ['Orange Track Diecast · 风火轮速激 S2000（硬顶车模）','https://orangetrackdiecast.com/2016/11/11/fast-furious-honda-s2000/'],

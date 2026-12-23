@@ -18,10 +18,11 @@ export const CARS=[
  mk(906,'HMY56','G2N','雪佛兰 Bel Air Gasser 55','55 Gasser','Chevrolet',1955,[760,949,1450,3.2,222,6800,4,'7.8 L 机械增压 V8','前置后驱','4 速手动',.51,1.04],[4.97,1.88,1.617,2.921,1.52,1.47],['165/80 R15','275/60 R15',15,15],'#a4431d','#b7784a','55-chevy-bel-air-gasser/spectraflame-rust-2022-rrww5sp'),
  mk(907,'HMY54','ART','Aristo Rat 鼠式改装车','Aristo Rat','Hot Wheels',2017,[430,610,1030,4.6,230,6500,5,'幻想车型 · 后置 V8','中后置后驱','5 速序列式',.39,1.12],[4.34,2.02,1.33,2.72,1.64,1.62],['205/45 R18','325/50 R18',18,18],'#119287','#1b9d92','aristo-rat/spectraflame-aqua-green-2022-orddrr'),
  mk(908,'HMY52','OTT','Custom Otto 经典肌肉车','Custom Otto','Hot Wheels',2008,[430,580,1480,5.5,245,6500,4,'幻想车型 · V8','前置后驱','4 速手动',.55,.91],[4.60,1.98,1.33,2.51,1.66,1.67],['235/45 R18','285/45 R18',18,18],'#292e3c','#c78c73','custom-otto/spectraflame-black-2022'),
- mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.12,1.86,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#103c91','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
+ mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.28,1.93,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#103c91','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
  mk(910,'HMY51','C8N','雪佛兰 Corvette C8.R','Corvette C8.R','Chevrolet',2020,[500,650,1250,3.1,285,7500,6,'5.5 L 自然吸气 V8','中置后驱','6 速序列式',.43,.82],[4.63,2.04,1.20,2.72,1.72,1.74],['285/35 R18','325/35 R18',18,18],'#b99116','#151719','corvette-c8-r/spectraflame-yellow-gold-2022')
 ];
 CARS[0].sources.push(['同代 1955 Bel Air gasser 改装参考','https://www.motortopia.com/?p=25002']);
+// HMY53 casting overhangs and body width estimated from the physical profile; original wheelbase retained.
 CARS[3].rpm={torque:[7500,7500],power:[8300,8300]};
 CARS[3].sources.push(['Honda S2000 原车规格','https://hondanews.com/en-US/releases/release-ac6c52b46473ca4f83631d004c34c7ed-2002-honda-s2000-specifications']);
 CARS[4].sources.push(['Chevrolet Corvette Racing C8.R','https://www.chevrolet.com/motorsports/corvette-racing']);

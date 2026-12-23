@@ -3,7 +3,7 @@
 // full-size equivalents and all non-published simulator settings are estimated.
 const mattel='https://community.creations.mattel.com/news/hot-wheels/public-news-stories/all-the-physical-cars-from-hot-wheels-nft-garage-drops-r2101/';
 const refs=[
-'https://warmwheels.com/hw/mclaren-f1-gtr/spectraflame-steel-blue-2022',
+'https://www.hwcgarage.com/en/vehicle/mclaren-f1-gtr-2022-bleu-hpm58',
 'https://warmwheels.com/hw/pagani-huayra/spectraflame-nero-oro-2022-rr10spm',
 'https://warmwheels.com/hw/cadillac-seville/spectraflame-red-and-matte-black-2022-rr10sp',
 'https://warmwheels.com/hw/69-copo-corvette/spectraflame-steel-blue-2022-rrprf',
@@ -17,19 +17,19 @@ const model=(i,sku,make,name,short,year,engine,layout,drive,gears,ps,nm,kg,zero1
  est:{lat:.96,brake:.99,down:0,redline,front:.52,...extra},paint,trim,wheel,sources:[['Mattel · NFT Garage Series 4 实体车官方规格',mattel],['实物款号及照片 · '+sku,refs[i]]]
 });
 export const CARS=[
- model(0,'HPM58','McLaren','迈凯伦 F1 GTR · NFT','F1 GTR',1995,'6.1 L BMW V12','中置后驱','RWD',6,600,650,1050,3.5,330,5600,7500,7900,[4.3,1.94,1.15,2.718,1.625,1.61],['265/35 R18','305/35 R18',18,18],'#24527f','#5b6067','#11151b',{lat:1.27,brake:1.27,down:160,downAt:250,front:.43}),
- model(1,'HPM55','Pagani','帕加尼 Huayra · NFT','Huayra',2012,'6.0 L 双涡轮 V12','中置后驱','RWD',7,730,1000,1350,3.3,370,2600,5800,6200,[4.605,2.036,1.169,2.795,1.695,1.665],['255/35 R19','335/30 R20',19,20],'#17171c','#17181b','#bebfc2',{lat:1.13,brake:1.18,down:80,downAt:250,front:.44}),
- model(2,'HPM56','Cadillac','凯迪拉克 Seville 1982 · NFT','82 Seville',1982,'4.1 L V8','前置前驱','FWD',4,137,271,1820,13.2,170,2400,4200,5200,[5.19,1.82,1.415,2.90,1.52,1.52],['205/70 R15','205/70 R15',15,15],'#b21027','#c9a47e','#b69435',{lat:.72,brake:.77,front:.61,cda:1.01}),
- model(3,'HPM54','Chevrolet','雪佛兰 COPO Corvette 1969 · NFT','69 COPO Corvette',1969,'7.0 L 427 V8','前中置后驱','RWD',4,441,624,1450,5.6,248,4000,5800,6500,[4.635,1.76,1.22,2.489,1.51,1.50],['225/65 R15','255/60 R15',15,15],'#24517b','#15161a','#b59b4c',{lat:.87,brake:.92,front:.50}),
- model(4,'HPM57','Chevrolet','雪佛兰 Silverado Off Road · NFT','Silverado Off Road',2007,'6.2 L V8 越野改装','前置四驱','AWD',6,410,565,2450,7.6,180,4000,5600,6400,[5.70,2.03,2.22,3.64,1.79,1.79],['315/70 R17','315/70 R17',17,17],'#008db1','#b8bcc0','#9c9da0',{lat:.73,brake:.82,front:.56,cda:1.48})
+ model(0,'HPM58','McLaren','迈凯伦 F1 GTR · NFT','F1 GTR',1995,'6.1 L BMW V12','中置后驱','RWD',6,600,650,1050,3.5,330,5600,7500,7900,[4.3,1.94,1.15,2.88,1.625,1.61],['265/35 R18','305/35 R18',18,18],'#19232e','#5b6067','#11151b',{lat:1.27,brake:1.27,down:160,downAt:250,front:.43}),
+ model(1,'HPM55','Pagani','帕加尼 Huayra · NFT','Huayra',2012,'6.0 L 双涡轮 V12','中置后驱','RWD',7,730,1000,1350,3.3,370,2600,5800,6200,[4.605,2.036,1.169,3.05,1.695,1.665],['255/35 R19','335/30 R20',19,20],'#17171c','#17181b','#bebfc2',{lat:1.13,brake:1.18,down:80,downAt:250,front:.44}),
+ model(2,'HPM56','Cadillac','凯迪拉克 Seville 1982 · NFT','82 Seville',1982,'4.1 L V8','前置前驱','FWD',4,137,271,1820,13.2,170,2400,4200,5200,[5.19,1.82,1.415,3.10,1.52,1.52],['205/70 R15','205/70 R15',15,15],'#b21027','#c9a47e','#b69435',{lat:.72,brake:.77,front:.61,cda:1.01}),
+ model(3,'HPM54','Chevrolet','雪佛兰 COPO Corvette 1969 · NFT','69 COPO Corvette',1969,'7.0 L 427 V8','前中置后驱','RWD',4,441,624,1450,5.6,248,4000,5800,6500,[4.635,1.80,1.22,2.95,1.51,1.50],['225/65 R15','255/60 R15',15,15],'#24517b','#15161a','#b59b4c',{lat:.87,brake:.92,front:.50}),
+ model(4,'HPM57','Chevrolet','雪佛兰 Silverado Off Road · NFT','Silverado Off Road',2007,'6.2 L V8 越野改装','前置四驱','AWD',6,410,565,2450,7.6,180,4000,5600,6400,[5.70,2.03,2.43,3.55,1.79,1.79],['315/70 R17','315/70 R17',17,17],'#008db1','#b8bcc0','#9c9da0',{lat:.73,brake:.82,front:.56,cda:1.48})
 ];
 const paint=(car,num,label)=>({id:car.id,number:'NFT'+car.id,finishes:[{name:label,ink:car.paint,paint:car.paint,coat:[0,.13,.12,0],art:1},{name:label+' · 素面模拟',ink:car.paint,paint:car.paint,coat:[0,.13,.12,0]},{name:label+' · 银色模拟',ink:'#b3b5b8',paint:'#b3b5b8',coat:[0,.16,.15,0]},{name:label+' · 曜黑模拟',ink:'#232329',paint:'#232329',coat:[0,.16,.14,0],art:1}]});
-export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,paint(c,['01','29','30','3','59'][i],['NFT 钢蓝彩带','NFT 电镀黑三色线','NFT 电镀红黑侧裙','NFT 钢蓝 3 号','NFT 湖蓝泥地'][i])]));
+export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,paint(c,['01','29','30','3','59'][i],['NFT 深钢蓝彩带','NFT 电镀黑三色线','NFT 电镀红黑侧裙','NFT 钢蓝 3 号','NFT 湖蓝泥地'][i])]));
 const W='#fbf5e7',R='#d52e27',Y='#f8ca22',K='#14191b',G='#179b51';
 function hw(word,x,y,s,c=Y){word('HOT WHEELS',x,y,s,c,{slant:1,squash:.9});}
 export const ART={
  'nft-hpm58':[({fill,line,word,both,top,tail})=>{
- both(()=>{fill(Y,[-2,.38],[-1.25,.64],[1.73,.74],[.87,.45],[-.50,.35]);fill(K,[-1.9,.43],[-.75,.53],[1.44,.72],[.70,.50],[-.62,.4]);fill(W,[-1.53,.22],[-.95,.26],[.96,.46],[.7,.33],[-.90,.17]);fill(R,[-1.85,.16],[-.86,.13],[1,.35],[.76,.29],[-.93,.08]);word('McLaren',.12,.59,.087,W,{slant:1});word('GTR',.44,.46,.055,W,{slant:1});word('nfTH',-.23,.35,.064,R,{slant:1});hw(word,.86,.64,.045);});
+ both(()=>{fill(Y,[-2,.38],[-1.25,.64],[1.73,.74],[.87,.45],[-.50,.35]);fill(K,[-1.9,.43],[-.75,.53],[1.44,.72],[.70,.50],[-.62,.4]);fill(W,[-1.53,.22],[-.95,.26],[.96,.46],[.7,.33],[-.90,.17]);fill(R,[-1.85,.16],[-.86,.13],[1,.35],[.76,.29],[-.93,.08]);for(let j=0;j<6;j++){const x=-1.55+j*.095;fill(Y,[x,.44],[x+.055,.44],[x+.25,.57],[x+.19,.57]);}for(let j=0;j<4;j++){const x=.72+j*.11;fill(Y,[x,.46],[x+.055,.49],[x+.25,.65],[x+.19,.65]);}word('McLaren',.12,.59,.087,W,{slant:1});word('GTR',.44,.46,.055,W,{slant:1});word('nfTH',-.23,.35,.064,R,{slant:1});hw(word,.86,.64,.045);});
  top(()=>{for(const [c,x] of [[R,.20],[W,.02],[Y,-.19]])fill(c,[-2.34,x-.16],[-1.30,x-.12],[-1.30,x+.10],[-2.34,x+.20]);for(const [c,x] of [[R,.22],[W,.04],[Y,-.15]])fill(c,[-.28,x-.105],[.81,x-.105],[.81,x+.09],[-.28,x+.09]);word('HWNFTG',1.23,0,.09,'#99999b',{turn:Math.PI/2});});
  tail(()=>word('McLaren',0,.62,.05,W,{slant:1}));
  }],

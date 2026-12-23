@@ -14,12 +14,15 @@ const make=(id,sku,name,short,code,year,paint,wheel,dims,tyres,ps,nm,kg,vmax,zer
  paint,trim:options.trim||'#15171a',wheel,sources:[['Mattel · NFT Garage 实物装饰与轮圈规格',mattel],['实物目录与款号',catalog],['实物照片 · '+sku,'https://www.hwcgarage.com/en/vehicle/'+ref],...(options.sources||[])]
 });
 export const CARS=[
- make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#b30d20','#131417',[4.07,1.90,1.50,2.68,1.48,1.46],['225/45 R17','345/35 R19',17,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
+ make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#b30d20','#131417',[4.07,1.90,1.46,2.68,1.48,1.46],['225/45 R17','345/35 R19',17,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
  make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff6a0d','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
- make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#ccbf08','#c0c3c8',[4.86,2.03,1.12,3.03,1.60,1.65],['260/40 R19','325/35 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
+ make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#ccbf08','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/35 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
  make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ed6519','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
- make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#1546ad','#111318',[4.92,1.99,1.65,2.90,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
+ make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#1546ad','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
 ];
+// The five photographed side profiles establish the relative casting proportions.
+// Full-scale numbers on fantasy castings are reconstruction estimates, not Mattel dimensions.
+for(const [i,slug] of ['bone-shaker','18-camaro-ss','twin-mill','mach-1-speeder','rodger-dodger'].entries())CARS[i].sources.push(['实物侧视轮廓 · Hall’s Guide','https://www.hallsguide.com/wp-content/uploads/2025/07/'+slug+'-1024x1024.jpg']);
 const colors=['红宝石','橘焰','亮黄','烈橙','钴蓝'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'S1'+String(i+1).padStart(2,'0'),finishes:[
  {name:'NFT S1 '+car.short+' '+colors[i],paint:car.paint,ink:car.paint,coat:[0,.14,.105,0],art:1},
