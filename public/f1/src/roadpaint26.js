@@ -237,6 +237,20 @@ export const FINISH26={
   {name:'电镀翠玉白顶',ink:'#1ca070',paint:'#107850',coat:[0,.22,.13,0]},
   {name:'纯黑金线白顶',ink:'#4a4c52',paint:'#18191c',coat:[-1,.16,.05,0],art:1},
  ],
+ // (cap and the middle of the lid stay black)
+ w200:[
+  {name:'电镀橄榄绿 413',ink:'#b8b428',paint:'#7c7a10',coat:[0,.22,.12,0],art:1},
+  {name:'电镀铜橙 413',ink:'#e0702a',paint:'#b04a10',coat:[0,.22,.12,0],art:1},
+  {name:'电镀深林绿',ink:'#2a8a58',paint:'#125c38',coat:[0,.24,.13,0]},
+  {name:'山地白红线',ink:'#e8e6de',paint:'#d8d5cb',coat:[-1,.16,.05,0],art:2},
+ ],
+ // (known by the pale panel along its flanks)
+ c10:[
+  {name:'电镀海军蓝白腰',ink:'#2a50e0',paint:'#1436b4',coat:[0,.24,.13,0],art:1},
+  {name:'电镀赤橙白腰',ink:'#f06a20',paint:'#c8440c',coat:[0,.22,.13,0],art:1},
+  {name:'电镀湖绿奶油腰',ink:'#20a08c',paint:'#0c7466',coat:[0,.24,.14,0],art:2},
+  {name:'电镀纯黑',ink:'#4a4e56',paint:'#18191d',coat:[0,.18,.13,0]},
+ ],
  g63:[
   {name:'电镀湛海蓝',ink:'#2a6cf0',paint:'#0f4ccc',coat:[0,.22,.13,0]},
   {name:'电镀赤铜',ink:'#d0703a',paint:'#9c4416',coat:[0,.20,.12,0]},
@@ -298,7 +312,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'},c10:{id:61,number:'10'},w200:{id:62,number:'413'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -1057,6 +1071,19 @@ export const ART26={
    // 糖果苹果红 75: fine gold lines over the crests, a number on the door.
    ({line,word,both,top,sides})=>{const G='#e6b84a',S=d=>d-2.373;both(()=>{for(const o of [.030,.052])line(G,o<.04?.012:.006,...run([[.12,.625],[.55,.660],[.95,.668],[1.45,.612],[2.10,.470],[2.75,.320]].map(([d,y])=>[S(d),y-o])));for(const o of [.030,.052])line(G,o<.04?.012:.006,...run([[3.20,.480],[3.38,.590],[3.62,.655],[3.95,.672],[4.50,.640],[5.12,.590]].map(([d,y])=>[S(d),y-o])));word('75',S(2.20),.640,.130,G,{slant:1});});
     top(()=>sides(s=>{line(G,.012,[S(.16),s*.330],[S(1.56),s*.500]);line(G,.006,[S(.16),s*.300],[S(1.56),s*.465]);line(G,.012,[S(3.96),s*.560],[S(5.05),s*.540]);}));}];
+ })(),
+ w200:(()=>{
+  // The figure at the end of the bed and on one corner of the lid, a red band across it.
+  const S=d=>d-2.514,K='#15171b',W='#eeeeea',R='#d01c20';
+  const figure=({word,fill},x,y,h,turn=0)=>{for(const [k,c] of [[1.16,W],[1,K]])word('413',x,y,h*k,c,{turn});if(!turn){fill(R,[x-.020,y-h*.56],[x+.020,y-h*.56],[x+.020,y+h*.56],[x-.020,y+h*.56]);}else fill(R,[x-.018,y-h*.80],[x+.018,y-h*.80],[x+.018,y+h*.80],[x-.018,y+h*.80]);};
+  return [d=>{d.both(()=>figure(d,S(5.220),1.330,.140));d.top(()=>figure(d,S(.430),.690,.150,-Math.PI/2));},
+   // 山地白红线: a red band along the belt over a thin black one.
+   d=>{d.both(()=>{d.fill(R,[S(.02),1.262],[S(5.60),1.262],[S(5.60),1.312],[S(.02),1.312]);d.line(K,.010,[S(.02),1.246],[S(5.60),1.246]);figure(d,S(5.220),1.410,.115);});}];
+ })(),
+ c10:(()=>{
+  // The broad panel between the mouldings, and a small name on the front wing.
+  const panel=W=>({fill,word,both})=>both(()=>{const S=d=>d-2.1775;fill(W,[S(.050),.333],[S(4.695),.333],[S(4.695),.731],[S(.050),.731]);word('CHASER',S(1.235),.655,.030,'#15171b',{slant:1});});
+  return [panel('#eef0f1'),panel('#ece2c8')];
  })(),
  g63:[
   // 越野白彩带 44: three bands that run back along the doors and climb behind them, a number on the front door.

@@ -104,7 +104,7 @@ export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
  // (a car longer than the sheet is drawn smaller: the same figure as in clubInk, roadfinish.js)
- const half=['impala','monte'].includes(key)?3:['f499','ss454','sr5','brookwood'].includes(key)?2.7:2.4,M=512/half;
+ const half=['impala','monte','w200'].includes(key)?3:['f499','c10','ss454','sr5','brookwood'].includes(key)?2.7:2.4,M=512/half;
  c.scale(scale,.8*scale);
  let X,Y,flip=false;
  const path=(pts,close=true)=>{
