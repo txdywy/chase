@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
 import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=27';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=25';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
@@ -62,9 +63,21 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
     await d.locator('#road-hood').click();
     assert.equal(await d.locator('#road-hood').getAttribute('aria-expanded'),'false');
    }
-   // The other finishes: the last one drawn is a livery on every car but the GT500, which has three.
-   assert.equal(await d.locator('#road-art').isVisible(),id!=='104');
-   await d.locator(id==='104'?'#road-alt':'#road-art').click();
+   // Preserve the four-finishes contract for existing cars (three on the GT500).
+   // Physical NFT releases can have three or four: verify their declared buttons,
+   // names and selection rather than require a nonexistent fourth simulation.
+   const finishes=ROAD_PAINT[road.key].finishes;
+   if(road.key.startsWith('nft-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
+   else assert.equal(finishes.length,id==='104'?3:4,road.key+' legacy finish count');
+   const finishButtons=['road-stock','road-club','road-alt','road-art'];
+   for(const [n,button] of finishButtons.entries()){
+    const loc=d.locator('#'+button);
+    assert.equal(await loc.isVisible(),n<finishes.length,road.key+' '+button+' visibility');
+    if(n<finishes.length)assert.equal(await loc.innerText(),finishes[n].name,road.key+' '+button+' label');
+   }
+   const last=d.locator('#'+finishButtons[finishes.length-1]);
+   await last.click();
+   assert.equal(await last.getAttribute('aria-pressed'),'true',road.key+' last finish selected');
    assert.equal(await d.locator('#road-finish [aria-pressed=true]').count(),1);
    await d.getByRole('dialog').getByRole('button',{name:'尾翼',exact:true}).click();await d.waitForTimeout(250);
    await shot(d,'f1-road-'+id+'-art');
