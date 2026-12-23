@@ -203,8 +203,36 @@ export const FINISH26={
   {name:'电镀赤日橙',ink:'#ff7a1c',paint:'#e05206',coat:[0,.24,.14,0]},
   {name:'公路雷暴 300',ink:'#e9ecef',paint:'#d6d9dc',coat:[.03,.28,.12,0],art:2},
  ],
+ // (stripe: the satin cladding)
+ typhoon:[
+  {name:'电镀苹果红',ink:'#c8101e',paint:'#a40816',stripe:'#9b9c9e',coat:[0,.20,.13,0]},
+  {name:'台风暗夜',ink:'#4a4e56',paint:'#17191e',stripe:'#26282c',coat:[0,.18,.13,0],wheel:'#8f949b'},
+  {name:'电镀翠鸟绿',ink:'#0c9a80',paint:'#066a5a',stripe:'#8e9290',coat:[0,.22,.14,0]},
+  {name:'雪线救援 92',ink:'#ff8a1c',paint:'#c9ced2',stripe:'#e8570c',coat:[0,.28,.16,0],art:1},
+ ],
+ // (stripe: bumpers and the moulding along the sills; known by its ribbons)
+ ss454:[
+  {name:'加州青彩带',ink:'#18b8c4',paint:'#0e97a4',stripe:'#4fd2cc',coat:[0,.32,.14,0],art:1},
+  {name:'电镀青',ink:'#0a93a0',paint:'#0e97a4',stripe:'#4fd2cc',coat:[0,.32,.14,0]},
+  {name:'老派黑银',ink:'#5a5f68',paint:'#17191e',stripe:'#202226',coat:[0,.18,.13,0]},
+  {name:'电镀樱桃红',ink:'#c0101c',paint:'#9c0814',stripe:'#b4141e',coat:[0,.22,.13,0],art:2},
+ ],
+ // (stripe: bonnet, roof and pillars; known by its ribbons)
+ sr5:[
+  {name:'电镀蓝白彩带',ink:'#1a62d8',paint:'#0c54dc',stripe:'#eceeec',coat:[0,.30,.13,0],art:1},
+  {name:'沙漠橙红',ink:'#e8541a',paint:'#c23208',stripe:'#eceeec',coat:[0,.24,.13,0],art:2},
+  {name:'深夜越野黑',ink:'#5a5f68',paint:'#121317',stripe:'#121317',coat:[0,.18,.13,0],art:3},
+  {name:'电镀松绿',ink:'#1a9a5a',paint:'#0a6a38',stripe:'#0a6a38',coat:[0,.24,.13,0]},
+ ],
+ // (known by its scallops)
+ brookwood:[
+  {name:'电镀蓝扇贝纹',ink:'#1a62e0',paint:'#0d58dc',coat:[0,.38,.13,0],art:1},
+  {name:'电镀蓝',ink:'#1a62e0',paint:'#0d58dc',coat:[0,.38,.13,0]},
+  {name:'糖果紫扇贝纹',ink:'#8a2ad0',paint:'#5a109c',coat:[0,.32,.13,0],art:2},
+  {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
+ ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -812,4 +840,79 @@ export const ART26={
    tail(()=>{word('CHASER',0,.572,.082,B);});
   },
  ],
+ typhoon:[
+  // 雪线救援 92: a slanting block of orange behind the doors, black edged, with the figure ahead of it.
+  ({fill,line,word,both,top,tail,sides})=>{
+   const O='#e8570c',K='#15171b';
+   both(()=>{fill(O,[.33,.54],[.72,.54],[1.00,1.02],[.61,1.02]);fill(K,[.76,.54],[.82,.54],[1.10,1.02],[1.04,1.02]);word('92',-.30,.680,.190,K,{slant:1});word('REDLINE',-.390,.420,.048,K,{slant:1});});
+   top(()=>{fill(O,[-1.72,-.30],[-1.06,-.44],[-1.06,.44],[-1.72,.30]);word('92',-1.360,0,.300,K,{turn:-Math.PI/2});sides(s=>line(K,.022,[-1.74,s*.33],[-1.05,s*.475]));});
+   tail(()=>{word('REDLINE',-.34,.640,.070,K,{slant:1});word('92',.46,.640,.090,O,{slant:1});});
+  },
+ ],
+ ss454:[
+  // 加州青彩带: two violet lines and a blue one along the bed, the blue sweeping up over the front wheel
+  // in a long ribbon with a second, shorter one under it.
+  ({fill,line,word,both})=>{
+   const V='#8b4fd6',B='#2f7fe0',L='#58c4ea';
+   both(()=>{
+    for(const y of [.612,.650])line(V,.017,[2.60,y],[-.02,y]);
+    line(L,.034,[2.60,.520],[-.20,.520]);line(B,.012,[2.60,.502],[-.20,.502]);
+    // the long ribbon
+    fill(L,[-.10,.500],[-.30,.500],[-.46,.700,-.74,.830,-1.32,.836],[-2.05,.770],[-1.34,.856],[-.62,.858,-.28,.740,.02,.500]);
+    line(B,.013,[-.30,.500],[-.46,.700,-.74,.826,-1.32,.834],[-2.05,.768]);line(B,.013,[.02,.500],[-.28,.740,-.62,.862,-1.34,.858],[-2.05,.776]);
+    // the short one, with the violet lines cut off against it
+    for(const y of [.612,.650])line(V,.017,[-.700,y],[-.930,y]);
+    fill(B,[-.510,.500],[-.700,.500],[-.760,.640,-.900,.750,-1.22,.800],[-.760,.780,-.600,.660,-.510,.500]);
+    line(L,.010,[-.700,.500],[-.760,.640,-.900,.750,-1.22,.800]);line(L,.010,[-.510,.500],[-.600,.660,-.760,.780,-1.22,.800]);
+    word('454',2.250,.860,.070,B,{slant:1});word('RLC',2.010,.860,.070,V,{slant:1});
+   });
+  },
+  // 电镀樱桃红: thin gold lines along the shoulder, and the figure on the bed side.
+  ({line,word,both,top,sides})=>{
+   const G='#d8b05a';
+   both(()=>{line(G,.010,[-2.05,.720],[-.95,.760],[2.60,.760]);line(G,.005,[-2.05,.700],[-.95,.738],[2.60,.738]);word('454',2.05,.850,.080,G,{slant:1});});
+   top(()=>sides(s=>line(G,.008,[-2.1,s*.20],[-1.02,s*.30])));
+  },
+ ],
+ sr5:(()=>{
+  // Two ribbons that come down behind the door's shut line, turn forward and run on to the nose.
+  const ribbons=(A,B,K)=>({fill,line,word,both})=>both(()=>{
+   const v=[[-.105,1.272],[-.277,.870,-.292,.826,-.350,.826],[-1.897,.826]],w=[[-.377,1.272],[-.503,.900,-.516,.866,-.575,.866],[-1.897,.866]],u=[[-.620,1.272],[-.641,.960,-.641,.905,-.700,.905],[-1.897,.905]];
+   fill(A,...v,[-1.897,.859],[-.575,.859],[-.523,.859,-.510,.893,-.384,1.272]);
+   fill(B,...w,[-1.897,.900],[-.700,.900],[-.648,.900,-.646,.950,-.626,1.272]);
+   for(const p of [v,w,u])line(K,.010,...p);
+   word('REDLINE',-.930,1.066,.026,K,{slant:1});word('4X4',-1.130,1.066,.046,K,{slant:1});
+  });
+  return [ribbons('#f2a81c','#f2a81c','#14161a'),ribbons('#ffc23a','#7c1206','#14161a'),
+   // 深夜越野黑: three bands, yellow to red, along the whole flank and up over the bed.
+   ({fill,both})=>both(()=>{['#ffc21c','#f0761a','#d02a18'].forEach((c,i)=>{const y=1.090-i*.050;fill(c,[-1.897,y],[.560,y],[.900,y+.150],[2.32,y+.150],[2.32,y+.108],[.915,y+.108],[.575,y-.042],[-1.897,y-.042]);});}),
+  ];
+ })(), brookwood:(()=>{
+  // Scallops: broad ribbons with a drawn gold edge, along the flanks and in long frames on the lids.
+  const scallops=(A,L,E)=>({fill,line,both,top,sides,word})=>{
+   const D=x=>(1048-x)*.005081-2.1775,H=y=>(467-y)*.005081,q=p=>p.map((v,i)=>i%2?H(v):D(v));
+   const ribbon=(w,...pts)=>{const P=pts.map(q);line(E,w+.022,...P);line(A,w,...P);};
+   both(()=>{
+    ribbon(.056,[1052,367],[900,366],[846,368,846,411,790,411],[440,411],[404,410,410,363,320,363],[252,363,240,402,122,405]);
+    ribbon(.050,[500,352],[812,357],[826,358,818,370],[790,409]);
+    fill(A,q([410,351]),q([512,347]),q([512,358]));fill(A,q([130,401]),q([60,412]),q([130,410]));
+    fill(E,q([1036,338]),q([870,325,500,331]),q([250,342,100,343]),q([100,350]),q([250,354,500,346]),q([870,343,1036,338]));
+    fill(A,q([1020,338]),q([870,328,500,334]),q([250,344,104,345]),q([104,348]),q([250,351,500,343]),q([870,340,1020,338]));
+    line(L,.018,q([506,369]),q([796,372]),q([774,397]),q([530,400]));
+    line(A,.026,q([132,362]),q([190,360,216,369]),q([196,392,128,398]));line(E,.007,q([132,358]),q([196,356,222,369]),q([200,396,128,402]));
+   });
+   top(()=>sides(s=>{
+    const at=(d,x)=>[d-2.1775,s*x],rib=(c,w,...p)=>{if(c===A)line(E,w+.020,...p);line(c,w,...p);};
+    // roof: a long frame each side of the middle, a hooked line between
+    rib(A,.040,at(3.70,.215),at(2.18,.215),at(2.06,.545),at(4.18,.520),at(4.32,.235),at(3.80,.250));
+    rib(L,.014,at(3.60,.330),at(2.32,.330),at(2.27,.440),at(3.40,.430));
+    rib(A,.032,at(4.02,.085),at(1.97,.085),at(2.07,.250));fill(E,at(4.40,.075),at(3.70,.150),at(3.72,.128));
+    // bonnet: one large frame, a thinner one inside it
+    rib(A,.046,at(1.02,.560),at(.225,.540),at(.170,.110),at(1.02,.060));
+    rib(L,.016,at(.96,.455),at(.345,.440),at(.300,.200),at(.90,.165));fill(E,at(1.04,.150),at(.62,.150),at(.62,.158));
+   }));
+  };
+  return [scallops('#74e4fa','#e2f8fb','#d0a040'),scallops('#e58fe0','#fbe3f8','#d8b25a')];
+ })(),
+
 };

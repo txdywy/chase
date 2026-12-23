@@ -124,14 +124,14 @@ export function openers(kit){
 
  // ---- under a bonnet ----
  // The lid is cut along `outline` ((x, d) of one side), a tub with sloping sides hangs from its edge.
- const lid=(ctx,parts,{outline,hinge,floor,narrow=.515,ribs,depth=.045,carry=()=>false,back=.016,from=0})=>{
-  // (from: where the tub begins, for a lid that reaches right to the nose)
+ const lid=(ctx,parts,{outline,hinge,floor,narrow=.515,ribs,depth=.045,carry=()=>false,back=.016,from=0,lining=[liner,satin]})=>{
+  // (from: where the tub begins, for a lid that reaches right to the nose; lining: its underside)
   const {g,bonnet,B,dz}=ctx,cut=above([...outline,...outline.map(([x,d])=>[-x,d])]);
   const near=([x,y,d])=>{const h=y-bonnet(Math.max(0,d),x)[1];return h>-depth&&h<.05;};
   carve(ctx,[
    {pick:(c,t)=>t>=parts.features&&carry(c,t),hinge},
    {pick:(c,t)=>(t<parts.cabin||t>=parts.features)&&near(c),cut,hinge,
-    back:(r,t)=>t<parts.cabin?[back,liner,satin]:null,
+    back:(r,t)=>t<parts.cabin?[back,...lining]:null,
     jamb:([x,y,d])=>[Math.sign(x)*Math.min(Math.abs(x),narrow+.02),Math.min(y-.05,.70),Math.max(d,from)]},
   ],kit);
   // Tub: from under the jamb down to the floor, open at the top.
@@ -143,7 +143,7 @@ export function openers(kit){
   if(ribs)moving(ctx,hinge,()=>{for(const [w,pts] of ribs)pair(g,()=>grid(g,pts.map(([x,d],i)=>{
    const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/l*w,nd=(b[0]-a[0])/l*w;
    return [[-1,.0],[-.55,.014],[.55,.014],[1,0]].map(([k,h])=>bonnet(d+nd*k,x+nx*k,-back-.003-h));
-  }),grey,satin));});
+  }),...(lining[0]===liner?[grey,satin]:lining)));});
  };
 
  // ---- engines that sit in more than one car ----

@@ -67,12 +67,12 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
- bool pods=uRoad==36;if(pods)p/=1.125; // (a car longer than the atlas)
+ bool pods=uRoad==36;if(pods||uRoad>46&&uRoad<50)p/=1.125; // (a car longer than the atlas)
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
  bool tall=uRoad==8||uRoad==12;
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
- bool side=!tail&&(abs(p.x)>(uRoad==16?.56:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<1.15;
+ bool side=!tail&&(abs(p.x)>(uRoad==16?.56:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<1.15&&(uRoad!=47||n.x*p.x>0.);
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);
@@ -178,11 +178,35 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
     two=max(two,(1.-smoothstep(.533-aa,.533+aa,length(q)))*step(p.y,1.2));
     base=mix(base,uStripe,two);
    }
+   if(uRoad==46){
+    // The estate's satin cladding: everything below the lamps, and a ring round each wheel.
+    float aa=clamp(px*.75,.001,.02),q=min(length(vec2(p.z-uAxles.x,max(0.,p.y-uAxles.z))),length(vec2(p.z-uAxles.y,max(0.,p.y-uAxles.z))));
+    two=1.-smoothstep(.531-aa,.531+aa,p.y);
+    two=max(two,(1.-smoothstep(.486-aa,.486+aa,q))*step(.74,abs(p.x))*step(p.y,.95));
+    base=mix(base,uStripe,two);
+   }
+   if(uRoad==48&&min(uStripe.r,uStripe.b)>.4){
+    // The tall pick-up's second colour: bonnet and wings down to a line, screen pillars and roof; the
+    // flares keep the body's.
+    float aa=clamp(px*.75,.001,.02),d=p.z+1.897;vec2 q=vec2(d-1.256,.905-p.y)+.06;
+    two=1.-smoothstep(-aa,aa,length(max(q,0.))+min(max(q.x,q.y),0.)-.06);
+    two*=max(step(abs(p.x),.72),smoothstep(.511-aa,.511+aa,length(vec2(p.z-uAxles.x,max(0.,p.y-uAxles.z-.170)))));
+    if(p.y>1.283)two=max(1.-smoothstep(-aa,aa,d-mix(1.214,1.507,(p.y-1.285)/.377)),step(1.658,p.y)*step(d,2.215));
+    base=mix(base,uStripe,two);
+   }
+   if(uRoad==47){
+    // The pick-up's bumpers and sill mouldings, in plain enamel.
+    float aa=clamp(px*.75,.001,.02),d=p.z+2.246;
+    two=1.-smoothstep((d<.36?.488:.431)-aa,(d<.36?.488:.431)+aa,p.y);
+    two*=max(step(.80,abs(p.x)),max(step(d,.36),step(4.86,d)));
+    base=mix(base,uStripe,two);
+   }
    if(uCoat.x>=0.)base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=uCoat.z;
    if(uRoad==37&&clear<.11)rough=.055; // bare chrome under the lacquer, a clean mirror
   }
   vec4 ink=clubInk(p,n,px);
+  if(uRoad==48)ink.a*=max(step(abs(p.x),.72),step(.509,length(vec2(p.z-uAxles.x,max(0.,p.y-uAxles.z-.170))))); // (none on the flares)
   float mask=two;
   if(uRoad==25&&uClub){
    // The roadster's pair of ribbons, from the chin over both lids to the tail.

@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=18';
+import {wheelRadius} from './garage-data.js?v=19';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=10';
+import {openers} from './roadopen.js?v=11';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -380,9 +380,9 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    // Keep the return under the sill and the flare crest, and subdivide the door skin.
    for(let k=levels.length-1;k>0;k--)levels.splice(k,0,(levels[k]+levels[k-1])/2);
   }
-  if(S.ledge&&!far){
-   // Fixed heights where a fold runs the length of the car, so it stays level over the wheels.
-   const fold=close?S.ledge:S.ledge.filter((_,i)=>i%2),low=fold.at(-1),m=close?S.cuts[hero?0:1].length-fold.length-1:3;
+  if(S.ledge&&!far&&(close||Array.isArray(S.ledge))){
+   // Fixed heights (or depths under the shoulder) where a fold runs the length of the car, so it stays level over the wheels.
+   const all=typeof S.ledge==='function'?S.ledge(y1):S.ledge,fold=close?all:all.filter((_,i)=>i%2),low=fold.at(-1),m=close?S.cuts[hero?0:1].length-fold.length-1:3;
    levels.splice(0,levels.length,y1,...fold,...range(m,t=>mix(low,y0,t)).slice(1));
   }
   if(gt&&close){
@@ -439,7 +439,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   // The end panels share the outermost row of the deck. Interior rows track bumper ridges.
   for(const [k,end] of [[0,front],[rows.length-1,rear]]){
    const cap=decks[k],d=rows[k][0],base=flanks[k].map(p=>p[1]).reverse();
-   const lines=base.map(y=>cap.map(([x])=>end(x*sideWidth(d,y)/cap.at(-1)[0],y)));
+   // (dish: the deck's edge dips below the shoulders there, and the panel's upper rows with it)
+   const lines=base.map((y,j)=>cap.map(([x,crest])=>end(x*sideWidth(d,y)/cap.at(-1)[0],S.dish&&k?Math.min(y,crest-.002*(base.length-j)):y)));
    // Round the shoulders into the face without stretching a single triangle across the corner.
    if(S.cuts&&close){const low=lines.at(-1);lines.push(...[.4,.75].map(t=>cap.map(([x,y],i)=>end(x,mix(low[i][1],y,t)))));}
    lines.push(cap);
@@ -611,7 +612,7 @@ function cabin(ctx){
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
   if(bar)stations.push(bar.hoop);
   if(amg||f40)stations.push(quarter-.32);
-  // taper: the length over which a pointed side window closes
+  // taper: the length over which a pointed side window closes (slant: along a straight edge)
   if(S.cabin.taper)for(const t of [.12,.3,.5,.7,.85,1])stations.push(quarter-S.cabin.taper*t);
   if(gt)stations.push(quarter-.013,quarter-.084,first+.197,first+.27,door+.14);
   const zs=[...new Set(stations)].sort((p,q)=>p-q);
@@ -622,7 +623,7 @@ function cabin(ctx){
    const bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
     unit((.024/h+(amg?.13:.028)*(1-q))*smooth(q*3));
    const upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
-    Math.max(bottom,Math.min(1-(S.cabin.header||.041)/h,drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/.14)));
+    Math.max(bottom,Math.min(1-(S.cabin.header||.041)/h,S.cabin.slant?q:drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/.14)));
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
   }
@@ -790,7 +791,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
    }
    if(R.holes){
     // A dished disc with round holes: the webs between them, each running from hole edge to hole edge.
-    const [rc,h,long=1]=R.holes,r1=inner+.004,open=q=>Math.abs(q-rc)<h?long*Math.acos((q*q+rc*rc-h*h)/(2*q*rc)):0; // (long: holes stretched into slots round the wheel)
+    const [rc,h,long=1]=R.holes,r1=inner+.004,open=q=>Math.abs(q-rc)<h?long*Math.acos(Math.min(1,(q*q+rc*rc-h*h)/(2*q*rc))):0; // (long: holes stretched into slots round the wheel)
     const at=[.030,...range(hero?12:close?8:4,t=>rc-h*Math.cos(t*Math.PI)),r1];
     for(let j=0;j<n;j++)grid(g,at.map(q=>range(hero?6:close?4:2,t=>{
      const a=(j+.5)*2*Math.PI/n+(2*t-1)*(Math.PI/n-open(q));

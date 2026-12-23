@@ -744,10 +744,75 @@ export const ROAD_CARS=[
    ['Mattel · RLC 2000 Ford Mustang SVT Cobra R','https://creations.mattel.com/products/rlc-exclusive-2000-ford-mustang-svt-cobra-r-jcp10'],
   ],
  },
+ {
+  key:'typhoon',code:'TYP',name:'GMC Typhoon',short:'Typhoon',make:'GMC · RLC',year:1992,rlc:'RLC / 1992 GMC TYPHOON',
+  engine:'4.3 L 涡轮增压 V6',layout:'前置四驱',gearbox:'4 速自动',drive:'AWD',gears:4,shift:.30,
+  estimated:true,headline:'涡轮增压 V6 四驱旅行车 · 280 hp / 4400 rpm',ps:284,kw:209,nm:488,kg:1734,zero100:5.7,vmax:201,rpm:{torque:[3600,3600],power:[4400,4400]},
+  dims:{length:4.326,width:1.732,height:1.524,wheelbase:2.553,trackF:1.410,trackR:1.410},
+  tyres:{front:'245/45 R18',rear:'245/45 R18',rimF:18,rimR:18},
+  est:{lat:.80,brake:.88,down:0,redline:5200,front:.58},
+  paint:'#b00a1c',trim:'#121316',wheel:'#b4b7bb',
+  open:{name:['开机盖','关机盖'],view:1,angle:.90,shot:{a:.60,R:6.2,h:2.95,y:.80,z:-1.05}},
+  sources:[
+   ['Wikipedia · GMC Typhoon（发动机、扭矩、质量、尺寸、加速）','https://en.wikipedia.org/wiki/GMC_Typhoon'],
+   ['conceptcarz · 1992 GMC Typhoon（功率与扭矩转速、极速）','https://www.conceptcarz.com/s9691/gmc-typhoon.aspx'],
+   ['Mattel · RLC GMC Typhoon','https://creations.mattel.com/products/rlc-gmc-typhoon-jcp13'],
+  ],
+ },
+ {
+  // (sizes are the real truck's but for the height and tyres, which are the lowered casting's)
+  key:'ss454',code:'454',name:'雪佛兰 454 SS 皮卡',short:'454 SS',make:'Chevrolet · RLC',year:1990,rlc:'RLC / 1990 CHEVY 454 SS',
+  engine:'7.4 L V8 单点喷射',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'大排量 V8 短斗皮卡 · 230 hp / 3600 rpm',ps:233,kw:171,nm:522,kg:2005,zero100:8.2,vmax:193,rpm:{torque:[1600,1600],power:[3600,3600]},
+  dims:{length:4.930,width:1.951,height:1.497,wheelbase:2.985,trackF:1.610,trackR:1.610},
+  tyres:{front:'255/35 R19',rear:'255/35 R19',rimF:19,rimR:19},
+  est:{lat:.79,brake:.82,down:0,redline:4600,front:.59},
+  paint:'#0e97a4',trim:'#121316',wheel:'#eef1f4',
+  open:{name:['开机盖和尾门','关机盖和尾门'],view:1,angle:1.00,shot:{a:.66,R:7.0,h:3.1,y:.78,z:-1.15}},
+  sources:[
+   ['itstillruns · 1990 SS 454 Pickup Specs（功率与扭矩转速、尺寸、轴距）','https://itstillruns.com/1990-ss-454-pickup-specs-7415705.html'],
+   ['fastestlaps · Chevrolet 454 SS（质量、极速）','https://fastestlaps.com/models/chevrolet-454-ss'],
+   ['SlashGear · Chevrolet 454 SS（加速）','https://www.slashgear.com/1583098/chevrolet-454-ss-truck-about-how-much-horsepower-what-years-made'],
+   ['Mattel · RLC 1990 Chevy 454 SS','https://creations.mattel.com/products/rlc-1990-chevy-454ss-jcp12'],
+  ],
+ },
+ {
+  // (length and height are the casting's: it leaves off the bumpers' reach, and has lamps on its roll bar)
+  key:'sr5',code:'SR5',name:'丰田 SR5 4WD 皮卡',short:'SR5 4WD',make:'Toyota · RLC',year:1981,rlc:'RLC / 1981 TOYOTA SR5 4WD',
+  engine:'2.4 L 直列四缸 22R',layout:'前置四驱',gearbox:'5 速手动',drive:'AWD',gears:5,shift:.34,
+  estimated:true,headline:'高底盘四驱皮卡 · 97 hp / 4800 rpm',ps:98,kw:72,nm:174,kg:1329,zero100:15.0,vmax:140,rpm:{torque:[2800,2800],power:[4800,4800]},
+  dims:{length:4.216,width:1.690,height:1.925,wheelbase:2.596,trackF:1.430,trackR:1.430},
+  tyres:{front:'255/55 R18',rear:'255/55 R18',rimF:18,rimR:18},
+  est:{lat:.66,brake:.72,down:0,redline:5200,front:.56},
+  paint:'#0a44b8',trim:'#9a5a2e',wheel:'#d6d9dc',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.02,shot:{a:.62,R:6.6,h:3.2,y:1.05,z:-.95}},
+  sources:[
+   ['Wikipedia · Toyota R engine（22R：72 kW、174 N·m 与转速）','https://en.wikipedia.org/wiki/Toyota_R_engine'],
+   ['Wikipedia · Toyota Hilux（第三代四驱尺寸）','https://en.wikipedia.org/wiki/Toyota_Hilux'],
+   ['iSeeCars · 1981 Toyota Pickup Specs（质量）','https://www.iseecars.com/car/1981-toyota-pickup-specs'],
+   ['Mattel · RLC 1981 Toyota SR5 4WD','https://creations.mattel.com/products/rlc-exclusive-81-toyota-sr5-4wd-jcp20'],
+  ],
+ },
+ {
+  // (length and height are the lowered casting's; the real car is 5.357 m long and 1.433 m high)
+  key:'brookwood',code:'BRK',name:'雪佛兰 Brookwood 旅行车',short:'Brookwood',make:'Chevrolet · RLC',year:1959,rlc:'RLC / 1959 CHEVROLET BROOKWOOD',
+  engine:'5.7 L V8 348',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'蝙蝠翼双门旅行车 · 348 V8 · 250 hp / 4400 rpm',ps:253,kw:186,nm:481,kg:1751,zero100:10.5,vmax:190,rpm:{torque:[2800,2800],power:[4400,4400]},
+  dims:{length:5.122,width:2.029,height:1.407,wheelbase:3.023,trackF:1.580,trackR:1.580},
+  tyres:{front:'205/50 R17',rear:'205/50 R17',rimF:17,rimR:17},
+  est:{lat:.64,brake:.70,down:0,redline:5000,front:.52},
+  paint:'#0a48c4',trim:'#dfe9ea',wheel:'#e2e5e8',
+  open:{name:['开机盖和尾门','关机盖和尾门'],view:1,angle:1.05,shot:{a:.62,R:7.2,h:3.2,y:.72,z:-1.25}},
+  sources:[
+   ['Over-Drive Magazine · 1959 Chevrolet Fact Sheet（尺寸、轴距、348 V8 功率与扭矩转速）','https://over-drive-magazine.com/2023/03/27/1959-chevrolet-full-size-cars-fact-sheet'],
+   ['348-409.com · 1959 Fact Page（双门 Brookwood 质量）','https://348-409.com/1959factpage.html'],
+   ['Mattel · RLC 1959 Chevrolet Brookwood','https://creations.mattel.com/products/hot-wheels-rlc-1959-chevrolet-brookwood-jcp19'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
