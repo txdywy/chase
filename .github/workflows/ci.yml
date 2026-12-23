@@ -76,6 +76,8 @@ jobs:
           - {suite: gallery, part: 24/26}
           - {suite: gallery, part: 25/26}
           - {suite: gallery, part: 26/26}
+          - {suite: gallery, part: "mobile:1/2"}
+          - {suite: gallery, part: "mobile:2/2"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

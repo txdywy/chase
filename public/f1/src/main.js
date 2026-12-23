@@ -274,13 +274,19 @@ $('road-hood').onclick=()=>{
 const FINISH_BUTTONS=['road-stock','road-club','road-alt','road-art'];
 function syncFinish(){
  const key=team().road?.key;
- $('road-finish').hidden=!key;
- if(!key)return;
+ const row=$('road-finish'),label=$('livery-finish-name');row.hidden=!key;
+ const collection=!!key&&team().road?.series==='id 限定';label.hidden=!collection;row.toggleAttribute('data-compact',collection);
+ if(!key){label.textContent='';return;}
+ if(collection)label.textContent=ROAD_PAINT[key].finishes[P.roadPaint[key]??0]?.name||ROAD_PAINT[key].finishes[0].name;
  $('road-hood').hidden=!team().road.open||!gl.orbit;hoodControl(hoodOpen);
  // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
  for(const [n,id] of FINISH_BUTTONS.entries()){
   const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));
-  if(f){b.textContent=f.name;b.style.setProperty('--ink',f.ink);}
+  if(f){
+   b.setAttribute('aria-label',f.name);b.title=f.name;b.style.setProperty('--ink',f.ink);
+   if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
+   else b.textContent=f.name;
+  }
  }
 }
 for(const [n,id] of FINISH_BUTTONS.entries())$(id).onclick=()=>{

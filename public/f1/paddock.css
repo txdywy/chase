@@ -89,7 +89,8 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 .livery-head{position:absolute;inset:var(--safe-top) var(--safe-right) auto var(--safe-left);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:8px}
 .livery-head h2{margin:4px 0;font-size:clamp(1.15rem,4.6vw,2rem);line-height:1.13}
 .livery-head p{margin:0}
-.livery-head button{white-space:nowrap;flex:none}
+.livery-head>div{min-width:0}.livery-head button{white-space:nowrap;flex:none}
+#livery-finish-name{font-size:.7rem;color:#e4edf5;line-height:1.25;margin-top:4px;overflow-wrap:anywhere}
 #livery-driver{font-size:.82rem;color:#cbd9e9}
 .livery-angles{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 8px);display:flex;gap:6px}
 .livery-angles button{min-width:68px}
@@ -126,7 +127,10 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 .guests{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:7px;font-size:.68rem;color:var(--muted)}.guests[hidden]{display:none}.guests-label{font-weight:800;color:#e3eaf0;margin-right:2px}.guest{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:3px 8px;border:1px solid var(--border);border-radius:14px;background:#1d2833;color:#cfd9e2;font-size:.68rem;font-weight:750}.guest[hidden],.guests-head[hidden]{display:none}.guests-more{border-style:dashed;background:none}.guests-head{flex-basis:100%;font-size:.62rem;font-weight:750;margin-top:3px}.guests[data-open=on]{max-height:min(46vh,340px);overflow-y:auto;overscroll-behavior:contain;padding-right:4px}.guests[data-open=on] .guests-more{position:sticky;bottom:0;background:#121a23}.guest i{width:8px;height:8px;border-radius:50%}.guest[aria-pressed=true]{background:#e8edf2;color:#121a23;border-color:#fff}.guest:disabled{opacity:.4}.guests-note{flex-basis:100%;font-size:.62rem}.road-spec{width:100%;color:#eef3f6;font-weight:750}.road-est{width:100%;font-size:.64rem}.road-src{font-size:.64rem;color:#a9d6ff}.compare{color:#fff;font-weight:700;white-space:pre-line}
 #app[data-road=on] #ers-mode::before{content:''}#app[data-road=on] .ers .aero{visibility:hidden}
 
-.road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap}
+.road-finish{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom) + 62px);display:flex;gap:6px;white-space:nowrap;width:max-content;max-width:calc(100% - 2*max(var(--safe-left),var(--safe-right)))}
+.road-finish button:not(#road-hood){min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
+.finish-short{display:none}
+@media(max-width:900px),(max-height:540px) and (orientation:landscape){.road-finish[data-compact] .finish-full{display:none}.road-finish[data-compact] .finish-short{display:inline}.road-finish[data-compact] button:not(#road-hood){min-width:44px}}
 .road-finish[hidden],.road-finish button[hidden]{display:none}
 /* what opens (bonnet, doors, body) stands on a line of its own over the finishes where the screen is narrow */
 @media(max-width:560px),(max-height:540px) and (orientation:landscape){#road-hood{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%)}}
@@ -136,10 +140,11 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 @media(max-width:480px),(max-height:540px) and (max-width:720px) and (orientation:landscape){.road-finish{gap:4px}.road-finish button{padding:0 7px;font-size:.7rem}.road-finish button:not(#road-hood):before{display:block;width:auto;height:6px;margin:0 2px 4px;transform:none}}
 #road-hood[aria-expanded=true],.road-finish button[aria-pressed=true]{background:#354252;border-color:#f6f7fa}
 @media(max-height:540px) and (orientation:landscape){
- .road-finish{bottom:calc(var(--safe-bottom) + 8px);left:var(--safe-left);transform:none}
+ .road-finish{bottom:calc(var(--safe-bottom) + 8px);left:var(--safe-left);transform:none;max-width:calc(100% - var(--safe-left) - var(--safe-right) - 302px)}
  .livery-dialog:has(.road-finish:not([hidden])) .livery-angles{left:auto;right:var(--safe-right);transform:none}
 }
 @media(max-height:400px) and (orientation:landscape){
+ .road-finish{max-width:calc(100% - var(--safe-left) - var(--safe-right) - 222px)}
  .livery-dialog:has(.road-finish:not([hidden])) .livery-head h2{font-size:1.1rem}
  .livery-dialog:has(.road-finish:not([hidden])) #livery-driver{display:none}
  .livery-dialog:has(.road-finish:not([hidden])) .livery-angles button{min-width:48px}
