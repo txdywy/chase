@@ -7,8 +7,9 @@ import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=26';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
-const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
-const ids=ROAD_TEAMS.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
+const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:');
+const [part,parts]=selection.replace(/^mobile:/,'').split('/').map(Number);
+const ids=mobile?[]:ROAD_TEAMS.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
 
 test('F1 road cars in the garage and the studio: angles, finishes, the open bonnet, drag to look round', {timeout:900000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
@@ -67,7 +68,8 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    // Physical NFT releases can have three or four: verify their declared buttons,
    // names and selection rather than require a nonexistent fourth simulation.
    const finishes=ROAD_PAINT[road.key].finishes;
-   if(road.key.startsWith('nft-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
+   if(road.key.startsWith('id-'))assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 id/);
+   if(road.key.startsWith('nft-')||road.key.startsWith('id-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
    else assert.equal(finishes.length,id==='104'?3:4,road.key+' legacy finish count');
    const finishButtons=['road-stock','road-club','road-alt','road-art'];
    for(const [n,button] of finishButtons.entries()){
@@ -92,7 +94,11 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   assert.deepEqual(errors,[]);
-  if(part>1)return; // (what follows does not depend on the car: once is enough)
+  if(!mobile&&parts>1)return; // CI mobile cases have their own shards
+  if(!mobile||part===1){
+  // Set an actual non-default finish before reloading in the isolated mobile shard.
+  await d.locator('#team').selectOption('100');await d.locator('#inspect-livery').click();
+  await d.locator('#road-art').click();await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   await d.reload();
   await d.locator('#team').selectOption('100');
   await d.locator('#inspect-livery').click();
@@ -100,8 +106,10 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.locator('#road-stock').click();
   assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
+  }
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320]]){
+  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320]];
+  for(const [id,width,height] of mobileCases.filter((_,i)=>!mobile||i%parts===part-1)){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{
@@ -112,6 +120,14 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    const angles=await d.locator('.livery-angles').boundingBox();
    if(width>height)assert.ok(row.right<=angles.x,id+' finishes clear of the angles: '+row.right+' '+angles.x);
    assert.ok(row.left>=0&&row.right<=width&&row.lines===1&&row.height>=40,id+' at '+width+': '+JSON.stringify(row));
+   const mobileRoad=ROAD_TEAMS.find(t=>String(t.id)===id).road;
+   if(mobileRoad.key.startsWith('id-')){
+    const options=ROAD_PAINT[mobileRoad.key].finishes;
+    const selected=options.length-1,last=d.locator('#'+['road-stock','road-club','road-alt','road-art'][selected]);
+    assert.equal(await last.getAttribute('aria-label'),options[selected].name,'compact control retains full accessible name');
+    await last.click();assert.equal(await d.locator('#livery-finish-name').innerText(),options[selected].name,'selected finish name stays visible');
+    assert.equal(await last.getAttribute('aria-pressed'),'true');
+   }
    if(ROAD_TEAMS.find(t=>String(t.id)===id).road.open){
     const b=await d.locator('#road-hood').boundingBox(),f=await d.locator('#road-stock').boundingBox(),h=await d.locator('.livery-head').boundingBox();
     assert.ok(b.x>=0&&b.x+b.width<=width&&b.height>=40&&b.y+b.height<=f.y,id+' at '+width+': '+JSON.stringify([b,f,h]));

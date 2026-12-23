@@ -1,3 +1,4 @@
+import {boundedCache} from './roadcache.js?v=1';
 import {buildRoadCar} from './roadmodels.js?v=32';
 import {STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
@@ -170,7 +171,7 @@ export function makeView(canvas,root){
  const A=gl.getAttribLocation(program,'a'),C_=gl.getAttribLocation(program,'c'),VP=gl.getUniformLocation(program,'vp'),WORLD=gl.getUniformLocation(program,'world'),FOG=gl.getUniformLocation(program,'fog');
  const matrix=new Float32Array(16),v=new Float32Array(16),p=new Float32Array(16);
  gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(A);gl.enableVertexAttribArray(C_);gl.clearColor(0,0,0,0);
- const cars=new Map();let world,track,quality=2,n=0,sum=0,slow=0,ratio=1;
+ const cars=boundedCache(20,m=>gl.deleteBuffer(m.b));let world,track,quality=2,n=0,sum=0,slow=0,ratio=1;
  const viewPose={},lookPose={},carPose={},shadowShape=new Mesh();
  shadowShape.quad([-1.07,.061,-2.25],[1.07,.061,-2.25],[1.07,.061,2.25],[-1.07,.061,2.25],C('#202733'));
  function buf(a){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);return {b,n:a.length/6};}
@@ -189,9 +190,9 @@ export function makeView(canvas,root){
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function draw(team,where,steer=0,hasShadow=true){
-  if(!cars.has(team.id))cars.set(team.id,buf(carShape(team)));
+  let mesh=cars.get(team.id);if(!mesh)mesh=cars.set(team.id,buf(carShape(team)));
   if(hasShadow)use(shadow,where.x,where.z,where.tx,where.tz);
-  const c=Math.cos(steer),s=Math.sin(steer);use(cars.get(team.id),where.x,where.z,where.tx*c-where.tz*s,where.tz*c+where.tx*s);
+  const c=Math.cos(steer),s=Math.sin(steer);use(mesh,where.x,where.z,where.tx*c-where.tz*s,where.tz*c+where.tx*s);
  }
  function paint(g,{cockpit=false,reduced=false,frame=0,preview=false}={}){
   if(!track||gl.isContextLost())return;

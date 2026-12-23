@@ -1,3 +1,4 @@
+import {boundedCache} from './roadcache.js?v=1';
 import {reflectionProbe} from './roadprobe.js?v=1';
 // FORMULA 26 renderer: WebGL2, physically based shading (GGX, clearcoat paint, carbon,
 // rubber, metal), sun shadow map, analytic sky reflections, fog, ACES tone mapping.
@@ -390,7 +391,7 @@ export function makeView(canvas,root,opts={}){
  const carHi=carMesh(buildCar(1)),carLo=carMesh(buildCar(0)),carFar=carMesh(buildCar(-1)),F1={hi:carHi,lo:carLo,far:carFar};
  // 名车车库 road cars: three distance levels plus a lazy close-up, with the
  // wheel radii for the spin and the bonnet / roof camera positions.
- const roads=new Map();
+ const roads=boundedCache(12,m=>{for(const key of ['hi','lo','far','close','studio'])if(m[key])drop(m[key]);if(m.tex)gl.deleteTexture(m.tex);});
  function meshes(team){
   if(!team.road)return F1;
   // A finish can bring its own wheels: the GT500's second set, or another colour of the same ones.
@@ -675,6 +676,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniform1f(u.uRain,k.blink);gl.uniform4fv(u.uDash,k.dash);gl.uniform1f(u.uGhost,k.ghost||0);
   const nf=finishOf(key,opts.roadPaint?.[key]),F=finish(key,nf,k.team.road.paint),club=!!F.art;
   gl.uniform1i(u.uRoad,ROAD_PAINT[key].id);gl.uniform1i(u.uClub,club);
+  const atlas=ROAD_PAINT[key].atlas;if(atlas)gl.uniform4f(u.uCollectorAtlas,atlas.half,atlas.y,atlas.side,G.z0+G.L-.25);else gl.uniform4f(u.uCollectorAtlas,0,0,0,0);
   gl.uniform3fv(u.uPaint,F.paint);gl.uniform3fv(u.uStripe,F.stripe);gl.uniform4fv(u.uCoat,F.coat);
   gl.uniform1i(u.uCapture,capture);gl.uniform1i(u.uGlazing,glazing);
   gl.uniform4f(u.uAxles,G.zf,G.zr,G.rF,G.rR);

@@ -48,26 +48,36 @@ jobs:
       matrix:
         suite: [chase, f1, screens, perf]
         part: [1/1]
-        # (the picture of every road car, in eighteen parts: the garage keeps growing)
+        # (the picture of every road car, in twenty-six parts: the garage keeps growing)
         include:
-          - {suite: gallery, part: 1/18}
-          - {suite: gallery, part: 2/18}
-          - {suite: gallery, part: 3/18}
-          - {suite: gallery, part: 4/18}
-          - {suite: gallery, part: 5/18}
-          - {suite: gallery, part: 6/18}
-          - {suite: gallery, part: 7/18}
-          - {suite: gallery, part: 8/18}
-          - {suite: gallery, part: 9/18}
-          - {suite: gallery, part: 10/18}
-          - {suite: gallery, part: 11/18}
-          - {suite: gallery, part: 12/18}
-          - {suite: gallery, part: 13/18}
-          - {suite: gallery, part: 14/18}
-          - {suite: gallery, part: 15/18}
-          - {suite: gallery, part: 16/18}
-          - {suite: gallery, part: 17/18}
-          - {suite: gallery, part: 18/18}
+          - {suite: gallery, part: 1/26}
+          - {suite: gallery, part: 2/26}
+          - {suite: gallery, part: 3/26}
+          - {suite: gallery, part: 4/26}
+          - {suite: gallery, part: 5/26}
+          - {suite: gallery, part: 6/26}
+          - {suite: gallery, part: 7/26}
+          - {suite: gallery, part: 8/26}
+          - {suite: gallery, part: 9/26}
+          - {suite: gallery, part: 10/26}
+          - {suite: gallery, part: 11/26}
+          - {suite: gallery, part: 12/26}
+          - {suite: gallery, part: 13/26}
+          - {suite: gallery, part: 14/26}
+          - {suite: gallery, part: 15/26}
+          - {suite: gallery, part: 16/26}
+          - {suite: gallery, part: 17/26}
+          - {suite: gallery, part: 18/26}
+          - {suite: gallery, part: 19/26}
+          - {suite: gallery, part: 20/26}
+          - {suite: gallery, part: 21/26}
+          - {suite: gallery, part: 22/26}
+          - {suite: gallery, part: 23/26}
+          - {suite: gallery, part: 24/26}
+          - {suite: gallery, part: 25/26}
+          - {suite: gallery, part: 26/26}
+          - {suite: gallery, part: "mobile:1/2"}
+          - {suite: gallery, part: "mobile:2/2"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
