@@ -67,7 +67,8 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    // Physical NFT releases can have three or four: verify their declared buttons,
    // names and selection rather than require a nonexistent fourth simulation.
    const finishes=ROAD_PAINT[road.key].finishes;
-   if(road.key.startsWith('nft-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
+   if(road.key.startsWith('id-'))assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 id/);
+   if(road.key.startsWith('nft-')||road.key.startsWith('id-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
    else assert.equal(finishes.length,id==='104'?3:4,road.key+' legacy finish count');
    const finishButtons=['road-stock','road-club','road-alt','road-art'];
    for(const [n,button] of finishButtons.entries()){
@@ -101,7 +102,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.equal(await d.locator('#road-art').getAttribute('aria-pressed'),'false');
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320]]){
+  for(const [id,width,height] of [['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320]]){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{

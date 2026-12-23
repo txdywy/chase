@@ -24,7 +24,7 @@ assert.equal(carsReady(ROAD_TEAMS),false,'most cars are fetched when they are ch
 await loadCars(ROAD_TEAMS);assert.ok(carsReady(ROAD_TEAMS));
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.filter(c=>!c.key.startsWith('nft-')).map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','grosser','veneno-nft']);
+ assert.deepEqual(ROAD_CARS.filter(c=>!c.key.startsWith('nft-')&&!c.key.startsWith('id-')).map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','grosser','veneno-nft']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -112,7 +112,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(r.id>=901?rp.cda>.35&&rp.cda<2.8:rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4,grosser:1.6})[r.key]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','grosser','veneno-nft']);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')&&!t.road.key.startsWith('id-')).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','grosser','veneno-nft']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -420,9 +420,10 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   fox93:[[-.560,.286,.036],[.560,.286,.036]],miura:[],cuda:[],tradesman:[],jesko:[],impala:[],monte:[],c10:[],w200:[],wagon:[],lincoln:[],kawabug:[],'veneno-nft':[],s964:[-.115,.115].map(x=>[x,.196,.040]),mangusta:[-.370,-.290,.290,.370].map(x=>[x,.250,.032]),snova:[-.200,.200].map(x=>[x,.372,.036]),camaro67:[-.420,.420].map(x=>[x,.300,.030]),vette:[-.560,.560].map(x=>[x,.455,.044]),bosshoss:[-.420,.420].map(x=>[x,.360,.036]),willys:[-.300,.300].map(x=>[x,.365,.034]),ford32:[],delivery:[],fleetside:[],grosser:[],hauler:[-.290,.290].map(x=>[x,.150,.036]),mcf1:[-.245,-.130,.130,.245].map(x=>[x,.388,.030]),ss69:[],boss302:[],g63:[],s1:[[.230,.392,.044]],k720:[],j2000:[],demon:[],f100:[],cobra:[],javelin:[],fleetline:[],bronco:[],huayra:[],p312:[],rockster:[],nova:[-.100,.100].map(x=>[x,.262,.048]),p959:[-.330,-.250,.250,.330].map(x=>[x,.268,.031]),ht:[],fd:[[-.385,.232,.040],[-.300,.232,.040]],f499:[],p4:[-.250,-.150,.150,.250].map(x=>[x,.330,.036]),supra:[[-.500,.300,.054]],itr:[[.375,.190,.050]],e36:[[-.640,.268,.048],[-.515,.268,.048]],etype:[-.062,.062].map(x=>[x,.375,.030]),e46:[-.440,-.330,.330,.440].map(x=>[x,.212,.040]),gt40:[-.088,.088].map(x=>[x,.440,.076]),charger:[-.560,.560].map(x=>[x,.318,.040]),cobrar:[],typhoon:[],ss454:[.560,.640].map(x=>[x,.196,.032]),sr5:[],brookwood:[], // (the Demon's are square, the Cobra's run along the sills) the truck's pipe ends under the bed, the drag car's behind the front wheels
  };
  for(const spec of ROAD_CARS){
+  const positions=outlets[spec.key]??[];if(!positions.length)continue; // no rear outlet assertion for this casting
   for(const lod of [3,2,1,0]){
    const mesh=buildRoadCar(spec,lod);
-   for(const [x,y,r] of outlets[spec.key]??[]){
+   for(const [x,y,r] of positions){
     const tag=spec.key+' LOD '+lod+' outlet at '+x;
     assert.equal(rearSurface(mesh,x+r*.88,y+.05*r),K.METAL,tag);
     if(spec.key==='mustang')assert.equal(rearSurface(mesh,x+.05*r,y+.88*r),K.METAL,tag+' clear of diffuser');
@@ -486,7 +487,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -505,16 +506,37 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The two narrow fantasy formula bodies have one central bucket instead of
   // two seats; verify its geometry via the centre of the cockpit and wheel flag.
   let centralSeat=0;
-  if(['nft-hnv35','nft-hnv33'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
    const d0=v[k+2]-z0;
    if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
   }
-  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33'].includes(car.key);
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
+  // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
+  // Assert the actual physical cockpit layout rather than adding a fictitious passenger seat.
+  if(['id-fxb09','id-fxb10','id-fxb11'].includes(car.key)){
+   assert.equal(wheel,0,car.key+' no steering wheel in the physical creature shell');
+   assert.deepEqual(seats,[0,0]);assert.ok(deck>100);
+   assert.deepEqual(panes,[0,0,detail===2?256:624,0],car.key+' central canopy');continue;
+  }
+  // The Arachnorod has an exposed central engine and red aft molded canopy;
+  // the physical toy has no conventional visible cockpit under that bubble.
+  if(car.key==='id-fxb12'){
+   const ruby=lin('#b30a20');let redCanopy=0;
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS&&v[k+2]-z0>2.7&&ruby.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5))redCanopy++;
+   assert.equal(wheel,0);assert.deepEqual(seats,[0,0]);assert.ok(deck>100&&redCanopy>100,car.key+' exposed motor aft canopy');
+   assert.deepEqual(panes,[0,0,detail===2?256:624,0]);continue;
+  }
+  // The four armored Batmobile castings have an armored central capsule with
+  // narrow glazing, not transparent conventional two-seat car interiors.
+  if(['id-fxb24','id-fxb26','id-fxb27','id-fxb28'].includes(car.key)){
+   let armor=0;for(let k=0;k<v.length;k+=STRIDE){const zz=v[k+2]-z0;if(v[k+9]===K.COLOR&&Math.abs(v[k])<.30&&zz>a&&zz<d&&v[k+1]>.7)armor++;}
+   assert.ok(S.cabin.closed&&S.cabin.solo&&wheel===0&&deck>300&&panes[0]>250&&panes[1]>250&&panes[2]>500&&panes[3]===0&&armor>600,car.key+' closed armored capsule');continue;
+  }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
-  const bone=car.key==='nft-hlp65';
-  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2);
+  const bone=['nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19'].includes(car.key);
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||car.key==='id-fxb49'&&j<2);
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
@@ -597,4 +619,42 @@ test('NFT studio fits tall lifted castings without changing RLC or low-car views
  assert.equal(nftStudioFit(truck,4).aim,0,'overhead remains centered');
  const twin=nftStudioFit(roadTeam(903).road,2);
  assert.ok(twin.back>1.05&&twin.shift<-.25,'Twin Mill extended nose is recentered');
+});
+
+test('garage GPU asset cache evicts the least recently used car and disposes resources once',async()=>{
+ const {boundedCache}=await import('../public/f1/src/roadcache.js?v=1');const disposed=[];const cache=boundedCache(12,item=>disposed.push(item));
+ for(let i=0;i<12;i++)cache.set(i,{id:i});for(let i=0;i<8;i++)assert.equal(cache.get(i).id,i);
+ cache.set(12,{id:12});assert.equal(cache.size,12);assert.deepEqual(disposed.map(x=>x.id),[8]);
+ for(let i=13;i<16;i++)cache.set(i,{id:i});assert.deepEqual(disposed.map(x=>x.id),[8,9,10,11]);
+ for(let i=0;i<8;i++)assert.equal(cache.get(i).id,i,'active eight road cars remain cached');
+ assert.equal(cache.get(8),undefined);assert.equal(cache.set(16,{id:16}).id,16);assert.equal(cache.size,12);
+});
+
+// The complete physical-release catalog reserves stable IDs; each published
+// batch has a separate explicit list so unreleased model files cannot be hidden
+// behind the catalog's eventual total or accidentally masquerade as released.
+test('Hot Wheels id independent series preserves physical editions, complete reservation and published batch',()=>{
+ const catalog=JSON.parse(readFileSync(new URL('../docs/id-garage.json',import.meta.url),'utf8'));
+ const published=JSON.parse(readFileSync(new URL('../docs/id-garage-published.json',import.meta.url),'utf8'));
+ assert.equal(catalog.length,137);assert.equal(new Set(catalog.map(c=>c.model_id)).size,137);
+ assert.equal(new Set(catalog.map(c=>c.key)).size,137);assert.equal(new Set(catalog.map(c=>c.physicalEdition)).size,137);
+ for(const [year,count] of [[2018,1],[2019,55],[2020,30],[2021,39],[2022,12]])assert.equal(catalog.filter(c=>c.idReleaseYear===year).length,count);
+ for(const sku of ['FXB53','GFP20'])assert.equal(catalog.filter(c=>c.physicalSku===sku).length,2,sku+' two physical cars in same retail set');
+ assert.equal(catalog.find(c=>c.model_id===1199).physicalSku,null,'prelaunch gift has no verified retail SKU');
+ const actual=ROAD_CARS.filter(c=>c.key.startsWith('id-'));
+ assert.deepEqual(actual.map(c=>c.id).sort((a,b)=>a-b),published.slice().sort((a,b)=>a-b));
+ for(const c of actual){const r=catalog.find(x=>x.model_id===c.id);assert.ok(r,c.key);for(const k of ['key','code','idReleaseYear','physicalSku','physicalEdition'])assert.equal(c[k],r[k],c.key+' '+k);assert.equal(c.series,'id 限定');assert.ok(!c.rlc,'ID is not RLC');assert.equal(ROAD_PAINT[c.key].id,c.id);assert.ok(ROAD_PAINT[c.key].atlas?.half>=2.4);assert.equal(ROAD_PAINT[c.key].finishes[0].art,1,'actual physical finish first');}
+});
+
+test('Hot Wheels id creature body construction follows the physical casting',()=>{
+ for(const c of ROAD_CARS.filter(c=>c.id>=1206&&c.id<=1208))for(const detail of [2,3]){
+ const {z0}=roadGeometry(c),{v}=buildRoadCar(c,detail);
+ const color=(k,hex)=>lin(hex).every((a,j)=>Math.abs(v[k+6+j]-a)<1e-5);
+ const n=f=>{let p=0;for(let k=0;k<v.length;k+=STRIDE)if(f(v[k],v[k+1],v[k+2]-z0,k))p++;return p};
+ let counts;
+ if(c.id===1206)counts=[n((x,y,d,k)=>Math.abs(x)<.25&&y>1.55&&d>1&&d<3.3&&color(k,'#e75a16')),n((x,y,d,k)=>Math.abs(x)<.24&&y>.85&&y<1.3&&d>1.3&&d<3.2&&color(k,'#e75a16'))];
+ if(c.id===1207)counts=[n((x,y,d,k)=>Math.abs(x)<.16&&y>1.30&&d>2.3&&d<3.9&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)<.38&&y>.79&&y<1.10&&d>1.6&&d<2.5&&color(k,'#e6d93c')),n((x,y,d,k)=>Math.abs(x)>.60&&y>.18&&y<.6&&d<1&&color(k,c.paint))];
+ if(c.id===1208)counts=[n((x,y,d,k)=>Math.abs(x)<.14&&y>1.15&&d>1.65&&d<2.6&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)<.14&&y>1.15&&d>3.8&&d<4.6&&color(k,c.paint)),n((x,y,d,k)=>Math.abs(x)>.62&&y<.48&&y>.08&&d>1.25&&d<3.1&&color(k,'#26e1df'))];
+ assert.ok(counts.every((x,j)=>x>((c.id===1207&&j===1||c.id===1208&&j<2)?12:30)),c.key+' sculpted creature parts');
+ }
 });

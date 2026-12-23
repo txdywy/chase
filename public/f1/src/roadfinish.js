@@ -7,6 +7,7 @@ uniform vec3 uPaint,uStripe;  // body colour over the mesh's own (GT500: dye and
 uniform vec4 uCoat; // flake (below zero on the later cars: solid enamel, no plating), pearl, clear-coat roughness, satin film
 uniform vec4 uAxles; // front & rear centres along z, radii
 uniform vec4 uCabin; // windscreen foot, rear screen foot, half width, corner pull
+uniform vec4 uCollectorAtlas; // half length, height scale, side width, rear plane (in metres); x=0 preserves legacy mapping
 uniform vec2 uRims;  // front and rear wheel metal radii
 uniform float uFrit; // height of the dark band along the bottom of the glass
 #ifndef LITE
@@ -67,6 +68,22 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
+ // Independent collector packs may be wider, shorter or taller than legacy
+ // models. Keep real metres and choose the correct decal island from normals.
+ if(uCollectorAtlas.x>0.){
+  float unit=2.*uCollectorAtlas.x,s=p.z/unit+.5,h=clamp(p.y*uCollectorAtlas.y/unit,.012,.238);
+  vec3 a=abs(n);
+  bool tail=p.z>uCollectorAtlas.w&&a.z>.55&&p.y*uCollectorAtlas.y<1.5;
+  bool side=!tail&&abs(p.x)>uCollectorAtlas.z&&a.x>.16&&a.z<.82&&p.y*uCollectorAtlas.y<1.48;
+  bool top=a.y>.36&&p.y>.26&&abs(p.x)<uCollectorAtlas.z*1.52;
+  if(!(tail||side||top))return vec4(0.);
+  vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
+  if(tail)uv=vec2(.5+p.x/unit,1.25-h);
+  uv.y*=.8;
+  float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
+  vec4 d=textureLod(uDecals,uv,min(lod,5.));
+  return vec4(pow(d.rgb/max(d.a,.001),vec3(2.2)),d.a);
+ }
  bool pods=uRoad==36||uRoad==60;if(uRoad==59||uRoad==60||uRoad>61&&uRoad<65||uRoad==918||uRoad==920||uRoad==926||uRoad==948||uRoad==955||uRoad==956)p/=1.25;else if(pods||uRoad>46&&uRoad<50||uRoad==61||uRoad==927||uRoad==928||uRoad==935||uRoad==937||uRoad==944)p/=1.125; // (a car longer than the atlas)
  float s=p.z/4.8+.5;
  vec3 a=abs(n);

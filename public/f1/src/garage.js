@@ -11,15 +11,15 @@ try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chos
 // The road cars under headings: the ones that are no club release first, then the Red Line Club cars by
 // the year they came out, newest first.
 const HEADINGS=(()=>{
- const isNFT=t=>t.road.series==='NFT 限定',club=ROAD_TEAMS.filter(t=>t.road.rlc&&!isNFT(t)),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
- const nfts=ROAD_TEAMS.filter(isNFT),drops=[...new Set(nfts.map(t=>t.road.nftDrop).filter(Boolean))];
- return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t))],...drops.map(drop=>['风火轮 NFT · '+drop,nfts.filter(t=>t.road.nftDrop===drop)]),['风火轮 NFT · 主题限定',nfts.filter(t=>!t.road.nftDrop)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
+ const isNFT=t=>t.road.series==='NFT 限定',isID=t=>t.road.series==='id 限定',club=ROAD_TEAMS.filter(t=>t.road.rlc&&!isNFT(t)&&!isID(t)),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
+ const nfts=ROAD_TEAMS.filter(isNFT),drops=[...new Set(nfts.map(t=>t.road.nftDrop).filter(Boolean))],ids=ROAD_TEAMS.filter(isID),idYears=[...new Set(ids.map(t=>t.road.idReleaseYear))].sort((a,b)=>a-b);
+ return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t)&&!isID(t))],...idYears.map(y=>['风火轮 id · '+y,ids.filter(t=>t.road.idReleaseYear===y)]),...drops.map(drop=>['风火轮 NFT · '+drop,nfts.filter(t=>t.road.nftDrop===drop)]),['风火轮 NFT · 主题限定',nfts.filter(t=>!t.road.nftDrop)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
 })();
 // Puts the F1 teams already in the list under one heading and the road cars under theirs.
 export function fillGarage(select){
  const f1=document.createElement('optgroup');f1.label='F1 · 2026 车队';f1.append(...select.querySelectorAll('option'));
  const roads=HEADINGS.map(([label,list])=>{const road=document.createElement('optgroup');road.label=label;
- for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.name+' · '+t.road.year+(t.road.series||t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
+ for(const t of list){const op=document.createElement('option');op.value=String(t.id);op.textContent=t.road.key==='mustang'?'福特野马 GT500 · Code Red':t.road.idReleaseYear?t.name+' · '+(t.road.physicalSku||'员工礼品'):t.name+' · '+t.road.year+(t.road.series||t.road.rlc?' · '+(t.road.series||'RLC'):'');road.append(op);}
  return road;});
  select.replaceChildren(f1,...roads);
 }
@@ -28,6 +28,7 @@ export function fillGarage(select){
 const FEW=5;
 export function guestPicker(box,player){
  let open=false;
+ const teamsByKey=new Map(ROAD_TEAMS.map((t,i)=>[t.road.key,{t,i}]));
  const label=document.createElement('span');label.className='guests-label';label.textContent='同场名车';
  const heads=[],chips=HEADINGS.flatMap(([name,list])=>{
   const h=document.createElement('span');h.className='guests-head';h.textContent=name;heads.push(h);
@@ -44,7 +45,7 @@ export function guestPicker(box,player){
  function sync(){
   // (a chip lights up only for a car that will really be on the grid; once it is full the others wait)
   const me=player(),on=guests(me),n=on.length;
-  for(const b of chips){const t=ROAD_TEAMS.find(x=>x.road.key===b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&ROAD_TEAMS.indexOf(t)>=FEW;}
+  for(const b of chips){const {t,i}=teamsByKey.get(b.dataset.key),own=t.id===me.id,inn=on.includes(t),full=n===7&&!inn;b.disabled=own||full;b.setAttribute('aria-pressed',String(inn));b.title=own?'你正在开这台车':full?'最多 7 台，先取消一台':'';b.hidden=!open&&!inn&&i>=FEW;}
   for(const h of heads)h.hidden=!open;
   const rest=chips.filter(b=>b.hidden).length;more.setAttribute('aria-expanded',String(open));more.textContent=open?'收起':'更多 '+rest+' 台';more.hidden=!open&&!rest;
   box.dataset.open=open?'on':'off';
@@ -69,7 +70,7 @@ export function roadMeta(t,finish=null){
   r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
- const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')?r.key:'garage');src.className='road-src';src.textContent='数据来源';
+ const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')||r.key.startsWith('id-')?r.key:'garage');src.className='road-src';src.textContent='数据来源';
  out.push(spec,est,src);
  return out;
 }

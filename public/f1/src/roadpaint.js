@@ -6,6 +6,7 @@
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=1';
+import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=1';
 import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=17';
 const FINISH={
@@ -94,7 +95,10 @@ export const ROAD_PAINT={
 };
 Object.assign(FINISH,FINISH26);Object.assign(ROAD_PAINT,PAINT26);
 ROAD_PAINT['veneno-nft']=NFT_PAINT;
-Object.assign(ROAD_PAINT,PACK_PAINT);
+Object.assign(ROAD_PAINT,PACK_PAINT,ID_PAINT);
+// Larger independent series need their own physical atlas scale, not growing
+// lists of shader-specific numeric IDs. Prior RLC/NFT mappings are unchanged.
+for(const c of ID_CARS){const d=c.dims;ROAD_PAINT[c.key].atlas={half:Math.max(2.4,d.length*.56),y:Math.min(1,1.55/d.height),side:d.width*.34,...c.atlas};}
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
 export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(saved)?saved:0;return ROAD_PAINT[key]?.finishes[n]?n:0;};
@@ -108,8 +112,9 @@ export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
  // (a car longer than the sheet is drawn smaller: the same figure as in clubInk, roadfinish.js)
- const half=['impala','monte','w200','wagon','lincoln','nft-hpm56','nft-hpm57','nft-hww85','nft-hxn09','nft-jfj04','nft-hpw90'].includes(key)?3:['f499','c10','ss454','sr5','brookwood','nft-hww87','nft-hww83','nft-hww90','nft-hxn07','nft-jdk57'].includes(key)?2.7:2.4,M=512/half;
- const atlasY=['nft-hpm57','nft-hww85','nft-hww90','nft-hxn07','nft-hxn09','nft-hpw90'].includes(key)?.70:1;
+ const atlas=ROAD_PAINT[key].atlas;
+ const half=atlas?atlas.half:['impala','monte','w200','wagon','lincoln','nft-hpm56','nft-hpm57','nft-hww85','nft-hxn09','nft-jfj04','nft-hpw90'].includes(key)?3:['f499','c10','ss454','sr5','brookwood','nft-hww87','nft-hww83','nft-hww90','nft-hxn07','nft-jdk57'].includes(key)?2.7:2.4,M=512/half;
+ const atlasY=atlas?atlas.y:['nft-hpm57','nft-hww85','nft-hww90','nft-hxn07','nft-hxn09','nft-hpw90'].includes(key)?.70:1;
  c.scale(scale,.8*scale);
  let X,Y,flip=false,sy=1;
  const path=(pts,close=true)=>{
@@ -148,7 +153,7 @@ export function roadDecals(key,scale=1,art=1){
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+half)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();sy=atlasY;X=x=>512+x*M;Y=h=>1280-h*M*sy;fn();sy=1;c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
- (key==='veneno-nft'?[venenoArt]:(NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
+ (key==='veneno-nft'?[venenoArt]:(ID_ART[key]||NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
  return canvas;
 }
 

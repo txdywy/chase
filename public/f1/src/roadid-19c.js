@@ -1,0 +1,262 @@
+// Original sectional recreations of nine distinct physical 2019 id castings.
+// The Batmobile family uses independently sculpted decks/pods/fins, not one
+// body recolored five times. No scans, mesh downloads or embedded photos.
+import {CARS} from './roadid-19c-data.js?v=1';
+import {clubTools} from './roadclub.js?v=5';
+import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
+import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=1';
+const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2)),span=(d,a,b,r)=>smooth((d-a)/r)*smooth((b-d)/r);
+const cuts=[[0,.035,.075,.13,.20,.29,.39,.50,.61,.72,.82,.90,.96,1],[0,.07,.15,.26,.38,.51,.64,.77,.89,1]];
+function form(id,{f,rows,roof,cab,tail,nose,sill=.15,shoulder=[.058,.042],extra={}}){
+ const c=CARS.find(c=>c.id===id),{length:L,height:H,width:W}=c.dims,half=W/2;
+ const [a,b,c0,d,base,r,door,quarter]=cab;
+ return {front:f*L,length:L,ownDoors:true,fairing:.070,crisp:.009,clearance:.028,shoulder,sill,cuts,flare:[0,.54,.68],
+  body:rows.map(([x,y,yh,w])=>[x*L,y*H,yh*H,w*half]),
+  roof:roof.map(([x,y])=>[x*L,y*H]),nose:nose.map(([y,l])=>[y*H,l]),tail:tail.map(([y,l])=>[y*H,l]),sweep:[.07,.07],
+  cabin:{a:a*L,b:b*L,c:c0*L,d:d*L,base:base*half,roof:r*half,door:door*L,quarter:quarter*L,round:.045,crown:.029,blend:.19,margin:[.91,.76],trim:.014},
+  seat:(a+(b+c0)/2)*L*.5,trimming:['#19191c','#343437',true],eye:.25,
+  ...extra};
+}
+const rod=oldRod['nft-hlp62'];
+export const shapes={
+ // Same physical Rodger Dodger casting as the S1 redemption. Use the
+ // exact previously sculpted form, not its unrelated NFT wheel/graphics.
+ 'id-fxb21':{...rod,front:.91,body:rod.body.map(([d,y,h,w])=>[d,y,h,w]),clearance:.040,cabin:{...rod.cabin},trimming:['#121317','#171719',true]},
+ // Oval Drive: stock-car low splitter, long sloping bonnet, trapezoidal
+ // side glass and broad rear fastback; wide racing tail, small blade wing.
+ 'id-fxb22':form(1219,{f:.20,sill:.14,rows:[[0,.40,.46,.87],[.035,.44,.51,.94],[.12,.52,.57,.96],[.20,.57,.60,.98],[.31,.59,.62,.97],[.39,.61,.63,.94],[.49,.62,.63,.94],[.60,.63,.66,.95],[.71,.65,.68,.97],[.78,.66,.69,.98],[.91,.64,.66,.98],[1,.59,.61,.94]],roof:[[.34,.72],[.42,.88],[.49,.96],[.56,.97],[.64,.94],[.72,.86],[.80,.74],[.85,.67]],cab:[.32,.49,.65,.86,.79,.63,.65,.79],nose:[[.12,.08],[.18,.018],[.31,0],[.40,.026]],tail:[[.13,.09],[.27,.02],[.48,0],[.59,.025]],extra:{eye:.24,sideWidth(d,y,{w,t,axles}){return w-.030*t*t-.035*span(d,1.35,3.45,.4)*bump(y-.48,.19)+.015*bump(y-.31,.04);}}}),
+ // Rally Finale: raised front arches, short hatchback, upside-down
+ // trapezoidal screen, round roof and prominent four-pod rally lamps.
+ 'id-fxb23':form(1220,{f:.19,sill:.14,rows:[[0,.46,.47,.77],[.03,.51,.56,.86],[.12,.56,.61,.94],[.19,.60,.65,.97],[.29,.61,.65,.95],[.39,.63,.65,.91],[.51,.63,.66,.91],[.66,.66,.70,.96],[.76,.68,.73,.98],[.87,.65,.69,.96],[.96,.60,.64,.94],[1,.57,.60,.88]],roof:[[.30,.75],[.39,.92],[.48,.97],[.60,.97],[.72,.96],[.79,.88],[.83,.75]],cab:[.28,.44,.71,.85,.78,.64,.64,.78],nose:[[.09,.08],[.20,.02],[.35,.003],[.46,.03]],tail:[[.11,.09],[.25,.03],[.48,.002],[.59,.04]],extra:{eye:.24,sideWidth(d,y,{w,t,axles}){return w-.035*t*t-.035*span(d,1.2,2.7,.30)*bump(y-.55,.16);}}}),
+ // JL armored roadster has a low narrow central chassis, exposed large
+ // aft wheels, separated front axles, narrow rear turret and ribbed pods.
+ 'id-fxb24':form(1221,{f:.16,sill:.22,rows:[[0,.34,.37,.35],[.07,.36,.42,.38],[.16,.36,.44,.41],[.25,.39,.46,.47],[.34,.46,.51,.62],[.45,.50,.57,.68],[.56,.54,.62,.68],[.67,.58,.66,.65],[.77,.62,.70,.59],[.84,.60,.68,.57],[.94,.53,.61,.52],[1,.51,.55,.40]],roof:[[.36,.63],[.45,.80],[.53,.89],[.61,.90],[.69,.84],[.74,.71]],cab:[.34,.52,.65,.76,.47,.32,.63,.69],nose:[[.16,.01],[.27,.001],[.35,.015]],tail:[[.16,.03],[.37,0],[.50,.025]],extra:{eye:.32,clearance:.02,shoulder:[.035,.025],arches:[[.09,-.20,.06,.94],[.10,-.24,.06,.94]],well:.28,floor:()=>.22,hem:(d,y)=>Math.max(.22,y)}}),
+ // Classic 1966 fins, broad pointed nose intake, open twin windscreen
+ // cockpits and rear rocket tubes; glass bubbles are independently modeled.
+ 'id-fxb25':form(1222,{f:.21,sill:.17,rows:[[0,.42,.46,.70],[.05,.48,.51,.94],[.13,.52,.57,.98],[.21,.57,.61,.98],[.31,.58,.60,.94],[.44,.59,.61,.93],[.55,.57,.59,.93],[.66,.59,.63,.96],[.77,.62,.67,.98],[.89,.62,.72,.98],[.97,.59,.73,.98],[1,.54,.67,.89]],roof:[[.38,.73],[.45,.90],[.53,.90],[.64,.86]],cab:[.35,.48,.60,.67,.73,.55,.57,.62],nose:[[.12,.12],[.27,.02],[.40,0],[.46,.05]],tail:[[.12,.08],[.3,.02],[.48,0],[.56,.06]],extra:{eye:.31,lid:{open:.32,start:2.02,end:3.75,half:()=>.72,c:'#101115'},cabin:{open:{foot:[2.03,.66],top:[2.45,.54,1.19],bow:.12,plain:true},a:2.03,b:2.45,c:3.55,d:3.76,base:.66,roof:.54,door:3.15,quarter:3.55,frit:.5},seat:2.85}}),
+ // Tumbler: two outboard front wheel nacelles with a narrow bridge,
+ // short tall central armoured glass capsule and twin huge rear wheels.
+ 'id-fxb26':form(1223,{f:.16,sill:.23,rows:[[0,.31,.35,.27],[.06,.34,.37,.28],[.16,.39,.42,.31],[.24,.41,.49,.42],[.35,.50,.58,.65],[.45,.56,.63,.66],[.56,.59,.66,.64],[.68,.65,.73,.65],[.78,.67,.74,.58],[.89,.64,.71,.53],[1,.58,.60,.43]],roof:[[.32,.63],[.40,.76],[.48,.83],[.59,.88],[.67,.88],[.74,.77]],cab:[.30,.47,.64,.76,.47,.34,.57,.68],nose:[[.16,.04],[.28,.005],[.33,.015]],tail:[[.16,.04],[.39,.002],[.57,.035]],extra:{eye:.32,clearance:.025,shoulder:[.025,.026],arches:[[.085,-.22,.06,.94],[.105,-.24,.06,.94]],well:.28,floor:()=>.22,hem:(d,o)=>Math.max(o,.23)}}),
+ // Arkham Knight: swept central prow, flaring armoured outboard wheel
+ // shells, narrow red canopy and raised blue dorsal tails.
+ 'id-fxb27':form(1224,{f:.17,sill:.20,rows:[[0,.33,.37,.36],[.05,.37,.41,.37],[.17,.42,.46,.48],[.24,.45,.52,.49],[.34,.54,.61,.63],[.44,.58,.64,.69],[.55,.62,.68,.68],[.69,.68,.74,.74],[.79,.70,.75,.64],[.89,.68,.74,.64],[.96,.62,.72,.58],[1,.57,.66,.50]],roof:[[.33,.63],[.43,.80],[.49,.87],[.59,.92],[.69,.88],[.76,.76]],cab:[.32,.46,.64,.76,.50,.36,.61,.69],nose:[[.13,.035],[.29,.01],[.33,.04]],tail:[[.14,.04],[.37,.015],[.56,0]],extra:{eye:.30,clearance:.025,shoulder:[.036,.03],arches:[[.095,-.18,.06,.94],[.10,-.19,.06,.94]],well:.27,floor:()=>.20}}),
+ // Graphite long-nose fantasy Batmobile: pointed wing tips on back haunches,
+ // amber turbine intake at nose and exposed amber side exhaust runners.
+ 'id-fxb28':form(1225,{f:.26,sill:.12,rows:[[0,.25,.30,.52],[.03,.29,.34,.76],[.12,.34,.44,.92],[.19,.40,.53,.95],[.26,.45,.60,.97],[.36,.49,.60,.91],[.46,.53,.62,.78],[.56,.56,.63,.77],[.65,.58,.69,.88],[.74,.62,.78,.97],[.84,.65,.82,.98],[.94,.64,.76,.98],[1,.56,.64,.93]],roof:[[.43,.67],[.49,.84],[.56,.93],[.61,.94],[.67,.87],[.72,.75]],cab:[.40,.54,.63,.75,.54,.37,.58,.66],nose:[[.07,.06],[.16,.02],[.23,.002],[.27,.036]],tail:[[.11,.10],[.30,.02],[.50,.001],[.62,.04]],extra:{eye:.42,shoulder:[.092,.064],bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f-.022*bump(x-.47,.16)*span(d,.16,1.56,.3);},sideWidth(d,y,{w,t}){return w-.043*t*t-.047*span(d,2.0,3.45,.33)*bump(y-.40,.12);}}}),
+ // Fiat 500e short rounded city car, tall roof with large glass doors, lean
+ // bumper with chrome mesh low down and circular headlamp pockets.
+ 'id-fxb29':form(1226,{f:.19,sill:.14,rows:[[0,.46,.44,.70],[.045,.51,.49,.79],[.12,.56,.55,.89],[.19,.59,.58,.96],[.29,.62,.61,.95],[.39,.64,.63,.94],[.50,.64,.64,.94],[.62,.64,.65,.96],[.74,.63,.66,.97],[.85,.60,.63,.97],[.94,.55,.59,.93],[1,.52,.56,.84]],roof:[[.29,.68],[.37,.86],[.46,.96],[.56,.97],[.64,.96],[.72,.91],[.80,.80],[.87,.65]],cab:[.27,.44,.69,.89,.78,.62,.63,.78],nose:[[.10,.075],[.22,.02],[.38,0],[.46,.04]],tail:[[.12,.08],[.30,.02],[.45,0],[.52,.025]],extra:{eye:.20,shoulder:[.075,.06],sideWidth(d,y,{w,t}){return w-.027*t*t-.017*bump(y-.60,.15)*span(d,.88,2.42,.24);}}})
+};
+
+
+
+
+// The stock-car's bucket backs sit behind the windscreen crown.
+shapes['id-fxb22'].seat=2.84;
+// The closed armoured cockpits do not share road-car seats.
+for(const k of ['id-fxb24','id-fxb26','id-fxb27','id-fxb28']){
+ const cab=shapes[k].cabin;
+ Object.assign(cab,{closed:true,solo:true,header:.075,margin:[.68,.58],pillars:true});
+}
+export const wheels=Object.fromEntries(CARS.map(c=>[c.key,id5WheelRecipe()]));
+function features(kit){
+ const {C,GLASS,LIGHT,LENS,CHROME,METAL,CARBON,RUBBER,lin,grid,range,tint}=kit,{shop,letters}=clubTools(kit),HW=idHardware(kit);
+ const black=lin('#111318'),dark=lin('#25262b'),silver=lin('#c0c2c5'),grey=lin('#5f6568'),red=lin('#c51d2c'),ice=lin('#e8edf0'),gold=lin('#bd841c'),amber=lin('#e3a437'),gloss=C(.19,.08,.84),mat=C(.48,.07,.2),chrome=CHROME,armor=C(.30,.64,.35);
+ const panel=(ctx,pts,c,m)=>grid(ctx.g,pts.map(row=>row.map(([x,y,d])=>[x,y,ctx.dz(d)])),c,m,true);
+ const loft=(ctx,rows,c,m,{seg=ctx.hi?12:6,sub=1}={})=>ctx.g.loft(rows.map(([d,x,w,b,t,e=4])=>({z:ctx.dz(d),x,w,bot:b,top:t,e})),{seg,sub,c,m});
+ const boxBand=(ctx,surf,p,w,y,h,c,m,l=.012)=>grid(ctx.g,[[surf(p-w/2,y-h/2,l),surf(p+w/2,y-h/2,l)],[surf(p-w/2,y+h/2,l),surf(p+w/2,y+h/2,l)]],c,m,true);
+ const slit=(ctx,surf,pts,c=black,m=mat,l=.018)=>ctx.blob(surf,pts,c,m,l,{n:ctx.hi?16:7,across:3,r0:.009,r1:.012});
+ const wheel=(ctx,opts)=>HW.wheelFaces(ctx,opts);
+ const ordinary=(ctx,face,band,series,print='#eeeeeb')=>wheel(ctx,{face,band,series,print});
+ const wing=(ctx,d,y,w,ch,color=ctx.paint,m=ctx.PAINT)=>ctx.g.wing({x0:-w,x1:w,z:ctx.dz(d),y,chord:ch,aoa:.08,th:.065,camber:.012,te:.03,steps:ctx.hi?5:2,c:color,m});
+ const idbase=(ctx)=>HW.underside(ctx,{center:ctx.G.L*.52,length:Math.min(1.38,ctx.G.L*.28),width:.70,evidence:ctx.spec.sources[0][1]});
+ return {
+ 'id-fxb21'(ctx){
+  rodFeatures(kit)['nft-hlp62'](ctx);
+  const {g,hi,dz}=ctx,{box,drum,rod}=shop(ctx);
+  // Original FXB21 physical metal casting has giant chrome supercharger stack
+  // above the windshield header and two recessed rectangular intake mouths.
+  loft(ctx,[[.88,0,.24,1.08,1.30],[1.01,0,.28,1.11,1.46],[1.27,0,.28,1.14,1.48],[1.46,0,.23,1.13,1.42]],silver,chrome);
+  box(0,1.47,1.10,.49,.11,.54,dark,armor);
+  loft(ctx,[[.79,0,.22,1.48,1.61],[.91,0,.24,1.48,1.65],[1.14,0,.24,1.48,1.65],[1.34,0,.18,1.48,1.58]],black,gloss,{seg:hi?12:6});
+  for(const x of [-.11,.11])drum([x,1.56,.79],'z',[[.071,-.014],[.07,.006],[.055,.006]],black,mat,hi?12:6);
+  ordinary(ctx,'#33353a','#bc202a','HW RACE TEAM','#e5c659');idbase(ctx);
+ },
+ 'id-fxb22'(ctx){
+  const {g,hi,far,paint,PAINT,prow,stern,side,bonnet,dz,twin,line}=ctx,{box,rod}=shop(ctx);
+  slit(ctx,prow,[[-.77,.27,.47],[0,.26,.50],[.77,.27,.47]],grey,METAL);
+  for(let j=0;j<(hi?7:3);j++)line(prow,[[-.66,.29+j*.026],[.66,.29+j*.026]],.008,silver,chrome,.033);
+  twin(()=>{
+   slit(ctx,prow,[[.51,.47,.55],[.72,.49,.60],[.89,.51,.58]],black,gloss);
+   line(prow,[[.52,.54],[.70,.56],[.87,.56]],.026,ice,LENS,.029);
+   slit(ctx,stern,[[.42,.61,.69],[.69,.61,.69],[.88,.63,.67]],red,LIGHT);
+   if(!far){line(side,[[1.63,.82],[1.64,.26],[3.19,.26],[3.22,.85]],.007,tint(paint,.32),mat,.012);rod([[.74,.85,1.7],[.88,.89,1.76]],.018,dark,mat);box(.89,.92,1.76,.12,.075,.12,paint,PAINT);}
+   box(.69,.94,4.53,.055,.15,.20,paint,PAINT);
+  });
+  wing(ctx,4.59,1.06,.94,.38);box(0,.15,.09,1.83,.085,.22,paint,PAINT);
+  ordinary(ctx,'#33353a','#c82731','HW RACE TEAM','#e5c659');idbase(ctx);
+ },
+ 'id-fxb23'(ctx){
+  const {g,hi,far,paint,PAINT,prow,stern,side,bonnet,dz,twin,line}=ctx,{box,rod,lamp}=shop(ctx);
+  slit(ctx,prow,[[-.77,.22,.45],[0,.20,.43],[.77,.23,.42]],black,gloss);
+  twin(()=>{
+   // Four physical rally lamps rise off the front grille and curved
+   // separate headlamps trace the outer sculpted front wings.
+   for(const x of [.16,.34])lamp([x,.74,-.002],[0,0,-1],.083,{out:.013,ring:silver});
+   const deck=(x,d,l)=>bonnet(d,x,l);
+   slit(ctx,deck,[[.47,.12,.28],[.64,.20,.42],[.78,.28,.41]],black,gloss,.015);
+   line(deck,[[.52,.19],[.67,.31],[.77,.35]],.024,ice,LENS,.031);
+   lamp([.72,.65,.012],[0,0,-1],.057,{out:.012,ring:silver});
+   slit(ctx,stern,[[.46,.62,.77],[.69,.65,.78],[.88,.66,.74]],red,LIGHT);
+   if(!far){line(side,[[1.25,.78],[1.33,.24],[2.71,.25],[2.81,.88]],.006,tint(paint,.23),mat,.012);rod([[.66,.91,1.32],[.85,.99,1.40]],.020,dark,mat);box(.87,1.01,1.40,.14,.083,.13,paint,PAINT);}
+   box(.62,1.16,3.80,.072,.55,.20,silver,chrome);
+  });
+  wing(ctx,3.88,1.47,.89,.36,silver,chrome);
+  ordinary(ctx,'#33353a','#e8e8e7','HW RACE TEAM','#568ec9');idbase(ctx);
+ },
+ 'id-fxb24'(ctx){
+  const {g,G,hi,far,paint,PAINT,dz,twin}=ctx,{box,rod,drum,lamp}=shop(ctx);
+  // The central torsion frame is narrow; front tyre pods, ribbed
+  // suspension and rear broom-shaped armor wings are separate solids.
+  twin(()=>{
+   boxBand(ctx,ctx.rear,.47,.16,.43,.08,red,LIGHT,.024);
+   const x=G.trackF*.5;
+   loft(ctx,[[.05,.53,.17,.19,.38,3],[.22,.68,.22,.18,.46,3],[.62,.73,.23,.21,.60,2.8],[.92,.70,.21,.25,.57,3],[1.18,.62,.16,.31,.56,3]],silver,armor);
+   for(let j=0;j<4;j++)box(.48,.58,.12+j*.17,.12,.08,.08,grey,armor);
+   panel(ctx,[[[.39,.53,1.56],[.91,.48,1.67],[.87,.58,2.08]],[[.37,.76,2.78],[.95,.71,2.98],[.92,.55,3.38]]],grey,armor);
+   for(const y of [.31,.39])rod([[.37,y,.68],[.82,y,.84],[x,y+.03,.94]],.033,silver,chrome);
+   lamp([.59,.38,.04],[0,0,-1],.061,{ring:silver,out:.011});
+   loft(ctx,[[1.30,.72,.16,.25,.57],[1.62,.78,.26,.22,.66],[2.10,.81,.29,.23,.71],[2.75,.84,.28,.26,.80],[3.18,.80,.24,.30,.85],[3.52,.69,.18,.37,.86]],silver,armor);
+   panel(ctx,[[[.37,.61,1.35],[.91,.48,1.67],[.87,.58,2.08]],[[.38,.76,2.78],[.95,.71,2.98],[.92,.55,3.38]],[[.35,.84,3.60],[.81,.90,4.13],[.74,.81,4.48]]],grey,armor);
+   // Sculpted rear fin as thick tapered surface and a horizontal upper wing.
+   loft(ctx,[[3.42,.79,.14,.84,.99],[3.95,.87,.19,.92,1.18],[4.45,.91,.17,1.04,1.25],[5.07,.91,.12,1.10,1.29],[5.37,.71,.09,1.09,1.21]],paint,PAINT);
+   for(let k=0;k<(hi?5:2);k++)box(.86,.46,1.85+k*.19,.065,.17,.085,dark,mat);
+  });
+  // Armored cockpit shroud and a small sculpted communications block.
+  loft(ctx,[[1.72,0,.36,.67,.79],[2.10,0,.49,.69,1.04],[2.45,0,.47,.83,1.18],[2.83,0,.37,.85,1.22]],paint,PAINT);
+  loft(ctx,[[2.89,0,.18,1.02,1.22],[3.12,0,.19,1.05,1.37],[3.37,0,.16,1.07,1.32]],dark,mat);
+  ordinary(ctx,'#33353a','#d9c36b','BATMAN','#e4d59c');idbase(ctx);
+ },
+ 'id-fxb25'(ctx){
+  const {g,hi,far,paint,PAINT,front,rear,side,dz,twin,line}=ctx,{box,rod,drum,lamp}=shop(ctx);
+  twin(()=>{
+   boxBand(ctx,ctx.rear,.47,.16,.43,.08,red,LIGHT,.024);
+   // Futura-style forked front grille; round chromed intake and bat nose.
+   slit(ctx,front,[[.13,.30,.55],[.55,.25,.56],[.86,.33,.55]],grey,chrome,.015);
+   for(let j=0;j<(hi?5:2);j++)line(front,[[.18,.32+j*.048],[.76,.35+j*.045]],.010,silver,METAL,.024);
+   line(front,[[.10,.54],[.55,.61],[.87,.55]],.030,red,gloss,.021);
+   lamp([.79,.68,.11],[0,0,-1],.075,{ring:silver,out:.019});
+   // Actual split clear bubbles: front and rear seats each sit under
+   // a diecast canopy dome with central spine, not a full-width roof.
+   for(const [z,x,w,h] of [[2.33,.39,.29,1.38],[3.18,.38,.28,1.34]]){
+    grid(g,range(hi?14:7,t=>{const a=-Math.PI/2+Math.PI*t;return range(hi?9:4,v=>{const q=-Math.PI/2+Math.PI*v;return [x+w*Math.sin(q),.89+(h-.89)*Math.cos(a)*Math.cos(q),dz(z+.48*Math.sin(a))];});}),lin('#777d87'),GLASS,true);
+    rod([[x-w,.91,z-.46],[x,.91,z-.54],[x+w,.91,z-.46]],.016,silver,chrome,hi?10:5);
+   }
+   loft(ctx,[[3.56,.87,.12,.91,.97],[4.11,.93,.13,.97,1.08],[4.58,.95,.12,1.04,1.14],[5.16,.94,.11,1.11,1.27],[5.62,.85,.07,1.13,1.29]],paint,PAINT);
+   line(side,[[3.65,.59],[4.48,.64],[5.48,.73]],.026,red,gloss,.020);
+   lamp([.77,.63,5.69],[0,0,1],.078,{c:red,ring:silver,out:.022});
+  });
+  // Two physically visible molded headrests beneath the clear twin bubbles.
+  // No fictitious second row: one driver and passenger, with the LHD control
+  // under the front windshield. Rounded cloth backs remain below glass.
+  if(ctx.close){
+   twin(()=>{
+    loft(ctx,[[2.66,.37,.23,.87,1.08],[2.72,.37,.23,.88,1.13],[2.78,.37,.23,.88,1.15],[2.84,.37,.22,.90,1.14],[2.91,.37,.20,.91,1.10]],dark,C(.78),{seg:12});
+    loft(ctx,[[2.78,.37,.15,1.10,1.18],[2.82,.37,.17,1.12,1.23],[2.88,.37,.17,1.12,1.23],[2.94,.37,.14,1.10,1.18]],dark,C(.78),{seg:10});
+   });
+   const x=-.36,y=1.00,d=2.20,p=g.n;
+   rod(range(24,t=>{let a=t*Math.PI*2;return [x+.12*Math.cos(a),y+.12*Math.sin(a),d-.020*Math.sin(a)]}),.012,black,mat);
+   rod([[x-.11,y,d],[x+.11,y,d]],.010,silver,chrome);
+   rod([[x,y,d],[x,y-.1,d+.017]],.010,silver,chrome);
+   for(let j=p*17;j<g.n*17;j+=17){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=dz(d);g.v[j+16]=3;}
+  }
+  // Rear rocket stack: three raised round exhaust/air outlets.
+  for(const x of [-.29,0,.29])drum([x,1.01,3.72],'z',[[.066,-.13],[.067,.13],[.050,.13]],silver,chrome,hi?18:8);
+  box(0,.34,5.55,.37,.10,.16,dark,mat);
+  ordinary(ctx,'#33353a','#c82530','BATMAN','#ece9de');idbase(ctx);
+ },
+ 'id-fxb26'(ctx){
+  const {g,G,hi,far,dz,twin,paint,PAINT}=ctx,{box,rod,lamp}=shop(ctx);
+  twin(()=>{
+   boxBand(ctx,ctx.rear,.47,.16,.43,.08,red,LIGHT,.024);
+   // Heavy segmented front wheel armor arches plus visible steel arms.
+   const x=G.trackF/2,r=G.rF,z=shapes['id-fxb26'].front;
+   panel(ctx,range(hi?11:5,t=>{const a=(.05+.90*t)*Math.PI;return [[x-.18,r+(r+.055)*Math.sin(a),z+(r+.055)*Math.cos(a)],[x+.01,r+(r+.054)*Math.sin(a),z+(r+.054)*Math.cos(a)],[x+.19,r+(r+.044)*Math.sin(a),z+(r+.044)*Math.cos(a)]];}),paint,PAINT);
+   rod([[.25,.34,.40],[.67,.44,.64],[x,.41,z]],.052,silver,armor);
+   loft(ctx,[[.04,.30,.16,.17,.32,3],[.22,.32,.25,.19,.40,3],[.62,.36,.26,.26,.46,3],[1.0,.35,.22,.28,.52,3]],paint,PAINT);
+   lamp([.32,.37,.12],[0,0,-1],.053,{c:amber,ring:grey,out:.01});
+   // Faceted side armor is independent from canopy and chassis.
+   panel(ctx,[[[.37,.60,1.21],[.70,.41,1.33],[.96,.33,1.48]],[[.43,.89,2.10],[.87,.70,2.18],[1.04,.40,2.26]],[[.42,.82,2.91],[.82,.65,3.13],[.91,.37,3.20]]],paint,PAINT);
+   panel(ctx,[[[.43,.92,1.75],[.76,.84,1.95],[.80,.70,2.05]],[[.46,1.12,2.60],[.75,1.04,2.70],[.81,.82,2.84]]],dark,armor);
+   loft(ctx,[[3.12,.57,.15,.58,.86],[3.53,.64,.19,.64,1.04],[4.12,.73,.18,.75,1.24],[4.50,.72,.12,.79,1.17]],paint,PAINT);
+   for(let j=0;j<(hi?4:2);j++)box(.85,.63,2.64+j*.12,.08,.14,.08,grey,armor);
+  });
+  loft(ctx,[[3.0,0,.27,1.08,1.27],[3.36,0,.31,1.12,1.44],[3.84,0,.26,1.09,1.40]],paint,PAINT);
+  wheel(ctx,{face:'#aeb0b2',metal:true,band:'#df8c35',series:'BATMAN',print:'#e3ded2',front:{face:'#303236',metal:false},rear:{face:'#aeb0b2',metal:true}});idbase(ctx);
+ },
+ 'id-fxb27'(ctx){
+  const {g,G,hi,far,dz,twin,paint,PAINT}=ctx,{box,rod,lamp}=shop(ctx);
+  twin(()=>{
+   boxBand(ctx,ctx.rear,.47,.16,.43,.08,red,LIGHT,.024);
+   // Octagonal front wheel protection and angular silver-blue splitter.
+   const x=G.trackF/2,r=G.rF,z=shapes['id-fxb27'].front;
+   panel(ctx,range(hi?13:6,t=>{const a=(.04+.92*t)*Math.PI;return [[x-.21,r+(r+.065)*Math.sin(a),z+(r+.065)*Math.cos(a)],[x+.02,r+(r+.075)*Math.sin(a),z+(r+.075)*Math.cos(a)],[x+.20,r+(r+.053)*Math.sin(a),z+(r+.053)*Math.cos(a)]];}),paint,PAINT);
+   loft(ctx,[[.02,.35,.14,.19,.36,3],[.24,.45,.24,.20,.49,3],[.60,.51,.23,.24,.60,3],[1.13,.48,.20,.30,.63,3]],paint,PAINT);
+   lamp([.44,.45,.11],[0,0,-1],.062,{ring:silver,out:.015});
+   rod([[.40,.32,.57],[.72,.39,.92],[x,.39,z]],.041,silver,armor);
+   panel(ctx,[[[.37,.57,1.24],[.73,.44,1.32],[.96,.34,1.47]],[[.39,.87,1.94],[.88,.63,2.10],[1.03,.35,2.27]],[[.47,.89,2.93],[.88,.69,3.20],[.98,.41,3.35]]],paint,PAINT);
+   panel(ctx,[[[.65,.56,1.97],[.75,.57,2.06],[.84,.59,2.17]],[[.65,.91,2.71],[.80,.91,2.78],[.87,.90,2.95]]],red,gloss);
+   const xr=G.trackR/2,rr=G.rR,zr=z+G.WB;
+   panel(ctx,range(hi?13:6,t=>{const a=(.03+.94*t)*Math.PI;return [[xr-.22,rr+(rr+.060)*Math.sin(a),zr+(rr+.060)*Math.cos(a)],[xr,rr+(rr+.074)*Math.sin(a),zr+(rr+.074)*Math.cos(a)],[xr+.19,rr+(rr+.049)*Math.sin(a),zr+(rr+.049)*Math.cos(a)]];}),paint,PAINT);
+   loft(ctx,[[3.16,.53,.16,.88,1.18],[3.61,.61,.18,1.06,1.38],[4.27,.67,.18,1.13,1.42],[4.83,.60,.12,1.08,1.33]],paint,PAINT);
+   for(let j=0;j<(hi?4:2);j++)box(.91,.46,2.87+j*.10,.07,.10,.065,silver,armor);
+  });
+  // Physical Arkham id has pronounced segmented shoulder tread; wheel-local
+  // flags preserve axle rotation. Mesh stays within the original tire bounds.
+  if(!far)for(const [track,z,r,w,flag] of [[G.trackF,G.zf,G.rF,G.wF,2],[G.trackR,G.zr,G.rR,G.wR,1]])for(const sign of [-1,1]){
+   const x=sign*track/2,center=[x,r,z,flag],N=hi?28:16;
+   for(let i=0;i<N;i++)for(const side of [-1,1]){
+    const a0=(i+.09)*2*Math.PI/N,a1=(i+.76)*2*Math.PI/N,vr=[];
+    for(const a of [a0,a1])for(const u of [.035,.90]){
+     const rr=r+.001-(u>.5?.021:0),angle=a+side*u*.012;
+     vr.push(g.add([x+side*u*w*.48,r+rr*Math.cos(angle),z+rr*Math.sin(angle)],[0,Math.cos(angle),Math.sin(angle)],dark,RUBBER,center));
+    }
+    g.quad(vr[0],vr[1],vr[3],vr[2]);
+   }
+  }
+  wheel(ctx,{face:'#28494f',metal:true,band:'#a52430',series:'BATMAN',print:'#d74040'});idbase(ctx);
+ },
+ 'id-fxb28'(ctx){
+  const {g,hi,dz,twin,paint,PAINT,side,line}=ctx,{lamp,rod,drum}=shop(ctx);
+  twin(()=>{
+   boxBand(ctx,ctx.rear,.47,.16,.43,.08,red,LIGHT,.024);
+   // Low wing nose tips, the visible amber transparent turbine housing,
+   // three side slats and high crescent-shaped rear fins.
+   loft(ctx,[[.01,.61,.26,.14,.33,2.7],[.30,.75,.28,.13,.47,2.7],[.76,.79,.26,.16,.61,3],[1.27,.76,.23,.25,.67,3]],paint,PAINT);
+   for(let j=0;j<3;j++)rod([[.70+j*.085,.28,.25],[.72+j*.085,.39,.49]],.024,silver,CHROME);
+   loft(ctx,[[2.12,.72,.16,.17,.31],[2.55,.81,.21,.16,.38],[3.08,.82,.24,.21,.49],[3.40,.79,.18,.26,.47],[3.57,.73,.15,.24,.39]],amber,C(.22,.28,.8));
+   drum([.86,.36,3.36],'x',[[.14,-.08],[.14,.015],[.11,.02],[.07,.02]],amber,LENS,hi?20:8);
+   for(let j=0;j<4;j++)line(side,[[3.45,.31+j*.075],[3.71,.34+j*.075]],.029,black,mat,.02);
+   loft(ctx,[[3.42,.73,.11,.74,.89],[3.86,.83,.17,.90,1.05],[4.34,.90,.18,1.04,1.17],[4.95,.96,.13,1.09,1.25],[5.39,.86,.08,.95,1.20]],paint,PAINT);
+   for(let j=0;j<3;j++)rod([[.92,1.03+j*.055,4.52],[.99,1.07+j*.052,4.95],[.88,.99+j*.052,5.35]],.014,grey,armor);
+  });
+  drum([0,.42,.35],'z',[[.19,-.09],[.19,.01],[.152,.025],[.120,.055]],amber,LENS,hi?24:10);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;rod([[.08*Math.cos(a),.42+.08*Math.sin(a),.34],[.14*Math.cos(a+.4),.42+.14*Math.sin(a+.4),.36]],.019,gold,chrome);}
+  ordinary(ctx,'#33353a','#bdab73','BATMAN','#e5d4ad');idbase(ctx);
+ },
+ 'id-fxb29'(ctx){
+  const {g,hi,far,paint,PAINT,front,rear,side,bonnet,dz,twin,line}=ctx,{box,rod,lamp}=shop(ctx);
+  slit(ctx,front,[[-.68,.19,.36],[0,.18,.38],[.68,.19,.36]],silver,chrome,.019);
+  if(hi)for(let i=0;i<8;i++)line(front,[[-.62,.205+i*.018],[.62,.205+i*.018]],.005,dark,mat,.031);
+  twin(()=>{
+   lamp([.57,.72,.12],[.08,.2,-1],.109,{ring:silver,out:.02});
+   lamp([.53,.53,.08],[.07,.07,-1],.046,{ring:silver,out:.012});
+   boxBand(ctx,rear,.59,.18,.63,.25,red,LIGHT,.021);
+   if(!far){line(side,[[.96,.90],[1.00,.29],[2.33,.29],[2.39,.97]],.007,tint(paint,.25),mat,.010);line(side,[[2.16,.91],[2.29,.91]],.015,silver,METAL,.012);rod([[.59,1.03,.93],[.78,1.10,.97]],.020,dark,mat);box(.78,1.14,.97,.13,.09,.11,paint,PAINT);}
+  });
+  boxBand(ctx,front,0,.132,.60,.077,silver,chrome,.026);
+  wheel(ctx,{face:'#e4e1d8',metal:true,band:'#c7c9ca',series:'HW METRO',print:'#eeefe9'});idbase(ctx);
+ }
+ };
+}
+export const pack={shapes,wheels,features,openers:()=>({})};
