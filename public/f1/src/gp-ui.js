@@ -22,6 +22,8 @@ export const ready=()=>!!pending;
 // The next session: P is main.js's settings (gpLaps, gpGrid, incidents, difficulty, equal, assists,
 // tyre: the race's starting compound). restart: the same session again (pause menu).
 export function create(track,team,P,restart=false){
+ // (a flag or message still out when the last session ended is news again in this one)
+ lastFlag='';lastMsg=null;
  const key=keyOf(track,team,P),base={assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,difficulty:P.difficulty};
  if(restart&&last&&last.key===key){
   // The same race from the same grid; the incidents are drawn afresh.
