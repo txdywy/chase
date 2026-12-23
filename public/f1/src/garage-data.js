@@ -809,10 +809,86 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1959 Chevrolet Brookwood','https://creations.mattel.com/products/hot-wheels-rlc-1959-chevrolet-brookwood-jcp19'],
   ],
  },
+ {
+  // (wheels and tyres as large as the casting's: the real car stood on fifteen-inch seventy-series tyres)
+  key:'miura',code:'MIU',name:'兰博基尼 Miura P400 SV',short:'Miura SV',make:'Lamborghini · RLC',year:1971,rlc:"RLC / '71 LAMBORGHINI MIURA P400 SV",
+  engine:'3.9 L V12 横置 · 四组三腔化油器',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'横置 V12 · 385 PS / 7850 rpm',ps:385,kw:283,nm:400,kg:1298,zero100:5.8,vmax:290,rpm:{torque:[5750,5750],power:[7850,7850]},
+  dims:{length:4.390,width:1.780,height:1.100,wheelbase:2.505,trackF:1.410,trackR:1.540},
+  tyres:{front:'205/58 R15',rear:'235/60 R15',rimF:15,rimR:15},
+  est:{lat:.90,brake:.90,down:0,redline:8000,front:.44},
+  paint:'#6fb412',trim:'#b98546',wheel:'#ccd0d4',
+  open:{name:['掀开前后盖','合上前后盖'],view:1,angle:.92,shot:{a:.95,R:7.6,h:3.0,y:.62,z:0}},
+  sources:[
+   ['Wikipedia · Lamborghini Miura（SV 功率、扭矩与转速、质量）','https://en.wikipedia.org/wiki/Lamborghini_Miura'],
+   ['Supercars.net · 1971 Miura P400 SV（尺寸、轴距、轮距）','https://www.supercars.net/blog/1971%e2%86%921973-lamborghini-miura-p400-sv'],
+   ["Mattel · RLC '71 Lamborghini Miura P400 SV",'https://creations.mattel.com/products/hot-wheels-rlc-71-lamborghini-hwf11'],
+  ],
+ },
+ {
+  key:'fox93',code:'R93',name:'福特 Mustang SVT Cobra R（1993）',short:'93 Cobra R',make:'Ford · RLC',year:1993,rlc:'RLC / 1993 FORD MUSTANG COBRA R',
+  engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'取消后座的赛道版 · 235 hp / 4600 rpm',ps:238,kw:175,nm:380,kg:1475,zero100:5.9,vmax:225,rpm:{torque:[4000,4000],power:[4600,4600]},
+  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  tyres:{front:'245/45 R17',rear:'245/45 R17',rimF:17,rimR:17},
+  est:{lat:.92,brake:.94,down:0,redline:6000,front:.57},
+  paint:'#9a958f',trim:'#26282c',wheel:'#c6cace',
+  open:{name:['开机盖','关机盖'],view:2,angle:1.0,shot:{a:.70,R:6.6,h:3.0,y:.62,z:-1.15}},
+  sources:[
+   ['EncycARpedia · 1993 Ford Mustang SVT Cobra','https://www.encycarpedia.com/ford/93-mustang-svt-cobra-hatch'],
+   ['Wikipedia · Ford Mustang SVT Cobra（Cobra R：107 辆，极速 140 mph）','https://en.wikipedia.org/wiki/Ford_Mustang_SVT_Cobra'],
+   ['Mattel · RLC 1993 Ford Mustang Cobra R','https://creations.mattel.com/products/rlc-ford-mustang-cobra-jcp24'],
+  ],
+ },
+ {
+  // (as wide as the casting's swollen arches: the real car measured 1.819 m)
+  key:'cuda',code:'CDA',name:'普利茅斯 Barracuda 硬顶（1968）',short:'68 Barracuda',make:'Plymouth · RLC',year:1968,rlc:'RLC sELECTIONs / 1968 PLYMOUTH BARRACUDA',
+  engine:'5.6 L V8 340',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.34,
+  estimated:true,headline:'宽体红线胎 · 275 hp / 5000 rpm',ps:279,kw:205,nm:461,kg:1574,zero100:7.4,vmax:200,rpm:{torque:[3200,3200],power:[5000,5000]},
+  dims:{length:4.897,width:1.850,height:1.339,wheelbase:2.743,trackF:1.530,trackR:1.560},
+  tyres:{front:'225/45 R17',rear:'275/50 R17',rimF:17,rimR:17},
+  est:{lat:.80,brake:.86,down:0,redline:5800,front:.55},
+  paint:'#8fcc10',trim:'#121316',wheel:'#1c1d20',
+  open:{name:['开机盖','关机盖'],view:2,angle:.92,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Over-Drive Magazine · 1968 Plymouth Barracuda Fact Sheet（功率、扭矩、尺寸）','https://over-drive-magazine.com/2024/09/10/1968-plymouth-barracuda-fact-sheet/'],
+   ['Curbside Classic · 1968 年 340-S 路试转载（质量、加速、变速箱）','https://curbsideclassic.com/vintage-reviews/1960s-vintage-reviews/chrysler-brands-1960s-vintage-reviews/vintage-cl-road-test-1968-plymouth-barracuda-340-s-best-yet-of-the-barracuda-brigade'],
+   ['Mattel · RLC sELECTIONs 1968 Plymouth Barracuda','https://creations.mattel.com/products/rlc-selections-1-jcp17'],
+  ],
+ },
+ {
+  key:'tradesman',code:'TRD',name:'道奇 Tradesman 厢式车（70 年代）',short:'Tradesman',make:'Dodge · RLC',year:1976,rlc:"RLC / '70S DODGE TRADESMAN VAN",
+  engine:'5.2 L V8 318',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'改装厢车 · 四扇门 · 155 hp',ps:157,kw:116,nm:353,kg:1650,zero100:13.0,vmax:150,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:4.470,width:2.007,height:1.840,wheelbase:2.769,trackF:1.640,trackR:1.660},
+  tyres:{front:'235/65 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.68,brake:.76,down:0,redline:4600,front:.52},
+  paint:'#e0700e',trim:'#8a4a0c',wheel:'#d8dce0',
+  open:{name:['开车门','关车门'],view:3,angle:1.62,shot:{a:2.42,R:8.2,h:2.2,y:.84,z:.20}},
+  sources:[
+   ['Allpar · Dodge B-series Vans（109 英寸轴距的尺寸、318 V8 参数）','https://www.allpar.com/threads/dodge-b-series-vans-sportsman-ram-van-ram-wagon-and-voyager.229476/'],
+   ['Wikipedia · Dodge Ram Van（轴距、发动机、历年外观）','https://en.wikipedia.org/wiki/Dodge_Ram_Van'],
+   ["Mattel · RLC '70s Dodge Tradesman Van",'https://creations.mattel.com/products/hot-wheels-rlc-exclusive-70s-dodge-tradesman-van-jcp23'],
+  ],
+ },
+ {
+  key:'jesko',code:'JSK',name:'柯尼塞格 Jesko Absolut',short:'Jesko Absolut',make:'Koenigsegg · RLC',year:2020,rlc:'RLC / KOENIGSEGG JESKO ABSOLUT',
+  engine:'5.1 L V8 双涡轮',layout:'中置后驱',gearbox:'9 速多片离合',drive:'RWD',gears:9,shift:.03,
+  estimated:true,headline:'双尾鳍低阻版 · 1280 hp（汽油）',ps:1298,kw:955,nm:1500,kg:1390,zero100:2.6,vmax:480,rpm:{torque:[5100,5100],power:[7800,7800]},
+  dims:{length:4.845,width:2.030,height:1.210,wheelbase:2.700,trackF:1.700,trackR:1.650},
+  tyres:{front:'265/35 R20',rear:'325/30 R21',rimF:20,rimR:21},
+  est:{lat:1.35,brake:1.35,down:150,downAt:275,redline:8500,cda:.49,front:.42,lag:.6,boost:2500,spool:.35},
+  paint:'#9c9484',trim:'#e8790c',wheel:'#17181b',
+  open:{name:['开旋翼门','关旋翼门'],view:2,angle:-1.50,shot:{a:-Math.PI/2-.62,R:8.0,h:2.3,y:.80,z:-.05}},
+  sources:[
+   ['Koenigsegg · Jesko Absolut（功率、扭矩、尺寸、质量、轮胎）','https://www.koenigsegg.com/model/jesko-absolut'],
+   ['Mattel · RLC Koenigsegg Jesko Absolut','https://creations.mattel.com/products/rlc-2011-koenigsegg-jesko-r-jcp27'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

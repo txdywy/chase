@@ -115,10 +115,11 @@ void main(){
   else{
    // Opening bonnets, doors and bodies of the road cars (roadopen.js): about an axis across the
    // car (7), upright (8) or lengthwise (9). Those two swing outwards on both sides; (10) is like (7)
-   // turning the other way, for a car that opens in two halves.
-   float a=(aExt.w-id)*uAnim.y*(id<7.5?1.:id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
-   if(id<7.5||id>9.5){p=rotX(p,a);n=rotX(n,a);}
-   else if(id<8.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
+   // turning the other way, for a car that opens in two halves, and (11) like (8), for a leaf hung at its rear edge.
+   // (12) is like (7) for a door that also stands off the car as it turns up.
+   float a=(aExt.w-id)*uAnim.y*(id<7.5||id>11.5?1.:id>10.5?-sign(c.x):id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
+   if(id<7.5||id>9.5&&id<10.5||id>11.5){p=rotX(p,a);n=rotX(n,a);if(id>11.5)p.x+=sign(c.x)*.24*abs(si);}
+   else if(id<8.5||id>10.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
    else{p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
   }
   p+=c;

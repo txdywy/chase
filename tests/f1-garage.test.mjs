@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=19';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=20';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=20';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=21';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=24';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=18';
-import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=20';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=25';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=19';
+import {compare,guestPicker,guests} from '../public/f1/src/garage.js?v=21';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=5';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=6';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -24,7 +24,7 @@ assert.equal(carsReady(ROAD_TEAMS),false,'most cars are fetched when they are ch
 await loadCars(ROAD_TEAMS);assert.ok(carsReady(ROAD_TEAMS));
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood']);
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -45,7 +45,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons');
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood'].includes(c.key),'the first finish is the plain factory colour');
+  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko'].includes(c.key),'the first finish is the plain factory colour');
   assert.ok(finishes.some(f=>f.art),c.key+' has a livery');
   for(const f of finishes){
    names.add(f.name);
@@ -67,8 +67,8 @@ test('road car physics reproduce the specified 0–100 km/h and top speed',()=>{
   const car={v:0,gear:1,shift:0,rpm:0};
   for(let i=0;i<240*200;i++)car.v+=power(rp,car,1/240)*(1/240);
   assert.ok(Math.abs(car.v*3.6-r.vmax)<3,r.key+' top speed '+car.v*3.6);
-  // (the R34's and the Supra's 250 km/h limiters cut in while they are in fifth; their sixth is an overdrive, as is the Demon's eighth)
-  assert.equal(car.gear,({r34:5,supra:5,demon:7})[r.key]||r.gears,r.key+' reaches top gear');
+  // (the R34's and the Supra's 250 km/h limiters cut in while they are in fifth; their sixth is an overdrive, as are the Demon's eighth and the 1993 Cobra R's fifth)
+  assert.equal(car.gear,({r34:5,supra:5,demon:7,fox93:4})[r.key]||r.gears,r.key+' reaches top gear');
   // (the 240Z's American axle is too short for the casting's tall rear tyres: it never sees peak power in top; the RX-7's fifth is a cruising gear; the 454 pulls low in all three)
   assert.ok(car.rpm>rp.redline*({z240:.74,fd:.77,ss454:.77}[r.key]||.8)&&car.rpm<=rp.redline,r.key+' revs '+car.rpm);
  }
@@ -94,11 +94,11 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(rp.top.at(-1)>=rp.vmax*.995,r.key+' top gear '+rp.top.at(-1)*3.6);
   // the drag area this gives is a road car's (Cd x frontal area, plus the AMG's wing)
   // (the Demon's claimed top speed leaves over a square metre to its scoop, flares and drag tyres; the Bronco is as tall as it is wide, the Rockster taller; the Charger and the Typhoon ran out of revs, not of power; the lifted pick-up stands as tall)
-  // (and the GT40 is a racing car barely a metre high)
-  assert.ok(rp.cda>({gt40:.54}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9})[r.key]||1.05),r.key+' CdA '+rp.cda);
+  // (and the GT40 is a racing car barely a metre high, the Jesko shaped for nothing but top speed; the Barracuda and the van ran out of revs too)
+  assert.ok(rp.cda>({gt40:.54,jesko:.48}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2})[r.key]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood']);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -138,7 +138,7 @@ test('every road car laps Monza and Spa (with its hills) on its own power, much 
   for(const t of ROAD_TEAMS){
    const g=lap(track,t);
    assert.ok(g.done,t.road.key+' finished');
-   assert.ok(g.t>f1*1.25&&g.t<f1*(t.road.key==='sr5'?2.6:2.2),t.road.key+' lap '+g.t+' vs F1 '+f1);
+   assert.ok(g.t>f1*1.25&&g.t<f1*(['sr5','tradesman'].includes(t.road.key)?2.6:2.2),t.road.key+' lap '+g.t+' vs F1 '+f1);
    assert.ok(g.t<roadProfile(track,t.road.phys).ideal*1.06,'close to its own ideal lap');
    assert.ok(g.vtop*3.6>Math.min(165,t.road.vmax*.88)&&g.vtop*3.6<=t.road.vmax+2,t.road.key+' top '+g.vtop*3.6);
    assert.equal(g.ers,0);assert.equal(g.fuel,0);assert.equal(g.aero,false);assert.equal(g.wear,0);
@@ -305,9 +305,9 @@ test('Code Red: two wheel sets, a hinged lid over a real bay, and no hinge on lo
 
 test('RLC cars: bonnets, doors and bodies come away whole, over something modelled behind them',()=>{
  assert.deepEqual(ROAD_CARS.filter(c=>c.open).map(c=>c.key),ROAD_CARS.filter(c=>c.rlc).map(c=>c.key));
- // The hinge of each car (shaders.js: 7 across the car, 8 upright, 9 lengthwise) and a box [x, y, d] low, high
+ // The hinge of each car (shaders.js: 7 across the car, 8 upright, 9 lengthwise, 12 across but standing off the car) and a box [x, y, d] low, high
  // in which the open car must show parts that stay behind.
- const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7,s2000:7,e30:8,nsx:7,golf:7,r32:7,z240:7,targa:7,s1:7,k720:7,j2000:7,demon:7,f100:7,cobra:7,javelin:8,fleetline:7,bronco:8,huayra:7,p312:7,rockster:7,nova:7,p959:7,ht:7,fd:7,f499:7,p4:7,supra:7,itr:7,e36:7,etype:7,e46:7,gt40:7,charger:7,cobrar:7,typhoon:7,ss454:7,sr5:7,brookwood:7,f40:7,'22b':7};
+ const axis={rwb:7,r34:7,gasser:8,d510:7,countach:7,sl300:9,dragbus:7,s2000:7,e30:8,nsx:7,golf:7,r32:7,z240:7,targa:7,s1:7,k720:7,j2000:7,demon:7,f100:7,cobra:7,javelin:8,fleetline:7,bronco:8,huayra:7,p312:7,rockster:7,nova:7,p959:7,ht:7,fd:7,f499:7,p4:7,supra:7,itr:7,e36:7,etype:7,e46:7,gt40:7,charger:7,cobrar:7,typhoon:7,ss454:7,sr5:7,brookwood:7,miura:7,fox93:7,cuda:7,tradesman:8,jesko:12,f40:7,'22b':7};
  const under={rwb:[[-.4,.5,3.5],[.4,.8,4.05]],r34:[[-.4,.5,.3],[.4,.8,1.2]],gasser:[[-.7,.45,1.6],[.7,.9,2.6]],d510:[[-.4,.45,.3],[.4,.76,1.1]],
   countach:[[-.65,.18,1.5],[.65,.6,2.5]],sl300:[[-.58,.28,1.6],[.58,.7,2.6]],dragbus:[[-.5,.3,.6],[.5,1,3.6]],s2000:[[-.4,.4,.5],[.4,.78,1.25]],
   e30:[[-.66,.26,1.6],[.66,.95,2.5]],nsx:[[-.4,.5,2.93],[.4,.83,3.38]],golf:[[-.4,.4,.26],[.4,.78,.75]],
@@ -319,6 +319,7 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
   nova:[[-.5,.3,.3],[.5,.82,1.3]],p959:[[-.6,.48,3.45],[.6,.86,4.0]],ht:[[-.45,.4,.3],[.45,.74,1.0]],fd:[[-.5,.35,.2],[.5,.76,1.2]],f499:[[-.6,.12,3.0],[.6,.66,4.1]],p4:[[-.4,.3,2.6],[.4,.66,3.7]],
   supra:[[-.5,.45,.4],[.5,.78,1.4]],itr:[[-.5,.35,.25],[.5,.72,1.15]],e36:[[-.5,.42,.3],[.5,.76,1.1]],etype:[[-.35,.3,.6],[.35,.8,1.7]],e46:[[-.5,.42,.35],[.5,.76,1.15]],gt40:[[-.4,.3,2.65],[.4,.85,3.3]],charger:[[-.5,.42,.4],[.5,.78,1.3]],cobrar:[[-.5,.42,.4],[.5,.79,1.3]],
   typhoon:[[-.55,.45,.25],[.55,.88,.98]],ss454:[[-.65,.42,.25],[.65,.88,1.2]],sr5:[[-.62,.64,.15],[.62,1.08,.95]],brookwood:[[-.60,.35,.15],[.60,.85,1.08]],
+  miura:[[-.5,.3,2.9],[.5,.75,3.9]],fox93:[[-.5,.42,.4],[.5,.76,1.2]],cuda:[[-.5,.42,.4],[.5,.80,1.25]],tradesman:[[-.88,.3,1.5],[.88,1.6,4.3]],jesko:[[-.6,.16,1.6],[.6,.7,2.6]],
   f40:[[-.6,.2,3.0],[.6,.78,4.2]],'22b':[[-.45,.4,.3],[.45,.78,1.2]]};
  for(const spec of ROAD_CARS.filter(c=>c.open&&c.key!=='mustang')){
   const {key}=spec,{z0}=roadGeometry(spec),{v,i}=buildRoadCar(spec,3),[lo,hi]=under[key],flag=axis[key]+.5;
@@ -329,10 +330,13 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
    if(v[k+16]>6){
     // (the drag hatchback opens in two halves, its body only a little and the other way: ids 10 and 7)
     if(key==='j2000')assert.ok(v[k+16]===10.5||Math.abs(v[k+16]-7.072)<1e-6,key+' hinge');
+    // (the Miura's nose and tail turn opposite ways, and so do the two leaves in the van's side)
+    else if(key==='miura'||key==='tradesman')assert.ok(v[k+16]===flag||v[k+16]===flag+3,key+' hinge');
     else assert.equal(v[k+16],flag,key+' hinge');
     moving++;if(v[k+9]===K.COLOR)paint++;
+    // (the strip where the van's tail doors meet laps over the middle)
     // The hinges of the two doors lie on their own sides, and what moves ends up higher or further out.
-    if(flag>8){assert.ok(p[0]*v[k+13]>0,key+' hinge side');seen[p[0]>0?1:0]++;}
+    if(flag>8){assert.ok(p[0]*v[k+13]>(key==='tradesman'?-.01:0),key+' hinge side');seen[p[0]>0?1:0]++;}
     const [a,b,c]=[p[0]-v[k+13],p[1]-v[k+14],v[k+2]-v[k+15]],s=Math.sin(v[k+16]>10?-turn:turn);
     if(key==='gasser'||key==='e30')assert.ok(s*c>-.12,key+' swings outwards');
     if(axis[key]===7&&Math.abs(c)>.5)assert.ok(b*Math.cos(turn)-c*s>b,key+' lifts');
@@ -340,7 +344,9 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
    }else if(v[k+16]<.5&&p.every((x,j)=>x>=lo[j]&&x<=hi[j]))behind++;
   }
   assert.ok(moving>1500&&paint>300&&behind>900,key+' '+[moving,paint,behind]);
-  if(flag>8)assert.ok(Math.abs(seen[0]-seen[1])<.01*seen[0],key+' both doors '+seen);
+  // (the van has a pair of doors in its right side alone)
+  if(key==='tradesman')assert.ok(seen[1]>seen[0]&&seen[0]>300,key+' doors '+seen);
+  else if(flag>8)assert.ok(Math.abs(seen[0]-seen[1])<.01*seen[0],key+' both doors '+seen);
   for(let p=0;p<i.length;p+=3){
    const [a,b,c]=[0,1,2].map(j=>v.slice(i[p+j]*STRIDE+13,i[p+j]*STRIDE+17).join());
    if([0,1,2].some(j=>v[i[p+j]*STRIDE+16]>6))assert.ok(a===b&&b===c,key+' no face spans the shut line');
@@ -389,7 +395,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   nsx:[-.5,.5].map(x=>[x,.245,.052]),
   golf:[[-.470,.212,.034]],
   r32:[[-.500,.196,.056]],z240:[[-.560,.372,.042],[-.235,.372,.042]],targa:[[-.585,.178,.036],[-.505,.178,.036]],
-  s1:[[.230,.392,.044]],k720:[],j2000:[],demon:[],f100:[],cobra:[],javelin:[],fleetline:[],bronco:[],huayra:[],p312:[],rockster:[],nova:[-.100,.100].map(x=>[x,.262,.048]),p959:[-.330,-.250,.250,.330].map(x=>[x,.268,.031]),ht:[],fd:[[-.385,.232,.040],[-.300,.232,.040]],f499:[],p4:[-.250,-.150,.150,.250].map(x=>[x,.330,.036]),supra:[[-.500,.300,.054]],itr:[[.375,.190,.050]],e36:[[-.640,.268,.048],[-.515,.268,.048]],etype:[-.062,.062].map(x=>[x,.375,.030]),e46:[-.440,-.330,.330,.440].map(x=>[x,.212,.040]),gt40:[-.088,.088].map(x=>[x,.440,.076]),charger:[-.560,.560].map(x=>[x,.318,.040]),cobrar:[],typhoon:[],ss454:[.560,.640].map(x=>[x,.196,.032]),sr5:[],brookwood:[], // (the Demon's are square, the Cobra's run along the sills) the truck's pipe ends under the bed, the drag car's behind the front wheels
+  fox93:[[-.560,.286,.036],[.560,.286,.036]],miura:[],cuda:[],tradesman:[],jesko:[],s1:[[.230,.392,.044]],k720:[],j2000:[],demon:[],f100:[],cobra:[],javelin:[],fleetline:[],bronco:[],huayra:[],p312:[],rockster:[],nova:[-.100,.100].map(x=>[x,.262,.048]),p959:[-.330,-.250,.250,.330].map(x=>[x,.268,.031]),ht:[],fd:[[-.385,.232,.040],[-.300,.232,.040]],f499:[],p4:[-.250,-.150,.150,.250].map(x=>[x,.330,.036]),supra:[[-.500,.300,.054]],itr:[[.375,.190,.050]],e36:[[-.640,.268,.048],[-.515,.268,.048]],etype:[-.062,.062].map(x=>[x,.375,.030]),e46:[-.440,-.330,.330,.440].map(x=>[x,.212,.040]),gt40:[-.088,.088].map(x=>[x,.440,.076]),charger:[-.560,.560].map(x=>[x,.318,.040]),cobrar:[],typhoon:[],ss454:[.560,.640].map(x=>[x,.196,.032]),sr5:[],brookwood:[], // (the Demon's are square, the Cobra's run along the sills) the truck's pipe ends under the bed, the drag car's behind the front wheels
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){
@@ -404,7 +410,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=30');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=31');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
