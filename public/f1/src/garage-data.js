@@ -885,10 +885,73 @@ export const ROAD_CARS=[
    ['Mattel · RLC Koenigsegg Jesko Absolut','https://creations.mattel.com/products/rlc-2011-koenigsegg-jesko-r-jcp27'],
   ],
  },
+ {
+  key:'mcf1',code:'MF1',name:'迈凯伦 F1（1993）',short:'McLaren F1',make:'McLaren · RLC',year:1993,rlc:'RLC / McLAREN F1',
+  engine:'6.1 L V12',layout:'中置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.26,
+  estimated:true,headline:'中央驾驶位 · 627 PS / 7400 rpm',ps:627,kw:461,nm:650,kg:1260,zero100:3.4,vmax:386,rpm:{torque:[5600,5600],power:[7400,7400]},
+  dims:{length:4.287,width:1.820,height:1.140,wheelbase:2.718,trackF:1.568,trackR:1.472},
+  tyres:{front:'235/45 R17',rear:'315/45 R17',rimF:17,rimR:17},
+  est:{lat:1.08,brake:1.08,down:0,redline:7500,front:.42},
+  paint:'#e87e0e',trim:'#a8642c',wheel:'#ccd0d4',
+  open:{name:['开蝶翼门','关蝶翼门'],view:2,angle:1.05,shot:{a:-Math.PI/2-.62,R:7.6,h:2.3,y:.80,z:-.05}},
+  sources:[
+   ['Wikipedia · McLaren F1（功率、扭矩、转速、质量、尺寸、轮胎）','https://en.wikipedia.org/wiki/McLaren_F1'],
+   ['Auto-Data · McLaren F1 6.1 V12（轮距、0–60 mph、极速）','https://auto-data.net/en/mclaren-f1-6.1-v12-627hp-11837'],
+   ['Mattel · RLC McLaren F1','https://creations.mattel.com/products/rlc-mclaren-f1-hgk75'],
+  ],
+ },
+ {
+  // (track widened with the casting's wheels: the real car stood on 1.514 and 1.511 m)
+  key:'ss69',code:'C69',name:'雪佛兰 Camaro SS 396（1969）',short:'69 Camaro SS',make:'Chevrolet · RLC',year:1969,rlc:"RLC / 1969 CHEVY CAMARO SS",
+  engine:'6.5 L V8 396',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  ratios:{gears:[2.20,1.64,1.27,1],final:3.55},
+  estimated:true,headline:'白色车顶 · 375 hp / 5600 rpm',ps:380,kw:280,nm:563,kg:1719,zero100:6.9,vmax:220,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:4.724,width:1.880,height:1.298,wheelbase:2.745,trackF:1.600,trackR:1.580},
+  tyres:{front:'225/45 R17',rear:'275/50 R17',rimF:17,rimR:17},
+  est:{lat:.82,brake:.86,down:0,redline:6000,front:.58},
+  paint:'#e0186c',trim:'#e6dac4',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.98,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Motor Matchup · 1969 Camaro SS 396（功率、扭矩、质量、加速、极速）','https://www.motormatchup.com/catalog/Chevrolet/Camaro/1969/SS-396'],
+   ['Wikipedia · Chevrolet Camaro (first generation)（1969 年款尺寸）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)'],
+   ['Mattel · RLC 1969 Chevy Camaro SS','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-1969-chevy-camaro-ss-hwf32'],
+  ],
+ },
+ {
+  // (as wide as the casting's blistered arches: the road car measured 1.821 m)
+  key:'boss302',code:'B70',name:'福特 Mustang Boss 302（1970）',short:'70 Boss 302',make:'Ford · RLC',year:1970,rlc:'RLC / 1970 FORD MUSTANG BOSS 302',
+  engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  ratios:{gears:[2.32,1.69,1.29,1],final:3.50},
+  estimated:true,headline:'宽体拱 · 290 hp / 5800 rpm',ps:294,kw:216,nm:393,kg:1549,zero100:6.9,vmax:214,rpm:{torque:[4300,4300],power:[5800,5800]},
+  dims:{length:4.760,width:1.880,height:1.283,wheelbase:2.743,trackF:1.580,trackR:1.570},
+  tyres:{front:'235/45 R17',rear:'275/45 R17',rimF:17,rimR:17},
+  est:{lat:.90,brake:.90,down:0,redline:6150,front:.56},
+  paint:'#e6a61c',trim:'#121316',wheel:'#6c706f',
+  open:{name:['开机盖','关机盖'],view:2,angle:.96,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Muscle Car Reunion · 1970 Boss 302 Specs（功率、扭矩、尺寸、质量、加速）','https://www.musclecarreunion.com/ford-mustang-articles/1970-boss-302-specs.html'],
+   ['Motor Matchup · Boss 302 Fastback（齿比、红线、极速）','https://www.motormatchup.com/catalog/Ford/Mustang/1969/Boss-302-Fastback'],
+   ['Mattel · RLC 1970 Ford Mustang Boss 302','https://creations.mattel.com/products/rlc-ford-mustang-boss-302-hwf17'],
+  ],
+ },
+ {
+  key:'g63',code:'G63',name:'梅赛德斯-AMG G 63 4×4²（2022）',short:'G63 4×4²',make:'Mercedes-AMG · RLC',year:2022,rlc:'RLC / MERCEDES-AMG G 63 4x4²',
+  engine:'4.0 L V8 双涡轮',layout:'前置四驱',gearbox:'9 速自动',drive:'AWD',gears:9,shift:.16,
+  estimated:true,headline:'门式车桥 · 585 PS / 850 Nm',ps:585,kw:430,nm:850,kg:2865,zero100:5.0,vmax:210,rpm:{torque:[2500,3500],power:[6000,6000]},
+  dims:{length:4.938,width:2.095,height:2.256,wheelbase:2.873,trackF:1.654,trackR:1.654},
+  tyres:{front:'325/55 R22',rear:'325/55 R22',rimF:22,rimR:22},
+  est:{lat:.72,brake:.88,down:0,redline:6500,front:.53,cda:1.80},
+  paint:'#0f4ccc',trim:'#a24a18',wheel:'#202226',
+  open:{name:['开机盖','关机盖'],view:2,angle:.98,shot:{a:.66,R:7.4,h:3.7,y:1.16,z:-1.10}},
+  sources:[
+   ['EncycARpedia · 2022 Mercedes-AMG G 63 4x4²（功率、扭矩、尺寸、质量、轮胎、加速、极速）','https://www.encycarpedia.com/mercedes/22-amg-g-63-4x4-squared-suv'],
+   ['Mattel · RLC Mercedes-AMG G 63 4x4²','https://creations.mattel.com/products/hot-wheels-rlc-mercedes-amg-g-63-4x42-hmy21'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
