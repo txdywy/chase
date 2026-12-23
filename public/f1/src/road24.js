@@ -24,7 +24,7 @@ export const SHAPES24={
   sweep:[.255,.090],
   roof:[[.98,.848],[1.18,.930],[1.42,1.010],[1.66,1.072],[1.88,1.112],[2.12,1.128],[2.42,1.114],[2.68,1.068],[2.95,1.006],[3.22,.938],[3.46,.872]],pull:.130,
   cabin:{a:.820,b:1.820,c:2.440,d:3.640,base:.715,roof:.490,door:2.420,quarter:2.780,taper:.26,crown:.030,round:.120,blend:.24,margin:[.930,.40],trim:.014,header:.052,closed:true,frit:.86,pull:[.500,.120,-.020,-.050]},
-  seat:2.02,trimming:['#1b1c1f','#a8642c',true],cuts:FINE,
+  seat:1.96,central:.30,trimming:['#1b1c1f','#a8642c',true],cuts:FINE,
   bonnet(d,x,{yc,yh}){
    const a=mix(yc,yh,smooth((x-.260)/.300)),b=mix(yc,yh,smooth((x-.700)/.120));
    return mix(a,b,smooth((d-.85)/.45));

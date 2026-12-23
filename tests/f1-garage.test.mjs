@@ -462,7 +462,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3){
-    assert.equal(Math.sign(v[k+13]),['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1);
+    assert.equal(Math.sign(v[k+13])+0,car.key==='mcf1'?0:['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
