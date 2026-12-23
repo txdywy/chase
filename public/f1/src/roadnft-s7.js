@@ -1,0 +1,202 @@
+// Hot Wheels NFT Garage S7 physical edition pack. Six original procedural
+// shape reconstructions from photographed castings, with distinct silhouettes
+// and axle configurations. All cut coordinates in metres (full-size equivalent).
+import {clubTools} from './roadclub.js?v=5';
+const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
+const cuts=[[0,.04,.09,.15,.22,.30,.39,.48,.57,.66,.75,.84,.92,1],[0,.09,.20,.34,.49,.65,.81,1]];
+const body=(front,length,shoulder,sill,rows,nose,tail,sweep,roof,cabin,extra={})=>({front,length,shoulder,sill,body:rows,nose,tail,sweep,roof,cabin,clearance:.030,crisp:.010,fairing:.075,ownDoors:true,cuts,flare:[.013,.57,.63],...extra});
+export const shapes={
+ // LP700-4: the unwinged origami wedge; very low bonnet between high wheel
+ // shoulders; straight sharply rising sill intake, chopped cabin, engine cover.
+ 'nft-hww89':body(1.02,4.78,[.10,.07],.12,
+ [[0,.39,.41,.78],[.12,.445,.51,.89],[.36,.50,.62,.97],[.65,.54,.73,1.005],[1.02,.60,.79,1.01],[1.35,.65,.77,.99],[1.57,.69,.76,.96],[1.89,.73,.77,.92],[2.25,.74,.78,.92],[2.72,.76,.79,.95],[3.05,.80,.84,1.01],[3.40,.81,.86,1.02],[3.75,.82,.86,1.022],[4.12,.78,.82,.99],[4.55,.73,.77,.95],[4.78,.70,.725,.91]],
+ [[.12,.02],[.18,0],[.35,.01],[.40,.032]],[[.12,.13],[.26,.055],[.45,0],[.65,.02],[.72,.03]],[.24,.13],
+ [[1.36,.78],[1.62,.94],[1.90,1.07],[2.10,1.13],[2.45,0],[2.75,1.12],[3.06,.99],[3.45,.85]],
+ {a:1.27,b:2.08,c:2.76,d:3.56,base:.72,roof:.53,door:2.65,quarter:2.81,pillarless:true,margin:[.93,.57],trim:.013,frit:.81},
+ {seat:2.26,eye:.18,trimming:['#b12a28','#df5135'],sideWidth(d,y,{w,t}){return w-.029*t*t-.057*smooth((d-1.7)/.5)*(1-smooth((d-3.25)/.35))*Math.exp(-(((y-.42)/.18)**2));}}),
+ // Zonda R: symmetrical double fairing, spine of carbon and oval cockpit,
+ // long shark-like rear tail and quad circular centred exhaust.
+ 'nft-hww88':body(1.10,4.88,[.13,.10],.11,
+ [[0,.35,.43,.75],[.12,.39,.51,.88],[.35,.46,.64,.97],[.70,.52,.78,1.027],[1.1,.59,.86,1.035],[1.42,.66,.83,.99],[1.76,.73,.79,.94],[2.15,.74,.77,.91],[2.5,.75,.78,.92],[2.85,.77,.82,.97],[3.22,.84,.91,1.035],[3.65,.85,.93,1.046],[4.05,.82,.89,1.035],[4.55,.74,.81,.99],[4.88,.70,.77,.97]],
+ [[.11,.02],[.23,.01],[.34,0],[.42,.05]],[[.16,.09],[.31,.03],[.48,.01],[.74,.02]],[.29,.14],
+ [[1.42,.80],[1.64,.95],[1.91,1.07],[2.13,1.13],[2.43,0],[2.70,1.10],[3.02,.94],[3.46,.83]],
+ {a:1.36,b:2.10,c:2.77,d:3.55,base:.69,roof:.49,door:2.65,quarter:2.78,pillarless:true,cap:'#151618',margin:[.91,.66],trim:.015,frit:.79},
+ {seat:2.27,eye:.18,trimming:['#161719','#3e3e40'],bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f-.022*Math.exp(-(((Math.abs(x)-.47)/.17)**2))*smooth(d/.2)*(1-smooth((d-1.45)/.3));}}),
+ // Bluebird 510 estate, not the RLC two-door: extended high roof with
+ // continuous load area, four doors, vertical rectangular hatch.
+ 'nft-hww92':body(.77,4.15,[.055,.052],.16,
+ [[0,.735,.72,.73],[.09,.77,.76,.76],[.33,.815,.80,.785],[.77,.855,.865,.80],[1.20,.90,.89,.78],[1.45,.91,.91,.77],[1.8,.935,.925,.77],[2.3,.94,.93,.775],[2.65,.942,.935,.79],[3.13,.95,.95,.815],[3.5,.946,.94,.805],[3.94,.94,.93,.786],[4.15,.93,.91,.75]],
+ [[.17,.038],[.25,.018],[.49,.006],[.70,.014],[.735,.03]],[[.16,.06],[.32,.03],[.51,0],[.90,.01]],[.075,.045],
+ [[1.32,1.055],[1.46,1.21],[1.62,1.31],[1.76,1.34],[2.30,0],[3.73,1.34],[3.90,1.31],[4.00,1.18],[4.08,.96]],
+ {a:1.18,b:1.69,c:3.80,d:4.10,base:.704,roof:.63,door:2.45,quarter:3.89,margin:[.94,.83],frame:true,chrome:true,trim:.017,flat:true,frit:.92},
+ {seat:1.99,trimming:['#222626','#383e37'],flare:[.032,.54,.65],sideWidth(d,y,{w,t}){return w-.023*t*t;}}),
+ // 1970 W500 regular-cab high-ride truck: exposed black frame, white roof
+ // above the tall green one-row cab, open bed and rollbar.
+ 'nft-hww90':body(.77,4.91,[.06,.045],.68,
+ [[0,1.32,1.30,.87],[.10,1.375,1.355,.91],[.35,1.40,1.38,.94],[.77,1.43,1.43,.96],[1.15,1.45,1.45,.96],[1.52,1.47,1.46,.95],[1.85,1.47,1.47,.95],[2.18,1.47,1.46,.95],[2.5,1.46,1.46,.95],[2.72,1.46,1.46,.95],[3.20,1.46,1.46,.96],[3.95,1.45,1.46,.96],[4.55,1.43,1.43,.94],[4.91,1.42,1.42,.92]],
+ [[.68,.05],[.79,.028],[1.03,.01],[1.30,.004],[1.36,.04]],[[.70,.06],[.95,.03],[1.41,.02]],[.07,.04],
+ [[1.38,1.60],[1.43,1.81],[1.53,1.98],[1.65,2.00],[1.98,0],[2.40,2.0],[2.47,1.94],[2.51,1.57],[2.58,1.47]],
+ {a:1.30,b:1.60,c:2.41,d:2.60,base:.83,roof:.76,door:2.41,quarter:2.43,cap:'#efeee4',trim:.017,chrome:true,frame:true,margin:[.93,.70],frit:1.45},
+ {seat:2.01,crown:-.185,trimming:['#e4e3da','#b9b8aa'],well:.61,flare:[.035,.70,.78],arches:[[.55,.10,.05,.95],[.55,.10,.05,.95]],lid:{open:1.06,start:2.67,end:4.79,half:()=>.78,c:'#181919'},floor:d=>.68,eye:.31}),
+ // Group C 962: full-width ground-effect shell, bubble canopy, large flat
+ // tail deck with high slab wing. Headlamps sit in deeply recessed panels.
+ 'nft-hww91':body(.93,4.77,[.075,.062],.13,
+ [[0,.36,.38,.80],[.16,.40,.48,.91],[.45,.45,.63,.96],[.93,.50,.75,1.02],[1.26,.52,.76,1.025],[1.65,.55,.67,.995],[2.06,.55,.62,.98],[2.41,.55,.62,.99],[2.80,.59,.69,1.01],[3.25,.66,.81,1.026],[3.65,.75,.87,1.025],[4.1,.78,.81,1.01],[4.51,.75,.79,1.0],[4.77,.70,.75,.98]],
+ [[.13,.04],[.20,.01],[.35,.009],[.39,.02]],[[.13,.14],[.29,.025],[.61,.005],[.74,.015]],[.20,.07],
+ [[1.26,.68],[1.42,.84],[1.57,.97],[1.81,1.05],[2.05,1.07],[2.34,0],[2.56,1.03],[2.81,.92],[3.13,.72]],
+ {a:1.16,b:1.96,c:2.61,d:3.30,base:.64,roof:.43,door:2.54,quarter:2.61,pillarless:true,paint:'#15161a',cap:'#15161a',trim:.015,margin:[.96,.69],solo:true},
+ {seat:2.05,eye:.30,trimming:['#17181b','#38383a']}),
+ // GMC panel delivery with a long 1964 hood, double headlights, solid
+ // cargo bay up to high roof, dropped suspension and black trim.
+ 'nft-hxn07':body(.89,4.96,[.055,.042],.18,
+ [[0,.89,.88,.86],[.08,.94,.92,.91],[.38,.96,.94,.96],[.89,1.01,.99,.98],[1.27,1.06,1.04,.98],[1.52,1.095,1.09,.98],[1.83,1.12,1.12,.98],[2.34,1.15,1.14,.98],[2.78,1.17,1.16,.98],[3.4,1.18,1.17,.98],[4.05,1.18,1.18,.98],[4.66,1.17,1.17,.96],[4.96,1.15,1.13,.91]],
+ [[.18,.045],[.30,.027],[.55,.016],[.84,0],[.88,.025]],[[.21,.09],[.45,.025],[.75,.012],[1.13,.03]],[.07,.05],
+ [[1.50,1.22],[1.62,1.43],[1.77,1.63],[1.94,1.78],[2.31,0],[3.3,1.82],[4.46,1.82],[4.72,1.80],[4.81,1.64],[4.88,1.27]],
+ {a:1.37,b:1.93,c:4.72,d:4.92,base:.895,roof:.82,door:2.41,quarter:2.50,cap:'#191b1e',trim:.018,chrome:true,flat:true,frame:true,margin:[.93,.73],frit:1.12},
+ {seat:2.03,trimming:['#151617','#4c4c4e'],flare:[.018,.60,.70],sideWidth(d,y,{w,t}){return w-.021*t*t;}})
+};
+const gold='#c6a15a',black='#191b20';
+export const wheels={
+ 'nft-hww89':{count:10,width:.008,lip:.019,twist:0,dish:.03,lace:true,polished:true,tone:gold,cap:'#b59962'},
+ 'nft-hww88':{count:10,width:.014,lip:.020,twist:0,dish:.035,matt:true,polished:true,tone:'#16181b',cap:'#353539'},
+ 'nft-hww92':{count:5,width:.025,lip:.024,twist:0,dish:.045,matt:false,tone:gold,cap:'#bab1a3'},
+ 'nft-hww90':{count:5,width:.04,lip:.025,dish:.07,twist:0,holes:[.125,.035],matt:true,tone:'#efede4',cap:'#babcba'},
+ 'nft-hww91':{count:10,width:.013,lip:.024,dish:.055,twist:0,polished:true,tone:gold,cap:'#cab58b',front:{count:20,width:.025,lip:.01,dish:.009,twist:0,matt:true,tone:'#efeee7',cap:'#d9d8d0'}},
+ 'nft-hxn07':{count:5,width:.032,lip:.02,twist:0,dish:.02,matt:true,tone:black,cap:'#797b7d'}
+};
+function features(kit){
+ const {C,LIGHT,LENS,CHROME,METAL,CARBON,RUBBER,steel,red,range,grid,tint,lin}=kit,{shop,letters}=clubTools(kit);
+ const ink=lin('#101115'),dark=lin('#202126'),white=lin('#ecebe3'),amber=lin('#db851f'),silver=lin('#b8babe'),gloss=C(.15,.04,.86),satin=C(.38,.06,.30),rub=C(.65,.02,.16);
+ const wing=(ctx,x,y,d,ch,c=ctx.paint,m=ctx.PAINT)=>ctx.g.wing({x0:-x,x1:x,z:ctx.dz(d),y,chord:ch,aoa:.12,th:.10,camber:-.015,te:.04,steps:ctx.hero?6:2,c,m});
+ const splitter=(ctx,w,d,ch)=>grid(ctx.g,range(ctx.hi?12:4,t=>{const x=(2*t-1)*w;return [[x,.10,ctx.dz(d+Math.abs(x)*.12)],[x,.095,ctx.dz(d+.035+Math.abs(x)*.12)],[x,.14,ctx.dz(d+ch)]];}),ink,CARBON);
+ const lampFace=(ctx,x,y,d,r)=>{const z=d>=0&&d<.13?ctx.front(x,y,.038)[2]-ctx.G.z0:d;return shop(ctx).lamp([x,y,z],[0,0,-1],r,{c:white,out:.008});};
+ const door=(ctx,pts)=>ctx.line(ctx.side,pts,.005,tint(ctx.paint,.20),satin,.006,true);
+ return {
+ 'nft-hww89'(ctx){
+  const {g,hi,far,paint,PAINT,front,rear,bonnet,side,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
+  twin(()=>{
+   blob(front,[[.10,.16,.29],[.45,.16,.33],[.57,.18,.34]],ink,satin,.016,{n:hi?14:5,across:4,r0:.012,r1:.02});
+   blob(front,[[.64,.19,.32],[.85,.22,.36]],ink,satin,.018,{n:9,across:3,r0:.014,r1:.024});
+   const deck=(x,d,l)=>bonnet(d,x,l);
+   blob(deck,[[.60,.16,.28],[.72,.22,.45],[.84,.43,.68],[.91,.52,.68]],ink,gloss,.012,{n:hi?15:5,across:3,r0:.02,r1:.02});
+   line(deck,[[.62,.20],[.75,.35],[.86,.57]],.014,white,LENS,.02,true);line(deck,[[.75,.35],[.74,.51]],.012,white,LENS,.02,true);line(deck,[[.75,.35],[.85,.39]],.012,white,LENS,.02,true);
+   blob(side,[[2.36,.25,.36],[2.61,.30,.64],[2.91,.38,.69],[3.13,.53,.77]],ink,satin,.017,{n:hi?16:6,across:4,r0:.007,r1:.02});
+   if(!far){door(ctx,[[1.57,.74],[1.65,.51],[1.80,.22],[2.45,.23],[2.74,.63],[2.74,.76]]);rod([[.71,.78,1.51],[.94,.87,1.66]],.021,ink,satin);g.loft([[-.12,.20],[-.07,.84],[.03,1],[.10,.54]].map(([d,k])=>({x:.97,z:dz(1.67+d),top:.88+.045*k,bot:.88-.037*k,w:.075*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
+    for(let j=0;j<4;j++){const d=3.52+j*.16;line(bonnet,[[d,.11],[d+.06,.48]],.035,ink,satin,.012,true);}}
+   blob(rear,[[.43,.49,.61],[.65,.50,.62],[.84,.52,.61]],ink,satin,.016,{n:12,across:3,r0:.014,r1:.014});line(rear,[[.43,.55],[.6,.59],[.68,.54],[.82,.58]],.018,red,LIGHT,.027,true);
+   box(.53,.16,4.64,.04,.21,.27,ink,CARBON);
+  });
+  splitter(ctx,.95,.02,.30);box(0,.20,4.70,1.67,.18,.20,ink,CARBON);
+  g.lathe([0,.39,dz(4.77)],[[.125,-.07],[.123,.02],[.100,.02],[.097,-.03]],{axis:'z',segs:hi?22:10,c:steel,m:METAL});
+ },
+ 'nft-hww88'(ctx){
+  const {g,hi,far,paint,PAINT,side,front,rear,bonnet,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
+  const deck=(x,d,l)=>bonnet(d,x,l);
+  twin(()=>{
+   blob(front,[[.17,.16,.30],[.49,.16,.34],[.69,.19,.31]],ink,satin,.014,{n:11,across:4,r0:.01,r1:.02});
+   blob(deck,[[.55,.22,.36],[.73,.31,.62],[.87,.49,.66]],ink,gloss,.011,{n:hi?15:6,across:3,r0:.016,r1:.018});
+   for(const [x,d] of [[.60,.28],[.73,.44],[.82,.55]]){const q=deck(x,d,.014);shop(ctx).lamp([q[0],q[1],q[2]-ctx.G.z0],[.06,.75,-.66],.036,{c:white,ring:steel,out:.014});}
+   blob(side,[[2.52,.30,.43],[2.80,.29,.63],[3.10,.39,.77]],ink,satin,.018,{n:hi?16:6,across:4,r0:.015,r1:.02});
+   if(!far){door(ctx,[[1.66,.77],[1.67,.31],[2.45,.25],[2.62,.59],[2.68,.77]]);rod([[.62,.89,1.63],[.94,1.0,1.55]],.014,ink,satin);g.loft([[-.10,.18],[-.05,.86],[.04,1],[.09,.58]].map(([d,k])=>({x:.95,z:dz(1.55+d),top:1.01+.045*k,bot:1.01-.035*k,w:.065*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});}
+   box(.72,.955,4.37,.055,.36,.22,paint,PAINT);box(1.01,1.108,4.44,.055,.14,.49,paint,PAINT);
+   for(const x of [.13,.35,.65,.85])box(x,.21,4.65,.025,.21,.34,ink,CARBON);
+   for(const [x,y] of [[.79,.61],[.88,.63]]){g.lathe([x,y,dz(4.85)],[[.055,-.045],[.06,.004],[.001,.014]],{axis:'z',segs:hi?16:8,c:red,m:LIGHT});}
+  });
+  box(0,.35,4.66,1.7,.28,.20,ink,CARBON);splitter(ctx,.98,.02,.37);wing(ctx,1.01,1.12,4.44,.41);
+  box(0,1.14,2.21,.26,.11,.34,ink,CARBON);box(0,1.15,2.04,.19,.055,.02,dark,satin);
+  for(const x of [-.085,.085])for(const y of [.48,.64]){g.lathe([x,y,dz(4.89)],[[.072,-.10],[.069,.018],[.055,.018],[.050,-.055]],{axis:'z',segs:hi?18:9,c:steel,m:CHROME});}
+ },
+ 'nft-hww92'(ctx){
+  const {g,hi,far,paint,PAINT,front,rear,bonnet,side,dz,twin,line,blob,pane,rail}=ctx,{box,rod}=shop(ctx);
+  twin(()=>{
+   blob(front,[[-.01,.41,.65],[.55,.41,.65],[.68,.42,.65]],ink,satin,.022,{n:hi?12:5,across:3,r0:0,r1:.01});
+   for(const x of [.54,.70])lampFace(ctx,x,.55,.035,.083);
+   for(const h of [.43,.48,.53,.58,.63])line(front,[[0,h],[.39,h]],.012,steel,CHROME,.034,true);
+   box(.69,.31,.04,.16,.04,.06,amber,LENS);
+   // Chrome wrap and rectangular tail lamp cluster, chrome window frames.
+   blob(rear,[[.47,.57,.72],[.67,.57,.72]],red,LIGHT,.025,{n:12,across:3,r0:.012,r1:.012});
+   line(rear,[[.46,.635],[.69,.635]],.015,white,LENS,.038,true);
+   if(!far){door(ctx,[[1.42,.89],[1.44,.32],[2.38,.31],[2.43,.92]]);door(ctx,[[2.48,.92],[2.48,.30],[3.08,.30],[3.33,.92]]);
+    for(const d of [2.26,3.13])line(side,[[d-.09,.83],[d+.035,.83]],.014,steel,CHROME,.012,true);
+    rod([[.71,.82,.88],[.80,.94,.85]],.012,steel,CHROME);g.loft([[-.10,.22],[-.06,.84],[.04,1],[.09,.58]].map(([d,k])=>({x:.82,z:dz(.86+d),top:.97+.039*k,bot:.97-.033*k,w:.060*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
+    // Divider in long estate glazing.
+    for(const d of [2.45,3.31]){const q=rail(d),p=pane(d,.94);rod([[p[0]+.009,.94,d],[q[0]+.008,q[1]-.034,d]],.020,paint,PAINT,hi?8:4);}
+   }
+  });
+  box(0,.27,.040,1.52,.12,.10,ink,satin);box(0,.32,4.10,1.49,.10,.105,steel,CHROME);
+  // Vertical rear glass and plate.
+  box(0,.50,4.16,.37,.13,.022,ink,satin);if(hi)letters(g,rear,'DATSUN',0,.81,.07,.04,steel,CHROME,{lift:.023});
+ },
+ 'nft-hww90'(ctx){
+  const {g,G,hero,hi,far,paint,PAINT,side,front,rear,bonnet,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
+  twin(()=>{
+   blob(front,[[0,1.03,1.29],[.55,1.03,1.29],[.82,1.03,1.29]],silver,CHROME,.022,{n:12,across:4,r0:0,r1:.01});
+   blob(front,[[0,1.09,1.23],[.59,1.09,1.23]],ink,satin,.034,{n:9,across:3,r0:0,r1:.01});
+   for(const x of [.68,.78])lampFace(ctx,x,1.17,.04,.077);
+   for(const y of [1.11,1.16,1.21])line(front,[[0,y],[.51,y]],.017,steel,CHROME,.061,true);
+   shop(ctx).lamp([.37,.94,-.010],[0,0,-1],.073,{c:lin('#e6cb5b'),ring:steel,out:.018}); // yellow auxiliary rally lamps
+   blob(rear,[[.7,1.00,1.30],[.86,1.00,1.30]],red,LIGHT,.02,{n:8,across:4,r0:.015,r1:.015});
+   if(!far){door(ctx,[[1.38,1.45],[1.42,.80],[2.45,.80],[2.46,1.44]]);line(side,[[2.54,.70],[2.54,1.44]],.01,ink,satin,.006,true);line(side,[[2.20,1.37],[2.35,1.37]],.015,steel,CHROME,.015);
+    rod([[.89,1.44,1.38],[1.06,1.69,1.37]],.018,steel,CHROME);box(1.07,1.72,1.38,.11,.12,.09,steel,CHROME);}
+   // Square pressed white cab cap and thick rear pillars match the die-cast truck:
+   // the transparent moulded window is bounded by metal, not a bubble cockpit.
+   rod([[.78,1.45,2.52],[.73,1.91,2.43]],.058,white,C(.22,.04,.75),hi?10:5);
+   rod([[.79,1.46,1.38],[.74,1.94,1.58]],.035,paint,PAINT,hi?8:4);
+   // white tubular roll bar and diagonal brace behind cab, with roof lamps
+   rod([[.76,1.09,2.78],[.76,1.97,2.77],[.69,2.07,2.77],[0,2.07,2.77]],.045,white,gloss,hi?10:5);rod([[.76,1.10,3.85],[.76,1.91,2.78]],.042,white,gloss,hi?10:5);
+   for(const x of [.27,.61])shop(ctx).lamp([x,2.13,2.66],[0,0,-1],.082,{c:white,ring:white,out:.015});
+   for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
+    // Knobbly tire lugs with rotating wheel flags; not painted on chassis.
+    if(hi)for(let k=0;k<(hero?32:18);k++){const a=k*2*Math.PI/(hero?32:18),s=Math.sin(a),c=Math.cos(a);
+      const q=r-.029,at=[x+w*.35,r+q*c,z+q*s];g.box(...at,.042,.045*Math.abs(c)+.06*Math.abs(s),.06*Math.abs(c)+.045*Math.abs(s),ink,RUBBER,[x,r,z,f]);}
+   }
+   box(.43,.50,2.52,.14,.19,3.03,ink,satin);rod([[.1,.48,.77],[.85,.48,.77]],.05,steel,METAL);
+  });
+  g.loft([[1.54,1.40,1.91,1.98],[1.61,1.51,1.93,2.025],[2.30,1.51,1.94,2.025],[2.45,1.46,1.91,1.99]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,sub:1,c:white,m:C(.22,.04,.75)});
+  box(0,.90,.04,1.95,.15,.10,steel,CHROME);box(0,.86,4.855,1.87,.11,.105,steel,CHROME);
+  box(0,1.08,3.72,1.55,.11,2.00,ink,satin);for(const x of [-.73,.73])box(x,1.26,3.72,.05,.34,2.05,ink,satin);box(0,1.26,4.75,1.52,.34,.05,ink,satin);
+  box(0,1.52,.93,.64,.16,.56,ink,satin);box(0,1.52,.65,.54,.11,.025,dark,satin);
+ },
+ 'nft-hww91'(ctx){
+  const {g,G,hi,far,hero,paint,PAINT,front,rear,bonnet,side,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
+  twin(()=>{
+   blob(deck,[[.64,.12,.27],[.76,.17,.41],[.86,.33,.47],[.91,.40,.46]],ink,gloss,.014,{n:hi?15:6,across:4,r0:.018,r1:.021});
+   for(const [x,d] of [[.74,.22],[.85,.32]]){const p=deck(x,d,.014);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.04,.72,-.70],.043,{c:white,ring:steel,out:.014});}
+   blob(side,[[1.86,.27,.43],[2.18,.23,.46],[2.65,.23,.43]],ink,satin,.02,{n:10,across:3,r0:.018,r1:.018});
+   if(!far){door(ctx,[[1.57,.61],[1.67,.43],[2.44,.40],[2.69,.65]]);rod([[.52,.90,1.57],[.87,.90,1.53]],.013,ink,satin);box(.87,.91,1.53,.15,.07,.19,paint,PAINT);}
+   box(.81,.895,4.28,.065,.31,.43,paint,PAINT);box(.98,1.035,4.36,.045,.15,.53,paint,PAINT);
+   blob(rear,[[.66,.51,.63],[.91,.51,.63]],red,LIGHT,.018,{n:7,across:3,r0:.014,r1:.014});
+   if(hi){const x=G.trackF/2,z=G.zf,r=G.rF,w=G.wF,rr=.2159;g.lathe([x,r,z],[[rr-.014,w/2-.009],[rr-.04,w/2-.004],[.06,w/2+.004],[.001,w/2+.001]],{segs:hero?52:22,c:white,m:C(.37,.07,.44),e:[x,r,z,2]});}
+  });
+  box(0,.18,4.56,1.86,.24,.27,ink,CARBON);splitter(ctx,.99,.03,.33);wing(ctx,.98,1.04,4.38,.43,ink,CARBON);
+  // Single black cockpit stays behind smoky glazing rather than donor seats.
+  if(hi){
+   box(.18,.69,2.06,.31,.20,.34,dark,C(.62));box(.18,.88,2.19,.27,.30,.07,ink,C(.62));
+   const x=.18,y=.69,z=dz(1.83),start=g.n;
+   g.tube(range(hero?36:20,t=>[x+.09*Math.cos(t*2*Math.PI),y+.09*Math.sin(t*2*Math.PI),z-.02*Math.sin(t*2*Math.PI)]),.010,.010,{sides:6,c:ink,m:C(.52),up:[0,0,1]});
+   for(let j=start*17;j<g.n*17;j+=17){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=z;g.v[j+16]=3;}
+  }
+ },
+ 'nft-hxn07'(ctx){
+  const {g,G,hi,close,far,paint,PAINT,side,front,rear,bonnet,pane,rail,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
+  const wall=(d,y,l=0)=>{if(y<=1.14)return side(d,y,l);const q=pane(d,y);return [q[0]+l,q[1],q[2]];};
+  twin(()=>{
+   blob(front,[[0,.44,.83],[.88,.44,.83]],ink,satin,.034,{n:hi?15:6,across:4,r0:0,r1:.012});
+   for(const x of [.62,.80])lampFace(ctx,x,.65,.015,.081);
+   for(const y of [.79,.85])line(front,[[0,y],[.88,y]],.017,steel,CHROME,.045,true);
+   blob(rear,[[.69,.52,.72],[.85,.51,.74]],red,LIGHT,.02,{n:8,across:3,r0:.012,r1:.012});
+   if(!far){line(wall,[[1.54,1.45],[1.54,.29],[2.49,.29],[2.49,1.48]],.005,tint(paint,.2),satin,.007,true);line(side,[[2.19,1.02],[2.35,1.02]],.013,steel,CHROME,.015,true);
+    line(side,[[.05,.89],[4.76,.97]],.016,steel,CHROME,.014,true);rod([[.92,1.07,1.34],[1.05,1.33,1.34]],.012,steel,CHROME);box(1.06,1.39,1.34,.13,.10,.105,steel,CHROME);}
+   // Covered cargo portion, windowless as on the actual panel truck. The
+   // projection is onto the cabin pane, keeping upper body and belt aligned.
+   grid(g,range(hi?18:8,t=>{const d=mix(2.50,4.76,t),q=rail(d);return range(hi?6:3,v=>wall(d,mix(1.15,q[1]-.018,v),.008));}),paint,PAINT,true);
+   if(hi)for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
+     const rr=.2286,h=w/2+.009;g.lathe([x,r,z],[[rr-.004,h],[rr-.014,h],[rr-.022,h-.006]],{segs:close?40:18,c:lin('#ea7224'),m:CHROME,e:[x,r,z,f]});
+    }
+  });
+  box(0,.30,.05,1.87,.13,.12,ink,satin);box(0,.28,4.90,1.78,.12,.10,ink,satin);
+  if(hi)letters(g,front,'GMC',0,.64,.22,.13,white,LENS,{lift:.060,flip:true});
+ }
+ };
+}
+export const pack={shapes,wheels,features,openers:()=>({})};

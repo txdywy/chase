@@ -1,0 +1,119 @@
+// Physical NFT Garage themed and annual redemption releases, not digital-only cards.
+// Real-car specifications where available. Deora II concept and Batmobile cinematic
+// performance, as well as retro pickup speed/grip, are explicitly simulator estimates.
+const refs={
+ hvx88:'https://warmwheels.com/hw/deora-ii/spectraflame-white-blue-2023-rr5spm',
+ jfj03:'https://warmwheels.com/hw/nissan-skyline-gt-r-bnr34/spectraflame-dark-blue-2024-steele',
+ jfj04:'https://warmwheels.com/hw/tv-series-batmobile/spectraflame-ice-brown-2024-rl',
+ hpw90:'https://warmwheels.com/hw/83-chevy-silverado/spectraflame-purple-2023-ww',
+ hyt31:'https://warmwheels.com/hw/nissan-skyline-2000gt-r/spectraflame-green-2023-c4sprr',
+ jdk54:'https://warmwheels.com/hw/lamborghini-huracan-lp-610-4/spectraflame-blu-cepheus-2024-mcrr',
+};
+const make=(sku,id,name,short,brand,year,collection,paint,wheel,spec)=>({
+ key:'nft-'+sku,id,code:'N'+String(id%100).padStart(2,'0'),name,short,make:brand+' · Hot Wheels NFT',year,series:'NFT 限定',
+ collection:collection+' · '+sku.toUpperCase(),paint,wheel,trim:'#15151b',ratios:null,...spec,
+ sources:[[sku.toUpperCase()+' 实物及移印、轮圈资料',refs[sku]],...spec.sources],
+});
+export const CARS=[
+make('hvx88',953,'Deora II · TEKU NFT','Deora II','Hot Wheels',2000,'ACCELERACERS (2023)','#f0f2f0','#8e9099',{
+ engine:'机械增压 V8（概念车估算）',layout:'中置后驱',gearbox:'5 速自动（模拟）',drive:'RWD',gears:5,shift:.24,
+ ps:400,kw:294,nm:500,kg:1600,zero100:5.7,vmax:245,rpm:{torque:[4000,4000],power:[6000,6000]},
+ dims:{length:4.48,width:1.90,height:1.24,wheelbase:2.85,trackF:1.57,trackR:1.57},tyres:{front:'235/40 R18',rear:'275/40 R18',rimF:18,rimR:18},
+ est:{lat:1.02,brake:1.02,down:15,downAt:250,redline:6800,front:.44},sources:[['Deora II 模具及冲浪板参考；赛用参数均估算','https://hwcollectorsnews.com/deora-ii-70mm-2000/'],['HVX88 实物多角度','https://www.hwcgarage.com/en/vehicle/deora-ii-2023-blanc-hvx88'],['HVX88 实物包装照片','https://www.ebay.com/itm/296315548745']]
+}),
+make('jfj03',954,'日产 Skyline GT-R R34 · 速激 NFT','GT-R R34','Nissan',1999,'FAST & FURIOUS: QUARTER MILE LIFE (2024)','#153687','#697c99',{
+ engine:'2.6 L 双涡轮直列六缸',layout:'前置四驱',gearbox:'6 速手动',drive:'AWD',gears:6,shift:.28,ps:280,kw:206,nm:392,kg:1560,zero100:5.4,vmax:250,
+ rpm:{torque:[4400,4400],power:[6800,6800]},ratios:{gears:[3.827,2.360,1.685,1.312,1,.793],final:3.545},
+ dims:{length:4.6,width:1.785,height:1.36,wheelbase:2.665,trackF:1.48,trackR:1.49},tyres:{front:'245/40 R18',rear:'245/40 R18',rimF:18,rimR:18},
+ est:{lat:1.04,brake:1.08,down:40,downAt:250,redline:8000,front:.55,lag:.55,boost:3200,spool:.45},
+ sources:[['J-Garage · BNR34 技术数据','https://j-garage.com/nissan/skyline34spec2.html'],['JFJ03 实物包装及镀蓝枪灰轮','https://minkara.carview.co.jp/userid/2570592/blog/48286651/'],['2025 MSR1 与 JFJ03 车身同款（签名编号包装另计）','https://warmwheels.com/hw/nissan-skyline-gt-r-bnr34/spectraflame-dark-blue-2025-rr5spm']]
+}),
+make('jfj04',955,'蝙蝠车 · 1966 TV NFT','Batmobile','George Barris',1966,'BATMAN (2024)','#a17b36','#4c6652',{
+ engine:'6.4 L Ford FE V8（电影车）',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+ ps:305,kw:224,nm:520,kg:2041,zero100:8.5,vmax:190,rpm:{torque:[2800,2800],power:[4600,4600]},
+ dims:{length:5.74,width:2.286,height:1.40,wheelbase:3.20,trackF:1.84,trackR:1.88},tyres:{front:'245/65 R15',rear:'275/60 R15',rimF:15,rimR:15},
+ est:{lat:.83,brake:.85,down:0,redline:5500,front:.53},sources:[['1966 电影车 Ford FE V8、轴距、长度；速度及动力估算','https://www.sixtiescity.net/Batman/Batman.htm']]
+}),
+make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevrolet',1983,'2022 SERIES COMPLETION','#7320a7','#b89442',{
+ engine:'5.7 L 350 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.35,ps:175,kw:129,nm:370,kg:1770,zero100:11.8,vmax:158,rpm:{torque:[2000,2000],power:[3800,3800]},
+ dims:{length:4.86,width:1.97,height:1.70,wheelbase:2.984,trackF:1.67,trackR:1.66},tyres:{front:'235/65 R15',rear:'255/60 R15',rimF:15,rimR:15},
+ est:{lat:.76,brake:.80,down:0,redline:4800,front:.56},sources:[['1983 Chevrolet Pickup 厂家手册，C10 短床；速度/加速估算','https://xr793.com/wp-content/uploads/2017/07/1983-Chevrolet-pickups-CN.pdf']]
+}),
+make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Nissan',1973,'2023 SERIES COMPLETION','#168346','#c6a249',{
+ engine:'2.0 L 直列六缸 DOHC',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,ps:160,kw:118,nm:176,kg:1100,zero100:8.6,vmax:200,rpm:{torque:[5600,5600],power:[7000,7000]},
+ dims:{length:4.260,width:1.720,height:1.280,wheelbase:2.570,trackF:1.420,trackR:1.420},tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
+ est:{lat:.95,brake:.96,down:0,redline:7500,front:.55},sources:[['日产历史车馆 · Skyline Hardtop 2000GT-R','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/skyline_hardtop_2000gt-r.html'],['HYT31 实物绿金配色与金轮','https://www.ebay.com/itm/317266827180']]
+}),
+make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lamborghini',2014,'2024 SERIES COMPLETION','#32b2d6','#3e4145',{
+ engine:'5.2 L 自然吸气 V10',layout:'中置四驱',gearbox:'7 速双离合',drive:'AWD',gears:7,shift:.08,ps:610,kw:449,nm:560,kg:1422,zero100:3.2,vmax:325,rpm:{torque:[6500,6500],power:[8250,8250]},
+ dims:{length:4.459,width:1.924,height:1.165,wheelbase:2.620,trackF:1.668,trackR:1.620},tyres:{front:'245/30 R20',rear:'305/30 R20',rimF:20,rimR:20},
+ est:{lat:1.13,brake:1.17,down:75,downAt:250,redline:8500,front:.42},sources:[['Lamborghini Huracán LP610-4 press pack','https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/321602_v2.pdf'],['JDK54 实物照片','https://www.hwcgarage.com/en/vehicle/hw-lamborghini-huracan-lp-lp610-4-2024-bleu-jdk54'],['JDK54 透明展示盒实物','https://hwpriceguide.com/group/nft-garage/series-completion-exclusive/']]
+})
+];
+const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
+export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.26,.105,0],art:1},
+ {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
+ {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
+ {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
+]}]));
+export function hvx88({both,top,line,fill,word,tail}){
+ const navy='#183d71',blue='#1c63ae',orange='#f38a21',white='#fcfbf6';
+ both(()=>{
+  fill(navy,[-2.05,.23],[-.85,.28],[-.13,.54],[1.10,.70],[1.88,.58],[2.00,.31],[1.0,.35],[-.14,.32],[-.65,.16],[-2.05,.14]);
+  line(orange,.095,[-2.05,.31],[-.90,.36],[-.22,.63],[.64,.77],[1.79,.71]);
+  line(blue,.038,[-2.05,.42],[-1.30,.48],[-.70,.62],[.28,.72],[1.64,.79]);
+  word('TEKU',-.50,.51,.16,white,{slant:1});word('CLONE',.65,.48,.065,white);word('WASCO',1.26,.43,.055,white);
+ });
+ top(()=>{fill(navy,[-2.12,-.61],[-2.12,.61],[-1.62,.43],[-1.58,-.43]);line(orange,.105,[-2.14,0],[-1.52,0]);});
+ tail(()=>word('TEKU',0,.48,.14,navy));
+}
+export function jfj03({both,top,tail,fill,line,word}){
+ const silver='#c3c8d2',slate='#818a98';
+ both(()=>{
+  fill(silver,[-1.43,.36],[-.72,.42],[.75,.64],[1.66,.70],[1.61,.62],[.68,.55],[-.76,.31],[-1.43,.28]);
+  line(slate,.026,[-1.43,.26],[-.68,.30],[.7,.52],[1.68,.60]);
+  for(const y of [.50,.57])line(silver,.022,[-.61,y],[-.3,y+.10],[.04,y+.14]);
+ });
+ top(()=>{for(const x of [-.10,.10])line(silver,.079,[-2.18,x],[-1.04,x]);word('2 FAST 2 FURIOUS',-1.52,0,.075,silver,{turn:Math.PI/2,squash:.78});});
+ tail(()=>{fill('#16191d',[-.26,.48],[.26,.48],[.26,.62],[-.26,.62]);word('QTRMLFE',0,.55,.075,'#f9f3e4');});
+}
+export function jfj04({both,top,tail,fill,line,word,disc}){
+ const red='#b21924',cream='#fbdb89',white='#f8eee0',black='#21191a';
+ both(()=>{
+  for(const [c,w,y] of [[black,.042,.66],[red,.030,.68],[cream,.014,.725],[white,.010,.746]])
+   line(c,w,[-2.3,y],[-1.13,y+.02],[.2,y],[1.32,y+.14],[2.39,y+.40]);
+  disc(cream,-.1,.63,.17);disc(red,-.1,.63,.147);
+  fill(black,[-.244,.64],[-.17,.71],[-.13,.67],[-.10,.74],[-.06,.67],[.0,.70],[.044,.64],[-.02,.62],[-.055,.58],[-.10,.61],[-.14,.58],[-.18,.62]);
+ });
+ top(()=>{for(const x of [-.78,.78])line(red,.035,[-2.25,x],[-1.0,x],[2.3,x]);});
+ tail(()=>word('BATMAN',0,.54,.12,black));
+}
+export function hpw90({both,tail,top,fill,line,word}){
+ const white='#f9f6ee',fine='#bb96c7';
+ both(()=>{fill(white,[-2.3,.99],[-1.8,1.01],[-1.1,.87],[-.52,.79],[.30,.80],[.9,.92],[2.19,1.02],[2.19,.94],[.8,.85],[.3,.73],[-.60,.72],[-1.2,.79],[-1.82,.92],[-2.3,.91]);line(fine,.016,[-2.30,.88],[-1.15,.75],[-.60,.69],[.32,.70],[.85,.81],[2.18,.91]);});
+ top(()=>{fill(white,[-.61,-.73],[.55,-.73],[.55,.73],[-.61,.73]);});
+ tail(()=>word('CHEVROLET',0,.72,.14,white));
+}
+export function hyt31({both,top,tail,fill,line,word}){
+ const gold='#d8b563',dark='#222823';
+ both(()=>{
+  line(gold,.028,[-1.80,.66],[-1.02,.68],[.64,.70],[1.76,.77]);
+  line(gold,.018,[-1.76,.62],[-.93,.64],[.64,.66],[1.77,.72]);
+  word('73',-.20,.46,.24,gold,{slant:1});word('HWNFTG',-.20,.28,.065,gold);word('Skyline',1.25,.60,.075,gold,{slant:1});
+ });
+ top(()=>{for(const x of [-.48,.48])line(gold,.017,[-1.90,x],[-1.15,x]);});
+ tail(()=>{fill(dark,[-.24,.44],[.24,.44],[.24,.57],[-.24,.57]);word('HWNFTG',0,.50,.062,gold);});
+}
+export function jdk54({both,top,tail,fill,word}){
+ const black='#17191c',gold='#d9ba5b';
+ top(()=>{fill(black,[-.60,-.55],[.56,-.55],[.56,.55],[-.60,.55]);fill(gold,[-2.02,-.055],[-1.92,-.050],[-1.89,0],[-1.92,.05],[-2.02,.055]);});
+ both(()=>{
+ // The series reward has an actual blue-on-blue lightning motif and HWVG lettering.
+ fill('#176493',[-1.61,.40],[-.65,.44],[-.91,.30],[.19,.44],[.05,.28],[1.45,.50],[.64,.23],[.77,.39],[-.46,.27],[-.26,.39],[-1.61,.32]);
+ fill('#8cdbeb',[-1.20,.49],[-.41,.52],[-.62,.38],[.36,.53],[.19,.40],[1.08,.60],[.45,.33],[.57,.46],[-.18,.33],[-.03,.43],[-1.20,.40]);
+ word('HWVG',.34,.28,.068,black,{slant:1});
+ });
+ tail(()=>word('Lamborghini',0,.47,.043,'#aab0b5',{slant:1,squash:.85}));
+}
+export const ART={'nft-hvx88':[hvx88],'nft-jfj03':[jfj03],'nft-jfj04':[jfj04],'nft-hpw90':[hpw90],'nft-hyt31':[hyt31],'nft-jdk54':[jdk54]};

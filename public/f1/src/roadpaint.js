@@ -108,9 +108,10 @@ export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
  // (a car longer than the sheet is drawn smaller: the same figure as in clubInk, roadfinish.js)
- const half=['impala','monte','w200','wagon','lincoln','nft-hpm56','nft-hpm57'].includes(key)?3:['f499','c10','ss454','sr5','brookwood'].includes(key)?2.7:2.4,M=512/half;
+ const half=['impala','monte','w200','wagon','lincoln','nft-hpm56','nft-hpm57','nft-hww85','nft-hxn09','nft-jfj04','nft-hpw90'].includes(key)?3:['f499','c10','ss454','sr5','brookwood','nft-hww87','nft-hww83','nft-hww90','nft-hxn07','nft-jdk57'].includes(key)?2.7:2.4,M=512/half;
+ const atlasY=['nft-hpm57','nft-hww85','nft-hww90','nft-hxn07','nft-hxn09','nft-hpw90'].includes(key)?.70:1;
  c.scale(scale,.8*scale);
- let X,Y,flip=false;
+ let X,Y,flip=false,sy=1;
  const path=(pts,close=true)=>{
   c.beginPath();
   for(const [i,p] of pts.entries()){
@@ -122,10 +123,10 @@ export function roadDecals(key,scale=1,art=1){
  };
  const fill=(col,...pts)=>{path(pts);c.fillStyle=col;c.fill();};
  const line=(col,w,...pts)=>{path(pts,false);c.strokeStyle=col;c.lineWidth=w*M;c.lineJoin='round';c.stroke();};
- const disc=(col,x,y,r)=>{c.beginPath();c.arc(X(x),Y(y),r*M,0,Math.PI*2);c.fillStyle=col;c.fill();};
+ const disc=(col,x,y,r)=>{c.beginPath();if(sy===1)c.arc(X(x),Y(y),r*M,0,Math.PI*2);else c.ellipse(X(x),Y(y),r*M,r*M*sy,0,0,Math.PI*2);c.fillStyle=col;c.fill();};
  // Lettering stands upright whatever side it is on: size is the capital height in metres.
  const word=(text,x,y,size,col,{slant=0,turn=0,align='center',squash=1}={})=>{
-  c.save();c.translate(X(x),Y(y));if(flip)c.scale(-1,1);if(turn)c.rotate(turn);if(squash!==1)c.scale(squash,1);
+  c.save();c.translate(X(x),Y(y));if(sy!==1)c.scale(1,sy);if(flip)c.scale(-1,1);if(turn)c.rotate(turn);if(squash!==1)c.scale(squash,1);
   c.font=(slant?'italic ':'')+'900 '+size*M*1.38+'px Arial, Helvetica, sans-serif';
   c.fillStyle=col;c.textAlign=flip&&align!=='center'?(align==='left'?'right':'left'):align;c.textBaseline='middle';c.fillText(text,0,0);c.restore();
  };
@@ -140,12 +141,12 @@ export function roadDecals(key,scale=1,art=1){
   for(let s=0;s<2;s++){
    c.save();c.beginPath();c.rect(0,s*256,1024,256);c.clip();c.translate(0,s*256);
    if(s){c.translate(1024,0);c.scale(-1,1);}
-   flip=!!s;X=z=>(z+half)*M;Y=h=>256-h*M;fn();c.restore();
+   flip=!!s;sy=atlasY;X=z=>(z+half)*M;Y=h=>256-h*M*sy;fn();c.restore();
   }
-  flip=false;
+  flip=false;sy=1;
  };
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+half)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
- const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();X=x=>512+x*M;Y=h=>1280-h*M;fn();c.restore();};
+ const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();sy=atlasY;X=x=>512+x*M;Y=h=>1280-h*M*sy;fn();sy=1;c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
  (key==='veneno-nft'?[venenoArt]:(NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
  return canvas;
