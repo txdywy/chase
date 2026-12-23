@@ -1,0 +1,74 @@
+// Series 3 physical redemption castings, 2022 release. Independent SKU ids;
+// simulator dimensions and figures are scaled styling/handling targets, not toy measurements.
+const series='NFT 限定', collection='NFT GARAGE / SERIES 3 (2022)';
+const catalogue='https://catalog.hwcollectorsnews.com/SeriesDefinitions/Details/1720';
+const mk=(id,sku,code,name,short,make,year,paint,trim,wheel,dims,tyres,p,source)=>({
+ key:'nft-'+sku.toLowerCase(),id,code,name:name+' · NFT',short,make:make+' · Hot Wheels NFT',year,series,collection:collection+' / '+sku,
+ paint,trim,wheel,dims,tyres,estimated:true,ratios:null,
+ engine:p[0],layout:p[1],gearbox:p[2],drive:p[3],gears:p[4],shift:p[5],ps:p[6],kw:Math.round(p[6]*.7355),nm:p[7],kg:p[8],zero100:p[9],vmax:p[10],rpm:{torque:[p[11],p[11]],power:[p[12],p[12]]},est:{redline:p[13],lat:p[14],brake:p[15],down:p[16],downAt:250,front:p[17]},
+ sources:[['实物照片及 SKU（涂装与车轮）',source],['实体兑换系列目录',catalogue]]
+});
+const dim=(length,width,height,wheelbase,trackF,trackR)=>({length,width,height,wheelbase,trackF,trackR});
+const tyre=(front,rear,rimF,rimR)=>({front,rear,rimF,rimR});
+export const CARS=[
+ mk(911,'HNV32','CVR','凯迪拉克 ATS-V.R','ATS-V.R','Cadillac',2016,'#24282e','#27282a','#b9bec4',dim(4.91,2.08,1.43,2.78,1.68,1.68),tyre('285/35 R18','325/30 R18',18,18),['3.6 L 双涡轮 V6','前置后驱','6 速序列式','RWD',6,.10,600,740,1315,3.6,285,4500,6500,7200,1.25,1.36,340,.53],'https://www.hwcgarage.com/en/vehicle/16-cadillac-ats-v-r-2022-noir-hnv32'),
+ mk(912,'HNV35','BDB','Bad to the Blade','Bad to the Blade','Hot Wheels',2012,'#244a8f','#b71621','#23242a',dim(4.76,2.00,.96,2.76,1.61,1.64),tyre('245/40 R17','285/35 R17',17,17),['涡轮增压 1.0 L 四缸（游戏估计）','中置后驱','6 速序列式','RWD',6,.11,310,230,720,3.5,250,8500,12000,13200,1.36,1.30,300,.45],'https://warmwheels.com/hw/bad-to-the-blade/spectraflame-steel-blue-2022-rr8sp'),
+ mk(913,'HNV33','2JZ','2 Jet Z','2 Jet Z','Hot Wheels',2018,'#68702f','#f04e27','#a06d3b',dim(4.28,1.91,1.13,2.67,1.54,1.57),tyre('235/40 R18','295/35 R18',18,18),['3.0 L 增压直六（游戏估计）','中后置后驱','6 速手动','RWD',6,.21,500,610,760,3.8,270,4100,6800,7250,1.08,1.10,35,.43],'https://warmwheels.com/hw/2-jet-z/spectraflame-olive-2022-rr6spm'),
+ mk(914,'HNV34','N17','讴歌 NSX','NSX','Acura',2017,'#c30d22','#15151a','#19181b',dim(4.55,2.00,1.215,2.63,1.655,1.615),tyre('245/35 R19','305/30 R20',19,20),['3.5 L 双涡轮 V6 混合动力','中置四驱','9 速双离合','AWD',9,.075,581,645,1725,3.3,307,3500,6500,6700,1.13,1.22,90,.42],'https://warmwheels.com/hw/17-acura-nsx/spectraflame-red-2022-rr5spm'),
+ mk(915,'HNV36','F77','庞蒂亚克 Firebird T/A','Firebird','Pontiac',1977,'#24529a','#232327','#c5c6c8',dim(5.105,1.984,1.25,2.74,1.56,1.55),tyre('235/50 R15','255/50 R15',15,15),['6.6 L 自然吸气 V8','前置后驱','4 速手动','RWD',4,.25,200,445,1670,8.0,205,2500,4000,4750,.84,.85,0,.57],'https://warmwheels.com/hw/77-pontiac-firebird-t-a/spectraflame-steel-blue-2022-hot')
+];
+// The first finish is the actual casting; other finishes clearly marked as simulations.
+export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:['S3-01','S3-13','S3-26','S3-39','S3-51'][i],finishes:[
+ {name:['NFT 凯迪拉克曜黑','NFT 刀锋钢蓝','NFT 喷气军绿','NFT NSX 电镀红','NFT 火鸟钢蓝'][i],paint:c.paint,ink:c.paint,coat:[0,.12,.115,0],art:1},
+ {name:c.short+([912,913].includes(c.id)?' 原色补漆模拟':' 素色模拟'),paint:c.paint,ink:c.paint,coat:[0,.12,.115,0]},
+ {name:c.short+' 银灰模拟',paint:'#90959c',ink:'#90959c',coat:[.12,.16,.14,0],...([912,913].includes(c.id)?{art:1}:{})}
+]}]));
+const W='#f3eee5',R='#d51e22',B='#131519',Y='#f3b420';
+const flame=({fill},z,y,L,H,c)=>fill(c,[z,y],[z+L*.25,y+H*.06,z+L*.18,y+H*.8,z+L*.44,y+H*.86],[z+L*.62,y+H*.89,z+L*.32,y+H*.46,z+L*.59,y+H*.42],[z+L*.80,y+H*.37,z+L*.85,y+H*.89,z+L,y+H*.9],[z+L*.86,y+H*.61,z+L*.95,y+H*.09,z+L*.73,y+H*.08],[z+L*.47,y+H*.0,z+L*.48,y+H*.35,z+L*.36,y+H*.34],[z+L*.23,y+H*.31,z+L*.33,y+H*.02,z,y]);
+export const ART={
+ 'nft-hnv32':[({fill,line,word,both,top,tail})=>{
+  both(()=>{
+   fill('#9b9c9e',[-.59,.38],[-.15,.42],[-.12,.73],[-.40,.76],[-.59,.64]);
+   fill('#dedbd6',[-.54,.46],[-.29,.47],[-.26,.70],[-.53,.70]);
+   word('1',-.40,.58,.177,B,{slant:1});
+   fill('#e0ad33',[-.10,.40],[.37,.41],[.69,.80],[.24,.85]);
+   fill('#af2028',[.42,.48],[1.32,.50],[1.46,.79],[.72,.76]);
+   fill('#117eb8',[.17,.16],[1.48,.19],[1.27,.32],[.22,.35]);
+   fill('#cda034',[-.39,.18],[.13,.18],[.33,.28],[-.20,.29]);
+   word('CADILLAC',.74,.34,.038,W,{slant:1});
+  });
+  top(()=>{fill('#b1b2b5',[-2.3,-.09],[-1.25,-.09],[-1.25,.09],[-2.3,.09]);word('1',-1.75,.0,.16,B,{turn:Math.PI/2});});
+  tail(()=>word('HWNFTG',0,.45,.042,W));
+ }],
+ 'nft-hnv35':[({fill,top})=>top(()=>{fill(W,[-2.1,-.08],[-1.44,-.06],[-1.40,.06],[-2.1,.08]);})],
+ 'nft-hnv33':[({fill,top})=>top(()=>{for(const [i,c] of [R,W,R].entries()){let x=-.12+.08*i;fill(c,[-2.0,x],[-1.0,x],[-1.0,x+.07],[-2.0,x+.07]);}})],
+ 'nft-hnv34':[({fill,line,word,both,top,tail})=>{
+   both(()=>{
+    fill(W,[-.97,.34],[1.42,.31],[1.24,.27],[-.97,.29]);
+    fill(W,[-.97,.23],[1.3,.23],[1.23,.19],[-.97,.19]);
+    word('NSX',.26,.35,.095,W,{slant:1});
+    fill(W,[-.61,.40],[-.26,.40],[-.26,.64],[-.61,.64]);
+    fill(B,[-.59,.42],[-.28,.42],[-.28,.62],[-.59,.62]);
+    word('17',-.435,.52,.12,W,{slant:1});
+    word('HOT WHEELS',-.435,.67,.037,W,{slant:1});
+   });
+   top(()=>{fill(W,[-1.68,-.24],[-1.40,-.24],[-1.40,.24],[-1.68,.24]);fill(B,[-1.66,-.22],[-1.42,-.22],[-1.42,.22],[-1.66,.22]);word('17',-1.54,0,.16,W,{turn:Math.PI/2,slant:1});});
+   tail(()=>word('HWNFTG',0,.36,.06,W));
+ }],
+ 'nft-hnv36':[a=>{const {fill,word,both,top,tail}=a;
+  both(()=>{
+   for(let i=0;i<5;i++){let y=.24+i*.09,z=.76-i*.10,L=-1.80+(i%2)*.20;
+    flame(a,z,y,L,.18,B);flame(a,z-.012,y+.015,L*.96,.148,Y);flame(a,z-.04,y+.025,L*.88,.10,'#df6820');flame(a,z-.07,y+.04,L*.75,.055,B);}
+   word('FIREBIRD',.75,.63,.062,Y,{slant:1});
+   word('HOT WHEELS',-.45,.85,.036,Y,{slant:1});
+  });
+  top(()=>{
+   // stylised gold phoenix on the hood, wings extended to the bonnet edges.
+   for(const s of [-1,1])for(let j=0;j<5;j++){
+    let x=s*(.13+j*.072);fill(j%2===0?Y:'#db6f13',[-1.57,0],[-1.37,x*.53],[-1.60-j*.045,x],[-1.97+j*.035,x*.73],[-1.76,x*.25]);
+   }
+   fill(Y,[-1.72,-.07],[-1.44,-.06],[-1.37,0],[-1.44,.06],[-1.72,.07],[-1.9,0]);
+  });
+  tail(()=>{fill(W,[-.16,.30],[.16,.30],[.16,.44],[-.16,.44]);word('HWNFTG',0,.36,.04,B);});
+ }]
+};

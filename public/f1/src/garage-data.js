@@ -11,6 +11,7 @@
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
+import {NFT_CARS} from './roadnft-registry.js?v=1';
 export const ROAD_CARS=[
  {
   key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari · RLC',year:1987,rlc:'RLC / FERRARI F40',
@@ -1231,7 +1232,7 @@ export const ROAD_CARS=[
  },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
-ROAD_CARS.push(VENENO);
+ROAD_CARS.push(VENENO,...NFT_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
 export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2003:['p4']};

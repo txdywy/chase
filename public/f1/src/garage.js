@@ -12,7 +12,8 @@ try{const a=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(a))chos
 // the year they came out, newest first.
 const HEADINGS=(()=>{
  const isNFT=t=>t.road.series==='NFT 限定',club=ROAD_TEAMS.filter(t=>t.road.rlc&&!isNFT(t)),year=t=>releaseYear(t.road.key),years=[...new Set(club.map(year))].sort((a,b)=>b-a);
- return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t))],['风火轮 NFT · 限定',ROAD_TEAMS.filter(isNFT)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
+ const nfts=ROAD_TEAMS.filter(isNFT),drops=[...new Set(nfts.map(t=>t.road.nftDrop).filter(Boolean))];
+ return [['名车车库',ROAD_TEAMS.filter(t=>!t.road.rlc&&!isNFT(t))],...drops.map(drop=>['风火轮 NFT · '+drop,nfts.filter(t=>t.road.nftDrop===drop)]),['风火轮 NFT · 主题限定',nfts.filter(t=>!t.road.nftDrop)],...years.map(y=>[y?'风火轮 RLC · '+y:'风火轮 RLC · 更早',club.filter(t=>year(t)===y)])];
 })();
 // Puts the F1 teams already in the list under one heading and the road cars under theirs.
 export function fillGarage(select){
@@ -64,11 +65,11 @@ export function roadMeta(t,finish=null){
  out.push(sw);
  for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
  const spec=document.createElement('span');spec.className='road-spec';
- spec.textContent=r.estimated?(r.headline||'E85 · 1300 hp')+' · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
+ spec.textContent=r.estimated?(r.headline||r.ps+' PS')+' · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
   r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
- const src=document.createElement('a');src.href='/f1/sources.html#garage';src.className='road-src';src.textContent='数据来源';
+ const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')?r.key:'garage');src.className='road-src';src.textContent='数据来源';
  out.push(spec,est,src);
  return out;
 }

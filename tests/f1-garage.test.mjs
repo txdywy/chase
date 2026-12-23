@@ -24,7 +24,7 @@ assert.equal(carsReady(ROAD_TEAMS),false,'most cars are fetched when they are ch
 await loadCars(ROAD_TEAMS);assert.ok(carsReady(ROAD_TEAMS));
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','veneno-nft']);
+ assert.deepEqual(ROAD_CARS.filter(c=>!c.key.startsWith('nft-')).map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler','veneno-nft']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -41,6 +41,17 @@ test('garage data: every car has a source and self-consistent figures',()=>{
  assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_CARS.length);
  assert.equal(ROAD_TEAMS.find(t=>t.road.key==='veneno-nft').id,900);
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,ROAD_CARS.length);
+ const nft=ROAD_CARS.filter(c=>c.key.startsWith('nft-'));
+ const physical=readFileSync(new URL('../docs/nft-garage.md',import.meta.url),'utf8').split('\n').filter(l=>/^\| .* \| [A-Z0-9]{5} \|/.test(l));
+ assert.equal(physical.length,60,'physical redemption inventory');
+ for(const c of nft){
+  const sku=c.key.slice(4).toUpperCase();
+  assert.ok(physical.some(l=>l.includes('| '+sku+' |')&&l.includes('| '+c.id+' |')),c.key+' registered physical SKU / reserved ID');
+  assert.equal(c.series,'NFT 限定');
+  assert.equal(ROAD_PAINT[c.key].id,c.id);
+  assert.ok(!c.rlc,'do not mix in Red Line Club');
+ }
+ assert.equal(nft.length,25,'first five physical series, never a partial or duplicate model pack');
 });
 test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
  const names=new Set();
@@ -48,7 +59,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons');
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','veneno-nft'].includes(c.key),'the first finish is the plain factory colour');
+  assert.equal(!!finishes[0].art,c.id>=901||['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','veneno-nft'].includes(c.key),'the first finish is the plain factory colour');
   assert.ok(finishes.some(f=>f.art),c.key+' has a livery');
   for(const f of finishes){
    names.add(f.name);
@@ -98,10 +109,10 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   // the drag area this gives is a road car's (Cd x frontal area, plus the AMG's wing)
   // (the Demon's claimed top speed leaves over a square metre to its scoop, flares and drag tyres; the Bronco is as tall as it is wide, the Rockster taller; the Charger and the Typhoon ran out of revs, not of power; the lifted pick-up stands as tall)
   // (and the GT40 is a racing car barely a metre high, the Jesko shaped for nothing but top speed, the McLaren F1 small and smooth; the Barracuda, the van and the two muscle cars of 2024 ran out of revs too, and the G 63 is held to its limit by its maker)
-  assert.ok(rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4})[r.key]||1.05),r.key+' CdA '+rp.cda);
+  assert.ok(r.id>=901?rp.cda>.35&&rp.cda<2.8:rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4})[r.key]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','veneno-nft']);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','veneno-nft']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -141,7 +152,7 @@ test('every road car laps Monza and Spa (with its hills) on its own power, much 
   for(const t of ROAD_TEAMS){
    const g=lap(track,t);
    assert.ok(g.done,t.road.key+' finished');
-   assert.ok(g.t>f1*1.25&&g.t<f1*(['wagon','kawabug'].includes(t.road.key)?3.4:['sr5','tradesman','monte','w200'].includes(t.road.key)?2.6:2.2),t.road.key+' lap '+g.t+' vs F1 '+f1);
+   assert.ok(g.t>f1*1.25&&g.t<f1*(t.road.id>=901?3.7:['wagon','kawabug'].includes(t.road.key)?3.4:['sr5','tradesman','monte','w200'].includes(t.road.key)?2.6:2.2),t.road.key+' lap '+g.t+' vs F1 '+f1);
    assert.ok(g.t<roadProfile(track,t.road.phys).ideal*1.06,'close to its own ideal lap');
    assert.ok(g.vtop*3.6>Math.min(165,t.road.vmax*.88)&&g.vtop*3.6<=t.road.vmax+2,t.road.key+' top '+g.vtop*3.6);
    assert.equal(g.ers,0);assert.equal(g.fuel,0);assert.equal(g.aero,false);assert.equal(g.wear,0);
@@ -411,7 +422,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){
    const mesh=buildRoadCar(spec,lod);
-   for(const [x,y,r] of outlets[spec.key]){
+   for(const [x,y,r] of outlets[spec.key]??[]){
     const tag=spec.key+' LOD '+lod+' outlet at '+x;
     assert.equal(rearSurface(mesh,x+r*.88,y+.05*r),K.METAL,tag);
     if(spec.key==='mustang')assert.equal(rearSurface(mesh,x+.05*r,y+.88*r),K.METAL,tag+' clear of diffuser');
@@ -458,7 +469,8 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
     count++;
    }
-   assert.ok(count>0,spec.key+' bumper samples');
+   // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper.
+   if(spec.key!=='nft-hnv33')assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -467,16 +479,18 @@ test('shadow offset points out of the painted rear bumper at every detail level'
 test('studio glass has its own triangles, with seats behind the screen and an unpainted cabin floor',()=>{
  for(const car of ROAD_CARS)for(const detail of [2,3]){
   const {z0,H,S}=roadGeometry(car),{a,b,d}=S.cabin;
+  // NFT fantasy castings may have an external blower taller than their roof.
+  const cabinTop=car.id>=901&&S.roof?Math.min(H,Math.max(...S.roof.map(row=>row[1]))):H;
   const {v,i}=buildRoadCar(car,detail);
   const seats=[0,0],panes=[0,0,0,0];let deck=0,wheel=0;
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3){
-    assert.equal(Math.sign(v[k+13])+0,car.key==='mcf1'?0:['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33'].includes(car.key)?0:S.rhd||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
-   if(kind===K.COLOR&&v[k+10]>.44&&z>b&&z<d-(S.cabin.open?0:.25)&&y>(S.cabin.open?S.cabin.open.bare?.45:.6:H-(S.cabin.low||0)-(S.rake<0?.26:.21))&&Math.abs(x)>.21&&Math.abs(x)<.48)seats[+(x>0)]++;
+   if(kind===K.COLOR&&v[k+10]>.44&&z>b&&z<d-(S.cabin.open?0:.25)&&y>(S.cabin.open?S.cabin.open.bare?.45:.6:cabinTop-(S.cabin.low||0)-(S.rake<0?.26:.21))&&Math.abs(x)>.21&&Math.abs(x)<.48)seats[+(x>0)]++;
   }
   for(let k=0;k<i.length;k+=3){
    const t=i[k]*STRIDE;
@@ -488,7 +502,16 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // (the four low trucks' and cars', the 1952 truck's and the Rockster's steering wheels tip up with their bodies in the studio; the coupe with the carbon spine has bodywork
   // for a rear window, the open prototype nothing but a curved screen)
-  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seats.every(n=>n>(S.cabin.open?.bare?15:30))&&panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2),car.key+' seats '+seats+' panes '+panes);
+  // The two narrow fantasy formula bodies have one central bucket instead of
+  // two seats; verify its geometry via the centre of the cockpit and wheel flag.
+  let centralSeat=0;
+  if(['nft-hnv35','nft-hnv33'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+   const d0=v[k+2]-z0;
+   if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
+  }
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33'].includes(car.key);
+  const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
+  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2),car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
 

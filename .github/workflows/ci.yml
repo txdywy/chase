@@ -17,7 +17,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,18 +48,22 @@ jobs:
       matrix:
         suite: [chase, f1, screens, perf]
         part: [1/1]
-        # (the picture of every road car, in ten parts: the garage keeps growing)
+        # (the picture of every road car, in fourteen parts: the garage keeps growing)
         include:
-          - {suite: gallery, part: 1/10}
-          - {suite: gallery, part: 2/10}
-          - {suite: gallery, part: 3/10}
-          - {suite: gallery, part: 4/10}
-          - {suite: gallery, part: 5/10}
-          - {suite: gallery, part: 6/10}
-          - {suite: gallery, part: 7/10}
-          - {suite: gallery, part: 8/10}
-          - {suite: gallery, part: 9/10}
-          - {suite: gallery, part: 10/10}
+          - {suite: gallery, part: 1/14}
+          - {suite: gallery, part: 2/14}
+          - {suite: gallery, part: 3/14}
+          - {suite: gallery, part: 4/14}
+          - {suite: gallery, part: 5/14}
+          - {suite: gallery, part: 6/14}
+          - {suite: gallery, part: 7/14}
+          - {suite: gallery, part: 8/14}
+          - {suite: gallery, part: 9/14}
+          - {suite: gallery, part: 10/14}
+          - {suite: gallery, part: 11/14}
+          - {suite: gallery, part: 12/14}
+          - {suite: gallery, part: 13/14}
+          - {suite: gallery, part: 14/14}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
