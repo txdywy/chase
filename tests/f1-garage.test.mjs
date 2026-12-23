@@ -541,6 +541,56 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(['100-19486-boxster','100-19486-550'].includes(car.key)){
    assert.ok(wheel>100&&seats.every(n=>n>20)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open cockpit');continue;
   }
+  // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
+  // have a single chassis-mounted central bucket and steering wheel; the
+  // glazing travels with the painted outer shell rather than the chassis.
+  if(['100-mongoose-16452','100-snake-17824'].includes(car.key)){
+   const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
+   let central=0,floor=0,passenger=0;
+   assert.ok(S.cabin.solo&&S.central,car.key);
+   for(let k=0;k<v.length;k+=STRIDE){
+    const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
+    if(flag===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k+14]-.71)<1e-5&&Math.abs(v[k+15]-wheelPivot)<1e-5);assert.ok(Math.abs(x)<.15&&Math.abs(dd-(S.seat-.35))<.06);}
+    if(kind===K.COLOR&&bucket.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.37&&y>.34){assert.equal(flag,0,car.key+' fixed central bucket');if(Math.abs(x)<.26)central++;else passenger++;}
+    if(kind===K.COLOR&&chassis.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.65&&y>.19&&y<.27&&flag===0)floor++;
+    if(kind===K.GLASS&&detail===3)assert.equal(flag,7.5,car.key+' glazing moves with shell');
+   }
+   assert.ok(wheel>100&&central>30&&floor>=8&&passenger===0&&panes.every(n=>n>40),car.key+' physical funny car cockpit');
+   continue;
+  }
+  // Exact J2815 Ford roadster is an open two-place bench with a separate
+  // single front windscreen, no side/rear windows or fictitious movable roof.
+  if(car.key==='hundred-j2815'){
+   assert.ok(!car.open&&S.cabin.open&&wheel>100&&seats.every(n=>n>30)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open bench and windscreen');
+   continue;
+  }
+  // The exact Microbus has its low front seats and steering on the
+  // fixed chassis beneath the lifting shell, and no rear cab windows.
+  // road100-mid-b.test.mjs verifies both fixed seats, cargo tray and hinge.
+  if(car.key==='hundred-54513'){
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-.98)<1e-5&&Math.abs(v[k+15]-z0-.65)<1e-5,car.key+' fixed front steering pivot');
+   assert.ok(car.open&&wheel>100&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' actual low cab with opaque cargo rear');continue;
+  }
+  // Mantaray has one left-offset driver bubble. The dedicated mid-b
+  // regression verifies the real seat, lack of a passenger, and fixed floor.
+  if(car.key==='hundred-54536'){
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.20)<1e-5&&Math.abs(v[k+14]-.90)<1e-5&&Math.abs(v[k+15]-z0-2.64)<1e-5,car.key+' offset steering pivot');
+   assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
+  }
+  // The G7407 Jack Baldwin race Camaro has a single left-hand bucket,
+  // real roll cage and red woven driver's net, rather than a passenger seat.
+  if(car.key==='hundred-g7407'){
+   const fabric=lin('#242529'),redNet=[lin('#c52124'),lin('#d52628')];const buckets=[0,0];let net=0,cage=0;
+   for(let k=0;k<v.length;k+=STRIDE){
+    const [x,y,z]=v.slice(k,k+3),dd=z-z0,kind=v[k+9],flag=v[k+16];
+    if(flag===3)assert.ok(Math.abs(v[k+13]+.31)<1e-5&&Math.abs(v[k+14]-.94)<1e-5&&Math.abs(v[k+15]-z0-2.13)<1e-5,car.key+' real left steering pivot');
+    if(kind===K.COLOR&&fabric.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5)&&dd>2.38&&dd<3.02&&y>.66)buckets[+(x>0)]++;
+    if(x<-.50&&y>.85&&dd>2.23&&dd<2.84&&redNet.some(t=>t.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5)))net++;
+    if(kind===K.METAL&&Math.abs(x)>.40&&y>.68&&dd>2.02&&dd<3.34)cage++;
+   }
+   assert.ok(S.cabin.solo&&buckets[0]>80&&buckets[1]===0&&wheel>100&&deck>100&&net>50&&cage>40&&panes.every(n=>n>40),car.key+' physical left race bucket and safety cage');
+   continue;
+  }
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
   // Assert the actual physical cockpit layout rather than adding a fictitious passenger seat.
   if(['id-fxb09','id-fxb10','id-fxb11','id-gjp00'].includes(car.key)){

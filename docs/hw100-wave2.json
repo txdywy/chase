@@ -1,0 +1,917 @@
+{
+  "scope": "Second verified physical-edition modeling batch, not full-series coverage",
+  "roster": [
+    {
+      "id": 2006,
+      "key": "100-eldorado-16452",
+      "sku": "16452",
+      "edition": "1997-16452-1957-cadillac-eldorado-red",
+      "toyYear": 1997,
+      "vehicleYear": 1957,
+      "originalFinish": "Cadillac Eldorado Seville · 深红金属漆",
+      "opens": false,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/57-cadillac-eldorado-87mm-1997/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/16452.jpg"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://botwheels.com.br/catalogo/hot-wheels/castings/cadillac"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://img.botwheels.com.br/catalog/hot-wheels/cadillac/1997/16452-unknown/img-516cb8d5072afb5a/v1/original.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2007,
+      "key": "100-mongoose-16452",
+      "sku": "16452",
+      "edition": "1997-16452-57-chevy-funny-car-mongoose",
+      "toyYear": 1997,
+      "vehicleYear": 1957,
+      "originalFinish": "’57 Chevy Funny Car · Mongoose · 正红 · 赞助赛车涂装",
+      "opens": true,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/57-chevy-funny-car-86mm-1997/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.hwcgarage.com/en/vehicle/57-chevy-funny-car-1997-rouge-16452"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11031/01_40dbf851-a8a8-4200-9a16-e1d68407e2e3.webp"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11034/02_0269e4c7-9a69-491f-91c0-bd86baf8dd50.webp"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/16452.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2008,
+      "key": "100-snake-17824",
+      "sku": "17824",
+      "edition": "1997-17824-plymouth-barracuda-snake-yellow",
+      "toyYear": 1997,
+      "vehicleYear": 1970,
+      "originalFinish": "Plymouth Barracuda Funny Car · Snake · 明黄 · Snake 赛车涂装",
+      "opens": true,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/snake-funny-car-plymouth-barracuda-funny-car-74mm-1997/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/plymouthbarracudafunnycar.html"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.ebay.com/p/1701021245"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://i.ebayimg.com/images/g/05kAAeSwBclqf626/s-l1600.jpg"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://i.ebayimg.com/images/g/M8YAAeSwFkJqf626/s-l1600.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2009,
+      "key": "100-daytona-16742",
+      "sku": "16742",
+      "edition": "1998-16742-shelby-daytona-blue-white",
+      "toyYear": 1998,
+      "vehicleYear": 1965,
+      "originalFinish": "Shelby Cobra Daytona Coupe · 金属蓝 · 双白条",
+      "opens": true,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/1965-shelby-cobra-daytona-71mm-1997/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/16742.jpg"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.corvette-plus.ch/SHELBY/shelby_cobra_164.htm"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.corvette-plus.ch/Bilder/164/shelby_hw_16742_2set.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2010,
+      "key": "100-viper-16742",
+      "sku": "16742",
+      "edition": "1998-16742-viper-gts-blue-white",
+      "toyYear": 1998,
+      "vehicleYear": 1996,
+      "originalFinish": "Dodge Viper GTS · 深金属蓝 · 双白条",
+      "opens": true,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/dodge-viper-gts-75mm-1997/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://hwcollectorsnews.com/wp-content/uploads/2021/12/DSC06810.jpg"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/dodgevipergts.html"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/16742.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2011,
+      "key": "100-elwoody-18076",
+      "sku": "18076",
+      "edition": "1998-18076-buick-elwoody-turquoise",
+      "toyYear": 1998,
+      "vehicleYear": 1950,
+      "originalFinish": "Buick Elwoody · 湖蓝 · 银饰 · 浅木色窗框",
+      "opens": false,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/50s-buick-woody-80mm-1997"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/50sbuickwoody.html"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.hwcgarage.com/en/vehicle/50s-buick-woody-1998-bleu-18076"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/10362/01_c6a62c26-aaca-4391-b962-4c09f1b584fa.webp"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/18076.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2012,
+      "key": "100-mercury-14641",
+      "sku": "14641",
+      "edition": "1996-14641-49-mercury-purple-flames",
+      "toyYear": 1996,
+      "vehicleYear": 1949,
+      "originalFinish": "1949 Mercury Custom · 深紫金属 · 黄橙红蓝渐变火焰",
+      "opens": false,
+      "sources": [
+        [
+          "实体目录",
+          "https://hwcollectorsnews.com/1949-mercury-80mm-1996/"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://southtexasdiecast.com/hwguide/1949mercury.html"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.purple-passion.nl/M-49/M-49-I.htm"
+        ],
+        [
+          "实体图或对应发行证据",
+          "https://www.purple-passion.nl/M-49/49%20Merc-1996-Legends-1a.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2056,
+      "key": "100-22320-xj13",
+      "sku": "22320",
+      "edition": "22320-xj13",
+      "toyYear": 1999,
+      "vehicleYear": 1966,
+      "originalFinish": "100% 1999 Jaguar XJ13 · 原版实物",
+      "opens": false,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xj-13-1999-vert-22320"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/jaguar-xj-13-68mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/22320.jpg"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.southtexasdiecast.com/hwguide/jaguarxj13.html"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://munclemikes.com/pages/hot-wheels-casting-jaguar-xj-13"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2057,
+      "key": "100-22320-xke",
+      "sku": "22320",
+      "edition": "22320-xke",
+      "toyYear": 1999,
+      "vehicleYear": 1961,
+      "originalFinish": "100% 1999 Jaguar XKE · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xke-1999-jaune-22320"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/jaguar-xke-68mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xke-1999-rouge-19903"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://munclemikes.com/pages/hot-wheels-casting-jaguar-xke"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2058,
+      "key": "100-22320-xkr",
+      "sku": "22320",
+      "edition": "22320-xkr",
+      "toyYear": 1999,
+      "vehicleYear": 1998,
+      "originalFinish": "100% 1999 Jaguar XKR · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xkr-1999-bleu-22320"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/jaguar-xkr-76mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xkr-2004-vert-c2657"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.attictoyz.net/product/24022"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2059,
+      "key": "100-21694-el59",
+      "sku": "21694",
+      "edition": "21694-el59",
+      "toyYear": 1999,
+      "vehicleYear": 1959,
+      "originalFinish": "100% 1999 El Camino 1959 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/59-chevrolet-el-camino-1999-blanc-21964"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/59-1959-chevrolet-el-camino-82mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/21694.jpg"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/59-chevrolet-el-camino-2003-rouge-56595"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/59chevroletelcamino.html"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/59-chevrolet-el-camino-2000-rouge-26791"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://maxsdiecastcarmuseum.com/?id=39&page=categories&v=1797676627"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2060,
+      "key": "100-21694-el70",
+      "sku": "21694",
+      "edition": "21694-el70",
+      "toyYear": 1999,
+      "vehicleYear": 1970,
+      "originalFinish": "100% 1999 El Camino SS454 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1970-chevy-el-camino-1999-noir-21694"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1970-el-camino-78mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1970-chevy-el-camino-2000-bleu-24791"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.southtexasdiecast.com/hwguide/1970chevroletelcamino.html"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://munclemikes.com/pages/hot-wheels-variation-1970-chevy-el-camino-1999-row-1-0"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2061,
+      "key": "100-20795-442",
+      "sku": "20795",
+      "edition": "20795-442",
+      "toyYear": 1999,
+      "vehicleYear": 1969,
+      "originalFinish": "100% 1999 Hurst/Olds 442 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1969-oldsmobile-442-1999-blanc-20795"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1969-oldsmobile-442-80mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/20795.jpg"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1969-oldsmobile-442-2000-vert-26266"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.wheelwonderland.com/en/specials/1969-oldsmobile-442-100-20795/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://service.mattel.com/us/include/pdf/HWLIST%20new%20margins.pdf#page=14"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2206,
+      "key": "hundred-54513",
+      "sku": "54513",
+      "edition": "54513",
+      "toyYear": 2002,
+      "vehicleYear": 1962,
+      "originalFinish": "100% 54513 · VW Microbus Panel 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/volkswagenpanelbus.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-microbus-panel-2002-blanc-54513"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54513.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15692/01_5650f0aa-b5dc-4d91-bc20-df7008c508f5.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15695/02_e45636b5-f4d0-4dd3-8b76-bc1e79d6cbf3.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15698/03_526f80eb-826d-46d7-ac58-ee25e0fd7e95.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15699/04_539b9112-b4b8-4025-9593-682558a9b81f.webp"
+        ],
+        [
+          "实体照片 6",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-6ace9c24.jpg?v="
+        ],
+        [
+          "实体照片 7",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-b9fd5dd2.jpg?v="
+        ],
+        [
+          "实体照片 8",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-75913ca9.jpg?v="
+        ],
+        [
+          "实体照片 9",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-9fa958a0.jpg?v="
+        ],
+        [
+          "实体照片 10",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-55d1a159.jpg?v="
+        ],
+        [
+          "实体照片 11",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Vintage%20Volkswagen%20Microbus-16783-3ad77f40.jpg?v="
+        ],
+        [
+          "铸模资料",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/bd8919ca-107a-462b-98df-73dc3bc2f731"
+        ],
+        [
+          "铸模资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/a9416d53-7eb0-41cb-a3a2-431d2d6ba8c4"
+        ],
+        [
+          "铸模资料",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2207,
+      "key": "hundred-54515",
+      "sku": "54515",
+      "edition": "54515",
+      "toyYear": 2002,
+      "vehicleYear": 1966,
+      "originalFinish": "100% 54515 · VW Beetle 1966 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/volkswagenbug.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-bug-2002-bleu-54515"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54515.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16164/01_59367890-bbc6-49e0-a804-856e2e232224.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16168/02_92185e34-5a58-482e-b533-9a7fb6201a52.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16171/03_e2a04063-1a48-456a-9fd3-f5a4374ebcf2.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16174/04_f85015ac-25b6-49fe-9c15-30b983551a5b.webp"
+        ],
+        [
+          "铸模资料",
+          "https://hwcollectorsnews.com/volkswagen-bug-66-volkswagen-beetle-60mm-2001/"
+        ]
+      ]
+    },
+    {
+      "id": 2208,
+      "key": "hundred-54518",
+      "sku": "54518",
+      "edition": "54518",
+      "toyYear": 2002,
+      "vehicleYear": 1957,
+      "originalFinish": "100% 54518 · Cadillac Eldorado 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/57eldorado.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/57-cadillac-eldorado-convertible-2002-rouge-54518"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54518.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16803/01_fb455f9a-d6cf-48fb-897d-dac4328114cf.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16808/02_3445faaf-78eb-429c-b59c-beee618e489e.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16810/03_40ba6c0a-97c0-4d30-b4b8-21aec974a981.webp"
+        ],
+        [
+          "铸模资料",
+          "https://hwcollectorsnews.com/57-eldorado-1957-cadillac-eldorado-88mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2209,
+      "key": "hundred-54524",
+      "sku": "54524",
+      "edition": "54524",
+      "toyYear": 2002,
+      "vehicleYear": 1971,
+      "originalFinish": "100% 54524 · Dodge Charger R/T 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/71dodgechargerrt.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1971-dodge-charger-2002-violet-54524"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54524.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16456/01_29af27ab-0235-4b39-b086-35bb3e61ef8d.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16460/02_831ae8e6-505f-49c4-9cb1-487f82d61de3.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16465/03_5ff5b4ab-76a7-4a52-ad0b-d94620b1367e.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16466/04_7e350b16-2d7a-4dbf-a1c0-21eff524c7f5.webp"
+        ],
+        [
+          "铸模资料",
+          "https://hwcollectorsnews.com/71-dodge-charger-r-t-76mm-2001/"
+        ]
+      ]
+    },
+    {
+      "id": 2210,
+      "key": "hundred-54526",
+      "sku": "54526",
+      "edition": "54526",
+      "toyYear": 2002,
+      "vehicleYear": 1967,
+      "originalFinish": "100% 54526 · Corvette Pro Street 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/1967prostreetcorvette.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1967-corvette-pro-street-2002-blanc-54526"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54526.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16791/01_a4e68fdd-16ec-445d-9185-c354e401c76a.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.corvette-plus.ch/Bilder/164/vette_hw_54526.jpg"
+        ],
+        [
+          "实体照片 4",
+          "https://www.corvette-plus.ch/Bilder/164/vette_hw_54526_box.jpg"
+        ],
+        [
+          "铸模资料",
+          "https://hwcollectorsnews.com/1967-pro-street-corvette-80mm-2002/"
+        ],
+        [
+          "铸模资料",
+          "https://www.corvette-plus.ch/CORVETTE/c2-63-67_164.htm"
+        ]
+      ]
+    },
+    {
+      "id": 2211,
+      "key": "hundred-54536",
+      "sku": "54536",
+      "edition": "54536",
+      "toyYear": 2002,
+      "vehicleYear": 1964,
+      "originalFinish": "100% 54536 · Dean Jeffries Mantaray 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/mantaray.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/dean-jeffries-mantaray-2002-orange-54536"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54536.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15000/01_8617c857-6e6a-4a95-8af7-e11153d962ae.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15009/02_b3252547-91ef-4750-90da-4d8b523208c8.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15010/03_ab14cd55-9c9e-42dd-8370-085efa310850.webp"
+        ],
+        [
+          "铸模资料",
+          "https://www.sema.org/news-media/magazine/2024/10/sema-heritage"
+        ],
+        [
+          "铸模资料",
+          "https://www.sema.org/news-media/enews/2012/18/sema-heritage-dean-jeffries"
+        ]
+      ]
+    },
+    {
+      "id": 2606,
+      "key": "hundred-h2984",
+      "sku": "H2984",
+      "edition": "H2984-karman-ghia-purple",
+      "toyYear": 2006,
+      "vehicleYear": 1966,
+      "originalFinish": "H2984 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/3b35debe-df9b-45da-83f3-9826e6547ace"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/4db46fc6-226e-45d6-95cd-37c85239101f"
+        ]
+      ]
+    },
+    {
+      "id": 2607,
+      "key": "hundred-j0409",
+      "sku": "J0409",
+      "edition": "J0409-49-merc-champagne-mtflk-copper",
+      "toyYear": 2006,
+      "vehicleYear": 1949,
+      "originalFinish": "J0409 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/ef16a1b1-695f-48ea-97b3-d20cf3aeb3ce"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/179225bf-6e24-404f-be51-249ab47240c2"
+        ]
+      ]
+    },
+    {
+      "id": 2608,
+      "key": "hundred-j2815",
+      "sku": "J2815",
+      "edition": "J2815-34-ford-mtflk-red",
+      "toyYear": 2006,
+      "vehicleYear": 1934,
+      "originalFinish": "J2815 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/4227abeb-aff5-4e8c-af96-4ca80fbf33c0"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/370d7dd5-a63f-4d13-a6be-5aa828933c11"
+        ]
+      ]
+    },
+    {
+      "id": 2609,
+      "key": "hundred-j2816",
+      "sku": "J2816",
+      "edition": "J2816-51-merc-satin-red",
+      "toyYear": 2006,
+      "vehicleYear": 1951,
+      "originalFinish": "J2816 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/9e9a2b63-044f-44fc-9e07-88ab6716a5cc"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/9a293c27-0f6a-42ba-8d11-47a2ff30aa98"
+        ]
+      ]
+    },
+    {
+      "id": 2610,
+      "key": "hundred-j2820",
+      "sku": "J2820",
+      "edition": "J2820-52-chevy-black",
+      "toyYear": 2006,
+      "vehicleYear": 1952,
+      "originalFinish": "J2820 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/aff330d0-a909-4470-910c-fefb0b5c1de8"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/a61c5c6f-8f50-41a1-9b60-a55c7b8d431e"
+        ]
+      ]
+    },
+    {
+      "id": 2611,
+      "key": "hundred-g7407",
+      "sku": "G7407",
+      "edition": "G7407-94-camaro-jack-baldwin-blue-white",
+      "toyYear": 2006,
+      "vehicleYear": 1994,
+      "originalFinish": "G7407 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物系列",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实物目录",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物款号",
+          "https://hwcollectorsnews.com/Variation/Details/b7ff09f4-ca7b-4418-bbb1-3581914dbe8e"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/Castings/Details/88d81779-8697-41ae-9b41-84e5def41294"
+        ]
+      ]
+    }
+  ]
+}

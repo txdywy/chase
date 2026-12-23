@@ -9,7 +9,7 @@
     "watch": "node scripts/build.mjs --watch",
     "dev": "node scripts/serve.mjs 8080",
     "stamp": "node scripts/stamp.mjs",
-    "test": "node scripts/build.mjs --check && node scripts/stamp.mjs --check && node --test tests/logic.test.mjs tests/night-logic.test.mjs tests/f1-sim.test.mjs tests/f1-model.test.mjs tests/f1-music.test.mjs tests/f1-garage.test.mjs tests/f1-race.test.mjs tests/f1-gp-ui.test.mjs tests/f1-crash.test.mjs tests/f1-motion.test.mjs tests/site.test.mjs tests/f1-analytics.test.mjs",
+    "test": "node scripts/build.mjs --check && node scripts/stamp.mjs --check && node --test tests/logic.test.mjs tests/night-logic.test.mjs tests/f1-sim.test.mjs tests/f1-model.test.mjs tests/f1-music.test.mjs tests/f1-garage.test.mjs tests/f1-race.test.mjs tests/f1-gp-ui.test.mjs tests/f1-crash.test.mjs tests/f1-motion.test.mjs tests/site.test.mjs tests/f1-analytics.test.mjs tests/road100-late-b.test.mjs tests/road100-99-b.test.mjs tests/road100-mid-b.test.mjs tests/road100-early-b.test.mjs tests/road100-wave2-roster.test.mjs",
     "e2e": "npm run e2e:chase && npm run e2e:f1 && npm run e2e:screens && npm run e2e:gallery && npm run e2e:perf",
     "e2e:chase": "node --test --test-concurrency=1 tests/e2e.test.mjs tests/night-browser.test.mjs",
     "e2e:f1": "node --test --test-concurrency=1 tests/f1-browser.test.mjs tests/f1-music-browser.test.mjs tests/f1-race-browser.test.mjs tests/f1-scale.test.mjs",
