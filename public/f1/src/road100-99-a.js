@@ -109,7 +109,7 @@ export function features(kit){
  // Low oval nose, two chrome-lipped lamp bowls and molded body fender cheeks.
  ctx.twin(()=>{ctx.blob(deck(ctx),[[.41,.09,.19],[.48,.07,.26],[.55,.095,.22],[.59,.13,.18]],ice,LENS,.013,{n:hi?16:8,across:4,r0:.012,r1:.012,rim:[.008,silver,CHROME,.015]});});
  ctx.twin(()=>oval(ctx,ctx.prow,.28,.225,.11,.038,black,mat,.016));
- ctx.twin(()=>{oval(ctx,ctx.prow,.42,.27,.035,.022,amber,LENS,.02);tailbar(ctx,.47,.49,.05,.037);ctx.line(side,[[2.58,.53],[2.84,.51]],.013,silver,METAL,.013);});
+ ctx.twin(()=>{oval(ctx,ctx.prow,.42,.27,.035,.022,amber,LENS,.02);tailbar(ctx,.47,.49,.05,.037);ctx.line(side,[[2.49,.53],[2.65,.51]],.013,silver,METAL,.013);});
  seam(ctx,.24,1.26,.48);door(ctx,1.39,2.19,.58);
  cabin(ctx,lin('#303031'),1.35,2.38,lin('#b72325'));
  if(hi)ctx.line(ctx.bonnet,[[2.49,0],[2.49,.61],[3.38,.50],[3.48,0]],.0055,dark,mat,.009);
@@ -179,7 +179,7 @@ export function features(kit){
  drum([.78,.27,2.05],'z',[[.045,-.48],[.065,-.42],[.065,.34],[.040,.48],[.030,.50],[.027,.43]],silver,CHROME,hi?16:8);
  if(hi)for(let j=0;j<8;j++)box(.839,.29,1.72+j*.09,.005,.018,.027,lin('#696c6e'),mat);
  });
- if(!far){ctx.line(bonnet,[[1.80,0],[1.80,.77]],.005,dark,mat,.009);ctx.twin(()=>ctx.line(side,[[1.80,.80],[1.80,.45],[.11,.45]],.006,dark,mat,.006));}
+ if(!far){ctx.line(bonnet,[[1.80,0],[1.80,.77]],.005,dark,mat,.009);ctx.twin(()=>{const F=G.zf-G.z0, gap=G.rF+.045;ctx.line(side,[[1.80,.80],[1.80,.45],[F+gap,.45]],.006,dark,mat,.006);ctx.line(side,[[F-gap,.45],[.11,.45]],.006,dark,mat,.006);});}
  door(ctx,1.87,3.02,.82);
  }
  };

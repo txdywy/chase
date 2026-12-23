@@ -84,6 +84,32 @@ export function features(kit){
  const faceLamp=(ctx,x,y,r,back=false)=>{const p=(back?ctx.stern:ctx.prow)(x,y,.027),d=p[2]-ctx.dz(0);tools.shop(ctx).lamp([p[0],p[1],d],[.035,0,back?1:-1],r,{c:ice,m:LENS,out:.008,bucket:.018});};
  const bumper=(ctx,d,w,y,h,back=false)=>{const {g,dz,hi}=ctx;g.loft([[d-(back?.065:.018),w*.89],[d,w],[d+(back?.018:.065),w*.95]].map(([dd,ww])=>({z:dz(dd),w:ww,bot:y-h/2,top:y+h/2,e:5.8})),{seg:hi?20:10,sub:1,c:chrom,m:CHROME});};
  const sideSeam=(ctx,d0,d1,y0,y1)=>{if(!ctx.far)ctx.line(ctx.side,[[d0,y1],[d0+.03,y0],[d1,y0],[d1+.025,y1]],.005,tint(ctx.paint,.22),satin,.008,true);};
+ // Trim follows the cast sheet, not the mathematical continuation of side().
+ // Clip each polyline segment against both inflated wheel-arch circles. Keep
+ // the individual surviving runs separate so no LOD chord bridges the opening.
+ const archTrim=(ctx,path,width,c,mat,lift,centreOnly=false)=>{
+  const {S,axles,line,side}=ctx,pad=width*1.35+.024;
+  const circles=axles.map(([a,r],k)=>{
+   const arch=S.arches?.[k];
+   return [a,arch?r+arch[1]:r,Math.max(arch?.[0]??r+(S.clearance??.032),r)+pad];
+  });
+  for(let j=1;j<path.length;j++){
+   const [d,y]=path[j-1],[e,z]=path[j],dx=e-d,dy=z-y,A=dx*dx+dy*dy;
+   if(A<1e-10)continue;
+   let ranges=[[0,1]];
+   for(const [a,h,R] of circles){
+    const x=d-a,Y=y-h,B=2*(x*dx+Y*dy),C=x*x+Y*Y-R*R,disc=B*B-4*A*C;
+    if(disc<=0)continue;
+    const lo=(-B-Math.sqrt(disc))/(2*A),hi=(-B+Math.sqrt(disc))/(2*A);
+    ranges=ranges.flatMap(([l,r])=>hi<=l||lo>=r?[[l,r]]:[[l,Math.min(lo,r)],[Math.max(hi,l),r]].filter(([b,t])=>t-b>1e-5));
+   }
+   for(const [l,r] of ranges){
+    const at=t=>[d+dx*t,y+dy*t];
+    if(centreOnly&&(at((l+r)/2)[0]<=axles[0][0]||at((l+r)/2)[0]>=axles[1][0]))continue;
+    line(side,[at(l),at(r)],width,c,mat,lift,true);
+   }
+  }
+ };
  const radiator=(ctx,d,w,y0,y1)=>{const {g,hi,hero,dz,twin}=ctx,{rod,box,lamp}=tools.shop(ctx);const n=hero?14:hi?9:5;
   g.loft([{z:dz(d-.025),w,bot:y0,top:y1,e:3.2},{z:dz(d+.07),w:w*.96,bot:y0,top:y1,e:3.2}],{seg:hi?22:10,sub:1,c:chrom,m:CHROME});
   g.loft([{z:dz(d-.031),w:w-.027,bot:y0+.03,top:y1-.035,e:5},{z:dz(d-.026),w:w-.027,bot:y0+.03,top:y1-.035,e:5}],{seg:hi?20:10,sub:1,c:ink,m:grille});
@@ -124,7 +150,7 @@ export function features(kit){
   blob(prow,[[-.01,.29,.57],[.29,.29,.60],[.58,.31,.61],[.69,.35,.58]],ink,grille,.021,{n:hi?20:10,across:4,r0:0,r1:.018,rim:[.021,chrom,CHROME,.015]});
   for(let j=-8;j<=8;j++)if(hi||j%2===0){let x=j*.073;line(prow,[[x,.30],[x,.59-.08*(x/.64)**2]],.018,chrom,CHROME,.045);}
   twin(()=>{lamp([.74,.743,.18],[.05,0,-1],.085,{c:ice,m:LENS,out:.018,bucket:.030});line(prow,[[.03,.23],[.62,.24],[.83,.29]],.045,chrom,CHROME,.023,true);
-   line(side,[[.43,.51],[1.25,.58],[1.98,.60],[2.52,.59],[3.03,.55],[3.27,.43]],.024,chrom,CHROME,.026,true);
+   archTrim(ctx,[[.43,.51],[1.25,.58],[1.98,.60],[2.52,.59],[3.03,.55],[3.27,.43]],.024,chrom,CHROME,.026);
    line(side,[[1.86,.92],[1.89,.42],[3.26,.42],[3.30,.92]],.006,tint(paint,.25),satin,.008,true);
    line(side,[[3.00,.86],[3.12,.86]],.014,chrom,CHROME,.020);line(side,[[4.38,.88],[4.51,.88]],.014,chrom,CHROME,.017);
    line(stern,[[.72,.52],[.74,.72]],.037,red,LIGHT,.019,true);line(stern,[[.0,.26],[.61,.26],[.84,.31]],.045,chrom,CHROME,.025,true);
@@ -168,7 +194,7 @@ export function features(kit){
    for(let j=0;j<5;j++)line(prow,[[.015,.445+j*.037],[.52,.445+j*.037]],.006,chrom,CHROME,.031,true);
    line(prow,[[.01,.25],[.70,.25],[.87,.29]],.043,chrom,CHROME,.027,true);
    line(side,[[1.85,.94],[1.89,.35],[3.24,.35],[3.31,.95]],.006,tint(paint,.25),satin,.010,true);line(side,[[3.02,.88],[3.16,.88]],.012,chrom,CHROME,.018);
-   line(side,[[.43,.34],[4.82,.34]],.011,chrom,CHROME,.011,true);
+   archTrim(ctx,[[.43,.34],[4.82,.34]],.011,chrom,CHROME,.011,true);
    for(const x of [.43,.57,.71]){line(stern,[[x,.655],[x+.119,.655]],.067,chrom,CHROME,.036,true);line(stern,[[x+.009,.655],[x+.111,.655]],.043,red,LIGHT,.047,true);}
    line(stern,[[0,.30],[.74,.30],[.88,.35]],.04,chrom,CHROME,.026,true);
   });

@@ -98,7 +98,7 @@ function features(kit){
  return {
   '100-cadzzilla-15586'(ctx){const {g,G,side,prow,stern,bonnet,paint,PAINT,twin,line,blob,hi}=ctx;
    // Distinct long pontoon skirt, chrome horizontal spear and sharp fastback rear edge.
-   twin(()=>{fin(ctx,[[3.49,.91,.040,.22,.78],[3.74,.91,.065,.12,.87],[4.03,.94,.058,.106,.89],[4.37,.94,.065,.103,.85],[4.77,.91,.065,.105,.75],[5.12,.84,.046,.15,.59],[5.38,.75,.02,.21,.48]]);line(side,[[.13,.49],[.55,.52],[1.43,.50],[2.35,.47],[3.32,.45],[3.53,.49]],.022,bright,CHROME,.013);line(side,[[3.61,.56],[4.25,.53],[4.85,.51],[5.19,.46]],.020,bright,CHROME,.044);blob(stern,[[.67,.27,.41],[.76,.31,.47]],red,LIGHT,.024,{r0:.01,r1:.008});head(ctx,.69,.66,.092);});
+   twin(()=>{fin(ctx,[[3.49,.91,.040,.22,.78],[3.74,.91,.065,.12,.87],[4.03,.94,.058,.106,.89],[4.37,.94,.065,.103,.85],[4.77,.91,.065,.105,.75],[5.12,.84,.046,.15,.59],[5.38,.75,.02,.21,.48]]);line(side,[[1.25,.50],[1.43,.50],[2.35,.47],[3.32,.45],[3.53,.49]],.022,bright,CHROME,.013);line(side,[[3.61,.56],[4.25,.53],[4.85,.51],[5.19,.46]],.020,bright,CHROME,.044);blob(stern,[[.67,.27,.41],[.76,.31,.47]],red,LIGHT,.024,{r0:.01,r1:.008});head(ctx,.69,.66,.092);});
    grille(ctx,.68,.31,.51,6);bumper(ctx,prow,.225,.82,.045);bumper(ctx,stern,.235,.77,.02);seams(ctx,1.77,3.40,.79,.18);tailTips(ctx,.55,.20,.045);
   },
   '100-chezoom-15328'(ctx){const {twin,line,blob,side,prow,stern,paint,PAINT,g,hi,hero,bonnet}=ctx;

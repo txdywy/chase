@@ -928,3 +928,61 @@ test('100% late rocker mouldings never span a visible wheel opening',()=>{
   }
  }
 });
+test('100% mid Elwoody and Torino side chrome never spans a visible wheel opening',()=>{
+ for(const id of [2201,2205]){
+  const c=roadTeam(id).road,{zf,zr,rF,rR,z0,S}=roadGeometry(c);
+  for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod);let count=0,bad=0;
+   for(let k=0;k<i.length;k+=3){
+    const q=Array.from(i.slice(k,k+3),j=>j*STRIDE);
+    const low=id===2201?.39:.315,high=id===2201?.635:.365;
+    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>low&&v[j+1]<high&&v[j+2]>z0+.35&&v[j+2]<z0+(id===2201?3.35:4.9)))continue;
+    count++;
+    for(const [axle,r] of [[zf,rF],[zr,rR]]){
+     // Check actual triangle edges (not just vertices): a coarse LOD chord
+     // must not cross the wheel disc or its clearance.
+     for(let j=0;j<3;j++){
+      const a=q[j],b=q[(j+1)%3],x=v[a+2]-axle,y=v[a+1]-r,dx=v[b+2]-v[a+2],dy=v[b+1]-v[a+1],n=dx*dx+dy*dy;
+      const t=n?Math.max(0,Math.min(1,-(x*dx+y*dy)/n)):0;
+      if(Math.hypot(x+dx*t,y+dy*t)<r+.007)bad++;
+     }
+    }
+   }
+   assert.ok(count>=4,c.key+' '+lod+' must retain visible chrome');
+   assert.equal(bad,0,c.key+' '+lod+' chrome overlaps a wheel disc');
+  }
+ }
+});
+
+test('100% 1999 550 chrome trim and XKSS hinge seam clear their tyres at all LODs',()=>{
+ for(const id of [2051,2055]){const c=roadTeam(id).road,G=roadGeometry(c),z=id===2051?G.zr:G.zf,r=id===2051?G.rR:G.rF;
+  for(const lod of [3,2,1,0,-1]){const {v,i}=buildRoadCar(c,lod);let n=0,bad=0;
+   for(let k=0;k<i.length;k+=3){const q=[i[k]*STRIDE,i[k+1]*STRIDE,i[k+2]*STRIDE];
+    const selected=id===2051?q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+6]-.511)<.003&&Math.abs(v[j+7]-.530)<.003&&Math.abs(v[j+8]-.542)<.003&&v[j+1]>.48&&v[j+1]<.55&&v[j+2]-G.z0>2.42&&v[j+2]-G.z0<2.9):q.every(j=>(v[j+16]===0||v[j+16]>=7)&&v[j+9]===K.COLOR&&Math.abs(v[j+10]-.45)<.001&&Math.abs(v[j+11]-.07)<.001&&Math.abs(v[j+12]-.25)<.001&&v[j+1]>.42&&v[j+1]<.48&&v[j+2]-G.z0<1.82);
+    if(!selected)continue;n++;const a=Math.min(...q.map(j=>v[j+2])),b=Math.max(...q.map(j=>v[j+2]));if(b>z-r-.02&&a<z+r+.02)bad++;
+   }
+   assert.ok(id===2055&&lod===-1?n===0:n>=4,c.key+' '+lod+' retains intended trim');assert.equal(bad,0,c.key+' '+lod+' trim intersects tyre');
+  }
+ }
+});
+
+test('100% CADZZilla front chrome spear begins behind the wheel opening',()=>{
+ const spec=roadTeam(2000).road,G=roadGeometry(spec),chrome=lin('#e3e3df');
+ for(let lod=-1;lod<=3;lod++){
+  const {v,i}=buildRoadCar(spec,lod);let wrong=0,door=0;
+  const pos=k=>Array.from(v.slice(k*STRIDE,k*STRIDE+3));
+  const isSpear=k=>{const n=k*STRIDE;return v[n+9]===K.METAL&&Math.abs(v[n+10]-.1)<1e-5&&Math.abs(v[n+11]-1)<1e-5&&v[n+16]===0&&chrome.every((x,j)=>Math.abs(v[n+6+j]-x)<1e-5);};
+  // Sample actual mesh triangles; the original bright chrome door spear must stay.
+  for(let j=0;j<i.length;j+=3){const a=[i[j],i[j+1],i[j+2]];if(!a.every(isSpear))continue;
+   const [p,q,r]=a.map(pos);
+   for(let ii=0;ii<=12;ii++)for(let jj=0;jj<=12-ii;jj++){
+    const f=ii/12,t=jj/12,[x,y,z]=p.map((s,k)=>s+(q[k]-s)*f+(r[k]-s)*t),d=z-G.z0;
+    if(Math.abs(x)<G.trackF/2+G.wF/2-.02||y<.43||y>.57)continue;
+    if(d>G.S.front+.50&&d<3.35)door++;
+    if(Math.hypot(y-G.rF,z-G.zf)<G.rF-.015)wrong++;
+   }
+  }
+  assert.equal(wrong,0,'CADZZilla front wheel opening has fixed chrome across tire, LOD '+lod);
+  assert.ok(door>0,'CADZZilla correct side spear lost, LOD '+lod);
+ }
+});
