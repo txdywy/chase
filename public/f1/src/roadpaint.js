@@ -6,7 +6,7 @@
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=12';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=13';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},
@@ -106,7 +106,7 @@ export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
  // (a car longer than the sheet is drawn smaller: the same figure as in clubInk, roadfinish.js)
- const half=['impala','monte','w200'].includes(key)?3:['f499','c10','ss454','sr5','brookwood'].includes(key)?2.7:2.4,M=512/half;
+ const half=['impala','monte','w200','wagon','lincoln'].includes(key)?3:['f499','c10','ss454','sr5','brookwood'].includes(key)?2.7:2.4,M=512/half;
  c.scale(scale,.8*scale);
  let X,Y,flip=false;
  const path=(pts,close=true)=>{

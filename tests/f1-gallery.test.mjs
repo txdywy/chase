@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=23';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=24';
 
 // GALLERY=2/7: the second of seven parts of the car list, so that the continuous build can draw them side by side.
 const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
@@ -41,7 +41,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    assert.equal(await d.locator('#road-hood').isVisible(),!!road.open);
    if(road.open&&id!=='104'){
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front'}[id]||'side';
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear',165:'rear',166:'rear'}[id]||'side';
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');

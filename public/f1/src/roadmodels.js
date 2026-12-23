@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=22';
+import {wheelRadius} from './garage-data.js?v=23';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=13';
@@ -313,8 +313,8 @@ function compact(g){
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
  const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid};
  const amg=key==='amg';
- const n=hero?S.fan||(gt?32:amg?34:38):close?(gt||amg?22:24):hi?(amg?13:14):far?6:10;
- // (fan: rows round each wheel opening, for a car whose panels are drawn twice; columns: fewer across a deck that lies under shells of its own)
+ const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
+ // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
  const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?5:far?2:4;
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
@@ -485,7 +485,8 @@ function windscreen(ctx){
   // (bare: a moulded wrap of clear plastic, no more than a bead along its foot)
   if(bare){bar(range(N,u=>at(0,u)),.005);return;}
   bar(range(N,u=>at(1,u)),.013);bar(range(N,u=>at(0,u)),.012);bar(range(6,t=>at(1-t,1)),.015);
-  if(!hi)return;
+  // (plain: the car draws its own quarter lights)
+  if(!hi||S.cabin.open.plain)return;
   const a=at(.06,1),b=at(.86,1),p=[a,b,[b[0]+.035,b[1]-.075,b[2]+.150],[a[0]+.030,a[1]+.010,a[2]+.200]],mid=(i,j,t)=>p[i].map((v,k)=>mix(v,p[j][k],t));
   grid(g,range(5,t=>{const l=mid(0,3,t),h=mid(1,2,t);return range(5,s=>l.map((v,k)=>mix(v,h[k],s)));}),glass,GLASS,true);
   if(close)g.tube([p[1],p[2],p[3],p[0]],.0045,.0045,{sides:4,c:steel,m:CHROME,up:[1,0,0]});
@@ -506,7 +507,7 @@ function cabin(ctx){
  const shell=S.cabin.own?[ctx.paint,ctx.PAINT]:[paint,PAINT];
  const arc=(u,v,t,h)=>mix(u,v,t)+4*t*(1-t)*h;
  const belt=z=>bonnet(z,base)[1]-.023;
- const D=[a,b,c,d],Y=[belt(a),H-crown,H-crown,belt(d)];
+ const D=[a,b,c,d],Y=[belt(a),H-crown,H-crown,S.cabin.heel||belt(d)]; // (heel: where the back of the roof comes down to, on a round tail)
  // One continuous fastback curve from scuttle to deck. In particular the
  // paint and the two screens share the tangent at both glass headers.
  const curve=S.roof&&[[a,Y[0]],...S.roof.map(([z,y])=>[z,y||H-crown]),[d,Y[3]]];
@@ -517,9 +518,10 @@ function cabin(ctx){
  // the roof rail, so the pane and the windscreen cannot drift apart on a bend.
  const beltLine=z=>mix(belt(a),belt(d),unit((z-a)/(d-a)));
  const slope=(base-roof)/(H-crown-beltLine(b));
+ const plan=S.cabin.plan||(()=>0); // (plan: how much narrower the cabin is there than its base; cover: half the width that is dark under it)
  const paneX=(z,y)=>{
   const h=y-beltLine(z);
-  return base-slope*h+(box?.008:.024)*Math.sin(7*h)+.012*Math.cos(3*(z-b));
+  return base-plan(z)-slope*h+(box?.008:.024)*Math.sin(7*h)+.012*Math.cos(3*(z-b));
  };
  const step=hero?(gt?18:22):close?12:hi?5:far?2:4,N=hero?(gt?21:24):close?(gt?11:12):hi?6:far?2:4;
  function screen(k,t,u){
@@ -766,7 +768,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
    // (wall: a whitewall, [distance from the rim, width])
    if(R.wall)ring([[rr+R.wall[0]+R.wall[1],h+.0045],[rr+R.wall[0],h+.0045]],lin('#e8e4d6'),seal);
    const inner=rr-R.lip;
-   ring([[rr+.008,h-.002],[rr,h+.001],[inner,h-R.lip],[inner,q-.091]],rim,mat);
+   ring([[rr+.008,h-.002],[rr,h+.001],[inner,h-R.lip],[inner,q-.091]],R.bright?steel:rim,R.bright?C(.20,.75,.4):mat); // (bright: a polished dish round coloured spokes)
    ring([[inner,q-(R.lace?.030:.088)],[.001,q-(R.lace?.030:.088)]],R.lace?black:dark,R.lace?grille:rubber,hi?16:10);
    if(!R.lace)ring([[inner-.016,q-.068],[.048,q-.068]],disc,[K.DISC,.38,.77,0],hi?20:12);
    if(close){

@@ -1013,12 +1013,110 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1964 Dodge Power Wagon','https://creations.mattel.com/products/hot-wheels-rlc-1964-dodge-w200-power-wagon-hwf09'],
   ],
  },
+ {
+  // (track, tyres and height are the casting's; the axles are taken as geared up for tyres that tall)
+  key:'wagon',code:'P52',name:'道奇 Power Wagon（1952）',short:'52 Power Wagon',make:'Dodge · RLC',year:1952,rlc:'RLC / 1952 DODGE POWER WAGON',
+  engine:'3.8 L 直六 侧置气门',layout:'前置四驱',gearbox:'4 速手动',drive:'AWD',gears:4,shift:.70,
+  estimated:true,headline:'军用卡车底子的四驱皮卡 · 94 hp / 3200 rpm',ps:95,kw:70,nm:251,kg:2310,zero100:32,vmax:125,rpm:{torque:[1200,1200],power:[3200,3200]},
+  dims:{length:5.235,width:2.080,height:2.068,wheelbase:3.200,trackF:1.790,trackR:1.790},
+  tyres:{front:'285/75 R22',rear:'285/75 R22',rimF:22,rimR:22},
+  est:{lat:.58,brake:.60,down:0,redline:3600,front:.52},
+  paint:'#7c0d1b',trim:'#b98a3a',wheel:'#1a1b1d',
+  open:{name:['扭转车身、开机盖','放平车身、关机盖'],view:1,angle:1.00,shot:{a:.56,R:8.0,h:4.9,y:1.25,z:-.75}},
+  sources:[
+   ['Vintage Power Wagons（230 发动机、齿比）','https://vintagepowerwagons.com/'],
+   ['TopSpeed · 1946–1968 Dodge Power Wagon（功率、扭矩、轴距）','https://www.topspeed.com/cars/dodge/1946-1968-dodge-power-wagon/'],
+   ['Mattel · RLC 1952 Dodge Power Wagon','https://creations.mattel.com/products/rlc-exclusive-1952-dodge-power-wagon-gxj19'],
+  ],
+ },
+ {
+  // (length and height are the casting's; the standard car was 5.395 m long and 1.365 m high with its hood up)
+  key:'lincoln',code:'L61',name:'林肯 Continental 敞篷（1961）',short:'61 Continental',make:'Lincoln · RLC',year:1961,rlc:'RLC / 1961 LINCOLN CONTINENTAL CONVERTIBLE',
+  engine:'7.0 L V8 430',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'对开门四门敞篷 · 300 hp / 4100 rpm',ps:304,kw:224,nm:630,kg:2235,zero100:11.0,vmax:193,rpm:{torque:[2000,2000],power:[4100,4100]},
+  dims:{length:5.270,width:1.996,height:1.310,wheelbase:3.124,trackF:1.660,trackR:1.660},
+  tyres:{front:'205/70 R14',rear:'205/70 R14',rimF:14,rimR:14},
+  est:{lat:.68,brake:.70,down:0,redline:4700,front:.55},
+  paint:'#18191c',trim:'#e9e6df',wheel:'#d8d6cc',
+  open:{name:['开四门','关四门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.42,R:8.2,h:3.9,y:.62,z:.05}},
+  sources:[
+   ['AutoZine · Lincoln Continental（1961，尺寸、功率、扭矩、极速）','https://autozine.org/Archive/Ford/classic/Continental_61.html'],
+   ['TopSpeed · 1961 Lincoln Continental（质量、加速）','https://www.topspeed.com/cars/lincoln/1961-lincoln-continental-ar15800.html'],
+   ['Unique Cars and Parts · 1962 Lincoln Continental（功率与扭矩转速、轴距、轮距）','https://www.uniquecarsandparts.com.au/specifications/lincoln/1962_lincoln_continental.htm'],
+   ['Curbside Classic · Car Life 1961 年试车（主减速比 2.89、转速）','https://www.curbsideclassic.com/vintage-reviews/vintage-car-life-road-test-1961-lincoln-continental-sedan-the-best-looking-american-car-built-today'],
+   ['Mattel · RLC 1961 Lincoln Continental Convertible','https://creations.mattel.com/products/hot-wheels-rlc-1961-lincoln-continental-convertible-hmy24'],
+  ],
+ },
+ {
+  // (the factory's engine; lowered, on wheels far larger than the standard sixteen-inch ones: height includes the rack and what is on it)
+  key:'kawabug',code:'B49',name:'大众甲壳虫 Kawa-Bug（1949）',short:'49 Kawa-Bug',make:'Volkswagen · RLC',year:1949,rlc:"RLC / KAWA-BUG-A '49 VOLKSWAGEN BEETLE",
+  engine:'1.1 L 风冷水平对置四缸',layout:'后置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.50,
+  estimated:true,headline:'分窗老甲壳虫带冲浪板 · 25 hp / 3000 rpm',ps:25,kw:18,nm:67,kg:745,zero100:55,vmax:106,rpm:{torque:[2000,2000],power:[3000,3000]},
+  dims:{length:4.110,width:1.540,height:1.745,wheelbase:2.400,trackF:1.290,trackR:1.250},
+  tyres:{front:'195/35 R17',rear:'205/35 R17',rimF:17,rimR:17},
+  est:{lat:.72,brake:.70,down:0,redline:3300,front:.42},
+  paint:'#1488c4',trim:'#b98d45',wheel:'#d3d6d9',
+  open:{name:['开后盖','关后盖'],view:3,angle:-1.10,shot:{a:Math.PI-.42,R:5.0,h:1.75,y:.86,z:1.10,f:[.42,.76],w:3.0}},
+  sources:[
+   ['Volkswagen Newsroom · Beetle 1100（尺寸、轴距）','https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569'],
+   ['kfz-tech.de · VW Käfer 1950（功率、质量、极速）','https://www.kfz-tech.de/Engl/Hersteller/VW/VWKaefer1950.htm'],
+   ['Mattel · RLC Kawa-Bug-A','https://creations.mattel.com/products/rlc-exclusive-kawa-bug-a-49-vw-beetle-hgk76'],
+  ],
+ },
+ {
+  // (the factory's figures; the casting is wider in the tail than the car and a little lower)
+  key:'s964',code:'964',name:'保时捷 911 Carrera（964）街头改装',short:'911 964',make:'Porsche · RLC',year:1990,rlc:'RLC / URBAN OUTLAW PORSCHE 964',
+  engine:'3.6 L 自然吸气水平对置六缸',layout:'后置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,
+  ps:250,kw:184,nm:310,kg:1350,zero100:5.7,vmax:260,rpm:{torque:[4800,4800],power:[6100,6100]},
+  ratios:{gears:[3.500,2.059,1.407,1.086,.868],final:3.444},
+  dims:{length:4.250,width:1.80,height:1.255,wheelbase:2.272,trackF:1.49,trackR:1.51},
+  tyres:{front:'205/40 R18',rear:'265/35 R18',rimF:18,rimR:18},
+  est:{lat:1.00,brake:1.06,down:0,redline:6800,front:.40},
+  paint:'#74c898',trim:'#141518',wheel:'#8a4c20',
+  open:{name:['开后盖','关后盖'],view:3,angle:-.92,shot:{a:Math.PI-.62,R:5.4,h:2.15,y:.80,z:1.42,f:[.42,.76],w:3.3}},
+  sources:[
+   ['auto-data.net · 911（964）Carrera 2 3.6（功率、扭矩、0–100、极速、尺寸）','https://www.auto-data.net/en/porsche-911-964-carrera-2-3.6-250hp-6626'],
+   ['Mattel · RLC Porsche 964','https://creations.mattel.com/products/rlc-exclusive-magnus-walker-urban-outlaw-porsche-964-hnl26'],
+  ],
+ },
+ {
+  // (the tyres as large as the casting's; the page gives the torque as 533 N·m, which its own power figure rules out: 393,
+  // the number beside it, fits)
+  key:'mangusta',code:'MGT',name:'德托马索 Mangusta（1971）',short:'Mangusta',make:'De Tomaso · RLC',year:1971,rlc:'RLC / 1971 DE TOMASO MANGUSTA',
+  engine:'4.7 L V8 289',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'鸥翼式双开后盖 · 306 bhp / 6100 rpm',ps:310,kw:228,nm:393,kg:1300,zero100:6.2,vmax:250,rpm:{torque:[3800,3800],power:[6100,6100]},
+  dims:{length:4.275,width:1.834,height:1.100,wheelbase:2.500,trackF:1.480,trackR:1.500},
+  tyres:{front:'205/55 R16',rear:'235/55 R16',rimF:16,rimR:16},
+  est:{lat:.90,brake:.90,down:0,redline:6500,front:.40},
+  paint:'#40c064',trim:'#c8a878',wheel:'#a06a1c',
+  open:{name:['掀开鸥翼后盖','合上鸥翼后盖'],view:3,angle:1.15,shot:{a:Math.PI-.72,R:6.2,h:2.9,y:.75,z:.90}},
+  sources:[
+   ['Ultimatecarpage · De Tomaso Mangusta（功率、扭矩、尺寸、质量、极速）','https://www.ultimatecarpage.com/spec/3696/DeTomaso-Mangusta.html'],
+   ['Mattel · RLC 1971 De Tomaso Mangusta','https://creations.mattel.com/products/rlc-exclusive-1971-de-tomaso-mangusta-hnl22'],
+  ],
+ },
+ {
+  // (a strip car that never had a catalogue: the shell's dimensions are the maker's, standing as high as the casting; the
+  // engine's figures and what it does on the road are the game's estimate)
+  key:'snova',code:'N66',name:'雪佛兰 66 Super Nova',short:'66 Super Nova',make:'Chevrolet · RLC',year:1966,rlc:"RLC / '66 SUPER NOVA",
+  engine:'5.4 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'罗茨增压 · 约 600 hp',ps:608,kw:447,nm:800,kg:1350,zero100:3.7,vmax:215,rpm:{torque:[4200,4200],power:[6000,6000]},
+  dims:{length:4.651,width:1.811,height:1.410,wheelbase:2.794,trackF:1.560,trackR:1.440},
+  tyres:{front:'145/50 R15',rear:'325/65 R15',rimF:15,rimR:15},
+  est:{lat:.86,brake:.86,down:0,redline:6600,front:.53,cda:.92},
+  paint:'#0f58e2',trim:'#c4cad2',wheel:'#c9c7c0',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.78,R:7.2,h:1.70,y:.72,z:.02}},
+  sources:[
+   ['OverDrive Magazine · 1966 Chevrolet Chevy II / Nova SS 参数表（尺寸、轴距、轮距）','https://over-drive-magazine.com/2025/01/02/1966-chevrolet-chevy-ii-fact-sheet/'],
+   ['Mattel · RLC 66 Super Nova','https://creations.mattel.com/products/rlc-exclusive-66-super-nova-hnl16'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
