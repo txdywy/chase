@@ -7,7 +7,7 @@
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=1';
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=16';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=17';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},

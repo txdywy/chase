@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=26';
+import {wheelRadius} from './garage-data.js?v=27';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=14';
@@ -319,7 +319,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
  // lid: a bonnet in another material, {start, end, half(d), c, m}, on columns of its own at every detail.
- const cut=lid?Math.max(1,Math.round(cols*.78)):13;
+ // crease: {half(d), share of the columns inside it}: a fold in the deck that runs askew, with a column of its own.
+ const cut=lid?Math.max(1,Math.round(cols*.78)):S.crease?Math.max(1,Math.round(cols*S.crease.share)):13,half=lid?lid.half:S.crease?.half;
  if(lid)rows.push([lid.start,S.sill],[lid.end,S.sill]);
  if(hood)rows.push([hood.start,S.sill],[hood.end,S.sill]);
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
@@ -354,7 +355,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
   // Snap a column to the bonnet shut line, leaving matching edges on both panels.
-  const xAt=t=>lid?(t*cols<=cut?lid.half(d)*t*cols/cut:mix(lid.half(d),w-rx,(t*cols-cut)/(cols-cut))):!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
+  const xAt=t=>half?(t*cols<=cut?half(d)*t*cols/cut:mix(half(d),w-rx,(t*cols-cut)/(cols-cut))):!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
   const deck=range(cols,t=>bonnet(d,xAt(t)));
   const normals=hi?range(cols,t=>normalAt(bonnet,d,xAt(t))):[];
   for(let j=1;j<=archSamples;j++){
