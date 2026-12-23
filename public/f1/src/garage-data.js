@@ -684,10 +684,70 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1964 Jaguar E-Type','https://creations.mattel.com/products/rlc-exclusive-1964-jaguar-e-type-hgk82'],
   ],
  },
+ {
+  // As sold in North America (the sprint to 100 km/h is worked out from the one to 60 mph); the straight five-spoke wheels are the casting's.
+  key:'e46',code:'E46',name:'宝马 M3 E46',short:'M3 E46',make:'BMW · RLC',year:2006,rlc:'RLC / 2006 BMW M3',
+  engine:'3.2 L 高转自吸直列六缸',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.22,
+  estimated:true,headline:'六喉直六 · 333 hp / 7900 rpm',ps:338,kw:248,nm:355,kg:1495,zero100:5.2,vmax:250,rpm:{torque:[4900,4900],power:[7900,7900]},
+  dims:{length:4.492,width:1.780,height:1.372,wheelbase:2.731,trackF:1.508,trackR:1.525},
+  tyres:{front:'225/40 R19',rear:'255/35 R19',rimF:19,rimR:19},
+  est:{lat:1.02,brake:1.08,down:18,redline:8000,front:.50},
+  paint:'#a80c1c',trim:'#121316',wheel:'#c4c8cd',
+  open:{name:['开机盖','关机盖'],view:1,angle:.92,shot:{a:.60,R:6.3,h:2.80,y:.74,z:-1.05}},
+  sources:[
+   ['Auto-Data · BMW M3 Coupe (E46) 333 hp（功率、扭矩、质量、尺寸、轮距、极速）','https://www.auto-data.net/en/bmw-m3-coupe-e46-3.2-333hp-53858'],
+   ['Mattel · RLC 2006 BMW M3','https://creations.mattel.com/products/hot-wheels-rlc-2006-bmw-m3-jcp11'],
+  ],
+ },
+ {
+  // The seven-litre car of 1966. No sprint to 100 km/h was published: that figure is worked out.
+  key:'gt40',code:'G40',name:'福特 GT40 Mk II',short:'GT40 II',make:'Ford · RLC',year:1966,rlc:'RLC / FORD GT40 MK.II',
+  engine:'7.0 L V8 单四腔化油器',layout:'中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'七升大排量 V8 · 485 bhp / 6200 rpm',ps:492,kw:362,nm:644,kg:1207,zero100:4.2,vmax:346,rpm:{torque:[3200,3600],power:[6200,6200]},
+  dims:{length:4.140,width:1.778,height:1.029,wheelbase:2.413,trackF:1.448,trackR:1.422},
+  tyres:{front:'235/60 R15',rear:'295/50 R15',rimF:15,rimR:15},
+  est:{lat:1.10,brake:1.05,down:30,redline:6600,front:.40},
+  paint:'#0c0d10',trim:'#121316',wheel:'#b98a34',
+  open:{name:['掀后盖','合后盖'],view:2,angle:.66,shot:{a:Math.PI/2+.42,R:7.6,h:2.8,y:.80,z:.70}},
+  sources:[
+   ['Ultimatecarpage · Ford GT40 Mk II（功率、扭矩、质量、尺寸、轮距、极速）','https://www.ultimatecarpage.com/spec/1089/Ford-GT40-Mk-II.html'],
+   ['Mattel · RLC Ford GT40 MK.II','https://creations.mattel.com/products/hot-wheels-rlc-ford-gt40-jcp28'],
+  ],
+ },
+ {
+  // The casting's wheels are larger than the fourteen-inch ones it was sold on.
+  key:'charger',code:'CHG',name:'道奇 Charger R/T',short:'Charger',make:'Dodge · RLC',year:1969,rlc:'RLC / 1969 DODGE CHARGER R/T',
+  engine:'7.2 L V8 四腔化油器',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.34,
+  estimated:true,headline:'大排量 V8 · 375 hp / 4600 rpm',ps:380,kw:279,nm:654,kg:1720,zero100:6.3,vmax:212,rpm:{torque:[3200,3200],power:[4600,4600]},
+  dims:{length:5.283,width:1.948,height:1.346,wheelbase:2.972,trackF:1.516,trackR:1.504},
+  tyres:{front:'225/45 R17',rear:'255/50 R17',rimF:17,rimR:17},
+  est:{lat:.82,brake:.88,down:0,redline:5400,front:.56},
+  paint:'#ee2e64',trim:'#121316',wheel:'#d6dade',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.60,R:7.0,h:3.0,y:.74,z:-1.25}},
+  sources:[
+   ['Ultimate Specs · Dodge Charger R/T 440 Magnum 4-speed（功率、扭矩、质量、尺寸、轮距）','https://www.ultimatespecs.com/car-specs/Dodge/132368/Dodge-Charger-R-T-(XS29)-1969-440-V8-Magnum-4-speed.html'],
+   ['SlashGear · 1969 Dodge Charger R/T（加速、极速）','https://www.slashgear.com/1207855/heres-how-fast-the-1969-dodge-charger-rt-really-is/'],
+   ['Mattel · RLC 1969 Dodge Charger R/T','https://creations.mattel.com/products/hot-wheels-rlc-1969-dodge-charger-rt-jcp32'],
+  ],
+ },
+ {
+  key:'cobrar',code:'CBR',name:'福特 Mustang SVT Cobra R',short:'Cobra R',make:'Ford · RLC',year:2000,rlc:'RLC / 2000 FORD MUSTANG SVT COBRA R',
+  engine:'5.4 L 双顶置凸轮轴 V8',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.24,
+  estimated:true,headline:'赛道取向 V8 · 385 hp / 6250 rpm',ps:390,kw:287,nm:522,kg:1628,zero100:4.7,vmax:274,rpm:{torque:[4250,4250],power:[6250,6250]},
+  dims:{length:4.653,width:1.857,height:1.346,wheelbase:2.573,trackF:1.534,trackR:1.527},
+  tyres:{front:'265/40 R18',rear:'265/40 R18',rimF:18,rimR:18},
+  est:{lat:1.02,brake:1.06,down:30,redline:6800,front:.55},
+  paint:'#b00c14',trim:'#121316',wheel:'#f4f6f8',
+  open:{name:['开机盖','关机盖'],view:1,angle:.90,shot:{a:.60,R:6.5,h:2.85,y:.74,z:-1.10}},
+  sources:[
+   ['Encycarpedia · 2000 Ford Mustang SVT Cobra R（功率、扭矩、质量、尺寸、轮距、加速、极速）','https://www.encycarpedia.com/us/ford/00-mustang-svt-cobra-r-coupe'],
+   ['Mattel · RLC 2000 Ford Mustang SVT Cobra R','https://creations.mattel.com/products/rlc-exclusive-2000-ford-mustang-svt-cobra-r-jcp10'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
