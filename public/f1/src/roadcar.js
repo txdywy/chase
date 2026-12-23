@@ -87,7 +87,7 @@ function calibrate(rp,target){
 }
 
 export const ROAD_TEAMS=ROAD_CARS.map((spec,i)=>({
- id:100+i,name:spec.name,model:spec.short,pu:spec.engine,color:spec.paint,accent:spec.trim,
+ id:spec.id??100+i,name:spec.name,model:spec.short,pu:spec.engine,color:spec.paint,accent:spec.trim,
  style:spec.layout+' · '+spec.gearbox,power:0,grip:0,regen:0,deg:1,burn:1,crew:3,skill:1,
  road:{...spec,phys:physics(spec),roll:wheelRadius(spec.tyres.rear,spec.tyres.rimR)},
 }));
