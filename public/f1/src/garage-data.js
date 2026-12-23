@@ -624,10 +624,70 @@ export const ROAD_CARS=[
    ['Orange Track Diecast · HotWheelsCollectors.com Series 2 Ferrari P4','https://orangetrackdiecast.com/2016/09/22/hotwheelscollectors-com-series-2-ferrari-p4/'],
   ],
  },
+ {
+  // The export version with two turbos in sequence. Its track is an estimate from the tyres and the width.
+  key:'supra',code:'A80',name:'丰田 Supra 可拆顶版',short:'Supra A80',make:'Toyota · RLC',year:1997,rlc:'RLC / 1997 TOYOTA SUPRA',
+  engine:'3.0 L 双涡轮直列六缸',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.26,
+  estimated:true,headline:'序列双涡轮直六 · 320 hp / 5600 rpm',ps:324,kw:239,nm:427,kg:1565,zero100:4.9,vmax:250,rpm:{torque:[4000,4000],power:[5600,5600]},
+  dims:{length:4.515,width:1.810,height:1.275,wheelbase:2.550,trackF:1.520,trackR:1.525},
+  tyres:{front:'235/40 R18',rear:'265/40 R18',rimF:18,rimR:18},
+  est:{lat:1.02,brake:1.06,down:20,redline:6800,front:.53,lag:.55,boost:3000,spool:.42},
+  paint:'#077a4a',trim:'#121316',wheel:'#c9ccd0',
+  open:{name:['开机盖','关机盖'],view:1,angle:.92,shot:{a:.60,R:6.3,h:2.75,y:.72,z:-1.05}},
+  sources:[
+   ['Supercars.net · 1993 Toyota Supra（功率、扭矩、质量、尺寸、极速、0–60 mph）','https://www.supercars.net/blog/1993-toyota-supra-guide-history-specifications-performance/'],
+   ['Mattel · RLC 1997 Toyota Supra','https://creations.mattel.com/products/rlc-exclusive-1997-toyota-supra-jcp14'],
+  ],
+ }, {
+  // The first Type R of the line. Mass, width and wheelbase as sold in Japan; length and height are scaled off the casting.
+  key:'itr',code:'DC2',name:'本田 Integra Type R',short:'Integra R',make:'Honda · RLC',year:1995,rlc:'RLC / 1995 HONDA INTEGRA TYPE R',
+  engine:'1.8 L 高转自吸直列四缸',layout:'前置前驱',gearbox:'5 速手动',drive:'FWD',gears:5,shift:.22,
+  estimated:true,headline:'高转自吸直四 · 200 PS / 8000 rpm',ps:200,kw:147,nm:181,kg:1100,zero100:6.9,vmax:230,rpm:{torque:[7500,7500],power:[8000,8000]},
+  dims:{length:4.280,width:1.695,height:1.320,wheelbase:2.570,trackF:1.480,trackR:1.480},
+  tyres:{front:'205/45 R16',rear:'205/45 R16',rimF:16,rimR:16},
+  est:{lat:1.02,brake:1.05,down:18,redline:8400,front:.62},
+  paint:'#0a56dc',trim:'#121316',wheel:'#eceef0',
+  open:{name:['开机盖','关机盖'],view:1,angle:.92,shot:{a:.60,R:6.0,h:2.65,y:.68,z:-1.05}},
+  sources:[
+   ['Honda · INTEGRA TYPE R FACT BOOK（功率、扭矩、红线转速）','https://www.honda.co.jp/factbook/auto/INTEGRA/19950824/in95-003.html'],
+   ['221616.com · Integra Type R（质量、尺寸、轴距）','https://221616.com/catalog/honda/integra/199305_200107/2001345/'],
+   ['AutoZine · Honda Integra（加速、极速）','https://w.autozine.org/Archive/Honda/classic/Integra.html'],
+   ['Mattel · RLC 1995 Honda Integra Type R','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-1995-honda-integra-type-r-jcp06'],
+  ],
+ },
+ {
+  key:'e36',code:'E36',name:'宝马 M3 LTW E36',short:'M3 E36',make:'BMW · RLC',year:1995,rlc:'RLC / 1995 BMW M3 LTW',
+  engine:'3.0 L 直列六缸',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.24,
+  estimated:true,headline:'轻量化直六 · 240 hp / 6000 rpm',ps:243,kw:179,nm:305,kg:1340,zero100:5.6,vmax:233,rpm:{torque:[4250,4250],power:[6000,6000]},
+  dims:{length:4.433,width:1.710,height:1.335,wheelbase:2.700,trackF:1.480,trackR:1.490},
+  tyres:{front:'235/40 R18',rear:'245/40 R18',rimF:18,rimR:18},
+  est:{lat:1.00,brake:1.05,down:20,redline:6800,front:.50},
+  paint:'#ff8a10',trim:'#121316',wheel:'#c4c8cd',
+  open:{name:['开机盖','关机盖'],view:1,angle:.92,shot:{a:.60,R:6.2,h:2.75,y:.74,z:-1.05}},
+  sources:[
+   ['Encycarpedia · 1995 BMW M3 LTW（功率、扭矩、质量、尺寸、加速、极速）','https://www.encycarpedia.com/us/bmw/95-m3-ltw-lightweight-e36-coupe'],
+   ['Mattel · RLC 1995 BMW M3 LTW','https://creations.mattel.com/products/rlc-1995-bmw-m3-ltw-jcp08'],
+  ],
+ },
+ {
+  // Published figures of the first closed cars; the bright eighteen-inch wheels are the casting's.
+  key:'etype',code:'XKE',name:'捷豹 E-Type 硬顶轿跑',short:'E-Type',make:'Jaguar · RLC',year:1964,rlc:'RLC / 1964 JAGUAR E-TYPE',
+  engine:'3.8 L 双顶置凸轮轴直列六缸',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.34,
+  estimated:true,headline:'三化油器直六 · 269 PS / 5500 rpm',ps:269,kw:198,nm:353,kg:1245,zero100:7.4,vmax:241,rpm:{torque:[4000,4000],power:[5500,5500]},
+  dims:{length:4.455,width:1.657,height:1.222,wheelbase:2.438,trackF:1.270,trackR:1.270},
+  tyres:{front:'205/50 R18',rear:'205/50 R18',rimF:18,rimR:18},
+  est:{lat:.84,brake:.88,down:0,redline:5900,front:.50},
+  paint:'#066a3e',trim:'#121316',wheel:'#dfe3e7',
+  open:{name:['掀前盖','合前盖'],view:2,angle:-.66,shot:{a:-Math.PI/2+.02,R:6.9,h:3.0,y:.80,z:-.95}},
+  sources:[
+   ['Encycarpedia · 1961 Jaguar E-Type Fixed-Head Coupé（功率、扭矩、质量、尺寸、轮距、加速、极速）','https://www.encycarpedia.com/us/jaguar/61-e-type-gt-fixed-head-coupe'],
+   ['Mattel · RLC 1964 Jaguar E-Type','https://creations.mattel.com/products/rlc-exclusive-1964-jaguar-e-type-hgk82'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
