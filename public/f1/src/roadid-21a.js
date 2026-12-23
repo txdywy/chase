@@ -7,7 +7,7 @@ import {pack as c19} from './roadid-19c.js?v=1';
 import {pack as d19} from './roadid-19d.js?v=1';
 import {pack as c20} from './roadid-20b.js?v=1';
 import {pack as nf1} from './roadnft-s1.js?v=1';
-import {pack as nf4} from './roadnft-s4.js?v=1';
+import {idHuayra2021Shape,idHuayra2021Features} from './roadnft-s4.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {STRIDE} from './mesh.js?v=4';
@@ -27,7 +27,7 @@ export const shapes={
  'id-gtd61':donor(c19,'id-fxb27'),
  'id-gtd62':donor(d19,'id-fxb36',{trimming:['#666a6d','#31373c']}),
  'id-gtd63':donor(nf1,'nft-hlp61',{trimming:['#9c9fa3','#55575c']}),
- 'id-gtd64':donor(nf4,'nft-hpm55'),
+ 'id-gtd64':{...idHuayra2021Shape,cabin:{...idHuayra2021Shape.cabin}},
  // Taycan: distinctly four-door low EV fastback, flared rear hips, shallow
  // arched nose with vertical black air curtains and full-width rear light bar.
  'id-gtd65':form(1404,{f:.196,sill:.115,rows:[[0,.39,.47,.80],[.045,.47,.53,.91],[.11,.54,.58,.956],[.19,.60,.64,.97],[.28,.64,.66,.96],[.39,.66,.67,.94],[.51,.67,.68,.936],[.63,.67,.69,.95],[.72,.68,.73,.98],[.83,.67,.71,.98],[.92,.61,.65,.961],[1,.57,.60,.88]],roof:[[.31,.76],[.40,.90],[.49,.974],[.58,.98],[.67,.95],[.75,.86],[.83,.74],[.89,.65]],cab:[.29,.44,.64,.89,.80,.64,.60,.78],nose:[[.10,.12],[.20,.045],[.31,0],[.40,.018]],tail:[[.12,.085],[.28,.030],[.48,0],[.58,.035]],extra:{eye:.22,sweep:[.19,.125],seat:2.67,sideWidth(d,y,{w,t}){return w-.031*t*t-.043*span(d,1.58,3.33,.56)*bump(y-.42,.22);},bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*s(f)-.026*span(d,.32,1.41,.26)*bump(x-.33,.23);}}}),
@@ -62,7 +62,7 @@ export const wheels={
 };
 function features(kit){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,CARBON,RUBBER,lin,grid,range,tint}=kit,{shop,letters}=clubTools(kit),HW=idHardware(kit);
- const A=b19.features(kit),B=c19.features(kit),D=d19.features(kit),Q=c20.features(kit),N=nf1.features(kit),P=nf4.features(kit);
+ const A=b19.features(kit),B=c19.features(kit),D=d19.features(kit),Q=c20.features(kit),N=nf1.features(kit),P=idHuayra2021Features(kit);
  const dark=lin('#202226'),black=lin('#0b0d10'),grey=lin('#62696f'),silver=lin('#c4c9cd'),red=lin('#bf1a2b'),ice=lin('#edf1f1'),gold=lin('#ae7d27'),mat=C(.46,.08,.26),gloss=C(.21,.08,.84);
  const slit=(ctx,surf,pts,c=black,m=mat,l=.018)=>ctx.blob(surf,pts,c,m,l,{n:ctx.hi?14:7,across:3,r0:.012,r1:.016});
  const band=(ctx,surf,p,w,y,h,c,m,l=.013)=>grid(ctx.g,[[surf(p-w/2,y-h/2,l),surf(p+w/2,y-h/2,l)],[surf(p-w/2,y+h/2,l),surf(p+w/2,y+h/2,l)]],c,m,true);
@@ -83,7 +83,7 @@ function features(kit){
   'id-gtd61'(ctx){let n=ctx.g.n;same(ctx,B,'id-fxb27');repl(ctx,n,'#c51d2c','#17181b');idface(ctx,{face:'#292b2e',metal:false,band:'#b32830',series:null,sideText:null});},
   'id-gtd62'(ctx){same(ctx,D,'id-fxb36');tinted(ctx,'#266cae');rim(ctx,'#3e91cb');},
   'id-gtd63'(ctx){same(ctx,N,'nft-hlp61');rim(ctx,'#dce0e1');},
-  'id-gtd64'(ctx){same(ctx,P,'nft-hpm55');},
+  'id-gtd64'(ctx){P({...ctx,skipIdHardware:true});},
   'id-gtd65'(ctx){
    const {g,hi,far,paint,PAINT,prow,stern,bonnet,side,twin,line}=ctx,{box,rod}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
    slit(ctx,prow,[[-.77,.15,.32],[0,.14,.32],[.77,.16,.32]],black,C(.4,.07,.3));

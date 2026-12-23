@@ -3,6 +3,7 @@
 // lowered ride/arch proportions in the actual collectible photographs.
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
+import {parts26} from './road26f.js?v=3';
 import {SHAPES25B} from './road25b.js?v=1';
 const u=t=>Math.min(1,Math.max(0,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const cuts=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -54,16 +55,16 @@ export const shapes={
  hem:(d,o)=>Math.max(o,.195,.25*(1-smooth(d/.22)),.245*smooth((d-4.3)/.25)),floor:d=>.195},
  // Classic two-door Range Rover, raised at the axles as on the ZAMAC
  // rally casting, square hood and upright greenhouse.
- 'nft-hxn09':{front:.89,length:4.48,fairing:.08,crisp:.009,clearance:.05,ownDoors:true,shoulder:[.074,.067],sill:.49,flare:[.031,.64,.72],cuts,sidewall:[.012,.012],
+ 'nft-hxn09':{front:.89,length:4.48,fairing:.08,crisp:.009,clearance:.05,ownDoors:true,shoulder:[.074,.067],sill:.58,flare:[.044,.69,.76],cuts,sidewall:[.085,.085],arches:[[.56,.05,0,1],[.56,.05,0,1]],
  body:[[0,1.17,1.16,.83],[.10,1.20,1.19,.88],[.30,1.25,1.24,.92],[.55,1.28,1.26,.94],[.89,1.29,1.28,.945],[1.22,1.32,1.30,.94],[1.60,1.34,1.32,.934],[2.00,1.35,1.33,.93],[2.50,1.36,1.34,.93],[3.00,1.36,1.34,.937],[3.43,1.37,1.35,.945],[3.80,1.36,1.34,.94],[4.12,1.35,1.34,.927],[4.48,1.34,1.33,.91]],
  nose:[[.49,.12],[.59,.06],[.78,.005],[1.03,0],[1.15,.035]],tail:[[.50,.07],[.68,.012],[.91,0],[1.17,.01],[1.33,.024]],sweep:[.07,.055],
- roof:[[1.57,1.50],[1.72,1.78],[1.91,1.99],[2.16,2.02],[2.72,2.02],[3.32,2.02],[3.90,2.02],[4.18,1.98],[4.31,1.85]],pull:.055,
+ roof:[[1.57,1.50],[1.71,1.74],[1.90,1.99],[2.16,2.02],[2.72,2.02],[3.32,2.02],[3.90,2.02],[4.18,1.98],[4.31,1.85]],pull:.055,
  cabin:{a:1.34,b:1.92,c:4.10,d:4.38,base:.86,roof:.80,door:2.82,quarter:4.10,crown:.033,round:.035,margin:[.94,.87],trim:.018,flat:true,paint:'#a9abad',own:true,pull:[.06,.035,-.012,-.025]},
  seat:2.15,trimming:['#242527','#343638'],
  shoulderAt(d){const end=1-Math.min(smooth(d/.22),smooth((4.48-d)/.20));return [.052-.020*end,.041-.012*end];},
  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.013*smooth(d/.24)*smooth((1.43-d)/.3)*Math.exp(-((x/.42)**2));},
  sideWidth(d,y,{w,t,axles}){const a=Math.max(...axles.map(([z,r])=>.017*Math.exp(-(((Math.hypot((d-z)/1.06,Math.max(0,y-r))-r-.070)/.042)**2))));return w-.020*t*t+a+.012*Math.exp(-(((y-.88)/.095)**2));},
- hem:(d,o)=>Math.max(o,.48,.55*(1-smooth(d/.33)),.53*smooth((d-4.1)/.28)),floor:d=>.46}
+ hem:(d,o)=>Math.max(o,.58,.62*(1-smooth(d/.33)),.62*smooth((d-4.1)/.28)),floor:d=>.56}
 };
 const mag={count:5,width:.031,lip:.021,twist:0,dish:.032,cap:'#b4b6b8',caliper:'#343537',taper:[1.15,.95,.83,1.07]};
 export const wheels={
@@ -165,13 +166,14 @@ export function features(kit){
    twin(()=>grid(g,[[0,.03],[.32,.06],[.64,.13],[.73,.20]].map(([x,d])=>[[.116,-.015],[.145,-.02],[.15,.06],[.16,.13]].map(([y,z])=>[x,y,dz(d+z)])),ink,satin));
   },
   'nft-hxn09'(ctx){
-   const {g,paint,PAINT,dz,twin,hi,close,bonnet,side,prow,stern,line,blob,screen,pane}=ctx,{box,rod,lamp,tip}=shop(ctx);
+   const {g,G,paint,PAINT,dz,twin,hi,close,bonnet,side,prow,stern,line,blob,screen,pane}=ctx,{box,rod,lamp,tip}=shop(ctx);
    twin(()=>{
     // Flat grille, round lamps inside square black surrounds and orange corner indicators.
     blob(prow,[[-.01,.84,1.10],[.49,.84,1.10],[.81,.86,1.10]],ink,grille,.017,{n:14,across:4,r0:0,r1:.014});
     box(.68,.968,.023,.22,.24,.08,ink,satin);lamp([.68,.968,-.024],[0,0,-1],.089,{out:.013});box(.84,.97,.14,.088,.14,.06,amber,LENS);
     if(hi)for(let j=0;j<6;j++)line(prow,[[0,.86+j*.044],[.47,.86+j*.044]],.013,gray,satin,.028);
-    box(.44,.73,.01,.86,.105,.055,ink,satin);
+    box(.44,.73,.002,.86,.17,.15,ink,satin);
+    box(.82,.735,.13,.22,.20,.25,ink,satin);
     line(side,[[1.45,1.32],[1.45,.74],[1.49,.56],[2.82,.56],[2.88,1.32]],.006,ink,satin,.008);
     if(hi)line(side,[[2.52,1.28],[2.73,1.28]],.018,ink,gloss,.014);
     box(.88,.58,2.23,.12,.13,1.72,ink,satin);
@@ -189,6 +191,8 @@ export function features(kit){
    });
    box(0,2.045,2.48,.64,.075,.45,ink,satin);
    box(0,.65,4.40,1.64,.14,.16,ink,satin);
+   // Authentic rally tread, rotating with the tyres; full molded lug silhouette only above mobile level.
+   if(hi){const {block,turning}=parts26(kit);for(let k=0;k<2;k++){const R=k?G.rR:G.rF,X=(k?G.trackR:G.trackF)/2,Z=k?G.zr:G.zf,h=(k?G.wR:G.wF)/2,n=close?28:18;for(const sign of [-1,1])turning(ctx,k,sign,()=>{for(let j=0;j<n;j++){const a=j*2*Math.PI/n;for(const q of [-1,1]){const at=(u,v,l)=>{const theta=a+(q*.18+u)/(R-.012);return [sign*(X+q*h*.62+v),R+(R-.020+l)*Math.cos(theta),Z+(R-.020+l)*Math.sin(theta)];};block(g,at,h*.95,Math.PI*2*R/n*.68,.018,.85);}}});}}
    if(hi)letters(g,(x,y,l)=>[-x,y,dz(.012-l)],'RANGE ROVER',0,1.14,.82,.070,ice,LENS,{lift:.012,flip:true});
   }
  };
