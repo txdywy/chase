@@ -1,4 +1,4 @@
-import {roadFinish} from './roadfinish.js?v=13';
+import {roadFinish} from './roadfinish.js?v=14';
 import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.
@@ -44,6 +44,11 @@ uniform mat4 uModel;uniform vec4 uWheel,uAnim;
 // uSusp bent corners FL FR RL RR.
 uniform vec4 uDmgA,uDmgB,uSusp;
 vec3 rotX(vec3 v,float a){float c=cos(a),s=sin(a);return vec3(v.x,c*v.y-s*v.z,s*v.y+c*v.z);}
+// One half of a truck that twists in the middle: about its length, lifted so that its lower wheel stays on the ground.
+void twist(inout vec3 p,inout vec3 n,float way){
+ float a=.1*uAnim.y,c=cos(a),s=sin(a)*way;
+ p=vec3(c*p.x-s*(p.y-.8),s*p.x+c*(p.y-.8)+.8+1.04*abs(s)-.8*(1.-c),p.z);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
+}
 #endif
 #ifdef INST
 // Instanced trees: aI0 = (x, z, turn, ground height), aI1 = (crown scale, height, tint, species);
@@ -88,7 +93,7 @@ void main(){
   vec3 c=aExt.xyz;p-=c;
   if(id<2.5){
    // Spokes (sub-flag .1) give way to a motion-blurred disc (.2) as the wheel speeds up.
-   float sub=aExt.w-id;
+   float sub=aExt.w-id,tw=step(.45,sub);sub-=.5*tw; // (tw: a wheel of the truck that twists in the middle)
    if(sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;
    float a=id>1.5?uWheel.x:uWheel.y;p=rotX(p,a);n=rotX(n,a);
    if(id>1.5){float c2=cos(uWheel.z),s2=sin(uWheel.z);p=vec3(c2*p.x+s2*p.z,p.y,-s2*p.x+c2*p.z);n=vec3(c2*n.x+s2*n.z,n.y,-s2*n.x+c2*n.z);}
@@ -100,6 +105,7 @@ void main(){
     p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
     p+=vec3(-sg*b*.07,-b*.05,0.);
    }
+   if(tw>.5){p+=c;twist(p,n,id>1.5?1.:-1.);p-=c;}
   }else if(id<3.5){
 #ifdef STREET
    // The street-car column is raked. Rotate in its own plane.
@@ -118,16 +124,19 @@ void main(){
    // turning the other way, for a car that opens in two halves, and (11) like (8), for a leaf hung at its rear edge.
    // (12) is like (7) for a door that also stands off the car as it turns up; (13) turns a door about a line that
    // slants from the roof down and out to the foot of the windscreen. (14) goes straight up, a body on its springs,
-   // and (15) with it while turning like (7).
-   float a=(aExt.w-id)*uAnim.y*(id<7.5||id>11.5?1.:id>10.5?-sign(c.x):id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
-   if(id>13.5&&id<14.5);
+   // and (15) with it while turning like (7). (16) and (17) are the front and rear half of a truck that twists in the
+   // middle, (18) the leaves of its bonnet, which fold up from a hinge between them.
+   float a=(aExt.w-id)*uAnim.y*(id<7.5||id>11.5&&id<17.5?1.:id>17.5?sign(c.x):id>10.5?-sign(c.x):id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
+   if(id>13.5&&id<14.5||id>15.5&&id<17.5);
+   else if(id>17.5){p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
    else if(id>12.5&&id<13.5){vec3 q=vec3(sign(c.x)*.477,-.375,-.795);a*=-sign(c.x);co=cos(a);si=sin(a);p=p*co+cross(q,p)*si+q*dot(q,p)*(1.-co);n=n*co+cross(q,n)*si+q*dot(q,n)*(1.-co);}
    else if(id<7.5||id>9.5&&id<10.5||id>11.5){p=rotX(p,a);n=rotX(n,a);if(id>11.5&&id<12.5)p.x+=sign(c.x)*.24*abs(si);}
    else if(id<8.5||id>10.5){p.xz=vec2(co*p.x+si*p.z,co*p.z-si*p.x);n.xz=vec2(co*n.x+si*n.z,co*n.z-si*n.x);}
    else{p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
-   if(id>13.5)p.y+=.15*si; // (after the turn, so that the bonnet's hinge keeps to the body)
+   if(id>13.5&&id<15.5)p.y+=.15*si; // (after the turn, so that the bonnet's hinge keeps to the body)
   }
   p+=c;
+  if(id>15.5)twist(p,n,id>16.5&&id<17.5?-1.:1.);
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
 #else
