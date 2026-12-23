@@ -651,6 +651,15 @@ test('NFT studio fits tall lifted castings without changing RLC or low-car views
  assert.ok(twin.back>1.05&&twin.shift<-.25,'Twin Mill extended nose is recentered');
 });
 
+test('100% long collector side shots keep full silhouette margins',async()=>{
+ const {nftStudioFit}=await import('../public/f1/src/view.js');
+ for(const c of ROAD_CARS.filter(c=>c.series==='100% 限定')){
+  const fit=nftStudioFit(roadTeam(c.id).road,2);
+  assert.ok(fit.back>=c.dims.length/4.45,c.key+' side casting framing');
+ }
+ assert.ok(nftStudioFit(roadTeam(2001).road,2).back>nftStudioFit(roadTeam(2001).road,1).back);
+});
+
 test('garage GPU asset cache evicts the least recently used car and disposes resources once',async()=>{
  const {boundedCache}=await import('../public/f1/src/roadcache.js?v=1');const disposed=[];const cache=boundedCache(12,item=>disposed.push(item));
  for(let i=0;i<12;i++)cache.set(i,{id:i});for(let i=0;i<8;i++)assert.equal(cache.get(i).id,i);
@@ -793,4 +802,58 @@ test('100% 917 KH rear lamps move with the actual removable rear body',()=>{
   assert.equal(v[k+16],7.5,'lamp must not float in space with rear clip open');lamps++;
  }
  assert.ok(lamps>100,'rear lamp surfaces remain present');
+});
+
+// Actual Chromium V2 inspection caught a wide fixed black plate protruding
+// from the XKSS nose. Keep the engine floor behind the visible rounded nose.
+test('100% XKSS fixed chassis floor remains inside tapered nose',()=>{
+ const c=roadTeam(2055).road,{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);
+ let offending=0;
+ for(let j=0;j<v.length;j+=STRIDE){
+  const [x,y,z,nx,ny,nz,r,g,b]=v.slice(j,j+9);
+  if(z-z0<.05&&y<.25&&Math.abs(x)>.3&&r<.035&&g<.035&&b<.035)offending++;
+ }
+ assert.equal(offending,0,'fixed underfloor must not protrude before the rounded nose');
+});
+
+// Bed wheel tubs must cover the actual rear tread envelope while retaining
+// a recessed cargo tray and flat body rails. Check all real LOD meshes.
+test('100% El Camino rear tyres remain below a recessed closed inner bed',()=>{
+ const c=roadTeam(2601).road;
+ const {zr,rR}=roadGeometry(c);
+ const paint=lin(c.paint);
+ for(const lod of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,lod);
+  const triangles=[];
+  let peak=-Infinity,floor=Infinity,railMax=-Infinity;
+  for(let j=0;j<i.length;j+=3){
+   const points=i.slice(j,j+3).map(n=>n*STRIDE);
+   const tx=Array.from(points,k=>v[k]),ty=Array.from(points,k=>v[k+1]),tz=Array.from(points,k=>v[k+2]);
+   if(!Array.from(points).every(k=>v[k+16]===0&&v[k+9]===K.COLOR&&paint.every((a,j)=>Math.abs(v[k+6+j]-a)<1e-5))) continue;
+   if(Math.min(...ty)<.5||Math.max(...tz)<zr-.5||Math.min(...tz)>zr+.5) continue;
+   for(const k of points){if(Math.abs(v[k+2]-zr)>.2)continue;const x=Math.abs(v[k]);if(x<.45)floor=Math.min(floor,v[k+1]);if(x>.88){railMax=Math.max(railMax,v[k+1]);}peak=Math.max(peak,v[k+1]);}
+   // Intersect an orthographic vertical ray against the actual triangulated fixed, painted surface;
+   // ignore degenerate side walls (no vertical projection).
+   const [ax,bx,cx]=tx,[az,bz,cz]=tz,den=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);
+   if(Math.abs(den)<1e-8)continue;
+   triangles.push({tx,ty,tz,den,mx:Math.min(...tx),Mx:Math.max(...tx),mz:Math.min(...tz),Mz:Math.max(...tz)});
+  }
+  const surface=(x,z)=>{let top=-Infinity;
+   for(const {tx:[ax,bx,cx],ty:[ay,by,cy],tz:[az,bz,cz],den,mx,Mx,mz,Mz} of triangles){
+    if(x<mx-1e-6||x>Mx+1e-6||z<mz-1e-6||z>Mz+1e-6)continue;
+    const a=((bz-cz)*(x-cx)+(cx-bx)*(z-cz))/den,b=((cz-az)*(x-cx)+(ax-cx)*(z-cz))/den,d=1-a-b;
+    if(a>=-1e-5&&b>=-1e-5&&d>=-1e-5)top=Math.max(top,a*ay+b*by+d*cy);
+   }return top;
+  };
+  let bad=0,num=0;
+  // Actual moving rear tyre vertices from the five LOD builds, not an untested radius approximation.
+  for(let j=0;j<v.length;j+=STRIDE){
+   const x=v[j],y=v[j+1],z=v[j+2];if(Math.floor(v[j+16]+1e-5)!==1||v[j+9]!==K.RUBBER||y<rR+.03)continue;
+   num++;const gap=surface(x,z)-y;if(gap<.008)bad++;
+  }
+  assert.ok(num>=20,'real rear tread test samples');
+  assert.equal(bad,0,'rear tyre must not breach the closed inner tub');
+  assert.ok(floor<.73,'a real cargo tray must remain recessed');
+  assert.ok(peak<.95&&railMax<.95,'no wheel humps higher than outer rails');
+ }
 });

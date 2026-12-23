@@ -206,7 +206,13 @@ export function openers(kit,{lid,tools,carve,beside,hull,each,moving,above,lacqu
  };
  const clip=(ctx,parts,d0,d1,hinge,ymin)=>{const {g,G,dz}=ctx,{box}=tools(ctx);const cut=beside(hull([[d0,ymin],[d1,ymin],[d1,2],[d0,2]])),on=([x,y,d])=>d>d0-.06&&d<d1+.10&&y>ymin-.06;
  carve(ctx,[{pick:(c,t)=>t<parts.cabin&&on(c),cut,hinge,back:r=>lacquer(r)?[.01,ctx.paint.map(v=>v*.65),ctx.PAINT]:null},{pick:(c,t)=>t>=parts.features&&on(c)&&!((ctx.key==='100-19486-917')&&c[1]<.35),hinge}],kit);
- box(0,.19,mix(d0,d1,.5),Math.min(G.W*.70,1.15),.035,d1-d0-.05,black,rubber);
+ // The XKSS has a tapered, rounded nose with no black air-dam/flat tray.
+ // Recess the fixed floor behind its visible grille and between its rails.
+ // Retain a wider rear chassis floor for the 917 clamshell.
+ if(ctx.key==='100-22320-xkss'){
+  const first=.28,last=d1-.03;
+  box(0,.225,mix(first,last,.5),Math.min(G.W*.47,.80),.035,last-first,black,rubber);
+ }else box(0,.19,mix(d0,d1,.5),Math.min(G.W*.70,1.15),.035,d1-d0-.05,black,rubber);
  };
  return{
  '100-19486-550'(ctx,parts){const L=ctx.G.L,a=2.47,b=L-.15;lid(ctx,parts,{outline:[[0,a],[.58,a+.02],[.61,a+.27],[.56,b-.23],[.37,b],[0,b]],hinge:[7,0,.62,a],floor:.20,narrow:.51,depth:.065});engine(ctx,a+.12,b-.11,'flat4',.46);},

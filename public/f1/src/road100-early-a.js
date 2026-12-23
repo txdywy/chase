@@ -109,15 +109,31 @@ function features(kit){
     head(ctx,.72,.59,.113);blob(stern,[[.76,.46,.66],[.84,.44,.69]],red,LIGHT,.019,{r0:.01,r1:.012,rim:[.009,bright,CHROME,.006]});});
    grille(ctx,.71,.30,.46,2);bumper(ctx,prow,.28,.66,.022);bumper(ctx,stern,.25,.74,.04);seams(ctx,1.62,3.13,.71,.24);tailTips(ctx,.45,.19,.033);
   },
-  '100-smoothster-15329'(ctx){const {g,bonnet,side,prow,stern,paint,PAINT,twin,line,blob,hi}=ctx;
-   // Raised front and rear fenders continuous into the side sill, distinct narrow teardrop central nose grille.
-   twin(()=>{fin(ctx,[[.08,.58,.045,.23,.65],[.21,.69,.13,.21,.79],[.38,.76,.18,.25,.91],[.56,.78,.17,.32,.98],[.78,.78,.16,.30,.92],[1.02,.76,.14,.20,.76],[1.24,.68,.09,.17,.47],[1.39,.60,.03,.16,.35]]);
-    fin(ctx,[[2.65,.63,.04,.15,.41],[2.82,.69,.11,.17,.69],[3.05,.77,.16,.23,.87],[3.26,.78,.16,.30,.99],[3.45,.79,.17,.28,.93],[3.67,.76,.14,.24,.78],[3.90,.67,.10,.16,.55],[4.08,.57,.034,.17,.39]]);
-    // Chrome grille wings recede along the sides of the bonnet; fender-mounted teardrop headlights.
-    for(let j=0;j<(hi?11:5);j++){const t=j/(hi?10:4),y=.45+.39*t,end=.20+1.17*t;line(side,[[.15,y],[end*.43,y+.023],[end*.76,y+.035],[end,y+.040]],.008,bright,CHROME,.010,true);}
-    blob(prow,[[.50,.52,.64],[.60,.48,.70],[.69,.53,.66]],white,LENS,.020,{r0:.015,r1:.012,rim:[.013,bright,CHROME,.010]});blob(stern,[[.63,.25,.37],[.69,.24,.44],[.73,.25,.38]],red,LIGHT,.020,{r0:.009,r1:.009});line(side,[[1.46,1.02],[2.67,1.00],[2.96,1.023]],.009,bright,CHROME,.016);});
-   // V-shaped pressed grille: each chrome horizontal bar shortens toward its lower point.
-   for(let j=0;j<(hi?15:7);j++){const t=j/(hi?14:6),y=.22+t*.55,w=.065+.47*t;ctx.twin(()=>line(prow,[[0,y],[w*.70,y+.047*t],[w,y+.094*t]],.009,bright,CHROME,.015,true));}
+  '100-smoothster-15329'(ctx){const {g,bonnet,side,nose,stern,paint,PAINT,twin,line,blob,hi}=ctx;
+   // The rounded wheel shoulders belong to the original connected cast shell.
+   // A second independently lofted fender spans the same surface at low LOD and
+   // produces broken triangles / depth-fighting around the headlamps.
+   twin(()=>{
+    // The original's upper grille wings taper over the front fender and
+    // recede along the bonnet sides. Keep their longitudinal segments above
+    // the wheel opening and use enough clearance for the low-LOD shell.
+    for(let j=0;j<(hi?8:4);j++){
+     const t=j/(hi?7:3),end=.73+.65*t;
+     const points=[.28,end*.58,end].map(d=>[d,ctx.B(d).yh-ctx.S.shoulderAt(d)[1]-.14+.12*t]);
+     line(side,points,.009,bright,CHROME,.028,true);
+    }
+    // Front-view projection follows the actual leading edge, then up onto the
+    // hood where the grille and headlamp are above the shallow nose section.
+    blob(nose,[[.48,.48,.63],[.57,.46,.695],[.65,.48,.65]],white,LENS,.028,{r0:.014,r1:.014,rim:[.010,bright,CHROME,.010]});
+    blob(stern,[[.63,.25,.37],[.69,.24,.44],[.73,.25,.38]],red,LIGHT,.025,{r0:.009,r1:.009});
+    line(side,[[1.46,1.02],[2.67,1.00],[2.96,1.023]],.009,bright,CHROME,.024);
+   });
+   // Continuous narrow-bottom V, widening up the physical grille face.
+   // End the bars just before the front wings to avoid overlapping tubes.
+   for(let j=0;j<(hi?15:7);j++){
+    const t=j/(hi?14:6),y=.235+t*.54,w=.065+.315*t;
+    ctx.twin(()=>line(nose,[[0,y],[w*.65,y+.031*t],[w,y+.065*t]],.009,bright,CHROME,.028,true));
+   }
    seams(ctx,1.47,2.68,.98,.32);tailTips(ctx,.06,.20,.040);
    // Exact SKU's rear photo (6810) shows a small horizontally rounded dark rear
    // light in the cloth top, not a full fastback screen. Retain the surrounding roof.
