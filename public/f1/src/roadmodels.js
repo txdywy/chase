@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=23';
+import {wheelRadius} from './garage-data.js?v=24';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=13';
@@ -498,7 +498,7 @@ function windscreen(ctx){
 function cabin(ctx){
  if(ctx.S.cabin.open){windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
- const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?C(.2,.02,.85):ctx.PAINT;
+ const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
  const {crown=box?.026:gt?.051:.046,round=box?.035:.096}=S.cabin;
