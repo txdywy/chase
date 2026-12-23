@@ -87,6 +87,10 @@ jobs:
           - {suite: gallery, part: 35/37}
           - {suite: gallery, part: 36/37}
           - {suite: gallery, part: 37/37}
+          - {suite: gallery, part: "hundred:1/4"}
+          - {suite: gallery, part: "hundred:2/4"}
+          - {suite: gallery, part: "hundred:3/4"}
+          - {suite: gallery, part: "hundred:4/4"}
           - {suite: gallery, part: "mobile:1/2"}
           - {suite: gallery, part: "mobile:2/2"}
     steps:

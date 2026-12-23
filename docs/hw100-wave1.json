@@ -1,0 +1,969 @@
+{
+  "scope": "First verified physical-edition modeling batch, not full-series coverage",
+  "roster": [
+    {
+      "id": 2000,
+      "key": "100-cadzzilla-15586",
+      "sku": "15586",
+      "edition": "1996-15586-cadzzilla-purple",
+      "toyYear": 1996,
+      "vehicleYear": 1949,
+      "originalFinish": "15586 CadZZilla · 深紫金属漆",
+      "opens": false,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/cadzzilla-85mm-1996/"
+        ],
+        [
+          "实体款目录",
+          "https://www.hwcgarage.com/en/vehicle/cadzzilla-1996-violet-15586"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/11619/01_13bde5ce-810c-45d4-8b46-75f52198ae0f.webp"
+        ]
+      ],
+      "dims": {
+        "length": 5.47,
+        "width": 2.05,
+        "height": 1.46,
+        "wheelbase": 3.18,
+        "trackF": 1.6,
+        "trackR": 1.59
+      }
+    },
+    {
+      "id": 2001,
+      "key": "100-chezoom-15328",
+      "sku": "15328",
+      "edition": "1996-15328-chezoom-aqua",
+      "toyYear": 1996,
+      "vehicleYear": 1957,
+      "originalFinish": "15328 CheZoom · 孔雀蓝金属漆",
+      "opens": false,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/chezoom-80mm-1996/"
+        ],
+        [
+          "实体款目录",
+          "https://southtexasdiecast.com/hwguide/chezoom.html"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/en/vehicle/chezoom-1996-bleu-16609"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/11950/02_2bbe91a0-9c79-414e-a87e-009c9da07a1d.webp"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/11945/01_1672ad51-0797-44f2-9a31-caa284a564c7.webp"
+        ],
+        [
+          "实物参考",
+          "https://i.ebayimg.com/images/g/7hQAAeSwI0JpXAPV/s-l1600.jpg"
+        ]
+      ],
+      "dims": {
+        "length": 5.14,
+        "width": 2.04,
+        "height": 1.2,
+        "wheelbase": 2.86,
+        "trackF": 1.56,
+        "trackR": 1.53
+      }
+    },
+    {
+      "id": 2002,
+      "key": "100-smoothster-15329",
+      "sku": "15329",
+      "edition": "1996-15329-smoothster-yellow",
+      "toyYear": 1996,
+      "vehicleYear": 1937,
+      "originalFinish": "15329 Smoothster · 亮黄 · 卡其顶棚",
+      "opens": false,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/smoothster-65mm-1996/"
+        ],
+        [
+          "实体款目录",
+          "https://www.hwcgarage.com/en/vehicle/smoothster-1996-jaune-15329"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/6804/01_5183099e-c7ac-4f13-9251-982874f8d60f.webp"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/6810/02_185ce30d-ceb4-4827-be00-df11f35a5ce9.webp"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/6812/03_c3cee7e0-1d78-4dbb-8632-280004826904.webp"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/6814/04_620a5c11-0a36-4665-8dc6-1ae3d93a6c27.webp"
+        ]
+      ],
+      "dims": {
+        "length": 4.17,
+        "width": 2.05,
+        "height": 1.64,
+        "wheelbase": 2.7,
+        "trackF": 1.56,
+        "trackR": 1.6
+      }
+    },
+    {
+      "id": 2003,
+      "key": "100-vern-luce-15798",
+      "sku": "15798",
+      "edition": "1996-15798-vern-luce-coupe-red",
+      "toyYear": 1996,
+      "vehicleYear": 1933,
+      "originalFinish": "15798 Vern Luce Coupe · 亮红 · 抛光涡轮轮毂",
+      "opens": false,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/vern-luce-coupe-60mm-1996/"
+        ],
+        [
+          "实体款目录",
+          "https://southtexasdiecast.com/hwguide/1933fordcoupe.html"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/en/vehicle/34-ford-coupe-1996-rouge-15798"
+        ],
+        [
+          "实物参考",
+          "https://www.ebay.com/itm/820510859742"
+        ],
+        [
+          "实物参考",
+          "https://i.ebayimg.com/images/g/-UYAAeSwZkBrKdMf/s-l140.webp"
+        ],
+        [
+          "实物参考",
+          "https://i.ebayimg.com/images/g/vRMAAOSwWcVeR3T2/s-l640.jpg"
+        ]
+      ],
+      "dims": {
+        "length": 3.84,
+        "width": 1.76,
+        "height": 1.59,
+        "wheelbase": 2.7,
+        "trackF": 1.38,
+        "trackR": 1.43
+      }
+    },
+    {
+      "id": 2004,
+      "key": "100-fairlane-16452",
+      "sku": "16452",
+      "edition": "1997-16452-57-ford-fairlane-white",
+      "toyYear": 1997,
+      "vehicleYear": 1957,
+      "originalFinish": "16452 1957 Ford Fairlane Convertible · 奶油白 · 红白内饰",
+      "opens": false,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/57-ford-fairlane-87mm-1997/"
+        ],
+        [
+          "实体款目录",
+          "https://www.hwcgarage.com/en/vehicle/57-ford-fairlane-1997-blanc-16452"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/11677/01_3da3bcb7-8c04-4c8c-8db5-e19dbe8176c2.webp"
+        ]
+      ],
+      "dims": {
+        "length": 5.57,
+        "width": 2.08,
+        "height": 1.48,
+        "wheelbase": 3,
+        "trackF": 1.59,
+        "trackR": 1.58
+      }
+    },
+    {
+      "id": 2005,
+      "key": "100-fury-16452",
+      "sku": "16452",
+      "edition": "1997-16452-1957-plymouth-fury-burgundy",
+      "toyYear": 1997,
+      "vehicleYear": 1957,
+      "originalFinish": "16452 1957 Plymouth Fury Custom · 深酒红 · 金色侧饰",
+      "opens": true,
+      "sources": [
+        [
+          "收藏目录 · 实体模具与长度",
+          "https://hwcollectorsnews.com/1957-plymouth-fury-82mm-1997/"
+        ],
+        [
+          "实体款目录",
+          "https://www.hwcgarage.com/en/vehicle/1957-plymouth-fury-1997-violet-16452"
+        ],
+        [
+          "实物参考",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3:/media-hwc/public/11879/01_4e88833b-5eae-4ee7-9bf7-c9f2d4453a34.webp"
+        ],
+        [
+          "实物参考",
+          "https://lamleygroup.com/2020/03/28/have-an-older-hot-wheels-packaged-with-rubber-bands-then-this-post-is-for-you/"
+        ]
+      ],
+      "dims": {
+        "length": 5.26,
+        "width": 2.14,
+        "height": 1.49,
+        "wheelbase": 3.08,
+        "trackF": 1.6,
+        "trackR": 1.6
+      }
+    },
+    {
+      "id": 2050,
+      "key": "100-19486-boxster",
+      "sku": "19486",
+      "edition": "19486-boxster",
+      "toyYear": 1999,
+      "vehicleYear": 1998,
+      "originalFinish": "100% 1999 Boxster 986 · 原版实物",
+      "opens": false,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1998-porsche-boxster-1999-jaune-19486"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/porsche-boxster-67mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 4.29,
+        "width": 1.78,
+        "height": 1.27,
+        "wheelbase": 2.53,
+        "trackF": 1.4,
+        "trackR": 1.42
+      }
+    },
+    {
+      "id": 2051,
+      "key": "100-19486-550",
+      "sku": "19486",
+      "edition": "19486-550",
+      "toyYear": 1999,
+      "vehicleYear": 1955,
+      "originalFinish": "100% 1999 550 Spyder · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/porsche-550-spyder-1999-argent-19486"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/porsche-550-spyder-58mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 3.71,
+        "width": 1.57,
+        "height": 1.03,
+        "wheelbase": 2.27,
+        "trackF": 1.27,
+        "trackR": 1.29
+      }
+    },
+    {
+      "id": 2052,
+      "key": "100-19486-917",
+      "sku": "19486",
+      "edition": "19486-917",
+      "toyYear": 1999,
+      "vehicleYear": 1970,
+      "originalFinish": "100% 1999 917 KH · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/porsche-917kh-1999-bleu-19486"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/porsche-917-67mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/porsche917_cc.html"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 4.29,
+        "width": 1.99,
+        "height": 1.12,
+        "wheelbase": 2.37,
+        "trackF": 1.64,
+        "trackR": 1.63
+      }
+    },
+    {
+      "id": 2053,
+      "key": "100-20282-gold",
+      "sku": "20282",
+      "edition": "20282-gold",
+      "toyYear": 1999,
+      "vehicleYear": 1970,
+      "originalFinish": "100% 1999 King Kuda · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/king-kuda-1999-dore-20282"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/king-kuda-plymouth-barracuda-74mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://southtexasdiecast.com/hwguide/kingkuda_cc.html"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 4.74,
+        "width": 1.93,
+        "height": 1.48,
+        "wheelbase": 2.86,
+        "trackF": 1.53,
+        "trackR": 1.54
+      }
+    },
+    {
+      "id": 2054,
+      "key": "100-19902-gt350",
+      "sku": "19902",
+      "edition": "19902-gt350",
+      "toyYear": 1999,
+      "vehicleYear": 1965,
+      "originalFinish": "100% 1999 Shelby GT350 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1965-shelby-gt-350-74mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.bullockauctioneers.com/auctions/8579/lot/20348-Hot-Wheels-Legends-Jay-Leno-Collection-Shelby-GT-350-Mustang"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.ebay.com/itm/267335050099"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 4.74,
+        "width": 1.82,
+        "height": 1.53,
+        "wheelbase": 2.83,
+        "trackF": 1.47,
+        "trackR": 1.47
+      }
+    },
+    {
+      "id": 2055,
+      "key": "100-22320-xkss",
+      "sku": "22320",
+      "edition": "22320-xkss",
+      "toyYear": 1999,
+      "vehicleYear": 1957,
+      "originalFinish": "100% 1999 Jaguar XKSS · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/jaguar-xkss-76mm-1999/"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://warmwheels.com/collectibles/jaguar-xkss"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.ebay.com/itm/355588253485"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.attictoyz.net/product/24019"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ],
+      "dims": {
+        "length": 4.86,
+        "width": 1.79,
+        "height": 1.38,
+        "wheelbase": 2.81,
+        "trackF": 1.45,
+        "trackR": 1.45
+      }
+    },
+    {
+      "id": 2200,
+      "key": "hundred-54508",
+      "sku": "54508",
+      "edition": "54508",
+      "toyYear": 2002,
+      "vehicleYear": 1932,
+      "originalFinish": "100% 54508 · 32 Ford Coupe 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/32fordcoupe.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/32-ford-coupe-2002-noir-54508"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54508.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16207/01_c5c0d706-67b6-45ec-b284-ff6b47fd36ac.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16210/02_3741d00e-2946-4945-8e14-33c3879faefe.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16213/03_3cde91a9-f975-47ee-8f17-e1ec1d4828ba.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16216/04_e656d089-d2cf-4e8d-bcb7-093141238430.webp"
+        ],
+        [
+          "实体照片 6",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16219/05_ebb888d1-98ba-4565-935b-6d55f331e8e6.webp"
+        ]
+      ],
+      "dims": {
+        "length": 3.68,
+        "width": 1.9,
+        "height": 1.63,
+        "wheelbase": 2.74,
+        "trackF": 1.2,
+        "trackR": 1.51
+      }
+    },
+    {
+      "id": 2201,
+      "key": "hundred-54509",
+      "sku": "54509",
+      "edition": "54509",
+      "toyYear": 2002,
+      "vehicleYear": 1950,
+      "originalFinish": "100% 54509 · Elwoody Buick 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/50sbuickwoody.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/elwoody-2002-orange-54509"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54509.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15993/01_3d4c7259-6488-4801-856e-d411e08398f9.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15994/02_66233e3b-8c94-43e8-b446-52b4fdf43040.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15996/03_45492743-3566-40d4-ba9b-4617ee8f04d1.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16000/04_0d61d640-ed4d-4fea-94a4-3e8e9280cd6b.webp"
+        ],
+        [
+          "实体照片 6",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16003/05_a55f7de7-2553-4bec-866a-2e043e0dce7a.webp"
+        ]
+      ],
+      "dims": {
+        "length": 5.69,
+        "width": 2.01,
+        "height": 1.48,
+        "wheelbase": 3.29,
+        "trackF": 1.56,
+        "trackR": 1.43
+      }
+    },
+    {
+      "id": 2202,
+      "key": "hundred-54510",
+      "sku": "54510",
+      "edition": "54510",
+      "toyYear": 2002,
+      "vehicleYear": 1965,
+      "originalFinish": "100% 54510 · Shelby Cobra Daytona 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/1965shelbycobradaytona.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1965-shelby-cobra-daytona-coupe-2002-bleu-54510"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54510.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15246/01_7e6c07a8-c257-435a-9fb8-64d6734eb0ac.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15248/02_7934fc66-8695-4859-8b05-ed4494c25785.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15251/03_f6426bd7-4748-45ef-b34b-4bcba83c1d43.webp"
+        ],
+        [
+          "实体照片 5",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15253/04_9edbcdb6-88b8-42ca-a809-27c182f67c55.webp"
+        ]
+      ],
+      "dims": {
+        "length": 4.6,
+        "width": 1.92,
+        "height": 1.29,
+        "wheelbase": 2.77,
+        "trackF": 1.52,
+        "trackR": 1.55
+      }
+    },
+    {
+      "id": 2203,
+      "key": "hundred-54512",
+      "sku": "54512",
+      "edition": "54512",
+      "toyYear": 2002,
+      "vehicleYear": 1934,
+      "originalFinish": "100% 54512 · Blown 34 Ford 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/blown34ford.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/blown-34-ford-coupe-2002-rouge-54512"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54512.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15614/01_ee0f640e-2518-4fdb-8874-598e82391376.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15618/02_b8a6880c-3f18-439e-be62-1bd92d5645e0.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15622/03_d9cfc667-5708-4caf-8357-c47f3ac5713d.webp"
+        ]
+      ],
+      "dims": {
+        "length": 3.79,
+        "width": 1.92,
+        "height": 1.55,
+        "wheelbase": 2.68,
+        "trackF": 1.22,
+        "trackR": 1.53
+      }
+    },
+    {
+      "id": 2204,
+      "key": "hundred-54514",
+      "sku": "54514",
+      "edition": "54514",
+      "toyYear": 2002,
+      "vehicleYear": 1933,
+      "originalFinish": "100% 54514 · 1933 Willys 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/1933willyscoupe.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1933-willys-2002-jaune-54514"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54514.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16206/01_462dabf0-11d4-42ba-99a9-659efc76764f.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16211/02_1418f7a6-2866-4e6e-951b-bf491fcd1679.webp"
+        ]
+      ],
+      "dims": {
+        "length": 4.02,
+        "width": 1.83,
+        "height": 1.69,
+        "wheelbase": 2.76,
+        "trackF": 1.3,
+        "trackR": 1.47
+      }
+    },
+    {
+      "id": 2205,
+      "key": "hundred-54516",
+      "sku": "54516",
+      "edition": "54516",
+      "toyYear": 2002,
+      "vehicleYear": 1971,
+      "originalFinish": "100% 54516 · 1971 Ford Torino 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/71fordtorino.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1971-ford-torino-2002-jaune-54516"
+        ],
+        [
+          "实体照片 1",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54516.jpg"
+        ],
+        [
+          "实体照片 2",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16315/01_d7e971d1-6e7c-4652-9dc7-00cf41136968.webp"
+        ],
+        [
+          "实体照片 3",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16322/02_268f4aa2-2c43-4eb7-bc45-0bcac1813e2a.webp"
+        ],
+        [
+          "实体照片 4",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16334/03_1892c04e-17e4-4f1f-9916-95aeabef103f.webp"
+        ]
+      ],
+      "dims": {
+        "length": 5.35,
+        "width": 2.095,
+        "height": 1.48,
+        "wheelbase": 3.02,
+        "trackF": 1.65,
+        "trackR": 1.65
+      }
+    },
+    {
+      "id": 2600,
+      "key": "hundred-h2988",
+      "sku": "H2988",
+      "edition": "H2988-70-mach-1-mustang-lt-olive-green",
+      "toyYear": 2006,
+      "vehicleYear": 1970,
+      "originalFinish": "H2988 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/1970-ford-mustang-boss-2006-vert-h2988"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/1970-ford-mustang-78mm-2000/"
+        ],
+        [
+          "实体照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1970%20Ford%20Mustang%20(Boss%20429)-25579-906f99b6.jpg?v="
+        ]
+      ],
+      "dims": {
+        "length": 4.72,
+        "width": 1.95,
+        "height": 1.34,
+        "wheelbase": 2.72,
+        "trackF": 1.58,
+        "trackR": 1.58
+      }
+    },
+    {
+      "id": 2601,
+      "key": "hundred-j2807",
+      "sku": "J2807",
+      "edition": "J2807-70-el-camino-white",
+      "toyYear": 2006,
+      "vehicleYear": 1970,
+      "originalFinish": "J2807 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/1970-chevy-el-camino-2006-blanc-j2807"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/1970-el-camino-78mm-1999/"
+        ],
+        [
+          "实体照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1970%20El%20Camino-25847-4b6a2679.jpg?v="
+        ]
+      ],
+      "dims": {
+        "length": 5.26,
+        "width": 2,
+        "height": 1.4,
+        "wheelbase": 2.96,
+        "trackF": 1.63,
+        "trackR": 1.63
+      }
+    },
+    {
+      "id": 2602,
+      "key": "hundred-j2811",
+      "sku": "J2811",
+      "edition": "J2811-66-gto-dk-blue",
+      "toyYear": 2006,
+      "vehicleYear": 1966,
+      "originalFinish": "J2811 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/66-pontiac-gto-2006-bleu-j2811"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/66-pontiac-gto-78mm-2005/"
+        ],
+        [
+          "实体照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/66%20Pontiac%20GTO-19274-835871f5.jpg?v="
+        ]
+      ],
+      "dims": {
+        "length": 5.12,
+        "width": 1.99,
+        "height": 1.38,
+        "wheelbase": 2.84,
+        "trackF": 1.61,
+        "trackR": 1.61
+      }
+    },
+    {
+      "id": 2603,
+      "key": "hundred-j2814",
+      "sku": "J2814",
+      "edition": "J2814-67-shelby-gt500-white",
+      "toyYear": 2006,
+      "vehicleYear": 1967,
+      "originalFinish": "J2814 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/67-shelby-gt500-2006-blanc-j2814"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/67-mustang-gt500-70mm-2000/"
+        ],
+        [
+          "实体照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Mustang%20GT500-25848-1053fe5a.jpg?v="
+        ]
+      ],
+      "dims": {
+        "length": 4.67,
+        "width": 1.94,
+        "height": 1.35,
+        "wheelbase": 2.74,
+        "trackF": 1.56,
+        "trackR": 1.57
+      }
+    },
+    {
+      "id": 2604,
+      "key": "hundred-j2818",
+      "sku": "J2818",
+      "edition": "J2818-67-corvette-red",
+      "toyYear": 2006,
+      "vehicleYear": 1967,
+      "originalFinish": "J2818 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/67-corvette-2006-rouge-j2818"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/67-corvette-stingray-69mm-1998/"
+        ],
+        [
+          "实体照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19200-993a62f7.jpg?v="
+        ]
+      ],
+      "dims": {
+        "length": 4.42,
+        "width": 1.94,
+        "height": 1.24,
+        "wheelbase": 2.49,
+        "trackF": 1.57,
+        "trackR": 1.58
+      }
+    },
+    {
+      "id": 2605,
+      "key": "hundred-j2819",
+      "sku": "J2819",
+      "edition": "J2819-70-firebird-pearl-white",
+      "toyYear": 2006,
+      "vehicleYear": 1970,
+      "originalFinish": "J2819 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号 / 照片",
+          "https://www.hwcgarage.com/en/vehicle/1970-firebird-ta-2006-blanc-j2819"
+        ],
+        [
+          "原始系列工艺与配色",
+          "https://hwcollectorsnews.com/2006-kalifornia-kustoms/"
+        ],
+        [
+          "实体模具和开盖",
+          "https://hwcollectorsnews.com/1970-firebird-t-a-78mm-2000/"
+        ],
+        [
+          "实体照片",
+          "https://warmwheels.b-cdn.net/wiki/b/b4/Kalifornia_Kustoms_2006__2770_Firebird_China_J2819.jpg"
+        ]
+      ],
+      "dims": {
+        "length": 4.83,
+        "width": 1.96,
+        "height": 1.335,
+        "wheelbase": 2.76,
+        "trackF": 1.58,
+        "trackR": 1.59
+      }
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import {readFileSync,readdirSync,writeFileSync,mkdirSync,rmSync,cpSync} from 'no
 import {createHash} from 'node:crypto';
 import {join,dirname,posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),pub=join(root,'public');
 const APPS=['f1/','x/'];
@@ -18,6 +19,20 @@ const list=(dir)=>readdirSync(join(pub,dir),{withFileTypes:true}).flatMap(e=>e.i
 const REF=/(\bfrom\s*|\bimport\(|\b(?:href|src)=)(["'])((?:\.\/|\/)[\w./-]+\.(?:js|css))\?v=[\w]+\2/g;
 
 // {path (relative to public/) -> text} of every file that differs from public/, and index.html.
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Generate a stable, static source anchor for each physical edition; no runtime network or JS.
+// The exact edition key (not the SKU, which can identify an entire multi-car set) is the anchor.
+function hundredSources(){
+ const rows=HUNDRED_CARS.map(c=>{
+  const links=c.sources.map(([label,url])=>{
+   if(!['https:','http:'].includes(new URL(url).protocol))throw new Error('Invalid collector source '+c.key);
+   return '<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>';
+  });
+  if(!links.length)throw new Error('No collector evidence '+c.key);
+  return '<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.hundredReleaseYear)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(c.physicalEdition)+'：'+links.join(' · ')+'</li>';
+ });
+ return '<h2 id="hundred">Hot Wheels 100% 实物版次与建模资料</h2><p>按独立实体版次收录；同一套装款号可对应多辆小车。原版配色和可开件以实物资料为依据；尺寸、动力、操控和其他可选饰面是游戏估算或虚拟设计，并非实际玩具规格。</p><ul>'+rows.join('\n')+'</ul>';
+}
 export function site(){
  const text=new Map(),done=new Map(),open=new Set();
  for(const f of APPS.flatMap(list))if(/\.(js|css|html)$/.test(f))text.set(f,readFileSync(join(pub,f),'utf8'));
@@ -34,6 +49,9 @@ export function site(){
  }
  for(const f of text.keys())stamp(f);
  const files=new Map([...done].map(([f,r])=>[f,r.out]));
+ const sourcePage='f1/sources.html',marker='<!-- HUNDRED_SOURCES -->';
+ if(files.get(sourcePage).split(marker).length!==2)throw new Error('Expected one 100% sources marker');
+ files.set(sourcePage,files.get(sourcePage).replace(marker,hundredSources()));
  // every module the F1 page will ask for, nearest first
  const main='f1/src/main.js',order=[...new Set((function walk(q){const next=[...new Set(q.flatMap(f=>deps.get(f)))];return next.length?[...next,...walk(next)]:[];})([main]))];
  const links=order.map(f=>'<link rel="modulepreload" href="/'+f+'?v='+done.get(f).hash+'">').join('\n');

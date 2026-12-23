@@ -101,7 +101,9 @@ export function makeAudio(){
  }
  function wake(){
   clearTimeout(doze);
-  if(ctx.state!=='running')ctx.resume().catch(()=>{});
+  // A suspend request can already be queued while state still reads running.
+  // Always queue resume after it; relying on the snapshot can leave the race silent.
+  ctx.resume().catch(()=>{});
   if(silent?.paused)silent.play().catch(()=>{});
  }
  // Call from every user gesture (tap, click, key). Builds the graph on the first one that counts

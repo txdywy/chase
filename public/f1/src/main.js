@@ -10,7 +10,7 @@ import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=5';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
 import * as gp from './gp-ui.js?v=29';
-import {ROAD_PAINT,finishOf} from './roadpaint.js?v=26';
+import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=26';
 import {carsReady,loadCars} from './roadload.js?v=13';
 import {setupInstall} from './install.js?v=1';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=28';
@@ -29,7 +29,7 @@ if(typeof pref!=='object'||Array.isArray(pref))pref={};
 // on unless the player turned it off (audio:'off'; an older 'sound' setting defaulted to off and is
 // not read).
 const P={
- roadPaint:Object.fromEntries(Object.keys(ROAD_PAINT).map(key=>[key,finishOf(key,pref.roadPaint?.[key])])),
+ roadPaint:savedPaintChoices(pref.roadPaint),
  track:Number.isInteger(pref.track)&&TRACKS[pref.track]?pref.track:0,
  car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
  mode:['trial','real'].includes(pref.mode)&&!(pref.mode==='real'&&roadTeam(pref.car))?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
@@ -134,7 +134,7 @@ for(const [i,t] of TRACKS.entries()){
 for(const team of TEAMS){
  const op=document.createElement('option');op.value=team.id;op.textContent=team.name+' · '+team.model;$('team').append(op);
 }
-fillGarage($('team'));   // (the F1 teams and the 名车车库 road cars, in two groups)
+fillGarage($('team'),{query:$('car-search'),series:$('car-series'),status:$('car-search-status')});   // (the F1 teams and the 名车车库 road cars, in two groups)
 $('team').value=String(P.car);$('mode').value=P.mode;$('assist').checked=P.assist;$('equal').checked=P.equal;
 $('difficulty').value=P.difficulty;$('grid').value=String(P.grid);$('gp-grid').value=P.gpGrid;$('gp-incidents').checked=P.incidents;gp.setup(audio);$('tyre').value=P.tyre;$('steer-assist').checked=P.steerAssist;$('line').checked=P.line;
 function team(){const id=Number($('team').value);return roadTeam(id)||TEAMS[id]||TEAMS[0];}
@@ -185,7 +185,7 @@ addEventListener('gamepadconnected',devices);devices();
 function renderTeam(){
  syncGuests();roadRules();
  if(team().road){
-  $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[team().road.key].finishes[P.roadPaint[team().road.key]]));readSettings();save();bestNote();
+  $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[team().road.key].finishes[P.roadPaint[team().road.key]??0]));readSettings();save();bestNote();
   showTeam();
   return;
  }
@@ -213,7 +213,7 @@ async function showTeam(){
   try{await loadCars([t]);}
   catch{if(n===wanted)say('车模暂未载入，请检查网络后再选一次。');return;}
   finally{if(n===wanted)$('team-meta').removeAttribute('aria-busy');}
- }
+ }else $('team-meta').removeAttribute('aria-busy');
  if(n===wanted&&preview&&state==='garage'){preview.team=t;showcase();}
 }
 function readSettings(){
@@ -275,13 +275,13 @@ const FINISH_BUTTONS=['road-stock','road-club','road-alt','road-art'];
 function syncFinish(){
  const key=team().road?.key;
  const row=$('road-finish'),label=$('livery-finish-name');row.hidden=!key;
- const collection=!!key&&team().road?.series==='id 限定';label.hidden=!collection;row.toggleAttribute('data-compact',collection);
+ const collection=!!key&&(team().road?.series==='id 限定'||team().road?.series==='100% 限定'||Number.isInteger(team().road?.hundredReleaseYear));label.hidden=!collection;row.toggleAttribute('data-compact',collection);
  if(!key){label.textContent='';return;}
  if(collection)label.textContent=ROAD_PAINT[key].finishes[P.roadPaint[key]??0]?.name||ROAD_PAINT[key].finishes[0].name;
  $('road-hood').hidden=!team().road.open||!gl.orbit;hoodControl(hoodOpen);
  // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
  for(const [n,id] of FINISH_BUTTONS.entries()){
-  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String(P.roadPaint[key]===n));
+  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String((P.roadPaint[key]??0)===n));
   if(f){
    b.setAttribute('aria-label',f.name);b.title=f.name;b.style.setProperty('--ink',f.ink);
    if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
@@ -291,14 +291,16 @@ function syncFinish(){
 }
 for(const [n,id] of FINISH_BUTTONS.entries())$(id).onclick=()=>{
  const key=team().road?.key;if(!key)return;
- P.roadPaint[key]=n;save();
+ if(n===0)delete P.roadPaint[key];else P.roadPaint[key]=n;save();
  $('team-meta').replaceChildren(...roadMeta(team(),ROAD_PAINT[key].finishes[n]));
  syncFinish();showcase();
 };
 for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
- const t=team(),spec=livOf(t);
+ const t=team();
+ if(!carsReady([t])){say('车模尚未载入，请稍候或重新选择。');return;}
+ const spec=livOf(t);
  $('livery-kicker').lastChild.textContent=t.road?.collection?' '+t.road.collection:t.road?.rlc?' '+t.road.rlc:t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
  $('livery-title').textContent=t.road?.title?t.road.title:t.road?t.name:t.name+' · '+t.model;
  const rotate=!!(t.road&&gl.orbit);

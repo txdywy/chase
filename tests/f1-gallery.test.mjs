@@ -7,9 +7,10 @@ import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=26';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
-const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:');
-const [part,parts]=selection.replace(/^mobile:/,'').split('/').map(Number);
-const ids=mobile?[]:ROAD_TEAMS.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
+const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:'),hundred=selection.startsWith('hundred:');
+const [part,parts]=selection.replace(/^(?:mobile|hundred):/,'').split('/').map(Number);
+const all=ROAD_TEAMS.filter(t=>hundred?t.road.series==='100% 限定':parts===1||t.road.series!=='100% 限定');
+const ids=mobile?[]:all.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
 
 test('F1 road cars in the garage and the studio: angles, finishes, the open bonnet, drag to look round', {timeout:900000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
@@ -27,11 +28,20 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.emulateMedia({reducedMotion:'reduce'});
   for(const id of ids){
    const road=ROAD_TEAMS.find(t=>String(t.id)===id).road;
-   await d.locator('#team').selectOption(id);await d.waitForTimeout(300);
+   await d.locator('#team').selectOption(id);
+   await d.waitForFunction(()=>document.querySelector('#team-meta').getAttribute('aria-busy')!=='true');
+   await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
    await shot(d,'f1-road-'+id+'-garage');
    await d.getByRole('button',{name:'看涂装'}).click();
    await d.getByRole('dialog').getByRole('button',{name:'侧面',exact:true}).click();await d.waitForTimeout(250);
    await shot(d,'f1-road-'+id+'-side');
+   if(road.series==='100% 限定'){
+    for(const [angle,label] of [['front','车头'],['rear','尾翼'],['top','俯视']]){
+     await d.getByRole('dialog').getByRole('button',{name:label,exact:true}).click();
+     await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+     await shot(d,'f1-road-'+id+'-stock-'+angle);
+    }
+   }
    assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
    if(road.key==='veneno-nft'){
     assert.equal(await d.locator('#road-stock').innerText(),'NFT 电镀紫');
@@ -42,8 +52,14 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    await shot(d,'f1-road-'+id+'-club');
    assert.equal(await d.locator('#road-hood').isVisible(),!!road.open);
    if(road.open&&id!=='104'){
+    // New collector physical-release evidence must capture the original paint
+    // on the moving part, not a substitute simulated finish.
+    if(road.series==='100% 限定'){
+     await d.locator('#road-stock').click();
+     assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
+    }
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',173:'rear',174:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear',165:'rear',166:'rear'}[id]||'side';
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',173:'rear',174:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear',165:'rear',166:'rear'}[id]||(road.series==='100% 限定'?({1:'front',2:'side',3:'rear',4:'top'}[road.open.view]||'side'):'side');
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');
@@ -68,8 +84,9 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    // Physical NFT releases can have three or four: verify their declared buttons,
    // names and selection rather than require a nonexistent fourth simulation.
    const finishes=ROAD_PAINT[road.key].finishes;
+   if(road.series==='100% 限定')assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 100%/);
    if(road.key.startsWith('id-'))assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 id/);
-   if(road.key.startsWith('nft-')||road.key.startsWith('id-'))assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
+   if(road.key.startsWith('nft-')||road.key.startsWith('id-')||road.series==='100% 限定')assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
    else assert.equal(finishes.length,id==='104'?3:4,road.key+' legacy finish count');
    const finishButtons=['road-stock','road-club','road-alt','road-art'];
    for(const [n,button] of finishButtons.entries()){
@@ -108,10 +125,12 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320],['1311',320,568],['1328',568,320],['1437',390,844],['1507',568,320]];
+  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320],['1311',320,568],['1328',568,320],['1437',390,844],['1507',568,320],['2000',320,568],['2005',568,320],['2052',390,844],['2055',740,360],['2202',320,568],['2204',568,320],['2600',390,844],['2605',568,320]];
   for(const [id,width,height] of mobileCases.filter((_,i)=>!mobile||i%parts===part-1)){
    await d.setViewportSize({width,height});
-   await d.locator('#team').selectOption(id);await d.locator('#inspect-livery').click();
+   await d.locator('#team').selectOption(id);
+   await d.waitForFunction(()=>document.querySelector('#team-meta').getAttribute('aria-busy')!=='true');
+   await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{
     const q=[...el.querySelectorAll('button')].filter(b=>!b.hidden&&b.id!=='road-hood').map(b=>b.getBoundingClientRect());
     return {left:Math.min(...q.map(r=>r.left)),right:Math.max(...q.map(r=>r.right)),lines:new Set(q.map(r=>Math.round(r.top))).size,height:Math.min(...q.map(r=>r.height))};
@@ -121,7 +140,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    if(width>height)assert.ok(row.right<=angles.x,id+' finishes clear of the angles: '+row.right+' '+angles.x);
    assert.ok(row.left>=0&&row.right<=width&&row.lines===1&&row.height>=40,id+' at '+width+': '+JSON.stringify(row));
    const mobileRoad=ROAD_TEAMS.find(t=>String(t.id)===id).road;
-   if(mobileRoad.key.startsWith('id-')){
+   if(mobileRoad.key.startsWith('id-')||mobileRoad.series==='100% 限定'){
     const options=ROAD_PAINT[mobileRoad.key].finishes;
     const selected=options.length-1,last=d.locator('#'+['road-stock','road-club','road-alt','road-art'][selected]);
     assert.equal(await last.getAttribute('aria-label'),options[selected].name,'compact control retains full accessible name');
