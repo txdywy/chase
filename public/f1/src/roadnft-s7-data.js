@@ -11,17 +11,20 @@ function car(id,sku,code,name,short,brand,year,spec,dims,tyres,paint,wheel,src){
  est:{lat,brake,down,downAt:250,redline,front,cda},paint,trim:'#141618',wheel,sources:[['NFT Garage Series 7 实物完整目录',list],['实物图、涂装、车轮及款号','https://warmwheels.com/hw/'+src]]};
 }
 export const CARS=[
- car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.70,1.72,1.70],['255/35 R19','335/30 R20',19,20],'#173a83','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
+ car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.92,1.72,1.70],['255/35 R19','335/30 R20',19,20],'#173a83','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
  car(933,'HWW88','ZNR','帕加尼 Zonda R','Zonda R','Pagani',2009,[750,710,1070,2.8,350,8500,6,'6.0 L AMG 自然吸气 V12','中置后驱','6 速序列式','RWD',.44,.70,1.36,1.42,420],[4.88,2.09,1.14,2.785,1.75,1.76],['265/35 R19','325/35 R20',19,20],'#a00d25','#17181b','pagani-zonda-r/spectraflame-rosso-dubai-2024'),
- car(934,'HWW92','DWN','日产 Datsun 510 旅行车 招财猫','Datsun Wagon','Datsun',1971,[150,165,1050,8.8,183,7000,5,'1.8 L 改装直列四缸','前置后驱','5 速手动','RWD',.53,.72,.91,.90,0],[4.15,1.64,1.36,2.42,1.35,1.38],['185/50 R15','215/55 R15',15,15],'#1d9d43','#c6a15a','71-datsun-bluebird-510-wagon/spectraflame-green-2024-rre'),
- car(935,'HWW90','PWN','道奇 Power Wagon 70','70 Power Wagon','Dodge',1970,[300,570,2350,9.3,170,5700,4,'426 HEMI 改装 V8','前置四驱','4 速手动','AWD',.53,1.25,.73,.76,0],[4.91,2.0,2.22,3.16,1.62,1.63],['285/75 R16','305/70 R16',16,16],'#176645','#efeee5','70-dodge-power-wagon/spectraflame-forest-green-2024-orrrprf'),
+ car(934,'HWW92','DWN','日产 Datsun 510 旅行车 招财猫','Datsun Wagon','Datsun',1971,[150,165,1050,8.8,183,7000,5,'1.8 L 改装直列四缸','前置后驱','5 速手动','RWD',.53,.72,.91,.90,0],[4.15,1.64,1.36,2.60,1.35,1.38],['185/50 R15','215/55 R15',15,15],'#1d9d43','#c6a15a','71-datsun-bluebird-510-wagon/spectraflame-green-2024-rre'),
+ car(935,'HWW90','PWN','道奇 Power Wagon 70','70 Power Wagon','Dodge',1970,[300,570,2350,9.3,170,5700,4,'426 HEMI 改装 V8','前置四驱','4 速手动','AWD',.53,1.25,.73,.76,0],[4.91,2.0,2.22,3.55,1.62,1.63],['285/75 R16','305/70 R16',16,16],'#176645','#efeee5','70-dodge-power-wagon/spectraflame-forest-green-2024-orrrprf'),
  car(936,'HWW91','96N','保时捷 962 耐力赛车','Porsche 962','Porsche',1984,[680,700,850,3.0,350,8200,5,'2.6 L 涡轮增压水平对置六缸','中置后驱','5 速序列式','RWD',.44,.59,1.41,1.48,390],[4.77,2.05,1.07,2.77,1.65,1.65],['275/35 R17','325/35 R19',17,19],'#ba7c13','#c4a258','porsche-962/spectraflame-gold-2024-rra'),
- car(937,'HXN07','GCN','GMC 64 Panel 厢式车 ZAMAC','64 GMC Panel','GMC',1964,[270,415,1770,8.8,190,6200,4,'改装 5.7 L V8','前置后驱','4 速手动','RWD',.55,.99,.86,.88,0],[4.96,1.98,1.83,2.91,1.63,1.63],['225/45 R18','255/50 R18',18,18],'#a6a5a1','#191b20','64-gmc-panel/zamac-2024-brr5sp')
+ car(937,'HXN07','GCN','GMC 64 Panel 厢式车 ZAMAC','64 GMC Panel','GMC',1964,[270,415,1770,8.8,190,6200,4,'改装 5.7 L V8','前置后驱','4 速手动','RWD',.55,.99,.86,.88,0],[4.96,1.98,1.83,3.04,1.63,1.63],['225/45 R18','255/50 R18',18,18],'#a6a5a1','#191b20','64-gmc-panel/zamac-2024-brr5sp')
 ];
 CARS[0].sources.push(['Lamborghini Aventador LP 700-4 原型','https://www.lamborghini.com/en-en/history/aventador']);
 CARS[1].sources.push(['Pagani · Zonda R','https://www.pagani.com/zonda-r/']);
 CARS[4].sources.push(['Porsche · 962 C','https://www.porsche.com/international/accessoriesandservice/classic/models/962-c/']);
+CARS[4].sources.push(['HWW91 实物多视角','https://www.hwcgarage.com/en/vehicle/porsche-962-2024-dore-hww91']);
 CARS.find(c=>c.id===935).rpm={torque:[3400,3400],power:[4800,4800]};
+// Wheelbases are full-size equivalents of approximate packaged side-photo
+// axle-centre ratios, rather than claiming the real road-car specification.
 const names=['NFT 星蓝金线','NFT 迪拜深红','NFT 翠绿招财猫','NFT 森林绿白顶','NFT 赛道亮金','NFT 裸锌橙纹'];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S7-'+c.id,finishes:[
  {name:names[i],paint:c.paint,ink:c.paint,coat:i===5?[0,.27,.20,0]:[0,.13,.10,0],art:1},

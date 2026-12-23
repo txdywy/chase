@@ -6,17 +6,17 @@ import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 const u=x=>Math.max(0,Math.min(1,x)),smooth=x=>u(x)**2*(3-2*u(x)),mix=(a,b,t)=>a+(b-a)*t;
 const cuts=[[0,.05,.10,.17,.25,.34,.43,.52,.61,.70,.79,.88,.95,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 export const shapes={
- 'nft-hmy56':{...SHAPES.gasser,cabin:{...SHAPES.gasser.cabin,paint:'#f4f0e7'},trimming:['#b8bdc2','#383130']},
- 'nft-hmy53':{...ICONS.s2000,cabin:{...ICONS.s2000.cabin,paint:'#101215'},trimming:['#16191d','#283441']},
+ 'nft-hmy56':{...SHAPES.gasser,cabin:{...SHAPES.gasser.cabin,paint:'#f4f0e7'},trimming:['#dedbd3','#383130'], shoulderAt(d){const n=smooth(d/.26)*smooth((1.05-d)/.39),r=smooth((d-3.08)/.41)*smooth((4.6-d)/.33);return [.091+.021*n+.022*r,.068+.016*n+.025*r];}},
+ 'nft-hmy53':{...ICONS.s2000,trimming:['#16191d','#283441'], cabin:{...ICONS.s2000.cabin,paint:'#101215',frit:.886,header:.079}},
  // Chopped single-seat cab, tiny exposed front chassis, huge rear tyres,
  // rectangular plated pickup box and a rear aerofoil. Not a conventional pickup.
  'nft-hmy54':{
- front:.64,length:4.25,clearance:.032,crisp:.012,fairing:.055,sill:.13,shoulder:[.075,.050],flare:[0,.5,.6],ownDoors:true,cuts,
- body:[[0,.32,.34,.44],[.18,.39,.41,.49],[.45,.48,.51,.40],[.64,.50,.52,.34],[.86,.54,.58,.38],[1.02,.64,.68,.54],[1.20,.72,.80,.76],[1.5,.79,.83,.83],[2.05,.81,.86,.84],[2.35,.79,.83,.80],[2.65,.75,.77,.66],[2.95,.65,.67,.45],[3.36,.65,.66,.42],[3.65,.66,.68,.50],[3.9,.68,.70,.54],[4.25,.65,.66,.53]],
+ front:.62,length:4.25,clearance:.032,crisp:.007,fairing:.029,sill:.13,shoulder:[.075,.050],flare:[0,.5,.6],ownDoors:true,cuts,
+ body:[[0,.285,.32,.39],[.16,.34,.40,.43],[.34,.40,.46,.47],[.52,.44,.50,.45],[.62,.47,.49,.42],[.84,.52,.54,.43],[1.03,.58,.64,.54],[1.19,.68,.71,.70],[1.37,.755,.79,.81],[1.59,.79,.83,.83],[2.05,.81,.86,.84],[2.37,.79,.83,.79],[2.64,.745,.77,.66],[2.86,.66,.69,.48],[3.16,.65,.67,.47],[3.49,.65,.67,.49],[3.76,.65,.68,.51],[4.04,.64,.68,.53],[4.25,.62,.65,.53]],
  nose:[[.15,.01],[.23,0],[.33,.014],[.37,.03]],tail:[[.20,.03],[.4,.01],[.65,.018]],sweep:[.08,.07],
- roof:[[1.32,.91],[1.47,1.13],[1.65,1.26],[1.91,1.29],[2.20,0],[2.45,1.26],[2.63,1.20],[2.78,.98]],
- cabin:{a:1.19,b:1.62,c:2.48,d:2.8,base:.68,roof:.55,door:2.51,quarter:2.68,trim:.017,flat:true,margin:[.96,.88],frit:.84},seat:1.98,trimming:['#1a1b1c','#363b3b'],
- sideWidth:(d,y,{w,t})=>w-.014*t*t
+ roof:[[1.30,.878],[1.46,1.092],[1.61,1.203],[1.78,1.246],[2.00,1.272],[2.20,1.274],[2.43,1.249],[2.61,1.152],[2.78,.968]],
+ cabin:{a:1.19,b:1.62,c:2.43,d:2.8,base:.68,roof:.55,door:2.51,quarter:2.68,trim:.026,flat:true,margin:[.96,.88],frit:.84,crown:.035,round:.018,pull:[.015,.01,-.01,-.015],blend:.18},seat:1.98,trimming:['#1a1b1c','#363b3b'],
+ sideWidth:(d,y,{w,t})=>w-.014*t*t-.027*Math.exp(-(((y-.38)/.15)**2))*smooth((d-.9)/.3)*(1-smooth((d-2.7)/.3))
  },
  // Otto Kuhni packaging-inspired coupe: broad straight nose, coke-bottle hips,
  // sharply raked screen, long bonnet and compact fastback.
@@ -24,9 +24,10 @@ export const shapes={
  front:.91,length:4.6,clearance:.035,crisp:.012,fairing:.08,sill:.15,shoulder:[.075,.075],flare:[.028,.58,.67],ownDoors:true,cuts,
  body:[[0,.66,.66,.85],[.15,.72,.73,.89],[.50,.80,.84,.92],[.91,.87,.91,.94],[1.35,.89,.92,.92],[1.73,.89,.91,.88],[2.1,.90,.92,.86],[2.55,.92,.95,.9],[2.90,.94,1.00,.97],[3.42,.94,1.03,.99],[3.82,.90,.98,.96],[4.22,.87,.92,.89],[4.60,.79,.86,.85]],
  nose:[[.20,.024],[.35,.008],[.48,.005],[.64,.012],[.72,.04]],tail:[[.20,.09],[.36,.05],[.62,0],[.80,.025]],sweep:[.105,.135],
- roof:[[1.75,.94],[1.93,1.12],[2.19,1.29],[2.39,1.305],[2.67,0],[2.98,1.30],[3.19,1.18],[3.42,1.05],[3.72,.96]],pull:.12,
- cabin:{a:1.60,b:2.20,c:3.02,d:3.78,base:.735,roof:.59,door:2.80,quarter:3.28,margin:[.93,.81],trim:.020,chrome:true,pillarless:true},seat:2.30,trimming:['#383d43','#777b81'],
- sideWidth:(d,y,{w,t})=>w-.042*t*t+.025*Math.sin(Math.PI*t)
+ roof:[[1.75,.94],[1.91,1.06],[2.08,1.18],[2.23,1.252],[2.42,1.283],[2.60,1.290],[2.78,1.281],[2.98,1.25],[3.17,1.178],[3.38,1.058],[3.65,.963]],pull:.12,
+ cabin:{a:1.61,b:2.22,c:2.98,d:3.75,base:.728,roof:.557,door:2.80,quarter:3.23,margin:[.93,.81],trim:.020,chrome:true,crown:.031,round:.044,blend:.20,taper:.29,header:.064},seat:2.30,trimming:['#383d43','#777b81'],
+ shoulderAt(d){const a=smooth((d-.17)/.35)*(1-smooth((d-1.15)/.31)),b=smooth((d-2.64)/.43)*(1-smooth((d-4.08)/.35));return [.063+.032*a+.036*b,.045+.026*a+.030*b];},
+ sideWidth:(d,y,{w,t})=>w-.052*t*t+.016*Math.sin(Math.PI*t)+.012*Math.exp(-(((y-.65)/.10)**2))
  },
  // C8.R: mid-engine GT race body, thin front, low centre, wide rear hips,
  // massive chevron intake behind doors and full-width GT wing.
@@ -34,10 +35,11 @@ export const shapes={
  front:1.02,length:4.63,eye:.205,clearance:.037,crisp:.010,fairing:.075,sill:.108,shoulder:[.105,.08],flare:[.035,.61,.70],ownDoors:true,cuts,
  body:[[0,.395,.445,.86],[.10,.46,.52,.92],[.34,.51,.63,.98],[.65,.57,.75,1.00],[1.02,.61,.80,1.018],[1.43,.67,.78,.97],[1.73,.70,.75,.91],[2.12,.72,.75,.885],[2.5,.73,.77,.91],[2.82,.76,.82,.99],[3.10,.80,.88,1.021],[3.40,.82,.89,1.035],[3.78,.80,.86,1.025],[4.13,.77,.80,.995],[4.50,.72,.76,.93],[4.63,.68,.72,.92]],
  nose:[[.12,.01],[.18,0],[.27,.004],[.40,.016],[.46,.026]],tail:[[.12,.10],[.25,.035],[.40,.006],[.63,.01],[.72,.04]],sweep:[.24,.115],
- roof:[[1.39,.76],[1.59,.92],[1.90,1.10],[2.12,1.17],[2.43,0],[2.68,1.15],[2.94,1.06],[3.16,.95],[3.48,.84]],pull:.16,
- cabin:{a:1.28,b:2.06,c:2.72,d:3.52,base:.70,roof:.53,door:2.63,quarter:2.88,trim:.014,margin:[.92,.65],pillarless:true},seat:2.25,trimming:['#101315','#6a6b6c'],
+ roof:[[1.39,.76],[1.57,.87],[1.76,.981],[1.96,1.073],[2.12,1.132],[2.28,1.154],[2.43,1.160],[2.64,1.146],[2.82,1.10],[3.02,1.018],[3.19,.938],[3.46,.845]],pull:.16,
+ cabin:{a:1.28,b:2.06,c:2.72,d:3.52,base:.682,roof:.501,door:2.63,quarter:2.88,trim:.012,margin:[.94,.69],pillarless:true,blend:.23,round:.067,crown:.032,taper:.19,header:.049},seat:2.25,trimming:['#101315','#6a6b6c'],
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f-.022*Math.exp(-(((Math.abs(x)-.53)/.15)**2))*smooth(d/.2)*(1-smooth((d-1.1)/.35));},
- sideWidth(d,y,{w,t}){const scoop=smooth((d-1.78)/.6)*(1-smooth((d-3.18)/.31));return w-.025*t*t-.070*scoop*Math.exp(-(((y-.43)/.16)**2));}
+ shoulderAt(d){const f=smooth((d-.10)/.45)*(1-smooth((d-1.18)/.37)),r=smooth((d-2.80)/.32)*(1-smooth((d-3.93)/.40));return [.086+.054*f+.047*r,.058+.028*f+.052*r];},
+ sideWidth(d,y,{w,t}){const scoop=smooth((d-1.78)/.6)*(1-smooth((d-3.18)/.31));return w-.035*t*t-.098*scoop*Math.exp(-(((y-.43)/.16)**2))+.013*Math.exp(-(((y-.77)/.12)**2))*smooth((d-2.5)/.40)*(1-smooth((d-3.9)/.4));}
  }
 };
 const white='#eeeae0',copper='#b7784a',aqua='#1b9d92';
@@ -64,7 +66,8 @@ function features(kit){
    // than the chassis, so steer/roll and garage inspection remain consistent.
    if(hi)ctx.twin(()=>{for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
     const rr=.1905,h=w/2+.008;
-    g.lathe([x,r,z],[[rr-.006,h],[rr-.017,h+.001],[rr-.022,h-.006]],{segs:hero?58:close?36:18,c:lin(copper),m:CHROME,e:[x,r,z,f]});
+    g.lathe([x,r,z],[[r-.018,h-.002],[r-.030,h+.003],[r-.054,h-.002]],{segs:hero?58:close?32:10,c:lin(white),m:C(.65),e:[x,r,z,f]});
+    if(close)g.lathe([x,r,z],[[rr-.006,h],[rr-.017,h+.001],[rr-.022,h-.006]],{segs:hero?38:16,c:lin(copper),m:CHROME,e:[x,r,z,f]});
    }});
   },
   'nft-hmy53':iconFeatures(kit).s2000,
@@ -96,8 +99,8 @@ function features(kit){
    box(0,.70,3.05,.98,.28,.08,chrome,CHROME);
    for(let i=0;i<5;i++)box(-.36+i*.18,.735,3.60,.035,.03,1.02,chrome,CHROME);
    // Rat rod's roof-mounted intake and wing over pickup.
-   box(0,1.32,2.20,.31,.12,.25,steel,CHROME);
-   for(let i=0;i<3;i++)box(-.09+i*.09,1.35,2.06,.045,.047,.025,ink,satin);
+   // The casting has a small pale roof header, not a roof-mounted blower.
+   box(0,1.30,1.86,.78,.035,.123,chrome,CHROME);
    twin(()=>{box(.48,1.14,2.78,.085,.37,.15,paint,PAINT);box(.70,1.27,2.99,.05,.15,.45,chrome,CHROME);});
    g.wing({x0:-.69,x1:.69,z:dz(2.99),y:1.27,chord:.42,aoa:.13,th:.11,camber:0,te:.05,steps:hero?6:2,c:paint,m:PAINT});
   },
@@ -134,6 +137,7 @@ function features(kit){
     // C8 characteristic side air intake, very distinct from a front engine Corvette.
     blob(side,[[2.38,.31,.42],[2.61,.30,.59],[2.95,.39,.68],[3.09,.55,.71]],ink,satin,.016,{n:hi?18:8,across:4,r0:.01,r1:.021});
     line(side,[[2.38,.31],[2.69,.35],[3.10,.71]],.025,paint,PAINT,.024,true);
+    if(hi) for(const d of [2.83,2.90,2.97])line(side,[[d,.457],[d+.026,.548]],.006,ink,CARBON,.022,true);
     if(!far)line(side,[[1.65,.74],[1.72,.53],[1.78,.24],[2.35,.24],[2.59,.44],[2.63,.74]],.0045,tint(paint,.18),satin,.006);
     blob(rear,[[.40,.49,.59],[.63,.52,.62],[.79,.51,.61]],ink,satin,.018,{n:12,across:4,r0:.013,r1:.013});
     line(rear,[[.44,.55],[.61,.58],[.69,.55],[.79,.57]],.022,red,LIGHT,.023,true);

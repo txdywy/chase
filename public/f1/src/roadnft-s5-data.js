@@ -12,13 +12,13 @@ export const CARS=[
  mk(921,'HRX26','PGR','保时捷 911 GT3 RS · NFT','911 GT3 RS','Porsche',2011,'#e36628','#17181b',[4.46,1.852,1.28,2.355,1.49,1.55],['245/35 R19','325/30 R19',19,19],[450,430,1370,4,310,6750,7900,8500,6,.39,1.16,1.2,75],'3.8 L 水平对置六缸','porsche-911-gt3-rs-2011/spectraflame-burnt-orange-2023-rr10sp','https://en.wikipedia.org/wiki/Porsche_911_GT3'),
  mk(922,'HRX24','AVL','阿斯顿马丁 Vulcan · NFT','Vulcan','Aston Martin',2015,'#b21f28','#16171a',[4.81,2.075,1.287,2.791,1.71,1.73],['285/35 R19','345/35 R19',19,19],[831,780,1350,2.9,325,6500,7750,8200,6,.51,1.35,1.32,320],'7.0 L 自然吸气 V12','aston-martin-vulcan/spectraflame-volcano-red-2023-rr10spm','https://en.wikipedia.org/wiki/Aston_Martin_Vulcan'),
  mk(923,'HRX22','MFN','迈凯伦 F1 · NFT','McLaren F1','McLaren',1993,'#60821b','#c6c8c4',[4.287,1.820,1.140,2.718,1.568,1.472],['235/45 R17','315/45 R17',17,17],[627,650,1260,3.4,386,5600,7400,7500,6,.42,1.08,1.08,0],'6.1 L V12','mclaren-f1/spectraflame-silverstone-green-2023-rr10spm','https://en.wikipedia.org/wiki/McLaren_F1',{trim:'#d39942',shift:.26}),
- mk(924,'HRX23','PHR','帕加尼 Huayra Roadster · NFT','Huayra Roadster','Pagani',2017,'#cd8b1e','#242326',[4.605,2.036,1.169,2.795,1.68,1.68],['255/30 R20','355/25 R21',20,21],[764,1000,1280,3.0,350,4000,6200,6800,7,.44,1.2,1.25,110],'6.0 L 双涡轮 V12','17-pagani-huayra-roadster/spectraflame-varennesite-arancione-2023-rr5spm','https://www.pagani.com/huayra-roadster/',{ratios:{gears:[3.19,2.10,1.60,1.29,1.10,.96,.789],final:3.0}}),
- mk(925,'HRX25','CPL','雪佛兰 55 Panel Beat Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#55a9bb','#141618',[4.76,1.91,1.75,2.90,1.60,1.65],['235/50 R18','275/45 R18',18,18],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
+ mk(924,'HRX23','PHR','帕加尼 Huayra Roadster · NFT','Huayra Roadster','Pagani',2017,'#cd8b1e','#242326',[4.605,2.036,1.169,2.98,1.68,1.68],['255/30 R20','355/25 R21',20,21],[764,1000,1280,3.0,350,4000,6200,6800,7,.44,1.2,1.25,110],'6.0 L 双涡轮 V12','17-pagani-huayra-roadster/spectraflame-varennesite-arancione-2023-rr5spm','https://www.pagani.com/huayra-roadster/',{ratios:{gears:[3.19,2.10,1.60,1.29,1.10,.96,.789],final:3.0}}),
+ mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#55a9bb','#141618',[4.76,1.91,1.75,2.90,1.60,1.65],['235/50 R18','275/45 R18',18,18],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
 ];
 const Black='#17171b',White='#e9e8e4',Silver='#b9bfc0',Red='#a92a32';
 const coat=[0,.13,.105,0];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'NFT'+c.id,finishes:[
- {name:['NFT 烧橙棋旗','NFT 火山红','NFT 银石绿','NFT 琥珀金','NFT 粉蓝节拍店'][i],ink:c.paint,paint:c.paint,coat:[...coat],art:1},
+ {name:['NFT 烧橙棋旗','NFT 火山红','NFT 银石绿','NFT 琥珀金','NFT 粉蓝滑板店'][i],ink:c.paint,paint:c.paint,coat:[...coat],art:1},
  {name:['GT3 素橙','Vulcan 素红','F1 素绿','Roadster 素金','Panel 素蓝'][i],ink:c.paint,paint:c.paint,coat:[...coat]},
  {name:['GT3 模拟灰','Vulcan 模拟灰','F1 模拟灰','Roadster 模拟灰','Panel 模拟灰'][i],ink:'#92989c',paint:'#92989c',coat:[0,.13,.13,0]}]}]));
 
@@ -44,8 +44,8 @@ export const ART={
   tail(()=>word('Huayra',0,.66,.065,Black,{slant:1}));
  }],
  'nft-hrx25':[({both,top,tail,fill,line,disc,word})=>{
-  both(()=>{fill(Black,[-2.24,.46],[2.3,.46],[2.3,.89],[-2.24,.89]);line(Red,.054,[-2.23,.87],[2.27,.87]);line(White,.025,[-2.23,.93],[2.27,.93]);line(Red,.036,[-2.23,.49],[2.27,.49]);word("Ralphy Boy's",.22,.81,.103,White,{slant:1});word('BEAT SHOP',.18,.68,.15,Red,{slant:1});word('VINYL • TAPES • CDs',.17,.56,.045,White);word('TYPE BEATS · BEAT MACHINES',.17,.50,.041,White);disc(White,1.08,.82,.15);disc(Black,1.08,.82,.122);disc('#d6b47c',1.08,.82,.078);disc(Black,1.055,.837,.021);disc(Black,1.108,.837,.021);word('RB',1.08,.79,.035,Black);word('HWNFTG',-.85,.82,.061,White);});
+  both(()=>{fill(Black,[-2.24,.46],[2.3,.46],[2.3,.89],[-2.24,.89]);line(Red,.038,[-2.23,.87],[2.27,.87]);line(White,.018,[-2.23,.93],[2.27,.93]);word('DECKS • TRUCKS • WHEELS • GRIP TAPE',0,1.12,.049,Red,{slant:1});line(Red,.036,[-2.23,.49],[2.27,.49]);word("Ralphy Boy's",.22,.81,.103,White,{slant:1});word('SKATE SHOP',.18,.68,.15,Red,{slant:1});word('DECKS · TRUCKS · WHEELS',.17,.56,.045,White);word('GRIP TAPE · HARDWARE',.17,.50,.041,White);disc(White,1.08,.82,.15);disc(Black,1.08,.82,.122);disc('#d6b47c',1.08,.82,.078);disc(Black,1.055,.837,.021);disc(Black,1.108,.837,.021);word('RB',1.08,.79,.035,Black);word('HWNFTG',-.85,.82,.061,White);});
   top(()=>{fill(Black,[-.8,-.7],[2.1,-.7],[2.1,.7],[-.8,.7]);word("Ralphy Boy's SKATE SHOP",.65,0,.105,White);});
-  tail(()=>{word('RALPHY B.',0,.82,.088,White);word('BEAT SHOP',0,.69,.075,Red);});
+  tail(()=>{word('RALPHY B.',0,.82,.088,White);word('SKATE SHOP',0,.69,.075,Red);});
  }]
 };

@@ -511,7 +511,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   const custom=centralSeat>30&&['nft-hnv35','nft-hnv33'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
-  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2),car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
+  // The real Bone Shaker has open side windows, a separate chopped roof and
+  // only a front windscreen. Validate the real cockpit, not fictitious glass.
+  const bone=car.key==='nft-hlp65';
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2);
+  assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
 
@@ -528,4 +532,29 @@ test('track limits judge a road car by its own pace: a cut corner costs 3 s, a c
    assert.ok(g.done&&g.penalty===0,team.road.key+' clean lap: +'+g.penalty+' s');
   }
  }
+});
+
+// Photo-derived casting landmarks are deliberately approximate, not factory
+// dimensional claims. Protect the proportions that distinguish these physical
+// NFT castings from the road-car blueprints and from similarly named donors.
+test('NFT Garage physical casting proportions follow reference side views',()=>{
+ const refs={112:.557,900:.549,911:.58,912:.63,913:.80,914:.65,915:.57,916:.66,917:.67,918:.60,919:.64,920:.62,
+  924:.66,926:.603,929:.615,931:.544,932:.62,934:.639,935:.76,937:.62,938:.574,941:.667,942:.623,943:.636};
+ for(const [id,ratio] of Object.entries(refs)){
+  const t=ROAD_TEAMS.find(t=>t.id===+id);
+  assert.ok(t,'physical SKU ID '+id);
+  const G=roadGeometry(t.road),actual=G.WB/G.L;
+  // Conservative ±4 percentage points accommodates image perspective, small
+  // aero extremities beyond the shell, and clearance on lifted castings.
+  assert.ok(Math.abs(actual-ratio)<.041,t.road.key+' photo wheelbase fraction '+actual);
+ }
+ const v=roadGeometry(ROAD_TEAMS.find(t=>t.id===900).road);
+ assert.ok(Math.abs(v.S.front/v.L-.247)<.025);
+ assert.ok(v.rR>v.rF*1.10,'actual HXV27 has a visibly larger rear tire');
+ const s=roadGeometry(ROAD_TEAMS.find(t=>t.id===112).road);
+ assert.ok(Math.abs(s.S.front/s.L-.210)<.025);
+ const panel=roadGeometry(ROAD_TEAMS.find(t=>t.id===925).road);assert.ok(Math.abs(panel.S.front/panel.L-.12)<.03);
+ const kenmeri=ROAD_TEAMS.find(t=>t.id===957).road;
+ assert.equal(kenmeri.dims.wheelbase,2.610,'HYT31 is KPGC110, not KPGC10');
+ assert.equal(kenmeri.dims.length,4.46);
 });
