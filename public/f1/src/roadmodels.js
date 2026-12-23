@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=19';
+import {wheelRadius} from './garage-data.js?v=20';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=11';
+import {openers} from './roadopen.js?v=12';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],

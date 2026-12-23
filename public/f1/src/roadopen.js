@@ -225,8 +225,9 @@ export function openers(kit){
 
  // ---- behind a door ----
  // seam: the door's cut below the glass, [d, y]; post: where its window begins behind the windscreen
- // pillar; roof: [front, rear, half width] of the piece of roof that lifts with a gullwing.
- const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0]})=>{
+ // pillar; roof: [front, rear, half width] of the piece of roof that lifts with a gullwing; shelf: how far in
+ // from the flank the door's top reaches.
+ const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0],shelf=.16})=>{
   const {g,G,S,B,bonnet,side,rail,dz}=ctx,{base,a}=S.cabin,[id,hx,hy,hd]=hinge;
   const rules=[];
   const lower=hull([...seam,[seam[0][0],B(seam[0][0]).yh+.035],[rear,B(rear).yh+.035]]);
@@ -239,7 +240,7 @@ export function openers(kit){
   for(const s of [-1,1]){
    const hinge=[id,s*hx,hy,hd],inside=x=>[-s,0,0,-x];
    if(mirror)rules.push({pick:([x,y,d],t)=>t>=parts.features&&x*s>mirror[0]&&y>mirror[1]&&d>mirror[2]&&d<mirror[3],hinge});
-   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+.05&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-.16,cut:[...beside(lower),inside(base-.02)],hinge,
+   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+.05&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-shelf,cut:[...beside(lower),inside(base-.02)],hinge,
     back:(r,t)=>lacquer(r)&&t<parts.cabin&&r[4]<.75?[.042,cloth,hide]:null,jamb});
    rules.push({pick:([x],t)=>t>=parts.cabin&&t<parts.interior&&x*s>0||t>=parts.features&&roof&&x*s>roof[2]-.02,cut:[...beside(upper),inside(roof?roof[2]:S.cabin.roof-.05)],hinge,
     back:(r,t)=>lacquer(r)&&t<parts.features?[.022,cloth,hide]:null,jamb:p=>jamb([p[0]-s*.03,p[1]-(roof?.02:0),p[2]])});

@@ -225,6 +225,36 @@ export const FINISH26={
   {name:'电镀松绿',ink:'#1a9a5a',paint:'#0a6a38',stripe:'#0a6a38',coat:[0,.24,.13,0]},
  ],
  // (known by its scallops)
+ jesko:[
+  {name:'电镀灰钛橙线',ink:'#b8b0a0',paint:'#9c9484',coat:[0,.11,.08,0],art:1},
+  {name:'电镀深空蓝灰',ink:'#6f8fb4',paint:'#34506e',coat:[0,.18,.11,0]},
+  {name:'电镀北极光绿',ink:'#3cc48c',paint:'#0c7a50',coat:[0,.22,.13,0]},
+  {name:'冰川白双橙线 106',ink:'#e8ecee',paint:'#e4e7e8',coat:[-1,.32,.05,0],art:2},
+ ],
+ tradesman:[
+  {name:'电镀铜橙提基花纹',ink:'#f07a1a',paint:'#e0700e',coat:[0,.26,.13,0],art:1},
+  {name:'电镀铜橙',ink:'#c8580c',paint:'#e0700e',coat:[0,.26,.13,0]},
+  {name:'日落公路 77',ink:'#8a4a1c',paint:'#3a1c0c',coat:[0,.20,.13,0],art:2},
+  {name:'电镀泻湖绿松石',ink:'#18b4a8',paint:'#089488',coat:[0,.24,.13,0]},
+ ],
+ cuda:[
+  {name:'电镀酸柠绿黑顶',ink:'#a4e01e',paint:'#8fcc10',coat:[0,.24,.14,0]},
+  {name:'电镀熔岩红黑顶',ink:'#e02a20',paint:'#b8100c',coat:[0,.22,.13,0]},
+  {name:'电镀极夜蓝',ink:'#2a5cd0',paint:'#0c2f9c',coat:[0,.20,.13,0]},
+  {name:'奶油白侧标 340',ink:'#d8d2c0',paint:'#e6e0cc',coat:[-1,.34,.06,0],art:1},
+ ],
+ fox93:[
+  {name:'电镀影铬',ink:'#b9b4ad',paint:'#9a958f',coat:[0,.12,.09,0]},
+  {name:'电镀波尔多红',ink:'#c0283c',paint:'#8e0f22',coat:[0,.22,.13,0]},
+  {name:'活力红实色',ink:'#ff4334',paint:'#d8170f',coat:[-1,.34,.06,0]},
+  {name:'暗夜双白条 107',ink:'#3c4654',paint:'#141a24',coat:[0,.16,.11,0],art:1},
+ ],
+ miura:[
+  {name:'电镀防冻液绿',ink:'#a4dc28',paint:'#6fb412',coat:[0,.24,.14,0]},
+  {name:'电镀曙光橙',ink:'#ff7a1e',paint:'#e85408',coat:[0,.24,.14,0]},
+  {name:'电镀午夜蓝',ink:'#2f5fd0',paint:'#123a9c',coat:[0,.20,.13,0]},
+  {name:'米兰黑腰线 70',ink:'#f2c21c',paint:'#e2a406',coat:[.05,.30,.09,0],art:1},
+ ],
  brookwood:[
   {name:'电镀蓝扇贝纹',ink:'#1a62e0',paint:'#0d58dc',coat:[0,.38,.13,0],art:1},
   {name:'电镀蓝',ink:'#1a62e0',paint:'#0d58dc',coat:[0,.38,.13,0]},
@@ -232,7 +262,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -240,6 +270,7 @@ const run=(pts,n=6)=>pts.flatMap((p,i)=>{
  const a=pts[Math.max(0,i-1)],b=pts[i+1],c=pts[Math.min(pts.length-1,i+2)];
  return Array.from({length:n},(_,k)=>{const t=k/n;return [0,1].map(j=>.5*(2*p[j]+(b[j]-a[j])*t+(2*a[j]-5*p[j]+4*b[j]-c[j])*t*t+(3*p[j]-a[j]-3*b[j]+c[j])*t**3));});
 });
+const mixd=(a,b,t)=>a+(b-a)*t;
 export const ART26={
  e30:[
   // 橄榄耐力: a cream sash along the crease, a hand of chequers behind the door, number boards.
@@ -887,7 +918,8 @@ export const ART26={
    // 深夜越野黑: three bands, yellow to red, along the whole flank and up over the bed.
    ({fill,both})=>both(()=>{['#ffc21c','#f0761a','#d02a18'].forEach((c,i)=>{const y=1.090-i*.050;fill(c,[-1.897,y],[.560,y],[.900,y+.150],[2.32,y+.150],[2.32,y+.108],[.915,y+.108],[.575,y-.042],[-1.897,y-.042]);});}),
   ];
- })(), brookwood:(()=>{
+ })(),
+ brookwood:(()=>{
   // Scallops: broad ribbons with a drawn gold edge, along the flanks and in long frames on the lids.
   const scallops=(A,L,E)=>({fill,line,both,top,sides,word})=>{
    const D=x=>(1048-x)*.005081-2.1775,H=y=>(467-y)*.005081,q=p=>p.map((v,i)=>i%2?H(v):D(v));
@@ -914,5 +946,76 @@ export const ART26={
   };
   return [scallops('#74e4fa','#e2f8fb','#d0a040'),scallops('#e58fe0','#fbe3f8','#d8b25a')];
  })(),
+ jesko:[
+  // 电镀灰钛橙线: one thread of orange from the beak to the tail, two more along the roof that turn back in the sails.
+  ({line,word,both,top,sides})=>{
+   const O='#f08a10';
+   both(()=>word('VELTRIX',-.560,.735,.040,'#1a1b1e',{slant:1}));
+   top(()=>{line(O,.020,[-2.45,0],[-1.10,0]);line(O,.020,[-.72,0],[-.24,0]);line(O,.018,[1.885,0],[2.60,0]);
+    sides(s=>line(O,.017,[-.28,s*.205],[.10,s*.225],[.36,s*.258],[.70,s*.320],[.98,s*.385,1.10,s*.425],[1.06,s*.470,.92,s*.475],[.55,s*.520]));});
+  },
+  // 冰川白双橙线 106: two bands from beak to tail, a number on the door.
+  ({fill,line,word,both,top,sides})=>{
+   const O='#ee7a10',K='#17181b';
+   both(()=>{word('106',-.330,.520,.190,K,{slant:1});line(O,.030,[-2.4,.205],[2.4,.205]);});
+   top(()=>sides(s=>{fill(O,[-2.5,s*.050],[2.6,s*.050],[2.6,s*.190],[-2.5,s*.190]);line(K,.010,[-2.5,s*.210],[2.6,s*.210]);}));
+  },
+ ],
+ tradesman:[
+  // 电镀铜橙提基花纹: a yellow frieze of carved blocks along each flank (flowers, leaves, waves, teeth and
+  // squared spirals, drawn for this car), a row of keys above it and another by the sill.
+  ({c,fill,line,disc,both})=>{
+   const Y='#f0b014',K='#4a1604',T='#34d8b4',D='#a83c08';
+   both(()=>{
+    const box=(z,w,y0,y1)=>(u,v)=>[z+u*w,mixd(y0,y1,v)],poly=(p,c,...q)=>fill(c,...q.map(([u,v])=>p(u,v)));
+    const key=(p,c,w,turn=0)=>line(c,w,...[[.08,.06],[.08,.92],[.92,.92],[.92,.22],[.32,.22],[.32,.66],[.66,.66],[.66,.44]].map(([u,v])=>turn?p(1-u,1-v):p(u,v)));
+    for(const [y,h,n] of [[1.060,.080,46],[.480,.070,46]])for(let i=0;i<n;i++)key(box(-2.12+i*.0935,.080,y,y+h),D,.0095,i%2);
+    fill(Y,[-2.15,.700],[2.13,.700],[2.13,.985],[-2.15,.985]);
+    const flower=p=>{poly(p,K,[0,0],[1,0],[1,1],[0,1]);
+     for(let i=0;i<5;i++){const a=i*Math.PI*.4+Math.PI/2,at=(r,o)=>p(.5+r*Math.cos(a)-o*Math.sin(a),.5+r*Math.sin(a)+o*Math.cos(a)),n=8,half=t=>.142*Math.sin(Math.PI*t**1.25)**.8;
+      fill(Y,...Array.from({length:n+1},(_,k)=>at(.07+.42*k/n,half(k/n))),...Array.from({length:n},(_,k)=>at(.49-.42*k/n,-half(1-k/n))));line(K,.0055,at(.16,0),at(.38,0));}
+     for(let i=0;i<5;i++){const a=i*Math.PI*.4+Math.PI/2;line(T,.010,p(.5,.5),p(.5+.10*Math.cos(a),.5+.10*Math.sin(a)));}};
+    const leaf=p=>{poly(p,K,[0,0],[1,0],[1,1],[0,1]);fill(T,p(.06,.06),[...p(.02,.62),...p(.42,.98),...p(.95,.95)],[...p(.98,.45),...p(.62,.02),...p(.06,.06)]);line(K,.007,p(.06,.06),p(.92,.92));
+     for(let i=0;i<5;i++){const t=.20+i*.15;line(K,.0075,p(t,t),p(t+.02,t+.34*(1-Math.abs(t-.5))));line(K,.0075,p(t,t),p(t+.34*(1-Math.abs(t-.5)),t+.02));}};
+    const waves=p=>{for(const [v,c] of [[.88,T],[.70,K],[.52,D]])line(c,.026,...Array.from({length:9},(_,i)=>p(i/8,v+(i%2?.06:-.06))));for(let i=0;i<4;i++)poly(p,i%2?K:T,[i*.25+.01,.38],[i*.25+.24,.38],[i*.25+.125,.02]);};
+    const keys=(p,c)=>{for(const [u,v,k] of [[0,0,0],[.52,0,1],[0,.52,1],[.52,.52,0]])key((a,b)=>p(u+a*.48,v+b*.48),c,.013,k);};
+    const teeth=p=>{for(let i=0;i<4;i++)poly(p,i%2?T:K,[.04,i*.25+.02],[.04,i*.25+.23],[.94,i*.25+.125]);};
+    const sun=p=>{for(let i=0;i<3;i++)line(i%2?K:T,.022,p(.02+i*.16,.02),[...p(.02+i*.16,.60-i*.08),...p(.50,.98-i*.16),...p(.98,.98-i*.16)]);poly(p,K,[.56,.04],[.96,.04],[.96,.44]);};
+    const row=[[leaf,.27],[teeth,.10],[flower,.27],[waves,.28],[p=>keys(p,K),.27],[sun,.24],[teeth,.10],[leaf,.27],[p=>keys(p,T),.27],[flower,.27],[waves,.28],[leaf,.27],[p=>keys(p,K),.27],[teeth,.10],[flower,.27],[sun,.24],[waves,.28],[teeth,.10],[p=>keys(p,T),.12]];
+    let z=-2.13;for(const [draw,w] of row){draw(box(z,w-.018,.716,.969));z+=w;}
+    for(const y of [.700,.985])line(K,.007,[-2.15,y],[2.13,y]);
+    // (the arches stay in the body's colour, right up to their rounded edge)
+    c.globalCompositeOperation='destination-out';disc(K,-1.3845,.345,.505);disc(K,1.3845,.358,.518);c.globalCompositeOperation='source-over';
+   });
+  },
+  // 日落公路 77: four bands from cream to red that run level, then climb behind the doors to the tail.
+  ({line,word,both})=>{
+   both(()=>{['#f4e2b0','#f6b52a','#ee7a1c','#c8301a'].forEach((c,i)=>{const o=i*.058;line(c,.050,[-2.3,.900-o],[.30,.900-o],[.80,.900-o,.90,1.20-o,1.40,1.30-o]);line(c,.050,[-2.3,.900-o],[2.3,.900-o]);});word('HELIOR 77',-.35,.560,.080,'#f4e2b0',{slant:1});});
+  },
+ ],
+ cuda:[
+  // 奶油白侧标 340: a black hockey stick along the flank that climbs over the hip, and a black bonnet.
+  ({fill,line,word,both,top,sides})=>{
+   const K='#101114';
+   both(()=>{fill(K,[-1.02,.800],[.62,.800],[.90,.815,1.10,.880],[1.32,1.05],[1.50,1.05],[1.20,.845,1.00,.742],[.70,.742],[-1.02,.742]);line(K,.010,[-1.02,.722],[.74,.722]);word('340',-.66,.560,.090,K,{slant:1});});
+   top(()=>sides(s=>fill(K,[-2.06,0],[-2.06,s*.62],[-.94,s*.65],[-.94,0])));
+  },
+ ],
+ fox93:[
+  // 暗夜双白条 107: two white bands from nose to wing, a number on the door, a made-up word along the strip.
+  ({fill,line,word,both,top,sides})=>{
+   const W='#f4f2ec';
+   both(()=>{word('107',-.060,.690,.240,W,{slant:1});word('REDLINE',.600,.560,.052,W,{slant:1});line(W,.007,[-2.4,.835],[2.4,.835]);});
+   top(()=>sides(s=>fill(W,[-2.4,s*.060],[2.4,s*.060],[2.4,s*.260],[-2.4,s*.260])));
+  },
+ ],
+ miura:[
+  // 米兰黑腰线 70: the flanks black below a thin white line, a white disc on the door, a word (made up) on the sill of the tail.
+  ({fill,line,word,roundel,both,top,sides})=>{
+   const W='#f7f6f2';
+   both(()=>{fill(INK,[-2.4,.10],[2.4,.10],[2.4,.395],[-2.4,.395]);line(W,.010,[-2.4,.409],[2.4,.409]);roundel(-.060,.480,.180,W,INK,INK);word('HELIOR',.440,.300,.058,W);});
+   top(()=>sides(s=>{line(INK,.050,[-1.75,s*.030],[-.90,s*.030]);line(INK,.050,[-.55,s*.030],[.62,s*.030]);}));
+  },
+ ],
 
 };
