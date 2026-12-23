@@ -1230,12 +1230,26 @@ export const ROAD_CARS=[
    ['Mattel · RLC Hi-Po Hauler（750 匹）','https://creations.mattel.com/products/rlc-hi-po-hauler'],
   ],
  },
+ {
+  key:'grosser',code:'W10',name:'奔驰 600（1964）',short:'600 (W100)',make:'Mercedes-Benz · RLC',year:1964,rlc:'RLC / 1964 MERCEDES-BENZ 600',
+  engine:'6.3 L V8',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.40,
+  estimated:true,headline:'四扇车门全开 · 250 hp',ps:250,kw:184,nm:500,kg:2475,zero100:9.7,vmax:205,rpm:{torque:[2800,2800],power:[4000,4000]},
+  dims:{length:5.540,width:1.950,height:1.385,wheelbase:3.200,trackF:1.587,trackR:1.581},
+  tyres:{front:'245/25 R23',rear:'245/25 R23',rimF:23,rimR:23},
+  est:{lat:.77,brake:.78,down:0,redline:4800,front:.52},
+  paint:'#1c4a9a',trim:'#c9ced3',wheel:'#dfe3e6',
+  open:{name:['打开四门','关上四门'],view:2,angle:1.0,shot:{a:1.05,R:7.6,h:2.6,y:.70,z:0}},
+  sources:[
+   ['Auto-Data · Mercedes-Benz 600 (W100)（尺寸、质量、功率、性能）','https://auto-data.net/en/mercedes-benz-w100-600-v8-250hp-automatic-44475'],
+   ['HWRLC · 1964 Mercedes-Benz 600（HWF12）','https://hwrlc.com/1964-mercedes-benz-600/'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=27';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=25';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=26';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const [part,parts]=(process.env.GALLERY||'1/1').split('/').map(Number);
