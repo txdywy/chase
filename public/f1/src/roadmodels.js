@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=20';
+import {wheelRadius} from './garage-data.js?v=21';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=12';
+import {openers} from './roadopen.js?v=13';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -671,7 +671,7 @@ function cabin(ctx){
 function interior({g,key,G,S,B,dz,hero,slate}){
  const {a,b,c,d}=S.cabin,box=key==='quattro',rally=key==='22b'||S.rhd,f40=key==='f40';
  const top=G.H-.106,seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
- const h=B(seat).yc-.025,dx=box?.343:.36;
+ const h=B(seat).yc-.025,dx=box?.343:S.central?.385:.36;
  const whole=f40||key==='mustang'||S.trimming?.[2];
  const cloth=C(.78),leather=C(.51,.04),suede=lin(S.trimming?.[0]??(key==='mustang'?(slate?'#cc1824':'#0a78d1'):f40?'#cf161b':rally?'#244795':box?'#514b47':'#292933'));
  const seam=S.trimming?lin(S.trimming[1]):key==='mustang'?lin('#ea1321'):f40?red:rally?lin('#4187c4'):box?lin('#816b52'):lin('#de6129');
@@ -679,7 +679,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
   x,z:dz(z+off),w,bot,top,dz:tilt,e:3.1
  })),{seg:hero?(key==='mustang'?14:16):8,sub:hero?2:1,c:col,m:mat});
  const rod=(pts,r,c,m=leather)=>g.tube(pts,r,r,{sides:hero?6:4,c,m,up:[0,0,1]});
- pair(g,()=>{
+ const chair=(dx,seat)=>{
   const shoulder=top-(box?.141:.098),middle=(shoulder+h)*.5;
   form(dx,seat,[[-.094,.29,h,shoulder-.045],[-.04,.429,h,shoulder],[.052,.39,h,shoulder-.01]],whole?suede:dark,cloth,.055);
   form(dx,seat,[[-.111,.227,h,shoulder-.04],[-.082,.286,h,shoulder-.035]],suede,cloth,.055);
@@ -703,9 +703,12 @@ function interior({g,key,G,S,B,dz,hero,slate}){
   form(dx,seat,[[.004,.171,bottom+.008,top-.015],[.042,.235,bottom,top],[.11,.216,bottom+.01,top-.012]],whole?suede:dark,leather,.012);
   if(!box&&hero)form(dx,seat,[[-.002,.115,top-.076,top-.043],[.012,.154,top-.089,top-.028]],f40?dark:suede,cloth);
   if(rally||box)form(dx,c+.15,[[-.064,.193,B(c).yc-.03,B(c).yc+.105],[.06,.243,B(c).yc-.02,B(c).yc+.096]],dark);
- });
+ };
+ // (central: the driver in the middle, a passenger on either side and further back by that much)
+ pair(g,()=>chair(dx,seat+(S.central||0)));
+ if(S.central)chair(0,seat);
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
- const y=B(a+.21).yc,x=rally?dx:-dx,z=a+.53;
+ const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53);
  // (dash: [share of the usual width, set back by], for a narrow cabin behind a bowed screen)
  const [wide,back]=S.dash||[1,0];
  form(0,a+back,[[.121,1.22*wide,y-.052,y+.004],[.27,1.29*wide,y-.077,y+.05],[.435,1.21*wide,y-.054,y+.008]],dark);

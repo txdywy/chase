@@ -5,7 +5,7 @@
 import {stamp} from './sim.js?v=10';
 import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=6';
 import {LIVERIES} from './liveries.js?v=2';
-import {roadLivery} from './garage.js?v=21';
+import {roadLivery} from './garage.js?v=22';
 const $=id=>document.getElementById(id);
 export {GP_LAPS};
 // pending: a qualifying result waiting for its race ({key, seed, quali, order}); session: the
@@ -22,6 +22,8 @@ export const ready=()=>!!pending;
 // The next session: P is main.js's settings (gpLaps, gpGrid, incidents, difficulty, equal, assists,
 // tyre: the race's starting compound). restart: the same session again (pause menu).
 export function create(track,team,P,restart=false){
+ // (a flag or message still out when the last session ended is news again in this one)
+ lastFlag='';lastMsg=null;
  const key=keyOf(track,team,P),base={assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,difficulty:P.difficulty};
  if(restart&&last&&last.key===key){
   // The same race from the same grid; the incidents are drawn afresh.

@@ -12,7 +12,7 @@ function el(id){
 }
 globalThis.document={getElementById:id=>{if(!els.has(id))els.set(id,el(id));return els.get(id);},createElement:()=>el('')};
 const $=id=>document.getElementById(id);
-const gp=await import('../public/f1/src/gp-ui.js?v=22');
+const gp=await import('../public/f1/src/gp-ui.js?v=23');
 const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/Shanghai.csv',import.meta.url),'utf8')),TRACKS[2]);
 const sfx=[];gp.setup({sfx:new Proxy({},{get:(o,k)=>()=>sfx.push(k)})});
 const put=(id,text)=>{$(id).textContent=text;};
@@ -48,5 +48,8 @@ test('a flag raises a radio call; race-control messages reach the HUD once',()=>
  sfx.length=0;
  const m=gp.hud(g,put);assert.equal(m.text,'虚拟安全车 VSC');assert.equal(gp.hud(g,put),null);
  assert.equal(gp.flag(g).id,'vsc');assert.ok(sfx.includes('warn'));
+ // A race left under the VSC does not swallow the call for the next one.
+ const next=gp.create(track,TEAMS[0],{...P,gpGrid:'pace'});next.count=0;next.rc.sc={...g.rc.sc};
+ sfx.length=0;gp.hud(next,put);assert.ok(sfx.includes('warn'));
  g.rc.sc=null;gp.hud(g,put);assert.equal(gp.flag(g),null);
 });

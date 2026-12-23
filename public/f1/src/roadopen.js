@@ -255,13 +255,9 @@ export function openers(kit){
   box(0,y0-.01,(d0+d1)/2,w*2,.02,d1-d0,rug,carpet);
   grid(g,range(4,u=>[y0,belt(d0)+.02].map(y=>[mix(-w,w,u),y,dz(d0)])),black,rubber);
   grid(g,range(4,u=>[[y0,-back],[belt(d1),0]].map(([y,o])=>[mix(-w,w,u),y,dz(d1+o)])),rug,carpet);
-  form(0,[[d0,tunnel*2.2,y0-.05,y0+ty*1.3],[d0+.35,tunnel*2,y0-.05,y0+ty],[d1-.02,tunnel*2,y0-.05,y0+ty]],rug,carpet,{e:4,seg:16});
-  pair(g,()=>{
-   for(const [p,q,h] of [[d0,f,1],[rear,d1,1],[f,rear,0]])if(q-p>.01)grid(g,range(2,t=>{const d=mix(p,q,t);return [[w,y0,dz(d)],[w,h?belt(d)+.02:sill+.004,dz(d)]];}),black,hide);
-   // Sill plate, and the seat's lower half: squab, bolsters and the back down to it.
-   const x=.36,b=belt(seat)+.02;
-   grid(g,range(8,t=>{const d=mix(f+.06,rear-.10,t);return [[w+.004,sill+.008,dz(d)],[side(d,sill+.03)[0]-.055,sill+.008,dz(d)]];}),steel,METAL);
-   const top=y0+cushion;
+  if(!S.central)form(0,[[d0,tunnel*2.2,y0-.05,y0+ty*1.3],[d0+.35,tunnel*2,y0-.05,y0+ty],[d1-.02,tunnel*2,y0-.05,y0+ty]],rug,carpet,{e:4,seg:16});
+  const chair=(x,seat)=>{
+   const b=belt(seat)+.02,top=y0+cushion;
    form(x,[[seat-.52,.36,y0+.02,top-.03],[seat-.48,.41,y0+.02,top+.015],[seat-.30,.42,y0+.02,top+.01],[seat-.02,.40,y0+.02,top-.02]],cloth,hide);
    form(x,[[seat-.46,.20,top-.02,top+.028],[seat-.30,.23,top-.02,top+.024],[seat-.10,.23,top-.02,top+.012]],trim,hide,{e:4});
    for(const s of [-1,1])form(x+s*.185,[[seat-.46,.055,y0+.03,top+.02],[seat-.30,.072,y0+.03,top+.045],[seat-.06,.070,y0+.03,top+.075]],cloth,hide,{seg:10});
@@ -270,13 +266,21 @@ export function openers(kit){
     for(const s of [-1,1])rod([[x+s*.09,top+.02,seat-.122],[x+s*.09,b,seat-.098]],.006,trim,hide,6);
    }
    rod([[x-.17,y0+.012,seat-.50],[x-.17,y0+.012,seat]],.010,grey,METAL,5);rod([[x+.17,y0+.012,seat-.50],[x+.17,y0+.012,seat]],.010,grey,METAL,5);
+  };
+  // (a driver in the middle sits ahead of the two passengers)
+  if(S.central){pair(g,()=>chair(.385,seat+S.central));chair(0,seat);}
+  pair(g,()=>{
+   for(const [p,q,h] of [[d0,f,1],[rear,d1,1],[f,rear,0]])if(q-p>.01)grid(g,range(2,t=>{const d=mix(p,q,t);return [[w,y0,dz(d)],[w,h?belt(d)+.02:sill+.004,dz(d)]];}),black,hide);
+   // Sill plate, and the seat's lower half: squab, bolsters and the back down to it.
+   grid(g,range(8,t=>{const d=mix(f+.06,rear-.10,t);return [[w+.004,sill+.008,dz(d)],[side(d,sill+.03)[0]-.055,sill+.008,dz(d)]];}),steel,METAL);
+   if(!S.central)chair(.36,seat);
   });
   // Dash underside, gauges' cowl support, pedals, gear lever and hand brake.
   const dy=belt(a+.3);
   grid(g,range(4,u=>[[dy-.03,a+.43],[dy-.11,a+.36],[dy-.14,d0+.02]].map(([y,d])=>[mix(-w,w,u),y,dz(d)])),dark,hide);
   const left=S.rhd?1:-1;
-  for(let j=0;j<3;j++){const px=left*.36+(j-1)*.085;pipe([[px,dy-.12,d0+.06],[px,y0+.17,d0+.10],[px,y0+.12,d0+.15]],.008,grey,METAL,5);box(px,y0+.115,d0+.155,.050,.062,.012,steel,METAL);}
-  const gx=left*-.02,gd=seat-.56;
+  for(let j=0;j<3;j++){const px=(S.central?0:left*.36)+(j-1)*.085;pipe([[px,dy-.12,d0+.06],[px,y0+.17,d0+.10],[px,y0+.12,d0+.15]],.008,grey,METAL,5);box(px,y0+.115,d0+.155,.050,.062,.012,steel,METAL);}
+  const gx=S.central?.27:left*-.02,gd=seat-(S.central?.42:.56);
   drum([gx,y0+ty,gd],'y',[[.052,-.01],[.040,.022],[.016,.050],[.0005,.052]],black,hide,14);
   rod([[gx,y0+ty+.03,gd],[gx-left*-.015,y0+ty+.15,gd+.02]],.007,steel,CHROME,8);
   drum([gx+left*.015,y0+ty+.165,gd+.022],'y',[[.0005,-.024],[.018,-.016],[.024,0],[.018,.016],[.0005,.024]],tub.knob||black,enamel,14);

@@ -225,6 +225,30 @@ export const FINISH26={
   {name:'电镀松绿',ink:'#1a9a5a',paint:'#0a6a38',stripe:'#0a6a38',coat:[0,.24,.13,0]},
  ],
  // (known by its scallops)
+ g63:[
+  {name:'电镀湛海蓝',ink:'#2a6cf0',paint:'#0f4ccc',coat:[0,.22,.13,0]},
+  {name:'电镀赤铜',ink:'#d0703a',paint:'#9c4416',coat:[0,.20,.12,0]},
+  {name:'沙丘米实色',ink:'#d8c49a',paint:'#cdb684',coat:[-1,.36,.05,0]},
+  {name:'越野白彩带 44',ink:'#e6e8ea',paint:'#eceded',coat:[-1,.34,.06,0],art:1},
+ ],
+ boss302:[
+  {name:'电镀亮黄黑曲棍条',ink:'#f2b71c',paint:'#e6a61c',coat:[0,.20,.13,0],art:1},
+  {name:'电镀绿松石黑曲棍条',ink:'#2ab0a8',paint:'#0a8078',coat:[0,.22,.13,0],art:1},
+  {name:'电镀正红',ink:'#e02a20',paint:'#b80e0a',coat:[0,.22,.13,0]},
+  {name:'纯白赛车 302',ink:'#dfe3e6',paint:'#eceeed',coat:[-1,.34,.06,0],art:2},
+ ],
+ ss69:[
+  {name:'电镀艳粉白顶',ink:'#f0247c',paint:'#e0186c',coat:[0,.24,.14,0]},
+  {name:'电镀蓝调蓝白顶',ink:'#2a78e0',paint:'#0a4cb4',coat:[0,.22,.13,0]},
+  {name:'电镀橄榄金白顶',ink:'#c0a83c',paint:'#8c7414',coat:[0,.22,.13,0]},
+  {name:'象牙白橙条 96',ink:'#ece6d6',paint:'#e9e4d6',coat:[-1,.34,.06,0],art:1},
+ ],
+ mcf1:[
+  {name:'电镀琥珀橙',ink:'#ff9a28',paint:'#e87e0e',coat:[0,.17,.09,0]},
+  {name:'电镀镁银',ink:'#c6cbd0',paint:'#9aa0a6',coat:[0,.14,.09,0]},
+  {name:'电镀布鲁克兰绿',ink:'#2f9a5c',paint:'#0a5a2c',coat:[0,.20,.12,0]},
+  {name:'石墨黑双橙条 98',ink:'#4a4f56',paint:'#17191c',coat:[0,.18,.10,0],art:1},
+ ],
  jesko:[
   {name:'电镀灰钛橙线',ink:'#b8b0a0',paint:'#9c9484',coat:[0,.11,.08,0],art:1},
   {name:'电镀深空蓝灰',ink:'#6f8fb4',paint:'#34506e',coat:[0,.18,.11,0]},
@@ -262,7 +286,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -946,6 +970,49 @@ export const ART26={
   };
   return [scallops('#74e4fa','#e2f8fb','#d0a040'),scallops('#e58fe0','#fbe3f8','#d8b25a')];
  })(),
+ g63:[
+  // 越野白彩带 44: three bands that run back along the doors and climb behind them, a number on the front door.
+  ({line,word,both})=>{
+   both(()=>{['#f0a81c','#e4601a','#b81c2a'].forEach((c,i)=>{const o=i*.062;line(c,.052,[-2.1,1.130-o],[.62,1.130-o],[1.05,1.130-o,1.16,1.360-o,1.46,1.420-o]);line(c,.052,[1.46,1.420-o],[2.4,1.420-o]);});word('44',-.300,.890,.150,'#17181b',{slant:1});});
+  },
+ ],
+ boss302:[
+  // 亮黄黑曲棍条: a black band along the flank that turns up behind the front wheel, thin lines beside it;
+  // over the bonnet a black middle with its own ribbons, squared off across the cowl to the wings.
+  ({fill,line,word,both,top,sides})=>{
+   const K='#0e0f11';
+   both(()=>{const S=d=>d-.985-1.3715;
+    fill(K,[S(5),.356],[S(1.620),.356],[S(1.365),.735],[S(1.595),.735],[S(1.745),.424],[S(5),.424]);
+    line(K,.009,[S(5),.336],[S(1.590),.336],[S(1.320),.735]);line(K,.009,[S(5),.442],[S(1.765),.442],[S(1.622),.735]);
+    word('302',S(1.455),.785,.068,K,{slant:1});});
+   top(()=>sides(s=>{const S=d=>d-.985-1.3715;fill(K,[S(.02),0],[S(.02),s*.165],[S(1.60),s*.165],[S(1.60),0]);
+    for(const x of [.186,.212])line(K,.011,[S(.02),s*x],[S(1.60),s*x]);
+    fill(K,[S(.02),s*.234],[S(.02),s*.318],[S(1.385),s*.318],[S(1.385),s*.90],[S(1.500),s*.90],[S(1.500),s*.234]);
+    line(K,.009,[S(.02),s*.336],[S(1.362),s*.336],[S(1.362),s*.90]);line(K,.009,[S(1.523),s*.234],[S(1.523),s*.90]);}));
+  },
+  // 纯白赛车 302: bonnet and lower flank in dark blue, a black number on a white disc.
+  ({fill,line,word,roundel,both,top,sides})=>{
+   const B='#12295e',R='#d0201a';
+   both(()=>{fill(B,[-2.5,.10],[2.5,.10],[2.5,.400],[-2.5,.400]);line(R,.020,[-2.5,.420],[2.5,.420]);roundel(-.020,.640,.190,'#f7f7f5',INK,INK);});
+   top(()=>sides(s=>{fill(B,[-2.35,0],[-2.35,s*.42],[-.82,s*.62],[-.82,0]);line(R,.018,[-2.35,s*.445],[-.82,s*.645]);}));
+  },
+ ],
+ ss69:[
+  // 象牙白橙条 96: two broad orange bands over bonnet and tail, a thin line beside each, a number on the door.
+  ({fill,line,word,both,top,sides})=>{
+   const O='#e8500c',K='#17181b';
+   both(()=>{word('96',-.120,.700,.200,K);line(O,.022,[-2.4,.300],[2.4,.300]);});
+   top(()=>sides(s=>{fill(O,[-2.4,s*.085],[2.4,s*.085],[2.4,s*.330],[-2.4,s*.330]);line(O,.014,[-2.4,s*.362],[2.4,s*.362]);}));
+  },
+ ],
+ mcf1:[
+  // 石墨黑双橙条 98: two bands over the car, a line along the flank, a number on the door.
+  ({fill,line,word,both,top,sides})=>{
+   const O='#f07a12';
+   both(()=>{word('98',-.300,.520,.190,O,{slant:1});line(O,.016,[-2.4,.205],[2.4,.205]);});
+   top(()=>sides(s=>fill(O,[-2.5,s*.045],[2.5,s*.045],[2.5,s*.150],[-2.5,s*.150])));
+  },
+ ],
  jesko:[
   // 电镀灰钛橙线: one thread of orange from the beak to the tail, two more along the roof that turn back in the sails.
   ({line,word,both,top,sides})=>{
