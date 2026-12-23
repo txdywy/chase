@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=15';
+import {wheelRadius} from './garage-data.js?v=16';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=9';
@@ -276,7 +276,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  parts.cabin=g.i.length;
  cabin(ctx);
  parts.interior=g.i.length;
- if(close&&!S.cabin.open)interior(ctx);
+ if(close&&!S.cabin.open&&!S.cabin.solo)interior(ctx); // (solo: a cockpit of the car's own)
  const sheet=g.n;
  wheels(ctx,spec);
  const rolling=g.n;
@@ -398,9 +398,9 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const flank=heights.map(y=>side(d,y));
   flanks.push(flank);
   if(hi)sideNormals.push(heights.map(y=>sideFrame(d,y)));
-  const edge=flank.at(-1),inner=skin(.53,y0,d),base=S.floor?S.floor(d):S.sill-.009;
+  const edge=flank.at(-1),well=S.well||.53,inner=skin(well,y0,d),base=S.floor?S.floor(d):S.sill-.009;
   edges.push([edge,skin(edge[0]-.021,y0+.004,d)]);
-  inside.push([edges.at(-1)[1],inner,skin(.53,base,d)]);
+  inside.push([edges.at(-1)[1],inner,skin(well,base,d)]); // (well: how far in the wheel wells reach)
   floor.push([skin(0,base,d),inside.at(-1)[2]]);
  }
  pair(g,()=>{

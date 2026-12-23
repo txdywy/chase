@@ -592,10 +592,42 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1993 Mazda RX-7 R1','https://creations.mattel.com/products/hot-wheels-rlc-exclusive-1993-mazda-rx-7-r1-jkc06'],
   ],
  },
+ {
+  // Hybrid drive to all four wheels: 707 hp of petrol engine is what it can hold; the 870 hp of the boost button is not counted.
+  key:'f499',code:'499',name:'法拉利 499P Modificata',short:'499P Modificata',make:'Ferrari · RLC',year:2023,rlc:'RLC / FERRARI 499P MODIFICATA',
+  engine:'3.0 L 双涡轮 V6 混动',layout:'中置四驱',gearbox:'7 速序列式',drive:'AWD',gears:7,shift:.05,
+  ps:717,kw:527,nm:800,kg:1030,zero100:2.2,vmax:346,rpm:{torque:[5200,5600],power:[8500,8500]},
+  dims:{length:5.100,width:2.000,height:1.200,wheelbase:3.148,trackF:1.690,trackR:1.660},
+  tyres:{front:'310/43 R18',rear:'340/39 R18',rimF:18,rimR:18},
+  est:{lat:1.70,brake:1.72,down:1.6,redline:9200,front:.47,lag:.3,boost:3200,spool:.4},
+  paint:'#b80c14',trim:'#121316',wheel:'#17181b',
+  open:{name:['取下后舱盖','装回后舱盖'],view:2,angle:-.066,shot:{a:-Math.PI/2+.52,R:9.2,h:3.7,y:.98,z:.62}},
+  sources:[
+   ['Ferrari · 499P Modificata（V6、前轴电机、七速序列式）','https://www.ferrari.com/en-EN/corse-clienti/499p-modificata'],
+   ['Encycarpedia · Ferrari 499P Modificata（功率、扭矩、质量、尺寸、轴距、极速）','https://www.encycarpedia.com/us/ferrari/23-499p-modificata-coupe'],
+   ['Mattel · Hot Wheels x Ferrari Heritage Set','https://creations.mattel.com/products/hot-wheels-x-ferrari-heritage-set-jdk37'],
+  ],
+ },
+ {
+  // Power, mass and sizes as published; torque and launch are estimates.
+  key:'p4',code:'330',name:'法拉利 330 P4 电镀版',short:'330 P4',make:'Ferrari · HWC',year:1967,rlc:'HWC SERIES 2 / FERRARI P4',
+  engine:'4.0 L V12',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.2,
+  estimated:true,headline:'耐力赛 V12 · 450 bhp / 8000 rpm',ps:456,kw:335,nm:420,kg:792,zero100:3.6,vmax:320,rpm:{torque:[6200,6200],power:[8000,8000]},
+  dims:{length:4.185,width:1.810,height:1.000,wheelbase:2.400,trackF:1.488,trackR:1.450},
+  tyres:{front:'235/55 R15',rear:'300/46 R15',rimF:15,rimR:15},
+  est:{lat:1.25,brake:1.22,down:.3,redline:8600,front:.42},
+  paint:'#d3d6da',trim:'#121316',wheel:'#c9ccd0',
+  open:{name:['掀后车身','合后车身'],view:2,angle:.95,shot:{a:-Math.PI/2+.42,R:7.6,h:2.7,y:.86,z:.62}},
+  sources:[
+   ['Ultimatecarpage · Ferrari 330 P4（尺寸、轮距、轮胎、极速）','https://www.ultimatecarpage.com/spec/708/Ferrari-330-P4.html'],
+   ['Supercars.net · 1967 Ferrari 330 P4（功率、质量、变速箱）','https://www.supercars.net/blog/1967-ferrari-330-p4'],
+   ['Orange Track Diecast · HotWheelsCollectors.com Series 2 Ferrari P4','https://orangetrackdiecast.com/2016/09/22/hotwheelscollectors-com-series-2-ferrari-p4/'],
+  ],
+ },
 ];
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
