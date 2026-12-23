@@ -419,6 +419,14 @@ test('WebGL1 garage uses the same body and wheel positions, without the speed bl
  }
 });
 
+test('a car with folds along its flank keeps the rows below them at every detail level',()=>{
+ for(const key of ['k720','brookwood'])for(const lod of [3,2,1]){
+  const c=ROAD_CARS.find(c=>c.key===key),{v}=buildRoadCar(c,lod),y=[];
+  for(let i=0;i<v.length;i+=STRIDE)if(Math.abs(v[i])>c.dims.width*.44&&Math.abs(v[i+2])<.6&&v[i+3]*v[i]>.8*Math.abs(v[i]))y.push(v[i+1]);
+  // (a shut line alone puts a few vertices there)
+  assert.ok(y.filter(h=>h>.22&&h<.52).length>=10,`${key} detail ${lod} has a lower flank`);
+ }
+});
 test('shadow offset points out of the painted rear bumper at every detail level',()=>{
  for(const spec of ROAD_CARS){
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)

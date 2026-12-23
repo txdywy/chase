@@ -382,7 +382,9 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   }
   if(S.ledge&&!far&&(close||Array.isArray(S.ledge))){
    // Fixed heights (or depths under the shoulder) where a fold runs the length of the car, so it stays level over the wheels.
-   const all=typeof S.ledge==='function'?S.ledge(y1):S.ledge,fold=close?all:all.filter((_,i)=>i%2),low=fold.at(-1),m=close?S.cuts[hero?0:1].length-fold.length-1:3;
+   const all=typeof S.ledge==='function'?S.ledge(y1):S.ledge,rows=close?S.cuts[hero?0:1].length-1:0;
+   // (every other fold where the rows would not leave three for the flank below them)
+   const fold=close&&all.length+3<=rows?all:all.filter((_,i)=>i%2),low=fold.at(-1),m=close?rows-fold.length:3;
    levels.splice(0,levels.length,y1,...fold,...range(m,t=>mix(low,y0,t)).slice(1));
   }
   if(gt&&close){
