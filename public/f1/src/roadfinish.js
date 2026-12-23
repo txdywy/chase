@@ -67,12 +67,12 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
- bool pods=uRoad==36||uRoad==60;if(uRoad==59||uRoad==60||uRoad>61&&uRoad<65)p/=1.25;else if(pods||uRoad>46&&uRoad<50||uRoad==61)p/=1.125; // (a car longer than the atlas)
+ bool pods=uRoad==36||uRoad==60;if(uRoad==59||uRoad==60||uRoad>61&&uRoad<65||uRoad==918||uRoad==920)p/=1.25;else if(pods||uRoad>46&&uRoad<50||uRoad==61)p/=1.125; // (a car longer than the atlas)
  float s=p.z/4.8+.5;
  vec3 a=abs(n);
- bool tall=uRoad==8||uRoad==12;
+ bool tall=uRoad==8||uRoad==12||uRoad==920;
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2:1.);
- bool side=!tail&&(abs(p.x)>(uRoad==16?.56:uRoad==63?.53:uRoad==65?.54:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<1.15&&(uRoad!=47||n.x*p.x>0.);
+ bool side=!tail&&(abs(p.x)>(uRoad==16?.56:uRoad==63?.53:uRoad==65?.54:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<(uRoad==920?1.19:1.15)&&(uRoad!=47||n.x*p.x>0.);
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y/4.8,.012,.238);

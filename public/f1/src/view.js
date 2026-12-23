@@ -832,7 +832,7 @@ export function makeView(canvas,root,opts={}){
    const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
    const distance=S.R-3.2*focus;
    // (a car that stands tall and long: a step further back, aiming a little higher)
-   const back=g.team.road?.dims.height>1.5?1.15:1;
+   const back=Math.max(g.team.road?.dims.height>1.5?1.15:1,g.team.road?.id>=901?g.team.road.dims.length/5.05:1);
    const R=back*(S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6));
    // Photograph the casting with a longer lens at wheel-arch height. Keep
    // the same framing and ease back into the engine close-up as it opens.
