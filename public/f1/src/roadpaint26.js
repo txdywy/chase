@@ -109,7 +109,7 @@ export const FINISH26={
  ],
  p312:[
   {name:'赛道红 1 号',ink:'#d3141c',paint:'#c8100c',coat:[-1,0,0,0],art:1},
-  {name:'赛道红素车',ink:'#a80e12',paint:'#c8100c',coat:[-1,0,0,0]},
+  {name:'电镀红 25 号',ink:'#a80e12',paint:'#bc0a10',coat:[0,.24,.14,0],art:3,wheel:'#c9ced4'},
   {name:'电镀熔金',ink:'#e0a020',paint:'#c88a14',coat:[0,.26,.15,0]},
   {name:'深蓝私人车队 312',ink:'#ffd23a',paint:'#0a2c74',coat:[-1,0,0,0],art:2},
  ],
@@ -143,8 +143,20 @@ export const FINISH26={
   {name:'电镀孔雀蓝紫',ink:'#2a6ad0',paint:'#0f4aa8',coat:[.8,.24,.15,0],stripe:'#5a22a8'},
   {name:'山道新月 13',ink:'#7fe0ff',paint:'#1a1c26',coat:[0,.18,.13,0],art:1},
  ],
+ f499:[
+  {name:'电镀赛车红 24 号',ink:'#c4121a',paint:'#b80c14',coat:[0,.24,.14,0],art:1},
+  {name:'电镀赛道深红',ink:'#8e0a10',paint:'#b80c14',coat:[0,.24,.14,0]},
+  {name:'摩德纳黄箭 99',ink:'#f5c400',paint:'#e0a806',coat:[0,.26,.14,0],art:2},
+  {name:'碳黑夜战',ink:'#4a4f59',paint:'#1d2026',coat:[0,.18,.13,0],wheel:'#b08a3c'},
+ ],
+ p4:[
+  {name:'镀铬红白条',ink:'#dfe3e8',paint:'#d3d6da',coat:[0,.12,.10,0],art:1},
+  {name:'电镀意式红',ink:'#c4121a',paint:'#b80c14',coat:[0,.24,.14,0]},
+  {name:'镀铬素车',ink:'#aeb4bc',paint:'#d3d6da',coat:[0,.12,.10,0]},
+  {name:'长夜黄灯 67',ink:'#ffd23a',paint:'#a80a10',coat:[0,.24,.14,0],art:2,wheel:'#b08a3c'},
+ ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -495,6 +507,12 @@ export const ART26={
    both(()=>{disc(Y,-.215,.480,.200);disc(W,-.215,.480,.180);word('312',-.215,.477,.140,B);line(Y,.014,[-.62,.315],[.60,.315]);word('SILIQA',.47,.560,.032,Y,{slant:1});});
    top(()=>{fill(Y,[-2.4,-.17],[2.4,-.17],[2.4,.17],[-2.4,.17]);for(const s of [-1,1])line(Y,.012,[-2.4,s*.205],[2.4,s*.205]);word('312',-1.590,0,.170,B,{turn:-Math.PI/2});word('312',1.500,0,.170,B,{turn:Math.PI/2});});
   },
+  // 电镀红 25 号: the heritage set's car, white discs and a slim 25 on nose, flanks and tail.
+  ({disc,word,both,top})=>{
+   const W='#f4f3ee',K='#0c0d10';
+   both(()=>{disc(W,-.215,.480,.196);word('25',-.215,.476,.200,K,{squash:.80});});
+   top(()=>{disc(W,-1.590,0,.215);word('25',-1.590,0,.215,K,{turn:Math.PI/2,squash:.80});disc(W,1.500,-.060,.215);word('25',1.500,-.060,.215,K,{turn:-Math.PI/2,squash:.80});});
+  },
  ],
  rockster:[
   // 雪夜星光: snowflakes over the roof.
@@ -569,6 +587,68 @@ export const ART26={
     word('13',1.72,.655,.095,L,{slant:1});word('TOUGE CLUB',-.30,.200,.036,L,{slant:1});
    });
    top(()=>sides(s=>line(L,.012,...run([[-1.85,s*.06],[-1.5,s*.22],[-1.1,s*.16],[-.62,s*.36]]))));
+  },
+ ], f499:[
+  // 电镀赛车红 24 号: the three colours of the flag in one broad band, over the roof and pods and down
+  // the flanks to the sill, black pinstripes before and behind it; number on the nose and the doors.
+  // (this car is longer than the sheet: roadpaint.js and the shader both draw it an eighth smaller)
+  ({fill,line,disc,word,both,top})=>{
+   const W='#f6f5f0',G='#1c9a58',R='#c4121a',K='#141013';
+   both(()=>{
+    // along the band: a = metres behind its leading edge, h = height; steeper up on the canopy
+    const at=(a,h)=>[a+(h>.66?-.02-(h-.66)*1.0:.36*(.66-h)/.26-.02),h];
+    const strip=(c,a,b)=>fill(c,...[1.2,.66,.40,.10].map(h=>at(a,h)),...[.10,.40,.66,1.2].map(h=>at(b,h)));
+    strip(W,.120,.640);strip(G,.165,.235);strip(R,.560,.600);
+    for(const a of [.005,.040,.075,.690,.725,.760])strip(K,a,a+.017);
+    word('24',-.735,.350,.128,W,{squash:1.25});
+   });
+   top(()=>{
+    // straight across the pods, a shallow vee over the roof
+    const strip=(c,a,b)=>{const q=[[-1.2,0],[-.46,0],[-.40,-.10],[0,-.42],[.40,-.10],[.46,0],[1.2,0]];fill(c,...q.map(([x,o])=>[a+o,x]),...q.map(([x,o])=>[b+o,x]).reverse());};
+    strip(W,.120,.640);strip(G,.165,.235);strip(R,.560,.600);for(const a of [.005,.040,.075,.690,.725,.760])strip(K,a,a+.017);
+    disc(W,-2.216,0,.270);disc(R,-2.216,0,.260);disc(W,-2.216,0,.252);word('24',-2.216,0,.200,R,{turn:Math.PI/2,squash:1.35});
+   });
+  },
+  // 摩德纳黄箭 99: black arrowheads pointing down the road and a number board on each flank.
+  ({fill,line,word,roundel,both,top,sides})=>{
+   const K='#15171b',W='#f6f5f0';
+   both(()=>{for(const [z,w] of [[.10,.26],[.48,.13],[.72,.06]])fill(K,[z,.42],[z+.40,.90],[z+.40+w,.90],[z+w,.42],[z+.40+w,.05],[z+.40,.05]);word('99',-.735,.350,.128,K,{squash:1.2,slant:1});word('ROTOR',1.86,.600,.050,K,{slant:1});});
+   top(()=>{sides(s=>line(K,.030,[-2.55,s*.34],[-1.40,s*.30]));fill(K,[-2.50,0],[-2.10,.20],[-1.98,.20],[-2.36,0],[-1.98,-.20],[-2.10,-.20]);for(const [z,w] of [[.10,.26],[.48,.13]])fill(K,[z,0],[z+.40,1.2],[z+.40+w,1.2],[z+w,0],[z+.40+w,-1.2],[z+.40,-1.2]);});
+  },
+ ],
+ p4:[
+  // 镀铬红白条: red edged with white from nose to roof, brush strokes of red, white and black over the
+  // wings, checks over the rear wheels.
+  ({fill,line,word,both,top,sides})=>{
+   const W='#f6f5f0',R='#d8281c',K='#121316';
+   both(()=>{
+    // the strokes come down off the haunch and run out over the wheel arch
+    fill(K,...run([[.34,.600],[.70,.720],[1.10,.790],[1.60,.760],[2.10,.700]]),...run([[2.10,.640],[1.60,.690],[1.10,.735],[.74,.660],[.34,.585]]));
+    fill(R,...run([[.42,.640],[.66,.742],[1.00,.812]]),...run([[1.00,.790],[.70,.708],[.42,.628]]));
+    const arc=(c,a0,a1,r0,r1)=>{const p=(a,r)=>[1.20+r*Math.cos(a),.325+r*Math.sin(a)];fill(c,...Array.from({length:7},(_,i)=>p(a0+(a1-a0)*i/6,r0)),...Array.from({length:7},(_,i)=>p(a1+(a0-a1)*i/6,r1)));};
+    arc(W,2.75,2.30,.365,.455);arc(K,2.30,2.02,.365,.455);arc(W,2.02,1.62,.365,.455);arc(R,1.62,1.28,.365,.455);
+    word('VELTRIX',.545,.462,.026,K);fill(W,[.660,.500],[.740,.500],[.700,.430]);fill(R,[.678,.490],[.722,.490],[.700,.452]);
+   });
+   top(()=>{
+    fill(W,[-2.4,-.200],[.42,-.200],[.42,.200],[-2.4,.200]);fill(R,[-2.4,-.095],[.42,-.095],[.42,.095],[-2.4,.095]);
+    sides(s=>{
+     // nose: black tongues either side of the stripe, stripes over each front wing
+     fill(K,...run([[-2.04,s*.225],[-1.72,s*.235],[-1.54,s*.270]]),...run([[-1.50,s*.430],[-1.66,s*.560],[-1.90,s*.545],[-2.06,s*.420]]));
+     fill(W,...run([[-1.86,s*.560],[-1.50,s*.600],[-1.05,s*.640],[-.82,s*.700]]),...run([[-.82,s*.760],[-1.10,s*.740],[-1.50,s*.735],[-1.80,s*.720]]));
+     fill(R,...run([[-1.74,s*.630],[-1.45,s*.660],[-1.05,s*.690],[-.76,s*.770]]),...run([[-.76,s*.800],[-1.05,s*.760],[-1.45,s*.735],[-1.72,s*.700]]));
+     // tail: white between two black strokes along each haunch, red where they start
+     fill(K,...run([[.46,s*.560],[.90,s*.520],[1.40,s*.500],[2.05,s*.560]]),...run([[2.05,s*.640],[1.40,s*.575],[.90,s*.590],[.46,s*.600]]));
+     fill(W,...run([[.46,s*.600],[.90,s*.590],[1.40,s*.575],[2.05,s*.640]]),...run([[2.05,s*.740],[1.40,s*.700],[.90,s*.690],[.46,s*.650]]));
+     fill(K,...run([[.60,s*.690],[.90,s*.690],[1.40,s*.700],[2.05,s*.740]]),...run([[2.05,s*.840],[1.40,s*.800],[.95,s*.780],[.60,s*.740]]));
+     fill(R,...run([[.44,s*.640],[.70,s*.650],[.96,s*.700]]),...run([[.96,s*.760],[.70,s*.720],[.44,s*.700]]));
+    });
+   });
+  },
+  // 长夜黄灯 67: a yellow nose band and discs for a night race.
+  ({fill,line,word,roundel,both,top})=>{
+   const Y='#ffd23a',W='#f6f5f0',K='#121316';
+   both(()=>{roundel(-.30,.440,.150,W,K,Y);line(Y,.012,[-1.0,.235],[.62,.235]);word('SILIQA',.545,.470,.034,Y,{slant:1});});
+   top(()=>{fill(Y,[-2.4,-1.2],[-1.92,-1.2],[-1.92,1.2],[-2.4,1.2]);fill(Y,[-2.4,-.10],[.42,-.10],[.42,.10],[-2.4,.10]);for(const s of [-1,1])line(Y,.012,[-1.92,s*.140],[.42,s*.140]);roundel(-1.30,0,.190,W,K,Y);});
   },
  ],
 };

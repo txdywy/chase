@@ -5,7 +5,7 @@
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=5';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=6';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},
@@ -99,10 +99,12 @@ export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(save
 // reads it back): the two flanks, the plan view and the tail. Everything is placed in metres:
 // side (z from the middle of the wheelbase, height), top (z, distance from the centre line),
 // tail (across, height). Both flanks are drawn from one design, lettering set after the mirroring.
-const M=1024/4.8,BLACK='#101318',WHITE='#fdf9ee';
+const BLACK='#101318',WHITE='#fdf9ee';
 export function roadDecals(key,scale=1,art=1){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024*scale;
  const c=canvas.getContext('2d'),{number}=ROAD_PAINT[key];
+ // (a car longer than the sheet is drawn smaller: the same figure as in clubInk, roadfinish.js)
+ const half=key==='f499'?2.7:2.4,M=512/half;
  c.scale(scale,.8*scale);
  let X,Y,flip=false;
  const path=(pts,close=true)=>{
@@ -134,11 +136,11 @@ export function roadDecals(key,scale=1,art=1){
   for(let s=0;s<2;s++){
    c.save();c.beginPath();c.rect(0,s*256,1024,256);c.clip();c.translate(0,s*256);
    if(s){c.translate(1024,0);c.scale(-1,1);}
-   flip=!!s;X=z=>(z+2.4)*M;Y=h=>256-h*M;fn();c.restore();
+   flip=!!s;X=z=>(z+half)*M;Y=h=>256-h*M;fn();c.restore();
   }
   flip=false;
  };
- const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+2.4)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
+ const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+half)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();X=x=>512+x*M;Y=h=>1280-h*M;fn();c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
  (ART[key]||ART26[key])[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip});
