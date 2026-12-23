@@ -24,7 +24,7 @@ assert.equal(carsReady(ROAD_TEAMS),false,'most cars are fetched when they are ch
 await loadCars(ROAD_TEAMS);assert.ok(carsReady(ROAD_TEAMS));
 
 test('garage data: every car has a source and self-consistent figures',()=>{
- assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200']);
+ assert.deepEqual(ROAD_CARS.map(c=>c.key),['f40','quattro','22b','amg','mustang','rwb','r34','gasser','d510','countach','sl300','dragbus','s2000','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','ss69','boss302','g63','impala','monte','c10','w200','veneno-nft']);
  for(const c of ROAD_CARS){
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
@@ -36,7 +36,10 @@ test('garage data: every car has a source and self-consistent figures',()=>{
  assert.equal(roadTeam(3),null,'F1 ids are not road cars');
  // The fragment shader selects the material recipe by ID. Keep the IDs stable
  // even if the team picker changes order.
- assert.deepEqual(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id),ROAD_CARS.map((_,i)=>i+1));
+ assert.deepEqual(ROAD_CARS.filter(c=>!c.id).map(c=>ROAD_PAINT[c.key].id),ROAD_CARS.filter(c=>!c.id).map((_,i)=>i+1));
+ assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].id)).size,ROAD_CARS.length);
+ assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_CARS.length);
+ assert.equal(ROAD_TEAMS.find(t=>t.road.key==='veneno-nft').id,900);
  assert.equal(new Set(ROAD_CARS.map(c=>ROAD_PAINT[c.key].number)).size,ROAD_CARS.length);
 });
 test('road car finishes: every garage button has a colour, a recipe and a name, and old saves still open',()=>{
@@ -45,7 +48,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons');
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200'].includes(c.key),'the first finish is the plain factory colour');
+  assert.equal(!!finishes[0].art,['s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','veneno-nft'].includes(c.key),'the first finish is the plain factory colour');
   assert.ok(finishes.some(f=>f.art),c.key+' has a livery');
   for(const f of finishes){
    names.add(f.name);
@@ -98,7 +101,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   assert.ok(rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({demon:1.2,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7})[r.key]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
- assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200']);
+ assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','veneno-nft']);
 });
 test('turbo lag: off boost only part of the power, and the older turbos take longer to build boost',()=>{
  const regain=t=>{
@@ -401,7 +404,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
   nsx:[-.5,.5].map(x=>[x,.245,.052]),
   golf:[[-.470,.212,.034]],
   r32:[[-.500,.196,.056]],z240:[[-.560,.372,.042],[-.235,.372,.042]],targa:[[-.585,.178,.036],[-.505,.178,.036]],
-  fox93:[[-.560,.286,.036],[.560,.286,.036]],miura:[],cuda:[],tradesman:[],jesko:[],impala:[],monte:[],c10:[],w200:[],mcf1:[-.245,-.130,.130,.245].map(x=>[x,.388,.030]),ss69:[],boss302:[],g63:[],s1:[[.230,.392,.044]],k720:[],j2000:[],demon:[],f100:[],cobra:[],javelin:[],fleetline:[],bronco:[],huayra:[],p312:[],rockster:[],nova:[-.100,.100].map(x=>[x,.262,.048]),p959:[-.330,-.250,.250,.330].map(x=>[x,.268,.031]),ht:[],fd:[[-.385,.232,.040],[-.300,.232,.040]],f499:[],p4:[-.250,-.150,.150,.250].map(x=>[x,.330,.036]),supra:[[-.500,.300,.054]],itr:[[.375,.190,.050]],e36:[[-.640,.268,.048],[-.515,.268,.048]],etype:[-.062,.062].map(x=>[x,.375,.030]),e46:[-.440,-.330,.330,.440].map(x=>[x,.212,.040]),gt40:[-.088,.088].map(x=>[x,.440,.076]),charger:[-.560,.560].map(x=>[x,.318,.040]),cobrar:[],typhoon:[],ss454:[.560,.640].map(x=>[x,.196,.032]),sr5:[],brookwood:[], // (the Demon's are square, the Cobra's run along the sills) the truck's pipe ends under the bed, the drag car's behind the front wheels
+  fox93:[[-.560,.286,.036],[.560,.286,.036]],miura:[],cuda:[],tradesman:[],jesko:[],impala:[],monte:[],c10:[],w200:[],'veneno-nft':[],mcf1:[-.245,-.130,.130,.245].map(x=>[x,.388,.030]),ss69:[],boss302:[],g63:[],s1:[[.230,.392,.044]],k720:[],j2000:[],demon:[],f100:[],cobra:[],javelin:[],fleetline:[],bronco:[],huayra:[],p312:[],rockster:[],nova:[-.100,.100].map(x=>[x,.262,.048]),p959:[-.330,-.250,.250,.330].map(x=>[x,.268,.031]),ht:[],fd:[[-.385,.232,.040],[-.300,.232,.040]],f499:[],p4:[-.250,-.150,.150,.250].map(x=>[x,.330,.036]),supra:[[-.500,.300,.054]],itr:[[.375,.190,.050]],e36:[[-.640,.268,.048],[-.515,.268,.048]],etype:[-.062,.062].map(x=>[x,.375,.030]),e46:[-.440,-.330,.330,.440].map(x=>[x,.212,.040]),gt40:[-.088,.088].map(x=>[x,.440,.076]),charger:[-.560,.560].map(x=>[x,.318,.040]),cobrar:[],typhoon:[],ss454:[.560,.640].map(x=>[x,.196,.032]),sr5:[],brookwood:[], // (the Demon's are square, the Cobra's run along the sills) the truck's pipe ends under the bed, the drag car's behind the front wheels
  };
  for(const spec of ROAD_CARS){
   for(const lod of [3,2,1,0]){

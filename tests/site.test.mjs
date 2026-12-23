@@ -20,7 +20,7 @@ test('every local module and style is asked for by its content hash, one URL eac
  for(const m of modules)assert.ok(urls.has('f1/src/'+m),m+' is never used');
  const page=files.get('f1/index.html'),early=[...page.matchAll(/<link rel="modulepreload" href="\/f1\/src\/([\w-]+\.js)\?v=/g)].map(m=>m[1]);
  // (analytics.js is a plain deferred script, not a module; the garage's later cars are fetched when chosen.)
- const later=modules.filter(m=>/^road2[2-6]\w?\.js$/.test(m));assert.ok(later.length>=8);
+ const later=modules.filter(m=>/^road(?:2[2-6]\w?|nft)\.js$/.test(m));assert.ok(later.length>=8);
  for(const m of later)assert.ok(files.get('f1/src/roadload.js').includes("import('./"+m+'?v='),m+' has no loader');
  assert.deepEqual([...early,...later,'main.js','analytics.js'].sort(),modules.sort(),'the page lists every module once');
 });

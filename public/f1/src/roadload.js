@@ -4,6 +4,7 @@
 import {addRoadCars} from './roadmodels.js?v=27';
 
 const FILES=[
+ ['veneno-nft',()=>import('./roadnft.js?v=1')],
  ['e30 nsx golf',()=>import('./road26.js?v=3')],
  ['r32 z240 targa',()=>import('./road26b.js?v=2')],
  ['s1 k720 j2000',()=>import('./road26c.js?v=2')],
