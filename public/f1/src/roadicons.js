@@ -103,14 +103,14 @@ export const ICONS={
   front:.850,length:4.23,fairing:.095,crisp:.010,clearance:.028,ownDoors:true,columns:12,fan:30,sidewall:[.018,.008],
   shoulder:[.105,.075],sill:.125,flare:[0,.5,.6],
   body:[[0,.465,.475,.725],[.05,.505,.512,.777],[.14,.558,.575,.819],[.28,.605,.636,.851],[.50,.662,.711,.875],[.70,.721,.765,.888],[.85,.744,.789,.891],[1.12,.785,.800,.875],[1.50,.832,.816,.850],[1.9,.852,.834,.842],[2.4,.868,.846,.850],
-   [2.8,.892,.866,.874],[3.15,.915,.891,.896],[3.42,.934,.904,.900],[3.70,.944,.902,.889],[3.95,.942,.896,.867],[4.08,.935,.886,.845],[4.19,.918,.875,.823],[4.23,.905,.865,.810]],
+   [2.8,.892,.866,.874],[3.15,.915,.891,.896],[3.42,.934,.904,.900],[3.70,.944,.902,.889],[3.95,.938,.896,.867],[4.08,.926,.886,.844],[4.19,.899,.864,.812],[4.23,.883,.846,.789]],
   nose:[[.125,.022],[.165,0],[.215,.004],[.245,.030],[.30,.050],[.40,.046],[.450,.036],[.500,.050]],
   tail:[[.165,.050],[.20,.012],[.24,0],[.395,0],[.430,.009],[.475,.030],[.62,.034],[.72,.040],[.80,.052],[.872,.046]],
-  sweep:[.29,.105],
-  roof:[[1.68,.930],[1.91,1.072],[2.08,1.158],[2.22,1.191],[2.45,1.195],[2.67,1.184],[2.88,1.133],[3.09,1.058],[3.27,.987],[3.40,.948]],pull:.058,
-  cabin:{a:1.50,b:2.10,c:2.96,d:3.48,base:.712,roof:.560,door:2.60,quarter:2.78,crown:.028,round:.070,pull:[.120,.095,.010,-.030],blend:.22,margin:[.970,.83],oval:.20,trim:.014,
+  sweep:[.29,.165],
+  roof:[[1.80,.930],[2.03,1.072],[2.22,1.158],[2.36,1.191],[2.57,1.195],[2.77,1.184],[2.98,1.133],[3.20,1.058],[3.38,.987],[3.53,.948]],pull:.058,
+  cabin:{a:1.64,b:2.24,c:3.06,d:3.59,base:.712,roof:.560,door:2.73,quarter:2.91,crown:.028,round:.070,pull:[.120,.095,.010,-.030],blend:.22,margin:[.970,.83],oval:.20,trim:.014,
    pillarless:true,pillars:true,drop:.075,header:.075,frit:.885},
-  seat:2.42,trimming:['#e6e2e3','#ff4f9f'],
+  seat:2.55,trimming:['#e6e2e3','#ff4f9f'],
   cuts:[[0,.035,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]],
   bonnet(d,x,{yc,yh,t,f}){
    // the raised middle of the bonnet, widening to the screen, with a ridge along each edge; the wings
@@ -127,7 +127,8 @@ export const ICONS={
    const c=mix(.700,.770,unit((d-.5)/3.2)),h=y-c,line=(h>0?.010*Math.exp(-h/.035):.010*bump(h,.022))-.020*bump(y-c+.170,.110)*smooth((d-1.35)/.22)*smooth((2.95-d)/.35);
    let o=0;
    axles.forEach(([a,r],k)=>{const q=Math.hypot((d-a)/1.15,Math.max(0,y-r))-r;o=Math.max(o,(k?.050:.046)*smooth(((k?.250:.225)-q)/.200)*foot(y-r));});
-   return base+Math.max(line,o);
+   const tailTuck=.028*smooth((d-3.65)/.52)*bump(y-.29,.16);
+   return base+Math.max(line,o)-tailTuck;
   },
  },
  // A split-screen bus dropped over big rear tyres: a round-cornered loaf, its face coming to a soft
@@ -368,17 +369,17 @@ export function iconFeatures(kit){
   const {g,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,line,twin,nose,blob,prow,stern,plate,screen}=ctx,{tip}=shop(ctx);
   const shut=tint(paint,.18),pit=tint(paint,.40);
   // A blade standing out of the bumper: [height, lift] round its edge, along u from the middle to the wheel.
-  const blade=(f,u0,u1,edge,rise=0,flip=false)=>grid(g,range(hero?26:close?14:hi?8:3,t=>{
+  const blade=(f,u0,u1,edge,rise=0,flip=false,c=paint,m=PAINT)=>grid(g,range(hero?26:close?14:hi?8:3,t=>{
    const u=mix(u0,u1,t),k=smooth((u1-u)/.03+.25)*(u0>0?smooth((u-u0)/.16):1);
    return edge.map(([y,l])=>f(u,y+rise*smooth((u-.35)/.7),l*k));
-  }),paint,PAINT,flip);
+  }),c,m,flip);
   twin(()=>{
    // One wide mouth under a plain nose, a small duct beside it, then a lip right round with a second,
    // shorter blade stacked over each corner.
    blob(front,[[-.02,.256,.424],[.36,.256,.424],[.430,.272,.412]],deep,grille,.004,{n:16,across:4,r0:0,r1:.022,rim:[.009,pit,PAINT,.006]});
    if(hi)for(let j=0;j<(close?5:3);j++){const y=close?.285+j*.027:.295+j*.045;band(front,0,.405,y,y+.004,grey,grille,.008,close?6:3);}
    if(!far)blob(prow,[[.500,.346,.402],[.575,.352,.406]],deep,grille,.004,{n:8,across:3,r0:.012,r1:.012,rim:[.005,pit,PAINT,.006]});
-   blade(prow,0,1.115,[[.168,.004],[.160,.030],[.140,.044],[.112,.044],[.098,.034],[.104,-.02]],.006);
+   blade(prow,0,1.115,[[.160,.004],[.153,.030],[.132,.044],[.112,.044],[.098,.034],[.104,-.02]],.006,false,black,seal);
    if(hi)grid(g,range(close?14:6,t=>{const u=mix(.60,1.09,t);return [.168,.232].map(y=>prow(u,y,.005));}),pit,PAINT);
    if(!far)blade(prow,.50,1.115,[[.264,.004],[.256,.034],[.240,.046],[.218,.044],[.208,.030],[.214,.002]],.012);
    // Lamps: dark blades sweeping back up the wing, a projector and a small round unit inside, amber behind.
@@ -398,7 +399,8 @@ export function iconFeatures(kit){
    blob(side,[[1.185,.600,.640],[1.310,.600,.640]],[.80,.13,.02],LENS,.007,{n:8,across:3,r0:.012,r1:.012,rim:[.004,shut,PAINT,.005]});
    // Rocker: a square-edged step between the wheels, near the road.
    grid(g,range(hero?14:close?8:3,t=>{const d=mix(1.175,2.785,t),k=smooth(t/.03+.2)*smooth((1-t)/.03+.2);
-    return [[.172,.002],[.168,.030*k],[.156,.040*k],[.100,.040*k],[.088,.030*k],[.094,-.04]].map(([y,l])=>side(d,y,l));}),paint,PAINT);
+    return [[.175,.002],[.169,.018*k],[.153,.030*k],[.145,.025*k]].map(([y,l])=>side(d,y,l));}),paint,PAINT);
+   grid(g,range(hero?18:close?10:4,t=>{const d=mix(1.175,2.785,t),k=smooth(t/.03+.2)*smooth((1-t)/.03+.2);return [[.145,.025*k],[.120,.040*k],[.098,.036*k],[.087,.026*k],[.094,-.04]].map(([y,l])=>side(d,y,l));}),black,seal);
    // The two joints of the roof panel.
    if(hi)grid(g,range(close?14:6,t=>[.640,.654].map(u=>{const p=screen(1,mix(.02,.99,t),u);p[1]+=.0025;return p;})),shut,seal);
   });
@@ -433,6 +435,8 @@ export function iconFeatures(kit){
     return range(m,t=>{const q=t*2*Math.PI,u=Math.cos(q),v=Math.sin(q),s=c/2*Math.sign(u)*Math.abs(u)**.8,e=h/2*v*(1-.45*Math.max(0,u));return [x+nx*e,y+ny*e+s*.10*Math.max(0,ny)+.05*Math.max(0,s)**1.5*ny,dz(d+s)];});
    }),paint,PAINT);
   });
+  // Narrow third brake light on the moulded deck beneath the high wing.
+  if(hi)blob(rear,[[-.32,.776,.788],[.0,.782,.794],[.32,.776,.788]],red,LENS,.006,{n:16,across:3,r0:.004,r1:.004});
   if(!far)plate(.555,.180);
   for(const x of [-.45,.45])tip(x,.232,4.255,.054);
  },

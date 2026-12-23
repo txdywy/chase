@@ -32,7 +32,7 @@ make('jfj04',955,'蝙蝠车 · 1966 TV NFT','Batmobile','George Barris',1966,'BA
  engine:'6.4 L Ford FE V8（电影车）',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
  ps:305,kw:224,nm:520,kg:2041,zero100:8.5,vmax:190,rpm:{torque:[2800,2800],power:[4600,4600]},
  dims:{length:5.74,width:2.286,height:1.40,wheelbase:3.20,trackF:1.84,trackR:1.88},tyres:{front:'245/65 R15',rear:'275/60 R15',rimF:15,rimR:15},
- est:{lat:.83,brake:.85,down:0,redline:5500,front:.53},sources:[['1966 电影车 Ford FE V8、轴距、长度；速度及动力估算','https://www.sixtiescity.net/Batman/Batman.htm']]
+ est:{lat:.83,brake:.85,down:0,redline:5500,front:.53},sources:[['1966 电影车 Ford FE V8、轴距、长度；速度及动力估算','https://www.sixtiescity.net/Batman/Batman.htm'],['JFJ04 实物四面照片','https://www.hwcgarage.com/en/vehicle/classic-tv-series-batmobile-2024-marron-jfj04']]
 }),
 make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevrolet',1983,'2022 SERIES COMPLETION','#7320a7','#b89442',{
  engine:'5.7 L 350 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.35,ps:175,kw:129,nm:370,kg:1770,zero100:11.8,vmax:158,rpm:{torque:[2000,2000],power:[3800,3800]},
@@ -60,13 +60,20 @@ export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,numb
 export function hvx88({both,top,line,fill,word,tail}){
  const navy='#183d71',blue='#1c63ae',orange='#f38a21',white='#fcfbf6';
  both(()=>{
-  fill(navy,[-2.05,.23],[-.85,.28],[-.13,.54],[1.10,.70],[1.88,.58],[2.00,.31],[1.0,.35],[-.14,.32],[-.65,.16],[-2.05,.14]);
-  line(orange,.095,[-2.05,.31],[-.90,.36],[-.22,.63],[.64,.77],[1.79,.71]);
-  line(blue,.038,[-2.05,.42],[-1.30,.48],[-.70,.62],[.28,.72],[1.64,.79]);
-  word('TEKU',-.50,.51,.16,white,{slant:1});word('CLONE',.65,.48,.065,white);word('WASCO',1.26,.43,.055,white);
+  // The physical GTC97 retool has a pale main side with a large dark-blue TEKU mark,
+  // white pinstripes bordering the block graphics and a navy rocker panel.
+  fill(navy,[-2.12,.16],[-1.16,.18],[-.65,.26],[.46,.26],[1.30,.26],[2.12,.20],[2.12,.33],[1.25,.35],[.39,.30],[-.78,.30],[-1.25,.25],[-2.12,.25]);
+  line(orange,.021,[-2.10,.74],[-.65,.72],[.8,.73],[1.84,.76]);
+  line(orange,.018,[-2.10,.693],[-.65,.673],[.8,.683],[1.84,.71]);
+  word('TEKU',.13,.49,.21,orange,{slant:1});word('TEKU',.13,.505,.193,blue,{slant:1});
+  // Large jagged rear fender cross motif follows the wheel opening.
+  fill(navy,[.83,.68],[1.64,.78],[1.97,.72],[1.68,.55],[1.34,.59],[1.46,.44],[1.25,.37],[1.07,.52],[1.11,.61]);
+  line(white,.035,[1.02,.71],[1.63,.73],[1.75,.67],[1.38,.50]);
+  line(orange,.018,[1.04,.74],[1.61,.76],[1.79,.68],[1.42,.49]);
+  word('CLONE',.95,.21,.062,white);word('WASCO',-.36,.235,.055,white);word('TWU',-1.54,.40,.045,navy);
  });
- top(()=>{fill(navy,[-2.12,-.61],[-2.12,.61],[-1.62,.43],[-1.58,-.43]);fill(orange,[.03,-.66],[1.79,-.66],[1.79,.66],[.03,.66]);line(orange,.105,[-2.14,0],[-1.52,0]);});
- tail(()=>word('TEKU',0,.48,.14,navy));
+ top(()=>{fill(orange,[-.39,-.64],[1.48,-.64],[1.48,.64],[-.39,.64]);line(blue,.018,[-.35,-.68],[1.48,-.68]);line(blue,.018,[-.35,.68],[1.48,.68]);});
+ tail(()=>{fill(blue,[-.78,.25],[.78,.25],[.78,.63],[-.78,.63]);});
 }
 export function jfj03({both,top,tail,fill,line,word}){
  const silver='#c3c8d2',slate='#818a98';
@@ -83,8 +90,13 @@ export function jfj04({both,top,tail,fill,line,word,disc}){
  both(()=>{
   for(const [c,w,y] of [[black,.042,.66],[red,.030,.68],[cream,.014,.725],[white,.010,.746]])
    line(c,w,[-2.3,y],[-1.13,y+.02],[.2,y],[1.32,y+.14],[2.39,y+.40]);
-  disc(cream,-.1,.63,.17);disc(red,-.1,.63,.147);
-  fill(black,[-.244,.64],[-.17,.71],[-.13,.67],[-.10,.74],[-.06,.67],[.0,.70],[.044,.64],[-.02,.62],[-.055,.58],[-.10,.61],[-.14,.58],[-.18,.62]);
+  // Exact badge is the small red bat silhouette edged in cream, not the black/red circular emblem.
+  const bat=[[-.23,.625],[-.18,.654],[-.15,.61],[-.11,.65],[-.08,.615],[-.04,.65],[.00,.61],[.035,.654],[.09,.625],[.047,.60],[.016,.554],[-.04,.58],[-.08,.55],[-.13,.58],[-.18,.554],[-.20,.60]];
+  fill(cream,...bat.map(([x,y])=>[-.07+(x+.07)*1.18,.607+(y-.607)*1.23]));
+  fill(red,...bat);
+  line(cream,.009,[-2.49,.38],[-1.29,.384],[.72,.385],[2.3,.425]);
+  line(white,.010,[-2.40,.33],[-1.3,.334],[.72,.335],[2.22,.375]);
+
  });
  top(()=>{for(const x of [-.78,.78])line(red,.035,[-2.25,x],[-1.0,x],[2.3,x]);});
  tail(()=>word('BATMAN',0,.54,.12,black));

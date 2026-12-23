@@ -119,6 +119,13 @@ const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
  {a:-Math.PI/2,R:8.5,h:1.28,y:.54,z:.06,f:[.386,.76]},
  {a:Math.PI-.54,R:6.08,h:1.45,y:.57,z:.89,f:[.42,.76],w:4.35},
  {a:1.402,R:4.4,h:7.35,y:.49,z:.04,f:[.545,.82]}];
+// The physical lifted NFT castings need extra vertical clearance. Keep the
+// existing RLC and low-car studio shots unchanged.
+export function nftStudioFit(road,inspection){
+ const h=road?.id>=901?road.dims.height:0,delta=Math.max(0,h-1.65);
+ const twins=road?.id===903;
+ return {back:Math.max(1+delta*.61,twins?1.09:1),aim:inspection===4?0:delta*.46,shift:twins?-.34:0};
+}
 // Bottom edge of the side glass (its dark printed band), where it is not the usual height.
 const FRIT={f40:.691,quattro:.814,'22b':.836};
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
@@ -823,7 +830,8 @@ export function makeView(canvas,root,opts={}){
    const focus=inspection===1&&!open?.shot?hood:0;
    const gt=g.team.road?.key==='mustang'&&inspection===1;
    const offset=gt?.177*Math.cos(S.a+orbit)*(1-focus):0;
-   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset;
+   const nftFit=nftStudioFit(g.team.road,inspection);
+   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset+nftFit.shift;
    fov=F[small?1:0];
    if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
    // Turn a road car lengthwise on a portrait screen for the overhead view.
@@ -832,7 +840,7 @@ export function makeView(canvas,root,opts={}){
    const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
    const distance=S.R-3.2*focus;
    // (a car that stands tall and long: a step further back, aiming a little higher)
-   const back=Math.max(g.team.road?.dims.height>1.5?1.15:1,g.team.road?.id>=901?g.team.road.dims.length/5.05:1);
+   const back=Math.max(g.team.road?.dims.height>1.5?1.15:1,g.team.road?.id>=901?g.team.road.dims.length/5.05:1,nftFit.back);
    const R=back*(S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6));
    // Photograph the casting with a longer lens at wheel-arch height. Keep
    // the same framing and ease back into the engine close-up as it opens.
@@ -841,7 +849,7 @@ export function makeView(canvas,root,opts={}){
    const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
    const height=S.h+3.53*focus-(gt?.596*(1-focus):0);
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R*lensScale,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/distance),cz+(q.tz*oz+q.tx*ox)*R*lensScale];
-   cam.at=[cx,S.y+(back>1?.10:0)+.55*focus+(open?.shot?0:.33*(hood-focus))+(gt?.062*(1-focus):0),cz];cam.init=false;
+   cam.at=[cx,S.y+(back>1?.10:0)+nftFit.aim+.55*focus+(open?.shot?0:.33*(hood-focus))+(gt?.062*(1-focus):0),cz];cam.init=false;
   }else if(preview){
    const a=reduced?.8:.8+time*.2,R=small?8.6:8.4;
    const cx=q.x+q.tx*.1,cz=q.z+q.tz*.1,rx=-q.tz,rz=q.tx;

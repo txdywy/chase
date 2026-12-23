@@ -558,3 +558,43 @@ test('NFT Garage physical casting proportions follow reference side views',()=>{
  assert.equal(kenmeri.dims.wheelbase,2.610,'HYT31 is KPGC110, not KPGC10');
  assert.equal(kenmeri.dims.length,4.46);
 });
+
+// Measured physical SKU side profiles, independent of the full-size road-car
+// specifications: use the complete casting length including bumpers/wings.
+// Each interval admits image perspective and the actual non-sheet-metal extent.
+test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct silhouettes',()=>{
+ const near=(actual,target,tol,label)=>assert.ok(Math.abs(actual-target)<=tol,`${label}: ${actual} vs physical photo ${target}`);
+ const of=id=>{const team=roadTeam(id);assert.ok(team,`missing ${id}`);return {car:team.road,geo:roadGeometry(team.road)};};
+ const a=of(939),g=a.geo,s=g.S;
+ near(g.WB/a.car.dims.length,.565,.018,'JCX83 axle span');
+ near(s.front/a.car.dims.length,.218,.015,'JCX83 front overhang');
+ near(g.H/a.car.dims.length,.351,.018,'JCX83 roof height');
+ near(2*g.rF/a.car.dims.length,.171,.015,'JCX83 wheel diameter');
+ near(s.cabin.a/g.L,.347,.018,'JCX83 windshield foot');
+ const roof=s.roof.filter(([d])=>d>=2.03&&d<=2.94).map(([d,h])=>h);
+ assert.ok(roof.length>=3&&Math.max(...roof)-Math.min(...roof)<.012,'Quattro flat roof plateau');
+ // The physically protruding box flares are wider than the door pressing;
+ // generic oval fenders on a common sedan profile cannot satisfy this.
+ const f=s.body.find(([d])=>Math.abs(d-s.front)<.03);
+ const door=s.body.filter(([d])=>d>1.75&&d<2.6);
+ assert.ok(f&&door.length&&f[3]-Math.max(...door.map(row=>row[3]))>.055,'Quattro front box flare wider than door');
+ for(const [id,wb,h,a0,d0] of [[922,.568,.253,.356,.883],[929,.612,.280,.23,.80]]){
+  const {car,geo:{S,L,H,WB}}=of(id),total=car.dims.length;
+  near(WB/total,wb,.023,car.key+' axle span');near(H/total,h,.018,car.key+' height');
+  near(S.cabin.a/total,a0,.025,car.key+' windshield');near(S.cabin.d/total,d0,.033,car.key+' greenhouse end');
+  if(id===922){near(L/total,.91,.025,'Vulcan red metal shell excluding distinct overhanging wing');}
+  else assert.ok(L/total>.97,'Valhalla short rear deck without outboard Vulcan wing');
+ }
+ for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
+});
+
+test('NFT studio fits tall lifted castings without changing RLC or low-car views',async()=>{
+ const {nftStudioFit}=await import('../public/f1/src/view.js');
+ assert.deepEqual(nftStudioFit(roadTeam(100).road,1),{back:1,aim:0,shift:0});
+ assert.deepEqual(nftStudioFit(roadTeam(939).road,1),{back:1,aim:0,shift:0});
+ const truck=roadTeam(920).road,r=nftStudioFit(truck,1);
+ assert.ok(r.back>1.4&&r.aim>.30,'lifted Silverado requires both backoff and higher aim');
+ assert.equal(nftStudioFit(truck,4).aim,0,'overhead remains centered');
+ const twin=nftStudioFit(roadTeam(903).road,2);
+ assert.ok(twin.back>1.05&&twin.shift<-.25,'Twin Mill extended nose is recentered');
+});
