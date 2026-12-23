@@ -6,12 +6,12 @@ Base `4592d386bff345208300b83eeb77e1266b769bbb`. Six unique physical editions, r
 |---|---|---|---|---|
 | 2000 | 15586 CadZZilla purple | 5.47 × 2.05 × 1.46; 3.18 | .585,.268 estimate; rear hidden | Low long tapered fastback, fully enclosed rear skirt, body shoulders, chrome disc hubs, cream cabin |
 | 2001 | 15328 CheZoom aqua | 5.14 × 2.04 × 1.20; 2.86 | .559,.245, actual side photo; 868 pixels from nose to tail, 485 between axle centres, height ~210 | low finned hardtop, distinct crown and bonnet, three broad polished spoke wheel, thin fin tails; 16609 gallery grouping not a replacement SKU |
-| 2002 | 15329 Smoothster yellow | 4.17 × 2.05 × 1.64; 2.70 | .65,.395 approximate | independent rounded front/rear fender volumes, V chrome grille, khaki roof, perforated six-hole wheels, central exhaust; inspect rear cloth window (current mesh closed) |
+| 2002 | 15329 Smoothster yellow | 4.17 × 2.05 × 1.64; 2.70 | .65,.395 approximate | independent rounded front/rear fender volumes, V chrome grille, khaki roof, perforated six-hole wheels, central exhaust; small rounded rear window from exact 6810 image, modeled on roof panel |
 | 2003 | 15798 Vern Luce Coupe red | 3.84 × 1.76 × 1.59; 2.70 | .70,.414 estimated from low-res side | fenderless narrow front frame, visible sprung chassis, three-window cabin, dished turbine wheel, wide rear tyre. No fake moving suspension. Rear glazing not modeled; lower confidence photo |
 | 2004 | 16452 1957 Ford Fairlane white | 5.57 × 2.08 × 1.48; 3.00 | .54,.266 estimate, rear hidden | open cab with red-white bench seats, curved windshield quarter glass, whitewall hubcaps, long red spear, rear deck skirt & continental spare |
 | 2005 | 16452 1957 Plymouth Fury burgundy | 5.26 × 2.14 × 1.49; 3.08 | .587,.284 estimate | actual burgundy/gold trim on fins, blower, Goodyear rear markings, chrome trim; documented moving front hood with engine bay (hero only) |
 
-Evidence limitations: CadZZilla, Fairlane and Fury exact-edition angle sources are not true orthographic; model ratios visually inferred, no claim of 3D scan precision. Smoothster/Vern need visual QA and rear-window photo check. No unverified moving pieces. Vern 60mm source images are relatively low-res; reject if visual fidelity fails. Fairlane real bench upholstery must be checked instead of split bucket seat predicate.
+Evidence limitations: CadZZilla, Fairlane and Fury exact-edition angle sources are not true orthographic; model ratios visually inferred, no claim of 3D scan precision. Smoothster rear light confirmed in individual 6810 rear image; Vern rear glazing not evidenced by the available exact low-resolution images and remains withheld. Both need visual QA. No unverified moving pieces. Vern 60mm source images are relatively low-res; reject if visual fidelity fails. Fairlane real bench upholstery must be checked instead of split bucket seat predicate.
 
 Validated against actual base modules using Node in-memory source imports (no registry changes):
 - 30 generated meshes; all five LODs each, finite data/normals/index, dimensions and geometry ceilings; clean rear surface outward winding at all levels.
@@ -19,11 +19,11 @@ Validated against actual base modules using Node in-memory source imports (no re
 - Triangles hero/close/mid/low/far per ID:
   - 2000: 61002/29292/10346/6634/2536; sprint 6.5s, max 220 km/h.
   - 2001: 55350/25896/9206/5822/2528; sprint 6.5s, max 237 km/h.
-  - 2002: 53952/25284/9048/5992/2468; sprint 5.8s, max 226 km/h.
+  - 2002: 54960/26292/10056/6152/2628; sprint 5.8s, max 226 km/h.
   - 2003: 48754/24168/9162/5616/2402; sprint 5.196s, max 214 km/h.
   - 2004: 51514/27632/10842/6658/2488; sprint 10.5s, max 185 km/h.
   - 2005: 63259/28150/9920/6368/2482; sprint 6.6s, max 226 km/h.
 - Data SHA256 `458434e4b0fca5ce5b9293001e07af68d5a7687e8c3dbcb5285a9cfa235d405b`.
-- Model SHA256 `abf7fd2ae469cdcad5976015a6d51f396dd963bf5b9fd766eec458f964a56eae`.
+- Model SHA256 `d5fac673a08f0428eabd579a8f1f939e4344640edd4b8a70b162808a4c80203c`.
 
 Not yet integrated, deployed, or tested on phone. This isolated draft branch intentionally has no registry, UI, shared shader or runtime changes.
