@@ -15,14 +15,14 @@ export const shapes={
   nose:[[.12,.04],[.16,.006],[.24,0],[.31,.010],[.37,.016],[.39,.03]],
   tail:[[.11,.13],[.18,.04],[.29,.008],[.39,0],[.54,.012],[.64,.022],[.685,.008]],
   sweep:[.32,.105],roof:[[1.42,.81],[1.62,.935],[1.85,1.06],[2.10,1.142],[2.36,1.165],[2.53,0],[2.83,1.156],[3.08,1.075],[3.40,.958],[3.75,.875]],pull:.16,
-  cabin:{a:1.32,b:2.08,c:2.81,d:3.84,base:.718,roof:.515,door:2.62,quarter:2.80,taper:.63,crown:.020,round:.08,blend:.12,margin:[.93,.44],trim:.010,pillarless:true,closed:true,frit:.84,pull:[.40,.16,-.03,-.04]},
+  cabin:{a:1.32,b:2.08,c:2.81,d:3.84,base:.718,roof:.515,door:2.62,quarter:3.00,taper:.58,crown:.020,round:.08,blend:.12,margin:[.93,.44],trim:.010,pillarless:true,closed:true,frit:.84,pull:[.40,.16,-.03,-.04]},
   seat:2.36,trimming:['#16161a','#303039'],cuts:[[0,.04,.10,.17,.25,.34,.43,.52,.61,.70,.79,.88,.95,1],[0,.10,.23,.37,.53,.70,.85,1]],
   bonnet(d,x,{yc,yh}){return mix(yc,yh,smooth((Math.abs(x)-.32)/.48))-.032*bump(Math.abs(x)-.51,.12)*smooth(d/.25)*(1-smooth((d-1.05)/.40));},
   sideWidth(d,y,{w,t}){const mid=smooth((d-1.45)/.35)*(1-smooth((d-3.20)/.35));return w-.022*t*t-mid*.078*bump(y-.47,.17);},
   hem:(d,open)=>Math.max(open,.085+.018*smooth((d-4.5)/.45)),floor:d=>.115+.055*smooth((d-4.2)/.7)
  }
 };
-export const wheels={'veneno-nft':{count:10,width:.014,lip:.025,twist:0,dish:.045,matt:true,cap:'#babec3',caliper:'#29292c'}};
+export const wheels={'veneno-nft':{count:10,width:.014,lip:.025,twist:0,dish:.018,matt:true,cap:'#aeb0b0',capRadius:.021,unpolished:true,caliper:'#252527'}};
 
 function features(kit){
  const {C,LIGHT,LENS,CHROME,METAL,CARBON,steel,range,grid,tint,lin}=kit;
@@ -30,7 +30,7 @@ function features(kit){
  return {'veneno-nft'(ctx){
   const {g,G,hero,close,hi,far,paint,PAINT,side,bonnet,front,prow,stern,dz,line,blob,twin,screen}=ctx;
   const {rod,box}=shop(ctx),n=hero?12:close?8:hi?4:2;
-  const seam=tint(paint,.12);
+  const seam=tint(paint,.17);
   const deck=(x,d,l)=>bonnet(d,x,l);
   // Explicit 3-D aero surfaces rather than flat colour on the body.
   const patch=(pts,c,m)=>grid(g,[pts.slice(0,2),pts.slice(2,4)],c,m);
@@ -43,7 +43,7 @@ function features(kit){
    patch([[.75,.14,dz(.23)],[.98,.17,dz(.35)],[.78,.32,dz(.35)],[1.005,.42,dz(.53)]],paint,PAINT);
    // Headlight pods in the sharp front fender, split Y-shaped white lamps.
    blob(deck,[[.69,.21,.36],[.78,.23,.54],[.86,.38,.72],[.91,.47,.67]],ink,gloss,.009,{n:close?16:6,across:3,r0:.013,r1:.018});
-   line(deck,[[.71,.266],[.81,.38],[.87,.58]],.012,ice,LENS,.019,true);
+   line(deck,[[.71,.266],[.81,.38],[.87,.58]],.014,ice,LENS,.019,true);
    line(deck,[[.81,.38],[.785,.51],[.760,.57]],.010,ice,LENS,.019,true);
    line(deck,[[.81,.38],[.864,.40],[.895,.51]],.009,ice,LENS,.019,true);
    if(!far){
@@ -52,7 +52,7 @@ function features(kit){
     blob(side,[[2.60,.22,.35],[2.84,.24,.58],[3.08,.30,.72],[3.29,.46,.76]],deep,satin,.017,{n:close?16:6,across:4,r0:.007,r1:.015});
     line(side,[[2.67,.25],[2.98,.64],[3.21,.76]],.013,paint,PAINT,.028,true);
     line(side,[[1.53,.70],[1.52,.51],[1.65,.28],[2.39,.25],[2.60,.33],[2.70,.69]],.005,seam,satin,.009,true);
-    if(hi)line(side,[[2.32,.68],[2.51,.68]],.009,ink,gloss,.012,true);
+    if(hi)line(side,[[2.32,.68],[2.51,.68]],.005,ink,gloss,.012,true);
    }
    // Large black lower skirt with an angular cut behind the front wheel.
    grid(g,range(n,k=>{const d=mix(1.45,3.36,k);return [[.13,.015],[.105,.046],[.090,.058],[.077,-.06]].map(([y,l])=>{const p=side(d,Math.max(.13,y),l);return [p[0],y,p[2]];});}),ink,CARBON);
@@ -72,6 +72,10 @@ function features(kit){
    // Rear lamps at the edge of the diffuser (simple painted strip on the toy).
    blob(stern,[[.16,.435,.493],[.48,.426,.51],[.79,.446,.53],[.856,.482,.51]],deep,satin,.035,{n:hi?12:5,across:3,r0:.012,r1:.020});
    line(stern,[[.21,.458],[.53,.469],[.81,.487]],.010,red,LIGHT,.045,true);
+   if(!far){
+    line(stern,[[.67,.474],[.78,.518]],.011,red,LIGHT,.045,true);
+    line(stern,[[.67,.474],[.76,.435]],.011,red,LIGHT,.045,true);
+   }
    // Rear diffuser wall with outward-canted strakes and boxed ends.
    grid(g,[[0,0],[.45,0],[.73,.015],[.93,.10]].map(([x,o])=>[[.075,-.12],[.085,.019],[.13,.026],[.265,.01],[.31,-.16]].map(([y,d])=>[x,y,dz(4.98+d-o)])),ink,CARBON);
    for(const x of [.17,.36,.62,.86]){
@@ -80,6 +84,14 @@ function features(kit){
    grid(g,[[.86,.72,4.35],[.89,.83,4.48],[.93,.99,4.62],[.945,1.073,4.77]].map(([x,y,d])=>[[x-.034,y,d],[x+.025,y+.02,d],[x+.033,y+.026,d+.21],[x-.022,y+.014,d+.22]].map(([a,b,c])=>[a,b,dz(c)])),paint,PAINT);
    grid(g,[[4.44,1.035,1.10],[4.58,1.012,1.132],[4.83,1.01,1.126],[4.97,1.044,1.10]].map(([d,b,t])=>[[.956,b,dz(d)],[.982,b,dz(d)],[.982,t,dz(d)],[.956,t,dz(d)],[.956,b,dz(d)]]),paint,PAINT);
   });
+  // The black centre of the tail has a paintable nameplate for the printed
+  // silver Lamborghini script. Keep it on the recessed fascia, not the wing.
+  if(!far)grid(g,range(hi?10:4,t=>{const x=mix(-.30,.30,t);return [stern(x,.485,.052),stern(x,.535,.052)];}),ink,PAINT);
+  // A compact roof intake on the physical casting, distinct from the fin.
+  if(!far){
+   g.loft([[2.72,.035,.006],[2.77,.115,.018],[2.87,.15,.040],[2.95,.109,.026],[3.01,.025,.005]].map(([d,w,h])=>({z:dz(d),w,top:1.15+h,bot:1.145,e:2})),{seg:hi?14:6,sub:1,c:paint,m:PAINT});
+   if(hi)g.box(0,1.164,dz(2.775),.144,.012,.026,ink,gloss);
+  }
   // Purple centre shark fin and continuous full width wing — characteristic
   // outline of the Veneno casting.
   grid(g,[[2.91,1.13,1.09,.016],[3.29,1.081,.948,.023],[3.66,1.038,.838,.025],[4.02,1.046,.79,.024],[4.38,1.065,.732,.022],[4.60,1.08,.70,.019],[4.80,1.075,1.04,.017]].map(([d,t,b,x])=>[[-x,b,dz(d)],[-x,t-.009,dz(d)],[0,t,dz(d)],[x,t-.009,dz(d)],[x,b,dz(d)]]),paint,PAINT);

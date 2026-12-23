@@ -776,8 +776,8 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
    if(close){
     if(gt||R.polished){
      ring([[rr+.002,h+.001],[rr-.006,h+.005],[rr-.016,h+.001],[inner,h-.012]],slate&&gt?rim:lamp,slate&&gt?mat:CHROME);
-    }else ring([[rr-.003,h+.001],[rr-.007,h+.003],[rr-.009,h]],steel,METAL);
-    if(!R.lace)ring([[inner-.031,q-.067],[inner-.038,q-.066]],steel,METAL,32);
+    }else ring([[rr-.003,h+.001],[rr-.007,h+.003],[rr-.009,h]],R.unpolished?rim:steel,R.unpolished?mat:METAL);
+    if(!R.lace)ring([[inner-.031,q-.067],[inner-.038,q-.066]],R.unpolished?dark:steel,R.unpolished?mat:METAL,32);
     ring([[.087,q-.065],[.051,q-.064]],dark,METAL,24);
    }
    if(hi&&R.caliper)g.box(x+q-.053,r+.02,z+inner-.046,.025,.144,.054,lin(R.caliper),enamel);
@@ -848,7 +848,10 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     g.smooth(v,i);
    }
    ring([[inner,q-(R.lace?.018:.026)],[.05,q-(R.lace?.014:.021)]],tint(rim,.42),[K.BLUR,.4,.5,.3],hi?20:12,[...centre,flag+.2]);
-   ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],R.cap?lin(R.cap):R.hub?steel:rim,R.cap?enamel:R.hub?METAL:mat,hi?12:8);
+   if(R.capRadius){
+    ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],rim,mat,hi?12:8);
+    ring([[R.capRadius,q-.010],[R.capRadius*.87,q-.006],[.001,q-.006]],lin(R.cap),enamel,hi?12:8);
+   }else ring([[.062,q-.033],[.052,q-.012],[.001,q-.012]],R.cap?lin(R.cap):R.hub?steel:rim,R.cap?enamel:R.hub?METAL:mat,hi?12:8);
    if(hi){
     if(!R.cap)ring([[.032,q-.01],[.027,q+.002],[.001,q+.002]],lock||gt?steel:dark,METAL,lock?6:12);
     if(!lock&&!R.cap)for(let j=0;j<5;j++){
