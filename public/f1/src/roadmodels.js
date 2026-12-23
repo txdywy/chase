@@ -5,10 +5,10 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=16';
+import {wheelRadius} from './garage-data.js?v=17';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=9';
+import {openers} from './roadopen.js?v=10';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -703,7 +703,9 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  });
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
  const y=B(a+.21).yc,x=rally?dx:-dx,z=a+.53;
- form(0,a,[[.121,1.22,y-.052,y+.004],[.27,1.29,y-.077,y+.05],[.435,1.21,y-.054,y+.008]],dark);
+ // (dash: [share of the usual width, set back by], for a narrow cabin behind a bowed screen)
+ const [wide,back]=S.dash||[1,0];
+ form(0,a+back,[[.121,1.22*wide,y-.052,y+.004],[.27,1.29*wide,y-.077,y+.05],[.435,1.21*wide,y-.054,y+.008]],dark);
  form(x,a,[[.243,.24,y-.01,y+.043],[.36,.388,y-.015,y+.102],[.443,.369,y,y+.093]],black);
  const stem=g.n;
  const rim=(ang,r)=>[x+r*Math.cos(ang),y+.018+r*Math.sin(ang),dz(z-.24*r*Math.sin(ang))];

@@ -124,19 +124,20 @@ export function openers(kit){
 
  // ---- under a bonnet ----
  // The lid is cut along `outline` ((x, d) of one side), a tub with sloping sides hangs from its edge.
- const lid=(ctx,parts,{outline,hinge,floor,narrow=.515,ribs,depth=.045,carry=()=>false,back=.016})=>{
+ const lid=(ctx,parts,{outline,hinge,floor,narrow=.515,ribs,depth=.045,carry=()=>false,back=.016,from=0})=>{
+  // (from: where the tub begins, for a lid that reaches right to the nose)
   const {g,bonnet,B,dz}=ctx,cut=above([...outline,...outline.map(([x,d])=>[-x,d])]);
   const near=([x,y,d])=>{const h=y-bonnet(Math.max(0,d),x)[1];return h>-depth&&h<.05;};
   carve(ctx,[
    {pick:(c,t)=>t>=parts.features&&carry(c,t),hinge},
    {pick:(c,t)=>(t<parts.cabin||t>=parts.features)&&near(c),cut,hinge,
     back:(r,t)=>t<parts.cabin?[back,liner,satin]:null,
-    jamb:([x,y,d])=>[Math.sign(x)*Math.min(Math.abs(x),narrow+.02),Math.min(y-.05,.70),d]},
+    jamb:([x,y,d])=>[Math.sign(x)*Math.min(Math.abs(x),narrow+.02),Math.min(y-.05,.70),Math.max(d,from)]},
   ],kit);
   // Tub: from under the jamb down to the floor, open at the top.
-  const q=hull([...outline,...outline.map(([x,d])=>[-x,d])]),ring=[...q,q[0]].map(([x,d])=>[Math.sign(x)*Math.min(Math.abs(x),narrow+.02),d]);
+  const q=hull([...outline,...outline.map(([x,d])=>[-x,d])]),ring=[...q,q[0]].map(([x,d])=>[Math.sign(x)*Math.min(Math.abs(x),narrow+.02),Math.max(d,from)]);
   grid(g,ring.map(([x,d])=>{const y=Math.min(bonnet(d,x)[1]-.05,.70);return [[x,y,dz(d)],[x*.97,mix(y,floor,.5),dz(d)],[x*.97,floor,dz(d)]];}),black,rubber);
-  const ds=outline.map(p=>p[1]);
+  const ds=outline.map(p=>Math.max(p[1],from));
   g.box(0,floor-.01,dz((Math.min(...ds)+Math.max(...ds))/2),narrow*1.98,.02,Math.max(...ds)-Math.min(...ds),black,rubber);
   // Pressed stiffeners under the lid.
   if(ribs)moving(ctx,hinge,()=>{for(const [w,pts] of ribs)pair(g,()=>grid(g,pts.map(([x,d],i)=>{
