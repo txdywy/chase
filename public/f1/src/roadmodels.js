@@ -313,8 +313,8 @@ function compact(g){
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
  const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid};
  const amg=key==='amg';
- const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(gt||amg?22:24):hi?(amg?13:14):far?6:10;
- // (fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
+ const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
+ // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
  const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?5:far?2:4;
  const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
 
@@ -768,7 +768,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
    // (wall: a whitewall, [distance from the rim, width])
    if(R.wall)ring([[rr+R.wall[0]+R.wall[1],h+.0045],[rr+R.wall[0],h+.0045]],lin('#e8e4d6'),seal);
    const inner=rr-R.lip;
-   ring([[rr+.008,h-.002],[rr,h+.001],[inner,h-R.lip],[inner,q-.091]],rim,mat);
+   ring([[rr+.008,h-.002],[rr,h+.001],[inner,h-R.lip],[inner,q-.091]],R.bright?steel:rim,R.bright?C(.20,.75,.4):mat); // (bright: a polished dish round coloured spokes)
    ring([[inner,q-(R.lace?.030:.088)],[.001,q-(R.lace?.030:.088)]],R.lace?black:dark,R.lace?grille:rubber,hi?16:10);
    if(!R.lace)ring([[inner-.016,q-.068],[.048,q-.068]],disc,[K.DISC,.38,.77,0],hi?20:12);
    if(close){

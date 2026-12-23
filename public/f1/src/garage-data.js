@@ -1063,12 +1063,60 @@ export const ROAD_CARS=[
    ['Mattel · RLC Kawa-Bug-A','https://creations.mattel.com/products/rlc-exclusive-kawa-bug-a-49-vw-beetle-hgk76'],
   ],
  },
+ {
+  // (the factory's figures; the casting is wider in the tail than the car and a little lower)
+  key:'s964',code:'964',name:'保时捷 911 Carrera（964）街头改装',short:'911 964',make:'Porsche · RLC',year:1990,rlc:'RLC / URBAN OUTLAW PORSCHE 964',
+  engine:'3.6 L 自然吸气水平对置六缸',layout:'后置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,
+  ps:250,kw:184,nm:310,kg:1350,zero100:5.7,vmax:260,rpm:{torque:[4800,4800],power:[6100,6100]},
+  ratios:{gears:[3.500,2.059,1.407,1.086,.868],final:3.444},
+  dims:{length:4.250,width:1.80,height:1.255,wheelbase:2.272,trackF:1.49,trackR:1.51},
+  tyres:{front:'205/40 R18',rear:'265/35 R18',rimF:18,rimR:18},
+  est:{lat:1.00,brake:1.06,down:0,redline:6800,front:.40},
+  paint:'#74c898',trim:'#141518',wheel:'#8a4c20',
+  open:{name:['开后盖','关后盖'],view:3,angle:-.92,shot:{a:Math.PI-.62,R:5.4,h:2.15,y:.80,z:1.42,f:[.42,.76],w:3.3}},
+  sources:[
+   ['auto-data.net · 911（964）Carrera 2 3.6（功率、扭矩、0–100、极速、尺寸）','https://www.auto-data.net/en/porsche-911-964-carrera-2-3.6-250hp-6626'],
+   ['Mattel · RLC Porsche 964','https://creations.mattel.com/products/rlc-exclusive-magnus-walker-urban-outlaw-porsche-964-hnl26'],
+  ],
+ },
+ {
+  // (the tyres as large as the casting's; the page gives the torque as 533 N·m, which its own power figure rules out: 393,
+  // the number beside it, fits)
+  key:'mangusta',code:'MGT',name:'德托马索 Mangusta（1971）',short:'Mangusta',make:'De Tomaso · RLC',year:1971,rlc:'RLC / 1971 DE TOMASO MANGUSTA',
+  engine:'4.7 L V8 289',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'鸥翼式双开后盖 · 306 bhp / 6100 rpm',ps:310,kw:228,nm:393,kg:1300,zero100:6.2,vmax:250,rpm:{torque:[3800,3800],power:[6100,6100]},
+  dims:{length:4.275,width:1.834,height:1.100,wheelbase:2.500,trackF:1.480,trackR:1.500},
+  tyres:{front:'205/55 R16',rear:'235/55 R16',rimF:16,rimR:16},
+  est:{lat:.90,brake:.90,down:0,redline:6500,front:.40},
+  paint:'#40c064',trim:'#c8a878',wheel:'#a06a1c',
+  open:{name:['掀开鸥翼后盖','合上鸥翼后盖'],view:3,angle:1.15,shot:{a:Math.PI-.72,R:6.2,h:2.9,y:.75,z:.90}},
+  sources:[
+   ['Ultimatecarpage · De Tomaso Mangusta（功率、扭矩、尺寸、质量、极速）','https://www.ultimatecarpage.com/spec/3696/DeTomaso-Mangusta.html'],
+   ['Mattel · RLC 1971 De Tomaso Mangusta','https://creations.mattel.com/products/rlc-exclusive-1971-de-tomaso-mangusta-hnl22'],
+  ],
+ },
+ {
+  // (a strip car that never had a catalogue: the shell's dimensions are the maker's, standing as high as the casting; the
+  // engine's figures and what it does on the road are the game's estimate)
+  key:'snova',code:'N66',name:'雪佛兰 66 Super Nova',short:'66 Super Nova',make:'Chevrolet · RLC',year:1966,rlc:"RLC / '66 SUPER NOVA",
+  engine:'5.4 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'罗茨增压 · 约 600 hp',ps:608,kw:447,nm:800,kg:1350,zero100:3.7,vmax:215,rpm:{torque:[4200,4200],power:[6000,6000]},
+  dims:{length:4.651,width:1.811,height:1.410,wheelbase:2.794,trackF:1.560,trackR:1.440},
+  tyres:{front:'145/50 R15',rear:'325/65 R15',rimF:15,rimR:15},
+  est:{lat:.86,brake:.86,down:0,redline:6600,front:.53,cda:.92},
+  paint:'#0f58e2',trim:'#c4cad2',wheel:'#c9c7c0',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.78,R:7.2,h:1.70,y:.72,z:.02}},
+  sources:[
+   ['OverDrive Magazine · 1966 Chevrolet Chevy II / Nova SS 参数表（尺寸、轴距、轮距）','https://over-drive-magazine.com/2025/01/02/1966-chevrolet-chevy-ii-fact-sheet/'],
+   ['Mattel · RLC 66 Super Nova','https://creations.mattel.com/products/rlc-exclusive-66-super-nova-hnl16'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
