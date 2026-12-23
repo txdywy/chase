@@ -17,13 +17,18 @@ export const shapes={
 // H2988: steel olive Mach 1 roof falls almost to trunk, black inset bonnet and raised rear blade.
 'hundred-h2988':sculpt(4.72,.89,[[0,.65,.665,.84],[.03,.71,.71,.91],[.10,.76,.78,.943],[.19,.794,.825,.96],[.27,.829,.83,.952],[.35,.85,.835,.929],[.44,.85,.84,.915],[.52,.845,.845,.92],[.62,.85,.87,.951],[.72,.855,.899,.962],[.84,.858,.90,.958],[.94,.845,.87,.932],[1,.818,.835,.895]],[[.34,.87],[.40,1.08],[.45,1.25],[.50,1.33],[.57,1.34],[.63,1.28],[.72,1.16],[.81,1.00],[.88,.885]],[.32,.48,.61,.89,.755,.57,.55],{sill:.19,trimming:['#252529','#4a4848',true],cabin:{round:.065,pillarless:true,margin:[.88,.72],quarter:3.20},bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f+.023*bump(d-.95,.43)*bump(x,.30);},sideWidth(d,y,{w,t,axles}){return w-.045*t*t-.024*bump(d-2.35,.57)*bump(y-.70,.15)+.015*bump(y-.58,.07)+.018*bump(d-3.8,.70)*bump(y-.76,.15);}}),
 // J2807: long El Camino truck bed, upright compact cab; actual open depressed bed with ridged floor.
-'hundred-j2807':sculpt(5.26,1.01,[[0,.69,.71,.85],[.04,.76,.78,.91],[.11,.81,.83,.958],[.20,.85,.87,.984],[.29,.87,.875,.97],[.36,.88,.883,.956],[.44,.88,.89,.951],[.52,.88,.895,.956],[.60,.884,.90,.981],[.71,.89,.928,.997],[.82,.895,.924,.99],[.93,.878,.902,.962],[1,.842,.87,.928]],[[.345,.91],[.39,1.13],[.43,1.30],[.47,1.39],[.52,1.40],[.56,1.37],[.59,1.14],[.60,.92]],[.32,.45,.55,.62,.80,.65,.51],{sill:.20,trimming:['#f2f0e7','#d7d5cb',true],cabin:{flat:true,round:.045},bonnet(d,x,{yc,yh,f,w}){const bed=s((d-3.28)/.11)*s((5.12-d)/.13),rail=yc+(yh-yc)*f*f;
+'hundred-j2807':sculpt(5.26,1.01,[[0,.69,.71,.85],[.04,.76,.78,.91],[.11,.81,.83,.958],[.20,.85,.87,.984],[.29,.87,.875,.97],[.36,.88,.883,.956],[.44,.88,.89,.951],[.52,.88,.895,.956],[.60,.884,.90,.981],[.71,.89,.928,.997],[.82,.895,.924,.99],[.93,.878,.902,.962],[1,.842,.87,.928]],[[.345,.91],[.39,1.13],[.43,1.30],[.47,1.39],[.52,1.40],[.56,1.37],[.59,1.14],[.60,.92]],[.32,.45,.55,.62,.80,.65,.51],{sill:.20,trimming:['#f2f0e7','#d7d5cb',true],cabin:{flat:true,round:.045},
+ // Keep the fixed dark arch liner below the closed inner tub. The generic
+ // .53m liner edge reaches onto the lowered tray floor and appears as a
+ // perforated black crescent, even when the tyre itself is fully occluded.
+ well:d=>.53+.135*s((d-3.20)/.36)*s((4.72-d)/.38),
+ bonnet(d,x,{yc,yh,f,w}){const bed=s((d-3.28)/.11)*s((5.12-d)/.13),rail=yc+(yh-yc)*f*f;
  // A recessed pressed tray, not a swollen exterior fender. The 255/50 R18 rear
  // tyre has .3561m radius and is centred at d=3.97; its inner edge is x=.6875.
  // The closed tub rises inboard of that edge to cover the tyre's full envelope.
  const floor=rail-.235*bed*s((w-.10-x)/.13)+.008*bed*Math.cos(x*42)*s((.57-x)/.06);
  const arch=.3561+Math.sqrt(Math.max(0,.4011**2-(d-3.97)**2))+.012;
- return Math.min(rail,floor+bed*Math.max(0,arch-floor)*s((x-.54)/.11));},sideWidth(d,y,{w,t}){return w-.042*t*t-.02*bump(d-2.25,.75)*bump(y-.65,.17)+.018*bump(y-.76,.05);}}),
+ return Math.min(rail,floor+bed*Math.max(0,arch-floor)*s((x-.48)/.11));},sideWidth(d,y,{w,t}){return w-.042*t*t-.02*bump(d-2.25,.75)*bump(y-.65,.17)+.018*bump(y-.76,.05);}}),
 // J2811: the heavier 1966 GTO, vertical stacked lights, coke-bottle crease and boxed rear window.
 'hundred-j2811':sculpt(5.12,1.08,[[0,.715,.72,.85],[.03,.746,.756,.915],[.10,.785,.804,.959],[.21,.825,.855,.967],[.29,.839,.86,.946],[.36,.84,.853,.922],[.45,.84,.852,.914],[.55,.83,.846,.936],[.64,.85,.883,.976],[.75,.86,.91,.991],[.85,.87,.91,.97],[.95,.846,.885,.929],[1,.81,.847,.903]],[[.35,.87],[.40,1.09],[.46,1.27],[.51,1.37],[.56,1.38],[.62,1.34],[.68,1.22],[.73,1.07],[.79,.89]],[.33,.49,.65,.80,.77,.61,.55],{sill:.19,cabin:{pillarless:true,flat:true,round:.045,margin:[.87,.76],quarter:3.64},trimming:['#efeee0','#c8c2a9',true],sideWidth(d,y,{w,t}){return w-.045*t*t+.027*bump(y-.70,.08)-.022*bump(d-2.45,.65)*bump(y-.57,.12)+.022*bump(d-3.84,.70)*bump(y-.80,.15);}}),
 // J2814: '67 Shelby has broad grille, longer sculpted hood, air scoops, upturned lip.
@@ -42,7 +47,15 @@ export function features(kit){
  const lamp=(ctx,x,y,r)=>shop(ctx).lamp([x,y,.022],[0,0,-1],r,{ring:silver,c:bright});
  function bumper(ctx,face,y,h,w){const d=face===ctx.prow?0:ctx.G.L;const sign=d===0?-1:1;ctx.twin(()=>{const {bar}=shop(ctx),pts=range(ctx.far?4:10,t=>{const x=t*w*.97,p=face(x,y,0);return [p[0],p[2]-ctx.G.z0];});if(sign<0)pts.reverse();bar(pts,[[y-h*.40,-.005],[y-h*.30,.016],[y,.024],[y+h*.30,.018],[y+h*.40,-.003]],silver,CHROME);});}
  function seam(ctx,from,to,y){ctx.twin(()=>{ctx.line(ctx.side,[[from,y+.40],[from+.04,y],[to-.05,y],[to,y+.41]],.0035,dark,satin,.004,true);if(ctx.hi){ctx.line(ctx.side,[[to-.21,y+.405],[to-.10,y+.405]],.013,silver,CHROME,.017,true);}});}
- function sill(ctx,from,to,y){ctx.twin(()=>ctx.line(ctx.side,[[from,y],[to,y]],.012,silver,CHROME,.008,true));}
+ function sill(ctx,from,to,y){
+  // The physical rocker mouldings on this set sit on the sheet between
+  // the wheel openings, never across an empty arch or a rotating wheel.
+  // Retain arch clearance plus ribbon width at every detail level.
+  const [[zf,rf],[zr,rr]]=ctx.axles,clear=(ctx.S.clearance??.032)+.024;
+  const reach=r=>Math.sqrt(Math.max(0,(r+clear)**2-Math.max(0,y-r-.014)**2));
+  from=Math.max(from,zf+reach(rf));to=Math.min(to,zr-reach(rr));
+  if(to>from)ctx.twin(()=>ctx.line(ctx.side,[[from,y],[to,y]],.012,silver,CHROME,.008,true));
+ }
  function tail(ctx,w,y,segments){for(let i=0;i<segments;i++){let a=w*.48+i*w*.42/segments;plate(ctx,ctx.stern,a,a+w*.35/segments,y,y+.085,red,LIGHT,.018);}}
  function grate(ctx,x0,x1,y0,y1){plate(ctx,ctx.prow,x0,x1,y0,y1,dark,grille,.004);if(ctx.hi)for(let j=1;j<5;j++)ctx.line(ctx.prow,[[x0+.014,m(y0,y1,j/5)],[x1-.015,m(y0,y1,j/5)]],.003,grey,satin,.009);}
  function scoop(ctx,d,w,h,l,col=dark){const {g,bonnet,dz}=ctx,ys=bonnet(d,0)[1],paint=col===ctx.paint?ctx.PAINT:satin;g.loft([[-.50,.87,0,.15],[-.38,1,.02,.75],[.28,1,.02,.80],[.50,.79,0,.08]].map(([u,v,b,t])=>({z:dz(d+u*l),x:0,w:w*v,bot:ys+h*b-.013,top:ys+h*t,e:4})),{seg:ctx.hero?18:ctx.hi?10:6,sub:ctx.hi?2:1,c:col,m:paint});if(ctx.hi){const {box}=shop(ctx);box(0,ys+h*.38,d-l*.36,w*.68,h*.27,.025,dark,grille);}}

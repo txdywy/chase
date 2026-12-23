@@ -857,3 +857,74 @@ test('100% El Camino rear tyres remain below a recessed closed inner bed',()=>{
   assert.ok(peak<.95&&railMax<.95,'no wheel humps higher than outer rails');
  }
 });
+
+// J2807: the fixed dark wheel-well liner (not just its moving tyre) must remain
+// hidden by the recessed painted tray. Reproduce the showroom camera projections
+// for top, rear, front and mirror top, plus a near-vertical control at every LOD.
+test('100% El Camino cargo tray occludes fixed arch liners from actual showroom eyes',()=>{
+ const car=roadTeam(2601).road,{zr}=roadGeometry(car);
+ const eye=(a,R,h,z)=>{const back=car.dims.length/5.05;return [Math.sin(a)*R*back,h*Math.sqrt(back),z-Math.cos(a)*R*back]};
+ const eyes=[eye(1.402,4.4,7.35,.04),eye(Math.PI-.54,6.08,1.45,.89),eye(.82,7.95,1.71,.06),[0,30,zr],[-4.5178,7.501,-.7299]];
+ const sub=(a,b)=>a.map((x,i)=>x-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((r,x,i)=>r+x*b[i],0);
+ function hit(e,p,t){
+  const d=sub(p,e),[a,b,c]=t,ed1=sub(b,a),ed2=sub(c,a),h=cross(d,ed2),det=dot(ed1,h);
+  if(Math.abs(det)<1e-8)return Infinity;
+  const f=1/det,s=sub(e,a),u=f*dot(s,h);
+  if(u< -1e-6||u>1.000001)return Infinity;
+  const q=cross(s,ed1),v=f*dot(d,q);
+  if(v< -1e-6||u+v>1.000001)return Infinity;
+  const l=f*dot(ed2,q);return l>0.00001?l:Infinity;
+ }
+ const project=(e,p)=>{const t=(.75-e[1])/(p[1]-e[1]);return [e[0]+(p[0]-e[0])*t,e[2]+(p[2]-e[2])*t];};
+ for(const lod of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(car,lod),shell=[],samples=[];
+  for(let k=0;k<i.length;k+=3){
+   const idx=Array.from(i.slice(k,k+3),j=>j*STRIDE),a=idx[0],points=idx.map(j=>Array.from(v.slice(j,j+3))),z=points.map(p=>p[2]),y=points.map(p=>p[1]);
+   // Include the fixed black grille wheel-well liner: its exposed mesh has the same dotted shader as the defect.
+   const tyre=Math.floor(v[a+16]+.02)===1&&v[a+9]===K.RUBBER;
+   const liner=v[a+16]===0&&v[a+9]===K.COLOR&&v[a+10]>.83&&Math.max(...z)>zr-.7&&Math.min(...z)<zr+.7;
+   if(tyre||liner){
+    const ctr=points[0].map((_,j)=>(points[0][j]+points[1][j]+points[2][j])/3);
+    for(const p of [...points,ctr])if(p[1]>.45)samples.push({p,tyre,liner});
+   }else if(v[a+16]===0&&v[a+9]===K.COLOR&&v[a+10]<.83&&Math.max(...z)>zr-.7&&Math.min(...z)<zr+.7&&Math.max(...y)>.45) shell.push(points);
+  }
+  for(const [view,e] of eyes.entries()){
+   const bounds=shell.map(t=>{const ps=t.map(p=>project(e,p));return {t,minX:Math.min(...ps.map(p=>p[0])),maxX:Math.max(...ps.map(p=>p[0])),minZ:Math.min(...ps.map(p=>p[1])),maxZ:Math.max(...ps.map(p=>p[1]))};});
+   let examined=0,tyres=0,liners=0,uncovered=0;
+   for(const {p,tyre,liner} of samples){
+    const [x,z]=project(e,p);
+    // The exterior sides and wheels are meant to remain visible. Only rays traversing
+    // the shallow cargo tray inboard of the upper body rail are disallowed.
+    if(Math.abs(x)>=.84||z<=zr-.48||z>=zr+.48)continue;
+    examined++;const visible=!bounds.some(({t,minX,maxX,minZ,maxZ})=>x>=minX-1e-6&&x<=maxX+1e-6&&z>=minZ-1e-6&&z<=maxZ+1e-6&&hit(e,p,t)<.9999);
+    if(visible){uncovered++;if(tyre)tyres++;if(liner)liners++;}
+   }
+   assert.ok(examined>20,'test actual projected tray rays');
+   assert.equal(uncovered,0,'fixed liner and tyre may not appear through the tray '+lod+' '+view+' (tyres '+tyres+', liners '+liners+')');
+  }
+ }
+});
+
+// All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
+// across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
+test('100% late rocker mouldings never span a visible wheel opening',()=>{
+ const heights=new Map([['H2988',.35],['J2807',.37],['J2811',.35],['J2814',.35],['J2818',.26],['J2819',.31]]);
+ for(const id of [2600,2601,2602,2603,2604,2605]){
+  const c=roadTeam(id).road;
+  const y=heights.get(c.physicalSku),{zf,zr,rF,rR,S}=roadGeometry(c);
+  for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod);let count=0,bad=0;
+   for(let k=0;k<i.length;k+=3){
+    const q=Array.from(i.slice(k,k+3),j=>j*STRIDE);
+    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.55&&Math.abs(v[j+1]-y)<.025))continue;
+    const lo=Math.min(...q.map(j=>v[j+2])),hi=Math.max(...q.map(j=>v[j+2]));
+    // Exclude the separate nose/rear bumper, well outside the axles.
+    if(hi<zf-rF-.1||lo>zr+rR+.1)continue;
+    count++;
+    for(const [z,r] of [[zf,rF],[zr,rR]])if(hi>z-r-.02&&lo<z+r+.02)bad++;
+   }
+   assert.ok(count>=4,c.key+' LOD '+lod+' retain visible centre rocker chrome');
+   assert.equal(bad,0,c.key+' LOD '+lod+' rocker chrome crosses actual tyre clearance');
+  }
+ }
+});
