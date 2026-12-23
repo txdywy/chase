@@ -80,7 +80,8 @@ test('F1 garage, settings, retry, 3D start, hand steering, cameras, pause, pit s
   assert.equal(await sound(),'suspended','a tap in the garage unlocks the sound and leaves it suspended');
   await startButton(p).click();
   await p.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>15,null,{timeout:60000});
-  assert.equal(await p.locator('#course-hud').innerText(),'上海');assert.equal(await sound(),'running');
+  assert.equal(await p.locator('#course-hud').innerText(),'上海');
+  await p.waitForFunction(()=>window.__audio().state==='running',null,{timeout:3000});
   await p.keyboard.down('ArrowRight');
   await p.waitForFunction(()=>parseFloat(document.querySelector('#steering').style.left)>72,null,{timeout:6500});
   await p.keyboard.up('ArrowRight');

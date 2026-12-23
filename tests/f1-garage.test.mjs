@@ -774,3 +774,23 @@ test('100% actual opening parts are isolated to hero meshes and never split a tr
   for(const d of [-1,0,1,2]){const m=buildRoadCar(c,d);for(let k=16;k<m.v.length;k+=STRIDE)assert.ok(m.v[k]<6,c.key+' moving detail on road mesh');}
  }
 });
+
+// The highest part of each distinct hood scoop must actually move with the opening
+// panel; flagging only the big body shell can otherwise leave a floating air intake.
+test('100% collector hood scoop crests remain attached to the hinged panel',()=>{
+ for(const id of [2600,2602,2603,2604,2605]){
+  const c=roadTeam(id).road,{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);
+  const scoop=k=>Math.abs(v[k])<.3&&v[k+2]-z0>.72&&v[k+2]-z0<1.20;
+  let peak=-Infinity;for(let k=0;k<v.length;k+=STRIDE)if(scoop(k))peak=Math.max(peak,v[k+1]);
+  let count=0;for(let k=0;k<v.length;k+=STRIDE)if(scoop(k)&&v[k+1]>peak-.02){assert.equal(v[k+16],7.5,c.key+' scoop vertex stays behind');count++;}
+  assert.ok(count>10,c.key+' sculpted scoop crest');
+ }
+});
+
+test('100% 917 KH rear lamps move with the actual removable rear body',()=>{
+ const c=roadTeam(2052).road,{z0,L}=roadGeometry(c),{v}=buildRoadCar(c,3);
+ let lamps=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.LIGHT&&v[k+2]-z0>L-.3&&v[k+6]>2*v[k+7]&&v[k+6]>2*v[k+8]){
+  assert.equal(v[k+16],7.5,'lamp must not float in space with rear clip open');lamps++;
+ }
+ assert.ok(lamps>100,'rear lamp surfaces remain present');
+});

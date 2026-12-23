@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {site} from '../scripts/site.mjs';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
 import {headerRules} from '../scripts/serve.mjs';
 
 const root=new URL('../',import.meta.url),files=site();
@@ -80,4 +81,15 @@ test('headers: hashed files are kept for good, pages are always checked, the sec
  const h=headerRules();
  for(const p of ['/f1/src/main.js','/js/chase.js','/x/night.js','/f1/paddock.css'])assert.equal(h(p)['cache-control'],'public, max-age=31536000, immutable',p);
  for(const p of ['/','/chase/','/x/','/f1/','/f1/index.html']){assert.ok(!/immutable|max-age=[1-9]|,/.test(h(p)['cache-control']||''),p);assert.match(h(p)['content-security-policy'],/default-src 'self'/);}
+});
+
+test('each 100% source anchor is unique and identifies the physical edition and linked evidence',()=>{
+ const html=files.get('f1/sources.html');
+ for(const c of HUNDRED_CARS){
+  const anchor='<li id="'+c.key+'">';
+  assert.equal(html.split(anchor).length,2,c.key);
+  const row=html.split(anchor)[1].split('</li>')[0];
+  assert.ok(row.includes(c.physicalSku)&&row.includes(String(c.hundredReleaseYear)),c.key);
+  for(const [,url] of c.sources)assert.ok(row.includes('href="'+url.replaceAll('&','&amp;')+'"'),c.key+' '+url);
+ }
 });

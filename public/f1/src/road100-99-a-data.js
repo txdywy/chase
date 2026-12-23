@@ -23,7 +23,27 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'10
 export const ART={
  '100-19486-boxster':[a=>a.top(()=>a.word('Boxster',1.76,0,.085,'#292a28'))],
  '100-19486-550':[a=>{}],
- '100-19486-917':[a=>{const orange='#df6435',ink='#1c2022',w='#f3f0df';a.top(()=>{a.line(ink,.29,[-2.10,0],[2.10,0]);a.line(orange,.235,[-2.10,0],[2.10,0]);a.disc(w,-1.22,0,.26);a.word('2',-1.22,0,.34,ink,{turn:Math.PI/2});a.disc(w,1.52,0,.21);a.word('2',1.52,0,.28,ink,{turn:Math.PI/2})});a.both(()=>{a.disc(w,.06,.51,.24);a.word('2',.06,.51,.32,ink);a.disc(w,1.15,.58,.13);a.disc(orange,1.15,.58,.105);a.word('GULF',1.15,.58,.065,'#204e7a');a.word('PORSCHE',.75,.33,.09,ink)})}],
+ // Exact 1999 pale blue #2 19486 loose die-cast, not a later Gulf
+ // variant. Reference: HWC Garage exact 3/4 photograph, manifest
+ // evidence/photos/3-1-01.img. The livery has a red-orange stripe,
+ // black-outlined cream numbers and circular Gulf emblems with pale belt.
+ '100-19486-917':[a=>{
+  const orange='#d6422e',ink='#212326',w='#eee9dc';
+  const number=(z,y,r,size,turn=0)=>{a.disc(ink,z,y,r+.012);a.disc(w,z,y,r);a.word('2',z,y,size,ink,{turn});};
+  const gulf=(z,y,r)=>{a.disc(ink,z,y,r+.009);a.disc(w,z,y,r);a.disc(orange,z,y,r-.011);
+   a.fill(ink,[z-r*.97,y-r*.36],[z+r*.97,y-r*.36],[z+r*.97,y+r*.36],[z-r*.97,y+r*.36]);
+   a.fill(w,[z-r*.94,y-r*.28],[z+r*.94,y-r*.28],[z+r*.94,y+r*.28],[z-r*.94,y+r*.28]);
+   a.word('Gulf',z,y,r*.47,ink,{squash:.88});};
+  a.top(()=>{
+   a.line(ink,.29,[-2.10,0],[2.10,0]);a.line(orange,.235,[-2.10,0],[2.10,0]);
+   number(-1.24,0,.26,.34,Math.PI/2);number(1.60,.53,.205,.27,Math.PI/2);
+   gulf(-.94,.56,.118);gulf(-.94,-.56,.118);
+   a.word('Gulf-Porsche',.72,.43,.074,ink,{turn:Math.PI/2,slant:1});
+  });
+  a.both(()=>{
+   number(.04,.49,.24,.33);gulf(.68,.43,.136);
+  });
+ }],
  '100-20282-gold':[a=>{}],
  '100-19902-gt350':[a=>{const b='#194fa8';a.top(()=>{for(let x of [-.15,.15])a.line(b,.23,[-2.32,x],[2.32,x])});a.both(()=>{a.line(b,.063,[-1.4,.29],[1.47,.29]);a.line(b,.022,[-1.4,.36],[1.47,.36]);a.word('G.T.350',-.89,.31,.077,b)})}],
  '100-22320-xkss':[a=>{}]

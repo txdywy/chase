@@ -27,3 +27,29 @@ Validated against actual base modules using Node in-memory source imports (no re
 - Model SHA256 `d5fac673a08f0428eabd579a8f1f939e4344640edd4b8a70b162808a4c80203c`.
 
 This model-specific audit was run before integration and was not a physical-device test.
+
+## CI four-angle inspection / refinement candidate
+
+The actual initial 24-car CI contact sheet was reviewed with exact physical photos. This revealed several significant differences still requiring work, notably the Fairlane's missing red side moulding, Smoothster's floating hood ribs, Fury's insufficient tyre-size difference, flat wheel discs and oversized fins. The following bounded local changes are proposed:
+
+- CadZZilla: remove flat wheel cap, fit a recessed polished wheel and broader grille/bumper. Body shoulder and glass framing still need visual scrutiny.
+- CheZoom: replace three simplistic mag spokes with curved deep dish-hole motif, lower and slim added fin geometry, emphasize larger lamps. Body shape matches broad side reference, but front remains simplified.
+- Smoothster: progressive taper of hood ribs and front V chrome grille matching front photo 6812, strips flush to surfaces; preserve small cloth rear window. Rounded fender/sculptural transitions remain less smooth than the original.
+- Vern: no false rear window or new paint applied; low-res exact reference continues to limit model certainty.
+- Fairlane: red strip independently raised over chrome band, widened whitewalls, body color subtle skirt detail in place of jagged dark line, thinner Continental spare, front chrome grille and bumper details. Bench seating still simplified.
+- Fury: corrected relative widths/heights of front/rear tyres, lower taper of rear fins, gold grille, separate chrome bumper bars and detailed intake scope; original hero opening hood retained.
+
+New 5LOD strict source+physics and rear geometry assertions pass across all six. Triangles hero/close/mid/low/far:
+- 2000: 57930/27780/9282/5970/2544
+- 2001: 56758/26668/9306/5970/2532
+- 2002: 51616/26112/10044/6132/2608
+- 2003: 48754/24168/9162/5616/2402
+- 2004: 49466/27684/10898/6694/2524
+- 2005: 62987/27862/10004/6432/2546
+
+New source hashes:
+data 51443aec3a7511a31088b77b40b23173d812341fc26057a25b4aab5e488285a0
+model 2dbadac5ab5dbfcc8ffa192d85583132b64c0e8e85b804f7c94cdedf8f268ff4
+
+
+The **revised** contact sheet is still pending. This is a test-passing candidate addressing observed defects, not a claim of visually verified perfection. The revision requires a fresh actual browser render before publication.

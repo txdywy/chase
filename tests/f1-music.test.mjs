@@ -69,3 +69,25 @@ test('race intensity: grid, cruising, battle, boost and the final lap', ()=>{
  assert.equal(raceMix({...base,laps:1,progress:.5}).final,false,'time trial builds late in the lap');
  assert.equal(raceMix({...base,laps:1,progress:.8}).final,true);
 });
+
+// A pending suspend can be queued while AudioContext.state is still "running".
+// Starting a race or enabling music must enqueue resume after that command.
+test('shared audio resumes after an in-flight idle suspend',async()=>{
+ const {makeAudio}=await import('../public/f1/src/audio.js?v=6');
+ let notify;const issued=new Promise(r=>notify=r);
+ const commands=[],prior=globalThis.window;
+ class PendingAudioContext{
+  state='running';currentTime=0;
+  suspend(){commands.push('suspend');notify();return Promise.resolve();}
+  resume(){commands.push('resume');return Promise.resolve();}
+  flush(){for(const command of commands)this.state=command==='suspend'?'suspended':'running';}
+ }
+ globalThis.window={AudioContext:PendingAudioContext};
+ try{
+  const audio=makeAudio(),ctx=audio.context(true);
+  audio.hold(false);await issued;
+  assert.equal(ctx.state,'running','asynchronous suspend has not changed the state snapshot');
+  audio.hold(true);ctx.flush();
+  assert.deepEqual(commands,['suspend','resume']);assert.equal(ctx.state,'running');
+ }finally{if(prior===undefined)delete globalThis.window;else globalThis.window=prior;}
+});

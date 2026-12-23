@@ -66,10 +66,10 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   if(HUNDRED_CARS.length){
    await filter.selectOption('hundred');await find.fill('16452');
    assert.equal(await select.locator('option').count(),3,'both distinct 16452 editions and pinned current car');
-   let arrived,release;
-   const requested=new Promise(r=>arrived=r),gate=new Promise(r=>release=r);
+   let arrived,release,finished;
+   const requested=new Promise(r=>arrived=r),gate=new Promise(r=>release=r),handled=new Promise(r=>finished=r);
    const pattern=/\/road100-early-a\.js\?/;
-   const delayed=async r=>{arrived();await gate;await r.continue();};
+   const delayed=async r=>{arrived();await gate;try{await r.continue();}finally{finished();}};
    await p.route(pattern,delayed);
    try{
     await select.selectOption('2005');await requested;
@@ -77,7 +77,7 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
     // The former ID mesh is ready, so a quick switch must clear the stale loading indicator.
     await select.selectOption('1200');
     assert.notEqual(await p.locator('#team-meta').getAttribute('aria-busy'),'true');
-   }finally{release();await p.unroute(pattern,delayed);}
+   }finally{release();await handled;await p.unroute(pattern,delayed);}
    await select.selectOption('2005');
    await p.waitForFunction(()=>document.querySelector('#team-meta').getAttribute('aria-busy')!=='true');
    await p.locator('#inspect-livery').click();
@@ -87,6 +87,8 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
    assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');
    await p.locator('#close-livery').click();
    assert.ok(packs.some(url=>url.includes('/road100-early-a.js')),'selected physical collection loaded on demand');
+   const sourceLink=await p.locator('#team-meta .road-src').getAttribute('href');
+   const src=await ctx.newPage();try{await src.goto(url+sourceLink);assert.equal(await src.locator('[id='+JSON.stringify(sourceLink.split('#')[1])+']').count(),1);}finally{await src.close();}
    await find.fill('');await filter.selectOption('all');
   }
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile page no horizontal overflow');
