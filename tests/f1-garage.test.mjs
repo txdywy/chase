@@ -560,8 +560,8 @@ test('track limits judge a road car by its own pace: a cut corner costs 3 s, a c
 // dimensional claims. Protect the proportions that distinguish these physical
 // NFT castings from the road-car blueprints and from similarly named donors.
 test('NFT Garage physical casting proportions follow reference side views',()=>{
- const refs={112:.557,900:.549,911:.58,912:.63,913:.80,914:.65,915:.57,916:.66,917:.67,918:.60,919:.64,920:.62,
-  924:.66,926:.603,929:.615,931:.544,932:.62,934:.639,935:.76,937:.62,938:.574,941:.667,942:.623,943:.636};
+ const refs={112:.557,900:.549,911:.58,912:.63,913:.80,914:.65,915:.57,916:.66,917:.63,918:.60,919:.64,920:.62,
+  924:.66,926:.566,929:.615,931:.544,932:.62,934:.639,935:.76,937:.62,938:.574,941:.667,942:.623,943:.636};
  for(const [id,ratio] of Object.entries(refs)){
   const t=ROAD_TEAMS.find(t=>t.id===+id);
   assert.ok(t,'physical SKU ID '+id);
@@ -617,6 +617,7 @@ test('NFT studio fits tall lifted castings without changing RLC or low-car views
  const truck=roadTeam(920).road,r=nftStudioFit(truck,1);
  assert.ok(r.back>1.4&&r.aim>.30,'lifted Silverado requires both backoff and higher aim');
  assert.equal(nftStudioFit(truck,4).aim,0,'overhead remains centered');
+ assert.ok(nftStudioFit(roadTeam(917).road,1).back>=1.10,'long Huayra physical casting is not cropped');
  const twin=nftStudioFit(roadTeam(903).road,2);
  assert.ok(twin.back>1.05&&twin.shift<-.25,'Twin Mill extended nose is recentered');
 });
@@ -678,6 +679,20 @@ test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',(
   const c=ROAD_CARS.find(c=>c.key===key),r=wheelRadius(c.tyres.rear,c.tyres.rimR);
   assert.ok(Math.abs(2*r/c.dims.length-photo)<.027,key+' physical rear tyre/body ratio');
  }
+});
+
+// Targeted V4 side-view measurements: preserve the casting's characteristic
+// tyre stagger and roof/shoulder proportions, not the original road car's CAD.
+test('NFT fourth pass retains physical wheel and shoulder proportions',()=>{
+ const of=id=>roadGeometry(roadTeam(id).road),near=(v,t,tol,label)=>assert.ok(Math.abs(v-t)<tol,label+' '+v);
+ const f=of(915);near(2*f.rF/f.L,.14,.017,'HNV36 front tyre/L');near(2*f.rR/f.L,.16,.017,'HNV36 rear tyre/L');
+ const h=of(917);near(h.WB/h.L,.63,.035,'HPM55 axle span/L');
+ const id=of(1403);near(id.L,4.605,.01,'GTD64 boxed edition keeps its separately validated length');near(id.WB/id.L,.662,.025,'GTD64 axle span');
+ const p=of(920);assert.ok((p.S.cabin.d-p.S.cabin.a)/p.L>.35,'Silverado actual extended cabin');
+ const w=of(926);near(w.WB/w.L,.566,.025,'HWW85 axle span/L');near(w.H/w.L,.46,.025,'HWW85 roof/L');
+ const a=of(929),crest=Math.max(...a.S.body.filter(([d])=>d>a.L*.65&&d<a.L*.87).map(row=>row[2]));near((a.H-crest)/a.L,.06,.022,'HWW84 rear haunch vs roof');
+ const k=of(931);near(k.H/k.L,.25,.025,'HXN06 low canopy');
+ const r=of(948);near(2*r.rR/r.L,.22,.025,'HXN09 oversized tyre/L');
 });
 
 // The dyed-glass shader uses the vertex material opt-in, not the RGB value
