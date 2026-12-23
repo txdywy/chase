@@ -1,0 +1,145 @@
+// 2020 chase card physical mold matches. Existing 2019 exact-casting body
+// geometry is reused without prior ID5 overlay; actual eight Mainline wheel
+// styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
+import {pack as A} from './roadid-19a.js?v=1';
+import {pack as PC} from './roadid-19c.js?v=1';
+import {pack as D} from './roadid-19d.js?v=1';
+import {pack as E} from './roadid-19e.js?v=1';
+import {pack as F} from './roadid-19f.js?v=1';
+import {pack as N} from './roadnft-s3.js?v=1';
+import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
+import {clubTools} from './roadclub.js?v=5';
+import {STRIDE} from './mesh.js?v=4';
+const clone=(p,k,extra={})=>({...p.shapes[k],...extra});
+const trim=(p,k,c1,c2)=>clone(p,k,{trimming:[c1,c2,true]});
+const wrap=(p,k)=>({...p.shapes[k],cabin:{...p.shapes[k].cabin}});
+export const shapes={
+ 'id-gjp00':trim(A,'id-fxb09','#253d77','#1a2753'),
+ 'id-gjp01':trim(A,'id-fxb07','#ece7d8','#b6b1a7'),
+ 'id-gjp02':trim(D,'id-fxb30','#1b1917','#393229'),
+ 'id-gjp03':trim(PC,'id-fxb25','#b22525','#861c1a'),
+ 'id-gjp04':trim(D,'id-fxb34','#b39135','#5084b2'),
+ 'id-gjp05':trim(E,'id-fxb41','#202224','#111317'),
+ 'id-gjp06':trim(F,'id-fxb50','#75a39d','#a1c1c4'),
+ 'id-gjp07':trim(A,'id-fxb03','#c4c7cc','#878d95'),
+ // GMK73 has a uniquely low cab-over with a separate long polished
+ // pressurized tanker body, flat upper walkway and red ladder/back rails.
+ 'id-gmk73':{...D.shapes['id-fxb33'],front:.74,length:5.80,sill:.31,seat:.81,trimming:['#232024','#3d3532',true],
+  body:[[0,.94,.96,.94],[.13,1.04,1.07,1.02],[.40,1.10,1.11,1.075],[.74,1.13,1.13,1.084],[1.02,1.13,1.12,1.084],[1.39,1.10,1.10,1.08],[1.67,1.03,1.00,1.06],[1.92,.93,.92,1.04],[2.33,.92,.92,1.06],[2.84,.92,.92,1.069],[3.32,.92,.92,1.069],[3.86,.92,.92,1.070],[4.32,.92,.92,1.069],[4.81,.92,.92,1.073],[5.31,.91,.91,1.066],[5.80,.87,.87,1.04]],
+  roof:[[.08,1.10],[.16,1.48],[.22,1.89],[.35,2.10],[.45,2.14],[1.29,2.14],[1.46,2.13],[1.56,1.96],[1.7,1.16]],
+  cabin:{a:.08,b:.35,c:1.45,d:1.72,base:.98,roof:.92,door:.96,quarter:1.3,flat:true,round:.025,trim:.026,closed:true,header:.084,margin:[.9,.77]},floor:()=>.31},
+ 'id-gmk78':wrap(N,'nft-hnv34')
+};
+const wheel=(count,width,extras={})=>({count,width,lip:.022,twist:0,dish:.022,unpolished:true,...extras});
+export const wheels={
+ // Mainline wheel face geometries: not ID5 and no fake sidewall text.
+ 'id-gjp00':wheel(5,.034,{dish:.01,tone:'#d2b32b',cap:'#15181b',taper:[1.05,1.15,1.0,1.12]}),
+ 'id-gjp01':wheel(5,.010,{dish:.006,split:.155,polished:true,hub:true,tone:'#dadcd9',taper:[1.22,.92,.95,1.05]}),
+ 'id-gjp02':wheel(8,.018,{dish:.043,tone:'#161719',matt:true,cap:'#b9ab63'}),
+ 'id-gjp03':wheel(5,.023,{dish:.009,holes:[.132,.051,1.16],tone:'#d9dce1',polished:true,hub:true}),
+ 'id-gjp04':wheel(5,.0095,{dish:.013,split:.116,tone:'#d3ac42',hub:true,taper:[1,.82,.72,.88]}),
+ 'id-gjp05':wheel(5,.033,{dish:.028,tone:'#171819',cap:'#c7c8c8',taper:[.95,1.15,.98,.86]}),
+ 'id-gjp06':wheel(5,.026,{dish:.010,tone:'#17252c',cap:'#18222a'}),
+ 'id-gjp07':wheel(5,.033,{dish:.021,tone:'#c9a244',cap:'#252728',taper:[1.03,1.19,.95,.80]}),
+ 'id-gmk73':id5WheelRecipe(),'id-gmk78':id5WheelRecipe()
+};
+const cloneCtx=(ctx,key)=>({...ctx,key,skipIdHardware:true});
+function features(kit){
+ const {C,lin,CHROME,METAL,LENS,LIGHT,GLASS,grid,range,grille,steel}=kit,{shop,letters}=clubTools(kit);
+ const a=A.features(kit),c=PC.features(kit),d=D.features(kit),e=E.features(kit),f=F.features(kit),n=N.features(kit),HW=idHardware(kit);
+ const satin=C(.42,.05,.30),gloss=C(.21,.06,.76),blk=lin('#151619'),silver=lin('#c5c8ca'),gold=lin('#dbba4b'),yellow=lin('#bda628'),blue=lin('#2156a0'),red=lin('#ac2027'),ivory=lin('#efece4');
+ const same=(ctx,i,features,key)=>{const start=ctx.g.n;features[key](cloneCtx(ctx,key));return start;};
+ // Selective exact physical material changes, never transform coordinates or
+ // repurpose a different body template.
+ const rgb=(g,k,color)=>{g.v[k+6]=color[0];g.v[k+7]=color[1];g.v[k+8]=color[2];};
+ const match=(g,k,color)=>Math.abs(g.v[k+6]-color[0])+Math.abs(g.v[k+7]-color[1])+Math.abs(g.v[k+8]-color[2])<.003;
+ const glass=(ctx,color)=>{for(let k=0;k<ctx.g.v.length;k+=STRIDE)if(ctx.g.v[k+9]===5)rgb(ctx.g,k,color);};
+ const newWheels=(ctx,{rim=null,tire=null})=>{
+  const {g,G,spec,hero,close,hi,far}=ctx,N=hero?64:close?44:hi?26:far?10:16;
+  for(const [track,z,r,w,inch,flag] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1]])for(const sign of [-1,1]){
+   const rr=inch*.0127,h=w*.5,x=sign*track/2,e=[x,r,z,flag],es=[x,r,z,flag+.1];
+   if(tire){
+    const p=far?[[rr,-h-.002],[r+.00035,-h+.017],[r+.00035,h-.017],[rr,h+.002]]:
+    [[rr,-h-.003],[r-.029,-h-.003],[r-.0035,-h+.016],[r+.00035,h-.027],[r-.0085,h-.008],[r-.0315,h+.0045],[rr+.005,h+.002]];
+    g.lathe([x,r,z],p,{segs:N,c:lin(tire),m:gloss,e});
+   }
+   if(rim){
+    const color=lin(rim),isBlack=rim==='#151b22',mat=isBlack?satin:CHROME,ids=range(N,t=>{const u=2*Math.PI*t;return [rr-(isBlack?.030:.017),rr+(isBlack?.006:.002)].map(rad=>g.add([x+sign*(h+.007),r+rad*Math.cos(u),z+rad*Math.sin(u)],[sign,0,0],color,mat,es));});
+    for(let j=0;j<N;j++)g.quad(ids[j][0],ids[j][1],ids[j+1][1],ids[j+1][0]);
+   }
+  }
+ };
+ return {
+ 'id-gjp00'(ctx){
+  const {g,G,dz,hi,hero,twin,side,blob}=ctx,{rod,box}=shop(ctx);
+  const fin=rows=>g.loft(rows.map(([d,w,bot,top,x=0])=>({z:dz(d),x,w,bot,top,e:2.4})),{seg:hero?16:hi?10:6,sub:1,c:blue,m:gloss});
+  // Exact 2020 SKU side photo: six thick staggered stegosaur plates,
+  // long pentagonal rather than eight narrow triangular sail spikes.
+  fin([[.42,.12,.44,.55],[.84,.18,.68,.88],[1.28,.20,.88,1.08],[1.82,.23,1.08,1.31],[2.32,.24,1.11,1.30],[2.81,.20,.96,1.18],[3.38,.16,.73,.94],[3.82,.09,.55,.71]]);
+  for(const [d,w,b,t] of [[.94,.26,.67,1.15],[1.42,.42,.89,1.63],[2.00,.54,1.12,1.98],[2.68,.50,1.12,1.88],[3.23,.36,.88,1.54],[3.73,.22,.67,1.10]]){
+   fin([[d-w*.48,.022,b,b+.08],[d-w*.31,.070,b,t-.22],[d-w*.06,.093,b-.02,t],[d+w*.14,.087,b-.03,t-.04],[d+w*.42,.052,b,t-.25],[d+w*.52,.015,b,b+.10]]);
+  }
+  // Blue molded pointed head above the nose, amber clear base below,
+  // distinct blue foot pocket molded into each side.
+  fin([[.012,.265,.25,.40],[.16,.38,.25,.49],[.39,.42,.26,.52],[.66,.31,.22,.41]]);
+  g.loft([[.06,.27,.12,.28],[.32,.48,.12,.33],[.66,.43,.12,.28],[1.06,.35,.12,.22],[2.95,.45,.12,.25],[3.61,.44,.12,.31],[4.16,.33,.13,.34],[4.29,.25,.14,.30]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:3})),{seg:hi?12:8,sub:1,c:yellow,m:gloss});
+  twin(()=>{
+   blob(side,[[1.72,.30,.52],[1.89,.30,.56],[2.43,.30,.58],[2.52,.33,.54]],blue,gloss,.018,{r0:.013,r1:.013});
+   for(const [d,x,y] of [[.58,.62,.39],[1.21,.81,.46],[1.65,.86,.47],[2.45,.90,.47],[3.12,.84,.38]])rod([[x*.86,y,d-.11],[x,y-.015,d],[x*1.07,y+.035,d+.17]],.062,blue,gloss,hi?10:5);
+   blob(side,[[.16,.36,.39],[.31,.40,.43]],lin('#b7c158'),LIGHT,.015,{r0:.009,r1:.009});
+  });newWheels(ctx,{tire:'#235bb2',rim:'#d2b32b'});
+ },
+ 'id-gjp01'(ctx){same(ctx,1,a,'id-fxb07');if(ctx.hi||ctx.far)newWheels(ctx,{rim:'#d9dcdf'});},
+ 'id-gjp02'(ctx){const start=same(ctx,2,d,'id-fxb30'),g=ctx.g,cyan=lin('#27a5b6');
+  for(let k=start*STRIDE;k<g.v.length;k+=STRIDE)if(match(g,k,cyan)||(g.v[k+9]===4 && g.v[k+1]<.50))rgb(g,k,yellow);
+  glass(ctx,lin('#9f9358'));newWheels(ctx,{rim:'#d4bf53'});
+ },
+ 'id-gjp03'(ctx){const start=same(ctx,3,c,'id-fxb25'),g=ctx.g;glass(ctx,lin('#a7b4bd'));newWheels(ctx,{rim:'#d9dce1'});
+  // Actual red interior, not duplicated or fictitious rear seats.
+  for(let k=start*STRIDE;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-ctx.G.z0;if(g.v[k+9]===7&&g.v[k+10]>.65&&d>2.61&&d<2.95&&g.v[k+1]>.86&&Math.abs(g.v[k])<.61)rgb(g,k,red);}
+ },
+ 'id-gjp04'(ctx){const start=same(ctx,4,d,'id-fxb34'),g=ctx.g;
+  for(let k=start*STRIDE;k<g.v.length;k+=STRIDE){const z=g.v[k+2]-ctx.G.z0,y=g.v[k+1];if(g.v[k+9]===4&&y>.70&&((z>.42&&z<1.5)||(z>3.29&&z<4.03)))rgb(g,k,gold);}
+  glass(ctx,lin('#60829c'));newWheels(ctx,{rim:'#cfaa45'});
+ },
+ 'id-gjp05'(ctx){same(ctx,5,e,'id-fxb41');newWheels(ctx,{rim:'#e2e4e3'});},
+ 'id-gjp06'(ctx){same(ctx,6,f,'id-fxb50');newWheels(ctx,{tire:'#409de7',rim:'#151b22'});},
+ 'id-gjp07'(ctx){same(ctx,7,a,'id-fxb03');newWheels(ctx,{rim:'#c5a148'});},
+ 'id-gmk73'(ctx){
+  const {g,G,dz,hi,close,twin,prow,stern,side,line,blob,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
+  // Chrome elliptical-section tank, rounded end caps and flat high access catwalk.
+  const tank=[ [1.75,.79,1.15,2.10],[1.82,.95,1.02,2.23],[1.96,1.02,.99,2.325],[2.26,1.041,.99,2.33],[3.22,1.041,.99,2.33],[4.12,1.041,.99,2.33],[4.98,1.041,.99,2.33],[5.42,1.021,1.01,2.32],[5.64,.93,1.07,2.23],[5.72,.75,1.17,2.12] ];
+  g.loft(tank.map(([z,w,b,t])=>({z:dz(z),w,bot:b,top:t,e:2.8})),{seg:close?28:hi?16:8,sub:1,c:silver,m:CHROME});
+  box(0,2.33,3.74,.83,.045,3.29,silver,METAL);
+  for(const z of [2.35,3.77,5.17])drum([0,2.35,z],'y',[[.15,-.033],[.15,.012],[.12,.026],[.0001,.026]],silver,CHROME,hi?16:8);
+  twin(()=>{
+   box(.98,1.07,3.74,.10,.16,3.71,silver,CHROME);
+   box(1.075,.75,3.43,.032,.30,2.68,silver,METAL);
+   for(const z of [2.49,3.23,3.95]){box(1.095,.78,z,.020,.21,.66,silver,CHROME);box(1.108,.80,z,.01,.028,.10,blk,satin);}
+   rod([[.69,.99,1.71],[.92,1.32,1.78],[.99,2.19,1.79]],.041,silver,CHROME,hi?10:6);
+   // Red cab livery is separate from tanker silver.
+   blob(prow,[[.015,.48,.89],[.66,.47,.90],[.89,.49,.86]],blk,grille,.021,{n:14,across:4,r0:0,r1:.018});
+   for(let i=0;i<(hi?5:2);i++)line(prow,[[.018,.51+i*.064],[.79,.52+i*.063]],.014,silver,METAL,.025);
+   line(prow,[[.73,.97],[.95,.98]],.030,ivory,LENS,.023);
+   line(side,[[.21,1.10],[.24,.57],[1.37,.57],[1.39,1.10]],.010,blk,satin,.016);
+   rod([[.86,1.73,.43],[1.08,1.77,.48]],.025,blk,satin);box(1.06,1.78,.47,.12,.22,.20,blk,satin);
+   box(.82,.56,5.78,.25,.115,.05,red,LIGHT);
+   for(const y of [1.07,1.46,1.90])rod([[.70,y,5.72],[.70,y,5.79]],.025,silver,METAL);
+   rod([[.57,1.12,5.79],[.57,2.23,5.77]],.025,silver,CHROME);rod([[.83,1.12,5.79],[.83,2.23,5.75]],.025,silver,CHROME);
+   for(let j=0;j<5;j++)rod([[.57,1.18+j*.20,5.78],[.83,1.18+j*.20,5.78]],.021,silver,METAL);
+  });
+  for(const sign of [-1,1]){
+   // The tank graphics follow the actual curved metal; no flat rectangular billboard.
+   const xAt=y=>1.041*Math.pow(Math.max(0,1-Math.pow(Math.abs(y-1.66)/.67,2.8)),1/2.8);
+   const at=(x,y,l)=>[sign*(xAt(y)+.011+l),y,dz(3.74-sign*x)];
+   grid(g,[[at(-1.66,1.50,0),at(1.66,1.50,0)],[at(-1.66,1.66,0),at(1.66,1.66,0)]],red,gloss,true);
+   grid(g,[[at(-1.63,1.68,0),at(1.63,1.68,0)],[at(-1.63,1.73,0),at(1.63,1.73,0)]],ivory,gloss,true);
+   if(hi)letters(g,at,'METRO FUEL',0,1.80,1.90,.23,red,gloss,{pen:.17,lift:.008});
+   for(let i=0;i<10;i++){let z=2.11+i*.31;box(sign*1.008,1.013,z,.032,.045,.13,i%2?ivory:red,gloss);}
+  }
+  HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#dadee0',band:'#c2262a',bandSegments:10,series:'SPEED RIGS'});
+ },
+ 'id-gmk78'(ctx){n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#d4d8d9',band:'#c62b2b',series:'HW TURBO'});}
+ };
+}
+export const pack={shapes,wheels,features,openers:()=>({})};
