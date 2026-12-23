@@ -13,13 +13,18 @@ export const shapes={
  bonnet(d,x,{yc,yh}){return lerp(yc,yh,smooth((Math.abs(x)-.34)/.47));},
  sideWidth(d,y,{w,t}){return w-.045*t*t-.027*Math.exp(-(((y-.42)/.16)**2))*smooth((d-1.3)/.4)*(1-smooth((d-2.8)/.5))+.013*Math.exp(-(((y-.72)/.085)**2))*smooth((d-2.8)/.38)*(1-smooth((d-3.95)/.35));}
  }),
- 'nft-hrx24':shape({front:.96,length:4.81,shoulder:[.135,.085],sill:.11,flare:[.022,.62,.78],
- body:[[0,.425,.44,.77],[.06,.475,.48,.85],[.11,.505,.535,.88],[.23,.55,.628,.925],[.34,.595,.707,.96],[.47,.64,.776,.995],[.65,.71,.829,1.017],[.96,.806,.94,1.032],[1.35,.871,.916,1.01],[1.65,.916,.913,.987],[1.94,.924,.913,.981],[2.27,.92,.918,.97],[2.75,.891,.935,.994],[3.20,.866,.99,1.029],[3.75,.886,.994,1.038],[4.10,.87,.925,1.012],[4.45,.797,.836,.98],[4.81,.703,.747,.91]],
- nose:[[.11,.18],[.22,.07],[.34,.012],[.49,0]],tail:[[.13,.25],[.34,.11],[.49,.012],[.62,0],[.75,.013]],sweep:[.23,.15],
- roof:[[2.0,.94],[2.13,1.035],[2.28,1.151],[2.45,1.23],[2.62,1.276],[2.80,1.287],[2.98,1.273],[3.18,1.221],[3.39,1.145],[3.59,1.046],[3.93,.9]],
- cabin:{a:1.95,b:2.65,c:3.08,d:3.95,base:.72,roof:.47,door:3.09,quarter:3.56,crown:.035,round:.105,trim:.012,pull:[.31,.15,-.02,-.06]},seat:2.77,
- bonnet(d,x,{yc,yh}){return lerp(yc,yh,smooth((Math.abs(x)-.28)/.62))-.03*Math.exp(-(((Math.abs(x)-.51)/.12)**2))*smooth(d/.3)*(1-smooth((d-1.55)/.4));},
- sideWidth(d,y,{w,t}){return w-.052*t*t-.103*Math.exp(-(((y-.51)/.18)**2))*smooth((d-1.25)/.32)*(1-smooth((d-2.9)/.55))+.020*Math.exp(-(((y-.80)/.11)**2))*smooth((d-3.1)/.36)*(1-smooth((d-4.1)/.4));}
+ // HRX24 side-on measured length and wheel centres. Long dark fastback and low nose.
+ 'nft-hrx24':shape({front:.96,length:4.36,eye:.20,sill:.085,clearance:.023,fairing:.08,crisp:.009,
+ shoulder:[.10,.07],flare:[0,.47,.54],sidewall:[.009,.009],columns:16,
+ shoulderAt(d){const f=smooth((d-.14)/.4)*(1-smooth((d-1.26)/.39)),r=smooth((d-3.08)/.38)*(1-smooth((d-4.18)/.4));return [.074+.077*f+.071*r,.045+.060*f+.052*r];},
+ body:[[0,.38,.39,.78],[.035,.399,.42,.845],[.10,.432,.46,.89],[.23,.515,.55,.934],[.37,.58,.63,.968],[.54,.639,.71,.996],[.73,.698,.795,1.023],[.96,.735,.858,1.034],[1.16,.77,.831,1.017],[1.36,.797,.800,.979],[1.60,.820,.805,.951],[1.88,.832,.807,.933],[2.15,.834,.809,.928],[2.44,.833,.814,.934],[2.72,.834,.838,.955],[2.97,.851,.869,.987],[3.20,.865,.916,1.013],[3.46,.876,.946,1.037],[3.75,.870,.942,1.04],[3.91,.850,.918,1.027],[4.04,.824,.878,.997],[4.18,.796,.830,.957],[4.27,.763,.785,.921],[4.36,.739,.752,.888]],
+ nose:[[.085,.14],[.14,.055],[.22,.010],[.30,0],[.38,0]],tail:[[.14,.09],[.26,.035],[.46,.008],[.65,0],[.75,.022]],sweep:[.155,.085],
+ roof:[[1.66,.805],[1.82,.89],[1.99,1.00],[2.18,1.105],[2.40,1.178],[2.62,1.213],[2.83,1.22],[3.04,1.203],[3.28,1.162],[3.54,1.098],[3.80,1.015],[4.05,.925],[4.23,.855]],pull:.08,
+ cabin:{a:1.63,b:2.39,c:3.12,d:4.25,base:.755,roof:.505,door:2.96,quarter:3.63,crown:.025,round:.09,trim:.006,blend:.30,pillars:true,pillarless:true,paint:'#15161a',cap:'#17181b',margin:[.97,.96],frit:.92,pull:[.22,.095,-.012,-.055],plan(d){return .065*Math.exp(-(((d-2.85)/.70)**2));}},seat:2.76,trimming:['#15151a','#24252a',true],
+ crease:{half:d=>.36+.085*smooth((d-.3)/1.2),share:.51},
+ bonnet(d,x,{yc,yh,t}){const u=Math.abs(x),f=smooth((u-.32)/.46),hood=smooth((d-.13)/.3)*(1-smooth((d-1.54)/.22));return lerp(yc+.026*hood,yh,f)-.032*hood*Math.exp(-(((u-.48)/.13)**2))+.010*hood*Math.exp(-(((u-.34)/.055)**2));},
+ sideWidth(d,y,{w,t,axles}){const mid=smooth((d-1.28)/.25)*(1-smooth((d-3.00)/.38)),crease=.014*Math.exp(-(((y-.69)/.044)**2));let arch=0;for(const [a,r] of axles)arch=Math.max(arch,.010*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-(r+.040))/.036)**2)));return w-.064*t**2-mid*(.115*Math.exp(-(((y-.43)/.20)**2))+.022*Math.exp(-(((y-.72)/.10)**2)))+crease*(1-.6*mid)+arch;},
+ hem:(d,o)=>Math.max(o,.085+.23*smooth((d-4.05)/.25)),floor:d=>.10+.20*smooth((d-3.92)/.44)
  }),
  // The actual F1 road model shares the overall body form; independent
  // geometry entry and wheels/paint, no opening features on this NFT casting.
@@ -42,7 +47,7 @@ export const shapes={
  })
 };
 const wheel=(count,cap='#88898b',color='#26272b')=>({count,width:count===10?.016:.037,lip:.022,twist:0,dish:.040,matt:true,cap,caliper:color});
-export const wheels={'nft-hrx26':wheel(10),'nft-hrx24':wheel(10),'nft-hrx22':wheel(10,'#c8c7c2'),'nft-hrx23':{...wheel(5,'#262629'),lip:.023},'nft-hrx25':{...wheel(5,'#161719'),lip:.038,bright:true,holes:[.13,.018,.73]}};
+export const wheels={'nft-hrx26':wheel(10),'nft-hrx24':{...wheel(10,'#17181b'),lip:.012,dish:.025,taper:[.92,.78,1,1.38]},'nft-hrx22':wheel(10,'#c8c7c2'),'nft-hrx23':{...wheel(5,'#262629'),lip:.023},'nft-hrx25':{...wheel(5,'#161719'),lip:.038,bright:true,holes:[.13,.018,.73]}};
 function features(kit){
  const {C,CARBON,CHROME,METAL,LIGHT,LENS,GLASS,lin,grid,range,tint}=kit,{shop}=clubTools(kit),mat=C(.35,.03,.35),gloss=C(.14,.05,.9),black=lin('#111217'),grey=lin('#4c4f51'),ice=lin('#eceef2'),red=lin('#9d1522'),silver=lin('#bfc4c8');
  const deck=ctx=>(x,d,l=0)=>ctx.bonnet(d,x,l);
@@ -66,18 +71,38 @@ function features(kit){
  blob(prow,[[-.27,.19,.35],[0,.19,.36],[.27,.19,.35]],black,mat,.012,{n:hi?12:6,across:3,r0:.025,r1:.025});wing(ctx,-.83,.83,4.06,1.17,.27,true);
  if(hi){box(-.14,.27,4.43,.12,.09,.12,silver,METAL);box(.14,.27,4.43,.12,.09,.12,silver,METAL);}
  },
- 'nft-hrx24'(ctx){const {g,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx);
- blob(prow,[[-.75,.21,.46],[-.42,.17,.47],[0,.16,.48],[.42,.17,.47],[.75,.21,.46]],black,mat,.012,{n:hi?24:8,across:4,r0:.07,r1:.07});
- for(let k=0;k<(hi?6:3);k++){const y=.21+k*(hi?.043:.086);line(prow,[[-.68,y],[-.35,y-.018],[0,y-.022],[.35,y-.018],[.68,y]],.009,grey,mat,.025);}
- twin(()=>{blob(d,[[.63,.29,.36],[.77,.34,.46],[.89,.44,.56]],black,gloss,.008,{n:hi?14:6,across:2,r0:.015,r1:.02});line(d,[[.61,.325],[.70,.40],[.79,.50]],.016,ice,LENS,.036);
- blob(d,[[.47,.92,1.13],[.54,1.00,1.26],[.60,1.11,1.35]],black,mat,.008,{n:hi?10:5,across:3,r0:.015,r1:.025});
- if(!far){blob(side,[[1.17,.29,.65],[1.44,.28,.64],[1.75,.32,.57]],black,mat,.012,{n:hi?14:6,across:3,r0:.015,r1:.025});line(side,[[1.91,.83],[2.08,.29],[3.05,.24],[3.26,.81]],.007,tint(paint,.14),mat,.014);}
- for(let i=0;i<(hi?7:4);i++){const x=.49+i*.07;line(stern,[[x,.64],[x+.032,.67]],.016,red,LIGHT,.022);}
- grid(g,[[[.35,.09,dz(.09)],[1.01,.10,dz(.35)]],[[.35,.12,dz(.30)],[1.02,.12,dz(.54)]]],black,CARBON);
- grid(g,[[[.84,.10,dz(1.3)],[1.02,.10,dz(1.4)]],[[.84,.12,dz(3.20)],[1.02,.12,dz(3.30)]]],black,CARBON);
- });wing(ctx,-1.035,1.035,4.47,1.27,.37,false);
- // Metallic exhaust stubs mounted low beside the front-mounted engine.
- if(hi)for(const x of [-.93,.93])g.lathe([x,.26,dz(1.65)],[[.055,-.045],[.055,0],[.039,0],[.039,-.025]],{axis:'x',segs:10,c:silver,m:METAL});
+ 'nft-hrx24'(ctx){
+ const {g,hero,close,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx);
+ const nr=hero?24:close?16:hi?9:4;const blackGloss=C(.14,.02,.83);
+ // Sculpted splitter lip, wide trapezoid radiator mouth and thin lights.
+ const edge=[[0,-.040],[.23,-.04],[.48,-.035],[.69,-.025],[.83,.055],[.91,.20],[.95,.41]];
+ twin(()=>{
+  grid(g,edge.map(([x,z])=>[[x,.095,dz(z+.16)],[x,.092,dz(z+.02)],[x,.075,dz(z)],[x,.050,dz(z+.018)],[x,.046,dz(z+.16)]]),black,CARBON,true);
+  blob(prow,[[-.010,.115,.337],[.37,.115,.342],[.61,.130,.320],[.75,.164,.285],[.80,.197,.248]],black,blackGloss,.020,{n:nr,across:5,r0:0,r1:.012,rim:[.008,grey,gloss,.018]});
+  if(hi)for(let row=0;row<8;row++){const y=.146+row*.021;line(prow,[[.018,y],[.40,y+.010],[.68,y+.018]],.0025,lin('#202126'),mat,.023);}
+  blob(prow,[[.51,.345,.382],[.68,.347,.390],[.81,.36,.401]],black,gloss,.017,{n:nr,across:3,r0:.006,r1:.005});
+  line(prow,[[.535,.365],[.68,.371],[.804,.383]],.010,ice,LENS,.026);
+  // Twin bonnet NACA intakes, pressed scallop roof and inset front fender outlet.
+  blob(d,[[.48,.43,.69],[.49,.54,.86],[.51,.77,1.04],[.52,1.02,1.13]],black,gloss,.009,{n:nr,across:5,r0:.018,r1:.018});
+  if(hi)for(const z of [.78,.86,.94,1.02])line(d,[[.465,z],[.535,z+.025]],.004,black,mat,.003);
+  blob(side,[[1.22,.22,.34],[1.38,.25,.39],[1.58,.28,.42],[1.74,.32,.39]],black,mat,.017,{n:nr,across:4,r0:.022,r1:.012});
+  line(side,[[1.25,.691],[1.45,.705],[1.64,.728]],.022,silver,METAL,.016);
+  line(side,[[1.83,.79],[1.84,.32],[2.76,.32],[2.91,.80]],.009,tint(paint,.16),mat,.009,true);
+  if(hi)line(side,[[2.43,.80],[2.66,.805]],.011,black,gloss,.019);
+  grid(g,range(nr,t=>{let z=lerp(1.32,3.15,t),x=.87+.10*Math.sin(Math.PI*t);return [[x-.14,.18,dz(z)],[x,.145,dz(z)],[x+.018,.105,dz(z)],[x-.015,.092,dz(z)],[x-.17,.096,dz(z)]];}),black,CARBON);
+  line(stern,[[.09,.73],[.45,.737],[.73,.755],[.88,.78]],.021,red,LIGHT,.025,true);
+  if(hi)for(let j=0;j<11;j++){let x=.21+j*.055;line(stern,[[x,.735],[x+.021,.739]],.006,ice,LENS,.032);}
+  blob(stern,[[-.01,.42,.66],[.45,.415,.65],[.72,.42,.63],[.84,.44,.57]],black,blackGloss,.020,{n:nr,across:4,r0:0,r1:.015});
+  grid(g,range(nr,t=>{const x=.85*t,z=4.36+.06*(1-t*t);return [[x,.68,dz(z-.02)],[x,.645,dz(z+.12)],[x,.585,dz(z+.10)],[x,.52,dz(z+.035)],[x,.47,dz(z+.08)],[x,.43,dz(z+.12)],[x,.33,dz(z+.06)]];}),black,blackGloss,true);
+  grid(g,range(nr,t=>{let x=.90*t;return [[x,.11,dz(4.31)],[x,.25,dz(4.60)],[x,.30,dz(4.70)],[x,.255,dz(4.73)],[x,.092,dz(4.55)]];}),black,CARBON,true);
+  for(const x of [.22,.46,.69,.86])grid(g,[[[x,.09,dz(4.35)],[x,.255,dz(4.58)]],[[x,.071,dz(4.68)],[x,.25,dz(4.70)]]],black,CARBON,true);
+  // Standalone rear wing and solid swept endplates.
+  const pyl=[[[.48,.825,dz(4.19)],[.63,.825,dz(4.19)],[.64,.835,dz(4.46)],[.48,.835,dz(4.46)]],[[.49,1.155,dz(4.40)],[.62,1.155,dz(4.40)],[.62,1.155,dz(4.62)],[.49,1.155,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,[[pyl[0][i],pyl[0][j]],[pyl[1][i],pyl[1][j]]],black,blackGloss,true);}grid(g,[[pyl[1][0],pyl[1][1]],[pyl[1][3],pyl[1][2]]],black,CARBON,true);
+  const plate=[[4.34,1.12],[4.35,1.21],[4.49,1.236],[4.74,1.23],[4.81,1.15],[4.80,1.075],[4.66,1.058],[4.44,1.073]];
+  const p0=[.974,1.15,dz(4.59)];grid(g,plate.concat([plate[0]]).map(([z,y])=>[p0,[.974,y,dz(z)]]),black,CARBON,true);
+  if(hi){g.lathe([.90,.285,dz(1.57)],[[.053,-.035],[.053,0],[.040,0],[.040,-.020]],{axis:'x',segs:close?16:9,c:silver,m:METAL});}
+ });
+ g.wing({x0:-.974,x1:.974,z:dz(4.50),y:1.174,chord:.27,aoa:.10,th:.080,camber:.016,te:.03,steps:close?9:hi?4:2,c:black,m:CARBON});
  },
  'nft-hrx22':features24(kit).mcf1,
  'nft-hrx23'(ctx){const {g,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx),{box,rod}=shop(ctx);

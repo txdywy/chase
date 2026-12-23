@@ -7,13 +7,18 @@ const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a
 const cuts=[[0,.06,.12,.18,.25,.32,.40,.48,.56,.65,.74,.83,.92,1],[0,.09,.18,.30,.43,.57,.70,.83,1]];
 export const shapes={
  // Narrow rails, exposed front wheels and motor, tiny Model A cab and pickup bed.
- 'nft-hlp65':{front:.56,length:4.07,fairing:.055,crisp:.009,clearance:.055,ownDoors:true,thin:true,
- shoulder:[.068,.058],sill:.22,flare:[0,.48,.60],sidewall:[.008,.025],cuts,
- body:[[0,.53,.53,.23],[.20,.54,.55,.23],[.56,.51,.53,.305],[.74,.54,.55,.36],[1.15,.61,.63,.44],[1.55,.75,.78,.66],[1.78,.88,.89,.71],[2.03,.89,.90,.73],[2.55,.91,.92,.74],[2.75,.93,.97,.78],[3.01,.86,.91,.79],[3.37,.84,.88,.79],[3.75,.82,.86,.77],[4.07,.80,.83,.72]],
- nose:[[.235,.05],[.34,0],[.53,0]],tail:[[.32,.11],[.45,.035],[.67,.01],[.83,0]],sweep:[.018,.07],
- roof:[[1.82,1.34],[1.94,1.45],[2.33,1.50],[2.50,1.49],[2.64,1.40]],pull:.025,
+ 'nft-hlp65':{front:.49,length:4.07,fairing:.048,crisp:.006,clearance:.035,ownDoors:true,thin:true,
+ // The photo's ~78% wheelbase and exposed front wheel define this chassis.
+ // No full-width front fenders: the common deck is only a narrow rail, the
+ // cowl, exposed skull, bed and suspension are independent pieces below.
+ shoulder:[.037,.038],sill:.19,flare:[0,.48,.60],sidewall:[.006,.02],cuts,
+ arches:[[.075,-.18,.10,.90],[.47,-.012,.03,.97]],well:d=>mix(.135,.55,smooth((d-1.32)/.42)),
+ body:[[0,.32,.32,.20],[.08,.31,.33,.20],[.24,.30,.33,.20],[.49,.315,.345,.205],[.74,.32,.35,.24],[1.02,.36,.39,.28],[1.22,.45,.49,.36],[1.42,.61,.65,.49],[1.58,.76,.80,.65],[1.76,.88,.90,.73],[2.12,.89,.91,.73],[2.56,.9,.92,.74],[2.74,.92,.95,.77],[2.91,.91,.93,.78],[3.18,.89,.92,.79],[3.49,.87,.91,.80],[3.77,.85,.88,.78],[3.94,.83,.86,.76],[4.07,.80,.84,.72]],
+ nose:[[.195,.025],[.22,.012],[.31,0]],tail:[[.32,.11],[.45,.035],[.67,.01],[.84,0]],sweep:[.004,.055],
  cabin:{open:{foot:[1.68,.625],top:[1.77,.595,1.39],bow:.012,plain:true},a:1.68,b:1.77,c:2.61,d:2.75,base:.65,roof:.595,door:2.51,quarter:2.54},
- seat:2.2,trimming:['#17191b','#343538'],floor:d=>mix(.23,.38,smooth((d-1.2)/.4)),hem:(d,o)=>Math.max(o,.19)},
+ seat:2.2,trimming:['#17191b','#343538'],
+ shoulderAt(d){const t=smooth((d-1.28)/.35);return [.037+.031*t,.038+.019*t];},
+ floor:d=>mix(.196,.38,smooth((d-1.30)/.42)),hem:(d,o)=>Math.max(o,.19)},
  // Sixth-generation Camaro hood, low narrow lamps, tall haunch and compact notchback.
  'nft-hlp64':{front:.86,length:4.784,fairing:.13,crisp:.007,clearance:.05,ownDoors:true,
  shoulder:[.13,.075],sill:.135,flare:[0,.58,.68],cuts,
@@ -25,13 +30,18 @@ export const shapes={
  shoulderAt(d){const f=smooth((d-.19)/.47)*(1-smooth((d-1.01)/.34)),r=smooth((d-2.90)/.36)*(1-smooth((d-4.02)/.42));return [.10+.047*f+.055*r,.065+.027*f+.042*r];},
  sideWidth(d,y,{w,t}){const waist=smooth((d-1.38)/.34)*(1-smooth((d-2.9)/.34));return w-.035*t*t-.022*waist*Math.exp(-(((y-.47)/.18)**2))+.010*Math.exp(-(((y-.72)/.095)**2));}},
  // Two sculpted front nacelles and a low central cockpit, broad swept rear deck.
- 'nft-hlp61':{front:1.02,length:4.86,fairing:.07,crisp:.005,clearance:.06,ownDoors:true,
+ 'nft-hlp61':{front:1.25,length:4.86,fairing:.058,crisp:.005,clearance:.047,ownDoors:true,
+ // Photo silhouette: the rear tyre ends just short of the tail; the bonnet
+ // is a narrow central wedge between two rounded, pinched wheel pods.
  shoulder:[.115,.09],sill:.105,flare:[.015,.66,.66],cuts,
- body:[[0,.31,.34,.71],[.18,.35,.45,.82],[.44,.39,.67,.91],[.78,.44,.79,.99],[1.02,.50,.82,1.01],[1.30,.58,.78,.98],[1.65,.63,.71,.91],[2,.65,.68,.88],[2.40,.68,.70,.87],[2.80,.72,.76,.93],[3.22,.76,.84,.99],[3.65,.78,.91,1.01],[4.05,.79,.91,1.015],[4.44,.78,.84,.98],[4.86,.74,.78,.86]],
- nose:[[.10,.06],[.16,.01],[.25,0],[.34,.03]],tail:[[.16,.16],[.37,.05],[.60,.01],[.78,0]],sweep:[.20,.15],
- roof:[[2.30,.80],[2.48,.908],[2.66,.982],[2.82,1.010],[3.04,1.018],[3.26,1.004],[3.49,.952],[3.69,.889],[3.91,.821]],pull:.14,
- cabin:{a:2.18,b:2.77,c:3.18,d:3.94,base:.69,roof:.516,door:3.16,quarter:3.45,crown:.022,round:.065,margin:[.93,.76],trim:.010,blend:.26},
- seat:2.88,eye:.17,trimming:['#c1c3c5','#777a80'],bonnet(d,x,{yc,yh}){return mix(yc,yh,smooth((Math.abs(x)-.3)/.55));},
+ body:[[0,.255,.275,.70],[.11,.27,.33,.80],[.28,.29,.44,.865],[.46,.32,.56,.94],[.70,.36,.69,.99],[1.05,.43,.79,1.009],[1.25,.47,.811,1.012],[1.43,.49,.79,.974],[1.65,.545,.65,.895],[1.95,.585,.66,.865],[2.175,.61,.67,.86],[2.40,.64,.70,.87],[2.80,.70,.755,.925],[3.22,.74,.83,.99],[3.65,.76,.865,1.01],[4.12,.79,.915,1.015],[4.35,.78,.92,1.00],[4.61,.76,.875,.96],[4.86,.71,.755,.84]],
+ nose:[[.105,.09],[.16,.03],[.22,.003],[.275,.035]],tail:[[.15,.18],[.30,.054],[.55,.01],[.755,0]],sweep:[.145,.19],
+ roof:[[2.30,.77],[2.48,.868],[2.66,.955],[2.82,1.004],[3.04,1.016],[3.26,1.00],[3.49,.95],[3.69,.884],[3.91,.81]],pull:.14,
+ cabin:{a:2.18,b:2.77,c:3.18,d:3.94,base:.666,roof:.49,door:3.16,quarter:3.52,crown:.022,round:.065,margin:[.93,.75],trim:.010,blend:.26},
+ seat:2.88,eye:.20,trimming:['#c1c3c5','#777a80'],
+ shoulderAt(d){const f=smooth((d-.15)/.45)*(1-smooth((d-1.15)/.50)),r=smooth((d-3.1)/.6)*(1-smooth((d-4.45)/.36));return [.084+.10*f+.078*r,.040+.018*f+.028*r];},
+ bonnet(d,x,{yc,yh,w}){const f=smooth((Math.abs(x)-.28)/Math.max(.28,w-.45));const tip=1-smooth(d/.45);const scallop=smooth((d-.25)/.36)*(1-smooth((d-1.40)/.38));return mix(yc,yh,f)-.025*tip*Math.exp(-(((x-.35)/.24)**2))-.028*scallop*Math.exp(-(((x-.43)/.12)**2));},
+ sideWidth(d,y,{w,t}){const pinch=smooth((d-1.35)/.42)*(1-smooth((d-3.0)/.5));return w-.033*t*t-.052*pinch*Math.exp(-(((y-.40)/.19)**2))+.018*Math.exp(-(((y-.60)/.10)**2))*smooth((d-3.25)/.45);},
  hem:(d,o)=>Math.max(o,.11),floor:d=>.14},
  // Futuristic racing prototype: knife-point nose, inlet channels, very low cabin and wing.
  'nft-hlp63':{front:.97,length:4.74,fairing:.052,crisp:.005,clearance:.04,ownDoors:true,
@@ -87,7 +97,15 @@ export function features(kit){
   'nft-hlp65'(ctx){
    const {g,G,S,hi,far,hero,close,paint,PAINT,dz,twin,side,stern,prow,line,blob}=ctx,{box,rod,drum,lamp}=shop(ctx);
    // Render the shortened engine rails with front axle and a stylised chromed skull grille.
-   box(0,.23,.76,.38,.095,1.41,ink,satin);rod([[-.74,G.rF,S.front],[.74,G.rF,S.front]],.042,...chrome);
+   box(0,.22,.77,.28,.083,1.40,ink,satin);
+   // Two black separate frame rails, forward transverse leaf spring and
+   // chromed steering tie rods with a completely open space above each wheel.
+   rod([[-.74,G.rF,S.front],[.74,G.rF,S.front]],.037,...chrome);
+   twin(()=>{rod([[.13,.24,.16],[.15,.22,.49],[.21,.26,1.18],[.34,.40,1.54]],.045,ink,satin,hi?8:5);});
+   const spring=range(hi?14:6,t=>[-.53+1.06*t,.255+.13*Math.sin(t*Math.PI),S.front-.06]);
+   g.tube(spring,.022,.018,{up:[0,0,1],sides:hi?8:4,c:steel,m:CHROME});
+   if(hi){rod([[-.61,.31,S.front+.04],[.60,.31,S.front+.04]],.019,steel,CHROME);}
+   
    twin(()=>{lamp([.32,.46,.20],[0,0,-1],.072,{out:.016});rod([[.23,.21,.42],[.49,.28,.51],[.70,.30,.56]],.026,...chrome);rod([[.49,.24,1.25],[.61,.25,1.46],[.88,.22,1.65],[.88,.22,2.68]],.049,...chrome);});
    g.lathe([0,.468,dz(.008)],[[.048,-.009],[.041,-.018],[.001,-.018]],{axis:'z',segs:10,c:ink,m:grille});for(let i=-2;i<=2;i++)box(i*.052,.342,.008,.043,.115,.044,...chrome);
    // Chopped rectangular open roof: individual painted jambs and perimeter,
@@ -110,9 +128,17 @@ export function features(kit){
    // A skull in chrome with two recessed eye sockets and scalloped jaw.
    g.loft([[.012,.171,.315,.676],[.035,.212,.302,.735],[.075,.247,.29,.76],[.16,.235,.34,.705]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2})),{seg:hi?20:10,sub:1,c:steel,m:CHROME});
    twin(()=>{drum([.105,.596,.014],'z',[[.066,-.008],[.051,-.016],[.001,-.016]],ink,grille,hi?14:6);});
-   if(hi)motor(ctx,0,1.16,.66,.54,.25,true);else {box(0,.66,1.16,.54,.25,.66,...chrome);box(0,.85,1.16,.37,.17,.42,...chrome);}
+   // The casting has a long rectangular exposed engine rather than a full
+   // hood. Separate block, cylinder heads and four high polished intake
+   // trumpets, plus individual belt pulleys at the radiator end.
+   g.loft([[.62,.20,.32,.62],[.69,.24,.32,.73],[1.30,.25,.39,.79],[1.46,.22,.46,.76]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,sub:1,c:steel,m:CHROME});
+   twin(()=>{g.loft([[.67,.115,.65,.75],[.78,.16,.66,.815],[1.34,.175,.71,.86],[1.46,.125,.72,.81]].map(([d,w,bot,top])=>({x:.25,z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,sub:1,c:steel,m:CHROME});});
+   for(let i=0;i<(hi?4:2);i++){const d=.84+(hi?.15:.32)*i;g.lathe([0,.808,dz(d)],[[.051,0],[.051,.065],[.066,.10],[.067,.125],[.055,.125],[.055,.09]],{axis:'y',segs:hi?14:8,c:steel,m:CHROME});}
+   if(hi)for(const [y,r] of [[.52,.105],[.72,.074]])g.lathe([0,y,dz(.65)],[[r,-.035],[r,-.012],[r*.76,-.005],[.01,-.005]],{axis:'z',segs:14,c:steel,m:CHROME});
+
    // Bed rails and chromed exhausts that mark the casting.
-   box(0,.87,3.35,1.19,.035,.87,ink,satin);
+   box(0,.868,3.35,1.19,.035,.87,ink,satin);
+   twin(()=>{grid(g,[[2.84,.77,.89],[3.03,.79,.96],[3.45,.79,.962],[3.83,.75,.945]].map(([d,x,y])=>[[x-.05,y-.02],[x-.016,y],[x+.004,y-.03],[x+.003,y-.10]].map(([x,y])=>[x,y,dz(d)])),paint,PAINT);});
    twin(()=>{box(.65,.91,3.35,.12,.16,.92,paint,PAINT);box(.45,.90,3.79,.55,.12,.09,paint,PAINT);line(side,[[1.78,.70],[1.80,.37],[2.55,.37],[2.58,.78]],.006,tint(paint,.18),satin,.009);line(stern,[[.37,.60],[.57,.60]],.026,red,LIGHT,.008);});
    rings(ctx,gold,{white:true});
   },
@@ -137,13 +163,30 @@ export function features(kit){
    g.wing({x0:-.73,x1:.73,z:dz(4.51),y:1.016,chord:.20,aoa:.14,th:.11,camber:.01,te:.04,steps:close?6:2,c:paint,m:PAINT});
   },
   'nft-hlp61'(ctx){
-   const {g,paint,PAINT,twin,dz,hi,close,bonnet,side,prow,stern,line,blob}=ctx,{box,rod,tip}=shop(ctx);
+   const {g,paint,PAINT,twin,dz,hi,hero,close,bonnet,side,prow,stern,line,blob}=ctx,{box,rod,tip}=shop(ctx);
+   // Independent chrome engine volume. Compared with the former common motor
+   // preset this has the two blowers behind the front wheel centres, sculpted
+   // tapered banks, separate supercharger housing and visible individual belts.
+   // All chrome surfaces are geometry, including the curved side manifolds.
    twin(()=>{
-    blob((x,d,l)=>bonnet(d,x,l),[[.37,.18,.34],[.48,.24,.43],[.56,.30,.43]],lin('#448438'),gloss,.018,{n:16,across:4,r0:.009,r1:.013});
-    blob(prow,[[.03,.19,.28],[.49,.19,.25],[.65,.21,.25]],ink,satin,.018,{n:12,across:3,r0:0,r1:.014});
-    motor(ctx,.48,1.36,.72,.55,.25,true);
-    rod([[.59,.51,1.65],[.80,.43,1.79],[.90,.37,2.01],[.89,.36,2.80]],.061,...chrome);
-    line(side,[[1.73,.25],[2.03,.23],[3.02,.31],[3.28,.45]],.018,steel,CHROME,.014);
+    // slender central bumper opening and the tiny clear headlamp, no green decal.
+    blob(prow,[[.03,.17,.28],[.49,.17,.24],[.65,.19,.21]],ink,satin,.012,{n:12,across:3,r0:0,r1:.012});
+    line((x,d,l)=>bonnet(d,x,l),[[.48,.18],[.58,.29],[.68,.43]],.021,ice,LENS,.013);
+    const x=.478;
+    const loft=(rows,c=steel,m=CHROME)=>g.loft(rows.map(([d,w,bot,top,shift=0])=>({z:dz(d),x:x+shift,w,bot,top,e:3.2})),{seg:hero?22:hi?12:8,sub:hi?2:1,c,m});
+    loft([[1.42,.136,.42,.79],[1.50,.188,.44,.815],[1.80,.203,.43,.812],[2.05,.176,.48,.795],[2.13,.13,.51,.75]],gray,satin);
+    for(const side of [-1,1]){
+     loft([[1.47,.07,.704,.83,.12*side],[1.54,.102,.716,.883,.12*side],[1.84,.116,.72,.889,.125*side],[2.07,.082,.724,.847,.12*side]],steel,CHROME);
+     if(hi)for(let i=0;i<4;i++){const d=1.56+i*.135;box(x+.12*side,.881,d,.15,.011,.028,gray,C(.5));}
+    }
+    loft([[1.52,.087,.81,.92],[1.56,.124,.814,.964],[1.91,.12,.814,.964],[1.99,.095,.813,.935]]);
+    loft([[1.59,.095,.94,1.009],[1.85,.095,.94,1.016],[1.94,.063,.94,.99]],silver,CHROME);
+    if(hi)for(const [y,r] of [[.655,.084],[.865,.066]])g.lathe([x,y,dz(1.47)],[[r,-.034],[r,-.008],[r*.7,.006],[.006,.008]],{axis:'z',segs:close?18:10,c:steel,m:CHROME});
+    for(let i=0;i<(hi?4:2);i++){const d=1.52+i*(hi?.135:.34);rod([[x+.18,.73,d],[.74,.62,d+.05],[.82,.45,d+.14],[.84,.386,d+.30]],.028,steel,CHROME,hi?10:5);}
+    // Side outlet is a single elongated polished muffler with rounded caps,
+    // flowing rearward rather than the previous flat stripe.
+    g.loft([[1.77,.045,.33,.405],[1.91,.07,.318,.423],[2.51,.072,.32,.423],[2.71,.053,.327,.415]].map(([d,w,bot,top])=>({z:dz(d),x:.852,w,bot,top,e:2.5})),{seg:hi?16:8,sub:hi?2:1,c:steel,m:CHROME});
+    line(side,[[1.72,.25],[2.07,.23],[3.00,.31],[3.36,.45]],.011,steel,CHROME,.009);
     blob(stern,[[.25,.52,.61],[.69,.53,.62],[.82,.57,.61]],red,LIGHT,.012,{n:12,across:4,r0:.008,r1:.015});
     tip(.39,.33,4.83,.057);
    });

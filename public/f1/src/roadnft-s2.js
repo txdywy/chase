@@ -3,6 +3,7 @@
 // dimensions for fictional castings are proportional reconstruction, not scans.
 import {SHAPES,WHEELS,clubFeatures,clubTools} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
+import {parts26} from './road26f.js?v=3';
 const u=x=>Math.max(0,Math.min(1,x)),smooth=x=>u(x)**2*(3-2*u(x)),mix=(a,b,t)=>a+(b-a)*t;
 const cuts=[[0,.05,.10,.17,.25,.34,.43,.52,.61,.70,.79,.88,.95,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 export const shapes={
@@ -12,10 +13,11 @@ export const shapes={
  // rectangular plated pickup box and a rear aerofoil. Not a conventional pickup.
  'nft-hmy54':{
  front:.62,length:4.25,clearance:.032,crisp:.007,fairing:.029,sill:.13,shoulder:[.075,.050],flare:[0,.5,.6],ownDoors:true,cuts,
- body:[[0,.285,.32,.39],[.16,.34,.40,.43],[.34,.40,.46,.47],[.52,.44,.50,.45],[.62,.47,.49,.42],[.84,.52,.54,.43],[1.03,.58,.64,.54],[1.19,.68,.71,.70],[1.37,.755,.79,.81],[1.59,.79,.83,.83],[2.05,.81,.86,.84],[2.37,.79,.83,.79],[2.64,.745,.77,.66],[2.86,.66,.69,.48],[3.16,.65,.67,.47],[3.49,.65,.67,.49],[3.76,.65,.68,.51],[4.04,.64,.68,.53],[4.25,.62,.65,.53]],
+ arches:[[.09,-.16,.10,.90],[.455,-.015,.025,.975]],well:d=>mix(.26,.55,smooth((d-.78)/.46)),
+ body:[[0,.27,.31,.39],[.16,.30,.34,.42],[.34,.34,.38,.42],[.52,.37,.41,.39],[.62,.39,.42,.39],[.84,.46,.49,.43],[1.03,.58,.64,.54],[1.19,.68,.71,.70],[1.37,.755,.79,.81],[1.59,.79,.83,.83],[2.05,.81,.86,.84],[2.37,.79,.83,.79],[2.64,.745,.77,.66],[2.86,.66,.69,.48],[3.16,.65,.67,.47],[3.49,.65,.67,.49],[3.76,.65,.68,.51],[4.04,.64,.68,.53],[4.25,.62,.65,.53]],
  nose:[[.15,.01],[.23,0],[.33,.014],[.37,.03]],tail:[[.20,.03],[.4,.01],[.65,.018]],sweep:[.08,.07],
- roof:[[1.30,.878],[1.46,1.092],[1.61,1.203],[1.78,1.246],[2.00,1.272],[2.20,1.274],[2.43,1.249],[2.61,1.152],[2.78,.968]],
- cabin:{a:1.19,b:1.62,c:2.43,d:2.8,base:.68,roof:.55,door:2.51,quarter:2.68,trim:.026,flat:true,margin:[.96,.88],frit:.84,crown:.035,round:.018,pull:[.015,.01,-.01,-.015],blend:.18},seat:1.98,trimming:['#1a1b1c','#363b3b'],
+ roof:[[1.26,.90],[1.31,1.03],[1.37,1.194],[1.47,1.238],[1.70,1.262],[2.03,1.274],[2.20,1.274],[2.43,1.249],[2.61,1.152],[2.78,.968]],
+ cabin:{a:1.19,b:1.39,c:2.43,d:2.8,base:.68,roof:.59,door:2.51,quarter:2.68,trim:.039,flat:true,margin:[.88,.87],frit:.84,crown:.029,round:.016,pull:[.008,.006,-.01,-.015],blend:.12,header:.066,pillars:true},seat:1.98,trimming:['#1a1b1c','#363b3b'],
  sideWidth:(d,y,{w,t})=>w-.014*t*t-.027*Math.exp(-(((y-.38)/.15)**2))*smooth((d-.9)/.3)*(1-smooth((d-2.7)/.3))
  },
  // Otto Kuhni packaging-inspired coupe: broad straight nose, coke-bottle hips,
@@ -46,13 +48,13 @@ const white='#eeeae0',copper='#b7784a',aqua='#1b9d92';
 export const wheels={
  'nft-hmy56':{...WHEELS.gasser,tone:'#1c1918',cap:'#171717',wall:[.033,.028],front:{...WHEELS.gasser.front,tone:'#1c1918',cap:'#171717',wall:[.028,.021]}},
  'nft-hmy53':{...ICON_WHEELS.s2000,lace:false,count:10,width:.013,matt:true,tone:white,cap:'#e1e4e0',polished:false},
- 'nft-hmy54':{count:24,width:.034,lip:.023,twist:0,dish:.075,matt:true,cap:'#b8c8c4',tone:aqua,wall:[.005,.024],front:{count:24,width:.04,lip:.015,twist:0,dish:.007,matt:true,tone:aqua,cap:'#b8c8c4',wall:[.005,.018]}},
+ 'nft-hmy54':{count:5,width:.021,lip:.023,twist:0,dish:.075,matt:true,cap:'#b8c8c4',tone:aqua,wall:[.005,.024],front:{count:5,width:.026,lip:.015,twist:0,dish:.007,matt:true,tone:aqua,cap:'#b8c8c4',wall:[.005,.018]}},
  'nft-hmy52':{count:5,width:.032,lip:.02,twist:0,dish:.03,matt:false,cap:'#aaa4a0',tone:'#c78c73'},
  'nft-hmy51':{count:10,width:.013,lip:.018,twist:0,dish:.037,matt:true,cap:'#232427',tone:'#151719',caliper:'#252628'}
 };
 function features(kit){
  const {C,LENS,LIGHT,CHROME,METAL,CARBON,black,dark,steel,red,range,grid,tint,lin}=kit;
- const {shop}=clubTools(kit),satin=C(.34,.05,.3),gloss=C(.18,.05,.8),chrome=lin('#e0dedb'),ink=lin('#111216');
+ const {shop}=clubTools(kit),{turning,block}=parts26(kit),satin=C(.34,.05,.3),gloss=C(.18,.05,.8),chrome=lin('#e0dedb'),ink=lin('#111216');
  return {
   'nft-hmy56'(ctx){
    const {g,G,hi,close,hero}=ctx;
@@ -72,17 +74,27 @@ function features(kit){
   },
   'nft-hmy53':iconFeatures(kit).s2000,
   'nft-hmy54'(ctx){
-   const {g,G,hero,hi,far,paint,PAINT,side,bonnet,front,rear,dz,twin,line}=ctx,{rod,box}=shop(ctx);
-   // Chopped grille and low black splitter, exposed front axle/struts.
-   grid(g,[-.77,-.45,0,.45,.77].map(x=>[[x,.12,dz(-.105)],[x,.15,dz(.18)],[x,.27,dz(.25)]]),black,satin);
-   box(0,.29,.06,1.52,.105,.14,black,satin);box(0,.385,.035,.69,.12,.085,paint,PAINT);
+   const {g,G,hero,close,hi,far,paint,PAINT,side,bonnet,front,rear,dz,twin,line}=ctx,{rod,box}=shop(ctx);
+   // The toy has a full-width snowplough, curved face, visible rivets and
+   // trussed front suspension. Build the bent 3D blade using separate
+   // sections across its span instead of the former flat rectangular plate.
+   const blade=[[0,-.052,.115],[.32,-.052,.105],[.59,-.045,.089],[.79,-.026,.067],[.91,.045,.049]];
+   const bladeAt=([x,d,y])=>[[x,y,dz(d)],[x,y+.025,dz(d+.006)],[x,y+.185,dz(d+.18)],[x,y+.185,dz(d+.204)],[x,y+.014,dz(d+.025)]];
+   twin(()=>grid(g,blade.map(bladeAt),ink,satin));
+   box(0,.227,.185,1.33,.079,.14,ink,satin);
+   // Sculpted bellmouth on the front cross-member; distinct exposed lamp
+   // pods project past the little axle and diagonal suspension arms.
+   g.loft([[.15,.45,.245,.355],[.23,.48,.25,.46],[.31,.445,.255,.50],[.48,.32,.26,.47]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.5})),{seg:hi?16:8,sub:1,c:paint,m:PAINT});
+   if(hi)twin(()=>{for(const x of [.34,.50,.66,.80])g.lathe([x,.25,dz(.10+x*.04)],[[.013,-.010],[.013,.003],[.001,.006]],{axis:'z',segs:6,c:steel,m:CHROME});});
    twin(()=>{
     rod([[.09,.29,.64],[.68,.32,.64],[.85,.37,.64]],.038,steel,METAL,hi?10:5);
-    // Smooth lake discs at the front; the much deeper rear wheel has its
-    // centre sunk behind a narrow white rim. These rings move with the axle.
+    // Exact solid lake-disc front and sunken rear disc, white lip and
+    // silver centre pin. The hidden spokes retain their runtime blur flags.
     if(hi)for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
-     const rr=.2286,h=w/2,deep=f===1?.052:.010;
-     g.lathe([x,r,z],[[rr-.017,h-.005],[rr-.035,h-deep],[.06,h-deep-.005],[.04,h-deep+.003]],{segs:hero?60:26,c:lin(aqua),m:METAL,e:[x,r,z,f]});
+     const rr=.2286,h=w/2,deep=f===1?.055:-.009,segs=hero?55:hi?24:12,e=[x,r,z,f];
+     g.lathe([x,r,z],[[rr-.015,h-.004],[rr-.02,h-deep],[rr-.045,h-deep-.004],[.055,h-deep-.004],[.029,h-deep+.004],[.001,h-deep+.004]],{segs,c:lin(aqua),m:METAL,e});
+     g.lathe([x,r,z],[[rr+.005,h+.005],[rr-.018,h+.005]],{segs,c:lin(white),m:C(.53),e});
+     g.lathe([x,r,z],[[.030,h-deep+.010],[.026,h-deep+.015],[.001,h-deep+.015]],{segs:12,c:steel,m:CHROME,e});
     }
     rod([[.33,.40,.92],[.64,.27,.62],[.74,.42,.57]],.029,paint,PAINT,hi?8:4);
     g.lathe([.54,.56,dz(.225)],[[.114,-.07],[.113,.018],[.103,.04],[.093,.032]],{axis:'z',segs:hi?24:10,c:paint,m:PAINT});
@@ -98,11 +110,24 @@ function features(kit){
    box(0,.65,3.61,.94,.14,1.15,steel,METAL);box(0,.80,4.19,.99,.39,.075,chrome,CHROME);
    box(0,.70,3.05,.98,.28,.08,chrome,CHROME);
    for(let i=0;i<5;i++)box(-.36+i*.18,.735,3.60,.035,.03,1.02,chrome,CHROME);
-   // Rat rod's roof-mounted intake and wing over pickup.
-   // The casting has a small pale roof header, not a roof-mounted blower.
-   box(0,1.30,1.86,.78,.035,.123,chrome,CHROME);
-   twin(()=>{box(.48,1.14,2.78,.085,.37,.15,paint,PAINT);box(.70,1.27,2.99,.05,.15,.45,chrome,CHROME);});
-   g.wing({x0:-.69,x1:.69,z:dz(2.99),y:1.27,chord:.42,aoa:.13,th:.11,camber:0,te:.05,steps:hero?6:2,c:paint,m:PAINT});
+   // The photo depicts a small raised three-port intake at the rear roof
+   // and white triangular aerofoil end plates, integrated into painted fins.
+   g.loft([[2.26,.125,1.25,1.309],[2.31,.172,1.255,1.329],[2.47,.17,1.25,1.325],[2.56,.13,1.25,1.30]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.4})),{seg:hi?14:8,sub:1,c:chrome,m:CHROME});
+   if(hi)for(const x of [-.09,0,.09])box(x,1.29,2.264,.046,.027,.02,ink,satin);
+   twin(()=>{grid(g,[[.48,1.06,2.66],[.49,1.21,2.80],[.56,1.26,3.19]].map(([x,y,d])=>[[x-.045,y-.04,dz(d)],[x,y,dz(d)],[x+.045,y-.04,dz(d)]]),paint,PAINT);grid(g,[[.69,1.22,2.84],[.70,1.285,3.0],[.70,1.29,3.22]].map(([x,y,d])=>[[x,y-.10,dz(d)],[x,y,dz(d)]]),lin(white),C(.35));});
+   g.wing({x0:-.69,x1:.69,z:dz(3.04),y:1.27,chord:.49,aoa:.13,th:.09,camber:0,te:.05,steps:hero?6:2,c:paint,m:PAINT});
+   // Real rear off-road tyre shoulders have raised angled tread lugs. Keep
+   // their tips just under the tyre's maximum radius, preserving clearance.
+   if(hi)for(const side of [-1,1])turning(ctx,1,side,()=>{
+    const X=side*G.trackR/2,R=G.rR,Z=G.zr,h=G.wR/2,N=hero?26:close?18:12;
+    for(let j=0;j<N;j++)for(const q of [-1,1]){
+     const a=(j+(q>0?.45:0))*2*Math.PI/N;
+     block(g,(along,across,rad)=>{
+      const theta=a+along/(R-.023),x= X+side*(q*(h+.010)+across);
+      return [x,R+(R-.026+rad)*Math.cos(theta),Z+(R-.026+rad)*Math.sin(theta)];
+     },h*.16,.068,.021,.79);
+    }
+   });
   },
   'nft-hmy52'(ctx){
    const {g,G,hi,close,far,paint,PAINT,bonnet,side,front,rear,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);

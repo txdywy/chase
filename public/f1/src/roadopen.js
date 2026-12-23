@@ -368,11 +368,12 @@ export function openers(kit){
   lid(ctx,parts,{outline:[[.200,.150],[.285,.165],[.375,.55],[.485,1.00],[.572,1.36],[.575,1.44],[.520,1.462],[0,1.470]],hinge,floor:.32,narrow:.50,
    ribs:[[.018,[[.05,.24],[.22,.25],[.30,.50],[.46,1.22],[.42,1.36],[.05,1.38]]],[.014,[[.10,.34],[.38,1.28]]]]});
   // Radiator lying back behind the bumper, slam panel, hoses, twin fans.
-  box(0,.575,.185,.86,.024,.075,paint,PAINT);
-  box(0,.455,.265,.70,.23,.050,black,grille);form(0,[[.238,.70,.565,.610],[.292,.70,.565,.610]],alloy,METAL,{e:5,seg:12,sub:1});cap(-.22,.618,.265,.020,steel,METAL);
+  // Keep the slam panel and radiator below the closed sloping nose envelope.
+  box(0,.525,.185,.86,.024,.075,paint,PAINT);
+  box(0,.455,.265,.70,.23,.050,black,grille);form(0,[[.238,.70,.520,.558],[.292,.70,.520,.558]],alloy,METAL,{e:5,seg:12,sub:1});cap(-.22,.565,.265,.020,steel,METAL);
   pair(g,()=>{drum([.17,.455,.300],'z',[[.112,-.01],[.112,.020],[.104,.024],[.100,.0]],black,satin,24);drum([.17,.455,.310],'z',[[.030,-.02],[.030,.012],[.0005,.014]],grey,satin,12);
    for(let j=0;j<5;j++){const a=j*2*Math.PI/5,at=(r,b,z)=>[.17+r*Math.cos(a+b),.455+r*Math.sin(a+b),dz(.306+z)];grid(g,[.028,.066,.099].map(r=>[at(r,-.24,-.008),at(r,.24,.010)]),grey,satin);}});
-  pipe([[-.24,.590,.290],[-.22,.625,.40],[-.12,.620,.52],[-.09,.600,.62]],.022,lin('#ff4f9f'),rubber,10);
+  pipe([[-.24,.545,.290],[-.22,.580,.40],[-.12,.620,.52],[-.09,.600,.62]],.022,lin('#ff4f9f'),rubber,10);
   // Block and head, the wrinkle-red cover with its raised spine, coils' cover, filler.
   box(0,.500,.93,.25,.26,.52,alloy,cast);box(0,.590,.925,.29,.06,.54,alloy,cast);
   const crimson=lin('#c0141c');

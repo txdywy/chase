@@ -2,22 +2,25 @@
 // or shared render code are modified. Station curves rebuilt for the
 // lowered ride/arch proportions in the actual collectible photographs.
 import {clubTools} from './roadclub.js?v=5';
+import {forms26} from './road26.js?v=3';
 import {SHAPES25B} from './road25b.js?v=1';
 const u=t=>Math.min(1,Math.max(0,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const cuts=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 const e=SHAPES25B.etype;
 export const shapes={
  // 1972 intermediate coupe utility: very long snout, two-door cab, long square pickup bed.
- 'nft-jdk57':{front:1.15,length:5.34,fairing:.10,crisp:.009,clearance:.045,ownDoors:true,shoulder:[.10,.072],sill:.18,flare:[.021,.60,.73],cuts,
- body:[[0,.70,.72,.86],[.10,.76,.78,.91],[.30,.81,.825,.95],[.60,.86,.866,.985],[1.15,.89,.90,.995],[1.55,.90,.90,.986],[1.90,.91,.92,.98],[2.3,.94,.95,.975],[2.70,.96,.975,.98],[3.10,.98,.99,.99],[3.57,.99,1.0,1.00],[4.15,.98,.99,1.002],[4.63,.97,.98,.989],[5.10,.96,.977,.958],[5.34,.94,.96,.92]],
- nose:[[.18,.12],[.26,.06],[.37,.01],[.54,0],[.67,.012],[.72,.042]],tail:[[.25,.15],[.45,.065],[.64,.012],[.84,0],[.94,.028]],sweep:[.11,.085],
+ 'nft-jdk57':{front:1.15,length:5.34,fairing:.072,crisp:.007,clearance:.033,ownDoors:true,shoulder:[.10,.072],sill:.22,flare:[.016,.60,.73],sidewall:[.021,.037],cuts,
+ body:[[0,.710,.697,.812],[.065,.747,.739,.851],[.15,.779,.765,.899],[.35,.811,.807,.942],[.65,.840,.844,.974],[.95,.858,.874,.985],[1.15,.871,.886,.992],[1.45,.879,.890,.992],[1.74,.892,.901,.984],[1.98,.914,.914,.978],[2.30,.933,.934,.975],[2.70,.939,.95,.977],[3.10,.948,.969,.988],[3.57,.956,.981,1.00],[4.15,.951,.976,1.002],[4.63,.943,.968,.989],[5.10,.926,.957,.958],[5.34,.898,.935,.92]],
+ nose:[[.22,.155],[.28,.095],[.37,.035],[.48,.015],[.58,0],[.68,.012],[.72,.043]],tail:[[.28,.15],[.45,.065],[.64,.012],[.84,0],[.94,.028]],sweep:[.185,.08],
  roof:[[2.05,1.10],[2.22,1.248],[2.35,1.35],[2.48,1.38],[2.71,1.39],[2.93,1.388],[3.03,1.35],[3.13,1.25],[3.22,1.15]],pull:.055,
  cabin:{a:1.91,b:2.35,c:3.04,d:3.25,base:.775,roof:.64,door:2.98,quarter:3.06,crown:.019,round:.035,margin:[.95,.91],trim:.016,flat:true,pull:[.045,.018,-.015,-.02]},
  seat:2.60,trimming:['#202025','#43434a'],
  shoulderAt(d){const f=smooth(d/.22),b=smooth((5.34-d)/.30);return [.058+.047*Math.min(f,b),.043+.035*Math.min(f,b)];},
- bonnet(d,x,{yc,yh,f}){const h=smooth(d/.25)*(1-smooth((d-1.60)/.3));return mix(yc,yh,f*f)+.028*h*Math.exp(-((x/.25)**2))-.009*h*Math.exp(-(((x-.48)/.09)**2));},
+ // Real recessed open bed with lid edge snapped to body mesh columns, not a dark sticker on top.
+ lid:{start:3.29,end:5.15,half:d=>.67+.035*smooth((d-3.45)/.45)-.03*smooth((d-4.8)/.32),c:'#201c25',m:[.43,.08,.35]},
+ bonnet(d,x,{yc,yh,f}){const h=smooth(d/.25)*(1-smooth((d-1.60)/.3)),bed=smooth((d-3.20)/.15)*smooth((5.22-d)/.16);return mix(yc,yh,f*f)+.042*h*Math.exp(-((x/.32)**2))-.015*h*Math.exp(-(((x-.48)/.085)**2))-.19*bed*smooth((.76-x)/.10);},
  sideWidth(d,y,{w,t,axles}){const a=axles.map(([z,r])=>Math.exp(-(((Math.hypot(d-z,Math.max(0,y-r))-r-.043)/.036)**2)));const crest=.014*Math.exp(-(((y-.76-.035*smooth((d-2.8)/.9))/.09)**2));return w-.028*t*t+.013*Math.max(...a)+crest;},
- hem:(d,o)=>Math.max(o,.195,.30*(1-smooth(d/.36)),.25*smooth((d-4.9)/.38)),floor:d=>mix(.19,.29,smooth((d-4.8)/.45))},
+ hem:(d,o)=>Math.max(o,.22,.30*(1-smooth(d/.36)),.28*smooth((d-4.9)/.38)),floor:d=>mix(.22,.29,smooth((d-4.8)/.45))},
  // Lightweight racing E-Type: same basic long-bonnet XKE architecture,
  // but its small competition wheels, cut-away rear, low stance and race nose differ.
  'nft-jdk53':{...e,length:4.40,clearance:.039,front:.86,
@@ -39,16 +42,16 @@ export const shapes={
  sideWidth(d,y,{w,t,axles}){const waist=smooth((d-1.22)/.25)*smooth((2.80-d)/.38);const a=Math.max(...axles.map(([z,r])=>.012*Math.exp(-(((Math.hypot(d-z,Math.max(0,y-r))-r-.025)/.029)**2))));return w-.027*t*t-.030*waist*Math.exp(-(((y-.58)/.18)**2))+a+.009*Math.exp(-(((y-.25)/.07)**2))*waist;},
  hem:(d,o)=>Math.max(o,.125,.18*(1-smooth(d/.21)),.18*smooth((d-3.90)/.3)),floor:d=>.13},
  // C210 two-door hardtop, square four-lamp face, long flat hood and angular sail.
- 'nft-jdk56':{front:.90,length:4.60,fairing:.085,crisp:.010,clearance:.05,ownDoors:true,shoulder:[.067,.057],sill:.15,flare:[.025,.57,.68],cuts,rhd:true,
- body:[[0,.71,.71,.76],[.09,.75,.75,.79],[.27,.80,.80,.821],[.60,.83,.83,.832],[.90,.85,.85,.838],[1.25,.87,.86,.835],[1.65,.89,.87,.832],[2.07,.91,.89,.826],[2.64,.925,.92,.827],[3.07,.95,.955,.837],[3.51,.96,.97,.847],[3.92,.95,.96,.842],[4.22,.941,.95,.825],[4.60,.928,.936,.79]],
+ 'nft-jdk56':{front:.90,length:4.60,crown:-.026,fairing:.055,crisp:.007,clearance:.027,ownDoors:true,shoulder:[.055,.047],sill:.195,flare:[.005,.57,.68],sidewall:[.025,.032],cuts,rhd:true,
+ body:[[0,.700,.696,.758],[.055,.732,.726,.786],[.14,.765,.760,.799],[.31,.789,.782,.812],[.58,.808,.806,.826],[.90,.825,.830,.842],[1.12,.829,.832,.843],[1.42,.835,.830,.835],[1.62,.850,.839,.826],[1.90,.850,.840,.821],[2.25,.846,.844,.822],[2.65,.844,.850,.827],[2.97,.846,.866,.841],[3.27,.852,.878,.855],[3.515,.856,.882,.858],[3.77,.849,.868,.846],[4.04,.838,.845,.829],[4.29,.828,.834,.814],[4.60,.808,.813,.780]],
  nose:[[.17,.13],[.25,.05],[.37,.012],[.52,0],[.62,.006],[.71,.037]],tail:[[.19,.11],[.34,.04],[.56,.008],[.75,0],[.92,.02]],sweep:[.065,.055],
- roof:[[1.56,1.03],[1.71,1.15],[1.91,1.29],[2.08,1.35],[2.26,1.365],[2.60,1.36],[2.84,1.342],[3.03,1.28],[3.24,1.19],[3.47,1.10],[3.76,1.02]],pull:.065,
- cabin:{a:1.48,b:2.12,c:2.91,d:3.84,base:.69,roof:.55,door:2.80,quarter:3.18,pillarless:true,crown:.018,round:.028,flat:true,blend:.16,margin:[.94,.87],trim:.016,chrome:true},
+ roof:[[1.54,.954],[1.67,1.055],[1.80,1.166],[1.94,1.269],[2.06,1.306],[2.25,1.332],[2.62,1.334],[2.83,1.317],[3.03,1.270],[3.21,1.174],[3.43,1.065],[3.65,.965],[3.76,.897]],pull:.043,
+ cabin:{a:1.43,b:2.06,c:2.94,d:3.84,base:.706,roof:.554,door:2.73,quarter:3.27,pillarless:true,crown:.018,round:.024,flat:true,blend:.115,margin:[.95,.89],trim:.018,chrome:true,slant:true,taper:.24,plan:z=>.020*smooth((z-2.95)/.78)}, 
  seat:2.44,trimming:['#272728','#473e35'],
  shoulderAt(d){const f=smooth(d/.24),r=smooth((4.6-d)/.25);return [.043+.032*Math.min(f,r),.039+.028*Math.min(f,r)];},
- sideWidth(d,y,{w,t,axles}){const arch=Math.max(...axles.map(([z,r])=>.026*Math.exp(-(((Math.hypot((d-z)/1.05,Math.max(0,y-r))-r-.035)/.026)**2))));return w-.040*t*t+arch+.013*Math.exp(-(((y-.699)/.048)**2))-.011*Math.exp(-(((y-.52)/.10)**2));},
+ sideWidth(d,y,{w,t,axles}){const c=.692+.032*smooth((d-2.6)/.95),recess=Math.max(...axles.map(([z,r])=>.031*Math.exp(-(((d-z)/.55)**2))));return w-recess-.025*t*t+.018*Math.exp(-(((y-c)/.045)**2))-.023*Math.exp(-(((y-.53)/.10)**2))*smooth((d-.9)/.35)*smooth((3.5-d)/.35);},
  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.009*Math.exp(-(((x-.47)/.09)**2))*smooth(d/.23)*smooth((1.5-d)/.22);},
- hem:(d,o)=>Math.max(o,.15,.22*(1-smooth(d/.22)),.20*smooth((d-4.3)/.25)),floor:d=>.17},
+ hem:(d,o)=>Math.max(o,.195,.25*(1-smooth(d/.22)),.245*smooth((d-4.3)/.25)),floor:d=>.195},
  // Classic two-door Range Rover, raised at the axles as on the ZAMAC
  // rally casting, square hood and upright greenhouse.
  'nft-hxn09':{front:.89,length:4.48,fairing:.08,crisp:.009,clearance:.05,ownDoors:true,shoulder:[.074,.067],sill:.49,flare:[.031,.64,.72],cuts,sidewall:[.012,.012],
@@ -72,28 +75,31 @@ export const wheels={
 };
 export function features(kit){
  const {C,LIGHT,LENS,CHROME,METAL,CARBON,steel,range,grid,tint,lin,grille}=kit,{shop,letters}=clubTools(kit);
+ const {arch,blade}=forms26(kit);
  const ink=lin('#0a0d11'),black=lin('#17191b'),gray=lin('#33363c'),red=lin('#9e181c'),amber=lin('#bb641b'),ice=lin('#f2f1eb'),satin=C(.37,.1,.35),gloss=C(.19,.04,.88),chrome=[steel,CHROME];
  const deck=ctx=>(x,d,l)=>ctx.bonnet(d,x,l);
  return {
   'nft-jdk57'(ctx){
-   const {g,hi,close,hero,paint,PAINT,dz,twin,side,bonnet,prow,stern,line,blob}=ctx,{box,rod,lamp,tip}=shop(ctx);
+   const {g,G,S,front,rear,hi,close,hero,paint,PAINT,dz,twin,side,bonnet,prow,stern,line,blob}=ctx,{box,rod,lamp,tip}=shop(ctx);
    twin(()=>{
-    // Big oval grille with a chrome frame and four small lamps set into its wings.
-    blob(prow,[[-.01,.44,.67],[.47,.43,.67],[.83,.45,.65]],steel,CHROME,.015,{n:16,across:4,r0:0,r1:.015});
-    blob(prow,[[-.01,.48,.62],[.43,.48,.63],[.54,.50,.61]],black,grille,.025,{n:16,across:4,r0:0,r1:.012});
-    for(const x of [.63,.76]){const p=prow(x,.555,.030);lamp([p[0],p[1],p[2]-ctx.G.z0],[0,0,-1],.064,{out:.010});}
-    if(hi){for(let i=0;i<6;i++)line(prow,[[i*.08,.48],[i*.08,.62]],.008,steel,CHROME,.028);for(let i=0;i<3;i++)line(prow,[[0,.49+i*.055],[.49,.49+i*.055]],.008,steel,CHROME,.031);}
-    box(.42,.35,.015,.80,.048,.025,steel,CHROME);
+    // 1972 Torino/Ranchero's distinctive oval fish-mouth: chrome continuous recessed ring,
+    // separate rectangular lamp pockets and deep wraparound bumper. No slab pasted over the nose.
+    blob(prow,[[-.018,.400,.692],[.21,.400,.692],[.37,.423,.688],[.48,.458,.653],[.55,.505,.620]],steel,CHROME,.017,{n:18,across:5,r0:0,r1:.022});
+    blob(prow,[[-.018,.435,.667],[.20,.435,.667],[.36,.459,.659],[.45,.488,.627],[.51,.524,.592]],black,grille,.027,{n:18,across:5,r0:0,r1:.020});
+    blob(prow,[[.54,.475,.645],[.70,.477,.650],[.79,.500,.625]],black,gloss,.018,{n:10,across:4,r0:.009,r1:.012,rim:[.010,steel,CHROME,.003]});
+    for(const x of [.60,.735]){const p=prow(x,.566,.024);lamp([p[0],p[1],p[2]-G.z0],[0,0,-1],.055,{out:.004});}
+    if(hi){for(let i=0;i<7;i++)line(prow,[[i*.064,.448],[i*.064,.651-.085*(i/6)**3]],.006,steel,CHROME,.031);for(let i=0;i<5;i++)line(prow,[[0,.453+i*.046],[.455-.04*Math.abs(i-2),.453+i*.046]],.006,steel,CHROME,.032);}
+    blade(ctx,front,.01,[[.304,.006],[.311,.045],[.329,.065],[.393,.062],[.410,.042],[.418,.005]],steel,CHROME,{end:.86});
+    blade(ctx,front,.01,[[.350,.066],[.371,.066]],black,satin,{end:.83});
     line(side,[[1.88,.85],[1.84,.55],[1.88,.31],[3.03,.31],[3.09,.85]],.005,tint(paint,.18),satin,.008);
     if(hi)line(side,[[2.78,.83],[2.97,.83]],.014,steel,CHROME,.012);
-    // Open pickup load bay: dark recessed center bordered by broad painted rails.
-    grid(g,[[3.26,.77],[3.36,.75],[4.10,.72],[4.99,.75],[5.14,.76]].map(([d,w])=>[[0,.986],[w,.986],[w+.025,1.005],[w+.055,1.005]].map(([x,y])=>[x,y,dz(d)])),black,satin);
-    box(.82,1.015,4.23,.13,.095,1.90,paint,PAINT);
-    if(hi)for(let x=.08;x<.73;x+=.09)rod([[x,.992,3.40],[x,.992,5.02]],.0065,gray,satin,5);
+    // Bed ribbing anchored on the actual depressed deck; rails touch raised quarter panels.
+    if(hi)for(let x=.075;x<.65;x+=.085)line(bonnet,[[3.43,x],[4.05,x],[4.63,x],[5.00,x]],.007,gray,satin,.004,true);
+    line(bonnet,[[3.32,.72],[4.15,.74],[5.10,.72]],.020,paint,PAINT,.008,true);
     box(.66,.70,5.319,.24,.071,.028,red,LIGHT);box(.49,.43,5.318,.93,.07,.04,steel,CHROME);
     tip(.54,.29,5.30,.041);
    });
-   box(0,1.00,5.08,1.52,.07,.09,paint,PAINT);
+   box(0,.947,5.20,1.42,.047,.075,paint,PAINT);
   },
   'nft-jdk53'(ctx){
    const {g,hi,close,paint,PAINT,dz,twin,side,bonnet,prow,stern,line,blob}=ctx,{box,rod,tip}=shop(ctx);
@@ -134,20 +140,26 @@ export function features(kit){
    g.wing({x0:-.78,x1:.78,z:dz(3.87),y:.985,chord:.24,aoa:.05,th:.11,camber:0,te:.03,steps:close?4:2,c:ink,m:CARBON});
   },
   'nft-jdk56'(ctx){
-   const {g,paint,PAINT,dz,twin,hi,close,bonnet,side,prow,stern,line,blob}=ctx,{box,rod,lamp,tip}=shop(ctx);
+   const {g,G,S,front,rear,paint,PAINT,dz,twin,hi,close,bonnet,side,prow,stern,line,blob}=ctx,{box,rod,lamp,tip}=shop(ctx);
    twin(()=>{
-    // Wide black rectangular grille containing twin circular lamps each side.
+    // Cast red arch flares stand proud of the pressed quarter panel. Separate rolled rim
+    // rather than a generic blister; follow actual radiator face / arch outline.
+    for(const k of [0,1])arch(ctx,k,[[-.006,-.009],[-.003,.012],[.005,.023],[.021,.029],[.047,.025],[.071,.016],[.104,.005],[.137,-.003]],.230,.215);
+    // Period flat bumper wraps around the corners; dark rubber strip and narrow polished edges.
     blob(prow,[[-.01,.48,.68],[.45,.48,.68],[.77,.50,.67]],ink,gloss,.013,{n:14,across:4,r0:0,r1:.014});
     for(const x of [.55,.70]){const p=prow(x,.58,.018);lamp([p[0],p[1],p[2]-ctx.G.z0],[0,0,-1],.056,{out:.005});}
     line(prow,[[0,.68],[.75,.68]],.012,steel,CHROME,.017);
-    box(.42,.39,.016,.84,.055,.03,steel,CHROME);
+    blade(ctx,front,.02,[[.306,-.010],[.308,.012],[.320,.022],[.368,.022],[.383,.013],[.386,-.010]],steel,CHROME,{end:.80});
+    blade(ctx,front,.01,[[.326,.023],[.349,.024],[.353,.020]],black,satin,{end:.79});
+    // Recessed white driving/indicator units below the paired round main lamps.
+    blob(prow,[[.46,.410,.464],[.67,.410,.464],[.77,.415,.462]],ice,LENS,.010,{n:10,across:3,r0:.008,r1:.006});
     if(hi)for(let j=0;j<4;j++)line(prow,[[0,.49+j*.044],[.43,.49+j*.044]],.008,gray,satin,.022);
     line(bonnet,[[.28,.52],[1.36,.54]],.007,tint(paint,.28),satin,.01);
     line(side,[[1.54,.84],[1.49,.63],[1.55,.30],[2.82,.30],[2.91,.84]],.006,tint(paint,.18),satin,.008);
     if(hi){line(side,[[2.65,.80],[2.79,.80]],.014,steel,CHROME,.014);rod([[.65,.86,1.08],[.69,.90,1.12]],.009,...chrome);g.loft([[1.08,.022],[1.11,.041],[1.15,.037],[1.17,.016]].map(([d,w])=>({x:.70,z:dz(d),w,bot:.91-.4*w,top:.91+.4*w,e:3})),{seg:close?10:6,sub:1,c:steel,m:CHROME});}
-    blob(stern,[[.26,.65,.78],[.46,.65,.78],[.74,.67,.77]],ink,gloss,.015,{n:16,across:4,r0:.01,r1:.01});
-    for(const x of [.43,.63])box(x,.71,4.571,.13,.072,.038,red,LIGHT);
-    box(.40,.45,4.57,.77,.06,.03,steel,CHROME);
+    blob(stern,[[.14,.546,.736],[.42,.546,.736],[.75,.56,.73]],ink,gloss,.015,{n:16,across:4,r0:.01,r1:.01,rim:[.008,steel,CHROME,.006]});
+    for(const x of [.43,.635])blob(stern,[[x-.078,.606,.686],[x+.078,.606,.686]],red,LIGHT,.025,{n:10,across:4,r0:.008,r1:.008});
+    blade(ctx,rear,.02,[[.373,-.012],[.379,.009],[.394,.019],[.435,.019],[.451,.008],[.454,-.012]],steel,CHROME,{end:.82,back:true});
     tip(.48,.30,4.56,.038);
    });
    twin(()=>grid(g,[[0,.03],[.32,.06],[.64,.13],[.73,.20]].map(([x,d])=>[[.116,-.015],[.145,-.02],[.15,.06],[.16,.13]].map(([y,z])=>[x,y,dz(d+z)])),ink,satin));
