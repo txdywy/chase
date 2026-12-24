@@ -278,8 +278,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
-   // Pro Mod 54528 has no conventional head/tail lamps in its exact physical casting.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...(c.id===2217?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   // Pro Mod 54528 and Top Fuel Firebird 54533 have no conventional road lamps in their physical castings.
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if(c.id===2226)assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -579,6 +580,22 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(car.key==='hundred-54536'){
    for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.20)<1e-5&&Math.abs(v[k+14]-.90)<1e-5&&Math.abs(v[k+15]-z0-2.64)<1e-5,car.key+' offset steering pivot');
    assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
+  }
+  // Exact 54517 Tudor Sedan: one left driver bucket and chrome hoop, not
+  // a fabricated passenger seat. Pontiac 54533: a fixed central driver with
+  // all four glass panes attached to the real full lift shell.
+  if(car.id===2224||car.id===2226){
+   const isSedan=car.id===2224,bucket=lin(isSedan?'#1a1b1c':'#222427');let seats=[0,0],center=0,hoop=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
+    if(flag===3)assert.ok(Math.abs(v[k+13]-(isSedan?-.27:0))<1e-5);
+    if(flag===0&&kind===K.COLOR&&bucket.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.4&&y>.34&&y<.94){seats[+(x>0)]++;if(Math.abs(x)<.26)center++;}
+    if(dd>S.seat+.15&&dd<S.seat+.60&&y>.71&&kind===K.METAL)hoop++;
+    if(!isSedan&&detail===3&&kind===K.GLASS)assert.equal(flag,7.5,car.key+' glass moves with full shell');
+   }
+   assert.ok(S.cabin.solo&&wheel>100,car.key+' documented single driver');
+   if(isSedan)assert.ok(seats[0]>80&&seats[1]===0&&hoop>60&&panes[0]>100&&panes[1]>100&&panes[2]>200&&panes[3]===0,car.key+' left bucket & hoop');
+   else assert.ok(S.central&&center>100&&panes.every(n=>n>100),car.key+' fixed central bucket and glass');
+   continue;
   }
   // Actual 54511 Snake II and 54520 Belly Tank have a single centered driver.
   // Their independently tested true center seat, steering and chassis floor

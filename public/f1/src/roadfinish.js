@@ -243,6 +243,39 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    mask=max(mask,(1.-smoothstep(.345-aa,.345+aa,p.y))*step(uAxles.x,p.z)*step(p.z,uAxles.y)*step(.60,abs(p.x)));
    base=mix(base,uStripe,mask);
   }
+  // 54517 So-Cal red nose on the exact white Orange Crate body.
+  if(uRoad==2224&&uClub){
+   float d=p.z+1.79,front=1.-smoothstep(1.47,1.50,d);
+   float hoodtip=.45+.18*pow(clamp(abs(p.x)/.34,0.,1.),2.); float hoodWhite=smoothstep(hoodtip-.018,hoodtip+.018,d)*smoothstep(.99,1.065,p.y)*(1.-smoothstep(.27,.33,abs(p.x)));
+   float sideWhite=1.-smoothstep(.94,1.03,length(vec2((d-1.50)/.46,(p.y-.72)/.22)));
+   front*=1.-max(hoodWhite,sideWhite);base=mix(base,vec3(.72,.028,.024)*(1.-.80*seam),front);mask=max(mask,front);
+  }
+  // 54531 exact orange upper-rear and roof with black lower/front, independent
+  // of the 29705 turquoise edition of the same casting.
+  if(uRoad==2225&&uClub){
+   float d=p.z+2.44,aa=clamp(px*.75,.001,.018);
+   float roof=smoothstep(1.04-aa,1.06+aa,p.y)*smoothstep(1.47,1.69,d);
+   float cut=3.16+.42*(.95-p.y),quarter=smoothstep(cut-aa,cut+aa,d)*smoothstep(.69-aa,.72+aa,p.y);
+   float tail=smoothstep(4.73,4.89,d);float orange=max(roof,max(quarter,tail));
+   base=mix(base,vec3(.83,.16,.026)*(1.-.80*seam),orange);mask=max(mask,orange);
+  }
+  // 54533 white lower and rear shell. The large printed Hot Wheels logo
+  // overlays the exact shell rather than the mechanical chassis.
+  if(uRoad==2226&&uClub){
+   float d=p.z+2.325;float wh=smoothstep(2.40,3.15,d)*(1.-smoothstep(.78,.90,p.y));
+   wh=max(wh,smoothstep(4.87,5.03,d));base=mix(base,vec3(.93,.92,.89)*(1.-.80*seam),wh);mask=max(mask,wh);
+  }
+  // 54537 and 54538 exact continuous blue/red centre gaps between white stripes.
+  if((uRoad==2228||uRoad==2229)&&uClub){
+   float aa=clamp(px*.75,.001,.018),w=uRoad==2228?.205:.133,r=uRoad==2228?.168:.108;
+   float stripes=panel(abs(p.x)-w,r,aa);base=mix(base,vec3(.93,.92,.89)*(1.-.80*seam),stripes);mask=max(mask,stripes);
+  }
+  // M3689 actual black rocker and bumper fascia of the individual red Mustang.
+  if(uRoad==2624&&uClub){
+   float d=p.z+2.435,aa=clamp(px*.75,.001,.018);
+   float blk=(1.-smoothstep(.34-aa,.34+aa,p.y))*step(.65,abs(p.x))*step(.28,d)*step(d,4.58);
+   base=mix(base,vec3(.015,.016,.019)*(1.-.80*seam),blk);mask=max(mask,blk);
+  }
   // M1682 exact pink body: two tapered white panels on forward hood.
   if(uRoad==2618&&uClub){
    float d=p.z+1.885,aa=clamp(px*.75,.001,.018),w=mix(.07,.31,smoothstep(.11,.80,d));

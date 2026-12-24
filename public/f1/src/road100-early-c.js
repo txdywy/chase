@@ -66,7 +66,7 @@ const hoodSpec={
  '100-ford-23399-lime':{outline:[[0,.04],[.30,.08],[.43,.30],[.46,.66],[.52,1.30],[.49,1.66],[0,1.70]],hinge:[7,0,.96,1.68],floor:.35,narrow:.42},
  '100-corvette-c3-23401-yellow':{outline:[[0,.37],[.42,.39],[.57,.51],[.63,1.55],[.57,1.71],[0,1.74]],hinge:[7,0,.40,.39],floor:.29,narrow:.53}
 };
-export function features(kit){
+export function features(kit,{c5Seat=['#ded5b7','#a59d7e'],fordSeat=['#f0efe9','#5ca540']}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit);
  const black=lin('#141617'),chrome=lin('#dededb'),ice=lin('#f4f1dc'),red=lin('#c32120'),amber=lin('#d58f29'),grey=lin('#7b7d7b'),rubber=C(.68),satin=C(.38,.08,.42),gloss=C(.20,.06,.87);
  const bar=(ctx,f,pts,w=.025,c=chrome,M=CHROME,lift=.020)=>ctx.line(f,pts,w,c,M,lift,true);
@@ -164,7 +164,7 @@ export function features(kit){
    seam(ctx,1.70,2.92,.30,.73);panel(ctx,side,[[1.53,.36,.56],[1.62,.34,.55],[1.82,.36,.49]],tint(ctx.paint,.38),satin,.014);
    for(const x of [.44,.68]){const p=ctx.stern(x,.52,.024);g.lathe(p,[[.090,0],[.085,.01],[.076,.013],[.001,.013]],{axis:'z',segs:hi?20:6,c:red,m:LIGHT});}
    for(const x of [.15,.28])rod([[x,.20,4.38],[x,.20,4.53]],.032,chrome,CHROME,hi?10:6);
-  });screenFrame(ctx,black,rubber);seats(ctx,{front:2.40,seatColor:'#ded5b7',baseColor:'#a59d7e',head:true});hoodSeam(ctx);
+  });screenFrame(ctx,black,rubber);seats(ctx,{front:2.40,seatColor:c5Seat[0],baseColor:c5Seat[1],head:true});hoodSeam(ctx);
  },
  '100-ford-23399-lime'(ctx){const {g,twin,side,prow,stern,bonnet,hi}=ctx,{box}=tools.shop(ctx);
   // 1947 Ford bulbous center section and separately rounded fender shoulders.
@@ -183,7 +183,7 @@ export function features(kit){
    panel(ctx,stern,[[.61,.50,.60],[.71,.52,.62]],red,LIGHT,.019);seam(ctx,1.81,3.11,.34,.88);
    bar(ctx,side,[[1.75,.87],[1.95,.87],[2.46,.88],[3.30,.89]],.008,chrome,CHROME,.019);
   });bumper(ctx,4.80,.72,.23,.11,true);
-  screenFrame(ctx,ctx.paint,ctx.PAINT);seats(ctx,{front:2.39,back:3.25,seatColor:'#f0efe9',baseColor:'#5ca540',bench:true});hoodSeam(ctx);
+  screenFrame(ctx,ctx.paint,ctx.PAINT);seats(ctx,{front:2.39,back:3.25,seatColor:fordSeat[0],baseColor:fordSeat[1],bench:true});hoodSeam(ctx);
  },
  '100-corvette-c3-23401-yellow'(ctx){const {g,twin,side,prow,stern,bonnet,hi}=ctx,{rod}=tools.shop(ctx);
   twin(()=>{if(hi)bar(ctx,bonnet,[[.20,.49],[.31,.72],[.57,.77],[.61,.49],[.20,.49]],.004,tint(ctx.paint,.18),satin,.011);

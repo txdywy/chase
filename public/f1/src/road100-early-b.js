@@ -71,7 +71,7 @@ function dragCockpit(kit,ctx,tools){
  box(0,.71,z,.058,.058,.032,grey,METAL);
  for(let i=stem;i<g.n;i++){const o=i*17;g.v[o+13]=0;g.v[o+14]=.71;g.v[o+15]=dz(z);g.v[o+16]=3;}
 }
-export function features(kit){
+export function features(kit,{physicalRedwood=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit),donor=donorFeatures(kit);
  const black=lin('#151719'),ice=lin('#f4f0dc'),red=lin('#b72120'),amber=lin('#d9902e'),chrom=lin('#e0e0db'),satin=C(.37,.07,.42),gloss=C(.18,.07,.88);
  const head=(ctx,x,y,r,back=false)=>{const p=(back?ctx.stern:ctx.prow)(x,y,.022);tools.shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.02,0,back?1:-1],r,{c:back?red:ice,m:back?LIGHT:LENS,out:.012,bucket:.022});};
@@ -142,15 +142,19 @@ export function features(kit){
  },
  '100-elwoody-18076'(ctx){const {g,twin,prow,stern,side,line,blob,hi,dz}=ctx,{lamp}=tools.shop(ctx);
   // Same Elwoody casting as 54509, no orange-specific rear brown wood or whitewall.
-  blob(prow,[[-.01,.29,.57],[.29,.29,.60],[.58,.31,.61],[.69,.35,.58]],black,grille,.021,{n:hi?20:10,across:4,r0:0,r1:.018,rim:[.021,chrom,CHROME,.015]});
-  for(let j=-8;j<=8;j++)if(hi||j%2===0){let x=j*.073;line(prow,[[x,.30],[x,.59-.08*(x/.64)**2]],.018,chrom,CHROME,.045);}
-  twin(()=>{lamp([.74,.743,.18],[.05,0,-1],.085,{c:ice,m:LENS,out:.018,bucket:.030});bar(ctx,prow,[[.03,.23],[.62,.24],[.83,.29]],.045);archTrim(ctx,[[.43,.51],[1.25,.58],[1.98,.60],[2.52,.59],[3.03,.55],[3.27,.43]],.024);
-   seam(ctx,1.86,3.26,.42,.92);line(side,[[3.0,.86],[3.12,.86]],.014,chrom,CHROME,.020,true);line(stern,[[.72,.52],[.74,.72]],.037,red,LIGHT,.019,true);
-   line(stern,[[0,.26],[.61,.26],[.84,.31]],.045,chrom,CHROME,.025,true);
+  if(!physicalRedwood){
+   blob(prow,[[-.01,.29,.57],[.29,.29,.60],[.58,.31,.61],[.69,.35,.58]],black,grille,.021,{n:hi?20:10,across:4,r0:0,r1:.018,rim:[.021,chrom,CHROME,.015]});
+   for(let j=-8;j<=8;j++)if(hi||j%2===0){let x=j*.073;line(prow,[[x,.30],[x,.59-.08*(x/.64)**2]],.018,chrom,CHROME,.045);}
+  }
+  twin(()=>{
+   if(!physicalRedwood){lamp([.74,.743,.18],[.05,0,-1],.085,{c:ice,m:LENS,out:.018,bucket:.030});bar(ctx,prow,[[.03,.23],[.62,.24],[.83,.29]],.045);archTrim(ctx,[[.43,.51],[1.25,.58],[1.98,.60],[2.52,.59],[3.03,.55],[3.27,.43]],.024);}
+   seam(ctx,1.86,3.26,.42,.92);line(side,[[3.0,.86],[3.12,.86]],.014,chrom,CHROME,.020,true);
+   if(!physicalRedwood){line(stern,[[.72,.52],[.74,.72]],.037,red,LIGHT,.019,true);
+   line(stern,[[0,.26],[.61,.26],[.84,.31]],.045,chrom,CHROME,.025,true);}
    skirt(ctx,.018,-.27);
-  });bumper(ctx,.10,.83,.285,.13);bumper(ctx,5.43,.84,.285,.15,true);
+  });if(!physicalRedwood){bumper(ctx,.10,.83,.285,.13);bumper(ctx,5.43,.84,.285,.15,true);}
   // two rear projecting red-and-white boards visible above the aqua roof deck.
-  for(const x of [-.12,.12])g.loft([[4.55,.07,.95,.98],[4.82,.11,.97,1.02],[5.20,.10,1.01,1.05],[5.54,.07,1.07,1.10],[5.61,.012,1.09,1.11]].map(([d,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.8})),{seg:hi?12:6,sub:1,c:x<0?red:ice,m:gloss});
+  if(!physicalRedwood)for(const x of [-.12,.12])g.loft([[4.55,.07,.95,.98],[4.82,.11,.97,1.02],[5.20,.10,1.01,1.05],[5.54,.07,1.07,1.10],[5.61,.012,1.09,1.11]].map(([d,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.8})),{seg:hi?12:6,sub:1,c:x<0?red:ice,m:gloss});
  },
  '100-mercury-14641'(ctx){const {g,twin,side,prow,stern,line,hi}=ctx;
   grill(ctx,0,.68,.30,.51,hi?5:2);bumper(ctx,.07,.82,.241,.10);bumper(ctx,5.01,.80,.22,.10,true);

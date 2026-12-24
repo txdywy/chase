@@ -51,7 +51,7 @@ const fixedBlower=(ctx,kit)=>{const {C,CHROME,METAL,lin,grille}=kit,{box,rod}=cl
   box(0,h+.12,d-.025,.25,.085,.27,chrome,CHROME);box(0,h+.121,d-.166,.19,.06,.018,black,grille);
   if(ctx.hi){for(let j=0;j<5;j++)rod([[-.10+j*.045,h+.168,d-.12],[-.10+j*.045,h+.168,d+.10]],.007,chrome,METAL,6);}
  };
-export function features(kit){
+export function features(kit,{boardColor='#6c2031'}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#131516'),pad=lin('#191a1c'),white=lin('#f4f1eb'),red=lin('#c12222'),amber=lin('#dd821a'),ice=lin('#efeee9'),mat=C(.42,.04,.3);
  const tube=(ctx,fn,path,r=.015,co=chrome,m=CHROME)=>ctx.g.tube(path.map(([x,y])=>fn(x,y,.034)),r,r,{sides:ctx.hi?8:5,c:co,m,up:[0,1,0]});
@@ -109,7 +109,7 @@ export function features(kit){
    ctx.blob(stern,[[.58,.42,.52],[.65,.43,.52]],red,LIGHT,.022,{n:hi?10:5,across:3,r0:.01,r1:.01});
    // Separate ridged dark running board between the two wheel openings.
    const path=range(hi?14:6,t=>{let d=mix(1.03,2.99,t),x=.70+.06*Math.sin(Math.PI*t);return [[x-.095,.22,dz(d)],[x+.075,.22,dz(d)],[x+.075,.17,dz(d)],[x-.095,.17,dz(d)]];});
-   grid(g,path,lin('#6c2031'),C(.26,.06,.72),true);
+   grid(g,path,lin(boardColor),C(.26,.06,.72),true);
   });
   // Moustache-shaped freestanding bumpers are based on actual outer fender width.
   for(const [d,width,dir] of [[.015,.70,-1],[4.49,.68,1]])g.tube(range(hi?24:10,t=>{let x=mix(-width,width,t),edge=Math.abs(x)/width;return [x,.222+.035*edge*edge,dz(d+dir*(.040-.035*edge*edge))];}),.026,.026,{sides:hi?9:6,c:chrome,m:CHROME,up:[0,1,0]});
