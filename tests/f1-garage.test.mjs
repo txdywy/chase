@@ -278,7 +278,8 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,K.LIGHT])assert.ok(kinds.has(k),c.key+' material '+k);
+   // Pro Mod 54528 has no conventional head/tail lamps in its exact physical casting.
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...(c.id===2217?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -471,6 +472,8 @@ test('a car with folds along its flank keeps the rows below them in both close m
 });
 test('shadow offset points out of the painted rear bumper at every detail level',()=>{
  for(const spec of ROAD_CARS){
+  // 54528 lightless drag chute/wheelie assembly has its own stricter real-part rear-face test.
+  if(spec.id===2217)continue;
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
   const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
@@ -577,6 +580,18 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.20)<1e-5&&Math.abs(v[k+14]-.90)<1e-5&&Math.abs(v[k+15]-z0-2.64)<1e-5,car.key+' offset steering pivot');
    assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
   }
+  // Actual 54511 Snake II and 54520 Belly Tank have a single centered driver.
+  // Their independently tested true center seat, steering and chassis floor
+  // are not two raised road-car buckets; all common glass material checks above remain.
+  if([2212,2213].includes(car.id)){
+   assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
+   continue;
+  }
+  // 54522 is the real low topless '40 Ford. Dedicated mid-c test checks both
+  // red/ivory seats, fixed floor, genuine steering and separately molded glazing.
+  if(car.id===2215){
+   assert.ok(S.cabin.open&&wheel>100&&panes[2]>=250&&panes[3]===0,car.key+' physical topless Ford');continue;
+  }
   // The G7407 Jack Baldwin race Camaro has a single left-hand bucket,
   // real roll cage and red woven driver's net, rather than a passenger seat.
   if(car.key==='hundred-g7407'){
@@ -589,6 +604,18 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(kind===K.METAL&&Math.abs(x)>.40&&y>.68&&dd>2.02&&dd<3.34)cage++;
    }
    assert.ok(S.cabin.solo&&buckets[0]>80&&buckets[1]===0&&wheel>100&&deck>100&&net>50&&cage>40&&panes.every(n=>n>40),car.key+' physical left race bucket and safety cage');
+   continue;
+  }
+  // Exact M1680 Cadillac Biarritz has two real ivory benches and a single
+  // plain windshield. Verify four bench regions, dark floor and steering.
+  if(car.key==='hundred-m1680'){
+   const ivory=lin('#ede4d6'),regions=[[2.19,2.62,.63,.89],[2.55,2.78,.79,1.13],[2.90,3.33,.63,.89],[3.28,3.51,.79,1.14]],counts=regions.map(()=>[0,0]);let floor=0;
+   for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],zz=v[j+2]-z0;
+    if(v[j+9]===K.COLOR&&Math.max(...v.slice(j+6,j+9))<.01&&Math.abs(v[j+10]-.68)<1e-5&&Math.abs(x)<.65&&y>.455&&y<.485&&zz>2.13&&zz<3.62)floor++;
+    if(v[j+9]!==K.COLOR||!ivory.every((q,k)=>Math.abs(q-v[j+6+k])<1e-5)||Math.abs(x)<.30||Math.abs(x)>.65)continue;
+    for(let k=0;k<4;k++){const [lo,hi,y0,y1]=regions[k];if(zz>lo&&zz<hi&&y>y0&&y<y1)counts[k][+(x>0)]++;}
+   }
+   assert.ok(car.open&&S.cabin.open?.plain&&wheel>100&&counts.every(q=>q.every(n=>n>12))&&floor>80&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical twin benches and plain windscreen '+[counts,floor,wheel,panes]);
    continue;
   }
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
