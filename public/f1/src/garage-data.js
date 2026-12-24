@@ -1402,12 +1402,75 @@ export const ROAD_CARS=[
    ['Orange Track Diecast · Original 16 Custom T-Bird（FCM75）','https://orangetrackdiecast.com/2018/03/26/hotwheelscollectors-com-original-16-custom-t-bird/'],
   ],
  },
+ {
+  // (track, height, length and tyres are the casting's; the performance is estimated)
+  key:'cougar',code:'CCG',name:'水星 Custom Cougar（1967）',short:'Custom Cougar',make:'Mercury · RLC',year:1967,rlc:'RLC / CUSTOM COUGAR',
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'左右分开的竖条格栅 · 320 hp 390 V8',ps:324,kw:239,nm:579,kg:1540,zero100:7.2,vmax:200,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.860,width:1.836,height:1.366,wheelbase:2.819,trackF:1.500,trackR:1.540},
+  tyres:{front:'215/50 R16',rear:'245/45 R16',rimF:16,rimR:16},
+  est:{lat:.78,brake:.80,down:0,redline:5400,front:.57},
+  paint:'#e4640a',trim:'#e6dfb8',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:6.9,h:3.1,y:.68,z:-1.10}},
+  sources:[
+   ['Classic Industries · 1967 Mercury Cougar（轴距、质量、功率、扭矩）','https://news.classicindustries.com/1967-mercury-cougar-specs'],
+   ['Orange Track Diecast · HWC Original 16 Custom Cougar（FCM81）','https://orangetrackdiecast.com/2018/03/22/hwc-original-16-custom-cougar-now-on-sale/'],
+   ['Online Redline Guide · 1968 Custom Cougar','https://onlineredlineguide.com/68/68_custom_cougar/68_custom_cougar.html'],
+  ],
+ },
+ {
+  // (every size is the casting's, taken from its photographs with a wheelbase of our own choosing; the performance is estimated)
+  key:'silhouette',code:'SIL',name:'Silhouette 泡泡顶秀车（1962）',short:'Silhouette',make:'Bill Cushenbery · RLC',year:1962,rlc:'RLC / SILHOUETTE',
+  engine:'V8 机械喷射',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.38,
+  estimated:true,headline:'整块玻璃泡泡顶 · 露天 V8',ps:340,kw:250,nm:580,kg:1450,zero100:6.8,vmax:206,rpm:{torque:[3000,3000],power:[4600,4600]},
+  dims:{length:4.730,width:2.020,height:1.440,wheelbase:2.650,trackF:1.600,trackR:1.800},
+  tyres:{front:'205/50 R15',rear:'245/60 R15',rimF:15,rimR:15},
+  est:{lat:.78,brake:.76,down:0,redline:5200,front:.52},
+  paint:'#a2a806',trim:'#e4e2d6',wheel:'#d2d6da',
+  open:{name:['打开泡泡顶','关上泡泡顶'],view:2,angle:-.80,shot:{a:.80,R:7.0,h:2.8,y:.80,z:-.40}},
+  sources:[
+   ['Wikipedia · Silhouette (show rod)（前铰链气泡顶、Buick V8）','https://en.wikipedia.org/wiki/Silhouette_(show_rod)'],
+   ['Orange Track Diecast · HWC Original 16 Silhouette（FNC30）','https://orangetrackdiecast.com/2018/08/19/hwc-original-16-silhouette-on-sale-tuesday-8-21/'],
+   ['Online Redline Guide · 1968 Silhouette','https://onlineredlineguide.com/68/68_silhouette/68_silhouette.html'],
+  ],
+ },
+ {
+  // (every size is the casting's, taken from its photographs with a wheelbase of our own choosing; the performance is estimated)
+  key:'cheetah',code:'CHT',name:'Cheetah 猎豹梦幻车（1963）',short:'Cheetah',make:'Bill Cushenbery · RLC',year:1963,rlc:'RLC / CHEETAH',
+  engine:'V8 机械增压',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'尖鼻低顶 · 露天增压 V8',ps:360,kw:265,nm:560,kg:1250,zero100:5.8,vmax:210,rpm:{torque:[3200,3200],power:[5200,5200]},
+  dims:{length:4.420,width:2.040,height:1.460,wheelbase:2.600,trackF:1.640,trackR:1.780},
+  tyres:{front:'235/62 R15',rear:'255/58 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.80,down:0,redline:5800,front:.52},
+  paint:'#a80c14',trim:'#8e1420',wheel:'#d2d6da',
+  open:{name:['打开后厢盖','关上后厢盖'],view:3,angle:-.85,shot:{a:2.50,R:6.8,h:3.0,y:.80,z:.70}},
+  sources:[
+   ['Online Redline Guide · 1968 Python / Cheetah（原型、车尾和俯视照片）','https://onlineredlineguide.com/68/68_python/68_python.html'],
+   ['Orange Track Diecast · HWC Original 16 Cheetah（FNC29）','https://orangetrackdiecast.com/2018/07/31/hwc-original-16-cheetah-now-on-sale/'],
+  ],
+ },
+ {
+  key:'firebird',code:'CFB',name:'庞蒂亚克 Custom Firebird 敞篷（1967）',short:'Custom Firebird',make:'Pontiac · RLC',year:1967,rlc:'RLC / CUSTOM FIREBIRD',
+  engine:'6.6 L V8 400',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'双孔镀铬前脸 · 325 hp 400 V8',ps:330,kw:242,nm:556,kg:1640,zero100:6.9,vmax:201,rpm:{torque:[3400,3400],power:[4800,4800]},
+  dims:{length:4.795,width:1.850,height:1.340,wheelbase:2.743,trackF:1.499,trackR:1.524},
+  tyres:{front:'205/65 R15',rear:'225/65 R15',rimF:15,rimR:15},
+  est:{lat:.78,brake:.80,down:0,redline:5400,front:.55},
+  paint:'#0c56d4',trim:'#79b6e2',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:6.9,h:3.1,y:.68,z:-1.10}},
+  sources:[
+   ['Wikipedia · Pontiac Firebird（1967 年车身尺寸和轴距）','https://en.wikipedia.org/wiki/Pontiac_Firebird'],
+   ['Carfolio · 1967 Firebird Convertible 400（功率、扭矩、质量）','https://www.carfolio.com/pontiac-firebird-convertible-400-automatic-346907'],
+   ['Orange Track Diecast · HWC Original 16（官方商品图）','https://orangetrackdiecast.com/2018/07/17/hwc-original-16-custom-corvette-goes-on-sale-today-7-17/custom-firebird-sale-717/'],
+   ['Online Redline Guide · 1968 Custom Firebird','https://onlineredlineguide.com/68/68_custom_firebird/68_custom_firebird.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
