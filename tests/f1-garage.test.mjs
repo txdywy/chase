@@ -278,9 +278,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
-   // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells have no painted conventional tail lamps.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2226,2230,2235].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2226,2230,2235,2244].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -503,7 +503,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   const seats=[0,0],panes=[0,0,0,0];let deck=0,wheel=0;
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
-   if(v[k+16]===3){
+   if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
     assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
@@ -658,7 +658,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
-  const bone=['100-54548','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
+  const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
   const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||car.key==='id-fxb49'&&j<2);
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
@@ -879,14 +879,22 @@ test('100% first physical edition roster stays exact with distinct set component
 // Every real 100% opener is a separate rigid painted section over the fixed chassis.
 test('100% actual opening parts are isolated to hero meshes and never split a triangle',()=>{
  for(const c of ROAD_CARS.filter(c=>c.series==='100% 限定')){
-  const {v,i}=buildRoadCar(c,3);let moving=0,paint=0,lift=0;
-  for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]>6){
-   assert.equal(v[k+16],7.5,c.key+' crosswise hinge');moving++;if(v[k+9]===K.COLOR)paint++;
-   const y=v[k+1]-v[k+14],z=v[k+2]-v[k+15],a=c.open.angle;
-   if(Math.abs(z)>.25&&y*Math.cos(a)-z*Math.sin(a)>y+.03)lift++;
+  const {v,i}=buildRoadCar(c,3);let moving=0,paint=0,lift=0,raised=0,link=0,steering=0,wheels=0;
+  const suspension=c.physicalAdjustment==='front-rear-chassis',detached=c.physicalAdjustment==='removable-hood',z0=roadGeometry(c).z0;
+  const accepted=suspension?[19.5,20.5,22.5]:detached?[21.5]:[7.5];
+  for(let k=0;k<v.length;k+=STRIDE){const f=v[k+16];
+   if(Math.floor(f)===1||Math.floor(f)===2)wheels++;
+   if(f<=6)continue;
+   assert.ok(accepted.includes(f),c.key+' correct documented moving mode '+f);moving++;if(v[k+9]===K.COLOR)paint++;
+   if(suspension){if(f===19.5){raised++;assert.equal(v[k+13],0,c.key+' no moving axle anchor');assert.equal(v[k+14],0);assert.ok(Math.abs(v[k+15])<1e-5||Math.abs(v[k+15]-z0)<1e-5);}else if(f===20.5){link++;assert.ok(Math.abs(v[k+1]-v[k+14])<.28,c.key+' short suspension link');}else{steering++;assert.ok(v[k+13]<0,c.key+' steering stays in cabin');}}
+   else if(detached){assert.equal(v[k+13],0);assert.equal(v[k+14],0);assert.ok(Math.abs(v[k+15]-z0)<1e-5);lift++;}
+   else {const y=v[k+1]-v[k+14],z=v[k+2]-v[k+15],a=c.open.angle;if(Math.abs(z)>.25&&y*Math.cos(a)-z*Math.sin(a)>y+.03)lift++;}
   }
-  if(c.open)assert.ok(moving>1500&&paint>1000&&lift>500,c.key+' real moving shell '+[moving,paint,lift]);
-  else assert.equal(moving,0,c.key+' no invented opener');
+  if(c.open){
+   assert.ok(moving>1500&&paint>1000,c.key+' actual moving painted shell '+[moving,paint]);
+   if(suspension)assert.ok(raised>1500&&link>40&&steering>60&&wheels>100,c.key+' raised body, anchored wheels, links and cabin '+[raised,link,steering,wheels]);
+   else assert.ok(lift>500,c.key+' panel is actually lifted '+lift);
+  }else assert.equal(moving,0,c.key+' no invented opener');
   for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(x=>x*STRIDE);if(q.some(x=>v[x+16]>6)){const a=q.map(x=>v.slice(x+13,x+17).join());assert.equal(a[0],a[1],c.key);assert.equal(a[1],a[2],c.key);}}
   for(const d of [-1,0,1,2]){const m=buildRoadCar(c,d);for(let k=16;k<m.v.length;k+=STRIDE)assert.ok(m.v[k]<6,c.key+' moving detail on road mesh');}
  }

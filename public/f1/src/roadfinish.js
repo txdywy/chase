@@ -373,9 +373,16 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    mask=panel(abs(p.x)-.133,.108,aa);
    base=mix(base,vec3(.019,.063,.375)*(1.-.80*seam),mask);
   }
+  // Hard Knocks 53543 has a continuous yellow cast nose, across both
+  // atlas islands (not jagged blue gaps at the front/side projection seam).
+  if(uRoad==2244&&uClub){float d=p.z+2.165;float nose=1.-smoothstep(.45,.61,d);base=mix(base,vec3(1.,.686,.016)*(1.-.80*seam),nose);ink.a*=1.-nose;}
+  // The bonnet decals stay on the opening stock 427 lid, not the engine bay.
+  if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
+  // Lost Treasures 53540 has actual matte corrosion printing, not gloss vinyl.
+  if(uRoad==2242&&uClub){rough=mix(rough,.94,ink.a);clear=mix(clear,.91,ink.a);coat*=1.-.83*ink.a;metal*=1.-.78*ink.a;}
   if(plated)pearl=0.;
   base*=mix(vec3(1.),vec3(.68,.85,1.15),pearl*(1.-nv));
   base*=1.-flake*.59*(1.-nv*.7);

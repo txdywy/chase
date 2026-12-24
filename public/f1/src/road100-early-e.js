@@ -55,7 +55,7 @@ export function features(kit,opts={}){
  const plate=(c,f,a,b,y0,y1,col=black,M=grille,l=.027)=>grid(c.g,range(c.close?14:c.hi?10:5,t=>{const x=mix(a,b,t);return [f(x,y0,l),f(x,y1,l)];}),col,M,true);
  const seams=(c,d,e,y=.76)=>{if(!c.far)c.twin(()=>{c.line(c.side,[[d,y],[d,.33],[e,.33],[e,y]],.004,tint(c.paint,.24),seal,.008,true);c.line(c.side,[[e-.22,y-.043],[e-.07,y-.043]],.009,steel,CHROME,.016,true);});};
  const badge=(c,d)=>{const {g,dz}=c,yy=c.bonnet(d,0)[1]+.010;g.lathe([0,yy,dz(d)],[[.05,0],[.05,.006],[.001,.009]],{axis:'y',segs:c.hi?18:9,c:steel,m:CHROME});};
- const license=(c,label,y=.60)=>{plate(c,c.stern,-.13,.13,y-.05,y+.05,black,mat,.027);if(c.hi)clubTools(kit).letters(c.g,(x,y,l)=>c.stern(x,y,l+.034),label,0,y,.22,.075,white,mat,{pen:.16});};
+ const license=(c,label,y=.60)=>{const lime=c.key==='100-53543-stock';plate(c,c.stern,-.13,.13,y-.05,y+.05,lime?lin('#d7d61e'):black,mat,.027);if(c.hi)clubTools(kit).letters(c.g,(x,y,l)=>c.stern(x,y,l+.034),label,0,y,.22,.075,lime?black:white,mat,{pen:.16});};
  return {
  '100-19028-c53'(c){const {g,dz,twin,close,hi,bonnet}=c,{rod}=shop(c);
   // Egg-crate oval bright grille, real wire guards over teardrop headlamps.

@@ -127,7 +127,14 @@ void main(){
    // and (15) with it while turning like (7). (16) and (17) are the front and rear half of a truck that twists in the
    // middle, (18) the leaves of its bonnet, which fold up from a hinge between them.
    float a=(aExt.w-id)*uAnim.y*(id<7.5||id>11.5&&id<17.5?1.:id>17.5?sign(c.x):id>10.5?-sign(c.x):id>9.5?-1.:sign(c.x)),co=cos(a),si=sin(a);
-   if(id>13.5&&id<14.5||id>15.5&&id<17.5);
+   // New collectible studio-only poses: 19 lifts the complete body; 20
+   // extends a suspension linkage along the vertical between its two mounts.
+   // 21 separates a physically removable hood instead of fabricating a hinge.
+   if(id>21.5){p=rotX(p,.235545);n=rotX(n,.235545);mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;p=rotX(p,-.235545);n=rotX(n,-.235545);p.y+=.48*sin(.5*uAnim.y);}
+   else if(id>20.5){float h=sin(.5*uAnim.y);p.y+=.88*h;p.z-=.28*h;}
+   else if(id>19.5){float lift=.48*sin(.5*uAnim.y),scl=1.+lift/.19;p.y*=scl;n.y/=scl;n=normalize(n);}
+   else if(id>18.5)p.y+=.48*sin(.5*uAnim.y);
+   else if(id>13.5&&id<14.5||id>15.5&&id<17.5);
    else if(id>17.5){p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
    else if(id>12.5&&id<13.5){vec3 q=vec3(sign(c.x)*.477,-.375,-.795);a*=-sign(c.x);co=cos(a);si=sin(a);p=p*co+cross(q,p)*si+q*dot(q,p)*(1.-co);n=n*co+cross(q,n)*si+q*dot(q,n)*(1.-co);}
    else if(id<7.5||id>9.5&&id<10.5||id>11.5){p=rotX(p,a);n=rotX(n,a);if(id>11.5&&id<12.5)p.x+=sign(c.x)*.24*abs(si);}
@@ -136,7 +143,7 @@ void main(){
    if(id>13.5&&id<15.5)p.y+=.15*si; // (after the turn, so that the bonnet's hinge keeps to the body)
   }
   p+=c;
-  if(id>15.5)twist(p,n,id>16.5&&id<17.5?-1.:1.);
+  if(id>15.5&&id<18.5)twist(p,n,id>16.5&&id<17.5?-1.:1.);
  }
  vec4 w=uModel*vec4(p,1.);vec3 wn=mat3(uModel)*n;
 #else

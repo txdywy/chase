@@ -1,0 +1,1453 @@
+{
+  "wave": 7,
+  "physicalEditions": 24,
+  "movableParts": 23,
+  "totalAfterWave": 169,
+  "estimated": true,
+  "roster": [
+    {
+      "id": 2242,
+      "key": "100-53540-bizarro",
+      "sku": "53540",
+      "edition": "2002-53540-bizarro",
+      "toyYear": 2002,
+      "vehicleYear": 1959,
+      "opens": true,
+      "originalFinish": "Bizarro Lost Treasures 53540 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/bizarro-2002-bleu-53540"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/5befdaa1-1185-4047-8162-e3f683c613f2"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/a51cd53d-429b-4bd4-b9a7-86bdbf36f573"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15987/01_0422262e-8360-419c-ab05-11a9cb7f574c.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/bizarro-80mm-2000/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/53540.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-5ba8936f.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-54a659be.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-a1fec8c0.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-a6384560.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-fd45686f.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-28088-9c039f32.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2243,
+      "key": "100-53543-stock",
+      "sku": "53543",
+      "edition": "2002-53543-stock",
+      "toyYear": 2002,
+      "vehicleYear": 1967,
+      "opens": true,
+      "originalFinish": "1967 Corvette 427 Lime 53543 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/1967-corvette-2002-vert-53543"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/abde27de-d3a3-404a-8ae9-d45482d8f028"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/86fd49a4-59cf-4778-8991-4a6299a04c97"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16510/01_e2544b42-f905-4004-a1d1-a6709ec7d9c9.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/67-corvette-stingray-69mm-1998/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/53543.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19199-d908e735.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19199-6472062d.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19199-f7f6d63d.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19199-3c533503.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/67%20Corvette%20Stingray-19199-37a9752f.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2244,
+      "key": "100-53543-prostreet",
+      "sku": "53543",
+      "edition": "2002-53543-prostreet",
+      "toyYear": 2002,
+      "vehicleYear": 1967,
+      "opens": false,
+      "originalFinish": "Corvette Pro Street Hard Knocks 53543 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/1967-corvette-pro-street-2002-bleu-53543"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/5589cfb5-14e3-4b9d-b3ee-4756a96b68e5"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/c8b29f54-5585-4f3e-89f7-921dfbb96368"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16326/01_5ea684a7-d4e6-4c46-b1f6-7aaec97522b5.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16328/02_e2007a36-8799-41fe-a0ce-1025532daefb.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16331/03_45340e18-f83e-4ac8-b233-524cc2c6508f.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/1967-pro-street-corvette-80mm-2002/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/53543.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1967%20Pro%20Street%20Corvette-27580-7f73f47c.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1967%20Pro%20Street%20Corvette-27580-dc160055.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1967%20Pro%20Street%20Corvette-27580-58bf9b75.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1967%20Pro%20Street%20Corvette-27580-b39c7d64.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1967%20Pro%20Street%20Corvette-27580-b752ea07.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2245,
+      "key": "100-53546-focus",
+      "sku": "53546",
+      "edition": "2002-53546-focus",
+      "toyYear": 2002,
+      "vehicleYear": 2002,
+      "opens": true,
+      "originalFinish": "Ford Focus Super Street 53546 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/ford-focus-2002-jaune-53546"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/3e5a45c4-003d-46fb-aaae-58c299bb4baf"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/0f82c905-36a6-479e-a09a-7f8d2169b2ed"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16481/01_48ec39db-fa52-48e4-83a1-89ea3a097938.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16483/02_34b55ec5-519e-4ba2-87bc-5fab6c5c98b2.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/ford-focus-62mm-2002/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/53546.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15196-30784025.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2246,
+      "key": "100-53546-civic",
+      "sku": "53546",
+      "edition": "2002-53546-civic",
+      "toyYear": 2002,
+      "vehicleYear": 2000,
+      "opens": true,
+      "originalFinish": "Honda Civic Si Super Street 53546 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/honda-civic-si-2002-vert-53546"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/f14fc935-8b31-4c48-9e14-0298f31193de"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/1e44c0d2-65c5-4776-b2d8-79c889695be3"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14979/01_162aacaa-739f-4f3e-a969-e0eb84946fc5.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14982/02_ae048729-a205-44ae-88bb-1493380e313d.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/honda-civic-si-68mm-2002/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/53546.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Honda%20Civic%20SI-33902-38f21a79.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2247,
+      "key": "100-54554",
+      "sku": "54554",
+      "edition": "2003-54554",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "Lamborghini Miura Red 54554 · 实体原版",
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/lamborghini-miura-1999-jaune-19901"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9532/02_a1140340-3308-4f9d-b4a3-24d53bb47df3.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/lamborghini-miura-2003-rouge-54554"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/lamborghini-miura-70mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/146ec4fe-013f-479b-935a-e69e279aeaee"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/935e327b-a1c4-472d-a62b-d9bc225e3484"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Lamborghini%20Miura-18902-8915e7ce.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Lamborghini%20Miura-18902-42f9ebfa.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Lamborghini%20Miura-18902-a0c23b92.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Lamborghini%20Miura-18902-2f47ff08.jpg?v="
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15272/01_3cabcbd4-e840-4729-8742-3d3bf157eeeb.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15275/02_46ee5d2f-5c86-4937-82f5-839bc022a6d7.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15284/03_01db71b3-a4d8-430d-8dac-999374b91095.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15287/04_e816a08d-3610-4ca4-9568-fed6b758ef69.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15288/05_7f090096-2911-42bb-a5f2-4662d3560e1d.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15289/06_ca71c0b6-4f8a-4c66-b2b2-1f86e040ca16.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2248,
+      "key": "100-54550",
+      "sku": "54550",
+      "edition": "2003-54550",
+      "toyYear": 2003,
+      "vehicleYear": 1953,
+      "opens": true,
+      "originalFinish": "1953 Chevy Bel Air Lowrider 54550 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/53-chevy-lowrider-2003-gris-54550"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/6bec5113-7589-4e2f-9999-977b2e7f7fbc"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/f95835f6-1965-4cf7-bd44-04377c14a1b3"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15194/01_240b3233-91c0-4877-b48a-338140dceac6.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15197/02_0f3c7ebf-c380-4761-9984-d88f3dc0f33c.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15199/03_fa5e9f32-94df-41a8-a6d6-794969a9b1bd.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15201/04_e4b11656-c559-4eff-a754-64b707d082f9.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15207/05_9526e06c-aef2-467b-9460-67c91d4e972e.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/53-bel-air-80mm-1999/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54550.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-d2066891.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-d9594359.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-9055168e.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-30fcaab4.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-b61f6866.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/53%20Bel%20Air-19213-aaa72e12.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2249,
+      "key": "100-54551",
+      "sku": "54551",
+      "edition": "2003-54551",
+      "toyYear": 2003,
+      "vehicleYear": 1937,
+      "opens": true,
+      "originalFinish": "1937 Chevy Five Window Coupe 54551 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/1937-chevy-2003-orange-54551"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/d95d461d-3292-425d-a563-06aa2666fe5e"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/e9ab156b-7324-4329-a87e-f01fb6118c94"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14848/01_bb44eb9c-5a35-4373-b72c-008880e511a1.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14850/02_c4fddeed-dad1-46e4-ac11-9263a610458d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14853/03_7418298b-616e-448d-9a75-43f39f0a8649.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14854/04_cfa1c588-367b-4dad-b85a-efecb8e5312b.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54551.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_37%20Chevy-16254-e8e33bf1.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_37%20Chevy-16254-15ced65a.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_37%20Chevy-16254-ee7885b0.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_37%20Chevy-16254-8aa5844d.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_37%20Chevy-16254-54422341.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/37-chevy-60mm-2001/"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.ebay.com/itm/267791847121"
+        ]
+      ]
+    },
+    {
+      "id": 2250,
+      "key": "100-54552",
+      "sku": "54552",
+      "edition": "2003-54552",
+      "toyYear": 2003,
+      "vehicleYear": 1940,
+      "opens": true,
+      "originalFinish": "1940 Willys Gasser Stone Woods Cookie 54552 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/1940-willys-coupe-2003-noir-54552"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/780f9c57-4a16-4dd9-a416-df6b05ddef2c"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/8945ae1d-8377-42a2-8bed-d456f100147b"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14740/01_f7113bd6-e35f-455d-bd09-d4fec87b5a07.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14744/02_d70b3774-5bc4-4be0-a4f1-d77a08a39a1c.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14757/03_666af20d-02b7-4d1b-a009-b2a7ab289236.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14767/04_8db50b36-fa2e-4d58-a92f-fcfa33412ae0.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14768/05_023a68dc-5bbb-445a-841d-f0e37c9a41a1.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14770/06_333e1ee5-f51d-498a-a723-e7158f1e749c.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14775/07_5a207c3c-ac3a-4f2e-9dca-118299671b27.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14779/08_b2c924ed-cbb9-4a25-9596-88d529273e80.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/willys-gasser-68mm-1998/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54552.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Willys%20Gasser-18683-5154ea63.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Willys%20Gasser-18683-a7cc8bd4.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Willys%20Gasser-18683-2ee8f440.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Willys%20Gasser-18683-5313b237.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Willys%20Gasser-18683-9f325a0b.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://funkastok-cars.hatenablog.com/entry/2019/08/30/235801"
+        ]
+      ]
+    },
+    {
+      "id": 2251,
+      "key": "100-54553",
+      "sku": "54553",
+      "edition": "2003-54553",
+      "toyYear": 2003,
+      "vehicleYear": 1969,
+      "opens": true,
+      "originalFinish": "1969 Buick Riviera Lowrider Pink 54553 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/1969-buick-riviera-lowrider-2003-rose-54553"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/e6833722-8cf7-4a39-8900-8c540f89922a"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/287c178a-9c05-4b14-b473-646781859b9f"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14519/01_7eddfca1-a7d9-48d9-9f3c-d48f61e8f47d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/1969-buick-riviera-lowrider-85mm-1999/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54553.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-aff35d05.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-f3f87456.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-deeee943.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-72c11763.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-3c26b6b2.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Riviera-19202-b1b510b5.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/1969-buick-riviera-lowrider-85mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2252,
+      "key": "100-57340",
+      "sku": "57340",
+      "edition": "2003-57340",
+      "toyYear": 2003,
+      "vehicleYear": 2000,
+      "opens": true,
+      "originalFinish": "Honda Civic Si Falken 57340 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/honda-civic-si-2003-jaune-57340"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/f14fc935-8b31-4c48-9e14-0298f31193de"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/8a0c503f-bfd3-4a02-83ff-4b349a1b2bd0"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/20029/01_cad59804-af46-4994-a67c-fd3a783dc7db.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/20033/02_46282a1b-af91-4115-a916-e5f6cd57840f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/20036/03_5bc5737f-ade4-4c6b-83ac-e86b526fb30d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/20038/04_23e1678b-8f44-4cad-8967-2efe6db1df0f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/20039/05_d5cf1685-7081-4483-9420-be8f3f689b4e.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/honda-civic-si-68mm-2002/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/57340.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Honda%20Civic%20SI-18903-9c461810.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Honda%20Civic%20SI-18903-adf72f8e.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Honda%20Civic%20SI-18903-0656e3e8.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Honda%20Civic%20SI-18903-245517b6.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/honda-civic-si-68mm-2002/"
+        ]
+      ]
+    },
+    {
+      "id": 2253,
+      "key": "100-19899-miura",
+      "sku": "19899",
+      "edition": "1999-19899-miura",
+      "toyYear": 1999,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "Lamborghini Miura Jay Leno Yellow 19899 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/lamborghini-miura-1999-jaune-19901"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/hwset.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/146ec4fe-013f-479b-935a-e69e279aeaee"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/467122a7-874e-406f-9d69-5b4e3076a130"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9531/01_21f6fc68-a0a4-4aa1-9b43-f817b8c5c1e5.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9532/02_a1140340-3308-4f9d-b4a3-24d53bb47df3.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/lamborghini-miura-70mm-1999/"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Lamborghini%20Miura-18901-82290283.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/lamborghini-miura-70mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2254,
+      "key": "100-56575-silver",
+      "sku": "56575",
+      "edition": "2003-56575-silver",
+      "toyYear": 2003,
+      "vehicleYear": 1978,
+      "opens": true,
+      "originalFinish": "Porsche 930 Turbo Silver 56575 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/porsche-930-turbo-2003-argent-56575"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/ea6bf93c-4a2d-4634-981f-0aefd0530a08"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/7ce40565-2b56-406c-8366-9dd1098e5747"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15247/01_638f1e63-3eab-4156-a0b9-fb217f966064.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15249/02_36798a85-91a7-49ec-9b9d-8042814e4f07.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15250/03_d2f2c40c-4de4-4145-8c97-8764a1f70607.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15252/04_214619d4-3b66-4a0b-8eca-916e92bf1d25.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16272-724269d3.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16272-4c1fc0e9.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16272-5f3cad7e.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16272-12aac4bb.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/porsche-930-turbo-67mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2255,
+      "key": "100-56575-yellow",
+      "sku": "56575",
+      "edition": "2003-56575-yellow",
+      "toyYear": 2003,
+      "vehicleYear": 1978,
+      "opens": true,
+      "originalFinish": "Porsche 930 Turbo Yellow 56575 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/porsche-930-turbo-2003-jaune-56575"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/ea6bf93c-4a2d-4634-981f-0aefd0530a08"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/cdcbed5c-23a2-4864-8294-04e0071615ef"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15579/01_c1fa9222-e5e8-4e4b-8401-2ed82589e97d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16271-4f83eb75.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16271-8657f6b3.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16271-2ea36bb5.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20930%20Turbo-16271-dd6bab06.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/porsche-930-turbo-67mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2256,
+      "key": "100-56576",
+      "sku": "56576",
+      "edition": "2003-56576",
+      "toyYear": 2003,
+      "vehicleYear": 1998,
+      "opens": true,
+      "originalFinish": "Jaguar XKR Red 56576 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xkr-2003-rouge-56576"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/9e0a3b80-6b3a-4778-9814-37cf797329f2"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/370c2423-69a2-427c-aab6-f19b8267d591"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15319/01_1b71239d-81c4-4546-b899-b4ed8a92e493.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15327/02_a76e3512-3d66-4833-af6f-f4a8216bae0d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15330/03_170641b7-4d05-497b-8b25-9832694935f3.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15335/04_71b3d823-2ba7-4e62-b137-a696ad47cf5c.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15337/05_bba9dc31-7fbc-4e54-83f9-8397368136b8.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-16628f66.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-6a94b79c.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-03dfc3d1.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-b578decf.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-6c6ef05d.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XKR-16867-241a89ab.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/jaguar-xkr-76mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2257,
+      "key": "100-56578-red",
+      "sku": "56578",
+      "edition": "2003-56578-red",
+      "toyYear": 2003,
+      "vehicleYear": 1961,
+      "opens": true,
+      "originalFinish": "Jaguar E-Type XKE Red 56578 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xke-2003-rouge-56578"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/5f36724f-51e5-4b54-bb82-ca1fdb4eedcd"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/949bcd9d-57f8-47b8-80c7-d72d22bb18e7"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14559/01_2f01b4ba-1974-423c-967a-8d97681670f5.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XK%20E%20Type-16864-8c4fd6eb.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XK%20E%20Type-16864-3b5baa52.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/jaguar-xke-68mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2258,
+      "key": "100-56578-silver",
+      "sku": "56578",
+      "edition": "2003-56578-silver",
+      "toyYear": 2003,
+      "vehicleYear": 1961,
+      "opens": true,
+      "originalFinish": "Jaguar E-Type XKE Silver 56578 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/jaguar-xke-2003-argent-56578"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/5f36724f-51e5-4b54-bb82-ca1fdb4eedcd"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/11898b9a-be11-4146-b033-b454ac8a59be"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14548/01_fe4d93d5-908d-438e-841c-ac6afc9fe362.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XK%20E%20Type-16865-1d900a93.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Jaguar%20XK%20E%20Type-16865-8b703f08.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/jaguar-xke-68mm-1999/"
+        ]
+      ]
+    },
+    {
+      "id": 2259,
+      "key": "100-56579-blue",
+      "sku": "56579",
+      "edition": "2003-56579-blue",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "1968 Pontiac Firebird H.O. Blue 56579 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/pontiac-firebird-2003-bleu-56579"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15396/01_ba6848ce-c60a-4ba1-a5eb-c08908d7fbfd.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/68-custom-pontiac-firebird-convertible-75mm-1998/"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/89ef8bcf-b416-4713-99dc-55d859b71834"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/bae8b3d2-146d-4b32-a1a4-74653b13882c"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/68%20Custom%20Firebird-25138-c911a3d5.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2260,
+      "key": "100-56579-green",
+      "sku": "56579",
+      "edition": "2003-56579-green",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "1968 Pontiac Firebird H.O. Green 56579 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/pontiac-firebird-2003-vert-56579"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15145/01_2effd17a-69ee-40c8-bfef-1825b457d495.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15152/02_251ec462-9120-4322-b157-1cd6d21fe39d.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/68-custom-pontiac-firebird-convertible-75mm-1998/"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/79a41552-c8e0-419c-bdfc-2500b62cf85f"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/bae8b3d2-146d-4b32-a1a4-74653b13882c"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/68%20Custom%20Firebird-18689-a251abe3.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/68%20Custom%20Firebird-18689-509722c3.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/68%20Custom%20Firebird-18689-067ab979.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/68%20Custom%20Firebird-18689-3837a522.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2261,
+      "key": "100-56577-orange",
+      "sku": "56577",
+      "edition": "2003-56577-orange",
+      "toyYear": 2003,
+      "vehicleYear": 1996,
+      "opens": true,
+      "originalFinish": "Hummer H1 Orange 56577 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/hummer-2003-orange-56577"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/7028fee0-b03e-47d6-83d4-3044bfc55166"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/7e8c5864-4cb7-4982-aad5-0402a53e66ad"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14661/01_5916d475-3da8-4820-8329-7be576438ad4.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14682/02_d68f4bdd-2097-42a6-9cf9-3d53bff3db0f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14685/03_13a258d1-4cc2-4894-8220-42f7bd83a665.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14687/04_8ce6f5e2-3fc3-4e97-a7ff-f74ed4bc72a2.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14695/05_01e5de3f-6a23-4917-b301-1f902cdb9aeb.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16827-198ee7c4.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16827-e28d9933.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16827-243df0a8.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16827-72f045f9.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16827-e73f8611.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/56577.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/hummer-78mm-2000/"
+        ]
+      ]
+    },
+    {
+      "id": 2262,
+      "key": "100-56577-silver",
+      "sku": "56577",
+      "edition": "2003-56577-silver",
+      "toyYear": 2003,
+      "vehicleYear": 1996,
+      "opens": true,
+      "originalFinish": "Hummer H1 Silver 56577 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/hummer-2003-argent-56577"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/7028fee0-b03e-47d6-83d4-3044bfc55166"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/ac2eecb5-567c-4bf4-84d7-46a73839a9e4"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15419/01_2b7d3150-05a9-4df6-9c79-c974a7ac94ed.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hummer-16828-df423a3c.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/56577a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/hummer-78mm-2000/"
+        ]
+      ]
+    },
+    {
+      "id": 2263,
+      "key": "100-56580",
+      "sku": "56580",
+      "edition": "2003-56580",
+      "toyYear": 2003,
+      "vehicleYear": 1969,
+      "opens": true,
+      "originalFinish": "1969 AMC AMX 390 White 56580 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/chrysler-69-amx-2003-blanc-56580"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15434/01_5d3f4824-e53a-4b70-823d-f6c0118edc3f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/56580.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/1969-amx-77mm-1999/"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.wheelwonderland.com/en/specials/chrysler-69-amx-56580/"
+        ]
+      ]
+    },
+    {
+      "id": 2264,
+      "key": "100-56581-orange",
+      "sku": "56581",
+      "edition": "2003-56581-orange",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "1968 Mercury Cougar Orange 56581 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/nitty-gritty-kitty-2003-orange-56581"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/33d37ec4-2131-4a6a-b18e-b787230ded85"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/d15ff3ce-d0eb-47ec-ae5d-ceb8f02f08fc"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15424/01_595296df-1125-4d19-bc86-d552ad78a7de.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mercury%20Cougar-25136-4fa477a8.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/56581.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/mercury-cougar-75mm-1998/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/nittygrittykittyv.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/casting/nitty-gritty-kitty"
+        ]
+      ]
+    },
+    {
+      "id": 2265,
+      "key": "100-56581-red",
+      "sku": "56581",
+      "edition": "2003-56581-red",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "1968 Mercury Cougar Red 56581 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/nitty-gritty-kitty-2003-rouge-56581"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/33d37ec4-2131-4a6a-b18e-b787230ded85"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/a5abeeec-408a-43d4-831e-41cadbac7598"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15226/01_0e9f7c71-0b05-49c0-b61d-ef9cccdc2f07.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mercury%20Cougar-25137-d07bdb98.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/56581a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/mercury-cougar-75mm-1998/"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/nittygrittykittyv.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/casting/nitty-gritty-kitty"
+        ]
+      ]
+    }
+  ]
+}
