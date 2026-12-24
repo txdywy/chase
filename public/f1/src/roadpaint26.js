@@ -318,6 +318,20 @@ export const FINISH26={
   {name:'镀铬酸橙绿白顶',ink:'#9adf3c',paint:'#4fae10',coat:[0,.18,.11,0]},
   {name:'镀铬水蓝车侧色带',ink:'#36b8e6',paint:'#0a86bc',coat:[0,.18,.11,0],art:2},
  ],
+ // (the roof covering stays white)
+ eldorado:[
+  {name:'电镀玫粉白色下摆',ink:'#ff5aa8',paint:'#ff3a8e',coat:[0,.20,.11,0],art:1},
+  {name:'电镀海蓝白色下摆',ink:'#3f9cf0',paint:'#0e58b4',coat:[0,.20,.11,0],art:1},
+  {name:'电镀棕榈绿',ink:'#2cc07a',paint:'#0c7a44',coat:[0,.20,.11,0]},
+  {name:'黑底金色下摆',ink:'#d8b45a',paint:'#141518',coat:[0,.12,.08,0],art:2},
+ ],
+ // (camouflage printed over the plated paint, which shows between the patches)
+ raptor:[
+  {name:'电镀铜棕沙漠迷彩',ink:'#e09a4a',paint:'#9a5522',coat:[0,.22,.12,0],art:1},
+  {name:'电镀松林绿丛林迷彩',ink:'#7fb04a',paint:'#2c5a22',coat:[0,.22,.12,0],art:2},
+  {name:'电镀冰蓝雪地迷彩',ink:'#9cc4e6',paint:'#3a6a98',coat:[0,.22,.12,0],art:3},
+  {name:'电镀熔岩橙素色',ink:'#ff7a2a',paint:'#d2440c',coat:[0,.22,.12,0]},
+ ],
  grosser:[
   {name:'礼宾电镀钢蓝',ink:'#4f86dc',paint:'#1c4a9a',coat:[0,.14,.10,0]},
   {name:'礼宾钢蓝银色腰线',ink:'#4f86dc',paint:'#1c4a9a',coat:[0,.14,.10,0],art:1},
@@ -405,7 +419,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'},c10:{id:61,number:'10'},w200:{id:62,number:'413'},wagon:{id:63,number:'52'},lincoln:{id:64,number:'61'},kawabug:{id:65,number:'49'},s964:{id:66,number:'964'},mangusta:{id:67,number:'23'},snova:{id:68,number:'616'},camaro67:{id:69,number:'120'},vette:{id:70,number:'68C'},bosshoss:{id:71,number:'016'},willys:{id:72,number:'41'},ford32:{id:73,number:'5'},delivery:{id:74,number:'9'},fleetside:{id:75,number:'74'},hauler:{id:76,number:'750'},grosser:{id:77,number:'600'}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'},c10:{id:61,number:'10'},w200:{id:62,number:'413'},wagon:{id:63,number:'52'},lincoln:{id:64,number:'61'},kawabug:{id:65,number:'49'},s964:{id:66,number:'964'},mangusta:{id:67,number:'23'},snova:{id:68,number:'616'},camaro67:{id:69,number:'120'},vette:{id:70,number:'68C'},bosshoss:{id:71,number:'016'},willys:{id:72,number:'41'},ford32:{id:73,number:'5'},delivery:{id:74,number:'9'},fleetside:{id:75,number:'74'},hauler:{id:76,number:'750'},grosser:{id:77,number:'600'},eldorado:{id:78,number:'472',atlas:{half:3.0,y:1,side:.69}},raptor:{id:79,number:'617',atlas:{half:2.95,y:.71,side:.745}}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -1358,6 +1372,25 @@ export const ART26={
    tail(()=>{fill('#1a5f9c',[-.134,.738],[.134,.738],[.134,.862],[-.134,.862]);word('LUCKY',0,.834,.026,'#f4f2ea');word('32 V8',0,.778,.066,'#f6d84a');});
   },
  ],
+ // A pale panel along the flank between the wheels, a thin line over it, a script on the front wing.
+ eldorado:['#f4f2ec','#d0a340'].map(W=>({fill,line,word,both})=>{const S=d=>d-2.544;both(()=>{
+  fill(W,[S(1.425),.625],[S(3.640),.625],[S(3.560),.560,S(3.520),.500,S(3.505),.430],[S(1.560),.430],[S(1.550),.500,S(1.500),.560,S(1.425),.625]);
+  line(W,.020,[S(1.390),.656],[S(3.690),.656]);word('Ruby Line',S(1.640),.778,.070,W,{slant:1});line(W,.007,[S(1.480),.728],[S(1.800),.728]);});}),
+ // Broad straight-edged patches over the flanks, the bonnet and the roof: [colour, points along the car and up it, in centimetres from the nose].
+ raptor:[['#d2ad76','#957557','#6f4a2b','#e0902e'],['#a8a468','#5c6a3c','#2c3a1e','#c0a030'],['#eef0f2','#a4b0bc','#5a6a7c','#c8d8e6']].map(C=>({fill,both,top})=>{
+  const S=d=>d/100-2.4365,put=(c,p,h)=>fill(C[c],...Array.from({length:p.length/2},(_,i)=>[S(p[2*i]),p[2*i+1]/h]));
+  both(()=>{for(const [c,...p] of [
+   [2,178,154,204,155,211,135,217,123,226,105,243,114,264,102,266,80,204,80,190,110,175,127,191,128],[1,138,151,147,146,152,129,141,117,135,123,125,139,119,143],
+   [0,144,119,153,130,155,98,166,99,166,80,142,80],[3,147,150,179,137,158,127],[3,197,155,227,160,218,143,212,122],[1,225,143,231,160,262,162,262,133,239,119,227,112],[3,239,114,266,124,259,86],
+   [3,56,155,98,159,97,144,63,145,50,143],[1,26,149,56,155,49,142,35,135,28,122,22,127],[3,102,157,108,157,120,142,112,141,98,149],
+   [0,274,161,299,160,299,139,278,148],[1,299,160,325,160,297,122,294,135,299,139],[0,300,114,299,102,301,80,271,80,288,100],[2,300,104,315,119,327,112,327,80,301,80],[1,317,192,326,184,326,160,317,160],
+   [3,326,128,335,127,331,94],[0,336,164,477,164,472,157,399,157,360,156,351,147,341,148],[3,360,154,399,163,396,147,382,139,370,139],[0,370,138,396,146,394,141,376,127,364,137],
+   [1,415,156,443,157,436,139,415,147],[3,443,157,455,156,464,137,452,130,435,140],[1,456,157,473,156,475,138,464,137,452,130],
+   [0,477,164,509,164,510,152,488,151,480,143,490,131,479,125,472,137,474,157],[1,454,130,472,137,479,125,490,130,492,112,466,110],[3,341,119,353,123,352,110,339,98],[2,339,98,352,110,349,80,336,80]])put(c,p,100);});
+  top(()=>{for(const [c,...p] of [
+   [0,8,-30,22,-34,34,-6,20,8,8,-4],[3,24,-32,46,-36,40,-12,32,-10],[0,8,14,24,12,36,34,8,34],[2,36,-4,58,-20,66,6,48,22],[0,50,24,70,16,68,38,46,38],[3,60,-36,72,-37,70,-18],[1,40,8,48,20,40,32,28,14],
+   [0,98,-40,112,-36,110,-4,97,-12],[3,98,6,112,2,112,26],[1,97,24,112,30,111,42,97,42],[1,12,-90,60,-94,46,-66,20,-66],[0,60,-94,108,-94,90,-60,66,-62],[3,10,66,40,66,58,94,14,88],[0,56,68,104,60,110,92,76,94],
+   [0,186,-60,204,-66,232,-48,196,-44],[3,188,8,197,-20,197,30],[1,186,40,197,46,230,62,200,68],[0,238,-60,262,-66,270,-30,246,-18],[3,240,-8,262,-14,254,10],[2,268,-26,300,-50,304,-8,282,6],[0,240,18,262,8,282,30,258,60,238,50],[3,288,14,308,4,302,34],[1,284,36,306,46,300,68,270,66],[0,304,-68,316,-66,316,-20,306,-26],[2,238,-30,244,-18,238,14],[0,308,18,317,24,317,60,308,54]])put(c,p,100);});}),
  grosser:[
   // 银色腰线: a coachline just above the crease, a finer one under it.
   ({line,both})=>{both(()=>{line('#cfd4d9',.009,[-2.27,.662],[2.62,.690]);line('#cfd4d9',.003,[-2.27,.646],[2.62,.674]);});},
