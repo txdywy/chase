@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=38';
+import {addRoadCars} from './roadmodels.js?v=39';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
