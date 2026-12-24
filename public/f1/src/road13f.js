@@ -156,7 +156,7 @@ export function features13f(kit){
    face(K(pick(9,5,3,2),0,1).map(t=>ds.map(d=>{const h=Math.min(HEM(d),.875);return wall(d,mix(BELT(d),h,t));})),...P,O);
    if(hi)face([0,1].map(k=>ds.map(d=>{const p=wall(d,HEM(d));return [p[0]-k*.050,p[1]+k*.004,p[2]];})),...P,D);
    // the back, round the corner from the end of the flank
-   const us=K(pick(16,9,5,3),0,1),low=.690,bx=(u,y)=>sideX(3.40,y)*bow(u);
+   const us=K(pick(16,9,5,3),0,1),low=.670,bx=(u,y)=>sideX(3.40,y)*bow(u);
    face([...K(pick(4,3,1,1),low,BELT(3.5)),...K(pick(4,2,1,1),BELT(3.5),EAVE(3.4)-.16).slice(1)].map(y=>us.map(u=>back(bx(u,y),y))),...P,[.3,0,1]);
    if(hi)face([0,1].map(k=>us.map(u=>{const p=back(bx(u,low),low);return [p[0]*(1-k*.06),p[1],p[2]-k*.05];})),...P,D);
    // posts and windows
