@@ -1326,12 +1326,27 @@ export const ROAD_CARS=[
    ['Mattel · RLC TV Series Batmobile（HCK30）','https://creations.mattel.com/products/rlc-exclusive-tv-series-batmobile-hck30'],
   ],
  },
+ {
+  // (wheels, tracks, length and height are the casting's, taken from its photographs at the scale of the wheelbase)
+  key:'mustang67',code:'M67',name:'福特 Custom Mustang（1967）',short:'Custom Mustang',make:'Ford · RLC',year:1967,rlc:'RLC / CUSTOM MUSTANG',
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'双条纹 · 320 hp / 4800 rpm',ps:324,kw:239,nm:579,kg:1530,zero100:6.7,vmax:204,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.600,width:1.900,height:1.386,wheelbase:2.743,trackF:1.470,trackR:1.610},
+  tyres:{front:'205/48 R16',rear:'275/32 R20',rimF:16,rimR:20},
+  est:{lat:.82,brake:.82,down:0,redline:5400,front:.56},
+  paint:'#0a50dc',trim:'#c6dce2',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.80,shot:{a:.66,R:6.8,h:3.2,y:.70,z:-1.10}},
+  sources:[
+   ['EncycARpedia · 1967 Mustang Fastback 390（功率、扭矩、加速、极速）','https://www.encycarpedia.com/us/ford/67-mustang-fastback-390-v8'],
+   ['Mattel · RLC Custom Mustang（GLH92）','https://creations.mattel.com/products/rlc-exclusive-custom-mustang'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
