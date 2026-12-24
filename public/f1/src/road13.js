@@ -106,27 +106,28 @@ export function features13(kit){
 
 const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 
-export function openers13(kit,{lid,tools,moving,each}){
+// What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter, bright fittings. LID: the
+// rear edge of the lid; EDGE(d): half its width; half: that width at its front; high: the height of its hinge; lip: what of the
+// nose above this height goes with it; start: where the lid begins; D, Y: how far back and up from the first car's everything stands.
+export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040}){
  const {C,CHROME,METAL,steel,red,black,rubber,enamel,grille,range,grid,pair}=kit;
  const satin=C(.42,.1,.35),silver=C(.30,.88,.20),ink=[.012,.013,.015],chrome=[steel,CHROME];
- return {
- // The lid turns up at the cowl, over an engine and a bay in the car's own colour with bright fittings.
- galaxie(ctx,parts){
-  const {g,dz,bonnet,paint,PAINT}=ctx,hinge=[7,0,.898,LID],X=d=>EDGE(d)+.010,D=.030,Y=-.050,body=paint.map(v=>v*.62);
-  lid(ctx,parts,{carry:([x,y,d])=>d<.090&&Math.abs(x)<.692&&y>.7495,outline:[...edgeOf(ctx,[[.040,0],[.040,.35],[.040,.690]]),...range(7,t=>{const d=mix(.060,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor:.34,narrow:.66,from:.130,lining:[body,PAINT],
-   ribs:[[.020,[[.05,.20],[.46,.22],[.52,.32],[.52,1.12],[.44,1.24],[.05,1.25]]],[.016,[[.08,.32],[.46,1.20]]],[.016,[[.46,.32],[.08,1.20]]]]});
-  moving(ctx,hinge,()=>pair(g,()=>tools(ctx).box(.470,.872,1.255,.028,.05,.13,paint,PAINT)));
+ return (ctx,parts)=>{
+  const {g,dz,bonnet,paint,PAINT}=ctx,hinge=[7,0,high,LID],X=d=>EDGE(d)+.010,k=LID/1.44,body=paint.map(v=>v*.62);
+  lid(ctx,parts,{carry:([x,y,d])=>d<.090&&Math.abs(x)<half+.002&&y>lip,outline:[...edgeOf(ctx,[[start,0],[start,.35],[start,half]]),...range(7,t=>{const d=mix(start+.020,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor:.34,narrow:.66,from:.130,lining:[body,PAINT],
+   ribs:[[.020,[[.05,.20],[.46,.22],[.52,.32],[.52,1.12],[.44,1.24],[.05,1.25]].map(q=>[q[0],q[1]*k])],[.016,[[.08,.32*k],[.46,1.20*k]]],[.016,[[.46,.32*k],[.08,1.20*k]]]]});
+  moving(ctx,hinge,()=>pair(g,()=>tools(ctx).box(.470,high-.026,LID-.185,.028,.05,.13,paint,PAINT)));
   // (the engine and what stands round it, set where this longer bay wants them)
   const T=tools(ctx),at=p=>[p[0],p[1]+Y,p[2]+D];
   const box=(x,y,d,...r)=>T.box(x,y+Y,d+D,...r),rod=(p,...r)=>T.rod(p.map(at),...r),pipe=(p,...r)=>T.pipe(p.map(at),...r),drum=(p,...r)=>T.drum(at(p),...r),cap=(x,y,d,...r)=>T.cap(x,y+Y,d+D,...r),form=(x,rows,...r)=>T.form(x,rows.map(([d,w,a,b])=>[d+D,w,a+Y,b+Y]),...r);
   pair(g,()=>{
-   grid(g,range(8,t=>{const d=mix(.12,1.29,t),y=Math.min(.830,bonnet(d,.62)[1]-.045);return [[X(d)-.004,bonnet(d,X(d)-.004)[1]-.016],[X(d)-.018,y],[.620,y-.012],[.580,y-.110],[.550,.370]].map(([x,v])=>[x,v,dz(d)]);}),body,enamel,true);
+   grid(g,range(8,t=>{const d=mix(.12,LID-.15,t),y=Math.min(.830,bonnet(d,.62)[1]-.045);return [[X(d)-.004,bonnet(d,X(d)-.004)[1]-.016],[X(d)-.018,y],[.620,y-.012],[.580,y-.110],[.550,.370]].map(([x,v])=>[x,v,dz(d)]);}),body,enamel,true);
    form(.530,[[.520,.10,.38,.640],[.610,.22,.38,.745],[.810,.26,.38,.780],[1.000,.22,.38,.755],[1.080,.10,.38,.650]],body,PAINT,{e:2.6,seg:20});drum([.530,.770,.810],'y',[[.040,0],[.040,.012],[.016,.016],[.012,.032],[.0005,.034]],...chrome,16);
    rod([[.530,.800,.810],[.290,.820,1.330]],.0105,...chrome,8);
   });
   // Slotted shelf over the grille, cooler and fan.
-  grid(g,range(8,u=>[[.030,.750],[.090,.756],[.210,.752],[.220,.700]].map(([d,y])=>[mix(-.660,.660,u),y,dz(d+.02)])),body,PAINT);
-  for(let j=-5;j<6;j++)T.box(j*.115,.757,.145,.070,.006,.050,ink,satin);
+  grid(g,range(8,u=>[[.030,.750],[.090,.756],[.210,.752],[.220,.700]].map(([d,y],i)=>[mix(-.660,.660,u),y+Y+.050,dz(d+.02+(i>1?D-.030:0))])),body,PAINT);
+  for(let j=-5;j<6;j++)T.box(j*.115,.757+Y+.050,.145+(D-.030)*.5,.070,.006,.050,ink,satin);
   box(0,.540,.280,.80,.340,.060,ink,grille);form(0,[[.242,.66,.690,.752],[.260,.72,.686,.764],[.310,.72,.686,.764],[.328,.66,.690,.752]],...chrome,{e:4,seg:16});cap(.180,.768,.285,.028,...chrome);
   drum([0,.560,.362],'z',[[.215,-.03],[.215,.03],[.205,.05],[.196,.03]],ink,satin,30);each(7,0,2*Math.PI*6/7,a=>grid(g,[.036,.100,.180].map(r=>[[r*Math.cos(a-.12),.560+Y+r*Math.sin(a-.12),dz(.376+D)],[r*Math.cos(a+.16),.560+Y+r*Math.sin(a+.16),dz(.402+D)]]),steel,CHROME,true));
   for(const [x,y,r] of [[0,.560,.070],[-.200,.670,.050],[.190,.640,.052],[0,.420,.078]])drum([x,y,.478],'z',[[.0005,-.024],[r*.8,-.022],[r,-.014],[r,.014]],...chrome,18);pipe([[-.200,.724,.473],[0,.632,.473],[.190,.694,.473],[.244,.630,.473],[.080,.410,.473],[-.080,.410,.473],[-.252,.660,.473],[-.200,.724,.473]],.008,ink,rubber,28);drum([-.200,.670,.550],'z',[[.060,-.05],[.066,-.04],[.066,.06],[.054,.07]],...chrome,16);
@@ -139,8 +140,14 @@ export function openers13(kit,{lid,tools,moving,each}){
   pipe([[.080,.720,.580],[.130,.770,.470],[.200,.735,.340]],.028,...chrome,12);
   box(.460,.660,.380,.18,.180,.22,ink,satin);for(const d of [.320,.440])cap(.460,.757,d,.013,d<.38?red:black,enamel);form(-.460,[[.300,.13,.54,.700],[.320,.16,.53,.722],[.460,.16,.53,.730],[.480,.13,.54,.712]],[.70,.71,.72],satin,{e:3,seg:14});cap(-.460,.732,.390,.024,red);
   drum([-.360,.770,1.250],'z',[[.092,-.05],[.098,0],[.092,.04]],...chrome,22);form(-.360,[[1.050,.07,.740,.800],[1.065,.09,.734,.812],[1.180,.09,.734,.812],[1.195,.07,.740,.800]],...chrome,{e:4,seg:12});
-  T.box(0,.670,1.302,1.10,.330,.018,body,PAINT);form(.260,[[1.235,.20,.72,.820],[1.250,.24,.71,.836],[1.330,.24,.71,.836]],...chrome,{e:4.5,seg:12});
- },
+  T.box(0,.670+Y+.050,LID-.138,1.10,.330,.018,body,PAINT);form(.260,[[1.235,.20,.72,.820],[1.250,.24,.71,.836],[1.330,.24,.71,.836]],...chrome,{e:4.5,seg:12});
+ };
+}
+
+export function openers13(kit,api){
+ return {
+ // The lid turns up at the cowl, over an engine and a bay in the car's own colour with bright fittings.
+ galaxie:coupeBay(kit,api,{LID,EDGE,half:.690,high:.898,lip:.7495,D:.030,Y:-.050}),
  };
 }
 
