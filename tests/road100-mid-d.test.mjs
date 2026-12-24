@@ -1,9 +1,9 @@
 // Exact 2002 physical variants, motion, five geometric levels and donor discipline.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=32';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=17';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=36';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=30';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=33';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=18';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=37';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=31';
 import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
 import {wheels,shapes} from '../public/f1/src/road100-mid-d.js?v=1';
 import {shapes as first} from '../public/f1/src/road100-early-a.js?v=1';

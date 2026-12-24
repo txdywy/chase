@@ -376,6 +376,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Hard Knocks 53543 has a continuous yellow cast nose, across both
   // atlas islands (not jagged blue gaps at the front/side projection seam).
   if(uRoad==2244&&uClub){float d=p.z+2.165;float nose=1.-smoothstep(.45,.61,d);base=mix(base,vec3(1.,.686,.016)*(1.-.80*seam),nose);ink.a*=1.-nose;}
+  // The front bumper of the 993 GT2's two-tone livery faces dead ahead, where the atlas has no island.
+  if(uRoad==102&&uClub){float d=p.z+1.856;float bumper=(1.-smoothstep(.14,.22,d))*(1.-smoothstep(.476,.482,p.y));base=mix(base,vec3(.807,.127,.010)*(1.-.80*seam),bumper);ink.a*=1.-bumper;}
   // The bonnet decals stay on the opening stock 427 lid, not the engine bay.
   if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
