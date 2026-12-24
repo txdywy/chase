@@ -1,0 +1,965 @@
+{
+  "wave": 10,
+  "physicalEditions": 24,
+  "movableParts": 4,
+  "totalAfterWave": 243,
+  "estimated": true,
+  "roster": [
+    {
+      "id": 2316,
+      "key": "100-85625",
+      "sku": "85625",
+      "edition": "2003-85625",
+      "toyYear": 2003,
+      "vehicleYear": 1948,
+      "opens": true,
+      "originalFinish": "Ford Anglia Panel Sweet Rods 85625 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/anglia-panel-2003-vert-85625"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/4fa0adc6-91d2-461e-b43a-209eed265c9e"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/147f9401-3d89-494b-8b88-305686629cca"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85625.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/20138/01_98e19110-6c12-4859-a4e6-6331d4fd2688.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Anglia%20Panel%20Truck-16242-2cea7884.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/angliapanel.html"
+        ]
+      ]
+    },
+    {
+      "id": 2317,
+      "key": "100-85626",
+      "sku": "85626",
+      "edition": "2003-85626",
+      "toyYear": 2003,
+      "vehicleYear": 1970,
+      "opens": false,
+      "originalFinish": "1970 Plymouth Barracuda Sweet Rods 85626 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/70-plymouth-barracuda-2003-rose-85626"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/d3458642-0d6f-40c6-83af-154900b7fce6"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/bd97e5f4-3b18-48a5-8327-8e1fb1985a63"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85626.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18988/01_45e7a7e3-6c8f-48b1-993b-9bc3b5c1fc3f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_70%20Plymouth%20Barracuda-16244-f0baae90.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/70plymouthbarracuda.html"
+        ]
+      ]
+    },
+    {
+      "id": 2318,
+      "key": "100-85627",
+      "sku": "85627",
+      "edition": "2003-85627",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": true,
+      "originalFinish": "1968 Mercury Cougar Sweet Rods 85627 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/mercury-cougar-2003-bleu-85627"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85627.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/18436/01_e2aa2a8a-ed01-4506-9b14-3a2d454b9bff.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/nittygrittykittyv.html"
+        ]
+      ]
+    },
+    {
+      "id": 2319,
+      "key": "100-85628",
+      "sku": "85628",
+      "edition": "2003-85628",
+      "toyYear": 2003,
+      "vehicleYear": 1958,
+      "opens": false,
+      "originalFinish": "1958 Chevrolet Corvette Sweet Rods 85628 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/1173c972-4f56-41cb-a617-4921fe12f598"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/70d46344-fdf4-41ad-93a4-915b6f6d2fe8"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85628.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_58%20Corvette%20Coupe-16241-b51ba95f.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/58corvette.html"
+        ]
+      ]
+    },
+    {
+      "id": 2320,
+      "key": "100-85735",
+      "sku": "85735",
+      "edition": "2003-85735",
+      "toyYear": 2003,
+      "vehicleYear": 1989,
+      "opens": false,
+      "originalFinish": "Nissan Skyline GT-R R32 Sweet Rods 85735 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-r32-2003-bleu-85735"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/41b103c0-982b-4136-8f0a-c0746b7bacf3"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/18c41263-35d1-4a56-941e-6585285a7076"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85735.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19531/01_17ee7181-0250-4544-b979-a363d6a42845.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Nissan%20Skyline-26867-5e2ff9a1.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/nissanskyline.html"
+        ]
+      ]
+    },
+    {
+      "id": 2321,
+      "key": "100-85736",
+      "sku": "85736",
+      "edition": "2003-85736",
+      "toyYear": 2003,
+      "vehicleYear": 2001,
+      "opens": false,
+      "originalFinish": "Volkswagen New Beetle Cup The Daredevil 85736 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-new-beetle-cup-2003-rouge-85736"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/468c5871-c627-4438-a6e5-a03ce0eb7ee0"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/52ff583c-fab0-48e3-931e-f1317f2c8937"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/85736.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18946/01_e907e0e8-11b6-4783-86ee-9569bea45537.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-20ab0ef0.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-90364289.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-37450f55.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-b23f5e44.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-0edae37a.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-26868-745177c0.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/volkswagennewbeetlecup.html"
+        ]
+      ]
+    },
+    {
+      "id": 2322,
+      "key": "100-b2252-aqua",
+      "sku": "B2252",
+      "edition": "2003-b2252-aqua",
+      "toyYear": 2003,
+      "vehicleYear": 1940,
+      "opens": false,
+      "originalFinish": "1940 Ford Coupe Aqua B2252 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2252.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/40fordcoupe.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/40-ford-coupe-75mm-2002/"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/40-ford-coupe-2003-bleu-b2252"
+        ]
+      ]
+    },
+    {
+      "id": 2323,
+      "key": "100-b2252-orange",
+      "sku": "B2252",
+      "edition": "2003-b2252-orange",
+      "toyYear": 2003,
+      "vehicleYear": 1940,
+      "opens": false,
+      "originalFinish": "1940 Ford Coupe Orange B2252 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/40-ford-coupe-2003-orange-b2252"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/50a304d9-5507-46a6-8630-f9c41e31ab34"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/175733c9-e98c-41f5-9432-19bc9d3f8aa4"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2252a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19979/01_d44a9c39-9716-4d2e-8faa-95da5e3f6317.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_40%20Ford%20Coupe-25121-684b0d14.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/40fordcoupe.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/40-ford-coupe-75mm-2002/"
+        ]
+      ]
+    },
+    {
+      "id": 2324,
+      "key": "100-b2253-blue",
+      "sku": "B2253",
+      "edition": "2003-b2253-blue",
+      "toyYear": 2003,
+      "vehicleYear": 1932,
+      "opens": false,
+      "originalFinish": "Midnight Otto Blue and Black B2253 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/midnight-otto-2003-bleu-b2253"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/329b8050-46a0-4f67-a02e-658ccd08848c"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/c0e78fec-0af8-41dc-ae8d-cef0f5466c4e"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2253.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18741/01_cb0e12e0-8cf0-4b2b-a27d-4cf9be2b3279.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Midnight%20Otto-18910-3fd43a94.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/midnightotto.html"
+        ]
+      ]
+    },
+    {
+      "id": 2325,
+      "key": "100-b2253-red",
+      "sku": "B2253",
+      "edition": "2003-b2253-red",
+      "toyYear": 2003,
+      "vehicleYear": 1932,
+      "opens": false,
+      "originalFinish": "Midnight Otto Red and Black B2253 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/midnight-otto-2003-rouge-b2253"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/329b8050-46a0-4f67-a02e-658ccd08848c"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/718d6e59-251f-44bf-81e5-777d6757d953"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2253a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18477/01_46e2f9dd-89f7-479a-b04b-df7850e239ff.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Midnight%20Otto-18835-dc986795.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/midnightotto.html"
+        ]
+      ]
+    },
+    {
+      "id": 2326,
+      "key": "100-b2254-green",
+      "sku": "B2254",
+      "edition": "2003-b2254-green",
+      "toyYear": 2003,
+      "vehicleYear": 1941,
+      "opens": false,
+      "originalFinish": "1941 Ford Coupe Tail Dragger Green B2254 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/41-ford-coupe-2003-vert-b2254"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/511d9cb3-2379-408b-b8cd-617bfbf15e43"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/994b2a1e-cebe-4f41-9152-d381e3c71c43"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2254.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/20246/01_92b1e765-5050-475c-988a-d46340354bfb.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Tail%20Dragger-25122-406e4ade.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/taildragger.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/tail-dragger-70mm-1998/"
+        ]
+      ]
+    },
+    {
+      "id": 2327,
+      "key": "100-b2254-red",
+      "sku": "B2254",
+      "edition": "2003-b2254-red",
+      "toyYear": 2003,
+      "vehicleYear": 1941,
+      "opens": false,
+      "originalFinish": "1941 Ford Coupe Tail Dragger Red B2254 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/41-ford-coupe-2003-rouge-b2254"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/511d9cb3-2379-408b-b8cd-617bfbf15e43"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/70bdd110-50f5-4474-a6c2-0dd86bc814d1"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2254a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18401/01_fc5ec40b-cbe3-4b6a-9f4f-24549012f205.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Tail%20Dragger-25123-d50a613a.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/taildragger.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/tail-dragger-70mm-1998/"
+        ]
+      ]
+    },
+    {
+      "id": 2328,
+      "key": "100-b2255-magenta",
+      "sku": "B2255",
+      "edition": "2003-b2255-magenta",
+      "toyYear": 2003,
+      "vehicleYear": 1935,
+      "opens": false,
+      "originalFinish": "Phaeton Magenta B2255 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/phaeton-2003-rose-b2255"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2255a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/124268/01_7098f84d-6797-4173-b847-a5fec60bc525.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/phaeton.html"
+        ]
+      ]
+    },
+    {
+      "id": 2329,
+      "key": "100-b2255-white",
+      "sku": "B2255",
+      "edition": "2003-b2255-white",
+      "toyYear": 2003,
+      "vehicleYear": 1935,
+      "opens": false,
+      "originalFinish": "Phaeton Pearl White B2255 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/phaeton-2003-blanc-b2255"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2255.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/20130/01_27a513e0-f492-4a19-b350-1104d54fb7a9.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/phaeton.html"
+        ]
+      ]
+    },
+    {
+      "id": 2330,
+      "key": "100-b2256-silver-blue",
+      "sku": "B2256",
+      "edition": "2003-b2256-silver-blue",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": false,
+      "originalFinish": "Volkswagen Baja Beetle Silver Blue B2256 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-baja-beetle-2003-bleu-b2256"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2256a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18633/01_16988d52-c012-4e77-9665-a43392c2921f.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/bajabug.html"
+        ]
+      ]
+    },
+    {
+      "id": 2331,
+      "key": "100-b2256-white-red",
+      "sku": "B2256",
+      "edition": "2003-b2256-white-red",
+      "toyYear": 2003,
+      "vehicleYear": 1968,
+      "opens": false,
+      "originalFinish": "Volkswagen Baja Beetle White Red B2256 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2256.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/bajabug.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-baja-beetle-2003-orange-b2256"
+        ]
+      ]
+    },
+    {
+      "id": 2332,
+      "key": "100-b2257-green-bus",
+      "sku": "B2257",
+      "edition": "2003-b2257-green-bus",
+      "toyYear": 2003,
+      "vehicleYear": 1963,
+      "opens": false,
+      "originalFinish": "Volkswagen 21-Window Microbus Green White B2257 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/vw-bus-2003-vert-b2257"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2257.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19453/01_0469c40f-87f1-415b-a4d4-4818e8f0f8db.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/volkswagenmicrobus.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/volkswagen-21-window-microbus-65mm-2001/"
+        ]
+      ]
+    },
+    {
+      "id": 2333,
+      "key": "100-b2257-red-bus",
+      "sku": "B2257",
+      "edition": "2003-b2257-red-bus",
+      "toyYear": 2003,
+      "vehicleYear": 1963,
+      "opens": false,
+      "originalFinish": "Volkswagen 21-Window Microbus Red White B2257 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/vw-bus-2003-rouge-b2257"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2257a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/20104/01_233651f2-5426-4c60-8ad5-d487cda36d41.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/volkswagenmicrobus.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/volkswagen-21-window-microbus-65mm-2001/"
+        ]
+      ]
+    },
+    {
+      "id": 2334,
+      "key": "100-b2257-aqua-drag",
+      "sku": "B2257",
+      "edition": "2003-b2257-aqua-drag",
+      "toyYear": 2003,
+      "vehicleYear": 1963,
+      "opens": true,
+      "originalFinish": "Volkswagen Drag Bus TRU Mail-in Aqua B2257 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/vw-microbus-2003-bleu-b2257"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2257d.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19759/01_45256319-17ed-4c04-b65b-b87d86e44af3.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/vwbus.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/vw-drag-bus-85mm-1996/"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.youtube.com/watch?v=VJdht27ei1E"
+        ]
+      ]
+    },
+    {
+      "id": 2335,
+      "key": "100-b2257-orange-drag",
+      "sku": "B2257",
+      "edition": "2003-b2257-orange-drag",
+      "toyYear": 2003,
+      "vehicleYear": 1963,
+      "opens": true,
+      "originalFinish": "Volkswagen Drag Bus TRU Mail-in Orange B2257 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/vw-microbus-2003-orange-b2257"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2257c.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19506/01_919c0846-3ffa-4a0f-8679-9c2cc60ea8a0.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/vwbus.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://hwcollectorsnews.com/vw-drag-bus-85mm-1996/"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.youtube.com/watch?v=VJdht27ei1E"
+        ]
+      ]
+    },
+    {
+      "id": 2336,
+      "key": "100-b2258-orange",
+      "sku": "B2258",
+      "edition": "2003-b2258-orange",
+      "toyYear": 2003,
+      "vehicleYear": 1967,
+      "opens": false,
+      "originalFinish": "Volkswagen Beetle Orange Flames B2258 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/vw-bug-2003-orange-b2258"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2258a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18709/01_0a1c825b-351c-48f0-88ce-4346c2fa3096.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/vwbug.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/casting/beetle-3"
+        ]
+      ]
+    },
+    {
+      "id": 2337,
+      "key": "100-b2258-magenta",
+      "sku": "B2258",
+      "edition": "2003-b2258-magenta",
+      "toyYear": 2003,
+      "vehicleYear": 1967,
+      "opens": false,
+      "originalFinish": "Volkswagen Beetle Magenta Flames B2258 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2258.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/vwbug.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/casting/beetle-3"
+        ]
+      ]
+    },
+    {
+      "id": 2338,
+      "key": "100-b2259-blue",
+      "sku": "B2259",
+      "edition": "2003-b2259-blue",
+      "toyYear": 2003,
+      "vehicleYear": 2001,
+      "opens": false,
+      "originalFinish": "Volkswagen New Beetle Cup Blue RSi B2259 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-new-beetle-cup-2003-bleu-b2259"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/468c5871-c627-4438-a6e5-a03ce0eb7ee0"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/8cba33cc-faa8-414d-9191-4252b6d3ea58"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2259a.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/18928/01_ad21239d-3109-4dac-bbd6-7efc78571e83.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-30999-eec79c9f.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/volkswagennewbeetlecup.html"
+        ]
+      ]
+    },
+    {
+      "id": 2339,
+      "key": "100-b2259-red",
+      "sku": "B2259",
+      "edition": "2003-b2259-red",
+      "toyYear": 2003,
+      "vehicleYear": 2001,
+      "opens": false,
+      "originalFinish": "Volkswagen New Beetle Cup Red RSi B2259 · 实体原版",
+      "sources": [
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/preferred.html"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-new-beetle-cup-2003-rouge-b2259"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Castings/Details/468c5871-c627-4438-a6e5-a03ce0eb7ee0"
+        ],
+        [
+          "实体版次及照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/32dad3bf-e4e6-4ba5-b05e-a2c5f428cda0"
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/images/preferred/B2259.jpg"
+        ],
+        [
+          "实体版次及照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/19584/01_4bc208f6-da01-4def-a1f8-8c30f60345be.webp"
+        ],
+        [
+          "实体版次及照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Volkswagen%20New%20Beetle%20Cup-30998-a0aa29fb.jpg?v="
+        ],
+        [
+          "实体版次及照片",
+          "https://southtexasdiecast.com/hwguide/volkswagennewbeetlecup.html"
+        ]
+      ]
+    }
+  ]
+}
