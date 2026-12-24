@@ -1385,12 +1385,29 @@ export const ROAD_CARS=[
    ["164custom · RLC Texas Drive 'Em（FPN13）",'https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2018.html'],
   ],
  },
+ {
+  // (track, height, length and tyres are the casting's; the performance is estimated)
+  key:'tbird',code:'CTB',name:'福特 Custom T-Bird 雷鸟（1967）',short:'Custom T-Bird',make:'Ford · RLC',year:1967,rlc:'RLC / CUSTOM T-BIRD',
+  engine:'7.0 L V8 428',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'整幅横口前脸 · 345 hp 428 V8',ps:350,kw:257,nm:626,kg:2010,zero100:8.6,vmax:200,rpm:{torque:[2800,2800],power:[4600,4600]},
+  dims:{length:5.120,width:1.900,height:1.440,wheelbase:2.913,trackF:1.560,trackR:1.600},
+  tyres:{front:'215/51 R17',rear:'245/45 R17',rimF:17,rimR:17},
+  est:{lat:.72,brake:.76,down:0,redline:5200,front:.57},
+  paint:'#7c900c',trim:'#e6dfb8',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:7.2,h:3.3,y:.72,z:-1.20}},
+  sources:[
+   ['HowStuffWorks · 1967–1971 Thunderbird（轴距）','https://auto.howstuffworks.com/1967-1971-ford-thunderbird.htm'],
+   ['Hagerty · 1967 Thunderbird（428 发动机功率）','https://www.hagerty.com/apps/valuationtools/1967-ford-thunderbird'],
+   ['Barn Finds · 1967 Thunderbird 428（扭矩）','https://barnfinds.com/original-428-1967-ford-thunderbird'],
+   ['Orange Track Diecast · Original 16 Custom T-Bird（FCM75）','https://orangetrackdiecast.com/2018/03/26/hotwheelscollectors-com-original-16-custom-t-bird/'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

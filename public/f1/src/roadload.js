@@ -54,6 +54,7 @@ const FILES=[
  ['steampunk',()=>import('./road19.js?v=1')],
  ['customvw',()=>import('./road19b.js?v=1')],
  ['texas',()=>import('./road18.js?v=1')],
+ ['tbird',()=>import('./road18b.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
