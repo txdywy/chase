@@ -39,7 +39,7 @@ export const shapes={'100-m1682':{...vw,body:vw.body.map(([d,y,h,w])=>[d,y,h+.17
 const wheel=(c,w,p={})=>({count:c,width:w,lip:.023,twist:0,dish:.016,polished:true,bright:true,cap:'#dedbd6',...p});
 export const wheels={'100-m1682':{...oldVWheels['hundred-54515'],count:5,holes:[.085,.022,1.0],dish:.019},'100-m3684':wheel(5,.034,{dish:.042,front:wheel(5,.027,{dish:.012})}),'100-m3685':wheel(5,.041,{dish:.048,front:wheel(5,.020,{dish:.009})}),'100-m3686':wheel(5,.029),'100-m3687':wheel(16,.008,{lace:true,wall:[.003,.067]}),'100-m3699':wheel(5,.035,{dish:.042,front:wheel(5,.024,{dish:.012})})};
 const fixedBlower=(c,kit,d)=>{const {C,CHROME,METAL,lin,grille}=kit,{box,rod}=clubTools(kit).shop(c),chrome=lin('#dededb'),black=lin('#151719'),y=c.bonnet(d,.17)[1];box(0,y-.04,d,.23,.15,.29,chrome,METAL);box(0,y+.07,d,.25,.08,.29,chrome,CHROME);c.g.loft([[d-.16,.22,y+.095,y+.133],[d-.11,.26,y+.094,y+.160],[d+.06,.26,y+.093,y+.16],[d+.13,.22,y+.095,y+.132]].map(([d,w,b,t])=>({z:c.dz(d),w,bot:b,top:t,e:4.0})),{seg:c.close?14:8,sub:1,c:chrome,m:CHROME});box(0,y+.125,d-.157,.19,.043,.017,black,grille);if(c.hi)for(let j=0;j<4;j++)rod([[-.085+j*.057,y+.162,d-.13],[-.085+j*.057,y+.162,d+.10]],.006,chrome,CHROME,5);};
-export function features(kit){
+export function features(kit,{stockSlickLettering=true,physicalCamaroFace=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#151719'),red=lin('#bf2625'),amber=lin('#e59529'),ice=lin('#f1eee4'),mat=C(.44,.04,.38);
  const line=(c,f,p,w=.013,col=chrome,M=CHROME,l=.024)=>c.line(f,p,w,col,M,l,true);
@@ -125,15 +125,29 @@ export function features(kit){
   });seams(c,1.90,3.29,.95);box(0,.45,5.82,.28,.11,.044,black,mat);
  },
  '100-m3699'(c){const {g,dz,twin,close,hi}=c,{rod,box,drum}=shop(c);
-  plate(c,c.front,-.78,.78,.36,.63,chrome,CHROME,.027);grill(c,.63,.39,.60,3);lamps(c,.52,.72,.078);bar(c,c.front,.80,.26,.024,.038);bar(c,c.rear,.80,.29,.023,.038);
-  twin(()=>{for(let j=0;j<3;j++)c.blob(c.stern,[[.43+j*.105,.48,.56],[.50+j*.105,.48,.56]],red,LIGHT,.031,{n:5,across:2,r0:.006,r1:.006});rod([[.68,.23,1.43],[.79,.23,1.61],[.90,.24,1.68]],.035,chrome,CHROME,close?9:5);
+  const hardware=()=>{rod([[.68,.23,1.43],[.79,.23,1.61],[.90,.24,1.68]],.035,chrome,CHROME,close?9:5);
    rod([[.28,.23,4.18],[.29,.20,4.61],[.26,.12,4.94]],.025,chrome,CHROME,close?9:5);
    drum([.26,.12,4.94],'x',[[.052,-.025],[.052,.025],[.001,.025]],black,mat,close?14:8);
-  });rod([[-.26,.12,4.94],[.26,.12,4.94]],.019,chrome,CHROME,close?9:5);
+  };
+  if(physicalCamaroFace){
+   // Blue Motown car: black grille in painted body, separate silver bezels,
+   // three dark lenses in chrome housings, high curved chrome rear bumper.
+   plate(c,c.front,-.72,.72,.39,.64,black,grille,.030);
+   for(let j=0;j<(hi?5:3);j++)bar(c,c.front,.58,mix(.415,.60,j/(hi?4:2)),.008,.005,black);
+   lamps(c,.53,.70,.081);bar(c,c.front,.80,.30,.024,.034);
+   bar(c,c.rear,.81,.40,.022,.040);
+   twin(()=>{for(let j=0;j<3;j++){const x=.39+j*.114;c.blob(c.stern,[[x,.59,.695],[x+.081,.59,.695]],lin('#431d1d'),LIGHT,.038,{n:hi?10:5,across:2,r0:.007,r1:.007,rim:[.010,chrome,CHROME,.011]});}
+    tube(c,c.stern,[[.28,.31],[.28,.47],[.28,.52]],.032,chrome,CHROME,.060);
+   });
+   // Body-coloured rear spoiler lip laid against physical deck edge.
+   const d=4.55;g.tube(range(close?22:hi?14:7,t=>{const x=mix(-.76,.76,t);return [x,.968+.026*(1-(x/.76)**2),dz(d-.020*(x/.76)**2)];}),.027,.027,{sides:close?8:5,c:c.paint,m:c.PAINT,up:[0,1,0]});
+  }else{plate(c,c.front,-.78,.78,.36,.63,chrome,CHROME,.027);grill(c,.63,.39,.60,3);lamps(c,.52,.72,.078);bar(c,c.front,.80,.26,.024,.038);bar(c,c.rear,.80,.29,.023,.038);
+   twin(()=>{for(let j=0;j<3;j++)c.blob(c.stern,[[.43+j*.105,.48,.56],[.50+j*.105,.48,.56]],red,LIGHT,.031,{n:5,across:2,r0:.006,r1:.006});hardware();});}
+  if(physicalCamaroFace)twin(hardware);rod([[-.26,.12,4.94],[.26,.12,4.94]],.019,chrome,CHROME,close?9:5);
   if(!c.hero)fixedBlower(c,kit,.99);seams(c,1.64,2.87,.91);
   // Stock slick lettering stays on each tyre and rotates with that wheel. Use the
   // existing licensed artwork atlas only for body; tyre lettering done in actual mesh.
-  if(hi){const letters=clubTools(kit).letters,{G}=c;for(const [x,z,r,w,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]])for(const s of [-1,1]){
+  if(hi&&stockSlickLettering){const letters=clubTools(kit).letters,{G}=c;for(const [x,z,r,w,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]])for(const s of [-1,1]){
    const at=g.n,y=r+r*.79,xx=s*(x+w/2+.008),surface=(u,v,l)=>[xx+s*l,y+v,z-s*u];
    letters(g,surface,'GOODYEAR',0,0,Math.min(.27,r*.76),.044,ice,mat,{pen:.14});for(let j=at;j<g.n;j++){const k=j*17;g.v[k+13]=s*x;g.v[k+14]=r;g.v[k+15]=z;g.v[k+16]=flag;}
   }}

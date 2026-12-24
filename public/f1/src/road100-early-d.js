@@ -47,7 +47,7 @@ export const wheels={
  '100-24060':wh(5,.031,{holes:[.10,.025,1.0],dish:.030}),
  '100-24887':wh(5,.035,{tone:'#c89d45',cap:'#dbb765',bright:false,polished:true,dish:.027})
 };
-export function features(kit){
+export function features(kit,{physicalBossFace=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#151719'),red=lin('#be2925'),amber=lin('#e19826'),ice=lin('#f0e7cb'),wood=lin('#e0ae6e'),mat=C(.45,.04,.35);
  const line=(ctx,f,p,w=.013,c=chrome,M=CHROME,l=.024)=>ctx.line(f,p,w,c,M,l,true);
@@ -123,7 +123,17 @@ export function features(kit){
   if(!far)twin(()=>line(c,c.side,[[3.54,.94],[4.21,.93]],.011,chrome,CHROME,.014));
  },
  '100-24887'(c){
-  plate(c,c.front,-.79,.79,.35,.66,chrome,CHROME,.025);grilleBars(c,.56,.37,.62,4);lamps(c,.51,.69,.090);bar(c,c.front,.83,.28,.020);bar(c,c.rear,.82,.29,.020);tail(c,.62,.80,.48,.70);
+  if(physicalBossFace){
+   // Exact 2008 Boss cast face: black inset, headlamps in individual round
+   // chrome bezels, painted outer cheeks, narrow bright lower bumper.
+   plate(c,c.front,-.62,.62,.39,.61,black,grille,.028);
+   for(let j=0;j<(c.hi?7:4);j++)bar(c,c.front,.60,mix(.405,.595,j/(c.hi?6:3)),.015,.005,black);
+   lamps(c,.515,.69,.100);bar(c,c.front,.82,.30,.020,.031);bar(c,c.rear,.82,.29,.020,.031);
+   plate(c,c.rear,-.66,.66,.47,.69,black,grille,.026);
+   c.twin(()=>{for(let j=0;j<3;j++){const x=.53+j*.087;c.blob(c.stern,[[x,.48,.64],[x+.054,.48,.64]],red,LIGHT,.030,{n:c.hi?8:4,across:2,r0:.007,r1:.007,rim:[.006,chrome,CHROME,.007]});}
+    if(c.hi)for(let j=0;j<2;j++)line(c,c.front,[[.79,.43+j*.065],[.88,.46+j*.065]],.009,chrome,METAL,.020);});
+   c.g.lathe([0,.575,c.dz(4.885)],[[.044,0],[.044,.012],[.001,.015]],{axis:'z',segs:c.hi?18:8,c:chrome,m:CHROME});
+  }else{plate(c,c.front,-.79,.79,.35,.66,chrome,CHROME,.025);grilleBars(c,.56,.37,.62,4);lamps(c,.51,.69,.090);bar(c,c.front,.83,.28,.020);bar(c,c.rear,.82,.29,.020);tail(c,.62,.80,.48,.70);}
   scoop(c,1.10,.58,.72,.080);spoiler(c,4.38,.73,.99,.17);seams(c,1.85,3.17,.92);
   if(!c.far)c.twin(()=>{line(c,c.side,[[1.49,.82],[1.78,.82]],.010,chrome,CHROME,.015);c.blob(c.side,[[.31,.45,.57],[.38,.44,.57]],amber,LENS,.017,{n:5,across:2,r0:.005,r1:.005});c.blob(c.side,[[4.36,.45,.56],[4.43,.44,.56]],red,LENS,.017,{n:5,across:2,r0:.005,r1:.005});});
  }
