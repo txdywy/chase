@@ -78,6 +78,10 @@ const FILES=[
  ['airflow',()=>import('./road15c.js?v=1')],
  ['greenwood',()=>import('./road15d.js?v=1')],
  ['haulflame',()=>import('./road15e.js?v=1')],
+ ['dodge330',()=>import('./road14.js?v=1')],
+ ['silverado',()=>import('./road14b.js?v=1')],
+ ['bucket',()=>import('./road14c.js?v=1')],
+ ['maxitaxi',()=>import('./road14d.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
