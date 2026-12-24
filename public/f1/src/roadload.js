@@ -90,6 +90,7 @@ const FILES=[
  ['mustang92',()=>import('./road13c.js?v=1')],
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
+ ['honkytonk',()=>import('./road13f.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
