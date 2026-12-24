@@ -36,6 +36,9 @@ import {CARS as C27,PAINT as P27,ART as A27} from './road100-preferred-h-data.js
 import {CARS as C28,PAINT as P28,ART as A28} from './road100-preferred-i-data.js?v=1';
 import {CARS as C29,PAINT as P29,ART as A29} from './road100-preferred-j-data.js?v=1';
 import {CARS as C30,PAINT as P30,ART as A30} from './road100-preferred-k-data.js?v=1';
+import {CARS as C31,PAINT as P31,ART as A31} from './road100-preferred-l-data.js?v=1';
+import {CARS as C32,PAINT as P32,ART as A32} from './road100-preferred-m-data.js?v=1';
+import {CARS as C33,PAINT as P33,ART as A33} from './road100-preferred-n-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -68,6 +71,9 @@ const PACKS=[
  {cars:C28,paint:P28,art:A28,load:()=>import('./road100-preferred-i.js?v=1')},
  {cars:C29,paint:P29,art:A29,load:()=>import('./road100-preferred-j.js?v=1')},
  {cars:C30,paint:P30,art:A30,load:()=>import('./road100-preferred-k.js?v=1')},
+ {cars:C31,paint:P31,art:A31,load:()=>import('./road100-preferred-l.js?v=1')},
+ {cars:C32,paint:P32,art:A32,load:()=>import('./road100-preferred-m.js?v=1')},
+ {cars:C33,paint:P33,art:A33,load:()=>import('./road100-preferred-n.js?v=1')},
 ];
 
 export function makeHundredRegistry(packs){

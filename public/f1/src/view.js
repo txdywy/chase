@@ -125,10 +125,12 @@ const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
 export function nftStudioFit(road,inspection){
  const h=road?.id>=901?road.dims.height:0,delta=Math.max(0,h-1.65);
  const twins=road?.id===903;
+ // The physical Preferred Focus has a tall external hatch wing above roof height.
+ const focusWing=road?.id>=2291&&road?.id<=2293;
  // Collector castings include long custom bodies and large continental kits.
  // Reserve a wider side-view margin; restore the full outline, not a cropped tail.
  const side=road?.series==='100% 限定'&&inspection===2?road.dims.length/4.45:1;
- return {back:Math.max(1+delta*.61,twins?1.09:1,road?.id===917?1.10:1,side),aim:inspection===4?0:delta*.46,shift:twins?-.34:0};
+ return {back:Math.max(1+delta*.61,twins?1.09:1,road?.id===917?1.10:1,focusWing?(inspection>=3?1.26:1.16):1,side),aim:inspection===4?(focusWing?.12:0):Math.max(delta*.46,focusWing?(inspection===3?.28:.18):0),shift:twins?-.34:0};
 }
 // Bottom edge of the side glass (its dark printed band), where it is not the usual height.
 const FRIT={f40:.691,quattro:.814,'22b':.836};
