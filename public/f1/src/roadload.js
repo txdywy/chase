@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=34';
+import {addRoadCars} from './roadmodels.js?v=35';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
@@ -55,6 +55,10 @@ const FILES=[
  ['customvw',()=>import('./road19b.js?v=1')],
  ['texas',()=>import('./road18.js?v=1')],
  ['tbird',()=>import('./road18b.js?v=1')],
+ ['cougar',()=>import('./road18c.js?v=1')],
+ ['silhouette',()=>import('./road18d.js?v=1')],
+ ['cheetah',()=>import('./road18e.js?v=1')],
+ ['firebird',()=>import('./road18f.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
