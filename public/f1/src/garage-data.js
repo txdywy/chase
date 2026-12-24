@@ -1831,12 +1831,68 @@ export const ROAD_CARS=[
    ["Orange Track Diecast · RLC sELECTIONs '77 Pontiac Firebird Funny Car",'https://orangetrackdiecast.com/2018/03/23/rlc-selections-77-pontiac-firebird-funny-car/'],
   ],
  },
+ {
+  key:'galaxie',code:'GXY',name:'福特 Galaxie 500 双门硬顶（1965）',short:'65 Galaxie',make:'Ford · RLC',year:1965,rlc:"RLC / '65 FORD GALAXIE",
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'上下叠放双灯 · 白色硬顶 · 300 hp 390 V8',ps:304,kw:224,nm:579,kg:1780,zero100:8.6,vmax:197,rpm:{torque:[2800,2800],power:[4600,4600]},
+  dims:{length:5.340,width:1.963,height:1.388,wheelbase:3.023,trackF:1.575,trackR:1.575},
+  tyres:{front:'205/65 R15',rear:'205/65 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.74,down:0,redline:5400,front:.56},
+  paint:'#0a9a92',trim:'#d8d4c4',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.85,shot:{a:.66,R:7.6,h:3.1,y:.68,z:-1.20}},
+  sources:[
+   ['Wikipedia · Ford Galaxie（轴距、390 V8）','https://en.wikipedia.org/wiki/Ford_Galaxie'],
+   ["164 Custom · RLC '65 Ford Galaxie（Y0464）",'https://164custom.com/hotwheels/65-ford-galaxie/Y0464/spectraflame-aqua.html'],
+  ],
+ },
+ {
+  key:'mustang69',code:'M69',name:'福特 Mustang 掀背（1969）',short:'69 Mustang',make:'Ford · RLC',year:1969,rlc:"RLC / '69 FORD MUSTANG",
+  engine:'5.8 L V8 351',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'四圆灯 · 机盖进气罩 · 290 hp 351 V8',ps:294,kw:216,nm:522,kg:1510,zero100:7.0,vmax:209,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.760,width:1.860,height:1.283,wheelbase:2.743,trackF:1.570,trackR:1.550},
+  tyres:{front:'225/40 R18',rear:'275/40 R19',rimF:18,rimR:19},
+  est:{lat:.88,brake:.86,down:0,redline:5600,front:.56},
+  paint:'#aaa802',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.90,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Wikipedia · Ford Mustang 第一代（轴距、351 V8）','https://en.wikipedia.org/wiki/Ford_Mustang_(first_generation)'],
+   ["164 Custom · RLC '69 Ford Mustang（Y0449）",'https://164custom.com/hotwheels/69-ford-mustang/Y0449/spectraflame-yellow.html'],
+  ],
+ },
+ {
+  key:'mustang92',code:'M92',name:'福特 Mustang GT 5.0 掀背（1992）',short:'92 Mustang',make:'Ford · RLC',year:1992,rlc:"RLC / '92 FORD MUSTANG",
+  engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'进气鼓包机盖 · 黑色下半身 · 225 hp 5.0 V8',ps:228,kw:168,nm:407,kg:1470,zero100:6.4,vmax:222,rpm:{torque:[3000,3000],power:[4200,4200]},
+  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
+  est:{lat:.86,brake:.86,down:0,redline:5500,front:.57},
+  paint:'#c00a14',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:1.0,shot:{a:.70,R:6.6,h:3.0,y:.62,z:-1.15}},
+  sources:[
+   ['Wikipedia · Ford Mustang 第三代（轴距、5.0 V8）','https://en.wikipedia.org/wiki/Ford_Mustang_(third_generation)'],
+   ["164 Custom · RLC '92 Ford Mustang（Y0466）",'https://164custom.com/hotwheels/92-ford-mustang/Y0466/spectraflame-red.html'],
+  ],
+ },
+ {
+  key:'k917',code:'917',name:'保时捷 917K 耐力赛车（1970）',short:'917 K',make:'Porsche · RLC',year:1970,rlc:'RLC / PORSCHE 917K',
+  engine:'4.5 L 水平对置 12 缸',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.20,
+  estimated:true,headline:'短尾双尾鳍 · 风冷对置 12 缸 · 580 PS',ps:580,kw:427,nm:510,kg:800,zero100:2.7,vmax:340,rpm:{torque:[6800,6800],power:[8400,8400]},
+  dims:{length:4.290,width:1.980,height:.940,wheelbase:2.300,trackF:1.488,trackR:1.457},
+  tyres:{front:'255/50 R15',rear:'345/45 R15',rimF:15,rimR:15},
+  est:{lat:1.30,brake:1.25,down:30,redline:8800,front:.38},
+  paint:'#58b4cc',trim:'#121316',wheel:'#1c1d20',
+  open:{name:['掀后车身','合后车身'],view:3,angle:.66,shot:{a:Math.PI/2+.42,R:7.6,h:2.8,y:.80,z:.70}},
+  sources:[
+   ['Wikipedia · Porsche 917（轴距、质量、对置 12 缸）','https://en.wikipedia.org/wiki/Porsche_917'],
+   ['164 Custom · RLC Porsche 917K（Y0462）','https://164custom.com/hotwheels/porsche-917k/Y0462/spectraflame-ice-blue.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
