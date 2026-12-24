@@ -18,6 +18,6 @@ test('100% seventh 24 source-verified physical editions, 23 movable-part recreat
  assert.ok(HUNDRED_CARS.length>=169);assert.equal(cars.filter(c=>c.open).length,23);
  // HCN / HWC catalog conflict refers to the same two Firebirds, not four.
  assert.deepEqual(cars.filter(c=>c.physicalSku==='56579').map(c=>c.physicalSkuAliases),[['56571'],['56571']]);
- assert.ok(!HUNDRED_CARS.some(c=>c.physicalSku==='56571'));
+ assert.ok(HUNDRED_CARS.filter(c=>c.physicalSku==='56571').every(c=>/^100-56571-(magenta|yellow)$/.test(c.key)&&c.short.includes('1940 Ford Convertible')));
  assert.ok(!HUNDRED_CARS.some(c=>c.physicalSku==='53540'&&c.key!=='100-53540-bizarro')); // six-wheel carrier held gallery-only
 });
