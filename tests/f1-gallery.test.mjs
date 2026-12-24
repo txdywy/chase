@@ -59,7 +59,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
      assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
     }
     // The other RLC cars open too, each seen from its own side.
-    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',173:'rear',174:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear',165:'rear',166:'rear',177:'front',178:'front',179:'front',181:'front',182:'side',183:'side',184:'front'}[id]||(road.series==='100% 限定'?({1:'front',2:'side',3:'rear',4:'top'}[road.open.view]||'side'):'side');
+    const button=d.locator('#road-hood'),shut=await button.innerText(),view={105:'rear',173:'rear',174:'rear',106:'front',112:'front',114:'rear',115:'front',116:'front',118:'rear',122:'front',123:'front',129:'rear',131:'front',132:'rear',137:'front',138:'front',139:'front',141:'front',143:'front',144:'front',145:'front',146:'front',147:'front',148:'front',149:'front',152:'rear',160:'front',161:'front',162:'front',164:'rear',165:'rear',166:'rear',177:'front',178:'front',179:'front',181:'front',182:'side',183:'side',184:'side'}[id]||(road.series==='100% 限定'?({1:'front',2:'side',3:'rear',4:'top'}[road.open.view]||'side'):'side');
     await button.click();
     assert.equal(await button.getAttribute('aria-expanded'),'true');assert.notEqual(await button.innerText(),shut);
     assert.equal(await d.locator('#'+view+'-livery').getAttribute('aria-pressed'),'true');
