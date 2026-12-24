@@ -1280,12 +1280,134 @@ export const ROAD_CARS=[
    ['Mattel · HWC ’17 Ford Raptor（HCK31）','https://creations.mattel.com/products/hwc-special-editions-17-ford-raptor-hck31'],
   ],
  },
+ {
+  // (a crawler on tall tyres: length, height, track and tyres are the casting's; the engine is the standard one)
+  key:'mb44',code:'MB4',name:'威利斯 MB 攀爬改装版（1944）',short:'1944 Willys MB',make:'Willys · RLC',year:1944,rlc:'RLC / 1944 WILLYS MB',
+  engine:'2.2 L 直四 侧置气门',layout:'前置四驱',gearbox:'3 速手动',drive:'AWD',gears:3,shift:.60,
+  estimated:true,headline:'长行程悬挂的岩石攀爬车 · 60 hp / 4000 rpm',ps:61,kw:45,nm:142,kg:1113,zero100:38,vmax:105,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:2.975,width:1.970,height:2.108,wheelbase:2.032,trackF:1.550,trackR:1.550},
+  tyres:{front:'420/45 R20',rear:'420/45 R20',rimF:20,rimR:20},
+  est:{lat:.60,brake:.62,down:0,redline:4400,front:.50},
+  paint:'#a80f2c',trim:'#b9722a',wheel:'#17181a',
+  open:{name:['放倒风挡','立起风挡'],view:1,angle:1.78,shot:{a:.62,R:6.6,h:3.0,y:1.15,z:-.10}},
+  sources:[
+   ['Wikipedia · Willys MB（尺寸、质量、发动机）','https://en.wikipedia.org/wiki/Willys_MB'],
+   ['D-Day Overlord · Jeep Willys MB（极速）','https://www.dday-overlord.com/?p=134806'],
+   ['Mattel · RLC 1944 Willys MB（GXJ27）','https://creations.mattel.com/products/rlc-exclusive-1944-willys-mb-gxj27'],
+   ['Mattel · 1944 Willys MB（GLH87）','https://creations.mattel.com/products/hwc-special-edition-1944-willys-mb'],
+  ],
+ },
+ {
+  // (a fantasy tractor: every size is the casting's, taken at the scale that makes it as tall as the other lorries here)
+  key:'thunder',code:'THR',name:'Thunder Roller 平头卡车头',short:'Thunder Roller',make:'Hot Wheels · RLC',year:1983,rlc:'RLC / THUNDER ROLLER',tall:true,
+  engine:'14 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'整个驾驶室前翻 · 600 hp',ps:608,kw:447,nm:2500,kg:6200,zero100:14,vmax:150,rpm:{torque:[1200,1500],power:[2100,2100]},
+  dims:{length:4.760,width:1.910,height:2.500,wheelbase:3.197,trackF:1.445,trackR:1.350},
+  tyres:{front:'255/54 R17',rear:'360/38 R17',rimF:17,rimR:17},
+  est:{lat:.62,brake:.60,down:0,redline:2400,front:.45,cda:3.60},
+  paint:'#5a22a8',trim:'#77797f',wheel:'#d2d6da',
+  open:{name:['翻起驾驶室','放下驾驶室'],view:2,angle:.92,shot:{a:1.05,R:9.6,h:3.6,y:1.35,z:-.60}},
+  sources:[
+   ['Mattel · HWC Thunder Roller（GXJ26）','https://creations.mattel.com/products/hwc-special-editions-thunder-roller-gxj26'],
+  ],
+ },
+ {
+  // (its proportions are the casting's, at the published length of the car from the series)
+  key:'tvbat',code:'TVB',name:'蝙蝠车（1966 电视剧）',short:'TV Batmobile',make:'George Barris · RLC',year:1966,rlc:'RLC / TV SERIES BATMOBILE',
+  engine:'7.0 L V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'双气泡风挡 · 约 345 hp',ps:350,kw:257,nm:610,kg:2495,zero100:8.6,vmax:195,rpm:{torque:[2900,2900],power:[4600,4600]},
+  dims:{length:5.740,width:1.920,height:1.530,wheelbase:3.138,trackF:1.440,trackR:1.440},
+  tyres:{front:'225/50 R18',rear:'225/50 R18',rimF:18,rimR:18},
+  est:{lat:.78,brake:.78,down:0,redline:5000,front:.53},
+  paint:'#35588c',trim:'#2a6fb8',wheel:'#d2d6da',
+  open:{name:['打开机盖','关上机盖'],view:1,angle:.92,shot:{a:.72,R:7.4,h:2.7,y:.75,z:-.70}},
+  sources:[
+   ['Sixties City · 1966 Batmobile（发动机、轴距、长度）','https://www.sixtiescity.net/Batman/Batman.htm'],
+   ['Mattel · RLC TV Series Batmobile（HCK30）','https://creations.mattel.com/products/rlc-exclusive-tv-series-batmobile-hck30'],
+  ],
+ },
+ {
+  // (wheels, tracks, length and height are the casting's, taken from its photographs at the scale of the wheelbase)
+  key:'mustang67',code:'M67',name:'福特 Custom Mustang（1967）',short:'Custom Mustang',make:'Ford · RLC',year:1967,rlc:'RLC / CUSTOM MUSTANG',
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'双条纹 · 320 hp / 4800 rpm',ps:324,kw:239,nm:579,kg:1530,zero100:6.7,vmax:204,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.600,width:1.900,height:1.386,wheelbase:2.743,trackF:1.470,trackR:1.610},
+  tyres:{front:'205/48 R16',rear:'275/32 R20',rimF:16,rimR:20},
+  est:{lat:.82,brake:.82,down:0,redline:5400,front:.56},
+  paint:'#0a50dc',trim:'#c6dce2',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.80,shot:{a:.66,R:6.8,h:3.2,y:.70,z:-1.10}},
+  sources:[
+   ['EncycARpedia · 1967 Mustang Fastback 390（功率、扭矩、加速、极速）','https://www.encycarpedia.com/us/ford/67-mustang-fastback-390-v8'],
+   ['Mattel · RLC Custom Mustang（GLH92）','https://creations.mattel.com/products/rlc-exclusive-custom-mustang'],
+  ],
+ },
+ {
+  // (a fantasy lorry: every size is the casting's, taken at the scale that makes its cab as tall as the other lorries')
+  key:'steampunk',code:'STM',name:'Steam Punk Truck 蒸汽朋克拖车',short:'Steam Punk Truck',make:'Hot Wheels · RLC',year:2016,rlc:'RLC / STEAM PUNK TRUCK',tall:true,
+  engine:'12.2 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'六轮拖车 · 拖臂可升降 · 450 hp',ps:456,kw:336,nm:1900,kg:7400,zero100:20,vmax:125,rpm:{torque:[1200,1500],power:[2200,2200]},
+  dims:{length:6.460,width:2.160,height:2.521,wheelbase:4.059,trackF:1.710,trackR:1.660},
+  tyres:{front:'330/32 R27',rear:'360/29 R27',rimF:27,rimR:27},
+  est:{lat:.58,brake:.58,down:0,redline:2500,front:.42,cda:4.00},
+  paint:'#59620e',trim:'#2a2422',wheel:'#141518',
+  open:{name:['升起拖臂','放下拖臂'],view:2,angle:.72,shot:{a:1.25,R:12.4,h:3.6,y:1.55,z:.80}},
+  sources:[
+   ['164custom · RLC Steam Punk Truck（FPN09）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
+  ],
+ },
+ {
+  // (a hot-rodded saloon: every size is the casting's, at the wheelbase of the real one; the engine's figures are estimates)
+  key:'customvw',code:'CVW',name:'大众 Custom Volkswagen 甲壳虫',short:'Custom Volkswagen',make:'Volkswagen · RLC',year:1968,rlc:'RLC / CUSTOM VOLKSWAGEN',
+  engine:'5.7 L V8 机械增压',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'前盖露出增压 V8 · 约 450 hp',ps:456,kw:336,nm:640,kg:1080,zero100:4.6,vmax:230,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:3.558,width:1.600,height:1.600,wheelbase:2.400,trackF:1.330,trackR:1.310},
+  tyres:{front:'195/41 R17',rear:'215/41 R17',rimF:17,rimR:17},
+  est:{lat:.80,brake:.80,down:0,redline:6000,front:.55},
+  paint:'#b80f62',trim:'#e4e1da',wheel:'#d2d6da',
+  open:{name:['翻开前盖','关上前盖'],view:2,angle:1.05,shot:{a:.70,R:6.4,h:2.9,y:.85,z:-.80}},
+  sources:[
+   ['Volkswagen Newsroom · Beetle（轴距）','https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569'],
+   ['164custom · RLC Custom Volkswagen（GDF80）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
+  ],
+ },
+ {
+  // (length, track, tyres and height are the lifted casting's, antlers included; the performance is estimated)
+  key:'texas',code:'TXD',name:"福特 F-150 Texas Drive 'Em（1977）",short:"Texas Drive 'Em",make:'Ford · RLC',year:1977,rlc:"RLC / TEXAS DRIVE 'EM",
+  engine:'6.6 L V8 400',layout:'前置四驱',gearbox:'3 速自动',drive:'AWD',gears:3,shift:.40,
+  estimated:true,headline:'拉着驯鹿和雪的升高四驱皮卡 · 约 170 hp',ps:172,kw:127,nm:447,kg:2080,zero100:12.5,vmax:150,rpm:{torque:[2200,2200],power:[3800,3800]},
+  dims:{length:5.180,width:2.040,height:2.970,wheelbase:2.972,trackF:1.720,trackR:1.720},
+  tyres:{front:'330/55 R20',rear:'330/55 R20',rimF:20,rimR:20},
+  est:{lat:.60,brake:.66,down:0,redline:4600,front:.56},
+  paint:'#8e0a2a',trim:'#241a16',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.00,shot:{a:.66,R:8.4,h:3.9,y:1.25,z:-1.00}},
+  sources:[
+   ['Classic.com · 1977 F-150 Ranger XLT 4x4（400 V8、三速自动）','https://www.classic.com/veh/1977-ford-f-150-ranger-xlt-f14sny80311-pdmklR4/'],
+   ["164custom · RLC Texas Drive 'Em（FPN13）",'https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2018.html'],
+  ],
+ },
+ {
+  // (track, height, length and tyres are the casting's; the performance is estimated)
+  key:'tbird',code:'CTB',name:'福特 Custom T-Bird 雷鸟（1967）',short:'Custom T-Bird',make:'Ford · RLC',year:1967,rlc:'RLC / CUSTOM T-BIRD',
+  engine:'7.0 L V8 428',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'整幅横口前脸 · 345 hp 428 V8',ps:350,kw:257,nm:626,kg:2010,zero100:8.6,vmax:200,rpm:{torque:[2800,2800],power:[4600,4600]},
+  dims:{length:5.120,width:1.900,height:1.440,wheelbase:2.913,trackF:1.560,trackR:1.600},
+  tyres:{front:'215/51 R17',rear:'245/45 R17',rimF:17,rimR:17},
+  est:{lat:.72,brake:.76,down:0,redline:5200,front:.57},
+  paint:'#7c900c',trim:'#e6dfb8',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:7.2,h:3.3,y:.72,z:-1.20}},
+  sources:[
+   ['HowStuffWorks · 1967–1971 Thunderbird（轴距）','https://auto.howstuffworks.com/1967-1971-ford-thunderbird.htm'],
+   ['Hagerty · 1967 Thunderbird（428 发动机功率）','https://www.hagerty.com/apps/valuationtools/1967-ford-thunderbird'],
+   ['Barn Finds · 1967 Thunderbird 428（扭矩）','https://barnfinds.com/original-428-1967-ford-thunderbird'],
+   ['Orange Track Diecast · Original 16 Custom T-Bird（FCM75）','https://orangetrackdiecast.com/2018/03/26/hotwheelscollectors-com-original-16-custom-t-bird/'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

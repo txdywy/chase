@@ -9,8 +9,8 @@ import {buildCar,livery,DIM} from './car.js?v=6';
 import {buildCircuit} from './circuit.js?v=8';
 import {prepare} from './build.js?v=5';
 import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=27';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=33';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=28';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=34';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=25';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=5';
 import {drawSigns} from './signage.js?v=5';
@@ -120,10 +120,10 @@ const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
  {a:-Math.PI/2,R:8.5,h:1.28,y:.54,z:.06,f:[.386,.76]},
  {a:Math.PI-.54,R:6.08,h:1.45,y:.57,z:.89,f:[.42,.76],w:4.35},
  {a:1.402,R:4.4,h:7.35,y:.49,z:.04,f:[.545,.82]}];
-// The physical lifted NFT castings need extra vertical clearance. Keep the
-// existing RLC and low-car studio shots unchanged.
+// The physical lifted NFT castings and the RLC lorry (tall) need extra vertical
+// clearance. Keep the other RLC and low-car studio shots unchanged.
 export function nftStudioFit(road,inspection){
- const h=road?.id>=901?road.dims.height:0,delta=Math.max(0,h-1.65);
+ const h=road?.id>=901||road?.tall?road.dims.height:0,delta=Math.max(0,h-1.65);
  const twins=road?.id===903;
  // The physical Preferred Focus has a tall external hatch wing above roof height.
  const focusWing=road?.id>=2291&&road?.id<=2293;
