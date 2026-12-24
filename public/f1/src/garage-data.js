@@ -1355,12 +1355,27 @@ export const ROAD_CARS=[
    ['164custom · RLC Steam Punk Truck（FPN09）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
   ],
  },
+ {
+  // (a hot-rodded saloon: every size is the casting's, at the wheelbase of the real one; the engine's figures are estimates)
+  key:'customvw',code:'CVW',name:'大众 Custom Volkswagen 甲壳虫',short:'Custom Volkswagen',make:'Volkswagen · RLC',year:1968,rlc:'RLC / CUSTOM VOLKSWAGEN',
+  engine:'5.7 L V8 机械增压',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'前盖露出增压 V8 · 约 450 hp',ps:456,kw:336,nm:640,kg:1080,zero100:4.6,vmax:230,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:3.558,width:1.600,height:1.600,wheelbase:2.400,trackF:1.330,trackR:1.310},
+  tyres:{front:'195/41 R17',rear:'215/41 R17',rimF:17,rimR:17},
+  est:{lat:.80,brake:.80,down:0,redline:6000,front:.55},
+  paint:'#b80f62',trim:'#e4e1da',wheel:'#d2d6da',
+  open:{name:['翻开前盖','关上前盖'],view:2,angle:1.05,shot:{a:.70,R:6.4,h:2.9,y:.85,z:-.80}},
+  sources:[
+   ['Volkswagen Newsroom · Beetle（轴距）','https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569'],
+   ['164custom · RLC Custom Volkswagen（GDF80）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

@@ -52,6 +52,7 @@ const FILES=[
  ['tvbat',()=>import('./road21e.js?v=1')],
  ['mustang67',()=>import('./road20.js?v=1')],
  ['steampunk',()=>import('./road19.js?v=1')],
+ ['customvw',()=>import('./road19b.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
