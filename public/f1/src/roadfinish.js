@@ -416,9 +416,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   ao=mix(.42,1.,smoothstep(0.,.17,p.y))*(1.-.45*smoothstep(.55,1.,t)*smoothstep(.28,.62,p.y));
  }else if(kind==6){
   float prism=bars(p.y*147.,.41,px*118.)*bars(p.x*109.,.61,px*90.);
-  base=vec3(.41,.0008,.002)*(.52+.56*prism);
-  rough=.155;coat=1.;clear=.11;
-  emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);
+  // HWW84's clear unlit lenses show the plated reflectors in the studio.
+  // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
+  if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
+  else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
+  emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
  }else if(kind==7&&coat>.89){
   // Fluted light covers and polished reflectors.
   vec2 uv=abs(n.y)>.65?p.xz:p.xy;

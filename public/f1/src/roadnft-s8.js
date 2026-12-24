@@ -23,7 +23,7 @@ export const shapes={
   nose:[[.15,.040],[.21,.021],[.28,.012],[.35,.028],[.42,0],[.52,.015],[.61,.045],[.73,.043],[.84,.078],[.875,.094]],
   tail:[[.17,.038],[.26,.016],[.38,.002],[.48,0],[.55,.027],[.72,.054],[.94,.083],[.975,.101]],sweep:[.085,.075],
   roof:[[1.49,1.063],[1.62,1.170],[1.78,1.305],[1.94,1.427],[2.03,1.438],[2.22,1.440],[2.60,1.440],[2.94,1.438],[3.12,1.426],[3.26,1.372],[3.45,1.282],[3.65,1.170],[3.82,1.066]],
-  pull:.025,cabin:{a:1.445,b:1.975,c:3.155,d:3.845,base:.716,roof:.615,door:2.67,quarter:3.62,taper:.47,slant:true,flat:true,frame:true,pillars:true,round:.022,crown:.018,blend:.10,margin:[.91,.84],trim:.012,frit:.92,pull:[.08,.015,-.012,-.045]},
+  pull:.025,cabin:{a:1.445,b:1.975,c:3.155,d:3.845,base:.716,roof:.615,door:2.67,quarter:3.46,taper:.55,slant:true,flat:true,frame:true,pillars:true,round:.022,crown:.018,blend:.10,margin:[.91,.84],trim:.012,frit:.92,pull:[.08,.015,-.012,-.045]},
   seat:2.24,trimming:['#17181d','#212229',true],
   shoulderAt(d){const f=Math.exp(-(((d-.94)/.58)**2)),r=Math.exp(-(((d-3.25)/.63)**2));return [.027+.023*(f+r),.022+.024*(f+r)];},
   bonnet(d,x,{yc,yh,w,f}){return yc+(yh-yc)*f*f+.008*span(d,.24,1.38,.24)*(1-smooth((x-.44)/.07))-.009*bump(x-.63,.046)*span(d,.27,1.35,.20);},
@@ -127,14 +127,20 @@ function features(kit){
   blob(prow,[[-.70,.355,.411],[0,.355,.411],[.70,.355,.411]],black,mat,.026,{n:hi?18:6,across:3,r0:.009,r1:.009});
   blob(prow,[[-.75,.500,.566],[0,.500,.566],[.75,.500,.566]],black,mat,.030,{n:hi?18:6,across:3,r0:.008,r1:.008});
   twin(()=>{
-   // Actual front has two rectangular lamps per side, outer wide lamp and
-   // inner narrow lamp joined by a painted separator, with faceted lens.
-   for(const [x,w] of [[.642,.254],[.372,.182]]){
+   // Exact toy front photo: one wide rectangular lamp per side,
+   // black grille spans the centre, with faceted outer lenses.
+   for(const [x,w] of [[.690,.220]]){
     rect(ctx,prow,x,.705,w,.111,silver,CHROME,.038);rect(ctx,prow,x,.705,w-.019,.087,lin('#cbd0cd'),LENS,.043);
     if(hi)for(let j=0;j<3;j++){const yy=.680+j*.024;line(prow,[[x-w*.42,yy],[x+w*.42,yy]],.002,lin("#45484a"),mat,.046);}
    }
-   rect(ctx,prow,.686,.518,.155,.062,amber,LENS,.052);
-   if(hi){for(let j=0;j<5;j++)line(prow,[[.04,.64+j*.033],[.294,.64+j*.033]],.006,silver,METAL,.042);
+   rect(ctx,prow,.760,.518,.085,.045,amber,LENS,.052);
+   // The exact JCX83 has one broad lens on each end, and three recessed
+   // bumper intakes (one central, two outer). Sculpt the separate moldings.
+   rect(ctx,prow,.46,.518,.43,.073,silver,CHROME,.036);
+   rect(ctx,prow,.46,.518,.402,.049,black,mat,.041);
+   rect(ctx,prow,.46,.377,.43,.053,silver,CHROME,.036);
+   rect(ctx,prow,.46,.377,.402,.036,black,mat,.041);
+   if(hi){for(let j=0;j<5;j++)line(prow,[[.075,.64+j*.033],[.566,.64+j*.033]],.007,lin('#55595a'),METAL,.042);
     for(let j=0;j<3;j++)line(prow,[[.10,.511+j*.021],[.57,.511+j*.021]],.006,dark,mat,.042);}
    // RR6SPM white enamel face: original wheel mesh supplies rotating
    // rubber / disc / metal foundation; white enamel is a separate fitted
@@ -152,7 +158,7 @@ function features(kit){
    }
    // Box arch pressings are geometric shells with sharp shoulders and
    // clearly bounded lower sill around the tire, same method as RLC E30.
-   for(const k of [0,1])arch(ctx,k,[[-.004,-.017],[0,.018],[.006,.022],[.028,.022],[.052,.017],[.077,.009],[.100,.003],[.118,-.007]],.255,.255,paint,PAINT);
+   for(const k of [0,1])arch(ctx,k,[[-.004,-.012],[0,.014],[.006,.016],[.022,.016],[.041,.011],[.065,.005],[.086,.001],[.102,-.006]],.255,.255,paint,PAINT);
    // Actual wraparound bumper molding, independent of side shell and fender.
    for(const [a,b,y] of [[.02,.36,.245],[3.80,4.155,.32]])grid(g,range(close?12:far?3:5,t=>{const z=mix(a,b,t),o=.010+.017*Math.sin(Math.PI*t);return [[z,y+.078,.002],[z,y+.051,o],[z,y+.015,o+.005],[z,y-.010,.006]].map(([d,h,l])=>side(d,h,l));}),a<1?black:tint(paint,.76),a<1?gloss:PAINT);
    // Long side crease and door shut line mapped onto actual body.
@@ -180,8 +186,10 @@ function features(kit){
   if(hi)for(let j=0;j<4;j++){const x=(j-1.5)*.065;line(prow,range(20,t=>[x+.043*Math.cos(t*2*Math.PI),.707+.040*Math.sin(t*2*Math.PI)]),.0065,silver,CHROME,.055);}
   blob(stern,[[-.316,.614,.770],[0,.614,.770],[.316,.614,.770]],black,mat,.028,{n:hi?12:5,across:3,r0:.009,r1:.009});
   rect(ctx,stern,0,.694,.32,.075,dark,gloss,.039);
-  // Actual full-width dark rear applique, no invented continuous red lamp.
+  // Exact rear three-quarter photo shows a red reflector strip across the
+  // LOWER edge of the plate panel, not a full centre-height lamp.
   lower(rear,[[.46,.012],[.48,.020],[.53,.020],[.55,.007]],paint,PAINT);
+  blob(stern,[[-.691,.606,.645],[-.32,.606,.645],[0,.606,.645],[.32,.606,.645],[.691,.606,.645]],red,gloss,.033,{n:hi?20:8,across:3,r0:.002,r1:.002});
   // Broad blue spoiler blade with actual end supports joined to deck.
   grid(g,range(hi?20:6,t=>{const x=mix(-.778,.778,t);return [[x,1.174,dz(3.925)],[x,1.195,dz(3.970)],[x,1.20,dz(4.112)],[x,1.184,dz(4.13)],[x,1.154,dz(4.115)]];}),paint,PAINT);
   if(!far){const on=(t,u,l=0)=>{const p=ctx.screen(0,t,Math.abs(u));return [Math.sign(u||1)*p[0],p[1]+l,p[2]-l*.60];};grid(g,range(hi?4:2,t=>range(hi?16:8,u=>on(mix(.745,.94,t),mix(-.92,.92,u),.010))),black,gloss);if(hi)letters(g,(x,y,l)=>on(.844+y,-x,.012+l),'HWNFTG',0,0,1.12,.112,ice,mat,{pen:.23,gap:1.25});}

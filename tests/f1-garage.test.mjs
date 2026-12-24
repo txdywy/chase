@@ -727,7 +727,8 @@ test('NFT three priority castings retain distinct smoke glazing and exact access
  for(const key of ['veneno-nft','nft-hxn08','nft-hrx22','nft-jcx84'])for(const lod of [1,3]){
   const {v}=buildRoadCar(ROAD_CARS.find(c=>c.key===key),lod);for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS)assert.ok(v[k+11]<=.8,key+' unchanged glazing');
  }
- const g=roadGeometry(roadTeam(929).road);assert.ok(g.S.cabin.door<2.6&&!g.S.cabin.pillarless,'HWW84 has real black side-window divider');
+ const g=roadGeometry(roadTeam(929).road);// Physical orthographic-ish HWW84 side photo: door/window divider at ~59% of casting length (2.6–2.85 m equivalent).
+ assert.ok(g.S.cabin.door>2.60&&g.S.cabin.door<2.85&&g.S.cabin.quarter>g.S.cabin.door+.12&&!g.S.cabin.pillarless,'HWW84 has real black side-window divider in physical location');
 });
 test('NFT studio fits tall lifted castings without changing RLC or low-car views',async()=>{
  const {nftStudioFit}=await import('../public/f1/src/view.js');

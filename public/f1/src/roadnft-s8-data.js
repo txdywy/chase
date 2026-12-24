@@ -32,7 +32,7 @@ export const ART={
  top(()=>{fill(ink,[-2.2,-.44],[-.52,-.45],[-.52,.45],[-2.2,.44]);for(const s of [-1,1]){line(white,.035,[-2.12,s*.28],[-.61,s*.31]);line(silver,.023,[-2.1,s*.22],[-.7,s*.25]);line(silver,.028,[.12,s*.22],[.77,s*.22]);}word('66',.42,0,.22,white,{turn:Math.PI/2});word('HWNFTG',.79,0,.08,white,{turn:Math.PI/2});});tail(()=>word('FAIRLADY Z',0,.73,.065,white));
  }],
  'nft-jcx83':[({both,top,tail,disc,line,word})=>{
- both(()=>{for(let i=0;i<4;i++)line(white,.014,...Array.from({length:25},(_,j)=>[-.29+i*.112+.067*Math.cos(j*Math.PI/12),.49+.067*Math.sin(j*Math.PI/12)]));word('quattro',1.32,.91,.065,white,{slant:1});});tail(()=>{word('quattro',.50,.84,.043,white);word('Audi',-.50,.84,.045,white);});
+ both(()=>{for(let i=0;i<4;i++)line(white,.014,...Array.from({length:25},(_,j)=>[-.32+i*.129+.083*Math.cos(j*Math.PI/12),.50+.083*Math.sin(j*Math.PI/12)]));word('quattro',1.32,.91,.065,white,{slant:1});});tail(()=>{word('quattro',.50,.84,.043,white);word('Audi',-.50,.84,.045,white);});
  }],
  'nft-jcx84':[({both,top,tail,fill,line,word})=>{
  both(()=>{line(silver,.013,[-2.1,.73],[2.0,.73]);line(silver,.010,[-2.1,.36],[1.95,.36]);word('Camaro SS',-.87,.67,.060,silver,{slant:1});word('396',-1.3,.59,.051,silver);word('HWNFTG',.65,.61,.076,silver);});
