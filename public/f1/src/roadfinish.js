@@ -112,7 +112,7 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108?9.:0.)); // (physical rear wheel skirts hide the arch)
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108||uRoad==115?9.:0.)); // (physical rear wheel skirts hide the arch)
  // (the wings of the pick-up on air springs come down over the tyres: its openings are flatter and wider)
  if(uRoad==61)d=length(vec2(p.y-uAxles.z+.226,abs(p.z-(uAxles.x+uAxles.y)*.5)-(uAxles.y-uAxles.x)*.5))-.455;
  float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,uRoad==61?.030:.092,d));
@@ -221,6 +221,12 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
     two=1.-smoothstep((d<.36?.488:.431)-aa,(d<.36?.488:.431)+aa,p.y);
     two*=max(step(.80,abs(p.x)),max(step(d,.36),step(4.86,d)));
     base=mix(base,uStripe,two);
+   }
+   if(uRoad==115){
+    // The tanker's hull and wings, drawn darker than its shell to tell them apart: the second colour; in the livery
+    // the wings and the band round the foot of the shell are cream.
+    float k=vCol.g/.314;two=1.-step(.90,k);base=mix(base,uStripe,two);
+    if(uClub){float band=max(step(k,.82),step(.90,k)*step(k,.97));two=max(two,band);base=mix(base,vec3(.80,.77,.66),band);}
    }
    if(uCoat.x>=0.)base=pow(max(base,vec3(.0001)),vec3(1.+.31*(1.-nv)));
    metal=.98;rough=.179;clear=uCoat.z;

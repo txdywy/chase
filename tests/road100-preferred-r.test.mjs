@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=34';
-import {loadCars} from '../public/f1/src/roadload.js?v=19';
-import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=38';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=35';
+import {loadCars} from '../public/f1/src/roadload.js?v=20';
+import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=39';
 import {STRIDE} from '../public/f1/src/mesh.js?v=4';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2340&&t.id<=2348).sort((a,b)=>a.id-b.id);
 await loadCars(teams);
