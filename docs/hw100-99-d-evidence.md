@@ -1,0 +1,32 @@
+# 100% 99-d physical reference freeze: IDs 2068–2073
+
+Exact six SKU variants independently catalogued by HWC Garage and South Texas Diecast:
+https://www.southtexasdiecast.com/hwguide/hwbox.html .
+All 20 exact loose views are decoded actual physical photographs, not render, generic OEM, or substitute livery. Exact boxes add opening evidence. Same SKU alternate/geometry donor is never paint authority. Prior registry 2050–67 and other current 100% packs searched for all six exact product numbers; no match. Some casting catalogue release dates differ by year from HWC/ST box classifications; use those two exact product listing dates and retain discrepancy (early 1999 tooling/box variants). Dimensions below are actual HCN casting total length, not automatically 1:64 OEM dimensions. Projected ratios are deliberately approximate ranges for visual silhouette acceptance; 3/4 camera perspective and wheel offset mean do not treat as measurement precision.
+
+|ID|SKU|HWC/ST release|Physical tool length|Approx silhouette WB/L, H/L, tyre diameter/L|Opening|
+|---|---|---|---|---|---|
+|2068|22052|2000|78mm|.56–.61 / .29–.33 / .12–.15|Real bonnet opening, exact boxed photo, rear/cowl hinge.|
+|2069|23400|2000|75mm|.55–.60 / .25–.30 / .15–.17|Real hood, HCN confirms. Same-tool 16742 first-edition donor supports forward clamshell; no donor livery.|
+|2070|26787|2000|71mm|.60–.65 / .30–.34 / .13–.15|Fixed; no verified moving panel.|
+|2071|26788|2000|73mm|.55–.61 / .35–.40 / .13–.15|Exact boxed rear/cowl-hinged bonnet, bed cover fixed.|
+|2072|29705|2001|75mm|.55–.61 / .27–.33 / .12–.15|Exact boxed rear/cowl-hinged bonnet, fixed blower fits through its cutout.|
+|2073|54656|2001|63mm|.59–.65 / .26–.32 / .16–.19|Exact boxed front-hinged bonnet, single chrome roll hoop, rest fixed.|
+
+### 2068 — '55 Chevy Bel Air 22052
+1-01 exterior front/left near profile; 1-02 front; 1-03 rear; 1-box exact physical package hood opening. Metallic purple roof/doors/rear, white fade on nose and hood front, yellow-to-orange-to-red multiple flame tendrils from front to rear, chrome turbine-style wheels, black rubber, white interior, chrome window surrounds. Broad prominent chrome rectangular grate, pair of rounded lamps and markers, raised scoop with dark opening, bumperettes, modest tail fins, vertical red lamp lenses and chrome trunk handle. Don't assume generic Bel Air pastel paint. HCN 78mm chrome engine and opening hood, its 1999 entry date differs by year; ST/HWC label 2000.
+### 2069 — Dodge Viper GTS 23400
+2-01 front/left, 2-02 rear. Exact asymmetrical national-colour paint: vehicle-left red, right blue, broad single continuous white centre band hood/roof/rear fascia. Rear photo unambiguous; never two narrow stripes/red only. Chrome individual 6-spoke wheels (black rubber), black interior, transparent glazing. Low sloped aerodynamic nose, long clamshell extending to cowl, sculpted side intake coves, small raised tail. HCN 75mm, black/red engine, hood opens. HCN lists 1999 tri-colour entry; HWC/ST 2000. Same-tool blue/white 16742 already prior ID2010 is different release; reuse geometry/open hinge only, not paint.
+### 2070 — '34 Ford Convertible 26787
+3-01–04 front, rear, profiles. 3-box exact casting/variant. Red shell with dark plum fenders and running board surfaces (not uniform red), thin rectangular upright chrome windshield, tan open bench, fixed rumble deck, separate fenders/hood, tall pointed vertical chrome grille, raised standalone round lamps, curved moustache bumpers, small chrome ring/hub and black wheel tyres. 71mm casting; no explicit opening evidence, fixed panels incl rumble lid; do not infer from 1:24 toys.
+### 2071 — '56 Ford Pickup 26788
+4-01–04 all sides, 4-box exact raised bonnet. Exact yellow nose/front fenders, yellow-orange transition into deep metallic purple cabin/bed/fenders, orange/yellow flames with blue outlines; solid purple bed cover, purple seat. Bright five-spoke chrome wheels and black rubber. Exact separate cab/rounded front, back chrome bumper and small hitch, red round rear lamps, embossed FORD in bed rear. HCN 73mm with chrome engine. Alternate green variant of same SKU not paint donor, never expose faux open cargo bed.
+### 2072 — '56 Chevy 210 Sedan 29705
+8-01–04 all sides, 8-box exact physical bonnet raised. Turquoise front and lower body with white roof/rear quarter separated by angled chrome strip; white rear fascia; chrome grille/bumpers/bumperettes, prominent chrome blower through bonnet hole. Black/white interior, chrome dense wheel design black rubber. Small tail fins, red upright lamps, trunk chevron and plate blank. 75mm; blower fixed to engine. Hood cutout must remain actual open (not black-on-paint decal); verify clearance over fixed blower as pivots.
+### 2073 — Shelby Cobra 427 S/C 54656
+14-01–03 front/profile/rear, 14-box exact physical raised forward-hinged bonnet. Bright silver metallic coat with two vivid blue longitudinal bands, narrow silver gap, black bucket seats, driver-side single chrome hoop, low curved metal frame windscreen, **white** side pipes black outlets, chrome dense turbine wheels, black rubber. Oval intake chrome edge, round lamps and amber markers, paired oval red tail lamps, rear bumper guards. Exact HCN 63mm opens, chrome hoop and white pipes. Mattel official parts list https://service.mattel.com/us/include/pdf/HWLIST%20new%20margins.pdf#page=25 confirms SKU. Never transfer other silver Cobra paint or fictitious door/boot movement.
+
+The URLs and image-byte SHA256/dimensions are captured in manifest.json. The exact edition source pages are included for reproducibility; The following six candidate models implement these physical references; not yet deployed.
+
+## Implementation and verification
+Each SKU has dedicated casting geometry or documented same-tool geometry, exact stock paint masks, physically separate chrome and transparent glazing, five LODs, independently specified wheels and pivot structures. The 29705 hood contains a real rectangular opening over its fixed blower. The 23400 engine stays beneath the closed clamshell. The 54656 has white side pipes and one driver-side chrome hoop. No fictitious openings. Six original strict regression groups and four dedicated tests pass; all six models rendered in the actual WebGL studio from stock front, side, rear, top and garage, plus five documented open-panel views. The models are approximate visual reconstructions rather than CAD/scan replicas.
