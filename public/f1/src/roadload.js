@@ -32,7 +32,7 @@ const FILES=[
  ['w200',()=>import('./road24f.js?v=1')],
  ['wagon',()=>import('./road24g.js?v=1')],
  ['lincoln',()=>import('./road24h.js?v=1')],
- ['kawabug',()=>import('./road24i.js?v=1')],
+ ['kawabug',()=>import('./road24i.js?v=2')],
  ['s964',()=>import('./road23.js?v=1')],
  ['mangusta',()=>import('./road23b.js?v=1')],
  ['snova',()=>import('./road23c.js?v=1')],
@@ -89,6 +89,7 @@ const FILES=[
  ['mustang69',()=>import('./road13b.js?v=1')],
  ['mustang92',()=>import('./road13c.js?v=1')],
  ['k917',()=>import('./road13d.js?v=1')],
+ ['dragbug',()=>import('./road13e.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
