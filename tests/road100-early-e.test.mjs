@@ -1,9 +1,9 @@
 // Six exact 1998 physical set members and actual C2 bonnet direction correction.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=35';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=20';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=39';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=33';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=36';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=21';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=40';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=34';
 import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
 import {wheels,shapes} from '../public/f1/src/road100-early-e.js?v=1';
 import {shapes as early} from '../public/f1/src/road100-early-c.js?v=1';
