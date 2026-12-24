@@ -278,9 +278,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
-   // Pro Mod 54528 and Top Fuel Firebird 54533 have no conventional road lamps in their physical castings.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if(c.id===2226)assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells have no painted conventional tail lamps.
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2226,2230,2235].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -548,7 +548,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
   // have a single chassis-mounted central bucket and steering wheel; the
   // glazing travels with the painted outer shell rather than the chassis.
-  if(['100-mongoose-16452','100-snake-17824'].includes(car.key)){
+  if(['100-mongoose-16452','100-snake-17824','100-54543'].includes(car.key)){
    const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
    let central=0,floor=0,passenger=0;
    assert.ok(S.cabin.solo&&S.central,car.key);
@@ -658,7 +658,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
-  const bone=['nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
+  const bone=['100-54548','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
   const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||car.key==='id-fxb49'&&j<2);
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }

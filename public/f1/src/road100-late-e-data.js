@@ -123,14 +123,15 @@ const rows=[
    "https://southtexasdiecast.com/hwguide/images/hwset/M3696.jpg",
    "https://hwcollectorsnews.com/1957-chevy-nomad-stock-75mm-2000/",
    "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2001-jaune-54653",
-   "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2003-noir-57346"
+   "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2003-noir-57346",
+   "https://southtexasdiecast.com/hwguide/images/hwset/24553.jpg"
   ]
  }
 ];
 const donor={boss,camaro,'210':chevy,custom:chevy,nomad:chevy};
 const fresh=(r,c)=>{
  if(r.donor==='custom')return {...c,year:1952,make:'Chevrolet',dims:{length:5.05,width:1.95,height:1.43,wheelbase:3.04,trackF:1.52,trackR:1.49},tyres:{front:'205/55 R16',rear:'215/55 R16',rimF:16,rimR:16},ps:250,kw:184,nm:375,kg:1490,zero100:8.8,vmax:175,castingLengthMm:76,open:{name:['开机盖','关机盖'],view:2,angle:1.03,shot:{a:-1.16,R:9.2,h:3.05,y:.92,z:-.5}}};
- if(r.donor==='nomad'){const {open,...rest}=c;return {...rest,year:1957,make:'Chevrolet',dims:{length:5.09,width:1.95,height:1.58,wheelbase:2.76,trackF:1.53,trackR:1.51},tyres:{front:'205/70 R15',rear:'215/70 R15',rimF:15,rimR:15},ps:245,kw:180,nm:385,kg:1620,zero100:9.2,vmax:177,castingLengthMm:75};}
+ if(r.donor==='nomad'){const {open,...rest}=c;return {...rest,year:1957,make:'Chevrolet',engine:'V8 · 模拟估算',dims:{length:5.09,width:1.95,height:1.58,wheelbase:2.76,trackF:1.53,trackR:1.51},tyres:{front:'205/70 R15',rear:'215/70 R15',rimF:15,rimR:15},ps:245,kw:180,nm:385,kg:1620,zero100:9.2,vmax:177,castingLengthMm:75,open:{name:['开机盖','关机盖'],view:1,angle:1.02,shot:{a:.62,R:7.2,h:3.0,y:.82,z:-.60}}};}
  return c;
 };
 export const CARS=rows.map(r=>{const c=fresh(r,donor[r.donor]);return {...c,id:r.id,key:r.key,code:'HF'+(r.id-2600).toString(36).toUpperCase(),sku:r.sku,physicalSku:r.sku,physicalEdition:'2008-'+r.sku+'-'+r.key.slice(4),hundredReleaseYear:2008,series:'100% 限定',name:r.name+' · 100%',short:r.name,collection:'HOT WHEELS 100% / 2008 / '+r.sku+' · '+r.name,estimated:true,paint:r.color,trim:r.interior,wheel:'#d8d8d4',photoProportions:{wheelbase:c.dims.wheelbase/c.dims.length,height:c.dims.height/c.dims.length,method:'physical photo estimates, not factory measurements'},sources:r.src.map(u=>['实体版本照片及目录',u.replaceAll("'",'%27').replaceAll(' ','%20')])};});

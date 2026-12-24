@@ -54,7 +54,7 @@ export const wheels={
  'hundred-h2984':mag,'hundred-j0409':wall,'hundred-j2815':{...redDisc,front:{...redDisc,dish:.009,holes:[.076,.011]}},'hundred-j2816':wall,'hundred-j2820':mag,
  'hundred-g7407':{...race,front:{...race,tone:'#c12027',cap:'#c12027',dish:.013,holes:[.103,.019]}}
 };
-export function features(kit){
+export function features(kit,{merc49Pillar=null}={}){
  const {C,CHROME,METAL,LENS,LIGHT,steel,red,black,grey,grille,grid,range,lin,GLASS}=kit,{shop,letters}=clubTools(kit);
  const satin=C(.45,.04,.38),seal=C(.57),dark=[.013,.014,.016],bright=lin('#f2eee1'),gold=lin('#f7d65b'),ivory=lin('#e7cca0'),amber=[.82,.28,.03];
  const plate=(ctx,face,a,b,y0,y1,col,mat,lift=.01)=>ctx.blob(face,[[a,y0,y1],[b,y0,y1]],col,mat,lift,{n:ctx.hero?16:ctx.hi?9:5,across:ctx.hero?4:2,r0:.014,r1:.014});
@@ -88,7 +88,7 @@ export function features(kit){
  const p=g.n,x=-.29,y=.975,d=1.78;g.tube(range(24,t=>[x+.115*Math.cos(t*Math.PI*2),y+.115*Math.sin(t*Math.PI*2),dz(d+.031*Math.sin(t*Math.PI*2))]),.010,.010,{sides:6,c:ivory,m:satin,up:[0,0,1]});for(let j=p*17;j<g.n*17;j+=17){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=dz(d);g.v[j+16]=3;}}
  if(c.hi){for(let i=0;i<8;i++)c.twin(()=>c.line(c.bonnet,[[3.55+i*.035,.105],[3.55+i*.035,.29]],.005,dark,satin,.002));}
  },
-  'hundred-j0409'(c){const champ=lin('#d7bd8b');c.twin(()=>{
+  'hundred-j0409'(c){const champ=merc49Pillar?lin(merc49Pillar):lin('#d7bd8b');c.twin(()=>{
  if(c.rail&&c.pane){const z=c.S.cabin.door;grid(c.g,range(c.hi?8:3,t=>{const d=z-.11+t*.22,y0=c.bonnet(d,c.S.cabin.base)[1]-.024,y1=c.rail(d)[1];return range(3,u=>{const p=c.pane(d,m(y0,y1,u));p[0]+=.005;return p;});}),champ,c.PAINT,true);}
  lamp(c,.76,.72,.094);plate(c,c.stern,.70,.80,.46,.66,red,LIGHT);c.line(c.side,[[.15,.82],[c.G.L-.18,.82]],.014,steel,CHROME,.016,true);for(let j=0;j<3;j++)c.line(c.side,[[3.58+j*.05,.38+j*.074],[3.77+j*.035,.38+j*.074]],.012,steel,CHROME,.021,true);});grilleBars(c,.73,.42,.64,c.hi?10:6,true);bumper(c,c.prow,.35,.89,.034);bumper(c,c.stern,.35,.87,.037);door(c,1.86,3.32,.27,.87);sill(c,.25);skirt(c,c.axles[1][0]);},
  'hundred-j2815'(c){const {box,rod}=shop(c),{g,dz}=c;c.twin(()=>{shop(c).lamp([.51,.84,.24],[.10,.01,-.995],.083,{ring:steel,c:bright,shell:c.paint,bucket:.07});rod([[.51,.80,.25],[.55,.67,.27],[.60,.62,.31]],.026,steel,CHROME,8);c.line(c.side,[[1.15,.45],[1.42,.31],[2.87,.31],[3.09,.45]],.028,c.paint,c.PAINT,.014,true);

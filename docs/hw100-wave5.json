@@ -518,13 +518,14 @@
       "toyYear": 2008,
       "vehicleYear": 1957,
       "originalFinish": "1957 Chevrolet Nomad Stock Blue M3696 · 实体原版",
-      "opens": false,
+      "opens": true,
       "sources": [
         "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2008-bleu-m3696",
         "https://southtexasdiecast.com/hwguide/images/hwset/M3696.jpg",
         "https://hwcollectorsnews.com/1957-chevy-nomad-stock-75mm-2000/",
         "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2001-jaune-54653",
-        "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2003-noir-57346"
+        "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2003-noir-57346",
+        "https://southtexasdiecast.com/hwguide/images/hwset/24553.jpg"
       ]
     }
   ]

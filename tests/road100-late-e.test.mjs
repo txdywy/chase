@@ -15,12 +15,12 @@ const same=(v,k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
 test('six separate physical releases, two shared SKUs and independent original finishes',()=>{
  assert.deepEqual(ts.map(t=>[t.id,t.road.physicalSku]),[[2624,'M3689'],[2625,'M3690'],[2626,'M3264'],[2627,'M3264'],[2628,'M3696'],[2629,'M3696']]);
  assert.equal(new Set(ts.map(t=>t.road.physicalEdition)).size,6);
- assert.deepEqual(ts.filter(t=>t.road.open).map(t=>t.id),[2624,2625,2626,2627,2628]);assert.ok(get(2626).open.angle<0);
+ assert.deepEqual(ts.filter(t=>t.road.open).map(t=>t.id),[2624,2625,2626,2627,2628,2629]);assert.ok(get(2626).open.angle<0);
  for(const id of [2624,2627])assert.strictEqual(shapes[get(id).key].body,boss['100-24887'].body);
  assert.strictEqual(shapes[get(2626).key].body,cam['100-m3699'].body);assert.strictEqual(shapes[get(2628).key].body,chevy['100-29705'].body);
  for(const t of ts){const c=t.road;assert.equal(ROAD_PAINT[c.key].finishes[0].art,1);assert.ok(!ROAD_PAINT[c.key].finishes[1].art);assert.equal(typeof HUNDRED_ART[c.key][0],'function');assert.ok(c.sources.length>=4);assert.ok(ROAD_PAINT[c.key].finishes.every(f=>f.name.includes(c.physicalSku)));}
 });
-test('thirty finite actual LOD meshes; fixed Nomad, five authentic moving hoods',()=>{
+test('thirty finite actual LOD meshes; six authentic moving hoods including stock 75mm Nomad',()=>{
  for(const t of ts){const c=t.road;for(let l=-1;l<=3;l++){
   const {v,i}=buildRoadCar(c,l);assert.ok(v.every(Number.isFinite));assert.ok(i.every(q=>q<v.length/STRIDE));let hinge=0,parts=[0,0];
   for(let k=0;k<v.length;k+=STRIDE){assert.ok(Math.abs(v[k+2])<c.dims.length,c.key+' unbounded body');assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<.003);const f=Math.floor(v[k+16]);if(f===1||f===2)parts[f-1]++;if(v[k+16]>6.5)hinge++;}
@@ -45,6 +45,6 @@ test('blue Camaro red roll cage is fixed behind windshield, not moving with fron
  assert.ok(red>100);assert.equal(wheels[c.key].count,16);
 });
 test('white roof and rear load bay of distinct stock Nomad are physical fixed meshes',()=>{
- const c=get(2629),{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let white=0,load=0,glass=0;for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-z0,kind=v[k+9];if(d>2.3&&d<4.42&&v[k+1]>1.45&&same(v,k,lin('#f1eee8')))white++;if(d>3.64&&d<4.48&&same(v,k,lin('#6a9eb1')))load++;if(d>3.05&&kind===K.GLASS)glass++;assert.ok(v[k+16]<6.5);}
+ const c=get(2629),{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let white=0,load=0,glass=0;for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-z0,kind=v[k+9];if(d>2.3&&d<4.42&&v[k+1]>1.45&&same(v,k,lin('#f1eee8')))white++;if(d>3.64&&d<4.48&&same(v,k,lin('#6a9eb1')))load++;if(d>3.05&&kind===K.GLASS)glass++;if(d>1.7)assert.ok(v[k+16]<6.5);}
  assert.ok(white>100&&load>20&&glass>100);
 });

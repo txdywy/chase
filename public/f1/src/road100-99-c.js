@@ -112,7 +112,7 @@ export function features(kit){
   c.twin(()=>{rect(c,c.stern,.84,.67,.05,.047,silver,CHROME,.015,.010);if(c.hi)tailbar(c,.84,.67,.027,.027);else grid(c.g,range(1,t=>range(1,u=>c.stern(mix(.813,.867,u),mix(.643,.697,t),.018))),red,LIGHT);if(c.hi){c.line(c.side,[[3.13,.92],[4.59,.92]],.018,tint(c.paint,1.25),mat,.014,true);c.line(c.side,[[2.28,1.03],[2.40,1.03]],.010,silver,METAL,.018,true);}});
   doorSafe(c,1.56,2.92,1.03,.30);rect(c,c.stern,0,.43,.14,.047,silver,CHROME,.018,.008);
   // Dark blue, solid moulded tonneau, parallel center ribs; there is no opening bed.
-  if(c.hi)for(let j=0;j<5;j++){let x=(j-2)*.068;c.line(c.bonnet,[[3.16,x],[4.59,x]],.007,lin('#214b9e'),mat,.010,true);}
+  if(c.hi&&c.key!=='100-54540')for(let j=0;j<5;j++){let x=(j-2)*.068;c.line(c.bonnet,[[3.16,x],[4.59,x]],.007,lin('#214b9e'),mat,.010,true);}
  },
  '100-24561'(c){
   const bronze=lin('#c6aa57'),brass=lin('#9c803b'),pale=lin('#e8e7df'),purple=lin('#633790');

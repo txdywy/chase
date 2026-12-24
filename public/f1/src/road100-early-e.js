@@ -32,8 +32,8 @@ export const shapes={'100-19028-c53':c1,'100-19028-c82':c82,'100-20440-c67':c67,
 const wh=(count,width,extra={})=>({count,width,lip:.022,twist:0,dish:.019,polished:true,bright:true,cap:'#d8d8d4',...extra});
 export const wheels={'100-19028-c53':wh(18,.008,{dish:.019}),'100-19028-c82':{...ew['100-corvette-c3-23401-yellow']},'100-20440-c67':wh(5,.027,{holes:[.118,.034,1.0],dish:.018}),'100-20440-c98':wh(5,.033,{dish:.012}),'100-19033-f34':wh(5,.032,{dish:.025,tone:'#c6a66a',cap:'#e0c18b',bright:false,polished:true}),'100-19033-f47':{...ew['100-ford-23399-lime']}};
 const alias=(f,key)=>(c,p)=>{const k=c.key;c.key=key;try{return f(c,p);}finally{c.key=k;}};
-function cockpit(c,kit){
- const {g,dz,hi,close,screen,S}=c,{C,CHROME,METAL,lin,range}=kit,{box,rod}=clubTools(kit).shop(c),red=lin('#c3242d'),cream=lin('#f2eddf'),dark=lin('#742126'),steel=lin('#deddd8'),soft=C(.57,.03,.29);
+function cockpit(c,kit,palette){
+ const {g,dz,hi,close,screen,S}=c,{C,CHROME,METAL,lin,range}=kit,{box,rod}=clubTools(kit).shop(c),red=lin(palette?.[0]??'#c3242d'),cream=lin(palette?.[1]??'#f2eddf'),dark=lin(palette?.[2]??'#742126'),steel=lin('#deddd8'),soft=C(.57,.03,.29);
  const d=2.45;box(0,.35,d,.99,.08,1.11,dark,soft);
  c.twin(()=>{const x=.30;g.loft([[d-.27,.35,.38,.48],[d-.13,.44,.39,.52],[d+.11,.43,.39,.51],[d+.20,.35,.40,.47]].map(([d,w,b,t])=>({z:dz(d),x,w,bot:b,top:t,e:3.3})),{seg:close?18:9,sub:1,c:red,m:soft});
   g.loft([[d+.075,.38,.47,.69],[d+.18,.43,.46,.92],[d+.25,.39,.46,.93],[d+.32,.34,.49,.88]].map(([d,w,b,t])=>({z:dz(d),x,w,bot:b,top:t,e:3.6})),{seg:close?19:9,sub:1,c:red,m:soft});
@@ -47,7 +47,7 @@ function cockpit(c,kit){
  for(let j=start;j<g.n;j++){const k=j*17;g.v[k+13]=wx;g.v[k+14]=wy;g.v[k+15]=dz(wd);g.v[k+16]=3;}
  if(screen)c.twin(()=>{const f=(t,u)=>screen(0,t,u);g.tube(range(close?26:12,t=>f(1,t)),.016,.016,{sides:close?9:5,c:steel,m:CHROME,up:[0,1,0]});g.tube(range(close?11:5,t=>f(t,1)),.017,.017,{sides:close?8:5,c:steel,m:CHROME,up:[1,0,0]});g.tube(range(close?26:12,t=>f(0,t)),.012,.012,{sides:close?8:5,c:steel,m:CHROME,up:[0,1,0]});});
 }
-export function features(kit){
+export function features(kit,opts={}){
  const {C,CHROME,METAL,GLASS,glass,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit),steel=lin('#deddd8'),black=lin('#151719'),red=lin('#ba2327'),white=lin('#f4f0e8'),mat=C(.44,.04,.38);
  const E=ef(kit,{c5Seat:['#c6242b','#91222a'],fordSeat:['#eeeae2','#55217a']}),N=nf(kit,{boardColor:'#222124'}),L=lf(kit,{physicalBlueC2:true});
  const tube=(c,f,pts,r=.013,col=steel,M=CHROME,l=.024)=>c.g.tube(pts.map(([x,y])=>f(x,y,l)),r,r,{sides:c.close?8:c.hi?6:4,c:col,m:M,up:[0,1,0]});
@@ -71,7 +71,7 @@ export function features(kit){
    tube(c,c.front,[[.45,.27],[.64,.27],[.77,.34]],.028,steel,CHROME,.038);tube(c,c.stern,[[.42,.30],[.63,.31],[.75,.38]],.033,steel,CHROME,.040);
    rod([[.28,.20,4.07],[.28,.19,4.24]],.025,steel,CHROME,close?9:5);
   });bar(c,c.front,.49,.27,.016,.031);bar(c,c.rear,.48,.30,.021,.034);seams(c,1.66,2.63,.74);license(c,'1953');badge(c,.30);
-  if(close){cockpit(c,kit);const cut=[[.02,.18],[.47,.19],[.58,.36],[.59,1.38],[.55,1.57],[0,1.57]];twin(()=>c.line(c.bonnet,cut.map(([x,d])=>[d,x]),.004,tint(c.paint,.24),seal,.011,true));}
+  if(close){cockpit(c,kit,opts.c1Palette);const cut=[[.02,.18],[.47,.19],[.58,.36],[.59,1.38],[.55,1.57],[0,1.57]];twin(()=>c.line(c.bonnet,cut.map(([x,d])=>[d,x]),.004,tint(c.paint,.24),seal,.011,true));}
  },
  '100-19028-c82'(c){alias(E['100-corvette-c3-23401-yellow'],'100-corvette-c3-23401-yellow')(c);
   c.twin(()=>{plate(c,c.front,.09,.57,.22,.33,black,grille,.045);

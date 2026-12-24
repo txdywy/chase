@@ -58,7 +58,7 @@ export const wheels={
 };
 // The single central race bucket and its animated steering wheel stay on
 // the fixed chassis, even when the entire body/glazing is lifted.
-function dragCockpit(kit,ctx,tools){
+export function dragCockpit(kit,ctx,tools){
  const {g,S,dz,hero}=ctx,{C,CHROME,METAL,lin,steel}=kit,{box,rod}=tools.shop(ctx),grey=lin('#3d4144'),dark=lin('#161719'),seat=lin('#222427'),seatMat=C(.48,.04,.30);
  box(0,.23,S.seat,.84,.065,1.25,dark,C(.47,.08,.44));
  box(0,.29,S.seat,.37,.08,.44,grey,METAL);
