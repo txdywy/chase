@@ -13,6 +13,8 @@ const EDGE=d=>mix(.735,.690,unit(d/1.4)),LID=1.500;
 // The crease of the flank: low at both ends, up over the wheels, fading along the doors.
 const CREASE=d=>d<2.5?mix(.665,.875,smooth((d+.10)/1.5)):mix(.875,.655,smooth((d-3.25)/1.35)),ENDS=d=>Math.max(1-smooth((d-.75)/.85),smooth((d-3.40)/.85));
 
+export const SEAM18B=[[1.900,.965],[1.880,.900],[1.885,.395],[1.905,.375],[3.090,.375],[3.112,.400],[3.118,.980]];
+
 export const SHAPES18B={
  tbird:{
   thin:true,front:.921,length:5.050,fairing:.10,crisp:.012,clearance:.040,ownDoors:true,eye:.18,
@@ -47,7 +49,8 @@ export const WHEELS18B={
 
 const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 
-export function features18b(kit){
+// (open: the same car without its bonnet, for road16.js)
+export function features18b(kit,{open=false}={}){
  const {C,LIGHT,LENS,CHROME,METAL,steel,red,enamel,grille,seal,range,tint,grid,lin}=kit;
  const {shop}=clubTools(kit),{dense,blade}=forms26(kit),{hoop,tag}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME];
@@ -86,8 +89,8 @@ export function features18b(kit){
    beam(ctx,stern,0,1.060,n,(far?[[.632,.004],[.560,.064],[.462,-.02]]:[[.634,-.01],[.632,.030],[.616,.052],[.560,.066],[.510,.062],[.476,.040],[.466,-.03]]),...chrome,(u,[y,l])=>[y-(y>.58?.016*(1-smooth((u-.16)/.08)):0),l>0?l*mix(1,.55,smooth((u-.88)/.14))*(.25+.75*smooth((1.07-u)/.05)):l]);
    if(far)return;
    // ---- bonnet: its shut line, the bulge, cowl ----
-   line(bonnet,[...range(close?12:hi?10:4,t=>{const d=mix(.045,LID-.035,t);return [d,EDGE(d)+.012];}),[LID,.665],[LID+.004,0]],.0085,deep,seal,.003);
-   {const h=d=>.066*smooth((d-.560)/.240)*(1-smooth((d-1.260)/.130)),W=d=>mix(.250,.325,smooth((d-.56)/.22));
+   if(!open)line(bonnet,[...range(close?12:hi?10:4,t=>{const d=mix(.045,LID-.035,t);return [d,EDGE(d)+.012];}),[LID,.665],[LID+.004,0]],.0085,deep,seal,.003);
+   if(!open){const h=d=>.066*smooth((d-.560)/.240)*(1-smooth((d-1.260)/.130)),W=d=>mix(.250,.325,smooth((d-.56)/.22));
     grid(g,(close?[.560,.610,.660,.710,.760,.82,1.0,1.20,1.26,1.30,1.345,1.39]:[.560,.680,.80,1.10,1.28,1.39]).map(d=>{const H=h(d),B=W(d);return [[0,H],[B*.55,H],[B-.030,H*.985],[B-.008,H*.86],[B+.012,H*.40],[B+.030,-.003]].map(([x,l])=>bonnet(d,x,l+.0015));}),paint,PAINT);
     // (a fold runs from the bulge to the lip)
     if(hi)grid(g,range(6,t=>{const d=mix(.075,.600,t),x=mix(.400,.262,t);return [[-.030,.0005],[0,.0075],[.012,.0005]].map(([k,l])=>bonnet(d,x+k,l));}),paint,PAINT);}
@@ -97,8 +100,7 @@ export function features18b(kit){
    if(hi)g.tube([...range(6,t=>{const p=screen(0,mix(.01,.97,t),.940);return [p[0]+.002,p[1]+.006,p[2]];}),...range(6,t=>{const p=screen(0,.985,mix(.920,0,t));return [p[0],p[1]+.006,p[2]];})],.008,.0065,{sides:hero?6:4,c:tint(paint,.7),m:PAINT});
    if(hi)g.tube(range(close?12:6,t=>{const d=mix(3.110,3.900,t),p=pane(d,bonnet(d,.80)[1]-.004);return [p[0]+.010,p[1],p[2]];}),.0060,.0060,{sides:4,c:ink,m:satin,up:[0,1,0]});
    // ---- flank: door, handle, the raised middle of the boot ----
-   const door=[[1.900,.965],[1.880,.900],[1.885,.395],[1.905,.375],[3.090,.375],[3.112,.400],[3.118,.980]];
-   if(hi)line(side,dense(door,close?.14:.18),.0050,shut,seal,.003);
+   if(hi)line(side,dense(SEAM18B,close?.14:.18),.0050,shut,seal,.003);
    blob(side,[[2.880,.876,.896],[2.905,.872,.900],[3.030,.872,.900],[3.052,.878,.894]],...chrome,.014,{n:10,across:3,r0:.010,r1:.008});
    {const lift=d=>.013*smooth((d-4.300)/.120);grid(g,range(hi?10:4,t=>{const d=mix(4.300,4.985,t),B=mix(.235,.255,t);return [[0,1],[B-.014,1],[B,.8],[B+.010,-.1]].map(([x,k])=>bonnet(d,x,lift(d)*k+.0015));}),paint,PAINT);}
    if(hi)line(bonnet,dense([[4.030,0],[4.030,.640],[4.070,.690],[4.960,.700]],.14),.0050,shut,seal,.003);
@@ -117,7 +119,7 @@ export function features18b(kit){
   }
   // Red line round each tyre, the plates.
   for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.012,.0010],[R-.014,.0060],[R-.034,.0060],[R-.036,.0010]],[.72,.016,.020],enamel);}
-  if(hero){tag(ctx,.505,prow(0,.505,.082)[2],-1,'NITEBIRD',[.012,.012,.013],[.90,.66,.10],.250,.082);tag(ctx,.545,stern(0,.545,.074)[2],1,'NITEBIRD',[.012,.012,.013],[.90,.66,.10],.250,.090);}
+  if(hero&&!open){tag(ctx,.505,prow(0,.505,.082)[2],-1,'NITEBIRD',[.012,.012,.013],[.90,.66,.10],.250,.082);tag(ctx,.545,stern(0,.545,.074)[2],1,'NITEBIRD',[.012,.012,.013],[.90,.66,.10],.250,.090);}
  },
  };
 }
