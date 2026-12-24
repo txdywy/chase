@@ -1341,12 +1341,26 @@ export const ROAD_CARS=[
    ['Mattel · RLC Custom Mustang（GLH92）','https://creations.mattel.com/products/rlc-exclusive-custom-mustang'],
   ],
  },
+ {
+  // (a fantasy lorry: every size is the casting's, taken at the scale that makes its cab as tall as the other lorries')
+  key:'steampunk',code:'STM',name:'Steam Punk Truck 蒸汽朋克拖车',short:'Steam Punk Truck',make:'Hot Wheels · RLC',year:2016,rlc:'RLC / STEAM PUNK TRUCK',tall:true,
+  engine:'12.2 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'六轮拖车 · 拖臂可升降 · 450 hp',ps:456,kw:336,nm:1900,kg:7400,zero100:20,vmax:125,rpm:{torque:[1200,1500],power:[2200,2200]},
+  dims:{length:6.460,width:2.160,height:2.521,wheelbase:4.059,trackF:1.710,trackR:1.660},
+  tyres:{front:'330/32 R27',rear:'360/29 R27',rimF:27,rimR:27},
+  est:{lat:.58,brake:.58,down:0,redline:2500,front:.42,cda:4.00},
+  paint:'#59620e',trim:'#2a2422',wheel:'#141518',
+  open:{name:['升起拖臂','放下拖臂'],view:2,angle:.72,shot:{a:1.25,R:12.4,h:3.6,y:1.55,z:.80}},
+  sources:[
+   ['164custom · RLC Steam Punk Truck（FPN09）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
