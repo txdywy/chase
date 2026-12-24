@@ -316,7 +316,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
  // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
  const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?S.thin?4:5:far?2:4;
- const rows=S.body.filter(([d])=>d<=L).map(([d])=>[d,S.sill]);
+ // (stations: more of them where a close mesh needs them)
+ const rows=[...S.body.map(([d])=>d),...close&&S.stations?.(hero)||[]].filter(d=>d<=L).map(d=>[d,S.sill]);
 
  // lid: a bonnet in another material, {start, end, half(d), c, m}, on columns of its own at every detail.
  // crease: {half(d), share of the columns inside it}: a fold in the deck that runs askew, with a column of its own.
@@ -369,7 +370,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   if(key==='quattro'&&y1>.738&&y0<.69)levels.splice(1,2,.732,.701,mix(.701,y0,.5));
   else if(key==='quattro')levels.splice(1,1,mix(y1,y0,.18),mix(y1,y0,.32));
   if(S.cuts&&close){
-   levels.splice(0,levels.length,...S.cuts[hero?0:1].map(t=>mix(y1,y0,t)));
+   // (cuts as a function: heights of its own at every station, for a fold that crosses the flank askew)
+   levels.splice(0,levels.length,...typeof S.cuts==='function'?S.cuts(d,y1,y0,hero):S.cuts[hero?0:1].map(t=>mix(y1,y0,t)));
   }else if(close&&key!=='quattro'&&!gt){
    // Align the rows above the opening, including where the arch meets a vertical
    // edge. This keeps the flare reflection level across the tops of the tyres.
