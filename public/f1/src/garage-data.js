@@ -1662,12 +1662,81 @@ export const ROAD_CARS=[
    ['164 Custom · Drag Dairy（2016 收藏版）','https://164custom.com/hotwheels/drag-dairy/DJH59/spectraflame-teal.html'],
   ],
  },
+ {
+  key:'fury58',code:'B58',name:'普利茅斯 Belvedere（1958）',short:'58 Belvedere',make:'Plymouth · RLC',year:1958,rlc:"RLC / '58 PLYMOUTH BELVEDERE",
+  engine:'5.7 L V8 350',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'高尾鳍 · 红顶红矛 · 双四腔 V8',ps:309,kw:227,nm:502,kg:1610,zero100:8.0,vmax:195,rpm:{torque:[3600,3600],power:[5000,5000]},
+  dims:{length:5.090,width:1.960,height:1.385,wheelbase:2.997,trackF:1.560,trackR:1.560},
+  tyres:{front:'215/70 R14',rear:'225/70 R14',rimF:14,rimR:14},
+  est:{lat:.72,brake:.74,down:0,redline:5400,front:.55},
+  paint:'#15121f',trim:'#9c1420',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.9,h:1.80,y:.62,z:.02}},
+  sources:[
+   ['Wikipedia · Plymouth Belvedere（轴距和发动机）','https://en.wikipedia.org/wiki/Plymouth_Belvedere'],
+   ["164 Custom · RLC '58 Plymouth Belvedere（BLR20）",'https://164custom.com/hotwheels/58-plymouth-belvedere/BLR20/spectraflame-black.html'],
+  ],
+ },
+ {
+  key:'elcamino',code:'E71',name:'雪佛兰 El Camino（1971）',short:'71 El Camino',make:'Chevrolet · RLC',year:1971,rlc:"RLC / '71 EL CAMINO",
+  engine:'7.4 L V8 454',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.34,
+  estimated:true,headline:'后开口高进气包 · 敞开货斗 · 454 大缸体',ps:370,kw:272,nm:630,kg:1700,zero100:6.3,vmax:210,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:5.080,width:1.900,height:1.310,wheelbase:2.946,trackF:1.540,trackR:1.530},
+  tyres:{front:'225/45 R18',rear:'255/45 R19',rimF:18,rimR:19},
+  est:{lat:.78,brake:.78,down:0,redline:5600,front:.56},
+  paint:'#0a0a0d',trim:'#8f1420',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.9,h:1.80,y:.62,z:.02}},
+  sources:[
+   ['Wikipedia · Chevrolet El Camino（轴距和发动机）','https://en.wikipedia.org/wiki/Chevrolet_El_Camino'],
+   ["164 Custom · RLC '71 El Camino（CGH70）",'https://164custom.com/hotwheels/71-el-camino/CGH70/spectraflame-black.html'],
+  ],
+ },
+ {
+  key:'airflow',code:'A34',name:'克莱斯勒 Airflow 改装车（1934）',short:'34 Airflow',make:'Chrysler · RLC',year:1934,rlc:"RLC / '34 CHRYSLER AIRFLOW",
+  engine:'5.8 L 改装 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.34,
+  estimated:true,headline:'流线车身 · 左侧露出引擎 · 后轮全罩',ps:365,kw:268,nm:540,kg:1720,zero100:6.4,vmax:215,rpm:{torque:[3400,3400],power:[5200,5200]},
+  dims:{length:5.170,width:1.925,height:1.556,wheelbase:3.200,trackF:1.560,trackR:1.480},
+  tyres:{front:'205/50 R16',rear:'205/50 R16',rimF:16,rimR:16},
+  est:{lat:.74,brake:.76,down:0,redline:5800,front:.52},
+  paint:'#8a4420',trim:'#3a2418',wheel:'#d2b49a',
+  open:{name:['掀起机盖','放下机盖'],view:1,angle:.62,shot:{a:-Math.PI/2-.62,R:7.8,h:1.95,y:.72,z:-.35}},
+  sources:[
+   ['Wikipedia · Chrysler Airflow（原车资料）','https://en.wikipedia.org/wiki/Chrysler_Airflow'],
+   ["164 Custom · '34 Chrysler Airflow（2015 特别版）",'https://164custom.com/hotwheels/1934-chrysler-airflow/MEA15/spectraflame-magenta.html'],
+  ],
+ },
+ {
+  key:'greenwood',code:'W76',name:'Greenwood 宽体 Corvette（1976）',short:'76 Greenwood',make:'Chevrolet · RLC',year:1976,rlc:"RLC / '76 GREENWOOD CORVETTE",
+  engine:'7.0 L 赛车 V8',layout:'前中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.22,
+  estimated:true,headline:'耐力赛宽体 · 前翻机盖 · 约 700 hp',ps:710,kw:522,nm:830,kg:1270,zero100:3.6,vmax:335,rpm:{torque:[5200,5200],power:[6800,6800]},
+  dims:{length:4.720,width:1.970,height:1.118,wheelbase:2.489,trackF:1.630,trackR:1.620},
+  tyres:{front:'265/50 R15',rear:'315/50 R15',rimF:15,rimR:15},
+  est:{lat:1.30,brake:1.25,down:1.1,redline:7400,front:.50},
+  paint:'#0a0a0e',trim:'#8f1420',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:-.86,shot:{a:.86,R:6.6,h:3.0,y:.58,z:-1.05}},
+  sources:[
+   ['Wikipedia · Chevrolet Corvette C3（轴距和 Greenwood 赛车）','https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C3)'],
+   ["164 Custom · RLC '76 Greenwood Corvette",'https://164custom.com/hotwheels/76-greenwood-corvette/CGG76/spectraflame-black.html'],
+  ],
+ },
+ {
+  key:'haulflame',code:'HOF',name:'Haul of Flame 火焰接驳车',short:'Haul of Flame',make:'Hot Wheels · RLC',year:2015,rlc:'RLC / HAUL OF FLAME',
+  engine:'8.0 L 机械增压 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.30,
+  estimated:true,headline:'上掀尾门 · 车厢里两排小车架 · 约 700 hp',ps:710,kw:522,nm:980,kg:2900,zero100:7.4,vmax:178,rpm:{torque:[3800,3800],power:[5600,5600]},
+  dims:{length:5.980,width:2.060,height:2.655,wheelbase:3.500,trackF:1.480,trackR:1.560},
+  tyres:{front:'265/73 R17',rear:'305/80 R20',rimF:17,rimR:20},
+  est:{lat:.62,brake:.68,down:0,redline:6000,front:.46,cda:2.30},
+  paint:'#0d70c4',trim:'#25272b',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.45,shot:{a:2.42,R:10.4,h:2.7,y:1.20,z:.40}},
+  sources:[
+   ['164 Custom · RLC Haul of Flame（BLR19）','https://164custom.com/hotwheels/haul-of-flame/BLR19/spectraflame-ice-blue.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
