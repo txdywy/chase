@@ -52,7 +52,7 @@ export function features12n(kit){
    if(hi)drum([.9065,.192,2.908],'z',[[.0005,-.006],[.026,-.005],[.034,.001]],deep,grille,close?14:8);
    if(close)for(const d of [1.70,2.50])rod([[.880,.196,d],[.820,.250,d]],.010,jet,satin,5);
   });
-  {const n=close?10:hi?6:1,P=[[4.150,1.292],[4.170,1.322],[4.300,1.340],[4.520,1.366],[4.548,1.352],[4.540,1.322],[4.340,1.302],[4.170,1.282],[4.150,1.292]].filter((_,i)=>hi||i%2===0);
+  {const n=hi?10:1,P=[[4.150,1.292],[4.170,1.322],[4.300,1.340],[4.520,1.366],[4.548,1.352],[4.540,1.322],[4.340,1.302],[4.170,1.282],[4.150,1.292]].filter((_,i)=>hi||i%2===0);
    grid(g,range(n,t=>P.map(([d,y])=>[mix(-.640,.640,t),y,dz(d)])),jet,gloss,true);
    for(const x of [-.640,.640])grid(g,[P.slice(0,(P.length>>1)+1),P.slice(P.length>>1).reverse()].map(r=>r.map(([d,y])=>[x,y,dz(d)])),jet,gloss,x<0);}
   // A made-up word round each tyre.
