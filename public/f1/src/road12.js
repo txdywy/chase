@@ -81,8 +81,8 @@ export function features12(kit){
    beam(ctx,stern,0,1.180,n,(far?[[.520,.004],[.440,.070],[.330,-.02]]:[[.530,-.01],[.526,.044],[.510,.068],[.470,.076],[.430,.066],[.390,.050],[.346,.030],[.330,-.03]]),...chrome,(u,[y,l])=>{const k=smooth((u-.86)/.30);return [y+.014*k*unit((.50-y)/.2),l>0?l*mix(1,.42,k)*(.25+.75*smooth((1.19-u)/.05)):l];});
    // The round of the spare wheel, standing out of the panel under its hump.
    {const N=close?18:hi?12:6,W=(r,l)=>range(N,t=>{const a=mix(Math.PI/2,-.16,t);return stern(r*Math.cos(a)*1.02,.560+r*Math.sin(a)*1.06,l);});
-    grid(g,(far?[[.262,-.01],[.240,.034],[.0005,.040]]:[[.268,-.01],[.264,.022],[.248,.040],[.216,.046],[.200,.040],[.0005,.042]]).map(([r,l])=>W(r,l)),paint,PAINT,true);
-    if(hi)grid(g,[[.224,.042],[.214,.052],[.204,.042]].map(([r,l])=>W(r,l)),...chrome,true);}
+    grid(g,(far?[[.262,-.01],[.240,.034],[.0005,.040]]:[[.268,-.01],[.264,.022],[.248,.040],[.216,.046],[.200,.040],[.0005,.042]]).map(([r,l])=>W(r,l)),paint,PAINT);
+    if(hi)grid(g,[[.224,.042],[.214,.052],[.204,.042]].map(([r,l])=>W(r,l)),...chrome);}
    // ---- cabin: covered roof, painted pillars of the screen, a bright moulding round the side glass ----
    grid(g,range(close?10:4,t=>[-.014,.012,.050].map((q,k)=>{const p=screen(0,t,Math.min(1,.965+q*.7));return [p[0]+(k===0?.000:k===1?.006:.004),p[1]+.006,p[2]+(k===2?.02:0)];})),paint,PAINT);
    {const P=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1]-.040,B=.892;

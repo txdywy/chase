@@ -108,8 +108,8 @@ const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 
 // What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter, bright fittings. LID: the
 // rear edge of the lid; EDGE(d): half its width; half: that width at its front; high: the height of its hinge; lip: what of the
-// nose above this height goes with it; start: where the lid begins; D, Y: how far back and up from the first car's everything stands.
-export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040}){
+// nose above this height goes with it; start: where the lid begins; shelf: how much lower the slotted shelf stands behind a low nose; D, Y: how far back and up from the first car's everything stands.
+export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0}){
  const {C,CHROME,METAL,steel,red,black,rubber,enamel,grille,range,grid,pair}=kit;
  const satin=C(.42,.1,.35),silver=C(.30,.88,.20),ink=[.012,.013,.015],chrome=[steel,CHROME];
  return (ctx,parts)=>{
@@ -126,8 +126,8 @@ export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y
    rod([[.530,.800,.810],[.290,.820,1.330]],.0105,...chrome,8);
   });
   // Slotted shelf over the grille, cooler and fan.
-  grid(g,range(8,u=>[[.030,.750],[.090,.756],[.210,.752],[.220,.700]].map(([d,y],i)=>[mix(-.660,.660,u),y+Y+.050,dz(d+.02+(i>1?D-.030:0))])),body,PAINT);
-  for(let j=-5;j<6;j++)T.box(j*.115,.757+Y+.050,.145+(D-.030)*.5,.070,.006,.050,ink,satin);
+  grid(g,range(8,u=>[[.030,.750],[.090,.756],[.210,.752],[.220,.700]].map(([d,y],i)=>[mix(-.660,.660,u),y+Y+.050+shelf,dz(d+.02+(i>1?D-.030:0))])),body,PAINT);
+  for(let j=-5;j<6;j++)T.box(j*.115,.757+Y+.050+shelf,.145+(D-.030)*.5,.070,.006,.050,ink,satin);
   box(0,.540,.280,.80,.340,.060,ink,grille);form(0,[[.242,.66,.690,.752],[.260,.72,.686,.764],[.310,.72,.686,.764],[.328,.66,.690,.752]],...chrome,{e:4,seg:16});cap(.180,.768,.285,.028,...chrome);
   drum([0,.560,.362],'z',[[.215,-.03],[.215,.03],[.205,.05],[.196,.03]],ink,satin,30);each(7,0,2*Math.PI*6/7,a=>grid(g,[.036,.100,.180].map(r=>[[r*Math.cos(a-.12),.560+Y+r*Math.sin(a-.12),dz(.376+D)],[r*Math.cos(a+.16),.560+Y+r*Math.sin(a+.16),dz(.402+D)]]),steel,CHROME,true));
   for(const [x,y,r] of [[0,.560,.070],[-.200,.670,.050],[.190,.640,.052],[0,.420,.078]])drum([x,y,.478],'z',[[.0005,-.024],[r*.8,-.022],[r,-.014],[r,.014]],...chrome,18);pipe([[-.200,.724,.473],[0,.632,.473],[.190,.694,.473],[.244,.630,.473],[.080,.410,.473],[-.080,.410,.473],[-.252,.660,.473],[-.200,.724,.473]],.008,ink,rubber,28);drum([-.200,.670,.550],'z',[[.060,-.05],[.066,-.04],[.066,.06],[.054,.07]],...chrome,16);
