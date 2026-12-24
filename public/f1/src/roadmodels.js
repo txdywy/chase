@@ -475,6 +475,11 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
 function windscreen(ctx){
  const {g,S,hero,close,hi,far,dz,bonnet}=ctx,{foot,top,bow,bare}=S.cabin.open,N=hero?26:close?16:hi?8:4;
  const at=(t,u)=>{
+  if(S.cabin.open.twin){
+   // Two genuinely separate aeroscreens, each bowing around one seat.
+   const w=(u*2-1),x=mix(.11,.58,u),d=mix(foot[0],top[0],t)+bow*w*w,low=bonnet(foot[0]+bow*w*w,x)[1]-.006;
+   return [x,mix(low,top[2]-.105*w*w,t),dz(d)];
+  }
   const x=u*mix(foot[1],top[1],t),d=mix(foot[0],top[0],t)+bow*u*u,low=bonnet(foot[0]+bow*u*u,u*foot[1])[1]-.006;
   return [x,mix(low,top[2]-.030*u*u,t),dz(d)];
  };

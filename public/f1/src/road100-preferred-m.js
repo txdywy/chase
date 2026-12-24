@@ -29,7 +29,7 @@ export const shapes=Object.fromEntries(keys.flatMap((ks,i)=>ks.map(k=>[k,[nomad,
 const rr={count:5,width:.033,lip:.023,twist:0,dish:.022,polished:true,bright:true,cap:'#dcdcd7',tone:'#c6c6c3'};
 export const wheels=Object.fromEntries(keys.flatMap((ks,i)=>ks.map(k=>[k,[rr,{...rr,holes:[.092,.023,1],hub:true},{...rr,holes:[.092,.023,1],hub:true},{...rr,taper:[1,.8,.88,1.2]}][i]])));
 const alias=(f,key)=>(c,p)=>{const k=c.key;c.key=key;try{return f(c,p);}finally{c.key=k;}};
-export function features(kit){
+export function features(kit,{roundedC1Seats=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,GLASS,lin,grid,range,grille,seal}=kit,{shop,letters}=clubTools(kit),chrome=lin('#d9d7d0'),black=lin('#161719'),white=lin('#f3eee5'),red=lin('#bd2226'),amber=lin('#e6a52b'),mat=C(.43,.05,.34);
  const face=(c,f,x0,x1,y0,y1,col,m,l=.023,rev=true)=>grid(c.g,range(c.hi?14:6,t=>[f(mix(x0,x1,t),y0,l),f(mix(x0,x1,t),y1,l)]),col,m,rev);
  const pipe=(c,f,p,r=.011,col=chrome,m=CHROME,l=.025)=>c.g.tube(p.map(([x,y])=>f(x,y,l)),r,r,{sides:c.hi?8:4,c:col,m,up:[0,1,0]});
@@ -51,11 +51,21 @@ export function features(kit){
   const p=stern(0,.60,.078);shop(c).lamp([p[0],p[1],p[2]-c.G.z0],[0,0,1],.044,{c:paint,m:PAINT,ring:chrome,out:.005,bucket:.006});
  };
  const c1Art=c=>{const {g,hi,twin,bonnet,prow,stern,side,dz}=c,{box,rod}=shop(c),cloth=C(.66,.04,.25);
-  face(c,prow,-.57,.57,.29,.60,black,grille);for(let j=0;j<(hi?14:7);j++){let x=mix(-.54,.54,j/(hi?13:6));pipe(c,prow,[[x,.31],[x,.57]],.012);}
+  if(roundedC1Seats){
+    const mouth=(x,t,l=0)=>{let b=.27+.11*(x/.58)**4,h=.18*(1-.51*(x/.58)**4);return prow(x,b+h*t,.019+l);};
+    grid(g,range(hi?24:10,t=>[mouth(mix(-.58,.58,t),0),mouth(mix(-.58,.58,t),1)]),black,grille,true);
+    for(const t of [0,1])g.tube(range(hi?28:12,q=>mouth(mix(-.58,.58,q),t,.012)),.019,.019,{sides:hi?8:5,c:chrome,m:CHROME});
+    for(let j=0;j<(hi?11:7);j++){const x=mix(-.50,.50,j/(hi?10:6));g.tube([mouth(x,.12,.012),mouth(x,.88,.012)],.018,.018,{sides:hi?8:4,c:chrome,m:CHROME});}
+  }else{face(c,prow,-.57,.57,.29,.60,black,grille);for(let j=0;j<(hi?14:7);j++){let x=mix(-.54,.54,j/(hi?13:6));pipe(c,prow,[[x,.31],[x,.57]],.012);}}
   twin(()=>{lamp(c,prow,.56,.72,.077);lamp(c,prow,.73,.71,.071);lamp(c,stern,.68,.61,.040,red,LIGHT);
    for(let j=0;j<4;j++){const d=2.04+j*.13;rod([[.72,.22,d],[.87,.22,d+.06],[.89,.22,d+.12]],.026,chrome,CHROME,hi?10:5);}
    for(let j=0;j<3;j++)pipe(c,side,[[1.51+j*.077,.48],[1.56+j*.077,.64]],.010,chrome,METAL,.021);
-   box(.30,.64,2.19,.36,.16,.41,white,cloth);box(.30,.86,2.42,.34,.42,.12,white,cloth);});
+   if(roundedC1Seats){
+    // Rounded vinyl upholstery fitted to the specific two-seat open cabin.
+    g.loft([[1.98,.26,.57,.64],[2.04,.33,.57,.71],[2.20,.35,.57,.73],[2.35,.31,.58,.72],[2.42,.24,.59,.68]].map(([d,w,bot,top])=>({z:dz(d),x:.30,w,bot,top,e:3.8})),{seg:c.close?20:hi?10:6,sub:1,c:white,m:cloth});
+    g.loft([[2.34,.26,.67,.91],[2.39,.34,.63,1.065],[2.45,.34,.63,1.085],[2.52,.27,.65,1.035],[2.56,.19,.68,.94]].map(([d,w,bot,top])=>({z:dz(d),x:.30,w,bot,top,e:3.5})),{seg:c.close?20:hi?10:6,sub:1,c:white,m:cloth});
+    if(hi)for(const x of [.23,.30,.37])rod([[x,.73,2.08],[x,.745,2.24],[x,.75,2.32]],.004,lin('#d0cec6'),cloth,5);
+   }else{box(.30,.64,2.19,.36,.16,.41,white,cloth);box(.30,.86,2.42,.34,.42,.12,white,cloth);}});
   pipe(c,prow,[[-.77,.25],[0,.23],[.77,.25]],.040);pipe(c,stern,[[-.70,.28],[0,.27],[.70,.28]],.030);doors(c,1.70,2.97,.92);
   // Actual molded hood seam and two chrome deck ridge ornaments, fixed not falsely articulated.
   twin(()=>{pipe(c,bonnet,[[.22,.05],[.26,.45],[.37,.53],[1.54,.53],[1.60,.03]],.005,black,seal,.008);pipe(c,bonnet,[[3.00,.29],[3.29,.29],[3.69,.24],[3.90,.20]],.010,chrome,METAL,.008);});
