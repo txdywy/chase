@@ -75,7 +75,7 @@ export function features13c(kit){
    blob(stern,[[.318,.640,.786],[.836,.642,.784]],red,LIGHT,.010,{n:close?12:6,across:3,r0:.004,r1:.010});
    if(hi)for(let j=0;j<(close?6:3);j++){const y=close?.653+j*.0240:.664+j*.048;line(stern,dense([[.200,y],[.838,y]],.1),.0050,soft,PAINT,.0165);}
    line(bonnet,dense([[4.130,.690],[4.330,.686],[4.530,.670]],.1),.0044,shut,seal,.003);line(side,[[4.440,.515],[4.440,.780]],.0044,shut,seal,.003);
-   rod([[.460,.240,4.10],[.460,.246,4.560]],.030,...chrome);if(close)tip(.460,.246,4.570,.034);
+   rod([[.460,.240,4.10],[.460,.246,4.560]],.030,...chrome);tip(.460,.246,4.570,.034);
   });
   // The wing: a low bow that stands on the edge of the hatch and comes down on the haunches.
   twin(()=>{
