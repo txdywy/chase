@@ -1370,12 +1370,27 @@ export const ROAD_CARS=[
    ['164custom · RLC Custom Volkswagen（GDF80）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2019.html'],
   ],
  },
+ {
+  // (length, track, tyres and height are the lifted casting's, antlers included; the performance is estimated)
+  key:'texas',code:'TXD',name:"福特 F-150 Texas Drive 'Em（1977）",short:"Texas Drive 'Em",make:'Ford · RLC',year:1977,rlc:"RLC / TEXAS DRIVE 'EM",
+  engine:'6.6 L V8 400',layout:'前置四驱',gearbox:'3 速自动',drive:'AWD',gears:3,shift:.40,
+  estimated:true,headline:'拉着驯鹿和雪的升高四驱皮卡 · 约 170 hp',ps:172,kw:127,nm:447,kg:2080,zero100:12.5,vmax:150,rpm:{torque:[2200,2200],power:[3800,3800]},
+  dims:{length:5.180,width:2.040,height:2.970,wheelbase:2.972,trackF:1.720,trackR:1.720},
+  tyres:{front:'330/55 R20',rear:'330/55 R20',rimF:20,rimR:20},
+  est:{lat:.60,brake:.66,down:0,redline:4600,front:.56},
+  paint:'#8e0a2a',trim:'#241a16',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.00,shot:{a:.66,R:8.4,h:3.9,y:1.25,z:-1.00}},
+  sources:[
+   ['Classic.com · 1977 F-150 Ranger XLT 4x4（400 V8、三速自动）','https://www.classic.com/veh/1977-ford-f-150-ranger-xlt-f14sny80311-pdmklR4/'],
+   ["164custom · RLC Texas Drive 'Em（FPN13）",'https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2018.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
