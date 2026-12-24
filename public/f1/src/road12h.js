@@ -2,6 +2,7 @@
 // lower half, a dark roof, wings that run down into the running boards, three cream benches. The gate at the back lifts.
 // From photographs of the casting and the drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
+import {parts26} from './road26f.js?v=3';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.
@@ -47,7 +48,7 @@ export const WHEELS12H={
 
 export function features12h(kit){
  const {C,GLASS,LIGHT,METAL,glass,rubber,enamel,grille,tint,grid}=kit;
- const {shop,letters,spin,turned}=clubTools(kit);
+ const {shop,letters,spin,turned}=clubTools(kit),{hoop}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.50,.03,.10),matt=C(.52,.03,.10),plated=C(.13,.92,.50),brushed=C(.30,.80,.35),timber=C(.40,.12,.25),deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026];
  const oak=[.225,.124,.044],pale=[.290,.166,.064],panel=[.172,.090,.030],grain=[.120,.060,.018],cream=[.66,.58,.36],shade=[.42,.36,.21],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],dull=[[.52,.53,.55],brushed];
  return {
@@ -74,7 +75,7 @@ export function features12h(kit){
    const grow=(k,l)=>loop(fill(rounded([hole[0]-k,hole[1]+k,hole[2]-k,hole[3]+k],r+k*.8,R))).map(([u,v])=>at(u,v,l));
    return {panel:[0,1].map(t=>inner.map(([u,v],i)=>at(mix(outer[i][0],u,t),mix(outer[i][1],v,t),0))).concat([grow(0,-.026)]),grow};
   };
-  const glaze=(at,h,n,l=-.016)=>face(K(pick(8,5,2,1),h[0]-.01,h[1]+.01).map(u=>K(pick(5,4,2,1),h[2]-.01,h[3]+.01).map(v=>at(u,v,l))),glass,GLASS,n);
+  const glaze=(at,h,n,l=-.016)=>face(K(pick(8,3,2,1),h[0]-.01,h[1]+.01).map(u=>K(pick(5,4,2,1),h[2]-.01,h[3]+.01).map(v=>at(u,v,l))),glass,GLASS,n);
   const flank=(d,y,l=0)=>z([sideX(d,y)+l,y,d]),back=(x,y,l=0)=>z([x,y,BACK+.012*(1-(x/.70)**2)+l]);
 
   // ==== the frame and the axles ====
@@ -90,6 +91,8 @@ export function features12h(kit){
   if(hi)rod([[0,.480,1.20],[0,.420,Z-.13]],.036,coal,gloss,pick(10,8,5,4));
   if(hi)for(const [d,y] of [[.36,.470],[1.40,.400],[2.40,.420],[3.84,.620]])rod([[-.36,y,d],[.36,y,d]],.026,coal,satin,pick(8,6,4,4));
   crate([-.64,.64,.345,.372,1.260,2.560],ink,satin);
+
+  for(const k of [0,1]){const q=k?G.rR:G.rF;hoop(ctx,k,[[q-.018,.0010],[q-.020,.0065],[q-.036,.0065],[q-.038,.0010]],[.72,.016,.020],enamel);}
 
   // ==== wings and running boards ====
   // the front wing down its middle [distance, height], where it starts and ends across the car
@@ -107,7 +110,7 @@ export function features12h(kit){
     face([0,1].map(k=>T.map(([q,l])=>{const s=skin(l-k*.013,q)[0];return s;})),...P,F);
     if(close)for(let j=0;j<6;j++)face([-.006,.006].map(o=>K(6,1.56,2.42).map(d=>z([.700+j*.034+o,.362+.0135+.001,d]))),ink,rubber,U);}
    // the wing over the rear wheel, from the end of the board round to its own tail
-   const as=K(pick(34,20,10,6),-1.692,1.450),ring=(r,x,s=1)=>as.map(a=>{const k=r-s*.0,taper=1-.10*smooth((a-1.05)/.40);return z([x>.70?mix(.70,x,taper):x,HUB[1]+k*Math.cos(a),HUB[0]+k*Math.sin(a)]);});
+   const as=K(pick(34,16,10,6),-1.692,1.450),ring=(r,x,s=1)=>as.map(a=>{const k=r-s*.0,taper=1-.10*smooth((a-1.05)/.40);return z([x>.70?mix(.70,x,taper):x,HUB[1]+k*Math.cos(a),HUB[0]+k*Math.sin(a)]);});
    const W=[[.664,WING-.022],[.690,WING-.004],[.740,WING+.006],[.800,WING+.008],[.858,WING-.002],[.905,WING-.026],[.932,WING-.056],[.940,WING-.084],[.930,WING-.094]].filter((_,i)=>hi||i%3===0||i===8);
    face(W.map(([x,r])=>ring(r,x)),...P,[.2,1,0]);
    if(hi){face([[.664,OPEN-.004],[.800,WING-.030],[.880,WING-.044],[.930,WING-.094]].map(([x,r])=>ring(r,x)),ink,satin,D);
@@ -215,9 +218,9 @@ export function features12h(kit){
    // the box between the heads: a cast case with ribs, four throats, a plate and a flat scoop
    form(0,[[D0+.02,.200,.830,.985],[D0+.04,.230,.825,1.000],[D1-.05,.230,.825,1.000],[D1-.03,.200,.830,.985]],...dull,{e:6,seg:18});
    crate([-.125,.125,1.000,1.022,D0+.045,D1-.065],...bright,.005);
-   for(let j=0;j<4;j++){const d=D0+.100+j*.112;crate([-.100,.100,1.022,1.190,d-.038,d+.038],...dull,.010);if(close)twin(()=>{for(let k=0;k<3;k++)crate([.100,.113,1.030,1.180,d-.030+k*.024,d-.018+k*.024],...bright,.002);});if(close)for(let k=0;k<4;k++)crate([-.075+k*.040,-.045+k*.040,1.040+0,1.176,d-.043,d-.036],...bright,.002);}
+   for(let j=0;j<4;j++){const d=D0+.100+j*.112;crate([-.100,.100,1.022,1.190,d-.038,d+.038],...dull,.010);if(close)twin(()=>{for(let k=0;k<3;k++)crate([.100,.113,1.030,1.180,d-.030+k*.024,d-.018+k*.024],...bright,.002);});if(hero)for(let k=0;k<4;k++)crate([-.075+k*.040,-.045+k*.040,1.040+0,1.176,d-.043,d-.036],...bright,.002);}
    crate([-.128,.128,1.190,1.214,D0+.050,D1-.070],...bright,.005);
-   crate([-.090,.090,1.214,1.268,D0+.085,D1-.110],...bright,.012);if(close)for(let k=0;k<5;k++)crate([-.076+k*.0325,-.054+k*.0325,1.268,1.278,D0+.10,D1-.125],ink,satin,.002);
+   crate([-.090,.090,1.214,1.268,D0+.085,D1-.110],...bright,.012);if(hero)for(let k=0;k<5;k++)crate([-.076+k*.0325,-.054+k*.0325,1.268,1.278,D0+.10,D1-.125],ink,satin,.002);
    if(close)twin(()=>limb([[.128,1.200,D0+.12,.006],[.150,1.140,D0+.10,.006],[.135,.960,D0+.06,.006]],...bright,6,3));
    // drive at the front: a tall belt over two pulleys, a fan
    for(const [y,r] of [[.510,.082],[.905,.070]])drum([0,y,D0-.030],'z',[[.0005,-.034],[r*.55,-.034],[r*.62,-.024],[r,-.024],[r,.030],[r*.6,.034]],...bright,pick(26,16,9,6));

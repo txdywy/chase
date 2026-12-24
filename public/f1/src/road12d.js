@@ -136,7 +136,7 @@ export function features12d(kit){
   // the frame, the axles, the ram that lifts the body
   twin(()=>crate([.36,.46,.560,1.060,.60,6.20],ink,gloss));for(const d of [1.9,3.1,3.9,5.5])crate([-.40,.40,.700,.900,d-.05,d+.05],ink,gloss);
   crate([-.90,.90,.560,.660,.55,1.64],ink,gloss);
-  for(const [d,r] of [[AXLE,G.rF],[REAR,G.rR]])rod([[-.80,r,d],[.80,r,d]],.055,coal,gloss,pick(12,8,5,4));if(close)g.lathe([0,G.rR,dz(REAR)],[[.05,-.24],[.18,-.13],[.215,0],[.18,.13],[.05,.24]],{segs:18,c:coal,m:gloss});
+  for(const [d,r] of [[AXLE,G.rF],[REAR,G.rR]])rod([[-.80,r,d],[.80,r,d]],.055,kit.grey,METAL,pick(12,8,5,4));if(close)g.lathe([0,G.rR,dz(REAR)],[[.05,-.24],[.18,-.13],[.215,0],[.18,.13],[.05,.24]],{segs:18,c:coal,m:gloss});
   rod([[0,.340,5.290],[0,1.170,5.340]],.085,coal,gloss,pick(18,12,7,5));if(hi)twin(()=>drum([.500,1.225,PIN[1]],'x',[[.060,-.06],[.060,.06],[.0005,.062]],...bright,pick(18,12,7,5)));
   for(const k of [0,1]){const Q=k?G.rR:G.rF;hoop(ctx,k,[[Q-.014,.0010],[Q-.017,.0070],[Q-.042,.0070],[Q-.045,.0010]],[.72,.016,.020],enamel);}
 

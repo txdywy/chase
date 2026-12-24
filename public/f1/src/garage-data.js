@@ -1976,7 +1976,7 @@ export const ROAD_CARS=[
  {
   // (a lorry of the casting's own that copies no real one: every figure is an estimate)
   key:'dumper',code:'DMP',name:'Dump Truck 平头自卸车',short:'Dump Truck',make:'Fantasy · RLC',year:1970,rlc:'RLC / DUMP TRUCK',
-  engine:'10.4 L V8',layout:'前中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.45,
+  engine:'10.4 L V8',layout:'前中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.45,
   estimated:true,headline:'环绕玻璃驾驶室 · 肋条侧裙 · 长车斗能翻起',ps:420,kw:309,nm:1250,kg:4300,zero100:13.0,vmax:150,rpm:{torque:[1600,1600],power:[3200,3200]},
   dims:{length:6.730,width:2.150,height:2.390,wheelbase:3.550,trackF:1.720,trackR:1.720},
   tyres:{front:'265/70 R19.5',rear:'265/70 R19.5',rimF:19.5,rimR:19.5},
@@ -2043,12 +2043,40 @@ export const ROAD_CARS=[
    ['164 Custom · RLC 1931 Ford Woody（X0534）','https://164custom.com/hotwheels/1931-ford-woody/X0534/spectraflame-root-beer.html'],
   ],
  },
+ {
+  key:'gtx71',code:'GTX',name:'普利茅斯 GTX（1971）',short:'71 GTX',make:'Plymouth · RLC',year:1971,rlc:"RLC / '71 PLYMOUTH GTX",
+  engine:'7.2 L V8 440',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'镀铬环抱车头 · 黑色隆起机盖 · 黑顶亮边',ps:375,kw:276,nm:651,kg:1750,zero100:6.2,vmax:214,rpm:{torque:[3200,3200],power:[4600,4600]},
+  dims:{length:5.161,width:2.009,height:1.350,wheelbase:2.921,trackF:1.560,trackR:1.560},
+  tyres:{front:'245/65 R15',rear:'275/65 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.80,down:0,redline:5400,front:.56},
+  paint:'#a41496',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.1,y:.68,z:-1.30}},
+  sources:[
+   ['Wikipedia · Plymouth GTX（1971 款 440 V8）','https://en.wikipedia.org/wiki/Plymouth_GTX'],
+   ["164 Custom · RLC '71 Plymouth GTX（X0544）",'https://164custom.com/hotwheels/71-plymouth-gtx/X0544/spectraflame-magenta.html'],
+  ],
+ },
+ {
+  key:'irocz',code:'IRZ',name:'雪佛兰 Camaro IROC-Z（1985）',short:'85 IROC-Z',make:'Chevrolet · RLC',year:1985,rlc:"RLC / '85 CHEVROLET CAMARO IROC-Z",
+  engine:'5.0 L V8 TPI',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'楔形车头四方灯 · 环绕裙边 · 大曲面后窗',ps:218,kw:160,nm:373,kg:1520,zero100:7.2,vmax:222,rpm:{torque:[3200,3200],power:[4400,4400]},
+  dims:{length:4.870,width:1.849,height:1.270,wheelbase:2.565,trackF:1.540,trackR:1.560},
+  tyres:{front:'245/50 R16',rear:'245/50 R16',rimF:16,rimR:16},
+  est:{lat:.90,brake:.88,down:0,redline:5000,front:.56},
+  paint:'#a41a0e',trim:'#1b1c1f',wheel:'#c6cace',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.1,h:2.9,y:.62,z:-1.20}},
+  sources:[
+   ['Wikipedia · Chevrolet Camaro 第三代（尺寸、305 TPI V8）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(third_generation)'],
+   ["164 Custom · RLC '85 Chevrolet Camaro IROC-Z（Y4539）",'https://164custom.com/hotwheels/85-chevrolet-camaro-iroc-z/Y4539/spectraflame-red.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
