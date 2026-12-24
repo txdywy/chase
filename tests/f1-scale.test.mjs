@@ -65,7 +65,10 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('chase-formula26-prefs-v1')).roadPaint),{});
   if(HUNDRED_CARS.length){
    await filter.selectOption('hundred');await find.fill('16452');
-   assert.equal(await select.locator('option').count(),3,'both distinct 16452 editions and pinned current car');
+   const sharedSku=HUNDRED_CARS.filter(c=>c.physicalSku==='16452');
+   assert.ok(sharedSku.length>=2,'multiple documented 16452 editions exist');
+   assert.deepEqual((await select.locator('option').evaluateAll(opts=>opts.map(o=>o.value))).sort(),['1200',...sharedSku.map(c=>String(c.id))].sort(),'all distinct 16452 physical editions and only the pinned current car');
+   assert.equal(new Set(await select.locator('option').evaluateAll(opts=>opts.map(o=>o.textContent))).size,sharedSku.length+1,'each physical edition is visibly distinguishable');
    let arrived,release,finished;
    const requested=new Promise(r=>arrived=r),gate=new Promise(r=>release=r),handled=new Promise(r=>finished=r);
    const pattern=/\/road100-early-a\.js\?/;

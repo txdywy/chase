@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {site} from '../scripts/site.mjs';
+import {galleryMatrix} from '../scripts/gallery-matrix.mjs';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
 import {headerRules} from '../scripts/serve.mjs';
 
@@ -92,4 +93,27 @@ test('each 100% source anchor is unique and identifies the physical edition and 
   assert.ok(row.includes(c.physicalSku)&&row.includes(String(c.hundredReleaseYear)),c.key);
   for(const [,url] of c.sources)assert.ok(row.includes('href="'+url.replaceAll('&','&amp;')+'"'),c.key+' '+url);
  }
+});
+
+
+test('dynamic collector browser matrix covers every physical ID exactly once',()=>{
+ const cases=[0,24,49,1000,1250,1500];
+ for(const n of cases){
+  const physical=Array.from({length:n},(_,i)=>({id:2000+i,road:{series:'100% 限定'}}));
+  const matrix=galleryMatrix([{id:1,road:{series:'legacy'}},...physical]).include;
+  assert.deepEqual(matrix.slice(0,4).map(x=>x.suite),['chase','f1','screens','perf']);
+  assert.deepEqual(matrix.slice(4,41).map(x=>x.part),Array.from({length:37},(_,i)=>(i+1)+'/37'));
+  assert.deepEqual(matrix.slice(-2).map(x=>x.part),['mobile:1/2','mobile:2/2']);
+  const shards=matrix.filter(x=>x.part.startsWith('hundred:')),expected=Math.min(200,Math.ceil(n/6));
+  assert.equal(shards.length,expected);assert.ok(matrix.length<256);
+  const visits=Array(n).fill(0);
+  for(const shard of shards){
+   const [part,total]=shard.part.slice(8).split('/').map(Number);
+   assert.equal(total,expected);assert.ok(part>=1&&part<=total);
+   for(let i=part-1;i<n;i+=total)visits[i]++;
+  }
+  assert.ok(visits.every(x=>x===1),'lost or repeated model at size '+n);
+ }
+ const t={id:2000,road:{series:'100% 限定'}};
+ assert.throws(()=>galleryMatrix([t,t]),/Duplicate collector ID/);
 });
