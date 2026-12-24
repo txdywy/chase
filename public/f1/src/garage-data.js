@@ -1959,12 +1959,26 @@ export const ROAD_CARS=[
    ['164 Custom · RLC Custom Otto（Y4538）','https://164custom.com/hotwheels/custom-otto/Y4538/spectraflame-orange.html'],
   ],
  },
+ {
+  // (a design of its own that copies no real car: every figure is an estimate)
+  key:'vision',code:'DBV',name:'Double Vision 双发动机概念车',short:'Double Vision',make:'Fantasy · RLC',year:1973,rlc:'RLC / DOUBLE VISION',
+  engine:'2 × 5.0 L V8',layout:'中后置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'双 V8 露天后置 · 全玻璃座舱罩 · 长鼻探出前轮',ps:540,kw:397,nm:760,kg:1280,zero100:4.4,vmax:262,rpm:{torque:[3800,3800],power:[5800,5800]},
+  dims:{length:4.550,width:1.890,height:1.155,wheelbase:2.600,trackF:1.540,trackR:1.570},
+  tyres:{front:'205/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
+  est:{lat:.92,brake:.90,down:.10,redline:6400,front:.40},
+  paint:'#067038',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['掀起座舱罩','放下座舱罩'],view:2,angle:.80,shot:{a:1.02,R:7.0,h:2.3,y:.78,z:-.10}},
+  sources:[
+   ['164 Custom · RLC Double Vision（X0535）','https://164custom.com/hotwheels/double-vision/X0535/spectraflame-green.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
