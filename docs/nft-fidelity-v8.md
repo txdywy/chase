@@ -1,0 +1,6 @@
+# NFT Garage casting fidelity pass 8
+The three targeted physical redemption castings are JCX83 (Audi Sport quattro), HWW84 (Aston Martin Valhalla Concept), and HRX24 (Aston Martin Vulcan). Exact reference images are those previously documented in V7. No changes to their handling, identifiers, or other collectors' cars.
+- JCX83: smaller trapezoid quarter window; smoother box-arch shoulder interpolation and seam; solid molded rear wing risers at hero/close, simpler fitted triangle at distant LOD.
+- HWW84: higher photograph-relative nose/haunch shape; sharper rising rear engine-cover nacelles, fitted vents and lower compact matte twin aero lobes. Side number 55 is scaled/repositioned and small logo avoids clipping on inlet.
+- HRX24: hood crown and canopy more faithfully follow the side photo; tighter diffuser and narrower side stripe, small corrected lettering.
+Normalized side projection versus the exact physical side photo (approximate 2D masks, not 3D measurement or calibrated camera): JCX83 92.80% to 93.37%; HWW84 86.81% to 90.19%; HRX24 88.52% to 89.96%. Separate actual WebGL2 images at all four showroom angles plus paddock, and all five LOD/physics regression tests were reviewed. The rough photo normalization does not imply dimensional or metrological accuracy.
