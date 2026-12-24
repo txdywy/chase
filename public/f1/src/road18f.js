@@ -27,6 +27,9 @@ const side=(d,h)=>{const c=crest(d);return reach(d)-.060*unit((.70-h)/.36)**1.7-
 // The cockpit's edge [half width, distance]: under the screen, along the doors, round behind the bench.
 const foot=x=>1.950+.120*(x/.655)**2,EDGE=[[.655,2.110],[.655,2.40],[.655,2.72],[.655,3.02],[.650,3.150],[.628,3.245],[.575,3.312],[.480,3.342],[.250,3.358],[0,3.362]];
 
+// The two ends of the door.
+const DOOR=[2.110,3.020];
+
 export const SHAPES18F={
  firebird:{
   // (the skin of the shared body is dropped again in features18f: every panel of this one is its own)
@@ -45,10 +48,11 @@ export const WHEELS18F={
  firebird:{count:5,width:.0400,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.60,.95,1.45,2.05],cap:'#d9dcdf'},
 };
 
-export function features18f(kit){
+// (open: the same car as a hot rod for road16.js: no bonnet, and doors that come away)
+export function features18f(kit,{open=false,hot}={}){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,steel,rubber,enamel,grille,seal,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{hoop,tag}=parts26(kit);
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.020,.021,.023],line=[.50,.022,.012],RED=C(.24,.02,.70),chrome=[steel,CHROME],pale=[.215,.455,.720],shade=[.120,.290,.500],sky=[.130,.260,.330];
+ const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.020,.021,.023],line=[.50,.022,.012],RED=C(.24,.02,.70),chrome=[steel,CHROME],pale=open?[.030,.031,.035]:[.215,.455,.720],shade=open?[.014,.015,.018]:[.120,.290,.500],sky=[.130,.260,.330];
  return {
  firebird(ctx){
   const {g,G,hero,close,hi,far,paint,PAINT,dz,twin}=ctx,{rod,box,drum}=shop(ctx),P=[paint,PAINT],face=facing(g,grid);
@@ -60,20 +64,26 @@ export function features18f(kit){
   // a row of the upper body from x0 out over the shoulder and down to the crest
   const roll=(d,x0,n=N)=>{const r=reach(d),o=Math.max(x0+.004,OVER),k=Math.max(1,Math.round(n*.5));return [...range(k,t=>mix(x0,o,t)),...range(Math.max(2,n-k+1),t=>mix(o,r,t)).slice(1)].map(x=>z([x,lay(d,x),d]));};
   const at=(x,s)=>{const c=mix(CORNER,LID,s);return c-(nose(.80)-nose(Math.min(.80,x)))*(1-s);}; // rows that turn from the line of the nose to straight across
+  const flank=l=>{
+   face(l.map(d=>{const a=hem(d),b=crest(d);return (hero?[0,.10,.25,.42,.58,.72,.86,1]:hi?[0,.18,.42,.68,.86,1]:[0,.5,1]).map(t=>t===1?z([reach(d),b,d]):wall(d,mix(a,b,t)));}),...P,O);
+   if(hi)face(l.map(d=>{const h=hem(d);return [[0,0],[.007,-.004],[.004,-.013],[-.030,-.012]].map(([l,o])=>z([side(d,h)+l,h+o,d]));}),...P,[.6,-.8,0]);
+  };
   twin(()=>{
    // ---- the wing beside the bonnet, the cowl, the shoulders along the cockpit, the deck ----
    face((hi?range(hero?16:close?10:6,t=>t):[0,.5,1]).map(s=>{const R=reach(mix(CORNER,LID,s));return range(hero?8:close?6:hi?4:2,t=>mix(LX,R,t)).map(x=>{const d=at(x,s);return z([x,x>R-.001?crest(mix(CORNER,LID,s)):lay(d,x),d]);});}),...P,U);
    const screen=hi?[[foot(0),0],[foot(.2),.2],[foot(.4),.4],[foot(.55),.55],[foot(.655),.655]]:[[foot(0),0],[foot(.655),.655]];
-   face([[LID,0],[1.80,0],...screen,...cut(2.20,3.02,.20).map(d=>[d,.655]),...EDGE.slice(4).map(([x,d])=>[d,x]),...cut(3.44,4.60,.24).map(d=>[d,0]),[4.645,0],...(hi?[[4.672,0],[4.700,0],[4.745,0]]:[]),[TAIL,0]].map(([d,x])=>roll(d,x)),...P,U);
+   const beside=cut(open?DOOR[0]:2.20,DOOR[1],.20).map(d=>[d,.655]),behind=[...(open?[[DOOR[1],.655]]:[]),...EDGE.slice(4).map(([x,d])=>[d,x]),...cut(3.44,4.60,.24).map(d=>[d,0]),[4.645,0],...(hi?[[4.672,0],[4.700,0],[4.745,0]]:[]),[TAIL,0]],before=[[LID,0],[1.80,0],...screen,...(open?[[DOOR[0],.655]]:[])];
+   for(const l of open?[before,behind]:[[...before,...beside,...behind]])face(l.map(([d,x])=>roll(d,x)),...P,U);
    // the tail: a painted lip over the bumper, the ends of the wings beside it
    const T=reach(TAIL),low=lay(TAIL,0);
    face([0,-.035].map(l=>range(hi?6:2,t=>z([t*.740,lay(TAIL,t*.740),TAIL+l]))),...P,D);
    face((hi?[0,.2,.45,.7,1]:[0,1]).map(t=>[0,.5,1].map(k=>{const top=mix(lay(TAIL,.72),crest(TAIL),k),h=mix(top,.500,t);return z([mix(.722,t?side(TAIL,h):T,k),h,TAIL-.012*k]);})),...P,B);
    face([[TAIL,0],[TAIL-.22,0]].map(([d])=>[lay(TAIL,.72),.500].map(h=>z([.722,h,d]))),...P,[-1,0,0]);
    // ---- flank ----
-   const Ds=[...new Set([...(far?[CORNER,.504,.70,.90,1.10,1.294,3.224,3.45,3.643,3.85,4.06]:HEM.map(p=>p[0]).filter((_,i)=>close||!(i%2)||i<1)),...(far?[]:[...cut(1.55,3.05,.25),4.45,4.62,4.68,4.74]),TAIL])].sort((a,b)=>a-b).filter((d,i,a)=>!i||d-a[i-1]>.004);
-   face(Ds.map(d=>{const a=hem(d),b=crest(d);return (hero?[0,.10,.25,.42,.58,.72,.86,1]:hi?[0,.18,.42,.68,.86,1]:[0,.5,1]).map(t=>t===1?z([reach(d),b,d]):wall(d,mix(a,b,t)));}),...P,O);
-   if(hi)face(Ds.map(d=>{const h=hem(d);return [[0,0],[.007,-.004],[.004,-.013],[-.030,-.012]].map(([l,o])=>z([side(d,h)+l,h+o,d]));}),...P,[.6,-.8,0]);
+   const Ds=[...new Set([...(far?[CORNER,.504,.70,.90,1.10,1.294,3.224,3.45,3.643,3.85,4.06]:HEM.map(p=>p[0]).filter((_,i)=>close||!(i%2)||i<1)),...(far?[]:[...cut(1.55,3.05,.25),...DOOR,4.45,4.62,4.68,4.74]),TAIL])].sort((a,b)=>a-b).filter((d,i,a)=>!i||d-a[i-1]>.004);
+   const out=open?[Ds.filter(d=>d<=DOOR[0]),Ds.filter(d=>d>=DOOR[1])]:[Ds];
+   if(open&&far){out[0].push(DOOR[0]);out[1].unshift(DOOR[1]);}
+   for(const l of out)flank(l);
    // ---- face: one bright beak round two dark openings, a deep bumper under it ----
    {const M=.684,c=.412,w=.352,H=x=>{const u=Math.abs((x-c)/w);return u>=1?0:.088*(1-u**5)**(1/5);},top=x=>lay(nose(x)+LIP,Math.min(x,reach(CORNER)-.001))+.003;
     const inner=(hero?range(18,t=>t):close?range(12,t=>t):hi?range(8,t=>t):[0,.12,.88,1]).map(t=>c-w*Math.cos(Math.PI*mix(t,smooth(t),.0))),xs=[0,.030,...inner,.790,.832];
@@ -105,8 +115,9 @@ export function features18f(kit){
    if(hi)for(const [s,r] of [[A,G.rF],[Z,G.rR]])drum([.62,r,s],'x',[[.050,-.60],[.050,-.02],[.100,.02],[.100,.08]],ink,gloss,close?14:6);
    // ---- cockpit: a moulded tub with a broad rim ----
    const RIM=[[.40,foot(.40)+.03],[.655,foot(.655)+.005],...EDGE.slice(1)],into=([x,d],k)=>[x*(1-.075*k),d>3.02?mix(d,3.02,.17*k):d];
-   face([[0,.002],[.10,.012],[.45,.016],[.85,.008],[1,-.010]].filter((_,i)=>hi||!(i%2)).map(([k,l])=>RIM.map(p=>{const [x,d]=into(p,k);return z([x,lay(p[1],p[0])+l,d]);})),pale,hide,U);
-   face([-.010,-.14,-.52].map((l,i)=>RIM.map(p=>{const [x,d]=into(p,1+i*.12);return z([x,lay(p[1],p[0])+l,d]);})),pale,hide,[-1,0,-.6]);
+   const rims=open?[RIM.slice(0,3),RIM.slice(5)]:[RIM];
+   for(const RIM of rims){face([[0,.002],[.10,.012],[.45,.016],[.85,.008],[1,-.010]].filter((_,i)=>hi||!(i%2)).map(([k,l])=>RIM.map(p=>{const [x,d]=into(p,k);return z([x,lay(p[1],p[0])+l,d]);})),pale,hide,U);
+   face([-.010,-.14,-.52].map((l,i)=>RIM.map(p=>{const [x,d]=into(p,1+i*.12);return z([x,lay(p[1],p[0])+l,d]);})),pale,hide,[-1,0,-.6]);}
    face([1.96,3.32].map(d=>[0,.60].map(x=>z([x,.425,d]))),shade,hide,U);
    if(hi){
     // dash
@@ -119,15 +130,15 @@ export function features18f(kit){
     if(close)for(let j=0;j<8;j++){const x=.035+j*.068;rod([[x,.628,3.03],[x,.600,3.16],[x,.640,3.200],[x,.930,3.284]],.0065,shade,hide,5);}
     form(0,[[2.100,.15,.40,.720],[2.250,.15,.40,.600],[2.920,.15,.40,.560],[2.960,.13,.40,.540]],shade,hide,{e:6,seg:12});
     // the inside of the door: an arm rest, a crank
-    form(.575,[[2.36,.05,.660,.690],[2.40,.09,.655,.700],[2.70,.09,.655,.700],[2.74,.05,.660,.690]],shade,hide,{e:3,seg:12});
-    if(close)rod([[.590,.760,2.30],[.565,.760,2.30],[.562,.735,2.37]],.008,...chrome,6);
+    if(!open)form(.575,[[2.36,.05,.660,.690],[2.40,.09,.655,.700],[2.70,.09,.655,.700],[2.74,.05,.660,.690]],shade,hide,{e:3,seg:12});
+    if(close&&!open)rod([[.590,.760,2.30],[.565,.760,2.30],[.562,.735,2.37]],.008,...chrome,6);
    }
    // ---- under the bonnet's opening: the edge all round it ----
    if(hero){const n=16,l=range(n,s=>z([LX,lay(at(LX,s),LX),at(LX,s)]));face([0,-.030].map(o=>l.map(p=>[p[0],p[1]+o,p[2]])),...P,[-1,0,0]);
     face([0,-.030].map(o=>[0,.3,LX].map(x=>z([x,lay(LID,x)+o,LID]))),...P,F);}
   });
   // ---- mirror on the driver's door ----
-  if(hi){rod([[-.800,.850,2.16],[-.850,.925,2.15]],.010,...chrome);g.loft([[-.045,.30],[-.030,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(2.150+v),x:-.866,w:.110*k,top:.950+.044*k,bot:.950-.044*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
+  if(hi&&!open){rod([[-.800,.850,2.16],[-.850,.925,2.15]],.010,...chrome);g.loft([[-.045,.30],[-.030,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(2.150+v),x:-.866,w:.110*k,top:.950+.044*k,bot:.950-.044*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
   if(close){
    for(const [x,r] of [[-.430,.046],[-.260,.046],[-.345,.028]]){const q=turned(z([x,.872,2.150]),[0,.10,1]);spin(g,q,[[r*1.14,-.006],[r*1.12,.006],[r,.008]],16,...chrome);spin(g,q,[[r,.004],[.0005,.005]],14,ink,enamel);rod([[x,.870,2.158],[x+r*.5,.870+r*.55,2.158]],.0022,[.70,.10,.05],satin,4);}
    box(.05,.862,2.142,.20,.034,.010,...chrome);box(.33,.862,2.160,.24,.010,.008,...chrome);
@@ -137,15 +148,16 @@ export function features18f(kit){
   if(!far){for(const [d,r] of [[A,G.rF],[Z,G.rR]])rod([[-.74,r,d],[.74,r,d]],.032,...chrome,close?12:6);box(0,.300,2.25,.10,.03,1.8,...chrome);drum([0,G.rR,Z],'z',[[.0005,-.15],[.100,-.12],[.135,-.02],[.110,.06],[.0005,.12]],steel,METAL,close?20:8);}
   // cut lines: the doors, the boot
   if(hi)for(const s of [-1,1]){const strip=(pts,w)=>g.tube(pts,w,w*.35,{sides:4,c:tint(paint,.16),m:seal,up:[s,0,0]});
-   strip(bent([[2.045,.845],[2.030,.700],[2.045,.375]],.1).map(([d,h])=>{const q=side(d,Math.min(h,crest(d)-.001))+.001;return z([s*q,h>crest(d)?crest(d)+.003:h,d]);}),.0045);
+   if(!open){strip(bent([[2.045,.845],[2.030,.700],[2.045,.375]],.1).map(([d,h])=>{const q=side(d,Math.min(h,crest(d)-.001))+.001;return z([s*q,h>crest(d)?crest(d)+.003:h,d]);}),.0045);
    strip(bent([[3.010,.800],[3.020,.640],[2.985,.375]],.1).map(([d,h])=>z([s*(side(d,Math.min(h,crest(d)-.001))+.001),Math.min(h,crest(d)+.003),d])),.0045);
    for(const d of [2.045,3.010])strip(range(6,t=>{const x=mix(.665,reach(d),t);return z([s*x,lay(d,x)+.0015,d]);}),.0045);
+   }
    g.tube([...range(4,t=>[mix(0,.60,t),3.600]),...range(6,t=>[mix(.625,.660,t),mix(3.625,4.640,t)])].map(([x,d])=>z([s*x,lay(d,x)+.0015,d])),.0045,.0016,{sides:4,c:tint(paint,.16),m:seal,up:U});
-   if(close)drum([s*(side(2.86,.725)+.006),.725,2.86],'x',[[.018,-.01*s],[.018,.004*s],[.0005,.006*s]],...chrome,12);
-   form(s*(side(2.86,.735)+.010),[[2.800,.012,.738,.750],[2.815,.026,.734,.756],[2.935,.026,.734,.756],[2.950,.012,.738,.750]],...chrome,{e:3,seg:10});
+   if(close&&!open)drum([s*(side(2.86,.725)+.006),.725,2.86],'x',[[.018,-.01*s],[.018,.004*s],[.0005,.006*s]],...chrome,12);
+   if(!open)form(s*(side(2.86,.735)+.010),[[2.800,.012,.738,.750],[2.815,.026,.734,.756],[2.935,.026,.734,.756],[2.950,.012,.738,.750]],...chrome,{e:3,seg:10});
   }
   for(const k of [0,1]){const r=k?G.rR:G.rF;hoop(ctx,k,[[r*.775,.0015],[r*.775,.0060],[r*.815,.0055],[r*.815,.0005]],line,RED,close?(hero?48:28):14);}
-  if(hero)tag(ctx,.522,G.z0+TAIL+.012,1,'DROPTOP',[.012,.012,.013],[.86,.86,.84],.240,.062);
+  if(hero)tag(ctx,.522,G.z0+TAIL+.012,1,open?'EMBER 2':'DROPTOP',[.012,.012,.013],[.86,.86,.84],.240,.062);
   // ---- steering wheel ----
   if(hi){
    const v=g.n,wx=-.345,wy=.950,wd=2.400,at=turned([wx,wy,dz(wd)],[0,.40,1]),n=hero?36:close?18:9;
@@ -167,6 +179,7 @@ export function features18f(kit){
   // (strips that meet lie on one surface, so their normals are taken from it rather than from each strip)
   const even=from=>{for(let i=from;i<g.n;i++){const o=i*17,x=Math.abs(g.v[o]),d=g.v[o+2]-G.z0;if(g.v[o+9]!==PAINT[0]||d<nose(x)+.05||x>reach(d)-.012||d>TAIL-.001||g.v[o+4]<.25||Math.abs(g.v[o+1]-lay(d,x))>.0022)continue;
    const e=.010,n=[-(lay(d,x+e)-lay(d,Math.max(0,x-e)))/(x+e-Math.max(0,x-e))*Math.sign(g.v[o]||1),1,-(lay(d+e,x)-lay(d-e,x))/(2*e)],l=Math.hypot(...n);for(let k=0;k<3;k++)g.v[o+3+k]=n[k]/l;}};
+  if(open)return hot(ctx,{lay,side,crest,reach,nose,roll,flank,EDGE,DOOR,face,form,cut,even,z,tones:[pale,shade,hide],TAIL,LID,LX,LIP});
   even(0);
   // ==== the bonnet, a part of its own ====
   const from=g.n;

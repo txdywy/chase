@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=31';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=16';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=35';
-import {physics,sprint} from '../public/f1/src/roadcar.js?v=31';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=32';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=17';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=36';
+import {physics,sprint} from '../public/f1/src/roadcar.js?v=32';
 import {K} from '../public/f1/src/car.js?v=6';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2056&&c.id<=2061);

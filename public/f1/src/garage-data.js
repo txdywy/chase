@@ -1465,12 +1465,113 @@ export const ROAD_CARS=[
    ['Online Redline Guide · 1968 Custom Firebird','https://onlineredlineguide.com/68/68_custom_firebird/68_custom_firebird.html'],
   ],
  },
+ {
+  key:'barracuda',code:'CBR',name:'普利茅斯 Custom Barracuda 掀背（1967）',short:'Custom Barracuda',make:'Plymouth · RLC',year:1967,rlc:'RLC / CUSTOM BARRACUDA',
+  engine:'4.5 L V8 273',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'大弧面后窗 · 235 hp 273 V8',ps:238,kw:175,nm:380,kg:1380,zero100:8.6,vmax:182,rpm:{torque:[4000,4000],power:[5200,5200]},
+  dims:{length:4.930,width:1.830,height:1.340,wheelbase:2.743,trackF:1.480,trackR:1.480},
+  tyres:{front:'205/60 R15',rear:'225/65 R15',rimF:15,rimR:15},
+  est:{lat:.78,brake:.78,down:0,redline:5800,front:.55},
+  paint:'#0868c4',trim:'#33363b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:6.9,h:3.1,y:.68,z:-1.10}},
+  sources:[
+   ['Wikipedia · Plymouth Barracuda（轴距、功率）','https://en.wikipedia.org/wiki/Plymouth_Barracuda'],
+   ['Orange Track Diecast · HWC Original 16 Custom Barracuda','https://orangetrackdiecast.com/2018/08/26/hwc-original-16-custom-barracuda-on-sale-tuesday-8-28/'],
+   ['Online Redline Guide · 1968 Custom Barracuda','https://onlineredlineguide.com/68/68_custom_barracuda/68_custom_barracuda.html'],
+  ],
+ },
+ {
+  key:'kingkuda',code:'KKD',name:'King Kuda 无盖热棒（1967 Barracuda 改装）',short:'King Kuda',make:'Plymouth · RLC',year:1967,rlc:'RLC / KING KUDA',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.26,
+  estimated:true,headline:'无盖增压 V8 · 翘尾 · 约 560 hp',ps:568,kw:418,nm:770,kg:1500,zero100:4.2,vmax:250,rpm:{torque:[4200,4200],power:[5800,5800]},
+  dims:{length:4.930,width:1.830,height:1.340,wheelbase:2.743,trackF:1.480,trackR:1.480},
+  tyres:{front:'205/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6400,front:.56},
+  paint:'#066c90',trim:'#dcd4be',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.78,R:7.4,h:1.80,y:.66,z:.02}},
+  sources:[
+   ['Wikipedia · Plymouth Barracuda（原型车轴距）','https://en.wikipedia.org/wiki/Plymouth_Barracuda'],
+   ['164 Custom · RLC King Kuda（DMH99）','https://164custom.com/hotwheels/king-kuda/DMH99/spectraflame-aqua.html'],
+   ['Online Redline Guide · 1970 King Kuda（四面照片）','https://onlineredlineguide.com/70/70_king_cuda/70_king_cuda.html'],
+  ],
+ },
+ {
+  key:'heavychevy',code:'HVC',name:'Heavy Chevy 无盖热棒（1967 Camaro 改装）',short:'Heavy Chevy',make:'Chevrolet · RLC',year:1967,rlc:'RLC / HEAVY CHEVY',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.26,
+  estimated:true,headline:'无盖增压 V8 · 尾翼 · 约 570 hp',ps:578,kw:425,nm:775,kg:1480,zero100:4.1,vmax:250,rpm:{torque:[4200,4200],power:[5800,5800]},
+  dims:{length:4.691,width:1.842,height:1.306,wheelbase:2.746,trackF:1.500,trackR:1.500},
+  tyres:{front:'205/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6400,front:.56},
+  paint:'#ac0a10',trim:'#7a1a22',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.12,shot:{a:-Math.PI/2-.78,R:7.2,h:1.75,y:.66,z:.02}},
+  sources:[
+   ['Wikipedia · Chevrolet Camaro (first generation)（原型车尺寸、轴距）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)'],
+   ['164 Custom · RLC Heavy Chevy（DMH96）','https://164custom.com/hotwheels/heavy-chevy/DMH96/spectraflame-red.html'],
+   ['Online Redline Guide · 1970 Heavy Chevy（四面照片）','https://onlineredlineguide.com/70/70_heavy_chevy/70_heavy_chevy.html'],
+  ],
+ },
+ {
+  key:'cabbin',code:'CBF',name:"Cabbin' Fever 斜板拖车",short:"Cabbin' Fever",make:'Hot Wheels · RLC',year:1998,rlc:"RLC / CABBIN' FEVER",tall:true,
+  engine:'8.4 L 增压 V8',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.38,
+  estimated:true,headline:'斜板货台可翻动 · 十辐镀铬轮 · 500 hp',ps:507,kw:373,nm:1050,kg:4300,zero100:10.5,vmax:165,rpm:{torque:[2600,2600],power:[4400,4400]},
+  dims:{length:6.560,width:2.090,height:2.756,wheelbase:4.132,trackF:1.700,trackR:1.660},
+  tyres:{front:'265/50 R21',rear:'355/43 R29',rimF:21,rimR:29},
+  est:{lat:.68,brake:.68,down:0,redline:4800,front:.44,cda:3.00},
+  paint:'#0a6e98',trim:'#25272b',wheel:'#d2d6da',
+  open:{name:['翻起斜板','放下斜板'],view:2,angle:.42,shot:{a:1.25,R:11.8,h:3.4,y:1.50,z:.60}},
+  sources:[
+   ["164 Custom · RLC Cabbin' Fever（DMH95）",'https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2017.html'],
+  ],
+ },
+ {
+  key:'tntbird',code:'TNT',name:'TNT-Bird 无盖热棒（1967 雷鸟改装）',short:'TNT-Bird',make:'Ford · RLC',year:1967,rlc:'RLC / TNT-BIRD',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'无盖增压 V8 · 镀铬尾翼 · 约 560 hp',ps:568,kw:418,nm:780,kg:1880,zero100:4.9,vmax:246,rpm:{torque:[4200,4200],power:[5600,5600]},
+  dims:{length:5.120,width:1.930,height:1.440,wheelbase:2.913,trackF:1.570,trackR:1.560},
+  tyres:{front:'215/60 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.82,down:0,redline:6200,front:.56},
+  paint:'#3a0a80',trim:'#e6dfb8',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.7,h:1.90,y:.70,z:.02}},
+  sources:[
+   ['164 Custom · RLC TNT-Bird（DMH92）','https://164custom.com/hotwheels/tnt-bird/DMH92/spectraflame-purple.html'],
+   ['Online Redline Guide · 1970 T-N-T Bird（四面照片）','https://onlineredlineguide.com/70/70_tnt_bird/70_tnt_bird.html'],
+  ],
+ },
+ {
+  key:'lightfire',code:'LMF',name:'Light My Firebird 无盖敞篷热棒（1967 Firebird 改装）',short:'Light My Firebird',make:'Pontiac · RLC',year:1967,rlc:'RLC / LIGHT MY FIREBIRD',
+  engine:'6.6 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.26,
+  estimated:true,headline:'无盖增压 V8 · 敞篷 · 约 550 hp',ps:558,kw:410,nm:750,kg:1560,zero100:4.3,vmax:240,rpm:{torque:[4200,4200],power:[5800,5800]},
+  dims:{length:4.795,width:1.850,height:1.340,wheelbase:2.743,trackF:1.480,trackR:1.480},
+  tyres:{front:'205/60 R15',rear:'255/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6200,front:.55},
+  paint:'#d06206',trim:'#1b1c20',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.2,h:1.95,y:.62,z:.02}},
+  sources:[
+   ['Wikipedia · Pontiac Firebird（原型车尺寸和轴距）','https://en.wikipedia.org/wiki/Pontiac_Firebird'],
+   ['164 Custom · RLC Light My Firebird（DMH94）','https://164custom.com/hotwheels/light-my-firebird/DMH94/spectraflame-orange.html'],
+   ['Online Redline Guide · 1970 Light My Firebird（四面照片）','https://onlineredlineguide.com/70/70_light_my_firebird/70_light_my_firebird.html'],
+  ],
+ },
+ {
+  key:'torino',code:'T72',name:'福特 Gran Torino Sport（1972）',short:'72 Gran Torino',make:'Ford · RLC',year:1972,rlc:'RLC / 1972 GRAN TORINO SPORT',
+  engine:'7.0 L V8 429',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'鱼嘴格栅 · 溜背长尾 · 约 360 hp 429 V8',ps:365,kw:268,nm:610,kg:1850,zero100:7.4,vmax:206,rpm:{torque:[2800,2800],power:[4800,4800]},
+  dims:{length:5.235,width:2.000,height:1.330,wheelbase:2.896,trackF:1.600,trackR:1.600},
+  tyres:{front:'215/65 R15',rear:'245/65 R15',rimF:15,rimR:15},
+  est:{lat:.76,brake:.78,down:0,redline:5200,front:.56},
+  paint:'#4a560a',trim:'#d9d2b4',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.7,h:1.80,y:.64,z:.02}},
+  sources:[
+   ['Wikipedia · Ford Torino（1972 款两门轴距和车型）','https://en.wikipedia.org/wiki/Ford_Torino'],
+   ["164 Custom · RLC '72 Ford Gran Torino Sport（DTH36）",'https://164custom.com/hotwheels/72-ford-gran-torino-sport/DTH36/spectraflame-olive.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
