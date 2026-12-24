@@ -22,8 +22,8 @@ export const shapes={
  roof:[[1.66,.805],[1.82,.89],[1.99,1.00],[2.18,1.105],[2.40,1.178],[2.62,1.213],[2.83,1.22],[3.04,1.203],[3.28,1.162],[3.54,1.098],[3.80,1.015],[4.05,.925],[4.23,.855]],pull:.08,
  cabin:{a:1.63,b:2.39,c:3.12,d:4.25,base:.755,roof:.505,door:2.96,quarter:3.63,crown:.025,round:.09,trim:.006,blend:.30,pillars:true,pillarless:true,paint:'#15161a',cap:'#17181b',margin:[.97,.96],frit:.92,pull:[.22,.095,-.012,-.055],plan(d){return .065*Math.exp(-(((d-2.85)/.70)**2));}},seat:2.76,trimming:['#15151a','#24252a',true],
  crease:{half:d=>.36+.085*smooth((d-.3)/1.2),share:.51},
- bonnet(d,x,{yc,yh,t}){const u=Math.abs(x),f=smooth((u-.32)/.46),hood=smooth((d-.13)/.3)*(1-smooth((d-1.54)/.22));return lerp(yc+.026*hood,yh,f)-.032*hood*Math.exp(-(((u-.48)/.13)**2))+.010*hood*Math.exp(-(((u-.34)/.055)**2));},
- sideWidth(d,y,{w,t,axles}){const mid=smooth((d-1.28)/.25)*(1-smooth((d-3.00)/.38)),crease=.014*Math.exp(-(((y-.69)/.044)**2));let arch=0;for(const [a,r] of axles)arch=Math.max(arch,.010*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-(r+.040))/.036)**2)));return w-.064*t**2-mid*(.115*Math.exp(-(((y-.43)/.20)**2))+.022*Math.exp(-(((y-.72)/.10)**2)))+crease*(1-.6*mid)+arch;},
+ bonnet(d,x,{yc,yh,t}){const u=Math.abs(x),f=smooth((u-.32)/.46),hood=smooth((d-.13)/.3)*(1-smooth((d-1.54)/.22));const vent=smooth((d-.34)/.19)*(1-smooth((d-1.04)/.26));return lerp(yc+.021*hood,yh,f)-.057*vent*Math.exp(-(((u-.48)/.135)**2))-.012*hood*Math.exp(-(((u-.48)/.13)**2))+.013*hood*Math.exp(-(((u-.34)/.060)**2));},
+ sideWidth(d,y,{w,t,axles}){const mid=smooth((d-1.28)/.25)*(1-smooth((d-3.00)/.38)),crease=.014*Math.exp(-(((y-.69)/.044)**2));let arch=0;for(const [a,r] of axles)arch=Math.max(arch,.010*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-(r+.040))/.036)**2)));const cove=.032*Math.exp(-(((d-1.42)/.31)**2))*Math.exp(-(((y-.45)/.21)**2));return w-.052*t**2-cove-mid*(.115*Math.exp(-(((y-.43)/.20)**2))+.022*Math.exp(-(((y-.72)/.10)**2)))+crease*(1-.6*mid)+arch;},
  hem:(d,o)=>Math.max(o,.12+.19*smooth((d-4.05)/.25)),floor:d=>.13+.17*smooth((d-3.92)/.44)
  }),
  // The actual F1 road model shares the overall body form; independent
@@ -81,10 +81,11 @@ function features(kit){
   grid(g,edge.map(([x,z])=>[[x,.095,dz(z+.16)],[x,.092,dz(z+.02)],[x,.075,dz(z)],[x,.050,dz(z+.018)],[x,.046,dz(z+.16)]]),black,CARBON,true);
   blob(prow,[[-.010,.115,.337],[.37,.115,.342],[.61,.130,.320],[.75,.164,.285],[.80,.197,.248]],black,blackGloss,.020,{n:nr,across:5,r0:0,r1:.012,rim:[.008,grey,gloss,.018]});
   if(hi){for(let row=0;row<8;row++){const y=.146+row*.021;line(prow,[[.018,y],[.40,y+.010],[.68,y+.018]],.0025,lin('#303136'),mat,.023);}for(let col=0;col<18;col++){const x=.02+col*.037;line(prow,[[x,.150+.012*x],[x,.295+.018*x]],.002,lin('#27282b'),mat,.024);}}
-  blob(prow,[[.51,.345,.382],[.68,.347,.390],[.81,.36,.401]],black,gloss,.017,{n:nr,across:3,r0:.006,r1:.005});
-  line(prow,[[.535,.365],[.68,.371],[.804,.383]],.010,ice,LENS,.026);
+  blob(prow,[[.46,.344,.376],[.58,.340,.391],[.72,.351,.407],[.83,.368,.407]],black,gloss,.018,{n:nr,across:4,r0:.005,r1:.004});
+  line(prow,[[.49,.359],[.58,.366],[.72,.374],[.815,.389]],.013,ice,LENS,.028);
+  if(close)for(let k=0;k<4;k++){const x=.53+k*.065;line(prow,[[x,.350+k*.007],[x+.032,.357+k*.007]],.008,ice,LENS,.031);}
   // Twin bonnet NACA intakes, pressed scallop roof and inset front fender outlet.
-  blob(d,[[.48,.43,.69],[.49,.54,.86],[.51,.77,1.04],[.52,1.02,1.13]],black,gloss,.009,{n:nr,across:5,r0:.018,r1:.018});
+  blob(d,[[.39,.42,.63],[.45,.44,.81],[.53,.50,.98],[.60,.80,1.07]],black,blackGloss,.004,{n:nr,across:5,r0:.015,r1:.014});
   if(hi)for(const z of [.78,.86,.94,1.02])line(d,[[.465,z],[.535,z+.025]],.004,black,mat,.003);
   blob(side,[[1.22,.22,.34],[1.38,.25,.39],[1.58,.28,.42],[1.74,.32,.39]],black,mat,.017,{n:nr,across:4,r0:.022,r1:.012});
   line(side,[[1.25,.691],[1.45,.705],[1.64,.728]],.022,silver,METAL,.016);
@@ -95,13 +96,17 @@ function features(kit){
   line(stern,[[.46,.733],[.68,.747],[.86,.78]],.018,red,LIGHT,.026,true);
   line(side,[[4.02,.815],[4.15,.797],[4.30,.756]],.014,red,LIGHT,.009,true);
   blob(stern,[[-.01,.42,.66],[.45,.415,.65],[.72,.42,.63],[.84,.44,.57]],black,blackGloss,.020,{n:nr,across:4,r0:0,r1:.015});
-  grid(g,range(nr,t=>{const x=.85*t,z=4.36+.06*(1-t*t);return [[x,.65,dz(z-.025)],[x,.61,dz(z+.065)],[x,.56,dz(z+.055)],[x,.49,dz(z+.005)],[x,.43,dz(z+.06)],[x,.37,dz(z+.07)],[x,.30,dz(z+.06)]];}),black,blackGloss,true);
-  grid(g,range(nr,t=>{let x=.90*t;return [[x,.095,dz(4.28)],[x,.175,dz(4.52)],[x,.215,dz(4.62)],[x,.18,dz(4.65)],[x,.082,dz(4.49)]];}),black,CARBON,true);
-  // Join the diffuser to the actual lower tail instead of a floating tray.
-  grid(g,range(nr,t=>{const x=.88*t,e=.065*t*t;return [[x,.338,dz(4.23)],[x,.324,dz(4.41-e)],[x,.274,dz(4.54-e)],[x,.215,dz(4.59-e)],[x,.166,dz(4.53-e)]];}),black,CARBON,true);
-  for(const x of [.22,.46,.69,.86])grid(g,[[[x,.09,dz(4.33)],[x,.18,dz(4.52)]],[[x,.071,dz(4.61)],[x,.18,dz(4.64)]]],black,CARBON,true);
+  grid(g,range(nr,t=>{const x=.85*t,e=.080*t*t,z=4.40-.025*t*t,drop=.08*Math.pow(t,5);return [[x,.65-drop,dz(z-.032-e)],[x,.61-drop,dz(z+.040-e)],[x,.56-drop,dz(z+.055-e)],[x,.485-drop*.6,dz(z+.025-e)],[x,.40-drop*.3,dz(z+.060-e)],[x,.34,dz(z+.065-e)],[x,.29,dz(z+.045-e)]];}),black,blackGloss,true);
+  // Sculpt one continuous lower diffuser apron, curved up at both outer ends
+  // and underneath the center. The real diecast has compact rounded lobes,
+  // not a long full-width flat tray with protruding teeth.
+  grid(g,range(nr,t=>{const x=.90*t,e=.075*Math.pow(t,4),h=.050*Math.pow(t,5);return [
+   [x,.31+h,dz(4.25-e)],[x,.30+h,dz(4.43-e)],[x,.25+h,dz(4.54-e)],
+   [x,.18+h,dz(4.57-e)],[x,.115+h,dz(4.51-e)],[x,.097+h,dz(4.41-e)],[x,.12+h,dz(4.28-e)]
+  ];}),black,blackGloss,true);
+  for(const x of [.31,.66])grid(g,[[[x,.116,dz(4.32)],[x,.19,dz(4.47)]],[[x,.101,dz(4.48)],[x,.18,dz(4.53)]]],black,CARBON,true);
   // Standalone rear wing and solid swept endplates.
-  const pyl=[[[.45,.825,dz(4.19)],[.67,.825,dz(4.19)],[.68,.835,dz(4.46)],[.45,.835,dz(4.46)]],[[.44,1.155,dz(4.38)],[.66,1.155,dz(4.38)],[.66,1.155,dz(4.62)],[.44,1.155,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,[[pyl[0][i],pyl[0][j]],[pyl[1][i],pyl[1][j]]],black,blackGloss,true);}grid(g,[[pyl[1][0],pyl[1][1]],[pyl[1][3],pyl[1][2]]],black,CARBON,true);
+  const pylon=[[[.47,.825,dz(4.19)],[.64,.825,dz(4.19)],[.65,.835,dz(4.44)],[.46,.835,dz(4.44)]],[[.48,.965,dz(4.28)],[.63,.965,dz(4.28)],[.64,.975,dz(4.46)],[.47,.975,dz(4.46)]],[[.46,1.155,dz(4.38)],[.65,1.155,dz(4.38)],[.65,1.155,dz(4.62)],[.46,1.155,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,pylon.map(row=>[row[i],row[j]]),black,blackGloss,true);}grid(g,[[pylon[2][0],pylon[2][1]],[pylon[2][3],pylon[2][2]]],black,CARBON,true);
   const plate=[[4.37,1.125],[4.38,1.21],[4.47,1.226],[4.69,1.215],[4.75,1.17],[4.74,1.105],[4.63,1.088],[4.44,1.100]];
   const p0=[.974,1.15,dz(4.59)];grid(g,plate.concat([plate[0]]).map(([z,y])=>[p0,[.974,y,dz(z)]]),black,CARBON,true);
   if(hi){g.lathe([.90,.285,dz(1.57)],[[.053,-.035],[.053,0],[.040,0],[.040,-.020]],{axis:'x',segs:close?16:9,c:grey,m:mat});}
