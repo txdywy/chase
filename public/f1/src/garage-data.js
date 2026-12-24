@@ -1280,12 +1280,58 @@ export const ROAD_CARS=[
    ['Mattel · HWC ’17 Ford Raptor（HCK31）','https://creations.mattel.com/products/hwc-special-editions-17-ford-raptor-hck31'],
   ],
  },
+ {
+  // (a crawler on tall tyres: length, height, track and tyres are the casting's; the engine is the standard one)
+  key:'mb44',code:'MB4',name:'威利斯 MB 攀爬改装版（1944）',short:'1944 Willys MB',make:'Willys · RLC',year:1944,rlc:'RLC / 1944 WILLYS MB',
+  engine:'2.2 L 直四 侧置气门',layout:'前置四驱',gearbox:'3 速手动',drive:'AWD',gears:3,shift:.60,
+  estimated:true,headline:'长行程悬挂的岩石攀爬车 · 60 hp / 4000 rpm',ps:61,kw:45,nm:142,kg:1113,zero100:38,vmax:105,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:2.975,width:1.970,height:2.108,wheelbase:2.032,trackF:1.550,trackR:1.550},
+  tyres:{front:'420/45 R20',rear:'420/45 R20',rimF:20,rimR:20},
+  est:{lat:.60,brake:.62,down:0,redline:4400,front:.50},
+  paint:'#a80f2c',trim:'#b9722a',wheel:'#17181a',
+  open:{name:['放倒风挡','立起风挡'],view:1,angle:1.78,shot:{a:.62,R:6.6,h:3.0,y:1.15,z:-.10}},
+  sources:[
+   ['Wikipedia · Willys MB（尺寸、质量、发动机）','https://en.wikipedia.org/wiki/Willys_MB'],
+   ['D-Day Overlord · Jeep Willys MB（极速）','https://www.dday-overlord.com/?p=134806'],
+   ['Mattel · RLC 1944 Willys MB（GXJ27）','https://creations.mattel.com/products/rlc-exclusive-1944-willys-mb-gxj27'],
+   ['Mattel · 1944 Willys MB（GLH87）','https://creations.mattel.com/products/hwc-special-edition-1944-willys-mb'],
+  ],
+ },
+ {
+  // (a fantasy tractor: every size is the casting's, taken at the scale that makes it as tall as the other lorries here)
+  key:'thunder',code:'THR',name:'Thunder Roller 平头卡车头',short:'Thunder Roller',make:'Hot Wheels · RLC',year:1983,rlc:'RLC / THUNDER ROLLER',tall:true,
+  engine:'14 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'整个驾驶室前翻 · 600 hp',ps:608,kw:447,nm:2500,kg:6200,zero100:14,vmax:150,rpm:{torque:[1200,1500],power:[2100,2100]},
+  dims:{length:4.760,width:1.910,height:2.500,wheelbase:3.197,trackF:1.445,trackR:1.350},
+  tyres:{front:'255/54 R17',rear:'360/38 R17',rimF:17,rimR:17},
+  est:{lat:.62,brake:.60,down:0,redline:2400,front:.45,cda:3.60},
+  paint:'#5a22a8',trim:'#77797f',wheel:'#d2d6da',
+  open:{name:['翻起驾驶室','放下驾驶室'],view:2,angle:.92,shot:{a:1.05,R:9.6,h:3.6,y:1.35,z:-.60}},
+  sources:[
+   ['Mattel · HWC Thunder Roller（GXJ26）','https://creations.mattel.com/products/hwc-special-editions-thunder-roller-gxj26'],
+  ],
+ },
+ {
+  // (its proportions are the casting's, at the published length of the car from the series)
+  key:'tvbat',code:'TVB',name:'蝙蝠车（1966 电视剧）',short:'TV Batmobile',make:'George Barris · RLC',year:1966,rlc:'RLC / TV SERIES BATMOBILE',
+  engine:'7.0 L V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'双气泡风挡 · 约 345 hp',ps:350,kw:257,nm:610,kg:2495,zero100:8.6,vmax:195,rpm:{torque:[2900,2900],power:[4600,4600]},
+  dims:{length:5.740,width:1.920,height:1.530,wheelbase:3.138,trackF:1.440,trackR:1.440},
+  tyres:{front:'225/50 R18',rear:'225/50 R18',rimF:18,rimR:18},
+  est:{lat:.78,brake:.78,down:0,redline:5000,front:.53},
+  paint:'#35588c',trim:'#2a6fb8',wheel:'#d2d6da',
+  open:{name:['打开机盖','关上机盖'],view:1,angle:.92,shot:{a:.72,R:7.4,h:2.7,y:.75,z:-.70}},
+  sources:[
+   ['Sixties City · 1966 Batmobile（发动机、轴距、长度）','https://www.sixtiescity.net/Batman/Batman.htm'],
+   ['Mattel · RLC TV Series Batmobile（HCK30）','https://creations.mattel.com/products/rlc-exclusive-tv-series-batmobile-hck30'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

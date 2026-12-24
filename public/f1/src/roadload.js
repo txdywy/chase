@@ -47,6 +47,9 @@ const FILES=[
  ['grosser',()=>import('./road25k.js?v=1')],
  ['eldorado',()=>import('./road21.js?v=1')],
  ['raptor',()=>import('./road21b.js?v=1')],
+ ['mb44',()=>import('./road21c.js?v=1')],
+ ['thunder',()=>import('./road21d.js?v=1')],
+ ['tvbat',()=>import('./road21e.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
