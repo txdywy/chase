@@ -50,7 +50,7 @@ export function features12j(kit){
  return {
  irocz(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
-  const shut=tint(paint,.14),n=hero?20:close?14:hi?10:4,A=S.front,Z=A+G.WB;
+  const shut=tint(paint,.14),n=hero?20:close?14:hi?13:4,A=S.front,Z=A+G.WB;
   twin(()=>{
    // ---- nose: two square lamps a side set deep in dark bays, a slot between, a lower mouth with fog lamps ----
    blob(prow,[[.330,.492,.598],[.350,.486,.604],[.770,.486,.600],[.800,.494,.590]],ink,satin,.003,{n:close?12:6,across:4,r0:.010,r1:.016,rim:!hi?null:[.008,tint(paint,.6),PAINT,.008]});
@@ -64,7 +64,7 @@ export function features12j(kit){
    if(hi)blob(prow,[[.500,.292,.376],[.512,.284,.384],[.690,.284,.384],[.704,.292,.376]],amber,LENS,.008,{n:close?8:4,across:3,r0:.010,r1:.010,rim:!hi?null:[.008,ink,satin,.012]});
    // ---- tail: broad lamps in a grid of dark bars on each side of the plate, a bumper line, twin pipes ----
    blob(stern,[[.215,.612,.768],[.232,.602,.776],[.760,.602,.776],[.786,.612,.766]],ruby,LIGHT,.006,{n:close?14:6,across:close?5:3,r0:.014,r1:.014,rim:!hi?null:[.010,ink,satin,.012]});
-   if(hi){for(const y of [.642,.690,.736])line(stern,[[.225,y],[.500,y],[.778,y]],.0050,ink,satin,.012);for(let j=1;j<(close?6:3);j++){const x=mix(.220,.780,j/(close?6:3));line(stern,[[x,.610],[x,.768]],.0045,ink,satin,.012);}
+   if(hi){for(const y of [.642,.690,.736])line(stern,[[.225,y],[.500,y],[.778,y]],.0050,ink,satin,.012);for(let j=1;j<(close?6:5);j++){const x=mix(.220,.780,j/(close?6:5));line(stern,[[x,.610],[x,.768]],.0045,ink,satin,.012);}
     blob(stern,[[.216,.652,.726],[.230,.650,.728],[.300,.650,.728],[.312,.652,.726]],clear,LENS,.011,{n:4,across:3,r0:.004,r1:.004});}
    if(hi)blob(stern,[[-.02,.590,.780],[.170,.590,.780],[.192,.600,.770]],ink,satin,.003,{n:5,across:3,r0:0,r1:.012});
    if(hi)line(stern,[[0,.452],[.400,.452],[.830,.452]],.0090,ink,satin,.006);
@@ -73,9 +73,9 @@ export function features12j(kit){
    if(hi)for(const x of [.560,.640])drum([x,.230,4.780],'z',[[.0005,-.20],[.026,-.20],[.026,.08],[.022,.084],[.018,.05],[.0005,.04]],...chrome,close?16:8);
    // ---- side glass: a black seal round the window, the door's mirror ----
    {const P=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1]-.022,B=.916;
-    line(P,[[1.960,B-.006],[2.080,.985],[2.260,T(2.260)-.012],[2.400,T(2.400)],...range(close?6:3,t=>{const d=mix(2.52,2.960,t);return [d,T(d)];}),[3.020,T(3.02)-.020],[3.045,1.080],[3.060,B+.004],[2.600,B],[1.960,B-.006]],!hi?.016:.0085,ink,satin,.006);
+    if(hi)line(P,[[1.960,B-.006],[2.080,.985],[2.260,T(2.260)-.012],[2.400,T(2.400)],...range(close?6:3,t=>{const d=mix(2.52,2.960,t);return [d,T(d)];}),[3.020,T(3.02)-.020],[3.045,1.080],[3.060,B+.004],[2.600,B],[1.960,B-.006]],!hi?.016:.0085,ink,satin,.006);
     // the broad painted pillar behind it
-    if(hi)grid(g,range(close?6:3,t=>{const d=mix(3.076,3.290,t);return range(close?5:3,u=>P(d,mix(.930,T(d)+.014,u),.004));}),paint,PAINT,true);
+    if(hi)grid(g,range(hi?6:3,t=>{const d=mix(3.076,3.290,t);return range(hi?5:3,u=>P(d,mix(.930,T(d)+.014,u),.004));}),paint,PAINT,true);
     // the back window reaches round behind it, dark, down to the wing
     if(!far)grid(g,range(close?10:4,t=>{const d=mix(3.350,4.200,t),a=.950,b=Math.max(a+.004,T(d)+.004);return range(close?5:2,u=>P(d,mix(a,b,u),.005));}),ink,gloss,true);}
    if(far)return;
