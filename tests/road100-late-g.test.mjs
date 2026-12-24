@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=32';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=17';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=36';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=30';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=33';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=18';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=37';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=31';
 import {STRIDE} from '../public/f1/src/mesh.js?v=4';
-import {surfaceVS} from '../public/f1/src/shaders.js?v=25';
+import {surfaceVS} from '../public/f1/src/shaders.js?v=26';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2248&&t.id<=2253).sort((a,b)=>a.id-b.id);
 await loadCars(ts);assert.ok(carsReady(ts));
 const car=i=>ts.find(t=>t.id===i).road;

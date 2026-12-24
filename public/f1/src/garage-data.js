@@ -1566,12 +1566,108 @@ export const ROAD_CARS=[
    ["164 Custom · RLC '72 Ford Gran Torino Sport（DTH36）",'https://164custom.com/hotwheels/72-ford-gran-torino-sport/DTH36/spectraflame-olive.html'],
   ],
  },
+ {
+  key:'goat64',code:'G64',name:'庞蒂亚克 GTO（1964）',short:'64 GTO',make:'Pontiac · RLC',year:1964,rlc:"RLC / '64 PONTIAC GTO",
+  engine:'6.4 L V8 389',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.34,
+  estimated:true,headline:'双半格栅 · 黑色包覆顶 · 三联双腔 389 V8',ps:353,kw:260,nm:580,kg:1610,zero100:6.6,vmax:208,rpm:{torque:[3200,3200],power:[4900,4900]},
+  dims:{length:5.156,width:1.862,height:1.360,wheelbase:2.921,trackF:1.473,trackR:1.473},
+  tyres:{front:'215/70 R14',rear:'225/70 R14',rimF:14,rimR:14},
+  est:{lat:.76,brake:.78,down:0,redline:5600,front:.55},
+  paint:'#a00612',trim:'#8f1420',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.7,h:1.80,y:.64,z:.02}},
+  sources:[
+   ['Wikipedia · Pontiac GTO（1964 款尺寸和 389 V8）','https://en.wikipedia.org/wiki/Pontiac_GTO'],
+   ["164 Custom · RLC '64 Pontiac GTO（BLR27）",'https://164custom.com/hotwheels/64-pontiac-gto/BLR27/spectraflame-red.html'],
+  ],
+ },
+ {
+  key:'champ63',code:'C63',name:'斯图贝克 Champ 皮卡（1963）',short:'63 Champ',make:'Studebaker · RLC',year:1963,rlc:"RLC / '63 STUDEBAKER CHAMP",
+  engine:'4.7 L V8 289',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.36,
+  estimated:true,headline:'黑色驾驶室 · 货箱盖布 · 改装 289 V8',ps:314,kw:231,nm:470,kg:1500,zero100:7.2,vmax:198,rpm:{torque:[3600,3600],power:[5400,5400]},
+  dims:{length:4.450,width:1.880,height:1.510,wheelbase:2.845,trackF:1.500,trackR:1.500},
+  tyres:{front:'225/60 R15',rear:'225/60 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.76,down:0,redline:6000,front:.58},
+  paint:'#8a0614',trim:'#8f1420',wheel:'#d2d6da',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:7.2,h:1.80,y:.68,z:.02}},
+  sources:[
+   ['Wikipedia · Studebaker Champ（轴距和车型）','https://en.wikipedia.org/wiki/Studebaker_Champ'],
+   ["164 Custom · RLC '63 Studebaker Champ（DJX42）",'https://164custom.com/hotwheels/63-studebaker-champ/DJX42/metalflake-red.html'],
+  ],
+ },
+ {
+  key:'gmc64',code:'GPN',name:'GMC Panel 厢式货车（1964）',short:'64 GMC Panel',make:'GMC · RLC',year:1964,rlc:"RLC / '64 GMC PANEL 2016 HOLIDAY CAR",
+  engine:'5.0 L V6 305（改装）',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.40,
+  estimated:true,headline:'上掀尾门 · 车厢里载一辆雪地摩托',ps:233,kw:171,nm:430,kg:1850,zero100:10.4,vmax:176,rpm:{torque:[2400,2400],power:[4400,4400]},
+  dims:{length:4.830,width:1.930,height:1.750,wheelbase:2.921,trackF:1.560,trackR:1.560},
+  tyres:{front:'225/60 R16',rear:'245/60 R16',rimF:16,rimR:16},
+  est:{lat:.68,brake:.72,down:0,redline:5000,front:.52},
+  paint:'#a88a08',trim:'#d8d2c6',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.35,shot:{a:2.42,R:8.2,h:2.2,y:.92,z:.30}},
+  sources:[
+   ['Wikipedia · Chevrolet C/K（第一代轴距和 GMC V6）','https://en.wikipedia.org/wiki/Chevrolet_C/K_(first_generation)'],
+   ["164 Custom · RLC '64 GMC Panel（DMH98）",'https://164custom.com/hotwheels/64-gmc-panel/DMH98/spectraflame-yellow.html'],
+  ],
+ },
+ {
+  key:'gt293',code:'GT2',name:'保时捷 911 GT2（993）',short:'993 GT2',make:'Porsche · RLC',year:1995,rlc:'RLC / PORSCHE 993 GT2 COLLECTOR EDITION',
+  engine:'3.6 L 双涡轮水平对置六缸',layout:'后置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.26,
+  headline:'双层尾翼 · 螺栓固定轮拱 · 风冷双涡轮',ps:430,kw:316,nm:540,kg:1295,zero100:4.4,vmax:295,rpm:{torque:[4500,4500],power:[5750,5750]},
+  ratios:{gears:[3.818,2.150,1.560,1.212,.937,.750],final:3.444},
+  dims:{length:4.245,width:1.855,height:1.270,wheelbase:2.272,trackF:1.560,trackR:1.560},
+  tyres:{front:'235/40 R18',rear:'285/35 R18',rimF:18,rimR:18},
+  est:{lat:1.08,brake:1.12,down:.10,redline:6800,front:.38},
+  paint:'#86bcd2',trim:'#141518',wheel:'#1a1b1e',
+  open:{name:['开后盖','关后盖'],view:3,angle:-.72,shot:{a:Math.PI-.62,R:5.8,h:2.15,y:.84,z:1.36,f:[.42,.76],w:3.5}},
+  sources:[
+   ['Wikipedia · Porsche 911 GT2（993 款功率和重量）','https://en.wikipedia.org/wiki/Porsche_911_GT2'],
+   ['164 Custom · RLC Porsche 993 GT2','https://164custom.com/hotwheels/porsche-993-gt2/DJX40/baby-gulf-blue.html'],
+  ],
+ },
+ {
+  key:'longgone',code:'LGN',name:'Long Gone 长头卡车头',short:'Long Gone',make:'Hot Wheels · RLC',year:2007,rlc:'RLC / LONG GONE',tall:true,
+  engine:'15 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'六轮长头 · 车头整体前翻 · 700 hp',ps:710,kw:522,nm:2800,kg:7200,zero100:14,vmax:155,rpm:{torque:[1200,1500],power:[2100,2100]},
+  dims:{length:6.450,width:2.536,height:2.962,wheelbase:4.273,trackF:1.980,trackR:2.010},
+  tyres:{front:'285/40 R23',rear:'495/35 R22',rimF:23,rimR:22},
+  est:{lat:.62,brake:.60,down:0,redline:2400,front:.45,cda:3.60},
+  paint:'#a87008',trim:'#25272b',wheel:'#d2d6da',
+  open:{name:['翻起车头','放下车头'],view:2,angle:-.80,shot:{a:1.05,R:12.2,h:3.6,y:1.40,z:-.50}},
+  sources:[
+   ['164 Custom · RLC Long Gone','https://164custom.com/hotwheels/long-gone/DTH29/spectraflame-gold.html'],
+  ],
+ },
+ {
+  key:'convoy',code:'CVC',name:'Convoy Custom 短头卧铺卡车',short:'Convoy Custom',make:'Hot Wheels · RLC',year:1937,rlc:'RLC / CONVOY CUSTOM',tall:true,
+  engine:'12.7 L 直六 涡轮柴油',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.42,
+  estimated:true,headline:'敞开式发动机舱 · 机盖连中网前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:4900,zero100:11,vmax:160,rpm:{torque:[1200,1500],power:[2300,2300]},
+  dims:{length:5.552,width:2.100,height:2.460,wheelbase:4.190,trackF:1.720,trackR:1.700},
+  tyres:{front:'275/70 R19',rear:'335/66 R20',rimF:19,rimR:20},
+  est:{lat:.68,brake:.68,down:0,redline:2700,front:.45,cda:3.00},
+  paint:'#3a9fc4',trim:'#25272b',wheel:'#d2d6da',
+  open:{name:['翻起机盖','放下机盖'],view:2,angle:-.80,shot:{a:1.05,R:10.4,h:3.1,y:1.25,z:-.50}},
+  sources:[
+   ['164 Custom · RLC Convoy Custom','https://164custom.com/hotwheels/convoy-custom/DTH34/spectraflame-light-blue.html'],
+  ],
+ },
+ {
+  key:'dairy',code:'MKR',name:'Drag Dairy 牛奶厢车',short:'Drag Dairy',make:'Hot Wheels · RLC',year:1949,rlc:'RLC / DRAG DAIRY 2016 COLLECTOR EDITION',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.24,
+  estimated:true,headline:'上掀尾门 · 一车奶罐和奶瓶 · 约 650 hp',ps:659,kw:485,nm:900,kg:1750,zero100:4.6,vmax:205,rpm:{torque:[4000,4000],power:[5800,5800]},
+  dims:{length:4.965,width:1.950,height:1.700,wheelbase:3.060,trackF:1.650,trackR:1.560},
+  tyres:{front:'205/41 R17',rear:'335/34 R24',rimF:17,rimR:24},
+  est:{lat:.86,brake:.80,down:.04,redline:6200,front:.52,cda:1.35},
+  paint:'#14707e',trim:'#25272b',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.35,shot:{a:2.42,R:8.2,h:2.0,y:.80,z:.40}},
+  sources:[
+   ['164 Custom · Drag Dairy（2016 收藏版）','https://164custom.com/hotwheels/drag-dairy/DJH59/spectraflame-teal.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
