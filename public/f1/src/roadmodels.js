@@ -565,7 +565,14 @@ function cabin(ctx){
     grid(g,sample(pane),col,mat,false,hero?sample((t,u)=>normalAt(pane,t,u)):null);
    };
    // (closed: bodywork behind the roof in place of a rear window)
-   if(k===1||S.cabin.closed&&k===2)sheet(0,1,0,1,amg?black:bar?lin(bar.c):cap?lin(cap):shell[0],amg?CARBON:bar?seal:cap?C(.40,.10,.45):shell[1],N,step);
+   if(k===1||S.cabin.closed&&k===2){
+    const color=amg?black:bar?lin(bar.c):cap?lin(cap):shell[0],material=amg?CARBON:bar?seal:cap?C(.40,.10,.45):shell[1];
+    // Edition-local real open rectangular roof aperture. Split the shell on exact shared edges;
+    // never overlay an opaque roof with a painted fake opening. Existing roofs are unchanged.
+    const hole=k===1&&S.cabin.roofHole;
+    if(hole){const [t0,t1,w]=hole;sheet(0,1,0,t0,color,material,N,Math.max(1,Math.ceil(step*t0)));sheet(w,1,t0,t1,color,material,Math.max(1,Math.ceil(N*(1-w))),Math.max(1,Math.ceil(step*(t1-t0))));sheet(0,1,t1,1,color,material,N,Math.max(1,Math.ceil(step*(1-t1))));}
+    else sheet(0,1,0,1,color,material,N,step);
+   }
    else{
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
     sheet(0,margin,0,1,glass,GLASS,N,step);
