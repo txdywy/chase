@@ -15,6 +15,7 @@ export const CARS=[
  mk(924,'HRX23','PHR','帕加尼 Huayra Roadster · NFT','Huayra Roadster','Pagani',2017,'#cd8b1e','#242326',[4.605,2.036,1.169,2.98,1.68,1.68],['255/30 R20','355/25 R21',20,21],[764,1000,1280,3.0,350,4000,6200,6800,7,.44,1.2,1.25,110],'6.0 L 双涡轮 V12','17-pagani-huayra-roadster/spectraflame-varennesite-arancione-2023-rr5spm','https://www.pagani.com/huayra-roadster/',{ratios:{gears:[3.19,2.10,1.60,1.29,1.10,.96,.789],final:3.0}}),
  mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#55a9bb','#141618',[4.76,1.91,1.75,2.90,1.60,1.65],['235/50 R18','275/45 R18',18,18],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
 ];
+CARS[1].sources.push(['HRX24 实物四视角（FYB45 铸件）','https://www.hwcgarage.com/en/vehicle/aston-martin-vulcan-2023-rouge-hrx24']);
 const Black='#17171b',White='#e9e8e4',Silver='#b9bfc0',Red='#a92a32';
 const coat=[0,.13,.105,0];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'NFT'+c.id,finishes:[

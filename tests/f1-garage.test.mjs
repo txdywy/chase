@@ -689,6 +689,19 @@ test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct s
  for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
 });
 
+// Photo-led fifth pass: dyed warm smoke is physical SKU-local at each LOD.
+test('NFT three priority castings retain distinct smoke glazing and exact accessories',()=>{
+ const marked={'nft-hrx24':'#37342d','nft-hww84':'#3e3b35','nft-jcx83':'#635b4e'};
+ for(const [key,hex] of Object.entries(marked))for(const lod of [-1,0,1,2,3]){
+  const car=ROAD_CARS.find(c=>c.key===key),{v}=buildRoadCar(car,lod),col=lin(hex);let n=0;
+  for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS){n++;assert.ok(v[k+11]>.8&&col.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5),key+' smoke pane at LOD '+lod);}
+  assert.ok(n>0,key+' has real transparent panels');
+ }
+ for(const key of ['veneno-nft','nft-hxn08','nft-hrx22','nft-jcx84'])for(const lod of [1,3]){
+  const {v}=buildRoadCar(ROAD_CARS.find(c=>c.key===key),lod);for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS)assert.ok(v[k+11]<=.8,key+' unchanged glazing');
+ }
+ const g=roadGeometry(roadTeam(929).road);assert.ok(g.S.cabin.door<2.6&&!g.S.cabin.pillarless,'HWW84 has real black side-window divider');
+});
 test('NFT studio fits tall lifted castings without changing RLC or low-car views',async()=>{
  const {nftStudioFit}=await import('../public/f1/src/view.js');
  assert.deepEqual(nftStudioFit(roadTeam(100).road,1),{back:1,aim:0,shift:0});

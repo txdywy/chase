@@ -24,7 +24,7 @@ export const shapes={
  crease:{half:d=>.36+.085*smooth((d-.3)/1.2),share:.51},
  bonnet(d,x,{yc,yh,t}){const u=Math.abs(x),f=smooth((u-.32)/.46),hood=smooth((d-.13)/.3)*(1-smooth((d-1.54)/.22));return lerp(yc+.026*hood,yh,f)-.032*hood*Math.exp(-(((u-.48)/.13)**2))+.010*hood*Math.exp(-(((u-.34)/.055)**2));},
  sideWidth(d,y,{w,t,axles}){const mid=smooth((d-1.28)/.25)*(1-smooth((d-3.00)/.38)),crease=.014*Math.exp(-(((y-.69)/.044)**2));let arch=0;for(const [a,r] of axles)arch=Math.max(arch,.010*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-(r+.040))/.036)**2)));return w-.064*t**2-mid*(.115*Math.exp(-(((y-.43)/.20)**2))+.022*Math.exp(-(((y-.72)/.10)**2)))+crease*(1-.6*mid)+arch;},
- hem:(d,o)=>Math.max(o,.085+.23*smooth((d-4.05)/.25)),floor:d=>.10+.20*smooth((d-3.92)/.44)
+ hem:(d,o)=>Math.max(o,.12+.19*smooth((d-4.05)/.25)),floor:d=>.13+.17*smooth((d-3.92)/.44)
  }),
  // The actual F1 road model shares the overall body form; independent
  // geometry entry and wheels/paint, no opening features on this NFT casting.
@@ -73,7 +73,8 @@ function features(kit){
  },
  'nft-hrx24'(ctx){
  const {g,hero,close,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx);
- const nr=hero?24:close?16:hi?9:4;const blackGloss=C(.14,.02,.83);
+ const nr=hero?24:close?16:hi?9:4;const blackGloss=C(.19,.02,.78);
+ for(let j=0;j<g.v.length;j+=17)if(g.v[j+9]===5){const c=lin('#37342d');g.v[j+6]=c[0];g.v[j+7]=c[1];g.v[j+8]=c[2];g.v[j+11]=.86;}
  // Sculpted splitter lip, wide trapezoid radiator mouth and thin lights.
  const edge=[[0,-.040],[.23,-.04],[.48,-.035],[.69,-.025],[.83,.055],[.91,.20],[.95,.41]];
  twin(()=>{
@@ -93,12 +94,14 @@ function features(kit){
   line(stern,[[.09,.73],[.45,.737],[.73,.755],[.88,.78]],.021,red,LIGHT,.025,true);
   if(hi)for(let j=0;j<11;j++){let x=.21+j*.055;line(stern,[[x,.735],[x+.021,.739]],.006,ice,LENS,.032);}
   blob(stern,[[-.01,.42,.66],[.45,.415,.65],[.72,.42,.63],[.84,.44,.57]],black,blackGloss,.020,{n:nr,across:4,r0:0,r1:.015});
-  grid(g,range(nr,t=>{const x=.85*t,z=4.36+.06*(1-t*t);return [[x,.68,dz(z-.02)],[x,.645,dz(z+.12)],[x,.585,dz(z+.10)],[x,.52,dz(z+.035)],[x,.47,dz(z+.08)],[x,.43,dz(z+.12)],[x,.33,dz(z+.06)]];}),black,blackGloss,true);
-  grid(g,range(nr,t=>{let x=.90*t;return [[x,.11,dz(4.31)],[x,.25,dz(4.60)],[x,.30,dz(4.70)],[x,.255,dz(4.73)],[x,.092,dz(4.55)]];}),black,CARBON,true);
-  for(const x of [.22,.46,.69,.86])grid(g,[[[x,.09,dz(4.35)],[x,.255,dz(4.58)]],[[x,.071,dz(4.68)],[x,.25,dz(4.70)]]],black,CARBON,true);
+  grid(g,range(nr,t=>{const x=.85*t,z=4.36+.06*(1-t*t);return [[x,.65,dz(z-.025)],[x,.61,dz(z+.065)],[x,.56,dz(z+.055)],[x,.49,dz(z+.005)],[x,.43,dz(z+.06)],[x,.37,dz(z+.07)],[x,.30,dz(z+.06)]];}),black,blackGloss,true);
+  grid(g,range(nr,t=>{let x=.90*t;return [[x,.095,dz(4.28)],[x,.175,dz(4.52)],[x,.215,dz(4.62)],[x,.18,dz(4.65)],[x,.082,dz(4.49)]];}),black,CARBON,true);
+  // Join the diffuser to the actual lower tail instead of a floating tray.
+  grid(g,range(nr,t=>{const x=.88*t,e=.035*t*t;return [[x,.338,dz(4.23)],[x,.324,dz(4.41-e)],[x,.274,dz(4.57-e)],[x,.215,dz(4.62-e)],[x,.166,dz(4.56-e)]];}),black,CARBON,true);
+  for(const x of [.22,.46,.69,.86])grid(g,[[[x,.09,dz(4.33)],[x,.18,dz(4.52)]],[[x,.071,dz(4.61)],[x,.18,dz(4.64)]]],black,CARBON,true);
   // Standalone rear wing and solid swept endplates.
   const pyl=[[[.48,.825,dz(4.19)],[.63,.825,dz(4.19)],[.64,.835,dz(4.46)],[.48,.835,dz(4.46)]],[[.49,1.155,dz(4.40)],[.62,1.155,dz(4.40)],[.62,1.155,dz(4.62)],[.49,1.155,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,[[pyl[0][i],pyl[0][j]],[pyl[1][i],pyl[1][j]]],black,blackGloss,true);}grid(g,[[pyl[1][0],pyl[1][1]],[pyl[1][3],pyl[1][2]]],black,CARBON,true);
-  const plate=[[4.34,1.12],[4.35,1.21],[4.49,1.236],[4.74,1.23],[4.81,1.15],[4.80,1.075],[4.66,1.058],[4.44,1.073]];
+  const plate=[[4.37,1.125],[4.38,1.21],[4.47,1.226],[4.69,1.215],[4.75,1.17],[4.74,1.105],[4.63,1.088],[4.44,1.100]];
   const p0=[.974,1.15,dz(4.59)];grid(g,plate.concat([plate[0]]).map(([z,y])=>[p0,[.974,y,dz(z)]]),black,CARBON,true);
   if(hi){g.lathe([.90,.285,dz(1.57)],[[.053,-.035],[.053,0],[.040,0],[.040,-.020]],{axis:'x',segs:close?16:9,c:silver,m:METAL});}
  });
