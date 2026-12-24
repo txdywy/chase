@@ -2001,12 +2001,26 @@ export const ROAD_CARS=[
    ["164 Custom · RLC '71 Maverick Grabber（X0537）",'https://164custom.com/hotwheels/71-maverick-grabber/X0537/spectraflame-blue.html'],
   ],
  },
+ {
+  key:'hornet',code:'HH2',name:'哈德逊 Hornet 双门轿跑（1952）',short:'52 Hornet',make:'Hudson · RLC',year:1952,rlc:"RLC / '52 HUDSON HORNET",
+  engine:'5.0 L 直列六缸 双化油器',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'下沉式地板 · 一路垂到车尾的侧面 · 双化油器直六',ps:172,kw:127,nm:372,kg:1610,zero100:11.0,vmax:172,rpm:{torque:[1800,1800],power:[4000,4000]},
+  dims:{length:5.110,width:1.960,height:1.500,wheelbase:3.150,trackF:1.500,trackR:1.430},
+  tyres:{front:'205/75 R15',rear:'205/75 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.70,down:0,redline:4600,front:.55},
+  paint:'#403208',trim:'#b9a678',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.1,y:.76,z:-1.25}},
+  sources:[
+   ['Wikipedia · Hudson Hornet（轴距、双化油器直六）','https://en.wikipedia.org/wiki/Hudson_Hornet'],
+   ["164 Custom · RLC '52 Hudson Hornet（X0546）",'https://164custom.com/hotwheels/52-hudson-hornet/X0546/spectraflame-olive.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

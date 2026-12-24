@@ -106,10 +106,10 @@ export function features13(kit){
 
 const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 
-// What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter, bright fittings. LID: the
+// What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter (or the engine that plant draws), bright fittings. LID: the
 // rear edge of the lid; EDGE(d): half its width; half: that width at its front; high: the height of its hinge; lip: what of the
 // nose above this height goes with it; start: where the lid begins; shelf: how much lower the slotted shelf stands behind a low nose; D, Y: how far back and up from the first car's everything stands.
-export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0}){
+export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0,plant=null}){
  const {C,CHROME,METAL,steel,red,black,rubber,enamel,grille,range,grid,pair}=kit;
  const satin=C(.42,.1,.35),silver=C(.30,.88,.20),ink=[.012,.013,.015],chrome=[steel,CHROME];
  return (ctx,parts)=>{
@@ -130,6 +130,8 @@ export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y
   for(let j=-5;j<6;j++)T.box(j*.115,.757+Y+.050+shelf,.145+(D-.030)*.5,.070,.006,.050,ink,satin);
   box(0,.540,.280,.80,.340,.060,ink,grille);form(0,[[.242,.66,.690,.752],[.260,.72,.686,.764],[.310,.72,.686,.764],[.328,.66,.690,.752]],...chrome,{e:4,seg:16});cap(.180,.768,.285,.028,...chrome);
   drum([0,.560,.362],'z',[[.215,-.03],[.215,.03],[.205,.05],[.196,.03]],ink,satin,30);each(7,0,2*Math.PI*6/7,a=>grid(g,[.036,.100,.180].map(r=>[[r*Math.cos(a-.12),.560+Y+r*Math.sin(a-.12),dz(.376+D)],[r*Math.cos(a+.16),.560+Y+r*Math.sin(a+.16),dz(.402+D)]]),steel,CHROME,true));
+  if(plant)plant(ctx,{box,rod,pipe,drum,cap,form},{ink,chrome,satin,silver,body});
+  else{
   for(const [x,y,r] of [[0,.560,.070],[-.200,.670,.050],[.190,.640,.052],[0,.420,.078]])drum([x,y,.478],'z',[[.0005,-.024],[r*.8,-.022],[r,-.014],[r,.014]],...chrome,18);pipe([[-.200,.724,.473],[0,.632,.473],[.190,.694,.473],[.244,.630,.473],[.080,.410,.473],[-.080,.410,.473],[-.252,.660,.473],[-.200,.724,.473]],.008,ink,rubber,28);drum([-.200,.670,.550],'z',[[.060,-.05],[.066,-.04],[.066,.06],[.054,.07]],...chrome,16);
   bigBlock(kit,ctx,T,each,-.065+D,.018+Y);
   // (the block and the pan of the filter are painted too)
@@ -138,6 +140,7 @@ export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y
   form(0,[[.520,.09,.800,.842],[.535,.11,.796,.848],[.660,.11,.796,.848]],...chrome,{e:4,seg:14});
   pair(g,()=>pipe([[.330,.660,.560],[.400,.740,.560],[.440,.720,.700],[.440,.560,.820]],.034,...chrome,12));
   pipe([[.080,.720,.580],[.130,.770,.470],[.200,.735,.340]],.028,...chrome,12);
+  }
   box(.460,.660,.380,.18,.180,.22,ink,satin);for(const d of [.320,.440])cap(.460,.757,d,.013,d<.38?red:black,enamel);form(-.460,[[.300,.13,.54,.700],[.320,.16,.53,.722],[.460,.16,.53,.730],[.480,.13,.54,.712]],[.70,.71,.72],satin,{e:3,seg:14});cap(-.460,.732,.390,.024,red);
   drum([-.360,.770,1.250],'z',[[.092,-.05],[.098,0],[.092,.04]],...chrome,22);form(-.360,[[1.050,.07,.740,.800],[1.065,.09,.734,.812],[1.180,.09,.734,.812],[1.195,.07,.740,.800]],...chrome,{e:4,seg:12});
   T.box(0,.670+Y+.050,LID-.138,1.10,.330,.018,body,PAINT);form(.260,[[1.235,.20,.72,.820],[1.250,.24,.71,.836],[1.330,.24,.71,.836]],...chrome,{e:4.5,seg:12});
