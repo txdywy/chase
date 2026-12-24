@@ -1,0 +1,853 @@
+{
+  "scope": "Third verified physical-edition modeling batch, not full-series coverage",
+  "roster": [
+    {
+      "id": 2013,
+      "key": "100-olds-20283-blue-white",
+      "sku": "20283",
+      "edition": "1999-20283-olds-43-darkblue-white-wheel",
+      "toyYear": 1999,
+      "vehicleYear": 1957,
+      "originalFinish": "’57 Oldsmobile Stock Car #43 · 深蓝 · 43号 · 白轮芯",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/57-oldsmobile-78mm-1998"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/1957-oldsmobile-stock-car-1999-bleu-20283"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9091/01_edddd259-a048-42f2-8322-5dce8192ee49.webp"
+        ],
+        [
+          "实体参考图",
+          "https://hwcollectorsnews.com/wp-content/uploads/2021/11/IMG_8102.jpg"
+        ],
+        [
+          "同模具开启机构证据",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/20283.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2014,
+      "key": "100-superbird-20286-green",
+      "sku": "20286",
+      "edition": "1999-20286-superbird-lime",
+      "toyYear": 1999,
+      "vehicleYear": 1970,
+      "originalFinish": "1970 Plymouth Superbird · 亮青柠绿 · Road Runner",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/70-plymouth-superbird-85-mm-1998"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/1970-plymouth-superbird-1999-vert-20286"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9674/01_25be4549-8068-44fd-93bd-57e4abed6ca4.webp"
+        ],
+        [
+          "实体参考图",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/20286.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2015,
+      "key": "100-firebird-22055-green",
+      "sku": "22055",
+      "edition": "2000-22055-68-custom-firebird-green",
+      "toyYear": 2000,
+      "vehicleYear": 1968,
+      "originalFinish": "’68 Custom Firebird Convertible · 金属浅黄绿 · 红线轮胎",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/68-custom-firebird-convertible-75mm-1999/"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/68-custom-firebird-convertible-2000-vert-22055"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9134/01_8b1d4464-dee7-4455-bc5d-590483acc8ea.webp"
+        ],
+        [
+          "实体参考图",
+          "https://lamleygroup.com/2021/02/02/lamley-daily-hot-wheels-black-box-custom-firebird-convertible/"
+        ],
+        [
+          "实体参考图",
+          "https://i0.wp.com/lamleyblog.com/wp-content/uploads/2021/01/20201115_164055-Copy.jpg?ssl=1"
+        ],
+        [
+          "实体参考图",
+          "https://i0.wp.com/lamleyblog.com/wp-content/uploads/2021/01/20201115_164041-Copy.jpg?ssl=1"
+        ]
+      ]
+    },
+    {
+      "id": 2016,
+      "key": "100-corvette-c5-22056-silver",
+      "sku": "22056",
+      "edition": "2000-22056-c5-convertible-silver-tan",
+      "toyYear": 2000,
+      "vehicleYear": 1998,
+      "originalFinish": "1998 Chevrolet Corvette C5 Convertible · 粗细银金属漆 · 浅棕内饰",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/98-corvette-convertible-71mm-1998"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/1998-corvette-convertible-2000-argent-22056"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9706/01_8e2d4118-6f4a-4aba-b9d5-20df296e03e2.webp"
+        ],
+        [
+          "同模具开启机构证据",
+          "https://southtexasdiecast.com/hwguide/images/hwset/20440.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2017,
+      "key": "100-ford-23399-lime",
+      "sku": "23399",
+      "edition": "2000-23399-47-ford-convertible-lime",
+      "toyYear": 2000,
+      "vehicleYear": 1947,
+      "originalFinish": "1947 Ford Convertible · 青柠绿 · 金银饰 · 双色内饰",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/47-ford-convertible-76mm-1998"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/47-ford-convertible-2000-vert-23399"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/13199/01_eeba03ec-fb0f-47a3-9fd5-910502a3d211.webp"
+        ],
+        [
+          "实体参考图",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/23399.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2018,
+      "key": "100-corvette-c3-23401-yellow",
+      "sku": "23401",
+      "edition": "2000-23401-82-corvette-stingray-yellow",
+      "toyYear": 2000,
+      "vehicleYear": 1982,
+      "originalFinish": "1982 Chevrolet Corvette Stingray · 亮黄色 · Cross Fire Injection",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本目录",
+          "https://hwcollectorsnews.com/1982-corvette-stingray-75mm-1998/"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/en/vehicle/1982-corvette-2000-jaune-23401"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/13221/01_cabb5706-a876-4a0a-a0b5-d19a63df0e1a.webp"
+        ],
+        [
+          "实体参考图",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/13223/02_10becc53-2ef4-454f-ae24-a69ffb1300cb.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2062,
+      "key": "100-26804",
+      "sku": "26804",
+      "edition": "2000-26804-melrose-missile-white",
+      "toyYear": 2000,
+      "vehicleYear": 1963,
+      "originalFinish": "100% 2000 Melrose Missile III · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1963-plymouth-426-max-wedge-2000-blanc-26804"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1963-plymouth-426-max-wedge-82mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2063,
+      "key": "100-26789",
+      "sku": "26789",
+      "edition": "2000-26789-amx-orange",
+      "toyYear": 2000,
+      "vehicleYear": 1969,
+      "originalFinish": "100% 2000 AMC AMX 390 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1969-amx-2000-orange-26789"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1969-amx-77mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2064,
+      "key": "100-26797",
+      "sku": "26797",
+      "edition": "2000-26797-chevelle-blue",
+      "toyYear": 2000,
+      "vehicleYear": 1969,
+      "originalFinish": "100% 2000 Chevelle SS396 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1969-chevelle-2000-bleu-26797"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/chevrolet-chevelle-1969-77mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2065,
+      "key": "100-26796",
+      "sku": "26796",
+      "edition": "2000-26796-hummer-yellow",
+      "toyYear": 2000,
+      "vehicleYear": 1996,
+      "originalFinish": "100% 2000 Hummer H1 · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/hummer-2000-jaune-26796"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/hummer-78mm-2000/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2066,
+      "key": "100-26790",
+      "sku": "26790",
+      "edition": "2000-26790-apache-blue",
+      "toyYear": 2000,
+      "vehicleYear": 1958,
+      "originalFinish": "100% 2000 Apache Fleetside · 原版实物",
+      "opens": true,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/59-chevy-apache-2000-bleu-26790"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/59-chevy-apache-fleetside-pickup-75mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2067,
+      "key": "100-24561",
+      "sku": "24561",
+      "edition": "2000-24561-riviera-pearl",
+      "toyYear": 2000,
+      "vehicleYear": 1969,
+      "originalFinish": "100% 2000 Riviera Lowrider · 原版实物",
+      "opens": false,
+      "sources": [
+        [
+          "实物版次与照片 / 开合证据",
+          "https://www.hwcgarage.com/en/vehicle/1969-buick-riviera-lowrider-2000-blanc-24561"
+        ],
+        [
+          "实物版次与照片 / 开合证据",
+          "https://hwcollectorsnews.com/1969-buick-riviera-lowrider-85mm-1999/"
+        ],
+        [
+          "100% 收藏目录",
+          "https://hwcollectorsnews.com/164-100-cool-collectibles/"
+        ]
+      ]
+    },
+    {
+      "id": 2212,
+      "key": "hundred-54511",
+      "sku": "54511",
+      "edition": "54511-snake-ii-white",
+      "toyYear": 2002,
+      "vehicleYear": 1970,
+      "originalFinish": "100% 54511 · Plymouth Barracuda Snake II 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/plymouthbarracudafunnycar.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/plymouth-barracuda-funny-car-2002-blanc-54511"
+        ],
+        [
+          "collector_source",
+          "https://hwcollectorsnews.com/snake-funny-car-plymouth-barracuda-funny-car-74mm-1997/"
+        ],
+        [
+          "opening_source",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/ecf8d8fc-c781-4873-bb45-6e561f0a1aca"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54511.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16374/01_52e1e6d4-0fad-42ef-b84a-8c9026d1aae0.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16380/02_dcd656be-66f7-4e49-9d40-c33fa1b492aa.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16383/03_3a79f913-3e83-4d19-8d2e-9684115fb9ae.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16385/04_2de737fb-9bbc-4e84-b6dc-225e77cd745d.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16388/05_feaa3b7a-1283-4635-a850-25ffbac6916d.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16390/06_d9086b9d-b61d-4346-bf92-9ce3dd4ce323.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2213,
+      "key": "hundred-54520",
+      "sku": "54520",
+      "edition": "54520-belly-tank-black-200",
+      "toyYear": 2002,
+      "vehicleYear": 1952,
+      "originalFinish": "100% 54520 · So-Cal Belly Tank #200 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/bellytanklakester.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/belly-tank-lakester-2002-noir-54520"
+        ],
+        [
+          "collector_source",
+          "https://hwcollectorsnews.com/so-cal-belly-tank-lakester-60mm-2001/"
+        ],
+        [
+          "same_mold_donor_page",
+          "https://www.hwcgarage.com/en/vehicle/belly-tank-lakester-2001-rouge-29215"
+        ],
+        [
+          "extra_source",
+          "https://warmwheels.com/collectibles/belly-tank-lakester"
+        ],
+        [
+          "opening_source",
+          "https://hwcollectorsnews.com/so-cal-belly-tank-lakester-60mm-2001/"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54520.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15487/01_1bec8906-fba7-4f20-bea6-d199965ca8f0.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://warmwheels.b-cdn.net/wiki/3/36/BelltTankLakesterBlack100__281_29.JPG"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/12727/01_76f74696-32cc-43e1-b75b-1dacb93cb2a8.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/12730/02_1780f04b-6b9d-4931-a8c4-43b677f8f0f7.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/12731/03_48935f21-97fd-4c93-8b17-4f0d9b06b686.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/12732/04_86b865c8-3a87-4c8f-a93d-af0a379bf64a.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2214,
+      "key": "hundred-54521",
+      "sku": "54521",
+      "edition": "54521-chevy-150-yellow-black",
+      "toyYear": 2002,
+      "vehicleYear": 1957,
+      "originalFinish": "100% 54521 · Chevrolet 150 Sedan 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/1957chevy150.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1957-chevy-150-2002-jaune-54521"
+        ],
+        [
+          "same_mold_donor_page",
+          "https://www.hwcgarage.com/en/vehicle/1957-chevy-150-2001-blanc-54651"
+        ],
+        [
+          "extra_source",
+          "https://warmwheels.com/hw/1957-chevy-150/yellow-and-black-2002-rr"
+        ],
+        [
+          "opening_source",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54521.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54521.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16384/01_394d9ad2-5a03-43d8-ab94-8e2dad3d44a1.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://warmwheels.b-cdn.net/wiki/3/36/2002-01a.jpg"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/17474/01_09484ea1-abd7-4603-ab99-7f9e789fd7fc.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/17476/02_c379ec42-cf78-41e5-aece-87e869cdfdff.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/17477/03_82a1a93a-4e18-4256-b7c5-42a21a4a43a6.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2215,
+      "key": "hundred-54522",
+      "sku": "54522",
+      "edition": "54522-ford-convertible-matte-gray-red",
+      "toyYear": 2002,
+      "vehicleYear": 1940,
+      "originalFinish": "100% 54522 · Ford Convertible 1940 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/40sfordconvertible.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/40-ford-convertible-1999-2002-gris-54522"
+        ],
+        [
+          "collector_source",
+          "https://hwcollectorsnews.com/40-ford-convertible-75mm-1999/"
+        ],
+        [
+          "same_mold_donor_page",
+          "https://www.hwcgarage.com/en/vehicle/40-ford-convertible-1999-2003-rose-56571"
+        ],
+        [
+          "extra_source",
+          "https://warmwheels.com/collectibles/40-ford-convertible-1999"
+        ],
+        [
+          "opening_source",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54522.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54522.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16581/01_ced76790-c762-4448-819c-9195749a05d2.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://warmwheels.b-cdn.net/wiki/9/90/Gray40Ford2002.JPG"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15591/01_4b4024ed-0f9b-4347-93b6-d2bb30e7e88b.webp"
+        ],
+        [
+          "实物照片（同模参照）",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15593/02_f3d0ef73-5dd7-4804-aae9-23c65374999f.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2216,
+      "key": "hundred-54525",
+      "sku": "54525",
+      "edition": "54525-ford-woody-black-flame",
+      "toyYear": 2002,
+      "vehicleYear": 1948,
+      "originalFinish": "100% 54525 · Ford Woody 1948 原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/48fordwoody.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/48-ford-woodie-2002-noir-54525"
+        ],
+        [
+          "collector_source",
+          "https://hwcollectorsnews.com/48-ford-woody-75mm-2000/"
+        ],
+        [
+          "opening_source",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54525.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54525.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/15484/01_f1fbf4cb-9cfc-4c33-96c3-6acca45829f1.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15486/02_a8045a0e-4467-460a-8b3d-6157939faa1c.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15489/03_b98f92c1-f920-4e32-a3ee-4106d3d291cb.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15491/04_4ce760c2-4ec6-4e45-a929-95153105874b.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15495/05_d855fe14-2584-401d-aa57-aa9993a06e33.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2217,
+      "key": "hundred-54528",
+      "sku": "54528",
+      "edition": "54528-chevy-pro-mod-blue-white",
+      "toyYear": 2002,
+      "vehicleYear": 1937,
+      "originalFinish": "100% 54528 · Chevrolet Pro Mod 1937 原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体 SKU 档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体铸模档案",
+          "https://southtexasdiecast.com/hwguide/37chevyfunnycar.html"
+        ],
+        [
+          "实物 SKU 多角度图库",
+          "https://www.hwcgarage.com/en/vehicle/1937-chevy-2002-bleu-54528"
+        ],
+        [
+          "collector_source",
+          "https://hwcollectorsnews.com/37-chevy-customized-72mm-2001/"
+        ],
+        [
+          "opening_source",
+          "https://hwcollectorsnews.com/37-chevy-customized-72mm-2001/"
+        ],
+        [
+          "实物原版照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/54528.jpg"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:640:0/el:1/q:80/plain/s3://media-hwc/public/16953/01_10944af5-d7b5-4f68-8fb8-1cbb7dae1ddc.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16955/02_98d3f334-84df-428d-839a-b3c44e2233ee.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16957/03_5a0629d9-dd35-44ee-843b-0bc143078e37.webp"
+        ],
+        [
+          "实物原版照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16961/04_7a0023c8-3bcb-4bfe-bbb9-54784ae42c75.webp"
+        ]
+      ]
+    },
+    {
+      "id": 2612,
+      "key": "hundred-m1677",
+      "sku": "M1677",
+      "edition": "M1677-volkswagen-truck-black-flames",
+      "toyYear": 2008,
+      "vehicleYear": 1964,
+      "originalFinish": "M1677 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/volkswagen-truck-2008-noir-m1677"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/?page_id=64907&preview=true"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    },
+    {
+      "id": 2613,
+      "key": "hundred-m1678",
+      "sku": "M1678",
+      "edition": "M1678-69-chevelle-orange",
+      "toyYear": 2008,
+      "vehicleYear": 1969,
+      "originalFinish": "M1678 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/69-chevy-chevelle-2008-orange-m1678"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/chevrolet-chevelle-1969-77mm-1999/"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    },
+    {
+      "id": 2614,
+      "key": "hundred-m1679",
+      "sku": "M1679",
+      "edition": "M1679-70-nova-gold",
+      "toyYear": 2008,
+      "vehicleYear": 1970,
+      "originalFinish": "M1679 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/70-chevy-nova-2008-dore-m1679"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/70-chevy-nova-73mm-2008/"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    },
+    {
+      "id": 2615,
+      "key": "hundred-m1680",
+      "sku": "M1680",
+      "edition": "M1680-53-cadillac-blue",
+      "toyYear": 2008,
+      "vehicleYear": 1953,
+      "originalFinish": "M1680 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/53-cadillac-2008-bleu-m1680"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/1953-biarritz-80mm-2002/"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    },
+    {
+      "id": 2616,
+      "key": "hundred-m1681",
+      "sku": "M1681",
+      "edition": "M1681-70-superbird-purple",
+      "toyYear": 2008,
+      "vehicleYear": 1970,
+      "originalFinish": "M1681 原厂实体漆",
+      "opens": false,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/1970-plymouth-superbird-2008-rose-m1681"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/70-plymouth-superbird-85-mm-1998/"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    },
+    {
+      "id": 2617,
+      "key": "hundred-m1683",
+      "sku": "M1683",
+      "edition": "M1683-70-challenger-trans-am-yellow",
+      "toyYear": 2008,
+      "vehicleYear": 1970,
+      "originalFinish": "M1683 原厂实体漆",
+      "opens": true,
+      "sources": [
+        [
+          "实物款号和照片",
+          "https://www.hwcgarage.com/en/vehicle/70-dodge-challenger-trans-am-2008-jaune-m1683"
+        ],
+        [
+          "实体模具",
+          "https://hwcollectorsnews.com/70-dodge-charger-70mm-2002/"
+        ],
+        [
+          "实物档案",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实物图片与车身细节",
+          "https://t-hunted.blogspot.com/2021/12/hot-wheels-100-comemorativos-de-40-anos.html"
+        ]
+      ]
+    }
+  ]
+}

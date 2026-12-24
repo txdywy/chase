@@ -1,0 +1,74 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {roadTeam} from '../public/f1/src/roadcar.js?v=28';
+import {loadCars} from '../public/f1/src/roadload.js?v=13';
+import {roadGeometry,buildRoadCar} from '../public/f1/src/roadmodels.js?v=32';
+import {K} from '../public/f1/src/car.js?v=6';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=26';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+const midBTeams=[2212,2213,2214,2215,2216,2217].map(roadTeam);
+await loadCars(midBTeams);
+
+test('100% mid C: actual fixed bright trim clears wheel openings at all five LODs',()=>{
+ for(const t of midBTeams){const c=t.road,G=roadGeometry(c);
+  for(let lod=-1;lod<=3;lod++){
+   const {v,i}=buildRoadCar(c,lod);let candidates=0,bad=0,totalChrome=0;
+   for(let j=0;j<i.length;j+=3){
+    const q=[i[j]*STRIDE,i[j+1]*STRIDE,i[j+2]*STRIDE];
+    if(!q.every(k=>v[k+16]===0&&v[k+9]===K.METAL&&Math.abs(v[k+10]-.1)<1e-5))continue;
+    totalChrome++;
+    for(const [pos,r,track,w,ax] of [[G.zf,G.rF,G.trackF,G.wF,0],[G.zr,G.rR,G.trackR,G.wR,1]]){
+     const arch=G.S.arches?.[ax],radius=arch?arch[0]:r,centre=arch?r+arch[1]:r;
+     // Low skirt openings (bus and Cadillac) are smaller than the complete
+     // tyre silhouette. Test the actual visible opening, not paint on the skirt.
+     if(!q.every(k=>Math.abs(v[k])>=track/2+w/2-.018&&Math.abs(v[k+2]-pos)<r+.12&&v[k+1]<r*2+.02&&v[k+1]>.13))continue;
+     candidates++;
+     const p=q.map(k=>Array.from(v.slice(k,k+3)));
+     for(let a=0;a<=12;a++)for(let b=0;b<=12-a;b++){
+      const [x,y,z]=p[0].map((x,k)=>x+(p[1][k]-x)*a/12+(p[2][k]-x)*b/12);
+      if(Math.hypot(y-centre,z-pos)<radius-.012){bad++;a=13;break;}
+     }
+    }
+   }
+   assert.ok(totalChrome>4,c.key+' LOD'+lod+' retains genuine fixed bright detail');
+   assert.equal(bad,0,c.key+' LOD'+lod+' chrome on wheel opening');
+  }
+ }
+});
+test('100% third-wave physical single-driver drag cockpits; topless Ford split glass and seats',()=>{
+ for(const id of [2212,2213,2215,2217]){
+  const c=roadTeam(id).road,G=roadGeometry(c),pivot={2212:[0,.71,1.94],2213:[0,.96,1.24],2215:[-.37,1.01,2.02],2217:[0,.92,1.88]}[id];
+  assert.equal(Boolean(G.S.central),id!==2215);assert.ok(G.S.cabin.solo);
+  for(const detail of [2,3]){
+   const {v,i}=buildRoadCar(c,detail),n={wheel:0,seat:0,passenger:0,floor:0,glass:0,front:0,rear:0,sideL:0,sideR:0,white:[0,0],red:[0,0]};
+   for(const j of new Set(i)){const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0,kind=v[k+9],f=v[k+16],color=h=>lin(h).every((a,b)=>Math.abs(v[k+6+b]-a)<1e-5);
+    if(f===3){n.wheel++;for(let j=0;j<3;j++)assert.ok(Math.abs(v[k+13+j]-(pivot[j]+(j===2?G.z0:0)))<1e-5,c.key+' genuine driver steering pivot');}
+    if(kind===K.COLOR&&f===0&&d>G.S.seat-.40&&d<G.S.seat+.42&&y>.32&&(color('#242627')||color('#222427'))){if(Math.abs(x)<.26)n.seat++;else n.passenger++;}
+    if(kind===K.COLOR&&f===0&&Math.abs(x)<.56&&d>G.S.seat-.6&&d<G.S.seat+.6&&y>.15&&y<.36)n.floor++;
+    if(kind===K.GLASS&&y>.60)n.glass++;
+    if(id===2215&&kind===K.COLOR&&f===0&&Math.abs(x)>.1&&Math.abs(x)<.6&&d>2.1&&d<2.78){if(color('#efeee4'))n.white[+(x>0)]++;if(color('#cf2527'))n.red[+(x>0)]++;}
+   }
+   for(let j=0;j<i.length;j+=3){const k=i[j]*STRIDE;if(v[k+9]!==K.GLASS)continue;assert.ok([i[j+1],i[j+2]].every(a=>v[a*STRIDE+9]===K.GLASS));const x=v[k+3],z=v[k+5];if(Math.abs(x)>.7)n[x>0?'sideR':'sideL']++;else if(Math.abs(z)>.15)n[z>0?'rear':'front']++;}
+   assert.ok(n.wheel>100&&n.floor>=35&&n.glass>200,c.key+' steering/floor/glass');
+   if(id===2215){assert.ok(n.white.every(a=>a>=30)&&n.red.every(a=>a>=12)&&n.front>=250&&n.rear===0,c.key+' exact low red/ivory open seating and split screen, no fictitious roof');}
+   else{assert.ok(n.seat>70&&n.passenger===0&&n.sideL>140&&n.sideR>140&&n.front>180&&n.rear>400,c.key+' single centered driver and genuine glazing');}
+  }
+ }
+});
+test('100% ’37 Pro Mod 54528: lightless drag car has real front spear, chute wall, slicks and extended wheelie nose',()=>{
+ const c=roadTeam(2217).road,G=roadGeometry(c);
+ assert.equal(c.open,undefined,'removable engine cover mechanism not established; no invented hinge');
+ for(const detail of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,detail),n={spear:0,chute:0,bar:0,face:0,wrongFace:0,slickL:0,slickR:0,light:0},color=(k,h)=>lin(h).every((a,b)=>Math.abs(v[k+6+b]-a)<1e-5);
+  for(const j of new Set(i)){const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0,kind=v[k+9],f=v[k+16];
+   if(kind===K.LIGHT)n.light++;
+   if(kind===K.METAL&&Math.abs(x)<.16&&d<.12&&y>.24&&y<.74&&v[k+5]<-.6)n.spear++;
+   if(kind===K.METAL&&Math.abs(x)<.48&&d>4.56&&d<4.80&&y>.44&&y<.87)n.chute++;
+   if(kind===K.COLOR&&Math.abs(x)<.33&&d>4.7&&y>.13&&y<.44&&color(k,c.paint))n.bar++;
+   if(kind===K.COLOR&&d>4.55&&d<4.8&&Math.abs(x)<.8&&y>.43&&y<.88&&color(k,'#efeee4')){if(v[k+5]>.5)n.face++;else n.wrongFace++;}
+   if(kind===K.RUBBER&&Math.floor(f+1e-4)===1&&Math.abs(x)>.55)n[x>0?'slickR':'slickL']++;
+   assert.ok(f<7,'all parts static absent direct hinge evidence');
+  }
+  assert.ok(n.spear>=(detail<1?9:10)&&n.chute>=10&&n.bar>=20&&n.face>=10&&n.wrongFace===0&&n.slickR>=(detail<1?40:80)&&n.slickL>=(detail<1?40:80)&&n.light===0,JSON.stringify(n)+' detail '+detail);
+ }
+});
