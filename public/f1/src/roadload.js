@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=37';
+import {addRoadCars} from './roadmodels.js?v=38';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
@@ -73,6 +73,15 @@ const FILES=[
  ['longgone',()=>import('./road16g.js?v=1')],
  ['convoy',()=>import('./road16h.js?v=1')],
  ['dairy',()=>import('./road16i.js?v=1')],
+ ['fury58',()=>import('./road15.js?v=1')],
+ ['elcamino',()=>import('./road15b.js?v=1')],
+ ['airflow',()=>import('./road15c.js?v=1')],
+ ['greenwood',()=>import('./road15d.js?v=1')],
+ ['haulflame',()=>import('./road15e.js?v=1')],
+ ['dodge330',()=>import('./road14.js?v=1')],
+ ['silverado',()=>import('./road14b.js?v=1')],
+ ['bucket',()=>import('./road14c.js?v=1')],
+ ['maxitaxi',()=>import('./road14d.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
