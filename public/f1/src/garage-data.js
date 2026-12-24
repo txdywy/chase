@@ -2015,12 +2015,26 @@ export const ROAD_CARS=[
    ["164 Custom · RLC '52 Hudson Hornet（X0546）",'https://164custom.com/hotwheels/52-hudson-hornet/X0546/spectraflame-olive.html'],
   ],
  },
+ {
+  key:'merc',code:'MR9',name:'水星 Merc 敞篷改装车（1949）',short:'49 Merc',make:'Mercury · RLC',year:1949,rlc:"RLC / '49 MERC",
+  engine:'4.2 L V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'削低的分体风挡 · 后轮裙板 · 侧面浅绿扇形',ps:150,kw:110,nm:320,kg:1560,zero100:12.0,vmax:172,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:4.940,width:1.900,height:1.345,wheelbase:2.997,trackF:1.480,trackR:1.460},
+  tyres:{front:'205/70 R15',rear:'205/70 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.70,down:0,redline:4600,front:.55},
+  paint:'#0e5e30',trim:'#e2d3a6',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.2,h:3.0,y:.72,z:-1.20}},
+  sources:[
+   ['Wikipedia · 1949 Mercury（轴距、平头 V8）','https://en.wikipedia.org/wiki/Mercury_Eight'],
+   ["164 Custom · RLC '49 Merc（Y4537）",'https://164custom.com/hotwheels/49-merc/Y4537/spectraflame-dark-green.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
