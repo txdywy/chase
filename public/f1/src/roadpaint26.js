@@ -373,6 +373,24 @@ export const FINISH26={
   {name:'电镀陈酒红',ink:'#c42434',paint:'#7c0812',coat:[0,.18,.11,0]},
   {name:'电镀火鸟橙素面',ink:'#f07a1c',paint:'#d06206',coat:[0,.18,.11,0]},
  ],
+ firebirdfc:[
+  {name:'电镀天蓝白焰',ink:'#189ae8',paint:'#0468b8',coat:[0,.18,.11,0],art:1},
+  {name:'电镀烈橙白焰',ink:'#f86818',paint:'#c83c04',coat:[0,.18,.11,0],art:1},
+  {name:'电镀翡翠白焰',ink:'#28b060',paint:'#06782e',coat:[0,.18,.11,0],art:1},
+  {name:'电镀紫晶白焰',ink:'#8038d0',paint:'#4a1498',coat:[0,.18,.11,0],art:1},
+ ],
+ customamx:[
+  {name:'电镀樱花粉双黑条',ink:'#ffa8dc',paint:'#e070b4',coat:[0,.18,.11,0],art:1},
+  {name:'电镀薄荷绿双座',ink:'#28b058',paint:'#067a34',coat:[0,.18,.11,0]},
+  {name:'电镀葡萄紫双座',ink:'#7030c0',paint:'#40108c',coat:[0,.18,.11,0]},
+  {name:'电镀海军蓝双座',ink:'#2858a8',paint:'#082c6c',coat:[0,.18,.11,0]},
+ ],
+ rocketoil:[
+  {name:'冰蓝橙白流线油罐',ink:'#48b4dc',paint:'#2a98c0',stripe:'#f0641a',coat:[0,.18,.11,0],art:1},
+  {name:'珍珠白深紫油罐',ink:'#e8e6ee',paint:'#dcdae2',stripe:'#1a0e3c',coat:[-1,0,0,0]},
+  {name:'墨黑深红油罐',ink:'#1c1c20',paint:'#0c0c0e',stripe:'#8c0a0e',coat:[-1,0,0,0]},
+  {name:'电镀赤铜墨黑油罐',ink:'#d07830',paint:'#a04c10',stripe:'#0c0c0e',coat:[0,.18,.11,0]},
+ ],
  maxitaxi:[
   {name:'电镀橙黄棋盘出租车',ink:'#ffb820',paint:'#ea9a06',coat:[0,.18,.11,0],art:1},
   {name:'电镀苹果绿棋盘出租车',ink:'#78c838',paint:'#3a8210',coat:[0,.18,.11,0],art:1},
@@ -632,7 +650,7 @@ export const FINISH26={
   {name:'电镀珊瑚橙',ink:'#f07a5a',paint:'#d8512e',coat:[0,.24,.13,0]},
  ],
 };
-export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'},c10:{id:61,number:'10'},w200:{id:62,number:'413'},wagon:{id:63,number:'52'},lincoln:{id:64,number:'61'},kawabug:{id:65,number:'49'},s964:{id:66,number:'964'},mangusta:{id:67,number:'23'},snova:{id:68,number:'616'},camaro67:{id:69,number:'120'},vette:{id:70,number:'68C'},bosshoss:{id:71,number:'016'},willys:{id:72,number:'41'},ford32:{id:73,number:'5'},delivery:{id:74,number:'9'},fleetside:{id:75,number:'74'},hauler:{id:76,number:'750'},grosser:{id:77,number:'600'},eldorado:{id:78,number:'472',atlas:{half:3.0,y:1,side:.69}},raptor:{id:79,number:'617',atlas:{half:2.95,y:.71,side:.745}},mb44:{id:80,number:'104',atlas:{half:2.4,y:.73,side:.56}},thunder:{id:81,number:'803',atlas:{half:2.8,y:.55,side:.65}},tvbat:{id:82,number:'966'},mustang67:{id:83,number:'390',atlas:{half:2.5,y:.85,side:.60}},steampunk:{id:84,number:'619',atlas:{half:3.3,y:.55,side:.62}},customvw:{id:85,number:'268',atlas:{half:2.0,y:.90,side:.56}},texas:{id:86,number:'825',atlas:{half:2.75,y:.61,side:.60}},tbird:{id:87,number:'429',atlas:{half:2.65,y:.85,side:.56}},cougar:{id:88,number:'289',atlas:{half:2.55,y:.88,side:.56}},silhouette:{id:89,number:'563',atlas:{half:2.50,y:1.0,side:.56}},cheetah:{id:90,number:'961',atlas:{half:2.35,y:1.0,side:.56}},firebird:{id:91,number:'400',atlas:{half:2.55,y:.88,side:.56}},barracuda:{id:92,number:'273',atlas:{half:2.60,y:.88,side:.56}},kingkuda:{id:93,number:'426',atlas:{half:2.60,y:.88,side:.56}},heavychevy:{id:94,number:'396',atlas:{half:2.50,y:.88,side:.56}},cabbin:{id:95,number:'1995',atlas:{half:3.50,y:.56,side:.62}},tntbird:{id:96,number:'428',atlas:{half:2.65,y:.84,side:.56}},lightfire:{id:97,number:'402',atlas:{half:2.55,y:.88,side:.56}},torino:{id:98,number:'1972',atlas:{half:2.70,y:.90,side:.56}},goat64:{id:99,number:'1964',atlas:{half:2.70,y:.90,side:.56}},champ63:{id:100,number:'1963',atlas:{half:2.35,y:.90,side:.56}},gmc64:{id:101,number:'305',atlas:{half:2.50,y:.70,side:.62}},gt293:{id:102,number:'1993'},longgone:{id:103,number:'806',atlas:{half:3.30,y:.575,side:.50}},convoy:{id:104,number:'1937',atlas:{half:2.85,y:.56,side:.50}},dairy:{id:105,number:'1949',atlas:{half:2.62,y:.82,side:.60}},fury58:{id:106,number:'1958',atlas:{half:2.70,y:.90,side:.56}},elcamino:{id:107,number:'1971',atlas:{half:2.62,y:1.0,side:.60}},airflow:{id:108,number:'1934',atlas:{half:2.70,y:.90,side:.62}},greenwood:{id:109,number:'1976',atlas:{half:2.45,y:1.0,side:.66}},haulflame:{id:110,number:'2015',atlas:{half:3.20,y:.56,side:.68}},dodge330:{id:111,number:'330',atlas:{half:2.90,y:.90,side:.56}},silverado:{id:112,number:'1983',atlas:{half:2.75,y:.43,side:.70}},bucket:{id:113,number:'1974',atlas:{half:2.60,y:.90,side:.56}},maxitaxi:{id:114,number:'442',atlas:{half:2.60,y:.90,side:.56}}};
+export const PAINT26={e30:{id:14,number:'91'},nsx:{id:15,number:'94'},golf:{id:16,number:'1'},r32:{id:17,number:'32'},z240:{id:18,number:'24'},targa:{id:19,number:'88'},s1:{id:20,number:'4'},k720:{id:21,number:'72'},j2000:{id:22,number:'2'},demon:{id:23,number:'170'},f100:{id:24,number:'62'},cobra:{id:25,number:'427'},javelin:{id:26,number:'71'},fleetline:{id:27,number:'48'},bronco:{id:28,number:'66'},huayra:{id:29,number:'16'},p312:{id:30,number:'312'},rockster:{id:31,number:'25'},nova:{id:32,number:'350'},p959:{id:33,number:'59'},ht:{id:34,number:'73'},fd:{id:35,number:'13'},f499:{id:36,number:'499'},p4:{id:37,number:'67'},supra:{id:38,number:'97'},itr:{id:39,number:'12'},e36:{id:40,number:'36'},etype:{id:41,number:'64'},e46:{id:42,number:'3'},gt40:{id:43,number:'6'},charger:{id:44,number:'69'},cobrar:{id:45,number:'300'},typhoon:{id:46,number:'92'},ss454:{id:47,number:'454'},sr5:{id:48,number:'81'},brookwood:{id:49,number:'19'},miura:{id:50,number:'70'},fox93:{id:51,number:'107'},cuda:{id:52,number:'68'},tradesman:{id:53,number:'77'},jesko:{id:54,number:'106'},mcf1:{id:55,number:'98'},ss69:{id:56,number:'96'},boss302:{id:57,number:'302'},g63:{id:58,number:'44'},impala:{id:59,number:'409'},monte:{id:60,number:'75'},c10:{id:61,number:'10'},w200:{id:62,number:'413'},wagon:{id:63,number:'52'},lincoln:{id:64,number:'61'},kawabug:{id:65,number:'49'},s964:{id:66,number:'964'},mangusta:{id:67,number:'23'},snova:{id:68,number:'616'},camaro67:{id:69,number:'120'},vette:{id:70,number:'68C'},bosshoss:{id:71,number:'016'},willys:{id:72,number:'41'},ford32:{id:73,number:'5'},delivery:{id:74,number:'9'},fleetside:{id:75,number:'74'},hauler:{id:76,number:'750'},grosser:{id:77,number:'600'},eldorado:{id:78,number:'472',atlas:{half:3.0,y:1,side:.69}},raptor:{id:79,number:'617',atlas:{half:2.95,y:.71,side:.745}},mb44:{id:80,number:'104',atlas:{half:2.4,y:.73,side:.56}},thunder:{id:81,number:'803',atlas:{half:2.8,y:.55,side:.65}},tvbat:{id:82,number:'966'},mustang67:{id:83,number:'390',atlas:{half:2.5,y:.85,side:.60}},steampunk:{id:84,number:'619',atlas:{half:3.3,y:.55,side:.62}},customvw:{id:85,number:'268',atlas:{half:2.0,y:.90,side:.56}},texas:{id:86,number:'825',atlas:{half:2.75,y:.61,side:.60}},tbird:{id:87,number:'429',atlas:{half:2.65,y:.85,side:.56}},cougar:{id:88,number:'289',atlas:{half:2.55,y:.88,side:.56}},silhouette:{id:89,number:'563',atlas:{half:2.50,y:1.0,side:.56}},cheetah:{id:90,number:'961',atlas:{half:2.35,y:1.0,side:.56}},firebird:{id:91,number:'400',atlas:{half:2.55,y:.88,side:.56}},barracuda:{id:92,number:'273',atlas:{half:2.60,y:.88,side:.56}},kingkuda:{id:93,number:'426',atlas:{half:2.60,y:.88,side:.56}},heavychevy:{id:94,number:'396',atlas:{half:2.50,y:.88,side:.56}},cabbin:{id:95,number:'1995',atlas:{half:3.50,y:.56,side:.62}},tntbird:{id:96,number:'428',atlas:{half:2.65,y:.84,side:.56}},lightfire:{id:97,number:'402',atlas:{half:2.55,y:.88,side:.56}},torino:{id:98,number:'1972',atlas:{half:2.70,y:.90,side:.56}},goat64:{id:99,number:'1964',atlas:{half:2.70,y:.90,side:.56}},champ63:{id:100,number:'1963',atlas:{half:2.35,y:.90,side:.56}},gmc64:{id:101,number:'305',atlas:{half:2.50,y:.70,side:.62}},gt293:{id:102,number:'1993'},longgone:{id:103,number:'806',atlas:{half:3.30,y:.575,side:.50}},convoy:{id:104,number:'1937',atlas:{half:2.85,y:.56,side:.50}},dairy:{id:105,number:'1949',atlas:{half:2.62,y:.82,side:.60}},fury58:{id:106,number:'1958',atlas:{half:2.70,y:.90,side:.56}},elcamino:{id:107,number:'1971',atlas:{half:2.62,y:1.0,side:.60}},airflow:{id:108,number:'1934',atlas:{half:2.70,y:.90,side:.62}},greenwood:{id:109,number:'1976',atlas:{half:2.45,y:1.0,side:.66}},haulflame:{id:110,number:'2015',atlas:{half:3.20,y:.56,side:.68}},dodge330:{id:111,number:'330',atlas:{half:2.90,y:.90,side:.56}},silverado:{id:112,number:'1983',atlas:{half:2.75,y:.43,side:.70}},bucket:{id:113,number:'1974',atlas:{half:2.60,y:.90,side:.56}},maxitaxi:{id:114,number:'442',atlas:{half:2.60,y:.90,side:.56}},rocketoil:{id:115,number:'115',atlas:{half:3.80,y:.62,side:.60}},customamx:{id:116,number:'368',atlas:{half:2.40,y:.90,side:.56}},firebirdfc:{id:117,number:'277',atlas:{half:2.66,y:.95,side:.56}}};
 const INK='#101318',PAPER='#f4f3ee';
 // A smooth run of points through a few knots [z, y].
 const run=(pts,n=6)=>pts.flatMap((p,i)=>{
@@ -1592,6 +1610,34 @@ export const ART26={
  // Two contour lines climbing along the tub.
  mb44:[({line,word,both})=>{both(()=>{for(const o of [0,.030])line('#f0ece0',.012,[-.20,.90+o],[.10,.90+o],[.28,1.02+o],[.46,.98+o],[.70,1.30+o],[1.46,1.30+o]);word('104',-.250,1.130,.075,'#f0ece0');});}],
  // Two cream lines round the shoulder of cab and sleeper, a broad one and a fine one.
+ // A white lower half, a flame along the flank with an invented word in it, a bird of flame on the bonnet, two stripes.
+ firebirdfc:[({fill,line,word,both,top})=>{const S=d=>d-2.195,W='#f1f0ea',R='#c81a18',O='#ee7a1c',Y='#f8cc20',K='#4a0a0c';
+  const flow=runs=>runs.flatMap(r=>Array.from({length:(r.length-1)*8},(_,n)=>{const i=Math.floor(n/8),t=n%8/8,[a,b,c,d]=[r[Math.max(0,i-1)],r[i],r[i+1],r[Math.min(r.length-1,i+2)]];return [0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t**3));})).map(([d,y])=>[S(d),y]);
+  both(()=>{
+   const low=flow([[[-.10,.370],[.12,.400],[.30,.500],[.50,.610],[.72,.645],[.95,.600],[1.40,.560],[2.20,.560],[2.75,.590],[3.05,.700],[3.30,.830],[3.60,.880],[4.00,.880],[4.35,.850],[4.58,.780]],[[4.58,.780],[4.40,.740],[4.27,.640],[4.25,.520],[4.34,.360]],[[4.34,.360],[4.34,-.10]],[[4.34,-.10],[-.10,-.10]],[[-.10,-.10],[-.10,.370]]]);
+   fill(W,...low);line(R,.016,...low.slice(0,17*8));
+   // the flame: blunt behind the front wheel, two long tongues ahead of the rear one
+   const f=flow([[[.98,.300],[1.00,.520],[1.16,.660],[1.60,.735],[2.10,.735],[2.55,.690],[2.90,.690],[3.26,.800]],[[3.26,.800],[3.08,.640],[2.84,.590],[2.70,.560],[2.72,.500],[2.90,.490],[3.14,.560]],[[3.14,.560],[2.96,.390],[2.64,.310],[2.20,.250],[1.70,.225],[1.30,.250],[.98,.300]]]);
+   fill(W,...f.map(([u,y])=>[u+(u-S(2.0))*.020,y+(y-.49)*.085]));fill(R,...f);line(O,.012,...f,f[0]);
+   const c=flow([[[2.60,.600],[2.78,.640],[2.98,.660],[2.84,.560],[2.66,.545],[2.60,.600]]]);fill(O,...c);
+   word('WILDFIRE',S(1.835),.478,.262,K,{squash:.98});word('WILDFIRE',S(1.822),.490,.262,Y,{squash:.98});
+   word('No.77',S(1.36),.180,.066,R,{slant:1});
+  });
+  top(()=>{
+   for(const s of [-1,1]){const p=(...q)=>q.map(([d,x])=>[S(d),x*s]);
+    fill(W,...p([.62,.075],[1.68,.120],[1.68,.230],[.62,.150]));fill(W,...p([2.70,.070],[3.42,.070],[3.42,.230],[2.70,.230]));
+    // feathers, long ones outside
+    for(let j=0;j<7;j++){const a=1.95-j*.235,L=.56+.05*Math.sin(j*.45),o=[1.02+j*.030,.040],X=[Math.cos(a),Math.sin(a)],P=(r,k)=>[o[0]+X[0]*L*r-X[1]*k,o[1]+X[1]*L*r+X[0]*k];
+     const h=flow([[o,P(.35,.040),P(.72,.062),P(1,.012)],[P(1,.012),P(.80,-.004),P(.45,-.024),o]]).map(([u,v])=>[u,v*s]);fill(j%2?R:O,...h);line(Y,.009,...h,h[0]);}
+    fill(O,...p([.66,0],[.76,.050],[.90,.040],[1.06,.085],[1.34,.050],[1.60,.110],[1.52,0]));}
+   line(Y,.010,[S(.72),0],[S(1.50),0]);
+  });}],
+ // Two black stripes from the grille over bonnet and roof to the tail.
+ customamx:[({line,top})=>{top(()=>{for(const s of [-1,1])for(const [a,b] of [[-2.20,-.55],[-.13,.86],[1.52,2.42]])line('#0c0c0f',.118,[a,s*.098],[b,s*.098]);});}],
+ // An invented oil firm: its roundel with a comet, words either side.
+ rocketoil:[({fill,word,disc,both,flipped})=>{const S=d=>d-2.8185,O='#e2570f',W='#f6f3ea',N='#12306e';
+  both(()=>{const x=S(3.05),y=1.905;disc(N,x,y,.232);disc(W,x,y,.216);disc(O,x,y,.196);fill(W,[x-.215,y-.062],[x+.215,y-.062],[x+.215,y+.062],[x-.215,y+.062]);word('COMET',x,y,.088,N);
+   const s=flipped()?-1:1;word('RACING',x-.590*s,y,.105,W);word('FUEL',x+.510*s,y,.105,W);});}],
  // A chequered band between the wheels that runs out to a point over the front one; an invented firm's name; a red bolt.
  maxitaxi:[({fill,word,both})=>{const S=d=>d-2.2225,K='#121214',W='#f0eef4',R='#cf1f2a',T=.812,B=.362,c=.165,h=.110;
   const f=y=>.800+Math.sqrt(Math.max(.2,.505**2-(y-.350)**2))-.02+.10*Math.max(0,(y-.70)/.11),b=y=>3.645-Math.sqrt(Math.max(.05,.545**2-(y-.408)**2));
