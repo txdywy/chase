@@ -1973,12 +1973,26 @@ export const ROAD_CARS=[
    ['164 Custom · RLC Double Vision（X0535）','https://164custom.com/hotwheels/double-vision/X0535/spectraflame-green.html'],
   ],
  },
+ {
+  // (a lorry of the casting's own that copies no real one: every figure is an estimate)
+  key:'dumper',code:'DMP',name:'Dump Truck 平头自卸车',short:'Dump Truck',make:'Fantasy · RLC',year:1970,rlc:'RLC / DUMP TRUCK',
+  engine:'10.4 L V8',layout:'前中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.45,
+  estimated:true,headline:'环绕玻璃驾驶室 · 肋条侧裙 · 长车斗能翻起',ps:420,kw:309,nm:1250,kg:4300,zero100:13.0,vmax:150,rpm:{torque:[1600,1600],power:[3200,3200]},
+  dims:{length:6.730,width:2.150,height:2.390,wheelbase:3.550,trackF:1.720,trackR:1.720},
+  tyres:{front:'265/70 R19.5',rear:'265/70 R19.5',rimF:19.5,rimR:19.5},
+  est:{lat:.55,brake:.60,down:0,redline:3800,front:.42},
+  paint:'#5c9410',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['翻起车斗','放下车斗'],view:2,angle:.62,shot:{a:1.02,R:11.0,h:3.0,y:1.45,z:-.10}},
+  sources:[
+   ['164 Custom · RLC Dump Truck（V0478）','https://164custom.com/hotwheels/dump-truck/V0478/spectraflame-antifreeze.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
