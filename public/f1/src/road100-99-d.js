@@ -133,8 +133,8 @@ export function features(kit,{boardColor='#6c2031'}={}){
    ctx.blob(stern,[[.51,.40,.48],[.58,.40,.48]],red,LIGHT,.027,{n:hi?8:5,across:3,r0:.015,r1:.015,rim:[.006,chrome,CHROME,.004]});
   });bumper(ctx,rear,.77,.30,.012);
   box(0,.25,4.71,.13,.13,.19,black,mat);
-  if(!far){doors(ctx,1.48,2.60,1.00);twin(()=>{ctx.line(ctx.side,[[2.76,.89],[2.93,.96],[3.17,.98],[3.56,.99],[3.91,.96],[4.18,.83],[4.33,.37]],.006,tint(ctx.paint,.34),seal,.016,true);ctx.line(ctx.side,[[1.36,.29],[2.79,.29]],.011,tint(ctx.paint,.55),mat,.013,true);});sideTrim(ctx,[[2.90,1.06],[4.52,1.06]],.009);ctx.twin(()=>ctx.line(ctx.bonnet,[[2.80,.72],[4.52,.72]],.005,lin('#53206b'),seal,.008,true));}
-  if(hi){const {letters}=clubTools(kit);letters(g,(x,y,l)=>stern(x,y,l),'FORD',0,.79,.62,.16,lin('#54206c'),C(.45,.02,.4),{pen:.17});}
+  if(!far){doors(ctx,1.48,2.60,1.00);twin(()=>{ctx.line(ctx.side,[[2.76,.89],[2.93,.96],[3.17,.98],[3.56,.99],[3.91,.96],[4.18,.83],[4.33,.37]],.006,tint(ctx.paint,.34),seal,.016,true);ctx.line(ctx.side,[[1.36,.29],[2.79,.29]],.011,tint(ctx.paint,.55),mat,.013,true);});sideTrim(ctx,[[2.90,1.06],[4.52,1.06]],.009);ctx.twin(()=>ctx.line(ctx.bonnet,[[2.80,.72],[4.52,.72]],.005,lin(ctx.key==='100-54546'?'#626460':'#53206b'),seal,.008,true));}
+  if(hi){const {letters}=clubTools(kit);letters(g,(x,y,l)=>stern(x,y,l),'FORD',0,.79,.62,.16,lin(ctx.key==='100-54546'?'#5e605c':'#54206c'),C(.45,.02,.4),{pen:.17});}
  },
  '100-29705'(ctx){
   const {front,rear,prow,stern,twin,hi,hero,far,dz}=ctx,{lamp,box}=shop(ctx);

@@ -64,7 +64,7 @@ export const wheels={
  'hundred-54514':{...cc,count:5,width:.031,dish:.035,front:{...cc,count:5,width:.021,dish:.012}},
  'hundred-54516':{...cc,count:5,width:.033,dish:.026,taper:[1.25,1.05,.98,1.15]}
 };
-export function features(kit){
+export function features(kit,{graffiti=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit);
  const ink=lin('#151519'),grey=lin('#45464a'),ice=lin('#e9e7dc'),red=lin('#b31b19'),chrom=steel,satin=C(.40,.07,.32),metal=C(.23,.45,.60),gleam=C(.23,.06,.85);
  const at=(ctx)=> (x,y,d)=>[x,y,ctx.dz(d)];
@@ -141,7 +141,7 @@ export function features(kit){
   if(which===32){blownV8(kit,ctx,tools,{D:.92,Y:.69,leads:[.010,.011,.012],belt:true});twin(()=>{for(let j=0;j<(hi?4:2);j++){const d=.68+j*.13;rod([[.34,.68,d],[.47,.52,d+.015],[.51,.29,d+.025],[.62,.25,d+.12]],.033,chrom,CHROME,hi?9:5);}rod([[.62,.25,.81],[.63,.25,1.79],[.63,.26,2.15]],.050,chrom,CHROME,hi?10:6);});}
   else {blownV8(kit,ctx,tools,{D:.93,Y:.78,leads:[.010,.011,.012],belt:true});twin(()=>{for(let j=0;j<(hi?4:2);j++){const d=.73+j*.14;rod([[.33,.69,d],[.46,.50,d+.03],[.55,.38,d+.06],[.65,.34,d+.12]],.032,chrom,CHROME,hi?8:5);}rod([[.65,.34,.85],[.68,.33,1.58],[.68,.34,1.87]],.039,chrom,CHROME,hi?10:5);});}
   shellWindows(ctx,which===32?[[1.66,2.22,1.15,1.42],[2.31,2.58,1.16,1.42]]:[[1.78,2.34,1.11,1.34],[2.41,2.63,1.11,1.34]]);
-  if(hi)for(let j=0;j<7;j++)for(const x of [-.38,-.18,.01,.19,.37]){const d=(which===32?2.86:3.00)+j*.055;line(bonnet,[[d,x],[d+.024,x]],.010,chrom,CHROME,.010,true);}
+  if(hi&&!graffiti)for(let j=0;j<7;j++)for(const x of [-.38,-.18,.01,.19,.37]){const d=(which===32?2.86:3.00)+j*.055;line(bonnet,[[d,x],[d+.024,x]],.010,chrom,CHROME,.010,true);}
  };
  return {
  'hundred-54508':ctx=>hotRod(ctx,32),

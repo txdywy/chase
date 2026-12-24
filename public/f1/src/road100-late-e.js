@@ -33,11 +33,11 @@ function rollBar(c,kit){
  if(hi){g.tube(range(close?30:14,t=>{const a=t*Math.PI;return [.42*Math.cos(a),.62+.60*Math.sin(a),dz(d)];}),.024,.024,{sides:close?9:6,c:red,m:mat,up:[0,0,1]});
  c.twin(()=>rod([[.39,.63,d],[.39,.82,d+.14],[.33,1.11,d+.49]],.022,red,mat,close?9:5));}
 }
-function cabinDetails(c,kit){
- const {g,dz,S,close,hi,bonnet}=c,{C,lin,CHROME,METAL,grid,range}=kit,{box,rod}=clubTools(kit).shop(c),chrome=lin('#dad9d2'),light=lin('#e8e4d8'),mat=C(.55,.04,.45);
+function cabinDetails(c,kit,physical){
+ const {g,dz,S,close,hi,bonnet}=c,{C,lin,CHROME,METAL,grid,range}=kit,{box,rod}=clubTools(kit).shop(c),chrome=lin('#dad9d2'),light=lin(physical?'#222326':'#e8e4d8'),mat=C(.55,.04,.45);
  if(hi){
   // Actual stock wagon's rear bench and separate long load platform.
-  const y=.60;box(0,y,3.40,1.07,.13,.39,light,mat);box(0,y+.23,3.59,1.08,.35,.10,light,mat);box(0,.51,4.06,1.20,.065,.78,lin('#6a9eb1'),mat);
+  const y=.60;box(0,y,3.40,1.07,.13,.39,light,mat);box(0,y+.23,3.59,1.08,.35,.10,light,mat);box(0,.51,4.06,1.20,.065,.78,lin(physical?'#242628':'#6a9eb1'),mat);
   const d0=2.88,d1=3.82;
   c.twin(()=>{for(const d of [d0,d1]){const lo=bonnet(d,S.cabin.base)[1]-.015,top=c.rail(d)[1]-.027;grid(g,range(close?8:4,t=>{const d2=d-.019+.038*t;return [lo,top].map(y=>{const p=c.pane(d2,y);p[0]+=.008;return p;});}),chrome,METAL,true);}});
   for(let j=0;j<7;j++){const x=(j-3)*.181;g.tube(range(close?14:7,t=>{const y=.59+.34*t;return c.stern(x,y,.031);}),.012,.012,{sides:close?8:5,c:chrome,m:CHROME,up:[0,1,0]});}
@@ -45,7 +45,7 @@ function cabinDetails(c,kit){
   c.line(c.stern,[[-.69,.56],[-.69,.94],[.69,.94],[.69,.56],[-.69,.56]],.006,lin('#375860'),mat,.011,true);
  }
 }
-export function features(kit){
+export function features(kit,opts={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const steel=lin('#deddd8'),black=lin('#151619'),red=lin('#b72b25'),cream=lin('#eee9dc'),gold=lin('#b7a270'),mat=C(.43,.03,.38);
  const E=ef(kit,{physicalBossFace:true}),L=lf(kit,{stockSlickLettering:false,physicalCamaroFace:true}),N=nf(kit);
@@ -84,7 +84,7 @@ export function features(kit){
  '100-m3696-nomad'(c){const {twin,close,hi,far}=c;
   // Distinct '57 finned wagon, wide gold grille and narrow chrome spears,
   // convex rear split lenses and vertical tailgate trim (not a custom drag car).
-  plate(c,c.front,-.68,.68,.44,.68,steel,CHROME,.030);plate(c,c.front,-.61,.61,.47,.65,gold,METAL,.041);
+  plate(c,c.front,-.68,.68,.44,.68,steel,CHROME,.030);plate(c,c.front,-.61,.61,.47,.65,opts.physicalNomad?steel:gold,METAL,.041);
   const cols=close?16:hi?10:5;for(let j=0;j<cols;j++){const x=mix(-.57,.57,j/(cols-1));tube(c,c.front,[[x,.475],[x,.645]],.004,black,grille,.052);}
   for(let j=0;j<3;j++)tube(c,c.front,range(close?22:hi?14:7,t=>[mix(-.60,.60,t),.48+j*.074]),.007,steel,CHROME,.050);
   twin(()=>{lamp(c,.747,.72,.091);
@@ -103,14 +103,20 @@ export function features(kit){
    grid(c.g,range(close?24:hi?14:7,t=>{const d=mix(a,b,t);return [c.side(d,lo(d),.012),c.side(d,up(d),.012)];}),steel,METAL,true);
    for(let j=0;j<(close?12:6);j++){const d=mix(3.22,4.64,j/(close?11:5));line(c,c.side,[[d,lo(d)+.006],[d,up(d)-.006]],.0035,steel,CHROME,.018);}
   });
-  cabinDetails(c,kit);
+  cabinDetails(c,kit,opts.physicalNomad);
  }
  };
 }
 export function openers(kit,more){
  const E=eo(kit,more),L=lo(kit,more),N=no(kit,more),wrap=(f,key)=>(c,p)=>{const k=c.key;c.key=key;try{f(c,p);}finally{c.key=k;}};
  const {C,CHROME,METAL,lin,pair}=kit,{lid}=more,{shop}=clubTools(kit);
- return {'100-m3689':E['100-24887'],'100-m3264-boss':E['100-24887'],'100-m3264-camaro':wrap(L['100-m3699'],'100-m3699'),'100-m3696-210':wrap(N['100-29705'],'100-29705'),
+ const nomadHood=(c,p)=>{const {g,bonnet}=c,{box,rod,drum}=shop(c),steel=lin('#cbcac7'),black=lin('#202124'),w=.67,d=1.60;
+  lid(c,p,{outline:[[0,.11],[w*.61,.11],[w*.88,.25],[w,.48],[w,d-.10],[w*.85,d],[0,d]],hinge:[7,0,bonnet(d,0)[1],d],floor:.32,narrow:w*.86,depth:.045});
+  const top=Math.min(...[.54,.73,.91,1.17,1.39].flatMap(z=>[0,.18,.31].map(x=>bonnet(z,x)[1])))-.07;
+  box(0,top-.23,.95,.44,.23,.65,lin('#aa4832'),METAL);pair(g,()=>{box(.24,top-.10,.95,.20,.10,.55,steel,CHROME);for(let j=0;j<5;j++)rod([[.17+j*.025,top-.049,.70],[.17+j*.025,top-.049,1.20]],.005,steel,CHROME,5);});
+  drum([0,top-.08,.96],'y',[[.15,0],[.15,.023],[.14,.039],[.001,.039]],steel,CHROME,18);const ry=Math.min(...[.23,.27,.31].flatMap(z=>[0,.24,.33].map(x=>bonnet(z,x)[1])))-.06;box(0,ry-.105,.27,.68,.21,.067,black,C(.62));
+ };
+ return {'100-m3696-nomad':nomadHood,'100-m3689':E['100-24887'],'100-m3264-boss':E['100-24887'],'100-m3264-camaro':wrap(L['100-m3699'],'100-m3699'),'100-m3696-210':wrap(N['100-29705'],'100-29705'),
  '100-m3690'(c,p){const {g,bonnet}=c,{box,rod,drum}=shop(c),steel=lin('#cbcac7'),black=lin('#202124'),w=.66,d=1.59;
   lid(c,p,{outline:[[0,.11],[w*.61,.11],[w*.88,.25],[w,.48],[w,d-.10],[w*.85,d],[0,d]],hinge:[7,0,.92,d],floor:.32,narrow:w*.86,depth:.045,carry:(_,t)=>t>=c.tail[0]&&t<c.tail[1]});
   const top=Math.min(...[.54,.73,.91,1.17,1.39].flatMap(z=>[0,.18,.31].map(x=>bonnet(z,x)[1])))-.07;

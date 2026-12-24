@@ -1,0 +1,1403 @@
+{
+  "scope": "Sixth verified physical-edition modeling batch; photograph-based models, not measured scans. Three-wheeled Streetliner 54527 is gallery-only, not misrepresented as four-wheel road car.",
+  "correction": {
+    "id": 2629,
+    "sku": "M3696",
+    "opens": true,
+    "reference": "docs/hw100-99-f-evidence.md"
+  },
+  "roster": [
+    {
+      "id": 2031,
+      "key": "100-17632-merc51",
+      "sku": "17632",
+      "edition": "1998-17632-merc51",
+      "toyYear": 1998,
+      "vehicleYear": 1951,
+      "originalFinish": "1951 Hirohata Mercury Barris 17632 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/51-merc-1998-vert-17632"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/2f920483-66dc-41b4-a6b1-93b78002b921"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/10897/01_a5356e36-508c-4f2e-900a-b51580fa966c.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hirohata%20(_51)%20Merc%20-28114-23ac791a.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hirohata%20(_51)%20Merc%20-28114-786dc10e.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hirohata%20(_51)%20Merc%20-28114-61c74f84.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hirohata%20(_51)%20Merc%20-28114-270c1189.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Hirohata%20(_51)%20Merc%20-28114-1c96a767.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://southtexasdiecast.com/hwguide/images/hwset/1951mercury_17632.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2032,
+      "key": "100-17632-merc49",
+      "sku": "17632",
+      "edition": "1998-17632-merc49",
+      "toyYear": 1998,
+      "vehicleYear": 1949,
+      "originalFinish": "1949 Mercury Barris Kustom 17632 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/49-merc-1998-rouge-17632"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/628601bb-fbe1-4220-97a1-a33c8e3fc8c8"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11078/01_70475df7-b4c1-4d39-a147-07daed2ae5ad.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11079/02_446feb07-6961-44ab-bf9e-d395111b883e.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_49%20Merc-19260-16662667.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_49%20Merc-19260-d53e2675.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_49%20Merc-19260-59358a1d.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_49%20Merc-19260-1f422b6e.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_49%20Merc-19260-f687a347.jpg?v="
+        ]
+      ]
+    },
+    {
+      "id": 2033,
+      "key": "100-17632-ala",
+      "sku": "17632",
+      "edition": "1998-17632-ala",
+      "toyYear": 1998,
+      "vehicleYear": 1929,
+      "originalFinish": "1929 Ford Ala Kart Barris 17632 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/ala-kart-1998-blanc-17632"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/32628849-46c3-4a7b-b092-23ce20d36618"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/10616/01_f2546c59-5680-4f22-b283-18c838dd2ab2.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/10622/02_6524f677-5891-47de-9339-dc0785263b03.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/10628/03_c76ed800-493c-401d-b779-3439e813e554.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ala%20Kart-28284-739c5860.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ala%20Kart-28284-ab0a0032.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ala%20Kart-28284-b12445bb.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ala%20Kart-28284-6b8caffd.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ala%20Kart-28284-36dca109.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.thehenryford.org/collections/explore/articles/detail/articles/2015/11/07/george-barris"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hotrod.com/news/0809rc-1929-ford-roadster-pickup-ala-kart"
+        ]
+      ]
+    },
+    {
+      "id": 2034,
+      "key": "100-17632-elvis",
+      "sku": "17632",
+      "edition": "1998-17632-elvis",
+      "toyYear": 1998,
+      "vehicleYear": 1965,
+      "originalFinish": "1965 Elvis Dream Cadillac Barris 17632 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/elvis-dream-cadillac-1998-dore-17632"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/f4f5c0b4-3f9f-47c7-9000-2f14c676e4a2"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9938/01_9e9de00b-689d-4e27-b764-c42af9ebe9a3.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9942/02_e3502b38-5db8-45fd-9977-c7daceb8bd7c.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Elvis%20Cadillac-28283-f2f6dcf1.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Elvis%20Cadillac-28283-ec7439c1.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Elvis%20Cadillac-28283-ec122165.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Elvis%20Cadillac-28283-c4161b53.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.uscars.biz/uscars/cadillac-documents/1965_Cadillac_VVI.pdf#page=108"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://hwcollectorsnews.com/elvis-dream-cadillac-88mm-1997-legends/"
+        ]
+      ]
+    },
+    {
+      "id": 2035,
+      "key": "100-19025-ford",
+      "sku": "19025",
+      "edition": "1998-19025-ford",
+      "toyYear": 1998,
+      "vehicleYear": 1932,
+      "originalFinish": "1932 Ford Coupe American Graffiti 19025 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/32-ford-coupe-1998-jaune-19025"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/b26b82c6-79a3-4811-b7cf-93570f264992"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11004/01_20938338-aed3-4a83-a45d-3e9b9fd58029.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11007/02_7c067484-97d5-412e-ab52-a41c0be1b5fb.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11016/03_34c6e91b-7843-48ab-86f9-c3975c7ce869.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11019/04_f832fbf7-f01c-4571-a512-330e52216737.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_32%20Ford%20Coupe-14568-18a817c0.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_32%20Ford%20Coupe-14568-e9195702.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_32%20Ford%20Coupe-14568-d0107803.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_32%20Ford%20Coupe-14568-c2c7652b.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_32%20Ford%20Coupe-14568-82a7e177.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://southtexasdiecast.com/hwguide/images/hwset/19025.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2036,
+      "key": "100-19025-belair",
+      "sku": "19025",
+      "edition": "1998-19025-belair",
+      "toyYear": 1998,
+      "vehicleYear": 1955,
+      "originalFinish": "1955 Chevrolet Bel Air American Graffiti 19025 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/en/vehicle/55-chevy-bel-air-1998-noir-19025"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/09f2d9e6-7afa-4369-9fae-f0a96bbc2d95"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11242/01_116d093c-2973-4d8a-83e9-e6a57aa174f5.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/11244/02_b624522f-cb68-4da4-b47b-b05e6bd706cb.webp"
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1955%20Chevy%20Bel%20Air-16822-a4bb25a3.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1955%20Chevy%20Bel%20Air-16822-913d1460.jpg?v="
+        ],
+        [
+          "实体版本与照片；原型资料",
+          "https://southtexasdiecast.com/hwguide/images/hwset/19025.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2080,
+      "key": "100-24553-nomad",
+      "sku": "24553",
+      "edition": "2000-24553-nomad",
+      "toyYear": 2000,
+      "vehicleYear": 1957,
+      "originalFinish": "1957 Chevrolet Nomad Stock Cool N Custom 24553 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-2000-bleu-24553"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/21ac2726-7f60-45f6-a1f0-e9112ed40b99"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/123121/01_03d7322e-a9da-41a7-8be9-034860d1ead9.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad-15039-fd1460fa.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/24553.jpg"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://hwcollectorsnews.com/1957-chevy-nomad-stock-75mm-2000/"
+        ]
+      ]
+    },
+    {
+      "id": 2081,
+      "key": "100-24553-custom",
+      "sku": "24553",
+      "edition": "2000-24553-custom",
+      "toyYear": 2000,
+      "vehicleYear": 1957,
+      "originalFinish": "1957 Chevrolet Nomad Custom Red 24553 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/1957-chevy-nomad-custom-2000-rouge-24553"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/1dc99cf0-3917-43aa-af8e-894a8930bc55"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14179/01_e1726083-0bfe-4d24-93f9-c5a1c8ede543.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad%20Custom-15038-f87e4b82.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad%20Custom-15038-7b76beae.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad%20Custom-15038-eaf51599.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad%20Custom-15038-3cf80983.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1957%20Chevy%20Nomad%20Custom-15038-8e625786.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/24553.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2082,
+      "key": "100-26266-wedge",
+      "sku": "26266",
+      "edition": "2000-26266-wedge",
+      "toyYear": 2000,
+      "vehicleYear": 1963,
+      "originalFinish": "1963 Plymouth 426 Max Wedge Car Craft 26266 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/1963-plymouth-426-max-wedge-2000-orange-26266"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/04d5a1d9-ca9a-4939-8930-9201bd496495"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/13158/01_0c3b7c50-4c79-4090-9304-f8a06f9ab06e.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1963%20Plymouth%20426%20Max%20Wedge-26722-c1ac7af2.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1963%20Plymouth%20426%20Max%20Wedge-26722-bfb46f84.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1963%20Plymouth%20426%20Max%20Wedge-26722-a3f7df9c.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1963%20Plymouth%20426%20Max%20Wedge-26722-73a83349.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1963%20Plymouth%20426%20Max%20Wedge-26722-f85787a0.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/26266.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2083,
+      "key": "100-26266-olds",
+      "sku": "26266",
+      "edition": "2000-26266-olds",
+      "toyYear": 2000,
+      "vehicleYear": 1969,
+      "originalFinish": "1969 Oldsmobile 442 Green Car Craft 26266 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/1969-oldsmobile-442-2000-vert-26266"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/34e4c557-06c6-428b-be53-01c70c098df1"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14086/01_b84a0121-9b69-41c0-a737-d592479a7efc.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14088/02_9f5a4a5b-9e94-412f-8b38-aeb10062cf1a.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14099/03_602cd989-29ab-4cc3-b60d-3b6441b804ae.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-93d19935.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-2da9798d.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-1447801c.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-49869912.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-a02262db.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1969%20Oldsmobile%20442-19268-064d5c8e.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://southtexasdiecast.com/hwguide/images/hwset/26266.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2084,
+      "key": "100-22053-blue",
+      "sku": "22053",
+      "edition": "2000-22053-blue",
+      "toyYear": 2000,
+      "vehicleYear": 1953,
+      "originalFinish": "1953 Chevrolet Corvette Light Blue 22053 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/53-corvette-2000-bleu-22053"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/35e35862-a467-4c62-9103-9519fb5fc753"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9739/01_b3dd2a05-b312-416c-9f5f-b5818f15187a.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-18796-9bf71952.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-18796-76b1e1d7.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-18796-b4b158ab.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-18796-075cba9b.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://hwcollectorsnews.com/53-corvette-68mm-1998/"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://nowandthengalleria.com/hot-wheels-collectibles-1953-corvette-car-with-case-blue-by-mattel/"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://cdn11.bigcommerce.com/s-u31rcc3p/images/stencil/1280x1280/products/1382/10171/20191030_020035__99892.1743735978.jpg?c=2"
+        ]
+      ]
+    },
+    {
+      "id": 2085,
+      "key": "100-22053-yellow",
+      "sku": "22053",
+      "edition": "2000-22053-yellow",
+      "toyYear": 2000,
+      "vehicleYear": 1953,
+      "originalFinish": "1953 Chevrolet Corvette Pale Yellow 22053 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/en/vehicle/53-corvette-2000-jaune-22053"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/47b2029d-72e4-4b10-853e-4b3a9f4a5acf"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9103/01_5bb6a09f-01b6-4b96-a67f-7b3920742773.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9107/02_388531a0-7528-4607-86b2-33683e10e85b.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/9111/03_d59e2b60-3120-40d3-a8cb-325bee32c933.webp"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-20042f90.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-a2fb7474.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-f8b28a92.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-02f1a0c2.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-fdf3c19a.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-21260d37.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-a0ed45b8.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-9ab13548.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1953%20Corvette-16217-95125851.jpg?v="
+        ],
+        [
+          "实体版本与开合照片",
+          "https://southtexasdiecast.com/hwguide/images/hwbox/22053.jpg"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://hwcollectorsnews.com/53-corvette-68mm-1998/"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://nowandthengalleria.com/hot-wheels-collectibles-1953-corvette-car-with-case-blue-by-mattel/"
+        ],
+        [
+          "实体版本与开合照片",
+          "https://cdn11.bigcommerce.com/s-u31rcc3p/images/stencil/1280x1280/products/1382/10171/20191030_020035__99892.1743735978.jpg?c=2"
+        ]
+      ]
+    },
+    {
+      "id": 2230,
+      "key": "100-54507",
+      "sku": "54507",
+      "edition": "2002-54507",
+      "toyYear": 2002,
+      "vehicleYear": 1999,
+      "originalFinish": "Go-Mad Twin V8 54507 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/go-mad-2002-bleu-54507"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/0a7b7264-d856-4697-86cf-31eab2aeec79"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/go-mad-88mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16123/01_6e4da1a5-5304-476d-87aa-113c5d1a577e.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16126/02_e5013fe5-85c3-4114-afdf-2b72ce21bbd5.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16128/03_1c096c8d-fce1-41ac-84f4-3fdf672ecdc3.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/16131/04_6ef65d54-3453-4c64-b4f9-d56b601f7e17.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Go-Mad-16987-769ad38f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Go-Mad-16987-beb3103f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Go-Mad-16987-d7ec29b6.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Go-Mad-16987-c25757a5.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Go-Mad-16987-fee83cb8.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2231,
+      "key": "100-54539",
+      "sku": "54539",
+      "edition": "2003-54539",
+      "toyYear": 2003,
+      "vehicleYear": 1970,
+      "originalFinish": "Porsche 917K Psychedelic #2 54539 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/porsche-917kh-2003-jaune-54539"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/18f99504-d87b-490a-9b64-c8f6b282174a"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/porsche-917-67mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15202/01_84e2e4df-60d4-4b36-882f-34880c03eb6f.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15203/02_d2a0dd9f-2acf-4acd-ac2e-d80d9cc16d31.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15205/03_74311e1c-9243-4661-97a2-42a71d2c2341.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15208/04_7ef071b0-6536-492e-a21e-dfd8fffe6b86.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15211/05_2f6281d8-5365-4b8f-afea-ba0146ce3596.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15217/06_5233947e-864c-493e-86a5-ceef54833808.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15224/07_d8cf2d10-563f-4c65-b58d-81301cad5094.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-e52efd4b.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-60dcf76f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-6c0601a8.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-d36b141b.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-7ba2de09.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Porsche%20917K-4919-370f0b6d.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2232,
+      "key": "100-54540",
+      "sku": "54540",
+      "edition": "2003-54540",
+      "toyYear": 2003,
+      "vehicleYear": 1958,
+      "originalFinish": "1959 Chevy Apache Elwoods Garage 54540 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/59-chevy-apache-2003-rouge-54540"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/f4b5c8ce-e212-4385-bc46-2eb01cd8bceb"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/59-chevy-apache-fleetside-pickup-75mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15237/01_8249c33b-2be1-4ebf-865c-fafae605bc00.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15240/02_3fb58250-ef8c-453c-982f-8a547a547b73.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15243/03_bcb0f810-7a39-477b-ac33-ee8ab3b40c0b.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_58%20(59)%20Chevy%20Apache-18904-50a52d79.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_58%20(59)%20Chevy%20Apache-18904-ac4523c1.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_58%20(59)%20Chevy%20Apache-18904-11333ed5.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_58%20(59)%20Chevy%20Apache-18904-375e2e2f.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2233,
+      "key": "100-54541",
+      "sku": "54541",
+      "edition": "2003-54541",
+      "toyYear": 2003,
+      "vehicleYear": 1969,
+      "originalFinish": "1969 Chevrolet Chevelle SS Silver 54541 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/1969-chevelle-2003-argent-54541"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/755adbbe-6254-4792-9684-8e6392876b98"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/chevrolet-chevelle-1969-77mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15488/01_0ed488e6-0346-4cc3-b038-9661f8d8418b.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15500/02_9a6316a8-23f9-4cab-a731-5ee4719d7b4b.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15503/03_735f1539-fa27-4724-868a-e4b83bcfd370.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Chevelle-19141-0e8d10bf.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Chevelle-19141-a2513c37.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Chevelle-19141-be478ff2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/69%20Chevelle-19141-4d00a3d7.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2234,
+      "key": "100-54542",
+      "sku": "54542",
+      "edition": "2003-54542",
+      "toyYear": 2003,
+      "vehicleYear": 1959,
+      "originalFinish": "1959 Chevrolet El Camino Aqua White 54542 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/59-chevrolet-el-camino-2003-bleu-54542"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/d517b9c8-0138-41e0-b77e-52cd6735f0f9"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/59-1959-chevrolet-el-camino-82mm-1999/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15621/01_c9281397-359b-465b-ad79-3fc69f00e9b0.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15624/02_7fc51298-5b2f-44aa-9322-4cf28cc615a6.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15627/03_06d5839b-6c25-447d-9068-1ed3771cddaf.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1959%20El%20Camino-19146-24342138.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1959%20El%20Camino-19146-b5d84667.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1959%20El%20Camino-19146-ea8ea8e4.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1959%20El%20Camino-19146-1d18dd24.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/1959%20El%20Camino-19146-d2ccbecb.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2235,
+      "key": "100-54543",
+      "sku": "54543",
+      "edition": "2003-54543",
+      "toyYear": 2003,
+      "vehicleYear": 1972,
+      "originalFinish": "Plymouth Duster Funny Car Mongoose II 54543 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/mongoose-2003-bleu-54543"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/7783fa85-4bef-4e2d-9583-58d085ba2e38"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/mongoose-tom-the-mongoose-mcewens-plymouth-duster-funny-car-78mm-1998/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15400/01_91d159b8-8104-45f1-bf42-f4363bd07a6a.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15406/02_532a039d-6d28-404b-96dc-9a138c2947bd.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15409/03_100e44a6-46c4-4afd-943a-8cf7955062e7.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15416/04_a48f44a8-4774-446a-9d36-6c1324f5880a.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mongoose%20(1998)-19150-d5379e96.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mongoose%20(1998)-19150-2435d9e0.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mongoose%20(1998)-19150-99d50f22.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mongoose%20(1998)-19150-03503f80.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Mongoose%20(1998)-19150-a8061ef9.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2236,
+      "key": "100-54544",
+      "sku": "54544",
+      "edition": "2003-54544",
+      "toyYear": 2003,
+      "vehicleYear": 1962,
+      "originalFinish": "VW 21-Window Tour Bus 54544 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/volkwagen-microbus-2003-blanc-54544"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/volkswagen-21-window-microbus-65mm-2001/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/a1838b7a-73c2-46e8-acf9-304976c13cff"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14618/01_686250e6-2f9c-4ff0-8972-d0fe0d95d8ff.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14620/02_aee59a0e-1000-44f2-8f87-98f02cdf5053.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14621/03_e481885c-e7c8-418f-b7fb-c7c047510de0.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14624/04_da83a72b-7803-4b6b-afe2-87482a4ec3e5.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/14625/05_d63ecb79-f173-433a-baed-bda3ae21b5cd.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-6aef69a2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-ba3fe9c1.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-4ac2710f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-98e5220a.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-d243a543.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/VW%20Microbus-19249-ea526cd0.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2237,
+      "key": "100-54545",
+      "sku": "54545",
+      "edition": "2003-54545",
+      "toyYear": 2003,
+      "vehicleYear": 1933,
+      "originalFinish": "1934 Ford Hi-Boy Vern Luce Coupe 54545 · 实体原版",
+      "opens": false,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/34-ford-coupe-2003-orange-54545"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/vern-luce-coupe-60mm-1996/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/ec6f41b2-8a58-4dd3-84ec-4f32b2cea00c"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15049/01_25922fab-4c1f-4f8c-8088-d6000131ebb1.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15051/02_07b8c1da-625d-4564-8e52-7a768559ebff.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15054/03_9ab1987a-54ea-4aaf-9509-f6568112aad9.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/34%20Ford%20Hi-Boy%20Coupe-16257-560dbba2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/34%20Ford%20Hi-Boy%20Coupe-16257-4c334252.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/34%20Ford%20Hi-Boy%20Coupe-16257-ffa954d2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/34%20Ford%20Hi-Boy%20Coupe-16257-27b2fbed.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/34%20Ford%20Hi-Boy%20Coupe-16257-4b9b3445.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2238,
+      "key": "100-54546",
+      "sku": "54546",
+      "edition": "2003-54546",
+      "toyYear": 2003,
+      "vehicleYear": 1956,
+      "originalFinish": "1956 Ford Pickup Gray Flames 54546 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/56-ford-pickup-2003-gris-54546"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/1956-ford-pickup-73mm-2000/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/33c0a786-8f23-4102-ba84-aec119aa4447"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15553/01_24fafc38-0b53-4f98-8ac6-939fd6f9958f.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15555/02_f21924d2-cd68-4303-860d-943a5c8baa5a.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15556/03_0240cccf-78a9-41c5-bb92-a390c58e9f41.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15567/04_35b093bd-93e2-4535-9954-aa22f0a23c47.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_56%20Ford-4296-5d794d3f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_56%20Ford-4296-a7559316.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_56%20Ford-4296-9bbcfaa2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_56%20Ford-4296-65ab19ae.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_56%20Ford-4296-3a14d9b7.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2239,
+      "key": "100-54547",
+      "sku": "54547",
+      "edition": "2003-54547",
+      "toyYear": 2003,
+      "vehicleYear": 1982,
+      "originalFinish": "1982 Corvette Stingray Dark Red 54547 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/1982-corvette-2003-rouge-54547"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/1982-corvette-stingray-75mm-1998/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/c2f07886-fb9a-4177-8f85-6def23f50cf1"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15363/01_9ad8c073-ff57-426d-9f59-8c0808afb07c.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15365/02_abf8ddb9-2b20-4c08-8f70-0f6a8b051e2a.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15367/03_902e499c-899f-42b0-8835-dc5a465cc49d.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15370/04_7a3b54d7-f24d-4292-b862-92c0e7bde503.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_82%20Corvette%20Stingray-19151-f0f6daaa.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_82%20Corvette%20Stingray-19151-80218d36.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_82%20Corvette%20Stingray-19151-d2d611ba.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_82%20Corvette%20Stingray-19151-b8f91d15.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/_82%20Corvette%20Stingray-19151-0636b56c.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2240,
+      "key": "100-54548",
+      "sku": "54548",
+      "edition": "2003-54548",
+      "toyYear": 2003,
+      "vehicleYear": 1959,
+      "originalFinish": "Bizarro Custom Roadster 54548 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/bizarro-2003-violet-54548"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/bizarro-80mm-2000/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/8f583d59-5fe0-4bf1-a1a3-25556b79d493"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15606/01_9bb93fc3-c91a-44ec-b77e-36c4c57b4357.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15609/02_889e48ce-ea0a-4f64-9188-528c5687ff91.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15610/03_b6a39f2d-809c-46ef-afff-e7703234c2c6.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15612/04_12e08620-346f-4a6d-aa9a-3be4625bd5a7.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15615/05_4375454f-e3a5-40ac-b81d-ec07abf6718f.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-19250-f827fce7.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-19250-6865ed4b.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-19250-2b02d5f5.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-19250-b94e6f9e.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Bizarro-19250-a9e5d48a.jpg"
+        ]
+      ]
+    },
+    {
+      "id": 2241,
+      "key": "100-54549",
+      "sku": "54549",
+      "edition": "2003-54549",
+      "toyYear": 2003,
+      "vehicleYear": 2002,
+      "originalFinish": "Ford Focus ZX3 54549 · 实体原版",
+      "opens": true,
+      "sources": [
+        [
+          "实体版本、同工具型与照片",
+          "https://southtexasdiecast.com/hwguide/hwbox.html"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/en/vehicle/ford-focus-2003-argent-54549"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://hwcollectorsnews.com/ford-focus-62mm-2002/"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://catalog.hwcollectorsnews.com/Variation/Details/894b1e6c-ea85-46c7-94c1-b6be5afcfb52"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15368/01_b71484ff-1be9-43e9-ac69-61612f934dd0.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15371/02_1a9ae046-868d-4c06-a8ec-626ff948368c.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15382/03_63b2c1a0-a305-421d-b0e4-35801585e579.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15384/04_ebb59fd4-b701-441c-a986-5c905f17b95a.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15387/05_eb3dd2cc-4881-466d-9414-a02aca957b52.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://www.hwcgarage.com/_img/rs:fit:1280:1280/el:1/q:80/plain/s3://media-hwc/public/15389/06_dc67c682-59ff-4fd7-8830-f560b8bf89e3.webp"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15194-3a3a8674.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15194-659bf0f7.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15194-c46537f2.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15194-b39f1a0f.jpg"
+        ],
+        [
+          "实体版本、同工具型与照片",
+          "https://images.hwcollectorsnews.com/images/Variation/wm/Ford%20Focus-15194-4d494567.jpg"
+        ]
+      ]
+    }
+  ]
+}

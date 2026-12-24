@@ -27,13 +27,13 @@ const expected=[[2025,"19028",true],
  [2626,"M3264",true],
  [2627,"M3264",true],
  [2628,"M3696",true],
- [2629,"M3696",false]];
-test('100% fifth independently verified 24 physical releases and 21 documented openings',()=>{
+ [2629,"M3696",true]];
+test('100% fifth independently verified 24 physical releases and 22 documented openings',()=>{
  const ids=new Set(expected.map(r=>r[0])),cars=HUNDRED_CARS.filter(c=>ids.has(c.id)).sort((a,b)=>a.id-b.id);
  assert.deepEqual(cars.map(c=>[c.id,c.physicalSku,!!c.open]),expected);
  const m=JSON.parse(readFileSync(new URL('../docs/hw100-wave5.json',import.meta.url),'utf8'));
  assert.deepEqual(m.roster.map(r=>r.id),expected.map(r=>r[0]));const byId=new Map(cars.map(c=>[c.id,c]));
  for(const r of m.roster){const c=byId.get(r.id);assert.deepEqual([c.key,c.physicalSku,c.physicalEdition,c.hundredReleaseYear,c.year,!!c.open,HUNDRED_PAINT[c.key].finishes[0].name],[r.key,r.sku,r.edition,r.toyYear,r.vehicleYear,r.opens,r.originalFinish]);assert.equal(c.estimated,true);assert.ok(c.sources.length>=2);}
  assert.equal(new Set(HUNDRED_CARS.map(c=>c.physicalEdition)).size,HUNDRED_CARS.length);assert.ok(HUNDRED_CARS.length>=121);
- assert.equal(cars.filter(c=>c.open).length,21);
+ assert.equal(cars.filter(c=>c.open).length,22);
 });
