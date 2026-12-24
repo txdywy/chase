@@ -112,7 +112,7 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609?9.:0.)); // (physical rear wheel skirts hide the arch)
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622?9.:0.)); // (physical rear wheel skirts hide the arch)
  // (the wings of the pick-up on air springs come down over the tyres: its openings are flatter and wider)
  if(uRoad==61)d=length(vec2(p.y-uAxles.z+.226,abs(p.z-(uAxles.x+uAxles.y)*.5)-(uAxles.y-uAxles.x)*.5))-.455;
  float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,uRoad==61?.030:.092,d));
@@ -242,6 +242,103 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    mask=(1.-smoothstep(.139-aa,.139+aa,q))*step(.70,abs(p.x));
    mask=max(mask,(1.-smoothstep(.345-aa,.345+aa,p.y))*step(uAxles.x,p.z)*step(p.z,uAxles.y)*step(.60,abs(p.x)));
    base=mix(base,uStripe,mask);
+  }
+  // M1682 exact pink body: two tapered white panels on forward hood.
+  if(uRoad==2618&&uClub){
+   float d=p.z+1.885,aa=clamp(px*.75,.001,.018),w=mix(.07,.31,smoothstep(.11,.80,d));
+   float inserts=(1.-smoothstep(w-aa,w+aa,abs(p.x)))*smoothstep(.042-aa,.042+aa,abs(p.x))*step(.10,d)*step(d,1.05)*smoothstep(.50,.79,n.y);
+   float flank=smoothstep(.53,.60,abs(p.x))*step(.99,d)*step(d,3.13)*smoothstep(.24,.29,p.y)*(1.-smoothstep(.91,.96,p.y));
+   float arch=min(length(vec2(p.z-uAxles.x,p.y-uAxles.z))-uAxles.z,length(vec2(p.z-uAxles.y,p.y-uAxles.w))-uAxles.w);flank*=smoothstep(.055,.085,arch);
+   float white=max(inserts,flank);base=mix(base,vec3(.92,.91,.87)*(1.-.80*seam),white);mask=max(mask,white);
+  }
+  // M3686 black rocker on exact GTX, retained stock red tyre rings are geometry.
+  if(uRoad==2621&&uClub){
+   float low=(1.-smoothstep(.36,.40,p.y))*smoothstep(.66,.74,abs(p.x));base=mix(base,vec3(.019,.019,.021),low);mask=max(mask,low);
+  }
+  // 54519 genuine yellow front clip, flame gradient into pearlescent white tail.
+  if(uRoad==2218&&uClub){
+   float d=p.z+2.675,front=1.-smoothstep(2.56,3.56,d);
+   vec3 yellow=mix(vec3(.94,.72,.027),vec3(.81,.041,.019),smoothstep(1.72,2.15,d));
+   base=mix(base,yellow*(1.-.80*seam),front);mask=max(mask,front);
+  }
+  // 54529 Buick GSX: genuine black dual hood insets, thin red centre strip.
+  if(uRoad==2220&&uClub){
+   float d=p.z+2.495,aa=clamp(px*.75,.001,.02);
+   float twins=(1.-smoothstep(.60-aa,.60+aa,abs(p.x)))*smoothstep(.031-aa,.031+aa,abs(p.x))*step(.15,d)*step(d,1.76)*smoothstep(.65,.9,n.y);
+   base=mix(base,vec3(.014,.015,.018)*(1.-.80*seam),twins);mask=max(mask,twins);
+  }
+  // 54534 bright yellow nose blended to hot pink rear in object rest-space.
+  if(uRoad==2223&&uClub){
+   float d=p.z+2.245,front=1.-smoothstep(1.18,2.56,d);
+   vec3 yellow=mix(vec3(.95,.83,.02),vec3(.98,.38,.06),smoothstep(1.47,2.48,d));
+   base=mix(base,yellow*(1.-.80*seam),front);mask=max(mask,front);
+  }
+  // 23787 Toyota #11: black body cap, silver side panel, red edging,
+  // white cowl/roof centre panels. Rest-space stock-only paint, decals over it.
+  if(uRoad==2019&&uClub){
+   float aa=clamp(px*.75,.001,.021),d=p.z+2.55;
+   float side=smoothstep(.73,.81,abs(p.x))*(1.-smoothstep(1.35-aa,1.37+aa,p.y))*step(.58,p.y);
+   float arch=min(length(vec2(p.z-uAxles.x,p.y-uAxles.z))-uAxles.z,length(vec2(p.z-uAxles.y,p.y-uAxles.w))-uAxles.w);
+   side*=smoothstep(.115-aa,.15+aa,arch);
+   base=mix(base,vec3(.54,.57,.58),side);
+   float hood=step(.08,d)*step(d,1.65)*smoothstep(1.16,1.21,p.y)*smoothstep(.23,.45,abs(n.y));
+   float roof=step(2.05,d)*step(d,3.08)*smoothstep(2.08,2.16,p.y);
+   float panelShape=max(hood,roof),inner=1.-smoothstep(.395-aa,.395+aa,abs(p.x)),edge=1.-smoothstep(.425-aa,.425+aa,abs(p.x));
+   base=mix(base,vec3(.67,.023,.025),panelShape*edge);
+   base=mix(base,vec3(.91,.90,.87),panelShape*inner);
+   mask=max(mask,max(side,panelShape*edge));base*=1.-.80*seam;
+  }
+  // 24060 physical Camaro yellow nose beneath the white/red flame print.
+  if(uRoad==2023&&uClub){
+   float d=p.z+2.165,fade=1.-smoothstep(.48,.80,d);
+   base=mix(base,vec3(.94,.72,.019)*(1.-.80*seam),fade);mask=max(mask,fade);
+  }
+  // 23400 Viper: vehicle-left red, right blue, one broad white central band.
+  // Signed rest-space ensures front/rear faces and actual hinged panels align.
+  // Only the documented stock art uses this; simulated colors remain independent.
+  if(uRoad==2069&&uClub){
+   float aa=clamp(px*.75,.001,.018),wide=.325;
+   vec3 red=vec3(.6795,.0176,.0222),white=vec3(.9301,.9047,.8399),blue=vec3(.0185,.0528,.3419);
+   float mid=1.-smoothstep(wide-aa,wide+aa,abs(p.x));
+   base=mix(mix(red,blue,smoothstep(-aa,aa,p.x)),white,mid)*(1.-.80*seam);
+   mask=1.;ink.a=0.;
+  }
+  // Exact stock fades/two-tone sections from the physical 2000/01 castings.
+  // Shader is local to the selected physical edition and stock art only.
+  if(uRoad==2068&&uClub){
+   float d=p.z+2.445;
+   vec3 white=vec3(.91,.90,.87),yellow=vec3(.95,.73,.025);
+   float front=1.-smoothstep(.31,.92,d);
+   vec3 fade=mix(white,yellow,smoothstep(.055,.46,d));
+   base=mix(base,fade*(1.-.80*seam),front);mask=max(mask,front);
+  }
+  if(uRoad==2070&&uClub){
+   float d=p.z+2.05;
+   float wing=max(1.-smoothstep(1.00,1.37,d),smoothstep(2.90,3.40,d));
+   float low=1.-smoothstep(.45,.57,p.y);
+   float fender=max(low*step(.49,abs(p.x)),wing*smoothstep(.48,.65,abs(p.x))*(1.-smoothstep(.69,.82,p.y)));
+   base=mix(base,vec3(.22,.025,.043)*(1.-.80*seam),fender);mask=max(mask,fender);
+  }
+  if(uRoad==2071&&uClub){
+   float d=p.z+2.17;
+   float front=1.-smoothstep(1.08,1.56,d);
+   vec3 yellow=mix(vec3(.95,.73,.018),vec3(.98,.32,.012),smoothstep(.60,1.30,d));
+   base=mix(base,yellow*(1.-.80*seam),front);mask=max(mask,front);
+  }
+  if(uRoad==2072&&uClub){
+   float d=p.z+2.44,aa=clamp(px*.75,.001,.018);
+   float roof=smoothstep(1.05-aa,1.06+aa,p.y)*smoothstep(1.47,1.69,d);
+   float cut=3.16+.42*(.95-p.y);
+   float quarter=smoothstep(cut-aa,cut+aa,d)*smoothstep(.69-aa,.72+aa,p.y);
+   float tail=smoothstep(4.73,4.89,d);
+   float white=max(roof,max(quarter,tail));
+   base=mix(base,vec3(.94,.93,.90)*(1.-.80*seam),white);mask=max(mask,white);
+  }
+  if(uRoad==2073&&uClub){
+   // Exact 54656 double blue ribbons, narrow exposed silver center line.
+   float aa=clamp(px*.75,.001,.018);
+   mask=panel(abs(p.x)-.133,.108,aa);
+   base=mix(base,vec3(.019,.063,.375)*(1.-.80*seam),mask);
   }
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
