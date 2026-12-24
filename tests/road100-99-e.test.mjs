@@ -1,9 +1,9 @@
 // Six verified standalone collector variations, genuine hood motions.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=13';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=32';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=26';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=29';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=14';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=33';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=27';
 import {wheels,shapes} from '../public/f1/src/road100-99-e.js?v=1';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2074&&t.id<=2079).sort((a,b)=>a.id-b.id);await loadCars(ts);assert.ok(carsReady(ts));

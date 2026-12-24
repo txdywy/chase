@@ -1248,12 +1248,44 @@ export const ROAD_CARS=[
    ['HWRLC · 1964 Mercedes-Benz 600（HWF12）','https://hwrlc.com/1964-mercedes-benz-600/'],
   ],
  },
+ {
+  // (track and tyres are the casting's; there is no published top speed)
+  key:'eldorado',code:'CED',name:'凯迪拉克 Eldorado 改装版（1968）',short:'Custom Eldorado',make:'Cadillac · RLC',year:1968,rlc:'RLC / CUSTOM ELDORADO',
+  engine:'7.7 L V8',layout:'前置前驱',gearbox:'3 速自动',drive:'FWD',gears:3,shift:.40,
+  estimated:true,headline:'前驱大轿跑 · 375 hp / 712 N·m',ps:380,kw:280,nm:712,kg:2077,zero100:9.1,vmax:205,rpm:{torque:[3000,3000],power:[4400,4400]},
+  dims:{length:5.470,width:2.030,height:1.517,wheelbase:3.048,trackF:1.790,trackR:1.790},
+  tyres:{front:'205/60 R18',rear:'205/60 R18',rimF:18,rimR:18},
+  est:{lat:.72,brake:.74,down:0,redline:5000,front:.60},
+  paint:'#ec2a78',trim:'#e4e2dc',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.95,shot:{a:.66,R:7.4,h:3.2,y:.70,z:-1.10}},
+  sources:[
+   ['HowStuffWorks · 1967–1969 Cadillac Eldorado（尺寸、发动机、加速）','https://auto.howstuffworks.com/1967-1969-cadillac-eldorado.htm'],
+   ['ConceptCarz · 1968 Cadillac Fleetwood Eldorado','https://www.conceptcarz.com/s25188/cadillac-fleetwood-eldorado.aspx'],
+   ['Mattel · HWC Custom El Dorado（GXJ14）','https://creations.mattel.com/pages/hwc-drop-custom-el-dorado'],
+  ],
+ },
+ {
+  // (tyres, track, height and length are the casting's; the times are estimates for the standard truck)
+  key:'raptor',code:'F17',name:'福特 F-150 Raptor（2017）',short:'17 F-150 Raptor',make:'Ford · RLC',year:2017,rlc:"RLC / '17 FORD RAPTOR",
+  engine:'3.5 L V6 双涡轮',layout:'前置四驱',gearbox:'10 速自动',drive:'AWD',gears:10,shift:.18,
+  estimated:true,headline:'沙漠迷彩长行程皮卡 · 450 hp / 691 N·m',ps:456,kw:336,nm:691,kg:2584,zero100:5.9,vmax:172,rpm:{torque:[3500,3500],power:[5000,5000]},
+  dims:{length:5.260,width:2.150,height:2.180,wheelbase:3.409,trackF:1.810,trackR:1.810},
+  tyres:{front:'330/60 R25',rear:'330/60 R25',rimF:25,rimR:25},
+  est:{lat:.66,brake:.74,down:0,redline:6000,front:.58},
+  paint:'#9a5522',trim:'#1b1b1c',wheel:'#1a1b1d',
+  open:{name:['开机盖和尾门','关机盖和尾门'],view:1,angle:1.00,shot:{a:.66,R:8.4,h:3.9,y:1.20,z:-1.10}},
+  sources:[
+   ['Edmunds · 2017 F-150 Raptor（发动机、功率、扭矩、变速箱）','https://www.edmunds.com/ford/f-150/2017/st-401665717/features-specs'],
+   ['TopSpeed · 2017 Ford F-150 Raptor','https://www.topspeed.com/cars/ford/2017-ford-f-150-raptor-ar159843.html'],
+   ['Mattel · HWC ’17 Ford Raptor（HCK31）','https://creations.mattel.com/products/hwc-special-editions-17-ford-raptor-hck31'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor'],2003:['p4']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
