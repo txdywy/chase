@@ -1256,7 +1256,7 @@ export const ROAD_CARS=[
   dims:{length:5.470,width:2.030,height:1.517,wheelbase:3.048,trackF:1.790,trackR:1.790},
   tyres:{front:'205/60 R18',rear:'205/60 R18',rimF:18,rimR:18},
   est:{lat:.72,brake:.74,down:0,redline:5000,front:.60},
-  paint:'#ec2a78',trim:'#e4e2dc',wheel:'#d2d6da',
+  paint:'#ff3a8e',trim:'#e4e2dc',wheel:'#d2d6da',
   open:{name:['开机盖','关机盖'],view:1,angle:.95,shot:{a:.66,R:7.4,h:3.2,y:.70,z:-1.10}},
   sources:[
    ['HowStuffWorks · 1967–1969 Cadillac Eldorado（尺寸、发动机、加速）','https://auto.howstuffworks.com/1967-1969-cadillac-eldorado.htm'],

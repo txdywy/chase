@@ -320,7 +320,7 @@ export const FINISH26={
  ],
  // (the roof covering stays white)
  eldorado:[
-  {name:'电镀玫粉白色下摆',ink:'#ff5aa8',paint:'#ec2a78',coat:[0,.20,.11,0],art:1},
+  {name:'电镀玫粉白色下摆',ink:'#ff5aa8',paint:'#ff3a8e',coat:[0,.20,.11,0],art:1},
   {name:'电镀海蓝白色下摆',ink:'#3f9cf0',paint:'#0e58b4',coat:[0,.20,.11,0],art:1},
   {name:'电镀棕榈绿',ink:'#2cc07a',paint:'#0c7a44',coat:[0,.20,.11,0]},
   {name:'黑底金色下摆',ink:'#d8b45a',paint:'#141518',coat:[0,.12,.08,0],art:2},
@@ -1377,7 +1377,7 @@ export const ART26={
   fill(W,[S(1.425),.625],[S(3.640),.625],[S(3.560),.560,S(3.520),.500,S(3.505),.430],[S(1.560),.430],[S(1.550),.500,S(1.500),.560,S(1.425),.625]);
   line(W,.020,[S(1.390),.656],[S(3.690),.656]);word('Ruby Line',S(1.640),.778,.070,W,{slant:1});line(W,.007,[S(1.480),.728],[S(1.800),.728]);});}),
  // Broad straight-edged patches over the flanks, the bonnet and the roof: [colour, points along the car and up it, in centimetres from the nose].
- raptor:[['#c9a269','#84684e','#5e3c20','#d88a2a'],['#a8a468','#5c6a3c','#2c3a1e','#c0a030'],['#eef0f2','#a4b0bc','#5a6a7c','#c8d8e6']].map(C=>({fill,both,top})=>{
+ raptor:[['#d2ad76','#957557','#6f4a2b','#e0902e'],['#a8a468','#5c6a3c','#2c3a1e','#c0a030'],['#eef0f2','#a4b0bc','#5a6a7c','#c8d8e6']].map(C=>({fill,both,top})=>{
   const S=d=>d/100-2.4365,put=(c,p,h)=>fill(C[c],...Array.from({length:p.length/2},(_,i)=>[S(p[2*i]),p[2*i+1]/h]));
   both(()=>{for(const [c,...p] of [
    [2,178,154,204,155,211,135,217,123,226,105,243,114,264,102,266,80,204,80,190,110,175,127,191,128],[1,138,151,147,146,152,129,141,117,135,123,125,139,119,143],
