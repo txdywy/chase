@@ -17,7 +17,7 @@ const mk=(id,sku,code,name,short,brand,year,setup,shape,tyres,paint,wheel,slug)=
 export const CARS=[
  mk(906,'HMY56','G2N','雪佛兰 Bel Air Gasser 55','55 Gasser','Chevrolet',1955,[760,949,1450,3.2,222,6800,4,'7.8 L 机械增压 V8','前置后驱','4 速手动',.51,1.04],[4.97,1.88,1.617,2.921,1.52,1.47],['165/80 R15','275/60 R15',15,15],'#ce5725','#b7784a','55-chevy-bel-air-gasser/spectraflame-rust-2022-rrww5sp'),
  mk(907,'HMY54','ART','Aristo Rat 鼠式改装车','Aristo Rat','Hot Wheels',2017,[430,610,1030,4.6,230,6500,5,'幻想车型 · 后置 V8','中后置后驱','5 速序列式',.39,1.12],[4.34,2.02,1.33,2.72,1.64,1.62],['205/45 R18','325/50 R18',18,18],'#11b3a3','#1b9d92','aristo-rat/spectraflame-aqua-green-2022-orddrr'),
- mk(908,'HMY52','OTT','Custom Otto 经典肌肉车','Custom Otto','Hot Wheels',2008,[430,580,1480,5.5,245,6500,4,'幻想车型 · V8','前置后驱','4 速手动',.55,.91],[4.60,1.98,1.33,2.51,1.66,1.67],['235/45 R18','285/45 R18',18,18],'#292e3c','#c78c73','custom-otto/spectraflame-black-2022'),
+ mk(908,'HMY52','OTT','Custom Otto 经典肌肉车','Custom Otto','Hot Wheels',2008,[430,580,1480,5.5,245,6500,4,'幻想车型 · V8','前置后驱','4 速手动',.55,.91],[4.60,1.98,1.33,2.51,1.66,1.67],['235/45 R18','285/45 R18',18,18],'#323644','#c78c73','custom-otto/spectraflame-black-2022'),
  mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.28,1.93,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#396cc4','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
  mk(910,'HMY51','C8N','雪佛兰 Corvette C8.R','Corvette C8.R','Chevrolet',2020,[500,650,1250,3.1,285,7500,6,'5.5 L 自然吸气 V8','中置后驱','6 速序列式',.43,.82],[4.63,2.04,1.20,2.72,1.72,1.74],['285/35 R18','325/35 R18',18,18],'#e6b52a','#151719','corvette-c8-r/spectraflame-yellow-gold-2022')
 ];
@@ -28,7 +28,7 @@ CARS[3].sources.push(['Honda S2000 原车规格','https://hondanews.com/en-US/re
 CARS[4].sources.push(['Chevrolet Corvette Racing C8.R','https://www.chevrolet.com/motorsports/corvette-racing']);
 CARS[4].est.down=190;CARS[4].est.downAt=250;CARS[4].est.lat=1.30;CARS[4].est.brake=1.28;
 const finish=(c,name,alt)=>({id:c.id,number:'S2-'+c.id,finishes:[
- {name,ink:c.paint,paint:c.paint,coat:c.id===907?[.25,.078,.20,.17]:c.id===906?[.18,.087,.19,.12]:[0,.11,.10,0],art:1},
+ {name,ink:c.paint,paint:c.paint,coat:c.id===908?[.19,.083,.21,.09]:c.id===907?[.25,.078,.20,.17]:c.id===906?[.18,.087,.19,.12]:[0,.11,.10,0],art:1},
  {name:name+' · 移印关闭',ink:c.paint,paint:c.paint,coat:[0,.11,.10,0]},
  {name:name+' · 模拟 '+alt,ink:'#a5a6aa',paint:'#a5a6aa',coat:[0,.18,.12,0]},
  {name:name+' · 模拟夜色移印',ink:'#252d3e',paint:'#252d3e',coat:[0,.13,.115,0],art:1}
@@ -90,29 +90,26 @@ export const ART={
    for(const k of [-1,1])fill(W,[-.565,k*.407],[-.32,k*.506],[.586,k*.477],[.375,k*.236],[.053,k*.354]);
   });
  }],
- 'nft-hmy52':[({fill,line,word,both,top,sides})=>{
-  // Body photo: near-black steel blue with solid white front and flames
-  // extending rearwards. Three nested lobed ribbons preserve each pointed lick.
-  function flame(z,h,len,w){
-   // A looping pinstripe with two nested warm colours, a curved lower
-   // tongue and a small white inner fill, as on the 2022 physical Otto.
-   for(const [c,scale] of [[R,1],[Y,.71],[W,.36]]){
-    const t=w*scale;
-    fill(c,[z,h-t],[z+.29*len,h-t,z+.42*len,h+t*.83,z+.68*len,h+t*.57],
-      [z+.81*len,h+t*.18,z+.94*len,h+t*.12,z+len,h],
-      [z+.77*len,h-t*.14,z+.61*len,h-t*.95,z+.47*len,h-t*.30],
-      [z+.20*len,h+t*.27,z+.06*len,h+t*.81,z,h+t],
-      [z-.11*len,h+.44*t,z-.11*len,h-.44*t,z,h-t]);
+ 'nft-hmy52':[({fill,line,both,top})=>{
+  // Outlined, tapering tongues with an S-curve through each return.
+  function lick(z,h,len,w,rise){
+   for(const [c,s] of [['#c23514',1],['#ff6922',.84],['#ffba55',.60],['#743327',.32],['#303343',.225]]){
+    const p=(u,v)=>[z+u*len,h+v*w*s+rise*u];
+    fill(c,p(0,-1),[...p(.24,-1.34),...p(.32,.82),...p(.525,.46)],
+     [...p(.694,.18),...p(.815,-.55),...p(1,0)],
+     [...p(.78,-.11),...p(.69,1.03),...p(.47,.94)],
+     [...p(.29,.83),...p(.17,1.39),...p(0,1)],
+     [...p(-.11,.87),...p(-.11,-.83),...p(0,-1)]);
    }
   }
   both(()=>{
-   fill(W,[-2.28,.20],[-2.28,.76],[-1.48,.86],[-1.15,.79],[-1.04,.32],[-1.06,.19]);
-   line(R,.036,[-2.30,.77],[-1.20,.90],[-.57,.88],[.4,.87],[1.48,.93],[2.13,.81]);
-   for(const [z,h,len,w] of [[-1.17,.37,1.25,.09],[-1.12,.54,1.54,.10],[-1.18,.72,1.62,.08],[-.48,.77,1.92,.05]]) flame(z,h,len,w);
-   logo(word,.96,.30,.072,R);
-  });top(()=>{
-   fill(W,[-2.4,-.8],[-2.4,.8],[-1.83,.80],[-1.65,.44],[-1.65,-.44],[-1.83,-.8]);
-   for(const x of [-.58,-.39,-.20,.20,.39,.58])flame(-1.9,x,1.28,.087);
+   fill(W,[-2.24,.167],[-2.24,.68],[-1.8,.75],[-1.199,.826],[-.82,.78],[-.678,.227]);
+   for(const [z,h,l,w,r] of [[-.717,.347,1.25,.092,-.018],[-.773,.506,1.61,.098,-.044],[-.803,.662,1.878,.092,.087],[-.788,.786,2.96,.074,.058]])lick(z,h,l,w,r);
+   line('#e17526',.016,[-2.208,.665],[-1.703,.746],[-1.18,.816],[-.779,.838]);
+  });
+  top(()=>{
+   fill(W,[-2.22,-1],[-2.22,1],[-1.675,1],[-1.744,.51],[-1.674,0],[-1.744,-.51],[-1.675,-1]);
+   for(const k of [-1,1])for(const [x,l] of [[.116,.85],[.317,1.014],[.528,1.19],[.709,1.06]])lick(-1.77,k*x,l,.111,k*.025);
   });
  }],
  'nft-hmy53':[({fill,line,word,both,top,tail})=>{
