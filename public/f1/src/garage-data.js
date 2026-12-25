@@ -2327,12 +2327,27 @@ export const ROAD_CARS=[
    ['Wikipedia · Funny Car','https://en.wikipedia.org/wiki/Funny_Car'],
   ],
  },
+ {
+  key:'bigf1',code:'BF1',name:'福特 F-1 大脚皮卡（1951）',short:"'51 F-1 大脚皮卡",make:'福特 · RLC',year:1951,rlc:"RLC / 1951 FORD F-1 MONSTER TRUCK",tall:true,
+  engine:'7.5 L V8',layout:'前置四驱',gearbox:'3 速自动',drive:'AWD',gears:3,shift:.36,
+  estimated:true,headline:'1.88 米高的拖拉机胎 · 行星轮边减速',ps:558,kw:410,nm:814,kg:4300,zero100:8.9,vmax:112,rpm:{torque:[4000,4000],power:[5600,5600]},
+  dims:{length:4.803,width:2.900,height:3.505,wheelbase:2.894,trackF:2.100,trackR:2.100},
+  tyres:{front:'800/54 R40',rear:'800/54 R40',rimF:40,rimR:40},
+  est:{lat:.60,brake:.62,down:0,redline:6200,front:.52,cda:2.9},
+  paint:'#7a0812',trim:'#1c1c20',wheel:'#c8942a',
+  open:{name:['开机盖','关机盖'],view:1,angle:.66,shot:{a:.80,R:11.5,h:4.6,y:1.95,z:.10}},
+  sources:[
+   ['164 Custom · 2012 年 30 周年大脚皮卡（X0557）','https://164custom.com/hotwheels/grave-digger-30th-anniversary/X0557/spectraflame-red.html'],
+   ['Wikipedia · Ford F-Series（第一代）','https://en.wikipedia.org/wiki/Ford_F-Series_(first_generation)'],
+   ['Wikipedia · Monster truck','https://en.wikipedia.org/wiki/Monster_truck'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
