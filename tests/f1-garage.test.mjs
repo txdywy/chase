@@ -874,6 +874,24 @@ test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',(
  }
 });
 
+// FLC15 rear wing is part of a rigid cast shell, not a hovering generic bar.
+test('Audi R8 id FLC15 physical rear roots and wheel/body detail stay edition-local',()=>{
+ const black=roadTeam(1236).road,silver=roadTeam(1414).road;assert.equal(black.physicalSku,'FXB39');assert.equal(silver.physicalSku,'HBF98');assert.equal(black.trim,'#a62b30');assert.ok(!black.open&&!silver.open);
+ const floor=lin('#991c2b');
+ for(const c of [black,silver]){
+  const G=roadGeometry(c);for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod),roots=[0,0];let redFloor=0;assert.ok(i.length/3<=[3500,7500,11999,32000,67000][lod+1]);
+   for(let j=0;j<v.length;j+=STRIDE){
+    const x=v[j],y=v[j+1],z=v[j+2]-G.z0;
+    if(Math.abs(x)>.41&&Math.abs(x)<.57&&z>3.73&&z<4.16&&y>.89&&y<1.31&&v[j+16]===0)roots[x>0?1:0]++;
+    if(v[j+4]<-.55&&v[j+1]<.251&&v[j+16]===0&&floor.every((a,k)=>Math.abs(v[j+6+k]-a)<1e-5))redFloor++;
+   }
+   assert.ok(roots.every(n=>n>8),c.key+' supports '+lod);
+   assert.equal(redFloor>0,c===black,c.key+' exact base color '+lod);
+  }
+ }
+});
+
 // Targeted V4 side-view measurements: preserve the casting's characteristic
 // tyre stagger and roof/shoulder proportions, not the original road car's CAD.
 test('NFT fourth pass retains physical wheel and shoulder proportions',()=>{
