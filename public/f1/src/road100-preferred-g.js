@@ -11,17 +11,17 @@ const porsche={
  body:[[0,.45,.49,.76],[.09,.50,.58,.80],[.22,.53,.69,.82],[.40,.56,.77,.845],[.65,.60,.82,.855],[.935,.65,.83,.854],[1.18,.692,.83,.82],[1.40,.735,.82,.795],[1.61,.765,.812,.788],[1.90,.80,.825,.790],[2.25,.817,.831,.795],[2.57,.837,.858,.822],[2.85,.86,.891,.87],[3.15,.858,.881,.90],[3.36,.822,.849,.91],[3.60,.752,.77,.89],[3.82,.674,.708,.858],[4.05,.598,.634,.81],[4.25,.53,.582,.76]],
  nose:[[.18,.10],[.29,.045],[.40,.015],[.48,0],[.55,.04],[.67,.10]],tail:[[.18,.10],[.30,.025],[.45,.004],[.58,.015],[.67,.065]],sweep:[.17,.115],
  roof:[[1.35,.80],[1.52,1.006],[1.75,1.205],[1.96,1.285],[2.18,1.316],[2.39,1.30],[2.62,1.245],[2.86,1.10],[3.06,.997],[3.30,.853]],
- cabin:{a:1.33,b:1.93,c:2.58,d:3.35,base:.686,roof:.54,door:2.47,quarter:3.06,crown:.034,round:.093,trim:.019,margin:[.88,.79],blend:.27,chrome:false,pull:[.11,.04,-.04,-.08],taper:.22,oval:.20},seat:2.17,trimming:['#202123','#191a1b',true],
+ cabin:{a:1.33,b:1.93,c:2.58,d:3.35,base:.686,roof:.54,door:2.47,quarter:3.06,crown:.034,round:.093,trim:.019,margin:[.91,.77],blend:.27,chrome:false,pull:[.11,.04,-.04,-.08],taper:.22,oval:.20},seat:2.17,trimming:['#202123','#191a1b',true],
  shoulderAt(d){const f=B(d-.52,.59),r=B(d-3.29,.63);return [.094+.086*f+.067*r,.067+.065*f+.047*r];},
  sideWidth(d,y,{w,t}){return w-.045*t*t+.022*B(d-.91,.40)*B(y-.55,.22)+.023*B(d-3.29,.45)*B(y-.58,.22);},
- bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)-.015*B(d-.65,.74)*B(x,.22);}
+ bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)-.019*B(d-.65,.74)*B(x,.22)+.031*B(d-.46,.44)*B(Math.abs(x)-.59,.115);}
 };
 const P=['100-56575-silver','100-56575-yellow'],X=['100-56578-red','100-56578-silver'],FB=['100-56579-blue','100-56579-green'];
 const jk='100-22320-xke',jr='100-22320-xkr',fk='100-firebird-22055-green';
 const recolorShape=(shape,trim)=>({...shape,trimming:[trim,trim,true]});
 export const shapes=Object.fromEntries([...P.map(k=>[k,porsche]),...X.map(k=>[k,{...recolorShape(J.shapes[jk],'#202123'),cabin:{...J.shapes[jk].cabin,chrome:true}}]),['100-56576',recolorShape(J.shapes[jr],'#a58c73')],...FB.map(k=>[k,{...F.shapes[fk],trimming:['#17191b','#17191b',true]}])]);
 const mag={count:5,width:.025,lip:.026,dish:.018,twist:0,polished:true,bright:true,hub:true,tone:'#d6d7d4',cap:'#dfdfdd',holes:[.125,.026],taper:[1.1,.95,.96,1.15]};
-export const wheels=Object.fromEntries([...P.map(k=>[k,mag]),...X.map(k=>[k,{...J.wheels[jk],tone:'#d8d8d5',cap:'#e4e4df'}]),['100-56576',{...J.wheels[jr],tone:'#dadbd8'}],...FB.map(k=>[k,{...F.wheels[fk],...mag,holes:[.104,.030],dish:.025}])]);
+export const wheels=Object.fromEntries([...P.map(k=>[k,{...mag,width:.019,lip:.021,dish:.035,holes:[.125,.039],taper:[1.02,.83,.90,1.18]}]),...X.map(k=>[k,{...J.wheels[jk],tone:'#d8d8d5',cap:'#e4e4df'}]),['100-56576',{...J.wheels[jr],tone:'#dadbd8'}],...FB.map(k=>[k,{...F.wheels[fk],...mag,holes:[.104,.030],dish:.025}])]);
 const alias=(f,k)=>(c,p)=>{const old=c.key;c.key=k;try{return f(c,p);}finally{c.key=old;}};
 export function features(kit){
  const {C,CHROME,METAL,LIGHT,LENS,lin,range,grid,tint,seal,grille}=kit,{shop,letters,turned,spin}=clubTools(kit),Jf=J.features(kit),Ff=F.features(kit);
@@ -29,35 +29,66 @@ export function features(kit){
  const panel=(c,f,x0,x1,y0,y1,col,m,l=.018)=>grid(c.g,range(c.close?18:c.hi?10:6,t=>[f(mix(x0,x1,t),y0,l),f(mix(x0,x1,t),y1,l)]),col,m,true);
  const rod=(c,f,pts,r=.012,col=black,m=mat,l=.014)=>c.g.tube(pts.map(([x,y])=>f(x,y,l)),r,r,{sides:c.hi?10:5,c:col,m,up:[0,1,0]});
  const pFeatures=c=>{const {g,G,S,hi,hero,far,close,paint,PAINT,twin,bonnet,side,prow,stern,dz}=c,{lamp,box,rod:pipe}=shop(c);
+  // The loose physical castings show smoke-grey, not blue, glazing. Use
+  // the existing per-edition tint opt-in and leave other car windows alone.
+  const tintGlass=lin('#4a4c4e');
+  for(let o=0;o<g.v.length;o+=STRIDE)if(g.v[o+9]===kit.GLASS[0]){
+   for(let j=0;j<3;j++)g.v[o+6+j]=tintGlass[j];
+   g.v[o+11]=.86;
+  }
   // The original stock 930's upright lamp bowls and raised outer fenders, not the RLC slantnose.
   twin(()=>{
-   const o=bonnet(.24,.62)[1]+.012,at=turned([.62,o,dz(.24)],[.03,.68,-.74]),n=close?30:hi?15:8;
-   // Lens is set into the sculpted wing with a low painted bezel, not a projecting barrel.
-   spin(g,at,[[.102,-.05],[.098,-.022],[.096,.001]],n,paint,PAINT);
-   spin(g,at,[[.096,.001],[.091,.006],[.083,.009]],n,silver,METAL);
-   spin(g,at,[[.083,.006],[.055,.016],[.001,.021]],n,white,LENS);
+   // The molded 67 mm wing swells gently into the optics. As on the NFT
+   // 911, sample all rings on the same curved casting surface rather than
+   // adding a second tubular housing: otherwise a floating barrel or a
+   // tangent bezel visibly interrupts the shoulder.
+   const n=hero?36:close?23:hi?14:8;
+   const lens=(r,h,a)=>bonnet(.207+.80*r*Math.sin(a),.610+r*Math.cos(a),h);
+   spin(g,lens,[[.102,-.002],[.096,.005],[.091,.007],[.086,.007]],n,paint,PAINT);
+   spin(g,lens,[[.086,.006],[.081,.012],[.073,.011]],n,silver,METAL);
+   spin(g,lens,[[.073,.011],[.055,.017],[.001,.021]],n,c.key===P[1]?white:silver,LENS);
    panel(c,prow,.48,.73,.36,.415,amber,LENS,.020);panel(c,prow,.42,.47,.35,.427,black,grille,.023);
    rod(c,side,[[1.43,.79],[1.42,.34],[2.38,.32],[2.46,.80]],.0045,tint(paint,.26),seal,.011);
    rod(c,side,[[2.23,.735],[2.37,.735]],.011,black,mat,.016);
    // Real black rising stoneguards ahead of the rear wheel and thin rocker.
    grid(g,range(hi?19:7,t=>{const d=mix(1.33,2.77,t),q=s((d-2.43)/.34);return [side(d,.23,.012),side(d,.275+.24*q,.013)];}),black,mat,true);
-   panel(c,stern,.55,.75,.470,.55,red,LIGHT,.018);panel(c,stern,.53,.64,.340,.405,black,grille,.019);
    if(!far){
     const m=[.82,.94,1.61];pipe([[.69,.855,1.65],[.75,.91,1.62],[.79,.94,1.61]],.018,paint,PAINT,hi?8:5);
     g.loft([[-.07,.10],[-.035,.16],[.04,.15]].map(([d,w])=>({x:m[0],z:dz(m[2]+d),w,bot:.898,top:.980,e:3.3})),{seg:hi?14:8,sub:1,c:paint,m:PAINT});
    }
   });
-  rod(c,prow,[[-.73,.35],[0,.325],[.73,.35]],.027,black,mat,.012);
-  panel(c,prow,-.50,.50,.26,.304,black,grille,.016);
-  rod(c,stern,[[-.72,.432],[0,.414],[.72,.432]],.029,black,mat,.012);
-  panel(c,stern,-.55,.55,.475,.537,red,LIGHT,.021);
-  panel(c,stern,-.18,.18,.30,.405,silver,METAL,.021);
+  const fascia=(f,profile,col,M,l)=>c.blob(f,profile,col,M,l,{n:hero?28:close?16:hi?9:7,across:hero?4:close?3:2,r0:.009,r1:.009});
+  // Body-colored impact bumpers with their narrow black rubber inserts,
+  // continuous red reflector and two separate black rear bumper blocks.
+  fascia(prow,[[-.75,.26,.333],[-.4,.252,.333],[0,.248,.325],[.4,.252,.333],[.75,.26,.333]],paint,PAINT,.020);
+  rod(c,prow,[[-.73,.35],[0,.327],[.73,.35]],.011,black,mat,.021);
+  fascia(prow,[[-.50,.267,.296],[-.25,.267,.303],[.25,.267,.303],[.50,.267,.296]],black,grille,.024);
+  fascia(stern,[[-.74,.27,.42],[-.40,.26,.415],[0,.255,.406],[.40,.26,.415],[.74,.27,.42]],paint,PAINT,.022);
+  fascia(stern,[[-.77,.478,.531],[-.55,.467,.537],[0,.468,.537],[.55,.467,.537],[.77,.478,.531]],red,LIGHT,.022);
+  twin(()=>fascia(stern,[[.22,.314,.402],[.30,.308,.408],[.47,.308,.408],[.54,.314,.402]],black,mat,.032));
+  panel(c,stern,-.155,.155,.30,.397,silver,METAL,.025);
+  if(close&&c.screen){
+   for(const k of [0,2]){
+    const edge=k===0?.895:.762,face=(t,u)=>{const a=c.screen(k,t,u);return [a[0],a[1]+.0045,a[2]+(k===0?-.003:.003)];};
+    for(const t of [.035,.965])g.tube(range(hero?19:11,q=>face(t,mix(-edge,edge,q))),.009,.009,{sides:hero?7:5,c:black,m:mat,up:[0,1,0]});
+    for(const u of [-edge,edge])g.tube(range(hero?19:11,q=>face(mix(.035,.965,q),u)),.009,.009,{sides:hero?7:5,c:black,m:mat,up:[0,1,0]});
+   }
+   // Molded horizontal lines are evident in both loose rear views.
+   // Trace the actual curved rear pane, not a floating planar texture.
+   for(let j=0;j<(hero?9:6);j++){
+    const t=.20+j*(hero?.071:.113);
+    g.tube(range(hero?18:9,q=>{const p=c.screen(2,t,mix(-.73,.73,q));return [p[0],p[1]+.0035,p[2]+.004];}),.0025,.0025,{sides:5,c:lin('#697070'),m:mat,up:[0,1,0]});
+   }
+  }
   // Rear whale-tail is a single sculpted engine lid with black rubber perimeter.
   // The complete separate spoiler range moves with the documented rear hinge.
   c.tail=[g.i.length];
-  const W=.64,w=t=>mix(.49,W,s((t-.02)/.24))-.035*s((t-.83)/.17);
-  const tail=(t,x,l=0)=>{const X=x*w(t),d=mix(3.26,4.16,t)-.07*x*x*s(t);return [X,mix(.811,1.01,s(t))+.033*x*x-.023*Math.sin(Math.PI*t)+l,dz(d)];};
-  const n=close?20:hi?12:7,m=close?17:hi?10:6;
+  const W=.585,w=t=>mix(.45,W,s((t-.02)/.24))-.025*s((t-.83)/.17);
+  const tail=(t,x,l=0)=>{const X=x*w(t),d=mix(3.26,4.16,t)-.07*x*x*s(t);return [X,mix(.811,.970,s(t))+.033*x*x-.023*Math.sin(Math.PI*t)+l,dz(d)];};
+  const n=hero?20:close?17:hi?10:7,m=hero?17:close?14:hi?8:6;
+  // A short cast root joins the forward spoiler to the rear deck. The root
+  // is part of the same moving engine lid range.
+  grid(g,range(n,t=>range(m,z=>{const q=mix(-1,1,z),a=tail(t*.26,q,-.054);const d=a[2]-G.z0,base=bonnet(d,a[0])[1]-.015;return [a[0],mix(base,a[1],t),a[2]];})),paint,PAINT,true);
   grid(g,range(n,t=>range(m,z=>tail(t,z*2-1))),paint,PAINT,true);
   grid(g,range(n,t=>range(m,z=>tail(t,z*2-1,-.055))),black,mat,true);
   for(const q of [-1,1])grid(g,range(n,t=>[tail(t,q),tail(t,q,-.055)]),black,mat,true);
