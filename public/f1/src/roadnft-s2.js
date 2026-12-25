@@ -9,7 +9,16 @@ const u=x=>Math.max(0,Math.min(1,x)),smooth=x=>u(x)**2*(3-2*u(x)),mix=(a,b,t)=>a
 const cuts=[[0,.05,.10,.17,.25,.34,.43,.52,.61,.70,.79,.88,.95,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 export const shapes={
  'nft-hmy56':{...SHAPES.gasser,cabin:{...SHAPES.gasser.cabin,paint:'#f4f0e7'},trimming:['#dedbd3','#383130'], shoulderAt(d){const n=smooth(d/.26)*smooth((1.05-d)/.39),r=smooth((d-3.08)/.41)*smooth((4.6-d)/.33);return [.091+.021*n+.022*r,.068+.016*n+.025*r];}},
- 'nft-hmy53':{...ICONS.s2000,trimming:['#16191d','#283441'], cabin:{...ICONS.s2000.cabin,paint:'#101215',frit:.886,header:.079}},
+ 'nft-hmy53':{...ICONS.s2000,sidewall:[.031,.019],well:.595,
+  sideWidth(d,y,p){
+   const flare=Math.exp(-(((d-.85)/.49)**2))+Math.exp(-(((d-3.25)/.53)**2));
+   return ICONS.s2000.sideWidth(d,y,p)+.026*flare*smooth((y-.22)/.31)-.034*Math.exp(-(((d-2.67)/.16)**2+((y-.44)/.22)**2));
+  },
+  bonnet(d,x,p){
+   const channel=smooth((d-.42)/.21)*smooth((1.29-d)/.31);
+   return ICONS.s2000.bonnet(d,x,p)+channel*(.023*Math.exp(-(((x-.302)/.054)**2))-.019*smooth((.304-x)/.081));
+  },
+  trimming:['#16191d','#283441'], cabin:{...ICONS.s2000.cabin,paint:'#101215',frit:.886,header:.079}},
  // Chopped single-seat cab, tiny exposed front chassis, huge rear tyres,
  // rectangular plated pickup box and a rear aerofoil. Not a conventional pickup.
  'nft-hmy54':{
@@ -48,7 +57,7 @@ export const shapes={
 const white='#eeeae0',copper='#b7784a',aqua='#1b9d92';
 export const wheels={
  'nft-hmy56':{...WHEELS.gasser,tone:'#1c1918',cap:'#171717',wall:[.033,.028],front:{...WHEELS.gasser.front,tone:'#1c1918',cap:'#171717',wall:[.028,.021]}},
- 'nft-hmy53':{...ICON_WHEELS.s2000,lace:false,count:10,width:.013,matt:true,tone:white,cap:'#e1e4e0',polished:false},
+ 'nft-hmy53':{...ICON_WHEELS.s2000,lace:false,count:10,width:.021,dish:.012,taper:[1.15,1,.89,1.34],matt:true,tone:white,cap:'#e1e4e0',polished:false},
  'nft-hmy54':{count:5,width:.021,lip:.023,twist:0,dish:.075,matt:true,cap:'#b8c8c4',tone:aqua,wall:[.005,.024],front:{count:5,width:.026,lip:.015,twist:0,dish:.007,matt:true,tone:aqua,cap:'#b8c8c4',wall:[.005,.018]}},
  'nft-hmy52':{count:5,width:.032,lip:.02,twist:0,dish:.03,matt:false,cap:'#aaa4a0',tone:'#c78c73'},
  'nft-hmy51':{count:10,width:.013,lip:.018,twist:0,dish:.037,matt:true,cap:'#232427',tone:'#151719',caliper:'#252628'}
@@ -73,7 +82,32 @@ function features(kit){
     if(close)g.lathe([x,r,z],[[rr-.006,h],[rr-.017,h+.001],[rr-.022,h-.006]],{segs:hero?38:16,c:lin(copper),m:CHROME,e:[x,r,z,f]});
    }});
   },
-  'nft-hmy53':iconFeatures(kit).s2000,
+  'nft-hmy53'(ctx){
+   iconFeatures(kit).s2000(ctx);
+   const {far,line,twin,side,stern,paint,PAINT}=ctx;
+   const {bead,deck,recess,solid}=castingTools(kit,ctx),shadow=tint(paint,.18);
+   // Wide extractor rolled down between the two pressed bonnet rails.
+   recess(deck,[[-.294,.692,.749],[-.245,.655,.813],[0,.637,.83],[.245,.655,.813],[.294,.692,.749]],
+    {base:shadow,back:gloss,r:.022,l:.012,depth:.019});
+   if(ctx.close)for(const d of [.683,.719,.755])line(deck,[[-.239,d+.019],[0,d],[.239,d+.019]],.011,ink,satin,.02);
+   twin(()=>{
+    if(ctx.close){bead(false,chrome,satin,.021);bead(true,chrome,satin,.021);}
+    const lip=[[1.251,.029,.103,.184],[1.386,.106,.103,.214],[2.377,.107,.104,.214],[2.71,.118,.106,.264],[2.805,.067,.113,.284]];
+    solid(.862,lip,paint,PAINT);
+    recess(side,[[2.653,.277,.319],[2.722,.298,.469],[2.79,.36,.588],[2.836,.504,.589]],
+     {base:shadow,back:gloss,r:.014,l:.011,depth:.014});
+    if(far)return;
+    line(side,[[1.323,.699],[1.684,.71],[2.477,.747],[2.746,.763]],.012,paint,PAINT,.009);
+    recess(side,[[2.46,.688,.733],[2.613,.694,.744]],{base:shadow,n:11,r:.019,l:.007,depth:.009});
+    line(side,[[2.477,.716],[2.598,.724]],.016,chrome,METAL,.021);
+    for(const y of [.514,.582,.65]){
+     line(side,[[3.739,y],[3.901,y+.017],[4.025,y+.019]],.032,shadow,gloss,.01);
+     line(side,[[3.739,y+.019],[3.901,y+.036],[4.025,y+.038]],.013,paint,PAINT,.019);
+    }
+    line(stern,[[.652,.363],[.768,.371],[.867,.376]],.012,red,LIGHT,.025);
+    solid(.289,[[4.047,.01,.122,.159],[4.184,.022,.104,.215],[4.226,.013,.126,.213]],ink,CARBON);
+   });
+  },
   'nft-hmy54'(ctx){
    const {g,G,hero,close,hi,far,paint,PAINT,side,bonnet,front,rear,dz,twin,line}=ctx,{rod,box}=shop(ctx);
    // The toy has a full-width snowplough, curved face, visible rivets and

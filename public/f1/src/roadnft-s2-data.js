@@ -18,7 +18,7 @@ export const CARS=[
  mk(906,'HMY56','G2N','雪佛兰 Bel Air Gasser 55','55 Gasser','Chevrolet',1955,[760,949,1450,3.2,222,6800,4,'7.8 L 机械增压 V8','前置后驱','4 速手动',.51,1.04],[4.97,1.88,1.617,2.921,1.52,1.47],['165/80 R15','275/60 R15',15,15],'#a4431d','#b7784a','55-chevy-bel-air-gasser/spectraflame-rust-2022-rrww5sp'),
  mk(907,'HMY54','ART','Aristo Rat 鼠式改装车','Aristo Rat','Hot Wheels',2017,[430,610,1030,4.6,230,6500,5,'幻想车型 · 后置 V8','中后置后驱','5 速序列式',.39,1.12],[4.34,2.02,1.33,2.72,1.64,1.62],['205/45 R18','325/50 R18',18,18],'#119287','#1b9d92','aristo-rat/spectraflame-aqua-green-2022-orddrr'),
  mk(908,'HMY52','OTT','Custom Otto 经典肌肉车','Custom Otto','Hot Wheels',2008,[430,580,1480,5.5,245,6500,4,'幻想车型 · V8','前置后驱','4 速手动',.55,.91],[4.60,1.98,1.33,2.51,1.66,1.67],['235/45 R18','285/45 R18',18,18],'#292e3c','#c78c73','custom-otto/spectraflame-black-2022'),
- mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.28,1.93,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#103c91','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
+ mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.28,1.93,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#396cc4','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
  mk(910,'HMY51','C8N','雪佛兰 Corvette C8.R','Corvette C8.R','Chevrolet',2020,[500,650,1250,3.1,285,7500,6,'5.5 L 自然吸气 V8','中置后驱','6 速序列式',.43,.82],[4.63,2.04,1.20,2.72,1.72,1.74],['285/35 R18','325/35 R18',18,18],'#e6b52a','#151719','corvette-c8-r/spectraflame-yellow-gold-2022')
 ];
 CARS[0].sources.push(['同代 1955 Bel Air gasser 改装参考','https://www.motortopia.com/?p=25002']);
@@ -34,6 +34,7 @@ const finish=(c,name,alt)=>({id:c.id,number:'S2-'+c.id,finishes:[
  {name:name+' · 模拟夜色移印',ink:'#252d3e',paint:'#252d3e',coat:[0,.13,.115,0],art:1}
 ]});
 CARS.find(c=>c.id===910).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/chevrolet-corvette-c8r-2022-jaune-hmy51']);
+CARS.find(c=>c.id===909).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/honda-s2000-2022-bleu-hmy53']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,finish(c,['NFT 锈铜白纹','NFT 碧水银斗','NFT 钢黑烈焰','NFT 深海蓝白轮','NFT 金黄赛道'][i],'银灰')]));
 const W='#f0ede4',K='#101114',R='#ca3424',Y='#eaa52d',T='#5bdfd7';
 const logo=(word,z,y,h,c=W)=>word('Hot Wheels',z,y,h,c,{slant:1,squash:.87});
@@ -84,12 +85,16 @@ export const ART={
  }],
  'nft-hmy53':[({fill,line,word,both,top,tail})=>{
   both(()=>{
-   line(W,.036,[-.93,.27],[-.34,.27],[.39,.27],[.72,.31]);
-   line(T,.027,[-.96,.32],[-.28,.32],[.37,.32],[.75,.36]);
-   line(W,.010,[-.91,.37],[.73,.37]);
-   word('S2000',-.81,.59,.035,W,{slant:1});logo(word,.63,.39,.045,T);
-   word('HONDA',.57,.22,.037,W);
-  });top(()=>{for(const x of [-.53,.53]){line(W,.028,[-1.78,x],[-1.44,x+.03],[-.98,x]);line(T,.018,[-1.78,x+.04],[-1.44,x+.067],[-.98,x+.04]);}
+   fill('#65cce4',[-.823,.339],[.398,.409],[.554,.462],[.528,.393],[.335,.357],[-.823,.307]);
+   line(W,.018,[-.823,.293],[.369,.335],[.536,.365]);
+   line('#193969',.015,[-.821,.381],[.495,.461]);
+   word('S2000',-.669,.608,.041,W,{slant:1});logo(word,.215,.268,.044,W);
+   word('HONDA',-.51,.247,.034,W);
+  });top(()=>{for(const x of [-.34,.34]){
+   const k=Math.sign(x);
+   line('#8ed6f2',.02,[-1.886,x*.74],[-1.51,x],[-.73,x*1.394]);
+   line(W,.011,[-1.883,x*.74+.028*k],[-1.51,x+.028*k],[-.73,x*1.394+.029*k]);
+  }
    word('H',-1.46,0,.06,W);});tail(()=>word('S2000',.42,.80,.040,W));
  }],
  'nft-hmy51':[({fill,line,word,both,top,tail,sides,flipped})=>{
