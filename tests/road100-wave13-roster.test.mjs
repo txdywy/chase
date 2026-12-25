@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';import {K} from '../public/f1/src/car.js?v=6';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2390&&t.id<=2414).sort((a,b)=>a.id-b.id),cars=teams.map(t=>t.road),by=id=>teams.find(x=>x.id===id).road;await loadCars(teams);
 test('25 physical 2002/2003 collector car editions, exactly documented package components and motion',()=>{
  assert.equal(cars.length,25);assert.equal(new Set(cars.map(c=>c.physicalEdition)).size,25);assert.equal(new Set(cars.map(c=>c.physicalSku)).size,16);assert.ok(cars.every(c=>c.series==='100% 限定'&&c.estimated&&c.sources.length>=3));

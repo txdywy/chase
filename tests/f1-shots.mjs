@@ -40,9 +40,16 @@ export function probe(){
  });
 }
 // JS time and interval of animation frames over a few seconds, in whatever state the page is.
-export async function sample(page,ms){
+export async function sample(page,ms,{minFrames=1,warmupFrames=0,timeout=120000}={}){
  await page.evaluate(()=>{window.__f1perf.frames=[];window.__f1perf.on=true;});
+ if(warmupFrames){
+  await page.waitForFunction(n=>window.__f1perf.frames.length>=n,warmupFrames,{timeout});
+  await page.evaluate(()=>{window.__f1perf.frames=[];});
+ }
  await page.waitForTimeout(ms);
+ // Software rendering can deliver only two frames in four seconds. Require a
+ // bounded, meaningful steady-state sample instead of treating those as a median.
+ await page.waitForFunction(n=>window.__f1perf.frames.length>=n,minFrames,{timeout});
  return page.evaluate(()=>{const s=window.__f1perf;s.on=false;const f=s.frames,g=f.slice(1).map((x,i)=>x.at-f[i].at).sort((a,b)=>a-b),j=f.map(x=>x.js).sort((a,b)=>a-b);
   const c=f.map(x=>x.calls).sort((a,b)=>a-b);
   return {frames:f.length,js:+(j[j.length>>1]||0).toFixed(2),interval:+(g[g.length>>1]||0).toFixed(1),calls:c[c.length>>1],maxCalls:c.at(-1),quality:document.documentElement.dataset.quality,renderer:document.documentElement.dataset.renderer};});

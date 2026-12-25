@@ -64,7 +64,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await shot(r0,'f1-road-grid');
   await launch(r0,false);
   await r0.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
-  const road=await sample(r0,4000);
+  const road=await sample(r0,4000,{minFrames:12,warmupFrames:4});
   console.log('F1 road-car race (q=mid, 960x540):',JSON.stringify(road));
   await shot(r0,'f1-road-chase');
   await r0.keyboard.press('KeyC');await r0.waitForTimeout(500);
@@ -101,7 +101,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
   await launch(mm,true);await mm.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
-  const mid=await sample(mm,8000);
+  const mid=await sample(mm,8000,{minFrames:12,warmupFrames:4});
   console.log('F1 phone race (q=mid):',JSON.stringify(mid));
   await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));
@@ -113,7 +113,8 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   assert.equal(r.renderer,'full','the full renderer started (console: '+logs.join(' | ')+')');
   // The same budget at mid, the tier real phones start on (more programs, tree-card passes).
   assert.deepEqual([mid.renderer,mid.quality],['full','mid'],'mid quality ran the full renderer');
-  assert.ok(mid.frames>=6,'mid frames '+mid.frames);
+  assert.ok(mid.frames>=12,'mid frames '+mid.frames);
+  assert.ok(road.frames>=12,'road-car race frames '+road.frames);
   assert.ok(mid.calls<=120,'mid draw calls '+mid.calls);
   assert.ok(mid.js<8,'mid JS per frame '+mid.js);
   assert.ok(road.calls<=120,'road-car race draw calls '+road.calls);

@@ -1,7 +1,7 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=58';
-import {makeView as makeLite} from './view-lite.js?v=54';
+import {makeView} from './view.js?v=59';
+import {makeView as makeLite} from './view-lite.js?v=55';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
@@ -9,11 +9,11 @@ import {makeAudio} from './audio.js?v=6';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=6';
 import {makePacer,makeLookahead,ahead,frameElapsed} from './motion.js?v=3';
-import * as gp from './gp-ui.js?v=44';
-import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=41';
-import {carsReady,loadCars} from './roadload.js?v=29';
+import * as gp from './gp-ui.js?v=45';
+import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=42';
+import {carsReady,loadCars} from './roadload.js?v=30';
 import {setupInstall} from './install.js?v=1';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=43';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=44';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -551,7 +551,11 @@ function simulate(elapsed){
  acc+=elapsed;
  const g=current,grid=g.count>0,o=input.frame(g,elapsed,acc>=DT);
  while(acc>=DT&&!g.done){
-  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;between.mark(field);step(g,back?{...o,recover:true}:o);acc-=DT;
+  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;
+  // Extrapolation needs only the state immediately before the final step.
+  // Preserve the green-light transition too (a slow grid frame can end early).
+  if(acc-DT<DT||g.count>0&&g.count<=DT)between.mark(field);
+  step(g,back?{...o,recover:true}:o);acc-=DT;
   if(g.count>0)continue;
   if(moving)run.k++;
   run.t=run.k*DT;
