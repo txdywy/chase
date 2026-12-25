@@ -2,8 +2,8 @@
 // stripe on the hatchback: the arches, sills and lower doors, masked in the shader (roadfinish.js).
 export const FINISH26={
  oxbow:[
+  {name:'牛血红',ink:'#a3202a',paint:'#66060d',coat:[0,.20,.10,.15]},
   {name:'釉绿',ink:'#1c9a70',paint:'#0d6a4c',coat:[0,.24,.12,.6]},
-  {name:'窑变紫灰',ink:'#8a6f96',paint:'#54405f',coat:[0,.26,.12,.6]},
   {name:'柿子橙',ink:'#e8792a',paint:'#c4560f',coat:[-1,.06,.10,.94]},
   {name:'骨白犁沟纹',ink:'#d9cfb4',paint:'#cfc4a6',coat:[-1,.08,.08,.94],art:1},
  ],

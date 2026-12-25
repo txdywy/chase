@@ -2571,7 +2571,7 @@ const OXBOW={
   dims:{length:5.090,width:2.230,height:2.800,wheelbase:3.280,trackF:1.560,trackR:1.560},
   tyres:{front:'315/60 R20',rear:'315/60 R20',rimF:20,rimR:20},
   est:{lat:.68,brake:.68,down:0,redline:2500,front:.52,cda:3.20},
-  paint:'#0d6a4c',trim:'#2b2f30',wheel:'#c98a52',
+  paint:'#66060d',trim:'#2b2f30',wheel:'#c98a52',
   open:{name:['站起来','变回卡车'],robot:true,time:2400,view:2,angle:1,shot:{a:-.62,R:13.6,h:3.4,y:2.10,z:0}},
   sources:[['本站原创设计 · 源码 roadbot.js','https://github.com/txdywy/chase/blob/main/public/f1/src/roadbot.js']],
 };
