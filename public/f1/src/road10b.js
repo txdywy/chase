@@ -56,7 +56,7 @@ export function tower10(kit){
    grid(g,[a,b].map(d=>[-half,half].map(x=>[x,foot,dz(d)])),deep,satin,true);
    if(hi)line(bonnet,rim,.0080,deep,seal,.004);}
   twin(()=>{
-   if(!far){const v=g.n;g.loft([[.540,.150],[.562,.185],[1.090,.185],[1.112,.150]].map(([d,w])=>({z:dz(D(d)),x:0,w:w*.86*K,top:.054*K,bot:-.054*K,e:3.6})),{seg:close?16:8,sub:1,c:steel,m:CHROME});
+   if(!far){const v=g.n;g.loft([[.540,.150],[.562,.185],[1.090,.185],[1.112,.150]].map(([d,w])=>({z:dz(D(d)),x:0,w:w*.86*K,top:.054*K,bot:-.054*K,e:3.6})),{seg:close?16:hi?12:8,sub:1,c:steel,m:CHROME});
     // covers lying over on their banks, ribbed along the top, four bolts in each
     const a=-.62,co=Math.cos(a),sn=Math.sin(a);if(close)for(let j=0;j<7;j++)g.loft([.590,1.062].map(d=>({z:dz(D(d)),x:(-.108+j*.036)*K,w:.007*K,top:.061*K,bot:.040*K,e:3})),{seg:5,sub:1,c:steel,m:CHROME});
     for(let i=v;i<g.n;i++){const o=i*17,x=g.v[o],y=g.v[o+1],nx=g.v[o+3],ny=g.v[o+4];g.v[o]=.290*K+x*co-y*sn;g.v[o+1]=Y(.704)+x*sn+y*co;g.v[o+3]=nx*co-ny*sn;g.v[o+4]=nx*sn+ny*co;}
@@ -65,8 +65,8 @@ export function tower10(kit){
   });
   form(0,[[.560,.27,.480,.740],[.580,.30,.470,.752],[1.090,.30,.470,.752],[1.112,.27,.480,.740]],coal,satin,{e:5,seg:14});
   form(0,[[.580,.190,.740,.880],[.602,.225,.735,.895],[1.060,.225,.735,.895],[1.082,.190,.740,.880]],...chrome,{e:4,seg:hero?24:16});
-  if(hi)for(let j=0;j<(close?9:4);j++){const d=.632+j*(close?.0492:.130);form(0,[[d-.012,.228,.740,.898],[d-.007,.250,.732,.908],[d+.007,.250,.732,.908],[d+.012,.228,.740,.898]],...chrome,{e:4,seg:hero?20:10});}
-  turn([0,.835,.545],'z',[[.0005,-.046],[.044,-.046],[.074,-.040],[.074,.040]],...chrome,close?22:8);turn([0,.600,.530],'z',[[.0005,-.026],[.060,-.026],[.090,-.022],[.090,.045]],...chrome,close?22:8);
+  if(hi)for(let j=0;j<(close?9:6);j++){const d=.632+j*(close?.0492:.078);form(0,[[d-.012,.228,.740,.898],[d-.007,.250,.732,.908],[d+.007,.250,.732,.908],[d+.012,.228,.740,.898]],...chrome,{e:4,seg:hero?20:10});}
+  turn([0,.835,.545],'z',[[.0005,-.046],[.044,-.046],[.074,-.040],[.074,.040]],...chrome,close?22:far?8:16);turn([0,.600,.530],'z',[[.0005,-.026],[.060,-.026],[.090,-.022],[.090,.045]],...chrome,close?22:far?8:16);
   if(!far){twin(()=>grid(g,[[.077,.840],[.093,.600]].map(([x,y])=>[[x*K,Y(y),dz(D(.504))],[x*K,Y(y),dz(D(.566))]]),ink,rubber));if(close)for(const x of [-.150,.155])turn([x,.700,.545],'z',[[.0005,-.034],[.040,-.032],[.046,-.024],[.046,.02]],...chrome,16);}
   if(horns){
    // eight open trumpets in two rows on a flat plate, a fuel rail along each row
@@ -96,7 +96,7 @@ export function features10b(kit){
  return {
  rodger(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
-  const shut=tint(paint,.14),n=hero?20:close?14:hi?10:4,A=S.front,Z=A+G.WB;
+  const shut=tint(paint,.14),n=hero?20:close?14:hi?10:far?4:6,A=S.front,Z=A+G.WB;
   const disc=(f,x,y,l,rings)=>{const n=close?(hero?24:18):hi?10:6;for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*Math.sin(t*2*Math.PI),l+q))),c,m);};
   tower(ctx,{hole:HOLE,half:HALF,K:1.38,up:.875,mid:1.075});
   twin(()=>{
