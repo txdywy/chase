@@ -49,7 +49,7 @@ export function tower10(kit){
   const {g,hero,close,hi,far,bonnet,dz,line,twin}=ctx,{rod,drum}=shop(ctx);
   const Y=y=>up+(y-.56)*K,D=d=>mid+(d-.81)*K,P=([x,y,d])=>[x*K,Y(y),D(d)];
   const bar=(p,r,...z)=>rod(p.map(P),r*K,...z),turn=(p,axis,prof,...z)=>drum(P(p),axis,prof.map(([r,o])=>[r*K,o*K]),...z);
-  const form=(x,rows,c,m,{e=4,seg=14}={})=>g.loft(rows.map(([d,w,bot,top])=>({x:x*K,z:dz(D(d)),w:w*K,bot:Y(bot),top:Y(top),e})),{seg:far?6:hero?seg:close?10:hi?6:4,sub:1,c,m});
+  const form=(x,rows,c,m,{e=4,seg=14}={})=>g.loft(rows.map(([d,w,bot,top])=>({x:x*K,z:dz(D(d)),w:w*K,bot:Y(bot),top:Y(top),e})),{seg:far?6:hero?seg:close?10:hi?8:4,sub:1,c,m});
   // (the well it stands in: dark walls and a floor, a thin rolled edge round the opening)
   {const [a,b]=hole,rim=[[a,-half],[a,half],[b,half],[b,-half],[a,-half]].flatMap(([d,x],i,all)=>i?range(4,t=>[mix(all[i-1][0],d,t),mix(all[i-1][1],x,t)]).slice(1):[[d,x]]);
    grid(g,rim.map(([d,x])=>{const q=bonnet(d,x);return [[q[0],q[1]-.004,q[2]],[q[0],foot,q[2]]];}),ink,satin,true);
