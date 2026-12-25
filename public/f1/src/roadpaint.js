@@ -9,7 +9,7 @@ import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=1';
 import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=1';
 import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=1';
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=26';
+import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=27';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},
