@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=48';
+import {addRoadCars} from './roadmodels.js?v=49';
 
 import {NFT_FILES} from './roadnft-registry.js?v=3';
 import {ID_FILES} from './roadid-registry.js?v=3';
@@ -92,6 +92,27 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['whip2',()=>import('./road08r.js?v=1')],
+ ['amazoom',()=>import('./road08q.js?v=1')],
+ ['purple',()=>import('./road08p.js?v=1')],
+ ['flashsider',()=>import('./road08o.js?v=1')],
+ ['nomad56',()=>import('./road08n.js?v=1')],
+ ['whipcream',()=>import('./road08m.js?v=1')],
+ ['ghia',()=>import('./road08l.js?v=1')],
+ ['sandcrab',()=>import('./road08k.js?v=1')],
+ ['torino70',()=>import('./road08j.js?v=1')],
+ ['bird69',()=>import('./road08i.js?v=1')],
+ ['mustang65',()=>import('./road08h.js?v=1')],
+ ['samba',()=>import('./road08g.js?v=1')],
+ ['hotbird',()=>import('./road08f.js?v=1')],
+ ['goat69',()=>import('./road08e.js?v=1')],
+ ['signtruck',()=>import('./road08d.js?v=1')],
+ ['vendtruck',()=>import('./road08d.js?v=1')],
+ ['ramptruck',()=>import('./road08c.js?v=1')],
+ ['racetruck',()=>import('./road08c.js?v=1')],
+ ['towtruck',()=>import('./road08c.js?v=1')],
+ ['chief',()=>import('./road08b.js?v=1')],
+ ['openfire',()=>import('./road08.js?v=1')],
  ['nitty',()=>import('./road09t.js?v=1')],
  ['weevil',()=>import('./road09s.js?v=1')],
  ['coe38',()=>import('./road09r.js?v=1')],
@@ -132,7 +153,7 @@ const FILES=[
  ['rodger',()=>import('./road10b.js?v=2')],
  ['goat73',()=>import('./road10.js?v=1')],
  ['noodlist',()=>import('./road11p.js?v=1')],
- ['ambulance',()=>import('./road11o.js?v=1')],
+ ['ambulance',()=>import('./road11o.js?v=2')],
  ['ttotaller',()=>import('./road11n.js?v=1')],
  ['bajabruiser',()=>import('./road11m.js?v=1')],
  ['surfpickup',()=>import('./road11l.js?v=1')],
@@ -146,7 +167,7 @@ const FILES=[
  ['gtowagon',()=>import('./road11d.js?v=2')],
  ['ssexpress',()=>import('./road11c.js?v=2')],
  ['dart68',()=>import('./road11b.js?v=2')],
- ['olds442',()=>import('./road11.js?v=2')],
+ ['olds442',()=>import('./road11.js?v=3')],
  ['bigf1',()=>import('./road12zc.js?v=1')],
  ['camarofc',()=>import('./road12zb.js?v=1')],
  ['coe50',()=>import('./road12za.js?v=1')],
