@@ -45,8 +45,10 @@ export const WHEELS14G={
   front:{count:5,width:.026,lip:.018,twist:0,dish:.016,polished:true,hub:true,taper:[1.05,1.0,1.15,1.35],cap:'#d9dcdf',caliper:'#1c1d20'}},
 };
 
-// What stays on the ground: the frame, the engine, the driver's place, axles.
-function chassis(ctx,kit){
+// What stays on the ground: the frame, the engine, the driver's place, axles. (low: under a shell with a lower roof and an unbroken
+// bonnet, the cage and the intake are cut down to fit)
+export function chassis(ctx,kit,low=false){
+ const lo=y=>low?y-.150*smooth((y-.80)/.30):y;
  const {g,G,hero,close,hi,far,dz}=ctx,{C,CHROME,METAL,steel,red,rubber,enamel,range,grid,lin,pair}=kit,twin=fn=>pair(g,fn),{shop}=clubTools(kit),{rod,box,drum}=shop(ctx);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),brushed=C(.30,.80,.35),ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME],tin=[[.52,.53,.55],brushed],frame=[[.030,.032,.036],gloss],hide=C(.60,.03,.10),bucket=lin('#26282c');
  const pick=(a,b,c,d)=>hero?a:close?b:hi?c:d,sides=pick(10,7,6,4),R=.021;
@@ -91,7 +93,8 @@ function chassis(ctx,kit){
  drum([0,.780,E0-.030],'z',[[.0005,-.060],[.040,-.060],[.080,-.054],[.080,.050]],...chrome,pick(24,16,10,6));drum([0,.330,E0-.030],'z',[[.0005,-.050],[.050,-.050],[.092,-.044],[.092,.040]],...chrome,pick(24,16,10,6));
  if(!far){twin(()=>grid(g,[[.083,.780],[.095,.330]].map(([x,y])=>[[x,y,dz(E0-.075)],[x,y,dz(E0+.005)]]),ink,rubber));if(close)drum([.130,.560,E0-.030],'z',[[.0005,-.046],[.040,-.044],[.046,-.036],[.046,.02]],...chrome,16);}
  // the intake that stands out of the bonnet: a plated box, three round butterflies in its open face
- {const [a,b]=[HOLE[0]+.030,HOLE[1]-.030],w=.300;
+ if(low){form(0,[[E0+.10,.200,.850,.880],[E0+.12,.250,.848,.905],[E1-.16,.250,.848,.895],[E1-.14,.200,.850,.875]],...chrome,{e:6,seg:18});if(hi)for(const x of [-.075,.075])drum([x,.886,E0+.092],'z',[[.0005,-.004],[.022,-.004],[.024,-.010],[.028,-.010],[.028,.006]],red,enamel,pick(18,12,8,6));}
+ else {const [a,b]=[HOLE[0]+.030,HOLE[1]-.030],w=.300;
   form(0,[[a+.05,.200,.840,.900],[b-.02,.200,.840,.900]],...tin,{e:5});
   form(0,[[a,w,.893,1.002],[a+.012,w+.012,.888,1.008],[mix(a,b,.55),w,.888,.996],[b-.02,w*.82,.888,.944],[b,w*.70,.890,.920]],...chrome,{e:6,seg:18});
   if(!far){grid(g,[.906,.990].map(y=>[-.136,.136].map(x=>[x,y,dz(a-.003)])),ink,satin,true);if(hi)for(const x of [-.090,0,.090])drum([x,.948,a-.006],'z',[[.0005,-.004],[.034,-.004],[.036,-.012],[.042,-.012],[.042,.004]],...(close?[red,enamel]:chrome),pick(18,12,8,6));}}
@@ -109,8 +112,8 @@ function chassis(ctx,kit){
  g.loft([[SEAT-.26,.36,.190,.300],[SEAT-.18,.44,.175,.330],[SEAT+.10,.44,.175,.335],[SEAT+.19,.42,.180,.480],[SEAT+.25,.40,.260,.800],[SEAT+.32,.32,.420,.930],[SEAT+.35,.24,.500,.900]].map(([d,w,b,t])=>({z:dz(d),x:0,w,bot:b,top:t,e:3.2})),{seg:hero?24:12,sub:hero?2:1,c:bucket,m:hide});
  for(const x of [-.075,.075])grid(g,[[.905,SEAT+.262],[.760,SEAT+.232],[.560,SEAT+.196],[.350,SEAT+.100],[.342,SEAT-.060]].map(([y,d])=>[-.024,.024].map(k=>[x*(y>.4?1:.6)+k,y,dz(d)-.012])),red,hide,true);
  twin(()=>{
-  bar(bent([[.360,.450,3.360],[.350,.900,3.360],[.230,1.225,3.300],[0,1.255,3.300]],.16,5),.022);bar(bent([[.360,.430,2.420],[.340,.840,2.440],[.240,1.205,2.860],[.225,1.222,3.300]],.16,4),.020);
-  bar([[.340,.830,2.440],[0,.830,2.440]],.018);bar([[.350,.880,3.360],[.310,.470,4.100]],.018);bar([[.355,.640,3.360],[.352,.560,2.430]],.018);bar([[.150,1.243,3.300],[.150,.900,3.375],[0,.900,3.375]],.014);
+  bar(bent([[.360,.450,3.360],[.350,lo(.900),3.360],[.230,lo(1.225),3.300],[0,lo(1.255),3.300]],.16,5),.022);bar(bent([[.360,.430,2.420],[.340,.840,2.440],[.240,lo(1.205),2.860],[.225,lo(1.222),3.300]],.16,4),.020);
+  bar([[.340,.830,2.440],[0,.830,2.440]],.018);bar([[.350,lo(.880),3.360],[.310,.470,4.100]],.018);bar([[.355,.640,3.360],[.352,.560,2.430]],.018);bar([[.150,lo(1.243),3.300],[.150,.900,3.375],[0,.900,3.375]],.014);
   rod([[.400,.200,2.760],[.400,.200,3.120]],.052,red,enamel,12);drum([.400,.200,3.140],'z',[[.030,-.01],[.024,.02],[.0005,.026]],...chrome,10);
   drum([.420,.560,2.420],'z',[[.0005,.026],[.044,.024],[.046,.010],[.046,-.02]],ink,satin,14);
  });
