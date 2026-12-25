@@ -1,9 +1,9 @@
 // 2000–2001 physical Cool Collectibles: exact independent physical editions.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=36';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=21';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=40';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=34';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=37';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=22';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=41';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=35';
 import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
 import {wheels as newWheels} from '../public/f1/src/road100-99-d.js?v=1';
 import {wheels as oldWheels} from '../public/f1/src/road100-early-b.js?v=1';
