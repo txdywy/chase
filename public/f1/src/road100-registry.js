@@ -48,6 +48,10 @@ import {CARS as C39,PAINT as P39,ART as A39} from './road100-preferred-t-data.js
 import {CARS as C40,PAINT as P40,ART as A40} from './road100-preferred-u-data.js?v=1';
 import {CARS as C41,PAINT as P41,ART as A41} from './road100-preferred-v-data.js?v=1';
 import {CARS as C42,PAINT as P42,ART as A42} from './road100-preferred-w-data.js?v=1';
+import {CARS as C43,PAINT as P43,ART as A43} from './road100-preferred-x-data.js?v=1';
+import {CARS as C44,PAINT as P44,ART as A44} from './road100-preferred-y-data.js?v=1';
+import {CARS as C45,PAINT as P45,ART as A45} from './road100-preferred-z-data.js?v=1';
+import {CARS as C46,PAINT as P46,ART as A46} from './road100-preferred-aa-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -92,6 +96,10 @@ const PACKS=[
  {cars:C40,paint:P40,art:A40,load:()=>import('./road100-preferred-u.js?v=1')},
  {cars:C41,paint:P41,art:A41,load:()=>import('./road100-preferred-v.js?v=1')},
  {cars:C42,paint:P42,art:A42,load:()=>import('./road100-preferred-w.js?v=1')},
+ {cars:C43,paint:P43,art:A43,load:()=>import('./road100-preferred-x.js?v=1')},
+ {cars:C44,paint:P44,art:A44,load:()=>import('./road100-preferred-y.js?v=1')},
+ {cars:C45,paint:P45,art:A45,load:()=>import('./road100-preferred-z.js?v=1')},
+ {cars:C46,paint:P46,art:A46,load:()=>import('./road100-preferred-aa.js?v=1')},
 ];
 
 export function makeHundredRegistry(packs){
