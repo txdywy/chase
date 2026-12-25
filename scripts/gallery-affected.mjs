@@ -16,17 +16,32 @@ const IMPORT=/(?:from\s*|import\s*|import\()'\.\/([\w.-]+\.js)(?:\?v=\d+)?'/g,LA
 export function carLines(text,keys){
  const own=new Map(),rest=[],add=(k,s)=>own.set(k,(own.get(k)||'')+s+'\n');let key=null,entry=null;
  for(const line of plain(text).split('\n')){
-  if(entry){entry.push(line);if(/^ \}/.test(line)){const s=entry.join('\n'),k=s.match(/\bkey:'([\w-]+)'/)?.[1];if(keys.has(k))add(k,s);else rest.push(s);entry=null;}continue;}
-  if(/^ \{\s*$/.test(line)){entry=[line];key=null;continue;}
+  if(entry){entry.push(line);if(/^ ?\}/.test(line)){const s=entry.join('\n'),k=s.match(/\bkey:'([\w-]+)'/)?.[1];if(keys.has(k))add(k,s);else rest.push(s);entry=null;}continue;}
+  if(/^( |const \w+=)\{\s*(\/\/.*)?$/.test(line)){entry=[line];key=null;continue;}
   const k=line.match(/^ '?([\w-]+)'?:/)?.[1];
-  if(k&&keys.has(k))key=k;else if(/^( ?\S|$)/.test(line)&&!/^ [\]})]/.test(line))key=null;
+  if(k&&keys.has(k))key=k;else if(/^( ?\S|$)/.test(line)&&!/^ ([\]})(]|\.\.\.\[)/.test(line))key=null; // (" (" and " ...[" carry on a list of artwork)
   if(key)add(key,line);
   // (the one-line tables are compared as data, comments between the cars not at all)
-  else if(!/^export const (PAINT26|RELEASED)=|^ \/\/|^\s*$|\(\)=>import\('/.test(line))rest.push(line);
+  else if(!/^export const (PAINT26|RELEASED)=|^\s*\/\/|^\s*$|\(\)=>import\('/.test(line))rest.push(line);
  }
  if(entry)rest.push(entry.join('\n'));
+ // A function at the top level that nothing but cars calls belongs to those cars.
+ for(let again=true;again;){
+  again=false;
+  for(let i=0;i<rest.length;i++){
+   const name=rest[i].match(/^const (\w+)=(?:\([^()]*(?:\([^()]*\)[^()]*)*\)|\w+)=>/)?.[1];if(!name)continue;
+   let n=i+1;while(n<rest.length&&/^[ })\]]/.test(rest[n]))n++;
+   const block=rest.slice(i,n).join('\n'),used=new RegExp('\\b'+name+'\\b');
+   if(!single(block)||[...rest.slice(0,i),...rest.slice(n)].some(l=>used.test(l)))continue;
+   const users=[...own].filter(([,s])=>used.test(s)).map(([k])=>k);if(!users.length)continue;
+   for(const k of users)add(k,block);
+   rest.splice(i,n-i);again=true;break;
+  }
+ }
  return {own,rest:rest.join('\n')};
 }
+// (one declaration only: no comma outside the brackets)
+const single=s=>{let depth=0;for(const c of s){if('([{'.includes(c))depth++;else if(')]}'.includes(c))depth--;else if(c===','&&!depth)return false;}return depth===0;};
 
 export async function snapshot(root){
  const src=join(root,'public/f1/src'),read=f=>readFileSync(join(src,f),'utf8'),load=f=>import(pathToFileURL(join(src,f)).href);
@@ -50,7 +65,10 @@ export async function snapshot(root){
   if(['garage-data.js','roadload.js','roadpaint.js','roadpaint26.js'].includes(f)){const c=carLines(text.get(f),keys);for(const [k,s] of c.own)own.set(k,own.get(k)+s);shared.push([f,c.rest]);continue;}
   // (the shader names some cars by the number of their paint: those lines belong to them, the rest is shared)
   if(f==='roadfinish.js'){
-   const bare=l=>plain(l).replace(/(\|\|)?uRoad==\d+/g,'');shared.push([f,text.get(f).split('\n').map(bare).join('\n')]);
+   const bare=l=>plain(l).replace(/(\|\|)?uRoad==\d+/g,'');const lines=text.get(f).split('\n');
+   // (a line that is one condition on such numbers has no part in any other car)
+   const theirs=(l,i)=>/^\s*if\((uRoad==\d+(\|\|uRoad==\d+)*|\(uRoad==\d+(\|\|uRoad==\d+)*\))(&&[^|]*)?\)[^|]*$/.test(l.replace(/\/\/.*/,''))&&!/^\s*else\b/.test(lines[i+1]||'')&&single(l.replace(/\/\/.*/,'').replace(/,/g,''));
+   shared.push([f,lines.filter((l,i)=>!theirs(l,i)).map(bare).join('\n')]);
    for(const l of text.get(f).split('\n'))for(const n of new Set([...l.matchAll(/uRoad==(\d+)/g)].map(m=>+m[1])))for(const k of keys)if(ROAD_PAINT[k].id===n)own.set(k,own.get(k)+bare(l));
    continue;
   }

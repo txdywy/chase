@@ -129,6 +129,9 @@ test('the browser matrix draws the cars that differ, and every car when somethin
  const text="const INK='#111';\nexport const ART={\n // notes\n one:[1].map(a=>()=>{\n  a();}),\n 'two-b':[2],\n};\nexport const CARS=[\n {\n  key:'one',year:1,\n },\n];",keys=new Set(['one','two-b']),lines=carLines(text,keys);
  assert.match(lines.own.get('one'),/a\(\);[\s\S]*year:1/);assert.match(lines.own.get('two-b'),/\[2\]/);
  assert.match(lines.rest,/INK/);assert.doesNotMatch(lines.rest,/year|a\(\)|\[2\]/);
+ // A helper goes to the cars that call it unless something shared does too, and a list of artwork may go on at the margin.
+ const more=carLines("const wave=(a,b)=>{\n draw(a,b);\n};\nconst both=x=>x;\nexport const Z=both(1);\nexport const ART={\n one:[()=>wave(1),\n ()=>both(2),\n (()=>3)],\n};",keys);
+ assert.match(more.own.get('one'),/draw\(a,b\)[\s\S]*/);assert.match(more.own.get('one'),/=>3/);assert.doesNotMatch(more.rest,/draw|=>3/);assert.match(more.rest,/both=x/);
  // This checkout against itself, then with one car's mesh, one shared file and the test itself changed.
  const now=await snapshot(fileURLToPath(new URL('..',import.meta.url))),copy=()=>({cars:new Map([...now.cars].map(([k,c])=>[k,{...c}])),shared:new Map(now.shared),test:now.test});
  assert.ok(now.cars.size>400&&now.shared.has('view.js')&&now.shared.has('roadmodels.js')&&now.shared.has('public/f1/index.html'));
