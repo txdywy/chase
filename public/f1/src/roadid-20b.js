@@ -2,7 +2,7 @@
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=4';
-import {pack as A} from './roadid-19a.js?v=1';
+import {pack as A} from './roadid-19a.js?v=2';
 import {pack as B} from './roadid-19b.js?v=1';
 import {features as nftDetails} from './roadnft-s1.js?v=1';
 import {pack as F} from './roadid-19f.js?v=1';

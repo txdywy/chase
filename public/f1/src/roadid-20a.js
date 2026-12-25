@@ -1,7 +1,7 @@
 // 2020 chase card physical mold matches. Existing 2019 exact-casting body
 // geometry is reused without prior ID5 overlay; actual eight Mainline wheel
 // styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
-import {pack as A} from './roadid-19a.js?v=1';
+import {pack as A} from './roadid-19a.js?v=2';
 import {pack as PC} from './roadid-19c.js?v=1';
 import {pack as D} from './roadid-19d.js?v=1';
 import {pack as E} from './roadid-19e.js?v=1';

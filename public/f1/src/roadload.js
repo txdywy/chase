@@ -3,8 +3,8 @@
 // costs nothing until it is used.
 import {addRoadCars} from './roadmodels.js?v=43';
 
-import {NFT_FILES} from './roadnft-registry.js?v=1';
-import {ID_FILES} from './roadid-registry.js?v=1';
+import {NFT_FILES} from './roadnft-registry.js?v=2';
+import {ID_FILES} from './roadid-registry.js?v=2';
 import {HUNDRED_FILES} from './road100-registry.js?v=1';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
@@ -17,7 +17,7 @@ const FILES=[
  ['huayra p312 rockster',()=>import('./road26f.js?v=3')],
  ['supra itr e36 etype',()=>import('./road25b.js?v=1')],
  ['e46 gt40',()=>import('./road25c.js?v=1')],
- ['charger cobrar',()=>import('./road25d.js?v=1')],
+ ['charger cobrar',()=>import('./road25d.js?v=2')],
  ['typhoon ss454',()=>import('./road25e.js?v=1')],
  ['sr5 brookwood',()=>import('./road25f.js?v=1')],
  ['miura fox93',()=>import('./road25g.js?v=1')],
@@ -91,6 +91,7 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['larger',()=>import('./road10i.js?v=1')],
  ['jcar',()=>import('./road10h.js?v=1')],
  ['mixer',()=>import('./road10g.js?v=1')],
  ['supervan',()=>import('./road10f.js?v=1')],

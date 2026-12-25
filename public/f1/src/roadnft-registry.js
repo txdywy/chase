@@ -23,6 +23,6 @@ export const NFT_FILES=[
  [C6.map(c=>c.key).join(' '),()=>import('./roadnft-s7.js?v=1')],
  [C7.map(c=>c.key).join(' '),()=>import('./roadnft-s8.js?v=1')],
  [C8.map(c=>c.key).join(' '),()=>import('./roadnft-s9.js?v=1')],
- [C9.map(c=>c.key).join(' '),()=>import('./roadnft-s10.js?v=1')],
+ [C9.map(c=>c.key).join(' '),()=>import('./roadnft-s10.js?v=2')],
  [C10.map(c=>c.key).join(' '),()=>import('./roadnft-special.js?v=1')],
 ];
