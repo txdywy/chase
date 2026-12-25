@@ -196,7 +196,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  const hero=detail>=3,close=detail>1,hi=detail>0,far=detail<0,paint=lin(spec.paint),trim=lin(spec.trim);
  const PAINT=C(key==='amg'?.26:.23,key==='22b'||key==='amg'?.22:.045,1);
  const B=table(['yc','yh','w'],S.body,S.fairing),dz=d=>z0+d;
- const axles=[[S.front,rF],[S.front+WB,rR]];
+ const axles=[[S.front,rF],[S.front+WB,rR],...S.mid?[[S.mid,rF]]:[]]; // (mid: a second pair of front wheels in one long opening with the first)
  const [rx,ry]=S.shoulder,[depth,reach,shelf]=S.flare;
  // The cast shell has a deep radius rolling over each haunch. Vary both
  // tangencies continuously so the flank, fender cap and deck meet once.
@@ -341,6 +341,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   }
   rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
  }
+ if(S.mid)rows.push(...range(close?7:3,t=>[mix(S.front+.055,S.mid-.055,t),S.sill]));
  const spacing=hero?(hood||S.fan?.060:.047):close?.086:.22;
  rows.sort((a,b)=>a[0]-b[0]);
  if(lid){
@@ -512,7 +513,7 @@ function windscreen(ctx){
 function cabin(ctx){
  if(ctx.S.cabin.open){windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
- const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top)
+ const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
  const {crown=box?.026:gt?.051:.046,round=box?.035:.096}=S.cabin;

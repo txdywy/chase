@@ -1,7 +1,7 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=56';
-import {makeView as makeLite} from './view-lite.js?v=52';
+import {makeView} from './view.js?v=57';
+import {makeView as makeLite} from './view-lite.js?v=53';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
@@ -11,7 +11,7 @@ import {buildAsync} from './build.js?v=6';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
 import * as gp from './gp-ui.js?v=43';
 import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=40';
-import {carsReady,loadCars} from './roadload.js?v=27';
+import {carsReady,loadCars} from './roadload.js?v=28';
 import {setupInstall} from './install.js?v=1';
 import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=42';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');

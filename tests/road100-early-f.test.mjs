@@ -1,8 +1,8 @@
 // Six exact 1998 set castings with independent physical identity and motion.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=27';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=46';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=28';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=47';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
 import {shapes} from '../public/f1/src/road100-early-f.js?v=1';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
