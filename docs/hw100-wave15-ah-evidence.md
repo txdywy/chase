@@ -1,0 +1,9 @@
+# Wave 15 AH — Drive-In 3-Car Set (27009), 2000
+
+The three independent physical collectible editions are identified by common set SKU 27009 and distinguished physical edition keys and IDs. Exact 2025 HCN collection photographs show each original casting from front, two sides, rear and underside; no generic mainline images or digital cards are used.
+
+- 2445: 1932 Ford Coupe D1, red, exposed dual-intake chrome engine, red solid hubs with whitewalls/chrome ring, white fabric roof insert, checker firewall, rear yellow HOT ROD plate. No invented opening. [Exact variation row](https://catalog.hwcollectorsnews.com/Castings/Details/95a66787-0ea0-45c9-b98d-747796e291d2) (var14569), [set edition](https://www.hwcgarage.com/en/vehicle/32-ford-coupe-2000-rouge-27009).
+- 2446: 1949 Mercury D1, metallic green/ivory nose, purple-bordered scallops, rear DRIVE IN plate and small badge, white interior and whitewalls. [Exact variation row](https://catalog.hwcollectorsnews.com/Castings/Details/179225bf-6e24-404f-be51-249ab47240c2) (var27222), [set edition](https://www.hwcgarage.com/en/vehicle/49-merc-2000-vert-27009). No undocumented opening.
+- 2447: 1950 Buick ElWoody F1, metallic light lavender, darker magenta lower side, silver spear, warm gold wood trim with orange board, violet cabin, whitewalls. [Exact variation row](https://catalog.hwcollectorsnews.com/Castings/Details/f064730f-f3c4-4562-b4ab-968e5b64a199) (var27373) and [set edition](https://www.hwcgarage.com/en/vehicle/50s-buick-woody-2000-violet-27009). Hood seam and same 80mm HCN physical tool indicate opening hood; retained same-tool opener, not an extra invented door.
+
+Exact photographs drive paint, trim and mesh features. The estimated road performance is unchanged from the respective physical casting donors, not precise metrology. The original gallery model is rendered from game WebGL. No runtime photo dependencies.

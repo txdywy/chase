@@ -18,7 +18,7 @@ chev.body=chev.body.map(([d,y,h,w])=>[d,y,h,w*.92]);willys.body=willys.body.map(
 Object.assign(chev.cabin,{paint:'#e97808',chrome:false,round:.032,margin:[.79,.66],closed:true});
 const chrome={twist:0,bright:true,polished:true,dish:.018,lip:.02,tone:'#dcdcdc',cap:'#e0e0df',hub:true};
 export const wheels={'100-54550':{...chrome,count:20,width:.012,twist:.019},'100-54551':{...chrome,count:5,width:.042,taper:[1.2,.90,.90,1.25]},'100-54552':{...chrome,count:5,width:.038,front:{...chrome,count:5,width:.032}},'100-54553':{...C.wheels['100-24561'],tone:'#e7e7e4',cap:'#dfdfdf'},'100-57340':{...G.wheels['100-53546-civic'],tone:'#f0efe9',cap:'#f0efe9',bright:false,polished:false,matt:true,unpolished:true},'100-19899-miura':G.wheels['100-54554']};
-export function features(kit){
+export function features(kit,{goldLowrider=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,GLASS,lin,grid,range,tint,seal,grille}=kit,{shop}=clubTools(kit),gf=G.features(kit);
  const black=lin('#15161a'),chrome=lin('#d7d9d8'),dark=lin('#33373b'),white=lin('#ecebe4'),red=lin('#bb1822'),blue=lin('#2666aa'),satin=C(.45,.05,.28);
  const band=(c,f,x0,x1,y0,y1,col,m,l=.014)=>grid(c.g,range(c.hi?18:8,t=>[f(mix(x0,x1,t),y0,l),f(mix(x0,x1,t),y1,l)]),col,m,true);
@@ -34,7 +34,7 @@ export function features(kit){
  const lamp=(c,x,y,d,r=.10)=>shop(c).lamp([x,y,d],[0,0,-1],r,{out:.02,ring:chrome});
  function whitewall(c){c.twin(()=>{for(const [x,z,r,w,flag] of [[c.G.trackF/2,c.G.zf,c.G.rF,c.G.wF,2],[c.G.trackR/2,c.G.zr,c.G.rR,c.G.wR,1]])c.g.lathe([x,r,z],[[r-.022,w/2],[r-.030,w/2+.003],[r-.070,w/2+.003],[r-.077,w/2]],{segs:c.hi?48:20,c:white,m:satin,e:[x,r,z,flag]});});}
  const low=c=>{const {g,G,S,hi,twin}=c;
-  bumpers(c,.84,.43,.42);
+  if(goldLowrider){const gold=lin('#d6bd61');rod(c,c.prow,[[-.84,.455],[0,.43],[.84,.455]],.039,gold,CHROME);rod(c,c.stern,[[-.84,.445],[0,.42],[.84,.445]],.033,gold,CHROME);}else bumpers(c,.84,.43,.42);
   const {box,drum}=shop(c);
   // The full-width sculpted tooth grille and round lamps form the front,
   // rather than a detached light above the flat deck.

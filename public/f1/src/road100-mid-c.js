@@ -59,7 +59,7 @@ export const wheels={
  'hundred-54525':{...cc,count:5,width:.031,dish:.014},
  'hundred-54528':{...cc,count:10,lace:true,width:.012,dish:.041,front:{...cc,count:10,lace:true,width:.010,dish:.015}}
 };
-export function features(kit){
+export function features(kit,{physical29687=false}={}){
  const {C,CHROME,METAL,GLASS,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit),{shop,letters}=tools;
  const black=lin('#151719'),white=lin('#efeee4'),red=lin('#cf2527'),amber=lin('#e28c20'),chrome=lin('#deddd8'),wood=lin('#b97837'),woodDark=lin('#7c3822'),satin=C(.38,.045,.42),enamel=C(.25,.025,.72);
  const lamp=(ctx,x,y,r,rear=false,lift=.024)=>{const p=(rear?ctx.stern:ctx.prow)(x,y,lift);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.045,0,rear?1:-1],r,{c:rear?red:white,m:rear?LIGHT:LENS,out:.010,bucket:.015});};
@@ -192,7 +192,7 @@ export function features(kit){
   rod([[0,.90,1.72],[0,1.67,1.99]],.013,lin('#89928e'),C(.40,.05,.50),hi?8:4);
  },
  'hundred-54525'(ctx){const {g,G,S,hi,twin,side,prow,stern,bonnet,pane,rail,screen,line,dz}=ctx,{rod,box,drum}=shop(ctx);
-  band(ctx,prow,[[-.69,.24,.71],[-.42,.22,.73],[0,.22,.75],[.42,.22,.73],[.69,.24,.71]],white,enamel,.009);
+  if(!physical29687)band(ctx,prow,[[-.69,.24,.71],[-.42,.22,.73],[0,.22,.75],[.42,.22,.73],[.69,.24,.71]],white,enamel,.009);
   band(ctx,prow,[[-.71,.39,.62],[-.40,.40,.64],[0,.40,.64],[.40,.40,.64],[.71,.39,.62]],black,grille,.016);
   twin(()=>{for(let j=0;j<4;j++)line(prow,[[.025,.43+j*.049],[.67,.43+j*.043]],.017,chrome,CHROME,.037,true);
    lamp(ctx,.72,.72,.083);rect(ctx,prow,.74,.45,.056,.048,amber,LENS,.030);
@@ -203,7 +203,8 @@ export function features(kit){
    trim(ctx,[[2.37,.94],[2.49,.94]],.012);trim(ctx,[[3.20,.94],[3.32,.94]],.012);
    // Distinct separate rounded fenders recover the black lower section and keep
    // the wooden door panels off front/rear actual apertures.
-   for(const [ax,r] of ctx.axles){const a=(t)=>{const th=m(0,Math.PI,t),d=ax+(r+.031)*Math.cos(th),y=r+(r+.031)*Math.sin(th);return side(d,Math.max(.18,y),.018);};grid(g,range(hi?28:12,t=>{const p=a(t);return [p,[p[0]-.015,p[1]+.03,p[2]]];}),black,enamel,true);}
+   for(const [ax,r] of ctx.axles){const a=(t)=>{const th=m(0,Math.PI,t),d=ax+(r+.031)*Math.cos(th),y=r+(r+.031)*Math.sin(th);return side(d,Math.max(.18,y),.018);};grid(g,range(hi?28:12,t=>{const p=a(t);return [p,[p[0]-.015,p[1]+.03,p[2]]];}),physical29687?ctx.paint:black,physical29687?ctx.PAINT:enamel,true);}
+   if(physical29687)line(side,[[.13,.70],[1.53,.71]],.014,chrome,CHROME,.021,true);
    trim(ctx,[[3.62,.56],[3.82,.67],[4.10,.69],[4.36,.59],[4.60,.43]],.011);
   });
   bumper(ctx,.10,.80,.245,.10);bumper(ctx,5.14,.87,.24,.08,true);
@@ -227,11 +228,11 @@ export function features(kit){
   for(const x of [-.76,.76])rect(ctx,stern,x,.48,.10,.055,chrome,CHROME,.04);
   rect(ctx,stern,-.64,.31,.21,.095,chrome,CHROME,.045);lamp(ctx,-.66,.43,.038,true,.054);
   // Full matching spare, tyre and its chrome five-spoke face attached to tail.
-  const [x,y,d]=[0,.60,5.30],r=.275;
+  if(!physical29687){const [x,y,d]=[0,.60,5.30],r=.275;
   drum([x,y,d],'z',[[.185,-.085],[r-.02,-.085],[r,-.059],[r,.055],[r-.017,.08],[.185,.08]],black,kit.RUBBER,hi?36:16);
   drum([x,y,d],'z',[[.181,.082],[.165,.09],[.147,.07],[.001,.06]],steel,CHROME,hi?28:12);
   for(let i=0;i<5;i++){const q=i*Math.PI*2/5;rod([[.035*Math.sin(q),y+.035*Math.cos(q),d+.09],[.155*Math.sin(q),y+.155*Math.cos(q),d+.083]],.018,chrome,CHROME,hi?8:4);}
-  drum([0,y,d],'z',[[.05,.07],[.05,.09],[.001,.095]],steel,CHROME,hi?16:8);
+  drum([0,y,d],'z',[[.05,.07],[.05,.09],[.001,.095]],steel,CHROME,hi?16:8);}
  },
  'hundred-54528'(ctx){const {g,G,S,paint,PAINT,hi,twin,side,prow,stern,bonnet,line,dz}=ctx,{box,rod,drum}=shop(ctx);
   // Exact highly customized drag nose has blank painted widened fenders and
@@ -256,7 +257,7 @@ export function features(kit){
  }
  };
 }
-export function openers(kit,{carve,lid,tools,each}){
+export function openers(kit,{carve,lid,tools,each},{physical29687=false}={}){
  const {C,CHROME,METAL,black,steel,lin,tint,pair}=kit,shop=clubTools(kit);
  const satin=C(.43,.04,.42),cast=C(.34,.65,.25),grey=lin('#3d4144'),dark=lin('#161719');
  const motor=(ctx,d,y,col='#b64c22')=>{const {box,rod,drum}=tools(ctx);
@@ -304,7 +305,7 @@ export function openers(kit,{carve,lid,tools,each}){
  },
  'hundred-54521'(ctx,parts){lid(ctx,parts,{outline:[[0,.09],[.72,.13],[.78,1.62],[.68,1.76],[0,1.79]],hinge:[7,0,.97,1.78],floor:.31,narrow:.62,depth:.12});bay(ctx,.65,.44,1.43,.77);motor(ctx,.94,.55,'#df632a');},
  'hundred-54522'(ctx,parts){lid(ctx,parts,{outline:[[0,.10],[.53,.15],[.62,1.30],[.53,1.56],[0,1.61]],hinge:[7,0,.91,1.59],floor:.30,narrow:.48,depth:.12});bay(ctx,.51,.38,1.21,.80);motor(ctx,.82,.52,'#bf422b');},
- 'hundred-54525'(ctx,parts){lid(ctx,parts,{outline:[[0,.10],[.54,.15],[.68,1.50],[.57,1.67],[0,1.70]],hinge:[7,0,1,1.69],floor:.32,narrow:.56,depth:.13});bay(ctx,.57,.40,1.37,.76);motor(ctx,.87,.57,'#df9623');}
+ 'hundred-54525'(ctx,parts){lid(ctx,parts,{outline:[[0,.10],[.54,.15],[.68,1.50],[.57,1.67],[0,1.70]],hinge:[7,0,1,1.69],floor:.32,narrow:.56,depth:.13});bay(ctx,.57,.40,1.37,.76);motor(ctx,.87,.57,physical29687?'#c9c8c4':'#df9623');}
  };
 }
 export const pack={shapes,wheels,features,openers};

@@ -53,7 +53,7 @@ export const wheels={
  '100-19902-gt350':wheel(5,.025,{cap:'#b1b4b4'}),
  '100-22320-xkss':wheel(10,.014,{holes:[.143,.021],cap:'#c4c4c2'})
 };
-export function features(kit){
+export function features(kit,{physical29362=false}={}){
  const {C,CHROME,METAL,RUBBER,LIGHT,LENS,lin,grid,range,tint}=kit,{shop,letters}=clubTools(kit);
  const dark=lin('#141519'),black=lin('#090b0e'),silver=lin('#bcbfc1'),ice=lin('#ebedf0'),red=lin('#b71918'),amber=lin('#e89520'),mat=C(.45,.07,.25),gloss=C(.24,.1,.75);
  const oval=(ctx,fn,x,y,w,h,c,m,l=.01)=>ctx.blob(fn,range(ctx.hi?12:6,t=>{const q=t*2-1,a=x+w*q,r=h*Math.sqrt(Math.max(.002,1-q*q));return [a,y-r,y+r]}),c,m,l,{n:ctx.hi?16:7,across:4,r0:.001,r1:.001});
@@ -156,6 +156,7 @@ export function features(kit){
  '100-19902-gt350'(ctx){
  const {g,G,hi,far,dz,paint,PAINT,side,bonnet}=ctx,{box,rod,drum}=shop(ctx);
  bumper(ctx,ctx.prow,.80,.27);bumper(ctx,ctx.stern,.84,.28);
+ if(physical29362){rect(ctx,ctx.prow,0,.58,.78,.19,ice,mat,.009,.005);}
  rect(ctx,ctx.prow,0,.53,.59,.112,dark,mat,.013,.065);ctx.line(ctx.prow,[[-.54,.53],[0,.53],[.54,.53]],.009,silver,METAL,.017);
  ctx.twin(()=>{shop(ctx).lamp([.70,.55,.025],[0,0,-1],.106,{ring:silver,out:.018});shop(ctx).lamp([.69,.31,.02],[0,0,-1],.034,{ring:silver,out:.019,c:amber});
  // '65 fastback three shark-gill vents aft of each window.

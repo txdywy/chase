@@ -56,7 +56,7 @@ function fireChassis(c,kit){
  rod([[0,.26,ax+.15],[0,.20,G.L+.10],[0,.13,G.L+.22]],.027,dark,METAL,close?10:5);drum([0,.13,G.L+.20],'x',[[.048,-.025],[.048,.025],[.001,.025]],dark,mat,close?16:8);
  if(close)raceDriver(c,kit,0,S.seat,.71,S.seat-.35);
 }
-export function features(kit){
+export function features(kit,{physical29362=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#151719'),red=lin('#be2726'),cream=lin('#f1eee4'),amber=lin('#dc9227'),mat=C(.43,.04,.38),dFeatures=donorFeatures(kit);
  const line=(c,f,p,w=.013,col=chrome,M=CHROME,l=.024)=>c.line(f,p,w,col,M,l,true);
@@ -97,7 +97,7 @@ export function features(kit){
   const start=g.i.length,y=bonnet(1.02,0)[1];g.loft([[.72,.29,y+.004,y+.058],[.84,.38,y+.006,y+.091],[1.17,.36,y+.003,y+.064],[1.37,.29,y+.003,y+.012]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:3.8})),{seg:close?15:8,sub:1,c:black,m:mat});c.tail=[start,g.i.length];
  },
  '100-54537'(c){const {g,dz,twin,close,hi,bonnet}=c;
-  plate(c,c.front,-.78,.78,.36,.62,chrome,CHROME,.032);grilleFace(c,.63,.37,.59,3);twin(()=>{lamp(c,.53,.50,.076);lamp(c,.70,.57,.070);});bar(c,c.front,.81,.29,.021,.036);bar(c,c.rear,.80,.28,.018,.036);
+  if(physical29362){grilleFace(c,.57,.37,.55,3);for(let j=0;j<(hi?17:9);j++){let n=hi?17:9,x=-.53+1.06*j/(n-1);tube(c,c.front,[[x,.39],[x,.535]],.007,chrome,CHROME,.045);}twin(()=>{lamp(c,.20,.47,.075);const p=c.front(.70,.55,.025);shop(c).lamp([p[0],p[1],p[2]-c.G.z0],[.06,0,-1],.071,{ring:c.paint,c:black,out:.017,bucket:.02});});}else{plate(c,c.front,-.78,.78,.36,.62,chrome,CHROME,.032);grilleFace(c,.63,.37,.59,3);twin(()=>{lamp(c,.53,.50,.076);lamp(c,.70,.57,.070);});}bar(c,c.front,.81,.29,.021,.036);bar(c,c.rear,.80,.28,.018,.036);
   tail(c,.21,.77,.51,.63);g.lathe([0,.57,dz(4.71+.03)],[[.055,0],[.055,.018],[.001,.020]],{axis:'z',segs:close?20:10,c:chrome,m:CHROME});
   twin(()=>{c.blob(c.side,[[3.00,.47,.64],[3.17,.44,.63],[3.34,.46,.61]],black,grille,.018,{n:close?12:6,across:2,r0:.012,r1:.012});c.blob(c.side,[[3.06,.84,.99],[3.20,.83,.99],[3.35,.85,.96]],c.paint,c.PAINT,.022,{n:close?10:5,across:2,r0:.011,r1:.011});});seams(c,1.73,2.95,.91);
   const start=g.i.length;
