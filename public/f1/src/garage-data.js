@@ -1639,7 +1639,7 @@ export const ROAD_CARS=[
  {
   key:'convoy',code:'CVC',name:'Convoy Custom 短头卧铺卡车',short:'Convoy Custom',make:'Hot Wheels · RLC',year:1937,rlc:'RLC / CONVOY CUSTOM',tall:true,
   engine:'12.7 L 直六 涡轮柴油',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.42,
-  estimated:true,headline:'敞开式发动机舱 · 机盖连中网前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:4900,zero100:11,vmax:160,rpm:{torque:[1200,1500],power:[2300,2300]},
+  estimated:true,headline:'敞开式发动机舱 · 机盖连中网前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:4900,zero100:11,vmax:155,rpm:{torque:[1200,1500],power:[2300,2300]},
   dims:{length:5.552,width:2.100,height:2.460,wheelbase:4.190,trackF:1.720,trackR:1.700},
   tyres:{front:'275/70 R19',rear:'335/66 R20',rimF:19,rimR:20},
   est:{lat:.68,brake:.68,down:0,redline:2700,front:.45,cda:3.00},
@@ -1790,7 +1790,7 @@ export const ROAD_CARS=[
  {
   key:'rocketoil',code:'RKO',name:'Rocket Oil 流线油罐车',short:'Rocket Oil',make:'Hot Wheels · RLC',year:1998,rlc:'RLC / ROCKET OIL',tall:true,
   engine:'12.7 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.42,
-  estimated:true,headline:'六轮流线油罐 · 整个外壳前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:5600,zero100:12,vmax:160,rpm:{torque:[1200,1500],power:[2300,2300]},
+  estimated:true,headline:'六轮流线油罐 · 整个外壳前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:5600,zero100:12,vmax:155,rpm:{torque:[1200,1500],power:[2300,2300]},
   dims:{length:7.280,width:2.170,height:2.390,wheelbase:4.197,trackF:1.640,trackR:1.560},
   tyres:{front:'235/65 R21',rear:'235/65 R21',rimF:21,rimR:21},
   est:{lat:.66,brake:.64,down:0,redline:2700,front:.42,cda:3.00},
@@ -2238,12 +2238,145 @@ export const ROAD_CARS=[
    ['164 Custom · MINI Cooper 2012（P2136）','https://164custom.com/hotwheels/mini-copper/P2136/spectraflame-red.html'],
   ],
  },
+ {
+  key:'towncar',code:'TWN',name:'凯迪拉克 V-16 Town Car（1935）',short:"'35 Classic Caddy",make:'Cadillac · RLC',year:1935,rlc:"RLC / '35 CLASSIC CADDY",
+  engine:'7.4 L V16 自然吸气',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.45,
+  estimated:true,headline:'敞篷司机座 · 洋红车顶 · V16',ps:188,kw:138,nm:434,kg:2830,zero100:21,vmax:155,rpm:{torque:[1200,1600],power:[3800,3800]},
+  dims:{length:6.000,width:1.980,height:1.930,wheelbase:3.910,trackF:1.540,trackR:1.540},
+  tyres:{front:'190/85 R17',rear:'190/85 R17',rimF:17,rimR:17},
+  est:{lat:.58,brake:.62,down:0,redline:4000,front:.49},
+  paint:'#0c0b0e',trim:'#d8cfb0',wheel:'#c08a2c',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.15,shot:{a:.72,R:7.4,h:3.0,y:.95,z:-1.30}},
+  sources:[
+   ['Wikipedia · Cadillac V-16（尺寸、发动机）','https://en.wikipedia.org/wiki/Cadillac_V-16'],
+   ["164 Custom · '35 Classic Caddy 2012（MEA12）",'https://164custom.com/hotwheels/35-classic-caddy/MEA12/black.html'],
+  ],
+ },
+ {
+  key:'busted',code:'BUS',name:'School Busted 改装校车',short:'School Busted',make:'Hot Wheels · RLC',year:1956,rlc:'RLC / SCHOOL BUSTED',tall:true,
+  engine:'5.7 L V8 机械增压',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'短身校车 · 大后轮 · 车顶警示灯',ps:507,kw:373,nm:720,kg:2100,zero100:5.8,vmax:205,rpm:{torque:[3800,4200],power:[6200,6200]},
+  dims:{length:5.140,width:2.240,height:2.430,wheelbase:3.205,trackF:1.780,trackR:1.760},
+  tyres:{front:'225/75 R15',rear:'275/80 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.78,down:0,redline:6600,front:.50},
+  paint:'#0c1c80',trim:'#26302c',wheel:'#d9dcdf',
+  open:{name:['开机盖','关机盖'],view:1,angle:.95,shot:{a:.66,R:8.6,h:3.2,y:1.05,z:-.90}},
+  sources:[
+   ['164 Custom · School Busted 2012 年会款（X0578）','https://164custom.com/hotwheels/school-busted/X0578/metalflake-blue.html'],
+   ['164 Custom · School Busted 2012 收藏版（X0551）','https://164custom.com/hotwheels/school-busted/X0551/light-blue.html'],
+   ['164 Custom · School Busted 2013 收藏版（BHP80，六面图）','https://164custom.com/hotwheels/school-busted/BHP80/zamac.html'],
+  ],
+ },
+ {
+  key:'bandit',code:'BND',name:'Beatnik Bandit 泡泡顶概念车（1961）',short:'Beatnik Bandit',make:'Ed Roth · RLC',year:1961,rlc:'RLC / BEATNIK BANDIT',
+  engine:'5.0 L V8 机械增压',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.36,
+  estimated:true,headline:'整块玻璃泡泡顶 · 露天增压 V8',ps:380,kw:279,nm:590,kg:1050,zero100:5.6,vmax:210,rpm:{torque:[3200,3600],power:[5200,5200]},
+  dims:{length:3.620,width:1.800,height:1.320,wheelbase:2.440,trackF:1.560,trackR:1.560},
+  tyres:{front:'175/65 R13',rear:'235/70 R14',rimF:13,rimR:14},
+  est:{lat:.78,brake:.78,down:0,redline:5800,front:.52},
+  paint:'#c8307c',trim:'#e4e2d6',wheel:'#d2d6da',
+  open:{name:['打开泡泡顶','关上泡泡顶'],view:2,angle:-.85,shot:{a:.80,R:6.0,h:2.5,y:.70,z:-.10}},
+  sources:[
+   ['Wikipedia · Beatnik Bandit（Ed Roth，1961 年）','https://en.wikipedia.org/wiki/Beatnik_Bandit'],
+   ['Online Redline Guide · 1968 Beatnik Bandit','https://onlineredlineguide.com/68/68_beatnik_bandit/'],
+   ['164 Custom · Beatnik Bandit 2012（Y1101）','https://164custom.com/hotwheels/beatnik-bandit/Y1101/spectraflame-pink.html'],
+  ],
+ },
+ {
+  key:'hotheap',code:'HTH',name:'Hot Heap 敞篷 T 型热棒（1968）',short:'Hot Heap',make:'Hot Wheels · RLC',year:1968,rlc:'RLC / HOT HEAP',
+  engine:'5.4 L V8',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.36,
+  estimated:true,headline:'绗缝敞篷座舱 · 露天 V8',ps:300,kw:221,nm:488,kg:950,zero100:5.8,vmax:185,rpm:{torque:[3200,3200],power:[5000,5000]},
+  dims:{length:3.300,width:1.720,height:1.450,wheelbase:2.540,trackF:1.480,trackR:1.460},
+  tyres:{front:'185/75 R13',rear:'235/75 R13',rimF:13,rimR:13},
+  est:{lat:.78,brake:.78,down:0,redline:5700,front:.48},
+  paint:'#8848a8',trim:'#e6e0cc',wheel:'#d2d6da',
+  open:{name:['打开尾箱盖','关上尾箱盖'],view:3,angle:-1.05,shot:{a:2.45,R:5.6,h:2.7,y:.80,z:.10}},
+  sources:[
+   ['Kustomrama · The King T（1964 年，Hot Heap 的原型）','https://kustomrama.com/wiki/Don_Tognotti%27s_King_T'],
+   ['Online Redline Guide · 1968 Hot Heap','https://onlineredlineguide.com/68/68_hot_heap/'],
+   ['164 Custom · Hot Heap 2012（X0554）','https://164custom.com/hotwheels/hot-heap/X0554/spectraflame-light-purple.html'],
+  ],
+ },
+ {
+  key:'coe50',code:'CEB',name:"雪佛兰 '50s Chevy Truck 平头四门皮卡",short:"'50s Chevy Truck",make:'雪佛兰 · RLC',year:1950,rlc:"RLC / '50S CHEVY TRUCK",
+  engine:'5.7 L V8',layout:'中置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.36,
+  estimated:true,headline:'平头双排座 · 货斗下的 V8',ps:330,kw:243,nm:515,kg:1950,zero100:8.4,vmax:172,rpm:{torque:[3500,3500],power:[5200,5200]},
+  dims:{length:5.110,width:2.000,height:1.905,wheelbase:3.120,trackF:1.660,trackR:1.660},
+  tyres:{front:'265/65 R17',rear:'265/65 R17',rimF:17,rimR:17},
+  est:{lat:.76,brake:.80,down:0,redline:5800,front:.50},
+  paint:'#ecebe4',trim:'#8a6444',wheel:'#d2d6da',
+  open:{name:['掀起货斗','放下货斗'],view:2,angle:.60,shot:{a:2.05,R:8.2,h:3.0,y:.90,z:.30}},
+  sources:[
+   ["Lamley Group · '50s Chevy Truck 实拍",'https://lamleygroup.com/2013/10/22/model-of-the-day-hot-wheels-2007-ultra-hots-50s-chevy-truck/'],
+   ['Wikipedia · Chevrolet Advance Design','https://en.wikipedia.org/wiki/Chevrolet_Advance_Design'],
+   ["164 Custom · '50s Chevy Truck 2012（X0583）",'https://164custom.com/hotwheels/50s-chevy-truck/X0583/white.html'],
+  ],
+ },
+ {
+  key:'camarofc',code:'CFC',name:'雪佛兰 Camaro 直线加速翻壳赛车（1970）',short:"'70 Camaro Funny Car",make:'雪佛兰 · RLC',year:1970,rlc:"RLC / '70 CAMARO FUNNY CAR",
+  engine:'7.0 L 机械增压 V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
+  estimated:true,headline:'整个车壳后铰翻起 · 增压 V8 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1000,zero100:2.8,vmax:325,rpm:{torque:[4600,4600],power:[6800,6800]},
+  dims:{length:4.830,width:1.930,height:1.330,wheelbase:3.150,trackF:1.560,trackR:1.440},
+  tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
+  est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
+  paint:'#4a1488',trim:'#22252a',wheel:'#d2d6da',
+  open:{name:['掀起车壳','放下车壳'],view:2,angle:.40,shot:{a:Math.PI/2-.55,R:12.2,h:2.5,y:1.40,z:-.10}},
+  sources:[
+   ["164 Custom · '70 Camaro Funny Car 2012（X0576）",'https://164custom.com/hotwheels/70-camaro-funny-car/X0576/metalflake-purple.html'],
+   ['Wikipedia · Chevrolet Camaro（第二代）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(second_generation)'],
+   ['Wikipedia · Funny Car','https://en.wikipedia.org/wiki/Funny_Car'],
+  ],
+ },
+ {
+  key:'bigf1',code:'BF1',name:'福特 F-1 大脚皮卡（1951）',short:"'51 F-1 大脚皮卡",make:'福特 · RLC',year:1951,rlc:"RLC / 1951 FORD F-1 MONSTER TRUCK",tall:true,
+  engine:'7.5 L V8',layout:'前置四驱',gearbox:'3 速自动',drive:'AWD',gears:3,shift:.36,
+  estimated:true,headline:'1.88 米高的拖拉机胎 · 行星轮边减速',ps:558,kw:410,nm:814,kg:4300,zero100:8.9,vmax:112,rpm:{torque:[4000,4000],power:[5600,5600]},
+  dims:{length:4.803,width:2.900,height:3.505,wheelbase:2.894,trackF:2.100,trackR:2.100},
+  tyres:{front:'800/54 R40',rear:'800/54 R40',rimF:40,rimR:40},
+  est:{lat:.60,brake:.62,down:0,redline:6200,front:.52,cda:2.9},
+  paint:'#7a0812',trim:'#1c1c20',wheel:'#c8942a',
+  open:{name:['开机盖','关机盖'],view:1,angle:.66,shot:{a:.80,R:11.5,h:4.6,y:1.95,z:.10}},
+  sources:[
+   ['164 Custom · 2012 年 30 周年大脚皮卡（X0557）','https://164custom.com/hotwheels/grave-digger-30th-anniversary/X0557/spectraflame-red.html'],
+   ['Wikipedia · Ford F-Series（第一代）','https://en.wikipedia.org/wiki/Ford_F-Series_(first_generation)'],
+   ['Wikipedia · Monster truck','https://en.wikipedia.org/wiki/Monster_truck'],
+  ],
+ },
+ {
+  key:'olds442',code:'O42',name:'奥兹莫比尔 442（1971）',short:'71 Olds 442',make:'Oldsmobile · RLC',year:1971,rlc:'RLC / OLDS 442',
+  engine:'7.5 L V8 455',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'双进气口机盖 · 椭圆侧窗 · 白色尾翼',ps:345,kw:254,nm:624,kg:1700,zero100:6.4,vmax:208,rpm:{torque:[3200,3200],power:[4600,4600]},
+  dims:{length:5.161,width:1.941,height:1.342,wheelbase:2.845,trackF:1.510,trackR:1.500},
+  tyres:{front:'245/60 R15',rear:'255/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.80,down:0,redline:5200,front:.56},
+  paint:'#b40a70',trim:'#cfcabb',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.1,y:.68,z:-1.30}},
+  sources:[
+   ['Wikipedia · Oldsmobile 442','https://en.wikipedia.org/wiki/Oldsmobile_442'],
+   ['164 Custom · RLC Olds 442（V0525）','https://164custom.com/hotwheels/olds-442/V0525/spectraflame-pink.html'],
+   ['164 Custom · RLC Olds 442 Staff Car（W2639）','https://164custom.com/hotwheels/olds-442-staff-car/W2639/spectraflame-olive.html'],
+  ],
+ },
+ {
+  key:'dart68',code:'D68',name:'道奇 Dart 硬顶（1968）',short:'68 Dart',make:'Dodge · RLC',year:1968,rlc:'RLC / DODGE DART',
+  engine:'7.0 L V8 426',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'平直车侧 · 银色车顶 · 前宽后窄的大进气斗',ps:375,kw:276,nm:610,kg:1450,zero100:5.6,vmax:216,rpm:{torque:[4000,4000],power:[5000,5000]},
+  dims:{length:4.978,width:1.768,height:1.336,wheelbase:2.819,trackF:1.440,trackR:1.420},
+  tyres:{front:'215/60 R15',rear:'265/55 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.78,down:0,redline:5600,front:.56},
+  paint:'#84b000',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.2,h:3.0,y:.68,z:-1.20}},
+  sources:[
+   ['Wikipedia · Dodge Dart','https://en.wikipedia.org/wiki/Dodge_Dart'],
+   ['164 Custom · RLC Dodge Dart（V0482）','https://164custom.com/hotwheels/dodge-dart/V0482/spectraflame-antifreeze.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

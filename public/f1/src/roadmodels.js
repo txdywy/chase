@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=36';
+import {wheelRadius} from './garage-data.js?v=37';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=14';
@@ -778,8 +778,9 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
    const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
+   const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
-    [[rr,-h],[r-.028,-h],[r-.004,-h+.017],[r,h-.027],[r-.009,h-.008],[r-.032,h+.003],[rr+.006,h-.003]];
+    [[rr,-h],[t-.028,-h],[t-.004,-h+.017],[t,h-.027],[t-.009,h-.008],[t-.032,h+.003],[rr+.006,h-.003]];
    ring(tread,tyre,RUBBER);
    if(far){ring([[rr+.005,h],[.03,h-.018],[0,h]],rim,mat);continue;}
    // (wall: a whitewall, [distance from the rim, width])

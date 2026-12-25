@@ -4,8 +4,8 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {sidewall} from './road26b.js?v=2';
-import {coupeBay} from './road13.js?v=1';
-import {SHAPES12E,features12e} from './road12e.js?v=2';
+import {coupeBay} from './road13.js?v=2';
+import {SHAPES12E,features12e} from './road12e.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const LID=1.410,EDGE=d=>mix(.630,.690,unit(d/1.3)),M=SHAPES12E.maverick,HUBS=[[.820,.4035,.392,.058],[3.436,.405,.420,.076]];
 
