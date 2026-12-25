@@ -25,7 +25,7 @@ export const CARS=roster.map(([id,key,code,physicalSku,name,group,cat,ref,p1,p2]
  const base=old.find(c=>c.key===baseKeys[i]);
  const [paint,wheel]=colors[i];
  const dims=i===8?{length:5.80,width:2.18,height:2.37,wheelbase:3.58,trackF:1.82,trackR:1.82}:base.dims;
- const sources=[['实体车型及完整照片',ref],['实体SKU目录',cat],['实体参考照片一',p1],['实体参考照片二',p2]];
+ const sources=[['实体车型及完整照片',ref],['实体SKU目录',cat],['实体参考照片一',p1],['实体参考照片二',p2],...(key==='id-gjp01'?[['实体后侧视','https://idchecklist.com/wp-content/uploads/2020/05/2020-Aston-Martin-One-77-Chase-3.jpg'],['实体底盘照片','https://idchecklist.com/wp-content/uploads/2020/05/2020-Aston-Martin-One-77-Chase-5.jpg']]:[])];
  return {...base,id,key,code,sku:physicalSku,physicalSku,physicalEdition:physicalSku,idReleaseYear:2020,name:name+' · id',short:name,make:base.make.replace(/ · Hot Wheels NFT.*/, '')+(base.make.includes('Hot Wheels id')?'':' · Hot Wheels id'),series:'id 限定',collection:'Hot Wheels id 2020 / '+group+' · '+physicalSku,estimated:true,dims,ratios:base.ratios,paint,wheel,sources,
  ...(i===9?{year:2019,engine:'3.5 L 双涡轮增压 V6 混合动力 · 综合输出模拟'}:i===8?{year:2020}:{})};
 });
@@ -40,7 +40,7 @@ const id=(a,z,y,c=W)=>{a.word('HW',z,y+.048,.052,c,{slant:1});a.word('id',z+.10,
 const diamond=(a,z,y,c)=>a.fill(c,[z-.11,y],[z,y+.056],[z+.13,y],[z,y-.05]);
 export const ART={
  'id-gjp00':[a=>{a.both(()=>{for(let i=0;i<6;i++){const z=-.9+i*.33;a.fill(B,[z-.16,.88],[z+.08,1.14],[z+.17,1.10],[z+.06,.77],[z-.02,.72]);a.disc(i%2?Y:G,z,.90+(i%3)*.045,.055);a.disc(i%2?G:Y,z+.09,.67+(i%2)*.06,.067);}id(a,.37,.59,W);});}],
- 'id-gjp01':[a=>{a.top(()=>{for(const x of [-.16,.16])a.line(W,.15,[-2.15,x],[-1.0,x],[-.10,x],[.3,x],[2.11,x]);a.line(K,.018,[-2.1,0],[2.11,0]);id(a,.94,.02,W);});}],
+ 'id-gjp01':[a=>{a.top(()=>{for(const x of [-.085,.085])a.line(W,.112,[-2.13,x],[-1.0,x],[-.10,x],[.3,x],[.58,x]);a.word('HOT WHEELS',.47,.24,.047,W,{turn:Math.PI/2});a.word('id',.57,.24,.060,W,{turn:Math.PI/2});});}],
  'id-gjp02':[a=>{a.both(()=>{if(a.flipped())a.fill(K,[.05,.35],[.83,.36],[.99,.93],[.08,.93]);for(let j=0;j<7;j++)for(let k=0;k<2;k++)a.fill((j+k)%2?Y:K,[.38+j*.14,.67+k*.075],[.52+j*.14,.67+k*.075],[.52+j*.14,.745+k*.075],[.38+j*.14,.745+k*.075]);a.disc(W,-.23,.66,.15);a.word('TUNED',-.23,.72,.048,K);a.word('TAXI',-.23,.66,.12,K,{slant:1});a.word('24/7',-.23,.57,.053,K);id(a,.95,.93,K);});a.top(()=>a.word('TAXI',.0,0,.11,Y));}],
  'id-gjp03':[a=>{const bat=(x,y)=>a.fill(R,[x-.18,y+.06],[x-.105,y+.035],[x-.05,y+.08],[x-.03,y+.015],[x,y+.04],[x+.03,y+.015],[x+.05,y+.08],[x+.105,y+.035],[x+.18,y+.06],[x+.09,y-.045],[x,y-.025],[x-.09,y-.045]);a.both(()=>{a.line(R,.014,[-2.74,.48],[-1.55,.44],[-.35,.44],[1.55,.48],[2.75,.64]);bat(0,.64);});a.top(()=>{bat(-1.66,0);for(const x of [-.73,.73])a.line(R,.018,[-2.3,x],[2.2,x]);});}],
  'id-gjp04':[a=>{a.both(()=>{for(let k=0;k<5;k++)a.fill(k%2?'#2587bf':'#3d6178',[-1.73+k*.18,.70],[-1.48+k*.18,.83],[-1.10+k*.18,.50],[-1.27+k*.18,.44]);a.fill(R,[-.66,.68],[1.17,.74],[.70,.37],[-.39,.40]);a.word('HOT WHEELS',.10,.58,.17,Y,{slant:1});id(a,.79,.83,B);});a.top(()=>{a.fill(R,[-.42,-.56],[.6,-.56],[.6,.56],[-.42,.56]);a.word('HOT',.08,0,.22,Y,{slant:1});});}],

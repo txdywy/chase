@@ -34,7 +34,7 @@ const wheel=(count,width,extras={})=>({count,width,lip:.022,twist:0,dish:.022,un
 export const wheels={
  // Mainline wheel face geometries: not ID5 and no fake sidewall text.
  'id-gjp00':wheel(5,.034,{dish:.01,tone:'#d2b32b',cap:'#15181b',taper:[1.05,1.15,1.0,1.12]}),
- 'id-gjp01':wheel(5,.010,{dish:.006,split:.155,polished:true,hub:true,tone:'#dadcd9',taper:[1.22,.92,.95,1.05]}),
+ 'id-gjp01':wheel(5,.012,{dish:.016,split:.155,unpolished:true,matt:true,hub:true,tone:'#232526',cap:'#202224',taper:[1.22,.92,.95,1.05]}),
  'id-gjp02':wheel(8,.018,{dish:.043,tone:'#161719',matt:true,cap:'#b9ab63'}),
  'id-gjp03':wheel(5,.023,{dish:.009,holes:[.132,.051,1.16],tone:'#d9dce1',polished:true,hub:true}),
  'id-gjp04':wheel(5,.0095,{dish:.013,split:.116,tone:'#d3ac42',hub:true,taper:[1,.82,.72,.88]}),
@@ -70,6 +70,19 @@ function features(kit){
    }
   }
  };
+ // Exact GJP01 ordinary Mainline Y5 wheel: each chrome stem branches
+ // into two arms. The dark low-depth backing is not an ID5 disk. All
+ // vertices inherit the original steering/rolling/spoke-blur flags.
+ function one77Y(ctx){
+  const {g,G,spec,hero,close,hi,far}=ctx,N=hero?28:close?20:hi?12:8;
+  for(const [track,z,y,w,inch,flag] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1]])for(const sign of [-1,1]){
+   const x=sign*track/2,h=w*.5,R=inch*.0127,e=[x,y,z,flag+.1],normal=[sign,0,0];
+   const at=(rad,a,extra=.009)=>[x+sign*(h+extra),y+rad*Math.cos(a),z+rad*Math.sin(a)];
+   const ribbon=(rows)=>{const ix=rows.map(([rad,a,k])=>[-1,1].map(s=>g.add(at(rad,a+s*k/rad),normal,silver,CHROME,e)));for(let q=1;q<ix.length;q++){const [a,b]=ix[q-1],[c,d]=ix[q];if(sign>0)g.quad(a,b,d,c);else g.quad(a,c,d,b);}};
+   for(let k=0;k<5;k++){const a=k*Math.PI*2/5; ribbon([[R*.18,a,.012],[R*.49,a,.017],[R*.57,a,.023]]);for(const side of [-1,1])ribbon([[R*.51,a,.015],[R*.68,a+side*.08,.0135],[R*.92,a+side*.22,.0105],[R*.96,a+side*.235,.010]]);}
+   const mid=g.add(at(0,0,.011),normal,silver,CHROME,e),ring=range(N,t=>g.add(at(.033,t*Math.PI*2,.011),normal,silver,CHROME,e));for(let j=1;j<ring.length;j++)sign>0?g.tri(mid,ring[j-1],ring[j]):g.tri(mid,ring[j],ring[j-1]);
+  }
+ }
  return {
  'id-gjp00'(ctx){
   const {g,G,dz,hi,hero,twin,side,blob}=ctx,{rod,box}=shop(ctx);
@@ -90,7 +103,7 @@ function features(kit){
    blob(side,[[.16,.36,.39],[.31,.40,.43]],lin('#b7c158'),LIGHT,.015,{r0:.009,r1:.009});
   });newWheels(ctx,{tire:'#235bb2',rim:'#d2b32b'});
  },
- 'id-gjp01'(ctx){same(ctx,1,a,'id-fxb07');if(ctx.hi||ctx.far)newWheels(ctx,{rim:'#d9dcdf'});},
+ 'id-gjp01'(ctx){same(ctx,1,a,'id-fxb07');one77Y(ctx);if(ctx.hi||ctx.far)newWheels(ctx,{rim:'#d9dcdf'});},
  'id-gjp02'(ctx){const start=same(ctx,2,d,'id-fxb30'),g=ctx.g,cyan=lin('#27a5b6');
   for(let k=start*STRIDE;k<g.v.length;k+=STRIDE)if(match(g,k,cyan)||(g.v[k+9]===4 && g.v[k+1]<.50))rgb(g,k,yellow);
   glass(ctx,lin('#9f9358'));newWheels(ctx,{rim:'#d4bf53'});

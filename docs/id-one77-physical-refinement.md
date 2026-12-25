@@ -1,0 +1,10 @@
+# Hot Wheels id Aston Martin One-77 — physical edition refinement
+
+These two castings share the One-77 body, but the original die-cast finish must remain SKU-specific. This is a reconstructed game mesh, not a laser scan. Dimensions, chassis physics and simulated alternative paint finishes are unchanged.
+
+- **FXB07 (1204), 2019:** [exact edition gallery](https://idchecklist.com/aston-martin-one-77/). Copper-orange with black rear, thin yellow separator and black/yellow id rims; dark cabin. [Rear](https://idchecklist.com/wp-content/uploads/2020/02/Aston-Martin-One-77-10.jpg) shows the red swept lamp graphic on black; [underside](https://idchecklist.com/wp-content/uploads/2020/02/Aston-Martin-One-77-5.jpg) shows the smoked molded base/inlay.
+- **GJP01 (1301), 2020 mainline chase:** [exact edition gallery](https://idchecklist.com/aston-martin-one-77-2/). Spectraflame red with white stripes on bonnet and roof only, white cabin and bright Y rims; [rear](https://idchecklist.com/wp-content/uploads/2020/05/2020-Aston-Martin-One-77-Chase-3.jpg) has body-colour molded optics rather than separately decorated bright lamps; [underside](https://idchecklist.com/wp-content/uploads/2020/05/2020-Aston-Martin-One-77-Chase-5.jpg) confirms the smoked plastic inlay.
+
+Rebuilt the shared oval perimeter grille and conformal slats, curved two-element optical inserts, two raised side strakes, recessed door seams, rear boomerang optics and molded lower diffuser, preserving the existing correct silhouette and wheelbase. Physical rear and wheel decorations are distinct. The visible underside is an inert modeling detail, not simulated functional NFC. No playable opening is claimed because none is verified.
+
+Acceptance: five LODs per target, strict bounds and triangle budgets, finite vertices and unit normals; 85 non-target mesh instances in the two packs byte-identical to the source revision. Actual studio renders from fixed front, side, rear and top cameras were visually checked against the exact-edition galleries. No claims about production deployment until CI and site verification finish.
