@@ -1,7 +1,7 @@
 // Smooth motion (motion.js) and what a slow frame rate leads to (view.js govern()).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makePacer,makeLookahead,ahead} from '../public/f1/src/motion.js?v=3';
+import {makePacer,makeLookahead,ahead,frameElapsed} from '../public/f1/src/motion.js?v=3';
 import {DT} from '../public/f1/src/sim.js?v=10';
 import {governor,govern,LESS} from '../public/f1/src/view.js?v=58';
 
@@ -40,4 +40,20 @@ test('slow frames: a capped display keeps the full picture, a slow GPU gets fewe
  assert.equal(settle(()=>200,2).q,0,'far too slow: straight down');
  assert.deepEqual(settle(()=>16.7),{q:1,scale:1,changes:0});
  assert.ok(settle(()=>48,0).changes<=2,'on the lowest tier it does not keep trying');
+});
+
+// A software renderer can take half a second per frame. Grid lights still use
+// elapsed foreground time; once green, moving physics retain the original cap.
+test('stationary start lights advance in wall time even under a slow renderer',()=>{
+ for(const ms of [16.667,100,500,1200]){
+  let count=7.4,acc=0,real=0;
+  while(count>0){real+=ms;acc+=frameElapsed(ms,ms,count);
+   while(acc>=DT&&count>0){count=Math.max(0,count-DT);acc-=DT;}
+   if(count<=0)acc=0;
+  }
+  assert.ok(real>=7400-1&&real<=7400+ms+DT*1000,'lights '+real+' at '+ms+' ms/frame');
+  assert.equal(acc,0,'no old grid time is carried into moving physics');
+ }
+ assert.equal(frameElapsed(700,700,0),.055);
+ assert.equal(frameElapsed(1000,1000,.02),.02+DT);
 });

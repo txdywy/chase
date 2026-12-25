@@ -24,6 +24,13 @@ export function makePacer(){
  };
 }
 
+// The stationary grid clock is wall time, not the renderer's step budget.
+// Once the lights go out, the caller discards excess grid frame time before
+// the first moving physics step. Hidden tabs pause the session in main.js.
+export function frameElapsed(frameMs,pacedMs,count){
+ return count>0?Math.min(Math.max(0,frameMs)/1000,count+DT):Math.min(.055,Math.max(0,pacedMs)/1000);
+}
+
 // Draws the cars where they are between two steps: mark(cars) before each step remembers where they
 // were, show(cars, k) carries each on by the share k (0..1) of a step that the clock is ahead, and
 // restore(cars) puts the exact simulated values back once the frame is drawn. A car that has jumped
