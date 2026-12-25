@@ -47,7 +47,7 @@ export const shapes={
 };
 export const wheels={
  'nft-jgl67':{twist:0,count:10,width:.011,lip:.019,dish:.028,polished:true,hub:true,caliper:'#434449'},
- 'nft-jhg80':{twist:0,count:5,width:.047,lip:.026,dish:.021,taper:[1.24,.95,.83,1.25],tone:'#fffaf6',cap:'#aba8a7',caliper:'#4b4d50'},
+ 'nft-jhg80':{twist:0,count:5,width:.035,lip:.021,dish:.021,taper:[1.16,.92,.78,1.12],tone:'#fffaf6',enamel:true,unpolished:true,cap:'#aba8a7',caliper:'#4b4d50'},
  'nft-jgl65':{twist:0,count:10,width:.012,lip:.014,dish:.03,hub:true,caliper:'#282a2b'},
  'nft-hxn10':{twist:0,count:10,width:.014,lip:.023,dish:.042,hub:true,caliper:'#33363c',matt:true}
 };
@@ -89,9 +89,9 @@ function features(kit){
   if(!far)twin(()=>shop(ctx).rod([[.598,1.39,2.15],[.595,1.435,2.33],[.594,1.435,3.80],[.595,1.39,3.99]],.013,black,satin));
  },
  'nft-jhg80'(ctx){
-  const {twin,paint,PAINT,prow,stern,side,blob,line,hi,far}=ctx;
-  const {tip,bar}=shop(ctx),{deck,lens,solid,recess,bead}=castingTools(kit,ctx);
-  const ruby=lin('#ec1c34'),smoke=lin('#373a42');
+  const {g,G,dz,twin,paint,PAINT,prow,stern,side,blob,line,hi,far}=ctx;
+  const {bar}=shop(ctx),{deck,lens,solid,recess,bead}=castingTools(kit,ctx);
+  const ruby=lin('#ec1c34'),smoke=lin('#373a42'),deepRed=lin('#641017'),innerRed=lin('#8c1722'),glassCol=lin('#514b40');
   recess(prow,[[-.359,.516,.616],[-.316,.478,.63],[0,.467,.641],[.316,.478,.63],[.359,.516,.616]],
    {lip:dark,mat:gloss,r:.018,l:.01,depth:.014});
   recess(prow,[[-.435,.189,.215],[-.354,.173,.372],[0,.166,.381],[.354,.173,.372],[.435,.189,.215]],{r:.025,l:.01,depth:.016});
@@ -129,12 +129,19 @@ function features(kit){
    }
    blob(stern,[[.218,.601,.789],[.304,.562,.825],[.684,.557,.832],[.831,.609,.802]],dark,gloss,.012,{n:20,r0:.054,r1:.042});
    for(const [x,r] of [[.398,.087],[.666,.107]]){
-    lens(stern,x,.691,r,ruby,LIGHT,{ring:black,rim:gloss,l:.018});
-    if(hi)lens(stern,x,.691,r*.57,red,gloss,{ring:red,rim:gloss,l:.045});
+    lens(stern,x,.691,r,deepRed,LIGHT,{ring:black,rim:gloss,l:.018});
+    if(hi)lens(stern,x,.691,r*.57,innerRed,gloss,{ring:deepRed,rim:gloss,l:.045});
    }
    line(stern,[[.301,.524],[.566,.524],[.774,.536]],.011,silver,METAL,.014);
-   tip(.564,.256,4.623,.063);
   });
+  // Exact HWC rear photo: one dark driver's-side exhaust, not twin polished tips.
+  g.lathe([-.61,.218,dz(G.L+.016)],[[.072,-.070],[.071,.005],[.058,.009],[.055,-.035],[.001,-.035]],{axis:'z',segs:hi?20:8,c:dark,m:METAL});
+  // Rounded gunmetal lower bumper and crease, documented black/gold vanity plate.
+  blob(stern,[[-.80,.175,.365],[-.58,.18,.470],[0,.195,.495],[.58,.18,.470],[.80,.175,.365]],lin('#34363d'),C(.34,.055,.52),.013,{n:hi?18:10,across:4,r0:.025,r1:.025,rim:[.005,paint,PAINT,.006]});
+  // Brown-smoked molded window insert and dark recessed lower plate.
+  blob(stern,[[-.25,.326,.456],[-.15,.306,.471],[.15,.306,.471],[.25,.326,.456]],black,satin,.022,{n:hi?16:8,across:3,r0:.014,r1:.014,rim:[.008,lin('#41444a'),satin,.012]});
+  if(hi){letters(g,stern,'SEE YA',0,.386,.21,.040,lin('#b29b5c'),METAL,{lift:.043});letters(g,stern,'GT',-.012,.686,.074,.041,silver,METAL,{lift:.025});letters(g,stern,'R',.06,.686,.033,.042,red,LENS,{lift:.027});}
+  for(let j=0;j<g.v.length;j+=17)if(g.v[j+9]===5){for(let k=0;k<3;k++)g.v[j+6+k]=glassCol[k];g.v[j+11]=.85;}
  },
  'nft-jgl65'(ctx){
   const {g,G,S,dz,twin,paint,PAINT,front,rear,prow,stern,side,bonnet,blob,line,hero,close,hi,far}=ctx,{box,rod}=shop(ctx);
