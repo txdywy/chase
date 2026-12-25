@@ -67,6 +67,8 @@ export function features11o(kit){
   // ==== the frame, the axles, floor ====
   for(const [r,d] of [[G.rF,A],[G.rR,Z]]){rod([[-.70,r,d],[.70,r,d]],.040,coal,gloss,pick(12,8,5,4));if(hi)form(0,[[d-.16,.30,r-.06,r+.10],[d-.12,.40,r-.10,r+.12],[d+.12,.40,r-.10,r+.12],[d+.16,.30,r-.06,r+.10]],coal,gloss,{e:4});}
   face([[.46,.46],[.62,.40],[3.90,.40],[4.08,.47]].map(([d,y])=>[-1,0,1].map(s=>z([s*.560,y,d]))),ink,satin,D);
+  // (its upper side is dark and takes no paint, like the floor of every closed car here)
+  if(hi)face(K(pick(16,14,6,1),.50,4.04).map(d=>K(10,-.50,.50).map(x=>z([x,.420,d]))),ink,C(.62,.02,1.02),U);
   twin(()=>{face([A,Z].flatMap(c=>K(pick(16,10,6,3),-Q*.88,Q*.88).map(a=>[c,a])).map(([c,a])=>[.560,.800].map(x=>z([x,Math.min(HUB+.500*Math.cos(a),.90),c+.500*Math.sin(a)]))),ink,satin,D);
    for(const c of [A,Z])face([[.36,.36],[.90,.90]].map(([y])=>K(pick(8,5,3,1),-.50,.50).map(q=>z([.560,y===.36?.40:Math.max(.41,HUB+Math.sqrt(Math.max(0,.25-q*q))),c+q]))),ink,satin,O);
    if(hi)rod([[.300,.330,1.10],[.300,.320,2.20],[.330,.330,3.00],[.360,.360,3.90],[.360,.370,4.17]],.026,...chrome,pick(10,7,5,4));});
