@@ -38,6 +38,8 @@ const skinAt=(d,x)=>{
  const y=mix(.800,BACK(d+.50*x*x+.05*(x/w)**6),smooth((d-3.155+.100*(x/.43)**2)/.045));
  return mix(y,Math.min(y,.800),smooth((x-.425)/.050)*(1-smooth((d-3.16)/.14)));
 };
+// (the drag racer in road13e.js is drawn over the same body)
+export const BUG={along,skinAt,BONNET,BACK,CORE,LID,WING,WIDE,HATCH};
 export const SHAPES24I={
  kawabug:{
   front:.567,length:3.678,crown:-.374,fairing:.05,crisp:.014,ownDoors:true,eye:.20,

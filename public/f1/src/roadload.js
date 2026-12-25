@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=39';
+import {addRoadCars} from './roadmodels.js?v=40';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
@@ -32,7 +32,7 @@ const FILES=[
  ['w200',()=>import('./road24f.js?v=1')],
  ['wagon',()=>import('./road24g.js?v=1')],
  ['lincoln',()=>import('./road24h.js?v=1')],
- ['kawabug',()=>import('./road24i.js?v=1')],
+ ['kawabug',()=>import('./road24i.js?v=2')],
  ['s964',()=>import('./road23.js?v=1')],
  ['mangusta',()=>import('./road23b.js?v=1')],
  ['snova',()=>import('./road23c.js?v=1')],
@@ -85,6 +85,24 @@ const FILES=[
  ['rocketoil',()=>import('./road14e.js?v=1')],
  ['customamx',()=>import('./road14f.js?v=1')],
  ['firebirdfc',()=>import('./road14g.js?v=1')],
+ ['galaxie',()=>import('./road13.js?v=1')],
+ ['mustang69',()=>import('./road13b.js?v=1')],
+ ['mustang92',()=>import('./road13c.js?v=1')],
+ ['k917',()=>import('./road13d.js?v=1')],
+ ['dragbug',()=>import('./road13e.js?v=1')],
+ ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['cyclone65',()=>import('./road12k.js?v=1')],
+ ['irocz',()=>import('./road12j.js?v=1')],
+ ['gtx71',()=>import('./road12i.js?v=1')],
+ ['woody31',()=>import('./road12h.js?v=1')],
+ ['merc',()=>import('./road12g.js?v=1')],
+ ['hornet',()=>import('./road12f.js?v=1')],
+ ['maverick',()=>import('./road12e.js?v=1')],
+ ['dumper',()=>import('./road12d.js?v=1')],
+ ['vision',()=>import('./road12c.js?v=1')],
+ ['otto',()=>import('./road12b.js?v=1')],
+ ['mark3',()=>import('./road12.js?v=1')],
+ ['passion',()=>import('./road13g.js?v=1')],
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],

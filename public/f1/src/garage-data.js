@@ -1831,12 +1831,267 @@ export const ROAD_CARS=[
    ["Orange Track Diecast · RLC sELECTIONs '77 Pontiac Firebird Funny Car",'https://orangetrackdiecast.com/2018/03/23/rlc-selections-77-pontiac-firebird-funny-car/'],
   ],
  },
+ {
+  key:'galaxie',code:'GXY',name:'福特 Galaxie 500 双门硬顶（1965）',short:'65 Galaxie',make:'Ford · RLC',year:1965,rlc:"RLC / '65 FORD GALAXIE",
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'上下叠放双灯 · 白色硬顶 · 300 hp 390 V8',ps:304,kw:224,nm:579,kg:1780,zero100:8.6,vmax:197,rpm:{torque:[2800,2800],power:[4600,4600]},
+  dims:{length:5.340,width:1.963,height:1.388,wheelbase:3.023,trackF:1.575,trackR:1.575},
+  tyres:{front:'205/65 R15',rear:'205/65 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.74,down:0,redline:5400,front:.56},
+  paint:'#0a9a92',trim:'#d8d4c4',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.85,shot:{a:.66,R:7.6,h:3.1,y:.68,z:-1.20}},
+  sources:[
+   ['Wikipedia · Ford Galaxie（轴距、390 V8）','https://en.wikipedia.org/wiki/Ford_Galaxie'],
+   ["164 Custom · RLC '65 Ford Galaxie（Y0464）",'https://164custom.com/hotwheels/65-ford-galaxie/Y0464/spectraflame-aqua.html'],
+  ],
+ },
+ {
+  key:'mustang69',code:'M69',name:'福特 Mustang 掀背（1969）',short:'69 Mustang',make:'Ford · RLC',year:1969,rlc:"RLC / '69 FORD MUSTANG",
+  engine:'5.8 L V8 351',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'四圆灯 · 机盖进气罩 · 290 hp 351 V8',ps:294,kw:216,nm:522,kg:1510,zero100:7.0,vmax:209,rpm:{torque:[3200,3200],power:[4800,4800]},
+  dims:{length:4.760,width:1.860,height:1.283,wheelbase:2.743,trackF:1.570,trackR:1.550},
+  tyres:{front:'225/40 R18',rear:'275/40 R19',rimF:18,rimR:19},
+  est:{lat:.88,brake:.86,down:0,redline:5600,front:.56},
+  paint:'#aaa802',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.90,shot:{a:.66,R:6.8,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['Wikipedia · Ford Mustang 第一代（轴距、351 V8）','https://en.wikipedia.org/wiki/Ford_Mustang_(first_generation)'],
+   ["164 Custom · RLC '69 Ford Mustang（Y0449）",'https://164custom.com/hotwheels/69-ford-mustang/Y0449/spectraflame-yellow.html'],
+  ],
+ },
+ {
+  key:'mustang92',code:'M92',name:'福特 Mustang GT 5.0 掀背（1992）',short:'92 Mustang',make:'Ford · RLC',year:1992,rlc:"RLC / '92 FORD MUSTANG",
+  engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
+  estimated:true,headline:'进气鼓包机盖 · 黑色下半身 · 225 hp 5.0 V8',ps:228,kw:168,nm:407,kg:1470,zero100:6.4,vmax:222,rpm:{torque:[3000,3000],power:[4200,4200]},
+  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
+  est:{lat:.86,brake:.86,down:0,redline:5500,front:.57},
+  paint:'#c00a14',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:1.0,shot:{a:.70,R:6.6,h:3.0,y:.62,z:-1.15}},
+  sources:[
+   ['Wikipedia · Ford Mustang 第三代（轴距、5.0 V8）','https://en.wikipedia.org/wiki/Ford_Mustang_(third_generation)'],
+   ["164 Custom · RLC '92 Ford Mustang（Y0466）",'https://164custom.com/hotwheels/92-ford-mustang/Y0466/spectraflame-red.html'],
+  ],
+ },
+ {
+  key:'k917',code:'917',name:'保时捷 917K 耐力赛车（1970）',short:'917 K',make:'Porsche · RLC',year:1970,rlc:'RLC / PORSCHE 917K',
+  engine:'4.5 L 水平对置 12 缸',layout:'中置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.20,
+  estimated:true,headline:'短尾双尾鳍 · 风冷对置 12 缸 · 580 PS',ps:580,kw:427,nm:510,kg:800,zero100:2.7,vmax:340,rpm:{torque:[6800,6800],power:[8400,8400]},
+  dims:{length:4.290,width:1.980,height:.940,wheelbase:2.300,trackF:1.488,trackR:1.457},
+  tyres:{front:'255/50 R15',rear:'345/45 R15',rimF:15,rimR:15},
+  est:{lat:1.30,brake:1.25,down:30,redline:8800,front:.38},
+  paint:'#58b4cc',trim:'#121316',wheel:'#1c1d20',
+  open:{name:['掀后车身','合后车身'],view:3,angle:.66,shot:{a:Math.PI/2+.42,R:7.6,h:2.8,y:.80,z:.70}},
+  sources:[
+   ['Wikipedia · Porsche 917（轴距、质量、对置 12 缸）','https://en.wikipedia.org/wiki/Porsche_917'],
+   ['164 Custom · RLC Porsche 917K（Y0462）','https://164custom.com/hotwheels/porsche-917k/Y0462/spectraflame-ice-blue.html'],
+  ],
+ },
+ {
+  // (a hot-rodded saloon: length runs from the nose to the wheelie bar, height includes the wing; performance is an estimate for a circuit)
+  key:'dragbug',code:'VDB',name:'大众 Drag Beetle 直线加速甲壳虫',short:'Drag Beetle',make:'Volkswagen · RLC',year:1967,rlc:'RLC / VOLKSWAGEN DRAG BEETLE',
+  engine:'5.7 L V8 机械增压',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.25,
+  estimated:true,headline:'高尾翼 · 减速伞 · 六支进气喇叭 · 约 600 hp',ps:608,kw:447,nm:760,kg:1010,zero100:3.7,vmax:250,rpm:{torque:[3800,3800],power:[6000,6000]},
+  dims:{length:4.070,width:1.560,height:1.478,wheelbase:2.400,trackF:1.330,trackR:1.180},
+  tyres:{front:'165/50 R15',rear:'305/40 R16',rimF:15,rimR:16},
+  est:{lat:.90,brake:.84,down:10,redline:6800,front:.48},
+  paint:'#58b4cc',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['翻开前盖','关上前盖'],view:2,angle:1.05,shot:{a:.70,R:6.4,h:2.9,y:.75,z:-.80}},
+  sources:[
+   ['Volkswagen Newsroom · Beetle（轴距）','https://www.volkswagen-newsroom.com/en/vehicle-data-beetle-kaefer-1100-profile-19569'],
+   ['164 Custom · RLC Volkswagen Drag Beetle（Y0452）','https://164custom.com/hotwheels/volkswagen-drag-beetle/Y0452/spectraflame-ice-blue.html'],
+  ],
+ },
+ {
+  // (a casting's own design, read off its photographs on an assumed wheelbase of 2.75 m; height includes the hat; every figure is an estimate)
+  key:'honkytonk',code:'HTR',name:'Honky Tonk 牛仔热棒（1932 轿车改装）',short:'Honky Tonk',make:'Hot Wheels · RLC',year:1932,rlc:'RLC / HONKY TONK HOT ROD',
+  engine:'5.4 L V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.30,
+  estimated:true,headline:'牛角骷髅车头 · 手风琴排气管 · 帽子伸出车顶',ps:380,kw:279,nm:540,kg:960,zero100:5.2,vmax:214,rpm:{torque:[3600,3600],power:[5400,5400]},
+  dims:{length:3.660,width:2.050,height:1.480,wheelbase:2.750,trackF:1.560,trackR:1.695},
+  tyres:{front:'305/60 R15',rear:'355/70 R15',rimF:15,rimR:15},
+  est:{lat:.78,brake:.76,down:0,redline:6000,front:.46},
+  paint:'#c00e18',trim:'#b8b2a4',wheel:'#d2d6da',
+  open:{name:['掀起车身','放下车身'],view:2,angle:.76,shot:{a:1.05,R:9.0,h:2.9,y:1.22,z:.20}},
+  sources:[
+   ['164 Custom · RLC Honky Tonk Hot Rod（Y0447）','https://164custom.com/hotwheels/honky-tonk-hot-rod/Y0447/spectraflame-red.html'],
+  ],
+ },
+ {
+  // (a casting's own design on the 118-inch wheelbase of the 1949 Mercury it is drawn from; every figure of the modified car is an estimate)
+  key:'passion',code:'PPW',name:'Purple Passion Woody 木纹旅行车（1949 水星改装）',short:'Purple Passion Woody',make:'Mercury · 收藏版',year:1949,rlc:'2013 COLLECTOR EDITION / PURPLE PASSION WOODY',
+  engine:'4.7 L 改装 平头 V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'木纹车身 · 后轮全罩 · 冲浪板伸出车尾',ps:213,kw:157,nm:380,kg:1720,zero100:10.2,vmax:178,rpm:{torque:[2600,2600],power:[4400,4400]},
+  dims:{length:5.180,width:1.790,height:1.480,wheelbase:2.997,trackF:1.500,trackR:1.440},
+  tyres:{front:'195/55 R16',rear:'195/55 R16',rimF:16,rimR:16},
+  est:{lat:.70,brake:.70,down:0,redline:5000,front:.52},
+  paint:'#9c1468',trim:'#d8d4c8',wheel:'#d2d6da',
+  open:{name:['掀起机盖','放下机盖'],view:1,angle:.62,shot:{a:-Math.PI/2-.62,R:7.8,h:1.95,y:.72,z:-.35}},
+  sources:[
+   ['Wikipedia · 1949 Mercury Eight（轴距和平头 V8）','https://en.wikipedia.org/wiki/Mercury_Eight'],
+   ['164 Custom · Purple Passion Woody（Y5397）','https://164custom.com/hotwheels/purple-passion-woody/Y5397/spectraflame-magenta.html'],
+  ],
+ },
+ {
+  key:'mark3',code:'MK3',name:'林肯 Continental Mark III（1969）',short:'Mark III',make:'Lincoln · RLC',year:1969,rlc:'RLC / CONTINENTAL MARK III',
+  engine:'7.5 L V8 460',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'直立高格栅 · 隐藏式大灯 · 备胎造型尾箱',ps:370,kw:272,nm:678,kg:2170,zero100:9.0,vmax:208,rpm:{torque:[2800,2800],power:[4600,4600]},
+  dims:{length:5.485,width:2.017,height:1.346,wheelbase:2.977,trackF:1.580,trackR:1.555},
+  tyres:{front:'225/65 R15',rear:'225/65 R15',rimF:15,rimR:15},
+  est:{lat:.72,brake:.74,down:0,redline:5200,front:.57},
+  paint:'#8c0c24',trim:'#1b1c1f',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.85,shot:{a:.66,R:7.6,h:3.1,y:.68,z:-1.20}},
+  sources:[
+   ['Wikipedia · Lincoln Continental Mark III（轴距、460 V8）','https://en.wikipedia.org/wiki/Lincoln_Continental_Mark_III'],
+   ['164 Custom · RLC Continental Mark III（X0538）','https://164custom.com/hotwheels/continental-mark-iii/X0538/spectraflame-red.html'],
+  ],
+ },
+ {
+  // (a design of its own that copies no real car: every figure is an estimate)
+  key:'otto',code:'OTO',name:'Custom Otto 船尾溜背概念跑车',short:'Custom Otto',make:'Fantasy · RLC',year:1968,rlc:'RLC / CUSTOM OTTO',
+  engine:'7.0 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'收窄船尾 · 黑色车顶一路到尾 · 四根侧排',ps:390,kw:287,nm:630,kg:1540,zero100:6.0,vmax:226,rpm:{torque:[3200,3200],power:[5200,5200]},
+  dims:{length:4.830,width:1.960,height:1.300,wheelbase:2.750,trackF:1.560,trackR:1.590},
+  tyres:{front:'225/60 R15',rear:'255/60 R15',rimF:15,rimR:15},
+  est:{lat:.84,brake:.82,down:0,redline:5800,front:.54},
+  paint:'#d04e08',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.0,h:3.0,y:.68,z:-1.15}},
+  sources:[
+   ['164 Custom · RLC Custom Otto（Y4538）','https://164custom.com/hotwheels/custom-otto/Y4538/spectraflame-orange.html'],
+  ],
+ },
+ {
+  // (a design of its own that copies no real car: every figure is an estimate)
+  key:'vision',code:'DBV',name:'Double Vision 双发动机概念车',short:'Double Vision',make:'Fantasy · RLC',year:1973,rlc:'RLC / DOUBLE VISION',
+  engine:'2 × 5.0 L V8',layout:'中后置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'双 V8 露天后置 · 全玻璃座舱罩 · 长鼻探出前轮',ps:540,kw:397,nm:760,kg:1280,zero100:4.4,vmax:262,rpm:{torque:[3800,3800],power:[5800,5800]},
+  dims:{length:4.550,width:1.890,height:1.155,wheelbase:2.600,trackF:1.540,trackR:1.570},
+  tyres:{front:'205/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
+  est:{lat:.92,brake:.90,down:.10,redline:6400,front:.40},
+  paint:'#067038',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['掀起座舱罩','放下座舱罩'],view:2,angle:.80,shot:{a:1.02,R:7.0,h:2.3,y:.78,z:-.10}},
+  sources:[
+   ['164 Custom · RLC Double Vision（X0535）','https://164custom.com/hotwheels/double-vision/X0535/spectraflame-green.html'],
+  ],
+ },
+ {
+  // (a lorry of the casting's own that copies no real one: every figure is an estimate)
+  key:'dumper',code:'DMP',name:'Dump Truck 平头自卸车',short:'Dump Truck',make:'Fantasy · RLC',year:1970,rlc:'RLC / DUMP TRUCK',
+  engine:'10.4 L V8',layout:'前中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.45,
+  estimated:true,headline:'环绕玻璃驾驶室 · 肋条侧裙 · 长车斗能翻起',ps:420,kw:309,nm:1250,kg:4300,zero100:13.0,vmax:150,rpm:{torque:[1600,1600],power:[3200,3200]},
+  dims:{length:6.730,width:2.150,height:2.390,wheelbase:3.550,trackF:1.720,trackR:1.720},
+  tyres:{front:'265/70 R19.5',rear:'265/70 R19.5',rimF:19.5,rimR:19.5},
+  est:{lat:.55,brake:.60,down:0,redline:3800,front:.42},
+  paint:'#5c9410',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['翻起车斗','放下车斗'],view:2,angle:.62,shot:{a:1.02,R:11.0,h:3.0,y:1.45,z:-.10}},
+  sources:[
+   ['164 Custom · RLC Dump Truck（V0478）','https://164custom.com/hotwheels/dump-truck/V0478/spectraflame-antifreeze.html'],
+  ],
+ },
+ {
+  key:'maverick',code:'MVG',name:'福特 Maverick Grabber（1971）',short:'71 Maverick',make:'Ford · RLC',year:1971,rlc:"RLC / '71 MAVERICK GRABBER",
+  engine:'5.0 L V8 302',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.34,
+  estimated:true,headline:'短尾溜背 · 上翘鸭尾 · 绕过轮拱的腰线',ps:213,kw:157,nm:401,kg:1310,zero100:8.6,vmax:190,rpm:{torque:[2600,2600],power:[4600,4600]},
+  dims:{length:4.460,width:1.793,height:1.330,wheelbase:2.616,trackF:1.430,trackR:1.430},
+  tyres:{front:'215/60 R15',rear:'215/60 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.78,down:0,redline:5400,front:.56},
+  paint:'#0e78b8',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:6.7,h:2.9,y:.66,z:-1.10}},
+  sources:[
+   ['Wikipedia · Ford Maverick（轴距、302 V8）','https://en.wikipedia.org/wiki/Ford_Maverick_(1970%E2%80%931977)'],
+   ["164 Custom · RLC '71 Maverick Grabber（X0537）",'https://164custom.com/hotwheels/71-maverick-grabber/X0537/spectraflame-blue.html'],
+  ],
+ },
+ {
+  key:'hornet',code:'HH2',name:'哈德逊 Hornet 双门轿跑（1952）',short:'52 Hornet',make:'Hudson · RLC',year:1952,rlc:"RLC / '52 HUDSON HORNET",
+  engine:'5.0 L 直列六缸 双化油器',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'下沉式地板 · 一路垂到车尾的侧面 · 双化油器直六',ps:172,kw:127,nm:372,kg:1610,zero100:11.0,vmax:172,rpm:{torque:[1800,1800],power:[4000,4000]},
+  dims:{length:5.110,width:1.960,height:1.500,wheelbase:3.150,trackF:1.500,trackR:1.430},
+  tyres:{front:'205/75 R15',rear:'205/75 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.70,down:0,redline:4600,front:.55},
+  paint:'#403208',trim:'#b9a678',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.1,y:.76,z:-1.25}},
+  sources:[
+   ['Wikipedia · Hudson Hornet（轴距、双化油器直六）','https://en.wikipedia.org/wiki/Hudson_Hornet'],
+   ["164 Custom · RLC '52 Hudson Hornet（X0546）",'https://164custom.com/hotwheels/52-hudson-hornet/X0546/spectraflame-olive.html'],
+  ],
+ },
+ {
+  key:'merc',code:'MR9',name:'水星 Merc 敞篷改装车（1949）',short:'49 Merc',make:'Mercury · RLC',year:1949,rlc:"RLC / '49 MERC",
+  engine:'4.2 L V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'削低的分体风挡 · 后轮裙板 · 侧面浅绿扇形',ps:150,kw:110,nm:320,kg:1560,zero100:12.0,vmax:172,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:4.940,width:1.900,height:1.345,wheelbase:2.997,trackF:1.480,trackR:1.460},
+  tyres:{front:'205/70 R15',rear:'205/70 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.70,down:0,redline:4600,front:.55},
+  paint:'#0e5e30',trim:'#e2d3a6',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.2,h:3.0,y:.72,z:-1.20}},
+  sources:[
+   ['Wikipedia · 1949 Mercury（轴距、平头 V8）','https://en.wikipedia.org/wiki/Mercury_Eight'],
+   ["164 Custom · RLC '49 Merc（Y4537）",'https://164custom.com/hotwheels/49-merc/Y4537/spectraflame-dark-green.html'],
+  ],
+ },
+ {
+  key:'woody31',code:'W31',name:'福特 Woody 木厢旅行车（1931）',short:'31 Woody',make:'Ford · RLC',year:1931,rlc:'RLC / 1931 FORD WOODY',
+  engine:'5.4 L V8（改装）',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'木框车厢 · 外露 V8 · 一直流到脚踏板的翼子板',ps:330,kw:243,nm:500,kg:1180,zero100:6.2,vmax:185,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:4.100,width:1.890,height:2.040,wheelbase:2.629,trackF:1.620,trackR:1.600},
+  tyres:{front:'235/60 R17',rear:'275/70 R17',rimF:17,rimR:17},
+  est:{lat:.78,brake:.80,down:0,redline:6200,front:.50},
+  paint:'#6a4410',trim:'#d8cba4',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.35,shot:{a:2.42,R:8.2,h:2.4,y:1.02,z:.30}},
+  sources:[
+   ['Wikipedia · Ford Model A（轴距）','https://en.wikipedia.org/wiki/Ford_Model_A_(1927%E2%80%931931)'],
+   ['164 Custom · RLC 1931 Ford Woody（X0534）','https://164custom.com/hotwheels/1931-ford-woody/X0534/spectraflame-root-beer.html'],
+  ],
+ },
+ {
+  key:'gtx71',code:'GTX',name:'普利茅斯 GTX（1971）',short:'71 GTX',make:'Plymouth · RLC',year:1971,rlc:"RLC / '71 PLYMOUTH GTX",
+  engine:'7.2 L V8 440',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'镀铬环抱车头 · 黑色隆起机盖 · 黑顶亮边',ps:375,kw:276,nm:651,kg:1750,zero100:6.2,vmax:214,rpm:{torque:[3200,3200],power:[4600,4600]},
+  dims:{length:5.161,width:2.009,height:1.350,wheelbase:2.921,trackF:1.560,trackR:1.560},
+  tyres:{front:'245/65 R15',rear:'275/65 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.80,down:0,redline:5400,front:.56},
+  paint:'#a41496',trim:'#17181b',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.1,y:.68,z:-1.30}},
+  sources:[
+   ['Wikipedia · Plymouth GTX（1971 款 440 V8）','https://en.wikipedia.org/wiki/Plymouth_GTX'],
+   ["164 Custom · RLC '71 Plymouth GTX（X0544）",'https://164custom.com/hotwheels/71-plymouth-gtx/X0544/spectraflame-magenta.html'],
+  ],
+ },
+ {
+  key:'irocz',code:'IRZ',name:'雪佛兰 Camaro IROC-Z（1985）',short:'85 IROC-Z',make:'Chevrolet · RLC',year:1985,rlc:"RLC / '85 CHEVROLET CAMARO IROC-Z",
+  engine:'5.0 L V8 TPI',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'楔形车头四方灯 · 环绕裙边 · 大曲面后窗',ps:218,kw:160,nm:373,kg:1520,zero100:7.2,vmax:222,rpm:{torque:[3200,3200],power:[4400,4400]},
+  dims:{length:4.870,width:1.849,height:1.270,wheelbase:2.565,trackF:1.540,trackR:1.560},
+  tyres:{front:'245/50 R16',rear:'245/50 R16',rimF:16,rimR:16},
+  est:{lat:.90,brake:.88,down:0,redline:5000,front:.56},
+  paint:'#a41a0e',trim:'#1b1c1f',wheel:'#c6cace',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.1,h:2.9,y:.62,z:-1.20}},
+  sources:[
+   ['Wikipedia · Chevrolet Camaro 第三代（尺寸、305 TPI V8）','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(third_generation)'],
+   ["164 Custom · RLC '85 Chevrolet Camaro IROC-Z（Y4539）",'https://164custom.com/hotwheels/85-chevrolet-camaro-iroc-z/Y4539/spectraflame-red.html'],
+  ],
+ },
+ {
+  key:'cyclone65',code:'C65',name:'水星 Comet Cyclone Gasser（1965）',short:'65 Cyclone',make:'Mercury · RLC',year:1965,rlc:"RLC / '65 MERCURY COMET CYCLONE",
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.22,
+  estimated:true,headline:'高抬车身 · 三口增压器 · 直桥钢板弹簧',ps:750,kw:552,nm:935,kg:1460,zero100:3.2,vmax:222,rpm:{torque:[4500,4500],power:[6000,6000]},
+  ratios:{gears:[2.20,1.64,1.28,1],final:4.49},
+  dims:{length:4.980,width:1.900,height:1.665,wheelbase:2.896,trackF:1.560,trackR:1.540},
+  tyres:{front:'255/70 R16',rear:'285/65 R16',rimF:16,rimR:16},
+  est:{lat:.92,brake:.90,redline:6800,front:.51,cda:1.04},
+  paint:'#a80f10',trim:'#1b1c1f',wheel:'#d2d6d9',
+  open:{name:['开车门','关车门'],view:2,angle:1.18,shot:{a:-Math.PI/2-.78,R:7.6,h:1.8,y:.86,z:.02}},
+  sources:[
+   ['Wikipedia · Mercury Comet（1965 年款尺寸）','https://en.wikipedia.org/wiki/Mercury_Comet'],
+   ["164 Custom · RLC '65 Mercury Comet Cyclone（Y4536）",'https://164custom.com/hotwheels/65-mercury-comet-cyclone/Y4536/spectraflame-red.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
