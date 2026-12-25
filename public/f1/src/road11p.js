@@ -185,18 +185,18 @@ export function features11p(kit){
   const mark=g.n;
   // ==== the canopy: a screen, a roof and two side lights that meet in sharp edges, in a painted frame ====
   {const E=2.128,crest=1.150,base=(x,d)=>deckY(d,x/.75)+.006,s0=x=>[x*.500,base(x*.5,FRONT(x*.5))+.004,FRONT(x*.5)],s1=x=>[x*.330,1.112+.010*(1-x*x),1.760+.050*x*x],lerp=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
-   const xs=K(pick(12,8,5,2),-1,1),b1=t=>{const d=mix(FRONT(.5),E,t),x=SILL(d);return [x,base(x,d)+.004,d];},t1=t=>[mix(.330,.352,t),mix(1.112,crest-.010,t),mix(1.810,E+.03,t)];
-   face(K(pick(8,6,3,2),0,1).map(t=>xs.map(x=>{const p=lerp(s0(x),s1(x),t);return z([p[0],p[1]+.012*Math.sin(t*Math.PI)*(1-x*x),p[2]]);})),glass,GLASS,F);
+   const xs=K(pick(14,12,5,2),-1,1),b1=t=>{const d=mix(FRONT(.5),E,t),x=SILL(d);return [x,base(x,d)+.004,d];},t1=t=>[mix(.330,.352,t),mix(1.112,crest-.010,t),mix(1.810,E+.03,t)];
+   face(K(pick(10,9,3,2),0,1).map(t=>xs.map(x=>{const p=lerp(s0(x),s1(x),t);return z([p[0],p[1]+.012*Math.sin(t*Math.PI)*(1-x*x),p[2]]);})),glass,GLASS,F);
    face(K(pick(4,3,2,1),0,1).map(t=>xs.map(x=>{const a=s1(x),b=[x*.352,crest+.004*(1-x*x)-.010*x*x,E+.03];return z(lerp(a,b,t));})),glass,GLASS,U);
-   twin(()=>{face(K(pick(6,4,3,1),0,1).map(t=>K(pick(8,5,3,2),0,1).map(q=>{const p=lerp(b1(q),t1(q),t);return z([p[0]+.014*Math.sin(t*Math.PI),p[1],p[2]]);})),glass,GLASS,O);
+   twin(()=>{face(K(pick(6,6,3,1),0,1).map(t=>K(pick(8,8,3,2),0,1).map(q=>{const p=lerp(b1(q),t1(q),t);return z([p[0]+.014*Math.sin(t*Math.PI),p[1],p[2]]);})),glass,GLASS,O);
     // the frame: a flat band along the foot with a bead on it, a fine bright edge where two panes meet
     const band=(f,w0,w1,l=.0)=>face([[-w0,0],[-w0*.6,.012],[w1*.6,.013],[w1,.001]].map(([o,h])=>f(o,h+l)),...P,U);
-    band((o,h)=>K(pick(16,10,6,3),0,1).map(q=>{const p=b1(q);return z([p[0]-o,p[1]+h+Math.max(0,o)*1.0,p[2]]);}),.012,.026);
+    band((o,h)=>K(pick(18,16,6,3),0,1).map(q=>{const p=b1(q);return z([p[0]-o,p[1]+h+Math.max(0,o)*1.0,p[2]]);}),.012,.026);
     band((o,h)=>K(pick(10,7,4,2),0,1).map(x=>{const p=s0(x);return z([p[0],p[1]+h+Math.max(0,o)*.4,p[2]+o]);}),.016,.034);
-    rod(K(3,0,1).map(t=>lerp(s0(1),s1(1),t)),.0085,...chrome,pick(8,6,4,4));rod(K(3,0,1).map(t=>t1(t)),.0085,...chrome,pick(8,6,4,4));
+    rod(K(3,0,1).map(t=>lerp(s0(1),s1(1),t)),.0085,...chrome,pick(9,9,4,4));rod(K(3,0,1).map(t=>t1(t)),.0085,...chrome,pick(9,9,4,4));
     rod(K(6,0,1).map(x=>s1(x)),.0075,...chrome,pick(8,6,4,4));
     // the rear frame, which meets the hoop
-    rod([...K(5,0,1).map(t=>lerp(b1(1),t1(1),t)),...K(5,1,0).slice(1).map(x=>[x*.352,crest+.004*(1-x*x)-.010*x*x,E+.03])],.0150,...P,pick(9,7,5,4));
+    rod([...K(5,0,1).map(t=>lerp(b1(1),t1(1),t)),...K(5,1,0).slice(1).map(x=>[x*.352,crest+.004*(1-x*x)-.010*x*x,E+.03])],.0150,...P,pick(10,10,5,4));
     if(hi){rod(K(12,0,1).map(q=>{const p=b1(q);return [p[0]-.018,p[1]-.012,p[2]];}),.0090,ink,satin,pick(6,5,4,4));rod(K(8,0,1).map(x=>{const p=s0(x);return [p[0],p[1]-.010,p[2]+.026];}),.0090,ink,satin,pick(6,5,4,4));
      cup([.240,s0(.48)[1]+.012,FRONT(.24)+.004],'x',[[.0005,-.040],[.013,-.038],[.013,.038],[.0005,.040]],...chrome,10);
      const h=lerp(b1(1),t1(1),.12);cup([h[0]+.012,h[1]+.010,h[2]-.045],'x',[[.018,-.002],[.018,.010],[.008,.014],[.0005,.014]],...chrome,12);}});
