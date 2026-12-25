@@ -1,4 +1,4 @@
-import {roadFinish} from './roadfinish.js?v=19';
+import {roadFinish} from './roadfinish.js?v=20';
 import {ATLAS} from './liveries.js?v=2';
 // GLSL ES 3.0 shaders: one physically based surface shader (car and circuit variants),
 // a depth-only variant for the sun's shadow map, a sky pass and spark particles.

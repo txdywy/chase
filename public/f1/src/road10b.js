@@ -41,17 +41,18 @@ export const WHEELS10B={
 };
 
 // A blown eight that stands through a bonnet, larger than life: K its scale, up and mid its foot and its middle on the lid, foot
-// the floor of the well it stands in; horns: eight open trumpets in place of two carburettors.
+// the floor of the well it stands in; horns: eight open trumpets in place of two carburettors;
+// scoop: a box with three round butterflies in its mouth, of the colour of their plates, instead of either.
 export function tower10(kit){
- const {C,CHROME,METAL,steel,rubber,grille,seal,range,grid}=kit,{shop}=clubTools(kit);
+ const {C,CHROME,METAL,steel,rubber,enamel,grille,seal,range,grid}=kit,{shop}=clubTools(kit);
  const satin=C(.42,.1,.35),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME];
- return (ctx,{hole,half,K,up,mid,foot=.62,horns=false})=>{
+ return (ctx,{hole,half,K,up,mid,foot=.62,horns=false,scoop=null,well=true})=>{
   const {g,hero,close,hi,far,bonnet,dz,line,twin}=ctx,{rod,drum}=shop(ctx);
   const Y=y=>up+(y-.56)*K,D=d=>mid+(d-.81)*K,P=([x,y,d])=>[x*K,Y(y),D(d)];
   const bar=(p,r,...z)=>rod(p.map(P),r*K,...z),turn=(p,axis,prof,...z)=>drum(P(p),axis,prof.map(([r,o])=>[r*K,o*K]),...z);
   const form=(x,rows,c,m,{e=4,seg=14}={})=>g.loft(rows.map(([d,w,bot,top])=>({x:x*K,z:dz(D(d)),w:w*K,bot:Y(bot),top:Y(top),e})),{seg:far?6:hero?seg:close?10:hi?8:4,sub:1,c,m});
-  // (the well it stands in: dark walls and a floor, a thin rolled edge round the opening)
-  {const [a,b]=hole,rim=[[a,-half],[a,half],[b,half],[b,-half],[a,-half]].flatMap(([d,x],i,all)=>i?range(4,t=>[mix(all[i-1][0],d,t),mix(all[i-1][1],x,t)]).slice(1):[[d,x]]);
+  // (well: what it stands in: dark walls and a floor, a thin rolled edge round the opening)
+  if(well){const [a,b]=hole,rim=[[a,-half],[a,half],[b,half],[b,-half],[a,-half]].flatMap(([d,x],i,all)=>i?range(4,t=>[mix(all[i-1][0],d,t),mix(all[i-1][1],x,t)]).slice(1):[[d,x]]);
    grid(g,rim.map(([d,x])=>{const q=bonnet(d,x);return [[q[0],q[1]-.004,q[2]],[q[0],foot,q[2]]];}),ink,satin,true);
    grid(g,[a,b].map(d=>[-half,half].map(x=>[x,foot,dz(d)])),deep,satin,true);
    if(hi)line(bonnet,rim,.0080,deep,seal,.004);}
@@ -74,6 +75,15 @@ export function tower10(kit){
    twin(()=>{for(let j=0;j<4;j++){const d=.672+j*.107,m=close?16:hi?8:5,x=.078,r=[[.030,.925],[.028,1.000],[.031,1.040],[.043,1.072],[.046,1.076],[.041,1.074],[.027,1.040],[.0005,1.000]];
      grid(g,(hi?r:[r[0],r[2],r[4],r[7]]).slice(0,-1).map(([q,y])=>range(m,t=>{const a=t*2*Math.PI;return [(x+q*Math.cos(a))*K,Y(y),dz(D(d+q*Math.sin(a)))];})),...chrome);if(hi)turn([x,1.000,d],'y',[[.031,-.004],[.0005,0]],deep,grille,m);}
     if(hi)bar([[.128,.965,.640],[.134,.965,.840],[.128,.965,1.030]],.009,...chrome,6);});
+   return;
+  }
+  if(scoop){
+   // a low box that leans forward over a flat plate, its mouth full of three round plates on one spindle
+   form(0,[[.610,.200,.890,.925],[.625,.220,.886,.930],[1.040,.220,.886,.930],[1.055,.200,.890,.925]],...chrome,{e:5,seg:14});
+   form(0,[[.560,.236,.930,1.082],[.572,.244,.926,1.090],[.700,.240,.926,1.078],[.940,.220,.926,1.030],[1.040,.200,.926,.985],[1.052,.180,.930,.970]],...chrome,{e:6,seg:hero?22:14});
+   grid(g,[.944,1.070].map(y=>[-.222,.222].map(x=>[x*K,Y(y),dz(D(.5585))])),deep,grille,true);
+   for(const x of [-.146,0,.146]){turn([x,1.007,.5575],'z',[[.0005,-.006],[.054,-.004],[.054,.006]],scoop,enamel,close?24:hi?14:7);if(hi)turn([x,1.007,.5560],'z',[[.066,-.002],[.062,-.008],[.056,-.008],[.055,.004]],...chrome,close?24:14);}
+   if(hi)bar([[-.226,1.007,.548],[.226,1.007,.548]],.007,...chrome,6);if(close)twin(()=>{bar([[.232,1.007,.560],[.250,.990,.640],[.244,.940,.760]],.008,...chrome,6);for(const d of [.640,.780,.920])turn([.247,.985,d],'x',[[.0005,-.014],[.010,-.012],[.010,.004],[.0005,.006]],...chrome,8);});
    return;
   }
   // two carburettors on a plate, each under its own flat hat: rows of ports along the flanks

@@ -1,4 +1,4 @@
-import {pack as LG} from './road100-late-g.js?v=1';
+import {pack as LG} from './road100-late-g.js?v=2';
 import {pack as ED} from './road100-early-d.js?v=1';
 const keys=['100-20973-belair','100-20973-monte','100-20973-riviera','100-26778-monte-purple','100-26778-monte-yellow'];
 const donor=['100-54550','100-24053','100-54553','100-24053','100-24053'];

@@ -4,7 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {SHAPES25D,features25d} from './road25d.js?v=2';
-import {tower10} from './road10b.js?v=1';
+import {tower10} from './road10b.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const C0=SHAPES25D.charger,HOLE=[.560,1.300],HALF=.385;
 const SEAM=[[1.765,1.040],[1.722,.900],[1.722,.350],[1.752,.316],[3.040,.316],[3.088,.360],[3.096,.780],[3.110,1.060]];
