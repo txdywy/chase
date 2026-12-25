@@ -14,7 +14,7 @@ const make=(id,sku,name,short,code,year,paint,wheel,dims,tyres,ps,nm,kg,vmax,zer
  paint,trim:options.trim||'#15171a',wheel,sources:[['Mattel · NFT Garage 实物装饰与轮圈规格',mattel],['实物目录与款号',catalog],['实物照片 · '+sku,'https://www.hwcgarage.com/en/vehicle/'+ref],...(options.sources||[])]
 });
 export const CARS=[
- make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#b30d20','#131417',[4.07,1.90,1.46,3.00,1.48,1.46],['245/55 R18','345/50 R19',18,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
+ make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#d51320','#131417',[4.07,1.90,1.46,3.00,1.48,1.46],['245/55 R18','345/50 R19',18,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
  make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff6a0d','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
  make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#ccbf08','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/43 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
  make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ed6519','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
@@ -40,7 +40,26 @@ function flame({fill,word},z,y,s=1){
 }
 export const ART={
  'nft-hlp65':[a=>{const {both,tail,disc,fill,line,word}=a;
-  both(()=>{const z=-.10,y=.64;disc(black,z,y,.174);disc(white,z,y+.025,.094);fill(white,[z-.057,y+.01],[z+.057,y+.01],[z+.04,y-.083],[z-.04,y-.083]);for(const k of [-1,1]){disc(black,z+.034*k,y+.038,.024);line(white,.026,[z-.112*k,y-.12],[z+.112*k,y+.115]);}disc(black,z,y-.011,.017);for(const k of [-1,0,1])line(black,.006,[z+k*.024,y-.08],[z+k*.024,y-.04]);word('BONE SHAKER',z,y+.19,.046,white,{slant:1});word('nfTH',z,y-.20,.047,white);word('H/W',z+.28,y-.13,.052,white);});tail(()=>{word('nfTH',0,.62,.06,white);flame(a,0,.46,.48);});}],
+  both(()=>{
+   const z=.116,y=.622,gold='#e5be7a',edge='#43201c';
+   for(const [w,c] of [[.025,edge],[.009,gold]])
+    line(c,w,[-.16,.855],[.424,.855],[.424,.394],[-.16,.394],[-.16,.855]);
+   for(const k of [-1,1]){
+    const a=[z-.159*k,y-.103],b=[z+.159*k,y+.099];
+    line(black,.062,a,b);line(white,.031,a,b);
+    for(const [x,h] of [a,b])for(const v of [-1,1])disc(white,x+v*.009*k,h-v*.014,.018);
+   }
+   disc(black,z,y,.108);disc(white,z,y+.008,.092);
+   fill(white,[z-.062,y],[z+.062,y],[z+.047,y-.096],[z-.047,y-.096]);
+   for(const k of [-1,1])line(black,.043,[z+.023*k,y+.008],[z+.06*k,y+.026]);
+   fill(black,[z,y-.011],[z-.018,y-.044],[z+.018,y-.044]);
+   for(const k of [-1,0,1])line(black,.007,[z+k*.022,y-.094],[z+k*.022,y-.061]);
+   for(const [label,h,size] of [['BONE SHAKER',.775,.069],['nfTH',.456,.068]]){
+    word(label,z,h-.005,size*1.07,black,{slant:1,squash:.89});
+    word(label,z,h,size,gold,{slant:1,squash:.89});
+   }
+   word('H/W',.554,.625,.057,white,{slant:1});
+  });tail(()=>{word('nfTH',0,.62,.06,white);flame(a,0,.46,.48);});}],
  'nft-hlp64':[a=>{const {both,top,tail,fill,disc,word}=a;
   top(()=>{for(const s of [-1,1]){fill(gray,[-2.19,s*.08],[-.79,s*.08],[-.79,s*.29],[-2.19,s*.27]);fill(gray,[1.47,s*.08],[2.28,s*.08],[2.28,s*.27],[1.47,s*.29]);}});
   both(()=>{disc('#b5bbc1',-.58,.57,.078);word('50',-.58,.57,.065,black,{slant:1});word('HOT WHEELS',-.58,.495,.025,white,{slant:1});word('CAMARO',-.75,.74,.035,black);});tail(()=>word('SS',.52,.62,.053,white));}],

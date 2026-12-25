@@ -106,8 +106,40 @@ export function features(kit){
    g.tube(spring,.022,.018,{up:[0,0,1],sides:hi?8:4,c:steel,m:CHROME});
    if(hi){rod([[-.61,.31,S.front+.04],[.60,.31,S.front+.04]],.019,steel,CHROME);}
    
-   twin(()=>{lamp([.32,.46,.20],[0,0,-1],.072,{out:.016});rod([[.23,.21,.42],[.49,.28,.51],[.70,.30,.56]],.026,...chrome);rod([[.49,.24,1.25],[.61,.25,1.46],[.88,.22,1.65],[.88,.22,2.68]],.049,...chrome);});
-   g.lathe([0,.468,dz(.008)],[[.048,-.009],[.041,-.018],[.001,-.018]],{axis:'z',segs:10,c:ink,m:grille});for(let i=-2;i<=2;i++)box(i*.052,.342,.008,.043,.115,.044,...chrome);
+   twin(()=>{lamp([.32,.46,.20],[0,0,-1],.072,{out:.016});rod([[.23,.21,.42],[.49,.28,.51],[.70,.30,.56]],.026,...chrome);});
+   // Cast grille, with a separate maxilla and a dark gap between teeth.
+   // Keep the studio silhouette identical; budget the shared close-race die-cast geometry.
+   const casting=(rows,col=steel,mat=CHROME,e=3)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e})),
+    {seg:hero?32:close?24:hi?14:8,sub:hero?3:close?2:1,c:col,m:mat});
+   casting([[.015,.155,.326,.638],[.045,.235,.324,.742],[.115,.284,.38,.793],[.21,.287,.41,.786],[.33,.24,.46,.724]],steel,CHROME,2.35);
+   box(0,.338,.039,.34,.131,.059,hi?ink:steel,hi?grille:CHROME);
+   if(hi)for(let k=-3;k<=3;k++){
+    const d=.009+.004*k*k;
+    drum([k*.046,.345,d],'y',[[.016,-.062],[.021,-.045],[.022,.034],[.017,.06]],...chrome,close?12:6);
+   }
+   twin(()=>{
+    drum([.126,.566,.028],'z',[[.106,.024],[.101,-.018],[.094,-.024],[.083,-.018]],...chrome,close?22:10);
+    drum([.126,.566,.028],'z',[[.087,-.017],[.001,-.018]],ink,grille,close?22:10);
+    if(hi)rod([[.044,.635,.012],[.133,.684,.023],[.208,.664,.055],[.247,.62,.091]],.03,...chrome,close?12:6);
+    if(hi)rod([[.105,.418,.032],[.214,.443,.058],[.264,.493,.112]],.046,...chrome,close?12:6);
+    if(hi)rod([[.019,.493,.012],[.033,.455,.008],[.044,.43,.011]],.022,ink,grille);
+   });
+   // Continuous red bonnet with a rolled edge over polished banks.
+   casting([[.18,.206,.71,.764],[.27,.295,.694,.794],[.52,.364,.704,.824],[1.22,.426,.755,.895],[1.53,.50,.784,.924],[1.72,.58,.785,.938]],paint,PAINT,4.6);
+   twin(()=>{
+    rod([[.289,.711,.28],[.363,.727,.52],[.427,.774,1.23],[.51,.804,1.54]],.021,paint,PAINT,close?10:5);
+    if(close)for(let n=0;n<4;n++)rod([[.365,.62+n*.024,.57],[.401,.66+n*.024,1.18]],.009,...chrome);
+    // Window surround with separate quarter light and solid B pillar.
+    box(.605,1.151,2.411,.074,.483,.091,paint,PAINT);
+    box(.613,.976,2.186,.061,.139,.91,paint,PAINT);
+    box(.605,1.333,2.202,.067,.118,.90,paint,PAINT);
+    if(close)for(const [a,b] of [[1.795,2.36],[2.46,2.594]]){
+     rod([[.634,1.046,a+.027],[.634,1.066,a],[.626,1.245,a],[.626,1.272,a+.027],[.626,1.272,b-.027],[.626,1.245,b],[.634,1.066,b],[.634,1.046,b-.027],[.634,1.046,a+.027]],.012,...chrome);
+    }
+    box(.602,1.423,1.675,.072,.067,.24,paint,PAINT);
+   });
+   box(0,1.423,1.59,1.216,.067,.088,paint,PAINT);
+   box(0,1.145,2.64,1.19,.491,.071,paint,PAINT);
    // Chopped rectangular open roof: individual painted jambs and perimeter,
    // not a closed passenger-car canopy. Low rails leave side windows entirely clear.
    twin(()=>{box(.595,1.42,2.20,.058,.066,.91,paint,PAINT);
@@ -115,7 +147,13 @@ export function features(kit){
     rod([[.625,.90,2.69],[.595,1.42,2.64]],.042,paint,PAINT);
     if(hi){const leather=C(.68,.03,.36);g.loft([[2.28,.36,.875,1.125],[2.34,.39,.88,1.185],[2.42,.35,.88,1.18]].map(([d,w,bot,top])=>({x:.31,z:dz(d),w,bot,top,e:3.2})),{seg:close?14:8,sub:close?2:1,c:gray,m:leather});box(.31,.885,2.17,.38,.10,.36,gray,leather);}
     // Four separately curved zoomie pipes; their exposed chrome is a signature of the casting.
-    for(let j=0;j<(hi?4:2);j++) rod([[.29,.77,.92+j*.135],[.48,.68,.96+j*.135],[.60,.42,1.08+j*.135],[.79,.32,1.22+j*.135]],.035,...chrome,close?10:5);
+    for(let j=0;j<4;j++){
+     const d=.94+j*.143;
+     const path=range(close?15:4,t=>[.338+.582*t,.649+.013*j-.39*smooth(t),d+.276*t*t]);
+     rod(path,.054,...chrome,close?14:5);
+     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.054,-.02],[.056,.021],[.045,.026],[.043,.012]],...chrome,close?14:5);
+     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.045,.018],[.001,.018]],ink,grille,close?14:5);
+    }
    });box(0,1.42,1.76,1.20,.066,.065,paint,PAINT);box(0,1.42,2.64,1.20,.066,.065,paint,PAINT);
    if(close){
     box(0,.945,1.91,1.06,.08,.14,ink,C(.50));
@@ -125,19 +163,23 @@ export function features(kit){
     g.lathe([x,y,dz(d)],[[.037,-.013],[.037,.012],[.001,.018]],{axis:'z',segs:12,c:steel,m:CHROME});
     for(let j=stem*STRIDE;j<g.n*STRIDE;j+=STRIDE){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=dz(d);g.v[j+16]=3;}
    }
-   // A skull in chrome with two recessed eye sockets and scalloped jaw.
-   g.loft([[.012,.171,.315,.676],[.035,.212,.302,.735],[.075,.247,.29,.76],[.16,.235,.34,.705]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2})),{seg:hi?20:10,sub:1,c:steel,m:CHROME});
-   twin(()=>{drum([.105,.596,.014],'z',[[.066,-.008],[.051,-.016],[.001,-.016]],ink,grille,hi?14:6);});
-   // The casting has a long rectangular exposed engine rather than a full
-   // hood. Separate block, cylinder heads and four high polished intake
-   // trumpets, plus individual belt pulleys at the radiator end.
-   g.loft([[.62,.20,.32,.62],[.69,.24,.32,.73],[1.30,.25,.39,.79],[1.46,.22,.46,.76]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,sub:1,c:steel,m:CHROME});
-   twin(()=>{g.loft([[.67,.115,.65,.75],[.78,.16,.66,.815],[1.34,.175,.71,.86],[1.46,.125,.72,.81]].map(([d,w,bot,top])=>({x:.25,z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,sub:1,c:steel,m:CHROME});});
-   for(let i=0;i<(hi?4:2);i++){const d=.84+(hi?.15:.32)*i;g.lathe([0,.808,dz(d)],[[.051,0],[.051,.065],[.066,.10],[.067,.125],[.055,.125],[.055,.09]],{axis:'y',segs:hi?14:8,c:steel,m:CHROME});}
-   if(hi)for(const [y,r] of [[.52,.105],[.72,.074]])g.lathe([0,y,dz(.65)],[[r,-.035],[r,-.012],[r*.76,-.005],[.01,-.005]],{axis:'z',segs:14,c:steel,m:CHROME});
+   // The four stacks emerge through the bonnet.
+   g.loft([[.62,.20,.32,.62],[.69,.24,.32,.73],[1.30,.25,.39,.79],[1.46,.22,.46,.76]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:close?16:8,sub:1,c:steel,m:CHROME});
+   twin(()=>{g.loft([[.67,.115,.65,.75],[.78,.16,.66,.815],[1.34,.175,.71,.86],[1.46,.125,.72,.81]].map(([d,w,bot,top])=>({x:.25,z:dz(d),w,bot,top,e:4})),{seg:close?16:8,sub:1,c:steel,m:CHROME});});
+   for(let i=0;i<(hi?4:2);i++){const d=.84+(hi?.15:.32)*i;g.lathe([0,.88+(d-1)*.1,dz(d)],[[.051,-.09],[.051,.065],[.066,.10],[.067,.125],[.055,.125],[.055,.09]],{axis:'y',segs:close?20:8,c:steel,m:CHROME});
+    g.lathe([0,.88+(d-1)*.1,dz(d)],[[.055,.109],[.001,.109]],{axis:'y',segs:close?20:8,c:ink,m:grille});
+   }
+   if(close)for(const [y,r] of [[.52,.105],[.72,.074]])g.lathe([0,y,dz(.65)],[[r,-.035],[r,-.012],[r*.76,-.005],[.01,-.005]],{axis:'z',segs:14,c:steel,m:CHROME});
 
    // Bed rails and chromed exhausts that mark the casting.
-   box(0,.868,3.35,1.19,.035,.87,ink,satin);
+   box(0,.945,3.35,1.19,.034,1.21,ink,satin);
+   if(close)for(let i=-5;i<=5;i++)box(.095*i,.965,3.35,.033,.017,1.17,...chrome);
+   box(0,.926,3.978,1.42,.216,.105,paint,PAINT);
+   twin(()=>{
+    box(.645,.998,3.328,.146,.122,1.302,paint,PAINT);
+    rod([[.718,1.049,2.716],[.718,1.049,3.948],[.687,1.049,4.01],[.001,1.049,4.01]],.024,paint,PAINT);
+    rod([[.18,.25,3.85],[.39,.32,3.951],[.462,.464,3.958]],.042,...chrome);
+   });
    twin(()=>{grid(g,[[2.84,.77,.89],[3.03,.79,.96],[3.45,.79,.962],[3.83,.75,.945]].map(([d,x,y])=>[[x-.05,y-.02],[x-.016,y],[x+.004,y-.03],[x+.003,y-.10]].map(([x,y])=>[x,y,dz(d)])),paint,PAINT);});
    twin(()=>{box(.65,.91,3.35,.12,.16,.92,paint,PAINT);box(.45,.90,3.79,.55,.12,.09,paint,PAINT);line(side,[[1.78,.70],[1.80,.37],[2.55,.37],[2.58,.78]],.006,tint(paint,.18),satin,.009);line(stern,[[.37,.60],[.57,.60]],.026,red,LIGHT,.008);});
    rings(ctx,gold,{white:true});
