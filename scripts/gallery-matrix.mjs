@@ -6,7 +6,7 @@
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {affected,snapshot} from './gallery-affected.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=29';
 export function galleryMatrix(teams,ids=null){
  const physical=teams.filter(t=>t.road.series==='100% 限定');
  if(new Set(physical.map(t=>t.id)).size!==physical.length)throw Error('Duplicate collector ID');

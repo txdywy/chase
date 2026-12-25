@@ -264,7 +264,7 @@ $('road-hood').onclick=()=>{
  if(hoodOpen)inspect(team().road.open.view,false); // (lift draws the first picture)
  const start=performance.now(),from=hood,to=Number(hoodOpen);
  function lift(now){
-  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/620));
+  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(team().road?.open?.time||620)));
   hood=from+(to-from)*t*t*(3-2*t);
   showcase();
   if(t<1)hoodFrame=requestAnimationFrame(lift);

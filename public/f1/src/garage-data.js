@@ -2817,8 +2817,20 @@ export const ROAD_CARS=[
   ],
  },
 ];
+// The garage's own design, after nothing on the market: every figure is made up to suit its size (roadbot.js).
+const OXBOW={
+  id:890,series:'本站原创',key:'oxbow',code:'OXB',name:'伏牛 OXBOW 变形牵引车',short:'伏牛 OXBOW',make:'本站原创',year:2026,tall:true,
+  engine:'13 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'8 速自动',drive:'RWD',gears:8,shift:.30,
+  estimated:true,headline:'原创设计 · 能站起来变成机器人 · 700 hp',ps:710,kw:522,nm:3000,kg:6400,zero100:11,vmax:165,rpm:{torque:[1100,1500],power:[2100,2100]},
+  dims:{length:5.090,width:2.230,height:2.800,wheelbase:3.280,trackF:1.560,trackR:1.560},
+  tyres:{front:'315/60 R20',rear:'315/60 R20',rimF:20,rimR:20},
+  est:{lat:.68,brake:.68,down:0,redline:2500,front:.52,cda:3.20},
+  paint:'#0d6a4c',trim:'#2b2f30',wheel:'#c98a52',
+  open:{name:['站起来','变回卡车'],robot:true,time:2400,view:2,angle:1,shot:{a:-.62,R:13.6,h:3.4,y:2.10,z:0}},
+  sources:[['本站原创设计 · 源码 roadbot.js','https://github.com/txdywy/chase/blob/main/public/f1/src/roadbot.js']],
+};
 // NFT entries are kept apart from the chronological RLC roster.
-ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
+ROAD_CARS.push(OXBOW,VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
 export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist'],2010:['goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cord','cougar68','chevy56','rocketbye','vette62','superbee','monte70','gangster','vwfast']};
