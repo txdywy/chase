@@ -419,7 +419,7 @@ export function clubFeatures(kit){
   g.lathe([px,py,end],[[pr,-.24],[pr,0],[pr*.80,0],[pr*.80,-.05]],{axis:'z',segs:n,c:bronze,m:pipeM});
   g.lathe([px,py,end],[[pr*.81,-.026],[.0005,-.028]],{axis:'z',segs:n,c:black,m:grille});
  },
- gasser(ctx){
+ gasser(ctx,rust=false){
   const {g,hero,close,hi,far,paint,PAINT,B,front,rear,bonnet,side,dz,band,patch,line,twin,blob,stern,plate,S,G}=ctx;
   const shut=tint(paint,.18),iron=C(.42,.5,.2),copper=[.42,.13,.045],{rF,rR,zf,zr}=G;
   const rod=(pts,r,c=steel,m=CHROME,sides)=>g.tube(pts.map(([x,h,d])=>[x,h,dz(d)]),r,r,{sides:sides||(hero?12:close?8:hi?5:4),c,m,up:[0,1,0]});
@@ -443,10 +443,12 @@ export function clubFeatures(kit){
     grid(g,lens.map(([k,l])=>low(k,l)),[.80,.78,.74],LENS);
     // Trim: the spear along the wing, the step down behind the door, the sweep to the tail.
     const chrome=(pts,w=.011,l=.008)=>line(side,pts,w,[.66,.68,.70],C(.22,.15,.7),l,true);
-    chrome([[.10,1.000],[.17,1.000],[.26,.999],[.37,.999],[.5,.998],[.72,.995],[1.0,.990],[1.44,.980]]);
-    chrome([[2.50,.768],[2.9,.764],[3.25,.758]],.011);
-    chrome([[2.98,1.035],[2.90,.90],[2.83,.775]],.010);
-    chrome([[4.02,.735],[4.30,.722],[4.62,.712],[4.66,.60],[4.70,.545]],.010);
+    if(!rust){
+     chrome([[.10,1.000],[.17,1.000],[.26,.999],[.37,.999],[.5,.998],[.72,.995],[1.0,.990],[1.44,.980]]);
+     chrome([[2.50,.768],[2.9,.764],[3.25,.758]],.011);
+     chrome([[2.98,1.035],[2.90,.90],[2.83,.775]],.010);
+     chrome([[4.02,.735],[4.30,.722],[4.62,.712],[4.66,.60],[4.70,.545]],.010);
+    }
     // Door, wing and boot seams.
     if(hi){
      line(side,[[1.535,1.050],[1.520,.80],[1.520,.500],[1.545,.462],[2.60,.440],[2.655,.465],[2.672,.60],[2.680,.85],[2.680,1.030]],.0042,shut,seal,.004);
@@ -473,8 +475,8 @@ export function clubFeatures(kit){
    box(.42,.475,2.05,.075,.09,2.35,dark,iron);
    rod([[.50,rR-.07,3.50],[.47,.345,2.35]],.018,grey,iron);rod([[.50,rR+.08,3.52],[.47,.345,2.35]],.016,grey,iron);
    rod([[.50,.41,3.05],[.50,.300,3.02]],.010,grey,iron);
-   // Whitewall days are over: a thin coloured line on each tyre.
-   for(const [x,z,r,w,f] of [[G.trackF/2,zf,rF,G.wF,2],[G.trackR/2,zr,rR,G.wR,1]]){
+   // The NFT has its own whitewall and copper rim.
+   if(!rust)for(const [x,z,r,w,f] of [[G.trackF/2,zf,rF,G.wF,2],[G.trackR/2,zr,rR,G.wR,1]]){
     const q=S.redline||.80,rim=.1905;
     g.lathe([x,r,z],[[rim+(r-rim)*(q-.045),w/2+.0045],[rim+(r-rim)*q,w/2+.0065],[rim+(r-rim)*(q+.045),w/2+.0045]],{segs:hero?56:close?36:14,c:[.58,.006,.045],m:C(.6),e:[x,r,z,f]});
    }
@@ -484,14 +486,14 @@ export function clubFeatures(kit){
   // Grille: a wide rounded mouth of dark egg-crate inside a chrome rail.
   twin(()=>{
    blob(front,[[-.02,.682,.918],[.46,.682,.918],[.578,.700,.900]],black,grille,.012,{n:16,across:4,r0:0,r1:.055,rim:[.016,steel,CHROME,.018]});
-   if(hi){for(let j=0;j<(close?5:3);j++){const y=close?.718+j*.041:.735+j*.065;band(front,0,.545,y-.003,y+.003,grey,iron,.018,4);}
-    if(close)for(let j=0;j<13;j++)band(front,.02+j*.042,.025+j*.042,.692,.908,grey,iron,.017,1);}
+   if(hi){for(let j=0;j<(close?5:3);j++){const y=close?.718+j*.041:.735+j*.065;band(front,0,.545,y-(rust?.006:.003),y+(rust?.006:.003),rust?steel:grey,rust?CHROME:iron,.018,4);}
+    if(close)for(let j=0;j<13;j++)band(front,.02+j*.042,(rust?.03:.025)+j*.042,.692,.908,rust?steel:grey,rust?CHROME:iron,.017,1);}
   });
   // Tube bumper carrying the round spun tank, and the black pan under it.
   if(!far){
    rod([[-.50,.590,-.045],[-.25,.590,-.050],[.25,.590,-.050],[.50,.590,-.045]],.034);
    twin(()=>{drum([.50,.590,-.045],'x',[[.047,-.02],[.047,.030],[.034,.040],[.0005,.042]]);rod([[.44,.590,-.04],[.44,.56,.12],[.44,.53,.40]],.024,dark,iron);});
-   drum([0,.582,-.058],'x',[[.0005,-.200],[.052,-.190],[.080,-.150],[.084,-.10],[.084,.10],[.080,.150],[.052,.190],[.0005,.200]]);
+   drum([0,.582,-.058],'x',[[.0005,-.200],[.052,-.190],[.080,-.150],[.084,-.10],[.084,.10],[.080,.150],[.052,.190],[.0005,.200]],rust?black:steel,rust?satin:CHROME);
    if(hi)for(const x of [-.115,.115])drum([x,.582,-.058],'x',[[.0845,-.012],[.088,-.010],[.088,.010],[.0845,.012]],black,rubber);
    grid(g,[[.500,.545,-.005],[.485,.40,.030],[.440,.300,.085]].map(([w,y,d])=>range(4,t=>[mix(-w,w,t),y,dz(d)])),dark,satin,true);
    grid(g,[[.400,.300,.075],[.390,.180,.105],[.370,.130,.150]].map(([w,y,d])=>range(4,t=>[mix(-w,w,t),y,dz(d)])),grey,iron,true);

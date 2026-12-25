@@ -15,7 +15,7 @@ const mk=(id,sku,code,name,short,brand,year,setup,shape,tyres,paint,wheel,slug)=
  paint,trim:'#17181b',wheel,sources:source(slug)};
 };
 export const CARS=[
- mk(906,'HMY56','G2N','雪佛兰 Bel Air Gasser 55','55 Gasser','Chevrolet',1955,[760,949,1450,3.2,222,6800,4,'7.8 L 机械增压 V8','前置后驱','4 速手动',.51,1.04],[4.97,1.88,1.617,2.921,1.52,1.47],['165/80 R15','275/60 R15',15,15],'#a4431d','#b7784a','55-chevy-bel-air-gasser/spectraflame-rust-2022-rrww5sp'),
+ mk(906,'HMY56','G2N','雪佛兰 Bel Air Gasser 55','55 Gasser','Chevrolet',1955,[760,949,1450,3.2,222,6800,4,'7.8 L 机械增压 V8','前置后驱','4 速手动',.51,1.04],[4.97,1.88,1.617,2.921,1.52,1.47],['165/80 R15','275/60 R15',15,15],'#ce5725','#b7784a','55-chevy-bel-air-gasser/spectraflame-rust-2022-rrww5sp'),
  mk(907,'HMY54','ART','Aristo Rat 鼠式改装车','Aristo Rat','Hot Wheels',2017,[430,610,1030,4.6,230,6500,5,'幻想车型 · 后置 V8','中后置后驱','5 速序列式',.39,1.12],[4.34,2.02,1.33,2.72,1.64,1.62],['205/45 R18','325/50 R18',18,18],'#119287','#1b9d92','aristo-rat/spectraflame-aqua-green-2022-orddrr'),
  mk(908,'HMY52','OTT','Custom Otto 经典肌肉车','Custom Otto','Hot Wheels',2008,[430,580,1480,5.5,245,6500,4,'幻想车型 · V8','前置后驱','4 速手动',.55,.91],[4.60,1.98,1.33,2.51,1.66,1.67],['235/45 R18','285/45 R18',18,18],'#292e3c','#c78c73','custom-otto/spectraflame-black-2022'),
  mk(909,'HMY53','H2N','本田 S2000 钢蓝','S2000','Honda',2001,[240,208,1260,6.2,240,9000,6,'2.0 L 自然吸气直列四缸','前中置后驱','6 速手动',.49,.70],[4.28,1.93,1.23,2.4,1.555,1.545],['225/30 R20','265/30 R20',20,20],'#396cc4','#f3eee4','honda-s2000/spectraflame-blue-2022-rr10spm'),
@@ -28,28 +28,50 @@ CARS[3].sources.push(['Honda S2000 原车规格','https://hondanews.com/en-US/re
 CARS[4].sources.push(['Chevrolet Corvette Racing C8.R','https://www.chevrolet.com/motorsports/corvette-racing']);
 CARS[4].est.down=190;CARS[4].est.downAt=250;CARS[4].est.lat=1.30;CARS[4].est.brake=1.28;
 const finish=(c,name,alt)=>({id:c.id,number:'S2-'+c.id,finishes:[
- {name,ink:c.paint,paint:c.paint,coat:[0,.11,.10,0],art:1},
+ {name,ink:c.paint,paint:c.paint,coat:c.id===906?[.18,.087,.19,.12]:[0,.11,.10,0],art:1},
  {name:name+' · 移印关闭',ink:c.paint,paint:c.paint,coat:[0,.11,.10,0]},
  {name:name+' · 模拟 '+alt,ink:'#a5a6aa',paint:'#a5a6aa',coat:[0,.18,.12,0]},
  {name:name+' · 模拟夜色移印',ink:'#252d3e',paint:'#252d3e',coat:[0,.13,.115,0],art:1}
 ]});
+CARS[0].sources.push(['HMY56 实物及包装','https://www.hwcgarage.com/en/vehicle/55-chevy-bel-air-gasser-2022-marron-hmy56']);
 CARS.find(c=>c.id===910).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/chevrolet-corvette-c8r-2022-jaune-hmy51']);
 CARS.find(c=>c.id===909).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/honda-s2000-2022-bleu-hmy53']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,finish(c,['NFT 锈铜白纹','NFT 碧水银斗','NFT 钢黑烈焰','NFT 深海蓝白轮','NFT 金黄赛道'][i],'银灰')]));
 const W='#f0ede4',K='#101114',R='#ca3424',Y='#eaa52d',T='#5bdfd7';
 const logo=(word,z,y,h,c=W)=>word('Hot Wheels',z,y,h,c,{slant:1,squash:.87});
 export const ART={
- 'nft-hmy56':[({fill,line,word,both})=>both(()=>{
-  // White pinstriping is linked diamond-shaped scrollwork, not random sponsor stickers.
-  for(const h of [.49,.87])line(W,.014,[-2.27,h],[-1.71,h+.05],[-1.24,h+.02],[-.96,h-.12],[-.46,h+.02],[.12,h+.04],[.66,h+.01],[1.22,h-.05],[2.08,h-.10]);
-  for(const [z,s] of [[-.77,.76],[.22,.9],[1.24,.64]]){
-   for(let i=0;i<3;i++){const m=1-i*.25;
-    line(W,.011,[z-.43*s*m,.66],[z-.10*s*m,.80],[z+.26*s*m,.70],[z+.45*s*m,.66],[z+.12*s*m,.53],[z-.17*s*m,.58],[z-.43*s*m,.66]);
+ 'nft-hmy56':[({fill,line,word,both,tail})=>{
+  const stripe=(w,...pts)=>line(W,w,...pts);
+  both(()=>{
+   // Coordinates use the physical wheel centres, relative to the CG.
+   for(const [z,y,r] of [[-1.46,.441,.471],[1.461,.356,.408]]){
+    for(const [extra,width] of [[.014,.029],[.049,.011]]){
+     const a=r+extra;
+     stripe(width,...Array.from({length:43},(_,i)=>{
+      const t=.025+(Math.PI-.05)*i/42;
+      return [z-a*Math.cos(t),y+a*Math.sin(t)];
+     }));
+    }
    }
-   line(W,.010,[z-.41*s,.62],[z-.08*s,.74],[z+.42*s,.62],[z+.08*s,.54],[z-.41*s,.62]);
-  }
-  logo(word,-.55,.94,.061);word('nfTH',1.33,.79,.063,W,{slant:1}); 
- })],
+   stripe(.018,[-2.125,1.019],[-1.47,1.027],[-.74,1.019],[.577,.987],[1.481,.966],[2.495,.917]);
+   stripe(.011,[-2.112,.988],[-1.43,.994],[-.63,.98],[.638,.953],[1.706,.931],[2.502,.884]);
+   stripe(.024,[-.969,.463],[-.485,.45],[.42,.423],[1.04,.412]);
+   stripe(.012,[-.956,.497],[-.425,.481],[.517,.459],[1.007,.444]);
+   for(const s of [-1,1]){
+    const arc=(w,...pts)=>stripe(w,...pts.map(([x,y])=>[.056+s*x,.712+y-.015*s*x]));
+    arc(.022,[.986,.024],[.826,.097],[.635,.118],[.41,.088],[.19,-.014],[-.046,-.137],[-.239,-.17],[-.41,-.155]);
+    arc(.016,[.961,.006],[.753,-.054],[.494,-.048],[.216,.047],[.024,.163],[-.195,.202],[-.378,.181]);
+    arc(.016,[.799,.177],[.558,.198],[.363,.173],[.15,.074],[.018,-.003],[-.066,.001]);
+    arc(.014,[.802,-.159],[.597,-.176],[.37,-.14],[.241,-.098]);
+    fill(W,[.056+s*.15,.709],[.056+s*.39,.727],[.056+s*.797,.722],[.056+s*.404,.694]);
+   }
+   stripe(.017,[-.103,.714],[.055,.826],[.211,.714],[.055,.607],[-.103,.714]);
+   stripe(.012,[-.11,.918],[.06,.767],[.228,.907]);
+   stripe(.012,[-.094,.507],[.056,.643],[.211,.499]);
+   logo(word,2.171,.748,.057);word('nfTH',2.207,.636,.052,W,{slant:1});
+  });
+  tail(()=>{for(const k of [-1,1])stripe(.011,[0,.87],[k*.237,.885],[k*.522,.917],[k*.758,.938]);});
+ }],
  'nft-hmy54':[({fill,line,word,disc,both,top})=>{
   both(()=>{
    for(const h of [.25,.32,.39])line(W,.045,[-.91,h+.07],[-.26,h],[.40,h-.02],[.87,h-.13]);
