@@ -780,23 +780,26 @@ test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct s
  for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
 });
 
-test('JHG80 R33 exact itasha casting has smoke glazing, white painted five-spokes and integrated wing',()=>{
- const c=roadTeam(950).road,G=roadGeometry(c),smoke=lin('#514b40'),white=lin('#ffffff');
- assert.ok(c.collection.includes('JHG80')&&!c.open&&c.sources.some(([label])=>label.includes('JHG80')));
- assert.ok(Math.max(...G.S.roof.map(([,h])=>h))<1.33,'low physical R33 cabin crown');
- let previous=0;
+test('JHG80 exact molded single exhaust, dark red optics, smoke glass and white enamel rims',()=>{
+ const c=roadTeam(950).road,G=roadGeometry(c),glass=lin('#514b40'),white=lin('#fffaf6'),dark=lin('#641017');
+ assert.ok(c.collection.includes('JHG80')&&!c.open&&c.sources.some(([label])=>label==='实物后侧与轮圈'));
+ let prev=0;
  for(const lod of [-1,0,1,2,3]){
-  const {v,i}=buildRoadCar(c,lod);let glass=0,whiteWheel=0,wing=0,lamps=0;
+  const {v,i}=buildRoadCar(c,lod);let panes=0,rims=0,lamps=0,outL=0,outR=0,wing=0,rearPaint=0;
+  const paint=lin(c.paint),top=Math.min(Math.max(.68,G.S.sill+.30),G.S.body.at(-1)[1]-.01);
   for(let k=0;k<v.length;k+=STRIDE){
-   const z=v[k+2]-G.z0,y=v[k+1],flag=v[k+16],kind=v[k+9];
-   if(kind===K.GLASS&&v[k+11]>.8&&smoke.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))glass++;
-   if(flag>=1&&flag<3&&kind===K.COLOR&&white.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))whiteWheel++;
+   const x=v[k],y=v[k+1],z=v[k+2]-G.z0,kind=v[k+9],flag=v[k+16],color=a=>a.every((n,j)=>Math.abs(v[k+6+j]-n)<1e-4);
+   assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z));
+   assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<1e-4, 'unit normals');
+   if(kind===K.GLASS&&v[k+11]>.8&&color(glass))panes++;
+   if(flag>=1&&flag<3&&kind===K.COLOR&&color(white))rims++;
+   if(kind===K.LIGHT&&z>4.35&&y>.55&&y<.82&&color(dark))lamps++;
+   if(z>G.L-.06&&y>.13&&y<.32&&Math.abs(Math.abs(x)-.61)<.10&&kind===K.METAL){if(x<0)outL++;else outR++;}
    if(flag===0&&z>4.10&&y>1.12)wing++;
-   if(kind===K.LIGHT&&z>4.35&&y>.55&&y<.82)lamps++;
-   assert.ok(flag<7);
+   if(Math.abs(x)<=.01&&z>=G.L-.16&&y>=.265&&y<=top&&color(paint)&&Math.abs(v[k+4])<=.9){assert.ok(v[k+5]>.5);rearPaint++;}
   }
-  assert.ok(glass>0&&whiteWheel>20&&wing>40&&lamps>60,'physical marked parts at LOD '+lod);
-  if(lod===1)assert.ok(i.length>previous*1.5);previous=i.length;
+  assert.ok(panes>0&&rims>20&&lamps>=56&&outL>0&&outR===0&&wing>40&&rearPaint>0,'physical parts at LOD '+lod);
+  if(lod===1)assert.ok(i.length>prev*1.5);prev=i.length;
   assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
  }
 });
@@ -883,6 +886,22 @@ test('garage metadata leaves unselected road physics lazy and selected physics i
   assert.deepEqual(p,compute(specs.find(c=>c.key===t.road.key)));
  }
  assert.equal(teams.filter(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function').length,teams.length-2);
+});
+
+// Physical HBG16 991 cast wing/optics are different from NFT HRX26's 997.
+test('HBG16 991 curved optics and rigid wing use the documented id casting',()=>{
+ const c=roadTeam(1429).road,G=roadGeometry(c);assert.equal(c.physicalSku,'HBG16');assert.equal(c.paint,'#aab923');assert.ok(!c.open);
+ const targetGlass=lin('#252626');
+ for(const d of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,d);assert.ok(i.length/3<=[3500,7500,11999,32000,67000][d+1]);
+  let glass=0;const lenses=[0,0],roots=[0,0];
+  for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],z=v[j+2]-G.z0,k=v[j+9];
+   if(k===K.GLASS){glass++;assert.ok(targetGlass.every((a,b)=>Math.abs(v[j+6+b]-a)<1e-5)&&v[j+11]>.8);}
+   if(k===K.COLOR&&Math.abs(x)>.42&&Math.abs(x)<.76&&z>.21&&z<.65&&y>.45&&v[j+6]<.04)lenses[x>0?1:0]++;
+   if(k===K.COLOR&&Math.abs(x)>.43&&Math.abs(x)<.57&&z>3.70&&z<4.13&&y>.89&&y<1.30)roots[x>0?1:0]++;
+  }
+  assert.ok(glass>0);assert.ok(lenses.every(n=>n>10),'both fender optics at '+d);assert.ok(roots.every(n=>n>8),'both cast roots at '+d);
+ }
 });
 
 // Four fantasy physical releases have oversized rear tires, not ordinary

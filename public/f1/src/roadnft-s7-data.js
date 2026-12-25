@@ -11,14 +11,16 @@ function car(id,sku,code,name,short,brand,year,spec,dims,tyres,paint,wheel,src){
  est:{lat,brake,down,downAt:250,redline,front,cda},paint,trim:'#141618',wheel,sources:[['NFT Garage Series 7 实物完整目录',list],['实物图、涂装、车轮及款号','https://warmwheels.com/hw/'+src]]};
 }
 export const CARS=[
- car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.92,1.72,1.70],['255/35 R19','335/30 R20',19,20],'#173a83','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
- car(933,'HWW88','ZNR','帕加尼 Zonda R','Zonda R','Pagani',2009,[750,710,1070,2.8,350,8500,6,'6.0 L AMG 自然吸气 V12','中置后驱','6 速序列式','RWD',.44,.70,1.36,1.42,420],[4.88,2.09,1.14,2.785,1.75,1.76],['265/35 R19','325/35 R20',19,20],'#a00d25','#17181b','pagani-zonda-r/spectraflame-rosso-dubai-2024'),
+ car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.92,1.72,1.70],['255/35 R19','335/30 R20',19,20],'#214c9d','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
+ car(933,'HWW88','ZNR','帕加尼 Zonda R','Zonda R','Pagani',2009,[750,710,1070,2.8,350,8500,6,'6.0 L AMG 自然吸气 V12','中置后驱','6 速序列式','RWD',.44,.70,1.36,1.42,420],[4.88,2.09,1.14,2.785,1.75,1.76],['265/35 R19','325/35 R20',19,20],'#b21b2e','#17181b','pagani-zonda-r/spectraflame-rosso-dubai-2024'),
  car(934,'HWW92','DWN','日产 Datsun 510 旅行车 招财猫','Datsun Wagon','Datsun',1971,[150,165,1050,8.8,183,7000,5,'1.8 L 改装直列四缸','前置后驱','5 速手动','RWD',.53,.72,.91,.90,0],[4.15,1.64,1.36,2.60,1.35,1.38],['185/50 R15','215/55 R15',15,15],'#1d9d43','#c6a15a','71-datsun-bluebird-510-wagon/spectraflame-green-2024-rre'),
  car(935,'HWW90','PWN','道奇 Power Wagon 70','70 Power Wagon','Dodge',1970,[300,570,2350,9.3,170,5700,4,'426 HEMI 改装 V8','前置四驱','4 速手动','AWD',.53,1.25,.73,.76,0],[4.91,2.0,2.22,3.55,1.62,1.63],['285/75 R16','305/70 R16',16,16],'#176645','#efeee5','70-dodge-power-wagon/spectraflame-forest-green-2024-orrrprf'),
  car(936,'HWW91','96N','保时捷 962 耐力赛车','Porsche 962','Porsche',1984,[680,700,850,3.0,350,8200,5,'2.6 L 涡轮增压水平对置六缸','中置后驱','5 速序列式','RWD',.44,.59,1.41,1.48,390],[4.77,2.05,1.07,2.77,1.65,1.65],['275/35 R17','325/35 R19',17,19],'#d89323','#c4a258','porsche-962/spectraflame-gold-2024-rra'),
  car(937,'HXN07','GCN','GMC 64 Panel 厢式车 ZAMAC','64 GMC Panel','GMC',1964,[270,415,1770,8.8,190,6200,4,'改装 5.7 L V8','前置后驱','4 速手动','RWD',.55,.99,.86,.88,0],[4.96,1.98,1.83,3.04,1.63,1.63],['225/45 R18','255/50 R18',18,18],'#a6a5a1','#191b20','64-gmc-panel/zamac-2024-brr5sp')
 ];
+CARS[0].sources.push(['HWW89 实物','https://www.hwcgarage.com/en/vehicle/lamborghini-aventador-coupe-2023-bleu-hww89']);
 CARS[0].sources.push(['Lamborghini Aventador LP 700-4 原型','https://www.lamborghini.com/en-en/history/aventador']);
+CARS[1].sources.push(['HWW88 实物多视角','https://www.hwcgarage.com/en/vehicle/pagani-zonda-r-2024-rouge-hww88']);
 CARS[1].sources.push(['Pagani · Zonda R','https://www.pagani.com/zonda-r/']);
 CARS[4].sources.push(['Porsche · 962 C','https://www.porsche.com/international/accessoriesandservice/classic/models/962-c/']);
 CARS[4].sources.push(['HWW91 实物多视角','https://www.hwcgarage.com/en/vehicle/porsche-962-2024-dore-hww91']);
@@ -53,22 +55,38 @@ function blossom(disc,x,y,r){
 }
 export const ART={
  'nft-hww89':[({fill,line,word,both,top,tail,flipped})=>{
+  const foil='#eac073';
   both(()=>{
-   line(G,.025,[-1.18,.31],[-.90,.32],[-.71,.42],[-.60,.61],[.35,.71],[.70,.64],[1.03,.43],[1.22,.31],[1.62,.35]);
-   line(G,.012,[-.91,.25],[.33,.24],[.62,.39],[.92,.48],[1.10,.37]);
-   for(const [i,c] of [T,W,R].entries())fill(c,[-.69+i*.20,.23],[-.49+i*.20,.23],[-.49+i*.20,.28],[-.69+i*.20,.28]);
-   word('63',-.33,.48,.22,G,{slant:1,squash:1.2});hw(word,-.73,.52,.033,G);word('NFTH',.87,.43,.05,G,{slant:1});
+   fill(foil,[-.843,.239],[.706,.239],[.753,.353],[1.111,.729],[1.71,.798],[1.34,.779],[.966,.724],[.622,.348],[.66,.29],[-.843,.29]);
+   for(const [i,c] of [T,W,R].entries())fill(c,[-.756+i*.24,.244],[-.521+i*.24,.244],[-.564+i*.24,.306],[-.8+i*.24,.306]);
+   // Hollow numerals preserve the moving specular highlight through the print.
+   const numeral=(...pts)=>line(foil,.013,...pts.map(([x,y])=>[-.371+(flipped()?-x:x)+.24*(y-.49),y]));
+   numeral([-.023,.585],[-.202,.585],[-.238,.55],[-.238,.421],[-.214,.396],[-.046,.396],[-.022,.42],[-.022,.50],[-.17,.50],[-.17,.535],[-.023,.535],[-.023,.585]);
+   numeral([-.172,.461],[-.086,.461],[-.086,.435],[-.172,.435],[-.172,.461]);
+   numeral([.024,.585],[.201,.585],[.231,.56],[.231,.514],[.209,.49],[.231,.472],[.231,.421],[.206,.396],[.024,.396],[.024,.443],[.164,.443],[.164,.47],[.072,.47],[.072,.511],[.164,.511],[.164,.538],[.024,.538],[.024,.585]);
+   hw(word,-.722,.598,.032,foil);word('NFTG',.455,.304,.048,foil,{slant:1});
   });
-  top(()=>{for(const x of [-.30,.30])line(G,.025,[-2.00,x],[-1.39,x*1.1],[-.79,x*1.4]);badge(fill,-1.82,0);word('HWNFTG',.08,0,.105,G,{turn:Math.PI/2});});
-  tail(()=>word('Lamborghini',0,.59,.050,G,{slant:1}));
+  top(()=>badge(fill,-2.219,0));
+  tail(()=>word('Lamborghini',0,.584,.046,foil,{slant:1}));
  }],
- 'nft-hww88':[({fill,line,word,both,top,tail,sides})=>{
-  both(()=>{fill(K,[-1.03,.22],[-.56,.31],[.36,.38],[.84,.54],[1.19,.55],[1.53,.38],[1.61,.19],[-1.03,.17]);
-   line(G,.018,[-1.03,.21],[-.24,.30],[.45,.35],[1.05,.48],[1.53,.39]);line(W,.018,[-1.03,.245],[-.24,.335],[.45,.385],[1.05,.515],[1.53,.425]);
-   word('Zonda R',.56,.26,.083,W,{slant:1});word('HWNFTG',-.46,.47,.042,W,{slant:1});hw(word,-.72,.37,.036,G);word('Horacio Pagani',1.01,.59,.045,G,{slant:1});
+ 'nft-hww88':[({fill,line,word,both,top})=>{
+  both(()=>{
+   fill(K,[-1.02,.237],[-.96,.595],[-.66,.561],[.21,.633],[.958,.705],[.947,.226],[.376,.214],
+    [.114,.321],[-.573,.256]);
+   fill('#951623',[-1.014,.228],[-.694,.274],[.117,.334],[.314,.233]);
+   for(const [i,c] of [T,W,R].entries()){
+    const dy=i*.021;
+    line(c,.02,[-1.073,.371+dy],[-.914,.4+dy],[.121,.44+dy],[.986,.522+dy]);
+    line(c,.018,[1.718,.605+dy],[1.977,.565+dy],[2.291,.524+dy]);
+   }
+   hw(word,-.724,.5,.041,W);word('Zonda R',.639,.367,.069,W,{slant:1});
+   word('HWNFTG',.637,.289,.036,W);word('Horacio Pagani',.672,.671,.043,W,{slant:1});
   });
-  top(()=>{fill(K,[-2.13,-.135],[-2.13,.135],[-.81,.24],[-.62,.18],[-.62,-.18],[-.81,-.24]);for(const x of [-.18,.18])line(G,.024,[-2.13,x],[-.76,x*1.25]);for(const x of [-.22,.22])line(W,.013,[-2.12,x],[-.76,x*1.22]);
-   fill(K,[1.62,-.92],[1.62,.92],[1.99,.92],[1.99,-.92]);word('PAGANI',1.81,0,.12,W,{squash:.91});});
+  top(()=>{
+   fill(K,[-2.4,-.043],[-2.4,.043],[-1.197,.229],[-1.069,.173],[-1.069,-.173],[-1.197,-.229]);
+   for(const [i,c] of [T,W,R].entries())line(c,.018,[-2.324,(i-1)*.019],[-1.147,(i-1)*.019]);
+   fill(K,[.609,-.402],[.609,.402],[1.676,.462],[1.676,-.462]);
+  });
  }],
  'nft-hww92':[({fill,line,word,disc,both,top,tail})=>{
   both(()=>{fill(K,[-.94,.30],[-.29,.30],[.09,.44],[.87,.44],[1.51,.53],[1.74,.42],[1.74,.24],[-.94,.19]);

@@ -14,9 +14,10 @@ export const CARS=[
  mk(911,'HNV32','CVR','凯迪拉克 ATS-V.R','ATS-V.R','Cadillac',2016,'#24282e','#27282a','#b9bec4',dim(4.91,2.08,1.40,2.80,1.68,1.68),tyre('285/35 R18','325/30 R18',18,18),['3.6 L 双涡轮 V6','前置后驱','6 速序列式','RWD',6,.10,600,740,1315,3.6,285,4500,6500,7200,1.25,1.36,340,.53],'https://www.hwcgarage.com/en/vehicle/16-cadillac-ats-v-r-2022-noir-hnv32'),
  mk(912,'HNV35','BDB','Bad to the Blade','Bad to the Blade','Hot Wheels',2012,'#244a8f','#b71621','#23242a',dim(4.76,2.00,1.055,3.00,1.61,1.64),tyre('255/40 R18','295/40 R18',18,18),['涡轮增压 1.0 L 四缸（游戏估计）','中置后驱','6 速序列式','RWD',6,.11,310,230,720,3.5,250,8500,12000,13200,1.36,1.30,300,.45],'https://www.hwcgarage.com/en/vehicle/bad-to-the-blade-2022-bleu-hnv35'),
  mk(913,'HNV33','2JZ','2 Jet Z','2 Jet Z','Hot Wheels',2018,'#68702f','#f04e27','#a06d3b',dim(4.28,1.91,1.52,3.31,1.54,1.57),tyre('255/40 R19','305/40 R19',19,19),['3.0 L 增压直六（游戏估计）','中后置后驱','6 速手动','RWD',6,.21,500,610,760,3.8,270,4100,6800,7250,1.08,1.10,35,.43],'https://www.hwcgarage.com/en/vehicle/2-jet-z-2022-vert-hnv33'),
- mk(914,'HNV34','N17','讴歌 NSX','NSX','Acura',2017,'#c30d22','#15151a','#19181b',dim(4.55,2.00,1.215,2.94,1.655,1.615),tyre('245/35 R19','305/30 R20',19,20),['3.5 L 双涡轮 V6 混合动力','中置四驱','9 速双离合','AWD',9,.075,581,645,1725,3.3,307,3500,6500,6700,1.13,1.22,90,.42],'https://warmwheels.com/hw/17-acura-nsx/spectraflame-red-2022-rr5spm'),
+ mk(914,'HNV34','N17','讴歌 NSX','NSX','Acura',2017,'#d52738','#15151a','#19181b',dim(4.55,2.00,1.215,2.94,1.655,1.615),tyre('245/35 R19','305/30 R20',19,20),['3.5 L 双涡轮 V6 混合动力','中置四驱','9 速双离合','AWD',9,.075,581,645,1725,3.3,307,3500,6500,6700,1.13,1.22,90,.42],'https://warmwheels.com/hw/17-acura-nsx/spectraflame-red-2022-rr5spm'),
  mk(915,'HNV36','F77','庞蒂亚克 Firebird T/A','Firebird','Pontiac',1977,'#24529a','#232327','#c5c6c8',dim(5.105,1.94,1.25,2.84,1.56,1.55),tyre('235/50 R18','255/50 R19',18,19),['6.6 L 自然吸气 V8','前置后驱','4 速手动','RWD',4,.25,200,445,1670,8.0,205,2500,4000,4750,.84,.85,0,.57],'https://warmwheels.com/hw/77-pontiac-firebird-t-a/spectraflame-steel-blue-2022-hot')
 ];
+CARS.find(c=>c.id===914).sources.push(['HNV34 实物多视角','https://www.hwcgarage.com/en/vehicle/17-acura-nsx-2022-rouge-hnv34']);
 // The first finish is the actual casting; other finishes clearly marked as simulations.
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:['S3-01','S3-13','S3-26','S3-39','S3-51'][i],finishes:[
  {name:['NFT 凯迪拉克曜黑','NFT 刀锋钢蓝','NFT 喷气军绿','NFT NSX 电镀红','NFT 火鸟钢蓝'][i],paint:c.paint,ink:c.paint,coat:[0,.12,.115,0],art:1},
@@ -43,17 +44,28 @@ export const ART={
  'nft-hnv35':[({fill,top})=>top(()=>{fill(W,[-2.1,-.08],[-1.44,-.06],[-1.40,.06],[-2.1,.08]);})],
  'nft-hnv33':[({fill,top})=>top(()=>{for(const [i,c] of [R,W,R].entries()){let x=-.12+.08*i;fill(c,[-2.0,x],[-1.0,x],[-1.0,x+.07],[-2.0,x+.07]);}})],
  'nft-hnv34':[({fill,line,word,both,top,tail})=>{
+   const paper='#fffaf3';
    both(()=>{
-    fill(W,[-.97,.34],[1.42,.31],[1.24,.27],[-.97,.29]);
-    fill(W,[-.97,.23],[1.3,.23],[1.23,.19],[-.97,.19]);
-    word('NSX',.26,.35,.095,W,{slant:1});
-    fill(W,[-.61,.40],[-.26,.40],[-.26,.64],[-.61,.64]);
-    fill(B,[-.59,.42],[-.28,.42],[-.28,.62],[-.59,.62]);
-    word('17',-.435,.52,.12,W,{slant:1});
-    word('HOT WHEELS',-.435,.67,.037,W,{slant:1});
+    line(paper,.013,[-.806,.325],[-.08,.307],[.321,.313],[.916,.333]);
+    fill(paper,[-.763,.325],[-.113,.372],[-.059,.313]);
+    for(let j=0;j<5;j++){
+     const z=-.076+j*.104,h=.376+.008*j;
+     fill(paper,[z,h],[z+.063,h+.004],[z+.118,.317+j*.003],[z+.058,.317+j*.003]);
+    }
+    fill(paper,[.454,.416],[.964,.468],[.977,.336],[.52,.324]);
+    word('NSX',.662,.501,.077,paper,{slant:1,squash:1.81});
+    line(paper,.014,[-.735,.394],[-.43,.394],[-.43,.712],[-.735,.712],[-.735,.394]);
+    fill(paper,[-.74,.632],[-.427,.632],[-.427,.714],[-.74,.714]);
+    word('Hot Wheels',-.582,.67,.044,B,{slant:1,squash:.84});
+    word('17',-.582,.514,.175,paper,{slant:1});
    });
-   top(()=>{fill(W,[-1.68,-.24],[-1.40,-.24],[-1.40,.24],[-1.68,.24]);fill(B,[-1.66,-.22],[-1.42,-.22],[-1.42,.22],[-1.66,.22]);word('17',-1.54,0,.16,W,{turn:Math.PI/2,slant:1});});
-   tail(()=>word('HWNFTG',0,.36,.06,W));
+   top(()=>{
+    line(paper,.014,[-1.997,-.153],[-1.628,-.153],[-1.628,.153],[-1.997,.153],[-1.997,-.153]);
+    line(paper,.072,[-1.673,-.15],[-1.673,.15]);
+    word('Hot Wheels',-1.672,0,.043,B,{slant:1,turn:Math.PI/2,squash:.84});
+    word('17',-1.846,0,.169,paper,{turn:Math.PI/2,slant:1});
+   });
+   tail(()=>word('HWNFTG',0,.477,.064,paper));
  }],
  'nft-hnv36':[a=>{const {fill,word,both,top,tail}=a;
   both(()=>{

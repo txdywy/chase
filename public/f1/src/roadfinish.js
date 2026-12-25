@@ -472,7 +472,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // HWW84's clear unlit lenses show the plated reflectors in the studio.
   // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
   if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
-  else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // exact dark-red unlit JHG80 optics
+  else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // JHG80 unlit dark-red physical optics
   else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
   emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
  }else if(kind==7&&coat>.89){
@@ -563,6 +563,9 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   vec3 gleam=specular(clear,nl,nv,nh,cone)*(.039+.84*vh5)*uSunCol*nl*sh*(studio?.28:1.);
   // Tampo print on the plating is an opaque enamel: matt colour under the same clear coat.
   if(print>0.)plated=mix(plated,base*((irr*ao+key)*.955+env*.42),print);
+  // Simulate an opaque white underprint beneath the JHG80 graphics.
+  // Preserve the clear reflection, while lifting the ink in the studio's side fill.
+  if(uRoad==950&&studio)plated+=base*print*.32*(1.-abs(N.y));
   return (plated*(1.-edge)+env*(edge+.033*smoothstep(1.41,2.32,lum)))*fade+gleam;
  }
  // Vertical alloy surfaces pick up a wide fill card low on the studio wall.
