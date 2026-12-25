@@ -773,7 +773,7 @@ const RIMS={
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
  const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
- const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
+ const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.enamel?C(.46,.025,.32):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
    const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];

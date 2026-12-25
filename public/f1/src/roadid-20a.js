@@ -140,7 +140,14 @@ function features(kit){
   }
   HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#dadee0',band:'#c2262a',bandSegments:10,series:'SPEED RIGS'});
  },
- 'id-gmk78'(ctx){n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#d4d8d9',band:'#c62b2b',series:'HW TURBO'});}
+ 'id-gmk78'(ctx){
+  n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));
+  // The detailed NSX casting donor now uses more body triangles. Keep the
+  // full actual studio wheel faces; only the middle race LOD uses the
+  // ordinary 20-segment ID5 rim overlay instead of the 30-segment version.
+  const wheelCtx=ctx.hi&&!ctx.close?{...ctx,hi:false}:ctx;
+  HW.wheelFaces(wheelCtx,{face:'#17191c',rimColor:'#d4d8d9',band:'#c62b2b',series:'HW TURBO'});
+ }
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};

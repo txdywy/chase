@@ -261,7 +261,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   }
   assert.ok(m[0].i.length>m[1].i.length&&m[1].i.length>m[2].i.length*1.5&&m[2].i.length>m[3].i.length,'detail levels get lighter');
   assert.ok(m[0].i.length/3<=32000&&m[0].v.length/STRIDE<=22000,c.key+' close mesh budget');
-  assert.ok(m[1].i.length/3<12000,'cheaper than the F1 car');
+  assert.ok(m[1].i.length/3<12000,c.key+' race LOD triangle budget '+m[1].i.length/3);
   const [flo,fhi]=box(m[3].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
   for(const mesh of [close,...m.slice(0,2)]){
    const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster and the G 63 bite into the ground)
@@ -794,6 +794,29 @@ test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct s
  for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
 });
 
+test('JHG80 exact molded single exhaust, dark red optics, smoke glass and white enamel rims',()=>{
+ const c=roadTeam(950).road,G=roadGeometry(c),glass=lin('#514b40'),white=lin('#fffaf6'),dark=lin('#641017');
+ assert.ok(c.collection.includes('JHG80')&&!c.open&&c.sources.some(([label])=>label==='实物后侧与轮圈'));
+ let prev=0;
+ for(const lod of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,lod);let panes=0,rims=0,lamps=0,outL=0,outR=0,wing=0,rearPaint=0;
+  const paint=lin(c.paint),top=Math.min(Math.max(.68,G.S.sill+.30),G.S.body.at(-1)[1]-.01);
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=v[k],y=v[k+1],z=v[k+2]-G.z0,kind=v[k+9],flag=v[k+16],color=a=>a.every((n,j)=>Math.abs(v[k+6+j]-n)<1e-4);
+   assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z));
+   assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<1e-4, 'unit normals');
+   if(kind===K.GLASS&&v[k+11]>.8&&color(glass))panes++;
+   if(flag>=1&&flag<3&&kind===K.COLOR&&color(white))rims++;
+   if(kind===K.LIGHT&&z>4.35&&y>.55&&y<.82&&color(dark))lamps++;
+   if(z>G.L-.06&&y>.13&&y<.32&&Math.abs(Math.abs(x)-.61)<.10&&kind===K.METAL){if(x<0)outL++;else outR++;}
+   if(flag===0&&z>4.10&&y>1.12)wing++;
+   if(Math.abs(x)<=.01&&z>=G.L-.16&&y>=.265&&y<=top&&color(paint)&&Math.abs(v[k+4])<=.9){assert.ok(v[k+5]>.5);rearPaint++;}
+  }
+  assert.ok(panes>0&&rims>20&&lamps>=56&&outL>0&&outR===0&&wing>40&&rearPaint>0,'physical parts at LOD '+lod);
+  if(lod===1)assert.ok(i.length>prev*1.5);prev=i.length;
+  assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
+ }
+});
 // Photo-led fifth pass: dyed warm smoke is physical SKU-local at each LOD.
 test('NFT three priority castings retain distinct smoke glazing and exact accessories',()=>{
  const marked={'nft-hrx24':'#37342d','nft-hww84':'#3e3b35','nft-jcx83':'#635b4e'};
