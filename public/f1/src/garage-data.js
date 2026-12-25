@@ -2385,12 +2385,26 @@ export const ROAD_CARS=[
    ['164 Custom · RLC SS Express（V0488）','https://164custom.com/hotwheels/ss-express/V0488/spectraflame-red.html'],
   ],
  },
+ {
+  key:'gtowagon',code:'GTW',name:'庞蒂亚克 GTO 旅行车（1966）',short:'66 GTO Wagon',make:'Pontiac · RLC',year:1966,rlc:"RLC / CUSTOM '66 GTO WAGON",
+  engine:'6.4 L V8 389',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'双门长顶改装车 · 上下叠灯',ps:340,kw:250,nm:575,kg:1650,zero100:6.6,vmax:207,rpm:{torque:[3600,3600],power:[5000,5000]},
+  dims:{length:5.110,width:1.895,height:1.262,wheelbase:2.921,trackF:1.500,trackR:1.500},
+  tyres:{front:'225/45 R17',rear:'225/45 R17',rimF:17,rimR:17},
+  est:{lat:.84,brake:.82,down:0,redline:5600,front:.54},
+  paint:'#a03c0a',trim:'#d8d2c4',wheel:'#c4c8cc',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.4,h:3.0,y:.60,z:-1.30}},
+  sources:[
+   ['Wikipedia · Pontiac GTO','https://en.wikipedia.org/wiki/Pontiac_GTO'],
+   ["164 Custom · RLC Custom '66 GTO Wagon（V0479）",'https://164custom.com/hotwheels/custom-66-gto-wagon/V0479/spectraflame-copper.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
