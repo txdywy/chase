@@ -44,18 +44,19 @@ export const WHEELS11O={
  ambulance:{count:5,width:.0620,lip:.030,twist:0,caliper:'#1c1d20',dish:.026,polished:true,bright:true,hub:true,taper:[1.05,1.10,1.30,2.10],cap:'#8a8d92'},
 };
 
-export function features11o(kit){
+// load: what a lorry on the same hull carries in place of the cabin behind the cab (road08c.js); tones: its colours.
+export function features11o(kit,{load=null,tones={},plate='HEART 1'}={}){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,enamel,grille,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{tag}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.50,.03,.12),plain=C(.62,.02,.05),plated=C(.13,.92,.50),pearl=C(.24,.05,.89);
- const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],aqua=[.070,.190,.215],teal=[.040,.115,.135],sheet=[.70,.76,.76],scarlet=[.70,.016,.014],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME],white=[[.80,.775,.715],pearl],pink=[[.80,.060,.170],enamel];
+ const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],aqua=tones.seat||[.070,.190,.215],teal=tones.floor||[.040,.115,.135],sheet=[.70,.76,.76],scarlet=[.70,.016,.014],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME],white=[[.80,.775,.715],pearl],pink=[[.80,.060,.170],enamel];
  return {
  ambulance(ctx){
   const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],shut=tint(paint,.13);
   undress(g);
   const F=[0,0,-1],O=[1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],N=[-1,0,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
   const K=(n,a,b)=>range(n,t=>mix(a,b,t)),R=pick(6,4,2,1);
-  const form=(x,rows,c,m,{e=4,seg=16}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?10:hi?6:5,sub:1,c,m});
+  const form=(x,rows,c,m,{e=4,seg=16,near=10}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?near:hi?6:5,sub:1,c,m});
   const cup=(p,ax,rows,c,m,n=pick(26,16,9,6))=>drum(p,ax,rows,c,m,n);
   const fill=(l,s=.07)=>l.flatMap((p,i)=>{if(!i)return [p];const a=l[i-1],n=Math.max(1,Math.ceil(Math.hypot(...p.map((v,j)=>v-a[j]))/(close?s:s*4)));return range(n,t=>p.map((v,j)=>mix(a[j],v,t))).slice(1);});
   const hull=(d,y,l=0)=>z([hullX(d,y)+l,y,d]),up=(d,y,l=0)=>z([upX(d,y)+l,y+l*.3,d]);
@@ -119,6 +120,7 @@ export function features11o(kit){
     rod(l.map(([d,y])=>[upX(d,y)-.002,y,d]),.0085,...P,pick(7,5,4,4));face(l.map(([d,y])=>[0,-.030].map(o=>up(d,y,o))),...P,[0,0,-1]);
     rod(fill([[1.45,1.090],[.80,1.086],[.20,1.082]]).map(([d,y])=>[upX(d,y)+.002,y,d]),.0085,...P,pick(7,5,4,4));}
    rod(K(6,1.070,EAVE-.01).map(y=>[upX(FORE(y),y)-.010,y,FORE(y)]),.0095,aqua,enamel,pick(7,5,4,4));
+   if(!load){
    // ---- the white flank: a plain piece behind the post, a panel with a long light in it ----
    const S0=2.010,LN=1.850,flank=(u,y,l=0)=>up(S0+u*(AFT(y)-S0)/LN,y,l),W=[.045,1.600,1.205,1.495],BOX=[0,LN,1.076,EAVE],q=.070;
    face(K(pick(8,5,3,2),1.076,EAVE).map(y=>K(pick(3,2,1,1),0,1).map(t=>up(mix(SPLIT(y),S0,t),y))),...white,O);
@@ -140,7 +142,8 @@ export function features11o(kit){
     face([W[2],W[3]].map(y=>[0,1].map(t=>up(mix(POST(y),S0+.04,t),y,-.030))),teal,plain,N);
     rod(fill([[SPLIT(1.080),1.080],[SPLIT(EAVE),EAVE]]).map(([d,y])=>[upX(d,y)-.001,y,d]),.0045,shut,satin,4);
     if(close)rod(fill([[1.300,1.045],[1.300,.800]]).map(([d,y])=>[hullX(d,y)-.001,y,d]),.0040,shut,satin,4);
-    rod([[hullX(1.32,.96)+.016,.945,1.330],[hullX(1.32,.96)+.018,.945,1.470]],.0090,...chrome,pick(8,6,4,4));}
+    rod([[hullX(1.32,.96)+.016,.945,1.330],[hullX(1.32,.96)+.018,.945,1.470]],.0090,...chrome,pick(8,6,4,4));}}
+   if(load&&hi)rod([[hullX(1.32,.96)+.016,.945,1.330],[hullX(1.32,.96)+.018,.945,1.470]],.0090,...chrome,pick(8,6,4,4));
   });
   // ---- the screen: one sheet from side to side, leaning back all the way to the roof ----
   {const s=(x,t,l=0)=>{const y=mix(1.076,EAVE+.030,t),w=upX(FORE(Math.min(y,EAVE)),Math.min(y,EAVE)),b=x*x;return z([x*w,y-(t>.9?.030*b*b*(t-.9)*10:0)+l*.6,mix(.100,.900,t)+mix(.090,.040,t)*b-l*.8]);};
@@ -150,20 +153,20 @@ export function features11o(kit){
   const ss=pick([0,.18,.36,.52,.62,.70,.78,.86,.92,.97,1],[0,.25,.52,.68,.80,.92,1],[0,.5,.8,1],[0,.7,1]),across=[...ss.slice(1).reverse().map(s=>-s),...ss];
   const top=(d,s,l=0)=>z([s*(upX(Math.min(d,3.62),EAVE)),crown(d,s)+l,d]);
   face(K(pick(16,14,3,2),0,1).map(t=>across.map(s=>top(mix(.900+.040*s*s,1.490,t),s))),...P,U);
-  face(K(pick(16,10,6,3),1.490,SEAM).map(d=>across.map(s=>top(d,s))),...white,U);
+  if(!load)face(K(pick(16,10,6,3),1.490,SEAM).map(d=>across.map(s=>top(d,s))),...white,U);
   const kept=ss.filter(s=>s*upX(3.5,EAVE)>HALF-.02).length>1?[HALF/upX(3.5,EAVE),...ss.filter(s=>s*upX(3.5,EAVE)>HALF+.01)]:[HALF/upX(3.5,EAVE),1];
-  twin(()=>face(K(pick(4,3,2,1),SEAM,3.625).map(d=>kept.map(s=>top(d,s))),...white,U));
-  if(hi){face(K(4,1.00,SEAM-.01).map(d=>[-1,0,1].map(s=>top(d,s*.97,-.034))),teal,plain,D);
+  if(!load)twin(()=>face(K(pick(4,3,2,1),SEAM,3.625).map(d=>kept.map(s=>top(d,s))),...white,U));
+  if(hi){face(K(4,1.00,load?1.48:SEAM-.01).map(d=>[-1,0,1].map(s=>top(d,s*.97,-.034))),teal,plain,D);
    rod(K(pick(14,10,6,3),-1,1).map(s=>{const p=top(.900+.040*s*s,s,-.004);return [p[0],p[1],p[2]-dz(0)];}),.0110,...P,pick(7,5,4,4));}
-  twin(()=>{const s=.80,d=3.560,x=s*upX(3.5,EAVE);if(hi){cup([x,crown(3.5,s)+.004,d],'z',[[.0005,-.16],[.016,-.10],[.028,-.03],[.030,.020],[.026,.026]],...white,pick(16,10,7,5));cup([x,crown(3.5,s)+.004,d],'z',[[.026,.022],[.022,.040],[.0005,.052]],scarlet,LIGHT,pick(16,10,7,5));}});
-  {const o=[0,crown(1.93,0)-.004,1.930];cup(o,'y',hi?[[.092,0],[.092,.020],[.082,.030],[.072,.030],[.070,.052],[.062,.056]]:[[.090,0],[.070,.05]],...chrome,pick(30,18,10,6));cup(o,'y',[[.058,.050],[.058,.112],[.052,.128],[.036,.138],[.0005,.142]],scarlet,LIGHT,pick(30,18,10,6));
+  if(!load)twin(()=>{const s=.80,d=3.560,x=s*upX(3.5,EAVE);if(hi){cup([x,crown(3.5,s)+.004,d],'z',[[.0005,-.16],[.016,-.10],[.028,-.03],[.030,.020],[.026,.026]],...white,pick(16,10,7,5));cup([x,crown(3.5,s)+.004,d],'z',[[.026,.022],[.022,.040],[.0005,.052]],scarlet,LIGHT,pick(16,10,7,5));}});
+  if(!load){const o=[0,crown(1.93,0)-.004,1.930];cup(o,'y',hi?[[.092,0],[.092,.020],[.082,.030],[.072,.030],[.070,.052],[.062,.056]]:[[.090,0],[.070,.05]],...chrome,pick(30,18,10,6));cup(o,'y',[[.058,.050],[.058,.112],[.052,.128],[.036,.138],[.0005,.142]],scarlet,LIGHT,pick(30,18,10,6));
    if(close)for(const h of [.070,.088,.106])cup(o,'y',[[.0575,h-.004],[.0605,h],[.0575,h+.004]],scarlet,LIGHT,26);}
 
   // ==== inside: two seats, the wheel, a cot with a blanket on it, a cupboard ====
   face([.50,1.50,2.60,4.06].map(d=>[-1,0,1].map(s=>z([s*.556,.700,d]))),teal,plain,U);
   twin(()=>{for(const l of [[[.556,.70],[.556,1.020]],[[.556,1.020],[.790,1.030]]])face(l.map(([x,y])=>[.50,1.50,2.60,4.06].map(d=>z([x*(d<.6?.86:1),y,d]))),teal,plain,l[1][0]>.6?U:N);});
-  {const seat=(x,d,y,w)=>{form(x,[[d-.24,w*.86,y,y+.110],[d-.21,w,y-.01,y+.140],[d+.15,w,y-.01,y+.105],[d+.18,w*.9,y,y+.085]],aqua,hide,{e:4.5,seg:18});
-    form(x,[[d+.12,w*.86,y+.08,y+.50],[d+.145,w,y+.06,y+.56],[d+.225,w,y+.06,y+.57],[d+.255,w*.86,y+.09,y+.52]],aqua,hide,{e:4,seg:18});if(hi)form(x,[[d-.12,w*.7,.705,y+.01],[d+.12,w*.7,.705,y+.01]],coal,satin,{e:6});};
+  {const seat=(x,d,y,w)=>{form(x,[[d-.24,w*.86,y,y+.110],[d-.21,w,y-.01,y+.140],[d+.15,w,y-.01,y+.105],[d+.18,w*.9,y,y+.085]],aqua,hide,{e:4.5,seg:18,near:load?18:10});
+    form(x,[[d+.12,w*.86,y+.08,y+.50],[d+.145,w,y+.06,y+.56],[d+.225,w,y+.06,y+.57],[d+.255,w*.86,y+.09,y+.52]],aqua,hide,{e:4,seg:18,near:load?18:10});if(hi)form(x,[[d-.12,w*.7,.705,y+.01],[d+.12,w*.7,.705,y+.01]],coal,satin,{e:6});};
    for(const x of [-.360,.360])seat(x,1.330,.790,.420);}
   {const o=[-.360,1.170,.900],ax=[0,.55,.835],at=turned(z(o),ax),v=g.n,r0=.165;
    spin(g,(r,_,a)=>at(r0+.012*Math.cos(r*2*Math.PI),.012*Math.sin(r*2*Math.PI),a),range(pick(6,5,4,4),t=>[t,0]),pick(28,18,9,6),[.055,.085,.092],gloss);
@@ -171,6 +174,7 @@ export function features11o(kit){
    for(let i=v;i<g.n;i++){const j=i*17;g.v[j+13]=o[0];g.v[j+14]=o[1];g.v[j+15]=dz(o[2]);g.v[j+16]=3;}
    rod([[-.360,1.165,.885],[-.360,.900,.500]],.016,...chrome,pick(8,6,4,4));}
   form(0,[[.340,1.10,.780,1.000],[.380,1.24,.760,1.030],[.560,1.36,.760,1.035],[.620,1.32,.800,.990]],teal,plain,{e:6});
+  if(!load){
   if(hi){face([[.96,2.36],[1.52,2.36]].map(([y,d])=>[-.60,.60].map(x=>z([x,y,d]))),teal,plain,F);face([.71,1.52].map(y=>[-.60,.60].map(x=>z([x,y,2.372]))),teal,plain,B);}
   // the cot stands on the left, its head to the front
   {const x=-.200;form(x,[[2.460,.500,.860,.930],[2.480,.540,.850,.945],[3.880,.540,.850,.945],[3.900,.500,.860,.930]],sheet,hide,{e:5});
@@ -207,7 +211,8 @@ export function features11o(kit){
    face(K(8,hole[0]-.01,hole[1]+.01).map(u=>K(4,hole[2]-.01,hole[3]+.01).map(v=>leaf(u,v,hi?-.018:.006))),glass,GLASS,B);
    {const h=a=>[16*Math.sin(a)**3/17,(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)+2)/17];face([1,.60,.02].map(s=>range(pick(40,26,14,8),t=>{const [u,v]=h(t*2*Math.PI);return leaf(u*.078*s,1.222+v*.078*s,.0032);})),...pink,B);}}
   ctx.frame=[mark,g.n];
-  if(hero)tag(ctx,.760,dz(L+.004),1,'HEART 1',[.90,.90,.88],[.10,.14,.42],.270,.090);
+  }else load(ctx,{face,grid,z,K,pick,form,cup,rod,hull,up,hullX,upX,crown,rear,fill,Q,P,shut,O,U,D,F,B,N,bright,chrome,ink,coal,deep,satin,gloss,plain,hide,grille,enamel,LENS,LIGHT,scarlet,A,Z,EAVE,L,HUB,R0});
+  if(hero)tag(ctx,.760,dz(L+.004),1,plate,[.90,.90,.88],[.10,.14,.42],.270,.090);
  },
  };
 }
