@@ -34,7 +34,7 @@ export function features10i(kit){
   twin(()=>{const F=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1]-.014;
    // (over the glass on the pane, then on the outside of the sail)
    const at=(d,y,l)=>{const q=F(d,y,l),t=unit((d-3.6)/.96),k=unit((y-.96)/.26);return [Math.max(q[0],smooth((d-3.40)/.2)*(mix(mix(.768,.830,t),mix(.671,.786,t),k**.87)+.004)),q[1],q[2]];};
-   line(at,[...range(close?14:hi?7:4,t=>{const d=mix(2.20,3.360,t);return [d,T(d)];}),[3.480,T(3.48)-.016],[3.600,1.196],[3.720,1.140],[3.840,1.066],[3.930,.992]].filter((_,i)=>hi||i%2===0),!hi?.020:.0125,...chrome,.008);
+   line(at,[...range(close?14:hi?8:2,t=>{const d=mix(2.20,3.360,t);return [d,T(d)];}),[3.480,T(3.48)-.016],[3.600,1.196],[3.720,1.140],[3.840,1.066],[3.930,.992]].filter((_,i)=>hi||i%2===0),!hi?.020:.0125,...chrome,.008);
   });
   // white letters on the tyres
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.030,.0010],[R-.032,.0050],[R-.036,.0050],[R-.038,.0010]],[.80,.80,.78],enamel);}
