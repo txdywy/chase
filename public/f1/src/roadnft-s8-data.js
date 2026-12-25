@@ -13,9 +13,10 @@ export const CARS=[
  mk(940,'JCX84','C9N','雪佛兰 69 Camaro SS · NFT','69 Camaro','Chevrolet',1969,'#202126','#17181b',[4.724,1.88,1.298,2.745,1.60,1.58],['225/45 R17','275/50 R17',17,17],[380,563,1719,6.9,220,3600,5600,6000,4,.58,.82,.86,0],'6.5 L V8 396','69-camaro/spectraflame-black-2024-hot','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)',{ratios:{gears:[2.20,1.64,1.27,1],final:3.55}}),
  mk(941,'JCX85','CFN','普利茅斯 72 Cuda Funny Car · NFT','Cuda FC','Plymouth',1972,'#388b0b','#b8bdc0',[4.82,1.94,1.16,3.17,1.40,1.52],['185/60 R15','355/55 R15',15,15],[900,1050,1250,3.4,260,4200,6500,7000,3,.49,.83,.9,80],'机械增压 HEMI V8（赛道化模拟估计）','72-plymouth-cuda-fc/spectraflame-green-2024-hot','https://en.wikipedia.org/wiki/Funny_Car',{layout:'前置后驱',shift:.20,est:{lat:.83,brake:.9,down:80,downAt:250,redline:7000,front:.49,cda:1.4}}),
  mk(942,'JDJ57','L6N','林肯 64 Continental · NFT','64 Continental','Lincoln',1964,'#a9622b','#244236',[5.39,2.03,1.37,3.35,1.66,1.66],['205/65 R15','225/60 R15',15,15],[324,631,2280,11.0,190,2000,4100,4700,3,.55,.68,.70,0],'7.0 L V8 430','64-lincoln-continental-2007/spectraflame-gold-2024','https://en.wikipedia.org/wiki/Lincoln_Continental',{shift:.36,est:{lat:.68,brake:.70,down:0,redline:4700,front:.55,cda:1.25}}),
- mk(943,'HXN08','M7N','迈凯伦 720S · NFT ZAMAC','720S','McLaren',2018,'#c6c8ca','#242528',[4.544,1.93,1.196,2.89,1.66,1.63],['245/35 R19','305/30 R20',19,20],[720,770,1419,2.9,341,5500,7500,8200,7,.42,1.20,1.25,60],'4.0 L 双涡轮 V8','mclaren-720s/zamac-2024','https://en.wikipedia.org/wiki/McLaren_720S',{shift:.08,ratios:{gears:[3.51,2.40,1.87,1.53,1.29,1.13,.953],final:3.0}})
+ mk(943,'HXN08','M7N','迈凯伦 720S · NFT ZAMAC','720S','McLaren',2018,'#babec3','#242528',[4.544,1.93,1.196,2.89,1.66,1.63],['245/35 R19','305/30 R20',19,20],[720,770,1419,2.9,341,5500,7500,8200,7,.42,1.20,1.25,60],'4.0 L 双涡轮 V8','mclaren-720s/zamac-2024','https://en.wikipedia.org/wiki/McLaren_720S',{shift:.08,ratios:{gears:[3.51,2.40,1.87,1.53,1.29,1.13,.953],final:3.0}})
 ];
 CARS[0].sources.push(['实物多视角','https://www.hwcgarage.com/en/vehicle/nissan-fairlady-z-2024-rose-jcx87']);
+CARS[5].sources.push(['实物多视角','https://www.hwcgarage.com/en/vehicle/mclaren-720s-2024-non-peint-zamac-hxn08']);
 CARS[1].sources.push(['JCX83 实物四视角（FWG04 铸件，实物侧照轴距及轮胎比例）','https://www.hwcgarage.com/en/vehicle/84-audi-sport-quattro-2024-bleu-jcx83']);
 CARS[2].sources.push(['JCX84 实物多视角','https://www.hwcgarage.com/en/vehicle/69-camaro-2024-noir-jcx84']);
 // Wheelbases of the four visibly exaggerated side profiles are approximate
@@ -23,7 +24,7 @@ CARS[2].sources.push(['JCX84 实物多视角','https://www.hwcgarage.com/en/vehi
 const ink='#15171b',white='#f2ede6',silver='#b6b9bd',cream='#e9d4a7',red='#b54130',blue='#096cae',orange='#e36d19';
 const tag=['Fairlady','Sport quattro','69 Camaro','Cuda FC','Continental','720S'];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'NFT'+c.id,finishes:[
- {name:['NFT 66 号粉樱','NFT 钢蓝四环','NFT 曜黑 SS','NFT HEMI 电镀绿','NFT 铜金火焰','NFT 裸锌冲刺'][i],ink:c.paint,paint:c.paint,coat:i===5?[0,.24,.25,.08]:i===1?[0,.19,.115,0]:[0,.11,.105,0],art:1},
+ {name:['NFT 66 号粉樱','NFT 钢蓝四环','NFT 曜黑 SS','NFT HEMI 电镀绿','NFT 铜金火焰','NFT 裸锌冲刺'][i],ink:c.paint,paint:c.paint,coat:i===5?[0,.174,.184,.08]:i===1?[0,.19,.115,0]:[0,.11,.105,0],art:1},
  {name:tag[i]+' 素色',ink:c.paint,paint:c.paint,coat:[0,.11,.12,0]},
  {name:tag[i]+' 模拟银',ink:'#92979a',paint:'#92979a',coat:[0,.16,.14,0]},
  {name:tag[i]+' 模拟夜黑',ink:'#24272b',paint:'#24272b',coat:[0,.12,.18,0],art:1}]}]));
@@ -68,8 +69,27 @@ export const ART={
  }line(red,.025,[-2.2,.79],[-1.72,.76],[-1.34,.66]);word('Continental',1.92,.76,.063,white,{slant:1});word('Hot Wheels',1.86,.41,.048,ink,{slant:1});});
  top(()=>{fill(cream,[-.63,-.76],[.99,-.76],[.99,.76],[-.63,.76]);word('68',.15,0,.29,ink,{turn:Math.PI/2});word('HWNFTG',.67,0,.12,ink,{turn:Math.PI/2});for(const s of [-1,1]){line(red,.018,[-2.4,s*.40],[-1.0,s*.4]);fill(cream,[-2.4,s*.12],[-1.5,s*.2],[-1.0,s*.12],[-1.8,s*.31]);}});tail(()=>word('CONTINENTAL',0,.72,.065,white));
  }],
- 'nft-hxn08':[({both,top,tail,fill,line,word})=>{
- both(()=>{fill(ink,[-1.7,.29],[.7,.25],[1.85,.59],[1.6,.77],[.5,.52],[-1.7,.43]);fill(blue,[-1.65,.35],[.74,.32],[1.56,.51],[.58,.39],[-1.65,.40]);line(orange,.042,[-1.7,.58],[-.50,.62],[.54,.68],[1.56,.83]);line(white,.028,[-1.5,.53],[-.5,.58],[.75,.66]);word('720S',-.78,.57,.105,white,{slant:1});word('HWNFTG',-.68,.44,.064,white);word('McLaren',.76,.61,.050,white,{slant:1});});
- top(()=>{fill(ink,[-2.3,-.4],[-.68,-.42],[-.68,.42],[-2.3,.4]);for(const s of [-1,1]){line(blue,.095,[-2.26,s*.19],[-.75,s*.23]);line(orange,.035,[-2.24,s*.08],[-.77,s*.12]);}});tail(()=>word('McLaren',0,.68,.065,ink));
+ 'nft-hxn08':[({both,top,tail,fill,line,word,flipped})=>{
+  const flame='#ff691e';
+  both(()=>{
+   fill(ink,[-1.116,.539],[-.928,.576],[-.653,.363],[-.294,.338],[.832,.445],[-.754,.281],[-1.108,.254]);
+   fill('#108ada',[-1.056,.213],[-1.057,.32],[-.574,.342],[.317,.393],[.976,.462],[.405,.356],[-.467,.246]);
+   fill(flame,[-1.073,.59],[-.949,.685],[-.399,.677],[-.331,.591]);
+   for(const [x,w] of [[.225,.34],[.79,.474],[1.404,.403]]){
+    fill(flame,[x,.626],[x+.182,.765],[x+w+.163,.79],[x+w,.649]);
+   }
+   word('HWNFTG',-.694,.633,.045,ink,{slant:1});
+   word('720S',-.826,.398,.055,white,{slant:1});
+   word('McLaren',.18,.535,.152,ink,{slant:1,squash:1.11});
+   const z=flipped()?-.466:.706;
+   fill(ink,[z,.581],[z+.089,.614],[z+.151,.605],[z+.098,.545],[z+.115,.582]);
+   word('Hot Wheels',.612,.301,.047,ink,{slant:1,squash:.847});
+  });
+  top(()=>{
+   fill(ink,[-2.281,0],[-2.055,-.266],[-1.253,-.42],[-1.253,.42],[-2.055,.266]);
+   fill(flame,[-2.116,0],[-1.948,-.147],[-1.354,-.264],[-1.354,.264],[-1.948,.147]);
+   for(const s of [-1,1])line(silver,.014,[-2.134,.169*s],[-1.38,.341*s]);
+  });
+  tail(()=>word('McLaren',0,.689,.049,ink,{slant:1}));
  }]
 };

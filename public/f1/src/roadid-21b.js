@@ -1,6 +1,7 @@
 // Physical id 2021 HBF97–HBG12. Each casting's station table follows distinct
 // loose/side-box photograph silhouettes; motorsport and fantasy parts separate.
 import {clubTools} from './roadclub.js?v=5';
+import {r8Physical} from './roadid-r8-physical.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as r8Shape} from './roadid-19e.js?v=1';
 const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
@@ -141,14 +142,11 @@ export function features(kit){
   grid(g,[[[.82,.155,dz(1.45)],[.967,.16,dz(1.53)]],[[.85,.14,dz(3.10)],[.978,.14,dz(3.18)]]],Lime,gloss,true);
   tail(ctx,[[.28,.73],[.60,.78],[.86,.76]],.026);tip(.57,.30,4.59,.049);
  });apron(ctx,-.025,.115,.93,Lime);wing(ctx,4.28,1.27,.99,.31,K,Lime);mirrors(ctx,1.68,.84,.91);wheel(ctx,'WORLD RACE','#deddd7','#dbcf3c');},
-'id-hbf98'(ctx){const {g,twin,hi,dz,paint,PAINT,prow,stern,side,bonnet,blob,line}=ctx,{tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- // Same exact FLC15 mold as FXB39; new silver bumper trims and silver rear wing.
- twin(()=>{meshintake(ctx,[[-.02,.20,.47],[.24,.20,.49],[.41,.24,.47]],.014);meshintake(ctx,[[.45,.22,.44],[.63,.23,.45],[.77,.29,.43]],.020);
-  blob(prow,[[.44,.48,.57],[.61,.49,.62],[.77,.57,.64]],K,gloss,.015,{n:14,across:4,r0:.008,r1:.012});line(prow,[[.45,.54],[.61,.56],[.77,.61]],.022,I,LENS,.028,true);
-  grid(g,[[[.87,.16,dz(1.31)],[.97,.15,dz(1.32)]],[[.88,.15,dz(2.91)],[.98,.145,dz(2.92)]]],O,gloss,true);
-  blob(side,[[2.86,.30,.76],[3.08,.31,.80],[3.34,.40,.78]],K,CARBON,.012,{n:17,across:4,r0:.015,r1:.024});door(ctx,[[1.46,.82],[1.45,.53],[1.54,.27],[2.66,.26],[2.8,.55],[2.78,.83]]);
-  tail(ctx,[[.38,.67],[.65,.70],[.84,.68]],.024);tip(.56,.28,4.565,.053);
- });apron(ctx,-.025,.115,.90,O);wing(ctx,4.12,1.30,.97,.33,steel,steel);mirrors(ctx,1.51,.9,.87);tintscreen(ctx,lin('#8b1631'));wheel(ctx,'WORLD RACE','#bd263b','#c62d35');},
+'id-hbf98'(ctx){const {g,twin,dz}=ctx;
+ r8Physical(kit,ctx,{silverEdition:true});
+ twin(()=>grid(g,[[[.87,.16,dz(1.31)],[.97,.15,dz(1.32)]],[[.88,.15,dz(2.91)],[.98,.145,dz(2.92)]]],O,gloss,true));
+ apron(ctx,-.025,.115,.90,O);tintscreen(ctx,lin('#8b1631'));wheel(ctx,'WORLD RACE','#bd263b','#c62d35');
+},
 'id-hbf99'(ctx){const {g,G,twin,hi,close,dz,paint,PAINT,side,stern,blob,line}=ctx,{box,rod,drum,lamp:light}=shop(ctx);
  // Skull-like Joker-shaped face is a distinct green and white multi-piece cast,
  // with visible eyes, nose and red grin instead of an ordinary radiator.
