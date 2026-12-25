@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=4';
 import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=37';
+import {wheelRadius} from './garage-data.js?v=38';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=14';
@@ -814,7 +814,11 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      }
     }
    }
-   if(R.holes){
+   if(R.ribs){
+    // A solid turned disc with rings standing on it, from the hub to the rim.
+    const w=.0075,at=q=>-.004-R.lip*smooth((q-.09)/(inner-.09));
+    ring([[inner+.004,q+at(inner)],...R.ribs.flatMap(k=>{const o=inner*k,f=at(o);return [[o+w,q+f],[o,q+f+.008],[o-w,q+f]];}),[.040,q+at(.040)]],rim,mat,hero?40:close?32:segs,es);
+   }else if(R.holes){
     // A dished disc with round holes: the webs between them, each running from hole edge to hole edge.
     const [rc,h,long=1]=R.holes,r1=inner+.004,open=q=>Math.abs(q-rc)<h?long*Math.acos(Math.min(1,(q*q+rc*rc-h*h)/(2*q*rc))):0; // (long: holes stretched into slots round the wheel)
     const at=[.030,...range(hero?12:close?8:4,t=>rc-h*Math.cos(t*Math.PI)),r1];

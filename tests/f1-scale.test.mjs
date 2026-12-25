@@ -6,7 +6,7 @@ import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
 import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=1';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=36';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=37';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});
@@ -43,7 +43,7 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   assert.equal(await select.locator('option').count(),1,'mismatched current car still available');
   await find.fill('');assert.equal(await select.inputValue(),'1200');
   await filter.selectOption('all');assert.equal(await select.inputValue(),'1200');
-  assert.equal(await select.locator('option').count(),362+HUNDRED_CARS.length,'all F1 and road versions available again');
+  assert.equal(await select.locator('option').count(),376+HUNDRED_CARS.length,'all F1 and road versions available again');
   await p.locator('#inspect-livery').click({timeout:30000});
   await p.locator('#road-club').click();
   assert.equal(await p.locator('#road-club').getAttribute('aria-pressed'),'true');
