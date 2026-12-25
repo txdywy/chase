@@ -20,26 +20,34 @@ export const CARS=[
 CARS.find(c=>c.id===914).sources.push(['HNV34 实物多视角','https://www.hwcgarage.com/en/vehicle/17-acura-nsx-2022-rouge-hnv34']);
 // The first finish is the actual casting; other finishes clearly marked as simulations.
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:['S3-01','S3-13','S3-26','S3-39','S3-51'][i],finishes:[
- {name:['NFT 凯迪拉克曜黑','NFT 刀锋钢蓝','NFT 喷气军绿','NFT NSX 电镀红','NFT 火鸟钢蓝'][i],paint:c.paint,ink:c.paint,coat:[0,.12,.115,0],art:1},
+ {name:['NFT 凯迪拉克曜黑','NFT 刀锋钢蓝','NFT 喷气军绿','NFT NSX 电镀红','NFT 火鸟钢蓝'][i],paint:c.paint,ink:c.paint,coat:c.id===911?[.16,.075,.205,.13]:[0,.12,.115,0],art:1},
  {name:c.short+([912,913].includes(c.id)?' 原色补漆模拟':' 素色模拟'),paint:c.paint,ink:c.paint,coat:[0,.12,.115,0]},
  {name:c.short+' 银灰模拟',paint:'#90959c',ink:'#90959c',coat:[.12,.16,.14,0],...([912,913].includes(c.id)?{art:1}:{})}
 ]}]));
 const W='#f3eee5',R='#d51e22',B='#131519',Y='#f3b420';
 const flame=({fill},z,y,L,H,c)=>fill(c,[z,y],[z+L*.25,y+H*.06,z+L*.18,y+H*.8,z+L*.44,y+H*.86],[z+L*.62,y+H*.89,z+L*.32,y+H*.46,z+L*.59,y+H*.42],[z+L*.80,y+H*.37,z+L*.85,y+H*.89,z+L,y+H*.9],[z+L*.86,y+H*.61,z+L*.95,y+H*.09,z+L*.73,y+H*.08],[z+L*.47,y+H*.0,z+L*.48,y+H*.35,z+L*.36,y+H*.34],[z+L*.23,y+H*.31,z+L*.33,y+H*.02,z,y]);
 export const ART={
- 'nft-hnv32':[({fill,line,word,both,top,tail})=>{
+ 'nft-hnv32':[({fill,line,word,both,tail})=>{
+  const gold='#e6b238',blue='#008ec6',red='#b91d2b',graphite='#555861';
   both(()=>{
-   fill('#9b9c9e',[-.59,.38],[-.15,.42],[-.12,.73],[-.40,.76],[-.59,.64]);
-   fill('#dedbd6',[-.54,.46],[-.29,.47],[-.26,.70],[-.53,.70]);
-   word('1',-.40,.58,.177,B,{slant:1});
-   fill('#e0ad33',[-.10,.40],[.37,.41],[.69,.80],[.24,.85]);
-   fill('#af2028',[.42,.48],[1.32,.50],[1.46,.79],[.72,.76]);
-   fill('#117eb8',[.17,.16],[1.48,.19],[1.27,.32],[.22,.35]);
-   fill('#cda034',[-.39,.18],[.13,.18],[.33,.28],[-.20,.29]);
-   word('CADILLAC',.74,.34,.038,W,{slant:1});
+   fill(graphite,[-.645,.329],[-.614,.823],[.63,.853],[.908,.324]);
+   fill('#b6b9c3',[-.62,.344],[-.624,.827],[-.297,.82],[-.302,.34]);
+   fill(W,[-.594,.369],[-.598,.738],[-.313,.738],[-.318,.364]);
+   word('1',-.432,.552,.269,B,{squash:.75});
+   word('V RACING',-.462,.778,.036,B,{slant:1});
+   fill(gold,[-.084,.507],[.449,.515],[.705,.834],[.167,.828]);
+   fill(red,[.698,.504],[1.137,.751],[1.875,.896],[2.364,.833],[1.692,.714],[.861,.377]);
+   fill('#1472a8',[.334,.695],[.492,.75],[.521,.77],[.378,.727]);
+   line(B,.021,[.256,.733],[.43,.673],[.532,.749]);
+   fill(gold,[-.418,.164],[.138,.163],[.292,.315],[-.258,.315]);
+   fill(blue,[.168,.161],[1.068,.164],[.948,.348],[.346,.315]);
+   word('CADILLAC',-.658,.224,.052,W,{slant:1,squash:.76});
+   word('nfTH',-.094,.387,.059,W,{slant:1});
+   word('V',.799,.244,.074,W,{slant:1});
   });
-  top(()=>{fill('#b1b2b5',[-2.3,-.09],[-1.25,-.09],[-1.25,.09],[-2.3,.09]);word('1',-1.75,.0,.16,B,{turn:Math.PI/2});});
-  tail(()=>word('HWNFTG',0,.45,.042,W));
+  tail(()=>{
+   for(const [i,c] of [gold,red,blue].entries())line(c,.026,[-.166+i*.019,.461-i*.029],[.141+i*.022,.461-i*.029]);
+  });
  }],
  'nft-hnv35':[({fill,top})=>top(()=>{fill(W,[-2.1,-.08],[-1.44,-.06],[-1.40,.06],[-2.1,.08]);})],
  'nft-hnv33':[({fill,top})=>top(()=>{for(const [i,c] of [R,W,R].entries()){let x=-.12+.08*i;fill(c,[-2.0,x],[-1.0,x],[-1.0,x+.07],[-2.0,x+.07]);}})],
