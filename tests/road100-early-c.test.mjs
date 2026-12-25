@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNDRED_CARS,HUNDRED_ART as ART,HUNDRED_PAINT as PAINT} from '../public/f1/src/road100-registry.js?v=1';
-import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=38';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=23';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=42';
+import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=39';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=24';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=43';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
 import {K} from '../public/f1/src/car.js?v=6';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2013&&c.id<=2018);
