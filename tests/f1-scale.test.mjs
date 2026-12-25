@@ -43,7 +43,7 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   assert.equal(await select.locator('option').count(),1,'mismatched current car still available');
   await find.fill('');assert.equal(await select.inputValue(),'1200');
   await filter.selectOption('all');assert.equal(await select.inputValue(),'1200');
-  assert.equal(await select.locator('option').count(),352+HUNDRED_CARS.length,'all F1 and road versions available again');
+  assert.equal(await select.locator('option').count(),353+HUNDRED_CARS.length,'all F1 and road versions available again');
   await p.locator('#inspect-livery').click({timeout:30000});
   await p.locator('#road-club').click();
   assert.equal(await p.locator('#road-club').getAttribute('aria-pressed'),'true');
