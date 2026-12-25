@@ -91,6 +91,7 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['ttotaller',()=>import('./road11n.js?v=1')],
  ['bajabruiser',()=>import('./road11m.js?v=1')],
  ['surfpickup',()=>import('./road11l.js?v=1')],
  ['wrecker',()=>import('./road11k.js?v=1')],
