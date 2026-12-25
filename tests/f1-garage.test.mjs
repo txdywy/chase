@@ -278,9 +278,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(spokes>0&&blur>0,c.key+' spokes give way to a blur disc');
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
-   // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2226,2230,2235,2244].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) and exact HLP63/FXB48 Mach Speeder fantasy castings have no painted conventional tail lamps.
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([904,1245,2217,2226,2230,2235,2244].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([904,1245,2226,2230,2235,2244].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -867,6 +867,32 @@ test('garage metadata leaves unselected road physics lazy and selected physics i
 
 // Four fantasy physical releases have oversized rear tires, not ordinary
 // road-car wheel ratios. Verify the approximate photographed silhouette.
+test('physical HLP63 and FXB48 share Mach Speeder cast but retain distinct inlays, tint and wheels',()=>{
+ for(const [id,sku,tint,bottom] of [[904,'HLP63','#54b2cb','#e3e5de'],[1245,'FXB48','#343c40','#f47b16']]){
+  const c=roadTeam(id).road,G=roadGeometry(c),glass=lin(tint),base=lin(bottom),gold=lin('#dfaa38');
+  assert.ok(!c.open&&c.collection.includes(sku));
+  assert.ok(c.sources.some(([label])=>label.includes(sku)));
+  assert.ok(G.S.body.at(-1)[2]<.42,'recessed rear shell, not a full-width rectangular tail');
+  let previous=0;
+  for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod);let panes=0,skirt=0,fin=0,wing=0,metal=0,light=0;
+   for(let k=0;k<v.length;k+=STRIDE){
+    const d=v[k+2]-G.z0,y=v[k+1],m=v[k+9];
+    if(m===K.GLASS&&v[k+11]>.8&&glass.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))panes++;
+    if(y<.33&&base.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))skirt++;
+    if(d>4.01&&y>.73&&v[k+16]===0)wing++;
+    if(d>2.7&&d<3.20&&y>.95&&Math.abs(v[k])<.07)fin++;
+    if(v[k+16]>1&&v[k+16]<3&&m===K.METAL)metal++;
+    if(m===K.LIGHT)light++;
+   }
+   assert.ok(panes>0&&skirt>=50&&wing>50&&fin>=8,sku+' physical parts');
+   assert.ok(metal>0&&light===0,sku+' visible axle hardware without invented lamps');
+   if(id===1245)assert.ok(v.some((_,k)=>k%STRIDE===6&&v[k+10]>1&&gold.every((x,j)=>Math.abs(v[k+j]-x)<1e-4)),sku+' gold ID5 face');
+   if(lod===1)assert.ok(i.length>previous*1.5);previous=i.length;
+   assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
+  }
+ }
+});
 test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',()=>{
  for(const [key,photo] of Object.entries({'id-hbg17':.275,'id-hbg20':.195,'id-hbg23':.191,'id-hbg29':.330})){
   const c=ROAD_CARS.find(c=>c.key===key),r=wheelRadius(c.tyres.rear,c.tyres.rimR);
