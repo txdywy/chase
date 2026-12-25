@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {ROAD_TEAMS} from './road100-production-modules.mjs';
+test('25 standard 2003 Preferred physical editions, source-backed no duplicate labels, fixed tools',()=>{const c=ROAD_TEAMS.filter(t=>t.id>=2340&&t.id<=2364).map(t=>t.road);assert.equal(c.length,25);assert.equal(new Set(c.map(x=>x.physicalEdition)).size,25);assert.equal(new Set(c.map(x=>x.physicalSku)).size,12);assert.ok(c.every(x=>x.series==='100% 限定'&&x.hundredReleaseYear===2003&&!x.open&&x.sources.length>=3));});
