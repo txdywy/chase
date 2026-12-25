@@ -11,11 +11,12 @@ const D=(length,width,height,wheelbase,trackF,trackR)=>({length,width,height,whe
 const mk=(i,sku,code,name,short,make,year,paint,trim,wheel,dims,tyres,p)=>({key:'nft-'+sku.toLowerCase(),id:949+i,code,name:name+' · NFT',short,make:make+' · Hot Wheels NFT',year,series:'NFT 限定',collection:'VIRTUAL GARAGE / SERIES 10 · '+sku+' (2025)',estimated:true,ratios:null,paint,trim,wheel,dims,tyres,engine:p[0],layout:p[1],gearbox:p[2],drive:p[3],gears:p[4],shift:p[5],ps:p[6],kw:Math.round(p[6]*.7355),nm:p[7],kg:p[8],zero100:p[9],vmax:p[10],rpm:{torque:[p[11],p[11]],power:[p[12],p[12]]},est:{redline:p[13],lat:p[14],brake:p[15],down:p[16],downAt:250,front:p[17],...(i===2?{cda:.92}:{})},sources:[['实体 '+sources[i][0]+'（实物照片、SKU、漆面与轮圈）',sourceBase+sources[i][1]],['实物正反面照片','https://www.hwcgarage.com/en/vehicle/'+['hw-94-audi-avant-rs2-2025-rouge-jgl67','nissan-skyline-gt-r-2025-noir-jhg80','cupra-e-racer-2025-bleu-jgl65','70-dodge-charger-rt-2025-argent-hxn10'][i]],['实体兑换系列目录','https://catalog.hwcollectorsnews.com/seriesdefinitions/details/2117']]});
 export const CARS=[
  mk(0,'JGL67','RS2','奥迪 Avant RS2','Avant RS2','Audi',1994,'#c7192b','#18191d','#74777c',D(4.54,1.77,1.40,2.61,1.50,1.50),T('245/40 R17','245/40 R17',17,17),['2.2 L 涡轮增压直五','前置四驱','6 速手动','AWD',6,.21,315,410,1595,4.8,262,3000,6500,6800,.99,1.04,0,.59]),
- mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#24252b','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
+ mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#36373e','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
  mk(2,'JGL65','CER','Cupra e-Racer','e-Racer','Cupra',2018,'#23366b','#17191d','#9d7446',D(4.55,2.048,1.42,2.64,1.64,1.64),T('265/35 R18','275/35 R18',18,18),['四电机纯电 680 PS（仿真）','电动后驱','固定减速比（扭矩曲线近似）','RWD',1,.02,680,1370,1700,3.4,272,1800,6000,6800,1.20,1.26,180,.47]),
  mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#c8cacc','#155c9e','#51565d',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
 ];
 // First = actual release. Remaining alternate finishes labelled simulation, not NFT releases.
+CARS.find(c=>c.id===950).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-2025-noir-jhg80']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S10-'+['01','14','26','38'][i],finishes:[
  {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.12,.12,0],art:1},
  {name:c.short+' 原色无移印模拟',paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
@@ -41,8 +42,15 @@ export const ART={
  'nft-jhg80':[({fill,line,word,both,top,tail,disc})=>{
     // Hand-drawn anime bust in the itasha motif, no downloaded prints.
     both(()=>{
-     fill('#172636',[-.97,.20],[1.27,.19],[1.28,.76],[-.65,.82]);
+     fill('#223957',[-1.01,.179],[1.2,.207],[1.24,.802],[-.797,.783]);
+     line('#e590bb',.016,[-1.922,.421],[-1.816,.509],[-1.712,.529]);
+     line('#eca2c7',.022,[-.938,.347],[-.643,.374],[.506,.286],[1.062,.393]);
+     line('#a9daee',.016,[-.847,.756],[.357,.814],[1.115,.796]);
      for(let k=0;k<5;k++)fill(k%2?'#d989b4':'#f2bbd7',[.08,.70-k*.045],[.48,.78-k*.045,.85,.73-k*.045,1.21,.79-k*.045],[1.02,.57-k*.045,.67,.55-k*.045,.43,.63-k*.045],[.21,.56-k*.045]);
+     for(let i=0;i<3;i++){
+      const h=.65-i*.066;
+      line(i===1?'#763755':'#ffdeea',.019,[.238,h],[.523,h+.064,.788,h-.153,1.093,h+.073]);
+     }
      // Flowing pink hair and shaded, outlined manga-style face.
      fill('#422b41',[-.52,.28],[-.55,.60,-.37,.85,-.06,.85],[.28,.85,.48,.65,.39,.34],[.29,.24],[.15,.32],[-.24,.22]);
      fill('#e2a1c1',[-.47,.30],[-.50,.60,-.30,.82,-.04,.826],[.22,.825,.41,.64,.34,.36],[.25,.25],[.11,.34],[-.26,.27]);
@@ -59,10 +67,17 @@ export const ART={
      fill('#d48f92',[-.021,.486],[.007,.452],[.024,.471]);line('#bc737e',.009,[-.050,.424],[-.008,.414,.04,.416,.063,.429]);
      fill('#1a2039',[-.24,.29],[-.10,.39],[.11,.39],[.30,.28],[.35,.18],[-.38,.18]);
      fill(W,[-.09,.38],[.02,.28],[.14,.39],[.10,.29],[.04,.22],[-.03,.27]);
-     line(W,.018,[.36,.74],[.67,.68],[1.09,.59]);fill(W,[-1.02,.42],[-.73,.42],[-.73,.64],[-1.02,.64]);word('27',-.875,.53,.105,K,{slant:1});word('HWVG',-.875,.69,.03,W,{slant:1});word('HWRT',-.43,.43,.083,W,{slant:1,squash:.9});word('ホットホイール',-.43,.58,.032,'#83c5ed',{slant:1});
-     for(let j=0;j<9;j++){const x=-.92+j*.23,y=.21+(j%2)*.065,r=.045;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;disc(W,x+r*Math.cos(a),y+r*Math.sin(a),r*.5);}disc('#d98eb6',x,y,.02);}
+     line(W,.018,[.36,.74],[.67,.68],[1.09,.59]);fill(W,[-1.02,.42],[-.73,.42],[-.73,.64],[-1.02,.64]);word('27',-.875,.53,.105,K,{slant:1});word('HWVG',-.875,.69,.03,W,{slant:1});word('HWRT',-.512,.467,.064,W,{slant:1,squash:.9});word('ホットホイール',-.43,.58,.032,'#83c5ed',{slant:1});
+     for(let j=0;j<9;j++){const x=-.916+j*.228,y=.265+(j%2)*.047,r=.039;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;disc(W,x+r*Math.cos(a),y+r*Math.sin(a),r*.5);}disc('#d98eb6',x,y,.02);}
     });
-    top(()=>{for(let i=0;i<5;i++)fill(i%2?W:'#778fc4',[-1.95+i*.15,-.47],[-1.83+i*.15,-.42],[-1.10+i*.05,.46],[-1.22+i*.05,.42]);});
+    top(()=>{
+     for(const k of [-1,1]){
+      line('#dd93b4',.016,[-2.086,.287*k],[-1.654,.408*k],[-.936,.488*k]);
+      line('#9cb3d4',.009,[-2.004,.325*k],[-1.556,.446*k],[-1.04,.506*k]);
+     }
+     word('HWRT',-1.633,0,.144,W,{turn:Math.PI/2,slant:1,squash:1.3});
+     word('27',-1.279,0,.158,'#f6b6d1',{turn:Math.PI/2,slant:1});
+    });
     tail(()=>{fill(W,[-.18,.34],[.18,.34],[.18,.47],[-.18,.47]);word('SEE YA',0,.405,.05,K);line(K,.011,[.11,.37],[.11,.42],[.13,.44]);});
  }],
  'nft-jgl65':[({fill,line,word,both,top,tail})=>{
