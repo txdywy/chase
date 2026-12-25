@@ -1,6 +1,7 @@
 // Series 9 mesh pack: five separate physical castings. No RLC entries
 // or shared render code are modified. Station curves rebuilt for the
 // lowered ride/arch proportions in the actual collectible photographs.
+import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
@@ -25,9 +26,19 @@ export const shapes={
  // Lightweight racing E-Type: same basic long-bonnet XKE architecture,
  // but its small competition wheels, cut-away rear, low stance and race nose differ.
  'nft-jdk53':{...e,length:4.40,clearance:.039,front:.86,
- // Hardtop Lightweight: abrupt windscreen, separate alloy roof and sharper backlight.
- roof:[[2.00,.985],[2.10,1.066],[2.21,1.139],[2.35,1.179],[2.53,1.195],[2.74,1.198],[2.90,1.175],[3.05,1.118],[3.21,1.036],[3.42,.938],[3.65,.879],[3.77,.852]],
- cabin:{...e.cabin,b:2.25,c:3.00,d:3.79,base:.60,roof:.475,crown:.023,round:.095,margin:[.95,.86],pull:[.24,.07,-.03,-.10]},seat:2.56,trimming:['#6c4830','#362c22',true],arches:undefined,
+ // The short hardtop drops onto a raised rear deck between the haunches.
+ sidewall:[.044,.049],well:.503,
+ body:e.body.map(([d,y,h,w])=>{
+  const hip=Math.exp(-(((d-3.332)/.451)**2)),front=Math.exp(-(((d-.86)/.414)**2));
+  return [d,y-.034*front-.012*hip,h+.027*front+.066*hip,w+.012*front+.026*hip];
+ }),
+ shoulderAt(d){const k=smooth(d/.52)*smooth((4.4-d)/.605);return [.087+.067*k,.073+.048*k];},
+ bonnet(d,x,p){
+  const on=smooth((d-.141)/.323)*smooth((1.959-d)/.222);
+  return e.bonnet(d,x,p)+on*(.035*Math.exp(-((x/.148)**2))-.024*Math.exp(-(((x-.319)/.136)**2)));
+ },
+ roof:[[1.98,.952],[2.084,1.073],[2.192,1.16],[2.32,1.192],[2.61,1.20],[2.797,1.194],[2.92,1.176],[3.036,1.113],[3.12,.983],[3.239,.916]],
+ cabin:{...e.cabin,a:1.904,b:2.26,c:2.919,d:3.273,door:2.838,quarter:2.93,base:.646,roof:.513,taper:.186,closed:false,crown:.018,round:.069,margin:[.951,.77],pull:[.132,.052,-.01,-.041]},seat:2.56,trimming:['#6c4830','#362c22',true],arches:undefined,
  sideWidth(d,y,{w,t,axles}){const [f,b]=axles;const o=Math.max(...axles.map(([a,r])=>.012*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-r-.032)/.029)**2))));return w+.016*Math.sin(Math.PI*Math.min(1,t*1.18))-.11*t**2.25+o+.010*smooth((d-f[0])/.25)*smooth((b[0]-d)/.25)*smooth((.32-y)/.05);}
  },
  // 944 turbo: broad straight trapezoid bonnet with flush pop-up lids, rectangular
@@ -69,7 +80,7 @@ export const shapes={
 const mag={count:5,width:.031,lip:.021,twist:0,dish:.032,cap:'#b4b6b8',caliper:'#343537',taper:[1.15,.95,.83,1.07]};
 export const wheels={
  'nft-jdk57':{count:8,width:.016,lip:.024,dish:.036,twist:0,matt:true,bright:true,cap:'#17181b'},
- 'nft-jdk53':{count:4,width:.034,lip:.018,dish:.035,twist:0,polished:true,bright:true,cap:'#b1b3b4'},
+ 'nft-jdk53':{count:8,width:.017,lip:.017,dish:.012,twist:0,holes:[.124,.026,1.08],tone:'#e7e6df',polished:true,bright:true,cap:'#928d85'},
  'nft-jdk55':{...mag,cap:'#986b32',bright:false,polished:true},
  'nft-jdk56':{count:4,width:.039,lip:.018,dish:.03,twist:0,polished:true,bright:true,cap:'#c5c7ca'},
  'nft-hxn09':{count:10,width:.015,lip:.026,dish:.038,twist:0,matt:true,cap:'#25282a',knob:true}
@@ -103,23 +114,45 @@ export function features(kit){
    box(0,.947,5.20,1.42,.047,.075,paint,PAINT);
   },
   'nft-jdk53'(ctx){
-   const {g,hi,close,paint,PAINT,dz,twin,side,bonnet,prow,stern,line,blob}=ctx,{box,rod,tip}=shop(ctx);
+   const {hi,close,far,paint,PAINT,twin,side,bonnet,nose,prow,stern,line,blob}=ctx;
+   const {tip}=shop(ctx),{recess,lens,solid,bead}=castingTools(kit,ctx);
+   const shade=tint(paint,.19),glass=lin('#80909b'),brass=lin('#c49b47');
+   recess(prow,[[-.343,.437,.479],[-.266,.396,.514],[0,.374,.533],[.266,.396,.514],[.343,.437,.479]],
+    {lip:paint,n:27,l:.009,depth:.016,r:.038});
+   line(prow,[[-.326,.451],[0,.448],[.326,.451]],.014,brass,METAL,.026);
+   lens(prow,0,.449,.039,shade,gloss,{ring:brass,l:.029});
+   // Intake under the leading edge of the long bonnet blister.
+   solid(0,[[.329,.235,.712,.749],[.469,.282,.748,.802],[.763,.307,.803,.853],
+    [1.416,.296,.838,.945],[1.743,.241,.866,.931]],paint,PAINT,2.15);
+   solid(0,[[.322,.171,.707,.742],[.336,.202,.708,.744]],ink,grille);
+   blob(stern,[[-.283,.509,.683],[0,.494,.684],[.283,.509,.683]],shade,gloss,.012,{n:20,across:4,r0:.028,r1:.028});
    twin(()=>{
-    // Lightweight nose omits the road coupe's overriders and full chrome bumper.
-    blob(prow,[[-.015,.397,.51],[.24,.400,.515],[.345,.432,.475]],ink,grille,.01,{n:16,across:5,r0:0,r1:.018});
-    line(prow,[[0,.452],[.28,.452]],.012,steel,CHROME,.018);
-    const at=(x,d,l)=>bonnet(d,x,l);
-    blob(at,[[.40,.13,.23],[.48,.10,.34],[.55,.16,.43],[.59,.22,.41]],gray,gloss,.013,{n:16,across:4,r0:.015,r1:.012,rim:[.007,steel,CHROME,.015]});
-    line(at,[[.48,.17],[.545,.33]],.025,ice,LENS,.028);
-    line(bonnet,[[1.80,0],[1.80,.66]],.006,tint(paint,.22),satin,.007);
-    if(hi)for(let j=0;j<(close?6:4);j++)line(bonnet,[[1.22+j*.065,.22],[1.25+j*.065,.40]],.008,ink,satin,.01);
-    line(side,[[1.97,.80],[1.98,.62],[2.03,.34],[2.87,.33],[2.91,.76]],.005,tint(paint,.20),satin,.007);
-    if(hi)line(side,[[2.66,.75],[2.80,.75]],.014,steel,CHROME,.008);
-    blob(stern,[[.30,.61,.67],[.48,.61,.67],[.62,.63,.66]],red,LIGHT,.016,{n:14,across:4,r0:.008,r1:.012});
-    tip(.13,.37,4.36,.034);
-    if(hi){rod([[.56,.84,1.34],[.57,.90,1.32]],.013,...chrome);g.loft([[1.28,.015],[1.30,.046],[1.36,.057],[1.415,.045]].map(([d,w])=>({x:.58,z:dz(d),w,bot:.922-w*.44,top:.922+w*.44,e:2})),{seg:close?12:6,sub:1,c:steel,m:CHROME});}
+    if(close)bead(true,ice,CHROME,.012);
+    // The oval buckets follow the continuous bonnet rather than a flat lamp board.
+    blob(nose,[[.375,.567,.603],[.441,.557,.681],[.522,.585,.712],[.611,.638,.688]],
+     ink,gloss,.014,{n:24,across:8,r0:.027,r1:.032,rim:[.009,steel,CHROME]});
+    lens(nose,.493,.633,.083,glass,LENS,{l:.025,aspect:.763});
+    if(hi){
+     lens(nose,.493,.632,.049,ice,LENS,{l:.044,aspect:.726});
+     line(bonnet,[[1.806,0],[1.808,.326],[1.82,.644]],.006,shade,satin,.007,true);
+     for(let j=0;j<(close?9:5);j++){
+      const d=1.148+j*(close?.055:.102);
+      line(bonnet,[[d,.232],[d+.009,.388]],.014,shade,grille,.009,true);
+     }
+    }
+    line(prow,[[.345,.453],[.568,.462],[.764,.475]],.015,paint,PAINT,.021);
+    line(side,[[1.984,.797],[1.99,.549],[2.054,.344],[2.783,.344],[2.867,.489],[2.872,.813]],.006,shade,satin,.008,true);
+    if(!far){
+     line(side,[[2.707,.757],[2.814,.762]],.016,steel,CHROME,.013);
+     line(side,[[1.433,.378],[1.469,.609]],.03,steel,METAL,.012);
+     lens(side,1.462,.543,.026,brass,METAL,{l:.023});
+    }
+    blob(stern,[[.34,.571,.644],[.476,.581,.649],[.641,.597,.644]],red,LIGHT,.017,{n:14,r0:.024,r1:.025,rim:[.008,steel,CHROME]});
+    line(stern,[[.514,.613],[.601,.62]],.024,amber,LENS,.023);
+    line(stern,[[0,.478],[.297,.482],[.566,.51],[.755,.519]],.014,brass,METAL,.019,true);
+    solid(.09,[[4.064,.124,.327,.403],[4.215,.138,.318,.451],[4.328,.121,.34,.424]],shade,satin);
+    tip(.083,.381,4.365,.041);
    });
-   // The Lightweight's sloping rear deck is uninterrupted; no added aftermarket wing.
   },
   'nft-jdk55'(ctx){
    const {g,paint,PAINT,dz,twin,hi,close,bonnet,side,prow,stern,line,blob}=ctx,{box,rod,tip}=shop(ctx);
