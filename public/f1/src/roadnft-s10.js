@@ -29,8 +29,8 @@ export const shapes={
  'nft-jgl65':{...common,front:.85,length:4.49,shoulder:[.093,.080],sill:.165,flare:[.008,.62,.79],sidewall:[.031,.032],clearance:.022,
   body:[[0,.599,.656,.77],[.065,.641,.706,.83],[.14,.684,.750,.891],[.30,.734,.809,.933],[.53,.775,.853,.958],[.85,.805,.892,.962],[1.05,.827,.885,.947],[1.24,.852,.872,.935],[1.49,.875,.884,.905],[1.80,.891,.915,.883],[2.22,.905,.922,.882],[2.67,.925,.937,.897],[3.04,.943,.973,.943],[3.28,.952,.992,.956],[3.49,.966,1.012,.967],[3.76,.957,.995,.954],[4.02,.938,.962,.906],[4.27,.880,.910,.880],[4.49,.851,.888,.831]],
   nose:[[.14,.037],[.20,.005],[.28,.020],[.36,.008],[.44,.035],[.52,.013],[.60,.025],[.66,.057]],tail:[[.18,.20],[.35,.078],[.52,.01],[.70,0],[.88,.020]],sweep:[.235,.09],
-  roof:[[1.24,.925],[1.40,1.052],[1.58,1.174],[1.80,1.302],[2.00,1.38],[2.21,1.408],[2.47,1.42],[2.74,1.410],[3.02,1.389],[3.29,1.347],[3.55,1.282],[3.78,1.187],[4.06,1.056],[4.28,.947]],
-  cabin:{a:1.15,b:1.99,c:3.27,d:4.28,base:.744,roof:.553,door:2.56,quarter:3.56,crown:.031,round:.091,cap:'#11161e',margin:[.92,.85],taper:.24,slant:true,plan:z=>.065*s((z-2.9)/1.20)},seat:2.53,trimming:['#13161d','#2c3037',true],
+  roof:[[1.24,.925],[1.40,1.052],[1.58,1.174],[1.80,1.302],[2.00,1.38],[2.21,1.408],[2.47,1.42],[2.74,1.417],[3.02,1.404],[3.29,1.388],[3.55,1.346],[3.78,1.286],[4.02,1.176],[4.20,1.056],[4.34,.947]],
+  cabin:{a:1.15,b:1.99,c:3.52,d:4.34,base:.744,roof:.553,door:2.56,quarter:3.65,crown:.031,round:.091,cap:'#11161e',margin:[.92,.85],taper:.18,slant:true,plan:z=>.033*s((z-3.12)/1.20)},seat:2.53,trimming:['#13161d','#2c3037',true],
   shoulderAt(d){const f=s((d-.17)/.4)*s((1.38-d)/.36),r=s((d-2.75)/.34)*s((4.49-d)/.30);return [.065+.045*f+.080*r,.05+.033*f+.065*r];},
   bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.021*bump(x-.18,.20)*s((d-.15)/.40)*s((1.45-d)/.32)-.025*bump(x-.42,.09)*s((d-.30)/.25)*s((1.1-d)/.24);},
   sideWidth(d,y,{w,t,axles}){const waist=s((d-1.20)/.32)*s((3.02-d)/.35);return w-.031*t*t-.074*waist*bump(y-.52,.15)+.012*bump(y-.73,.085)+.014*bump(y-.21,.07)*waist;},hem:(d,o)=>Math.max(o,.165,.20*(1-s(d/.25)),.22*s((d-4.13)/.33)),floor:()=>.165
@@ -117,31 +117,53 @@ function features(kit){
    blob(prow,[[.61,.250,.458],[.79,.228,.454],[.89,.278,.424]],black,satin,.026,{n:12,across:4,r0:.016,r1:.016,rim:[.008,paint,PAINT,.003]});
    // Lip line, central grille slit, lens under the sloping bonnet corners, clear geometric triangular lamps.
    blob(prow,[[-.025,.490,.551],[.22,.481,.551],[.43,.503,.581]],black,gloss,.018,{n:12,across:3,r0:0,r1:.012});
-   line(prow,[[0,.546],[.24,.534],[.46,.561],[.57,.586]],.014,bronze,METAL,.023,true);
-   blob(prow,[[.47,.50,.610],[.60,.496,.651],[.72,.517,.670],[.83,.548,.653]],black,gloss,.019,{n:16,across:4,r0:.009,r1:.012,rim:[.005,steel,METAL,.005]});
-   line(prow,[[.50,.575],[.62,.579],[.78,.628],[.71,.548],[.57,.565]],.022,white,LENS,.032,true);
+   // The blue die-cast's lamp housing is dark and angular; a thin
+   // silver-blue optical trace is visible, not a solid white headlamp.
+   line(prow,[[0,.546],[.24,.534],[.46,.561],[.57,.586]],.011,paint,PAINT,.021,true);
+   blob(prow,[[.45,.50,.597],[.60,.496,.637],[.72,.517,.655],[.83,.548,.643]],black,gloss,.019,{n:16,across:4,r0:.009,r1:.012,rim:[.005,paint,PAINT,.005]});
+   line(prow,[[.49,.566],[.61,.570],[.78,.613],[.71,.550]],.009,lin('#98aabd'),LENS,.026,true);
+   line(prow,[[.04,.563],[.11,.564],[.04,.521]],.006,bronze,METAL,.023,true);
    // Flat carbon splitter with vertical rounded edge and a full-width curved forward lip.
    blade(ctx,front,.01,[[.100,.025],[.103,.067],[.117,.083],[.137,.076],[.147,.018]],black,CARBON,{end:.92});
    grid(g,[[0,-.039],[.58,-.026],[.88,.112],[.99,.45]].map(([x,d])=>[[x,.107,dz(d)],[x,.131,dz(d+.12)],[x,.145,dz(d+.23)]]),black,CARBON);
    grid(g,[[1.26,.945],[1.52,.902],[2.1,.901],[2.80,.925],[3.21,.968]].map(([d,x])=>[[x-.075,.174,dz(d)],[x+.044,.160,dz(d)],[x+.035,.116,dz(d)],[x-.04,.113,dz(d)]]),black,CARBON);
    door(ctx,[[1.47,.915],[1.46,.65],[1.57,.29],[2.59,.29],[2.64,.94]]);
    door(ctx,[[2.64,.94],[2.64,.31],[3.15,.31],[3.29,.68],[3.29,.98]]);
-   blob(stern,[[.015,.79,.835],[.44,.78,.83],[.75,.77,.85]],black,gloss,.017,{r0:0,r1:.01});line(stern,[[.02,.81],[.45,.81],[.73,.826],[.79,.80]],.017,red,LIGHT,.028,true);
-   grid(g,[[.05,.115],[.30,.12],[.60,.13],[.88,.18]].map(([x,y])=>[[x,y,dz(G.L-.30)],[x,y+.11,dz(G.L-.06)],[x,y+.28,dz(G.L+.008)]]),dark,CARBON);
-   // Four actual curved diffuser tunnels separated by thin vertical strakes, not a single black plate.
-   for(const x of [.17,.39,.62,.80]){
-    const section=[[.119,.209,G.L-.32],[.124,.258,G.L-.17],[.161,.322,G.L+.006]];
-    for(const side of [-1,1])grid(g,section.map(([lo,hi,d])=>[[x+side*.011,lo,dz(d)],[x+side*.011,hi,dz(d)]]),dark,CARBON,side<0);
-    grid(g,section.map(([lo,hi,d])=>[[x-.011,lo,dz(d)],[x+.011,lo,dz(d)]]),dark,CARBON);
-    grid(g,[[[x-.011,.161,dz(G.L+.006)],[x+.011,.161,dz(G.L+.006)]],[[x-.011,.322,dz(G.L+.006)],[x+.011,.322,dz(G.L+.006)]]],dark,CARBON);
+   // Lower molded diffuser; continuous center line is shared by the mirrored halves.
+   const apron=[[0,G.L-.24],[.30,G.L-.26],[.58,G.L-.25],[.79,G.L-.20],[.92,G.L-.13]];
+   grid(g,apron.map(([x,d])=>[[x,.369,dz(d)],[x,.32,dz(Math.min(G.L-.045,d+.14))],[x,.25,dz(Math.min(G.L+.014,d+.22))],[x,.155,dz(Math.min(G.L+.014,d+.23))],[x,.115,dz(Math.min(G.L+.014,d+.22))],[x,.11,dz(d-.09)]]),black,CARBON,true);
+   // Compact tapered ribs belong inside the connected lower shell, ending
+   // at a common rolled lip rather than floating out as rectangular teeth.
+   for(const x of [.18,.42,.65,.82]){
+    const z=G.L-(x>.7?.08:.025);g.plateX(x,[[z-.27,.13],[z-.19,.27],[z-.06,.302],[z+.015,.153],[z-.025,.115]].map(([d,y])=>[dz(d),y]),.024,dark,CARBON);
    }
+   grid(g,[[0,.113],[.45,.113],[.78,.119],[.94,.142]].map(([x,y])=>[[x,y+.035,dz(G.L-.09)],[x,y+.027,dz(G.L+.014)],[x,y,dz(G.L+.014)],[x,y,dz(G.L-.07)]]),black,CARBON,true);
   });
+  // One continuous physical rear hatch panel across the body's centre.
+  // Full-width surfaces avoid a false central shut line through the lamp.
+  blob(stern,[[-.75,.77,.85],[-.44,.78,.83],[0,.79,.835],[.44,.78,.83],[.75,.77,.85]],black,gloss,.017,{n:hero?28:hi?14:8,r0:.009,r1:.009});
+  line(stern,[[-.79,.80],[-.73,.826],[-.45,.81],[0,.81],[.45,.81],[.73,.826],[.79,.80]],.011,red,LIGHT,.026,true);
+  blob(stern,[[-.70,.67,.746],[-.60,.61,.744],[-.36,.57,.743],[0,.594,.743],[.36,.57,.743],[.60,.61,.744],[.70,.67,.746]],lin('#1e315e'),C(.28,.09,.7),.012,{n:hero?28:hi?16:8,across:4,r0:.016,r1:.016,rim:[.008,paint,PAINT,.009]});
+  line(stern,[[-.69,.675],[-.58,.60],[-.32,.574],[0,.588],[.32,.574],[.58,.60],[.69,.675]],.010,lin('#465778'),gloss,.021,true);
+  line(stern,[[-.77,.513],[-.42,.477],[0,.49],[.42,.477],[.77,.513]],.009,paint,PAINT,.016,true);
+  if(hi){letters(g,stern,'CUPRA',0,.655,.225,.034,silver,METAL,{lift:.033});line(stern,[[-.040,.726],[0,.685],[.040,.726],[0,.707],[-.040,.726]],.006,silver,METAL,.032,true);}
   mirror(ctx,1.40,.956,.86);
-  // Twin sculpted supports and tall rectangular endplates hold the two-element race wing.
-  wing(ctx,1.345,.36,.96,4.10);
-  twin(()=>{grid(g,[[.93,1.25,3.94],[.96,1.26,4.23],[.96,1.395,4.24],[.93,1.38,3.96]].map(([x,y,d])=>[[x-.008,y,dz(d)],[x+.008,y,dz(d)]]),paint,PAINT);});
-  g.wing({x0:-.94,x1:.94,z:dz(4.24),y:1.368,chord:.16,aoa:.18,th:.07,camber:.008,te:.03,steps:hero?5:hi?3:1,c:paint,m:PAINT});
-  if(hi)grid(g,[[0,.555,dz(-.025)],[-.08,.60,dz(-.024)]].map(([x,y,z])=>[[x,y,z],[x+.08,y+.02,z]]),bronze,METAL);
+  // Actual JGL65 is a hatch, with a short upright rear deck, two
+  // substantial blue cast mounts and an integral rounded-end wing.
+  twin(()=>{
+   g.plateX(.57,[[3.93,.957],[4.10,.958],[4.19,1.270],[4.16,1.326],[4.02,1.325],[3.97,1.135]].map(([d,y])=>[dz(d),y]),.096,paint,PAINT);
+   g.plateX(.933,[[4.01,1.276],[4.00,1.335],[4.07,1.368],[4.29,1.36],[4.38,1.33],[4.38,1.282],[4.29,1.257],[4.08,1.258]].map(([d,y])=>[dz(d),y]),.035,paint,PAINT);
+  });
+  g.wing({x0:-.948,x1:.948,z:dz(4.04),y:1.296,chord:.31,aoa:.07,th:.13,camber:.006,te:.035,steps:hero?18:close?12:hi?8:4,c:paint,m:PAINT});
+  // Gold header and the two white roof stripes are sampled from the
+  // actual glass / crown, never placed on the wrong bonnet.
+  if(ctx.screen){
+   const strip=(k,t0,t1,u0,u1,col)=>grid(g,range(hero?16:close?10:hi?6:3,t=>range(hero?20:close?12:hi?8:4,u=>{
+    const p=ctx.screen(k,mix(t0,t1,t),mix(u0,u1,u));return [p[0],p[1]+.004,p[2]-(k===0?.005:0)];
+   })),col,C(.46,0,.15),true);
+   strip(0,.80,.96,-.91,.91,bronze);
+   for(const sign of [-1,1])strip(1,.02,.86,sign*.23,sign*.30,white);
+  }
  },
  'nft-hxn10'(ctx){
   const {g,G,dz,twin,paint,PAINT,prow,stern,side,bonnet,blob,line,hi,far,hero}=ctx,{tip,box,rod,drum}=shop(ctx);

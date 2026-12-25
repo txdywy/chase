@@ -16,6 +16,7 @@ export const CARS=[
  mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#55a9bb','#141618',[4.76,1.91,1.75,2.90,1.60,1.65],['235/50 R18','275/45 R18',18,18],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
 ];
 CARS[1].sources.push(['HRX24 实物四视角（FYB45 铸件）','https://www.hwcgarage.com/en/vehicle/aston-martin-vulcan-2023-rouge-hrx24']);
+CARS[1].sources.push(['HRX24 实体前后侧四视角','https://findmyhw.com/en/diecast-hot-wheels/aston-martin-vulcan-HRX24_1']);
 const Black='#17171b',White='#e9e8e4',Silver='#b9bfc0',Red='#a92a32';
 const coat=[0,.13,.105,0];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'NFT'+c.id,finishes:[

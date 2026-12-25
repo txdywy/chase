@@ -794,6 +794,28 @@ test('NFT three priority castings retain distinct smoke glazing and exact access
  const g=roadGeometry(roadTeam(929).road);// Physical orthographic-ish HWW84 side photo: door/window divider at ~59% of casting length (2.6–2.85 m equivalent).
  assert.ok(g.S.cabin.door>2.60&&g.S.cabin.door<2.85&&g.S.cabin.quarter>g.S.cabin.door+.12&&!g.S.cabin.pillarless,'HWW84 has real black side-window divider in physical location');
 });
+test('NFT HRX24 and JGL65 physical wings, hatch silhouette and roof markings',()=>{
+ const vulcan=roadTeam(922).road,cupra=roadTeam(951).road,hatch=roadGeometry(cupra).S;
+ assert.ok(hatch.cabin.c>3.48&&hatch.cabin.d>4.30,'JGL65 extended hatch roof');
+ assert.ok(hatch.roof.some(([d,y])=>d===3.78&&y>1.25),'rear hatch shoulder rather than sedan trunk');
+ for(const [c,sku] of [[vulcan,'HRX24'],[cupra,'JGL65']]){
+  assert.ok(!c.open&&c.sources.some(([_,url])=>url.includes(sku+'_1')),'exact edition and no invented opening');
+  let prev=0;
+  for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod),G=roadGeometry(c),gold=lin('#ad8960'),white=lin('#e2eaf1');let banner=0,strip=0,wing=0;
+   for(let k=0;k<v.length;k+=STRIDE){
+    const d=v[k+2]-G.z0,y=v[k+1];assert.ok(v[k+16]<7);
+    if(y>1.22&&d>1.5&&d<2.2&&gold.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))banner++;
+    if(y>1.35&&d>1.97&&d<3.52&&white.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))strip++;
+    if(y>1.1&&d>3.95&&v[k+16]===0)wing++;
+   }
+   assert.ok(wing>50,sku+' physical rear wing geometry');
+   if(c.id===951&&lod>=1){assert.ok(banner>=40&&strip>=80,'JGL65 gold glass header and white roof strips');}
+   if(lod===1)assert.ok(i.length>prev*1.5);prev=i.length;
+   assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
+  }
+ }
+});
 test('NFT studio fits tall lifted castings without changing RLC or low-car views',async()=>{
  const {nftStudioFit}=await import('../public/f1/src/view.js');
  assert.deepEqual(nftStudioFit(roadTeam(100).road,1),{back:1,aim:0,shift:0});

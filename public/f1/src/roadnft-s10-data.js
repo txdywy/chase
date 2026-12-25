@@ -15,10 +15,11 @@ export const CARS=[
  mk(2,'JGL65','CER','Cupra e-Racer','e-Racer','Cupra',2018,'#23366b','#17191d','#9d7446',D(4.55,2.048,1.42,2.64,1.64,1.64),T('265/35 R18','275/35 R18',18,18),['四电机纯电 680 PS（仿真）','电动后驱','固定减速比（扭矩曲线近似）','RWD',1,.02,680,1370,1700,3.4,272,1800,6000,6800,1.20,1.26,180,.47]),
  mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#c8cacc','#155c9e','#51565d',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
 ];
+CARS[2].sources.push(['JGL65 实体前后侧四视角','https://findmyhw.com/en/diecast-hot-wheels/cupra-e-racer-JGL65_1']);
 // First = actual release. Remaining alternate finishes labelled simulation, not NFT releases.
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S10-'+['01','14','26','38'][i],finishes:[
  {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.12,.12,0],art:1},
- {name:c.short+' 原色无移印模拟',paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
+ {name:c.short+(i===2?' 车身无移印模拟（保留窗带与顶条）':' 原色无移印模拟'),paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
  {name:c.short+' 冰灰模拟',paint:'#8d99a2',ink:'#8d99a2',coat:[.2,.15,.15,0]},
  {name:c.short+' 夜色模拟',paint:'#343041',ink:'#343041',coat:[0,.12,.15,0],art:1}
 ]}]));
@@ -67,17 +68,21 @@ export const ART={
  }],
  'nft-jgl65':[({fill,line,word,both,top,tail})=>{
   both(()=>{
-   for(let i=0;i<10;i++){let x=-.18+i*.115;fill(i<5?G:W,[x-.42,.22],[x-.32,.22],[x+.16,.86],[x+.06,.86]);}
-   fill(W,[-.78,.27],[-.49,.27],[-.49,.50],[-.78,.50]);word('2',-.635,.385,.15,G,{slant:1});
-   word('e-RACER',.42,.42,.055,W,{slant:1});
-   line(G,.018,[-.90,.70],[.68,.82],[1.12,.77]);
+   // The physical side photograph places the motif between the axles:
+   // narrow front gold runs, progressively wider central gold runs,
+   // and the broad ivory diagonals / clipped zigzag toward the rear.
+   for(let i=0;i<7;i++){const x=-.51+i*.122,w=.035+.012*i;fill(G,[x,.24],[x+w,.24],[x+.64+w,.865],[x+.64,.865]);}
+   for(let i=0;i<5;i++){const x=.09+i*.13,w=.075+i*.008;fill(W,[x,.235],[x+w,.235],[x+.64+w,.866],[x+.64,.866]);}
+   fill(W,[-.16,.605],[.12,.66],[.14,.53],[.22,.45],[.30,.24],[.13,.24],[.07,.42]);
+   for(let i=0;i<4;i++){const x=.53+i*.146;line(i===1?W:G,.023,[x,.24],[x+.22,.48],[x+.37,.60]);}
+   fill(G,[.88,.91],[1.15,1.06],[1.38,.99],[1.12,.84],[.91,.85]);
+   // Number 2 is a gold numeral on an asymmetric white printed backing.
+   fill(W,[-.67,.24],[-.67,.49],[-.57,.55],[-.35,.55],[-.23,.39],[-.34,.24]);
+   word('2',-.49,.385,.235,G,{slant:1});
+   word('HWVG',-.75,.625,.060,G,{slant:1});
+   line(G,.012,[-1.14,.675],[-1.06,.647],[-1.02,.594],[-.98,.648],[-.90,.675]);
+   line(G,.009,[-1.14,.675],[-1.02,.645],[-.90,.675]);
   });
-  top(()=>{
-   fill(W,[-1.79,-.18],[-1.40,-.18],[-1.40,.18],[-1.79,.18]);
-   word('2',-1.58,0,.21,K,{turn:Math.PI/2});word('HWVG',-1.87,0,.075,G,{turn:Math.PI/2});word('HOT WHEELS',-1.20,0,.055,W,{turn:Math.PI/2});
-   for(const s of [-1,1])line(G,.055,[-2.1,s*.64],[-1.37,s*.40],[-.85,s*.42]);
-  });
-  tail(()=>word('CUPRA',0,.74,.06,G));
  }],
  'nft-hxn10':[({fill,line,word,both,top,tail})=>{
   both(()=>{

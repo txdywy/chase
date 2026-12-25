@@ -44,7 +44,7 @@ export const shapes={
  'nft-hrx24':shape({front:.96,length:4.36,eye:.20,sill:.085,clearance:.023,fairing:.08,crisp:.009,
  shoulder:[.10,.07],flare:[0,.47,.54],sidewall:[.009,.009],columns:16,
  shoulderAt(d){const f=smooth((d-.14)/.4)*(1-smooth((d-1.26)/.39)),r=smooth((d-3.08)/.38)*(1-smooth((d-4.18)/.4));return [.074+.050*f+.071*r,.045+.043*f+.052*r];},
- body:[[0,.38,.39,.78],[.035,.399,.42,.845],[.10,.432,.46,.89],[.23,.515,.55,.934],[.37,.58,.63,.968],[.54,.620,.680,.996],[.73,.672,.744,1.023],[.96,.714,.790,1.034],[1.16,.758,.788,1.017],[1.36,.797,.800,.979],[1.60,.820,.805,.951],[1.88,.832,.807,.933],[2.15,.834,.809,.928],[2.44,.833,.814,.934],[2.72,.834,.838,.955],[2.97,.851,.869,.987],[3.20,.865,.916,1.013],[3.46,.876,.946,1.037],[3.75,.870,.942,1.04],[3.91,.850,.918,1.027],[4.04,.824,.878,.997],[4.18,.796,.830,.957],[4.27,.763,.785,.921],[4.36,.739,.752,.888]].map(([d,y,h,w])=>{const f=.044*Math.exp(-(((d-.16)/.38)**2))+.030*Math.exp(-(((d-.87)/.55)**2));return[d,y+f,h+f,w];}),
+ body:[[0,.38,.39,.78],[.035,.399,.42,.845],[.10,.432,.46,.89],[.23,.515,.55,.934],[.37,.58,.63,.968],[.54,.620,.680,.996],[.73,.672,.744,1.023],[.96,.714,.790,1.034],[1.16,.758,.788,1.017],[1.36,.797,.800,.979],[1.60,.820,.805,.951],[1.88,.832,.807,.933],[2.15,.834,.809,.928],[2.44,.833,.814,.934],[2.72,.834,.838,.955],[2.97,.851,.869,.987],[3.20,.865,.916,1.013],[3.46,.876,.946,1.037],[3.75,.870,.942,1.04],[3.91,.850,.918,1.027],[4.04,.824,.878,.997],[4.18,.796,.830,.957],[4.27,.763,.785,.921],[4.36,.739,.752,.888]].map(([d,y,h,w])=>{const f=-.022*Math.exp(-((d/.28)**2))+.012*Math.exp(-(((d-.84)/.55)**2));return[d,y+f,h+f,w];}),
  nose:[[.085,.14],[.14,.055],[.22,.010],[.30,0],[.38,0]],tail:[[.14,.09],[.26,.035],[.46,.008],[.65,0],[.75,.022]],sweep:[.155,.085],
  roof:[[1.66,.805],[1.82,.89],[1.99,1.00],[2.18,1.105],[2.40,1.162],[2.62,1.193],[2.83,1.199],[3.04,1.187],[3.28,1.15],[3.54,1.098],[3.80,1.015],[4.05,.925],[4.23,.855]],pull:.08,
  cabin:{a:1.63,b:2.39,c:3.12,d:4.25,base:.755,roof:.505,door:2.96,quarter:3.63,crown:.025,round:.09,trim:.006,blend:.30,pillars:true,pillarless:true,paint:'#15161a',cap:'#17181b',margin:[.97,.96],frit:.92,pull:[.22,.095,-.012,-.055],plan(d){return .065*Math.exp(-(((d-2.85)/.70)**2));}},seat:2.76,trimming:['#15151a','#24252a',true],
@@ -149,17 +149,21 @@ function features(kit){
  },
  'nft-hrx24'(ctx){
  const {g,hero,close,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx);
- const nr=hero?24:close?16:hi?9:4;const blackGloss=C(.19,.02,.78);
+ const nr=hero?24:close?16:hi?9:4;const blackGloss=C(.19,.02,.78),{duct}=porscheParts(kit,ctx);
+ // HRX24's front grille is a shallow broad oval / trapezoid opening with
+ // a black rolled surround and separated thin outboard lamps.
+ duct(prow,[[-.78,.153,.232],[-.67,.108,.281],[-.43,.098,.311],[0,.098,.322],[.43,.098,.311],[.67,.108,.281],[.78,.153,.232]],{n:hero?31:close?21:hi?12:7,r:.013,lip:.022,lift:.025,c:black,m:blackGloss});
  for(let j=0;j<g.v.length;j+=17)if(g.v[j+9]===5){const c=lin('#37342d');g.v[j+6]=c[0];g.v[j+7]=c[1];g.v[j+8]=c[2];g.v[j+11]=.86;}
  // Sculpted splitter lip, wide trapezoid radiator mouth and thin lights.
  const edge=[[0,-.040],[.23,-.04],[.48,-.035],[.69,-.025],[.83,.055],[.91,.20],[.95,.41]];
  twin(()=>{
   grid(g,edge.map(([x,z])=>[[x,.095,dz(z+.16)],[x,.092,dz(z+.02)],[x,.075,dz(z)],[x,.050,dz(z+.018)],[x,.046,dz(z+.16)]]),black,CARBON,true);
-  blob(prow,[[-.010,.115,.337],[.37,.115,.342],[.61,.130,.320],[.75,.164,.285],[.80,.197,.248]],black,blackGloss,.020,{n:nr,across:5,r0:0,r1:.012,rim:[.008,grey,gloss,.018]});
-  if(hi){for(let row=0;row<8;row++){const y=.146+row*.021;line(prow,[[.018,y],[.40,y+.010],[.68,y+.018]],.0025,lin('#303136'),mat,.023);}for(let col=0;col<18;col++){const x=.02+col*.037;line(prow,[[x,.150+.012*x],[x,.295+.018*x]],.002,lin('#27282b'),mat,.024);}}
-  blob(prow,[[.46,.344,.376],[.58,.340,.391],[.72,.351,.407],[.83,.368,.407]],black,gloss,.018,{n:nr,across:4,r0:.005,r1:.004});
-  line(prow,[[.49,.359],[.58,.366],[.72,.374],[.815,.389]],.013,ice,LENS,.028);
-  if(close)for(let k=0;k<4;k++){const x=.53+k*.065;line(prow,[[x,.350+k*.007],[x+.032,.357+k*.007]],.008,ice,LENS,.031);}
+  if(hi){for(let row=0;row<7;row++){const y=.133+row*.023;line(prow,[[.018,y],[.40,y],[.63,y-.01]],.003,lin('#292a2c'),mat,.029);}for(let col=0;col<15;col++){const x=.025+col*.042;line(prow,[[x,.125+.012*x],[x,.304-.07*x]],.002,lin('#26272a'),mat,.029);}}
+  // Each lamp trim samples the same curved nose rather than floating over it.
+  blob(prow,[[.49,.317,.343],[.59,.321,.353],[.71,.340,.370],[.83,.355,.382]],black,blackGloss,.018,{n:nr,across:4,r0:.005,r1:.004});
+  line(prow,[[.51,.333],[.61,.339],[.72,.351],[.81,.369]],.011,ice,LENS,.026);
+  if(close)for(let k=0;k<4;k++){const x=.54+k*.065;line(prow,[[x,.330+k*.010],[x+.025,.335+k*.010]],.006,ice,LENS,.029);}
+  blob(prow,[[.68,.15,.225],[.77,.145,.23],[.85,.18,.25]],black,blackGloss,.025,{n:nr,across:3,r0:.017,r1:.010});
   // Twin bonnet NACA intakes, pressed scallop roof and inset front fender outlet.
   blob(d,[[.39,.42,.63],[.45,.44,.81],[.53,.50,.98],[.60,.80,1.07]],black,blackGloss,.004,{n:nr,across:5,r0:.015,r1:.014});
   if(hi)for(const z of [.78,.86,.94,1.02])line(d,[[.465,z],[.535,z+.025]],.004,black,mat,.003);
@@ -171,8 +175,12 @@ function features(kit){
   // Exact FYB45 rear corner lights are split around the sculpted haunches.
   line(stern,[[.46,.733],[.68,.747],[.86,.78]],.018,red,LIGHT,.026,true);
   line(side,[[4.02,.815],[4.15,.797],[4.30,.756]],.014,red,LIGHT,.009,true);
-  blob(stern,[[-.01,.42,.66],[.45,.415,.65],[.72,.42,.63],[.84,.44,.57]],black,blackGloss,.020,{n:nr,across:4,r0:0,r1:.015});
-  grid(g,range(nr,t=>{const x=.85*t,e=.080*t*t,z=4.40-.025*t*t,drop=.08*Math.pow(t,5);return [[x,.65-drop,dz(z-.032-e)],[x,.61-drop,dz(z+.040-e)],[x,.56-drop,dz(z+.055-e)],[x,.485-drop*.6,dz(z+.025-e)],[x,.40-drop*.3,dz(z+.060-e)],[x,.34,dz(z+.065-e)],[x,.29,dz(z+.045-e)]];}),black,blackGloss,true);
+  // Exact rear photo shows a black molded surface spanning between the
+  // red outer quarters. The lamps sweep down each side rather than
+  // a painted bright centre bar.
+  blob(stern,[[-.01,.42,.777],[.43,.415,.773],[.69,.43,.746],[.79,.46,.695]],black,blackGloss,.022,{n:nr,across:5,r0:0,r1:.016});
+  line(stern,[[.02,.758],[.40,.756],[.65,.744],[.75,.706]],.022,black,mat,.028,true);
+  grid(g,range(nr,t=>{const x=.85*t,e=.080*t*t,z=4.40-.025*t*t,drop=.08*Math.pow(t,5);return [[x,.74-drop,dz(z-.042-e)],[x,.697-drop,dz(z+.025-e)],[x,.65-drop,dz(z+.050-e)],[x,.61-drop,dz(z+.040-e)],[x,.56-drop,dz(z+.055-e)],[x,.485-drop*.6,dz(z+.025-e)],[x,.40-drop*.3,dz(z+.060-e)],[x,.34,dz(z+.065-e)],[x,.29,dz(z+.045-e)]];}),black,blackGloss,true);
   // Sculpt one continuous lower diffuser apron, curved up at both outer ends
   // and underneath the center. The real diecast has compact rounded lobes,
   // not a long full-width flat tray with protruding teeth.
@@ -182,12 +190,14 @@ function features(kit){
   ];}),black,blackGloss,true);
   for(const x of [.31,.66])grid(g,[[[x,.116,dz(4.32)],[x,.19,dz(4.47)]],[[x,.101,dz(4.48)],[x,.18,dz(4.53)]]],black,CARBON,true);
   // Standalone rear wing and solid swept endplates.
-  const pylon=[[[.47,.825,dz(4.19)],[.64,.825,dz(4.19)],[.65,.835,dz(4.44)],[.46,.835,dz(4.44)]],[[.48,.965,dz(4.28)],[.63,.965,dz(4.28)],[.64,.975,dz(4.46)],[.47,.975,dz(4.46)]],[[.46,1.155,dz(4.38)],[.65,1.155,dz(4.38)],[.65,1.155,dz(4.62)],[.46,1.155,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,pylon.map(row=>[row[i],row[j]]),black,blackGloss,true);}grid(g,[[pylon[2][0],pylon[2][1]],[pylon[2][3],pylon[2][2]]],black,CARBON,true);
+  const pylon=[[[.47,.825,dz(4.19)],[.64,.825,dz(4.19)],[.65,.835,dz(4.44)],[.46,.835,dz(4.44)]],[[.48,.965,dz(4.28)],[.63,.965,dz(4.28)],[.64,.975,dz(4.46)],[.47,.975,dz(4.46)]],[[.46,1.182,dz(4.38)],[.65,1.182,dz(4.38)],[.65,1.182,dz(4.62)],[.46,1.182,dz(4.62)]]];for(let i=0;i<4;i++){const j=(i+1)%4;grid(g,pylon.map(row=>[row[i],row[j]]),black,blackGloss,true);}grid(g,[[pylon[2][0],pylon[2][1]],[pylon[2][3],pylon[2][2]]],black,CARBON,true);
+  // The collectible's wing has thick black end caps. A closed convex
+  // extrusion is deliberately used, rather than an open fan of triangles.
   const plate=[[4.37,1.125],[4.38,1.21],[4.47,1.226],[4.69,1.215],[4.75,1.17],[4.74,1.105],[4.63,1.088],[4.44,1.100]];
-  const p0=[.974,1.15,dz(4.59)];grid(g,plate.concat([plate[0]]).map(([z,y])=>[p0,[.974,y,dz(z)]]),black,CARBON,true);
+  g.plateX(.962,plate.map(([z,y])=>[dz(z),y]),.025,black,CARBON);
   if(hi){g.lathe([.90,.285,dz(1.57)],[[.053,-.035],[.053,0],[.040,0],[.040,-.020]],{axis:'x',segs:close?16:9,c:grey,m:mat});}
  });
- g.wing({x0:-.974,x1:.974,z:dz(4.50),y:1.174,chord:.27,aoa:.10,th:.080,camber:.016,te:.03,steps:close?9:hi?4:2,c:black,m:CARBON});
+ g.wing({x0:-.974,x1:.974,z:dz(4.50),y:1.174,chord:.27,aoa:.10,th:.080,camber:.016,te:.03,steps:hero?16:close?12:hi?8:4,c:black,m:CARBON});
  },
  'nft-hrx22':features24(kit).mcf1,
  'nft-hrx23'(ctx){const {g,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx),{box,rod}=shop(ctx);
