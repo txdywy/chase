@@ -140,7 +140,7 @@ export function features10(kit){
    face([0,1].map(k=>xs.map(x=>z([x*(HALF-.036),k?y(x,1.5)-.014:.800,1.546]))),coal,satin,B);if(hi)face([.36,.80].map(v=>[-1,1].map(x=>z([x*(HALF-.036),v,1.300+(v<.5?.10:0)]))),ink,plain,B);
    if(hi)for(const [x,r] of [[-.335,.052],[-.200,.034],[-.080,.034],[.040,.034]]){cup([x,.940,1.546],'z',[[r,-.004],[r+.004,.010],[r-.004,.014],[r-.006,.004]],...chrome,pick(20,12,8,5));cup([x,.940,1.546],'z',[[r-.005,.004],[.0005,.004]],ink,satin,pick(16,10,7,5));if(close)rod([[x,.940,1.553],[x-.4*r,.940+.5*r,1.553]],.0028,[.85,.85,.82],satin,4);}
    const s=(x,t,l=0)=>z([x*.605,1.030+t*.352,1.390+.055*t+.012*x*x+l]);
-   for(const [l,n] of [[-.010,F],[.010,B]])face(K(2,0,1).map(t=>xs.map(x=>s(x,t,l))),[.050,.180,.520],GLASS,n);
+   for(const [l,n] of [[-.010,F],[.010,B]])face(K(pick(4,4,2,1),0,1).map(t=>xs.map(x=>s(x,t,l))),[.050,.180,.520],GLASS,n);
    if(hi){const e=[...K(3,0,1).map(t=>[-1,t]),...K(8,-1,1).slice(1).map(x=>[x,1]),...K(3,1,0).slice(1).map(t=>[1,t])];face([-.010,.010].map(l=>e.map(([x,t])=>s(x,t,l))),blue,enamel,U);
     for(const x of [-.74,.74])rod([[x*.605,1.010,1.405],[x*.605,1.150,1.426]],.0140,...chrome,pick(8,6,4,4));form(0,[[1.360,1.22,1.015,1.044],[1.430,1.22,1.015,1.044]],...chrome,{e:8});}}
 
@@ -166,10 +166,10 @@ export function features10(kit){
    block(.310,2.930,3.150,.400,.505,.660,canvas,plain,.030);if(hi)for(let i=0;i<pick(5,4,2,1);i++)cup([-.235,.640+i*.022,2.810],'y',[[.120,-.012],[.134,0],[.120,.012],[.106,0],[.120,-.012]],rope,plain,pick(24,14,8,6));}
   const mark=g.n;
   // ==== the cover: a crowned sheet with rolled ribs along it, a lip all round ====
-  {const [a,b,w]=LID,y=x=>.948+.034*(1-(x/w)**4),ds=K(pick(8,5,3,1),a+.004,b-.002),ribs=[-.42,-.28,-.14,0,.14,.28,.42],rib=x=>.013*Math.max(...ribs.map(r=>Math.exp(-(((x-r)/.020)**2))));
+  {const [a,b,w]=LID,y=x=>.948+.034*(1-(x/w)**4),ds=K(pick(20,9,3,1),a+.004,b-.002),ribs=[-.42,-.28,-.14,0,.14,.28,.42],rib=x=>.013*Math.max(...ribs.map(r=>Math.exp(-(((x-r)/.020)**2))));
    const xs=hi?[...new Set([-w,-w*.95,...ribs.flatMap(r=>(close?[-.036,-.018,0,.018,.036]:[-.03,0,.03]).map(o=>r+o)),w*.95,w])]:[-w,-w*.9,0,w*.9,w];
    face(ds.map(d=>xs.map(x=>z([x,y(x)+rib(x)*smooth((d-a-.02)/.05)*smooth((b-.02-d)/.05),d]))),...P,U);
-   if(hi){face(ds.map(d=>K(6,-w*.97,w*.97).map(x=>z([x,y(x)-.020,d]))),...shade,D);
+   if(hi){face(ds.map(d=>K(pick(12,12,6,3),-w*.97,w*.97).map(x=>z([x,y(x)-.020,d]))),...shade,D);
     const e=[...K(6,-w,w).map(x=>[x,a+.004]),...K(6,a+.004,b-.002).slice(1).map(d=>[w,d]),...K(6,w,-w).slice(1).map(x=>[x,b-.002]),...K(6,b-.002,a+.004).slice(1).map(d=>[-w,d])];
     rod(e.map(([x,d])=>[x,y(x)-.006,d]),.0105,...P,pick(8,6,4,4));face([-.004,-.030].map(l=>e.map(([x,d])=>z([x*.998,y(x)+l,d]))),...P,D);for(const x of [-.30,.30])rod([[x-.10,y(x)-.030,a+.05],[x+.10,y(x)-.030,a+.05]],.0085,coal,satin,6);
     for(const d of [2.62,2.82,3.02])rod(K(8,-w*.94,w*.94).map(x=>[x,y(x)-.030,d]),.0120,...shade,pick(6,5,4,4));
