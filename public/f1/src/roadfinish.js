@@ -562,6 +562,9 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   vec3 gleam=specular(clear,nl,nv,nh,cone)*(.039+.84*vh5)*uSunCol*nl*sh*(studio?.28:1.);
   // Tampo print on the plating is an opaque enamel: matt colour under the same clear coat.
   if(print>0.)plated=mix(plated,base*((irr*ao+key)*.955+env*.42),print);
+  // Simulate an opaque white underprint beneath the JHG80 graphics.
+  // Preserve the clear reflection, while lifting the ink in the studio's side fill.
+  if(uRoad==950&&studio)plated+=base*print*.32*(1.-abs(N.y));
   return (plated*(1.-edge)+env*(edge+.033*smoothstep(1.41,2.32,lum)))*fade+gleam;
  }
  // Vertical alloy surfaces pick up a wide fill card low on the studio wall.
