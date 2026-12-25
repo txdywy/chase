@@ -1,9 +1,9 @@
 // Six exact 2008 physical releases; separate shared-package members and audited same-tool reuse.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=39';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=24';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=43';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=37';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=40';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=25';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=44';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=38';
 import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
 import {wheels,shapes} from '../public/f1/src/road100-late-e.js?v=1';
 import {shapes as boss} from '../public/f1/src/road100-early-d.js?v=1';

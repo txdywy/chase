@@ -2,7 +2,7 @@
 // Legacy shards retain their historical 37-way coverage. New galleries keep
 // about six models per job, allowing all physical editions to be captured.
 import {fileURLToPath} from 'node:url';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=28';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=29';
 export function galleryMatrix(teams){
  const physical=teams.filter(t=>t.road.series==='100% 限定');
  if(new Set(physical.map(t=>t.id)).size!==physical.length)throw Error('Duplicate collector ID');

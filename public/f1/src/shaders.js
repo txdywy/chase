@@ -49,6 +49,33 @@ void twist(inout vec3 p,inout vec3 n,float way){
  float a=.1*uAnim.y,c=cos(a),s=sin(a)*way;
  p=vec3(c*p.x-s*(p.y-.8),s*p.x+c*(p.y-.8)+.8+1.04*abs(s)-.8*(1.-c),p.z);n.xy=vec2(c*n.x-s*n.y,s*n.x+c*n.y);
 }
+#if defined(STREET)||defined(DEPTH)
+// The truck that stands up as a robot (roadbot.js). k: the part, s: its side (-1, 0, 1), z0: where its bumper is, t: 0..1.
+// Each part first moves within the truck, then the whole pitches about its hips until the nose points down.
+float leg(float t,float a,float b){t=clamp((t-a)/(b-a),0.,1.);return t*t*(3.-2.*t);}
+void turnX(inout vec3 p,inout vec3 n,vec2 c,float a){p.yz-=c;p=rotX(p,a);p.yz+=c;n=rotX(n,a);}
+void turnY(inout vec3 p,inout vec3 n,vec2 c,float a){float q=cos(a),r=sin(a);p.xz-=c;p.xz=vec2(q*p.x+r*p.z,q*p.z-r*p.x)+c;n.xz=vec2(q*n.x+r*n.z,q*n.z-r*n.x);}
+void robo(inout vec3 p,inout vec3 n,int k,float s,float z0,float t){
+ p.z-=z0;
+ float wide=leg(t,0.,.22),slide=leg(t,.14,.46),fall=leg(t,.40,.72),up=leg(t,.24,.80),out_=leg(t,.60,.88),ext=.74*fall;
+ if(k==31){p.z+=2.76*slide;p.y-=.23*slide;}
+ else if(k==32||k==33){
+  if(k==33)p.y+=.40*leg(t,.66,.86);
+  p.z-=ext;p.x+=s*.155*fall;turnY(p,n,vec2(s*.34,1.95),s*.060*fall);
+ }else if(k==34)p.x+=s*.40*wide;
+ else if(k>34&&k<38){
+  if(k==37)p.z-=.40*leg(t,.72,.92);
+  if(k>35)turnX(p,n,vec2(1.155,3.36),.42*out_);
+  p.x+=s*.42*wide;turnY(p,n,vec2(s*1.20,4.44),s*.13*out_);turnX(p,n,vec2(1.155,4.44),.10*out_);
+ }else if(k==38){p.z+=.70*leg(t,.78,1.);p.y+=.05*leg(t,.78,1.);}
+ // the pitch; the lowest of the nose, the front and the rear tyres stays on the ground
+ float a=-1.570796*up,c=cos(a),r=-sin(a);
+ vec2 h=vec2(.74,1.95);
+ float low=min(min(c*(.443-h.x)+r*(.98-ext-h.y)-.443,c*(.443-h.x)+r*(4.08-h.y)-.443),min(c*(.32-h.x)-r*(ext+.09+h.y),c*(1.15-h.x)-r*(ext+.09+h.y)));
+ turnX(p,n,h,a);p.y-=low+h.x;
+ p.z+=z0+.60*up;
+}
+#endif
 #endif
 #ifdef INST
 // Instanced trees: aI0 = (x, z, turn, ground height), aI1 = (crown scale, height, tint, species);
@@ -105,7 +132,14 @@ void main(){
     p=vec3(ct*p.x+st*p.z,p.y,-st*p.x+ct*p.z);n=vec3(ct*n.x+st*n.z,n.y,-st*n.x+ct*n.z);
     p+=vec3(-sg*b*.07,-b*.05,0.);
    }
-   if(tw>.5){p+=c;twist(p,n,id>1.5?1.:-1.);p-=c;}
+   if(tw>.5){
+    p+=c;
+#if defined(STREET)||defined(DEPTH)
+    if(uAnim.z>1.5)robo(p,n,id>1.5?32:34,sign(c.x),c.z-(id>1.5?.98:4.08),.5*uAnim.y);else
+#endif
+    twist(p,n,id>1.5?1.:-1.);
+    p-=c;
+   }
   }else if(id<3.5){
 #ifdef STREET
    // The street-car column is raked. Rotate in its own plane.
@@ -118,6 +152,9 @@ void main(){
   }
   else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
   else if(id<6.5)p*=1.-uAnim.w;
+#if defined(STREET)||defined(DEPTH)
+  else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
+#endif
   else{
    // Opening bonnets, doors and bodies of the road cars (roadopen.js): about an axis across the
    // car (7), upright (8) or lengthwise (9). Those two swing outwards on both sides; (10) is like (7)

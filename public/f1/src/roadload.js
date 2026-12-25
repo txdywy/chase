@@ -1,13 +1,14 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=43';
+import {addRoadCars} from './roadmodels.js?v=44';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
 import {HUNDRED_FILES} from './road100-registry.js?v=1';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
+ ['oxbow',()=>import('./roadbot.js?v=1')],
  ['veneno-nft',()=>import('./roadnft.js?v=1')],
  ['e30 nsx golf',()=>import('./road26.js?v=3')],
  ['r32 z240 targa',()=>import('./road26b.js?v=2')],
