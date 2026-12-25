@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS} from './road100-production-modules.mjs';
 import {loadCars} from './road100-production-modules.mjs';
 import {buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2349&&t.id<=2356).sort((a,b)=>a.id-b.id);
 await loadCars(teams);
 test('Corvette Anniversary eight verified standard physical releases, same mold names are not new roofs',()=>{

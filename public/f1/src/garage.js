@@ -1,14 +1,14 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=39';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=42';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=38';
-import {ROAD_PAINT} from './roadpaint.js?v=37';
+import {releaseYear} from './garage-data.js?v=41';
+import {ROAD_PAINT} from './roadpaint.js?v=40';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
-const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',hundred:'风火轮 100%'};
+const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',hundred:'风火轮 100%'};
 const isHundred=r=>r.series==='100% 限定'||Number.isInteger(r.hundredReleaseYear);
-export const seriesOf=t=>!t.road?'f1':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.rlc?'rlc':'road';
+export const seriesOf=t=>!t.road?'f1':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.series==='本站原创'?'own':t.road.rlc?'rlc':'road';
 const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
 const words=s=>normalize(s).split(' ').filter(Boolean);
 export const matchesCatalog=(text,query)=>words(query).every(w=>text.includes(w));
@@ -27,7 +27,7 @@ export function makeGarageCatalog(teams,yearOf=releaseYear,paint=ROAD_PAINT){
   g.items.push(item);groups.set(key,g);byKey.set(r.key,item);byId.set(t.id,item);
  }
  // Keep the legacy native option groups in the same order; append 100%.
- const order=['road','id','nft','rlc','hundred'];
+ const order=['road','own','id','nft','rlc','hundred'];
  const headings=[...groups.values()].sort((a,b)=>order.indexOf(a.series)-order.indexOf(b.series)||
   (a.series==='rlc'?(Number(b.group)||0)-(Number(a.group)||0):a.series==='id'||a.series==='hundred'?(Number(a.group)||0)-(Number(b.group)||0):a.series==='nft'?Number(a.group==='主题限定')-Number(b.group==='主题限定'):0));
  const entries=list.map(t=>byKey.get(t.road.key));

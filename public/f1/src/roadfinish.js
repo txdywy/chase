@@ -117,7 +117,7 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108||uRoad==115?9.:0.)); // (physical rear wheel skirts hide the arch)
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108||uRoad==115||uRoad==187?9.:0.)); // (physical rear wheel skirts hide the arch)
  // (the wings of the pick-up on air springs come down over the tyres: its openings are flatter and wider)
  if(uRoad==61)d=length(vec2(p.y-uAxles.z+.226,abs(p.z-(uAxles.x+uAxles.y)*.5)-(uAxles.y-uAxles.x)*.5))-.455;
  float arch=smoothstep(.60,.87,abs(p.x))*(1.-smoothstep(-.024,uRoad==61?.030:.092,d));

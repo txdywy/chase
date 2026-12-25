@@ -3,12 +3,12 @@
 // the body's well-known lines from those dimensions: no badges, logos, scans or third-party models.
 // Same vertex layout and local frame as car.js: x right, y up, -z forward, wheelbase centred on z = 0.
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
-import {Geo,lin,STRIDE} from './mesh.js?v=4';
-import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=38';
+import {Geo,lin,STRIDE} from './mesh.js?v=5';
+import {K} from './car.js?v=7';
+import {wheelRadius} from './garage-data.js?v=41';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=14';
+import {openers} from './roadopen.js?v=15';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -196,7 +196,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  const hero=detail>=3,close=detail>1,hi=detail>0,far=detail<0,paint=lin(spec.paint),trim=lin(spec.trim);
  const PAINT=C(key==='amg'?.26:.23,key==='22b'||key==='amg'?.22:.045,1);
  const B=table(['yc','yh','w'],S.body,S.fairing),dz=d=>z0+d;
- const axles=[[S.front,rF],[S.front+WB,rR]];
+ const axles=[[S.front,rF],[S.front+WB,rR],...S.mid?[[S.mid,rF]]:[]]; // (mid: a second pair of front wheels in one long opening with the first)
  const [rx,ry]=S.shoulder,[depth,reach,shelf]=S.flare;
  // The cast shell has a deep radius rolling over each haunch. Vary both
  // tangencies continuously so the flank, fender cap and deck meet once.
@@ -294,18 +294,24 @@ export function buildRoadCar(spec,detail=1,slate=false){
  return g.arrays();
 }
 // Drop the vertices that no triangle uses any more, and share those that the cutting left double.
+// (rows are compared as whole numbers through a hash table: a text key for each took a third of the build)
 function compact(g){
- const seen=new Map(),same=new Map(),v=[];
- g.i=g.i.map(k=>{
-  let n=seen.get(k);
-  if(n===undefined){
-   const row=g.v.slice(k*STRIDE,k*STRIDE+STRIDE),id=row.map(x=>Math.round(x*2e4)).join();
-   n=same.get(id);if(n===undefined){same.set(id,n=v.length/STRIDE);v.push(...row);}
-   seen.set(k,n);
+ const V=g.v,seen=new Int32Array(g.n).fill(-1),v=[],next=[],size=1<<Math.ceil(Math.log2(g.n+1)),heads=new Int32Array(size).fill(-1);
+ const near=new Int32Array(g.n*STRIDE);let n=0;
+ for(let t=0;t<g.i.length;t++){
+  const k=g.i[t];
+  if(seen[k]<0){
+   const o=k*STRIDE,e=n*STRIDE;let h=0;
+   for(let j=0;j<STRIDE;j++)h=Math.imul(h^(near[e+j]=Math.round(V[o+j]*2e4)),0x9e3779b1)+(h>>>15)|0;
+   h=(h^h>>>13)&size-1;
+   let m=heads[h];
+   for(;m>=0;m=next[m]){let j=0;while(j<STRIDE&&near[m*STRIDE+j]===near[e+j])j++;if(j===STRIDE)break;}
+   if(m<0){m=n++;next.push(heads[h]);heads[h]=m;for(let j=0;j<STRIDE;j++)v.push(V[o+j]);}
+   seen[k]=m;
   }
-  return n;
- });
- g.v=v;g.n=v.length/STRIDE;
+  g.i[t]=seen[k];
+ }
+ g.v=v;g.n=n;
 }
 
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel
@@ -335,6 +341,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   }
   rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
  }
+ if(S.mid)rows.push(...range(close?7:3,t=>[mix(S.front+.055,S.mid-.055,t),S.sill]));
  const spacing=hero?(hood||S.fan?.060:.047):close?.086:.22;
  rows.sort((a,b)=>a[0]-b[0]);
  if(lid){
@@ -506,7 +513,7 @@ function windscreen(ctx){
 function cabin(ctx){
  if(ctx.S.cabin.open){windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
- const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top)
+ const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
  const {crown=box?.026:gt?.051:.046,round=box?.035:.096}=S.cabin;

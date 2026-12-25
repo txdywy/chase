@@ -1,6 +1,6 @@
 // Reference-specific geometry, no changes to already published donor meshes.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as O} from './road100-preferred-o.js?v=1';
+import {pack as O} from './road100-preferred-o.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.052,crisp:.010,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.54,flare:[0,.54,.66],shoulder:[.11,.075],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.025,round:.033,trim:.013,margin:[.89,.77],blend:.17,chrome:false,pull:[.10,.035,-.035,-.05],...m});
 const sky={...O.shapes['100-85735'],trimming:['#28292a','#17191c',true]};

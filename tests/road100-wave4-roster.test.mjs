@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=1';
+import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=2';
 // Independent physical research roster (including motion evidence).
 // Motor/axle/outer shell mechanisms with incomplete evidence remain noninteractive.
 const expected=[

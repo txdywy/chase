@@ -1,13 +1,13 @@
 // Physical Hot Wheels id 2020: exact old molds keep the individually-authored mechanical
 // surfaces; their new finishes, trim and wheel overlays are separate. New castings are sculpted.
-import {pack as p19c} from './roadid-19c.js?v=1';
+import {pack as p19c} from './roadid-19c.js?v=2';
 import {pack as p19d} from './roadid-19d.js?v=1';
 import {pack as p19e} from './roadid-19e.js?v=1';
-import {pack as p19f} from './roadid-19f.js?v=1';
+import {pack as p19f} from './roadid-19f.js?v=2';
 import {pack as pZ} from './roadnft-s8.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
-import {STRIDE,lin} from './mesh.js?v=4';
+import {STRIDE,lin} from './mesh.js?v=5';
 const clamp=t=>Math.max(0,Math.min(1,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),bump=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fan:24,fairing:.085,crisp:.010,clearance:.032,shoulder:[.08,.06],flare:[.015,.56,.68],sill:.14,cuts:[[0,.045,.105,.17,.24,.32,.40,.49,.58,.67,.76,.84,.91,1],[0,.08,.16,.28,.42,.56,.72,.90,1]]};
 const same=(p,k,more={})=>({...p.shapes[k],...more});

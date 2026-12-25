@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=37';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2415&&t.id<=2439).sort((a,b)=>a.id-b.id);await loadCars(teams);
 test('wave 14 includes 25 actual individual variants and 21 physically documented moving parts',()=>{
  const cars=teams.map(t=>t.road);
@@ -25,7 +25,7 @@ test('Reggie four-piece set uses four separate bodies; silver gold pickup and GT
 });
 
 test('GTX exact four collector variants keep foil arch moldings and correct red rocker tracer on road LOD',async()=>{
- const {STRIDE,lin}=await import('../public/f1/src/mesh.js?v=4'),{K}=await import('../public/f1/src/car.js?v=6');
+ const {STRIDE,lin}=await import('../public/f1/src/mesh.js?v=5'),{K}=await import('../public/f1/src/car.js?v=7');
  const silver=lin('#d7d8d2'),red=lin('#a73737');
  for(const id of [2430,2437,2438,2439]){
   const c=teams.find(t=>t.id===id).road,G=roadGeometry(c),{v}=buildRoadCar(c,1),arch=[[0,0],[0,0]];let tracer=0;

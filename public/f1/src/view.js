@@ -5,16 +5,16 @@ import {reflectionProbe} from './roadprobe.js?v=1';
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
 import {clamp,pose} from './sim.js?v=10';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
-import {buildCar,livery,DIM} from './car.js?v=6';
-import {buildCircuit} from './circuit.js?v=8';
-import {prepare} from './build.js?v=5';
-import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=37';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=43';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=28';
-import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=5';
+import {buildCar,livery,DIM} from './car.js?v=7';
+import {buildCircuit} from './circuit.js?v=9';
+import {prepare} from './build.js?v=6';
+import {Geo,lin} from './mesh.js?v=5';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=40';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=47';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=30';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
-import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
+import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=3';
 import {makeOverlay} from './overlay.js?v=5';
 
 // ---- small matrix kit (column-major) ----
@@ -487,7 +487,9 @@ export function makeView(canvas,root,opts={}){
   const dpr=devicePixelRatio||1;
   // Supersample fine pinstripes and spokes in the stationary inspector. Cap
   // the extra pixels on large displays and leave the racing resolution alone.
-  if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
+  // (A renderer without a graphics card takes seconds over the extra pixels: it draws the screen's own.)
+  if(streetStudio&&soft)ratio=Math.min(dpr,1.5);
+  else if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
   else ratio=studio?Math.min(dpr,1.65):Math.min(dpr,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality])*pace.scale;
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
@@ -819,6 +821,7 @@ export function makeView(canvas,root,opts={}){
   const open=g.team.road?.open;
   hood=inspection&&open?clamp(hood,0,1):0;
   if(hood)me.anim[1]=hood*2*open.angle;
+  if(hood&&open.robot)me.anim[2]=2; // (its wheels go with the limbs, shaders.js robo)
   if(preview||studio){me.wheel[3]=0;me.blink=0;}
   if(studio)me.wheel[0]=me.wheel[1]=0; // (and with the lettering on its tyres the right way up)
   // Studio key light: high above the car, slightly ahead and to its left, in the car's frame.
@@ -835,6 +838,11 @@ export function makeView(canvas,root,opts={}){
    if(hood&&open.shot&&inspection===open.view){
     const from=S,to={...S,...open.shot};S={...to};
     for(const k of ['a','R','h','y','z','w'])if(from[k]!==undefined)S[k]=from[k]+(to[k]-from[k])*hood;
+   }
+   // (a car that stands up is as tall from every side: the other views step back as far, the plan view looks down on its shoulders)
+   if(hood&&open.robot&&inspection!==open.view){
+    const {R,h,y,z}=open.shot,to={R,h:inspection===4?9.5:h,y,z};S={...S,w:0,f:hood>.5?ROAD_SHOTS[2].f:S.f};
+    for(const k in to)S[k]+=(to[k]-S[k])*hood;
    }
    const F=S.f||[.5,.78];
    // Ease the close rear view back to a centred full-car framing on rotation.

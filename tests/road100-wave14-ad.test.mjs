@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const ids=[2422,2423,2424,2435,2436],teams=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(teams);
 test('five independently documented Cadillac physical releases retain tool-specific roofs and openings',()=>{
  const cars=teams.map(t=>t.road);assert.equal(cars.length,5);

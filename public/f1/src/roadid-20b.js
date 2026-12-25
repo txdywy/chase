@@ -1,11 +1,11 @@
 // Exact 2020 id physical releases: confirmed same-mold reuse and six separately authored lofts.
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {STRIDE} from './mesh.js?v=4';
-import {pack as A} from './roadid-19a.js?v=1';
-import {pack as B} from './roadid-19b.js?v=1';
-import {features as nftDetails} from './roadnft-s1.js?v=1';
-import {pack as F} from './roadid-19f.js?v=1';
+import {STRIDE} from './mesh.js?v=5';
+import {pack as A} from './roadid-19a.js?v=2';
+import {pack as B} from './roadid-19b.js?v=2';
+import {features as nftDetails} from './roadnft-s1.js?v=2';
+import {pack as F} from './roadid-19f.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const standard={ownDoors:true,fairing:.09,crisp:.007,clearance:.035,shoulder:[.12,.075],sill:.14,flare:[.015,.60,.67],sweep:[.13,.12],trimming:['#18191b','#3c3e41'],floor:d=>.15,hem:(d,o)=>Math.max(o,.14)};
 const body=(length,front,opts)=>({...standard,length,front,...opts});

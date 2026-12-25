@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=1';
+import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=2';
 const expected=[
  [2006,'16452',false],[2007,'16452',true],[2008,'17824',true],
  [2009,'16742',true],[2010,'16742',true],[2011,'18076',false],[2012,'14641',false],

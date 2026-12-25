@@ -1,13 +1,14 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=43';
+import {addRoadCars} from './roadmodels.js?v=47';
 
-import {NFT_FILES} from './roadnft-registry.js?v=1';
-import {ID_FILES} from './roadid-registry.js?v=1';
-import {HUNDRED_FILES} from './road100-registry.js?v=1';
+import {NFT_FILES} from './roadnft-registry.js?v=3';
+import {ID_FILES} from './roadid-registry.js?v=3';
+import {HUNDRED_FILES} from './road100-registry.js?v=2';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
+ ['oxbow',()=>import('./roadbot.js?v=1')],
  ['veneno-nft',()=>import('./roadnft.js?v=1')],
  ['e30 nsx golf',()=>import('./road26.js?v=3')],
  ['r32 z240 targa',()=>import('./road26b.js?v=2')],
@@ -17,7 +18,7 @@ const FILES=[
  ['huayra p312 rockster',()=>import('./road26f.js?v=3')],
  ['supra itr e36 etype',()=>import('./road25b.js?v=1')],
  ['e46 gt40',()=>import('./road25c.js?v=1')],
- ['charger cobrar',()=>import('./road25d.js?v=1')],
+ ['charger cobrar',()=>import('./road25d.js?v=2')],
  ['typhoon ss454',()=>import('./road25e.js?v=1')],
  ['sr5 brookwood',()=>import('./road25f.js?v=1')],
  ['miura fox93',()=>import('./road25g.js?v=1')],
@@ -43,7 +44,7 @@ const FILES=[
  ['ford32',()=>import('./road22e.js?v=1')],
  ['delivery',()=>import('./road22f.js?v=1')],
  ['fleetside',()=>import('./road22g.js?v=1')],
- ['hauler',()=>import('./road22h.js?v=1')],
+ ['hauler',()=>import('./road22h.js?v=2')],
  ['grosser',()=>import('./road25k.js?v=1')],
  ['eldorado',()=>import('./road21.js?v=1')],
  ['raptor',()=>import('./road21b.js?v=1')],
@@ -91,6 +92,25 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['vwfast',()=>import('./road10s.js?v=1')],
+ ['gangster',()=>import('./road10r.js?v=1')],
+ ['monte70',()=>import('./road10q.js?v=1')],
+ ['superbee',()=>import('./road10p.js?v=1')],
+ ['vette62',()=>import('./road10o.js?v=1')],
+ ['rocketbye',()=>import('./road10n.js?v=1')],
+ ['chevy56',()=>import('./road10m.js?v=1')],
+ ['cougar68',()=>import('./road10l.js?v=1')],
+ ['cord',()=>import('./road10k.js?v=1')],
+ ['buick57',()=>import('./road10j.js?v=1')],
+ ['larger',()=>import('./road10i.js?v=1')],
+ ['jcar',()=>import('./road10h.js?v=1')],
+ ['mixer',()=>import('./road10g.js?v=1')],
+ ['supervan',()=>import('./road10f.js?v=1')],
+ ['icet',()=>import('./road10e.js?v=1')],
+ ['turbine',()=>import('./road10d.js?v=1')],
+ ['pinto',()=>import('./road10c.js?v=1')],
+ ['rodger',()=>import('./road10b.js?v=1')],
+ ['goat73',()=>import('./road10.js?v=1')],
  ['noodlist',()=>import('./road11p.js?v=1')],
  ['ambulance',()=>import('./road11o.js?v=1')],
  ['ttotaller',()=>import('./road11n.js?v=1')],
@@ -132,7 +152,7 @@ const FILES=[
  ['merc',()=>import('./road12g.js?v=2')],
  ['hornet',()=>import('./road12f.js?v=2')],
  ['maverick',()=>import('./road12e.js?v=3')],
- ['dumper',()=>import('./road12d.js?v=1')],
+ ['dumper',()=>import('./road12d.js?v=2')],
  ['vision',()=>import('./road12c.js?v=1')],
  ['otto',()=>import('./road12b.js?v=2')],
  ['mark3',()=>import('./road12.js?v=2')],

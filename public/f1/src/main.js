@@ -1,19 +1,19 @@
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=53';
-import {makeView as makeLite} from './view-lite.js?v=49';
+import {makeView} from './view.js?v=57';
+import {makeView as makeLite} from './view-lite.js?v=53';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
 import {makeAudio} from './audio.js?v=6';
 import {makeMusic} from './music.js?v=2';
-import {buildAsync} from './build.js?v=5';
+import {buildAsync} from './build.js?v=6';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
-import * as gp from './gp-ui.js?v=40';
-import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=37';
-import {carsReady,loadCars} from './roadload.js?v=24';
+import * as gp from './gp-ui.js?v=43';
+import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=40';
+import {carsReady,loadCars} from './roadload.js?v=28';
 import {setupInstall} from './install.js?v=1';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=39';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=42';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -231,10 +231,10 @@ function stopOrbit(){
  drag=null;lookDialog.classList.remove('dragging');
  cancelAnimationFrame(orbitFrame);orbitFrame=0;
 }
-function inspect(angle){
+function inspect(angle,draw=true){
  stopOrbit();inspection=angle;orbit=0;
  for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));
- showcase();
+ if(draw)showcase();
 }
 // A horizontal swipe rotates the current camera around the body. Use pointer
 // capture so the gesture continues over buttons without activating them.
@@ -261,10 +261,10 @@ $('road-hood').onclick=()=>{
  if(!inspection||!team().road?.open)return;
  cancelAnimationFrame(hoodFrame);
  hoodControl(!hoodOpen);
- if(hoodOpen)inspect(team().road.open.view);
+ if(hoodOpen)inspect(team().road.open.view,false); // (lift draws the first picture)
  const start=performance.now(),from=hood,to=Number(hoodOpen);
  function lift(now){
-  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/620));
+  const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/(team().road?.open?.time||620)));
   hood=from+(to-from)*t*t*(3-2*t);
   showcase();
   if(t<1)hoodFrame=requestAnimationFrame(lift);

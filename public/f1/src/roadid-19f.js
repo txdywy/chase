@@ -1,8 +1,8 @@
 // Physical id 2019 final ten. Same-mold Mach Speeder, Bone Shaker and Twin Mill
 // use the existing corrected *casting-specific* station data as a starting point;
 // six other castings have distinct handwritten volume, windshield and fascias.
-import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=1';
-import {STRIDE,lin} from './mesh.js?v=4';
+import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=2';
+import {STRIDE,lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const clamp=t=>Math.max(0,Math.min(1,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(t,w)=>Math.exp(-((t/w)**2));

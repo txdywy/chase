@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=39';
-import {loadCars} from '../public/f1/src/roadload.js?v=24';
-import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=43';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars} from '../public/f1/src/roadload.js?v=28';
+import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=47';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2273&&t.id<=2280).sort((a,b)=>a.id-b.id),cars=teams.map(t=>t.road);
 await loadCars(teams);
 test('eight exact 2003 Preferred Hot Rod Magazine variants, four proven hood openings',()=>{

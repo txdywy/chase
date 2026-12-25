@@ -21,7 +21,7 @@
 //  - cornering and braking grip are estimates for the car's tyres, with the AMG's rated downforce
 //    adding grip with the square of speed.
 import {CAR,roadDrive,roadResist,roadPower} from './sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from './garage-data.js?v=38';
+import {ROAD_CARS,wheelRadius} from './garage-data.js?v=41';
 
 const G=9.81,ETA=.85,DRIVER=75,ROLL=.013,KMH100=100/3.6,PW=48;
 

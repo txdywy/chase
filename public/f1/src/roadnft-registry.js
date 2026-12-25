@@ -14,7 +14,7 @@ export const NFT_CARS=[C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10].flatMap((cars,i)=>cars
 export const NFT_PAINT=Object.assign({},P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10);
 export const NFT_ART=Object.assign({},A0,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10);
 export const NFT_FILES=[
- [C0.map(c=>c.key).join(' '),()=>import('./roadnft-s1.js?v=1')],
+ [C0.map(c=>c.key).join(' '),()=>import('./roadnft-s1.js?v=2')],
  [C1.map(c=>c.key).join(' '),()=>import('./roadnft-s2.js?v=1')],
  [C2.map(c=>c.key).join(' '),()=>import('./roadnft-s3.js?v=1')],
  [C3.map(c=>c.key).join(' '),()=>import('./roadnft-s4.js?v=1')],
@@ -23,6 +23,6 @@ export const NFT_FILES=[
  [C6.map(c=>c.key).join(' '),()=>import('./roadnft-s7.js?v=1')],
  [C7.map(c=>c.key).join(' '),()=>import('./roadnft-s8.js?v=1')],
  [C8.map(c=>c.key).join(' '),()=>import('./roadnft-s9.js?v=1')],
- [C9.map(c=>c.key).join(' '),()=>import('./roadnft-s10.js?v=1')],
+ [C9.map(c=>c.key).join(' '),()=>import('./roadnft-s10.js?v=2')],
  [C10.map(c=>c.key).join(' '),()=>import('./roadnft-special.js?v=1')],
 ];

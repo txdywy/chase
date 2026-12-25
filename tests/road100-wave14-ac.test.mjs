@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const ids=[2419,2420,2421,2433,2434],teams=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(teams);
 test('five independent source-verified adjustable physical lowrider variants',()=>{
  const cars=teams.map(t=>t.road);
