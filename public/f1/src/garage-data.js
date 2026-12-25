@@ -2134,11 +2134,25 @@ export const ROAD_CARS=[
   dims:{length:4.760,width:1.950,height:1.760,wheelbase:2.896,trackF:1.600,trackR:1.520},
   tyres:{front:'235/65 R17',rear:'255/65 R17',rimF:17,rimR:17},
   est:{lat:.68,brake:.72,down:0,redline:4700,front:.54},
-  paint:'#046a30',trim:'#1d2320',wheel:'#d2d6da',
+  paint:'#057838',trim:'#1d2320',wheel:'#d2d6da',
   open:{name:['开机盖','关机盖'],view:1,angle:.92,shot:{a:.66,R:7.6,h:3.2,y:.90,z:-1.05}},
   sources:[
    ['Wikipedia · Chevrolet Task Force（轴距和 V8）','https://en.wikipedia.org/wiki/Chevrolet_Task_Force'],
    ["164 Custom · RLC '55 Chevy Panel（X7165）",'https://164custom.com/hotwheels/55-chevy-panel/X7165/spectraflame-green.html'],
+  ],
+ },
+ {
+  key:'dodgevan',code:'A66',name:'道奇 A100 Panel Van（1966）',short:"66 Dodge A100",make:'Dodge · RLC',year:1966,rlc:"RLC / '66 DODGE A100",
+  engine:'4.5 L V8 273',layout:'前中置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.42,
+  estimated:true,headline:'驾驶舱在前轮上方 · 侧面对开门 · 长尖彩条',ps:176,kw:130,nm:353,kg:1450,zero100:11.4,vmax:155,rpm:{torque:[2000,2000],power:[4200,4200]},
+  dims:{length:4.150,width:1.900,height:1.860,wheelbase:2.286,trackF:1.500,trackR:1.500},
+  tyres:{front:'235/50 R15',rear:'235/50 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.74,down:0,redline:5000,front:.56},
+  paint:'#046e40',trim:'#1d2320',wheel:'#d2d6da',
+  open:{name:['开侧门','关侧门'],view:2,angle:1.62,shot:{a:1.90,R:7.6,h:2.2,y:.86,z:.10}},
+  sources:[
+   ['Wikipedia · Dodge A100（轴距和 V8）','https://en.wikipedia.org/wiki/Dodge_A100'],
+   ["164 Custom · RLC '66 Dodge A100（X7168）",'https://164custom.com/hotwheels/66-dodge-a100/X7168/spectraflame-green.html'],
   ],
  },
 ];
@@ -2146,7 +2160,7 @@ export const ROAD_CARS=[
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
