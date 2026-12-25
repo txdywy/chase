@@ -397,6 +397,7 @@ test('RLC cars: bonnets, doors and bodies come away whole, over something modell
 test('伏牛 OXBOW: the truck that stands up is cut into whole parts, in the studio mesh alone',()=>{
  const c=ROAD_CARS.find(c=>c.key==='oxbow'),{z0}=roadGeometry(c),{v,i}=buildRoadCar(c,3),count={};
  assert.ok(c.open.robot&&!c.rlc);assert.equal(seriesOf({road:c}),'own');
+ assert.ok(Math.abs(z0+2.36)<1e-9,'robo() in shaders.js has the place of the bumper written into it');
  for(let k=0;k<v.length;k+=STRIDE){
   const w=v[k+16],id=Math.floor(w+.02);count[id]=(count[id]||0)+1;
   if(id===1||id===2)assert.ok(w-id>.45,'a wheel goes with its limb'); 

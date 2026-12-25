@@ -982,10 +982,10 @@ const smoothd=t=>{const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u);};
 const mixd=(a,b,t)=>a+(b-a)*t;
 export const ART26={
  // Furrows: green lines ploughed side by side along the flank, turning up together behind the front wheel.
- oxbow:[({line,word,both,top})=>{const S=d=>d-2.53,G='#0d6a4c',C='#b8733c';
-  both(()=>{for(let j=0;j<5;j++){const y=1.02+j*.075,q=j*.075;line(j===2?C:G,.026,[S(1.92),y-.02],[S(1.45+q*.4),y-.02],[S(1.25+q*.2),y+.20,S(1.05+q*.2),y+.30,S(.60),y+.32]);}
-   for(let j=0;j<4;j++)line(j===1?C:G,.024,[S(2.0),1.03+j*.085],[S(4.76),1.03+j*.085]);});
-  top(s=>{for(const x of [.12,.20,.28])for(const k of [-1,1])line(x===.20?C:G,.026,[S(.7),k*x],[S(1.9),k*x]);void s;void word;});}],
+ oxbow:[({line,both})=>{const S=d=>d-2.36,G='#0d6a4c',C='#b8733c';
+  // furrows: they run level along the cab, climb behind the door and go on along the sleeper
+  both(()=>{for(let j=0;j<5;j++){const y=1.60+j*.085;line(j===2?C:G,.030,[S(.20),y-.10],[S(1.02),y-.10],[S(1.18),y-.10,S(1.22),y+.12,S(1.40),y+.12],[S(1.52),y+.12]);line(j===2?C:G,.030,[S(1.67),y+.12],[S(2.43),y+.12]);}
+   for(let j=0;j<3;j++)line(j===1?C:G,.026,[S(1.25),.94+j*.055],[S(1.52),.94+j*.055]);});}],
  e30:[
   // 橄榄耐力: a cream sash along the crease, a hand of chequers behind the door, number boards.
   ({fill,line,word,roundel,both,top,tail,sides})=>{

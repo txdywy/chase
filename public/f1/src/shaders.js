@@ -57,21 +57,24 @@ void turnX(inout vec3 p,inout vec3 n,vec2 c,float a){p.yz-=c;p=rotX(p,a);p.yz+=c
 void turnY(inout vec3 p,inout vec3 n,vec2 c,float a){float q=cos(a),r=sin(a);p.xz-=c;p.xz=vec2(q*p.x+r*p.z,q*p.z-r*p.x)+c;n.xz=vec2(q*n.x+r*n.z,q*n.z-r*n.x);}
 void robo(inout vec3 p,inout vec3 n,int k,float s,float z0,float t){
  p.z-=z0;
- float wide=leg(t,0.,.22),slide=leg(t,.14,.46),fall=leg(t,.40,.72),up=leg(t,.24,.80),out_=leg(t,.60,.88),ext=.74*fall;
+ float wide=leg(t,0.,.16),slide=leg(t,.12,.42),fall=leg(t,.44,.74),up=leg(t,.26,.80),ext=.68*fall;
  if(k==31){p.z+=2.76*slide;p.y-=.23*slide;}
  else if(k==32||k==33){
-  if(k==33)p.y+=.40*leg(t,.66,.86);
+  if(k==33)p.y+=.40*leg(t,.68,.86);
   p.z-=ext;p.x+=s*.155*fall;turnY(p,n,vec2(s*.34,1.95),s*.060*fall);
  }else if(k==34)p.x+=s*.40*wide;
- else if(k>34&&k<38){
-  if(k==37)p.z-=.40*leg(t,.72,.92);
-  if(k>35)turnX(p,n,vec2(1.155,3.36),.42*out_);
-  p.x+=s*.42*wide;turnY(p,n,vec2(s*1.20,4.44),s*.13*out_);turnX(p,n,vec2(1.155,4.44),.10*out_);
+ else if(k>34&&k<38){ // the sleeper opens to the sides, its halves turn down and move up to the shoulders, the inner columns run out below the outer ones
+  float turn=leg(t,.34,.68),out_=leg(t,.52,.76),rest=leg(t,.74,.92);
+  if(k==37)p.y+=.42*leg(t,.78,.96);
+  if(k>35){p.y+=1.24*out_;turnX(p,n,vec2(2.46,2.05),.40*rest);}
+  else p.x-=s*.4825*out_;
+  p.x+=s*1.04*wide;turnX(p,n,vec2(1.28,2.05),-1.570796*turn);p.yz+=vec2(-.03,2.33)*turn;
+  turnY(p,n,vec2(s*1.27,4.38),s*.10*rest);
  }else if(k==38){p.z+=.70*leg(t,.78,1.);p.y+=.05*leg(t,.78,1.);}
  // the pitch; the lowest of the nose, the front and the rear tyres stays on the ground
  float a=-1.570796*up,c=cos(a),r=-sin(a);
  vec2 h=vec2(.74,1.95);
- float low=min(min(c*(.443-h.x)+r*(.98-ext-h.y)-.443,c*(.443-h.x)+r*(4.08-h.y)-.443),min(c*(.32-h.x)-r*(ext+.09+h.y),c*(1.15-h.x)-r*(ext+.09+h.y)));
+ float low=min(min(c*(.443-h.x)+r*(.72-ext-h.y)-.443,c*(.443-h.x)+r*(4.50-h.y)-.443),min(c*(.32-h.x)-r*(ext+.09+h.y),c*(1.38-h.x)-r*(ext+.09+h.y)));
  turnX(p,n,h,a);p.y-=low+h.x;
  p.z+=z0+.60*up;
 }
@@ -135,7 +138,7 @@ void main(){
    if(tw>.5){
     p+=c;
 #if defined(STREET)||defined(DEPTH)
-    if(uAnim.z>1.5)robo(p,n,id>1.5?32:34,sign(c.x),c.z-(id>1.5?.98:4.08),.5*uAnim.y);else
+    if(uAnim.z>1.5)robo(p,n,id>1.5?32:30,sign(c.x),-2.36,.5*uAnim.y);else
 #endif
     twist(p,n,id>1.5?1.:-1.);
     p-=c;

@@ -2566,9 +2566,9 @@ export const ROAD_CARS=[
 // The garage's own design, after nothing on the market: every figure is made up to suit its size (roadbot.js).
 const OXBOW={
   id:890,series:'本站原创',key:'oxbow',code:'OXB',name:'伏牛 OXBOW 变形牵引车',short:'伏牛 OXBOW',make:'本站原创',year:2026,tall:true,
-  engine:'13 L 直六 涡轮柴油',layout:'前置后驱',gearbox:'8 速自动',drive:'RWD',gears:8,shift:.30,
+  engine:'13 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'8 速自动',drive:'RWD',gears:8,shift:.30,
   estimated:true,headline:'原创设计 · 能站起来变成机器人 · 700 hp',ps:710,kw:522,nm:3000,kg:6400,zero100:11,vmax:165,rpm:{torque:[1100,1500],power:[2100,2100]},
-  dims:{length:5.090,width:2.200,height:2.300,wheelbase:3.100,trackF:1.560,trackR:1.560},
+  dims:{length:5.090,width:2.230,height:2.800,wheelbase:3.280,trackF:1.560,trackR:1.560},
   tyres:{front:'315/60 R20',rear:'315/60 R20',rimF:20,rimR:20},
   est:{lat:.68,brake:.68,down:0,redline:2500,front:.52,cda:3.20},
   paint:'#0d6a4c',trim:'#2b2f30',wheel:'#c98a52',
