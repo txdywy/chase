@@ -1,9 +1,10 @@
+import {frameElapsed} from '../public/f1/src/motion.js?v=3';
 // Smooth motion (motion.js) and what a slow frame rate leads to (view.js govern()).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makePacer,makeLookahead,ahead,frameElapsed} from '../public/f1/src/motion.js?v=3';
+import {makePacer,makeLookahead,ahead} from '../public/f1/src/motion.js?v=3';
 import {DT} from '../public/f1/src/sim.js?v=10';
-import {governor,govern,LESS} from '../public/f1/src/view.js?v=59';
+import {governor,govern,LESS} from '../public/f1/src/view.js?v=61';
 
 // Frame times of a display at hz, with timestamps rounded to 1 ms (iPhone Safari) or exact.
 const frames=(hz,round,n=900)=>{let p=0;return Array.from({length:n},(_,i)=>{const t=round?Math.round((i+1)*1000/hz):(i+1)*1000/hz,f=t-p;p=t;return f;});};

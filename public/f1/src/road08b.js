@@ -1,7 +1,7 @@
 // The fire chief's car, one of the 2008 Red Line Club releases: the muscle coupe of road11.js without its spoiler, a beacon on its roof
 // between two siren horns. From photographs of the casting and the drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {SHAPES11,WHEELS11,features11,openers11} from './road11.js?v=3';
+import {SHAPES11,WHEELS11,features11,openers11} from './road11.js?v=4';
 
 export const SHAPES08B={chief:{...SHAPES11.olds442,plain:true,cabin:{...SHAPES11.olds442.cabin,low:.165},trimming:['#1d1b1a','#111010']}};
 export const WHEELS08B={

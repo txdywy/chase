@@ -17,7 +17,7 @@ export const CARS=[
  make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#d51320','#131417',[4.07,1.90,1.46,3.00,1.48,1.46],['245/55 R18','345/50 R19',18,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
  make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff771c','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
  make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#e9db11','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/43 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
- make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ed6519','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
+ make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ff641c','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
  make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#1546ad','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
 ];
 // The five photographed side profiles establish the relative casting proportions.
@@ -25,7 +25,7 @@ export const CARS=[
 for(const [i,slug] of ['bone-shaker','18-camaro-ss','twin-mill','mach-1-speeder','rodger-dodger'].entries())CARS[i].sources.push(['实物侧视轮廓 · Hall’s Guide','https://www.hallsguide.com/wp-content/uploads/2025/07/'+slug+'-1024x1024.jpg']);
 const colors=['红宝石','橘焰','亮黄','烈橙','钴蓝'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'S1'+String(i+1).padStart(2,'0'),finishes:[
- {name:'NFT S1 '+car.short+' '+colors[i],paint:car.paint,ink:car.paint,coat:i===2?[.19,.082,.22,.13]:i===1?[.22,.084,.208,.14]:[0,.14,.105,0],art:1},
+ {name:'NFT S1 '+car.short+' '+colors[i],paint:car.paint,ink:car.paint,coat:i===3?[.17,.087,.203,.14]:i===2?[.19,.082,.22,.13]:i===1?[.22,.084,.208,.14]:[0,.14,.105,0],art:1},
  {name:car.short+' 素色',paint:car.paint,ink:car.paint,coat:[0,.14,.105,0]},
  {name:car.short+' 模拟银灰',paint:'#a0a3a9',ink:'#a0a3a9',coat:[0,.15,.12,0]},
  {name:car.short+' 模拟曜黑移印',paint:'#272831',ink:'#272831',coat:[0,.16,.12,0],art:1}
@@ -91,8 +91,23 @@ export const ART={
   tail(()=>{line(edge,.103,[-.144,.333],[.144,.333]);line(pearl,.067,[-.093,.332],[.093,.332]);});
  }],
  'nft-hlp63':[a=>{const {both,top,fill,line,disc,word}=a;
-  top(()=>{fill(white,[-2.18,-.26],[1.9,-.26],[1.9,.26],[-2.18,.26]);fill(blue,[-2.18,-.19],[1.9,-.19],[1.9,.19],[-2.18,.19]);disc(white,.21,0,.19);word('MACH SPEEDER',.55,0,.055,black,{slant:1,turn:Math.PI/2});});
-  both(()=>{fill(white,[-1.12,.25],[-.66,.32],[.53,.40],[1.40,.62],[1.51,.54],[.55,.29],[-.50,.21]);line(blue,.052,[-1.08,.29],[-.55,.35],[.52,.42],[1.40,.61]);flame(a,.87,.35,.38);word('MACH SPEEDER',-.25,.24,.044,white,{slant:1});});}],
+  const cyan='#28baf0';
+  top(()=>{
+   for(const [w,c] of [[.236,white],[.204,cyan]]){
+    fill(c,[-2.357,-w*.52],[-1.51,-w],[-.756,-w*.93],[-.756,w*.93],[-1.51,w],[-2.357,w*.52]);
+    fill(c,[.372,-w],[1.656,-w*.88],[1.656,w*.88],[.372,w]);
+   }
+   for(const k of [-1,1])disc(white,.815,k*.448,.151);
+  });
+  both(()=>{
+   fill(cyan,[-1.021,.526],[-.707,.526],[-.813,.427],[-.949,.396]);
+   fill(cyan,[.319,.326],[.563,.589],[.992,.656],[.908,.42]);
+   line(white,.014,[.354,.332],[.887,.402]);
+   disc(white,-.886,.492,.043);word('01',-.886,.492,.039,black);
+   word('NFT',.736,.537,.052,white,{slant:1});
+   word('MACH  SPEEDER',-.384,.247,.046,white,{slant:1});
+   flame(a,.611,.285,.281);
+  });}],
  'nft-hlp62':[a=>{const {both,top,tail,fill,line,word}=a;
   top(()=>{for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[-2.30,x],[-.93,x]);for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[.01,x],[2.40,x]);word('68',.31,0,.20,white,{slant:1});});
   both(()=>{fill(white,[-.85,.39],[.24,.60],[.07,.43],[1.48,.70],[.25,.32],[.43,.5],[-.85,.31]);flame(a,-.02,.58,1.55);word('RACING',.02,.42,.067,white,{slant:1});word('68',1.13,.69,.12,white,{slant:1});});tail(()=>{line(red,.09,[-.17,.45],[-.17,.81]);line(yellow,.09,[0,.45],[0,.81]);line(red,.09,[.17,.45],[.17,.81]);});}]

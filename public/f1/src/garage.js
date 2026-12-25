@@ -1,9 +1,9 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=44';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=46';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=43';
-import {ROAD_PAINT} from './roadpaint.js?v=42';
+import {releaseYear} from './garage-data.js?v=45';
+import {ROAD_PAINT} from './roadpaint.js?v=44';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
 const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',hundred:'风火轮 100%'};
