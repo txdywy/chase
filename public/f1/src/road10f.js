@@ -74,8 +74,8 @@ export function features10f(kit){
    // ---- flank: the cab door, its glass in a frame, handle, mirror; the pipe along the sill ----
    {const at=(d,y,l=.003)=>{const p=pane(d,Math.min(y,rail(d)[1]-.012));return [p[0]+l,p[1],p[2]];},P=[[.560,1.110],[.700,1.300],[.850,1.500],[.920,1.590],[.980,1.624],[1.590,1.634],[1.622,1.604],[1.624,1.140],[1.596,1.108],[.590,1.092],[.560,1.110]];
     if(hi)g.tube(dense(P,close?.10:.3).map(([d,y])=>at(d,y,.005)),.0085,.006,{sides:close?6:4,c:steel,m:CHROME});
-    if(hi){grid(g,range(close?10:5,t=>{const d=mix(.480,1.680,t);return [1.056,1.078,1.098].map(y=>at(d,y));}),paint,PAINT,true);grid(g,range(4,t=>[1.622,1.710].map(d=>at(d,mix(1.06,1.640,t)))),paint,PAINT);
-     grid(g,[1.625,1.700].map(y=>range(6,t=>at(mix(1.0,1.69,t),y))),paint,PAINT);}
+    if(hi){grid(g,range(close?10:5,t=>{const d=mix(.480,1.680,t);return [1.020,1.060,1.098].map(y=>at(d,y));}),paint,PAINT,true);grid(g,range(4,t=>[1.622,1.710].map(d=>at(d,mix(1.06,1.640,t)))),paint,PAINT);
+     grid(g,[1.622,1.680,1.760].map(y=>range(6,t=>at(mix(.93,1.70,t),y))),paint,PAINT);}
     if(hi)line(wall,dense(SEAM.map(([d,y])=>[d,Math.min(y,1.010)]),close?.10:.3),.0055,shut,seal,.004);if(hi)line((d,y,l)=>at(d,y,l),[[1.758,1.06],[1.758,1.72]],.0055,shut,seal,.004);}
    blob(side,[[1.540,.940,.968],[1.556,.936,.972],[1.670,.936,.972],[1.686,.942,.966]],...chrome,.010,{n:8,across:3,r0:.010,r1:.010});
    rod([[.900,1.060,.800],[1.010,1.130,.790]],.012,...chrome);rod([[.890,1.320,.930],[1.010,1.290,.800]],.009,...chrome);
