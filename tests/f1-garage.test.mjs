@@ -261,7 +261,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   }
   assert.ok(m[0].i.length>m[1].i.length&&m[1].i.length>m[2].i.length*1.5&&m[2].i.length>m[3].i.length,'detail levels get lighter');
   assert.ok(m[0].i.length/3<=32000&&m[0].v.length/STRIDE<=22000,c.key+' close mesh budget');
-  assert.ok(m[1].i.length/3<12000,'cheaper than the F1 car');
+  assert.ok(m[1].i.length/3<12000,c.key+' race LOD triangle budget '+m[1].i.length/3);
   const [flo,fhi]=box(m[3].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
   for(const mesh of [close,...m.slice(0,2)]){
    const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster and the G 63 bite into the ground)
@@ -780,6 +780,29 @@ test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct s
  for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
 });
 
+test('JHG80 exact molded single exhaust, dark red optics, smoke glass and white enamel rims',()=>{
+ const c=roadTeam(950).road,G=roadGeometry(c),glass=lin('#514b40'),white=lin('#fffaf6'),dark=lin('#641017');
+ assert.ok(c.collection.includes('JHG80')&&!c.open&&c.sources.some(([label])=>label==='实物后侧与轮圈'));
+ let prev=0;
+ for(const lod of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,lod);let panes=0,rims=0,lamps=0,outL=0,outR=0,wing=0,rearPaint=0;
+  const paint=lin(c.paint),top=Math.min(Math.max(.68,G.S.sill+.30),G.S.body.at(-1)[1]-.01);
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=v[k],y=v[k+1],z=v[k+2]-G.z0,kind=v[k+9],flag=v[k+16],color=a=>a.every((n,j)=>Math.abs(v[k+6+j]-n)<1e-4);
+   assert.ok(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z));
+   assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<1e-4, 'unit normals');
+   if(kind===K.GLASS&&v[k+11]>.8&&color(glass))panes++;
+   if(flag>=1&&flag<3&&kind===K.COLOR&&color(white))rims++;
+   if(kind===K.LIGHT&&z>4.35&&y>.55&&y<.82&&color(dark))lamps++;
+   if(z>G.L-.06&&y>.13&&y<.32&&Math.abs(Math.abs(x)-.61)<.10&&kind===K.METAL){if(x<0)outL++;else outR++;}
+   if(flag===0&&z>4.10&&y>1.12)wing++;
+   if(Math.abs(x)<=.01&&z>=G.L-.16&&y>=.265&&y<=top&&color(paint)&&Math.abs(v[k+4])<=.9){assert.ok(v[k+5]>.5);rearPaint++;}
+  }
+  assert.ok(panes>0&&rims>20&&lamps>=56&&outL>0&&outR===0&&wing>40&&rearPaint>0,'physical parts at LOD '+lod);
+  if(lod===1)assert.ok(i.length>prev*1.5);prev=i.length;
+  assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
+ }
+});
 // Photo-led fifth pass: dyed warm smoke is physical SKU-local at each LOD.
 test('NFT three priority castings retain distinct smoke glazing and exact accessories',()=>{
  const marked={'nft-hrx24':'#37342d','nft-hww84':'#3e3b35','nft-jcx83':'#635b4e'};
@@ -887,6 +910,24 @@ test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',(
  for(const [key,photo] of Object.entries({'id-hbg17':.275,'id-hbg20':.195,'id-hbg23':.191,'id-hbg29':.330})){
   const c=ROAD_CARS.find(c=>c.key===key),r=wheelRadius(c.tyres.rear,c.tyres.rimR);
   assert.ok(Math.abs(2*r/c.dims.length-photo)<.027,key+' physical rear tyre/body ratio');
+ }
+});
+
+// FLC15 rear wing is part of a rigid cast shell, not a hovering generic bar.
+test('Audi R8 id FLC15 physical rear roots and wheel/body detail stay edition-local',()=>{
+ const black=roadTeam(1236).road,silver=roadTeam(1414).road;assert.equal(black.physicalSku,'FXB39');assert.equal(silver.physicalSku,'HBF98');assert.equal(black.trim,'#a62b30');assert.ok(!black.open&&!silver.open);
+ const floor=lin('#991c2b');
+ for(const c of [black,silver]){
+  const G=roadGeometry(c);for(const lod of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,lod),roots=[0,0];let redFloor=0;assert.ok(i.length/3<=[3500,7500,11999,32000,67000][lod+1]);
+   for(let j=0;j<v.length;j+=STRIDE){
+    const x=v[j],y=v[j+1],z=v[j+2]-G.z0;
+    if(Math.abs(x)>.41&&Math.abs(x)<.57&&z>3.73&&z<4.16&&y>.89&&y<1.31&&v[j+16]===0)roots[x>0?1:0]++;
+    if(v[j+4]<-.55&&v[j+1]<.251&&v[j+16]===0&&floor.every((a,k)=>Math.abs(v[j+6+k]-a)<1e-5))redFloor++;
+   }
+   assert.ok(roots.every(n=>n>8),c.key+' supports '+lod);
+   assert.equal(redFloor>0,c===black,c.key+' exact base color '+lod);
+  }
  }
 });
 

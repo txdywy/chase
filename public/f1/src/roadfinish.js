@@ -425,7 +425,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   }
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
-  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   opacity=mix(opacity,.83,rim);
@@ -472,6 +472,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // HWW84's clear unlit lenses show the plated reflectors in the studio.
   // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
   if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
+  else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // JHG80 unlit dark-red physical optics
   else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
   emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
  }else if(kind==7&&coat>.89){

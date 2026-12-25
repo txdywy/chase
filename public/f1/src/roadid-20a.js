@@ -1,7 +1,7 @@
 // 2020 chase card physical mold matches. Existing 2019 exact-casting body
 // geometry is reused without prior ID5 overlay; actual eight Mainline wheel
 // styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
-import {pack as A} from './roadid-19a.js?v=2';
+import {pack as A} from './roadid-19a.js?v=1';
 import {pack as PC} from './roadid-19c.js?v=1';
 import {pack as D} from './roadid-19d.js?v=1';
 import {pack as E} from './roadid-19e.js?v=1';
@@ -140,7 +140,14 @@ function features(kit){
   }
   HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#dadee0',band:'#c2262a',bandSegments:10,series:'SPEED RIGS'});
  },
- 'id-gmk78'(ctx){n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));HW.wheelFaces(ctx.hi&&!ctx.close?{...ctx,hi:false}:ctx,{face:'#17191c',rimColor:'#d4d8d9',band:'#c62b2b',series:'HW TURBO'});}
+ 'id-gmk78'(ctx){
+  n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));
+  // The detailed NSX casting donor now uses more body triangles. Keep the
+  // full actual studio wheel faces; only the middle race LOD uses the
+  // ordinary 20-segment ID5 rim overlay instead of the 30-segment version.
+  const wheelCtx=ctx.hi&&!ctx.close?{...ctx,hi:false}:ctx;
+  HW.wheelFaces(wheelCtx,{face:'#17191c',rimColor:'#d4d8d9',band:'#c62b2b',series:'HW TURBO'});
+ }
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};
