@@ -4,6 +4,7 @@ import {pack as E} from './roadid-19e.js?v=1';
 import {pack as Y} from './roadid-21a.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
+import {porscheParts} from './roadnft-porsche.js?v=1';
 import {STRIDE} from './mesh.js?v=4';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),span=(d,a,b,r)=>s((d-a)/r)*s((b-d)/r);
 const cuts=[[0,.035,.075,.13,.20,.29,.39,.50,.61,.72,.82,.90,.96,1],[0,.07,.15,.26,.38,.51,.64,.77,.89,1]];
@@ -38,11 +39,11 @@ export const shapes={
  // Short-tail FIA GTR shape is NOT the road-going F1 donor. Race-specific
  // extended low nose, broad fenders, vented deck, splitter and tall rear wing.
  'id-hbg27':{...base,front:.94,length:4.48,seat:2.11,sill:.115,eye:.18,shoulder:[.123,.092],flare:[.013,.60,.69],central:.30,trimming:['#9da0a1','#626568',true],
- body:[[0,.36,.39,.77],[.10,.40,.51,.87],[.30,.49,.64,.95],[.53,.58,.75,.997],[.79,.66,.81,1.005],[.94,.71,.84,1.005],[1.22,.74,.82,.971],[1.55,.74,.77,.942],[1.88,.75,.77,.93],[2.16,.77,.79,.938],[2.45,.79,.82,.954],[2.76,.82,.86,.993],[3.10,.85,.90,1.005],[3.66,.86,.92,1.005],[4.02,.82,.88,.992],[4.25,.78,.83,.961],[4.48,.75,.77,.91]],
+ body:[[0,.36,.39,.82],[.10,.40,.51,.91],[.30,.49,.64,.96],[.53,.58,.75,.997],[.79,.66,.81,1.005],[.94,.71,.84,1.005],[1.22,.74,.82,.971],[1.55,.74,.77,.942],[1.88,.75,.77,.93],[2.16,.77,.79,.938],[2.45,.79,.82,.954],[2.76,.82,.86,.993],[3.10,.85,.90,1.005],[3.66,.86,.92,1.005],[4.02,.82,.88,.992],[4.25,.78,.83,.961],[4.48,.75,.77,.91]],
  roof:[[.94,.83],[1.13,.92],[1.35,1.03],[1.62,1.12],[1.87,1.17],[2.11,1.176],[2.38,1.15],[2.67,1.095],[2.97,1.016],[3.28,.946],[3.58,.87]],
- nose:[[.10,.10],[.18,.035],[.31,0],[.44,.03]],tail:[[.15,.13],[.29,.035],[.48,.002],[.69,.01]],sweep:[.23,.116],
+ nose:[[.10,.10],[.18,.035],[.31,0],[.44,.03]],tail:[[.15,.13],[.29,.035],[.48,.002],[.69,.01]],sweep:[.145,.116],
  cabin:{a:.87,b:1.82,c:2.55,d:3.61,base:.73,roof:.50,door:2.54,quarter:2.92,crown:.027,round:.094,margin:[.92,.66],trim:.014,closed:true,solo:true,blend:.2},
- bonnet(d,x,{yc,yh,f}){return mix(yc,yh,s((x-.30)/.61))-.028*bump(x-.46,.15)*bump(d-.55,.53);},
+ bonnet(d,x,{yc,yh,f}){return mix(yc,yh,s((x-.30)/.61))-.024*bump(x-.38,.18)*bump(d-.55,.53)+.105*bump(x-.50,.22)*bump(d-.39,.46);},
  sideWidth(d,y,{w,t,axles}){return w-.033*t*t-.065*span(d,1.4,2.85,.31)*bump(y-.46,.20)+.021*bump(d-3.22,.60)*bump(y-.69,.06);},floor:()=>.125},
  'id-hbg28':clone(Y,'id-gtd65')
 };
@@ -52,7 +53,7 @@ export const wheels={'id-hbg11':id5WheelRecipe(),'id-hbg24':{...id5WheelRecipe()
 // seven branching fork spokes with an outer annulus of fourteen elongated
 // black pockets. Actual red/white/gold molded side rings are not ID5.
 export function idp7Faces(kit,ctx,{spoke='#daddd9',band='#17191c',rear={},front={}}={}){
- const {C,lin,CHROME,METAL}=kit,{g,G,spec,hero,close,hi,far}=ctx;
+ const {GLASS,C,lin,CHROME,METAL}=kit,{g,G,spec,hero,close,hi,far}=ctx;
  const black=lin('#121419'),mat=C(.33,.10,.45),dark=C(.52,.03,.16),N=hero?84:close?56:hi?42:far?14:18,tau=Math.PI*2;
  for(const [track,z,r,w,inch,flag,override]of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2,front],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1,rear]])for(const sign of [-1,1]){
   const opts={spoke,band,...override},rr=inch*.0127,h=w*.5,x=sign*track*.5,e=[x,r,z,flag+.1],n=[sign,0,0],color=lin(opts.spoke),outer=lin(opts.band),offset=.009,
@@ -172,25 +173,45 @@ export function features(kit){
   old(ctx,e,'id-fxb44');idp7Faces(kit,ctx,{spoke:'#d9dedb'});
  },
  'id-hbg27'(ctx){
-  const {g,G,dz,hero,hi,close,twin,prow,stern,side,bonnet,line,blob,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
+  const {g,G,dz,hero,hi,close,far,twin,prow,stern,side,bonnet,line,blob,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
+  // Exact HBG27 short-tail toy: smoke plastic glazing and metal-looking
+  // interior, not the superficially similar blue NFT livery.
+  tintGlass(ctx,'#393831');
+  const {duct,form,mirror}=porscheParts(kit,ctx),{spin}=clubTools(kit),n=hero?30:close?18:hi?9:7;
+  duct(prow,[[-.40,.174,.333],[-.28,.17,.34],[0,.16,.34],[.28,.17,.34],[.40,.174,.333]],{n:hero?22:close?15:9,r:.020,lip:.012,c:paint,m:PAINT});
   twin(()=>{
-   blob(prow,[[.015,.18,.34],[.41,.17,.33],[.68,.24,.35]],black,grille,.018,{n:16,across:4,r0:0,r1:.016});
-   blob(deck,[[.49,.16,.37],[.60,.20,.54],[.75,.27,.69],[.85,.39,.77]],black,gloss,.015,{n:16,r0:.014,r1:.012});
-   blob(deck,[[.53,.22,.37],[.65,.26,.49],[.77,.34,.63],[.83,.46,.69]],silver,METAL,.019,{n:14,r0:.007,r1:.008});
-   for(let j=0;j<3;j++)line(deck,[[.57+j*.10,.27+j*.06],[.59+j*.10,.42+j*.07]],.024,white,LENS,.029,true);
-   blob(deck,[[.26,.53,.88],[.42,.53,.93],[.54,.62,.98]],black,satin,.015,{n:14,r0:.011,r1:.015});
-   if(hi)for(let j=0;j<4;j++)line(deck,[[.28,.63+j*.052],[.45,.69+j*.052]],.008,dark,satin,.02);
+   duct(prow,[[.50,.198,.34],[.62,.205,.35],[.76,.24,.34]],{n:hi?14:8,r:.017,lip:.011,c:paint,m:PAINT});
+   // Dark paired optical sockets behind the same curved clear lens area.
+   // No painted white sheet: the real model's near and far lamps should
+   // each retain their own individual reflectors and shallow silver rims.
+   blob(deck,[[.50,.13,.31],[.58,.16,.49],[.68,.22,.63],[.77,.30,.69],[.82,.40,.68]],black,gloss,.010,{n:hero?24:close?15:8,across:4,r0:.021,r1:.024,rim:[.004,dark,satin,.009]});
+   for(const [x,d,r] of (close?[[.60,.30,.052],[.704,.46,.065],[.763,.57,.040]]:[[.60,.30,.052],[.704,.46,.065]])){
+    const oval=(k,h,a)=>bonnet(d+r*1.39*k*Math.sin(a),x+r*k*Math.cos(a),h);
+    spin(g,oval,[[1,-.002],[.94,.007],[.83,.009],[.72,.009]],n,silver,METAL);
+    spin(g,oval,[[.72,.008],[.64,.012],[.40,.017],[.001,.019]],n,lin('#65696c'),LENS);
+    if(close)spin(g,oval,[[.34,.019],[.24,.024],[.001,.026]],n,white,LENS);
+   }
+   blob(deck,[[.27,.54,.85],[.40,.56,.91],[.53,.63,.95]],black,satin,.009,{n:hi?16:8,r0:.014,r1:.016});
+   if(hi)for(let j=0;j<4;j++)line(deck,[[.30,.63+j*.052],[.46,.69+j*.052]],.007,dark,satin,.015);
    grid(g,[[0,.07,-.018],[.29,.068,-.008],[.58,.071,.030],[.86,.09,.13],[.95,.11,.23]].map(([x,y,z])=>[[x,y,dz(z+.14)],[x,y,dz(z)],[x,y+.038,dz(z+.013)],[x,y+.043,dz(z+.145)]]),red,gloss,true);
-   blob(side,[[2.37,.36,.50],[2.63,.30,.65],[2.94,.40,.72],[3.17,.40,.68]],black,satin,.018,{n:16,r0:.01,r1:.02});
-   line(side,[[1.20,.75],[1.34,.35],[2.02,.27],[2.88,.55],[2.83,.79]],.008,black,satin,.014);
-   rod([[.76,.84,1.32],[.93,.89,1.42]],.018,paint,PAINT);
-   // Rear engine vent pair and pronounced black tall wing.
-   blob(deck,[[.33,2.95,3.57],[.49,3.00,3.69],[.60,3.18,3.80]],black,CARBON,.016,{n:14,r0:.008,r1:.012});
-   rod([[.63,.78,3.73],[.66,1.02,3.96],[.72,1.14,4.14]],.034,black,satin,hi?10:6);
-   box(.91,1.13,4.13,.045,.14,.33,black,satin);
-   line(stern,[[.64,.67],[.85,.68]],.050,red,LIGHT,.026);tip(.33,.34,4.46,.044);
+   // The shallow diagonal lower door duct is below the McLaren wordmark.
+   blob(side,[[2.52,.225,.337],[2.70,.205,.402],[2.91,.245,.435],[3.08,.31,.417]],black,satin,.010,{n:hi?15:8,r0:.024,r1:.025,rim:[.006,paint,PAINT,.008]});
+   line(side,[[1.20,.75],[1.34,.35],[2.02,.27],[2.81,.55],[2.83,.79]],.0048,black,satin,.010);
+   mirror(.875,.845,1.43,[.74,.805,dz(1.40)]);
+   // Rear deck vent slots are on the real molded engine cover, not
+   // floating texture planes. The fixed tall wing has broad cast roots.
+   if(ctx.screen){
+    const back=(u,t,l=0)=>{const p=ctx.screen(2,t,u);return [p[0],p[1]+l,p[2]+l*.35];};
+    for(let j=0;j<(close?3:2);j++){
+     const t=.48+j*.166;
+     blob(back,[[.19,t-.031,t+.032],[.36,t-.044,t+.047],[.64,t-.033,t+.040]],black,gloss,.009,{n:hi?13:7,across:3,r0:.013,r1:.013,rim:[.004,dark,satin,.013]});
+    }
+   }
+   form(.60,[[3.72,.12,.79,.86],[3.81,.124,.80,.96],[3.95,.108,.82,1.13],[4.06,.11,1.08,1.17],[4.14,.105,1.10,1.17]],black,satin,3.4);
+   form(.889,[[3.95,.063,1.09,1.17],[4.01,.102,1.065,1.22],[4.29,.103,1.064,1.22],[4.37,.062,1.095,1.19]],black,satin,4.8);
+   blob(stern,[[.64,.66,.701],[.74,.664,.707],[.85,.67,.705]],red,LIGHT,.012,{n:hi?13:7,across:3,r0:.014,r1:.015});tip(.33,.34,4.46,.044);
   });
-  wing(ctx,4.10,1.155,.915,.39,black,CARBON);
+  g.wing({x0:-.91,x1:.91,z:dz(3.99),y:1.155,chord:.38,aoa:.045,th:.12,camber:.01,te:.035,steps:hero?12:close?7:hi?4:2,c:black,m:satin});
   loft(ctx,[[1.83,.09,1.16,1.19],[1.95,.13,1.16,1.22],[2.14,.11,1.16,1.21],[2.27,.08,1.15,1.18]],black,gloss);
   // One central driver cockpit, race GTR rather than road 3-seater.
   if(close){loft(ctx,[[1.95,.20,.63,.78],[2.06,.24,.64,1.015],[2.16,.20,.65,1.04],[2.23,.15,.68,1.02]],silver,C(.67,.02),18);
