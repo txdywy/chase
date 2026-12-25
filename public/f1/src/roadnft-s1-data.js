@@ -18,14 +18,14 @@ export const CARS=[
  make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff771c','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
  make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#e9db11','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/43 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
  make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ff641c','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
- make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#1546ad','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
+ make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#2057ce','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
 ];
 // The five photographed side profiles establish the relative casting proportions.
 // Full-scale numbers on fantasy castings are reconstruction estimates, not Mattel dimensions.
 for(const [i,slug] of ['bone-shaker','18-camaro-ss','twin-mill','mach-1-speeder','rodger-dodger'].entries())CARS[i].sources.push(['实物侧视轮廓 · Hall’s Guide','https://www.hallsguide.com/wp-content/uploads/2025/07/'+slug+'-1024x1024.jpg']);
 const colors=['红宝石','橘焰','亮黄','烈橙','钴蓝'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'S1'+String(i+1).padStart(2,'0'),finishes:[
- {name:'NFT S1 '+car.short+' '+colors[i],paint:car.paint,ink:car.paint,coat:i===3?[.17,.087,.203,.14]:i===2?[.19,.082,.22,.13]:i===1?[.22,.084,.208,.14]:[0,.14,.105,0],art:1},
+ {name:'NFT S1 '+car.short+' '+colors[i],paint:car.paint,ink:car.paint,coat:i===4?[.21,.088,.196,.145]:i===3?[.17,.087,.203,.14]:i===2?[.19,.082,.22,.13]:i===1?[.22,.084,.208,.14]:[0,.14,.105,0],art:1},
  {name:car.short+' 素色',paint:car.paint,ink:car.paint,coat:[0,.14,.105,0]},
  {name:car.short+' 模拟银灰',paint:'#a0a3a9',ink:'#a0a3a9',coat:[0,.15,.12,0]},
  {name:car.short+' 模拟曜黑移印',paint:'#272831',ink:'#272831',coat:[0,.16,.12,0],art:1}
@@ -108,7 +108,29 @@ export const ART={
    word('MACH  SPEEDER',-.384,.247,.046,white,{slant:1});
    flame(a,.611,.285,.281);
   });}],
- 'nft-hlp62':[a=>{const {both,top,tail,fill,line,word}=a;
-  top(()=>{for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[-2.30,x],[-.93,x]);for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[.01,x],[2.40,x]);word('68',.31,0,.20,white,{slant:1});});
-  both(()=>{fill(white,[-.85,.39],[.24,.60],[.07,.43],[1.48,.70],[.25,.32],[.43,.5],[-.85,.31]);flame(a,-.02,.58,1.55);word('RACING',.02,.42,.067,white,{slant:1});word('68',1.13,.69,.12,white,{slant:1});});tail(()=>{line(red,.09,[-.17,.45],[-.17,.81]);line(yellow,.09,[0,.45],[0,.81]);line(red,.09,[.17,.45],[.17,.81]);});}]
+ 'nft-hlp62':[a=>{const {both,top,fill,line,word,flipped}=a;
+  const scarlet='#d92524',gold='#ffca32',pearl='#f5f5ee';
+  top(()=>{
+   for(const d of [-2.009,.333,2.034]){
+    const w=d<0?.438:.362;
+    const badge=(color,r)=>fill(color,...[[-.101,-1],[-.164,-.44],[-.155,.41],[-.071,.84],[.025,.98],[.119,.55],[.166,-.25],[.148,-.85],[.056,-.57],[.069,-1.14],[-.025,-.82]].map(([u,v])=>[d+r*u,r*w*v]));
+    badge(pearl,1.05);badge(scarlet,.973);
+    word('HOT WHEELS',d,0,.099,gold,{slant:1,turn:Math.PI/2,squash:.77});
+   }
+  });
+  both(()=>{
+   const ribbon=(c,s)=>fill(c,...[[-1.002,.052],[-.792,.129],[-.46,.199],[-.035,.223],[.421,.181],[.702,.151],[.543,.228],[.869,.169],[1.22,.312],[1.038,.098],[.808,.023],[.99,.013],[.832,-.092],[.583,-.177],[.162,-.211],[-.272,-.231],[-.602,-.196],[-.866,-.092],[-.701,-.083]].map(([x,y])=>[x*s,.619+y*s]));
+   ribbon(pearl,1.045);ribbon(scarlet,1);
+   line(pearl,.035,[.829,.807],[1.303,.952],[1.598,.983],[1.995,.921]);
+   fill(pearl,[.589,.824],[.862,.928],[1.298,.955],[.895,.858]);
+   // Letter centres follow the arch, independently oriented on each flank.
+   const dir=flipped()?-1:1;
+   for(const [k,ch] of [...'HOTWHEELS'].entries()){
+    const t=[-.654,-.503,-.364,-.163,.015,.161,.293,.427,.559][k];
+    word(ch,-.032+dir*t,.624-.132*t*t,.228-.108*t*t,gold,{slant:1,turn:.26*t,squash:ch==='W'?.692:.664});
+   }
+   word('R/T',-.782,.392,.067,pearl,{slant:1});
+   for(const [size,c] of [[.183,pearl],[.154,scarlet],[.127,pearl]])word('68',2.109,.719,size,c,{slant:1,squash:.83});
+  });
+ }]
 };
