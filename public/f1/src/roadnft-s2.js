@@ -1,6 +1,7 @@
 // NFT Garage Series 2 physical cars. Reuse the shared casting geometry only
 // for HMY56 and HMY53, which use the same recognizable die-cast bodies. All
 // dimensions for fictional castings are proportional reconstruction, not scans.
+import {castingTools} from './roadnft-details.js?v=1';
 import {SHAPES,WHEELS,clubFeatures,clubTools} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {parts26} from './road26f.js?v=3';
@@ -34,14 +35,14 @@ export const shapes={
  // C8.R: mid-engine GT race body, thin front, low centre, wide rear hips,
  // massive chevron intake behind doors and full-width GT wing.
  'nft-hmy51':{
- front:1.02,length:4.63,eye:.205,clearance:.037,crisp:.010,fairing:.075,sill:.108,shoulder:[.105,.08],flare:[.035,.61,.70],ownDoors:true,cuts,
- body:[[0,.395,.445,.86],[.10,.46,.52,.92],[.34,.51,.63,.98],[.65,.57,.75,1.00],[1.02,.61,.80,1.018],[1.43,.67,.78,.97],[1.73,.70,.75,.91],[2.12,.72,.75,.885],[2.5,.73,.77,.91],[2.82,.76,.82,.99],[3.10,.80,.88,1.021],[3.40,.82,.89,1.035],[3.78,.80,.86,1.025],[4.13,.77,.80,.995],[4.50,.72,.76,.93],[4.63,.68,.72,.92]],
+ sidewall:[.029,.024],well:.67,front:1.02,length:4.63,eye:.205,clearance:.037,crisp:.010,fairing:.075,sill:.108,shoulder:[.105,.08],flare:[.019,.61,.70],ownDoors:true,cuts,
+ body:[[0,.395,.445,.86],[.10,.46,.52,.92],[.34,.51,.63,.98],[.65,.57,.75,1.00],[1.02,.61,.80,1.018],[1.43,.67,.78,.97],[1.73,.70,.75,.91],[2.12,.72,.755,.921],[2.5,.744,.787,.947],[2.82,.76,.82,.99],[3.10,.80,.88,1.021],[3.40,.82,.89,1.035],[3.78,.80,.86,1.025],[4.13,.77,.80,.995],[4.50,.72,.76,.93],[4.63,.68,.72,.92]],
  nose:[[.12,.01],[.18,0],[.27,.004],[.40,.016],[.46,.026]],tail:[[.12,.10],[.25,.035],[.40,.006],[.63,.01],[.72,.04]],sweep:[.24,.115],
  roof:[[1.39,.76],[1.57,.87],[1.76,.981],[1.96,1.073],[2.12,1.132],[2.28,1.154],[2.43,1.160],[2.64,1.146],[2.82,1.10],[3.02,1.018],[3.19,.938],[3.46,.845]],pull:.16,
- cabin:{a:1.28,b:2.06,c:2.72,d:3.52,base:.682,roof:.501,door:2.63,quarter:2.88,trim:.012,margin:[.94,.69],pillarless:true,blend:.23,round:.067,crown:.032,taper:.19,header:.049},seat:2.25,trimming:['#101315','#6a6b6c'],
- bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f-.022*Math.exp(-(((Math.abs(x)-.53)/.15)**2))*smooth(d/.2)*(1-smooth((d-1.1)/.35));},
+ cabin:{a:1.28,b:2.06,c:2.72,d:3.52,base:.715,roof:.548,door:2.63,quarter:2.88,trim:.012,margin:[.94,.69],pillarless:true,blend:.23,round:.067,crown:.032,taper:.19,header:.049},seat:2.25,trimming:['#101315','#6a6b6c'],
+ bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth((f-.21)/.67)-.029*Math.exp(-(((Math.abs(x)-.53)/.15)**2))*smooth(d/.2)*(1-smooth((d-1.1)/.35));},
  shoulderAt(d){const f=smooth((d-.10)/.45)*(1-smooth((d-1.18)/.37)),r=smooth((d-2.80)/.32)*(1-smooth((d-3.93)/.40));return [.086+.054*f+.047*r,.058+.028*f+.052*r];},
- sideWidth(d,y,{w,t}){const scoop=smooth((d-1.78)/.6)*(1-smooth((d-3.18)/.31));return w-.035*t*t-.098*scoop*Math.exp(-(((y-.43)/.16)**2))+.013*Math.exp(-(((y-.77)/.12)**2))*smooth((d-2.5)/.40)*(1-smooth((d-3.9)/.4));}
+ sideWidth(d,y,{w,t}){const scoop=smooth((d-1.78)/.6)*(1-smooth((d-3.18)/.31));return w-.035*t*t-.069*scoop*Math.exp(-(((y-.43)/.16)**2))+.013*Math.exp(-(((y-.77)/.12)**2))*smooth((d-2.5)/.40)*(1-smooth((d-3.9)/.4));}
  }
 };
 const white='#eeeae0',copper='#b7784a',aqua='#1b9d92';
@@ -152,31 +153,40 @@ function features(kit){
    box(0,.26,.10,1.49,.095,.13,steel,CHROME);box(0,.27,4.49,1.55,.10,.15,steel,CHROME);
   },
   'nft-hmy51'(ctx){
+   const parts=castingTools(kit,ctx);
+   parts.recess(ctx.prow,[[-.49,.31,.349],[-.383,.133,.369],[0,.123,.364],[.383,.133,.369],[.49,.31,.349]],{lip:ink,mat:gloss,l:.01,depth:.013});
+   ctx.blob(ctx.stern,[[-.906,.182,.257],[-.74,.118,.31],[0,.11,.349],[.74,.118,.31],[.906,.182,.257]],ink,CARBON,.019,{n:27,across:6});
+   parts.solid(0,[[4.108,1.854,1.17,1.192],[4.184,1.894,1.154,1.21],[4.374,1.887,1.18,1.223],[4.477,1.879,1.219,1.237]],ctx.paint,ctx.PAINT,6);
    const {g,hi,far,hero,paint,PAINT,bonnet,side,front,rear,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
    twin(()=>{
-    blob(front,[[-.015,.18,.35],[.36,.18,.37],[.46,.198,.35]],ink,satin,.012,{n:hi?18:7,across:4,r0:0,r1:.018});
-    blob(front,[[.61,.19,.32],[.80,.21,.34]],ink,satin,.017,{n:8,across:3,r0:.01,r1:.02});
-    const deck=(x,d,l)=>bonnet(d,x,l);
-    blob(deck,[[.56,.16,.26],[.69,.23,.48],[.84,.47,.63],[.93,.54,.62]],ink,gloss,.009,{n:hi?18:8,across:4,r0:.02,r1:.02});
-    line(deck,[[.61,.19],[.76,.38],[.873,.56]],.011,chrome,LENS,.017,true);
+    const {nose,prow}=ctx,{lens}=parts;
+    blob(nose,[[.441,.397,.447],[.55,.416,.508],[.681,.474,.565],[.818,.58,.638]],ink,gloss,.014,
+     {n:24,across:7,r0:.017,r1:.019,rim:[.008,ink,satin]});
+    line(nose,[[.474,.426],[.583,.459],[.714,.523],[.805,.602]],.013,chrome,LENS,.029);
+    if(hi)for(let j=0;j<3;j++)lens(nose,.562+j*.054,.482+j*.023,.018,chrome,LENS,{l:.028,aspect:.75});
+    for(let j=0;j<3;j++)line(prow,[[.539,.18+j*.059],[.771,.196+j*.057],[.896,.241+j*.046]],.022,paint,PAINT,.02);
+    if(!far)for(let j=0;j<4;j++){
+     const d=.772+j*.105;
+     line(parts.deck,[[.05,d],[.25,d+.037]],.024,ink,CARBON,.014,true);
+    }
     // C8 characteristic side air intake, very distinct from a front engine Corvette.
-    blob(side,[[2.38,.31,.42],[2.61,.30,.59],[2.95,.39,.68],[3.09,.55,.71]],ink,satin,.016,{n:hi?18:8,across:4,r0:.01,r1:.021});
-    line(side,[[2.38,.31],[2.69,.35],[3.10,.71]],.025,paint,PAINT,.024,true);
-    if(hi) for(const d of [2.83,2.90,2.97])line(side,[[d,.457],[d+.026,.548]],.006,ink,CARBON,.022,true);
+    parts.recess(side,[[2.573,.294,.319],[2.684,.316,.521],[2.762,.381,.697],[3.064,.669,.731]],
+     {lip:ink,mat:gloss,r:.012,depth:.017});
+    line(side,[[2.54,.283],[2.671,.486],[2.723,.703],[2.61,.771]],.032,paint,PAINT,.019);
     if(!far)line(side,[[1.65,.74],[1.72,.53],[1.78,.24],[2.35,.24],[2.59,.44],[2.63,.74]],.0045,tint(paint,.18),satin,.006);
-    blob(rear,[[.40,.49,.59],[.63,.52,.62],[.79,.51,.61]],ink,satin,.018,{n:12,across:4,r0:.013,r1:.013});
-    line(rear,[[.44,.55],[.61,.58],[.69,.55],[.79,.57]],.022,red,LIGHT,.023,true);
-    box(.58,.98,4.27,.05,.45,.15,black,CARBON);box(.94,1.20,4.29,.04,.16,.36,paint,PAINT);
-    box(.51,.19,4.46,.025,.18,.28,ink,CARBON);
-    // Metallic exhaust outlets visible at every near detail.
-    g.lathe([.29,.26,dz(4.59)],[[.051,-.055],[.051,.01],[.040,.01],[.040,-.035]],{axis:'z',segs:hi?14:8,c:steel,m:METAL});
+    parts.recess(ctx.stern,[[.341,.532,.578],[.444,.481,.64],[.726,.506,.656],[.869,.568,.649]],{lip:ink,mat:gloss,r:.011});
+    for(const x of [.413,.612])line(ctx.stern,[[x,.599],[x+.044,.544],[x+.14,.552],[x+.164,.603],[x,.599]],.016,red,LIGHT,.035);
+    parts.solid(.55,[[3.935,.024,.775,.805],[4.044,.032,.738,.948],[4.245,.044,.728,1.169],[4.354,.042,.99,1.18]],paint,PAINT);
+    parts.solid(.941,[[4.083,.016,1.166,1.193],[4.16,.026,1.118,1.22],[4.413,.029,1.117,1.249],[4.493,.019,1.154,1.243]],red,gloss);
+    for(const x of [.402,.673])parts.solid(x,[[4.194,.012,.107,.16],[4.519,.019,.086,.23],[4.611,.013,.139,.197]],ink,CARBON);
+    shop(ctx).tip(.286,.248,4.627,.057);
+    shop(ctx).bar([[.947,1.487],[.951,2.08],[1.015,2.986],[1.018,3.251]],[[.156,.112],[.126,-.011],[.087,-.014],[.091,.141]],ink,CARBON);
    });
    grid(g,[-.98,-.82,-.52,0,.52,.82,.98].map(x=>{
     const d=.23*Math.abs(x)**2;
     return [[x,.10,dz(d+.001)],[x,.085,dz(d+.015)],[x,.10,dz(.47)],[x,.14,dz(.43)]];
    }),ink,CARBON);
    grid(g,[-.92,-.70,-.38,0,.38,.70,.92].map(x=>[[x,.09,dz(4.625-.10*Math.abs(x))],[x,.10,dz(4.45)],[x,.22,dz(4.45)]]),ink,CARBON);
-   g.wing({x0:-.94,x1:.94,z:dz(4.29),y:1.20,chord:.35,aoa:.13,th:.1,camber:-.01,te:.03,steps:hero?6:2,c:paint,m:PAINT});
   }
  };
 }
