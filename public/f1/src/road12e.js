@@ -74,21 +74,22 @@ export function features12e(kit){
    if(far)return;
    // ---- bonnet: the lid's shut line, two sunken nostrils, slots along the cowl ----
    line(bonnet,[...(hi?[[.070,0],[.070,.560]]:[]),...range(close?12:hi?9:4,t=>{const d=mix(.090,LID-.035,t);return [d,EDGE(d)+.012];}),[LID,.660],[LID+.004,0]],.0068,deep,seal,.004);
-   if(hi){blob((d,x,l)=>bonnet(d,x,l),[[.880,.395,.430],[.910,.385,.465],[1.080,.385,.470],[1.110,.395,.440]],deep,satin,.004,{n:8,across:3,r0:.010,r1:.010});line(bonnet,[[.872,.380],[.872,.480]],.0090,paint,PAINT,.012);}
+   if(hi&&!S.mighty){blob((d,x,l)=>bonnet(d,x,l),[[.880,.395,.430],[.910,.385,.465],[1.080,.385,.470],[1.110,.395,.440]],deep,satin,.004,{n:8,across:3,r0:.010,r1:.010});line(bonnet,[[.872,.380],[.872,.480]],.0090,paint,PAINT,.012);}
    if(hi)for(let j=0;j<(close?14:7);j++){const x=.030+j*(close?.0460:.092);line(bonnet,[[1.452,x],[1.506,x]],.0080,deep,seal,.003);}
    if(close)rod([[.26,.925,1.560],[.32,.955,1.640],[.06,.990,1.710]],.0050,ink,satin,5);
    if(hi)line(bonnet,dense([[4.020,0],[4.020,.600],[4.060,.655],[4.350,.650]],.14),.0044,shut,seal,.004);
    // ---- flank: door, handle, side lamps at the ends of the stripe, sill ----
    if(hi)line(side,dense(SEAM,close?.10:.18),.0050,shut,seal,.004);
    blob(side,[[2.520,.768,.790],[2.545,.764,.794],[2.660,.766,.794],[2.682,.772,.790]],...chrome,.016,{n:10,across:3,r0:.008,r1:.006});
-   for(const [a,b,c] of [[.235,.345,ruby],[4.140,4.250,ruby]])blob(side,[[a,.490,.536],[a+.012,.486,.540],[b-.012,.486,.540],[b,.490,.536]],c,LENS,.008,{n:6,across:2,r0:.006,r1:.006,rim:hi?[.0050,...chrome,.010]:null});
+   if(!S.mighty)for(const [a,b,c] of [[.235,.345,ruby],[4.140,4.250,ruby]])blob(side,[[a,.490,.536],[a+.012,.486,.540],[b-.012,.486,.540],[b,.490,.536]],c,LENS,.008,{n:6,across:2,r0:.006,r1:.006,rim:hi?[.0050,...chrome,.010]:null});
    if(hi)line(side,[[1.240,.228],[2.0,.226],[3.020,.228]],.0100,...chrome,.004);
    if(hi){rod([[.800,.850,1.740],[.880,.895,1.730]],.009,...chrome);g.loft([[-.055,.30],[-.036,.78],[.012,1],[.024,.96]].map(([v,k])=>({z:dz(1.715+v),x:.895,w:.110*k,top:.912+.042*k,bot:.912-.042*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
-   if(hi)drum([.440,.262,4.260],'z',[[.0005,-.30],[.030,-.30],[.030,.12],[.025,.124],[.022,.08],[.0005,.07]],...chrome,close?16:8);
+   if(hi&&!S.mighty)drum([.440,.262,4.260],'z',[[.0005,-.30],[.030,-.30],[.030,.12],[.025,.124],[.022,.08],[.0005,.07]],...chrome,close?16:8);
   });
   if(!far){
    box(0,.200,2.200,1.24,.030,1.65,ink,satin);for(const [d,r] of [[A,G.rF],[Z,G.rR]])rod([[-.66,r,d],[.66,r,d]],.032,coal,gloss,close?12:6);
    drum([0,G.rR,Z],'z',[[.0005,-.15],[.100,-.12],[.135,-.02],[.110,.06],[.0005,.12]],steel,METAL,close?20:8);}
+  if(S.mighty)return; // (road12n.js draws the rest of the wide one)
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.012,.0010],[R-.014,.0060],[R-.034,.0060],[R-.036,.0010]],[.72,.016,.020],enamel);}
   if(hero)tag(ctx,.655,stern(0,.655,.012)[2],1,'GRB 71',[.012,.012,.013],[.86,.86,.84],.240,.074);
  },

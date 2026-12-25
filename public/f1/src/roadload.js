@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=40';
+import {addRoadCars} from './roadmodels.js?v=41';
 
 import {NFT_FILES} from './roadnft-registry.js?v=1';
 import {ID_FILES} from './roadid-registry.js?v=1';
@@ -91,13 +91,24 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['mini01',()=>import('./road12v.js?v=1')],
+ ['hiway',()=>import('./road12u.js?v=1')],
+ ['milkvan',()=>import('./road12t.js?v=1')],
+ ['bird57',()=>import('./road12s.js?v=1')],
+ ['dragtruck',()=>import('./road12r.js?v=1')],
+ ['mobster',()=>import('./road12q.js?v=1')],
+ ['dodgevan',()=>import('./road12p.js?v=1')],
+ ['panel55',()=>import('./road12o.js?v=1')],
+ ['mightymav',()=>import('./road12n.js?v=1')],
+ ['dmc',()=>import('./road12m.js?v=1')],
+ ['dragger',()=>import('./road12l.js?v=1')],
  ['cyclone65',()=>import('./road12k.js?v=1')],
  ['irocz',()=>import('./road12j.js?v=1')],
  ['gtx71',()=>import('./road12i.js?v=1')],
  ['woody31',()=>import('./road12h.js?v=1')],
  ['merc',()=>import('./road12g.js?v=1')],
  ['hornet',()=>import('./road12f.js?v=1')],
- ['maverick',()=>import('./road12e.js?v=1')],
+ ['maverick',()=>import('./road12e.js?v=2')],
  ['dumper',()=>import('./road12d.js?v=1')],
  ['vision',()=>import('./road12c.js?v=1')],
  ['otto',()=>import('./road12b.js?v=1')],
