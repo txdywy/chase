@@ -18,12 +18,12 @@ const model=(i,sku,make,name,short,year,engine,layout,drive,gears,ps,nm,kg,zero1
 });
 export const CARS=[
  model(0,'HPM58','McLaren','迈凯伦 F1 GTR · NFT','F1 GTR',1995,'6.1 L BMW V12','中置后驱','RWD',6,600,650,1050,3.5,330,5600,7500,7900,[4.3,1.94,1.15,2.88,1.625,1.61],['265/35 R18','305/35 R18',18,18],'#35445b','#5b6067','#11151b',{lat:1.27,brake:1.27,down:160,downAt:250,front:.43}),
- model(1,'HPM55','Pagani','帕加尼 Huayra · NFT','Huayra',2012,'6.0 L 双涡轮 V12','中置后驱','RWD',7,730,1000,1350,3.3,370,2600,5800,6200,[4.985,2.036,1.169,3.05,1.695,1.665],['255/35 R19','335/30 R20',19,20],'#17171c','#17181b','#bebfc2',{lat:1.13,brake:1.18,down:80,downAt:250,front:.44}),
+ model(1,'HPM55','Pagani','帕加尼 Huayra · NFT','Huayra',2012,'6.0 L 双涡轮 V12','中置后驱','RWD',7,730,1000,1350,3.3,370,2600,5800,6200,[4.985,2.036,1.169,3.05,1.695,1.665],['255/35 R19','335/30 R20',19,20],'#292931','#17181b','#bebfc2',{lat:1.13,brake:1.18,down:80,downAt:250,front:.44}),
  model(2,'HPM56','Cadillac','凯迪拉克 Seville 1982 · NFT','82 Seville',1982,'4.1 L V8','前置前驱','FWD',4,137,271,1820,13.2,170,2400,4200,5200,[5.19,1.82,1.415,3.10,1.52,1.52],['205/70 R15','205/70 R15',15,15],'#b21027','#c9a47e','#b69435',{lat:.72,brake:.77,front:.61,cda:1.01}),
  model(3,'HPM54','Chevrolet','雪佛兰 COPO Corvette 1969 · NFT','69 COPO Corvette',1969,'7.0 L 427 V8','前中置后驱','RWD',4,441,624,1450,5.6,248,4000,5800,6500,[4.635,1.80,1.22,2.95,1.51,1.50],['225/65 R15','255/60 R15',15,15],'#24517b','#15161a','#b59b4c',{lat:.87,brake:.92,front:.50}),
  model(4,'HPM57','Chevrolet','雪佛兰 Silverado Off Road · NFT','Silverado Off Road',2007,'6.2 L V8 越野改装','前置四驱','AWD',6,410,565,2450,7.6,180,4000,5600,6400,[5.70,2.03,2.43,3.55,1.79,1.79],['315/70 R17','315/70 R17',17,17],'#008db1','#b8bcc0','#9c9da0',{lat:.73,brake:.82,front:.56,cda:1.48})
 ];
-const paint=(car,num,label)=>({id:car.id,number:'NFT'+car.id,finishes:[{name:label,ink:car.paint,paint:car.paint,coat:[0,.13,.12,0],art:1},{name:label+' · 素面模拟',ink:car.paint,paint:car.paint,coat:[0,.13,.12,0]},{name:label+' · 银色模拟',ink:'#b3b5b8',paint:'#b3b5b8',coat:[0,.16,.15,0]},{name:label+' · 曜黑模拟',ink:'#232329',paint:'#232329',coat:[0,.16,.14,0],art:1}]});
+const paint=(car,num,label)=>({id:car.id,number:'NFT'+car.id,finishes:[{name:label,ink:car.paint,paint:car.paint,coat:car.id===917?[.216,.078,.205,.135]:[0,.13,.12,0],art:1},{name:label+' · 素面模拟',ink:car.paint,paint:car.paint,coat:[0,.13,.12,0]},{name:label+' · 银色模拟',ink:'#b3b5b8',paint:'#b3b5b8',coat:[0,.16,.15,0]},{name:label+' · 曜黑模拟',ink:'#232329',paint:'#232329',coat:[0,.16,.14,0],art:1}]});
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,paint(c,['01','29','30','3','59'][i],['NFT 深钢蓝彩带','NFT 电镀黑三色线','NFT 电镀红黑侧裙','NFT 钢蓝 3 号','NFT 湖蓝泥地'][i])]));
 const W='#fbf5e7',R='#d52e27',Y='#f8ca22',K='#14191b',G='#179b51';
 function hw(word,x,y,s,c=Y){word('HOT WHEELS',x,y,s,c,{slant:1,squash:.9});}
@@ -54,9 +54,16 @@ export const ART={
  });
  tail(()=>word('McLaren',0,.62,.05,W,{slant:1}));
  }],
- 'nft-hpm55':[({fill,line,word,both,top,tail})=>{
- both(()=>{for(const [c,y] of [[G,.32],[W,.342],[R,.364]])line(c,.020,[-1.35,y],[.15,y+.08],[1.37,y+.35]);word('Horacio Pagani',-.28,.53,.048,W,{slant:1});word('HWNFTG',-.32,.39,.027,W,{squash:.9});});
- top(()=>{for(const [c,x] of [[G,-.038],[W,0],[R,.038]])line(c,.035,[-2.1,x],[-1.18,x]);});tail(()=>word('PAGANI',0,.65,.043,W));
+ 'nft-hpm55':[({line,word,both,top,tail})=>{
+  both(()=>{
+   for(const [c,y] of [[G,.178],[W,.198],[R,.218]]){
+    line(c,.019,[-1.124,y],[-.846,y+.055],[-.548,y+.112],[-.231,y+.17],[.097,y+.223],[.514,y+.272],[1.107,y+.309]);
+    line(c,.019,[1.903,y+.333],[2.27,y+.326]);
+   }
+   word('Huayra',.53,.536,.047,W,{slant:1});
+  });
+  top(()=>{for(const [c,x] of [[G,-.023],[W,0],[R,.023]])line(c,.022,[-2.72,x],[-1.414,x]);});
+  tail(()=>{word('P A G A N I',0,.421,.044,W);word('Huayra',.401,.456,.039,W,{slant:1});});
  }],
  'nft-hpm56':[({fill,line,word,both,tail})=>{
  both(()=>{fill(K,[-3,.27],[3,.27],[3,.86],[1.50,.92],[.88,.973],[-3,.92]);line(W,.018,[-2.65,.91],[-.8,.91],[1.00,.92],[1.63,.84],[2.55,.72]);line(W,.013,[-2.64,.62],[2.4,.62]);word('Seville',-1.82,.80,.042,W,{slant:1});word('HWNFTG',-.95,.78,.037,W);word('CADILLAC',1.81,.6,.029,W);});tail(()=>{word('CADILLAC',.32,.77,.039,W);word('HWNFTG',0,.52,.047,W);});
