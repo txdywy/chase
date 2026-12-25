@@ -478,12 +478,15 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // 54528 lightless drag chute/wheelie assembly has its own stricter real-part rear-face test.
   if(spec.id===2217)continue;
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
-  const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
+  // Exact Mach Speeder castings terminate in the separately molded diffuser at 0.106–0.20 m,
+  // not an upper body-painted bumper. Sample the real SKU-specific molded rear face instead.
+  const mach=spec.id===904||spec.id===1245;
+  const {L,z0,S}=roadGeometry(spec),paint=lin(mach?(spec.id===904?'#e3e5de':'#f47b16'):spec.paint),top=mach?.25:Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
    const {v}=buildRoadCar(spec,lod);
    let count=0;
    for(let k=0;k<v.length;k+=STRIDE){
-    if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>top)continue;
+    if(Math.abs(v[k])>.01||v[k+2]<z0+L-(mach?.08:.16)||v[k+1]<(mach?.09:.265)||v[k+1]>top)continue;
     if(!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5))continue;
     if(Math.abs(v[k+4])>.9)continue; // (top and underside of a bumper that stands off the body)
     assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
