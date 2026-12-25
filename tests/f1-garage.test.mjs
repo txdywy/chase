@@ -780,6 +780,26 @@ test('NFT casting type accuracy: Quattro box fenders and Aston Martin distinct s
  for(const id of [112,909]){const {car,geo:{S,L}}=of(id);near(S.cabin.a/L,.392,.025,car.key+' S2000 long bonnet');near(S.cabin.d/L,.86,.028,car.key+' S2000 hardtop');}
 });
 
+test('JHG80 R33 exact itasha casting has smoke glazing, white painted five-spokes and integrated wing',()=>{
+ const c=roadTeam(950).road,G=roadGeometry(c),smoke=lin('#514b40'),white=lin('#ffffff');
+ assert.ok(c.collection.includes('JHG80')&&!c.open&&c.sources.some(([label])=>label.includes('JHG80')));
+ assert.ok(Math.max(...G.S.roof.map(([,h])=>h))<1.33,'low physical R33 cabin crown');
+ let previous=0;
+ for(const lod of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,lod);let glass=0,whiteWheel=0,wing=0,lamps=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   const z=v[k+2]-G.z0,y=v[k+1],flag=v[k+16],kind=v[k+9];
+   if(kind===K.GLASS&&v[k+11]>.8&&smoke.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))glass++;
+   if(flag>=1&&flag<3&&kind===K.COLOR&&white.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-4))whiteWheel++;
+   if(flag===0&&z>4.10&&y>1.12)wing++;
+   if(kind===K.LIGHT&&z>4.35&&y>.55&&y<.82)lamps++;
+   assert.ok(flag<7);
+  }
+  assert.ok(glass>0&&whiteWheel>20&&wing>40&&lamps>60,'physical marked parts at LOD '+lod);
+  if(lod===1)assert.ok(i.length>previous*1.5);previous=i.length;
+  assert.ok(i.length/3<=(lod===3?67000:lod===2?32000:lod===1?11999:Infinity));
+ }
+});
 // Photo-led fifth pass: dyed warm smoke is physical SKU-local at each LOD.
 test('NFT three priority castings retain distinct smoke glazing and exact accessories',()=>{
  const marked={'nft-hrx24':'#37342d','nft-hww84':'#3e3b35','nft-jcx83':'#635b4e'};
