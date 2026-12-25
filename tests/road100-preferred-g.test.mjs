@@ -5,6 +5,7 @@ import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=25';
 import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=44';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=38';
 import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {K} from '../public/f1/src/car.js?v=6';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2254&&t.id<=2260).sort((a,b)=>a.id-b.id);
 await loadCars(ts);assert.ok(carsReady(ts));
 test('Preferred source-gated seven exact physical variants; references and non-duplicated catalogue aliases',()=>{
@@ -25,5 +26,20 @@ test('930 rear lid and whale-tail, XKE complete front shell and real independent
   assert.ok(wheels>250);
   if(c.id<2256){assert.ok(c.open.angle<0&&rear>500&&tail>60&&front===0,c.key+' rear only');}
   else assert.ok(front>300&&rear===0,c.key+' front only');
+ }
+});
+
+// Exact 56575 revisions must not reintroduce disconnected lamp barrels or
+// spend studio triangles at track distance. The main suite checks absolute
+// dimensions, tread flags and five mesh budgets for all cars.
+test('Porsche 930 cast wing lamp roots and LOD budgets remain edition-local',()=>{
+ for(const {road:c} of ts.slice(0,2)){
+  const G=roadGeometry(c);for(const l of [-1,0,1,2,3]){
+   const {v,i}=buildRoadCar(c,l),count=(p)=>{let n=0;for(let j=0;j<v.length;j+=STRIDE)if(p(j))n++;return n;};
+   assert.ok(i.length/3<=[3500,7500,11999,32000,80000][l+1],c.key+' LOD '+l);
+   for(const side of [-1,1])for(const [a,b] of [[.24,.43],[.43,.65],[.65,.89]]){
+    assert.ok(count(j=>side*v[j]>.51&&side*v[j]<.74&&v[j+2]-G.z0>=a&&v[j+2]-G.z0<=b&&v[j+1]>.48&&v[j+9]===K.COLOR&&v[j+16]<1)>=2,c.key+' continuous cast wing '+side+' '+a+' LOD '+l);
+   }
+  }
  }
 });

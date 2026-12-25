@@ -11,11 +11,12 @@ const D=(length,width,height,wheelbase,trackF,trackR)=>({length,width,height,whe
 const mk=(i,sku,code,name,short,make,year,paint,trim,wheel,dims,tyres,p)=>({key:'nft-'+sku.toLowerCase(),id:949+i,code,name:name+' · NFT',short,make:make+' · Hot Wheels NFT',year,series:'NFT 限定',collection:'VIRTUAL GARAGE / SERIES 10 · '+sku+' (2025)',estimated:true,ratios:null,paint,trim,wheel,dims,tyres,engine:p[0],layout:p[1],gearbox:p[2],drive:p[3],gears:p[4],shift:p[5],ps:p[6],kw:Math.round(p[6]*.7355),nm:p[7],kg:p[8],zero100:p[9],vmax:p[10],rpm:{torque:[p[11],p[11]],power:[p[12],p[12]]},est:{redline:p[13],lat:p[14],brake:p[15],down:p[16],downAt:250,front:p[17],...(i===2?{cda:.92}:{})},sources:[['实体 '+sources[i][0]+'（实物照片、SKU、漆面与轮圈）',sourceBase+sources[i][1]],['实物正反面照片','https://www.hwcgarage.com/en/vehicle/'+['hw-94-audi-avant-rs2-2025-rouge-jgl67','nissan-skyline-gt-r-2025-noir-jhg80','cupra-e-racer-2025-bleu-jgl65','70-dodge-charger-rt-2025-argent-hxn10'][i]],['实体兑换系列目录','https://catalog.hwcollectorsnews.com/seriesdefinitions/details/2117']]});
 export const CARS=[
  mk(0,'JGL67','RS2','奥迪 Avant RS2','Avant RS2','Audi',1994,'#c7192b','#18191d','#74777c',D(4.54,1.77,1.40,2.61,1.50,1.50),T('245/40 R17','245/40 R17',17,17),['2.2 L 涡轮增压直五','前置四驱','6 速手动','AWD',6,.21,315,410,1595,4.8,262,3000,6500,6800,.99,1.04,0,.59]),
- mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#24252b','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
+ mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#36373e','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
  mk(2,'JGL65','CER','Cupra e-Racer','e-Racer','Cupra',2018,'#23366b','#17191d','#9d7446',D(4.55,2.048,1.42,2.64,1.64,1.64),T('265/35 R18','275/35 R18',18,18),['四电机纯电 680 PS（仿真）','电动后驱','固定减速比（扭矩曲线近似）','RWD',1,.02,680,1370,1700,3.4,272,1800,6000,6800,1.20,1.26,180,.47]),
  mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#c8cacc','#155c9e','#51565d',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
 ];
 // First = actual release. Remaining alternate finishes labelled simulation, not NFT releases.
+CARS.find(c=>c.id===950).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-2025-noir-jhg80']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S10-'+['01','14','26','38'][i],finishes:[
  {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.12,.12,0],art:1},
  {name:c.short+' 原色无移印模拟',paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
@@ -38,32 +39,125 @@ export const ART={
    });
    tail(()=>word('RS2',.42,.75,.06,W));
  }],
- 'nft-jhg80':[({fill,line,word,both,top,tail,disc})=>{
-    // Hand-drawn anime bust in the itasha motif, no downloaded prints.
-    both(()=>{
-     fill('#172636',[-.97,.20],[1.27,.19],[1.28,.76],[-.65,.82]);
-     for(let k=0;k<5;k++)fill(k%2?'#d989b4':'#f2bbd7',[.08,.70-k*.045],[.48,.78-k*.045,.85,.73-k*.045,1.21,.79-k*.045],[1.02,.57-k*.045,.67,.55-k*.045,.43,.63-k*.045],[.21,.56-k*.045]);
-     // Flowing pink hair and shaded, outlined manga-style face.
-     fill('#422b41',[-.52,.28],[-.55,.60,-.37,.85,-.06,.85],[.28,.85,.48,.65,.39,.34],[.29,.24],[.15,.32],[-.24,.22]);
-     fill('#e2a1c1',[-.47,.30],[-.50,.60,-.30,.82,-.04,.826],[.22,.825,.41,.64,.34,.36],[.25,.25],[.11,.34],[-.26,.27]);
-     for(let i=0;i<5;i++)line(i%2?'#f6cfe3':'#b66a95',.013,[-.42+i*.025,.31],[-.50+i*.06,.52,-.37+i*.06,.75,-.10+i*.075,.80]);
-     fill('#352536',[-.31,.48],[-.34,.66,-.23,.80,-.035,.762],[.16,.76,.30,.64,.28,.48],[.23,.40,.10,.36,.01,.35],[-.12,.39,-.24,.42,-.31,.48]);
-     fill(PALE,[-.286,.48],[-.30,.64,-.21,.753,-.036,.747],[.15,.745,.282,.62,.259,.48],[.218,.414,.101,.376,.012,.369],[-.096,.407,-.222,.426,-.286,.48]);
-     fill('#e0a2bc',[-.29,.63],[-.33,.77,-.22,.816,-.037,.813],[.10,.82,.27,.71,.30,.62],[.25,.65],[.20,.62],[.166,.69],[.115,.60],[.065,.71],[.015,.59],[-.035,.70],[-.09,.60],[-.14,.71],[-.21,.64],[-.25,.68]);
-     for(const x of [-.145,.137]){
-      fill('#342236',[x-.083,.564],[x-.03,.601,x+.055,.600,x+.084,.552],[x+.036,.497,x-.04,.501,x-.065,.522],[x-.083,.564]);
-      fill(W,[x-.071,.557],[x-.025,.579,x+.047,.582,x+.067,.55],[x+.034,.513,x-.037,.514,x-.060,.532]);
-      disc('#8a597f',x,.55,.033);disc(K,x,.551,.021);disc(W,x-.011,.564,.010);disc(W,x+.008,.534,.006);
-      line('#3c2a3b',.009,[x-.065,.614],[x+.026,.628],[x+.061,.615]);
-     }
-     fill('#d48f92',[-.021,.486],[.007,.452],[.024,.471]);line('#bc737e',.009,[-.050,.424],[-.008,.414,.04,.416,.063,.429]);
-     fill('#1a2039',[-.24,.29],[-.10,.39],[.11,.39],[.30,.28],[.35,.18],[-.38,.18]);
-     fill(W,[-.09,.38],[.02,.28],[.14,.39],[.10,.29],[.04,.22],[-.03,.27]);
-     line(W,.018,[.36,.74],[.67,.68],[1.09,.59]);fill(W,[-1.02,.42],[-.73,.42],[-.73,.64],[-1.02,.64]);word('27',-.875,.53,.105,K,{slant:1});word('HWVG',-.875,.69,.03,W,{slant:1});word('HWRT',-.43,.43,.083,W,{slant:1,squash:.9});word('ホットホイール',-.43,.58,.032,'#83c5ed',{slant:1});
-     for(let j=0;j<9;j++){const x=-.92+j*.23,y=.21+(j%2)*.065,r=.045;for(let k=0;k<5;k++){const a=k*Math.PI*2/5;disc(W,x+r*Math.cos(a),y+r*Math.sin(a),r*.5);}disc('#d98eb6',x,y,.02);}
-    });
-    top(()=>{for(let i=0;i<5;i++)fill(i%2?W:'#778fc4',[-1.95+i*.15,-.47],[-1.83+i*.15,-.42],[-1.10+i*.05,.46],[-1.22+i*.05,.42]);});
-    tail(()=>{fill(W,[-.18,.34],[.18,.34],[.18,.47],[-.18,.47]);word('SEE YA',0,.405,.05,K);line(K,.011,[.11,.37],[.11,.42],[.13,.44]);});
+ 'nft-jhg80':[({c,X,Y,metre,fill,line,word,both,top,tail,flipped})=>{
+  // JHG80. Draw in an elevation with axle centres at 337 and 1497.
+  // Mirror the artwork with the body, then typeset each side upright.
+  const unit=2.72/1160,z=x=>(917-x)*unit,h=y=>.867-(y-100)*.00219;
+  const ink='#1c101f',wine='#632042',rose='#de548c',pink='#ff95bb',blush='#ffcede';
+  const snow='#fffaff',gold='#ffdc9e',sky='#00a0dd',navy='#003758';
+  const draw=(path,color,edge,width=5)=>{
+   const p=new Path2D(path);
+   if(color){c.fillStyle=color;c.fill(p);}
+   if(edge){c.lineWidth=width;c.strokeStyle=edge;c.stroke(p);}
+  };
+  const stroke=(path,col,w)=>draw(path,null,col,w);
+  const dot=(x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill();};
+  const flower=(x,y,r,color,angle=0,edge=null)=>{
+   c.save();c.translate(x,y);c.rotate(angle);c.scale(r/50,r/50);
+   for(let i=0;i<5;i++){
+    draw('M0 1 Q-26 -20 -8 -48 L0 -42 8 -48 Q26 -18 0 1',color,edge,2.8);
+    if(r>26){stroke('M0 -6 L0 -24',rose,2);dot(0,-24,3,gold);}
+    c.rotate(Math.PI*.4);
+   }
+   dot(0,0,9,rose);dot(0,0,5,gold);c.restore();
+  };
+  // Racing lettering in its own upright frame on either door.
+  const racingMark=()=>{
+   const p='M0 45L14 0H29L24 16H39L44 0H59L45 45H30L35 29H20L15 45Z M61 0H76L73 27L89 3H101L98 27L115 0H131L101 45H84L87 23L72 45H55Z M119 45L133 0H173Q186 0 181 14L178 21Q176 28 164 28L175 45H156L143 20H163L166 12H145L135 45Z M186 0H236L232 13H214L204 45H188L198 13H182Z';
+   draw(p,snow,'#ec7ca1',5);draw(p,snow);
+  };
+  both(()=>{
+   c.save();c.translate(X(z(0)),Y(h(0)));c.scale(-unit*metre,.00219*metre);
+   c.lineCap='round';c.lineJoin='round';
+   // Blue enamel panels and the two interrupted pink pinstripes.
+   draw('M42 172L194 175 342 127 632 155 737 149 1190 148 1210 270 822 270 495 230 309 181 192 217Z',navy);
+   draw('M46 160L166 177 293 160 176 199 82 183Z M453 167L611 151 483 217Z M812 326H1368L1296 358H857Z',sky);
+   draw('M862 130C990 153 1072 78 1098 165C1024 114 955 178 862 130 M204 187Q369 121 494 201Q344 158 204 187 M1219 356Q1241 379 1159 391L1319 397Q1227 388 1252 356',snow);
+   draw('M791 214H1192V274H766Z','#251a2c');
+   stroke('M755 273H1365 M816 321H1338 M1654 269H1760L1811 326H1650',rose,6);
+   draw('M836 264L1114 270 1050 276 1196 298 942 284Z',pink);
+   draw('M937 265L1100 291 946 276 973 292 837 266Z',snow);
+   draw('M68 214Q179 236 243 209Q204 240 185 238Z M1076 351L1191 370 1049 376Z',snow);
+   flower(257,142,23,snow,.23);flower(178,161,12,gold);
+   flower(376,138,30,pink,.3);flower(515,295,87,snow,.08,rose);
+   flower(934,379,87,snow,.05,rose);flower(1083,370,49,blush,0,rose);
+   flower(1019,320,26,gold,.3);flower(1164,324,23,snow,.1);
+   flower(1010,412,32,rose,.3);flower(861,303,37,snow,.5);
+
+   // Windblown ponytail and lacquered headphone band.
+   draw('M665 137Q584 84 456 111Q413 119 388 98Q403 124 472 133Q391 124 312 161Q433 122 480 203L444 190Q496 261 606 256Q525 267 596 313Q561 267 664 279L716 208Z',rose,ink,8);
+   draw('M627 120C524 237 450 114 347 153C460 100 493 167 591 111Q485 130 438 112Q574 83 627 120',pink,ink,5);
+   draw('M475 172Q524 216 606 157Q589 274 475 204L509 215Z',navy,ink);
+   draw('M616 137C567 255 545 249 448 189Q582 339 648 185Z',pink,ink,7);
+   stroke('M391 148C458 118 533 209 602 127 M519 244Q584 262 613 171',snow,6);
+   stroke('M442 164Q528 146 578 146 M522 206L555 226 M585 255Q521 281 596 294',wine,4);
+   stroke('M302 147Q346 128 396 144 M407 110Q475 138 519 126 M520 251Q557 270 578 253',pink,5);
+   stroke('M407 157Q473 143 512 179 M616 191Q604 236 573 249',blush,4);
+   flower(480,168,14,gold,.5);
+   draw('M435 158Q539 232 592 186Q492 208 435 158 M299 156Q384 126 447 155Q363 146 299 156',blush,wine,3);
+   stroke('M287 155Q362 141 430 165 M468 138Q534 154 579 127 M555 231Q603 213 608 166',snow,4);
+   // Kimono, overlapping lapels and fine gold brocade.
+   draw('M532 429L533 372Q585 313 646 306L664 266 754 265 806 319 838 409 884 433Z',snow,ink,7);
+   draw('M551 334Q634 272 695 341L791 433H487L491 357Q522 353 573 378Z',pink,wine);
+   draw('M524 408Q571 376 613 394Q674 240 739 365L786 432H517Z',rose,ink,6);
+   draw('M623 372Q656 295 718 356L741 392Q691 313 623 372 M505 376Q556 353 605 395Z',gold);
+   draw('M640 281Q720 261 787 337L813 394 690 312Z M675 286L819 418 785 401Z',ink);
+   draw('M711 300L808 385 809 424 769 380Z M773 318L824 350 844 395Z',snow,ink,4);
+   stroke('M547 402Q607 374 625 420 M666 404Q690 370 710 401 M722 409L697 372',wine,4);
+   for(const [x,y,r] of [[553,393,12],[619,405,22],[658,366,13],[699,397,10],[747,414,16],[822,400,14]])flower(x,y,r,gold,.48);
+   // Three-quarter portrait looking toward the front axle.
+   c.save();c.translate(109,-13);c.scale(.886,1.116);
+   draw('M630 101Q595 154 648 238L683 277 707 262 736 321 750 261 817 256 842 190 809 103Z',rose,ink,7);
+   draw('M652 193L688 269 732 317 751 263 703 221Z','#c38077',ink,5);
+   draw('M671 162Q657 248 750 267Q762 271 772 262L804 226 818 164 776 126 696 126Z','#ffe0be',ink,6);
+   draw('M686 177L715 170 780 177 807 148 718 125Z','#e8a091');
+   draw('M690 102L804 102Q839 146 818 246L804 211 793 251 796 187 780 132Q781 175 745 207L742 186 717 154 700 145 683 205 711 233 677 216Q704 318 748 355Q665 320 651 186Z',pink,ink,6);
+   draw('M672 127Q655 218 690 278L717 327Q660 275 664 172 M779 109L803 159 808 224 820 198 811 141 M733 156L753 188 763 177Z',wine);
+   stroke('M698 109L690 146 M762 107L779 144 M793 112Q826 157 813 190 M723 105L744 143 M688 248L713 298',wine,4);
+   draw('M694 135L706 115 707 126 716 118 719 134 730 114 735 130 744 117 750 128 754 117 765 140Z M654 122Q638 197 668 235Q656 172 666 114',snow);
+   draw('M707 145Q701 154 710 165L773 163Q784 151 769 142Z','#b94975',ink,4);
+   stroke('M720 145L723 162 M732 145L735 162 M746 144L749 160 M760 144L763 160',ink,3);
+   draw('M581 109Q613 123 616 188L629 241Q649 255 664 229L649 155 621 102Z','#0e1020',ink,6);
+   stroke('M593 112L610 135 M628 145Q653 200 644 235',snow,6);
+   stroke('M619 174Q640 191 633 231',sky,6);
+   for(const [x,y,sx] of [[702,201,1],[777,193,.77]]){
+    c.save();c.translate(x,y);c.transform(sx,-.1,-.1,1,0,0);
+    draw('M-23 -6Q-5 -13 17 -6Q12 18 -4 17Q-16 14 -23 -6',snow,ink,3);
+    dot(1,1,12,'#85416c');dot(2,-2,9,ink);
+    draw('M-28 -12L-20 -9Q-3 -21 23 -8L17 1Q3 -8 -16 -1L-17 6Z',ink);
+    dot(6,-2,4,snow);dot(-2,8,2.5,blush);c.restore();
+   }
+   stroke('M750 217L754 224 750 226 M742 246L750 249 M686 180L710 179 M769 177L787 168',ink,3.7);
+   c.restore();
+   for(const [x,y] of [[598,361],[651,403],[711,375],[802,386],[577,391]]){
+    stroke('M'+(x-11)+' '+y+'l11 -10 11 10 -11 10Z',gold,2.3);
+    dot(x,y,3.4,snow);
+   }
+   c.save();c.translate(flipped()?847:1083,215);c.scale(flipped()?1:-1,1);racingMark();c.restore();
+   c.restore();
+   const label=(str,x,y,height,color,width=1,italic=1)=>word(str,z(x),h(y),height*.00219,color,{slant:italic,squash:width});
+   fill(snow,[z(1093),h(181)],[z(1201),h(181)],[z(1201),h(261)],[z(1093),h(261)]);
+   label('27',1147,224,64,K,1,0);label('HWVG',1147,162,17,snow,1.4);
+   // Slight overprint keeps the kana legible at race mip levels.
+   for(const offset of [-1,1])label('ホットホイール',962+offset,184,22,snow,1.01);
+   label('Hot Wheels',1294,186,19,snow,.89);label('HWGRFX',1289,249,15,rose,1.15);
+   label('RR',1721,302,20,snow,2);label('drift',99,260,30,snow,1.41);
+   label('CHAMPION',100,287,11,snow,1.32);
+  });
+  top(()=>{
+   for(const k of [-1,1]){
+    const bolt=[[-2.025,.328],[-1.391,.555],[-1.476,.436],[-.869,.579],[-1.625,.295],[-1.526,.408]];
+    for(const [col,scale] of [[rose,1],[snow,.8]])fill(col,...bolt.map(([a,b])=>[-1.477+(a+1.477)*scale,k*(.426+(b-.426)*scale)]));
+    line(sky,.013,[-1.923,.446*k],[-1.288,.579*k],[-1.375,.507*k],[-.95,.6*k]);
+    word('27',-1.158,k*.277,.119,snow,{turn:Math.PI/2,slant:1});
+   }
+   c.save();c.translate(X(-1.403),Y(-.328));c.rotate(Math.PI/2);
+   c.scale(metre*.00278,metre*.00294);racingMark();c.restore();
+   word('RR',-1.671,0,.04,snow,{turn:Math.PI/2,slant:1,squash:1.8});
+   word('HWVG',-1.854,0,.054,snow,{turn:Math.PI/2,squash:1.4});
+   word('Hot Wheels',-2.042,0,.045,snow,{turn:Math.PI/2,slant:1});
+  });
+  tail(()=>{fill(K,[-.18,.34],[.18,.34],[.18,.47],[-.18,.47]);word('27-33',0,.405,.055,gold);});
  }],
  'nft-jgl65':[({fill,line,word,both,top,tail})=>{
   both(()=>{

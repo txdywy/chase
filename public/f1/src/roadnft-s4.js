@@ -1,6 +1,7 @@
 // NFT Garage S4. Separate models/paint identities from the RLC roster.
 // F1 GTR shares its structural shell with F1, C3 COPO shares the C3
 // shell. Their race bodywork and visible parts are independent.
+import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {SHAPES24,features24} from './road24.js?v=1';
 import {SHAPES22B} from './road22b.js?v=1';
@@ -24,9 +25,9 @@ export const idHuayra2021Shape={
  };
 
 export const shapes={
- 'nft-hpm58':{...SHAPES24.mcf1,front:.88,clearance:.025,sidewall:[.018,.014],flare:[.045,.56,.65],sill:.13,
-  body:SHAPES24.mcf1.body.map(([d,yc,yh,w])=>{const f=s(d/.14)*(1-s((d-1.1)/.50)),r=s((d-2.76)/.5)*(1-s((d-4.0)/.27));return [d,yc-.018*f,yh+.012*(f+r),w+.034*f+.030*r];}),
-  sideWidth(d,y,ctx){const f=s((d-.2)/.28)*(1-s((d-1.28)/.35)),r=s((d-2.75)/.45)*(1-s((d-4)/.26));return SHAPES24.mcf1.sideWidth(d,y,ctx)+.018*(f+r)*bump(y-.48,.15);},trimming:['#303239','#5b6067',true]},
+ 'nft-hpm58':{...SHAPES24.mcf1,front:.88,clearance:.025,sidewall:[.031,.03],flare:[.045,.56,.65],sill:.13,
+  body:SHAPES24.mcf1.body.map(([d,yc,yh,w])=>{const f=s(d/.14)*(1-s((d-1.1)/.50)),r=s((d-2.76)/.5)*(1-s((d-4.0)/.27));return [d,yc-.025*f,yh+.023*(f+r),w+.04*f+.036*r];}),
+  sideWidth(d,y,ctx){const f=s((d-.2)/.28)*(1-s((d-1.28)/.35)),r=s((d-2.75)/.45)*(1-s((d-4)/.26));return SHAPES24.mcf1.sideWidth(d,y,ctx)+.021*(f+r)*bump(y-.48,.15)-.027*bump(y-.41,.123)*bump(d-2.28,.68);},trimming:['#303239','#5b6067',true]},
  'nft-hpm55':{
  front:1.23,length:4.985,fairing:.12,crisp:.01,clearance:.035,fan:28,ownDoors:true,eye:.24,shoulder:[.14,.11],sill:.13,flare:[.015,.5,.7],
  body:[[0,.34,.40,.67],[.10,.37,.47,.80],[.23,.40,.54,.87],[.44,.49,.66,.95],[.69,.58,.78,.98],[.96,.66,.84,1.01],[1.23,.72,.87,1.013],[1.46,.77,.80,.97],[1.78,.79,.79,.93],[2.18,.80,.80,.93],[2.68,.80,.80,.93],[2.98,.81,.82,.96],[3.38,.82,.85,1],[4.00,.80,.89,1.012],[4.28,.78,.87,1],[4.62,.75,.80,.97],[4.82,.73,.76,.94],[4.985,.73,.74,.91]],
@@ -59,7 +60,7 @@ export const shapes={
  }
 };
 export const wheels={
- 'nft-hpm58':{count:5,width:.035,lip:.020,dish:.027,twist:.035,matt:true,cap:'#d6be35'},
+ 'nft-hpm58':{count:5,width:.042,lip:.022,dish:.022,twist:.012,matt:true,cap:'#51535a',tone:'#22252a'},
  'nft-hpm55':{count:10,width:.014,lip:.018,dish:.020,twist:0,polished:true,cap:'#b6b8bd'},
  'nft-hpm56':{count:10,width:.013,lip:.022,dish:.025,twist:0,wall:[.04,.012],cap:'#bca04a'},
  'nft-hpm54':{count:5,holes:[.12,.032,1.4],width:.035,lip:.027,dish:.02,twist:0,bright:true,cap:'#b39b4a'},
@@ -73,15 +74,32 @@ export function features(kit){
  return {
  'nft-hpm58'(ctx){
   mcf1(ctx);
-  const {g,dz,paint,PAINT,twin,blob,side,prow,bonnet,hi,far}=ctx,{rod,box}=shop(ctx);
+  const {twin,side,prow,stern,line,blob,hi,close}=ctx;
+  const {solid,recess,bead}=castingTools(kit,ctx),{bar}=shop(ctx);
+  const graphite=lin('#292d36'),yellow=lin('#ffe633');
+  // Closed airfoil with thick end fences and swept twin pylons.
+  solid(0,[[3.865,1.743,1.113,1.129],[3.927,1.764,1.102,1.146],
+   [4.086,1.77,1.122,1.154],[4.162,1.766,1.151,1.165]],graphite,CARBON,6);
+  recess(prow,[[-.152,.203,.286],[0,.195,.292],[.152,.203,.286]],{lip:graphite,mat:satin,n:12,r:.02});
+  blob(stern,[[-.778,.254,.36],[-.565,.149,.375],[0,.118,.382],[.565,.149,.375],[.778,.254,.36]],
+   ink,CARBON,.008,{n:22,across:4});
   twin(()=>{
-   grid(g,[[0,.035],[.60,.06],[.87,.17],[.93,.34]].map(([x,e])=>[[x,.085,dz(e)],[x,.092,dz(e-.055)],[x,.12,dz(e-.048)]]),ink,CARBON);
-   grid(g,[[1.43,.12],[2.60,.085],[3.27,.12]].map(([e,y])=>[[.87,y,dz(e)],[.96,y,dz(e)],[.96,y+.07,dz(e)],[.87,y+.08,dz(e)]]),ink,CARBON);
-   rod([[.56,.82,3.91],[.57,1.07,4.06],[.57,1.115,3.99]],.034,ink,satin,hi?8:4);
-   grid(g,[[3.75,1.06],[4.07,1.05],[4.07,1.19],[3.75,1.19]].map(([e,y])=>[[.885,y,dz(e)],[.916,y,dz(e)]]),ink,CARBON);
+   if(close){bead(true,yellow,satin,.023);bead(false,yellow,satin,.023);}
+   bar([[0,.005],[.492,.034],[.739,.109],[.878,.178],[.916,.39]],
+    [[.142,.113],[.116,-.011],[.082,-.018],[.079,.157]],ink,CARBON);
+   bar([[.882,1.366],[.911,1.56],[.928,2.593],[.945,3.263]],
+    [[.16,.117],[.125,-.009],[.087,-.016],[.087,.13]],ink,CARBON);
+   solid(.557,[[3.788,.053,.796,.821],[3.87,.061,.785,1.012],[3.934,.067,.78,1.128],
+    [4.031,.062,.793,1.133],[4.078,.034,1.073,1.127]],graphite,CARBON);
+   solid(.882,[[3.825,.018,1.067,1.132],[3.87,.038,1.034,1.164],
+    [4.123,.039,1.032,1.181],[4.18,.024,1.049,1.178]],ink,lens);
+   recess(side,[[2.668,.271,.283],[2.919,.235,.345],[3.138,.219,.355]],
+    {lip:graphite,mat:satin,r:.015,n:12,depth:.011});
+   if(hi){
+    line(prow,[[.196,.163],[.196,.304]],.017,graphite,chrome,.014);
+    for(const x of [.421,.61])solid(x,[[3.98,.011,.109,.18],[4.162,.019,.088,.256],[4.25,.012,.102,.268]],ink,CARBON);
+   }
   });
-  g.wing({x0:-.90,x1:.90,z:dz(3.93),y:1.13,chord:.31,aoa:.085,th:.10,camber:-.02,te:.04,zf:()=>0,steps:hi?6:2,c:ink,m:CARBON});
-  if(!far)for(let k=0;k<2;k++){let rr=(k?ctx.G.rR:ctx.G.rF)-.10;hoop(ctx,k,[[rr,.002],[rr-.013,.006]],lin('#f6cc17'),lens);}
  },
  'nft-hpm55'(ctx){
   const {g,dz,twin,blob,line,prow,stern,bonnet,side,paint,PAINT,hi,far}=ctx,{rod,box,tip}=shop(ctx),deck=(x,e,l)=>bonnet(e,x,l);

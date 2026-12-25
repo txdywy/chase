@@ -279,8 +279,8 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase)<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2226,2230,2235,2244].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2226,2230,2235,2244,2384].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -506,7 +506,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','100-57341'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -525,11 +525,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The two narrow fantasy formula bodies have one central bucket instead of
   // two seats; verify its geometry via the centre of the cockpit and wheel flag.
   let centralSeat=0;
-  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','100-57341'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
    const d0=v[k+2]-z0;
    if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
   }
-  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27'].includes(car.key);
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','100-57341'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
   // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
   // not two raised individual buckets. Verify each cushion/backrest on both sides.
@@ -637,7 +637,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // Exact M1680 Cadillac Biarritz has two real ivory benches and a single
   // plain windshield. Verify four bench regions, dark floor and steering.
-  if(car.key==='hundred-m1680'){
+  if(['hundred-m1680','100-57342'].includes(car.key)){
    const ivory=lin('#ede4d6'),regions=[[2.19,2.62,.63,.89],[2.55,2.78,.79,1.13],[2.90,3.33,.63,.89],[3.28,3.51,.79,1.14]],counts=regions.map(()=>[0,0]);let floor=0;
    for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],zz=v[j+2]-z0;
     if(v[j+9]===K.COLOR&&Math.max(...v.slice(j+6,j+9))<.01&&Math.abs(v[j+10]-.68)<1e-5&&Math.abs(x)<.65&&y>.455&&y<.485&&zz>2.13&&zz<3.62)floor++;
@@ -865,6 +865,22 @@ test('garage metadata leaves unselected road physics lazy and selected physics i
  assert.equal(teams.filter(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function').length,teams.length-2);
 });
 
+// Physical HBG16 991 cast wing/optics are different from NFT HRX26's 997.
+test('HBG16 991 curved optics and rigid wing use the documented id casting',()=>{
+ const c=roadTeam(1429).road,G=roadGeometry(c);assert.equal(c.physicalSku,'HBG16');assert.equal(c.paint,'#aab923');assert.ok(!c.open);
+ const targetGlass=lin('#252626');
+ for(const d of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,d);assert.ok(i.length/3<=[3500,7500,11999,32000,67000][d+1]);
+  let glass=0;const lenses=[0,0],roots=[0,0];
+  for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],z=v[j+2]-G.z0,k=v[j+9];
+   if(k===K.GLASS){glass++;assert.ok(targetGlass.every((a,b)=>Math.abs(v[j+6+b]-a)<1e-5)&&v[j+11]>.8);}
+   if(k===K.COLOR&&Math.abs(x)>.42&&Math.abs(x)<.76&&z>.21&&z<.65&&y>.45&&v[j+6]<.04)lenses[x>0?1:0]++;
+   if(k===K.COLOR&&Math.abs(x)>.43&&Math.abs(x)<.57&&z>3.70&&z<4.13&&y>.89&&y<1.30)roots[x>0?1:0]++;
+  }
+  assert.ok(glass>0);assert.ok(lenses.every(n=>n>10),'both fender optics at '+d);assert.ok(roots.every(n=>n>8),'both cast roots at '+d);
+ }
+});
+
 // Four fantasy physical releases have oversized rear tires, not ordinary
 // road-car wheel ratios. Verify the approximate photographed silhouette.
 test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',()=>{
@@ -927,7 +943,7 @@ test('100% first physical edition roster stays exact with distinct set component
 test('100% actual opening parts are isolated to hero meshes and never split a triangle',()=>{
  for(const c of ROAD_CARS.filter(c=>c.series==='100% 限定')){
   const {v,i}=buildRoadCar(c,3);let moving=0,paint=0,lift=0,raised=0,link=0,steering=0,wheels=0;
-  const suspension=c.physicalAdjustment==='front-rear-chassis',detached=c.physicalAdjustment==='removable-hood',z0=roadGeometry(c).z0;
+  const suspension=c.physicalAdjustment==='front-rear-chassis',detached=['removable-hood','removable-roof'].includes(c.physicalAdjustment),z0=roadGeometry(c).z0;
   const accepted=suspension?[19.5,20.5,22.5]:detached?[21.5]:[7.5];
   for(let k=0;k<v.length;k+=STRIDE){const f=v[k+16];
    if(Math.floor(f)===1||Math.floor(f)===2)wheels++;
