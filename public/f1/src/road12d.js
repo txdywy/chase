@@ -34,11 +34,12 @@ export const WHEELS12D={
  dumper:{count:5,width:.0440,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.45,.80,1.45,2.30],cap:'#d9dcdf'},
 };
 
-export function features12d(kit){
+// (swap: another frame colour, another plate and another load on the same lorry; the load is built with the tools handed to it)
+export function features12d(kit,swap={}){
  const {C,GLASS,LIGHT,LENS,METAL,glass,enamel,tint,grid}=kit;
  const {shop,letters,spin,turned}=clubTools(kit),{hoop}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),plated=C(.13,.92,.50),mould=C(.30,.03,.55),deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026];
- const clear=[.82,.84,.86],scarlet=[.72,.020,.016],amber=[.95,.30,.02],bright=[[.78,.78,.79],plated],Y=[[.86,.50,.012],mould],R=[[.80,.150,.010],mould],shade=[[.66,.36,.008],mould];
+ const clear=[.82,.84,.86],scarlet=[.72,.020,.016],amber=[.95,.30,.02],bright=[[.78,.78,.79],plated],Y=[[.86,.50,.012],mould],R=[swap.frame||[.80,.150,.010],mould],shade=[[.66,.36,.008],mould];
  return {
  dumper(ctx){
   const {g,G,hero,close,hi,far,paint,PAINT,dz,twin}=ctx,{rod,box,drum}=shop(ctx),P=[paint,PAINT],face=facing(g,grid);
@@ -126,13 +127,13 @@ export function features12d(kit){
    const L=[[lead(1.22),1.220],[5.6,1.220],[6.0,1.220],...O2,[6.0,foot],[5.6,foot],[lead(foot),foot]],mid=[5.75,.84];
    face([1,.985,.5,0].map((s,i)=>L.concat([L[0]]).map(([d,y])=>z([i===0?XX-.020:XX,mix(mid[1],y,s),mix(mid[0],d,s)]))),...R,O);
    face([XX-.020,.5,0].map(x=>L.map(([d,y])=>z([x,y,d]))),...R,[0,.3,1]);
-   if(close)face([-.006,.006].map(o=>[foot+.12,1.10].map(y=>z([XX+.002,y,5.98+o]))),[.40,.07,.005],mould,O);
+   if(close)face([-.006,.006].map(o=>[foot+.12,1.10].map(y=>z([XX+.002,y,5.98+o]))),R[0].map(v=>v*.5),mould,O);
    // lamps in the back of the block, a plated bar with a plate between them
    if(!far){crate([.500,.900,.880,1.030,END-.03,END+.018],...bright);for(const [x,c,m] of [[.595,clear,LENS],[.700,amber,LENS],[.812,scarlet,LIGHT]])drum([x,.955,END+.016],'z',[[.050,0],[.028,.016],[.0005,.020]],c,m,pick(20,14,8,6));}else face([.88,1.03].map(y=>[.55,.90].map(x=>z([x,y,END+.015]))),scarlet,LIGHT,B);
    crate([.0,.880,.560,.680,END-.02,END+.060],...bright);
    if(hi){face([.60,1.16].map(y=>[[.10,1],[.62,1]].map(([x])=>z([x*.9,y,END-.002]))),...R,B);rod([[.56,.52,2.0],[.58,.50,3.6]],.055,...bright,pick(14,10,7,5));}
   });
-  if(close){box(0,.800,END+.012,.360,.110,.014,[.012,.012,.013],enamel);letters(g,(u,v,l)=>z([u,.800+v,END+.022+l]),'TIP 70',0,0,.290,.064,[.86,.86,.84],enamel,{lift:.002,pen:.20,gap:1.35});}
+  if(close){box(0,.800,END+.012,.360,.110,.014,[.012,.012,.013],enamel);letters(g,(u,v,l)=>z([u,.800+v,END+.022+l]),swap.plate||'TIP 70',0,0,.290,.064,[.86,.86,.84],enamel,{lift:.002,pen:.20,gap:1.35});}
   // the frame, the axles, the ram that lifts the body
   twin(()=>crate([.36,.46,.560,1.060,.60,6.20],ink,gloss));for(const d of [1.9,3.1,3.9,5.5])crate([-.40,.40,.700,.900,d-.05,d+.05],ink,gloss);
   crate([-.90,.90,.560,.660,.55,1.64],ink,gloss);
@@ -141,6 +142,7 @@ export function features12d(kit){
   for(const k of [0,1]){const Q=k?G.rR:G.rF;hoop(ctx,k,[[Q-.014,.0010],[Q-.017,.0070],[Q-.042,.0070],[Q-.045,.0010]],[.72,.016,.020],enamel);}
 
   const mark=g.n;
+  if(swap.load){swap.load(ctx,{face,crate,form,rod,drum,z,K,pick,range,letters,bright,plated,mould,gloss,satin,ink,coal,deep,R,PIN,CAB,P});ctx.frame=[ctx.from||mark,g.n];return;}
   // ==== everything from here on tips with the body: ribbed sides and gate, a broad rim, a roof over the cab ====
   const TH=.055,N=14,d0=2.080,pitch=(6.330-d0)/N,ribs=pick(1,1,1,0);
   {// side walls: a rib is a flat raised strip with sloping edges

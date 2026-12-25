@@ -11,9 +11,9 @@
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
-import {NFT_CARS} from './roadnft-registry.js?v=1';
-import {ID_CARS} from './roadid-registry.js?v=1';
-import {HUNDRED_CARS} from './road100-registry.js?v=1';
+import {NFT_CARS} from './roadnft-registry.js?v=3';
+import {ID_CARS} from './roadid-registry.js?v=3';
+import {HUNDRED_CARS} from './road100-registry.js?v=2';
 export const ROAD_CARS=[
  {
   key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari · RLC',year:1987,rlc:'RLC / FERRARI F40',
@@ -2562,12 +2562,278 @@ export const ROAD_CARS=[
    ['164 Custom · RLC Noodlist（V0486）','https://164custom.com/hotwheels/noodlist/V0486/spectraflame-burnt-orange.html'],
   ],
  },
+ {
+  key:'goat73',code:'MTG',name:'Mountain Goat（1973）',short:'Mountain Goat',make:'Mattel · RLC',year:1973,rlc:'RLC / MOUNTAIN GOAT',
+  engine:'5.9 L V8 机械增压',layout:'前置四驱',gearbox:'4 速手动',drive:'AWD',gears:4,shift:.28,
+  estimated:true,headline:'平翼子板小越野 · 穿盖增压 V8 · 蓝玻璃',ps:420,kw:309,nm:610,kg:1180,zero100:4.9,vmax:190,rpm:{torque:[3600,3600],power:[5400,5400]},
+  dims:{length:3.560,width:1.810,height:1.385,wheelbase:2.050,trackF:1.560,trackR:1.560},
+  tyres:{front:'245/70 R14',rear:'245/70 R14',rimF:14,rimR:14},
+  est:{lat:.80,brake:.82,down:0,redline:6000,front:.52},
+  paint:'#5c980c',trim:'#141517',wheel:'#d2d6da',
+  open:{name:['掀起货斗盖','盖上货斗盖'],view:2,angle:.95,shot:{a:1.25,R:6.8,h:3.3,y:.85,z:.25}},
+  sources:[
+   ['164 Custom · RLC Mountain Goat（R8393）','https://164custom.com/hotwheels/mountain-goat/R8393/spectraflame-antifreeze.html'],
+  ],
+ },
+ {
+  key:'rodger',code:'RGD',name:'Rodger Dodger（1974）',short:'Rodger Dodger',make:'Mattel · RLC',year:1974,rlc:'RLC / RODGER DODGER',
+  engine:'7.2 L V8 机械增压',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'镀金快背 · 穿盖增压 V8 · 高翘车尾',ps:680,kw:500,nm:930,kg:1660,zero100:4.3,vmax:235,rpm:{torque:[3600,3600],power:[5600,5600]},
+  dims:{length:4.900,width:2.150,height:1.552,wheelbase:2.950,trackF:1.560,trackR:1.560},
+  tyres:{front:'235/70 R15',rear:'295/75 R15',rimF:15,rimR:15},
+  est:{lat:.86,brake:.90,down:0,redline:6200,front:.55},
+  paint:'#cf9618',trim:'#141517',wheel:'#d2d6da',
+  open:{name:['打开两侧车门','关上车门'],view:2,angle:1.05,shot:{a:1.10,R:7.4,h:2.6,y:.75,z:.1}},
+  sources:[
+   ['164 Custom · RLC Rodger Dodger（R8409）','https://164custom.com/hotwheels/rodger-dodger/R8409/chrome-gold.html'],
+  ],
+ },
+ {
+  key:'pinto',code:'PPT',name:'Poison Pinto（1976）',short:'Poison Pinto',make:'Ford · RLC',year:1976,rlc:'RLC / POISON PINTO',
+  engine:'5.8 L V8 八喇叭进气',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'镀金封闭旅行车 · 穿盖 V8 · 橙色饰带',ps:460,kw:338,nm:590,kg:1240,zero100:4.6,vmax:215,rpm:{torque:[4000,4000],power:[6000,6000]},
+  dims:{length:4.200,width:2.140,height:1.455,wheelbase:2.545,trackF:1.400,trackR:1.380},
+  tyres:{front:'205/60 R13',rear:'255/70 R13',rimF:13,rimR:13},
+  est:{lat:.84,brake:.88,down:0,redline:6600,front:.56},
+  paint:'#c08a14',trim:'#5a1210',wheel:'#d2d6da',
+  open:{name:['打开两侧车门','关上车门'],view:2,angle:1.05,shot:{a:1.10,R:6.8,h:2.6,y:.75,z:.1}},
+  sources:[
+   ['164 Custom · RLC Poison Pinto','https://164custom.com/hotwheels/poison-pinto/R8410/chrome-gold.html'],
+  ],
+ },
+ {
+  key:'turbine',code:'SFT',name:'Superfine Turbine（1973）',short:'Superfine Turbine',make:'Mattel · RLC',year:1973,rlc:'RLC / SUPERFINE TURBINE',
+  engine:'燃气涡轮',layout:'前置后驱',gearbox:'2 速自动',drive:'RWD',gears:2,shift:.35,
+  estimated:true,headline:'镀铬涡轮发动机 · 长翼子板 · 前探车顶',ps:550,kw:405,nm:900,kg:1050,zero100:4.0,vmax:240,rpm:{torque:[3000,3000],power:[6000,6000]},
+  dims:{length:3.360,width:1.950,height:1.700,wheelbase:2.550,trackF:1.660,trackR:1.660},
+  tyres:{front:'225/70 R15',rear:'285/55 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6600,front:.50},
+  paint:'#0a1e88',trim:'#141517',wheel:'#d2d6da',
+  open:{name:['掀起驾驶室','放下驾驶室'],view:2,angle:.90,shot:{a:1.15,R:6.8,h:2.8,y:.85,z:0}},
+  sources:[
+   ['164 Custom · RLC Superfine Turbine（R8392）','https://164custom.com/hotwheels/superfine-turbine/R8392/spectraflame-blue.html'],
+  ],
+ },
+ {
+  key:'icet',code:'ICE',name:"Ice ‘T’（1971）",short:'Ice T',make:'Mattel · RLC',year:1971,rlc:"RLC / ICE 'T'",
+  engine:'5.7 L V8',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.30,
+  estimated:true,headline:'冰柜驾驶室 · 前探车顶 · 下掠翼子板',ps:350,kw:257,nm:515,kg:1080,zero100:4.9,vmax:205,rpm:{torque:[3400,3400],power:[5400,5400]},
+  dims:{length:3.885,width:1.700,height:1.415,wheelbase:2.450,trackF:1.470,trackR:1.400},
+  tyres:{front:'185/60 R15',rear:'255/60 R15',rimF:15,rimR:15},
+  est:{lat:.82,brake:.84,down:0,redline:6000,front:.48},
+  paint:'#7c8c04',trim:'#141517',wheel:'#d2d6da',
+  open:{name:['掀起驾驶室','放下驾驶室'],view:2,angle:.90,shot:{a:1.15,R:6.8,h:2.8,y:.75,z:0}},
+  sources:[
+   ["164 Custom · RLC Ice 'T'（R8403）",'https://164custom.com/hotwheels/ice-t/R8403/spectraflame-yellow.html'],
+  ],
+ },
+ {
+  key:'supervan',code:'SPV',name:'Super Van（1975）',short:'Super Van',make:'Mattel · RLC',year:1975,rlc:'RLC / SUPER VAN',
+  engine:'5.7 L V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.40,
+  estimated:true,headline:'镀金厢车 · 车顶长筋和导风罩 · 侧排气管',ps:245,kw:180,nm:420,kg:1780,zero100:9.4,vmax:170,rpm:{torque:[2600,2600],power:[4400,4400]},
+  dims:{length:4.440,width:2.090,height:1.900,wheelbase:2.790,trackF:1.680,trackR:1.680},
+  tyres:{front:'225/50 R15',rear:'225/50 R15',rimF:15,rimR:15},
+  est:{lat:.72,brake:.78,down:0,redline:5200,front:.55},
+  paint:'#c4921c',trim:'#3a2c14',wheel:'#d2d6da',
+  open:{name:['打开驾驶室车门','关上驾驶室车门'],view:2,angle:1.05,shot:{a:1.00,R:7.8,h:2.6,y:.90,z:.1}},
+  sources:[
+   ['164 Custom · RLC Super Van','https://164custom.com/hotwheels/super-van/R8407/chrome-gold.html'],
+  ],
+ },
+ {
+  key:'mixer',code:'MIX',name:'Cement Mixer 水泥搅拌车（1970）',short:'Cement Mixer',make:'Fantasy · RLC',year:1970,rlc:'RLC / CEMENT MIXER',
+  engine:'10.4 L V8',layout:'前中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.45,
+  estimated:true,headline:'环绕玻璃驾驶室 · 斜躺的黄色搅拌筒 · 车尾溜槽',ps:420,kw:309,nm:1250,kg:4900,zero100:14.5,vmax:140,rpm:{torque:[1600,1600],power:[3200,3200]},
+  dims:{length:6.440,width:2.150,height:2.640,wheelbase:3.550,trackF:1.720,trackR:1.720},
+  tyres:{front:'265/70 R19.5',rear:'265/70 R19.5',rimF:19.5,rimR:19.5},
+  est:{lat:.52,brake:.58,down:0,redline:3800,front:.42},
+  paint:'#4c200a',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['抬起搅拌筒','放下搅拌筒'],view:2,angle:.42,shot:{a:1.02,R:11.0,h:3.0,y:1.45,z:-.10}},
+  sources:[
+   ['164 Custom · RLC Cement Mixer','https://164custom.com/hotwheels/cement-mixer/R8402/spectraflame-copper.html'],
+  ],
+ },
+ {
+  key:'jcar',code:'J66',name:'福特 J-Car 耐力赛原型（1966）',short:'Ford J-Car',make:'Ford · RLC',year:1966,rlc:'RLC / FORD J-CAR',
+  engine:'7.0 L V8',layout:'中置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'蜂窝铝车架 · 平直长车顶 · 整片掀起的车尾',ps:492,kw:362,nm:644,kg:1210,zero100:4.0,vmax:330,rpm:{torque:[3700,3700],power:[6200,6200]},
+  dims:{length:4.160,width:1.724,height:1.070,wheelbase:2.413,trackF:1.400,trackR:1.400},
+  tyres:{front:'215/62 R15',rear:'245/55 R15',rimF:15,rimR:15},
+  est:{lat:1.12,brake:1.08,down:.1,redline:7000,front:.40},
+  paint:'#28606c',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['掀起车尾','放下车尾'],view:2,angle:.80,shot:{a:.95,R:7.6,h:2.8,y:.80,z:.30}},
+  sources:[
+   ['164 Custom · RLC Ford J-Car（R8389）','https://164custom.com/hotwheels/ford-j-car/R8389/spectraflame-ice-blue.html'],
+  ],
+ },
+ {
+  key:'larger',code:'LIC',name:'道奇 Large and In Charger（1969）',short:'Large and In Charger',make:'Dodge · RLC',year:1969,rlc:'RLC / LARGE AND IN CHARGER',
+  engine:'7.0 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'增压 V8 穿出机盖 · 黑色车顶 · 镀铬窗拱',ps:640,kw:471,nm:880,kg:1760,zero100:4.4,vmax:255,rpm:{torque:[4200,4200],power:[6000,6000]},
+  dims:{length:5.283,width:1.980,height:1.346,wheelbase:2.972,trackF:1.516,trackR:1.504},
+  tyres:{front:'235/60 R15',rear:'275/60 R15',rimF:15,rimR:15},
+  est:{lat:.84,brake:.86,down:0,redline:6400,front:.56},
+  paint:'#bc5408',trim:'#121316',wheel:'#d6dade',
+  open:{name:['开车门','关车门'],view:2,angle:1.10,shot:{a:-Math.PI/2-.78,R:8.0,h:1.95,y:.70,z:.02}},
+  sources:[
+   ['164 Custom · RLC Large and In Charger（R8396）','https://164custom.com/hotwheels/large-and-in-charger/R8396/spectraflame-orange.html'],
+  ],
+ },
+ {
+  key:'buick57',code:'B57',name:'别克无中柱旅行车（1957）',short:"57 Buick",make:'Buick · RLC',year:1957,rlc:"RLC / '57 BUICK",
+  engine:'6.0 L V8',layout:'前置后驱',gearbox:'自动',drive:'RWD',gears:2,shift:.45,
+  estimated:true,headline:'无中柱四门旅行车 · 双色腰线 · 宽白壁胎',ps:304,kw:224,nm:542,kg:2050,zero100:9.8,vmax:180,rpm:{torque:[3200,3200],power:[4600,4600]},
+  dims:{length:5.293,width:1.950,height:1.480,wheelbase:3.099,trackF:1.510,trackR:1.500},
+  tyres:{front:'215/70 R15',rear:'215/70 R15',rimF:15,rimR:15},
+  est:{lat:.72,brake:.76,down:0,redline:5000,front:.54},
+  paint:'#1070a0',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.60,R:7.6,h:3.0,y:.80,z:-1.25}},
+  sources:[
+   ["164 Custom · RLC '57 Buick（R8411）",'https://164custom.com/hotwheels/57-buick/R8411/spectraflame-ice-blue.html'],
+  ],
+ },
+ {
+  key:'cord',code:'C37',name:'Classic Cord 812 软顶（1937）',short:'Classic Cord',make:'Cord · RLC',year:1937,rlc:'RLC / CLASSIC CORD',
+  engine:'4.7 L V8',layout:'前置前驱',gearbox:'4 速预选',drive:'FWD',gears:4,shift:.50,
+  estimated:true,headline:'棺材形车头 · 水滴翼子板 · 双化油器穿盖',ps:300,kw:221,nm:540,kg:1790,zero100:8.6,vmax:195,rpm:{torque:[2700,2700],power:[4200,4200]},
+  dims:{length:4.880,width:1.860,height:1.500,wheelbase:3.175,trackF:1.480,trackR:1.540},
+  tyres:{front:'205/80 R16',rear:'205/80 R16',rimF:16,rimR:16},
+  est:{lat:.70,brake:.72,down:0,redline:4600,front:.55},
+  paint:'#a07c06',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['掀起机盖','放下机盖'],view:1,angle:.80,shot:{a:.62,R:7.2,h:2.8,y:.80,z:-1.15}},
+  sources:[
+   ['164 Custom · RLC Classic Cord','https://164custom.com/hotwheels/classic-cord/R8395/spectraflame-yellow.html'],
+  ],
+ },
+ {
+  key:'cougar68',code:'C68',name:"水星 Cougar GT-E（1968）",short:"68 Cougar",make:'Mercury · RLC',year:1968,rlc:"RLC / '68 COUGAR",
+  engine:'7.0 L V8 427',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'银色下裙 · 平顶进气鼓包 · 左右分开的格栅',ps:395,kw:291,nm:624,kg:1680,zero100:7.1,vmax:206,rpm:{torque:[3200,3200],power:[5600,5600]},
+  dims:{length:4.860,width:1.880,height:1.336,wheelbase:2.819,trackF:1.500,trackR:1.540},
+  tyres:{front:'215/60 R15',rear:'225/60 R15',rimF:15,rimR:15},
+  est:{lat:.78,brake:.80,down:0,redline:5800,front:.57},
+  paint:'#a00810',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:2,angle:.85,shot:{a:.66,R:6.9,h:3.1,y:.68,z:-1.10}},
+  sources:[
+   ["164 Custom · RLC '68 Cougar",'https://164custom.com/hotwheels/68-cougar/R8398/spectraflame-red.html'],
+  ],
+ },
+ {
+  key:'chevy56',code:'C56',name:'雪佛兰 Bel Air 双门硬顶改装车（1956）',short:'56 Chevy',make:'Chevrolet · RLC',year:1956,rlc:"RLC / '56 CHEVY",
+  engine:'4.3 L V8 265',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'白尾火焰 · 下弯镀铬腰线 · 红线胎',ps:228,kw:168,nm:366,kg:1520,zero100:8.6,vmax:182,rpm:{torque:[3600,3600],power:[5200,5200]},
+  dims:{length:5.090,width:1.877,height:1.590,wheelbase:2.921,trackF:1.480,trackR:1.470},
+  tyres:{front:'235/60 R16',rear:'245/60 R16',rimF:16,rimR:16},
+  est:{lat:.77,brake:.76,down:0,redline:5800,front:.55},
+  paint:'#48187c',trim:'#e6e2d8',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.6,h:3.3,y:.80,z:-1.30}},
+  sources:[
+   ['Wikipedia · Chevrolet Bel Air','https://en.wikipedia.org/wiki/Chevrolet_Bel_Air'],
+   ["164 Custom · RLC '56 Chevy",'https://164custom.com/hotwheels/56-chevy/R8428/white.html'],
+  ],
+ },
+ {
+  key:'rocketbye',code:'RBB',name:'Rocket-Bye-Baby 火箭概念车（1971）',short:'Rocket-Bye-Baby',make:'Mattel · RLC',year:1971,rlc:'RLC / ROCKET-BYE-BABY',
+  engine:'燃气涡轮',layout:'中置后驱',gearbox:'2 速自动',drive:'RWD',gears:2,shift:.35,
+  estimated:true,headline:'背负镀铬火箭 · 风筝形玻璃座舱 · 隧道翼子板',ps:500,kw:368,nm:640,kg:980,zero100:4.0,vmax:260,rpm:{torque:[3200,3200],power:[6500,6500]},
+  dims:{length:4.360,width:1.940,height:1.500,wheelbase:2.213,trackF:1.640,trackR:1.580},
+  tyres:{front:'225/70 R16',rear:'225/70 R16',rimF:16,rimR:16},
+  est:{lat:.88,brake:.88,down:0,redline:7200,front:.45},
+  paint:'#8a0a5c',trim:'#d8d4c4',wheel:'#d2d6da',
+  open:{name:['掀起座舱罩','放下座舱罩'],view:1,angle:.85,shot:{a:.72,R:6.4,h:3.0,y:.75,z:-.45}},
+  sources:[
+   ['164 Custom · RLC Rocket-Bye-Baby','https://164custom.com/hotwheels/rocket-bye-baby/R8424/spectraflame-pink.html'],
+   ['Online Redline Guide · 1971 Rocket Bye Baby','https://onlineredlineguide.com/71/71_rocket_bye_baby/71_rocket_bye_baby.html'],
+  ],
+ },
+ {
+  key:'vette62',code:'C62',name:'雪佛兰 Corvette 硬顶（1962）',short:'62 Corvette',make:'Chevrolet · RLC',year:1962,rlc:"COLLECTOR EDITION / '62 CORVETTE",
+  engine:'5.4 L V8 327',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'侧面凹槽 · 鸭尾四圆灯 · 飘焰一号涂装',ps:345,kw:254,nm:475,kg:1390,zero100:6.0,vmax:217,rpm:{torque:[4000,4000],power:[6000,6000]},
+  dims:{length:4.400,width:1.800,height:1.270,wheelbase:2.591,trackF:1.460,trackR:1.480},
+  tyres:{front:'215/55 R16',rear:'225/55 R16',rimF:16,rimR:16},
+  est:{lat:.82,brake:.80,down:0,redline:6500,front:.52},
+  paint:'#0c1a6c',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:6.8,h:2.9,y:.66,z:-1.10}},
+  sources:[
+   ['Wikipedia · Chevrolet Corvette（C1）','https://en.wikipedia.org/wiki/Chevrolet_Corvette_(C1)'],
+   ["164 Custom · '62 Corvette 2010 Collector Edition",'https://164custom.com/hotwheels/62-corvette/R7992/metallic-blue.html'],
+  ],
+ },
+ {
+  key:'superbee',code:'B69',name:'道奇 Coronet Super Bee（1969）',short:'69 Super Bee',make:'Dodge · RLC',year:1969,rlc:"RLC / '69 DODGE CORONET SUPER BEE",
+  engine:'6.3 L V8 383',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
+  estimated:true,headline:'黑色机盖平顶鼓包 · 黑尾带 · 四圆灯',ps:340,kw:250,nm:576,kg:1640,zero100:6.8,vmax:205,rpm:{torque:[3400,3400],power:[5200,5200]},
+  dims:{length:5.240,width:1.970,height:1.345,wheelbase:2.972,trackF:1.560,trackR:1.560},
+  tyres:{front:'245/50 R17',rear:'275/50 R18',rimF:17,rimR:18},
+  est:{lat:.80,brake:.80,down:0,redline:5800,front:.56},
+  paint:'#2ca81c',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.88,shot:{a:.66,R:7.6,h:3.2,y:.70,z:-1.20}},
+  sources:[
+   ['Wikipedia · Dodge Super Bee','https://en.wikipedia.org/wiki/Dodge_Super_Bee'],
+   ["164 Custom · RLC '69 Dodge Coronet Super Bee",'https://164custom.com/hotwheels/69-dodge-coronet-super-bee/R8431/metalflake-green.html'],
+  ],
+ },
+ {
+  key:'monte70',code:'M70',name:'雪佛兰 Monte Carlo（1970）',short:'70 Monte Carlo',make:'Chevrolet · RLC',year:1970,rlc:"COLLECTOR EDITION / '70 MONTE CARLO",
+  engine:'7.4 L V8 454',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'超长机盖 · 单圆灯方格栅 · 飘带二号涂装',ps:365,kw:268,nm:678,kg:1760,zero100:7.4,vmax:210,rpm:{torque:[3200,3200],power:[4400,4400]},
+  dims:{length:5.180,width:1.940,height:1.345,wheelbase:2.946,trackF:1.530,trackR:1.520},
+  tyres:{front:'245/50 R17',rear:'255/50 R17',rimF:17,rimR:17},
+  est:{lat:.78,brake:.78,down:0,redline:5400,front:.57},
+  paint:'#0c1c70',trim:'#c9c6bc',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.86,shot:{a:.66,R:7.8,h:3.3,y:.72,z:-1.30}},
+  sources:[
+   ['Wikipedia · Chevrolet Monte Carlo（第一代）','https://en.wikipedia.org/wiki/Chevrolet_Monte_Carlo'],
+   ["164 Custom · '70 Monte Carlo 2010 Collector Edition",'https://164custom.com/hotwheels/70-monte-carlo/R8008/metallic-blue.html'],
+  ],
+ },
+ {
+  key:'gangster',code:'GGN',name:'Gangster Grin 长尾轿跑',short:'Gangster Grin',make:'Hot Wheels · RLC',year:2010,rlc:'HOLIDAY CAR / GANGSTER GRIN',
+  engine:'7.5 L V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
+  estimated:true,headline:'咧嘴大格栅 · 后轮全包 · 一线到尾 · 初雪涂装',ps:330,kw:243,nm:610,kg:1980,zero100:8.4,vmax:200,rpm:{torque:[2800,2800],power:[4200,4200]},
+  dims:{length:5.360,width:2.010,height:1.315,wheelbase:3.260,trackF:1.560,trackR:1.440},
+  tyres:{front:'245/45 R22',rear:'235/60 R17',rimF:22,rimR:17},
+  est:{lat:.76,brake:.78,down:0,redline:5200,front:.55},
+  paint:'#b07c42',trim:'#e6e1d2',wheel:'#dfe2e5',
+  open:{name:['开机盖','关机盖'],view:1,angle:.80,shot:{a:.66,R:8.0,h:3.3,y:.72,z:-1.30}},
+  sources:[
+   ['Wikipedia · Hot Wheels','https://en.wikipedia.org/wiki/Hot_Wheels'],
+   ['164 Custom · Gangster Grin 2010','https://164custom.com/hotwheels/gangster-grin/MEA10/gold.html'],
+  ],
+ },
+ {
+  key:'vwfast',code:'V65',name:'大众 Fastback 直线加速版（1965）',short:"'65 VW Fastback",make:'Volkswagen · RLC',year:1965,rlc:"JAPAN CONVENTION / '65 VOLKSWAGEN FASTBACK",
+  engine:'2.3 L 水平对置四缸（改装）',layout:'后置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.24,
+  estimated:true,headline:'快背尾翼 · 前小后大 · 红腰火焰涂装 · 前舱油桶',ps:190,kw:140,nm:215,kg:860,zero100:5.6,vmax:205,rpm:{torque:[4800,4800],power:[6600,6600]},
+  dims:{length:4.330,width:1.700,height:1.318,wheelbase:2.400,trackF:1.330,trackR:1.320},
+  tyres:{front:'165/65 R14',rear:'255/60 R16',rimF:14,rimR:16},
+  est:{lat:.90,brake:.88,down:.02,redline:7200,front:.41},
+  paint:'#f6f4f0',trim:'#1c1d20',wheel:'#d2d6da',
+  open:{name:['开前盖','关前盖'],view:1,angle:.90,shot:{a:.60,R:6.4,h:3.0,y:.70,z:-1.0}},
+  sources:[
+   ['Wikipedia · Volkswagen Type 3','https://en.wikipedia.org/wiki/Volkswagen_Type_3'],
+   ["164 Custom · '65 Volkswagen Fastback 2010",'https://164custom.com/hotwheels/65-volkswagen-fastback/R8439/black.html'],
+  ],
+ },
 ];
+// The garage's own design, after nothing on the market: every figure is made up to suit its size (roadbot.js).
+const OXBOW={
+  id:890,series:'本站原创',key:'oxbow',code:'OXB',name:'伏牛 OXBOW 变形牵引车',short:'伏牛 OXBOW',make:'本站原创',year:2026,tall:true,
+  engine:'13 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'8 速自动',drive:'RWD',gears:8,shift:.30,
+  estimated:true,headline:'原创设计 · 能站起来变成机器人 · 700 hp',ps:710,kw:522,nm:3000,kg:6400,zero100:11,vmax:165,rpm:{torque:[1100,1500],power:[2100,2100]},
+  dims:{length:5.090,width:2.230,height:2.800,wheelbase:3.280,trackF:1.560,trackR:1.560},
+  tyres:{front:'315/60 R20',rear:'315/60 R20',rimF:20,rimR:20},
+  est:{lat:.68,brake:.68,down:0,redline:2500,front:.52,cda:3.20},
+  paint:'#66060d',trim:'#2b2f30',wheel:'#c98a52',
+  open:{name:['站起来','变回卡车'],robot:true,time:2400,view:2,angle:1,shot:{a:-.62,R:13.6,h:3.4,y:2.10,z:0}},
+  sources:[['本站原创设计 · 源码 roadbot.js','https://github.com/txdywy/chase/blob/main/public/f1/src/roadbot.js']],
+};
 // NFT entries are kept apart from the chronological RLC roster.
-ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
+ROAD_CARS.push(OXBOW,VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist'],2010:['goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cord','cougar68','chevy56','rocketbye','vette62','superbee','monte70','gangster','vwfast']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

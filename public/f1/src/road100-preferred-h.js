@@ -2,7 +2,7 @@
 // independent 1968 Cougar body profile, roof vinyl and compact hood bay.
 import {pack as D} from './road100-99-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const cougar={
  front:1.03,length:4.82,eye:.20,fairing:.065,crisp:.012,clearance:.029,ownDoors:true,fan:30,columns:15,shoulder:[.083,.069],sill:.175,well:.55,flare:[0,.55,.63],

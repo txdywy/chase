@@ -1,6 +1,6 @@
 // Models of five actual Series 1 redemptions. Original station sections
 // authored from photographs of each physical casting. Independent of RLC.
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;

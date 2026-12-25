@@ -1,7 +1,7 @@
 // The forward-control pick-up of the 2022 Red Line Club releases, in the form of road26.js: a cab over the front
 // wheels, a white scallop along the sills and a blown V8 standing back to front in the bed.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';

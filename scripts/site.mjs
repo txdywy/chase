@@ -15,7 +15,7 @@ import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),pub=join(root,'public');
 const APPS=['f1/','x/'];
 const list=(dir)=>readdirSync(join(pub,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?list(dir+e.name+'/'):[dir+e.name]);
-// from './sim.js?v=8', import('./road26.js?v=2'), href="/f1/gp.css?v=2", src="/f1/src/main.js?v=20"
+// from './sim.js?v=8', import('./road26.js?v=2'), href="/f1/gp.css?v=2", src="/f1/src/main.js?v=21"
 const REF=/(\bfrom\s*|\bimport\(|\b(?:href|src)=)(["'])((?:\.\/|\/)[\w./-]+\.(?:js|css))\?v=[\w]+\2/g;
 
 // {path (relative to public/) -> text} of every file that differs from public/, and index.html.

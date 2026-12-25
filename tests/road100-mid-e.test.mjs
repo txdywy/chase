@@ -1,13 +1,13 @@
 // Six physical 2002 originals, documented same-tool reuse and genuine distinct opens.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=39';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=24';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=43';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=37';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=28';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=47';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=2';
 import {wheels,shapes} from '../public/f1/src/road100-mid-e.js?v=1';
 import {shapes as donors} from '../public/f1/src/road100-99-d.js?v=1';
-import {K} from '../public/f1/src/car.js?v=6';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2224&&t.id<=2229),get=id=>ts.find(t=>t.id===id).road;await loadCars(ts);assert.ok(carsReady(ts));
 const same=(v,k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
 test('six exact physical 2002 variants, five verified opens and two same-tool variants with independent paint',()=>{

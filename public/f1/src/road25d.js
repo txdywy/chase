@@ -73,7 +73,8 @@ export const WHEELS25D={
 
 const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 
-export function features25d(kit){
+// (blown: the long car with an engine through its bonnet, without the marks of the plain lid)
+export function features25d(kit,{blown=false}={}){
  const {C,LIGHT,LENS,CHROME,METAL,black,dark,grey,steel,red,rubber,enamel,grille,seal,range,tint,grid,lin}=kit;
  const {shop}=clubTools(kit),{dense}=forms26(kit),{tag}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),vinyl=C(.2,.02,.85),bright=[.62,.65,.68],deep=[.004,.005,.007],ink=[.010,.011,.013],indicator=[.80,.27,.012],clear=[.72,.74,.76],chrome=[steel,CHROME];
@@ -100,7 +101,7 @@ export function features25d(kit){
    // The bonnet with its step-edged hollows; a row of slots in the cowl.
    const L=[[.058,0],[.058,.560],[.070,.660],[.110,.695],...range(hi?8:4,t=>{const d=mix(.16,1.395,t);return [d,mix(.698,.735,t)];}),[1.420,.715],[1.424,0]];
    line(bonnet,L,.0046,shut,seal,.003);
-   blob(deck,[[.214,.664,.686],[.520,.664,.686]],deep,grille,.004,{n:8,across:2,r0:.006,r1:.006});
+   if(!blown)blob(deck,[[.214,.664,.686],[.520,.664,.686]],deep,grille,.004,{n:8,across:2,r0:.006,r1:.006});
    if(hi)for(let j=0;j<(close?16:8);j++){const x=.020+j*(close?.034:.070);line(bonnet,[[1.476,x],[1.548,x+.004]],.0090,deep,seal,.004);}
    if(hi)for(const [a,b] of [[.04,.34],[.38,.68]])rod([[a,bonnet(1.592,a)[1]+.014,1.592],[b,bonnet(1.592,b)[1]+.018,1.606]],.0065,...chrome);
    // Doors, button handle.
@@ -135,7 +136,7 @@ export function features25d(kit){
   if(hi)twin(()=>{const at=(d,y)=>{const p=ctx.pane(d,y);return [p[0]+.004,p[1],p[2]];};g.tube([[2.225,.930],[2.170,1.080],[2.120,1.225]].map(([d,y])=>at(d,y)),.0085,.0085,{sides:close?6:4,c:steel,m:CHROME,up:[0,1,0]});});
   // Fuel cap on the left haunch, and the plate.
   if(hi){const p=bonnet(4.480,-.800),q=close?20:9;g.lathe([p[0],p[1]+.002,p[2]],[[.062,-.012],[.062,.006],[.050,.014],[.046,.010],[.0005,.012]],{axis:'y',segs:q,c:steel,m:CHROME});}
-  if(!far){tag(ctx,.652,rear(0,.652,.012)[2],1,'PINK 69',[.012,.012,.013],[.90,.70,.05],.330,.140);
+  if(!far){tag(ctx,.652,rear(0,.652,.012)[2],1,blown?'BIG 69':'PINK 69',[.012,.012,.013],[.90,.70,.05],.330,.140);
    box(0,.300,4.98,1.30,.036,.040,steel,METAL);}
   for(const x of [-.560,.560])tip(x,.318,5.130,.040);
  },

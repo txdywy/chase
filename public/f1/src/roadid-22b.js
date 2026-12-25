@@ -4,7 +4,7 @@ import {pack as av} from './roadnft-s7.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {parts26} from './road26f.js?v=3';
-import {STRIDE,lin} from './mesh.js?v=4';
+import {STRIDE,lin} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),bump=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fan:24,fairing:.075,crisp:.010,clearance:.032,shoulder:[.08,.066],flare:[.016,.57,.68],sill:.14,cuts:[[0,.04,.095,.16,.23,.32,.40,.49,.58,.67,.76,.84,.91,1],[0,.08,.16,.28,.42,.56,.72,.90,1]]};
 const truck={...base,fairing:.043,crisp:.007,clearance:.045,sill:.43,flare:[.012,.45,.62],sidewall:[.007,.007],shoulder:[.045,.035],well:.65};

@@ -4,8 +4,8 @@
 // freezes the garage: the main thread only uploads the buffers. Without module workers (or if the
 // worker fails) buildAsync resolves null and view.setTrack builds on the main thread as before.
 import {TRACKS,readCSV,modelTrack} from './sim.js?v=10';
-import {buildCircuit} from './circuit.js?v=8';
-import {forestAtlas} from './trees.js?v=2';
+import {buildCircuit} from './circuit.js?v=9';
+import {forestAtlas} from './trees.js?v=3';
 
 // Triangles of see-through materials (debris fence, forest-edge impostors) go last in the index
 // buffer and are drawn with their own shader, so the discard it needs never slows down the solid

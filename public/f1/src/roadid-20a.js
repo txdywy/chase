@@ -1,15 +1,15 @@
 // 2020 chase card physical mold matches. Existing 2019 exact-casting body
 // geometry is reused without prior ID5 overlay; actual eight Mainline wheel
 // styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
-import {pack as A} from './roadid-19a.js?v=1';
-import {pack as PC} from './roadid-19c.js?v=1';
+import {pack as A} from './roadid-19a.js?v=2';
+import {pack as PC} from './roadid-19c.js?v=2';
 import {pack as D} from './roadid-19d.js?v=1';
 import {pack as E} from './roadid-19e.js?v=1';
-import {pack as F} from './roadid-19f.js?v=1';
+import {pack as F} from './roadid-19f.js?v=2';
 import {pack as N} from './roadnft-s3.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 const clone=(p,k,extra={})=>({...p.shapes[k],...extra});
 const trim=(p,k,c1,c2)=>clone(p,k,{trimming:[c1,c2,true]});
 const wrap=(p,k)=>({...p.shapes[k],cabin:{...p.shapes[k].cabin}});

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
-import {K} from '../public/f1/src/car.js?v=6';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
+import {K} from '../public/f1/src/car.js?v=7';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2365&&t.id<=2389).sort((a,b)=>a.id-b.id),cars=teams.map(t=>t.road);
 await loadCars(teams);
 test('25 individually documented Ford, Muscle Car Review and Black Box physical editions',()=>{

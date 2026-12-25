@@ -4,7 +4,7 @@
 import {CARS} from './roadid-19c-data.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
-import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=1';
+import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2)),span=(d,a,b,r)=>smooth((d-a)/r)*smooth((b-d)/r);
 const cuts=[[0,.035,.075,.13,.20,.29,.39,.50,.61,.72,.82,.90,.96,1],[0,.07,.15,.26,.38,.51,.64,.77,.89,1]];
 function form(id,{f,rows,roof,cab,tail,nose,sill=.15,shoulder=[.058,.042],extra={}}){

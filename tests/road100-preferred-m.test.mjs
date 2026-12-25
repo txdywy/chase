@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=39';
-import {loadCars} from '../public/f1/src/roadload.js?v=24';
-import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=43';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars} from '../public/f1/src/roadload.js?v=28';
+import {buildRoadCar} from '../public/f1/src/roadmodels.js?v=47';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2300&&t.id<=2307).sort((a,b)=>a.id-b.id),cars=teams.map(t=>t.road);await loadCars(teams);
 test('eight specific GM Preferred 2003 physical editions, only two proven openings',()=>{
  assert.deepEqual(cars.map(c=>[c.physicalSku,!!c.open]),[['56591',false],['56591',false],['56592',true],['56592',true],['56593',false],['56593',false],['56594',false],['56594',false]]);

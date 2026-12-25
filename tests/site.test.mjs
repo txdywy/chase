@@ -2,9 +2,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {site} from '../scripts/site.mjs';
 import {galleryMatrix} from '../scripts/gallery-matrix.mjs';
-import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
+import {affected,carLines,snapshot} from '../scripts/gallery-affected.mjs';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=2';
 import {headerRules} from '../scripts/serve.mjs';
 
 const root=new URL('../',import.meta.url),files=site();
@@ -116,4 +118,24 @@ test('dynamic collector browser matrix covers every physical ID exactly once',()
  }
  const t={id:2000,road:{series:'100% 限定'}};
  assert.throws(()=>galleryMatrix([t,t]),/Duplicate collector ID/);
+});
+
+test('the browser matrix draws the cars that differ, and every car when something they share does',async()=>{
+ const teams=Array.from({length:13},(_,i)=>({id:100+i,road:{series:'legacy'}}));
+ const parts=ids=>galleryMatrix(teams,ids).include.slice(4,-2).map(x=>x.part);
+ assert.deepEqual(parts([]),[]);
+ assert.deepEqual(parts(teams.map(t=>t.id)),['ids:100,101,102,103,104,105','ids:106,107,108,109,110,111','ids:112']);
+ // The lines of a car go to that car, helpers and tables to all; a new stamp is no change.
+ const text="const INK='#111';\nexport const ART={\n // notes\n one:[1].map(a=>()=>{\n  a();}),\n 'two-b':[2],\n};\nexport const CARS=[\n {\n  key:'one',year:1,\n },\n];",keys=new Set(['one','two-b']),lines=carLines(text,keys);
+ assert.match(lines.own.get('one'),/a\(\);[\s\S]*year:1/);assert.match(lines.own.get('two-b'),/\[2\]/);
+ assert.match(lines.rest,/INK/);assert.doesNotMatch(lines.rest,/year|a\(\)|\[2\]/);
+ // This checkout against itself, then with one car's mesh, one shared file and the test itself changed.
+ const now=await snapshot(fileURLToPath(new URL('..',import.meta.url))),copy=()=>({cars:new Map([...now.cars].map(([k,c])=>[k,{...c}])),shared:new Map(now.shared),test:now.test});
+ assert.ok(now.cars.size>400&&now.shared.has('view.js')&&now.shared.has('roadmodels.js')&&now.shared.has('public/f1/index.html'));
+ assert.ok(!now.shared.has('road18.js'),'a mesh file belongs to its cars');
+ assert.deepEqual(affected(copy(),now),{all:[],ids:[]});
+ const car=copy();car.cars.get('goat64').print='';assert.deepEqual(affected(car,now),{all:[],ids:[now.cars.get('goat64').id]});
+ const fresh=copy();fresh.cars.delete('goat64');assert.deepEqual(affected(fresh,now).ids,[now.cars.get('goat64').id]);
+ const shared=copy();shared.shared.set('view.js','');assert.deepEqual(affected(shared,now).all,['view.js']);
+ const taken=copy();taken.test='';assert.equal(affected(taken,now).ids.length,18);
 });
