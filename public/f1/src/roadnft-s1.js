@@ -169,8 +169,8 @@ export function features(kit){
    // The four stacks emerge through the bonnet.
    g.loft([[.62,.20,.32,.62],[.69,.24,.32,.73],[1.30,.25,.39,.79],[1.46,.22,.46,.76]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:close?16:8,sub:1,c:steel,m:CHROME});
    twin(()=>{g.loft([[.67,.115,.65,.75],[.78,.16,.66,.815],[1.34,.175,.71,.86],[1.46,.125,.72,.81]].map(([d,w,bot,top])=>({x:.25,z:dz(d),w,bot,top,e:4})),{seg:close?16:8,sub:1,c:steel,m:CHROME});});
-   for(let i=0;i<(hi?4:2);i++){const d=.84+(hi?.15:.32)*i;g.lathe([0,.88+(d-1)*.1,dz(d)],[[.051,-.09],[.051,.065],[.066,.10],[.067,.125],[.055,.125],[.055,.09]],{axis:'y',segs:close?20:8,c:steel,m:CHROME});
-    g.lathe([0,.88+(d-1)*.1,dz(d)],[[.055,.109],[.001,.109]],{axis:'y',segs:close?20:8,c:ink,m:grille});
+   for(let i=0;i<(hi?4:2);i++){const d=.84+(hi?.15:.32)*i;g.lathe([0,.88+(d-1)*.1,dz(d)],[[.051,-.09],[.051,.065],[.066,.10],[.067,.125],[.055,.125],[.055,.09]],{axis:'y',segs:hero?20:close?16:8,c:steel,m:CHROME});
+    g.lathe([0,.88+(d-1)*.1,dz(d)],[[.055,.109],[.001,.109]],{axis:'y',segs:hero?20:close?16:8,c:ink,m:grille});
    }
    if(close)for(const [y,r] of [[.52,.105],[.72,.074]])g.lathe([0,y,dz(.65)],[[r,-.035],[r,-.012],[r*.76,-.005],[.01,-.005]],{axis:'z',segs:14,c:steel,m:CHROME});
 
