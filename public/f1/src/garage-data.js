@@ -2155,12 +2155,25 @@ export const ROAD_CARS=[
    ["164 Custom · RLC '66 Dodge A100（X7168）",'https://164custom.com/hotwheels/66-dodge-a100/X7168/spectraflame-green.html'],
   ],
  },
+ {
+  key:'mobster',code:'MOB',name:'Mob Rod 黑帮热棒厢车',short:'Mob Rod',make:'Custom · RLC',year:1934,rlc:'RLC / MOB ROD',
+  engine:'6.2 L V8 机械增压',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.30,
+  estimated:true,headline:'压低车顶的窄窗 · 双进气增压器 · 镀铬轮后护板',ps:520,kw:382,nm:720,kg:1260,zero100:4.9,vmax:215,rpm:{torque:[3800,3800],power:[5900,5900]},
+  dims:{length:3.800,width:1.810,height:1.440,wheelbase:2.700,trackF:1.500,trackR:1.500},
+  tyres:{front:'205/55 R14',rear:'235/65 R15',rimF:14,rimR:15},
+  est:{lat:.82,brake:.80,down:0,redline:6500,front:.50},
+  paint:'#0a0a14',trim:'#5a0c12',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.35,shot:{a:2.42,R:7.0,h:2.0,y:.76,z:.30}},
+  sources:[
+   ['164 Custom · RLC Mob Rod（X0547）','https://164custom.com/hotwheels/mob-rod/X0547/spectraflame-black.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
