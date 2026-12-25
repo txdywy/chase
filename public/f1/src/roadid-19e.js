@@ -1,5 +1,6 @@
 // FXB39–47, measured against the actual 2019 id casting photographs. Separate sculpted body tables and components.
 import {clubTools} from './roadclub.js?v=5';
+import {r8Physical} from './roadid-r8-physical.js?v=1';
 import {forms26} from './road26.js?v=3';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
@@ -8,9 +9,9 @@ export const shapes={
  // Audi race casting: compact fastback carbon cockpit, sculpted intake behind the side windows, broad rear wing.
  'id-fxb39':{...base,front:.89,length:4.58,shoulder:[.10,.075],flare:[.012,.63,.72],
  body:[[0,.48,.55,.78],[.10,.56,.63,.85],[.30,.66,.73,.91],[.61,.75,.84,.965],[.89,.78,.875,.99],[1.22,.80,.87,.982],[1.58,.83,.86,.96],[1.90,.86,.87,.946],[2.25,.87,.87,.925],[2.60,.89,.90,.954],[2.96,.90,.935,.977],[3.54,.91,.971,1.0],[3.92,.90,.959,.981],[4.23,.86,.91,.944],[4.58,.74,.80,.90]],
- nose:[[.10,.05],[.16,.015],[.28,0],[.42,.012],[.53,.035]],tail:[[.13,.10],[.26,.035],[.48,0],[.72,.008],[.83,.026]],sweep:[.20,.15],
+ nose:[[.10,.05],[.16,.015],[.28,0],[.42,.012],[.53,.035]],tail:[[.13,.10],[.26,.035],[.48,0],[.72,.008],[.83,.026]],sweep:[.13,.115],
  roof:[[1.48,.91],[1.69,1.07],[1.93,1.20],[2.18,1.26],[2.42,1.276],[2.72,1.263],[2.96,1.213],[3.18,1.132],[3.42,1.022],[3.69,.94]],pull:.13,
- cabin:{a:1.37,b:2.05,c:2.89,d:3.86,base:.74,roof:.51,door:2.66,quarter:3.12,crown:.03,round:.085,margin:[.94,.84],taper:.26,plan:z=>.04*s((z-2.65)/.75)},seat:2.3,trimming:['#181a1e','#2b2c30',true],
+ cabin:{a:1.37,b:2.05,c:2.89,d:3.86,base:.74,roof:.51,door:2.66,quarter:3.12,crown:.03,round:.085,margin:[.94,.84],taper:.26,plan:z=>.04*s((z-2.65)/.75)},seat:2.3,trimming:['#ab2530','#701d26',true],
  bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)+.021*bump(x-.5,.11)*s(d/.25)*s((1.32-d)/.44);},
  sideWidth(d,y,{w,t,axles}){const waist=s((d-1.18)/.4)*s((3.15-d)/.45);return w-.055*t*t-.09*waist*bump(y-.48,.18)+.016*bump(y-.69,.07);},hem:(d,o)=>Math.max(o,.13,.19*s((d-4.12)/.40)),floor:d=>m(.13,.25,s((d-4.04)/.5))},
  // The 1982 Trans Am screen car: pointed aerodynamic blunt wedge, recessed scanner grille, T-top and long sloping hatch.
@@ -117,19 +118,11 @@ export function features(kit){
  const iface=(ctx,x,y,r)=>{const p=ctx.prow(x,y,.012);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[0,0,-1],r,{out:.007});};
  return {
  'id-fxb39'(ctx){
- const {g,G,front,prow,stern,side,bonnet,twin,dz,blob,line,hi,close,paint,PAINT}=ctx;const {box,tip}=shop(ctx);
+ const {g,front,twin,dz}=ctx;r8Physical(kit,ctx);
  twin(()=>{
-  blob(prow,[[-.015,.20,.47],[.24,.20,.49],[.41,.24,.47]],K,grille,.014,{n:16,across:4,r0:0,r1:.03,rim:[.013,silver,METAL,.007]});
-  blob(prow,[[.45,.22,.44],[.63,.23,.45],[.77,.29,.43]],K,grille,.020,{n:14,across:4,r0:.01,r1:.02});
-  blob(prow,[[.44,.48,.57],[.61,.49,.62],[.77,.57,.64]],K,gloss,.015,{n:14,across:4,r0:.008,r1:.012});line(prow,[[.45,.54],[.61,.56],[.77,.61]],.022,W,LENS,.028,true);
   blade(ctx,front,0,[[.104,.004],[.107,.034],[.123,.044],[.139,.01]],R,redmat,{end:.94});
   grid(g,[[1.31,.94],[1.76,.95],[2.4,.95],[2.91,.97]].map(([d,x])=>[[x-.08,.16,dz(d)],[x+.03,.145,dz(d)],[x+.03,.12,dz(d)]]),R,redmat);
-  // Characteristic sideblade and recessed air inlet behind the door.
-  blob(side,[[2.86,.30,.76],[3.08,.31,.80],[3.34,.40,.78]],K,CARBON,.012,{n:17,across:4,r0:.015,r1:.024});line(side,[[2.85,.31],[2.78,.63],[2.81,.79]],.011,D,satin,.02);
-  door(ctx,[[1.46,.82],[1.45,.53],[1.54,.27],[2.66,.26],[2.8,.55],[2.78,.83]]);
-  blob(stern,[[.38,.62,.73],[.65,.62,.74],[.84,.63,.72]],R,LIGHT,.014,{n:13,across:4,r0:.008,r1:.012});tip(.56,.28,G.L+.005,.053);
- });
- wing(ctx,4.12,1.32,.97,.33,K,CARBON);mirror(ctx,1.51,.90,.87);hw(ctx);
+ });hw(ctx);
  },
  'id-fxb40'(ctx){const {g,G,front,rear,prow,stern,side,bonnet,twin,dz,line,blob,hi,paint,PAINT}=ctx;const {box,tip}=shop(ctx);
  twin(()=>{
