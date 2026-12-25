@@ -2210,12 +2210,26 @@ export const ROAD_CARS=[
    ['164 Custom · Dairy Delivery 2012 收藏版（X7167）','https://164custom.com/hotwheels/dairy-delivery/X7167/spectraflame-green.html'],
   ],
  },
+ {
+  key:'hiway',code:'HWY',name:'Hiway Hauler 六轮厢式货车',short:'Hiway Hauler',make:'Hot Wheels · RLC',year:1991,rlc:'RLC / HIWAY HAULER',tall:true,
+  engine:'14.6 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.45,
+  estimated:true,headline:'平头驾驶室 · 导流罩 · 六轮长货厢',ps:640,kw:471,nm:2600,kg:7800,zero100:17,vmax:145,rpm:{torque:[1200,1500],power:[2100,2100]},
+  dims:{length:6.930,width:2.300,height:3.110,wheelbase:3.860,trackF:1.880,trackR:1.880},
+  tyres:{front:'295/80 R22.5',rear:'295/80 R22.5',rimF:22.5,rimR:22.5},
+  est:{lat:.52,brake:.56,down:0,redline:2400,front:.40,cda:4.10},
+  paint:'#5a3018',trim:'#1b1d20',wheel:'#d2d6da',
+  open:{name:['打开厢门','关上厢门'],view:3,angle:1.75,shot:{a:2.42,R:12.4,h:3.4,y:1.50,z:.40}},
+  sources:[
+   ['164 Custom · Hiway Hauler 2012 收藏版（X0580）','https://164custom.com/hotwheels/hiway-hauler/X0580/brown.html'],
+   ['164 Custom · Hiway Hauler 2012 年会款（X0577）','https://164custom.com/hotwheels/hiway-hauler/X0577/silver.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
