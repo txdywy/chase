@@ -1639,7 +1639,7 @@ export const ROAD_CARS=[
  {
   key:'convoy',code:'CVC',name:'Convoy Custom 短头卧铺卡车',short:'Convoy Custom',make:'Hot Wheels · RLC',year:1937,rlc:'RLC / CONVOY CUSTOM',tall:true,
   engine:'12.7 L 直六 涡轮柴油',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.42,
-  estimated:true,headline:'敞开式发动机舱 · 机盖连中网前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:4900,zero100:11,vmax:160,rpm:{torque:[1200,1500],power:[2300,2300]},
+  estimated:true,headline:'敞开式发动机舱 · 机盖连中网前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:4900,zero100:11,vmax:155,rpm:{torque:[1200,1500],power:[2300,2300]},
   dims:{length:5.552,width:2.100,height:2.460,wheelbase:4.190,trackF:1.720,trackR:1.700},
   tyres:{front:'275/70 R19',rear:'335/66 R20',rimF:19,rimR:20},
   est:{lat:.68,brake:.68,down:0,redline:2700,front:.45,cda:3.00},
@@ -1790,7 +1790,7 @@ export const ROAD_CARS=[
  {
   key:'rocketoil',code:'RKO',name:'Rocket Oil 流线油罐车',short:'Rocket Oil',make:'Hot Wheels · RLC',year:1998,rlc:'RLC / ROCKET OIL',tall:true,
   engine:'12.7 L 直六 涡轮柴油',layout:'前置后双桥驱动',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.42,
-  estimated:true,headline:'六轮流线油罐 · 整个外壳前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:5600,zero100:12,vmax:160,rpm:{torque:[1200,1500],power:[2300,2300]},
+  estimated:true,headline:'六轮流线油罐 · 整个外壳前翻 · 550 hp',ps:558,kw:410,nm:2300,kg:5600,zero100:12,vmax:155,rpm:{torque:[1200,1500],power:[2300,2300]},
   dims:{length:7.280,width:2.170,height:2.390,wheelbase:4.197,trackF:1.640,trackR:1.560},
   tyres:{front:'235/65 R21',rear:'235/65 R21',rimF:21,rimR:21},
   est:{lat:.66,brake:.64,down:0,redline:2700,front:.42,cda:3.00},
@@ -2238,12 +2238,26 @@ export const ROAD_CARS=[
    ['164 Custom · MINI Cooper 2012（P2136）','https://164custom.com/hotwheels/mini-copper/P2136/spectraflame-red.html'],
   ],
  },
+ {
+  key:'towncar',code:'TWN',name:'凯迪拉克 V-16 Town Car（1935）',short:"'35 Classic Caddy",make:'Cadillac · RLC',year:1935,rlc:"RLC / '35 CLASSIC CADDY",
+  engine:'7.4 L V16 自然吸气',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.45,
+  estimated:true,headline:'敞篷司机座 · 洋红车顶 · V16',ps:188,kw:138,nm:434,kg:2830,zero100:21,vmax:155,rpm:{torque:[1200,1600],power:[3800,3800]},
+  dims:{length:6.000,width:1.980,height:1.930,wheelbase:3.910,trackF:1.540,trackR:1.540},
+  tyres:{front:'190/85 R17',rear:'190/85 R17',rimF:17,rimR:17},
+  est:{lat:.58,brake:.62,down:0,redline:4000,front:.49},
+  paint:'#0c0b0e',trim:'#d8cfb0',wheel:'#c08a2c',
+  open:{name:['开机盖','关机盖'],view:1,angle:1.15,shot:{a:.72,R:7.4,h:3.0,y:.95,z:-1.30}},
+  sources:[
+   ['Wikipedia · Cadillac V-16（尺寸、发动机）','https://en.wikipedia.org/wiki/Cadillac_V-16'],
+   ["164 Custom · '35 Classic Caddy 2012（MEA12）",'https://164custom.com/hotwheels/35-classic-caddy/MEA12/black.html'],
+  ],
+ },
 ];
 // NFT entries are kept apart from the chronological RLC roster.
 ROAD_CARS.push(VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame'],2003:['p4'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){
