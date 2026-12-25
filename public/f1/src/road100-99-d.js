@@ -47,6 +47,13 @@ export const wheels={'100-22052':{count:17,twist:0,width:.009,lip:.022,bright:tr
  [cobra]:{count:16,width:.009,lip:.018,twist:0,caliper:'#33363a',dish:.025,polished:true,bright:true,taper:[1,.88,.95,1.06]}};
 const fixedBlower=(ctx,kit)=>{const {C,CHROME,METAL,lin,grille}=kit,{box,rod}=clubTools(kit).shop(ctx),chrome=lin('#dededb'),black=lin('#131516'),d=.97,h=ctx.bonnet(d,.13)[1];
   // Fixed chrome blower through the rectangular opening, no moving scoop.
+  if(ctx.spec.physicalSku==='22330'){
+   box(0,h-.035,d,.245,.10,.40,chrome,METAL);box(0,h+.032,d,.23,.045,.36,chrome,CHROME);
+   ctx.g.loft([[d-.19,.21,h+.035,h+.071],[d-.14,.24,h+.035,h+.085],[d+.14,.24,h+.035,h+.085],[d+.19,.21,h+.035,h+.071]].map(([z,w,bot,top])=>({z:ctx.dz(z),w,bot,top,e:4})),{seg:ctx.hi?12:6,sub:1,c:chrome,m:CHROME});
+   box(0,h+.058,d-.191,.17,.030,.016,black,grille);
+   if(ctx.hi)for(let j=0;j<5;j++)rod([[-.10+j*.045,h+.086,d-.14],[-.10+j*.045,h+.086,d+.14]],.006,chrome,METAL,6);
+   return;
+  }
   box(0,h-.018,d,.245,.13,.32,chrome,METAL);box(0,h+.067,d,.23,.05,.28,chrome,CHROME);
   box(0,h+.12,d-.025,.25,.085,.27,chrome,CHROME);box(0,h+.121,d-.166,.19,.06,.018,black,grille);
   if(ctx.hi){for(let j=0;j<5;j++)rod([[-.10+j*.045,h+.168,d-.12],[-.10+j*.045,h+.168,d+.10]],.007,chrome,METAL,6);}

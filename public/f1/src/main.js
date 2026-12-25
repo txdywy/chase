@@ -1,3 +1,4 @@
+import {frameElapsed} from './motion.js?v=3';
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
 import {makeView} from './view.js?v=62';
@@ -549,9 +550,13 @@ const PER=Math.round(.1/DT);
 function recoverNow(){if(state==='race'&&current?.recover&&!current.done)wantRecover=true;}
 function simulate(elapsed){
  acc+=elapsed;
- const g=current,o=input.frame(g,elapsed,acc>=DT);
+ const g=current,grid=g.count>0,o=input.frame(g,elapsed,acc>=DT);
  while(acc>=DT&&!g.done){
-  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;between.mark(field);step(g,back?{...o,recover:true}:o);acc-=DT;
+  const lap0=g.lap,moving=g.count<=0,back=wantRecover;wantRecover=false;
+  // Extrapolation needs only the state immediately before the final step.
+  // Preserve the green-light transition too (a slow grid frame can end early).
+  if(acc-DT<DT||g.count>0&&g.count<=DT)between.mark(field);
+  step(g,back?{...o,recover:true}:o);acc-=DT;
   if(g.count>0)continue;
   if(moving)run.k++;
   run.t=run.k*DT;
@@ -563,19 +568,21 @@ function simulate(elapsed){
    const k=run.sectors.length;if(g.started&&k<2&&g.s>=run.sectorAt[k])run.sectors.push(g.t-(g.s-run.sectorAt[k])/Math.max(g.sdot||1,1));
   }
   if(g.lap>lap0&&g.mode==='race'&&g.lap<g.laps)say('第 '+g.lap+' 圈 '+stamp(g.split.at(-1)));
+  // A slow grid frame must never fast-forward a moving car after green.
+  if(grid&&g.count<=0){acc=0;break;}
  }
 }
 function loop(now){
  if(state!=='race')return;
- const frame=last===null?0:now-last;last=now;let elapsed=Math.min(.055,pacer.next(frame)/1000);
- const g=current;
+ const frame=last===null?0:now-last;last=now;const g=current,grid=g.count>0,paced=pacer.next(frame);
+ let elapsed=frameElapsed(frame,paced,g.count);
  // Carrying on after a pause, time runs up from a third of its pace: the thumbs find the wheel again
  // before the car is back at 300 km/h.
- if(rolling>0){const k=1-.67*rolling/SOFT;rolling-=elapsed;elapsed*=k;}
+ if(rolling>0){const k=1-.67*rolling/SOFT;rolling-=Math.min(elapsed,.055);if(!grid)elapsed*=k;}
  simulate(elapsed);
  const k=g.done||g.count>0?0:ahead(acc);
  // Racing-line overlay fades in and out with the setting.
- lineA=clamp(lineA+((P.line?1:0)-lineA)*Math.min(1,elapsed*5),0,1);
+ lineA=clamp(lineA+((P.line?1:0)-lineA)*Math.min(1,Math.min(.055,elapsed)*5),0,1);
  // Ghost replay (time trial): position at the same run time, faded out next to the player.
  if(run.ghost&&run.ghostCar){
   const G=run.ghost,f=(run.t+k*DT)/G.dt,i=Math.min(G.n-2,Math.floor(f)),w=clamp(f-i,0,1),gc=run.ghostCar;
@@ -587,7 +594,7 @@ function loop(now){
  lights(g);hud();
  if(g.quali)gp.frame();   // (the rivals' qualifying laps, a little each frame)
  audio.update(g,camera==='cockpit');tune(g);
- between.show(field,k);gl.paint(g,paintOpts({frame,elapsed}));between.restore(field);
+ between.show(field,k);gl.paint(g,paintOpts({frame,elapsed:Math.min(.055,elapsed)}));between.restore(field);
  if(g.done){end();return;}
  raf=requestAnimationFrame(loop);
 }

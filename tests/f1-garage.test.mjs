@@ -529,6 +529,12 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
    if((kind===K.COLOR&&v[k+10]>.44||[2316,2319,2320,2321].includes(car.id)&&kind===K.METAL&&Math.abs(v[k+16]-3.1)<.001)&&z>b&&z<d-(S.cabin.open?0:.25)&&y>(S.cabin.open?S.cabin.open.bare?.45:.6:cabinTop-(S.cabin.low||0)-(S.rake<0?.26:.21))&&Math.abs(x)>.21&&Math.abs(x)<.48)seats[+(x>0)]++;
   }
+  // These real adjustable chassis tip the steering-wheel pivot with the front body.
+  if(detail===3&&car.physicalAdjustment==='front-rear-chassis'&&![2248,2251].includes(car.id))for(let k=0;k<v.length;k+=STRIDE){
+   if(v[k+16]!==22.5)continue;
+   assert.equal(Math.sign(v[k+13])+0,S.central?0:S.rhd?1:-1,car.key+' adjustable steering wheel');
+   wheel++;
+  }
   for(let k=0;k<i.length;k+=3){
    const t=i[k]*STRIDE;
    if(v[t+9]!==K.GLASS)continue;

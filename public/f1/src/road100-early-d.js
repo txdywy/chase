@@ -47,7 +47,7 @@ export const wheels={
  '100-24060':wh(5,.031,{holes:[.10,.025,1.0],dish:.030}),
  '100-24887':wh(5,.035,{tone:'#c89d45',cap:'#dbb765',bright:false,polished:true,dish:.027})
 };
-export function features(kit,{physicalBossFace=false,physicalBossFlatHood=false}={}){
+export function features(kit,{physicalBossFace=false,physicalBossFlatHood=false,woodieSurfboard=null,woodiePlate=null}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#151719'),red=lin('#be2925'),amber=lin('#e19826'),ice=lin('#f0e7cb'),wood=lin('#e0ae6e'),mat=C(.45,.04,.35);
  const line=(ctx,f,p,w=.013,c=chrome,M=CHROME,l=.024)=>ctx.line(f,p,w,c,M,l,true);
@@ -112,10 +112,10 @@ export function features(kit,{physicalBossFace=false,physicalBossFlatHood=false}
    for(const d of [2.63,3.63])line(c,c.side,[[d-.14,.95],[d,.95]],.010,chrome,CHROME,.015);
   });
   // Pair of actual slim surf boards sticking through rear luggage opening, resting on roof/rail.
-  for(const [x,col,t] of [[-.23,lin('#bd3433'),.00],[.21,lin('#45293b'),.10]]){
+  for(const [x,col,t] of [[-.23,lin('#bd3433'),.00],[.21,lin(woodieSurfboard??'#45293b'),.10]]){
    g.loft([[4.26+t,.035,1.13,1.165],[4.55+t,.13,1.15,1.196],[4.96+t,.16,1.18,1.23],[5.52+t,.145,1.20,1.25],[6.02,.035,1.23,1.28]].map(([d,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3.0})),{seg:close?14:8,sub:1,c:col,m:mat});
   }
-  plate(c,c.rear,-.54,.54,.43,.90,wood,METAL,.026);plate(c,c.rear,-.48,.48,.47,.62,lin('#63331e'),mat,.033);plate(c,c.rear,-.48,.48,.67,.85,lin('#63331e'),mat,.033);box(0,.40,5.995,.29,.115,.055,black,mat);if(hi)clubTools(kit).letters(g,(x,y,l)=>c.rear(x,y,l),'SMOR EE',0,.54,.23,.054,ice,mat,{pen:.12});
+  plate(c,c.rear,-.54,.54,.43,.90,wood,METAL,.026);plate(c,c.rear,-.48,.48,.47,.62,lin('#63331e'),mat,.033);plate(c,c.rear,-.48,.48,.67,.85,lin('#63331e'),mat,.033);box(0,.40,5.995,.29,.115,.055,black,mat);if(hi&&(woodiePlate??'SMOR EE'))clubTools(kit).letters(g,(x,y,l)=>c.rear(x,y,l),woodiePlate??'SMOR EE',0,.54,.23,.054,ice,mat,{pen:.12});
  },
  '100-24060'(c){
   const {g,dz,close,hi,twin,far}=c,{rod}=shop(c);plate(c,c.front,-.78,.78,.39,.67,black,grille,.029);grilleBars(c,.52,.43,.62,2);lamps(c,.56,.65,.065);if(c.hi)clubTools(kit).letters(g,(x,y,l)=>c.front(x,y,l),'SS',0,.53,.105,.075,chrome,CHROME,{pen:.15});bar(c,c.front,.80,.29,.025);bar(c,c.rear,.78,.32,.023);tail(c,.43,.71,.56,.67);

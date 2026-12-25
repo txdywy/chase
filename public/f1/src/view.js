@@ -459,7 +459,7 @@ export function makeView(canvas,root,opts={}){
  gl.bindVertexArray(smokeVAO);gl.bindBuffer(gl.ARRAY_BUFFER,smokeBuf);gl.bufferData(gl.ARRAY_BUFFER,SMOKE*24,gl.DYNAMIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
  gl.bindVertexArray(null);
- const dmgSet=(p,D)=>{if(!p.u.uDmgA)return;gl.uniform4fv(p.u.uDmgA,D.subarray(0,4));gl.uniform4fv(p.u.uDmgB,D.subarray(4,8));gl.uniform4fv(p.u.uSusp,D.subarray(8,12));};
+ const dmgSet=(p,D)=>{if(!p.u.uDmgA)return;gl.uniform4fv(p.u.uDmgA,D,0,4);gl.uniform4fv(p.u.uDmgB,D,4,4);gl.uniform4fv(p.u.uSusp,D,8,4);};
  // A piece of debris drawn as a car entry (the car mesh showing only that part).
  const piece={o:null,team:null,model:null,wheel:new Float32Array(4),anim:new Float32Array(4),dash:new Float32Array(4),dmg:null,blink:0,x:0,z:0,hx:0,hz:0,player:false,ghost:0,tyre:null};
 
@@ -564,11 +564,19 @@ export function makeView(canvas,root,opts={}){
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function common(p){
-  const u=p.u,E=lit||env;
-  gl.uniform3fv(u.uCam,cam.eye);gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
-  gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
-  if(u.uStudio)gl.uniform1f(u.uStudio,streetStudio?2:studio?3:0);
-  gl.uniform1f(u.uFogDen,studio?0:env.fogDen);gl.uniform1f(u.uExposure,studio?1.1:env.exp);if(u.uHaze)gl.uniform1f(u.uHaze,studio?0:env.skyB[0]);
+  const u=p.u,E=lit||env,mode=streetStudio?2:studio?3:0;
+  gl.uniform3fv(u.uCam,cam.eye);
+  // Track lighting is immutable until setTrack() installs a new environment.
+  // WebGL uniforms belong to the program and survive program switches. Upload
+  // static values only when the environment/scene changes; the studio light is
+  // a fresh object as it orbits. Camera, matrices and shadow state stay live.
+  if(p.commonEnv!==E||p.commonMode!==mode){
+   p.commonEnv=E;p.commonMode=mode;
+   gl.uniform3fv(u.uSun,E.sun);gl.uniform3fv(u.uSunCol,E.sunCol);
+   gl.uniform3fv(u.uSkyTop,E.top);gl.uniform3fv(u.uSkyHor,E.hor);gl.uniform3fv(u.uGround,E.ground);gl.uniform3fv(u.uFogCol,E.fog);
+   if(u.uStudio)gl.uniform1f(u.uStudio,mode);
+   gl.uniform1f(u.uFogDen,studio?0:env.fogDen);gl.uniform1f(u.uExposure,studio?1.1:env.exp);if(u.uHaze)gl.uniform1f(u.uHaze,studio?0:env.skyB[0]);
+  }
   if(u.uShadowVP){gl.uniformMatrix4fv(u.uShadowVP,false,lightVP);gl.uniform1f(u.uShadowOn,quality>0?1:0);gl.uniform2f(u.uTexel,1/shadow.size,1/shadow.size);}
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,vp);
  }
@@ -679,9 +687,9 @@ export function makeView(canvas,root,opts={}){
   }
   return f;
  }
- function drawStreet(k,m,x,M,glazing){
-  const p=streetProgram(),u=p.u,{G}=M,{key,tyres}=k.team.road,c=G.S.cabin;
-  gl.useProgram(p.p);common(p);
+ function drawStreet(k,m,x,M,glazing,prepared=null){
+  const p=prepared||streetProgram(),u=p.u,{G}=M,{key,tyres}=k.team.road,c=G.S.cabin;
+  if(!prepared){gl.useProgram(p.p);common(p);}
   if(m)gl.uniform1f(u.uShadowOn,0);
   gl.uniformMatrix4fv(u.uModel,false,m||k.model);
   gl.uniform4fv(u.uWheel,k.wheel);gl.uniform4fv(u.uAnim,k.anim);dmgSet(p,k.dmg);
@@ -715,14 +723,14 @@ export function makeView(canvas,root,opts={}){
  }
  // pxm gives the apparent length at one metre. For F1, part selects
  // the whole car (0), the painted panels (1) or the remaining parts (2).
- function drawCar(p,k,m,pxm,part=0){
+ function drawCar(p,k,m,pxm,part=0,roadPass=null){
   const M=meshes(k.team),len=pxm/Math.max(1,Math.sqrt((k.x-cam.eye[0])**2+(k.z-cam.eye[2])**2));
   const lod=CAR_LOD[soft?Math.max(0,quality-1):quality];
   const x=k.player?(quality||studio?M.hi:M.lo):len>lod[0]?M.hi:len>lod[1]?M.lo:M.far;
   if(k.team.road){
    const street=k.player&&(showroom||quality)?playerMesh(M,k.team.road):x;
-   drawStreet(k,m,street,M,false);
-   gl.useProgram(p.p);return;
+   drawStreet(k,m,street,M,false,roadPass);
+   if(!roadPass)gl.useProgram(p.p);return;
   }
   const L=teamPaint(k.team);
   gl.uniformMatrix4fv(p.u.uModel,false,m||k.model);gl.uniform4fv(p.u.uWheel,k.wheel);gl.uniform4fv(p.u.uAnim,k.anim);
@@ -959,7 +967,8 @@ export function makeView(canvas,root,opts={}){
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noise);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadow.tex);
   // Front to back: cars, then the nearest track sections, so hidden pixels are rejected early.
   {
-   const p=P.car;gl.useProgram(p.p);common(p);
+   const p=P.car,hasF1=list.some(k=>!k.team.road),hasRoad=list.some(k=>!!k.team.road);
+   if(studio||hasF1){gl.useProgram(p.p);common(p);}
    gl.activeTexture(gl.TEXTURE2);
    const pxm=5.4*ph/(2*Math.tan(fov/2));
    if(studio){
@@ -983,9 +992,18 @@ export function makeView(canvas,root,opts={}){
      if(c!==cur){gl.useProgram(c.p);common(c);cur=c;}
      drawCar(c,k,null,pxm,1);
     }
-    const r=P.carPart;gl.useProgram(r.p);common(r);
-    for(let i=0;i<list.length;i++)drawCar(r,list[i],null,pxm,2);
-    gl.useProgram(p.p);common(p);
+    // Road cars share a program and the same frame-global lighting/projection.
+    // Keep opaque F1 parts and street objects in their own batches, avoiding
+    // repeated program switches and 15 redundant common-uniform uploads/car.
+    if(hasF1){
+     const r=P.carPart;gl.useProgram(r.p);common(r);
+     for(let i=0;i<list.length;i++)if(!list[i].team.road)drawCar(r,list[i],null,pxm,2);
+    }
+    if(hasRoad){
+     const street=streetProgram();gl.useProgram(street.p);common(street);
+     for(let i=0;i<list.length;i++)if(list[i].team.road)drawCar(p,list[i],null,pxm,2,street);
+    }
+    if(crash.debris.length){gl.useProgram(p.p);common(p);}
    }
    // Pieces that came off, each drawn with its car's mesh showing only that piece.
    for(const d of crash.debris){
@@ -1079,7 +1097,9 @@ export function makeView(canvas,root,opts={}){
   }
   gl.bindVertexArray(null);
   if(hero){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,W,H-ph);gl.clearColor(.067,.086,.114,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);}
-  if(fence)gl.deleteSync(fence);fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+  // The race loop never consults idle(); only the animated garage does.
+  // Avoid allocating/deleting a GPU sync object on every moving frame.
+  if(fence)gl.deleteSync(fence);fence=showroom?gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0):null;
  }
  // Trees by distance: near ones get the full crown (leaf cards and a ragged rim on the high
  // tier), then a lighter crown, then a few-lobe silhouette that shrinks away at the far limit.
