@@ -853,6 +853,24 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
  }
 });
 
+// Exact HBG27 short-tail id toy: fixed wing, twin curved optical housings
+// and the original central driver, not a road F1 or NFT's livery.
+test('HBG27 McLaren fixed cast wing and tinted optical geometry',()=>{
+ const c=roadTeam(1504).road,G=roadGeometry(c),smoke=lin('#393831');assert.equal(c.physicalSku,'HBG27');assert.ok(!c.open);
+ for(const lod of [-1,0,1,2,3]){
+  const{v,i}=buildRoadCar(c,lod),roots=[0,0],optics=[0,0];let glass=0,center=0;assert.ok(i.length/3<=[4500,8000,11999,32000,67000][lod+1]);
+  for(let j=0;j<v.length;j+=STRIDE){
+   const x=v[j],y=v[j+1],z=v[j+2]-G.z0;
+   if(v[j+9]===K.GLASS){glass++;assert.ok(smoke.every((a,k)=>Math.abs(v[j+6+k]-a)<1e-5)&&v[j+11]>.8);}
+   if(Math.abs(x)>.52&&Math.abs(x)<.69&&z>3.70&&z<4.15&&y>.80&&y<1.16&&v[j+16]===0)roots[x>0?1:0]++;
+   if(Math.abs(x)>.48&&Math.abs(x)<.83&&z>.12&&z<.70&&y>.39&&v[j+9]===K.METAL)optics[x>0?1:0]++;
+   if(v[j+16]===3){assert.equal(v[j+13],0);center++;}
+  }
+  assert.ok(glass>0);assert.ok(roots.every(n=>n>8),'cast wing roots '+lod);assert.ok(optics.every(n=>n>6),'curved optical rims '+lod);
+  if(lod>=2)assert.ok(center>10,'retains central driver flag');
+ }
+});
+
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
