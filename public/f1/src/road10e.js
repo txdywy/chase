@@ -45,7 +45,7 @@ export const WHEELS10E={
 };
 
 export function features10e(kit){
- const {C,GLASS,LIGHT,LENS,CHROME,METAL,steel,enamel,grille,tint,grid}=kit;
+ const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,enamel,grille,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{hoop,tag}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),plain=C(.62,.02,.05),plated=C(.13,.92,.50),trimmed=C(.40,.2,.10);
  const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],dark=[.024,.025,.028],scarlet=[.70,.016,.014],tan=[.060,.030,.022],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME];
@@ -150,11 +150,16 @@ export function features10e(kit){
   {const back=t=>[mix(3.460,END,t),mix(ROOF(3.460),1.030,t)],edge=d=>{for(let i=0;i<LEAD.length-1;i++){const [a,b]=[LEAD[i],LEAD[i+1]];if(d<=a[0]&&d>=b[0])return mix(a[1],b[1],(a[0]-d)/(a[0]-b[0]));}return d>2.6?CREASE(d):LEAD.at(-1)[1];};
    const crest=d=>d<=3.460?ROOF(d):mix(ROOF(3.460),1.034,(d-3.460)/(END-3.460)),c=d=>.060*(1-smooth((d-3.40)/.44))+.004;
    const ds=[...new Set([...K(pick(7,5,3,1),1.880,2.300),...(hi?[2.420,2.500,2.560,2.592]:[2.5,2.58]),...K(pick(10,7,4,2),2.600,3.380),...K(pick(8,5,3,2),3.440,END)])].sort((a,b)=>a-b);
+   // the pane: rounded at its corners, by the share of the slope
+   const round=K(pick(5,3,2,1),0,1).map(t=>.10*(1-Math.cos(t*Math.PI/2))),PANE=[...round.map(v=>.14+v),...round.map(v=>.70-v).reverse()],gap=t=>{const e=Math.max(0,.10-Math.min(t-.14,.70-t));return .340+Math.sqrt(Math.max(0,.01-e*e));};
    twin(()=>{
     for(const [l,n,f] of [[0,O,P],...(hi?[[-.024,N,[ink,plain]]]:[])])face(K(pick(9,6,3,2),0,1).map(t=>ds.map(d=>{const a=edge(d)+.002,y=mix(a,Math.max(a+.002,crest(d)-c(d)),t);return z([cabX(d,y)+l-.006*smooth((3.88-d)/.03)*0,y,d]);})),...f,n);
     face(K(pick(5,3,2,1),0,1).map(t=>ds.map(d=>{const y=crest(d)-c(d),x=cabX(d,y);return z([x-c(d)*(1-Math.cos(t*Q)),y+c(d)*Math.sin(t*Q),d]);})),...P,[1,1,0]);
     const w=d=>cabX(d,crest(d)-c(d))-c(d);
-    face([1,.5,0].map(t=>ds.map(d=>z([w(d)*t,crest(d)+.012*(1-t*t)*smooth((3.88-d)/.3),d]))),...P,U);
+    // (open for the pane in its slope, between two strips)
+    const lid=(x,d)=>z([x,crest(d)+.012*(1-(x/w(d))**2)*smooth((3.88-d)/.3),d]),da=back(.14)[0],db=back(.70)[0];
+    for(const l of [[...ds.filter(d=>d<da-.004),da],[db,...ds.filter(d=>d>db+.004)]])face([1,.5,0].map(t=>l.map(d=>lid(w(d)*t,d))),...P,U);
+    face([1,.5,0].map(k=>PANE.map(t=>{const d=back(t)[0];return lid(mix(gap(t),w(d),k),d);})),...P,U);
     if(hi)face([1,0].map(t=>ds.filter(d=>d<3.45).map(d=>z([(w(d)+.03)*t,Math.max(crest(d)-.045,edge(d)+.002),d]))),ink,plain,D);
     // the rolled edge ahead of it, and under the lip of the roof
     const lead=(hi?LEAD:LEAD.filter((_,i)=>i%2===0)).map(([d,y])=>[cabX(d,y)-.006,y,d]);rod(lead,.0140,...P,pick(9,7,5,4));
@@ -167,7 +172,7 @@ export function features10e(kit){
    });
    // the pane in the slope of its back
    {const f=(x,t,l)=>{const [d,y]=back(t);return z([x,y+.012*(1-(x/.6)**2)+l,d+l*.8]);},p=rounded([-.440,.440,.14,.70],.10,R),q=[...p,p[0]].map(([x,t])=>f(x,t,.004));
-    face([.14,.42,.70].map(t=>K(6,-1,1).map(k=>f(k*.436,t,.004))),[.016,.020,.026],gloss,B);if(hi)g.tube(q,.0100,.0100,{sides:pick(7,5,4,4),c:steel,m:CHROME,up:[0,1,1]});}
+    for(const [l,n] of [[0,B],...(hi?[[-.006,F]]:[])])face(PANE.map(t=>K(6,-1,1).map(k=>f(k*(gap(t)+.004),t,l))),glass,GLASS,n);if(hi)g.tube(q,.0100,.0100,{sides:pick(7,5,4,4),c:steel,m:CHROME,up:[0,1,1]});}
   }
   ctx.frame=[mark,g.n];
   if(hi)for(const k of [0,1]){const q=k?G.rR:G.rF;hoop(ctx,k,[[q-.022,.0010],[q-.024,.0060],[q-.038,.0060],[q-.040,.0010]],[.72,.016,.020],enamel);}

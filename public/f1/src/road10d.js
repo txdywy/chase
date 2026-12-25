@@ -39,7 +39,7 @@ export const WHEELS10D={
 };
 
 export function features10d(kit){
- const {C,GLASS,LIGHT,LENS,CHROME,METAL,steel,enamel,grille,tint,grid}=kit;
+ const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,enamel,grille,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{hoop,tag}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),plain=C(.62,.02,.05),plated=C(.13,.92,.50),burnt=C(.30,.85,.40);
  const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],dark=[.024,.025,.028],scarlet=[.70,.016,.014],heat=[.34,.17,.11],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME];
@@ -169,9 +169,9 @@ export function features10d(kit){
     // a hinge at the foot of the tail, a bead along the belt
     if(hi){cup([.360,PIN[0]+.004,PIN[1]+.012],'x',[[.0005,-.060],[.018,-.058],[.018,.058],[.0005,.060]],...chrome,pick(14,10,7,5));rod([[cabX(.81)+.002,.812,2.480],[cabX(.81)+.002,.812,TAIL]],.0100,...P,pick(7,5,4,4));}
    });
-   // the back of it: a painted frame round a dark pane
+   // the back of it: a painted frame round a pane of glass
    const p=(h,l)=>{const q=[];const W=cabX(1.2);for(const [x,y] of rounded([-W+h,W-h,BELT+h,1.650-h],Math.max(.02,.055-h*.3),R))q.push(z([x,y,TAIL+.010+l]));return [...q,q[0]];};
-   const y0=BELT+.110;face([p(0,-.004),p(.012,0),p(.095,0)],...P,B);{const q=p(.095,0);face([q,q.map(()=>z([0,1.225,TAIL+.008]))],[.016,.020,.026],gloss,B);}
+   const y0=BELT+.110;face([p(0,-.004),p(.012,0),p(.095,0)],...P,B);{const q=p(.095,0),mid=z([0,(BELT+1.650)/2,TAIL+.010]),pane=l=>K(pick(4,3,2,1),1,0).map(t=>q.map(v=>[mix(mid[0],v[0],t),mix(mid[1],v[1],t),v[2]+l]));face(pane(0),glass,GLASS,B);if(hi)face(pane(-.006),glass,GLASS,F);}
    if(hi){const q=p(.095,.004);g.tube(q,.0090,.0090,{sides:pick(7,5,4,4),c:steel,m:CHROME,up:[0,0,1]});face([p(0,-.026),p(.095,-.026)],...shade,F);
     for(const s of [-1,1])rod([[s*.150,1.050,TAIL+.012],[s*.150,1.400,TAIL+.012]],.0070,ink,satin,5);}
   }
