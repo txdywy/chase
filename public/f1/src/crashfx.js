@@ -10,7 +10,7 @@
 // race costs nothing. Heights follow the road (pose().y): the circuits have real elevation.
 import {pose,faces,clamp} from './sim.js?v=10';
 import {PART,WHEELS} from './crash.js?v=2';
-import {DIM} from './car.js?v=6';
+import {DIM} from './car.js?v=7';
 
 const BITS=[PART.FL,PART.FR,PART.RL,PART.RR];
 // Damage for the car shader: [lost, front dent, rear dent, keep | left dent, right dent, wing L

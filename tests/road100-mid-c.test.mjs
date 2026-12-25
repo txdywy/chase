@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {roadTeam} from '../public/f1/src/roadcar.js?v=41';
-import {loadCars} from '../public/f1/src/roadload.js?v=26';
-import {roadGeometry,buildRoadCar} from '../public/f1/src/roadmodels.js?v=45';
-import {K} from '../public/f1/src/car.js?v=6';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=39';
-import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+import {roadTeam} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars} from '../public/f1/src/roadload.js?v=27';
+import {roadGeometry,buildRoadCar} from '../public/f1/src/roadmodels.js?v=46';
+import {K} from '../public/f1/src/car.js?v=7';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const midBTeams=[2212,2213,2214,2215,2216,2217].map(roadTeam);
 await loadCars(midBTeams);
 

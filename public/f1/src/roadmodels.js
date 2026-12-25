@@ -3,12 +3,12 @@
 // the body's well-known lines from those dimensions: no badges, logos, scans or third-party models.
 // Same vertex layout and local frame as car.js: x right, y up, -z forward, wheelbase centred on z = 0.
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
-import {Geo,lin,STRIDE} from './mesh.js?v=4';
-import {K} from './car.js?v=6';
-import {wheelRadius} from './garage-data.js?v=40';
+import {Geo,lin,STRIDE} from './mesh.js?v=5';
+import {K} from './car.js?v=7';
+import {wheelRadius} from './garage-data.js?v=41';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
-import {openers} from './roadopen.js?v=14';
+import {openers} from './roadopen.js?v=15';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
 const GLASS=[K.GLASS,.12,.25,.85],LIGHT=[K.LIGHT,.3,0,0],LENS=[K.COLOR,.08,0,.9],RUBBER=[K.RUBBER,.85,0,0],CARBON=[K.CARBON,.32,0,.85],
@@ -294,18 +294,24 @@ export function buildRoadCar(spec,detail=1,slate=false){
  return g.arrays();
 }
 // Drop the vertices that no triangle uses any more, and share those that the cutting left double.
+// (rows are compared as whole numbers through a hash table: a text key for each took a third of the build)
 function compact(g){
- const seen=new Map(),same=new Map(),v=[];
- g.i=g.i.map(k=>{
-  let n=seen.get(k);
-  if(n===undefined){
-   const row=g.v.slice(k*STRIDE,k*STRIDE+STRIDE),id=row.map(x=>Math.round(x*2e4)).join();
-   n=same.get(id);if(n===undefined){same.set(id,n=v.length/STRIDE);v.push(...row);}
-   seen.set(k,n);
+ const V=g.v,seen=new Int32Array(g.n).fill(-1),v=[],next=[],size=1<<Math.ceil(Math.log2(g.n+1)),heads=new Int32Array(size).fill(-1);
+ const near=new Int32Array(g.n*STRIDE);let n=0;
+ for(let t=0;t<g.i.length;t++){
+  const k=g.i[t];
+  if(seen[k]<0){
+   const o=k*STRIDE,e=n*STRIDE;let h=0;
+   for(let j=0;j<STRIDE;j++)h=Math.imul(h^(near[e+j]=Math.round(V[o+j]*2e4)),0x9e3779b1)+(h>>>15)|0;
+   h=(h^h>>>13)&size-1;
+   let m=heads[h];
+   for(;m>=0;m=next[m]){let j=0;while(j<STRIDE&&near[m*STRIDE+j]===near[e+j])j++;if(j===STRIDE)break;}
+   if(m<0){m=n++;next.push(heads[h]);heads[h]=m;for(let j=0;j<STRIDE;j++)v.push(V[o+j]);}
+   seen[k]=m;
   }
-  return n;
- });
- g.v=v;g.n=v.length/STRIDE;
+  g.i[t]=seen[k];
+ }
+ g.v=v;g.n=n;
 }
 
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel

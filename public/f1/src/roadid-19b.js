@@ -1,8 +1,8 @@
 // Nine 2019 physical castings: independently lofted silhouette profiles from SKU photos.
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=1';
+import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fairing:.09,crisp:.007,clearance:.045,shoulder:[.13,.07],sill:.15,flare:[.015,.61,.68],sweep:[.15,.12],trimming:['#17191a','#38393b'],floor:d=>.16,hem:(d,o)=>Math.max(o,.15)};
 const body=(length,front,more)=>({...base,length,front,...more});

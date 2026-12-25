@@ -1,11 +1,11 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=45';
+import {addRoadCars} from './roadmodels.js?v=46';
 
-import {NFT_FILES} from './roadnft-registry.js?v=2';
-import {ID_FILES} from './roadid-registry.js?v=2';
-import {HUNDRED_FILES} from './road100-registry.js?v=1';
+import {NFT_FILES} from './roadnft-registry.js?v=3';
+import {ID_FILES} from './roadid-registry.js?v=3';
+import {HUNDRED_FILES} from './road100-registry.js?v=2';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
  ['oxbow',()=>import('./roadbot.js?v=1')],
@@ -44,7 +44,7 @@ const FILES=[
  ['ford32',()=>import('./road22e.js?v=1')],
  ['delivery',()=>import('./road22f.js?v=1')],
  ['fleetside',()=>import('./road22g.js?v=1')],
- ['hauler',()=>import('./road22h.js?v=1')],
+ ['hauler',()=>import('./road22h.js?v=2')],
  ['grosser',()=>import('./road25k.js?v=1')],
  ['eldorado',()=>import('./road21.js?v=1')],
  ['raptor',()=>import('./road21b.js?v=1')],

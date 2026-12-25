@@ -3,7 +3,7 @@
 import {pack as J} from './road100-99-b.js?v=1';
 import {pack as F} from './road100-early-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const porsche={
  front:.935,length:4.25,thin:true,eye:.20,fairing:.055,crisp:.012,clearance:.026,ownDoors:true,fan:31,columns:16,shoulder:[.104,.070],sill:.16,well:.55,flare:[0,.55,.63],

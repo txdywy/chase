@@ -2,15 +2,15 @@
 // Same-mold donors are reused only where physically verified; 4 other castings
 // have their own silhouette/cabin/bumper geometry. No third-party models/scans.
 import {CARS} from './roadid-21a-data.js?v=1';
-import {pack as b19} from './roadid-19b.js?v=1';
-import {pack as c19} from './roadid-19c.js?v=1';
+import {pack as b19} from './roadid-19b.js?v=2';
+import {pack as c19} from './roadid-19c.js?v=2';
 import {pack as d19} from './roadid-19d.js?v=1';
-import {pack as c20} from './roadid-20b.js?v=2';
-import {pack as nf1} from './roadnft-s1.js?v=1';
+import {pack as c20} from './roadid-20b.js?v=3';
+import {pack as nf1} from './roadnft-s1.js?v=2';
 import {idHuayra2021Shape,idHuayra2021Features} from './roadnft-s4.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),span=(d,a,b,r)=>s((d-a)/r)*s((b-d)/r);
 const cuts=[[0,.035,.075,.13,.20,.29,.39,.50,.61,.72,.82,.90,.96,1],[0,.07,.15,.26,.38,.51,.64,.77,.89,1]];
 function form(id,{f,rows,roof,cab,tail,nose,sill=.15,shoulder=[.058,.042],extra={}}){

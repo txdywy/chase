@@ -1,7 +1,7 @@
 import {boundedCache} from './roadcache.js?v=1';
-import {buildRoadCar} from './roadmodels.js?v=45';
-import {STRIDE} from './mesh.js?v=4';
-import {K} from './car.js?v=6';
+import {buildRoadCar} from './roadmodels.js?v=46';
+import {STRIDE} from './mesh.js?v=5';
+import {K} from './car.js?v=7';
 import {LIVERIES} from './liveries.js?v=2';
 import {clamp,pose,mod} from './sim.js?v=10';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];

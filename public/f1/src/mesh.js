@@ -169,7 +169,7 @@ export class Geo{
  // Mirror every vertex/triangle added since (v0,i0) across x = 0.
  mirrorX(v0,i0){
   const off=this.n-v0,v=this.v;
-  for(let k=v0;k<v0+off;k++){const o=k*STRIDE,row=v.slice(o,o+STRIDE);row[0]=-row[0];row[3]=-row[3];if(row[16]>.5)row[13]=-row[13];v.push(...row);this.n++;}
+  for(let k=v0;k<v0+off;k++){const o=k*STRIDE,m=v.length;for(let j=0;j<STRIDE;j++)v.push(v[o+j]);v[m]=-v[m];v[m+3]=-v[m+3];if(v[m+16]>.5)v[m+13]=-v[m+13];this.n++;}
   const end=this.i.length;
   for(let t=i0;t<end;t+=3)this.i.push(this.i[t]+off,this.i[t+2]+off,this.i[t+1]+off);
  }

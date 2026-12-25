@@ -5,16 +5,16 @@ import {reflectionProbe} from './roadprobe.js?v=1';
 // Same interface as the original flat renderer: makeView(canvas, root) -> {size, setTrack, paint}.
 import {clamp,pose} from './sim.js?v=10';
 import {decals,COMPOUNDS} from './liveries.js?v=2';
-import {buildCar,livery,DIM} from './car.js?v=6';
-import {buildCircuit} from './circuit.js?v=8';
-import {prepare} from './build.js?v=5';
-import {Geo,lin} from './mesh.js?v=4';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=39';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=45';
+import {buildCar,livery,DIM} from './car.js?v=7';
+import {buildCircuit} from './circuit.js?v=9';
+import {prepare} from './build.js?v=6';
+import {Geo,lin} from './mesh.js?v=5';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=40';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=46';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=30';
-import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=5';
+import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
-import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=2';
+import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=3';
 import {makeOverlay} from './overlay.js?v=5';
 
 // ---- small matrix kit (column-major) ----

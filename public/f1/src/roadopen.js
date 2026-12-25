@@ -2,7 +2,7 @@
 // swing, scissor or lift like wings, and a bus whose body tips off its chassis. The studio mesh alone
 // is cut: the closed car is built first, then its triangles are divided along the shut lines, the moving
 // ones are given a hinge (shaders.js, parts 7 to 9) and what they uncover is modelled behind them.
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

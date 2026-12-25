@@ -3,7 +3,7 @@
 import {pack as G,miuraRear} from './road100-mid-g.js?v=1';
 import {pack as C} from './road100-99-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {STRIDE} from './mesh.js?v=4';
+import {STRIDE} from './mesh.js?v=5';
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t)),s=t=>unit(t)**2*(3-2*unit(t)),bump=(d,w)=>Math.exp(-((d/w)**2));
 function shell(L,W,H,front,rows,roof,cab,more={}){
  const w=W/2,[a,b,c,d,base,top,door,q]=cab;

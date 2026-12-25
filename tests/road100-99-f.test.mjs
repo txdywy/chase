@@ -1,10 +1,10 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=41';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=26';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=45';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=39';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=27';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=46';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
 import {shapes} from '../public/f1/src/road100-99-f.js?v=1';
-import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';import {K} from '../public/f1/src/car.js?v=6';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';
 const teams=ROAD_TEAMS.filter(t=>[2080,2081,2082,2083,2084,2085,2629].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(teams);assert.ok(carsReady(teams));const c=id=>teams.find(t=>t.id===id).road;
 test('six exact physical releases; cowl, nose and static mechanisms independently documented',()=>{
  assert.deepEqual(teams.map(t=>[t.id,t.road.physicalSku,!!t.road.open]),[[2080,'24553',true],[2081,'24553',false],[2082,'26266',true],[2083,'26266',true],[2084,'22053',true],[2085,'22053',true],[2629,'M3696',true]]);

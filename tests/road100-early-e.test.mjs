@@ -1,14 +1,14 @@
 // Six exact 1998 physical set members and actual C2 bonnet direction correction.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=41';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=26';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=45';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=39';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=27';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=46';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=2';
 import {wheels,shapes} from '../public/f1/src/road100-early-e.js?v=1';
 import {shapes as early} from '../public/f1/src/road100-early-c.js?v=1';
 import {shapes as late} from '../public/f1/src/road100-late-a.js?v=1';
-import {K} from '../public/f1/src/car.js?v=6';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2025&&t.id<=2030||t.id===2604),get=id=>ts.find(t=>t.id===id).road;await loadCars(ts);assert.ok(carsReady(ts));const fresh=ts.filter(t=>t.id!==2604).sort((a,b)=>a.id-b.id);
 const same=(v,k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
 test('three 1998 two-car sets are six distinct physical editions, not substitute finishes',()=>{

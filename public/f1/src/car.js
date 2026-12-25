@@ -2,7 +2,7 @@
 // 18-inch wheels with the narrower, smaller 2026 tyres, halo, no beam wing, three-element active
 // rear wing and a two-flap active front wing. Local frame: x right, y up, -z forward. One mesh
 // serves every car; liveries are painted in the shader from team colours and a decal atlas.
-import {Geo,lin} from './mesh.js?v=4';
+import {Geo,lin} from './mesh.js?v=5';
 import {LIVERIES,COMPOUNDS} from './liveries.js?v=2';
 
 // material: [kind, roughness, metalness, clearcoat]. Painted panels: PAINT (chassis, nose, halo,

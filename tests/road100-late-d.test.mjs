@@ -1,13 +1,13 @@
 // 2008 collector single physical editions. No inferred GTX hinge.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=41';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=26';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=45';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=39';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=1';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=42';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=27';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=46';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=40';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=2';
 import {wheels,shapes} from '../public/f1/src/road100-late-d.js?v=1';
 import {shapes as vw} from '../public/f1/src/road100-mid-b.js?v=1';
-import {K} from '../public/f1/src/car.js?v=6';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=4';
+import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2618&&t.id<=2623),get=id=>ts.find(t=>t.id===id).road;await loadCars(ts);assert.ok(carsReady(ts));
 const same=(v,k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
 test('six physical 2008 singles and four source-proven hood/deck motions only',()=>{
