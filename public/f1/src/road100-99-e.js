@@ -12,11 +12,11 @@ export const shapes={'100-20280-pink':wood(true),'100-20280-red':wood(false),'10
 const wheel=(tone)=>({count:6,width:.027,lip:.021,dish:.012,tone,cap:tone,twist:0,bright:false,polished:true});
 export const wheels={'100-20280-pink':{...ew['100-elwoody-18076']},'100-20280-red':{...ew['100-elwoody-18076']},'100-22051-green':wheel('#dfd311'),'100-22051-red':wheel('#e7e6df'),'100-26791-black':{...bw['100-21694-el59']},'100-26791-red':{...bw['100-21694-el59']}};
 const alias=(f,key)=>(c,p)=>{const k=c.key;c.key=key;try{return f(c,p);}finally{c.key=k;}};
-export function features(kit){
+export function features(kit,{physicalFirewood=false,driveInWood=false}={}){
  const {C,CHROME,METAL,LIGHT,LENS,lin,grid,range,tint,seal,grille}=kit,{shop}=clubTools(kit),E=ef(kit,{physicalRedwood:true}),B=bf(kit),steel=lin('#daddda'),black=lin('#202123');
  const tube=(c,f,pts,r=.017,col=steel,m=CHROME,push=.032)=>c.g.tube(pts.map(([x,y])=>f(x,y,push)),r,r,{sides:c.close?9:c.hi?5:4,c:col,m,up:[0,1,0]});
  const woodArt=pink=>c=>{
-  E['100-elwoody-18076'](c);const {g,hi,dz,bonnet}=c,{rod}=shop(c),wood=lin('#e4c88a'),grain=lin('#bba067'),board=lin(pink?'#98442f':'#d98535'),soft=C(.5,.05,.32);
+  E['100-elwoody-18076'](c);const {g,hi,dz,bonnet}=c,{rod}=shop(c),wood=lin('#e4c88a'),grain=lin('#bba067'),board=lin(physicalFirewood?'#8b4030':driveInWood?'#d99648':pink?'#98442f':'#d98535'),soft=C(.5,.05,.32);
   // The toy's chrome grille is a raised sculpted bumper with separate teeth.
   const front=c.front,rear=c.rear,face=range(c.close?32:hi?18:10,t=>{const x=-.69+t*1.38,u=x/.69;return [front(x,.31+.04*u*u,.032),front(x,.64-.08*u*u,.034)];});
   grid(g,face,black,grille,true);
