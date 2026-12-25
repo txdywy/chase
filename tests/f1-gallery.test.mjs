@@ -8,9 +8,13 @@ import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=38';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:'),hundred=selection.startsWith('hundred:');
-const [part,parts]=selection.replace(/^(?:mobile|hundred):/,'').split('/').map(Number);
+// GALLERY=ids:100,105: only these cars.
+const picked=selection.startsWith('ids:')?selection.slice(4).split(','):null;
+const [part,parts]=picked?[1,2]:selection.replace(/^(?:mobile|hundred):/,'').split('/').map(Number);
 const all=ROAD_TEAMS.filter(t=>hundred?t.road.series==='100% 限定':parts===1||t.road.series!=='100% 限定');
-const ids=mobile?[]:all.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
+const ids=picked?picked.filter(id=>ROAD_TEAMS.some(t=>String(t.id)===id)):mobile?[]:all.map(t=>String(t.id)).filter((_,i)=>i%parts===part-1);
+
+if(picked)assert.deepEqual(ids,picked,'every car asked for is in the garage');
 
 test('F1 road cars in the garage and the studio: angles, finishes, the open bonnet, drag to look round', {timeout:900000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';

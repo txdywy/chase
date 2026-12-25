@@ -231,10 +231,10 @@ function stopOrbit(){
  drag=null;lookDialog.classList.remove('dragging');
  cancelAnimationFrame(orbitFrame);orbitFrame=0;
 }
-function inspect(angle){
+function inspect(angle,draw=true){
  stopOrbit();inspection=angle;orbit=0;
  for(const [i,id] of lookButtons.entries())$(id).setAttribute('aria-pressed',String(angle===i+1));
- showcase();
+ if(draw)showcase();
 }
 // A horizontal swipe rotates the current camera around the body. Use pointer
 // capture so the gesture continues over buttons without activating them.
@@ -261,7 +261,7 @@ $('road-hood').onclick=()=>{
  if(!inspection||!team().road?.open)return;
  cancelAnimationFrame(hoodFrame);
  hoodControl(!hoodOpen);
- if(hoodOpen)inspect(team().road.open.view);
+ if(hoodOpen)inspect(team().road.open.view,false); // (lift draws the first picture)
  const start=performance.now(),from=hood,to=Number(hoodOpen);
  function lift(now){
   const t=reduced.matches?1:Math.max(0,Math.min(1,(now-start)/620));

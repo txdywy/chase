@@ -487,7 +487,9 @@ export function makeView(canvas,root,opts={}){
   const dpr=devicePixelRatio||1;
   // Supersample fine pinstripes and spokes in the stationary inspector. Cap
   // the extra pixels on large displays and leave the racing resolution alone.
-  if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
+  // (A renderer without a graphics card takes seconds over the extra pixels: it draws the screen's own.)
+  if(streetStudio&&soft)ratio=Math.min(dpr,1.5);
+  else if(streetStudio)ratio=Math.min(2,Math.max(1.5,dpr),Math.max(1,Math.sqrt(3600000/(r.width*r.height))));
   else ratio=studio?Math.min(dpr,1.65):Math.min(dpr,[1,1.5,2][quality])*(soft?.55:[.8,.9,1][quality])*pace.scale;
   document.documentElement.dataset.quality=['low','mid','high'][quality];
   canvas.width=Math.max(1,Math.round(r.width*ratio));canvas.height=Math.max(1,Math.round(r.height*ratio));
