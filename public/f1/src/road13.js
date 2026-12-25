@@ -109,12 +109,12 @@ const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 // What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter (or the engine that plant draws), bright fittings. LID: the
 // rear edge of the lid; EDGE(d): half its width; half: that width at its front; high: the height of its hinge; lip: what of the
 // nose above this height goes with it; start: where the lid begins; shelf: how much lower the slotted shelf stands behind a low nose; D, Y: how far back and up from the first car's everything stands.
-export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0,plant=null}){
+export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0,plant=null,also=null}){ // (also: what else stands on the lid and rises with it)
  const {C,CHROME,METAL,steel,red,black,rubber,enamel,grille,range,grid,pair}=kit;
  const satin=C(.42,.1,.35),silver=C(.30,.88,.20),ink=[.012,.013,.015],chrome=[steel,CHROME];
  return (ctx,parts)=>{
   const {g,dz,bonnet,paint,PAINT}=ctx,hinge=[7,0,high,LID],X=d=>EDGE(d)+.010,k=LID/1.44,body=paint.map(v=>v*.62);
-  lid(ctx,parts,{carry:([x,y,d])=>d<.090&&Math.abs(x)<half+.002&&y>lip,outline:[...edgeOf(ctx,[[start,0],[start,.35],[start,half]]),...range(7,t=>{const d=mix(start+.020,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor:.34,narrow:.66,from:.130,lining:[body,PAINT],
+  lid(ctx,parts,{carry:([x,y,d])=>d<.090&&Math.abs(x)<half+.002&&y>lip||!!also?.(x,y,d,ctx),outline:[...edgeOf(ctx,[[start,0],[start,.35],[start,half]]),...range(7,t=>{const d=mix(start+.020,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor:.34,narrow:.66,from:.130,lining:[body,PAINT],
    ribs:[[.020,[[.05,.20],[.46,.22],[.52,.32],[.52,1.12],[.44,1.24],[.05,1.25]].map(q=>[q[0],q[1]*k])],[.016,[[.08,.32*k],[.46,1.20*k]]],[.016,[[.46,.32*k],[.08,1.20*k]]]]});
   moving(ctx,hinge,()=>pair(g,()=>tools(ctx).box(.470,high-.026,LID-.185,.028,.05,.13,paint,PAINT)));
   // (the engine and what stands round it, set where this longer bay wants them)
