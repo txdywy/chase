@@ -16,7 +16,7 @@ export const CARS=[
  mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#c8cacc','#155c9e','#51565d',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
 ];
 // First = actual release. Remaining alternate finishes labelled simulation, not NFT releases.
-CARS.find(c=>c.id===950).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-2025-noir-jhg80']);
+CARS.find(c=>c.id===950).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-2025-noir-jhg80'],['实物后侧与轮圈','https://findmyhw.com/en/diecast-hot-wheels/nissan-skyline-gt-r-JHG80_1']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S10-'+['01','14','26','38'][i],finishes:[
  {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.12,.12,0],art:1},
  {name:c.short+' 原色无移印模拟',paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
@@ -157,7 +157,7 @@ export const ART={
    word('HWVG',-1.854,0,.054,snow,{turn:Math.PI/2,squash:1.4});
    word('Hot Wheels',-2.042,0,.045,snow,{turn:Math.PI/2,slant:1});
   });
-  tail(()=>{fill(K,[-.18,.34],[.18,.34],[.18,.47],[-.18,.47]);word('27-33',0,.405,.055,gold);});
+  tail(()=>{fill(K,[-.18,.34],[.18,.34],[.18,.47],[-.18,.47]);word('SEE YA',0,.405,.045,gold);});
  }],
  'nft-jgl65':[({fill,line,word,both,top,tail})=>{
   both(()=>{
