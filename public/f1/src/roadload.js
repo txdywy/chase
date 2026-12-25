@@ -1,7 +1,7 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=43';
+import {addRoadCars} from './roadmodels.js?v=44';
 
 import {NFT_FILES} from './roadnft-registry.js?v=2';
 import {ID_FILES} from './roadid-registry.js?v=2';
@@ -91,6 +91,7 @@ const FILES=[
  ['k917',()=>import('./road13d.js?v=1')],
  ['dragbug',()=>import('./road13e.js?v=1')],
  ['honkytonk',()=>import('./road13f.js?v=1')],
+ ['vwfast',()=>import('./road10s.js?v=1')],
  ['gangster',()=>import('./road10r.js?v=1')],
  ['monte70',()=>import('./road10q.js?v=1')],
  ['superbee',()=>import('./road10p.js?v=1')],

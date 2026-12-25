@@ -5,7 +5,7 @@
 import {stamp} from './sim.js?v=10';
 import {GP_LAPS,makeGrandPrix,makeQuali,qualiLap,qualiRivals,gridOrder,gaps,strategy,flag,summary} from './racecontrol.js?v=6';
 import {LIVERIES} from './liveries.js?v=2';
-import {roadLivery} from './garage.js?v=39';
+import {roadLivery} from './garage.js?v=40';
 const $=id=>document.getElementById(id);
 export {GP_LAPS};
 // pending: a qualifying result waiting for its race ({key, seed, quali, order}); session: the
