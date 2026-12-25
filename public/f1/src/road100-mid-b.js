@@ -59,7 +59,7 @@ export const wheels={
  'hundred-54526':{...cc,width:.037,dish:.041,front:{...cc,dish:.014,width:.023}},
  'hundred-54536':{...cc,count:14,lace:true,width:.008,dish:.027,front:{...cc,count:12,lace:true,width:.008,dish:.017}},
 };
-export function features(kit){
+export function features(kit,{eldoradoRoof=null,eldoradoRefined=false}={}){
  const {C,CHROME,METAL,GLASS,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,{shop,letters}=clubTools(kit);
  const black=lin('#111216'),white=lin('#f4f4ef'),pink=lin('#ef2b95'),red=lin('#d22027'),amber=lin('#ef8d20'),satin=C(.44,.07,.32),metal=C(.34,.45,.58);
  const lamp=(ctx,x,y,r,rear=false,lift=.017)=>{const p=(rear?ctx.stern:ctx.prow)(x,y,lift);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.06,0,rear?1:-1],r,{c:rear?red:white,m:rear?LIGHT:LENS,out:.009,bucket:.013});};
@@ -160,7 +160,7 @@ export function features(kit){
   rod([[0,.20,3.78],[0,.19,4.15]],.036,steel,CHROME,hi?12:6);
  },
  'hundred-54518'(ctx){const {g,hi,twin,side,bonnet,line,stern,prow,dz,paint,PAINT}=ctx,{rod,box,drum}=shop(ctx);
-  windowMask(ctx,[[2.09,3.46,1.055,1.59,.23]],lin('#e7dab3'),C(.44,.04,.45),[.08,.74,.89],[.36,.70,.73]);
+  windowMask(ctx,eldoradoRefined?[[2.09,3.46,1.02,1.42,.23]]:[[2.09,3.46,1.055,1.59,.23]],lin(eldoradoRoof??'#e7dab3'),C(.44,.04,.45),[.08,.74,.89],[.36,.70,.73]);
   band(ctx,prow,[[-.87,.34,.67],[-.63,.30,.69],[0,.29,.69],[.63,.30,.69],[.87,.34,.67]],black,grille,.012);
   twin(()=>{lamp(ctx,.78,.775,.083);lamp(ctx,.63,.775,.074);
    for(let i=0;i<(hi?10:5);i++)line(prow,[[.045+i*.076,.35],[.045+i*.076,.63]],.010,steel,CHROME,.028,true);
@@ -168,7 +168,7 @@ export function features(kit){
    // Lower side chrome stays on metal; curved sweep up and over the skirted rear arch.
    line(side,[[1.38,.285],[2.80,.29],[3.64,.32],[3.83,.47],[4.10,.59],[4.38,.60],[4.66,.55],[4.86,.40],[5.32,.36]],.012,steel,CHROME,.014,true);
    // Molded twin tapered tailfin crests rising toward rear edge, lower base skin intact.
-   const fin=[[4.05,.83,.96,1.00,.030],[4.28,.85,.96,1.07,.048],[4.58,.87,.95,1.15,.048],[4.88,.88,.92,1.25,.043],[5.16,.87,.86,1.28,.039],[5.38,.83,.82,1.26,.025],[5.55,.78,.81,1.18,.008]];
+   const fin=eldoradoRefined?[[4.05,.83,.96,.99,.024],[4.28,.85,.96,1.02,.033],[4.58,.87,.95,1.07,.035],[4.88,.88,.92,1.11,.032],[5.16,.87,.86,1.14,.027],[5.38,.83,.82,1.18,.018],[5.55,.78,.81,1.12,.006]]:[[4.05,.83,.96,1.00,.030],[4.28,.85,.96,1.07,.048],[4.58,.87,.95,1.15,.048],[4.88,.88,.92,1.25,.043],[5.16,.87,.86,1.28,.039],[5.38,.83,.82,1.26,.025],[5.55,.78,.81,1.18,.008]];
    g.loft(fin.map(([d,x,b,t,w])=>({z:dz(d),x,w,bot:b,top:t,e:2.8})),{seg:hi?12:5,sub:1,c:paint,m:PAINT});
    square(ctx,stern,.66,.39,.42,.19,steel,CHROME,.025);for(const x of [.59,.78]){const p=stern(x,.39,.05);drum([p[0],p[1],p[2]-ctx.G.z0],'z',[[.063,-.005],[.063,.013],[.001,.016]],red,LIGHT,hi?12:6);}
   });

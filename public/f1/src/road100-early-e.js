@@ -49,7 +49,7 @@ function cockpit(c,kit,palette){
 }
 export function features(kit,opts={}){
  const {C,CHROME,METAL,GLASS,glass,LENS,LIGHT,lin,tint,grid,range,grille,seal}=kit,{shop}=clubTools(kit),steel=lin('#deddd8'),black=lin('#151719'),red=lin('#ba2327'),white=lin('#f4f0e8'),mat=C(.44,.04,.38);
- const E=ef(kit,{c5Seat:['#c6242b','#91222a'],fordSeat:['#eeeae2','#55217a']}),N=nf(kit,{boardColor:'#222124'}),L=lf(kit,{physicalBlueC2:true});
+ const E=ef(kit,{c5Seat:['#c6242b','#91222a'],fordSeat:['#eeeae2','#55217a']}),N=nf(kit,{boardColor:'#222124'}),L=lf(kit,{physicalBlueC2:true,physicalC2Badge:opts.c2Badge!==false});
  const tube=(c,f,pts,r=.013,col=steel,M=CHROME,l=.024)=>c.g.tube(pts.map(([x,y])=>f(x,y,l)),r,r,{sides:c.close?8:c.hi?6:4,c:col,m:M,up:[0,1,0]});
  const bar=(c,f,w,y,bend=0,r=.032)=>tube(c,f,range(c.close?22:c.hi?14:7,t=>{const x=mix(-w,w,t);return [x,y+bend*(x/w)**2];}),r);
  const plate=(c,f,a,b,y0,y1,col=black,M=grille,l=.027)=>grid(c.g,range(c.close?14:c.hi?10:5,t=>{const x=mix(a,b,t);return [f(x,y0,l),f(x,y1,l)];}),col,M,true);

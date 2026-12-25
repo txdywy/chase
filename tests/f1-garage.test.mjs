@@ -505,7 +505,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   const seats=[0,0],panes=[0,0,0,0];let deck=0,wheel=0;
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
-   if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
+   if(v[k+16]===3||(car.physicalAdjustment==='front-rear-chassis'||[2248,2251].includes(car.id))&&detail===3&&v[k+16]===22.5){
     assert.equal(Math.sign(v[k+13])+0,S.central||['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
