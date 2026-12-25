@@ -1,0 +1,11 @@
+# HLP63 • FXB48 Mach Speeder, exact physical casting refinements
+
+References: [HLP63 NFT orange full physical gallery](https://www.hwcgarage.com/en/vehicle/mach-speeder-2022-orange-hlp63), [HLP63 exact finish/blue-tinted glass/Real Riders Aero](https://warmwheels.com/hw/mach-speeder/spectraflame-orange-2022-rra), [FXB48 Moving Forward exact ten-photo gallery](https://idchecklist.com/image-gallery/?from=414) and [FXB48 color/printed tire/body](https://idchecklist.com/mach-speeder/). The warmwheels FXB48 result image on the article was a different blue Art Cars release, so it was excluded from the physical comparison.
+
+The shared original FJV63 fantasy casting is reconstructed, not measured telemetry: raised wheel shoulders and low cockpit, two rounded molded dark front intake pods, triangular recessed side channel, steeply tapered tail, molded chassis skirt and diffuser, solid swept rear wing mounts/endcaps, protruding central fin, and rear engine insert. Remove prior invented twin chrome exhausts/painted rear bars; no conventional separately painted tail lamps shown in the source photos. Both are fixed-body cars with no verified openings.
+
+Edition distinctions:
+- HLP63: orange Spectraflame shell; white chassis skirt/diffuser, black pod molding and wing, visibly transparent cyan glazing, black turbine-like Real Riders Aero wheel with cyan ring and silver axle button; white nose stripe with turquoise center and two pale rear discs, turquoise side blocks and small HWGRFX, DIMA, zak print.
+- FXB48: clear-coated Zamac silver shell, dark-smoke glazing and grey interior, orange molded base/skirt, grey silver pods and wing, gold-plated ID5 face with red dashed tire-sidewall stripe and actual Moving Forward lettering. Orange dotted graphics, iD door/nose badge, blue WiFi motif and “Build. Connect. Compete.” The underside image verifies orange base, not functional NFC simulation; no invented inlay or individual serial.
+
+Five LODs remain dimension/normal/material/wheel/triangle-budget valid. Only these two casting/edition meshes change, all 65 other sibling LOD instances compared exactly; source photo, shader and geometry checks scope the dyed-glass condition to the exact HLP63 and existing explicitly marked editions. Real game render angles provide visual inspection, not laser-scan geometric accuracy.

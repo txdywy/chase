@@ -17,7 +17,7 @@ export const CARS=[
  make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#b30d20','#131417',[4.07,1.90,1.46,3.00,1.48,1.46],['245/55 R18','345/50 R19',18,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
  make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff6a0d','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
  make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#ccbf08','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/43 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
- make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ed6519','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
+ make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ed6519','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43,sources:[['HLP63 漆面与轮圈实物记录','https://warmwheels.com/hw/mach-speeder/spectraflame-orange-2022-rra']]}),
  make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#1546ad','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
 ];
 // The five photographed side profiles establish the relative casting proportions.
@@ -48,8 +48,17 @@ export const ART={
   top(()=>{for(const s of [-1,1]){line(white,.052,[-2.27,s*.14],[-1.29,s*.14],[-.48,s*.14]);line(white,.045,[.01,s*.15],[1.99,s*.15]);}});
   both(()=>{line(white,.037,[-.65,.41],[-.28,.40],[.25,.47],[1.42,.53]);word('TWIN MILL',.25,.62,.078,white,{slant:1});});tail(()=>flame(a,0,.47,.52));}],
  'nft-hlp63':[a=>{const {both,top,fill,line,disc,word}=a;
-  top(()=>{fill(white,[-2.18,-.26],[1.9,-.26],[1.9,.26],[-2.18,.26]);fill(blue,[-2.18,-.19],[1.9,-.19],[1.9,.19],[-2.18,.19]);disc(white,.21,0,.19);word('MACH SPEEDER',.55,0,.055,black,{slant:1,turn:Math.PI/2});});
-  both(()=>{fill(white,[-1.12,.25],[-.66,.32],[.53,.40],[1.40,.62],[1.51,.54],[.55,.29],[-.50,.21]);line(blue,.052,[-1.08,.29],[-.55,.35],[.52,.42],[1.40,.61]);flame(a,.87,.35,.38);word('MACH SPEEDER',-.25,.24,.044,white,{slant:1});});}],
+  // The metallic-orange physical SKU has a turquoise/ivory nose stripe,
+  // two white rear-haunch discs, and distinct graphic blocks below the intake.
+  top(()=>{fill(white,[-2.23,-.26],[-1.12,-.28],[-.88,-.19],[-.88,.19],[-1.12,.28],[-2.23,.26]);fill(blue,[-2.22,-.17],[-1.12,-.18],[-.90,-.13],[-.90,.13],[-1.12,.18],[-2.22,.17]);for(const x of [-.48,.48])disc(white,.69,x,.16);fill(blue,[.09,-.13],[.68,-.13],[.80,-.04],[.80,.04],[.68,.13],[.09,.13]);});
+  both(()=>{
+   fill(blue,[.23,.50],[.98,.50],[.98,.73],[.67,.75],[.55,.61],[.29,.59]);
+   fill(blue,[-1.08,.50],[-.50,.50],[-.34,.61],[-.79,.60],[-1.04,.73]);
+   fill(white,[-1.05,.455],[-.50,.455],[-.41,.49],[.25,.49],[.35,.45],[.98,.45],[.98,.48],[-1.05,.50]);
+   word('HWGRFX',.46,.344,.050,white,{slant:1,squash:1.07});
+   word('DIMA',-.38,.337,.048,white,{slant:1});word('zak',-.70,.33,.055,white,{slant:1});
+   flame(a,.73,.675,.32);disc(white,-.92,.613,.043);disc('#ed6519',-.92,.613,.032);word('hw',-.92,.613,.024,white,{slant:1});
+  });}],
  'nft-hlp62':[a=>{const {both,top,tail,fill,line,word}=a;
   top(()=>{for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[-2.30,x],[-.93,x]);for(const [x,c] of [[-.19,red],[0,yellow],[.19,red]])line(c,.17,[.01,x],[2.40,x]);word('68',.31,0,.20,white,{slant:1});});
   both(()=>{fill(white,[-.85,.39],[.24,.60],[.07,.43],[1.48,.70],[.25,.32],[.43,.5],[-.85,.31]);flame(a,-.02,.58,1.55);word('RACING',.02,.42,.067,white,{slant:1});word('68',1.13,.69,.12,white,{slant:1});});tail(()=>{line(red,.09,[-.17,.45],[-.17,.81]);line(yellow,.09,[0,.45],[0,.81]);line(red,.09,[.17,.45],[.17,.81]);});}]

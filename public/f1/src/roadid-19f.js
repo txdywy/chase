@@ -10,7 +10,7 @@ const cuts=[[0,.055,.12,.20,.29,.38,.47,.56,.65,.74,.83,.92,1],[0,.1,.23,.37,.51
 const base={fairing:.075,crisp:.009,clearance:.034,ownDoors:true,shoulder:[.093,.068],sill:.13,flare:[.012,.5,.61],sidewall:[.004,.004],cuts};
 const same=(key,extra={})=>({...nfShapes[key],...extra});
 export const shapes={
- 'id-fxb48':same('nft-hlp63',{hem:(d,o)=>Math.max(o,.085+.045*smooth((.33-d)/.33)),trimming:['#15191c','#30363d']}),
+ 'id-fxb48':same('nft-hlp63',{hem:(d,o)=>Math.max(o,.085+.045*smooth((.33-d)/.33)+.155*smooth((d-3.86)/.58)),trimming:['#828582','#626665']}),
  // i8 roadster: BMW's actual 960/929 mm overhangs, low kidney-nose and scooped rear
  // flying buttresses, no solid roof. Independent seats and roll hoops below.
  'id-fxb49':{...base,front:.960,length:4.689,shoulder:[.096,.075],sill:.128,flare:[.014,.57,.62],seat:2.31,
@@ -71,7 +71,7 @@ export const shapes={
 };
 export const wheels=Object.fromEntries(Object.keys(shapes).map(k=>[k,id5WheelRecipe()]));
 const configs={
- 'id-fxb48':{face:'#1d1b19',rimColor:'#d3a644',band:'#cb2724',bandSegments:8,series:'MOVING FORWARD'},
+ 'id-fxb48':{face:'#dfaa38',rimColor:'#e0b54a',metal:true,band:'#cb2724',bandSegments:8,series:'MOVING FORWARD'},
  'id-fxb49':{face:'#191a1b',rimColor:'#d8dadb',band:'#f4f3ee',series:'MOVING FORWARD'},
  'id-fxb50':{face:'#bd9238',metal:true,band:'#e9e5e1',series:'HW GREATS'},
  'id-fxb51':{face:'#c7d0c3',metal:true,tireColor:'#65c933',band:'#202626',print:'#242722',series:'HW GREATS'},
@@ -105,7 +105,7 @@ export function features(kit){
   if(hi){const x=-.34,y=h+.04,z=dz(a+.63),s=g.n;g.tube(range(close?28:16,t=>{const a=t*Math.PI*2;return [x+.13*Math.cos(a),y+.13*Math.sin(a),z-.025*Math.sin(a)];}),.012,.012,{sides:6,c:ink,m:gloss,up:[0,0,1]});for(let j=s*17;j<g.n*17;j+=17){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=z;g.v[j+16]=3;}}
  };
  return {
- 'id-fxb48':wrap('id-fxb48',ctx=>morph(ctx,'nft-hlp63','id-fxb48','machOrange')),
+ 'id-fxb48':wrap('id-fxb48',ctx=>nf['nft-hlp63'](ctx)),
  'id-fxb49':wrap('id-fxb49',ctx=>{const {g,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx);
   twin(()=>{
    // Two substantial kidney frames and LED brow with black radiator mesh.
