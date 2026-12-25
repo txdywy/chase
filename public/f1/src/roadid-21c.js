@@ -1,6 +1,7 @@
 // 2021 ID castings HBG13–23, HBG29 and HCJ08. Handmade physical silhouette
 // profiles using explicit photo proportions; accessory geometry is separate.
 import {clubTools} from './roadclub.js?v=5';
+import {porscheParts} from './roadnft-porsche.js?v=1';
 import {forms26} from './road26.js?v=3';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as donor,features as donorFeatures} from './roadid-21b.js?v=1';
@@ -24,7 +25,7 @@ export const shapes={
 // Custom '67 Firebird: muscle coke-bottle haunch, dark exposed engine in missing hood.
 'id-hbg15':form(4.79,.94,[[0,.63,.68,.87],[.035,.67,.71,.94],[.10,.72,.77,.97],[.20,.79,.84,.98],[.26,.82,.86,.965],[.35,.84,.85,.925],[.44,.85,.845,.90],[.55,.85,.86,.925],[.64,.86,.895,.972],[.75,.875,.91,.995],[.86,.88,.91,.97],[.94,.85,.86,.935],[1,.81,.81,.89]],[[.33,.88],[.38,1.06],[.43,1.23],[.48,1.30],[.54,1.315],[.61,1.28],[.68,1.17],[.75,1.01],[.82,.88]],[.32,.47,.61,.83,.79,.60,.51],{cabin:{flat:true,chrome:true,round:.045},lid:{open:.53,start:.30,end:1.49,half:()=>.49,c:'#131518',m:[.65,.04,.2]},trimming:['#1d1d1d','#333331'],shoulder:[.07,.06]}),
 // 991 GT3 RS: smooth egg cabin, deeply sculpted rear quarter intake and race tailplane.
-'id-hbg16':sport(4.55,.96,[[0,.46,.52,.77],[.03,.51,.61,.84],[.07,.59,.73,.91],[.13,.66,.83,.97],[.20,.725,.88,.98],[.27,.76,.86,.96],[.34,.78,.82,.91],[.44,.80,.81,.92],[.52,.81,.83,.94],[.60,.815,.88,.97],[.68,.81,.92,.996],[.76,.82,.92,1.002],[.86,.81,.90,.98],[.95,.77,.83,.94],[1,.71,.77,.90]],[[.26,.86],[.31,1.01],[.37,1.17],[.43,1.28],[.49,1.31],[.55,1.29],[.62,1.24],[.69,1.13],[.75,1.02],[.82,.92],[.88,.84]],[.25,.43,.56,.89,.75,.58,.50],{cabin:{round:.13,taper:.40},trimming:['#151618','#292a2c'],shoulder:[.14,.10],sweep:[.23,.13]}),
+'id-hbg16':sport(4.55,.96,[[0,.458,.52,.82],[.03,.51,.61,.90],[.07,.59,.73,.94],[.13,.66,.83,.975],[.20,.725,.88,.98],[.27,.76,.86,.96],[.34,.78,.82,.91],[.44,.80,.81,.92],[.52,.81,.83,.94],[.60,.815,.88,.97],[.68,.81,.92,.996],[.76,.82,.92,1.002],[.86,.81,.90,.98],[.95,.77,.83,.94],[1,.71,.77,.90]],[[.26,.86],[.31,1.01],[.37,1.17],[.43,1.28],[.49,1.31],[.55,1.29],[.62,1.24],[.69,1.13],[.75,1.02],[.82,.92],[.88,.84]],[.25,.43,.56,.89,.75,.58,.50],{cabin:{round:.105,taper:.32,margin:[.91,.79]},trimming:['#151618','#292a2c'],shoulder:[.125,.085],sweep:[.125,.13],bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.016*bump(d-.71,.66)*bump(x,.30)+.068*bump(d-.48,.43)*bump(Math.abs(x)-.51,.19);}}),
 // Burger truck: short right-forward cab, raised serving tray and big rear tyres.
 'id-hbg17':form(4.62,.72,[[0,.85,.89,.77],[.04,.94,.98,.84],[.10,1.06,1.09,.91],[.17,1.15,1.18,.94],[.23,1.17,1.20,.93],[.31,1.26,1.25,.91],[.38,1.30,1.27,.91],[.45,1.32,1.30,.95],[.53,1.36,1.38,1.00],[.65,1.40,1.43,1.01],[.77,1.45,1.48,1.01],[.88,1.48,1.5,.98],[1,1.53,1.53,.88]],[[.17,1.23],[.23,1.48],[.29,1.78],[.34,1.83],[.39,1.84],[.44,1.79],[.47,1.29]],[.15,.31,.41,.48,.74,.65,.34],{sill:.32,shoulder:[.06,.06],flare:[0,.52,.67],cabin:{flat:true,closed:true,low:.67,round:.038},trimming:['#e6ba25','#ddb424'],lid:{start:2.43,end:4.50,half:()=>.72,c:'#137797',m:[.30,.05,.4]}}),
 // FD drift mold has longer open radiator bumper, high rear wing, hood vents.
@@ -51,7 +52,7 @@ const config={
 'id-hbg13':{face:'#d2d1ce',metal:true,band:'#70aa39',bandSegments:8,rimColor:'#d0d4d5',series:'DRIFT DOMINATION'},
 'id-hbg14':{face:'#57595d',band:'#d3af25',bandSegments:8,rimColor:'#66696a',series:'SPEED RIGS'},
 'id-hbg15':{face:'#aeb5b5',metal:true,band:'#bf2935',rimColor:'#e1e6e6',series:'ROD SQUAD'},
-'id-hbg16':{face:'#131416',band:'#dbc037',bandSegments:8,rimColor:'#b9c0c1',series:'EURO SPORT'},
+'id-hbg16':{face:'#303235',band:'#d6cd44',bandSegments:12,bandDuty:.35,rimColor:'#dedfdc',series:'EURO SPORT',print:'#dedfdc'},
 'id-hbg17':{face:'#d4d8d8',metal:true,band:'#d1b627',rimColor:'#d5d8db',series:'HW METRO'},
 'id-hbg18':{face:'#d2d4d1',metal:true,band:'#a447a8',bandSegments:8,rimColor:'#d9dedc',series:'DRIFT DOMINATION'},
 'id-hbg19':{face:'#dadbda',metal:true,band:'#c82931',rimColor:'#d0d2d3',series:'ROD SQUAD'},
@@ -85,14 +86,41 @@ export function features(kit){
 'id-hbg15'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,dz}=ctx;const {box,rod,tip}=shop(ctx);
  twin(()=>{blob(prow,[[.02,.40,.59],[.38,.40,.59],[.79,.42,.62]],K,grille,.016,{n:14,across:4,r0:.01,r1:.012,rim:[.008,silver,chrome,.004]});for(const x of [.52,.67])lamp(ctx,x,.52,.057);line(prow,[[.20,.36],[.73,.36]],.021,silver,chrome,.021);seam(ctx,[[1.52,.86],[1.48,.53],[1.67,.29],[2.85,.29],[2.94,.59],[2.99,.88]]);blob(stern,[[.46,.67,.75],[.76,.68,.75]],R,LIGHT,.018,{n:12,across:3,r0:.008,r1:.01});tip(.55,.28,G.L+.003,.041);box(.27,.71,.90,.28,.12,.79,D,satin);for(let j=0;j<4;j++)rod([[.31,.77,.65+j*.15],[.45,.65,.70+j*.15]],.024,silver,chrome,hi?8:4);});
  box(0,.65,.90,.62,.20,.87,D,satin);box(0,.77,.92,.35,.06,.43,K,satin);for(let i=0;i<(hi?5:2);i++)box(0,.815,.64+i*.12,.37,.018,.025,silver,METAL);box(0,.84,4.46,1.57,.12,.21,ctx.paint,ctx.PAINT);hw(ctx);},
-'id-hbg16'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,paint,PAINT}=ctx,deck=(x,d,l)=>bonnet(d,x,l);
- twin(()=>{blob(prow,[[.01,.215,.36],[.39,.23,.39],[.75,.25,.39]],K,grille,.016,{n:14,across:4,r0:.01,r1:.014});
- // Ovoid dark Porsche headlights swept up onto the front fenders (not
- // rectangles pasted on the bumper), with thin white highlights.
- blob(deck,[[.45,.45,.66],[.54,.34,.85],[.64,.27,.92],[.73,.36,.84],[.81,.47,.69]],K,gloss,.018,{n:20,across:6,r0:.014,r1:.017});
- blob(deck,[[.54,.51,.65],[.64,.45,.74],[.72,.53,.67]],lin('#525b61'),LENS,.023,{n:12,across:4,r0:.008,r1:.008});line(deck,[[.58,.53],[.69,.61]],.017,W,LENS,.027);
- blob(stern,[[.42,.61,.69],[.67,.62,.71],[.80,.64,.69]],R,LIGHT,.014,{n:12,across:4,r0:.008,r1:.01});blob(side,[[2.87,.47,.67],[3.08,.50,.68],[3.28,.56,.70]],K,grille,.013,{n:13,across:4,r0:.015,r1:.012});seam(ctx,[[1.38,.77],[1.47,.43],[1.62,.26],[2.81,.27],[2.90,.62],[2.89,.80]]);});
- wing(ctx,4.00,1.36,.92,.32,paint,PAINT);hw(ctx);},
+// HBG16 is the 991 toy casting, not HRX26's 997; shared curved-surface
+// tooling is reused, but each station and colour comes from this physical ID.
+'id-hbg16'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,close,hero,far,paint,PAINT,dz}=ctx,deck=(x,d,l)=>bonnet(d,x,l);
+ const {duct,form,mirror}=porscheParts(kit,ctx),{spin}=clubTools(kit),dark=lin('#101418'),trim=lin('#252629');
+ const n=hero?34:close?21:hi?13:8;
+ duct(prow,[[-.29,.206,.342],[-.23,.195,.351],[0,.191,.353],[.23,.195,.351],[.29,.206,.342]],{n:hero?24:close?15:10,r:.026,lip:.016,c:paint,m:PAINT});
+ twin(()=>{
+  // Smooth black 991 optics follow the fender itself, with very subtle
+  // visible optical insert from the loose metallic-green model.
+  const lens=(r,h,a)=>bonnet(.39+1.42*r*Math.sin(a),.625+r*Math.cos(a),h);
+  spin(g,lens,[[.151,-.002],[.145,.004],[.139,.008],[.132,.008]],n,paint,PAINT);
+  spin(g,lens,[[.132,.007],[.125,.010],[.110,.011],[.001,.014]],n,dark,gloss);
+  if(hi)spin(g,lens,[[.075,.014],[.057,.016],[.001,.017]],n,lin('#24282c'),LENS);
+  duct(prow,[[.42,.235,.357],[.49,.225,.376],[.66,.232,.376],[.765,.249,.355]],{n:hero?23:close?14:9,r:.030,lip:.016,c:paint,m:PAINT});
+  // Raised black front lip, side skirt, shallow cast rear-quarter intake.
+  blade(ctx,ctx.front,0,[[.115,.003],[.12,.032],[.14,.040],[.158,.008]],K,satin,{end:.94});
+  grid(g,range(close?15:7,t=>{const d=m(1.27,3.23,t);return [side(d,.203),side(d,.176,.021),side(d,.133,.012)];}),K,satin,true);
+  blob(side,[[2.86,.572,.70],[2.94,.56,.705],[3.04,.535,.668],[3.12,.531,.626]],K,grille,.012,{n:hi?16:8,across:4,r0:.023,r1:.025,rim:[.006,paint,PAINT,.006]});
+  const tail=[[.43,.625,.66],[.54,.615,.685],[.71,.617,.70],[.87,.65,.705]];
+  blob(stern,tail,R,LIGHT,.011,{n:close?19:hi?12:7,across:4,r0:.025,r1:.028});
+  if(hi)line(stern,[[.48,.638],[.63,.655],[.80,.666]],.008,lin('#d14336'),LENS,.018,true);
+  line(prow,[[.455,.405],[.70,.422]],.008,K,satin,.013,true);
+  seam(ctx,[[1.40,.77],[1.47,.43],[1.62,.26],[2.72,.27],[2.82,.60],[2.82,.77]]);
+  if(hi){for(let j=0;j<3;j++){const d=.95+j*.051;line(bonnet,[[d,.66],[d+.01,.75]],.008,trim,satin,.009,true);}mirror(.868,.842,1.55,[.72,.80,dz(1.52)]);}
+  // Solid swept cast pedestals and rounded raised endcaps, not separate rods.
+  form(.50,[[3.72,.112,.855,.965],[3.82,.11,.854,1.12],[3.94,.10,.857,1.29],[4.03,.115,1.26,1.35],[4.10,.10,1.26,1.34]],paint,PAINT,4.2);
+  form(.837,[[3.91,.049,1.301,1.35],[3.97,.07,1.29,1.397],[4.20,.067,1.30,1.398],[4.28,.050,1.323,1.37]],paint,PAINT,3.4);
+ });
+ // Source side view confirms a dark lower rear moulding; no unverified
+ // additional outlets or moving pieces are invented.
+ blob(stern,[[-.83,.16,.24],[-.69,.15,.255],[-.38,.145,.24],[0,.14,.235],[.38,.145,.24],[.69,.15,.255],[.83,.16,.24]],K,satin,.017,{n:hero?24:close?16:hi?9:6,across:3,r0:.008,r1:.008});
+ const wingY=1.326,wingD=3.88;
+ g.wing({x0:-.86,x1:.86,z:dz(wingD),y:wingY,chord:.40,aoa:.055,th:.12,camber:.012,steps:hero?12:close?8:hi?4:2,c:paint,m:PAINT,te:.025});
+ tintGlass(ctx,'#252626');hw(ctx);
+},
 'id-hbg17'(ctx){const {g,G,prow,stern,side,twin,line,blob,hi,hero,dz,paint,PAINT}=ctx,{box,drum,rod}=shop(ctx);
  twin(()=>{lamp(ctx,.60,.90,.09);line(prow,[[.08,.67],[.69,.67]],.034,silver,chrome,.018);seam(ctx,[[.90,1.15],[.91,.59],[1.86,.59],[1.92,1.27]]);box(.77,1.47,3.28,.09,.20,2.13,paint,PAINT);box(.75,1.49,4.30,.18,.12,.30,paint,PAINT);box(.77,.70,4.58,.17,.15,.04,R,LIGHT);});
  box(0,.53,.055,1.60,.16,.14,Y,gloss);box(0,1.48,3.15,1.55,.10,1.70,D,satin);// The photographed rear juice cup leans back. Taper its actual yellow

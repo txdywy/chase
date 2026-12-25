@@ -865,6 +865,22 @@ test('garage metadata leaves unselected road physics lazy and selected physics i
  assert.equal(teams.filter(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function').length,teams.length-2);
 });
 
+// Physical HBG16 991 cast wing/optics are different from NFT HRX26's 997.
+test('HBG16 991 curved optics and rigid wing use the documented id casting',()=>{
+ const c=roadTeam(1429).road,G=roadGeometry(c);assert.equal(c.physicalSku,'HBG16');assert.equal(c.paint,'#aab923');assert.ok(!c.open);
+ const targetGlass=lin('#252626');
+ for(const d of [-1,0,1,2,3]){
+  const {v,i}=buildRoadCar(c,d);assert.ok(i.length/3<=[3500,7500,11999,32000,67000][d+1]);
+  let glass=0;const lenses=[0,0],roots=[0,0];
+  for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],z=v[j+2]-G.z0,k=v[j+9];
+   if(k===K.GLASS){glass++;assert.ok(targetGlass.every((a,b)=>Math.abs(v[j+6+b]-a)<1e-5)&&v[j+11]>.8);}
+   if(k===K.COLOR&&Math.abs(x)>.42&&Math.abs(x)<.76&&z>.21&&z<.65&&y>.45&&v[j+6]<.04)lenses[x>0?1:0]++;
+   if(k===K.COLOR&&Math.abs(x)>.43&&Math.abs(x)<.57&&z>3.70&&z<4.13&&y>.89&&y<1.30)roots[x>0?1:0]++;
+  }
+  assert.ok(glass>0);assert.ok(lenses.every(n=>n>10),'both fender optics at '+d);assert.ok(roots.every(n=>n>8),'both cast roots at '+d);
+ }
+});
+
 // Four fantasy physical releases have oversized rear tires, not ordinary
 // road-car wheel ratios. Verify the approximate photographed silhouette.
 test('Hot Wheels id 2021 oversized tyres preserve the physical toy silhouette',()=>{
