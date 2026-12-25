@@ -127,6 +127,11 @@ export function nftStudioFit(road,inspection){
  const twins=road?.id===903;
  // The physical Preferred Focus has a tall external hatch wing above roof height.
  const focusWing=road?.id>=2291&&road?.id<=2293;
+ // These long-tail Porsches extend farther behind the rear axle than
+ // ahead of the front one. Centre the whole casting when orbiting.
+ if((road?.id===930||road?.id===936)&&inspection<=2){
+  return {back:road.id===930?1.075:1.052,aim:-.1,shift:road.id===930?.15:.104};
+ }
  // Collector castings include long custom bodies and large continental kits.
  // Reserve a wider side-view margin; restore the full outline, not a cropped tail.
  const side=road?.series==='100% 限定'&&inspection===2?road.dims.length/4.45:1;

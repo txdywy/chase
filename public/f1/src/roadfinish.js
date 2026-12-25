@@ -68,6 +68,11 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
+ // HRX26 and HWW86 carry the wordmark on the wing. The deck below
+ // shares its plan coordinates but must not receive a second print.
+ if((uRoad==921||uRoad==930)&&p.z>1.83&&abs(p.x)<.66&&p.y>.70&&p.y<1.01)return vec4(0.);
+ // The 962's cast endplates have gold inner faces.
+ if(uRoad==936&&p.z>1.7&&p.y>.69&&p.x*n.x<0.)return vec4(0.);
  // Independent collector packs may be wider, shorter or taller than legacy
  // models. Keep real metres and choose the correct decal island from normals.
  if(uCollectorAtlas.x>0.){

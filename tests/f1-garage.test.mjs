@@ -716,6 +716,41 @@ test('NFT Garage physical casting proportions follow reference side views',()=>{
  assert.equal(kenmeri.dims.length,4.46);
 });
 
+test('NFT Porsche shells clear both wheel wells, with the right profiles and rotating fan',async()=>{
+ const {nftStudioFit}=await import('../public/f1/src/view.js');
+ // Axle positions and tyre diameters relative to length, estimated from
+ // the HRX26, HWW86 and HWW91 side photographs (see docs/nft-porsche.md).
+ for(const [id,front,back,diamF,diamR] of [[921,.23,.76,.16,.167],[930,.22,.69,.15,.17],[936,.17,.75,.15,.16]]){
+  const car=roadTeam(id).road,{S,L,WB,rF,rR,zf,zr,trackF,wF}=roadGeometry(car);
+  const actual=[S.front/L,(S.front+WB)/L,2*rF/L,2*rR/L];
+  [front,back,diamF,diamR].forEach((v,i)=>assert.ok(Math.abs(actual[i]-v)<.02,car.key+' side profile '+i));
+  if(id!==921){
+   assert.ok(S.hem(L,S.sill)>.4,car.key+' upswept tail');
+   assert.ok(nftStudioFit(car,1).back>1&&nftStudioFit(car,2).shift>0,car.key+' long-tail framing');
+  }
+  for(const lod of [2,3]){
+   const {v}=buildRoadCar(car,lod);
+   let vanes=0;
+   const clearance=[0,0];
+   for(let j=0;j<v.length;j+=STRIDE){
+    const x=v[j],y=v[j+1],z=v[j+2],flag=v[j+16];
+    // The inner edge of the arch liner is at y = 2r + clearance.
+    // Sample the actual enamel surface one column inboard at the axle.
+    if(x<=S.well&&x>S.well-.09&&v[j+12]>1.01&&v[j+4]>0){
+     if(Math.abs(z-zf)<.001)clearance[0]=Math.max(clearance[0],y-2*rF-S.clearance);
+     if(Math.abs(z-zr)<.001)clearance[1]=Math.max(clearance[1],y-2*rR-S.clearance);
+    }
+    if(id===936&&x>trackF/2+wF/2+.007&&Math.abs(flag-2.1)<.001){
+     const radius=Math.hypot(y-rF,z-zf);
+     if(radius>.14&&radius<.2)vanes++;
+    }
+   }
+   if(id===936)assert.ok(vanes>=18*4,'extractor vanes on the rotating front wheel');
+   assert.ok(clearance.every(h=>h>.012),car.key+' wheel liners below the shell '+clearance);
+  }
+ }
+});
+
 // Measured physical SKU side profiles, independent of the full-size road-car
 // specifications: use the complete casting length including bumpers/wings.
 // Each interval admits image perspective and the actual non-sheet-metal extent.
