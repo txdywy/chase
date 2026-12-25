@@ -14,7 +14,7 @@ const make=(id,sku,name,short,code,year,paint,wheel,dims,tyres,p,ref,o={})=>({
 export const CARS=[
  make(944,'JDK57','福特 ’72 Ranchero','Ranchero','R72',1972,'#70169d','#15151a',[5.34,2.01,1.39,2.997,1.61,1.61],['235/45 R18','265/45 R18',18,18],[250,510,1815,8.2,190],'72-ford-ranchero-2024-violet-jdk57',{make:'Ford · Hot Wheels NFT',engine:'7.0 L 429 V8',gearbox:'3 速自动',gears:3,shift:.26,torque:2800,power:4600,redline:5100,lat:.80,brake:.80,cda:1.0,source:'https://en.wikipedia.org/wiki/Ford_Ranchero'}),
  make(945,'JDK53','捷豹 Lightweight E-Type','Lightweight E-Type','ELW',1963,'#69701c','#c2c6c9',[4.40,1.695,1.20,2.438,1.31,1.31],['205/50 R15','225/50 R15',15,15],[305,380,1000,5.0,260],'jaguar-lightweight-e-type-2024-vert-jdk53',{make:'Jaguar · Hot Wheels NFT',engine:'3.8 L 直列六缸竞赛调校',gearbox:'4 速手动',gears:4,torque:4300,power:6200,redline:6800,lat:1.01,brake:1.00,front:.50,cda:.66,source:'https://en.wikipedia.org/wiki/Jaguar_E-Type'}),
- make(946,'JDK55','保时捷 ’89 944 Turbo','944 Turbo','P94',1989,'#24262a','#b58b4d',[4.20,1.74,1.27,2.40,1.46,1.45],['225/45 R17','245/40 R17',17,17],[250,350,1350,5.9,260],'89-porsche-944-turbo-2024-noir-jdk55',{make:'Porsche · Hot Wheels NFT',engine:'2.5 L 涡轮增压直列四缸',gearbox:'5 速手动',torque:4000,power:6000,lat:1.00,brake:1.04,front:.50,source:'https://en.wikipedia.org/wiki/Porsche_944'}),
+ make(946,'JDK55','保时捷 ’89 944 Turbo','944 Turbo','P94',1989,'#30323b','#bd904f',[4.20,1.74,1.27,2.40,1.46,1.45],['225/45 R17','245/40 R17',17,17],[250,350,1350,5.9,260],'89-porsche-944-turbo-2024-noir-jdk55',{make:'Porsche · Hot Wheels NFT',engine:'2.5 L 涡轮增压直列四缸',gearbox:'5 速手动',torque:4000,power:6000,lat:1.00,brake:1.04,front:.50,source:'https://en.wikipedia.org/wiki/Porsche_944'}),
  make(947,'JDK56','日产 Skyline C210','Skyline C210','C21',1979,'#b82a28','#c7c9ce',[4.60,1.70,1.36,2.615,1.40,1.41],['205/50 R15','225/45 R15',15,15],[155,215,1230,9.2,205],'nissan-skyline-c210-2024-rouge-jdk56',{make:'Nissan · Hot Wheels NFT',engine:'2.0 L L20 系直列六缸（模拟调校）',gearbox:'5 速手动',lat:.86,brake:.89,source:'https://en.wikipedia.org/wiki/Nissan_Skyline'}),
  make(948,'HXN09','路虎 Range Rover Classic','Range Rover Classic','RRC',1984,'#a9abad','#18191a',[4.55,1.93,2.06,2.54,1.52,1.52],['265/65 R16','265/65 R16',16,16],[170,298,1920,12.2,170],'range-rover-classic-2024-non-peint-zamac-hxn09',{make:'Land Rover · Hot Wheels NFT',engine:'3.5 L Rover V8',gearbox:'4 速自动',gears:4,awd:true,torque:2800,power:4600,redline:5200,lat:.71,brake:.78,cda:1.0,source:'https://en.wikipedia.org/wiki/Range_Rover_Classic'})
 ];
@@ -51,8 +51,34 @@ export const ART={
   tail(()=>{for(const s of [-1,1])line(brass,.088,[s*.061,.701],[s*.061,.748]);});
  }],
  'nft-jdk55':[({both,top,tail,fill,line,word})=>{
-  both(()=>{fill('#b28d51',[-1.36,.22],[1.61,.22],[1.61,.255],[-1.36,.255]);for(let j=0;j<3;j++){const x=.06+j*.30;fill(white,[x,.31],[x+.30,.70],[x+.53,.70],[x+.23,.31]);fill('#9da4ac',[x+.10,.33],[x+.27,.58],[x+.28,.49],[x+.54,.72],[x+.44,.51],[x+.35,.34]);}word('944',.90,.61,.22,white,{slant:1});word('PORSCHE',-.48,.50,.062,white);word('turbo',-.43,.42,.048,white,{slant:1});fill('#c29954',[-1.02,.50],[-.81,.50],[-.81,.59],[-1.02,.59]);word('944',-.91,.545,.055,white);});
-  top(()=>{fill('#555b61',[-2.03,-.62],[-1.25,-.60],[-1.25,.60],[-2.03,.62]);for(const s of [-1,1])line(gold,.045,[-2.01,s*.54],[-1.29,s*.53]);});tail(()=>word('PORSCHE turbo',0,.51,.045,white));}],
+  const bronze='#deb16c',pearl='#e2e7ef';
+  both(()=>{
+   fill('#484850',[-.812,.159],[.819,.159],[.824,.439],[-.836,.439]);
+   fill(bronze,[-.791,.182],[.776,.182],[.776,.253],[-.791,.253]);
+   fill(bronze,[-.877,.542],[-.568,.542],[-.568,.665],[-.877,.665]);
+   word('944',-.723,.606,.052,white,{squash:1.75});
+   word('PORSCHE',-.27,.61,.043,white,{squash:1.55});
+   word('Hot Wheels',-.68,.467,.035,white,{slant:1});
+   for(let i=0;i<3;i++){
+    const x=-.914-.061*i;
+    line(pearl,.023,[x,.648],[x-.086,.554]);
+   }
+   fill(pearl,[-1.396,.658],[-1.115,.671],[-1.115,.815],[-1.396,.815]);
+   // Broken Gothic strokes follow the rear arch. Leave the wheel well open.
+   const mark=(...pts)=>fill(pearl,...pts.map(([x,y])=>[(570-x)/300,(354-y)/300]));
+   mark([388,165],[424,146],[449,146],[476,128],[443,163],[451,192],[461,206],[420,232],[417,239],[354,243],[306,218],[316,202],[307,173],[283,165],[367,126],[342,155],[346,193],[358,206],[334,218],[363,233],[416,201],[410,173]);
+   mark([235,125],[289,145],[261,168],[236,161]);
+   mark([165,107],[193,129],[231,144],[201,155],[161,172],[179,147]);
+   mark([22,228],[85,144],[69,117],[107,139],[139,148],[97,157],[119,158],[95,184],[138,189],[99,207],[84,201],[62,228]);
+  });
+  top(()=>{
+   for(const s of [-1,1])line(bronze,.167,[-2.024,.536*s],[-1.63,.539*s],[-.779,.474*s]);
+   fill(pearl,[-1.396,-.823],[-1.115,-.832],[-1.115,.832],[-1.396,.823]);
+   word('944',-1.255,0,.113,black,{turn:Math.PI/2,squash:1.39});
+   word('PORSCHE',-1.676,0,.049,white,{turn:Math.PI/2,squash:1.63});
+  });
+  tail(()=>word('PORSCHE',0,.578,.042,silver,{squash:1.35}));
+ }],
  'nft-jdk56':[({both,top,tail,fill,line,word})=>{
   both(()=>{fill(silver,[-1.46,.37],[-.63,.42],[-.53,.69],[.62,.69],[1.36,.92],[1.78,.83],[1.76,.68],[.96,.42],[.74,.33],[-1.45,.30]);line(red,.017,[-1.43,.34],[.53,.34],[1.38,.74]);line(red,.013,[-1.25,.44],[.60,.47],[1.40,.83]);fill('#d5d6cf',[-.59,.39],[-.13,.39],[-.13,.73],[-.59,.73]);word('210',-.35,.56,.20,red,{slant:1});word('SKYLINE',-.35,.45,.033,red);});
   top(()=>{fill(silver,[-2.22,-.62],[-1.33,-.62],[-.82,-.32],[-.82,.32],[-1.33,.62],[-2.22,.62]);line(red,.047,[-2.18,-.03],[-.83,-.03]);});tail(()=>word('SKYLINE',0,.63,.055,white));}],
