@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot,probe,sample,launch,median,pct} from './f1-shots.mjs';
 
+// The budgets hold for the middle one of several frames: a slow machine draws one a second, and with two of
+// them a single hiccup is the result. Look for longer until there are enough.
+const steady=async(page,ms,frames=9)=>{let s=await sample(page,ms);for(let k=2;s.frames<frames&&k<=8;k*=2)s=await sample(page,ms*k);return s;};
 test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async()=>{
  const server=await startServer(),url='http://127.0.0.1:'+server.address().port+'/f1/';
  let browser;
@@ -64,7 +67,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await shot(r0,'f1-road-grid');
   await launch(r0,false);
   await r0.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>25,null,{timeout:400000});
-  const road=await sample(r0,4000);
+  const road=await steady(r0,4000);
   console.log('F1 road-car race (q=mid, 960x540):',JSON.stringify(road));
   await shot(r0,'f1-road-chase');
   await r0.keyboard.press('KeyC');await r0.waitForTimeout(500);
@@ -101,7 +104,7 @@ test('F1 phone frame cost, draw calls and screenshots', {timeout:1500000}, async
   await mm.goto(url+'?q=mid');await mm.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:15000});
   await mm.getByRole('button',{name:'发车',exact:true}).tap();
   await launch(mm,true);await mm.waitForFunction(()=>Number(document.querySelector('#speed').textContent)>40,null,{timeout:200000});
-  const mid=await sample(mm,8000);
+  const mid=await steady(mm,8000);
   console.log('F1 phone race (q=mid):',JSON.stringify(mid));
   await shot(mm,'f1-phone-mid');
   if(logs.length)console.log('console:',logs.join('\n'));
