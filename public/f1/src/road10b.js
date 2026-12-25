@@ -40,23 +40,20 @@ export const WHEELS10B={
  rodger:{count:5,width:.0400,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.60,.95,1.45,2.05],cap:'#d9dcdf'},
 };
 
-export function features10b(kit){
- const {C,LIGHT,LENS,CHROME,METAL,steel,rubber,enamel,grille,seal,range,tint,grid}=kit;
- const {shop}=clubTools(kit),{dense}=forms26(kit),{hoop,tag}=parts26(kit);
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME],clear=[.80,.83,.86],ruby=[.74,.030,.022];
- return {
- rodger(ctx){
-  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
-  const shut=tint(paint,.14),n=hero?20:close?14:hi?10:4,A=S.front,Z=A+G.WB;
-  const disc=(f,x,y,l,rings)=>{const n=close?(hero?24:18):hi?10:6;for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*Math.sin(t*2*Math.PI),l+q))),c,m);};
-  // ---- the blown eight, half as large again as life: K its scale, set down at [Y, D] on the bonnet ----
-  const K=1.38,Y=y=>.875+(y-.56)*K,D=d=>1.075+(d-.81)*K,P=([x,y,d])=>[x*K,Y(y),D(d)];
+// A blown eight that stands through a bonnet, larger than life: K its scale, up and mid its foot and its middle on the lid, foot
+// the floor of the well it stands in; horns: eight open trumpets in place of two carburettors.
+export function tower10(kit){
+ const {C,CHROME,METAL,steel,rubber,grille,seal,range,grid}=kit,{shop}=clubTools(kit);
+ const satin=C(.42,.1,.35),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME];
+ return (ctx,{hole,half,K,up,mid,foot=.62,horns=false})=>{
+  const {g,hero,close,hi,far,bonnet,dz,line,twin}=ctx,{rod,drum}=shop(ctx);
+  const Y=y=>up+(y-.56)*K,D=d=>mid+(d-.81)*K,P=([x,y,d])=>[x*K,Y(y),D(d)];
   const bar=(p,r,...z)=>rod(p.map(P),r*K,...z),turn=(p,axis,prof,...z)=>drum(P(p),axis,prof.map(([r,o])=>[r*K,o*K]),...z);
   const form=(x,rows,c,m,{e=4,seg=14}={})=>g.loft(rows.map(([d,w,bot,top])=>({x:x*K,z:dz(D(d)),w:w*K,bot:Y(bot),top:Y(top),e})),{seg:far?6:hero?seg:close?10:hi?6:4,sub:1,c,m});
   // (the well it stands in: dark walls and a floor, a thin rolled edge round the opening)
-  {const [a,b]=HOLE,rim=[[a,-HALF],[a,HALF],[b,HALF],[b,-HALF],[a,-HALF]].flatMap(([d,x],i,all)=>i?range(4,t=>[mix(all[i-1][0],d,t),mix(all[i-1][1],x,t)]).slice(1):[[d,x]]);
-   grid(g,rim.map(([d,x])=>{const q=bonnet(d,x);return [[q[0],q[1]-.004,q[2]],[q[0],.62,q[2]]];}),ink,satin,true);
-   grid(g,[a,b].map(d=>[-HALF,HALF].map(x=>[x,.62,dz(d)])),deep,satin,true);
+  {const [a,b]=hole,rim=[[a,-half],[a,half],[b,half],[b,-half],[a,-half]].flatMap(([d,x],i,all)=>i?range(4,t=>[mix(all[i-1][0],d,t),mix(all[i-1][1],x,t)]).slice(1):[[d,x]]);
+   grid(g,rim.map(([d,x])=>{const q=bonnet(d,x);return [[q[0],q[1]-.004,q[2]],[q[0],foot,q[2]]];}),ink,satin,true);
+   grid(g,[a,b].map(d=>[-half,half].map(x=>[x,foot,dz(d)])),deep,satin,true);
    if(hi)line(bonnet,rim,.0080,deep,seal,.004);}
   twin(()=>{
    if(!far){const v=g.n;g.loft([[.540,.150],[.562,.185],[1.090,.185],[1.112,.150]].map(([d,w])=>({z:dz(D(d)),x:0,w:w*.86*K,top:.054*K,bot:-.054*K,e:3.6})),{seg:close?16:8,sub:1,c:steel,m:CHROME});
@@ -71,6 +68,14 @@ export function features10b(kit){
   if(hi)for(let j=0;j<(close?9:4);j++){const d=.632+j*(close?.0492:.130);form(0,[[d-.012,.228,.740,.898],[d-.007,.250,.732,.908],[d+.007,.250,.732,.908],[d+.012,.228,.740,.898]],...chrome,{e:4,seg:hero?20:10});}
   turn([0,.835,.545],'z',[[.0005,-.046],[.044,-.046],[.074,-.040],[.074,.040]],...chrome,close?22:8);turn([0,.600,.530],'z',[[.0005,-.026],[.060,-.026],[.090,-.022],[.090,.045]],...chrome,close?22:8);
   if(!far){twin(()=>grid(g,[[.077,.840],[.093,.600]].map(([x,y])=>[[x*K,Y(y),dz(D(.504))],[x*K,Y(y),dz(D(.566))]]),ink,rubber));if(close)for(const x of [-.150,.155])turn([x,.700,.545],'z',[[.0005,-.034],[.040,-.032],[.046,-.024],[.046,.02]],...chrome,16);}
+  if(horns){
+   // eight open trumpets in two rows on a flat plate, a fuel rail along each row
+   form(0,[[.610,.200,.890,.925],[.625,.220,.886,.930],[1.040,.220,.886,.930],[1.055,.200,.890,.925]],...chrome,{e:5,seg:14});
+   twin(()=>{for(let j=0;j<4;j++){const d=.672+j*.107,m=close?16:hi?8:5,x=.078,r=[[.030,.925],[.028,1.000],[.031,1.040],[.043,1.072],[.046,1.076],[.041,1.074],[.027,1.040],[.0005,1.000]];
+     grid(g,(hi?r:[r[0],r[2],r[4],r[7]]).slice(0,-1).map(([q,y])=>range(m,t=>{const a=t*2*Math.PI;return [(x+q*Math.cos(a))*K,Y(y),dz(D(d+q*Math.sin(a)))];})),...chrome);if(hi)turn([x,1.000,d],'y',[[.031,-.004],[.0005,0]],deep,grille,m);}
+    if(hi)bar([[.128,.965,.640],[.134,.965,.840],[.128,.965,1.030]],.009,...chrome,6);});
+   return;
+  }
   // two carburettors on a plate, each under its own flat hat: rows of ports along the flanks
   form(0,[[.610,.170,.890,.930],[.625,.190,.886,.934],[1.040,.190,.886,.934],[1.055,.170,.890,.930]],...chrome,{e:5,seg:14});
   for(const [k,d] of [.720,.940].entries()){
@@ -81,6 +86,19 @@ export function features10b(kit){
    if(close)turn([0,1.080,d],'y',[[.030,-.004],[.026,.008],[.010,.012],[.008,.026],[.0005,.028]],...chrome,14);
    if(!k)grid(g,[1.022,1.066].map(y=>[-.120,.120].map(x=>[x*K,Y(y),dz(D(d-.0945))])),deep,grille,true);}
   if(hi)twin(()=>bar([[.200,.950,.660],[.222,.960,.780],[.222,.960,.960]],.008,...chrome,6));
+ };
+}
+
+export function features10b(kit){
+ const {C,LIGHT,LENS,CHROME,METAL,steel,rubber,enamel,grille,seal,range,tint,grid}=kit;
+ const {shop}=clubTools(kit),{dense}=forms26(kit),{hoop,tag}=parts26(kit),tower=tower10(kit);
+ const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME],clear=[.80,.83,.86],ruby=[.74,.030,.022];
+ return {
+ rodger(ctx){
+  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
+  const shut=tint(paint,.14),n=hero?20:close?14:hi?10:4,A=S.front,Z=A+G.WB;
+  const disc=(f,x,y,l,rings)=>{const n=close?(hero?24:18):hi?10:6;for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*Math.sin(t*2*Math.PI),l+q))),c,m);};
+  tower(ctx,{hole:HOLE,half:HALF,K:1.38,up:.875,mid:1.075});
   twin(()=>{
    // ---- nose: a dark grille the width of the car in a bright loop, paired lamps at its ends, two slim blades under it ----
    blob(prow,[[-.02,.600,.775],[.700,.600,.775],[.780,.622,.760]],...chrome,.010,{n,across:4,r0:0,r1:.028,rim:!hi?null:[.013,...chrome,.026]});
