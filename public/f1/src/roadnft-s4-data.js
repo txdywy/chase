@@ -21,9 +21,9 @@ export const CARS=[
  model(1,'HPM55','Pagani','帕加尼 Huayra · NFT','Huayra',2012,'6.0 L 双涡轮 V12','中置后驱','RWD',7,730,1000,1350,3.3,370,2600,5800,6200,[4.985,2.036,1.169,3.05,1.695,1.665],['255/35 R19','335/30 R20',19,20],'#292931','#17181b','#bebfc2',{lat:1.13,brake:1.18,down:80,downAt:250,front:.44}),
  model(2,'HPM56','Cadillac','凯迪拉克 Seville 1982 · NFT','82 Seville',1982,'4.1 L V8','前置前驱','FWD',4,137,271,1820,13.2,170,2400,4200,5200,[5.19,1.82,1.415,3.10,1.52,1.52],['205/70 R15','205/70 R15',15,15],'#c21831','#c9a47e','#ecc052',{lat:.72,brake:.77,front:.61,cda:1.01}),
  model(3,'HPM54','Chevrolet','雪佛兰 COPO Corvette 1969 · NFT','69 COPO Corvette',1969,'7.0 L 427 V8','前中置后驱','RWD',4,441,624,1450,5.6,248,4000,5800,6500,[4.635,1.80,1.22,2.95,1.51,1.50],['225/65 R15','255/60 R15',15,15],'#284987','#15161a','#c48832',{lat:.87,brake:.92,front:.50}),
- model(4,'HPM57','Chevrolet','雪佛兰 Silverado Off Road · NFT','Silverado Off Road',2007,'6.2 L V8 越野改装','前置四驱','AWD',6,410,565,2450,7.6,180,4000,5600,6400,[5.70,2.03,2.43,3.55,1.79,1.79],['315/70 R17','315/70 R17',17,17],'#008db1','#b8bcc0','#9c9da0',{lat:.73,brake:.82,front:.56,cda:1.48})
+ model(4,'HPM57','Chevrolet','雪佛兰 Silverado Off Road · NFT','Silverado Off Road',2007,'6.2 L V8 越野改装','前置四驱','AWD',6,410,565,2450,7.6,180,4000,5600,6400,[5.70,2.03,2.43,3.55,1.79,1.79],['315/70 R17','315/70 R17',17,17],'#02a9c7','#b8bcc0','#e0e3e7',{lat:.73,brake:.82,front:.56,cda:1.48})
 ];
-const paint=(car,num,label)=>({id:car.id,number:'NFT'+car.id,finishes:[{name:label,ink:car.paint,paint:car.paint,coat:car.id===917?[.216,.078,.205,.135]:[0,.13,.12,0],art:1},{name:label+' · 素面模拟',ink:car.paint,paint:car.paint,coat:[0,.13,.12,0]},{name:label+' · 银色模拟',ink:'#b3b5b8',paint:'#b3b5b8',coat:[0,.16,.15,0]},{name:label+' · 曜黑模拟',ink:'#232329',paint:'#232329',coat:[0,.16,.14,0],art:1}]});
+const paint=(car,num,label)=>({id:car.id,number:'NFT'+car.id,finishes:[{name:label,ink:car.paint,paint:car.paint,coat:car.id===917?[.216,.078,.205,.135]:car.id===920?[.165,.098,.18,.105]:[0,.13,.12,0],art:1},{name:label+' · 素面模拟',ink:car.paint,paint:car.paint,coat:[0,.13,.12,0]},{name:label+' · 银色模拟',ink:'#b3b5b8',paint:'#b3b5b8',coat:[0,.16,.15,0]},{name:label+' · 曜黑模拟',ink:'#232329',paint:'#232329',coat:[0,.16,.14,0],art:1}]});
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,paint(c,['01','29','30','3','59'][i],['NFT 深钢蓝彩带','NFT 电镀黑三色线','NFT 电镀红黑侧裙','NFT 钢蓝 3 号','NFT 湖蓝泥地'][i])]));
 const W='#fbf5e7',R='#d52e27',Y='#f8ca22',K='#14191b',G='#179b51';
 function hw(word,x,y,s,c=Y){word('HOT WHEELS',x,y,s,c,{slant:1,squash:.9});}
@@ -97,8 +97,23 @@ export const ART={
  tail(()=>word('CORVETTE',0,.703,.05,W));
  }],
  'nft-hpm57':[({fill,line,word,disc,both,top,tail})=>{
- both(()=>{fill(K,[-3,.97],[3,.97],[3,1.30],[-3,1.3]);line(W,.062,[-3,1.23],[-1.10,1.17],[1.36,1.13],[2.8,1.33]);line(R,.05,[-3,1.15],[-1.1,1.08],[1.36,1.05],[2.8,1.25]);word('SILVERADO',-.32,1.39,.092,W,{slant:1});word('SS 572',1.22,1.29,.08,W,{slant:1});hw(word,-.21,1.21,.065);for(let j=0;j<180;j++){const a=Math.sin(j*53.71),b=Math.sin(j*39.91);disc(j%4?'#775037':'#a2734c',a*2.22,.98+b*.27,.012+.030*Math.abs(Math.sin(j*19)));}});
- top(()=>{fill(K,[-2.8,-.8],[-1.2,-.8],[-1.2,.8],[-2.8,.8]);for(const x of [-.53,.53])line(R,.04,[-2.75,x],[-1.22,x]);for(let j=0;j<80;j++)disc('#845d43',-2+Math.sin(j*33.7)*.73,Math.sin(j*10.3)*.74,.013+.025*Math.abs(Math.sin(j*2.3)));});
- tail(()=>word('HWNFTG',0,1.25,.09,W));
+ both(()=>{
+  fill(K,[-1.13,.921],[1.077,.921],[1.096,1.416],[-.836,1.395]);
+  fill(R,[-1.19,1.574],[1.058,1.59],[1.064,1.51],[-.88,1.494],[-.996,.972]);
+  for(const [y,c,w] of [[1.508,W,.019],[1.392,R,.036],[1.264,W,.021],[1.144,'#67bfd4',.021],[1.011,W,.015]])
+   line(c,w,[-.928,y-.056],[.02,y],[1.09,y+.028]);
+  for(const e of [-2.09,2.39])for(let i=0;i<3;i++)line(i===1?R:W,.039,[e+i*.067,1.69],[e+i*.067+.068,1.817]);
+  word('SILVERADO',-.584,1.552,.054,W,{slant:1});word('SS 572',-.736,1.694,.069,K,{slant:1});hw(word,-.322,1.76,.05,W);
+  for(let j=0;j<196;j++){
+   const a=Math.sin(j*53.71),b=Math.sin(j*39.91),x=a*1.044;
+   disc(j%4?'#996444':'#ce986b',x,1.154+b*.225+.16*Math.abs(a),.006+.023*Math.abs(Math.sin(j*19)));
+  }
+ });
+ top(()=>{
+  fill('#293643',[-2.73,-.59],[-1.15,-.723],[-1.15,.723],[-2.73,.59]);
+  for(const x of [-.53,.53])line(R,.04,[-2.75,x],[-1.22,x*1.22]);
+  for(let j=0;j<80;j++)disc('#976543',-2+Math.sin(j*33.7)*.73,Math.sin(j*10.3)*.74,.009+.016*Math.abs(Math.sin(j*2.3)));
+ });
+ tail(()=>{word('HWNFTG',.481,1.727,.076,W);word('SILVERADO',-.457,1.31,.069,W);});
  }]
 };

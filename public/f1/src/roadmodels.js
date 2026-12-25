@@ -467,7 +467,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
     if(l>1e-6){g.v[j+3]=0;g.v[j+4]/=l;g.v[j+5]/=l;}
    }
   }
-  if(far)return;
+  if(far||S.ownArchTrim)return;
   for(const [a,R,r,t0,t1] of arches){
    const path=range(n,q=>{
     const t=mix(t0,t1,q),u=-Math.cos(t*Math.PI),v=Math.sin(t*Math.PI);
