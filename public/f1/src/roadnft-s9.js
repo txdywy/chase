@@ -79,7 +79,7 @@ export const shapes={
 };
 const mag={count:5,width:.031,lip:.021,twist:0,dish:.032,cap:'#b4b6b8',caliper:'#343537',taper:[1.15,.95,.83,1.07]};
 export const wheels={
- 'nft-jdk57':{count:8,width:.016,lip:.024,dish:.036,twist:0,matt:true,bright:true,cap:'#17181b'},
+ 'nft-jdk57':{count:10,width:.035,lip:.013,dish:.052,twist:0,matt:true,tone:'#0b0a10',cap:'#dedddc'},
  'nft-jdk53':{count:8,width:.017,lip:.017,dish:.012,twist:0,holes:[.124,.026,1.08],tone:'#e7e6df',polished:true,bright:true,cap:'#928d85'},
  'nft-jdk55':{...mag,cap:'#e7bd78',tone:'#b28242',bright:false,unpolished:true,width:.047,lip:.023,dish:.032,taper:[1.34,.82,.86,1.08]},
  'nft-jdk56':{count:4,width:.036,lip:.025,dish:.019,twist:0,taper:[1.32,.88,1.03,1.41],tone:'#ebebea',polished:true,bright:true,cap:'#928e88'},
@@ -93,25 +93,44 @@ export function features(kit){
  return {
   'nft-jdk57'(ctx){
    const {g,G,S,front,rear,hi,close,hero,paint,PAINT,dz,twin,side,bonnet,prow,stern,line,blob}=ctx,{box,rod,lamp,tip}=shop(ctx);
+   const bright=lin('#f8f5ed'),alloy=C(.15,.64,.84),{hoop}=parts26(kit);
+   // Raised, forward-facing induction scoop following the hood crown.
+   g.loft([[.903,.432,.862,.966],[.94,.445,.859,.978],[1.13,.474,.868,.989],[1.46,.515,.886,.969],[1.659,.534,.894,.935]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:close?20:hi?12:8,sub:1,c:ink,m:gloss});
+   box(0,.941,.898,.376,.043,.016,black,satin);
+   box(0,.959,.894,.377,.005,.018,steel,CHROME);
+   if(close)for(let j=-6;j<=6;j++)box(.027*j,.938,.888,.006,.031,.008,gray,METAL);
+   grid(g,range(close?44:hi?24:12,t=>{
+    const x=(2*t-1)*.861;
+    return [[.267,.006],[.286,.045],[.329,.065],[.393,.062],[.41,.042],[.418,.005]].map(([y,l])=>prow(x,y+.032*(x/.86)**4,l));
+   }),bright,alloy);
+   line(prow,[[-.827,.38],[-.48,.353],[0,.35],[.48,.353],[.827,.38]],.012,steel,CHROME,.066);
    twin(()=>{
     // 1972 Torino/Ranchero's distinctive oval fish-mouth: chrome continuous recessed ring,
     // separate rectangular lamp pockets and deep wraparound bumper. No slab pasted over the nose.
-    blob(prow,[[-.018,.400,.692],[.21,.400,.692],[.37,.423,.688],[.48,.458,.653],[.55,.505,.620]],steel,CHROME,.017,{n:18,across:5,r0:0,r1:.022});
-    blob(prow,[[-.018,.435,.667],[.20,.435,.667],[.36,.459,.659],[.45,.488,.627],[.51,.524,.592]],black,grille,.027,{n:18,across:5,r0:0,r1:.020});
-    blob(prow,[[.54,.475,.645],[.70,.477,.650],[.79,.500,.625]],black,gloss,.018,{n:10,across:4,r0:.009,r1:.012,rim:[.010,steel,CHROME,.003]});
+    blob(prow,[[-.018,.400,.692],[.21,.400,.692],[.37,.423,.688],[.48,.458,.653],[.55,.505,.620]],bright,alloy,.017,{n:18,across:5,r0:0,r1:.022});
+    blob(prow,[[-.018,.435,.667],[.20,.435,.667],[.36,.459,.659],[.45,.488,.627],[.51,.524,.592]],gray,grille,.027,{n:18,across:5,r0:0,r1:.020});
+    blob(prow,[[.54,.475,.645],[.70,.477,.650],[.79,.500,.625]],bright,alloy,.018,{n:10,across:4,r0:.009,r1:.012,rim:[.010,steel,CHROME,.003]});
     for(const x of [.60,.735]){const p=prow(x,.566,.024);lamp([p[0],p[1],p[2]-G.z0],[0,0,-1],.055,{out:.004});}
-    if(hi){for(let i=0;i<7;i++)line(prow,[[i*.064,.448],[i*.064,.651-.085*(i/6)**3]],.006,steel,CHROME,.031);for(let i=0;i<5;i++)line(prow,[[0,.453+i*.046],[.455-.04*Math.abs(i-2),.453+i*.046]],.006,steel,CHROME,.032);}
-    blade(ctx,front,.01,[[.304,.006],[.311,.045],[.329,.065],[.393,.062],[.410,.042],[.418,.005]],steel,CHROME,{end:.86});
-    blade(ctx,front,.01,[[.350,.066],[.371,.066]],black,satin,{end:.83});
-    line(side,[[1.88,.85],[1.84,.55],[1.88,.31],[3.03,.31],[3.09,.85]],.005,tint(paint,.18),satin,.008);
-    if(hi)line(side,[[2.78,.83],[2.97,.83]],.014,steel,CHROME,.012);
-    // Bed ribbing anchored on the actual depressed deck; rails touch raised quarter panels.
-    if(hi)for(let x=.075;x<.65;x+=.085)line(bonnet,[[3.43,x],[4.05,x],[4.63,x],[5.00,x]],.007,gray,satin,.004,true);
-    line(bonnet,[[3.32,.72],[4.15,.74],[5.10,.72]],.020,paint,PAINT,.008,true);
-    box(.66,.70,5.319,.24,.071,.028,red,LIGHT);box(.49,.43,5.318,.93,.07,.04,steel,CHROME);
-    tip(.54,.29,5.30,.041);
+    if(hi){for(let i=0;i<7;i++)line(prow,[[i*.064,.448],[i*.064,.651-.085*(i/6)**3]],.013,bright,alloy,.031);for(let i=0;i<5;i++)line(prow,[[0,.453+i*.046],[.455-.04*Math.abs(i-2),.453+i*.046]],.014,bright,alloy,.032);}
+    line(side,[[1.901,.866],[1.84,.55],[1.88,.277],[2.997,.277],[3.06,.52],[3.028,.875]],.008,tint(paint,.13),satin,.011);
+    if(hi){
+     line(side,[[2.77,.805],[2.951,.805]],.034,ink,satin,.012);
+     line(side,[[2.779,.817],[2.945,.817]],.018,steel,CHROME,.019);
+     line(side,[[1.59,.256],[2.93,.252],[3.658,.261]],.012,tint(paint,1.6),PAINT,.013);
+     for(let x=.075;x<.65;x+=.085)line(bonnet,[[3.43,x],[4.05,x],[4.63,x],[5.00,x]],.013,gray,satin,.006,true);
+    }
+    line(bonnet,[[3.32,.743],[3.62,.767],[4.15,.77],[4.87,.75],[5.13,.735]],.025,paint,PAINT,.011,true);
+    line(stern,[[.797,.89],[.785,.742],[.766,.484],[0,.484]],.012,ink,satin,.013);
+    blob(stern,[[.788,.51,.755],[.853,.525,.766],[.895,.563,.752]],steel,CHROME,.018,{n:6,across:2});
+    blob(stern,[[.801,.546,.74],[.846,.552,.749],[.884,.578,.733]],red,LIGHT,.023,{n:6,across:2});
+    tip(.548,.295,5.257,.043);
    });
-   box(0,.947,5.20,1.42,.047,.075,paint,PAINT);
+   blob(stern,[[-.923,.324,.465],[-.78,.293,.477],[0,.294,.46],[.78,.293,.477],[.923,.324,.465]],bright,alloy,.026,{n:hi?22:8,across:4,r0:.02,r1:.02});
+   line(stern,[[-.885,.404],[0,.39],[.885,.404]],.013,steel,CHROME,.032);
+   box(0,.407,5.288,.323,.137,.07,steel,CHROME);
+   box(0,.409,5.326,.287,.105,.007,ink,satin);
+   box(0,.941,5.191,1.451,.039,.088,paint,PAINT);
+   if(!ctx.far)for(const k of [0,1])hoop(ctx,k,[[.244,.002],[.235,.011],[.224,.012],[.214,-.014]],bright,alloy);
   },
   'nft-jdk53'(ctx){
    const {hi,close,far,paint,PAINT,twin,side,bonnet,nose,prow,stern,line,blob}=ctx;

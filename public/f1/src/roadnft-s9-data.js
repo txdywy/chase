@@ -12,7 +12,7 @@ const make=(id,sku,name,short,code,year,paint,wheel,dims,tyres,p,ref,o={})=>({
  paint,trim:o.trim||'#1b1c20',wheel,sources:[['NFT Garage S9 实物款号与轮圈',catalog],['实物照片 · '+sku,'https://www.hwcgarage.com/en/vehicle/'+ref],...[['车型参考（游戏按小车风格估算）',o.source]]]
 });
 export const CARS=[
- make(944,'JDK57','福特 ’72 Ranchero','Ranchero','R72',1972,'#70169d','#15151a',[5.34,2.01,1.39,2.997,1.61,1.61],['235/45 R18','265/45 R18',18,18],[250,510,1815,8.2,190],'72-ford-ranchero-2024-violet-jdk57',{make:'Ford · Hot Wheels NFT',engine:'7.0 L 429 V8',gearbox:'3 速自动',gears:3,shift:.26,torque:2800,power:4600,redline:5100,lat:.80,brake:.80,cda:1.0,source:'https://en.wikipedia.org/wiki/Ford_Ranchero'}),
+ make(944,'JDK57','福特 ’72 Ranchero','Ranchero','R72',1972,'#842490','#15151a',[5.34,2.01,1.39,2.997,1.61,1.61],['235/45 R18','265/45 R18',18,18],[250,510,1815,8.2,190],'72-ford-ranchero-2024-violet-jdk57',{make:'Ford · Hot Wheels NFT',engine:'7.0 L 429 V8',gearbox:'3 速自动',gears:3,shift:.26,torque:2800,power:4600,redline:5100,lat:.80,brake:.80,cda:1.0,source:'https://en.wikipedia.org/wiki/Ford_Ranchero'}),
  make(945,'JDK53','捷豹 Lightweight E-Type','Lightweight E-Type','ELW',1963,'#69701c','#c2c6c9',[4.40,1.695,1.20,2.438,1.31,1.31],['205/50 R15','225/50 R15',15,15],[305,380,1000,5.0,260],'jaguar-lightweight-e-type-2024-vert-jdk53',{make:'Jaguar · Hot Wheels NFT',engine:'3.8 L 直列六缸竞赛调校',gearbox:'4 速手动',gears:4,torque:4300,power:6200,redline:6800,lat:1.01,brake:1.00,front:.50,cda:.66,source:'https://en.wikipedia.org/wiki/Jaguar_E-Type'}),
  make(946,'JDK55','保时捷 ’89 944 Turbo','944 Turbo','P94',1989,'#30323b','#bd904f',[4.20,1.74,1.27,2.40,1.46,1.45],['225/45 R17','245/40 R17',17,17],[250,350,1350,5.9,260],'89-porsche-944-turbo-2024-noir-jdk55',{make:'Porsche · Hot Wheels NFT',engine:'2.5 L 涡轮增压直列四缸',gearbox:'5 速手动',torque:4000,power:6000,lat:1.00,brake:1.04,front:.50,source:'https://en.wikipedia.org/wiki/Porsche_944'}),
  make(947,'JDK56','日产 Skyline C210','Skyline C210','C21',1979,'#c52a2d','#c7c9ce',[4.60,1.70,1.36,2.615,1.40,1.41],['205/50 R15','225/45 R15',15,15],[155,215,1230,9.2,205],'nissan-skyline-c210-2024-rouge-jdk56',{make:'Nissan · Hot Wheels NFT',engine:'2.0 L L20 系直列六缸（模拟调校）',gearbox:'5 速手动',lat:.86,brake:.89,source:'https://en.wikipedia.org/wiki/Nissan_Skyline'}),
@@ -20,17 +20,31 @@ export const CARS=[
 ];
 const names=['紫焰','橄榄赛绿','曜黑金线','赤银','ZAMAC 原锌'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:'NFT S9 '+car.short+' '+names[i],paint:car.paint,ink:car.paint,coat:i===4?[.24,.08,.21,.16]:[0,.15,.115,0],art:1},
+ {name:'NFT S9 '+car.short+' '+names[i],paint:car.paint,ink:car.paint,coat:i===0?[.193,.089,.18,.14]:i===4?[.24,.08,.21,.16]:[0,.15,.115,0],art:1},
  {name:'S9 '+car.short+' 素色',paint:car.paint,ink:car.paint,coat:[0,.15,.14,0]},
  {name:'S9 '+car.short+' 模拟银蓝',paint:'#7294a8',ink:'#7294a8',coat:[0,.15,.12,0]},
  {name:'S9 '+car.short+' 模拟暮黑移印',paint:'#2f3038',ink:'#2f3038',coat:[0,.16,.12,0],art:1}
 ]}]));
-const white='#f5f1e9',black='#191a1c',silver='#d6dddc',gold='#d7b744',purple='#9439be',red='#c82a29',blue='#317ba5',orange='#e26f21';
+const white='#f5f1e9',black='#191a1c',silver='#d6dddc',gold='#d7b744',red='#c82a29',blue='#317ba5',orange='#e26f21';
 export const ART={
  'nft-jdk57':[({both,top,tail,fill,line,word})=>{
-  both(()=>{const p=[[-2.45,.22],[-2.42,.74],[-1.80,.83],[-1.47,.81,-1.30,.58,-.98,.56],[-1.08,.68,-.73,.80,-.45,.73],[-1.03,.60,-.64,.48,-.25,.50],[-.53,.38],[-.07,.32],[.73,.27],[1.13,.41],[1.32,.53,1.59,.48,1.86,.34],[1.94,.47,1.71,.67,1.26,.66],[1.79,.82,2.20,.70,2.45,.62],[2.45,.22]];fill(black,...p);line('#c9c0d2',.014,...p.slice(1,-1));line(purple,.015,[-1.75,.70],[-1.50,.64],[-1.43,.51],[-.99,.48]);word('72',-.22,.55,.24,white,{slant:1});word('72',-.22,.55,.20,purple,{slant:1});word('El Ranchero',1.80,.68,.085,white,{slant:1});});
-  top(()=>{fill(black,[-2.75,-.85],[-.85,-.85],[-1.00,-.23],[-.75,0],[-1.0,.23],[-.85,.85],[-2.75,.85]);for(const s of [-1,1])line(silver,.018,[-2.7,s*.60],[-1.95,s*.57],[-1.48,s*.32],[-1.09,s*.18]);});
-  tail(()=>word('FORD',0,.70,.085,white));}],
+  const pearl='#f4e3ff',orchid='#ad4d9f',coal='#100d15';
+  both(()=>{
+   const flame=(...p)=>{fill(coal,...p);line(pearl,.014,...p);};
+   flame([-2.62,.877],[-2.18,.737,-2.051,.972,-1.779,.794],[-1.474,.573,-1.451,.922,-1.039,.792],[-1.334,.789,-1.225,.613,-.91,.691],[-.697,.75,-.614,.636,-.367,.706],[-.595,.552,-.799,.692,-.765,.577],[-.71,.423,-.32,.405,-.069,.49],[.182,.558,.147,.297,.431,.379],[.211,.211,-.012,.379,-.181,.342],[-.403,.29,-.652,.434,-.728,.355],[-.52,.331,-.499,.213,-.179,.244],[-.55,.14],[-2.63,.14]);
+   flame([.505,.749],[.824,.911,1.048,.565,1.365,.756],[1.121,.509,.993,.807,.821,.714],[1.014,.704,1.201,.405,1.561,.655],[1.784,.817,1.822,.49,2.52,.692],[2.093,.482,1.933,.627,1.815,.494],[2.084,.528,2.201,.269,2.54,.409],[2.48,.167],[1.22,.16],[1.053,.505,.852,.628,.505,.749]);
+   line(orchid,.022,[-2.374,.683],[-1.973,.998,-1.791,.545,-1.511,.673]);
+   line(orchid,.026,[-.892,.467],[-.536,.457,-.53,.29,-.225,.303]);
+   line(orchid,.024,[1.826,.434],[2.013,.518,2.178,.257,2.354,.345]);
+   for(const [size,color] of [[.259,pearl],[.21,coal],[.155,orchid]])word('72',-.135,.642,size,color,{slant:1,squash:.85});
+   word('V8',-.944,.558,.071,silver,{slant:1});
+   word('El Ranchero',1.921,.821,.081,pearl,{slant:1,squash:.88});
+  });
+  top(()=>{
+   fill(coal,[-2.75,-.91],[-1.23,-.86],[-.81,-.47],[-.77,0],[-.81,.47],[-1.23,.86],[-2.75,.91]);
+   for(const s of [-1,1])line(orchid,.022,[-2.65,s*.645],[-2.25,s*.812,-1.78,s*.332,-1.238,s*.502],[-1.531,s*.542,-1.35,s*.708,-.921,s*.484]);
+  });
+ }],
  'nft-jdk53':[({both,top,tail,fill,line,disc,word})=>{
   const brass='#edc270',olive='#343615';
   both(()=>{
