@@ -121,10 +121,14 @@ Object.assign(shapes['nft-hww88'],{
 });
 Object.assign(shapes['nft-hww92'],{
  front:.64,
- roof:[[1.30,1.045],[1.43,1.18],[1.58,1.278],[1.76,1.315],[2.20,1.325],[2.78,1.322],[3.34,1.32],[3.73,1.315],[3.86,1.299],[3.98,1.17],[4.06,.96]],
- cabin:{...shapes['nft-hww92'].cabin,crown:.024,round:.023,blend:.15,pull:[.08,.025,-.012,-.026]},
+ bonnet(d,x,{yc,yh}){
+  const u=Math.abs(x),hood=span(d,.164,1.182,.18);
+  return yc+(yh-yc)*Math.min(1,u/.71)+hood*(.022*gauss(u,.371)-.014*gauss(u-.487,.061));
+ },
+ roof:[[1.30,1.045],[1.43,1.18],[1.58,1.278],[1.76,1.315],[2.20,1.325],[2.78,1.322],[3.34,1.32],[3.67,1.316],[3.78,1.303],[3.861,1.24],[3.97,1.102],[4.06,.98]],
+ cabin:{...shapes['nft-hww92'].cabin,door:2.143,quarter:3.778,taper:.128,crown:.024,round:.044,blend:.15,pull:[.08,.025,-.012,-.026]},
  shoulderAt(d){return [.045+.014*span(d,.35,1.15,.30)+.013*span(d,2.75,3.68,.27),.040+.012*span(d,.42,3.68,.35)];},
- sideWidth(d,y,{w,t,axles}){return w-.018*t*t+.010*gauss(y-.76,.030)-.012*gauss(y-.60,.057)+archLip(d,y,axles);}
+ sideWidth(d,y,{w,t,axles}){return w-.022*t*t+.013*gauss(y-.756,.032)-.015*gauss(y-.592,.065)+.011*gauss(y-.351,.064)+archLip(d,y,axles);}
 });
 Object.assign(shapes['nft-hww90'],{
  front:.71,
@@ -145,7 +149,7 @@ const gold='#c6a15a',black='#191b20';
 export const wheels={
  'nft-hww89':{count:12,width:.010,lip:.018,twist:0,dish:.026,lace:true,polished:true,tone:'#e5b558',cap:'#151518'},
  'nft-hww88':{count:10,width:.016,lip:.021,twist:0,dish:.019,taper:[1,.78,.88,1.27],tone:'#242428',cap:'#a19da1'},
- 'nft-hww92':{count:5,width:.025,lip:.024,twist:0,dish:.045,matt:false,tone:gold,cap:'#bab1a3'},
+ 'nft-hww92':{count:5,width:.037,lip:.016,twist:.044,dish:.051,matt:false,tone:'#ad733e',cap:'#d9d5c6',taper:[1.14,.79,.91,1.31]},
  'nft-hww90':{count:5,width:.04,lip:.025,dish:.07,twist:0,holes:[.125,.035],matt:true,tone:'#efede4',cap:'#babcba'},
  'nft-hww91':{count:10,width:.012,lace:2,lip:.027,dish:.034,twist:0,bright:true,tone:'#ba8a43',cap:'#c3a575',
   front:{count:10,width:.013,lip:.019,dish:.04,twist:0,matt:true,tone:'#363638',cap:'#606164'}},
@@ -277,25 +281,51 @@ function features(kit){
   if(close)letters(g,(x,y)=>[x,1.123+.105*y,dz(4.607+y)],'PAGANI',0,0,.834,.114,silver,METAL,{pen:.2});
  },
  'nft-hww92'(ctx){
-  const {g,hi,far,paint,PAINT,front,rear,bonnet,side,dz,twin,line,blob,pane,rail}=ctx,{box,rod}=shop(ctx);
+  const {g,hi,close,hero,far,paint,PAINT,front,rear,bonnet,side,dz,twin,line,blob,pane}=ctx,{box,rod}=shop(ctx);
+  const n=hero?18:close?12:6,seal=tint(paint,.18),alloy=lin('#c2cace');
+  const rect=(f,x,X,y,Y,c,m,l,r=.009)=>blob(f,[[x,y,Y],[X,y,Y]],c,m,l,{n,across:3,r0:r,r1:r});
+  rect(front,-.736,.736,.422,.686,alloy,CHROME,.012,.026);
+  rect(front,-.424,.424,.446,.661,dark,satin,.016,.012);
+  for(let i=0;i<6;i++){
+   const y=.459+.037*i;
+   line(front,[[-.415,y],[-.245,y],[0,y],[.245,y],[.415,y]],.014,steel,CHROME,.026);
+  }
+  rect(front,-.062,.062,.523,.576,ink,gloss,.03);
+  line(front,[[-.041,.551],[.041,.551]],.009,white,METAL,.034);
   twin(()=>{
-   blob(front,[[-.01,.41,.65],[.55,.41,.65],[.68,.42,.65]],ink,satin,.022,{n:hi?12:5,across:3,r0:0,r1:.01});
-   for(const x of [.54,.70])lampFace(ctx,x,.55,.035,.083);
-   for(const h of [.43,.48,.53,.58,.63])line(front,[[0,h],[.39,h]],.012,steel,CHROME,.034,true);
-   box(.69,.31,.04,.16,.04,.06,amber,LENS);
-   // Chrome wrap and rectangular tail lamp cluster, chrome window frames.
-   blob(rear,[[.47,.57,.72],[.67,.57,.72]],red,LIGHT,.025,{n:12,across:3,r0:.012,r1:.012});
-   line(rear,[[.46,.635],[.69,.635]],.015,white,LENS,.038,true);
-   if(!far){door(ctx,[[1.42,.89],[1.44,.32],[2.38,.31],[2.43,.92]]);door(ctx,[[2.48,.92],[2.48,.30],[3.08,.30],[3.33,.92]]);
-    for(const d of [2.26,3.13])line(side,[[d-.09,.83],[d+.035,.83]],.014,steel,CHROME,.012,true);
-    rod([[.71,.82,.88],[.80,.94,.85]],.012,steel,CHROME);g.loft([[-.10,.22],[-.06,.84],[.04,1],[.09,.58]].map(([d,k])=>({x:.82,z:dz(.86+d),top:.97+.039*k,bot:.97-.033*k,w:.060*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
-    // Divider in long estate glazing.
-    for(const d of [2.45,3.31]){const q=rail(d),p=pane(d,.94);rod([[p[0]+.009,.94,d],[q[0]+.008,q[1]-.034,d]],.020,paint,PAINT,hi?8:4);}
+   for(const x of [.511,.663])lampFace(ctx,x,.554,.035,.071);
+   rect(front,.493,.713,.352,.4,steel,CHROME,.011);
+   rect(front,.508,.697,.36,.391,amber,LENS,.018);
+   line(front,[[0,.425],[.348,.426],[.597,.423],[.738,.433]],.015,steel,CHROME,.018);
+   rect(rear,.632,.732,.454,.795,ink,satin,.011,.018);
+   rect(rear,.643,.722,.469,.776,red,LIGHT,.017);
+   rect(rear,.643,.722,.586,.631,white,LENS,.021);
+   line(rear,[[0,.406],[.482,.406],[.583,.434],[.598,.854]],.008,seal,satin,.009,true);
+   if(!far){
+    line(bonnet,[[.093,.429],[.32,.49],[.655,.527],[1.078,.548]],.006,seal,satin,.006,true);
+    door(ctx,[[1.28,.886],[1.298,.406],[1.332,.212],[2.119,.212],[2.14,.928]]);
+    door(ctx,[[2.14,.928],[2.119,.212],[2.764,.212],[2.788,.532],[2.956,.731],[2.982,.908]]);
+    for(const e of [1.972,2.798])rect(side,e-.084,e+.049,.798,.829,steel,CHROME,.018);
+    line(side,[[1.025,.176],[1.49,.173],[2.208,.173],[2.823,.177]],.017,steel,CHROME,.011);
+    // Fender-mounted mirrors with a tapered painted shell and recessed glass.
+    rod([[.687,.812,.554],[.732,.877,.523],[.758,.899,.497]],.014,paint,PAINT,hi?10:5);
+    g.loft([[.439,.022],[.458,.076],[.511,.109],[.533,.097]].map(([e,w])=>({x:.755,z:dz(e),w,top:.922+w*.348,bot:.914-w*.34,e:2.45})),{seg:hi?14:6,sub:1,c:paint,m:PAINT});
+    g.loft([[.532,.082],[.538,.075]].map(([e,w])=>({x:.755,z:dz(e),w,top:.946,bot:.894,e:2.4})),{seg:hi?12:6,sub:1,c:silver,m:CHROME});
+    for(const e of [2.14,2.986])grid(g,range(hi?9:4,t=>{
+     const y=.931+.375*t;
+     return [-.037,-.024,.024,.037].map(v=>{
+      const [x,,z]=pane(e+v-.044*t,y);
+      return [x+(Math.abs(v)<.03?.017:.008),y,z];
+     });
+    }),paint,PAINT);
    }
   });
-  box(0,.27,.040,1.52,.12,.10,ink,satin);box(0,.32,4.10,1.49,.10,.105,steel,CHROME);
-  // Vertical rear glass and plate.
-  box(0,.50,4.16,.37,.13,.022,ink,satin);if(hi)letters(g,rear,'DATSUN',0,.81,.07,.04,steel,CHROME,{lift:.023});
+  box(0,.268,.051,1.493,.089,.104,ink,satin);
+  box(0,.313,4.089,1.471,.084,.11,ink,satin);
+  rect(rear,-.194,.194,.48,.65,steel,CHROME,.008,.018);
+  rect(rear,-.177,.177,.491,.638,ink,satin,.014,.016);
+  rect(rear,-.082,.082,.729,.757,steel,CHROME,.013);
+  if(hi)letters(g,rear,'DATSUN',0,.823,.227,.041,steel,CHROME,{lift:.014});
  },
  'nft-hww90'(ctx){
   const {g,G,hero,hi,far,paint,PAINT,side,front,rear,bonnet,dz,twin,line,blob}=ctx,{box,rod}=shop(ctx);
