@@ -71,7 +71,7 @@ export function dragCockpit(kit,ctx,tools){
  box(0,.71,z,.058,.058,.032,grey,METAL);
  for(let i=stem;i<g.n;i++){const o=i*17;g.v[o+13]=0;g.v[o+14]=.71;g.v[o+15]=dz(z);g.v[o+16]=3;}
 }
-export function features(kit,{physicalRedwood=false}={}){
+export function features(kit,{physicalRedwood=false,physicalDesignCenter=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit),donor=donorFeatures(kit);
  const black=lin('#151719'),ice=lin('#f4f0dc'),red=lin('#b72120'),amber=lin('#d9902e'),chrom=lin('#e0e0db'),satin=C(.37,.07,.42),gloss=C(.18,.07,.88);
  const head=(ctx,x,y,r,back=false)=>{const p=(back?ctx.stern:ctx.prow)(x,y,.022);tools.shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.02,0,back?1:-1],r,{c:back?red:ice,m:back?LIGHT:LENS,out:.012,bucket:.022});};
@@ -118,7 +118,7 @@ export function features(kit,{physicalRedwood=false}={}){
    if(hi){const G=ctx.G,x=G.trackR/2,y=G.rR,z=G.zr,e=[x,y,z,1.1],at=(a,u)=>[x+G.wR/2+.007,y+(G.rR-.035+u)*Math.cos(a),z+(G.rR-.035+u)*Math.sin(a)];const p=g.n;
     tools.letters(g,at,'GOODYEAR',0,0,2.0,.035,lin('#d5b93d'),satin,{pen:.12});for(let j=p*17;j<g.n*17;j+=17){g.v[j+13]=e[0];g.v[j+14]=e[1];g.v[j+15]=e[2];g.v[j+16]=e[3];}}
   });
-  g.loft([[4.85,.84,1.16,1.20],[5.10,.89,1.19,1.25],[5.36,.88,1.21,1.28]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:7})),{seg:hi?16:8,sub:1,c:black,m:satin});
+  g.loft([[4.85,.84,1.16,1.20],[5.10,.89,1.19,1.25],[5.36,.88,1.21,1.28]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:7})),{seg:hi?16:8,sub:1,c:physicalDesignCenter?ctx.paint:black,m:physicalDesignCenter?ctx.PAINT:satin});
   scoop(ctx,0,[[.85,.19,.92],[1.01,.27,.98],[1.22,.25,.995]]);if(!ctx.hero){wheelie(ctx);if(ctx.close)dragCockpit(kit,ctx,tools);}
  },
  '100-snake-17824'(ctx){const {twin,prow,stern,side,line,blob,hi}=ctx;

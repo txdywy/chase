@@ -280,8 +280,8 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase+(c.key==='openfire'?.45:0))<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2226,2230,2235,2244,2384,2397,2398].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,K.GLASS,K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2226,2230,2235,2244,2384,2397,2398,2467].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -556,8 +556,9 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
   // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
   // not two raised individual buckets. Verify each cushion/backrest on both sides.
-  if(car.key==='100-fairlane-16452'){
-   for(const [hex,lo,hi] of [['#a71c20',2.1,2.66],['#efece2',2.5,2.85],['#a71c20',2.8,3.3],['#efece2',3.15,3.45]]){
+  if(['100-fairlane-16452','100-52576-fairlane-black','100-52576-fairlane-red'].includes(car.key)){
+   const cushion=car.key==='100-52576-fairlane-black'?'#202123':car.key==='100-52576-fairlane-red'?'#ca282e':'#a71c20';
+   for(const [hex,lo,hi] of [[cushion,2.1,2.66],['#efece2',2.5,2.85],[cushion,2.8,3.3],['#efece2',3.15,3.45]]){
     const color=lin(hex),n=[0,0];
     for(let k=0;k<v.length;k+=STRIDE)if(Math.abs(v[k])>.35&&Math.abs(v[k])<.64&&v[k+1]>.54&&v[k+1]<1.1&&v[k+2]-z0>lo&&v[k+2]-z0<hi&&v[k+9]===K.COLOR&&color.every((x,i)=>Math.abs(x-v[k+6+i])<1e-5))n[+(v[k]>0)]++;
     assert.ok(n.every(x=>x>=12),car.key+' physical two-tone bench '+n);
@@ -573,7 +574,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
   // have a single chassis-mounted central bucket and steering wheel; the
   // glazing travels with the painted outer shell rather than the chassis.
-  if(['100-mongoose-16452','100-snake-17824','100-54543'].includes(car.key)){
+  if(['100-mongoose-16452','100-snake-17824','100-54543','100-54655-design-center'].includes(car.key)){
    const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
    let central=0,floor=0,passenger=0;
    assert.ok(S.cabin.solo&&S.central,car.key);
@@ -690,6 +691,16 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(['id-fxb24','id-fxb26','id-fxb27','id-fxb28','id-gtd61','id-hbf92'].includes(car.key)){
    let armor=0;for(let k=0;k<v.length;k+=STRIDE){const zz=v[k+2]-z0;if(v[k+9]===K.COLOR&&Math.abs(v[k])<.30&&zz>a&&zz<d&&v[k+1]>.7)armor++;}
    assert.ok(S.cabin.closed&&S.cabin.solo&&wheel===0&&deck>300&&panes[0]>250&&panes[1]>250&&panes[2]>500&&panes[3]===0&&armor>600,car.key+' closed armored capsule');continue;
+  }
+  // 29703 physical funny car has one fixed central racing bucket and printed rear lights; no hinge is claimed.
+  if(car.key==='100-29703-chi-town'){
+   const bucket=lin('#222427');let central=0,passengers=0;
+   assert.ok(S.cabin.solo&&!car.open);
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],dd=v[k+2]-z0;
+    if(v[k+9]===K.COLOR&&bucket.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.38&&v[k+1]>.34){assert.equal(v[k+16],0);if(Math.abs(x)<.26)central++;else passengers++;}
+    if(v[k+16]===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k+14]-.75)<1e-5);}
+   }
+   assert.ok(wheel>100&&central>50&&passengers===0&&panes.every(n=>n>40),car.key+' fixed single racer cockpit');continue;
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
