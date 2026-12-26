@@ -225,7 +225,7 @@ function features(kit){
    // rubber / disc / metal foundation; white enamel is a separate fitted
    // spoke skin at the same radii and flags, not a static decal or painted tire.
    if(!far)for(const [xc,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,ctx.spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,ctx.spec.tyres.rimR,1]]){
-    const h=w/2,rr=inches*.0127,inner=rr-.017,q=h-.003,center=[xc,r,z],white=[1.22,1.22,1.2],enamel=C(.34,.01,.33),ef=[...center,flag];
+    const h=w/2,rr=inches*.0127,inner=rr-.017,q=h-.003,center=[xc,r,z],white=[1.12,1.12,1.10],enamel=C(.34,.01,.33),ef=[...center,flag];
     for(let j=0;j<6;j++){
      const a=j*Math.PI/3,co=Math.cos(a),sn=Math.sin(a),profile=hero?[[.037,.040,.024],[.078,.040*.88,.01],[.111,.040*1.05,.005],[inner-.015,.040*1.03,.017*.66],[inner+.004,.040*.88,.017]]:[[.035,.040,.024],[.093,.040*.88,.007],[inner+.005,.040*.88,.019]];
      grid(g,profile.map(([rad,width,offset])=>[-.74,-.50,0,.50,.74].map(t=>{

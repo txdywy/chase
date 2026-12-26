@@ -11,8 +11,8 @@
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
-import {NFT_CARS} from './roadnft-registry.js?v=3';
-import {ID_CARS} from './roadid-registry.js?v=3';
+import {NFT_CARS} from './roadnft-registry.js?v=4';
+import {ID_CARS} from './roadid-registry.js?v=4';
 import {HUNDRED_CARS} from './road100-registry.js?v=2';
 export const ROAD_CARS=[
  {
@@ -4165,6 +4165,159 @@ export const ROAD_CARS=[
    ['164 Custom · Turbine Time（2015 年）','https://164custom.com/hot-wheels/red-line-club-RLC-hot-wheels/2015.html'],
   ],
  },
+ {
+  key:'deville63',code:'D63',name:'凯迪拉克 Coupe DeVille 低趴硬顶（1963）',short:"'63 Coupe DeVille",make:'Cadillac · 收藏版',year:1963,rlc:"2007 EVENT CAR / '63 CADILLAC COUPE DEVILLE",
+  engine:'6.4 L V8 390',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.36,
+  estimated:true,headline:'一体长侧窗 · 尖尾鳍 · 半遮后轮',ps:330,kw:242,nm:583,kg:2150,zero100:9.8,vmax:188,rpm:{torque:[3100,3100],power:[4800,4800]},
+  dims:{length:5.690,width:2.050,height:1.420,wheelbase:3.289,trackF:1.560,trackR:1.560},
+  tyres:{front:'225/70 R15',rear:'225/70 R15',rimF:15,rimR:15},
+  est:{lat:.72,brake:.74,down:0,redline:5000,front:.54},
+  paint:'#d81878',trim:'#c9ced6',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.80,shot:{a:.66,R:8.6,h:3.4,y:.80,z:-1.40}},
+  sources:[
+   ['Wikipedia · Cadillac de Ville series（1963）','https://en.wikipedia.org/wiki/Cadillac_de_Ville_series'],
+   ["South Texas Diecast · 1963 Cadillac Coupe de Ville",'https://www.southtexasdiecast.com/hwguide/1963cadillaccoupedeville.html'],
+  ],
+ },
+ {
+  key:'nomad57',code:'N57',name:'雪佛兰 Nomad 旅行车（1957）',short:"'57 Nomad",make:'Chevrolet · 年会车',year:1957,rlc:"21ST CONVENTION 2007 / '57 NOMAD",tall:true,
+  engine:'4.6 L V8 283',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.34,
+  estimated:true,headline:'前倾窗柱 · 银色楔形侧饰 · 尖尾鳍',ps:223,kw:164,nm:366,kg:1580,zero100:10.2,vmax:176,rpm:{torque:[2400,2400],power:[4800,4800]},
+  dims:{length:5.090,width:1.880,height:1.530,wheelbase:2.921,trackF:1.480,trackR:1.480},
+  tyres:{front:'205/70 R15',rear:'215/70 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.74,down:0,redline:5400,front:.52},
+  paint:'#c4501c',trim:'#e4ded2',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.80,shot:{a:.66,R:7.8,h:3.3,y:.84,z:-1.30}},
+  sources:[
+   ['Wikipedia · Chevrolet Nomad','https://en.wikipedia.org/wiki/Chevrolet_Nomad'],
+   ["South Texas Diecast · 1957 Chevy Nomad（L7872）",'https://www.southtexasdiecast.com/hwguide/1957chevynomad.html'],
+  ],
+ },
+ {
+  key:'chevy55',code:'C55',name:'雪佛兰 Bel Air 双门硬顶（1955）',short:"'55 Chevy",make:'Chevrolet · 年会车',year:1955,rlc:"2ND NATIONALS 2002 / '55 CHEVY",
+  engine:'4.3 L V8 265',layout:'前置后驱',gearbox:'3 速手动',drive:'RWD',gears:3,shift:.34,
+  estimated:true,headline:'前伸灯眉 · 整片镀铬车头 · 侧排气管',ps:182,kw:134,nm:348,kg:1430,zero100:9.7,vmax:177,rpm:{torque:[2600,2600],power:[4800,4800]},
+  dims:{length:4.750,width:1.880,height:1.636,wheelbase:2.921,trackF:1.480,trackR:1.460},
+  tyres:{front:'225/70 R16',rear:'275/65 R17',rimF:16,rimR:17},
+  est:{lat:.74,brake:.74,down:0,redline:5400,front:.54},
+  paint:'#74b4d6',trim:'#e8e6de',wheel:'#d2d6da',
+  open:{name:['开机盖','关机盖'],view:1,angle:.84,shot:{a:.66,R:7.6,h:3.3,y:.86,z:-1.30}},
+  sources:[
+   ['Wikipedia · 1955 Chevrolet','https://en.wikipedia.org/wiki/1955_Chevrolet'],
+   ["South Texas Diecast · '55 Chevy",'https://www.southtexasdiecast.com/hwguide/55chevy.html'],
+  ],
+ },
+ {
+  key:'regal87',code:'R87',name:'别克 Grand National（1987）',short:'Grand National',make:'Buick · RLC',year:1987,rlc:'RLC / BUICK GRAND NATIONAL',
+  engine:'3.8 L V6 涡轮增压',layout:'前置后驱',gearbox:'4 速自动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'整个车头向前翻 · 方正硬顶 · 机盖鼓包',ps:248,kw:183,nm:481,kg:1610,zero100:5.9,vmax:200,rpm:{torque:[2800,2800],power:[4400,4400]},
+  dims:{length:4.880,width:1.819,height:1.346,wheelbase:2.746,trackF:1.486,trackR:1.466},
+  tyres:{front:'235/60 R15',rear:'245/60 R15',rimF:15,rimR:15},
+  est:{lat:.80,brake:.80,down:0,redline:5200,front:.57},
+  paint:'#0c0d11',trim:'#1b1c1f',wheel:'#c4c8cd',
+  open:{name:['翻开车头','合上车头'],view:1,angle:-1.02,shot:{a:-Math.PI/2+.62,R:7.4,h:2.2,y:.72,z:-1.25}},
+  sources:[
+   ['Wikipedia · Buick Regal（Grand National）','https://en.wikipedia.org/wiki/Buick_Regal'],
+   ['South Texas Diecast · Buick Grand National（Y0445）','https://www.southtexasdiecast.com/hwguide/buickgrandnational.html'],
+  ],
+ },
+ {
+  key:'escalade',code:'BLE',name:'凯迪拉克 Escalade 巨轮卡通版（2003）',short:'Escalade',make:'Cadillac · RLC',year:2003,rlc:'RLC / BLINGS CADILLAC ESCALADE',tall:true,
+  engine:'6.0 L V8',layout:'前置四驱',gearbox:'4 速自动',drive:'AWD',gears:4,shift:.34,
+  estimated:true,headline:'巨轮夸张比例 · 镀铬下巴 · 贴地侧裙',ps:350,kw:257,nm:515,kg:2560,zero100:8.4,vmax:174,rpm:{torque:[4000,4000],power:[5500,5500]},
+  dims:{length:4.760,width:2.010,height:1.880,wheelbase:2.946,trackF:1.690,trackR:1.690},
+  tyres:{front:'315/25 R33',rear:'315/25 R33',rimF:33,rimR:33},
+  est:{lat:.70,brake:.74,down:0,redline:5800,front:.53},
+  paint:'#a40c1c',trim:'#1a1b1e',wheel:'#d6dade',
+  open:{name:['开机盖','关机盖'],view:1,angle:.80,shot:{a:.66,R:7.8,h:3.5,y:1.0,z:-1.20}},
+  sources:[
+   ['Wikipedia · Cadillac Escalade','https://en.wikipedia.org/wiki/Cadillac_Escalade'],
+   ['South Texas Diecast · Cadillac Escalade（Blings）','https://www.southtexasdiecast.com/hwguide/cadillacescaladeblings.html'],
+  ],
+ },
+ {
+  key:'londoncab',code:'LDC',name:'伦敦出租车 Austin FX4（1958）',short:'London Cab',make:'Austin · RLC',year:1958,rlc:'RLC / LONDON CAB',tall:true,
+  engine:'2.5 L 直列四缸柴油',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.36,
+  estimated:true,headline:'立式方格栅 · 长翼子板 · 顶灯和对开门把手',ps:70,kw:51,nm:149,kg:1620,zero100:26.0,vmax:130,rpm:{torque:[2000,2000],power:[4000,4000]},
+  dims:{length:4.700,width:1.750,height:1.770,wheelbase:2.810,trackF:1.420,trackR:1.420},
+  tyres:{front:'185/75 R16',rear:'185/75 R16',rimF:16,rimR:16},
+  est:{lat:.66,brake:.70,down:0,redline:4400,front:.54},
+  paint:'#c48c20',trim:'#1a1a1c',wheel:'#2a2c30',
+  open:{name:['开机盖','关机盖'],view:1,angle:.84,shot:{a:.66,R:7.4,h:3.4,y:.96,z:-1.20}},
+  sources:[
+   ['Wikipedia · Austin FX4','https://en.wikipedia.org/wiki/Austin_FX4'],
+   ['Matchbox University · London Taxi（MAN 667）','https://www.mbx-u.com/'],
+  ],
+ },
+ {
+  key:'aok',code:'AOK',name:'A-OK 1929 热棒厢车',short:'A-OK',make:'Custom · RLC',year:1929,rlc:"RLC / LARRY WOOD 40TH · A-OK",tall:true,
+  engine:'5.0 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'两侧裸露的 V8 · 高车厢 · 长翼子板和踏板',ps:270,kw:199,nm:420,kg:1120,zero100:6.4,vmax:182,rpm:{torque:[3400,3400],power:[5200,5200]},
+  dims:{length:3.700,width:1.720,height:1.790,wheelbase:2.630,trackF:1.440,trackR:1.440},
+  tyres:{front:'205/70 R15',rear:'235/70 R15',rimF:15,rimR:15},
+  est:{lat:.74,brake:.72,down:0,redline:5800,front:.50},
+  paint:'#0c8ca0',trim:'#241c30',wheel:'#d2d6da',
+  open:{name:['掀起尾门','合上尾门'],view:3,angle:-1.35,shot:{a:2.42,R:7.0,h:2.2,y:.90,z:.30}},
+  sources:[
+   ['Wikipedia · Ford Model A（1927–1931）','https://en.wikipedia.org/wiki/Ford_Model_A_(1927%E2%80%931931)'],
+   ['South Texas Diecast · A-OK','https://www.southtexasdiecast.com/hwguide/aok.html'],
+  ],
+ },
+ {
+  key:'pickup29',code:'H29',name:'福特 1929 皮卡木屋车',short:"'29 Pickup",make:'Ford · RLC',year:1929,rlc:"RLC / LARRY WOOD 40TH · 1929 FORD PICKUP",tall:true,
+  engine:'5.0 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
+  estimated:true,headline:'货斗上的小木屋 · 百叶窗和小门 · 褐色长翼子板',ps:250,kw:184,nm:400,kg:1260,zero100:7.4,vmax:168,rpm:{torque:[3400,3400],power:[5000,5000]},
+  dims:{length:4.060,width:1.720,height:2.030,wheelbase:2.630,trackF:1.440,trackR:1.440},
+  tyres:{front:'205/70 R15',rear:'235/70 R15',rimF:15,rimR:15},
+  est:{lat:.70,brake:.70,down:0,redline:5600,front:.46},
+  paint:'#f4bc14',trim:'#2a1c14',wheel:'#5a5e64',
+  open:{name:['掀起木屋','放下木屋'],view:3,angle:.95,shot:{a:1.95,R:9.2,h:3.2,y:1.30,z:.80}},
+  sources:[
+   ['Wikipedia · Ford Model A（1927–1931）','https://en.wikipedia.org/wiki/Ford_Model_A_(1927%E2%80%931931)'],
+   ['South Texas Diecast · 1929 Ford Pickup（P2146）','https://www.southtexasdiecast.com/hwguide/29fordpickup.html'],
+  ],
+ },
+ {
+  key:'goldenarrow',code:'GDA',name:'Golden Arrow 双座概念跑车（2003）',short:'Golden Arrow',make:'Custom · RLC',year:2003,rlc:'EMPLOYEE DINNER 2003 / GOLDEN ARROW',
+  engine:'4.0 L V8',layout:'前置后驱',gearbox:'6 速手动',drive:'RWD',gears:6,shift:.22,
+  estimated:true,headline:'盾形小格栅 · 高后翼子板 · 一体式座舱罩',ps:420,kw:309,nm:450,kg:1240,zero100:4.5,vmax:285,rpm:{torque:[4600,4600],power:[7000,7000]},
+  dims:{length:3.800,width:1.850,height:1.080,wheelbase:2.600,trackF:1.560,trackR:1.560},
+  tyres:{front:'225/40 R18',rear:'255/40 R20',rimF:18,rimR:20},
+  est:{lat:1.02,brake:1.04,down:0,redline:7600,front:.50},
+  paint:'#b4b8be',trim:'#1b1c1f',wheel:'#cfd3d8',
+  open:{name:['掀起座舱罩','放下座舱罩'],view:2,angle:.80,shot:{a:.92,R:8.2,h:3.1,y:.85,z:-.10}},
+  sources:[
+   ['South Texas Diecast · Golden Arrow','https://www.southtexasdiecast.com/hwguide/goldenarrow.html'],
+   ["Hot Wheels Newsletter · Golden Arrow",'https://hwcollectorsnews.com/golden-arrow-67mm-2003/'],
+  ],
+ },
+ {
+  key:'sentinel',code:'S4L',name:'Sentinel 400 未来豪华长轿车',short:'Sentinel 400',make:'Custom · RLC',year:2002,rlc:'EMPLOYEE DINNER 2002 / SENTINEL 400',
+  engine:'燃气轮机',layout:'前置前驱',gearbox:'4 速自动',drive:'FWD',gears:4,shift:.30,
+  estimated:true,headline:'六米楔形车身 · 四角镀铬灯组 · 后排顶盖掀起',ps:300,kw:221,nm:560,kg:2350,zero100:8.4,vmax:195,rpm:{torque:[2400,2400],power:[5200,5200]},
+  dims:{length:6.110,width:1.980,height:1.080,wheelbase:3.740,trackF:1.660,trackR:1.560},
+  tyres:{front:'215/45 R17',rear:'215/45 R17',rimF:17,rimR:17},
+  est:{lat:.78,brake:.86,down:0,redline:6000,front:.58},
+  paint:'#a8acb4',trim:'#1b1c1f',wheel:'#cfd3d8',
+  open:{name:['掀起后排顶盖','放下后排顶盖'],view:2,angle:.90,shot:{a:.80,R:11.4,h:4.1,y:.70,z:.10}},
+  sources:[
+   ["Hot Wheels Newsletter · Syd Mead's Sentinel 400 Limo",'https://hwcollectorsnews.com/syd-meads-sentinel-400-limo-84mm-2002/'],
+   ['South Texas Diecast · Sentinel 400 Limo','https://www.southtexasdiecast.com/hwguide/sydmeadslimo.html'],
+  ],
+ },
+ {
+  key:'patriot',code:'CAP',name:'Captain America 主题肌肉车（2016）',short:'Captain America',make:'Custom · RLC',year:2016,rlc:'RLC 2016 / CAPTAIN AMERICA',
+  engine:'7.0 L V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
+  estimated:true,headline:'宽口四灯 · 收腰宽胯 · 翼子板皮带挂包',ps:450,kw:331,nm:660,kg:1620,zero100:5.0,vmax:250,rpm:{torque:[3400,3400],power:[5600,5600]},
+  dims:{length:4.470,width:1.920,height:1.330,wheelbase:2.700,trackF:1.560,trackR:1.560},
+  tyres:{front:'245/50 R18',rear:'295/50 R19',rimF:18,rimR:19},
+  est:{lat:.92,brake:.92,down:0,redline:6200,front:.54},
+  paint:'#eeeee8',trim:'#1b1c1f',wheel:'#cfd3d8',
+  open:{name:['开机盖','关机盖'],view:1,angle:.84,shot:{a:.66,R:7.2,h:3.0,y:.76,z:-1.20}},
+  sources:[
+   ['JHotWheels · Captain America 2016','https://www.jhotwheels.com/2016/06/civil-war-captain-america-marvel.html'],
+  ],
+ },
 ];
 // The garage's own design, after nothing on the market: every figure is made up to suit its size (roadbot.js).
 const OXBOW={
@@ -4182,7 +4335,7 @@ const OXBOW={
 ROAD_CARS.push(OXBOW,VENENO,...NFT_CARS,...ID_CARS,...HUNDRED_CARS);
 // The year each casting's Red Line Club release came out: the headings of the car list. A car not named here
 // came out earlier, or is no club release.
-export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw','svo84'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda','blazer70','chevelle69','kafer'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc','wagoneer','truck56','caddyfc','challenger70','charger70'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion'],2015:['fury58','elcamino','airflow','greenwood','haulflame','deora','challfc','wagon510','power70','koolkombi','turbinetime'],2003:['p4','charger71','panel56','woody40','bajabug','swoop','hypermite'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist'],2010:['goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cord','cougar68','chevy56','rocketbye','vette62','superbee','monte70','gangster','vwfast'],2009:['gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty'],2008:['openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2'],2007:['runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','coach63'],2006:['beachtoo','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen'],2005:['sofine51','deora2','deliv34','vette65','charger67'],2004:['vette63','window34','blown34','coupe40','bajavan','packard'],2002:['apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson']};
+export const RELEASED={2026:['mustang','rwb','d510','e30','nsx','golf','r32','z240','targa','s1','k720','j2000','demon','f100','cobra','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','fd','f40','22b'],2025:['f499','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','grosser'],2024:['mcf1','ss69','boss302','g63','impala','monte','c10','w200','wagon','lincoln','kawabug'],2023:['s964','mangusta','snova'],2022:['camaro67','vette','bosshoss','willys','ford32','delivery','fleetside','hauler'],2021:['eldorado','raptor','mb44','thunder','tvbat'],2020:['mustang67'],2019:['steampunk','customvw','svo84'],2018:['texas','tbird','cougar','silhouette','cheetah','firebird','barracuda','blazer70','chevelle69','kafer'],2017:['kingkuda','heavychevy','cabbin'],2016:['tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','patriot'],2014:['dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc','wagoneer','truck56','caddyfc','challenger70','charger70'],2013:['galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion','regal87'],2015:['fury58','elcamino','airflow','greenwood','haulflame','deora','challfc','wagon510','power70','koolkombi','turbinetime'],2003:['p4','charger71','panel56','woody40','bajabug','swoop','hypermite','goldenarrow'],2012:['mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','cyclone65','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1'],2011:['olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist'],2010:['goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cord','cougar68','chevy56','rocketbye','vette62','superbee','monte70','gangster','vwfast'],2009:['gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','aok','pickup29'],2008:['openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2'],2007:['runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','coach63','deville63','nomad57'],2006:['beachtoo','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen'],2005:['sofine51','deora2','deliv34','vette65','charger67','londoncab'],2004:['vette63','window34','blown34','coupe40','bajavan','packard','escalade'],2002:['apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','chevy55','sentinel']};
 export const releaseYear=key=>Number(Object.keys(RELEASED).find(y=>RELEASED[y].includes(key)))||0;
 // Wheel radius from the tyre size: rim radius plus the sidewall (width × aspect ratio).
 export function wheelRadius(size,rim){

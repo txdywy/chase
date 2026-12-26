@@ -97,7 +97,7 @@ export function features14i(kit){
   });
   // shallow ribs pressed along the roof
   const ribY=(x,d)=>{let lo=0,up=1;for(let k=0;k<14;k++){const m=(lo+up)/2;if(screen(1,m,0)[2]-dz(0)<d)lo=m;else up=m;}return screen(1,lo,Math.min(.98,Math.abs(x)/Math.max(.01,screen(1,lo,1)[0])))[1];};
-  if(hi)for(let j=-3;j<4;j++){const x=j*.140;rod(range(6,t=>{const d=mix(2.40,4.05,t);return [x,ribY(d,x),d];}),.0075,paint,PAINT,4);}
+  if(hi)for(let j=-3;j<4;j++){const x=j*.140;rod(range(6,t=>{const d=mix(2.40,4.05,t);return [x,ribY(x,d)+.003,d];}),.0090,paint,PAINT,4);}
   // ---- frame, two solid axles on long springs, orange shock absorbers ----
   if(!far){const hot=[.86,.30,.012],k=close?10:hi?6:4;box(0,.740,2.30,1.30,.040,3.30,ink,satin);
    for(const s of [-1,1]){box(s*.42,.690,2.30,.090,.110,4.10,coal,satin);
