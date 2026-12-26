@@ -77,6 +77,10 @@ import {CARS as F3C,ART as F3A} from './road100-fine-3-data.js?v=1';
 import {CARS as F4C,ART as F4A} from './road100-fine-4-data.js?v=1';
 import {CARS as F5C,ART as F5A} from './road100-fine-5-data.js?v=1';
 import {CARS as F6C,ART as F6A} from './road100-fine-6-data.js?v=1';
+import {CARS as F7C,ART as F7A} from './road100-fine-7-data.js?v=1';
+import {CARS as F8C,ART as F8A} from './road100-fine-8-data.js?v=1';
+import {CARS as F9C,ART as F9A} from './road100-fine-9-data.js?v=1';
+import {CARS as F10C,ART as F10A} from './road100-fine-10-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -155,11 +159,16 @@ const REFINED=[
  {cars:F4C,art:F4A,load:()=>import('./road100-fine-4.js?v=1')},
  {cars:F5C,art:F5A,load:()=>import('./road100-fine-5.js?v=1')},
  {cars:F6C,art:F6A,load:()=>import('./road100-fine-6.js?v=1')},
+ {cars:F7C,art:F7A,load:()=>import('./road100-fine-7.js?v=1')},
+ {cars:F8C,art:F8A,load:()=>import('./road100-fine-8.js?v=1')},
+ {cars:F9C,art:F9A,load:()=>import('./road100-fine-9.js?v=1')},
+ {cars:F10C,art:F10A,load:()=>import('./road100-fine-10.js?v=1')},
 ];
 
 // (roadfinish.js paints parts of some of these cars by their number, in the measures of the older mesh; the redrawn ones carry all in their artwork)
 const NO_FINISH=1999;
 
+const rolling=t=>{const [,w,a]=/(\d+)\/(\d+)/.exec(t.rear);return t.rimR*.0127+w*a/1e5;};
 export function makeHundredRegistry(packs,refined=[]){
  const cars=[],paint={},art={},files=[],ids=new Set(),keys=new Set(),editions=new Set();
  for(const pack of packs){
@@ -180,7 +189,9 @@ export function makeHundredRegistry(packs,refined=[]){
   for(const {key,...change} of pack.cars){
    const i=cars.findIndex(c=>c.key===key);
    if(i<0||change.id||change.open&&!cars[i].open)throw new Error('Invalid refined 100% casting '+key);
-   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH,...pack.coats?.[key]&&{finishes:paint[key].finishes.map(f=>f.art?{...f,...pack.coats[key]}:f)}};if(pack.art?.[key])art[key]=pack.art[key];
+   // (the axle's own ratio follows a rear tyre of another size, so that the car keeps its speeds in the gears)
+   const was=cars[i],turn=change.tyres&&was.ratios&&!change.ratios?rolling(change.tyres)/rolling(was.tyres):1;
+   cars[i]={...was,...change,...turn!==1&&{ratios:{...was.ratios,final:+(was.ratios.final*turn).toFixed(3)}}};paint[key]={...paint[key],finish:NO_FINISH,...pack.coats?.[key]&&{finishes:paint[key].finishes.map(f=>f.art?{...f,...pack.coats[key]}:f)}};if(pack.art?.[key])art[key]=pack.art[key];
   }
   files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
  }

@@ -13,7 +13,7 @@
 import {VENENO} from './roadnft-data.js?v=1';
 import {NFT_CARS} from './roadnft-registry.js?v=4';
 import {ID_CARS} from './roadid-registry.js?v=4';
-import {HUNDRED_CARS} from './road100-registry.js?v=3';
+import {HUNDRED_CARS} from './road100-registry.js?v=4';
 export const ROAD_CARS=[
  {
   key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari · RLC',year:1987,rlc:'RLC / FERRARI F40',

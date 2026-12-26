@@ -1,10 +1,10 @@
 // Six physical 2002 originals, documented same-tool reuse and genuine distinct opens.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=50';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=4';
 import {wheels,shapes} from '../public/f1/src/road100-mid-e.js?v=1';
 import {shapes as donors} from '../public/f1/src/road100-99-d.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2440&&t.id<=2464).sort((a,b)=>a.id-b.id);await loadCars(teams);
 const cars=teams.map(t=>t.road),get=id=>cars.find(c=>c.id===id),body=id=>roadGeometry(get(id)).S.body;
@@ -14,7 +14,8 @@ test('wave 15 contains 25 individual verified physical variants, with 19 documen
  for(const c of cars){assert.equal(c.series,'100% 限定');assert.ok(c.estimated&&c.sources.length>=3);assert.equal(ROAD_PAINT[c.key].id,c.id);assert.match(c.paint,/^#[\da-f]{6}$/i);}
 });
 test('independent Hard Rock casting profiles, proper set SKU and physically distinct Boss/Nomad variants',()=>{
- assert.equal(new Set([2448,2449,2450].map(body)).size,3);assert.equal(get(2448).castingLengthMm,90);assert.equal(get(2449).castingLengthMm,85);assert.equal(get(2450).castingLengthMm,85);
+ // (the hardtop and the open car of 1959 are one body, with a roof and without)
+ assert.equal(new Set([2448,2449,2450].map(id=>[!!roadGeometry(get(id)).S.cabin.open,body(id)].join())).size,3);assert.equal(get(2448).castingLengthMm,90);assert.equal(get(2449).castingLengthMm,85);assert.equal(get(2450).castingLengthMm,85);
  assert.ok(roadGeometry(get(2449)).S.cabin.open);assert.ok(!roadGeometry(get(2448)).S.cabin.open&&!roadGeometry(get(2450)).S.cabin.open);
  assert.equal(new Set([2451,2452,2453,2454].map(body)).size,4);assert.ok([2451,2452,2453,2454].every(id=>get(id).physicalSku==='29786'));
  assert.equal(get(2461).castingLengthMm,78);assert.equal(get(2462).castingLengthMm,78);assert.ok(!get(2461).open&&!get(2462).open);

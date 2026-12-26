@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=50';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2236&&t.id<=2241).sort((a,b)=>a.id-b.id);
@@ -23,7 +23,7 @@ test('30 meshes: genuine rigid opening parts with stationary wheels and finite v
 test('true bus glass, Bizarro open cockpit with whitewall and Focus upright hatch lights',()=>{
  const get=id=>ts.find(t=>t.id===id).road;
  const bus=get(2236),m=buildRoadCar(bus,3),{z0}=roadGeometry(bus);let side=0,sky=[0,0,0,0,0,0,0,0];
- for(let k=0;k<m.v.length;k+=STRIDE){const v=m.v,d=v[k+2]-z0;if(v[k+9]===K.GLASS&&Math.abs(v[k])>.55&&d>1.0&&d<3.8)side++;if(v[k+9]===K.COLOR&&v[k+1]>1.55&&Math.abs(v[k])>.5&&lin('#082c69').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5)){const idx=[1.0,1.79,2.57,3.35].findIndex(z=>Math.abs(d-z)<.27);if(idx>=0)sky[idx+(v[k]>0?4:0)]++;}}
+ for(let k=0;k<m.v.length;k+=STRIDE){const v=m.v,d=v[k+2]-z0;if(v[k+9]===K.GLASS&&Math.abs(v[k])>.55&&d>1.0&&d<3.8)side++;if(v[k+9]===K.COLOR&&v[k+1]>1.55&&Math.abs(v[k])>.5&&lin('#082c69').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5)){const idx=[1.55,2.11,2.67,3.23].findIndex(z=>Math.abs(d-z)<.24);if(idx>=0)sky[idx+(v[k]>0?4:0)]++;}}
  assert.ok(side>200&&sky.every(n=>n>15),'actual side panes and 8 separate skylights '+[side,sky]);
  const b=get(2240),bm=buildRoadCar(b,3),g=roadGeometry(b);let wheel=0,frontGlass=0,sideGlass=0,whitewall=0;
  for(let k=0;k<bm.v.length;k+=STRIDE){const v=bm.v,f=v[k+16],d=v[k+2]-g.z0;if(f===3){assert.ok(v[k+13]<0);wheel++;}if(v[k+9]===K.GLASS){if(Math.abs(v[k+5])>.15)frontGlass++;else if(Math.abs(v[k+3])>.7)sideGlass++;}if([1,2].includes(Math.floor(f))&&lin('#e8e4d6').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5))whitewall++;}

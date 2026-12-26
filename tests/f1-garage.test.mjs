@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=48';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=49';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=49';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=50';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=47';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=49';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=48';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=50';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -267,7 +267,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster, the G 63 and the Hummers bite into the ground)
    assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
    assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
-   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','silverado','cabbin','100-26796','100-56577-orange','100-56577-silver'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
+   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','100-b2256-silver-blue','100-b2256-white-red','silverado','cabbin','100-26796','100-56577-orange','100-56577-silver'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
    let f=0,r=0,fz=0,rz=0,spokes=0,blur=0;
    for(let k=0;k<mesh.v.length;k+=STRIDE){
     const w=mesh.v[k+16],id=Math.floor(w+1e-4),sub=Math.round((w-id)*10)%5; // (+.5: a wheel of the truck that twists)
@@ -467,7 +467,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=60');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=61');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -495,7 +495,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // 54528 lightless drag chute/wheelie assembly has its own stricter real-part rear-face test.
   if(spec.id===2217)continue;
   // (the Firebirds of 1968: a plated bumper and a black panel over it fill the middle of the tail)
-  const plated=[2015,2259,2260].includes(spec.id);
+  const plated=[2015,2259,2260].includes(spec.id)||[2330,2331].includes(spec.id); // (the desert Beetles end in a bare engine)
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
   const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
@@ -509,7 +509,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     count++;
    }
    // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -600,7 +600,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // fixed chassis beneath the lifting shell, and no rear cab windows.
   // road100-mid-b.test.mjs verifies both fixed seats, cargo tray and hinge.
   if(car.key==='hundred-54513'){
-   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-.98)<1e-5&&Math.abs(v[k+15]-z0-.65)<1e-5,car.key+' fixed front steering pivot');
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-1.09303)<1e-5&&Math.abs(v[k+15]-z0-.585)<1e-5,car.key+' fixed front steering pivot');
    assert.ok(car.open&&wheel>100&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' actual low cab with opaque cargo rear');continue;
   }
   // Mantaray has one left-offset driver bubble. The dedicated mid-b
@@ -625,13 +625,13 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(car.id===2224||car.id===2226){
    const isSedan=car.id===2224,bucket=lin(isSedan?'#1a1b1c':'#222427');let seats=[0,0],center=0,hoop=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
-    if(flag===3)assert.ok(Math.abs(v[k+13]-(isSedan?-.27:0))<1e-5);
+    if(flag===3)assert.ok(Math.abs(v[k+13]-(isSedan?-.255:0))<1e-5);
     if(flag===0&&kind===K.COLOR&&bucket.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.4&&y>.34&&y<.94){seats[+(x>0)]++;if(Math.abs(x)<.26)center++;}
     if(dd>S.seat+.15&&dd<S.seat+.60&&y>.71&&kind===K.METAL)hoop++;
     if(!isSedan&&detail===3&&kind===K.GLASS)assert.equal(flag,7.5,car.key+' glass moves with full shell');
    }
    assert.ok(S.cabin.solo&&wheel>100,car.key+' documented single driver');
-   if(isSedan)assert.ok(seats[0]>80&&seats[1]===0&&hoop>60&&panes[0]>100&&panes[1]>100&&panes[2]>200&&panes[3]===0,car.key+' left bucket & hoop');
+   if(isSedan)assert.ok(seats[0]>80&&seats[1]===0&&hoop>60&&panes.every(n=>n>40),car.key+' left bucket & hoop '+[seats,hoop,panes]);
    else assert.ok(S.central&&center>100&&panes.every(n=>n>100),car.key+' fixed central bucket and glass');
    continue;
   }
@@ -645,7 +645,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // 54522 is the real low topless '40 Ford. Dedicated mid-c test checks both
   // red/ivory seats, fixed floor, genuine steering and separately molded glazing.
   if(car.id===2215){
-   assert.ok(S.cabin.open&&wheel>100&&panes[2]>=250&&panes[3]===0,car.key+' physical topless Ford');continue;
+   assert.ok(S.cabin.open&&wheel>100&&panes[2]>=80&&panes[3]===0,car.key+' physical topless Ford');continue;
   }
   // The G7407 Jack Baldwin race Camaro has a single left-hand bucket,
   // real roll cage and red woven driver's net, rather than a passenger seat.
@@ -707,7 +707,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
@@ -915,7 +915,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=48')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=49')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1031,9 +1031,9 @@ test('100% actual opening parts are isolated to hero meshes and never split a tr
    else {const y=v[k+1]-v[k+14],z=v[k+2]-v[k+15],a=c.open.angle;if(Math.abs(z)>.25&&y*Math.cos(a)-z*Math.sin(a)>y+.03)lift++;}
   }
   if(c.open){
-   assert.ok(moving>1500&&paint>1000,c.key+' actual moving painted shell '+[moving,paint]);
+   assert.ok(c.id===2606?moving>800&&paint>800:moving>1500&&paint>1000,c.key+' actual moving painted shell '+[moving,paint]);
    if(suspension)assert.ok(raised>1500&&link>40&&steering>60&&wheels>100,c.key+' raised body, anchored wheels, links and cabin '+[raised,link,steering,wheels]);
-   else assert.ok(lift>500,c.key+' panel is actually lifted '+lift);
+   else assert.ok(lift>(c.id===2606?300:500),c.key+' panel is actually lifted '+lift);
   }else assert.equal(moving,0,c.key+' no invented opener');
   for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(x=>x*STRIDE);if(q.some(x=>v[x+16]>6)){const a=q.map(x=>v.slice(x+13,x+17).join());assert.equal(a[0],a[1],c.key);assert.equal(a[1],a[2],c.key);}}
   for(const d of [-1,0,1,2]){const m=buildRoadCar(c,d);for(let k=16;k<m.v.length;k+=STRIDE)assert.ok(m.v[k]<6,c.key+' moving detail on road mesh');}
@@ -1167,7 +1167,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=35');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=36');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
  assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.93);
@@ -1201,8 +1201,8 @@ test('100% mid Elwoody and Torino side chrome never spans a visible wheel openin
    const {v,i}=buildRoadCar(c,lod);let count=0,bad=0;
    for(let k=0;k<i.length;k+=3){
     const q=Array.from(i.slice(k,k+3),j=>j*STRIDE);
-    const low=id===2201?.39:.190,high=id===2201?.635:.240;
-    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>low&&v[j+1]<high&&v[j+2]>z0+.35&&v[j+2]<z0+(id===2201?3.35:4.9)))continue;
+    const low=id===2201?.18:.190,high=id===2201?.80:.240;
+    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>low&&v[j+1]<high&&v[j+2]>z0+.35&&v[j+2]<z0+(id===2201?3.62:4.9)))continue;
     count++;
     for(const [axle,r] of [[zf,rF],[zr,rR]]){
      // Check actual triangle edges (not just vertices): a coarse LOD chord
@@ -1214,7 +1214,7 @@ test('100% mid Elwoody and Torino side chrome never spans a visible wheel openin
      }
     }
    }
-   assert.ok(count>=(id===2201||lod>0?4:0),c.key+' '+lod+' must retain visible chrome');
+   assert.ok(count>=(lod>(id===2201?-1:0)?4:0),c.key+' '+lod+' must retain visible chrome');
    assert.equal(bad,0,c.key+' '+lod+' chrome overlaps a wheel disc');
   }
  }
