@@ -10,7 +10,7 @@ import {buildCircuit} from './circuit.js?v=9';
 import {prepare} from './build.js?v=6';
 import {Geo,lin} from './mesh.js?v=5';
 import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=46';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=53';
+import {buildRoadCar,clearView,roadEye,roadGeometry} from './roadmodels.js?v=53';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=36';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
@@ -156,7 +156,9 @@ export function chaseCamera(c,track,g,q,hx,hz,dt,asp,lon=0,reduced=false,sx=0,sy
  // Most of the road's slope under the car, lagged a little: the rig tilts with a climb or a descent
  // but not all the way, so the road still reads as rising ahead (and a crest or compression as a tilt).
  c.slope+=(slope-c.slope)*(1-Math.exp(-dt/.3));
- const T0=Math.max(.446,mixf(.42,.52,a)/asp),D0=mixf(5.8,6.3,a),h0=mixf(3.8,1.95,a),f=portrait(T0,D0,h0);
+ // (a lorry or a bus is followed from further back and higher up, so the road still shows past it)
+ const R=g.team?.road?.dims,tall=R?Math.max(0,R.height-1.6):0,long=R?Math.max(0,R.length/2-2.6):0;
+ const T0=Math.max(.446,mixf(.42,.52,a)/asp),D0=mixf(5.8,6.3,a)+tall*1.6+long*1.7,h0=mixf(3.8,1.95,a)+tall*mixf(.75,1.4,a)+long*.25,f=portrait(T0,D0,h0);
  const D=D0*(1+.05*sp)+clamp(lon*.03,-.5,.42),h=h0+clamp(lon*.004,-.12,.04);
  c.tanV=T0*(1+mixf(.1,.15,a)*sp);
  // Look along the lagged heading, a little into the bend ahead, but never so far that the car
@@ -779,7 +781,7 @@ export function makeView(canvas,root,opts={}){
    // A road car: the 车头 view is a bonnet camera, low ahead of the windscreen; the other onboard
    // view sits on the roof above the windscreen.
    // (raised a little over the bonnet so it reads as a strip of paint, not a mirror at grazing angle)
-   if(R){const b=onboard?R.eye:R.roof;e=[b[0]+sx*.003,b[1]+(onboard?.1:0)+sy*.003,b[2]+lz];aim=[lx*.3,b[1]-(onboard?.35:1.6),-30];}
+   if(R){const b=onboard?R.onEye??=clearView(g.team.road,[R.eye[0],R.eye[1]+.1,R.eye[2]]):R.onRoof??=clearView(g.team.road,R.roof);e=[b[0]+sx*.003,b[1]+sy*.003,b[2]+lz];aim=[lx*.3,b[1]-(onboard?.45:1.6),-30];}
    cam.eye=xf(model,e);cam.at=xf(model,aim);o.up=rc.up;o.up[0]=model[4];o.up[1]=model[5];o.up[2]=model[6];
    o.tanV=Math.max(onboard?.5:.47,(onboard?mixf(.32,.35,a):.56)/asp)*(1+(onboard?.05:.08)*sp);
    o.lens=onboard?mixf(0,.1,a):mixf(.3,0,a);o.near=onboard?.04:.1;cam.init=false;

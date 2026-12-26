@@ -2,6 +2,7 @@
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
 import {addRoadCars} from './roadmodels.js?v=53';
+import {addArt,lateArt} from './roadpaint.js?v=46';
 
 import {NFT_FILES} from './roadnft-registry.js?v=4';
 import {ID_FILES} from './roadid-registry.js?v=4';
@@ -270,10 +271,17 @@ const FILES=[
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
  ['ht fd 22b',()=>import('./road26h.js?v=2')],
 ];
-const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false};return keys.split(' ').map(k=>[k,f]);}));
-// (a failed download is tried again the next time the car is asked for)
-const load=f=>f.job??=f.get().then(m=>{addRoadCars(m.pack);f.here=true;}).catch(e=>{f.job=null;throw e;});
+const add=m=>addRoadCars(m.pack);
+const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,add,job:null,here:false,failed:0};return keys.split(' ').map(k=>[k,f]);}));
+const art={get:()=>import('./roadart26.js?v=1'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
+// A failed download is tried again at once, and the next time the car is asked for, under another address: Chrome (and
+// WeChat on Android) remembers a module that did not arrive and never asks for the same address twice.
+const fetchFile=f=>{
+ const url=f.failed&&/import\((['"])(.+?)\1\)/.exec(String(f.get))?.[2];
+ return url?import(url+'&again='+f.failed):f.get();
+};
+const load=f=>f.job??=fetchFile(f).catch(()=>{f.failed++;return fetchFile(f);}).then(m=>{f.add(m);f.here=true;}).catch(e=>{f.job=null;f.failed++;throw e;});
 
-const missing=teams=>[...new Set(teams.map(t=>file.get(t.road?.key)).filter(f=>f&&!f.here))];
+const missing=teams=>[...new Set(teams.flatMap(t=>{const k=t.road?.key;return k?[file.get(k),lateArt(k)&&art]:[];}).filter(f=>f&&!f.here))];
 export const carsReady=teams=>!missing(teams).length;
 export const loadCars=teams=>Promise.all(missing(teams).map(load));
