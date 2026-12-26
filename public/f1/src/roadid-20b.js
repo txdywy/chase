@@ -3,7 +3,7 @@ import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
 import {pack as A} from './roadid-19a.js?v=3';
-import {pack as B} from './roadid-19b.js?v=3';
+import {pack as B} from './roadid-19b.js?v=2';
 import {features as nftDetails} from './roadnft-s1.js?v=2';
 import {pack as F} from './roadid-19f.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;

@@ -1,15 +1,15 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=56';
-import {addArt,lateArt} from './roadpaint.js?v=49';
+import {addRoadCars} from './roadmodels.js?v=57';
+import {addArt,lateArt} from './roadpaint.js?v=50';
 
 import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=5';
-import {HUNDRED_FILES} from './road100-registry.js?v=5';
+import {HUNDRED_FILES} from './road100-registry.js?v=6';
 const FILES=[
  // (club castings on bodies of their own)
- ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=1')],
+ ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=2')],
  ['vette62 vette63 vette65 bird57',()=>import('./roadrlc-2.js?v=1')],
  ['shoebox merc51 sofine51 buick50',()=>import('./roadrlc-3.js?v=1')],
  ['mustang65 falcon64 deville63 buick57',()=>import('./roadrlc-4.js?v=1')],

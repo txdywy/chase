@@ -1,6 +1,6 @@
 // Physical Hot Wheels id 2020: exact old molds keep the individually-authored mechanical
 // surfaces; their new finishes, trim and wheel overlays are separate. New castings are sculpted.
-import {pack as p19c} from './roadid-19c.js?v=3';
+import {pack as p19c} from './roadid-19c.js?v=2';
 import {pack as p19d} from './roadid-19d.js?v=1';
 import {pack as p19e} from './roadid-19e.js?v=1';
 import {pack as p19f} from './roadid-19f.js?v=2';
