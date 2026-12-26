@@ -9,7 +9,7 @@ import {CARS as C6,PAINT as P6,ART as A6} from './roadnft-s7-data.js?v=1';
 import {CARS as C7,PAINT as P7,ART as A7} from './roadnft-s8-data.js?v=2';
 import {CARS as C8,PAINT as P8,ART as A8} from './roadnft-s9-data.js?v=1';
 import {CARS as C9,PAINT as P9,ART as A9} from './roadnft-s10-data.js?v=1';
-import {CARS as C10,PAINT as P10,ART as A10} from './roadnft-special-data.js?v=1';
+import {CARS as C10,PAINT as P10,ART as A10} from './roadnft-special-data.js?v=2';
 export const NFT_CARS=[C0,C1,C2,C3,C4,C5,C6,C7,C8,C9,C10].flatMap((cars,i)=>cars.map(c=>({...c,estimated:c.estimated??true,nftDrop:i<10?'Series '+(i+1):'主题/年度限定'})));
 export const NFT_PAINT=Object.assign({},P0,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10);
 export const NFT_ART=Object.assign({},A0,A1,A2,A3,A4,A5,A6,A7,A8,A9,A10);
@@ -24,5 +24,5 @@ export const NFT_FILES=[
  [C7.map(c=>c.key).join(' '),()=>import('./roadnft-s8.js?v=2')],
  [C8.map(c=>c.key).join(' '),()=>import('./roadnft-s9.js?v=1')],
  [C9.map(c=>c.key).join(' '),()=>import('./roadnft-s10.js?v=2')],
- [C10.map(c=>c.key).join(' '),()=>import('./roadnft-special.js?v=1')],
+ [C10.map(c=>c.key).join(' '),()=>import('./roadnft-special.js?v=2')],
 ];

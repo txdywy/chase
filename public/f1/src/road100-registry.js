@@ -142,7 +142,7 @@ const PACKS=[
 ];
 
 // Castings redrawn since: what changes in the entry of each car (dimensions, tyres, bay), its artwork where that is drawn anew, and the
-// file with its new mesh, which counts instead of the one above.
+// file with its new mesh, which counts instead of the one above; coats: another paint for the finish of the casting itself.
 const REFINED=[
  {cars:F1C,art:F1A,load:()=>import('./road100-fine-1.js?v=1')},
 ];
@@ -170,7 +170,7 @@ export function makeHundredRegistry(packs,refined=[]){
   for(const {key,...change} of pack.cars){
    const i=cars.findIndex(c=>c.key===key);
    if(i<0||change.id||change.open&&!cars[i].open)throw new Error('Invalid refined 100% casting '+key);
-   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH};if(pack.art?.[key])art[key]=pack.art[key];
+   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH,...pack.coats?.[key]&&{finishes:paint[key].finishes.map(f=>f.art?{...f,...pack.coats[key]}:f)}};if(pack.art?.[key])art[key]=pack.art[key];
   }
   files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
  }

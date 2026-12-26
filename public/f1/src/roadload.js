@@ -3,7 +3,7 @@
 // costs nothing until it is used.
 import {addRoadCars} from './roadmodels.js?v=54';
 
-import {NFT_FILES} from './roadnft-registry.js?v=4';
+import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=4';
 import {HUNDRED_FILES} from './road100-registry.js?v=3';
 const FILES=[
