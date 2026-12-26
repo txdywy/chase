@@ -9,7 +9,7 @@ import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=4';
 import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=4';
 import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=3';
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26,ART26} from './roadpaint26.js?v=37';
+import {FINISH26,PAINT26} from './roadpaint26.js?v=36';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},
@@ -106,6 +106,10 @@ export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(save
 // Only non-factory choices are persisted. Old saves with hundreds of zeroes
 // or booleans remain compatible; unknown/invalid editions are discarded.
 export const savedPaintChoices=saved=>Object.fromEntries(Object.entries(saved&&typeof saved==='object'?saved:{}).filter(([k])=>Object.hasOwn(ROAD_PAINT,k)).map(([k,v])=>[k,finishOf(k,v)]).filter(([,v])=>v!==0));
+
+// The artwork of these cars comes later, with the first of them that is shown (roadload.js).
+let ART26={};
+export const lateArt=key=>Object.hasOwn(FINISH26,key),addArt=art=>{ART26=art;};
 
 // Artwork: one square atlas of four projections in a 1024 x 1280 design space (the shader's clubInk
 // reads it back): the two flanks, the plan view and the tail. Everything is placed in metres:

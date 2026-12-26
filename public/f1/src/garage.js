@@ -10,7 +10,28 @@ const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原�
 const isHundred=r=>r.series==='100% 限定'||Number.isInteger(r.hundredReleaseYear);
 export const seriesOf=t=>!t.road?'f1':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.series==='本站原创'?'own':t.road.rlc?'rlc':'road';
 const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
-const words=s=>normalize(s).split(' ').filter(Boolean);
+// Makes and models under the names players type, Chinese and English: a car that has one of a row is found by all.
+const NAMES=`法拉利 ferrari|兰博基尼 lamborghini lambo|保时捷 porsche|宝马 bmw|奔驰 梅赛德斯 mercedes benz|奥迪 audi|大众 volkswagen vw|福特 ford|雪佛兰 chevrolet chevy
+道奇 dodge|普利茅斯 plymouth|庞蒂亚克 pontiac|凯迪拉克 cadillac|别克 buick|奥兹莫比尔 oldsmobile olds|水星 mercury merc|林肯 lincoln|吉普 jeep|悍马 hummer|谢尔比 shelby
+捷豹 jaguar|迈凯伦 迈凯轮 mclaren|阿斯顿马丁 aston|布加迪 bugatti|帕加尼 pagani|柯尼塞格 koenigsegg|特斯拉 tesla|路虎 rover|莲花 路特斯 lotus|迷你 mini|西雅特 cupra
+日产 尼桑 nissan|达特桑 datsun|丰田 toyota|本田 honda|讴歌 acura|马自达 mazda|三菱 mitsubishi|斯巴鲁 subaru
+野马 mustang|科迈罗 大黄蜂 camaro|科尔维特 克尔维特 corvette vette|眼镜蛇 cobra|蝰蛇 viper|挑战者 challenger|战马 charger|火鸟 firebird|雷鸟 thunderbird|天际线 skyline|牛魔王 supra|思域 civic|美洲狮 cougar
+甲壳虫 beetle|蝙蝠车 batmobile|巴士 bus kombi|皮卡 pickup truck|旅行车 wagon|直线赛车 funny dragster|黄金国 eldorado|梭鱼 cuda barracuda|埃尔卡米诺 camino|贝尔艾尔 air`
+ .split(/[|\n]/).map(row=>row.split(' '));
+const alias=text=>{const has=new Set(text.split(' '));return NAMES.filter(row=>row.some(n=>/[a-z]/.test(n)?has.has(n):text.includes(n))).flat().join(' ');};
+// 'GT-R', 'gt r' and 'gtr' are one word, and so are 'RX-7' and 'rx7': a run of short pieces with a letter
+// and a figure or two in it is also kept joined up. ('保时捷911' is two words.)
+const joined=text=>{
+ const w=text.split(' '),out=new Set();
+ for(let i=0;i<w.length;i++)for(let j=i+1,s=w[i];j<w.length&&j<i+3;j++){
+  if(!/^[a-z\d]{1,4}$/.test(w[j-1])||!/^[a-z\d]{1,4}$/.test(w[j]))break;
+  s+=w[j];if(s.length<=8&&/[a-z]/.test(s))out.add(s);
+ }
+ return [...out].join(' ');
+};
+const searchable=text=>[text,joined(text),alias(text)].join(' ');
+const words=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/([\u3400-\u9fff])(?=[a-z\d])|([a-z\d])(?=[\u3400-\u9fff])/g,'$1$2 ').split(/\s+/)
+ .flatMap(w=>{const p=normalize(w);return /^[a-z\d]{1,4}( [a-z\d]{1,4}){1,2}$/.test(p)&&/[a-z]/.test(p)?[p.replaceAll(' ','')]:p.split(' ');}).filter(Boolean);
 export const matchesCatalog=(text,query)=>words(query).every(w=>text.includes(w));
 
 // The index is small metadata only: no physics, meshes or atlas generation
@@ -49,7 +70,7 @@ export function makeGarageCatalog(teams,yearOf=releaseYear,paint=ROAD_PAINT){
   labelSet.add(e.optionLabel);
   e.identity=[e.t.name,sku,variant,edition].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
   e.chipLabel=r.short+(isHundred(r)&&shortLabels.get(r.short)>1?' · '+(baseLabels.get(base)>1?short:sku||short):'');
-  e.text=normalize(e.text+' '+variant+' '+edition);
+  e.text=searchable(normalize(e.text+' '+variant+' '+edition));
  }
  return {teams:list,entries,headings,byKey,byId};
 }
@@ -76,7 +97,7 @@ function carLabel(t){
 // series controls narrow the list but NEVER change the selected team.
 // If the current choice does not match, keep it in a labelled pinned group.
 export function fillGarage(select,{query,series,status,catalog=CATALOG}={}){
- const f1=[...select.querySelectorAll('option')].map(o=>({id:o.value,label:o.textContent,text:normalize(o.textContent+' F1 2026'),series:'f1'}));
+ const f1=[...select.querySelectorAll('option')].map(o=>({id:o.value,label:o.textContent,text:searchable(normalize(o.textContent+' F1 2026')),series:'f1'}));
  fillSeries(series,catalog,{f1:true});
  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;g.append(...items);return g;};
  function sync(){

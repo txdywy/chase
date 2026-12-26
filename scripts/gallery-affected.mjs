@@ -62,7 +62,7 @@ export async function snapshot(root){
    if(Array.isArray(cars)&&cars.length){for(const c of cars)if(own.has(c.key))own.set(c.key,own.get(c.key)+plain(text.get(f)));continue;}
   }
   if(/-registry\.js$/.test(f)){shared.push([f,plain(text.get(f)).split('\n').filter(l=>!/-data\.js'|import\('\.\/|^\s*\/\/|^$/.test(l)).join('\n').replace(/\b[CPAF]\d+[a-z]?\b,?/g,'')]);continue;}
-  if(['garage-data.js','roadload.js','roadpaint.js','roadpaint26.js'].includes(f)){const c=carLines(text.get(f),keys);for(const [k,s] of c.own)own.set(k,own.get(k)+s);shared.push([f,c.rest]);continue;}
+  if(['garage-data.js','roadload.js','roadpaint.js','roadpaint26.js','roadart26.js'].includes(f)){const c=carLines(text.get(f),keys);for(const [k,s] of c.own)own.set(k,own.get(k)+s);shared.push([f,c.rest]);continue;}
   // (the shader names some cars by the number of their paint: those lines belong to them, the rest is shared)
   if(f==='roadfinish.js'){
    const bare=l=>plain(l).replace(/(\|\|)?uRoad==\d+/g,'');const lines=text.get(f).split('\n');

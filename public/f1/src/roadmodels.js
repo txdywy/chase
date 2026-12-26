@@ -135,6 +135,25 @@ export function roadEye(spec){
  return [0,height+(G.S.eye||.135),G.z0+Math.max(.02,c.a-.12)];
 }
 
+// An onboard camera at p, moved straight up until the road shows over whatever the car carries in front of
+// it: many a hot rod has a blower, stacks or a scoop as tall as the driver. Everything near the middle has to
+// stay 3 degrees below the horizon; where something does not, the camera rises until it is 5 below.
+export function clearView(spec,p){
+ const {v,i}=buildRoadCar(spec,1),low=Math.tan(3*Math.PI/180),want=Math.tan(5*Math.PI/180);let blocked=false,y=p[1];
+ const P=[0,0,0].map(()=>[0,0,0]),W=[[1,0,0],[0,1,0],[0,0,1],[.5,.5,0],[0,.5,.5],[.5,0,.5],[1/3,1/3,1/3]];
+ for(let t=0;t<i.length;t+=3){
+  for(let k=0;k<3;k++){const o=i[t+k]*STRIDE;P[k][0]=v[o];P[k][1]=v[o+1];P[k][2]=v[o+2];}
+  if(Math.max(P[0][1],P[1][1],P[2][1])<p[1]-.3||Math.min(P[0][2],P[1][2],P[2][2])>p[2]+.1)continue;
+  for(const [a,b,c] of W){
+   const d=p[2]-(P[0][2]*a+P[1][2]*b+P[2][2]*c);if(d<-.1||Math.abs(P[0][0]*a+P[1][0]*b+P[2][0]*c-p[0])>.22+d*.02)continue;
+   const h=P[0][1]*a+P[1][1]*b+P[2][1]*c,r=Math.max(0,d);
+   if(h>p[1]-Math.max(.03,r*low))blocked=true;
+   y=Math.max(y,h+Math.max(.08,r*want));
+  }
+ }
+ return blocked?[p[0],y,p[2]]:p;
+}
+
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t));
 const smooth=t=>unit(t)**2*(3-2*unit(t));
 const range=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));

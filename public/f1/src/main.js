@@ -206,15 +206,22 @@ function renderTeam(){
  showTeam();
 }
 // Puts the chosen car on the turntable, once its model is here: until then the last one stays.
-let wanted=0;
+let wanted=0,trackFailed=false,carFails=0;
+// A car that did not arrive never holds the circuit up: a notice with 重试 shows, and any other car can be driven.
+function carsMissing(){
+ const text=++carFails>2?'车模还是没载入，请刷新页面再试。':'车模没有载入，请检查网络。';
+ $('loaderror').hidden=false;$('loaderror').firstElementChild.textContent=text;say(text);
+}
 async function showTeam(){
  const t=team(),n=++wanted;
+ if(!trackFailed)$('loaderror').hidden=true;
  if(!carsReady([t])){
   $('team-meta').setAttribute('aria-busy','true');
   try{await loadCars([t]);}
-  catch{if(n===wanted)say('车模暂未载入，请检查网络后再选一次。');return;}
+  catch{if(n===wanted)carsMissing();return;}
   finally{if(n===wanted)$('team-meta').removeAttribute('aria-busy');}
  }else $('team-meta').removeAttribute('aria-busy');
+ if(n===wanted)carFails=0;
  if(n===wanted&&preview&&state==='garage'){preview.team=t;showcase();}
 }
 function readSettings(){
@@ -300,7 +307,7 @@ for(const [i,id] of lookButtons.entries())$(id).onclick=()=>inspect(i+1);
 $('inspect-livery').onclick=()=>{
  if(!preview||state!=='garage'||typeof lookDialog.showModal!=='function')return;
  const t=team();
- if(!carsReady([t])){say('车模尚未载入，请稍候或重新选择。');return;}
+ if(!carsReady([t])){say('正在载入车模。');showTeam();return;}
  const spec=livOf(t);
  $('livery-kicker').lastChild.textContent=t.road?.collection?' '+t.road.collection:t.road?.rlc?' '+t.road.rlc:t.road?' 名车车库 / '+t.road.year:' 2026 / LIVERY';
  $('livery-title').textContent=t.road?.title?t.road.title:t.road?t.name:t.name+' · '+t.model;
@@ -349,7 +356,7 @@ const painted=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTi
 async function selectTrack(i){
  const version=++seq;activeTrack=i;const t=TRACKS[i];save();bestNote();building=false;
  [...trackGroup.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
- $('start').disabled=true;$('start').firstChild.nodeValue='正在载入 '+t.name+' ';$('loaderror').hidden=true;
+ $('start').disabled=true;$('start').firstChild.nodeValue='正在载入 '+t.name+' ';$('loaderror').hidden=true;trackFailed=false;
  $('preview-data').replaceChildren();
  const label=document.createElement('strong');label.textContent=t.name+' / '+t.id.toUpperCase();
  const desc=document.createElement('small');desc.textContent=t.official+' m 官方长度 · '+t.note;$('preview-data').append(label,desc);
@@ -370,21 +377,23 @@ async function selectTrack(i){
   let ready=loaded.get(i);
   if(!ready){ready=modelTrack(readCSV(text),t);loaded.set(i,ready);await painted();}   // (the upload is a task of its own)
   building=!!job;const built=job&&await job;if(version===seq)building=false;
-  // (the car on the turntable may have a model file of its own; another may be chosen while it arrives)
-  while(!carsReady([team()]))await loadCars([team()]);
+  // (the car on the turntable may have a model file of its own: a moment for it, then an F1 car stands in)
+  if(!carsReady([team()]))await Promise.race([loadCars([team()]).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
   if(version!==seq||state!=='garage')return;
   // (with the GPU context gone the circuit is uploaded once it is back: see webglcontextrestored)
   if(lost)return syncLost();
-  circuit=ready;gl.setTrack(circuit,t,built||undefined);preview=makeRace(circuit,team(),{mode:'trial',tyre:P.tyre});preview.s=0;preview.x=0;preview.yaw=0;
+  const shown=carsReady([team()])?team():TEAMS[0];
+  circuit=ready;gl.setTrack(circuit,t,built||undefined);preview=makeRace(circuit,shown,{mode:'trial',tyre:P.tyre});preview.s=0;preview.x=0;preview.yaw=0;
   $('inspect-livery').disabled=document.documentElement.dataset.renderer!=='full'||typeof lookDialog.showModal!=='function';
   paintMap($('garage-map'),circuit,null);showcase();$('start').disabled=false;$('start').firstChild.nodeValue='发车 ';
+  if(shown!==team())showTeam();
  }catch(e){
   if(version!==seq)return;
-  building=false;$('loaderror').hidden=false;$('loaderror').firstElementChild.textContent='赛道暂未载入。';
+  building=false;trackFailed=true;$('loaderror').hidden=false;$('loaderror').firstElementChild.textContent='赛道暂未载入。';
   $('start').firstChild.nodeValue='赛道未就绪 ';say('赛道暂未载入，可重试。');
  }
 }
-$('retry').onclick=()=>selectTrack(activeTrack);
+$('retry').onclick=()=>trackFailed?selectTrack(activeTrack):showTeam();
 
 // ---- personal bests and the time-trial ghost ----
 // Keyed by circuit, mode (race: laps and AI difficulty), car (or same spec) and assists. v1 keys
@@ -511,7 +520,7 @@ async function startLater(cars,again){
  // (another circuit was picked meanwhile: selectTrack has the button now, and nothing starts)
  if(track!==seq)return;
  b.disabled=false;b.firstChild.nodeValue='发车 ';
- if(!ok)say('车模暂未载入，请检查网络后重试。');else if(state===from)start(again);
+ if(!ok)carsMissing();else if(state===from)start(again);
 }
 // again: 重新开始 from the pause menu (the race weekend restarts the same session).
 function start(again=false){

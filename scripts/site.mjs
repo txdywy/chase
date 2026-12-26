@@ -33,9 +33,15 @@ function hundredSources(){
  });
  return '<h2 id="hundred">Hot Wheels 100% 实物版次与建模资料</h2><p>按独立实体版次收录；同一套装款号可对应多辆小车。原版配色和可开件以实物资料为依据；尺寸、动力、操控和其他可选饰面是游戏估算或虚拟设计，并非实际玩具规格。</p><ul>'+rows.join('\n')+'</ul>';
 }
+// Links to the evidence behind each car belong to the sources page (above, and f1/sources.html); the game
+// itself never opens them, so its copy of the car lists goes out with every quoted address emptied. That is
+// a sixteenth less to fetch before the garage opens. (The iD cars keep theirs: roadid-tools.js asks for them.)
+const LISTS=/\/(garage-data|road(100|nft)-[\w-]*data)\.js$/;
+export const withoutLinks=text=>text.replace(/(["'])https?:\/\/(?:(?!\1)[^`\\\n])*\1/g,'$1$1');
 export function site(){
  const text=new Map(),done=new Map(),open=new Set();
  for(const f of APPS.flatMap(list))if(/\.(js|css|html)$/.test(f))text.set(f,readFileSync(join(pub,f),'utf8'));
+ for(const [f,t] of text)if(LISTS.test(f))text.set(f,withoutLinks(t));
  const target=(from,spec)=>spec.startsWith('/')?spec.slice(1):posix.join(posix.dirname(from),spec);
  const deps=new Map();
  function stamp(f){
