@@ -1,6 +1,6 @@
 // Pony cars of the 100% series, redrawn on the garage's hand-drawn bodies (road100-fine-2.js): their dimensions and tyres, and their
 // stripes, flames and numbers laid out on those bodies. From photographs of the castings; every flame and letter is drawn here.
-import {at,along,flames,lid} from './road100-ink.js?v=1';
+import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',K='#141518',SILVER='#cfd3d6';
 const S69=at(.866,2.745),S68=at(.790,2.746),S67=at(.790,2.743),S70=at(.985,2.743),SC=at(.860,2.819);
