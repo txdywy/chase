@@ -44,7 +44,7 @@ make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Niss
  dims:{length:4.460,width:1.695,height:1.380,wheelbase:2.610,trackF:1.395,trackR:1.375},tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
  est:{lat:.95,brake:.96,down:0,redline:7500,front:.55},sources:[['日产历史车馆 · Skyline Hardtop 2000GT-R','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html'],['HYT31 实物绿金配色与金轮','https://www.hwcgarage.com/en/vehicle/nissan-skyline-2000gt-r-2023-vert-hyt31']]
 }),
-make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lamborghini',2014,'2024 SERIES COMPLETION','#168fac','#28292c',{
+make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lamborghini',2014,'2024 SERIES COMPLETION','#14bada','#20242a',{
  engine:'5.2 L 自然吸气 V10',layout:'中置四驱',gearbox:'7 速双离合',drive:'AWD',gears:7,shift:.08,ps:610,kw:449,nm:560,kg:1422,zero100:3.2,vmax:325,rpm:{torque:[6500,6500],power:[8250,8250]},
  dims:{length:4.459,width:1.924,height:1.165,wheelbase:2.620,trackF:1.668,trackR:1.620},tyres:{front:'245/30 R20',rear:'305/30 R20',rimF:20,rimR:20},
  est:{lat:1.13,brake:1.17,down:75,downAt:250,redline:8500,front:.42},sources:[['Lamborghini Huracán LP610-4 press pack','https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/321602_v2.pdf'],['JDK54 实物照片','https://www.hwcgarage.com/en/vehicle/hw-lamborghini-huracan-lp-lp610-4-2024-bleu-jdk54'],['JDK54 透明展示盒实物','https://hwpriceguide.com/group/nft-garage/series-completion-exclusive/']]
@@ -52,7 +52,7 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===4?[.158,.113,.185,.098]:i===3?[.129,.127,.165,.085]:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===5?[.148,.112,.184,.117]:i===4?[.158,.113,.185,.098]:i===3?[.129,.127,.165,.085]:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
@@ -184,14 +184,25 @@ export function hyt31({both,top,tail,fill,line,word}){
  });
 }
 export function jdk54({both,top,tail,fill,line,word}){
- const black='#17191c',gold='#d9ba5b';
- top(()=>{for(const x of [-.12,.09])line('#176076',.022,[-2.06,x],[-1.19,x]);fill(gold,[-2.02,-.055],[-1.92,-.050],[-1.89,0],[-1.92,.05],[-2.02,.055]);});
- both(()=>{
- // The series reward has an actual blue-on-blue lightning motif and HWVG lettering.
- fill('#123a4b',[-1.61,.40],[-.65,.44],[-.91,.30],[.19,.44],[.05,.28],[1.45,.50],[.64,.23],[.77,.39],[-.46,.27],[-.26,.39],[-1.61,.32]);
- fill('#092c39',[-1.20,.49],[-.41,.52],[-.62,.38],[.36,.53],[.19,.40],[1.08,.60],[.45,.33],[.57,.46],[-.18,.33],[-.03,.43],[-1.20,.40]);
- word('HWVG',-.21,.55,.068,black,{slant:1});
+ const ink='#0a2435',petrol='#095a76',azure='#1384a7',gold='#cfae53';
+ top(()=>{
+  for(const k of [-1,1]){
+   line(petrol,.012,[-2.023,.323*k],[-1.659,.404*k],[-1.106,.417*k]);
+   line(azure,.008,[-2.038,.302*k],[-1.641,.378*k],[-1.122,.393*k]);
+  }
+  fill(gold,[-2.074,0],[-2.035,-.035],[-1.986,-.04],[-1.977,0],[-1.986,.04],[-2.035,.035]);
+  fill(ink,[-2.063,0],[-2.03,-.027],[-1.993,-.03],[-1.987,0],[-1.993,.03],[-2.03,.027]);
  });
- tail(()=>word('Lamborghini',0,.47,.043,'#aab0b5',{slant:1,squash:.85}));
+ both(()=>{
+  // Layer the long, fine blue shards over a dark broken sill stripe.
+  fill(ink,[-.96,.154],[-.674,.256],[-.778,.189],[-.15,.285],[-.359,.178],[.401,.321],[.267,.207],[.92,.352],[.691,.137]);
+  fill(petrol,[-.981,.305],[-.432,.421],[-.554,.338],[.376,.537],[.032,.367],[.889,.508],[.503,.34],[.659,.414],[-.296,.26],[-.107,.369]);
+  fill(azure,[-.851,.389],[-.187,.532],[-.3,.446],[.619,.641],[.141,.469],[.176,.508],[-.516,.382],[-.405,.453]);
+  fill('#12b8d8',[-.698,.167],[-.098,.347],[-.268,.252],[.251,.359],[-.301,.181],[-.209,.257]);
+  line(ink,.012,[-.816,.212],[-.253,.328],[-.377,.271],[.423,.455]);
+  line(petrol,.013,[-.784,.15],[.204,.19],[.076,.141],[.62,.22]);
+  word('HWVG',-.596,.529,.059,ink,{slant:1});
+ });
+ tail(()=>word('Lamborghini',0,.584,.041,'#d9dbde',{slant:1,squash:.87}));
 }
 export const ART={'nft-hvx88':[hvx88],'nft-jfj03':[jfj03],'nft-jfj04':[jfj04],'nft-hpw90':[hpw90],'nft-hyt31':[hyt31],'nft-jdk54':[jdk54]};
