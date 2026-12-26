@@ -43,7 +43,7 @@ test('truck external spare/cage and woodie surfboards are fixed only, never thir
  const b=get(2019),w=get(2022);
  for(let l=-1;l<=3;l++){
   const {v}=buildRoadCar(b,l),z0=roadGeometry(b).z0;let spare=0,cage=0;
-  for(let k=0;k<v.length;k+=STRIDE){let x=v[k],y=v[k+1],z=v[k+2]-z0;if(Math.abs(x)<.47&&z>3.40&&z<4.50&&y>1.46&&v[k+16]===0&&same(v,k,lin('#151719')))spare++;if(Math.abs(x)>.47&&y>1.63&&z>2.1&&z<4.7&&v[k+16]===0&&same(v,k,lin('#dededb')))cage++;}
+  for(let k=0;k<v.length;k+=STRIDE){let x=v[k],y=v[k+1],z=v[k+2]-z0;if(Math.abs(x)<.47&&z>4.10&&z<5.05&&y>1.20&&v[k+16]===0&&same(v,k,[.022,.022,.024]))spare++;if(y>1.45&&z>2.0&&z<3.1&&v[k+16]===0&&same(v,k,[.60,.61,.62]))cage++;}
   assert.ok(spare>20&&cage>10,b.key+' spare+cage LOD '+l);
   const m=buildRoadCar(w,l),g=roadGeometry(w);let boards=[0,0];for(let k=0;k<m.v.length;k+=STRIDE){const x=m.v[k],y=m.v[k+1],z=m.v[k+2]-g.z0;if(z>4.3&&y>1.05&&m.v[k+16]===0){if(x<0&&same(m.v,k,lin('#bd3433')))boards[0]++;if(x>0&&same(m.v,k,lin('#45293b')))boards[1]++;}}
   assert.ok(boards.every(n=>n>20),w.key+' surfboards LOD '+l);

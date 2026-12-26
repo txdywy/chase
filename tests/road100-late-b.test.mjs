@@ -35,7 +35,7 @@ for(const c of CARS) test(c.key+' all five LOD finite bounded and only authentic
  }
 });
 test('late B rocker chrome stays entirely between rotating tyre envelopes at every LOD',()=>{
- for(const c of CARS.slice(0,5)){if(c.physicalSku==='J2815')continue; // (redrawn on running boards, without a bright sill)
+ for(const c of CARS.slice(0,5)){if(['J2815','J2820'].includes(c.physicalSku))continue; // (redrawn on running boards and on the shell of 1952, without a bright sill)
   const {zf,zr,rF,rR}=roadGeometry(c),y={J2816:.276,J0409:.200}[c.physicalSku]||.25; // (the foot of the leaf, the pipe along the sill)
   for(const lod of [-1,0,1,2,3]){const {v,i}=mesh(c,lod);let n=0;
    for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(j=>j*STRIDE);
