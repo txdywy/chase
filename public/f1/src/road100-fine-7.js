@@ -9,6 +9,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {coupeBay} from './road13.js?v=4';
 import {alike,recoat} from './road100-fine.js?v=1';
 import {donorPack} from './road100-donor.js?v=1';
+import {stretched} from './road100-shift.js?v=1';
 import {mix,smooth,unit,seats,redLine,iron} from './road100-trim.js?v=1';
 
 const all=(...f)=>(...a)=>{for(const g of f)g(...a);},any=(...f)=>(...a)=>f.some(g=>g(...a));
@@ -46,11 +47,8 @@ const long59={...S9,length:length59,cuts:FEW,columns:14,fan:20,lid:undefined,
  bonnet:(d,...r)=>S9.bonnet(I(d),...r),sideWidth:(d,...r)=>S9.sideWidth(I(d),...r),hem:(d,o)=>S9.hem(I(d),o),floor:d=>S9.floor(I(d)),
  roof:[[1.520,1.010],[1.660,1.115],[1.820,1.228],[1.970,1.325],[2.090,1.378],[2.500,1.412],[3.400,1.424],[4.400,1.420],[5.050,1.404],[5.260,1.374],[5.400,1.300],[5.540,1.170],[5.660,1.030],[5.710,.970]],
  cabin:{a:1.470,b:2.040,c:5.220,d:5.740,base:.790,roof:.690,door:2.960,quarter:5.050,drop:.070,crown:.034,round:.090,blend:.18,margin:[.945,.900],trim:.010,header:.055,pillarless:true,frit:.970}};
-// (the donor's own details drawn on it: a view of the tools in which its distances run on)
-const longer=run=>ctx=>{const at=Object.create(ctx),f=n=>(d,...r)=>ctx[n](F(d),...r);
- Object.assign(at,{G:{...ctx.G,WB:ctx.G.WB-GROW},dz:f('dz'),side:f('side'),bonnet:f('bonnet'),pane:f('pane'),rail:f('rail')});run(at);};
 const LID59=1.370,EDGE59=d=>mix(.660,.715,unit((d-.10)/1.2));
-const estate={shapes:{eldo59:long59},wheels:open59.wheels,features:kit=>({eldo59:longer(open59.features(kit).eldo59)}),
+const estate={shapes:{eldo59:long59},wheels:open59.wheels,features:kit=>({eldo59:stretched(open59.features(kit).eldo59,GROW,F)}),
  openers:(kit,api)=>({eldo59:coupeBay(kit,api,{LID:LID59,EDGE:EDGE59,half:.640,high:.936,lip:9,D:.020,Y:.005,start:.122,shelf:-.050})})};
 const WOOD=lin('#e6cb95');
 const boards=(ctx,kit)=>{
