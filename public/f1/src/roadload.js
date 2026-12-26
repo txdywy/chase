@@ -1,12 +1,12 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=53';
-import {addArt,lateArt} from './roadpaint.js?v=46';
+import {addRoadCars} from './roadmodels.js?v=54';
+import {addArt,lateArt} from './roadpaint.js?v=47';
 
 import {NFT_FILES} from './roadnft-registry.js?v=4';
 import {ID_FILES} from './roadid-registry.js?v=4';
-import {HUNDRED_FILES} from './road100-registry.js?v=2';
+import {HUNDRED_FILES} from './road100-registry.js?v=3';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
  ['oxbow',()=>import('./roadbot.js?v=1')],
@@ -100,7 +100,7 @@ const FILES=[
  ['aok',()=>import('./road09u.js?v=1')],
  ['londoncab',()=>import('./road05f.js?v=1')],
  ['escalade',()=>import('./road04g.js?v=1')],
- ['regal87',()=>import('./road13z.js?v=1')],
+ ['regal87',()=>import('./road13z.js?v=2')],
  ['chevy55',()=>import('./road02i.js?v=1')],
  ['nomad57',()=>import('./road07j.js?v=1')],
  ['deville63',()=>import('./road07i.js?v=1')],
@@ -271,8 +271,11 @@ const FILES=[
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
  ['ht fd 22b',()=>import('./road26h.js?v=2')],
 ];
-const add=m=>addRoadCars(m.pack);
-const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,add,job:null,here:false,failed:0};return keys.split(' ').map(k=>[k,f]);}));
+const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false,failed:0};f.add=m=>addRoadCars(own(m.pack,f));return keys.split(' ').map(k=>[k,f]);}));
+// A file may still hold an older mesh of a car that has been redrawn in another one: it gives only the cars that are listed as its own,
+// or whichever of the two arrived last would show.
+const mine=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>(file.get(k)||f)===f));
+const own=({shapes,wheels,features,openers},f)=>({shapes:mine(shapes,f),wheels:mine(wheels,f),features:kit=>mine(features(kit),f),openers:(...a)=>mine(openers(...a),f)});
 const art={get:()=>import('./roadart26.js?v=1'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
 // A failed download is tried again at once, and the next time the car is asked for, under another address: Chrome (and
 // WeChat on Android) remembers a module that did not arrive and never asks for the same address twice.

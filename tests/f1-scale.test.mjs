@@ -4,9 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
-import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=2';
-import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=2';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=46';
+import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=3';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=47';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});
@@ -21,6 +21,18 @@ test('100% registry accepts exact stable packs and rejects duplicate or gallery-
  assert.throws(()=>makeHundredRegistry([p,p]),/Duplicate 100%/);
  assert.throws(()=>makeHundredRegistry([{...p,cars:[{...c,kind:'motorcycle'}]}]),/Invalid 100% road/);
  assert.throws(()=>makeHundredRegistry([{...p,art:{}}]),/Invalid 100% finish/);
+});
+
+test('a redrawn 100% casting keeps its identity, takes its new measures and artwork, and its new mesh counts',()=>{
+ const c={id:2000,key:'h100-test',physicalSku:'TEST',physicalEdition:'TEST-black',hundredReleaseYear:1999,series:'100% 限定',dims:{length:5}},load=()=>Promise.resolve(),fresh=()=>Promise.resolve(),drawn=[()=>{}];
+ const p={cars:[c],paint:{[c.key]:{id:2000,finishes:[{art:1},{},{}]}},art:{[c.key]:[()=>{}]},load};
+ const r=makeHundredRegistry([p],[{cars:[{key:c.key,dims:{length:4}}],art:{[c.key]:drawn},load:fresh}]);
+ assert.equal(r.cars.length,1);assert.equal(r.cars[0].id,2000);assert.equal(r.cars[0].dims.length,4);assert.equal(c.dims.length,5);
+ assert.equal(r.art[c.key],drawn);assert.equal(r.files.at(-1)[1],fresh);assert.equal(r.paint[c.key].id,2000);
+ const own=r.paint[c.key].finishes[0],coat=makeHundredRegistry([p],[{cars:[{key:c.key}],coats:{[c.key]:{paint:'#123456'}},load}]).paint[c.key].finishes;
+ assert.equal(coat[0].paint,own.art?'#123456':own.paint);assert.ok(coat.filter(f=>!f.art).every(f=>f.paint!=='#123456'));
+ assert.throws(()=>makeHundredRegistry([p],[{cars:[{key:'unknown'}],load}]),/Invalid refined/);
+ assert.throws(()=>makeHundredRegistry([p],[{cars:[{key:c.key,open:{}}],load}]),/Invalid refined/);
 });
 test('F1 catalog selection: native filters and paginated rival chips, including 1100 entries', {timeout:240000}, async()=>{
  const server=await startServer(0,'127.0.0.1',{headers:true}),url='http://127.0.0.1:'+server.address().port;

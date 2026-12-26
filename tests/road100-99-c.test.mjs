@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=2';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
-import {physics,sprint} from '../public/f1/src/roadcar.js?v=48';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
+import {physics,sprint} from '../public/f1/src/roadcar.js?v=49';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2062&&c.id<=2067);
@@ -95,7 +95,7 @@ test('99c actual outer body bounds and fixed rear lamp geometry remain intact th
 });
 test('99c AMX actual scoop crest follows hood and never floats above fixed engine bay',()=>{
  const c=CARS[1],G=roadGeometry(c),{v}=buildRoadCar(c,3);let n=0;
- for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;if(d>.65&&d<1.40&&Math.abs(v[j])<.24&&v[j+1]>.86){
+ for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;if(d>.65&&d<1.33&&Math.abs(v[j])<.24&&v[j+1]>.89){
   n++;assert.ok(v[j+16]>6,'AMX scoop crest erroneously stationary');
  }}
  assert.ok(n>=25,'actual raised scoop crest');

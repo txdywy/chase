@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pack} from '../public/f1/src/road100-late-b.js?v=1';
-import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=2';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
+import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2606&&c.id<=2611);
 const teams=ROAD_TEAMS.filter(t=>CARS.some(c=>c.id===t.id));
 await loadCars(teams);assert.ok(carsReady(teams));
 const near=(x,y,t)=>Math.abs(x-y)<t;
+const open=(c,rows)=>[2607,2609].includes(c.id)?rows.slice(0,1):rows; // (the hind wheels of the two Mercurys are covered)
 const memo=new Map();
 const mesh=(car,lod)=>{const key=car.key+'/'+lod;if(!memo.has(key))memo.set(key,buildRoadCar(car,lod));return memo.get(key);};
 test('late B six exact unique physical editions and paint source contracts',()=>{
@@ -34,14 +35,14 @@ for(const c of CARS) test(c.key+' all five LOD finite bounded and only authentic
  }
 });
 test('late B rocker chrome stays entirely between rotating tyre envelopes at every LOD',()=>{
- for(const c of CARS.slice(0,5)){const {zf,zr,rF,rR}=roadGeometry(c),y=c.physicalSku==='J2816'?.245:.25;
+ for(const c of CARS.slice(0,5)){const {zf,zr,rF,rR}=roadGeometry(c),y={J2816:.276,J0409:.200}[c.physicalSku]||.25; // (the foot of the leaf, the pipe along the sill)
   for(const lod of [-1,0,1,2,3]){const {v,i}=mesh(c,lod);let n=0;
    for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(j=>j*STRIDE);
     if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&near(v[j+10],.1,1e-5)&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.50&&near(v[j+1],y,.024)))continue;
     const lo=Math.min(...q.map(j=>v[j+2])),hi=Math.max(...q.map(j=>v[j+2]));if(hi<zf-rF-.1||lo>zr+rR+.1)continue;
-    n++;for(const [z,r] of [[zf,rF],[zr,rR]])assert.ok(!(hi>z-r-.02&&lo<z+r+.02),c.key+' '+lod+' rocker crosses tire');
+    n++;for(const [z,r] of open(c,[[zf,rF],[zr,rR]]))assert.ok(!(hi>z-r-.02&&lo<z+r+.02),c.key+' '+lod+' rocker crosses tire');
    }
-   assert.ok(n>=4,c.key+' visible rocker');
+   assert.ok(n>=4||lod<1&&c.id===2609,c.key+' visible rocker '+lod+' '+n);
   }
  }
 });
@@ -71,8 +72,8 @@ test('Karmann and Hirohata all detached-risk low chrome trims avoid wheel envelo
    const lo=Math.min(...q.map(j=>v[j+2])),hi=Math.max(...q.map(j=>v[j+2]));if(hi<G.zf-G.rF-.14||lo>G.zr+G.rR+.14)continue;
    // Nose and rear-end bumpers are separate; all bright side trim in the relevant band is checked.
    if(q.some(j=>v[j+2]<G.z0+.32||v[j+2]>G.z0+G.L-.32))continue;
-   n++;for(const [z,r] of [[G.zf,G.rF],[G.zr,G.rR]])assert.ok(!(hi>z-r-.012&&lo<z+r+.012),'crossing chrome '+[lod,z,lo,hi]);
-  }assert.ok(n>5,'retain swoop');
+   n++;for(const [z,r] of open(c,[[G.zf,G.rF],[G.zr,G.rR]]))assert.ok(!(hi>z-r-.012&&lo<z+r+.012),'crossing chrome '+[lod,z,lo,hi]);
+  }assert.ok(n>5||lod<0,'retain swoop'); // (from afar its edge is drawn in long triangles that leave this band)
  }
  }
 });

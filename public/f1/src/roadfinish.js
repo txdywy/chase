@@ -81,6 +81,8 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   bool tail=p.z>uCollectorAtlas.w&&a.z>.55&&p.y*uCollectorAtlas.y<1.5;
   bool side=!tail&&abs(p.x)>uCollectorAtlas.z&&a.x>.16&&a.z<.82&&p.y*uCollectorAtlas.y<1.48;
   bool top=a.y>.36&&p.y>.26&&abs(p.x)<uCollectorAtlas.z*1.52;
+  // (the redrawn 100% castings: what looks down takes nothing from above, so that a stripe over the bonnet ends at its edge; a face that looks forward takes what the flank has at the nose, so that flames begin at the grille)
+  if(uRoad==1999){top=top&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
   if(!(tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);

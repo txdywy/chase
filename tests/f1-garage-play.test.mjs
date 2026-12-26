@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import * as nodeModule from 'node:module';
 import {site,withoutLinks} from '../scripts/site.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=48';
-import {roadDecals} from '../public/f1/src/roadpaint.js?v=46';
-import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=34';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=49';
+import {roadDecals} from '../public/f1/src/roadpaint.js?v=47';
+import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=35';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const byKey=k=>ROAD_TEAMS.find(t=>t.road.key===k);
 
@@ -55,7 +55,7 @@ test('search: Chinese and English names find the same cars, and GTR, GT-R, rx7 o
 });
 
 test('onboard cameras: whatever stands on the bonnet, the road ahead shows over it',async()=>{
- const {clearView,roadEye,roadGeometry,buildRoadCar}=await import('../public/f1/src/roadmodels.js?v=53');
+ const {clearView,roadEye,roadGeometry,buildRoadCar}=await import('../public/f1/src/roadmodels.js?v=54');
  const keys=['f40','r34','duster','pinto','rodger','icet','id-fxb21','id-fxb03','100-57349','100-53543-prostreet','bugopen','willys','kawabug','hiway'],teams=keys.map(byKey);await loadCars(teams);
  // the steepest thing in the middle of the picture, in degrees above the camera's level
  const worst=(m,p)=>{let w=-90;for(let k=0;k<m.i.length;k+=3){const c=[0,1,2].map(j=>[0,1,2].reduce((s,n)=>s+m.v[m.i[k+n]*STRIDE+j]/3,0)),d=p[2]-c[2];if(d>.1&&Math.abs(c[0])<.2)w=Math.max(w,Math.atan2(c[1]-p[1],d)*180/Math.PI);}return w;};
@@ -71,7 +71,7 @@ test('onboard cameras: whatever stands on the bonnet, the road ahead shows over 
 });
 
 test('chase camera: further back and higher behind a lorry, unchanged behind a car',async()=>{
- const {chaseCamera}=await import('../public/f1/src/view.js?v=63'),{TRACKS,TEAMS,readCSV,modelTrack,makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=64'),{TRACKS,TEAMS,readCSV,modelTrack,makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
  const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[0].id+'.csv',import.meta.url),'utf8')),TRACKS[0]);makeRace(track,TEAMS[0],{});
  const eye=(team,asp)=>{const g={team,s:300,x:0,v:0},q=pose(track,300,0),c=chaseCamera({init:false},track,g,q,q.tx,q.tz,0,asp);return [Math.hypot(c.eye[0]-q.x,c.eye[2]-q.z),c.eye[1]-q.y];};
  for(const asp of [390/844,844/390,16/9]){

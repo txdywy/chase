@@ -71,6 +71,12 @@ import {CARS as C62,PAINT as P62,ART as A62} from './road100-preferred-aq-data.j
 import {CARS as C63,PAINT as P63,ART as A63} from './road100-preferred-ar-data.js?v=1';
 import {CARS as C64,PAINT as P64,ART as A64} from './road100-preferred-as-data.js?v=1';
 import {CARS as C65,PAINT as P65,ART as A65} from './road100-preferred-at-data.js?v=1';
+import {CARS as F1C,ART as F1A} from './road100-fine-1-data.js?v=1';
+import {CARS as F2C,ART as F2A,COATS as F2P} from './road100-fine-2-data.js?v=1';
+import {CARS as F3C,ART as F3A} from './road100-fine-3-data.js?v=1';
+import {CARS as F4C,ART as F4A} from './road100-fine-4-data.js?v=1';
+import {CARS as F5C,ART as F5A} from './road100-fine-5-data.js?v=1';
+import {CARS as F6C,ART as F6A} from './road100-fine-6-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -140,7 +146,21 @@ const PACKS=[
  {cars:C65,paint:P65,art:A65,load:()=>import('./road100-preferred-at.js?v=1')},
 ];
 
-export function makeHundredRegistry(packs){
+// Castings redrawn since: what changes in the entry of each car (dimensions, tyres, bay), its artwork where that is drawn anew, and the
+// file with its new mesh, which counts instead of the one above; coats: another paint for the finish of the casting itself.
+const REFINED=[
+ {cars:F1C,art:F1A,load:()=>import('./road100-fine-1.js?v=1')},
+ {cars:F2C,art:F2A,coats:F2P,load:()=>import('./road100-fine-2.js?v=1')},
+ {cars:F3C,art:F3A,load:()=>import('./road100-fine-3.js?v=1')},
+ {cars:F4C,art:F4A,load:()=>import('./road100-fine-4.js?v=1')},
+ {cars:F5C,art:F5A,load:()=>import('./road100-fine-5.js?v=1')},
+ {cars:F6C,art:F6A,load:()=>import('./road100-fine-6.js?v=1')},
+];
+
+// (roadfinish.js paints parts of some of these cars by their number, in the measures of the older mesh; the redrawn ones carry all in their artwork)
+const NO_FINISH=1999;
+
+export function makeHundredRegistry(packs,refined=[]){
  const cars=[],paint={},art={},files=[],ids=new Set(),keys=new Set(),editions=new Set();
  for(const pack of packs){
   if(!Array.isArray(pack.cars)||!pack.paint||!pack.art||typeof pack.load!=='function')throw new Error('Invalid 100% pack metadata');
@@ -156,9 +176,17 @@ export function makeHundredRegistry(packs){
   }
   files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
  }
+ for(const pack of refined){
+  for(const {key,...change} of pack.cars){
+   const i=cars.findIndex(c=>c.key===key);
+   if(i<0||change.id||change.open&&!cars[i].open)throw new Error('Invalid refined 100% casting '+key);
+   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH,...pack.coats?.[key]&&{finishes:paint[key].finishes.map(f=>f.art?{...f,...pack.coats[key]}:f)}};if(pack.art?.[key])art[key]=pack.art[key];
+  }
+  files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
+ }
  return {cars,paint,art,files};
 }
-const reg=makeHundredRegistry(PACKS);
+const reg=makeHundredRegistry(PACKS,REFINED);
 export const HUNDRED_CARS=reg.cars;
 export const HUNDRED_PAINT=reg.paint;
 export const HUNDRED_ART=reg.art;

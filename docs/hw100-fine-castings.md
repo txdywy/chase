@@ -1,6 +1,6 @@
-# Refined 100% castings (first four)
+# Refined 100% castings
 
-Four castings of the 100% series were redrawn to the standard of the Red Line Club cars. Every colour of a casting shares the new body.
+Castings of the 100% series are being redrawn to the standard of the Red Line Club cars. Every colour of a casting shares the new body.
 
 | Casting | Cars | File | Built on |
 |---|---|---|---|
@@ -13,6 +13,92 @@ Four castings of the 100% series were redrawn to the standard of the Red Line Cl
 | 1963 Corvette split window | 2355, 2356 | `road100-fine-vette63.js` | body of `road04.js`, nothing opens |
 | 1967 Charger | 2379, 2380 | `road100-fine-charger67.js` | body of `road05e.js`, nothing opens |
 | 1965 Shelby GT350 | 2054, 2456, 2489 | `road100-fine-gt350.js` | body and engine of `road07b.js` |
+
+## Batch 1: American cars of the fifties
+
+From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `road100-fine-1-data.js`) that `road100-registry.js` lays over the first entries (`REFINED`): a car keeps its number, finishes and sources and takes new dimensions, tyres, artwork and mesh. `road100-donor.js` puts a casting on a body that the garage already has; `roadload.js` lets a file give only the cars that are listed as its own, so an older file never brings a first mesh back.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1951 Mercury (Hirohata) | 2031, 2609 | `road06b.js` |
+| 1949 Mercury | 2012, 2032, 2390, 2446, 2607 | `road06b.js` without the leaf on its flank, two windows a side, three teeth, a pipe along the sill |
+| 1949 Ford Shoe Box | 2268, 2269 | `road02b.js`, engine through the bonnet |
+| 1957 Chevrolet 150 | 2214, 2483 | `road11e.js`, level bright line, plated fin tips |
+| 1956 Chevrolet 210 | 2072, 2225, 2393, 2427, 2479, 2628 | `road10m.js`, post in the side window, blower through a hole in the bonnet |
+| 1957 Nomad | 2080, 2389, 2480, 2485, 2629 | `road07j.js` |
+| 1955 Nomad | 2300, 2301 | `road09c.js`, open hatch in the roof |
+| 1955 Bel Air | 2036, 2068, 2478 | `road02i.js`, level stance, no pipes under the doors |
+
+## Batch 2: Camaro, Mustang and Cougar
+
+`road100-fine-2.js` and `road100-fine-2-data.js`. A batch may also give the casting's own finish another paint (`COATS`), and `road100-donor.js` can hang a bonnet on another edge than the donor's (`hinge`).
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1969 Camaro Trans Am #6 | 2403 | `road24b.js` (Camaro SS), black top, bright lattice, eight-spoke wheels |
+| 1969 Pro Street Camaro | 2394, 2412, 2623, 2626 | `road24b.js`, carburettors and scoop through a bonnet that tips forward, hoop, bar on small wheels |
+| 1968 Camaro | 2023, 2281, 2282, 2302, 2303 | `road22.js`, round lamps in a black grille |
+| 1967 Shelby GT500 | 2228, 2395, 2455, 2603 | `road20.js` with a level tail, two lamps in the grille, scoops in the flank and the pillar |
+| 1967 Mustang | 2298, 2299 | `road20.js` with a level tail, ribs in the pillar |
+| 1970 Mustang | 2024, 2404, 2459, 2460, 2600, 2624, 2627 | `road24b.js` (Boss 302) with a slim flank and arches flush with it |
+| 1968 Cougar | 2264, 2265, 2318 | `road10l.js`, covered roof, two small scoops, lip on the deck |
+
+## Batch 3: Mopar, Torino and AMX
+
+`road100-fine-3.js` and `road100-fine-3-data.js`; the lips, posts, scoops and lamps that batches share are in `road100-trim.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1971 Charger R/T | 2209, 2474 | `road03.js` |
+| 1972 Charger funny car "Chi-Town Hustler" | 2467 | `road03.js` on racing wheels, injector, side pipes, blade on the tail |
+| 1970 Challenger R/T | 2227, 2387 | `road14l.js` |
+| 1970 Challenger T/A | 2617 | `road14l.js`, black scoop, lip, side pipes |
+| 1969 GTX | 2430, 2437, 2438, 2439, 2621 | `road07.js` (Road Runner) with a flat bonnet, two scoops, foil round the wheels |
+| 1970 Superbird | 2616 | `road100-fine-bird.js` |
+| 1971 Torino GT | 2205, 2475 | `road08j.js` without the slats, bright scoop |
+| 1963 Plymouth Max Wedge | 2062, 2082, 2428 | `road14.js` (Dodge 330) with a bonnet that opens |
+| 1969 AMX | 2063, 2263, 2429 | `road14f.js` |
+
+## Batch 4: Chevelle, 442, GSX, GTO, Nova, Monte Carlo and Firebird
+
+`road100-fine-4.js` and `road100-fine-4-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1969 Chevelle SS | 2064, 2233, 2613 | `road18j.js` without the vents in the bonnet |
+| 1969 Oldsmobile 442 | 2021, 2061, 2083 | `road11.js`, two scoops on the bonnet, blade on the boot, two lamps a side |
+| 1971 Buick GSX | 2220, 2472 | the shell of `road11.js` with its own grille, lamps in the bumper, blade |
+| 1970 and 1971 Chevelle SS | 2375, 2376, 2383, 2473 | the shell of `road11.js` with a face and tail for each year |
+| 1966 and 1967 GTO | 2602, 2373, 2374 | `road09g.js` |
+| 1970 Nova | 2614 | `road06c.js` without the scoop |
+| 1970 Monte Carlo lowrider | 2020, 2420, 2433, 2434 | `road10q.js` on wire wheels of 13 inches; the last three rise on their springs |
+| 1968 Firebird convertible | 2015, 2259, 2260 | `road18f.js`, vents behind the door |
+| 1970 Firebird Trans Am | 2465, 2466, 2605 | `road08f.js` with a new nose, a low lip and the shaker in the colour of the stripe |
+
+## Batch 5: Corvettes
+
+`road100-fine-5.js` and `road100-fine-5-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1967 Corvette 427 | 2027, 2243, 2415, 2416, 2604 | `road04.js` (1963) with one rear pane, the wedge on the bonnet, which tips forward on the nose |
+| 1967 Corvette Pro Street | 2210, 2244 | the same shell on racing wheels, injector, side pipes |
+| 1958 Corvette | 2304, 2305, 2319, 2351, 2352 | `road10o.js` (1962) without its roof, with the well, seats and screen of `road05d.js` |
+| 1982 Corvette | 2018, 2026, 2239 | `road22b.js` (1968) with a glass back, soft ends and a smooth bonnet |
+
+## Batch 6: pick-ups and vans
+
+`road100-fine-6.js` and `road100-fine-6-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1959 El Camino | 2059, 2078, 2079, 2234, 2308, 2309, 2405, 2477 | `road25f.js` (1959 estate) cut down to a short cab under a flat roof, with an open bed and a bay of its own |
+| 1970 El Camino | 2060, 2310, 2311, 2431, 2432, 2601 | `road07c.js` (1968) with its bed open |
+| 1958 Apache | 2066, 2232, 2312, 2313, 2406 | `road02.js` with a round hind opening |
+| 1956 Ford pick-up | 2071, 2238 | `road14j.js` without its gear: a flat cover, or an empty bed on boards |
+| 1956 Ford panel | 2314, 2315 | `road03b.js` with a finned box on a lid that tips on the nose |
+
+The mascot of 2406 and 2477 and the makers' emblems are not copied: flames and plain words stand in their place.
 
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 

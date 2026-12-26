@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HUNDRED_CARS,HUNDRED_ART as ART,HUNDRED_PAINT as PAINT} from '../public/f1/src/road100-registry.js?v=2';
-import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
+import {HUNDRED_CARS,HUNDRED_ART as ART,HUNDRED_PAINT as PAINT} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2013&&c.id<=2018);
@@ -107,7 +107,7 @@ for(const car of CARS){for(const f of PAINT[car.key].finishes){assert.ok(!names.
 }
 assert.ok(words.filter(x=>x[0]==='43').length>=4);
 assert.ok(words.some(x=>x[0]==='277 H.P.')&&words.some(x=>x[0]==='PETTY ENGINEERING'));
-assert.ok(words.some(x=>x[0]==='Plymouth')&&words.some(x=>x[0]==='Cross Fire Injection'));
+assert.ok(words.some(x=>x[0]==='Plymouth')&&words.some(x=>x[0]==='cross fire injection'));
 console.log('all six ART recipes invoke; 18 unique labels; Olds #43 Petty/277HP, Superbird Plymouth and C3 Cross Fire Injection verified');
 });
 
@@ -143,7 +143,8 @@ for(const spec of CARS){
 
 test('early C true single windscreen and paired seats',()=>{
 const targets={
- 2015:{front:2.38,back:3.23,seat:'#939558',base:'#7e8048',bench:false},
+ // (redrawn: a dished seat a side, pleats, and a bench behind, all in one cream hide on a floor of a darker one)
+ 2015:{front:2.60,back:3.23,seat:'#e2dcbe',base:'#c3ba90',bench:false,floor:.44,column:[.95,.44]},
  2016:{front:2.40,back:null,seat:'#ded5b7',base:'#a59d7e',bench:false},
  2017:{front:2.39,back:3.25,seat:'#f0efe9',base:'#5ca540',bench:true}
 };
@@ -152,12 +153,12 @@ for(const spec of CARS.filter(c=>targets[c.id]))for(const detail of [2,3]){
  assert.ok(S.cabin.open?.bare);
  for(let k=0;k<v.length;k+=STRIDE){
   const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16],kind=v[k+9];
-  if(f===3){wheel++;assert.ok(Math.abs(v[k+13]+.34)<1e-5&&Math.abs(v[k+14]-.78)<1e-5&&Math.abs(v[k+15]-z0-S.cabin.a-.30)<1e-5);assert.ok(d>S.cabin.a+.24&&d<S.cabin.a+.36);}
+  if(f===3){wheel++;const [h,back]=m.column||[.78,.30];assert.ok(Math.abs(v[k+13]+.34)<(m.column?.01:1e-5)&&Math.abs(v[k+14]-h)<(m.column?.01:1e-5)&&Math.abs(v[k+15]-z0-S.cabin.a-back)<(m.column?.01:1e-5));assert.ok(Math.abs(d-S.cabin.a-back)<(m.column?.08:.06));}
   if(kind===K.COLOR&&seat.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&y>.39){
    if(Math.abs(d-m.front)<.32){assert.equal(f,0);if(Math.abs(x)>.13)bucket[+(x>0)]++;if(Math.abs(x)<.06)mid++;}
    if(d>3.0&&d<3.48&&y>.48){assert.equal(f,0);if(Math.abs(x)>.13)rear[+(x>0)]++;}
   }
-  if(kind===K.COLOR&&base.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(d-m.front-.15)<.88&&y>.30&&y<.39&&f===0)floor++;
+  if(kind===K.COLOR&&base.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(d-m.front-.15)<.88&&y>.30&&y<(m.floor??.39)&&f===0)floor++;
  }
  for(let k=0;k<i.length;k+=3){const a=i[k]*STRIDE;if(v[a+9]!==K.GLASS)continue;
   for(let j=0;j<3;j++){const q=i[k+j]*STRIDE;assert.equal(v[q+9],K.GLASS);assert.equal(v[q+16],0,'fixed windscreen with separate hinged hood');}
@@ -165,7 +166,7 @@ for(const spec of CARS.filter(c=>targets[c.id]))for(const detail of [2,3]){
  }
  console.log(spec.id,detail,{wheel,bucket,mid,rear,floor,panes});
  assert.ok(wheel>100&&bucket.every(n=>n>30)&&floor>=8);
- assert.ok(panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0);
+ assert.ok((m.column?panes[0]<=8&&panes[0]===panes[1]:panes[0]===0&&panes[1]===0)&&panes[2]>40&&panes[3]===0);
  if(m.bench)assert.ok(mid>=12,'actual full-width bench');else assert.ok(mid===0,'distinct paired front buckets');
  if(m.back)assert.ok(rear.every(n=>n>=8),'rear bench');else assert.deepEqual(rear,[0,0],'two-place C5');
 }
@@ -213,6 +214,8 @@ for(const lod of [2,3]){
 
 test('early C radiator lies below actual closed exterior nose',()=>{
 for(const spec of CARS){
+ // (the redrawn Firebird and Corvette have the bays of their donors, whose coolers stand behind a plate under the lid's edge)
+ if(spec.id===2015||spec.id===2018)continue;
  const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
  // (the long nose cone of the Superbird sets its radiator further back)
  const at=bird?.90:.25,skin=[],radiator=[];

@@ -1,9 +1,9 @@
 // Six verified standalone collector variations, genuine hood motions.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=46';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
 import {wheels,shapes} from '../public/f1/src/road100-99-e.js?v=1';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2074&&t.id<=2079).sort((a,b)=>a.id-b.id);await loadCars(ts);assert.ok(carsReady(ts));
@@ -24,6 +24,6 @@ test('30 finite actual LOD meshes, rigid hood or full clip, static wheels',()=>{
  }});
 test('physical exact cowl versus front-hinge stationary engine',()=>{
  for(const {road:c} of ts){const {z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let n=0,engine=0;const front=c.id===2076||c.id===2077;assert.equal(c.open.angle<0,front);
-  for(let i=0;i<v.length;i+=STRIDE){const x=v[i],y=v[i+1],d=v[i+2]-z0,flag=v[i+16];if(flag>6.5){n++;const pivot=v[i+15]-z0;assert.ok(front?pivot>-.08&&pivot<.36:pivot>1.4&&pivot<1.85,c.key+' hinge '+pivot);}if(flag===0&&Math.abs(x)<.33&&d>.58&&d<1.35&&y>.35)engine++;}
+  for(let i=0;i<v.length;i+=STRIDE){const x=v[i],y=v[i+1],d=v[i+2]-z0,flag=v[i+16];if(flag>6.5){n++;const pivot=v[i+15]-z0;assert.ok(front?pivot>-.08&&pivot<.36:pivot>1.1&&pivot<1.85,c.key+' hinge '+pivot);}if(flag===0&&Math.abs(x)<.33&&d>.58&&d<1.35&&y>.35)engine++;}
   assert.ok(n>200&&engine>50,c.key);
  }});

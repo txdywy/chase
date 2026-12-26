@@ -100,6 +100,7 @@ export function features13z(kit){
    if(hi){rod([[.800,.900,1.700],[.870,.912,1.690],[.905,.936,1.680]],.009,ink,satin);g.loft([[-.055,.30],[-.036,.78],[.012,1],[.024,.96]].map(([v,k])=>({z:dz(1.670+v),x:.930,w:.150*k,top:.966+.046*k,bot:.966-.046*k,e:3.4})),{seg:close?16:8,sub:close?2:1,c:paint,m:PAINT});}
    if(hi)drum([.560,.240,4.560],'z',[[.0005,-.40],[.030,-.40],[.030,.12],[.025,.124],[.022,.08],[.0005,.07]],...chrome,close?16:8);
   });
+  ctx.frame=g.i.length; // (what is laid on up to here at the front goes with the clip; the axles and the floor stay)
   if(!far){
    box(0,.226,2.360,1.40,.030,1.95,ink,satin);if(hi)for(const [d,r] of [[A,G.rF],[Z,G.rR]])rod([[-.70,r,d],[.70,r,d]],.034,coal,gloss,close?12:6);
    drum([0,G.rR,Z],'z',[[.0005,-.15],[.100,-.12],[.135,-.02],[.110,.06],[.0005,.12]],steel,METAL,close?20:8);}

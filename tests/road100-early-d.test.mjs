@@ -1,10 +1,10 @@
 // Six independent physical collector editions, exact motion/colour variants.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=46';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=2';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=3';
 import {wheels,shapes} from '../public/f1/src/road100-early-d.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2019&&t.id<=2024),get=id=>teams.find(t=>t.id===id).road;
@@ -31,7 +31,7 @@ test('fixed engine below actual closed hood; separate moving OEM scoops for Olds
   for(let n=0;n<i.length;n+=3){const ix=[i[n],i[n+1],i[n+2]].map(k=>k*STRIDE);if(ix.some(k=>v[k+16]<6.5||v[k+9]!==K.COLOR||!same(v,k,paint)||v[k+1]<.47))continue;sheet.push(ix.map(k=>[v[k],v[k+1],v[k+2]]));}
   assert.ok(sheet.length>400,c.key);
   let n=0,scoop=0;for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],z=v[k+2]-z0;
-   if(Math.abs(x)<.3&&z>.72&&z<1.49&&v[k+16]>6.5&&y>1.0&&same(v,k,lin('#151719')))scoop++;
+   if(Math.abs(x)<.3&&z>.72&&z<1.49&&v[k+16]>6.5&&y>(id===2024?.90:.955)&&same(v,k,id===2021?paint:lin('#151719')))scoop++; // (the scoops of the redrawn Oldsmobile carry its own black, on a lid that ends at .93)
    if(v[k+16]!==0||Math.abs(x)>.34||z<.54||z>1.39||y<.40||v[k+9]===K.RUBBER)continue;
    const cap=project(sheet,x,v[k+2]);if(Number.isFinite(cap)){n++;assert.ok(y<cap-.010,c.key+' fixed engine intersects closed hood '+JSON.stringify([x,y,z,cap]));}
   }
