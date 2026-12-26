@@ -25,11 +25,12 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
  {name:c.short+' · '+c.id+' 模拟钛银',ink:'#a0a4a6',paint:'#a0a4a6',coat:idCoat('metalflake')},
  {name:c.short+' · '+c.id+' 模拟暗夜',ink:'#282c35',paint:'#282c35',coat:idCoat('spectraflame'),art:1}
 ]}]));
+for(const f of PAINT['id-fxb48'].finishes.slice(0,2))f.coat=[0,.19,.107,0];
 const W='#efeee7',B='#17191e',O='#f5751d',G='#92ce36',R='#d92327',T='#40cade',S='#a9b5be';
 const stripe=(a,z1,z2,y,w,col)=>a.line(col,w,[z1,y],[z2,y]);
 const idBadge=(a,z,y,col=W)=>{a.word('HW',z,y,.055,col,{slant:1});a.word('id',z+.14,y,.10,col);};
 export const ART={
- 'id-fxb48':[a=>{a.both(()=>{a.fill(O,[-2.29,.13],[2.21,.13],[2.21,.32],[-2.29,.27]);for(let j=0;j<6;j++)a.line(O,.011,[-.90+j*.12,.79],[-.74+j*.12,.56]);a.word('MOVING FORWARD',-.03,.35,.080,O,{slant:1});a.word('BUILD CHANGE',.68,.50,.042,O);idBadge(a,.64,.62,O);});a.top(()=>{for(const x of [-.34,.34])a.line(O,.016,[-2.02,x],[-1.49,x*.8],[-.95,x*.45]);});}],
+ 'id-fxb48':[a=>{a.both(()=>{a.fill(O,[-2.29,.13],[2.21,.13],[2.21,.32],[-2.29,.27]);for(let j=0;j<6;j++)a.line(O,.011,[-.90+j*.12,.79],[-.74+j*.12,.56]);a.word('MOVING FORWARD',-.03,.254,.072,B,{slant:1});a.word('BUILD CHANGE',.665,.49,.051,O);idBadge(a,.64,.62,O);});a.top(()=>{for(const x of [-.34,.34])a.line(O,.016,[-2.02,x],[-1.49,x*.8],[-.95,x*.45]);});}],
  'id-fxb49':[a=>{a.top(()=>{a.fill(B,[-2.02,-.29],[-.61,-.48],[-.61,.48],[-2.02,.29]);a.disc(W,-1.92,0,.047);a.disc('#3367ad',-1.92,0,.030);});a.tail(()=>{a.disc(W,0,.63,.045);a.disc('#3866a8',0,.63,.027);a.word('i8',.53,.61,.064,W);});}],
  'id-fxb50':[a=>{a.both(()=>{for(let j=0;j<8;j++){const z=-.85+j*.22;a.fill('#8b3a2d',[z,.85],[z+.19,.83],[z+.14,.88],[z+.04,.9]);}a.disc('#ba2220',.02,.56,.22);a.disc('#f2bd54',.02,.56,.16);a.word('BONE',.02,.64,.095,W,{slant:1});a.word('SHAKER',.02,.47,.071,'#9e352c',{slant:1});a.word('HW GREATS',.10,.30,.052,W);});}],
  'id-fxb51':[a=>{a.both(()=>{a.fill(B,[-1.55,.22],[1.45,.22],[1.18,.70],[-.83,.66]);for(let j=0;j<5;j++){const z=-1.16+j*.42;a.fill(G,[z,.34],[z+.18,.46],[z+.39,.55],[z+.24,.39],[z+.49,.34],[z+.17,.29]);}idBadge(a,.58,.88,G);});a.top(()=>{for(let j=0;j<4;j++){const z=-1.7+j*.34;a.fill(G,[z,-.55],[z+.39,-.42],[z+.47,0],[z+.39,.42],[z,.55],[z+.26,0]);}});}],

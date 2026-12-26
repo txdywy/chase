@@ -94,9 +94,22 @@ export function features(kit){
   if(kind==='millBlack'||kind==='machOrange')for(let i=start*STRIDE;i<g.v.length;i+=STRIDE){
    const z=g.v[i+2]-ctx.G.z0,mat=g.v[i+9],y=g.v[i+1];
    if(kind==='millBlack'&&mat===4&&z>1.15&&z<2.32&&y>.68){g.v[i+6]=.012;g.v[i+7]=.012;g.v[i+8]=.014;g.v[i+9]=7;g.v[i+10]=.34;g.v[i+11]=.06;}
-   if(kind==='machOrange'&&z>4&&y>.91&&g.v[i+16]<.5){g.v[i+6]=.52;g.v[i+7]=.54;g.v[i+8]=.53;g.v[i+9]=7;g.v[i+10]=.35;}
+   if(kind==='machOrange'&&z>4.37&&y<.30&&g.v[i+6]>.6&&g.v[i+16]<.5){g.v[i+6]=orange[0];g.v[i+7]=orange[1];g.v[i+8]=orange[2];}
+   if(kind==='machOrange'&&z>3.92&&y>.91&&g.v[i+16]<.5){g.v[i+6]=.52;g.v[i+7]=.54;g.v[i+8]=.53;g.v[i+9]=7;g.v[i+10]=.35;}
   }
-  if(kind==='machOrange'){const {box}=shop(ctx);box(0,.12,.25,1.04,.05,.30,orange,gloss);ctx.twin(()=>{box(.79,.125,2.22,.12,.05,1.36,orange,gloss);});}
+  if(kind==='machOrange'){
+   const {dz,twin,hi,line,side,prow,stern}=ctx;
+   twin(()=>{
+    g.loft([[1.34,.841,.041,.138,.17],[1.65,.91,.073,.103,.178],[2.25,.907,.074,.091,.149],[2.79,.949,.056,.112,.198],[3.05,.923,.028,.146,.223]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3.7})),{seg:hi?10:5,c:orange,m:gloss});
+    line(prow,[[.117,.143],[.35,.136],[.612,.155],[.748,.204]],.017,orange,gloss,.027);
+    line(prow,[[.317,.302],[.51,.326],[.642,.36]],.013,ivory,LENS,.033);
+    line(side,[[1.57,.449],[1.846,.332],[2.22,.323],[2.616,.402],[2.79,.604]],.011,orange,gloss,.036);
+    if(hi){
+     for(const x of [.13,.31])g.loft([[4.37,.083,.15],[4.58,.068,.226],[4.731,.067,.224]].map(([d,bot,top])=>({z:dz(d),x,w:.012,bot,top,e:4})),{seg:6,c:ink,m:CARBON});
+     line(stern,[[.24,.393],[.54,.405],[.674,.396]],.008,gray,METAL,.021);
+    }
+   });
+  }
  };
  const cockpit=(ctx,a,seat,h=.89)=>{
   const {g,G,dz,hi,close}=ctx,{box,rod}=shop(ctx);
