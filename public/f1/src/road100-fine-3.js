@@ -66,13 +66,26 @@ const scoop63=p=>p.every(([x,y,d])=>x<.40&&d>.55&&d<1.45&&y>.90),H63=[7,0,.962,1
 const LEAN=[[0,.05,.11,.19,.29,.40,.52,.64,.76,.88,1],[0,.09,.21,.37,.55,.73,.88,1]];
 const wedge63={...sedan63,openers:(kit,api)=>({dodge330:coupeBay(kit,api,{LID:1.510,EDGE:EDGE63,half:.660,high:.962,lip:9,D:.020,Y:.010,start:.064})})};
 
+// (the funny car: one bucket in the middle, a plain wheel, a tin floor)
+const cockpit=(ctx,kit)=>{
+ if(!ctx.close)return;
+ const {C,CHROME,METAL,steel,range,grid}=kit,{g,S,dz,hero}=ctx,s=S.seat,shell=lin('#222427'),cloth=C(.48,.04,.30),n=hero?26:16,[x,y,d]=[0,.75,s-.60];
+ g.loft([[s-.36,.30,.36,.46],[s-.32,.40,.35,.50],[s-.06,.40,.35,.47],[s-.02,.36,.36,.46]].map(([q,w,b,t])=>({x:0,z:dz(q),w,bot:b,top:t,e:4.5})),{seg:hero?20:12,sub:hero?2:1,c:shell,m:cloth});
+ g.loft([[s-.06,.36,.40,.92],[s-.01,.42,.38,.98],[s+.05,.42,.38,.99],[s+.09,.36,.40,.95]].map(([q,w,b,t])=>({x:0,z:dz(q),w,bot:b,top:t,e:4.5})),{seg:hero?20:12,sub:hero?2:1,c:shell,m:cloth});
+ grid(g,[s-1.10,s+.70].map(q=>[-.60,0,.60].map(u=>[u,.320,dz(q)])),lin('#8d9195'),C(.40,.60,.20),true);
+ const v=g.n,at=(r,a,h=0)=>[x+r*Math.cos(a),y+r*Math.sin(a)*.94+h*.34,dz(d+r*Math.sin(a)*.34-h*.94)];
+ g.tube(range(n,t=>at(.145,t*2*Math.PI)),.012,.012,{sides:hero?8:6,c:lin('#17181a'),m:C(.46,.03,.16),up:[0,0,1]});
+ for(const a of [.15,Math.PI-.15,Math.PI*1.5])g.tube([at(.02,a),at(.14,a)],.008,.006,{sides:5,c:steel,m:METAL,up:[0,0,1]});
+ for(let k=v;k<g.n;k++){const o=k*17;g.v[o+13]=x;g.v[o+14]=y;g.v[o+15]=dz(d);g.v[o+16]=3;}
+ g.tube([[0,.75,dz(d)],[0,.60,dz(d-.36)],[0,.52,dz(d-.62)]],.014,.014,{sides:6,c:steel,m:CHROME,up:[1,0,0]});
+};
 const bird={shapes:{bird:birdShape},wheels:{bird:birdWheel},features:kit=>({bird:birdFeature(kit)}),openers:()=>({})};
 
 const dressed=(part,red)=>{const m=onLid(part,H69),f=foil(red);return {bay:m.bay,after:(ctx,kit)=>{m.after(ctx,kit);f(ctx,kit);}};};
 export const pack=donorPack([
  {pack:charger71,car:'charger71',drop:redLine,bay:iron,wheel:six,cars:{'100-29778-charger':{open:true,shape:dark},'hundred-54524':{open:true,shape:dark}}},
- {pack:charger71,car:'charger71',shape:{...dark,arches:[[.340,.000,0,1],[.440,.010,0,1]]},drop:(p,c,kit)=>road71(p,c,kit)||lamps71(p,c,kit),wheel:{count:5,width:.030,lip:.034,dish:.085,taper:[1.2,.95,.95,1.2],bright:true,tone:'#d3d5d4',cap:'#dddfde',front:{...eight,width:.016,dish:.010}},
-  after:(ctx,kit)=>{blower(ctx,kit);zoomies(ctx,kit);bars(ctx,kit);lip(4.84,5.08,.70,.100,0,lin('#c4242a'))(ctx,kit);},cars:{'100-29703-chi-town':{}}},
+ {pack:charger71,car:'charger71',shape:{...dark,central:true,cabin:{solo:true},arches:[[.340,.000,0,1],[.440,.010,0,1]]},drop:(p,c,kit)=>road71(p,c,kit)||lamps71(p,c,kit),wheel:{count:5,width:.030,lip:.034,dish:.085,taper:[1.2,.95,.95,1.2],bright:true,tone:'#d3d5d4',cap:'#dddfde',front:{...eight,width:.016,dish:.010}},
+  after:(ctx,kit)=>{cockpit(ctx,kit);blower(ctx,kit);zoomies(ctx,kit);bars(ctx,kit);lip(4.84,5.08,.70,.100,0,lin('#c4242a'))(ctx,kit);},cars:{'100-29703-chi-town':{}}},
  {pack:pony70,car:'challenger70',shape:level(1.560),drop:whiteLine,wheel:five,bay:iron,cars:{
   '100-54535':{open:true,shape:{...dark,cabin:{paint:'#1b1c1e',matt:true}}},'100-57344':{open:true,shape:dark},
   'hundred-m1683':{open:true,shape:dark,wheel:eight,drop:(p,c,kit)=>slots70(p)||sill70(p,c,kit),after:(ctx,kit)=>{mount70.after(ctx,kit);sidePipe(ctx,kit);lip(4.10,4.74,.86,.125)(ctx,kit);},bay:mount70.bay}}},
