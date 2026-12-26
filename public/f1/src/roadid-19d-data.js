@@ -879,6 +879,7 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
 for(const f of PAINT['id-fxb30'].finishes.slice(0,2))f.coat=[0,.178,.096,0];
 for(const f of PAINT['id-fxb31'].finishes.slice(0,2))f.coat=[0,.169,.095,0];
 for(const f of PAINT['id-fxb32'].finishes.slice(0,2))f.coat=[0,.19,.11,0];
+for(const f of PAINT['id-fxb33'].finishes.slice(0,2))f.coat=[0,.205,.115,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -905,7 +906,7 @@ export const ART={
  }],
  'id-fxb33':[a=>{const {both,top,tail,fill,line,word}=a;
   both(()=>{fill(K,[-1.18,.49],[2.55,.49],[2.55,.90],[-1.18,.90]);line(Y,.045,[-1.18,.89],[2.55,.89]);});
-  top(()=>{for(let i=0;i<5;i++)line(Y,.06,[-.83,i*.21-.42],[2.47,i*.21-.42]);});tail(()=>word('LEGENDS',0,.75,.105,K));
+  top(()=>{for(let i=0;i<5;i++)line(Y,.06,[-.83,i*.21-.42],[2.47,i*.21-.42]);});tail(()=>word('LEGENDS',0,.727,.087,W));
  }],
  'id-fxb34':[a=>{const {both,top,tail,fill,line,word}=a;both(()=>{flame(a,-1.47,.35,.52,2.85,R,K);flame(a,-1.30,.55,.34,2.69,R,K);flame(a,-1.06,.72,.18,2.35,R);word('NIGHT SHIFTER',.35,.43,.049,W,{slant:1});});top(()=>{line(K,.055,[-2.2,-.44],[-1.02,-.44]);line(K,.055,[-2.2,.44],[-1.02,.44]);});tail(()=>word('HOT WHEELS',0,.69,.044,W));}],
  'id-fxb35':[a=>{const {both,top,tail,fill,line,word}=a;
