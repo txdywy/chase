@@ -21,7 +21,7 @@ const rod=oldRod['nft-hlp62'];
 export const shapes={
  // Same physical Rodger Dodger casting as the S1 redemption. Use the
  // exact previously sculpted form, not its unrelated NFT wheel/graphics.
- 'id-fxb21':{...rod,front:.91,body:rod.body.map(([d,y,h,w])=>[d,y,h,w]),clearance:.040,cabin:{...rod.cabin},trimming:['#121317','#171719',true]},
+ 'id-fxb21':{...rod,front:.91,body:rod.body.map(([d,y,h,w])=>[d,y+.012*bump(d-1.09,.46),h+.021*bump(d-3.91,.49),w+.009*bump(d-3.91,.42)]),clearance:.040,cabin:{...rod.cabin},trimming:['#121317','#171719',true]},
  // Oval Drive: stock-car low splitter, long sloping bonnet, trapezoidal
  // side glass and broad rear fastback; wide racing tail, small blade wing.
  'id-fxb22':form(1219,{f:.20,sill:.14,rows:[[0,.40,.46,.87],[.035,.44,.51,.94],[.12,.52,.57,.96],[.20,.57,.60,.98],[.31,.59,.62,.97],[.39,.61,.63,.94],[.49,.62,.63,.94],[.60,.63,.66,.95],[.71,.65,.68,.97],[.78,.66,.69,.98],[.91,.64,.66,.98],[1,.59,.61,.94]],roof:[[.34,.72],[.42,.88],[.49,.96],[.56,.97],[.64,.94],[.72,.86],[.80,.74],[.85,.67]],cab:[.32,.49,.65,.86,.79,.63,.65,.79],nose:[[.12,.08],[.18,.018],[.31,0],[.40,.026]],tail:[[.13,.09],[.27,.02],[.48,0],[.59,.025]],extra:{eye:.24,sideWidth(d,y,{w,t,axles}){return w-.030*t*t-.035*span(d,1.35,3.45,.4)*bump(y-.48,.19)+.015*bump(y-.31,.04);}}}),
@@ -79,7 +79,22 @@ function features(kit){
   loft(ctx,[[.88,0,.24,1.08,1.30],[1.01,0,.28,1.11,1.46],[1.27,0,.28,1.14,1.48],[1.46,0,.23,1.13,1.42]],silver,chrome);
   box(0,1.47,1.10,.49,.11,.54,dark,armor);
   loft(ctx,[[.79,0,.22,1.48,1.61],[.91,0,.24,1.48,1.65],[1.14,0,.24,1.48,1.65],[1.34,0,.18,1.48,1.58]],black,gloss,{seg:hi?12:6});
-  for(const x of [-.11,.11])drum([x,1.56,.79],'z',[[.071,-.014],[.07,.006],[.055,.006]],black,mat,hi?12:6);
+  for(const x of [-.11,.11]){
+   box(x,1.561,.785,.188,.109,.032,silver,chrome);
+   box(x,1.561,.766,.161,.086,.012,black,mat);
+   if(ctx.close)for(let j=-1;j<=1;j++)box(x+j*.043,1.561,.757,.006,.082,.008,grey,armor);
+  }
+  // Belt drive follows the raised case. The upper pulley sits below the twin scoops.
+  for(const [y,r] of [[1.148,.08],[1.344,.067]]){
+   drum([0,y,.852],'z',[[r,-.101],[r,.022],[r*.74,.026],[.001,.027]],black,mat,hi?14:7);
+   drum([0,y,.819],'z',[[r*.71,0],[r*.53,.009],[.001,.011]],silver,chrome,hi?12:6);
+  }
+  ctx.twin(()=>{
+   rod([[.078,1.145,.842],[.067,1.349,.842]],.014,black,mat,6);
+   if(hi)for(let j=0;j<6;j++)box(.278,1.304,.998+j*.058,.027,.219,.018,grey,armor);
+   ctx.line(ctx.side,[[.175,.432],[.339,.44]],.021,amber,LENS,.016);
+   ctx.line(ctx.side,[[4.544,.555],[4.688,.567]],.019,red,LIGHT,.017);
+  });
   ordinary(ctx,'#33353a','#bc202a','HW RACE TEAM','#e5c659');idbase(ctx);
  },
  'id-fxb22'(ctx){
