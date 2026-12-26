@@ -21,7 +21,7 @@ export const shapes={
   shoulderAt(d){return [.105+.047*bump(d-3.76,.66),.079+.038*bump(d-3.76,.59)];},
   bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.012*bump(x-.47,.13)*smooth((1.30-d)/.35)-.028*bump(x,.30)*bump(d-.66,.46);},
   sideWidth(d,y,{w,t,axles}){let lip=0;for(const [a,r] of axles)lip=Math.max(lip,.011*bump(Math.hypot(d-a,Math.max(0,y-r))-r-.025,.03));return w-.027*t*t-.073*bump(d-2.25,.66)*bump(y-.39,.22)+.018*bump(y-(.58+.13*smooth((d-2.3)/.9)),.048)+lip;},floor:()=>.14},
- 'id-fxb50':same('nft-hlp65',{trimming:['#1a282c','#3e4b50']}),
+ 'id-fxb50':same('nft-hlp65',{shoulder:[.054,.047],trimming:['#1a282c','#3e4b50']}),
  // Rip Rod: exposed high offset wheels, low narrow front chassis, chunky upright
  // windscreen on tall closed pod, twin rear outlet pipes.
  'id-fxb51':{...base,front:.52,length:3.88,eye:.25,shoulder:[.052,.047],sill:.22,flare:[.007,.45,.50],thin:true,sidewall:[.004,.005],seat:1.65,
@@ -145,7 +145,22 @@ export function features(kit){
   // hood dark vent, tiny badge.
   blob((x,d,l)=>bonnet(d,x,l),[[-.29,.44,1.02],[.29,.44,1.02]],ink,satin,.009,{n:16,across:4,r0:.014,r1:.014});
  }),
- 'id-fxb50':wrap('id-fxb50',ctx=>morph(ctx,'nft-hlp65','id-fxb50','bone')),
+ 'id-fxb50':wrap('id-fxb50',ctx=>{
+  morph(ctx,'nft-hlp65','id-fxb50','bone');
+  const {g,dz,twin,hi,close,side,stern,line,blob,paint,PAINT}=ctx,{rod,box}=shop(ctx);
+  twin(()=>{
+   g.loft([[2.67,.034,.952,1.05],[2.784,.081,.954,1.091],[3.81,.085,.973,1.089],[3.971,.073,.966,1.069],[4.017,.035,.949,1.02]].map(([d,w,bot,top])=>({z:dz(d),x:.64,w,bot,top,e:3})),{seg:hi?10:6,c:paint,m:PAINT});
+   line(side,[[2.318,.785],[2.452,.785]],.017,steel,CHROME,.014);
+   line(stern,[[0,.807],[.483,.807],[.519,.77],[.519,.482],[.484,.452],[0,.452]],.011,ink,satin,.014);
+   blob(stern,[[.559,.555,.73],[.673,.569,.724]],ink,gloss,.015,{n:7,across:3,r0:.024,r1:.023,rim:[.009,steel,CHROME,.006]});
+   line(stern,[[.611,.581],[.611,.69]],.037,red,LIGHT,.023);
+   if(hi){
+    rod([[.689,1.079,2.832],[.689,1.088,3.765],[.678,1.07,3.914]],.009,steel,METAL,6);
+    for(const d of [.815,1.025,1.235])box(.272,.846,d,.187,.019,.036,steel,CHROME);
+    line(stern,[[.26,.473],[.392,.473]],.018,steel,METAL,.019);
+   }
+  });
+ }),
  'id-fxb51':wrap('id-fxb51',ctx=>{const {g,G,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx),leaf=lin('#4da62c');
   // Exposed front axle, triple green radiator lobes, narrow arm rail and raised silver body pod.
   rod([[-G.trackF/2,G.rF,.52],[G.trackF/2,G.rF,.52]],.031,steel,METAL);
