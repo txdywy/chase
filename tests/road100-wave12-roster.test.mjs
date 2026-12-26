@@ -27,7 +27,7 @@ test('Rat Trap fuel altered has one central driver and no fictitious lights; 003
   }assert.ok(wheels>300);if(lod===3)assert.ok(steer>100);
   const r=buildRoadCar(roof,lod);let moving=0,fixedWheels=0;
   for(let k=0;k<r.v.length;k+=STRIDE){
-   const f=r.v[k+16];if(f===21.5){assert.ok(r.v[k+1]>.90);assert.ok(Math.abs(r.v[k])<.57);const d=r.v[k+2]-roadGeometry(roof).z0;assert.ok(d>1.83&&d<2.91);assert.equal(r.v[k+9],K.COLOR);moving++;}
+   const f=r.v[k+16];if(f===21.5){assert.ok(r.v[k+1]>.90);assert.ok(Math.abs(r.v[k])<.57);const d=r.v[k+2]-roadGeometry(roof).z0;assert.ok(d>1.76&&d<2.91);assert.equal(r.v[k+9],K.COLOR);moving++;}
    if([1,2].includes(Math.floor(f)))fixedWheels++;
   }
   assert.ok(fixedWheels>300);if(lod===3)assert.ok(moving>300);else assert.equal(moving,0);

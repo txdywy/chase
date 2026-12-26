@@ -186,6 +186,24 @@ Sponsors' marks and mascots on the racers are left out; their names stand in pla
 
 The estate is drawn on the body of 1940: the garage has none of 1948, whose wings are fuller.
 
+## Cars of the thirties and forties (`road100-fine-13.js`, `road100-prewar.js`)
+
+| Castings | Catalogue numbers | What opens |
+| --- | --- | --- |
+| 1934 Ford, open | 2029, 2070, 2270, 2271, 2608 | nothing |
+| Smoothster of 1937 | 2002, 2221, 2470 | nothing |
+| Chevrolet coupe of 1937 | 2249 | the bonnet lifts off |
+| Willys gassers of 1933 | 2204, 2471 | the nose tips forward |
+| "0032" roadster | 2388, 2413 | the top comes off |
+| Phaeton | 2328, 2329 | nothing |
+| Anglia van | 2272, 2316 | the bonnet tips forward |
+| Ford convertible of 1947 | 2017, 2030 | the bonnet |
+
+The garage had no hand-drawn body for these. `road100-prewar.js` draws one from a description: curves for the body and for the wings that
+stand clear of it, a hard roof, a cloth one or none, a grille, lamps, bumpers, and what moves. Wings carry a mark in their material
+(metal .065) and take no artwork. The bee of 2204 and the makers' emblems are left out. For J2815 no clear photograph was found: its
+cream flanks follow the catalogue's words.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

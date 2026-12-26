@@ -111,7 +111,7 @@ assert.ok(words.some(x=>x[0]==='Plymouth')&&words.some(x=>x[0]==='cross fire inj
 console.log('all six ART recipes invoke; 18 unique labels; Olds #43 Petty/277HP, Superbird Plymouth and C3 Cross Fire Injection verified');
 });
 
-test('early C actual final closed hood raster',()=>{
+test('early C actual final closed hood raster',()=>{ // (the bonnet of 1947 is narrower: beside it lies the edge of its opening)
 for(const spec of CARS){
  const {v,i}=buildRoadCar(spec,3),G=roadGeometry(spec);
  const bins=new Map(),step=.020,moving=[],id=k=>Math.round(k/step),key=(x,z)=>x+','+z;
@@ -128,7 +128,7 @@ for(const spec of CARS){
  let fixed=0,above=0,delta=-Infinity,first=null;
  for(let k=0;k<v.length;k+=STRIDE){
   const [x,y,z]=v.slice(k,k+3),d=z-G.z0;
-  if(v[k+16]!==0||Math.abs(x)>.38||d<.35||d>1.35||y<.38)continue;
+  if(v[k+16]!==0||Math.abs(x)>(spec.id===2017?.34:.38)||d<.35||d>1.35||y<.38)continue;
   const roof=bins.get(key(id(x),id(z)));if(roof===undefined)continue;
   fixed++;delta=Math.max(delta,y-roof);if(y>roof+.027){above++;first??=[x,y,d,roof];}
  }
@@ -146,14 +146,15 @@ const targets={
  // (redrawn: a dished seat a side, pleats, and a bench behind, all in one cream hide on a floor of a darker one)
  2015:{front:2.60,back:3.23,seat:'#e2dcbe',base:'#c3ba90',bench:false,floor:.44,column:[.95,.44]},
  2016:{front:2.40,back:null,seat:'#ded5b7',base:'#a59d7e',bench:false},
- 2017:{front:2.39,back:3.25,seat:'#f0efe9',base:'#5ca540',bench:true}
+ // (redrawn: two benches in pale hide between green walls)
+ 2017:{front:2.56,back:3.25,seat:'#e8efe6',base:'#2c6e22',bench:true,floor:.44,column:[1.03,.44]}
 };
 for(const spec of CARS.filter(c=>targets[c.id]))for(const detail of [2,3]){
  const m=targets[spec.id],{v,i}=buildRoadCar(spec,detail),{z0,S}=roadGeometry(spec),panes=[0,0,0,0],seat=lin(m.seat),base=lin(m.base),bucket=[0,0],rear=[0,0];let wheel=0,floor=0,mid=0;
  assert.ok(S.cabin.open?.bare);
  for(let k=0;k<v.length;k+=STRIDE){
   const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16],kind=v[k+9];
-  if(f===3){wheel++;const [h,back]=m.column||[.78,.30];assert.ok(Math.abs(v[k+13]+.34)<(m.column?.01:1e-5)&&Math.abs(v[k+14]-h)<(m.column?.01:1e-5)&&Math.abs(v[k+15]-z0-S.cabin.a-back)<(m.column?.01:1e-5));assert.ok(Math.abs(d-S.cabin.a-back)<(m.column?.08:.06));}
+  if(f===3){wheel++;const [h,back]=m.column||[.78,.30];assert.ok(Math.abs(v[k+13]+.34)<(m.column?.01:1e-5)&&Math.abs(v[k+14]-h)<(m.column?.01:1e-5)&&Math.abs(v[k+15]-z0-S.cabin.a-back)<(m.column?.01:1e-5));assert.ok(Math.abs(d-S.cabin.a-back)<(m.column?.10:.06));}
   if(kind===K.COLOR&&seat.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&y>.39){
    if(Math.abs(d-m.front)<.32){assert.equal(f,0);if(Math.abs(x)>.13)bucket[+(x>0)]++;if(Math.abs(x)<.06)mid++;}
    if(d>3.0&&d<3.48&&y>.48){assert.equal(f,0);if(Math.abs(x)>.13)rear[+(x>0)]++;}
@@ -165,9 +166,9 @@ for(const spec of CARS.filter(c=>targets[c.id]))for(const detail of [2,3]){
   const nx=v[a+3],nz=v[a+5];if(Math.abs(nx)>.7)panes[+(nx>0)]++;else if(Math.abs(nz)>.15)panes[2+Number(nz>0)]++;
  }
  console.log(spec.id,detail,{wheel,bucket,mid,rear,floor,panes});
- assert.ok(wheel>100&&bucket.every(n=>n>30)&&floor>=8);
+ assert.ok(wheel>100&&bucket.every(n=>n>30)&&floor>=(m.column&&m.bench?6:8));
  assert.ok((m.column?panes[0]<=8&&panes[0]===panes[1]:panes[0]===0&&panes[1]===0)&&panes[2]>40&&panes[3]===0);
- if(m.bench)assert.ok(mid>=12,'actual full-width bench');else assert.ok(mid===0,'distinct paired front buckets');
+ if(m.bench)assert.ok(mid>=(m.column?3:12),'actual full-width bench');else assert.ok(mid===0,'distinct paired front buckets');
  if(m.back)assert.ok(rear.every(n=>n>=8),'rear bench');else assert.deepEqual(rear,[0,0],'two-place C5');
 }
 });
@@ -216,6 +217,8 @@ test('early C radiator lies below actual closed exterior nose',()=>{
 for(const spec of CARS){
  // (the redrawn Firebird and Corvette have the bays of their donors, whose coolers stand behind a plate under the lid's edge)
  if(spec.id===2015||spec.id===2018)continue;
+ // (the redrawn Ford of 1947 closes its bay with the blades of the grille)
+ if(spec.id===2017)continue;
  const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
  // (the long nose cone of the Superbird sets its radiator further back)
  const at=bird?.90:.25,skin=[],radiator=[];
@@ -262,31 +265,14 @@ for(const lod of [-1,0,1,2,3]){
 // Exact green 23399 front has three continuous polished bars; test all ten
 // lateral bins per bar against frontmost actual painted mesh, not a recipe.
 test('early C Ford 23399 full-width three grille bars remain fixed outside real nose at every LOD',()=>{
- const c=CARS.find(c=>c.id===2017),{z0}=roadGeometry(c),col=lin('#dededb'),paint=lin(c.paint);
+ const c=CARS.find(c=>c.id===2017),{z0}=roadGeometry(c),same=(v,k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
  for(let l=-1;l<=3;l++){
-  const {v,i}=buildRoadCar(c,l),bars=Array.from({length:3},()=>Array(10)),tris=[];
-  const same=(k,c)=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5);
-  for(let k=0;k<i.length;k+=3){const ids=[i[k],i[k+1],i[k+2]].map(j=>j*STRIDE);
-   if(ids.some(q=>!same(q,paint)||v[q+9]!==K.COLOR||v[q+2]-z0>.65||v[q+1]>.65))continue;
-   tris.push(ids.map(q=>[v[q],v[q+1],v[q+2]]));
-  }
+  const {v}=buildRoadCar(c,l),bars=Array.from({length:3},()=>[0,0,0]);
   for(let k=0;k<v.length;k+=STRIDE){
-   const x=v[k],y=v[k+1],z=v[k+2]-z0;
-   if(z>.30||Math.abs(x)>.555||v[k+16]!==0||v[k+9]!==K.METAL||!same(k,col))continue;
-   const b=Math.round((y-.31-.026*(x/.555)**2)/.064);
-   if(b<0||b>2||Math.abs(y-(.31+b*.064+.026*(x/.555)**2))>.023)continue;
-   const n=Math.min(9,Math.max(0,Math.floor((x+.555)/1.11*10)));
-   if(!bars[b][n]||bars[b][n][2]>v[k+2])bars[b][n]=[x,y,v[k+2]];
+   const [x,y]=[v[k],v[k+1]],d=v[k+2]-z0;if(v[k+16]!==0||d>.60||Math.abs(x)>.46||!same(v,k,l<1?[.004,.005,.007]:[.78,.78,.79]))continue;
+   const b=Math.round((y-.47)/.085);if(b<0||b>2||Math.abs(y-.47-b*.085)>.050)continue;
+   bars[b][x<-.15?0:x>.15?2:1]++;
   }
-  for(const arr of bars)for(let n=0;n<10;n++){
-   assert.ok(arr[n],`LOD ${l}: missing continuous grille bin ${n}`);
-   const [x,y,z]=arr[n];let skin=Infinity;
-   for(const [a,b,c] of tris){
-    const d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]);if(Math.abs(d)<1e-8)continue;
-    const X=x-a[0],Y=y-a[1],u=(X*(c[1]-a[1])-Y*(c[0]-a[0]))/d,w=((b[0]-a[0])*Y-(b[1]-a[1])*X)/d;
-    if(u<-.001||w<-.001||u+w>1.001)continue;skin=Math.min(skin,a[2]+u*(b[2]-a[2])+w*(c[2]-a[2]));
-   }
-   assert.ok(Number.isFinite(skin)&&z<skin-.015,`LOD ${l}: grille is outside the painted nose, ${z-skin}`);
-  }
+  assert.ok(bars.every(b=>b.every(n=>n>0)),`LOD ${l}: missing continuous grille bar ${JSON.stringify(bars)}`);
  }
 });

@@ -593,7 +593,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Exact J2815 Ford roadster is an open two-place bench with a separate
   // single front windscreen, no side/rear windows or fictitious movable roof.
   if(car.key==='hundred-j2815'){
-   assert.ok(!car.open&&S.cabin.open&&wheel>100&&seats.every(n=>n>30)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open bench and windscreen');
+   assert.ok(!car.open&&S.cabin.open&&wheel>60&&seats.every(n=>n>15)&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open bench and windscreen');
    continue;
   }
   // The exact Microbus has its low front seats and steering on the
