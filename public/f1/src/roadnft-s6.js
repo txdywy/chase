@@ -28,7 +28,10 @@ export const shapes={
  bonnet:(d,x,{yc,yh})=>m(yc,yh,s(Math.abs(x)/.93))+.046*s((d-.25)/.24)*(1-s((d-1.4)/.27))*(1-s((Math.abs(x)-.34)/.12)),
  sideWidth:(d,y,{w,t})=>w-.041*t*t+.017*bump(y-.77,.048)+.019*bump(y-.693,.147)*s((d-2.9)/.45)-.019*bump(y-.52,.126)*bump(d-2.32,.88),hem:(d,o)=>Math.max(.16,o),floor:()=>.2
  },
- 'nft-hww83':{...SHAPES26D.demon,front:.94,length:4.83,roof:SHAPES26D.demon.roof.map(([d,y])=>[d,y===0?1.365:y]),body:[...SHAPES26D.demon.body.slice(0,-1),[4.79,1.004,.970,.860],[4.83,.99,.96,.855]],cabin:{...SHAPES26D.demon.cabin,cap:'#15161a'},lid:undefined,trimming:['#17181d','#242529',true],sidewall:[0,0]},
+ 'nft-hww83':{...SHAPES26D.demon,front:.94,length:4.83,roof:SHAPES26D.demon.roof.map(([d,y])=>[d,y===0?1.365:y]),body:[...SHAPES26D.demon.body.slice(0,-1),[4.79,1.004,.970,.860],[4.83,.99,.96,.855]],bonnet(d,x,{yc,yh,f}){
+  const u=Math.abs(x),hood=s((d-.12)/.21)*(1-s((d-1.23)/.19));
+  return yc+(yh-yc)*f*f+hood*(.013*bump(u-.536,.045)-.011*bump(u-.418,.067));
+ },cabin:{...SHAPES26D.demon.cabin,cap:undefined},lid:undefined,trimming:['#17181d','#242529',true],sidewall:[0,0]},
  // HWW84 side-on span 1000 px, centres 190/802, detached nose lip and raised
  // rear engine cover. A cab-forward concept, not the Vulcan's long GT bonnet.
  'nft-hww84':{
@@ -92,7 +95,7 @@ export const shapes={
 export const wheels={
  'nft-hww85':{count:5,width:.055,lip:.018,dish:.035,twist:0,matt:true,lug:.036,cap:'#bab6a9'},
  'nft-hww87':{count:5,width:.048,lip:.015,dish:.035,twist:0,matt:true,hub:true,cap:'#dfdcd3',taper:[1.31,.83,.95,1.26]},
- 'nft-hww83':{count:10,width:.0125,lip:.018,dish:.02,twist:0,matt:true,cap:'#b1b0ac'},
+ 'nft-hww83':{count:5,width:.049,lip:.014,dish:.04,twist:.012,matt:true,holes:[.146,.017,1.1],cap:'#b1b0ac'},
  'nft-hww84':{count:10,width:.019,lip:.019,dish:.022,twist:.012,polished:true,hub:true,taper:[.83,.93,1.05,1.23]},
  'nft-hww86':{count:10,lace:2,width:.012,lip:.027,dish:.033,twist:0,bright:true,tone:'#bf9146',cap:'#d3bf78'},
  'nft-hxn06':{count:5,width:.033,lip:.02,dish:.022,twist:.02,matt:true,hub:true}
@@ -226,25 +229,60 @@ export function features(kit){
   }
  },
  'nft-hww83'(ctx){
- const {g,dz,twin,blob,line,side,prow,stern,bonnet,paint,PAINT,hi}=ctx,{box}=shop(ctx);
+ const {g,dz,twin,blob,line,side,prow,stern,bonnet,paint,PAINT,hi}=ctx,{tip}=shop(ctx);
+ const {close,hero}=ctx,n=hero?24:close?14:hi?8:4;
+ // Raised Air-Grabber shell with an inset throat and separate chin.
+ const lip=(u,e,h)=>bonnet(e,u*(.411+.045*s((e-.33)/.84)),h*(1-s((Math.abs(u)-.758)/.242))+.003);
+ grid(g,[[.346,.094],[.37,.103],[.445,.103],[.75,.084],[1.074,.061],[1.244,.029],[1.332,.002]].map(([e,h])=>range(n,t=>lip(t*2-1,e,h))),paint,PAINT);
+ grid(g,range(n,t=>[lip(t*2-1,.346,.094),lip(t*2-1,.357,.079),lip(t*2-1,.392,.073)]),ink,CARBON);
+ grid(g,range(n,t=>[lip(t*2-1,.392,.073),lip(t*2-1,.392,0),lip(t*2-1,.326,0)]),dark,satin);
+ if(close)for(let i=-5;i<=5;i++){
+  const u=i*.124;
+  g.tube([lip(u,.384,.005),lip(u,.384,.071)],.003,.003,{sides:5,c:gray,m:METAL,up:[0,0,1]});
+ }
+
  twin(()=>{blob(prow,[[-.01,.49,.69],[.86,.49,.69]],ink,satin,.023,{n:hi?16:8,across:hi?4:3,r0:0,r1:.016});
- for(const x of [.59,.77]){disc(ctx,prow,x,.594,.065,gray,METAL,.03);disc(ctx,prow,x,.594,.045,dark,LENS,.037);disc(ctx,prow,x,.594,.036,ice,LENS,.039);}
+ for(const x of [.59,.77]){
+  disc(ctx,prow,x,.594,.081,dark,satin,.032);
+  disc(ctx,prow,x,.594,.069,steel,METAL,.038);
+  disc(ctx,prow,x,.594,.059,ice,LENS,.041);
+  disc(ctx,prow,x,.594,.048,ink,gloss,.045);
+  if(x>.7&&hi)disc(ctx,prow,x,.594,.032,gray,LENS,.049);
+ }
  blob(prow,[[-.02,.27,.42],[.78,.27,.42]],dark,satin,.022,{n:hi?12:6,across:3,r0:0,r1:.024});
  blob(prow,[[.71,.285,.39],[.84,.29,.39]],ink,gloss,.029,{n:8,across:2,r0:.009,r1:.009});
  line(prow,[[.03,.20],[.91,.20]],.038,ink,CARBON,.045);
  if(hi){ // Fine grille louvers only on the mid/close/hero meshes.
-  for(let j=0;j<18;j++){let x=.025+j*.028;g.tube([prow(x,.50,.027),prow(x,.55,.027),prow(x,.61,.027),prow(x,.675,.027)],.0035,.0035,{sides:5,c:gray,m:METAL});}
+  for(let j=0;j<14;j++){let x=.025+j*.035;g.tube([prow(x,.50,.027),prow(x,.55,.027),prow(x,.61,.027),prow(x,.675,.027)],.0035,.0035,{sides:5,c:gray,m:METAL});}
   for(let j=0;j<2;j++)line(prow,[[.04,.29+j*.067],[.74,.29+j*.067]],.007,gray,METAL,.027);
  }
- if(hi)door(ctx,1.46,2.92,.89);
+ if(hi){
+  line(side,[[1.464,.90],[1.521,.618],[1.552,.291],[1.625,.265],[2.827,.265],[2.916,.32],[2.958,.657],[2.941,.911]],.006,tint(paint,.13),satin,.011,true);
+  for(const e of [.94,3.89]){
+   const arc=range(n,t=>{const a=.04+3.06*t;return [e-.444*Math.cos(a),.355+.444*Math.sin(a)];});
+   line(side,arc,.009,tint(paint,.29),satin,.009);
+  }
+ }
+ line(side,[[1.421,.231],[1.794,.212],[2.898,.212],[3.392,.239]],.033,ink,CARBON,.013);
+
  blob(side,[[2.73,.84,.86],[2.88,.84,.86]],ink,satin,.012,{n:5,across:2,r0:.006,r1:.006});
- blob(stern,[[.12,.68,.82],[.83,.68,.82]],ink,gloss,.02,{n:hi?14:7,across:3,r0:.014,r1:.016});
- line(stern,[[.15,.77],[.77,.77],[.79,.72],[.16,.72],[.15,.77]],.014,red,LIGHT,.03);
- line(bonnet,[[.36,.05],[.46,.29],[.92,.33],[1.13,.30]],.012,ink,gloss,.012,true);
+ blob(stern,[[0,.639,.872],[.78,.659,.867],[.854,.684,.84]],ink,gloss,.022,{n,across:3,r0:0,r1:.021});
+ const strip=[[.148,.737],[.162,.804],[.204,.817],[.731,.813],[.791,.794],[.801,.751],[.78,.708],[.715,.695],[.21,.693],[.163,.703],[.148,.737]];
+ line(stern,strip,.018,lin('#ed132b'),LIGHT,.034,true);
+ if(hi)line(stern,[[.201,.751],[.468,.753],[.745,.753]],.009,red,LIGHT,.036);
+ blob(stern,[[0,.272,.442],[.397,.266,.425],[.769,.285,.378]],ink,CARBON,.022,{n,across:3,r0:0,r1:.023});
+ if(hi){
+  for(const x of [.493,.581])tip(x,.328,4.795,.044,steel,METAL);
+  for(const x of [.127,.295])grid(g,[[[x,.24,dz(4.538)],[x,.199,dz(4.551)]],[[x,.379,dz(4.793)],[x,.227,dz(4.767)]]],ink,CARBON);
+ }
+ line(bonnet,[[.265,.603],[.72,.637],[1.21,.675],[1.39,.678]],.006,tint(paint,.23),satin,.006,true);
  });
  // 2018 car has a small full-width deck lip, no 2023 drag chute.
- g.wing({x0:-.83,x1:.83,z:dz(4.64),y:1.027,chord:.13,aoa:.06,th:.14,camber:0,te:.03,zf:()=>0,steps:hi?5:2,c:ink,m:CARBON});
- for(let k=0;k<2;k++)if(ctx.close)branded(ctx,k,'HOT WHEELS', (k?ctx.G.rR:ctx.G.rF)-.052,.02,.36);
+ g.loft([[4.562,1.508,.962,1.029],[4.681,1.628,.942,1.057],[4.751,1.632,.93,1.081],[4.777,1.58,.944,1.074]].map(([e,w,bot,top])=>({z:dz(e),w,bot,top,e:5})),{seg:close?24:10,sub:1,c:paint,m:PAINT});
+ if(close)for(const k of [0,1]){
+  branded(ctx,k,'HOT WHEELS',.309,.026,.424);
+  if(hero)branded(ctx,k,'SRT',.31,.025,.145,Math.PI);
+ }
  },
  'nft-hww84'(ctx){
  const {g,G,hero,close,hi,far,dz,twin,blob,line,side,prow,stern,bonnet,paint,PAINT}=ctx,{box,rod}=shop(ctx),d=(x,z,l)=>bonnet(z,x,l);

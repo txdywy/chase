@@ -16,7 +16,7 @@ function car(i,sku,make,name,short,year,engine,layout,drive,gears,ps,nm,kg,zero1
 export const CARS=[
  car(0,'HWW85','Jeep','吉普 Wagoneer 1988 · NFT','88 Wagoneer',1988,'5.9 L V8 改装','前置四驱','AWD',4,228,420,2100,10.4,160,2500,4400,5300,[5.13,1.96,2.30,2.87,1.70,1.70],['305/45 R22','305/45 R22',22,22],'#79298c','#351f1b','#15151a',{lat:.69,brake:.79,front:.57,cda:1.4}),
  car(1,'HWW87','Chevrolet','雪佛兰 Chevelle SS 396 · NFT','69 Chevelle SS',1969,'6.5 L V8 396','前置后驱','RWD',4,380,565,1620,6.5,225,3400,5600,6300,[5.02,1.92,1.37,2.845,1.58,1.58],['235/60 R15','265/60 R15',15,15],'#bf5120','#15171a','#131518',{lat:.82,brake:.88,front:.56}),
- car(2,'HWW83','Dodge','道奇 Challenger SRT Demon 2018 · NFT','18 Demon',2018,'6.2 L 机械增压 V8','前置后驱','RWD',8,852,1044,1940,3.2,270,4500,6300,6700,[4.85,1.99,1.38,2.95,1.68,1.71],['315/40 R18','315/40 R18',18,18],'#234ca8','#17191b','#17191f',{lat:.93,brake:1.02,front:.55,cda:.98}),
+ car(2,'HWW83','Dodge','道奇 Challenger SRT Demon 2018 · NFT','18 Demon',2018,'6.2 L 机械增压 V8','前置后驱','RWD',8,852,1044,1940,3.2,270,4500,6300,6700,[4.85,1.99,1.38,2.95,1.68,1.71],['315/40 R18','315/40 R18',18,18],'#294fac','#17191b','#0c0d12',{lat:.93,brake:1.02,front:.55,cda:.98}),
  car(3,'HWW84','Aston Martin','阿斯顿·马丁 Valhalla Concept · NFT','Valhalla Concept',2019,'3.0 L 双涡轮 V6 概念车混动','中置四驱','AWD',8,950,1000,1550,2.8,350,5000,7500,7750,[4.74,2.01,1.275,2.91,1.68,1.68],['265/35 R20','335/30 R21',20,21],'#218b79','#121618','#9d9d97',{lat:1.26,brake:1.27,down:160,downAt:250,front:.45}),
  car(4,'HWW86','Porsche','保时捷 935/78 Moby Dick · NFT','935/78',1978,'3.2 L 双涡轮水平对置六缸','后置后驱','RWD',4,845,730,1030,3.5,360,6300,8200,8800,[4.89,2.02,1.20,2.271,1.69,1.71],['275/45 R16','355/40 R19',16,19],'#bc2233','#17171b','#b69753',{lat:1.25,brake:1.25,down:160,downAt:250,front:.42}),
  car(5,'HXN06','Porsche','保时捷 917KH ZAMAC · NFT','917KH',1970,'4.9 L 水平对置十二缸','中置后驱','RWD',5,600,580,800,3.2,340,6200,8300,8600,[4.12,1.98,1.017,2.24,1.62,1.62],['275/45 R15','335/50 R15',15,15],'#c3c4c5','#17191b','#121315',{lat:1.22,brake:1.24,down:55,downAt:250,front:.44})
@@ -72,8 +72,27 @@ export const ART={
  tail(()=>{word('Chevelle',0,.696,.066,W,{slant:1});word('SS 396',0,.606,.043,W);});
  }],
  'nft-hww83':[({fill,line,word,both,top,tail})=>{
- both(()=>{for(let j=0;j<4;j++){let y=.28+j*.13;line('#324f9d',.035,[-2.34,y],[-1.55,y+.10],[-.72,y-.04],[-.92,y+.1],[.25,y+.03],[1.4,y+.17]);line('#cf4a4f',.010,[-2.34,y+.015],[-1.55,y+.11],[-.72,y-.03],[-.92,y+.11],[.25,y+.04],[1.4,y+.18]);}word('13',-.17,.56,.33,R,{slant:1});word('13',-.17,.56,.29,'#254da5',{slant:1});word('SPEED DEMONS',.84,.82,.075,R,{slant:1});word('HOT WHEELS',-1.22,.78,.054,R,{slant:1});word('HWNFTG',.35,.30,.034,R);});
- top(()=>{for(const x of [-.16,.16])line(R,.039,[-2.44,x],[-1.08,x]);word('SRT',-1.34,0,.075,R,{turn:Math.PI/2});});tail(()=>word('DODGE',0,.82,.069,R));
+ both(()=>{
+  const scarlet='#ff493e',blue='#27448e',navy='#111a42';
+  // Thin red outlines surround the blue numerals, preserving legibility on either side.
+  for(const [text,x,y,h,w] of [['13',-.156,.532,.445,.95],['Dodge',1.202,.894,.144,1.04]]){
+   for(let j=0;j<8;j++)word(text,x+.012*Math.cos(j*.7854),y+.012*Math.sin(j*.7854),h,scarlet,{slant:1,squash:w});
+   word(text,x,y,h,text==='13'?blue:navy,{slant:1,squash:w});
+  }
+  word('HOT WHEELS',-.128,.846,.052,scarlet,{slant:1});
+  word('SPEED DEMONS',-1.046,.828,.047,scarlet,{slant:1});
+  word('HWNFTG',.543,.324,.041,scarlet);
+  const flame=(x,y,w,h)=>{
+   const pts=[[0,0],[.27,.12,.45,.24,.49,.58],[.57,.41,.58,.33,.56,.26],[.73,.41,.82,.73,.77,1],[1,.73,1,.21,.72,.09],[.84,.08,.92,.05,1,0],[.63,-.07,.45,-.03,0,0]];
+   const path=pts.map(p=>p.map((v,i)=>i%2?y+h*v:x+w*v));
+   fill(navy,...path);line(scarlet,.012,...path);
+  };
+  flame(-.486,.524,-.635,.256);flame(.248,.501,.71,.211);
+  flame(2.275,.602,-.471,.32);flame(-1.916,.369,-.363,.222);
+  for(const x of [-.76,.436])for(const y of [.386,.436])line(scarlet,.011,[x,y],[x+.176,y+.03]);
+ });
+ top(()=>{for(const x of [-.157,.157])line(R,.016,[-2.36,x],[-2.126,x]);});
+ tail(()=>word('D O D G E',0,.93,.051,W));
  }],
  'nft-hww84':[({fill,line,word,both,top,tail})=>{
  both(()=>{fill(K,[-.93,.16],[1.15,.16],[.87,.30],[.32,.60],[-.11,.64],[-.84,.52],[-1.12,.37]);line(G,.052,[-1.12,.38],[-.84,.54],[-.11,.65],[.30,.63],[.87,.31],[1.15,.18]);word('55',-.20,.425,.156,'#d9dcd9',{slant:1,squash:1.60});line(K,.013,[-.49,.431],[.097,.431]);word('HOT WHEELS',-.85,.275,.029,W,{slant:1});});
