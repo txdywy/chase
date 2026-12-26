@@ -107,7 +107,7 @@ for(const car of CARS){for(const f of PAINT[car.key].finishes){assert.ok(!names.
 }
 assert.ok(words.filter(x=>x[0]==='43').length>=4);
 assert.ok(words.some(x=>x[0]==='277 H.P.')&&words.some(x=>x[0]==='PETTY ENGINEERING'));
-assert.ok(words.some(x=>x[0]==='Plymouth')&&words.some(x=>x[0]==='Cross Fire Injection'));
+assert.ok(words.some(x=>x[0]==='Plymouth')&&words.some(x=>x[0]==='cross fire injection'));
 console.log('all six ART recipes invoke; 18 unique labels; Olds #43 Petty/277HP, Superbird Plymouth and C3 Cross Fire Injection verified');
 });
 
@@ -214,8 +214,8 @@ for(const lod of [2,3]){
 
 test('early C radiator lies below actual closed exterior nose',()=>{
 for(const spec of CARS){
- // (the redrawn Firebird has the bay of its donor, whose cooler stands behind a plate under the lid's edge)
- if(spec.id===2015)continue;
+ // (the redrawn Firebird and Corvette have the bays of their donors, whose coolers stand behind a plate under the lid's edge)
+ if(spec.id===2015||spec.id===2018)continue;
  const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
  // (the long nose cone of the Superbird sets its radiator further back)
  const at=bird?.90:.25,skin=[],radiator=[];

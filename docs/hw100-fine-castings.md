@@ -75,6 +75,17 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1968 Firebird convertible | 2015, 2259, 2260 | `road18f.js`, vents behind the door |
 | 1970 Firebird Trans Am | 2465, 2466, 2605 | `road08f.js` with a new nose, a low lip and the shaker in the colour of the stripe |
 
+## Batch 5: Corvettes
+
+`road100-fine-5.js` and `road100-fine-5-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1967 Corvette 427 | 2027, 2243, 2415, 2416, 2604 | `road04.js` (1963) with one rear pane, the wedge on the bonnet, which tips forward on the nose |
+| 1967 Corvette Pro Street | 2210, 2244 | the same shell on racing wheels, injector, side pipes |
+| 1958 Corvette | 2304, 2305, 2319, 2351, 2352 | `road10o.js` (1962) without its roof, with the well, seats and screen of `road05d.js` |
+| 1982 Corvette | 2018, 2026, 2239 | `road22b.js` (1968) with a glass back, soft ends and a smooth bonnet |
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.
