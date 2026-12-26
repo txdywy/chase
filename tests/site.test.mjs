@@ -7,6 +7,7 @@ import {site} from '../scripts/site.mjs';
 import {galleryMatrix} from '../scripts/gallery-matrix.mjs';
 import {affected,carLines,snapshot} from '../scripts/gallery-affected.mjs';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=6';
+import {CONV_CARS} from '../public/f1/src/garage-data.js?v=52';
 import {headerRules} from '../scripts/serve.mjs';
 
 const root=new URL('../',import.meta.url),files=site();
@@ -24,7 +25,7 @@ test('every local module and style is asked for by its content hash, one URL eac
  for(const m of modules)assert.ok(urls.has('f1/src/'+m),m+' is never used');
  const page=files.get('f1/index.html'),early=[...page.matchAll(/<link rel="modulepreload" href="\/f1\/src\/([\w-]+\.js)\?v=/g)].map(m=>m[1]);
  // (analytics.js is a plain deferred script, not a module; the garage's later cars are fetched when chosen.)
- const loaderFiles=['roadload.js','roadnft-registry.js','roadid-registry.js','road100-registry.js'];
+ const loaderFiles=['roadload.js','roadnft-registry.js','roadid-registry.js','road100-registry.js','roadconv-registry.js'];
  const direct=[...new Set(loaderFiles.flatMap(f=>[...files.get('f1/src/'+f).matchAll(/import\(['"]\.\/([\w-]+\.js)\?v=/g)].map(m=>m[1])))];
  assert.ok(direct.length>=8);
  for(const m of direct)assert.ok(!early.includes(m),m+' mesh is incorrectly preloaded');
@@ -86,6 +87,10 @@ test('headers: hashed files are kept for good, pages are always checked, the sec
  for(const p of ['/','/chase/','/x/','/f1/','/f1/index.html']){assert.ok(!/immutable|max-age=[1-9]|,/.test(h(p)['cache-control']||''),p);assert.match(h(p)['content-security-policy'],/default-src 'self'/);}
 });
 
+test('each convention car has an anchor on the sources page, and its own artwork stays out of the start',()=>{
+ const html=files.get('f1/sources.html');
+ for(const c of CONV_CARS){assert.equal(html.split('<li id="'+c.key+'">').length,2,c.key);assert.ok(html.includes('href="'+c.sources[0][1]+'"'),c.key);}
+});
 test('each 100% source anchor is unique and identifies the physical edition and linked evidence',()=>{
  const html=files.get('f1/sources.html');
  for(const c of HUNDRED_CARS){

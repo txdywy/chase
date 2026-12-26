@@ -1,13 +1,15 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=57';
-import {addArt,lateArt} from './roadpaint.js?v=50';
+import {addRoadCars,roadPack} from './roadmodels.js?v=58';
+import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=51';
 
 import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=5';
 import {HUNDRED_FILES} from './road100-registry.js?v=6';
+import {CONV_FILES} from './roadconv-registry.js?v=1';
 const FILES=[
+ ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
  ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=2')],
  ['vette62 vette63 vette65 bird57',()=>import('./roadrlc-2.js?v=1')],
@@ -262,13 +264,23 @@ const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false
 const mine=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>(file.get(k)||f)===f));
 const own=({shapes,wheels,features,openers},f)=>({shapes:mine(shapes,f),wheels:mine(wheels,f),features:kit=>mine(features(kit),f),openers:(...a)=>mine(openers(...a),f)});
 const art={get:()=>import('./roadart26.js?v=2'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
+// A convention car needs three things: the car it is made from, the workshop that alters it, and its own artwork and trim.
+const shelf=get=>{const f={get,job:null,here:false,failed:0,add:m=>{f.m=m;}};return f;};
+const workshop=shelf(()=>import('./road100-donor.js?v=2'));
+for(const [rows,get] of CONV_FILES){
+ const trim=shelf(get);
+ for(const {key,base,mesh=base} of rows)file.set(key,{job:null,here:false,failed:0,needs:[workshop,trim,file.get(mesh)].filter(Boolean),build(){
+  const {art,...own}=trim.m.TRIM[key],pack=roadPack(mesh);
+  addOwnArt(key,art);addRoadCars(workshop.m.donorPack([{pack,car:mesh,cars:{[key]:{open:!!pack.openers()[mesh],...own}}}]));
+ }});
+}
 // A failed download is tried again at once, and the next time the car is asked for, under another address: Chrome (and
 // WeChat on Android) remembers a module that did not arrive and never asks for the same address twice.
 const fetchFile=f=>{
  const url=f.failed&&/import\((['"])(.+?)\1\)/.exec(String(f.get))?.[2];
  return url?import(url+'&again='+f.failed):f.get();
 };
-const load=f=>f.job??=fetchFile(f).catch(()=>{f.failed++;return fetchFile(f);}).then(m=>{f.add(m);f.here=true;}).catch(e=>{f.job=null;f.failed++;throw e;});
+const load=f=>f.job??=f.needs?Promise.all(f.needs.map(load)).then(()=>{f.build();f.here=true;}).catch(e=>{f.job=null;throw e;}):fetchFile(f).catch(()=>{f.failed++;return fetchFile(f);}).then(m=>{f.add(m);f.here=true;}).catch(e=>{f.job=null;f.failed++;throw e;});
 
 const missing=teams=>[...new Set(teams.flatMap(t=>{const k=t.road?.key;return k?[file.get(k),lateArt(k)&&art]:[];}).filter(f=>f&&!f.here))];
 export const carsReady=teams=>!missing(teams).length;

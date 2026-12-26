@@ -1,8 +1,8 @@
 import {frameElapsed} from './motion.js?v=3';
 import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=67';
-import {makeView as makeLite} from './view-lite.js?v=63';
+import {makeView} from './view.js?v=68';
+import {makeView as makeLite} from './view-lite.js?v=64';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
@@ -10,11 +10,11 @@ import {makeAudio} from './audio.js?v=6';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=6';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
-import * as gp from './gp-ui.js?v=53';
-import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=50';
-import {carsReady,loadCars} from './roadload.js?v=38';
+import * as gp from './gp-ui.js?v=54';
+import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=51';
+import {carsReady,loadCars} from './roadload.js?v=39';
 import {setupInstall} from './install.js?v=1';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=52';
+import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=53';
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -283,13 +283,13 @@ const FINISH_BUTTONS=['road-stock','road-club','road-alt','road-art'];
 function syncFinish(){
  const key=team().road?.key;
  const row=$('road-finish'),label=$('livery-finish-name');row.hidden=!key;
- const collection=!!key&&(team().road?.series==='id 限定'||team().road?.series==='100% 限定'||Number.isInteger(team().road?.hundredReleaseYear));label.hidden=!collection;row.toggleAttribute('data-compact',collection);
+ const collection=!!key&&(team().road?.series==='id 限定'||team().road?.series==='100% 限定'||team().road?.series==='展会限定'||Number.isInteger(team().road?.hundredReleaseYear));label.hidden=!collection;row.toggleAttribute('data-compact',collection);
  if(!key){label.textContent='';return;}
  if(collection)label.textContent=ROAD_PAINT[key].finishes[P.roadPaint[key]??0]?.name||ROAD_PAINT[key].finishes[0].name;
  $('road-hood').hidden=!team().road.open||!gl.orbit;hoodControl(hoodOpen);
  // One button per finish: 0 the factory colour, 1 the first livery (#road-club), then the others.
  for(const [n,id] of FINISH_BUTTONS.entries()){
-  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f;b.setAttribute('aria-pressed',String((P.roadPaint[key]??0)===n));
+  const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f||!ROAD_PAINT[key].finishes[1];b.setAttribute('aria-pressed',String((P.roadPaint[key]??0)===n));
   if(f){
    b.setAttribute('aria-label',f.name);b.title=f.name;b.style.setProperty('--ink',f.ink);
    if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}

@@ -1,14 +1,14 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=52';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=53';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=51';
-import {ROAD_PAINT} from './roadpaint.js?v=50';
+import {releaseYear} from './garage-data.js?v=52';
+import {ROAD_PAINT} from './roadpaint.js?v=51';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
-const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',hundred:'风火轮 100%'};
+const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',conv:'风火轮 展会',hundred:'风火轮 100%'};
 const isHundred=r=>r.series==='100% 限定'||Number.isInteger(r.hundredReleaseYear);
-export const seriesOf=t=>!t.road?'f1':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.series==='本站原创'?'own':t.road.rlc?'rlc':'road';
+export const seriesOf=t=>!t.road?'f1':t.road.conv?'conv':isHundred(t.road)?'hundred':t.road.series==='id 限定'?'id':t.road.series==='NFT 限定'?'nft':t.road.series==='本站原创'?'own':t.road.rlc?'rlc':'road';
 const normalize=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
 // Makes and models under the names players type, Chinese and English: a car that has one of a row is found by all.
 const NAMES=`法拉利 ferrari|兰博基尼 lamborghini lambo|保时捷 porsche|宝马 bmw|奔驰 梅赛德斯 mercedes benz|奥迪 audi|大众 volkswagen vw|福特 ford|雪佛兰 chevrolet chevy
@@ -40,17 +40,17 @@ export const matchesCatalog=(text,query)=>words(query).every(w=>text.includes(w)
 export function makeGarageCatalog(teams,yearOf=releaseYear,paint=ROAD_PAINT){
  const list=teams.filter(t=>t.road),byKey=new Map(),byId=new Map(),groups=new Map();
  for(const [i,t] of list.entries()){
-  const r=t.road,series=seriesOf(t),y=series==='hundred'?r.hundredReleaseYear:series==='rlc'?yearOf(r.key):series==='id'?r.idReleaseYear:null;
-  const group=series==='nft'?(r.nftDrop||'主题限定'):['hundred','id','rlc'].includes(series)?(y||'更早'):'';
+  const r=t.road,series=seriesOf(t),y=series==='hundred'?r.hundredReleaseYear:series==='rlc'?yearOf(r.key):series==='id'?r.idReleaseYear:series==='conv'?r.conv.year:null;
+  const group=series==='nft'?(r.nftDrop||'主题限定'):['hundred','id','rlc','conv'].includes(series)?(y||'更早'):'';
   const label=SERIES_LABELS[series]+(group?' · '+group:'');
   const key=series+':'+group,g=groups.get(key)||{series,group,label,items:[]};
-  const item={t,i,series,label,text:normalize([t.name,r.short,r.name,r.key,r.make,r.year,r.physicalSku,r.physicalEdition,r.sku,r.idReleaseYear,r.hundredReleaseYear,r.nftDrop,r.collection,r.series,label].join(' '))};
+  const item={t,i,series,label,text:normalize([t.name,r.short,r.name,r.key,r.make,r.year,r.physicalSku,r.physicalEdition,r.sku,r.idReleaseYear,r.hundredReleaseYear,r.nftDrop,r.collection,r.series,r.conv&&'展会车 年会 大会 '+r.conv.label+' '+r.conv.sku,label].join(' '))};
   g.items.push(item);groups.set(key,g);byKey.set(r.key,item);byId.set(t.id,item);
  }
  // Keep the legacy native option groups in the same order; append 100%.
- const order=['road','own','id','nft','rlc','hundred'];
+ const order=['road','own','id','nft','rlc','conv','hundred'];
  const headings=[...groups.values()].sort((a,b)=>order.indexOf(a.series)-order.indexOf(b.series)||
-  (a.series==='rlc'?(Number(b.group)||0)-(Number(a.group)||0):a.series==='id'||a.series==='hundred'?(Number(a.group)||0)-(Number(b.group)||0):a.series==='nft'?Number(a.group==='主题限定')-Number(b.group==='主题限定'):0));
+  (a.series==='rlc'||a.series==='conv'?(Number(b.group)||0)-(Number(a.group)||0):a.series==='id'||a.series==='hundred'?(Number(a.group)||0)-(Number(b.group)||0):a.series==='nft'?Number(a.group==='主题限定')-Number(b.group==='主题限定'):0));
  const entries=list.map(t=>byKey.get(t.road.key));
  // Bundled models can share a SKU and name while being distinct physical
  // colours. Keep the regular label concise, then disambiguate collisions
@@ -69,7 +69,7 @@ export function makeGarageCatalog(teams,yearOf=releaseYear,paint=ROAD_PAINT){
   if(labelSet.has(e.optionLabel))e.optionLabel+=' · '+(edition||r.key);
   labelSet.add(e.optionLabel);
   e.identity=[e.t.name,sku,variant,edition].filter((v,i,a)=>v&&a.indexOf(v)===i).join(' · ');
-  e.chipLabel=r.short+(isHundred(r)&&shortLabels.get(r.short)>1?' · '+(baseLabels.get(base)>1?short:sku||short):'');
+  e.chipLabel=r.short+(isHundred(r)&&shortLabels.get(r.short)>1?' · '+(baseLabels.get(base)>1?short:sku||short):r.conv&&shortLabels.get(r.short)>1?' · '+r.conv.year:'');
   e.text=searchable(normalize(e.text+' '+variant+' '+edition));
  }
  return {teams:list,entries,headings,byKey,byId};
@@ -91,7 +91,7 @@ function fillSeries(select,catalog,{f1=false}={}){
 }
 function carLabel(t){
  const r=t.road;
- return r.key==='mustang'?'福特野马 GT500 · Code Red':r.idReleaseYear||isHundred(r)?t.name+' · '+(r.physicalSku||r.sku||'员工礼品'):t.name+' · '+r.year+(r.series||r.rlc?' · '+(r.series||'RLC'):'');
+ return r.key==='mustang'?'福特野马 GT500 · Code Red':r.idReleaseYear||isHundred(r)||r.series==='展会限定'?t.name+' · '+(r.physicalSku||r.sku||'员工礼品'):t.name+' · '+r.year+(r.series||r.rlc?' · '+(r.series||'RLC'):'');
 }
 // The player uses a native select even for a large collection. Search and
 // series controls narrow the list but NEVER change the selected team.
@@ -180,13 +180,13 @@ export function roadMeta(t,finish=null){
  const colors=finish?[finish.paint,finish.stripe||finish.ink,r.wheel]:[r.paint,r.trim,r.wheel];
  for(const c of colors){const k=document.createElement('i');k.style.backgroundColor=c;sw.append(k);}
  out.push(sw);
- for(const text of [r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
+ for(const text of [...r.conv?[r.conv.label+(r.conv.made?' · 限量 '+r.conv.made+' 辆':'')]:[],r.year+' · '+r.make,r.engine,r.layout,r.gearbox]){const c=document.createElement('span');c.className='chip';c.textContent=text;out.push(c);}
  const spec=document.createElement('span');spec.className='road-spec';
  spec.textContent=r.estimated?(r.headline||r.ps+' PS')+' · '+r.nm+' N·m ｜ 游戏估算 '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h':
   r.ps+' PS/'+r.rpm.power[0]+' rpm · '+r.nm+' N·m/'+r.rpm.torque[0]+(r.rpm.torque[1]>r.rpm.torque[0]?'–'+r.rpm.torque[1]:'')+' rpm · '+r.kg+' kg · 0–100 '+r.zero100+' 秒 · 极速 '+r.vmax+' km/h';
  const est=document.createElement('span');est.className='road-est';
  est.textContent='长 '+r.dims.length.toFixed(2)+' m · 轴距 '+r.dims.wheelbase.toFixed(2)+' m · 轮胎 '+(r.tyres.front===r.tyres.rear?r.tyres.front:r.tyres.front+' / '+r.tyres.rear)+' · 抓地约 '+r.est.lat+' g、制动约 '+r.est.brake+' g、前轴配重约 '+Math.round(r.est.front*100)+'%'+(r.est.spool?'、涡轮约 '+r.est.spool+' 秒起压':'')+'（估算）';
- const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')||r.key.startsWith('id-')||isHundred(r)?r.key:'garage');src.className='road-src';src.textContent='数据来源';
+ const src=document.createElement('a');src.href='/f1/sources.html#'+(r.key.startsWith('nft-')||r.key.startsWith('id-')||isHundred(r)||r.series==='展会限定'?r.key:'garage');src.className='road-src';src.textContent='数据来源';
  out.push(spec,est,src);
  return out;
 }
