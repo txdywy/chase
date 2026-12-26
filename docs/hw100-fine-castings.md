@@ -100,6 +100,34 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 
 The mascot of 2406 and 2477 and the makers' emblems are not copied: flames and plain words stand in their place.
 
+## Batch 7: Cadillacs
+
+`road100-fine-7.js` and `road100-fine-7-data.js`; `road100-shift.js` makes a donor longer between its wheels.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1959 Eldorado Woodie | 2022, 2423 | `eldo59`, 0.40 m longer, with an estate house, timber frames and two surfboards |
+| 1959 Cadillac hardtop | 2448, 2463, 2464, 2622 | the same shell under a thin flat roof |
+| 1959 Cadillac convertible | 2449 | the same shell, open |
+| 1963 Cadillac | 2450 | `deville63` |
+| 1963 hearse | 2424, 2468, 2469 | `coach63` with the bright S on its flank |
+
+## Batch 8: Volkswagens
+
+`road100-fine-8.js` and `road100-fine-8-data.js`; `road100-shift.js` also sets a shell higher or lower over its wheels.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| Samba bus | 2236, 2332, 2333 | `samba`, 0.10 m lower; 2236 has blue glass |
+| Panel van | 2206 | the same shell without side glass; the upper half lifts off seats, engine and frame |
+| Drag bus | 2334, 2335 | the same shell, which tips on its nose, with a board on the roof |
+| Pick-up | 2612 | `surfpickup`, 0.165 m lower, a flat cover over the bed and two boards on it |
+| Beetle | 2207, 2336, 2337, 2618 | `kawabug` without its rack, one wide rear pane; the lid opens over the flat four |
+| Baja Beetle | 2330, 2331 | `bajabug` |
+| Karmann Ghia | 2606 | `ghia`; its rear lid opens over the flat four |
+
+The flat four, the frames and the undersides are drawn from the general layout of these cars: the photographs show little of them.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.
