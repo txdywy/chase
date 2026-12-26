@@ -222,6 +222,26 @@ hooded lamps, bullets, blades of fins, bright lines round the glass. The funny c
 follow the catalogue's words, for no clear photograph of it was found. A car whose hind wheels run behind a skirt no longer shows the
 shadow of an arch on it (`view.js` passes 1998 in place of 1999).
 
+## Lowriders, Rivieras and open Cadillacs (`road100-fine-15.js`)
+
+| Castings | Catalogue numbers | What moves |
+| --- | --- | --- |
+| Chevrolet Bel Air of 1953 | 2248, 2419, 2441, 2444, 2453 | the body rises off its axles |
+| Chevrolet of 1952 | 2625 | the bonnet |
+| Buick Riviera of 1969 | 2067, 2251, 2421 | the body rises off its axles (not on 2067) |
+| Buick Riviera of 1964 | 2359, 2360 | nothing |
+| Ford Thunderbird of 1963, two seats | 2357, 2358 | nothing |
+| Ford Thunderbolt | 2369, 2370 | nothing |
+| Cadillac Biarritz of 1953 | 2385, 2399, 2615 | the bonnet |
+| Golden Cadillac of 1965 | 2034 | nothing |
+| Ford wagon of the fifties | 2367, 2368 | nothing |
+| CadZZilla | 2000 | nothing |
+| Big Mutha | 2218 | the whole nose tips forward |
+| Mercohaulic | 2223 | the bonnet |
+
+The lifted frames are those of `road100-late-g.js`. The flanks of 2067, the rear lamps of 2223 and the front of 2218 were not seen in any
+photograph and are drawn to match the rest of the car. 2453 was seen only in its box.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

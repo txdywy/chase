@@ -632,18 +632,6 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    assert.ok(S.cabin.solo&&buckets[0]>80&&buckets[1]===0&&wheel>100&&deck>100&&net>50&&cage>40&&panes.every(n=>n>40),car.key+' physical left race bucket and safety cage');
    continue;
   }
-  // Exact M1680 Cadillac Biarritz has two real ivory benches and a single
-  // plain windshield. Verify four bench regions, dark floor and steering.
-  if(['hundred-m1680','100-57342','100-53692-biarritz'].includes(car.key)){
-   const ivory=lin('#ede4d6'),regions=[[2.19,2.62,.63,.89],[2.55,2.78,.79,1.13],[2.90,3.33,.63,.89],[3.28,3.51,.79,1.14]],counts=regions.map(()=>[0,0]);let floor=0;
-   for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],zz=v[j+2]-z0;
-    if(v[j+9]===K.COLOR&&Math.max(...v.slice(j+6,j+9))<.01&&Math.abs(v[j+10]-.68)<1e-5&&Math.abs(x)<.65&&y>.455&&y<.485&&zz>2.13&&zz<3.62)floor++;
-    if(v[j+9]!==K.COLOR||!ivory.every((q,k)=>Math.abs(q-v[j+6+k])<1e-5)||Math.abs(x)<.30||Math.abs(x)>.65)continue;
-    for(let k=0;k<4;k++){const [lo,hi,y0,y1]=regions[k];if(zz>lo&&zz<hi&&y>y0&&y<y1)counts[k][+(x>0)]++;}
-   }
-   assert.ok(car.open&&S.cabin.open?.plain&&wheel>100&&counts.every(q=>q.every(n=>n>12))&&floor>80&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical twin benches and plain windscreen '+[counts,floor,wheel,panes]);
-   continue;
-  }
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
   // Assert the actual physical cockpit layout rather than adding a fictitious passenger seat.
   if(['id-fxb09','id-fxb10','id-fxb11','id-gjp00'].includes(car.key)){

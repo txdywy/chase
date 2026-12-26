@@ -30,7 +30,7 @@ test('Big Mutha moves complete front fenders and lamps, GSX/Mercohaulic do not m
  for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16],kind=v[k+9];
  if(kind===K.COLOR&&same(v,k,paint)&&Math.abs(x)>.74&&d>.35&&d<1.44&&y>.62)fender[+(f>6.5)]++;
  if(kind===K.COLOR&&same(v,k,paint)&&Math.abs(x)<.50&&d>.36&&d<1.40&&y>.65)front[+(f>6.5)]++;
- if(f>6.5&&d<.45&&kind===K.COLOR&&same(v,k,lin('#f2eee7')))lights++;
+ if(f>6.5&&d<.45&&kind===K.COLOR&&(same(v,k,lin('#f2eee7'))||v[k+6]===Math.fround(.80)&&v[k+8]===Math.fround(.86)))lights++;
  if(f===0&&Math.abs(x)<.35&&d>.55&&d<1.4&&kind===K.METAL)engine++;
  }
  assert.ok(front[1]>150,c.key+' actual hood moves');assert.ok(engine>50,c.key+' actual engine fixed');

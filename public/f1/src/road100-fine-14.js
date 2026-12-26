@@ -39,7 +39,7 @@ const oldsParts=(o={})=>t=>{const {ctx,hi,close,hero,prow,stern,side,line,blob,t
  red(.760,.800,.052,.008,1.35);if(hi)disc(stern,.760,.530,.090,[[.040,.030,.004,...chrome],[.030,.0005,.008,...chrome]]);
  lights({front:[1.700,1.940],back:[3.180,3.640],belt:1.028,post:[[3.060,3.000,.0095],[2.080,2.060,.0085]],w:.0105,drop:.034,c:silver});
  // (the two bars that part the backlight)
- if(hi)twin(()=>line((k,u,l)=>{const p=screen(1,u,k);return [p[0],p[1]+l,p[2]];},[[.52,.02],[.60,.98]],.0140,ctx.paint,ctx.PAINT,.004));
+ if(hi)twin(()=>line((k,u,l)=>{const p=screen(2,u,k);return [p[0],p[1]+l,p[2]];},[[.52,.02],[.60,.98]],.0140,ctx.paint,ctx.PAINT,.004));
  trim(SPEAR,.040,silver,.007);if(hi)for(const o of [-.014,.014])trim(SPEAR.map(([d,y])=>[d+o*.6,y+o]),.0040,[ink,satin],.0125);
  joint(side,[[1.780,1.000],[1.740,.900],[1.730,.340],[1.755,.304],[2.990,.304],[3.030,.345],[3.060,.700],[3.060,.930]]);
  if(!ctx.far){joint(bonnet,[[.085,0],[.085,EO(.1)-.03],[.140,EO(.14)],[.60,EO(.60)],[LO-.03,EO(LO)],[LO,.640],[LO+.004,0]],.0060);joint(bonnet,[[4.150,0],[4.150,.500],[4.210,.560],[5.080,.500],[5.140,.430],[5.150,0]],.0044);

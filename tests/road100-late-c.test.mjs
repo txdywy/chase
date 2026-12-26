@@ -41,8 +41,8 @@ test('late C rocker chrome stays entirely between rotating tyre envelopes at eve
     const lo=Math.min(...q.map(j=>v[j+2])),hi=Math.max(...q.map(j=>v[j+2]));if(hi<zf-rF-.1||lo>zr+rR+.1)continue;
     n++;for(const [z,r] of [[zf,rF],[zr,rR]])assert.ok(!(hi>z-r-.02&&lo<z+r+.02),c.key+' '+lod+' rocker crosses tire');
    }
-   // (the winged car, redrawn from photographs of the casting, has a sill in the colour of the body)
-   if(c.physicalSku!=='M1681'&&(c.physicalSku!=='M1683'||lod>0))assert.ok(n>=4,c.key+' visible rocker');
+   // (the winged car and the Biarritz, redrawn from photographs of the castings, have sills in the colour of the body)
+   if(!['M1680','M1681'].includes(c.physicalSku)&&(c.physicalSku!=='M1683'||lod>0))assert.ok(n>=4,c.key+' visible rocker');
   }
  }
 });
@@ -106,7 +106,7 @@ test('all full-height side metal triangles are clear of the real visible tyre/ar
      if(Math.max(...q.map(k=>Math.abs(v[k])))<=tr/2+w/2-.02)continue;
      assert.ok(!(circleDistance(projected,z,r)<r+.006&&circleDistance(projected,z,ay)<R+.006),c.key+' fixed side metal crosses visible tyre '+[lod,ax,projected]);
     }
-   }if(c.physicalSku!=='M1681'&&(c.physicalSku!=='M1683'||lod>0))assert.ok(n>=20,c.key+' retained metal features '+lod);total+=n;
+   }if(!['M1680','M1681'].includes(c.physicalSku)&&(c.physicalSku!=='M1683'||lod>0))assert.ok(n>=20,c.key+' retained metal features '+lod);total+=n;
   }
  }
  assert.ok(total>8000,'actual full-height trim evidence '+total);
