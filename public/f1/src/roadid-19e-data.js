@@ -196,6 +196,7 @@ export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,numb
 ]}]));
 for(const f of PAINT['id-fxb39'].finishes.slice(0,2))f.coat=[0,.17,.09,0];
 for(const f of PAINT['id-fxb40'].finishes.slice(0,2))f.coat=[0,.16,.084,0];
+for(const f of PAINT['id-fxb41'].finishes.slice(0,2))f.coat=[0,.183,.097,0];
 const W='#f3f2e8',K='#16191d',R='#e43b31',Y='#ffb32f',G='#8db243',A='#3dbdc8',B='#366cc1',S='#b5c2c7';
 export const ART={
  'id-fxb39':[({both,top,tail,fill,line,word})=>{
@@ -204,7 +205,7 @@ export const ART={
   top(()=>{fill(R,[-2.10,-.25],[-1.36,-.32],[-1.22,.32],[-2.10,.25]);for(let j=0;j<4;j++)line(W,.007,...Array.from({length:25},(_,i)=>[-1.98+.044*Math.cos(i*Math.PI/12),(j-1.5)*.079+.044*Math.sin(i*Math.PI/12)]));word('1',-1.65,0,.21,W,{turn:Math.PI/2});fill(R,[-.23,-.25],[.39,-.22],[.39,.22],[-.23,.25]);});
   tail(()=>rings(0,.665,.042,W));}],
  'id-fxb40':[({top,tail,word,line})=>{top(()=>{for(const x of [-.39,.39])line('#777c7f',.006,[-.15,x],[.58,x],[.80,x*.8]);});tail(()=>{line('#152143',.104,[-.13,.626],[.13,.626]);word('KNIGHT',0,.626,.059,'#ffda75')});}],
- 'id-fxb41':[({both,top,tail,fill,line,word})=>{both(()=>{fill(W,[-1.58,.35],[1.62,.35],[1.62,.53],[-1.58,.53]);line(W,.013,[-1.63,.56],[1.62,.56]);word('RS1600',1.08,.61,.041,K);});top(()=>{for(const x of [-.40,.40])line(W,.04,[-1.75,x],[-.62,x]);});tail(()=>word('FORD',0,.61,.062,W));}],
+ 'id-fxb41':[({both,top,tail,fill,line,word})=>{both(()=>{fill(W,[-1.58,.35],[1.62,.35],[1.62,.53],[-1.58,.53]);line(W,.013,[-1.63,.56],[1.62,.56]);line(W,.012,[-1.58,.32],[1.62,.32]);word('RS1600',1.09,.61,.056,K,{slant:1});});top(()=>{for(const x of [-.40,.40])line(W,.04,[-1.75,x],[-.62,x]);});tail(()=>{word('FORD',0,.626,.074,W);word('RS1600',.274,.51,.043,W,{slant:1})});}],
  'id-fxb42':[({both,top,tail,fill,disc,word,line})=>{both(()=>{fill(R,[-1.25,.52],[-.87,.80],[-.59,.78],[-.82,.49]);fill(R,[.82,.62],[1.42,.89],[1.58,.85],[1.38,.63]);disc(R,.05,.76,.18);disc(K,.05,.76,.146);word('JURASSIC',.05,.79,.046,Y,{squash:.8});word('PARK',.05,.714,.052,Y);word('18',-.93,.69,.09,W);word('Jeep',-.72,.56,.069,Y);});top(()=>{for(const x of [-.55,.55])line(R,.09,[-1.72,x],[-.85,x],[-.61,x*.6]);});tail(()=>word('JEEP',0,.76,.068,K));}],
  'id-fxb43':[({both,top,tail,fill,line,disc,word})=>{const flower=(x,y,r)=>{for(let k=0;k<5;k++){let a=k*Math.PI*2/5;disc(R,x+.54*r*Math.cos(a),y+.54*r*Math.sin(a),r*.46);}disc(Y,x,y,.34*r);};both(()=>{fill(G,[-1.76,.21],[-1.76,.88],[-1.42,.91,-1.39,.56,-1.13,.57],[-.81,.60,-.6,.28,-.26,.40],[.14,.51,.23,.61,.43,.48],[.73,.38,.82,.65,1.13,.76],[1.78,.8],[1.78,.22]);fill(G,[-.63,1.15],[1.40,1.15],[1.40,1.63],[-.63,1.63]);word('THE MYSTERY',.43,1.45,.096,R,{slant:1});word('MACHINE',.43,1.30,.106,R,{slant:1});flower(.61,.63,.13);flower(-1.38,.42,.10);flower(1.40,.47,.10);});tail(()=>{flower(0,.90,.20);});}],
  'id-fxb44':[({both,top,tail,line,word})=>{both(()=>{line(K,.032,[-1.9,.39],[-.6,.38],[.61,.38],[1.82,.43]);for(let k=0;k<3;k++)line(K,.012,[1.03,.75+k*.03],[1.51,.89+k*.03],[1.83,.91+k*.03]);word('DMC',-.30,.59,.056,K);});top(()=>{for(const x of [-.52,.52])line(K,.02,[.86,x],[1.39,x],[1.89,x*.8]);});tail(()=>word('OUTATIME',0,.57,.06,K));}],
