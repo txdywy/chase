@@ -112,4 +112,101 @@ return [
  van(3170,'X0570','N12','D',1100,'亮红黄焰晚宴','#a3141d','metal',{},'red'),
  van(3171,'20651','L98','C',0,'大红明黄慈善屋','#cf1f1c','gloss',{tyres:{front:'205/50 R17',rear:'235/50 R18',rimF:17,rimR:18}},'red'),
  ];})(),
+ m:(()=>{
+const SITE='https://164custom.com/hotwheels/',TEXAS='https://www.southtexasdiecast.com/hwguide/vwdragtruck.html';
+const pick=(id,sku,o)=>({id,key:'cv-'+sku.toLowerCase(),sku,...o});
+const bug=(id,sku,page,o)=>pick(id,sku,{base:'customvw',short:'Custom Volkswagen',title:'Custom Volkswagen',wheel:'#dfe2e6',src:SITE+'custom-volkswagen/'+page,...o,over:{atlas:{half:2.4,y:.96,side:.56,tail:3.2},...o.over}});
+const BUS={open:undefined,estimated:true,headline:'二十一窗车身 · 铆钉尾翼 · 中置鲁茨增压 V8（估算）',ps:608,kw:447,nm:760,kg:1420,zero100:3.6,vmax:226,ratios:{gears:[2.52,1.52,1],final:5.5},
+ dims:{length:4.215,width:1.72,height:2.08,wheelbase:2.66,trackF:1.40,trackR:1.29},tyres:{front:'205/35 R17',rear:'380/38 R29',rimF:17,rimR:29},atlas:{half:2.25,y:.52,side:.515,tail:1.90}};
+const bus=(id,sku,page,o)=>pick(id,sku,{base:'dragbus',mesh:'cvbus',short:'T1 Drag Bus',title:'Volkswagen T1 Drag Bus',trim:'#26272b',wheel:'#dfe2e6',src:SITE+'volkswagen-t1-drag-bus/'+page,...o,over:{year:1963,...BUS,...o.over}});
+const TRUCK={ratios:{gears:[2.52,1.52,1],final:4.5},headline:'货斗盖连尾翼一同掀起 · 盖下是增压 V8',tyres:{front:'195/52 R17',rear:'275/27 R28',rimF:17,rimR:28},dims:{length:4.460,width:1.740,height:1.640,wheelbase:2.620,trackF:1.420,trackR:1.200},atlas:{half:2.6,y:.80,side:.55,tail:3.80}};
+const truck=(id,sku,src,o)=>pick(id,sku,{base:'dragtruck',short:'VW Drag Truck',title:'Volkswagen Drag Truck',wheel:'#dfe2e6',src,...o,over:{...TRUCK,...o.over}});
+return [
+ bug(3201,'GDF80','GDF80/spectraflame-pink.html',{name:'大众 Custom Volkswagen · 第 33 届大会',show:'L19',role:'P',made:0,colour:'电镀粉红白翼子板',paint:'#c21a78',finish:'plated',trim:'#c9ccd2',over:{tyres:{front:'195/50 R16',rear:'215/56 R16',rimF:16,rimR:16}}}),
+ bug(3202,'BLR43','BRL43/blue-and-white.html',{name:'大众 Custom Volkswagen · 第 28 届大会',show:'L14',role:'3',made:2000,colour:'金属蓝白翼红边赛道',paint:'#1548b0',finish:'flake',trim:'#a51b1f',over:{tyres:{front:'195/58 R15',rear:'245/48 R18',rimF:15,rimR:18}}}),
+ bug(3203,'L2100','L2100/spectraflame-pink.html',{name:'大众 Custom Volkswagen · 第 21 届大会',show:'L07',role:'H',made:3000,colour:'电镀粉红 7 号黑腰带',paint:'#c4187c',finish:'plated',trim:'#1b1c20',over:{tyres:{front:'195/50 R16',rear:'225/52 R17',rimF:16,rimR:17}}}),
+ bug(3204,'H2935','H2935/spectraflame-green.html',{name:'大众 Custom Volkswagen · 第 19 届大会',show:'L05',role:'H',made:10000,colour:'电镀绿三色腰线',paint:'#0a8a44',finish:'plated',trim:'#cfd0cc',over:{tyres:{front:'195/58 R15',rear:'215/62 R15',rimF:15,rimR:15}}}),
+ bus(3205,'V0519','V0519/white.html',{name:'大众 T1 Drag Bus · 第 25 届大会',show:'L11',role:'1',made:3500,colour:'珠光白蓝黑顶闪电',paint:'#f3f3f1',finish:'gloss',trim:'#a3163c'}),
+ bus(3206,'DMJ06','DMJ06/metalflake-blue.html',{name:'大众 T1 Drag Bus · 第 16 届年会',show:'N16',role:'3',made:2600,colour:'金属片蓝白顶火焰幡',paint:'#1450b4',finish:'flake',trim:'#2a2b2f'}),
+ bus(3207,'BLR36','BLR36/orange.html',{name:'大众 T1 Drag Bus · 第 14 届年会',show:'N14',role:'1',made:2400,colour:'红橙白腰银卷草',paint:'#f0401e',finish:'metal',trim:'#1d1e21'}),
+ bus(3208,'V0508','V0508/tan.html',{name:'大众 T1 Drag Bus · 第 11 届年会',show:'N11',role:'1',made:3500,colour:'珠光米黄酒红顶火焰',paint:'#e3c884',finish:'gloss',trim:'#6b1326'}),
+ truck(3209,'H1526',SITE+'volkswagen-drag-truck/H1526/white.html',{name:'大众 Drag Truck · 第 18 届慈善车',show:'L04',role:'C',made:4000,colour:'珠光白金属蓝慈善车',paint:'#f2f2ef',finish:'gloss',trim:'#1a55b8'}),
+ truck(3210,'X0566',TEXAS,{from:'South Texas Diecast',name:'大众 Drag Truck · 第 12 届年会',show:'N12',role:'1',made:1100,colour:'红白蓝星条波浪',paint:'#f0f0ea',finish:'gloss',trim:'#2a2b2f'}),
+ truck(3211,'P2189',SITE+'volkswagen-drag-truck/P2189/spectraflame-red.html',{name:'大众 Drag Truck · 第 9 届年会',show:'N09',role:'1',made:3000,colour:'电镀红黑芯银边火焰',paint:'#b4121c',finish:'plated',trim:'#3a2a26'}),
+ truck(3212,'L7864',TEXAS,{from:'South Texas Diecast',name:'大众 Drag Truck · 第 7 届年会',show:'N07',role:'3',made:3000,colour:'亮黑镀铬盖满身火焰',paint:'#0b0b0d',finish:'gloss',trim:'#2e2320'}),
+ ];})(),
+ n:(()=>{
+const P=(id,sku,o)=>({id,key:'cv-'+sku.toLowerCase(),base:'purple',sku,title:'Purple Passion',short:'Purple Passion',wheel:'#dcdfe2',trim:'#e6e1d2',...o,over:{dims:{length:5.050,width:1.915,height:1.345,wheelbase:2.920,trackF:1.500,trackR:1.440},tyres:{front:'205/80 R13',rear:'205/80 R13',rimF:13,rimR:13},atlas:{half:2.60,y:.84,side:.62,tail:4.72},...o.over}});
+const M=(id,sku,o)=>({id,key:'cv-'+sku.toLowerCase(),base:'merc',mesh:'purple',sku,title:"'49 Merc",short:'49 Merc',wheel:'#dcdfe2',trim:'#e2d3a6',...o,over:{headline:'削低车顶 · 圆背溜尾 · 后轮裙板',dims:{length:4.940,width:1.900,height:1.345,wheelbase:3.050,trackF:1.500,trackR:1.440},atlas:{half:2.77,y:.80,side:.62,tail:4.70},...o.over}});
+return [
+ P(3221,'H1527',{name:'Purple Passion · 第 18 届大会晚宴',show:'L04',role:'D',made:2000,colour:'镀铬黄红紫渐变焰',paint:'#c9cfd5',finish:'chrome',ink:'#c0361f',over:{tyres:{front:'215/56 R17',rear:'215/56 R17',rimF:17,rimR:17}},src:'https://164custom.com/hotwheels/purple-passion/H1527/chrome.html'}),
+ P(3222,'53959',{name:'Purple Passion · 第 15 届大会晚宴',show:'L01',role:'D',made:2000,colour:'亮黑银紫火焰晚宴车',paint:'#0c0c0e',finish:'gloss',src:'https://164custom.com/hotwheels/purple-passion/53959/black.html'}),
+ P(3223,'53959y',{sku:'53959',name:'Purple Passion · 第 15 届大会',show:'L01',role:'V',made:8000,colour:'亮黄黑顶银红火焰',paint:'#f2d417',finish:'gloss',src:'https://164custom.com/hotwheels/purple-passion/53959_/yellow.html'}),
+ P(3224,'K3814',{name:'Purple Passion · 第 6 届全美年会',show:'N06',role:'H',made:10000,colour:'电镀水蓝银腰线',paint:'#0b5a66',finish:'plated',wheel:'#5d6166',over:{tyres:{front:'205/66 R16',rear:'205/66 R16',rimF:16,rimR:16}},src:'https://164custom.com/hotwheels/purple-passion/K3814/spectraflame-aqua.html'}),
+ P(3225,'B8534',{name:'Purple Passion · 第 3 届全美年会 1 号',show:'N03',role:'1',made:4000,colour:'紫转黑浅蓝长焰',paint:'#35209a',finish:'metal',src:'https://164custom.com/hotwheels/purple-passion/B8534/purple-to-black.html'}),
+ P(3226,'B9609',{name:'Purple Passion · 第 3 届全美年会 2 号',show:'N03',role:'2',made:4000,colour:'黑转紫浅蓝长焰',paint:'#3f2378',finish:'metal',src:'https://164custom.com/hotwheels/purple-passion/B9609/black-to-purple.html'}),
+ P(3227,'56263',{name:'Purple Passion · 第 2 届全美年会慈善',show:'N02',role:'C',colour:'大红白顶描金焰',paint:'#b51219',finish:'gloss',over:{tyres:{front:'205/70 R15',rear:'205/70 R15',rimF:15,rimR:15}},src:'https://164custom.com/hotwheels/purple-passion/56263/red.html'}),
+ M(3228,'J7480',{name:'水星 49 Merc 削顶改装车 · 第 19 届大会',show:'L05',role:'3',made:3500,colour:'金属片金银紫火焰',paint:'#d0a016',finish:'flake',src:'https://164custom.com/hotwheels/49-merc/J7480/gold.html'}),
+ M(3229,'B9891',{name:'水星 49 Merc 削顶改装车 · 第 17 届大会',show:'L03',role:'S',made:3000,colour:'金属片橙奶油火焰',paint:'#d2501a',finish:'flake',src:'https://164custom.com/hotwheels/49-merc/B9891/metalflake-orange.html'}),
+ {id:3230,key:'cv-h9267',base:'merc',sku:'H9267',name:'水星 49 Merc 敞篷 · 第 5 届全美年会',short:'49 Merc',title:"'49 Merc",show:'N05',role:'2',made:4000,colour:'亮黑洋红水滴焰',paint:'#0b0b0d',finish:'gloss',trim:'#141417',wheel:'#dcdfe2',
+  over:{headline:'削低的分体风挡 · 后轮裙板',atlas:{half:2.77,y:.95,side:.62,tail:4.62}},src:'https://164custom.com/hotwheels/49-merc/H9267/black.html'},
+ {id:3231,key:'cv-3natbaggy',base:'sofine51',sku:'',name:'别克 So Fine · 第 3 届全美年会袋装',short:'So Fine',title:'So Fine',show:'N03',role:'B',made:2000,colour:'亮黑奶油下身 35 周年',paint:'#0b0b0d',finish:'gloss',trim:'#5a1014',wheel:'#d8dadb',
+  over:{headline:'圆拱硬顶 · 三孔翼子板 · 下坠腰线遮住后轮',dims:{length:5.450,width:2.020,height:1.385,wheelbase:3.280,trackF:1.560,trackR:1.480},atlas:{half:3.05,y:.90,side:.58,tail:5.10}},src:'https://164custom.com/hotwheels/so-fine/3NATbaggy/black.html'},
+ {id:3232,key:'cv-52700',base:'sofine51',sku:'52700',name:'别克 So Fine · 第 1 届全美年会',short:'So Fine',title:'So Fine',show:'N01',role:'V',colour:'金属片蓝白顶银细线',paint:'#0a528c',finish:'flake',trim:'#d8d5c8',wheel:'#dcdfe2',
+  over:{headline:'圆拱硬顶 · 三孔翼子板 · 下坠腰线遮住后轮',dims:{length:5.450,width:2.020,height:1.385,wheelbase:3.280,trackF:1.560,trackR:1.480},atlas:{half:3.05,y:.90,side:.58,tail:5.10}},src:'https://164custom.com/hotwheels/so-fine/52700/blue.html'},
+ {id:3233,key:'cv-21423',base:'dragger',sku:'21423',name:'Tail Dragger 溜背 · 第 12 届大会',short:'Tail Dragger',title:'Tail Dragger',show:'L98',role:'V',colour:'亮黑奶油顶黄橙焰',paint:'#0a0a0c',finish:'gloss',trim:'#5a2f8a',wheel:'#dcdfe2',
+  over:{tyres:{front:'205/75 R15',rear:'205/75 R15',rimF:15,rimR:15},atlas:{half:2.74,y:.80,side:.52,tail:4.63}},src:'https://164custom.com/hotwheels/tail-dragger/21423/black.html'},
+ {id:3234,key:'cv-20650',base:'dragger',sku:'20650',name:'Tail Dragger 溜背 · 第 12 届大会收官',short:'Tail Dragger',title:'Tail Dragger No.1',show:'L98',role:'F',colour:'荧光黄红齿焰收官车',paint:'#c4ee12',finish:'gloss',trim:'#1b1b1e',wheel:'#d8dadb',
+  over:{tyres:{front:'215/65 R16',rear:'215/65 R16',rimF:16,rimR:16},atlas:{half:2.74,y:.80,side:.52,tail:4.63}},src:'https://164custom.com/hotwheels/tail-dragger/20650/yellow.html'},
+ ];})(),
+ o:(()=>{
+const at='https://164custom.com/hotwheels/';
+const SHOE={length:5.09,width:1.877,wheelbase:2.921};
+// the stocky '57 of 1977, the estate of 1969, the coupe with an open bay: over the wheels of the castings
+const c57={dims:{...SHOE,height:1.840,trackF:1.480,trackR:1.450},tyres:{front:'245/70 R17',rear:'275/71 R20',rimF:17,rimR:20},atlas:{half:2.62,y:.62}};
+const estate={dims:{length:5.02,width:1.86,height:1.655,wheelbase:2.921,trackF:1.50,trackR:1.50},tyres:{front:'225/76 R16',rear:'275/62 R22',rimF:16,rimR:22},atlas:{half:2.60,y:.74}};
+const heavy={dims:{length:4.691,width:1.842,height:1.660,wheelbase:2.840,trackF:1.500,trackR:1.480},tyres:{front:'215/65 R17',rear:'265/68 R20',rimF:17,rimR:20},atlas:{half:2.62,y:.72}};
+return [
+ {id:3241,key:'cv-l8741',base:'chevy57',mesh:'chevy55',sku:'L8741',name:'雪佛兰 57 Chevy · 第 22 届大会',short:"'57 Chevy",title:"'57 Chevy",show:'L08',role:'C',made:3000,colour:'蓝身珠光白顶暗火焰',paint:'#3a7fcc',finish:'metal',trim:'#16171a',over:{...c57,tyres:{front:'255/54 R21',rear:'275/48 R25',rimF:21,rimR:25}},src:at+'57-chevy/L8741/blue-and-pearl.html'},
+ {id:3242,key:'cv-l7874',base:'100-54651-chevy150',sku:'L7874',name:'雪佛兰 150 轿车（1957）· 第 21 届大会',short:"'57 Chevy 150",title:"'57 Chevy",show:'L07',role:'D',made:2000,colour:'哑光黑糖果红尾 10 号',paint:'#0e0e10',finish:'satin',trim:'#1a1a1d',wheel:'#c81a22',over:{make:'Chevrolet',engine:'4.6 L V8 283',headline:'两门立柱轿车 · 红色钢轮 · 十周年 10 号',atlas:{half:2.62,y:.74}},src:at+'57-chevy/L7874/black.html'},
+ {id:3243,key:'cv-g5551',base:'chevy57',mesh:'chevy55',sku:'G5551',name:'雪佛兰 57 Chevy · 第 4 届年会',short:"'57 Chevy",title:"'57 Chevy",show:'N04',role:'1',made:4000,colour:'金属片白黑顶橙焰',paint:'#dfe4ea',finish:'pearl',trim:'#7a6414',over:c57,src:at+'57-chevy/G5551/white.html'},
+ {id:3244,key:'cv-b9608',base:'chevy57',mesh:'chevy55',sku:'B9608',name:'雪佛兰 57 Chevy · 第 3 届年会',short:"'57 Chevy",title:"'57 Chevy",show:'N03',role:'C',made:4000,colour:'大红白顶黄火焰',paint:'#cf1210',finish:'gloss',trim:'#6a5410',over:{...c57,open:undefined,headline:'机盖开孔 · 双排八支进气管 · 侧排气'},src:at+'57-chevy/B9608/red.html'},
+ {id:3245,key:'cv-k3829',base:'chevy55',sku:'K3829',name:'雪佛兰 55 Bel Air · 第 20 届大会',short:"'55 Bel Air",title:"'55 Chevy Bel Air",show:'L06',role:'3',made:3000,colour:'金属红细线金火焰',paint:'#cc1020',finish:'metal',trim:'#1a1a1d',over:{headline:'原厂比例 · 镀铬腰线 · 宽白胎壁',dims:{length:4.97,width:1.88,height:1.540,wheelbase:2.921,trackF:1.480,trackR:1.460},tyres:{front:'235/55 R18',rear:'245/60 R19',rimF:18,rimR:19},atlas:{half:2.62,y:.74}},src:at+'55-chevy-bel-air/K3829/red.html'},
+ {id:3246,key:'cv-r8428',base:'chevy56',mesh:'chevy55',sku:'R8428',name:'雪佛兰 56 Chevy · 第 10 届年会',short:"'56 Chevy",title:"'56 Chevy",show:'N10',role:'2',made:2400,colour:'金属紫白尾白火焰',paint:'#431a66',finish:'flake',trim:'#c9c6be',over:{dims:{length:5.09,width:1.877,height:1.590,wheelbase:2.921,trackF:1.480,trackR:1.470},tyres:{front:'235/55 R17',rear:'245/60 R18',rimF:17,rimR:18},atlas:{half:2.62,y:.74}},src:at+'56-chevy/R8428/white.html'},
+ {id:3247,key:'cv-blr42',base:'nomad',sku:'BLR42',name:'Classic Nomad 旅行车 · 第 28 届大会',short:'Classic Nomad',title:'Classic Nomad',show:'L14',role:'2',made:2000,colour:'亮黑黄焰蓝暗火',paint:'#0c0e18',finish:'gloss',trim:'#1a1a1d',over:{...estate,headline:'黑色横筋车顶 · 镀铬窗框 · 五辐轮',tyres:{front:'225/46 R22',rear:'265/50 R24',rimF:22,rimR:24}},src:at+'classic-nomad/BLR42/black.html'},
+ {id:3248,key:'cv-22245',base:'nomad',sku:'22245',name:'Classic Nomad 旅行车 · 第 12 届大会',short:'Classic Nomad',title:'Classic Nomad',show:'L98',role:'V',made:0,colour:'金属片红白顶赛车贴',paint:'#7c1a24',finish:'flake',trim:'#e6e2d6',over:{...estate,headline:'白色横筋车顶 · 赛车贴花 · 红线胎'},src:at+'classic-nomad/22245/metalflake-red.html'},
+ {id:3249,key:'cv-b8531',base:'nomad',sku:'B8531',name:'55 Nomad 旅行车 · 第 3 届年会',short:"'55 Nomad",title:"'55 Nomad",show:'N03',role:'G',made:2000,colour:'暗红奶油顶黑火焰',paint:'#8a1018',finish:'gloss',trim:'#e6e2d6',over:{...estate,headline:'奶油色横筋车顶 · 黑底火焰 · 红线胎'},src:at+'55-nomad/B8531/red.html'},
+ {id:3250,key:'cv-h9271',base:'nomad',sku:'H9271',name:'Chevy Nomad 旅行车 · 第 5 届年会',short:'Chevy Nomad',title:'Chevy Nomad',show:'N05',role:'C',made:4000,colour:'金属片蓝白头白焰',paint:'#1450b4',finish:'flake',trim:'#e6e2d6',over:{...estate,headline:'白色横筋车顶 · 白色车头 · 宽白胎壁'},src:at+'chevy-nomad/H9271/blue.html'},
+ {id:3251,key:'cv-l8739',base:'heavychevy',sku:'L8739',name:'Heavy Chevy 无盖热棒 · 第 22 届大会',short:'Heavy Chevy',title:'Heavy Chevy',show:'L08',role:'3',made:3000,colour:'金属红银线火焰',paint:'#a90c1e',finish:'metal',trim:'#b9bdc2',over:heavy,src:at+'heavy-chevy/L8739/metallic-red.html'},
+ {id:3252,key:'cv-fcm54',base:'heavychevy',sku:'FCM54',name:'Heavy Chevy 无盖热棒 · 第 17 届年会',short:'Heavy Chevy',title:'Heavy Chevy',show:'N17',role:'4',made:1300,colour:'镀铬黑顶 17 届徽',paint:'#eef0f2',finish:'chrome',trim:'#a8141c',wheel:'#4a4642',over:heavy,src:at+'heavy-chevy/FCM54/chrome.html'},
+ {id:3253,key:'cv-l7868',base:'heavychevy',sku:'L7868',name:'Heavy Chevy 无盖热棒 · 第 7 届年会',short:'Heavy Chevy',title:'Heavy Chevy',show:'N07',role:'C',made:3000,colour:'金属片深蓝白身红蓝线',paint:'#2a2c78',finish:'flake',trim:'#a8141c',over:{...heavy,tyres:{front:'215/77 R15',rear:'265/78 R18',rimF:15,rimR:18}},src:at+'heavy-chevy/L7868/metalflake-dark-blue.html'},
+ ];})(),
+ p:(()=>{
+const U='https://164custom.com/hotwheels/',lift=(view,angle,R,a=.66)=>({name:['开机盖','关机盖'],view,angle,shot:{a,R,h:3.1,y:.74,z:-1.1}});
+const PONY={dims:{length:4.6,width:1.90,height:1.426,wheelbase:2.743,trackF:1.49,trackR:1.60},tyres:{front:'225/60 R16',rear:'285/45 R20',rimF:16,rimR:20}};
+const M69={dims:{length:4.76,width:1.86,height:1.333,wheelbase:2.743,trackF:1.55,trackR:1.53},tyres:{front:'245/45 R19',rear:'285/40 R24',rimF:19,rimR:24}};
+return [
+ {id:3261,key:'cv-k3833',base:'mustang67',sku:'K3833',name:'福特 Custom Mustang · 第 20 届大会慈善车',short:'Custom Mustang',title:'Custom Mustang',show:'L06',role:'C',made:3000,colour:'金属银双蓝腰线',paint:'#b9bdc1',finish:'metal',trim:'#1c1d20',wheel:'#dfe1e3',
+  over:{engine:'6.4 L 机械增压 V8（390）',headline:'罗茨增压穿出机盖 · 约 480 hp（估算）',ps:487,kw:358,nm:720,zero100:4.9,vmax:226,dims:{length:4.6,width:1.90,height:1.476,wheelbase:2.743,trackF:1.49,trackR:1.55},tyres:{front:'245/75 R16',rear:'315/65 R18',rimF:16,rimR:18}},src:U+'custom-mustang/K3833/silver.html'},
+ {id:3262,key:'cv-h1523',base:'100-56590-red',sku:'H1523',name:'福特 Custom Mustang · 第 18 届大会',short:'Custom Mustang',title:'Custom Mustang',show:'L04',role:'3',made:2000,colour:'亮黑银线黑窗',paint:'#0c0d0f',finish:'gloss',trim:'#121316',wheel:'#dfe1e3',
+  over:{tyres:{front:'225/70 R15',rear:'225/70 R15',rimF:15,rimR:15}},src:U+'custom-mustang/H1523/black.html'},
+ {id:3263,key:'cv-dmj10',base:'mustang67',sku:'DMJ10',name:'福特 Custom Mustang · 第 16 届年会 RLC 派对',short:'Custom Mustang',title:'Custom Mustang',show:'N16',role:'P',made:0,colour:'电镀粉白双条',paint:'#e0288c',finish:'plated',trim:'#e9e6dc',wheel:'#dfe1e3',over:PONY,src:U+'custom-mustang/DMJ10/spectraflame-pink.html'},
+ {id:3264,key:'cv-l2121',base:'mustang67',sku:'L2121',name:'福特 Custom Mustang · 第 7 届年会',short:'Custom Mustang',title:'Custom Mustang',show:'N07',role:'H',made:10000,colour:'电镀红素身',paint:'#a3130f',finish:'plated',trim:'#dcd9cf',wheel:'#dfe1e3',over:PONY,src:U+'custom-mustang/L2121/spectraflame-red.html'},
+ {id:3265,key:'cv-dmj15',base:'mustang69',sku:'DMJ15',name:'福特 Mustang 1969 · 第 30 届大会',short:'69 Mustang',title:"'69 Ford Mustang",show:'L16',role:'4',made:1400,colour:'金属片红银盖 30',paint:'#a3121b',finish:'flake',trim:'#17181b',wheel:'#dfe1e3',over:M69,src:U+'69-ford-mustang/DMJ15/metalflake-red.html'},
+ {id:3266,key:'cv-r8438',base:'mustang69',sku:'R8438',name:'福特 Mustang 1969 · 第 24 届大会慈善车',short:'69 Mustang',title:"'69 Ford Mustang",show:'L10',role:'C',made:2000,colour:'金属片橙缎黑盖',paint:'#e2491a',finish:'flake',trim:'#17181b',wheel:'#cfd1d3',over:M69,src:U+'69-ford-mustang/R8438/metalflake-orange.html'},
+ {id:3267,key:'cv-j7478',base:'hundred-h2988',mesh:'boss302',sku:'J7478',name:'福特 Mustang Mach 1 · 第 19 届大会',short:'70 Mach 1',title:'Mustang Mach I',show:'L05',role:'4',made:3500,colour:'金属蓝红色火焰',paint:'#1b68b6',finish:'metal',trim:'#1b1c1f',wheel:'#dfe1e3',
+  over:{headline:'进气箱穿出机盖 · 约 480 hp（估算）',ps:487,kw:358,nm:740,dims:{length:4.78,width:1.88,height:1.410,wheelbase:2.743,trackF:1.54,trackR:1.50},tyres:{front:'255/65 R17',rear:'325/60 R20',rimF:17,rimR:20}},src:U+'mustang-mach-i/J7478/blue.html'},
+ {id:3268,key:'cv-glh81',base:'boss302',sku:'GLH81',name:'福特 Mustang Boss 302 1970 · 第 34 届大会 RLC 派对',short:'70 Boss 302',title:"'70 Mustang Boss 302",show:'L20',role:'P',made:0,colour:'电镀粉白尾翼',paint:'#dc1f86',finish:'plated',trim:'#ecebe6',wheel:'#d3d6d9',
+  over:{tyres:{front:'235/50 R18',rear:'275/45 R18',rimF:18,rimR:18}},src:U+'70-ford-mustang-boss-302/GLH81/spectraflame-pink.html'},
+ {id:3269,key:'cv-dhc06',base:'mustang69',sku:'DHC06',name:'福特 Mustang Boss 302 1969 · 第 15 届年会',short:'69 Boss 302',title:"'69 Ford Mustang Boss 302",show:'N15',role:'2',made:2000,colour:'缎金哑黑盖',paint:'#a39713',finish:'metal',trim:'#121316',wheel:'#17181b',
+  over:{engine:'4.9 L V8 302',headline:'四圆灯 · 宽体轮眉 · 290 hp 302 V8',dims:{length:4.76,width:1.90,height:1.313,wheelbase:2.743,trackF:1.58,trackR:1.58},tyres:{front:'245/50 R19',rear:'255/50 R19',rimF:19,rimR:19}},src:U+'69-ford-mustang-boss-302/DHC06/satin-gold.html'},
+ {id:3270,key:'cv-p2194',base:'gt350',sku:'P2194',name:'福特 Mustang 1965 溜背 · 第 9 届年会慈善车',short:'65 Mustang',title:"'65 Mustang Fastback",show:'N09',role:'C',made:3000,colour:'珠光白红黄边线',paint:'#e4e7e7',finish:'pearl',trim:'#a3161c',wheel:'#17181b',
+  over:{tyres:{front:'215/50 R17',rear:'225/50 R17',rimF:17,rimR:17}},src:U+'65-mustang-fastback/P2194/white.html'},
+ {id:3271,key:'cv-y0593',base:'100-57352',sku:'Y0593',name:'谢尔比 GT500 1967 · 第 13 届年会慈善车',short:'67 GT500',title:"'67 Shelby GT500",show:'N13',role:'C',made:1500,colour:'白顶金属片墨绿',paint:'#0a4a34',finish:'flake',trim:'#17181b',wheel:'#dfe1e3',
+  over:{tyres:{front:'215/50 R17',rear:'225/50 R17',rimF:17,rimR:17}},src:U+'67-shelby-gt500/Y0593/white-and-metalflake-dark-green.html'},
+ {id:3272,key:'cv-p2198',base:'cobra',sku:'P2198',name:'谢尔比 Cobra 427 S/C · 第 23 届大会',short:'Cobra 427',title:'Shelby Cobra 427 S/C',show:'L09',role:'4',made:2500,colour:'金属片深蓝黄双条',paint:'#151a63',finish:'flake',trim:'#121316',wheel:'#d3d6d9',
+  over:{dims:{length:3.81,width:1.727,height:1.245,wheelbase:2.286,trackF:1.397,trackR:1.372},tyres:{front:'245/60 R16',rear:'315/55 R16',rimF:16,rimR:16}},src:U+'shelby-cobra-427-s-c/P2198/metalflake-blue.html'},
+ {id:3273,key:'cv-h1525',base:'cobra',sku:'H1525',name:'谢尔比 Cobra 427 S/C · 第 18 届大会',short:'Cobra 427',title:'Shelby Cobra 427 S/C',show:'L04',role:'2',made:4000,colour:'暗红白双条 18',paint:'#6e1420',finish:'gloss',trim:'#efece2',wheel:'#dfe1e3',
+  over:{dims:{length:3.81,width:1.727,height:1.245,wheelbase:2.286,trackF:1.397,trackR:1.372},tyres:{front:'255/55 R16',rear:'295/50 R16',rimF:16,rimR:16}},src:U+'shelby-cobra-427-s-c/H1525/dark-red.html'},
+ ];})(),
 };

@@ -305,7 +305,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  details(ctx);
  if(hero&&OPENERS[key])OPENERS[key](ctx,parts);
  // A car that sits nose-high: everything but the wheels shears up towards the front about the rear axle.
- if(S.rake)for(let i=0;i<g.n;i++)if((i<sheet||i>=rolling)&&g.v[i*STRIDE+16]!==1&&g.v[i*STRIDE+16]!==2){
+ if(S.rake)for(let i=0;i<g.n;i++)if((i<sheet||i>=rolling)&&!(g.v[i*STRIDE+16]>=1&&g.v[i*STRIDE+16]<3)){
   const o=i*STRIDE,lift=(G.zr-g.v[o+2])*S.rake;
   g.v[o+1]+=lift;
   const nz=g.v[o+5]+g.v[o+4]*S.rake,l=Math.hypot(g.v[o+3],g.v[o+4],nz);g.v[o+3]/=l;g.v[o+4]/=l;g.v[o+5]=nz/l;

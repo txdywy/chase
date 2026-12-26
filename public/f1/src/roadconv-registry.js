@@ -6,7 +6,8 @@
 // is), ink, trim, wheel, over (figures of its own), src.
 import {ROWS} from './roadconv-data.js?v=2';
 const LOAD={a:()=>import('./roadconv-a.js?v=2'),b:()=>import('./roadconv-b.js?v=2'),c:()=>import('./roadconv-c.js?v=2'),d:()=>import('./roadconv-d.js?v=1'),
- e:()=>import('./roadconv-e.js?v=1'),f:()=>import('./roadconv-f.js?v=1'),g:()=>import('./roadconv-g.js?v=1'),h:()=>import('./roadconv-h.js?v=1')};
+ e:()=>import('./roadconv-e.js?v=1'),f:()=>import('./roadconv-f.js?v=1'),g:()=>import('./roadconv-g.js?v=1'),h:()=>import('./roadconv-h.js?v=1'),
+ m:()=>import('./roadconv-m.js?v=1'),n:()=>import('./roadconv-n.js?v=1'),o:()=>import('./roadconv-o.js?v=1'),p:()=>import('./roadconv-p.js?v=1')};
 export const CONV_FILES=Object.entries(ROWS).map(([k,rows])=>[rows,LOAD[k]]);
 
 // [flake, pearl, clear-coat roughness, satin] of a finish, see roadfinish.js (a satin just below nothing lets the artwork show bare plating): enamels are solid, the others lie over plate.
