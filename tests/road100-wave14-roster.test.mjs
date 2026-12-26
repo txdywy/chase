@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2415&&t.id<=2439).sort((a,b)=>a.id-b.id);await loadCars(teams);
 test('wave 14 includes 25 actual individual variants and 21 physically documented moving parts',()=>{
  const cars=teams.map(t=>t.road);

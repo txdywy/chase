@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=48';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=49';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=49';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=50';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=47';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=49';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=48';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=50';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -467,7 +467,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=60');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=61');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -915,7 +915,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=48')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=49')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1167,7 +1167,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=35');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=36');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
  assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.93);

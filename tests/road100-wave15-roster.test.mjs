@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2440&&t.id<=2464).sort((a,b)=>a.id-b.id);await loadCars(teams);
 const cars=teams.map(t=>t.road),get=id=>cars.find(c=>c.id===id),body=id=>roadGeometry(get(id)).S.body;

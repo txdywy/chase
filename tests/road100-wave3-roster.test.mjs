@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=3';
+import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=4';
 // Independent reference roster, not generated from the models under test.
 const expected=[
  [2013,'20283',true],[2014,'20286',true],[2015,'22055',true],[2016,'22056',true],[2017,'23399',true],[2018,'23401',true],

@@ -1,10 +1,10 @@
 // Six independent physical collector editions, exact motion/colour variants.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=3';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=50';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=4';
 import {wheels,shapes} from '../public/f1/src/road100-early-d.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2019&&t.id<=2024),get=id=>teams.find(t=>t.id===id).road;
