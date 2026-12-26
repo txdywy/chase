@@ -877,6 +877,7 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
  {name:c.short+' · 石墨灰模拟',paint:'#3e454c',ink:'#3e454c',coat:[0,.20,.14,0]},
 ]}]));
 for(const f of PAINT['id-fxb30'].finishes.slice(0,2))f.coat=[0,.178,.096,0];
+for(const f of PAINT['id-fxb31'].finishes.slice(0,2))f.coat=[0,.169,.095,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -892,7 +893,7 @@ export const ART={
   tail(()=>word('TIME ATTAXI',0,.79,.06,K));
  }],
  'id-fxb31':[a=>{const {both,top,tail,fill,line,disc,word}=a;
-  both(()=>{fill(W,[-.79,.48],[-.32,.48],[-.32,.91],[-.79,.91]);word('1',-.56,.70,.255,K);word('JAGUAR',.02,.75,.081,K,{slant:1});word('I-PACE eTROPHY',.14,.62,.045,K,{slant:1});line(K,.04,[-1.47,.48],[-.93,.45],[.81,.38],[1.64,.60]);line(K,.029,[.52,.82],[.78,.96],[1.02,.89],[.94,.74],[1.22,.70],[1.37,.86],[1.49,.80],[1.32,.60],[1.10,.51],[.91,.71]);});
+  both(()=>{fill(W,[-.79,.48],[-.32,.48],[-.32,.91],[-.79,.91]);word('1',-.56,.70,.255,K);word('JAGUAR',.039,.751,.083,W,{slant:1});word('I-PACE eTROPHY',.084,.635,.05,W,{slant:1});line(K,.04,[-1.47,.48],[-.93,.45],[.81,.38],[1.64,.60]);line(K,.029,[.52,.82],[.78,.96],[1.02,.89],[.94,.74],[1.22,.70],[1.37,.86],[1.49,.80],[1.32,.60],[1.10,.51],[.91,.71]);});
   top(()=>{fill(K,[-1.7,-.53],[-.68,-.63],[-.50,.63],[-1.7,.53]);for(const x of [-.5,.5])line(BL,.045,[-2.08,x],[-1.72,x*.90],[-1.33,x*.76]);word('JAGUAR',-1.02,0,.093,W,{turn:Math.PI/2});});
   tail(()=>word('JAGUAR',0,.91,.067,S));
  }],
