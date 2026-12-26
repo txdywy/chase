@@ -884,6 +884,7 @@ for(const f of PAINT['id-fxb34'].finishes.slice(0,2))f.coat=[0,.166,.093,0];
 for(const f of PAINT['id-fxb35'].finishes.slice(0,2))f.coat=[0,.168,.091,0];
 for(const f of PAINT['id-fxb36'].finishes.slice(0,2))f.coat=[0,.17,.097,0];
 for(const f of PAINT['id-fxb37'].finishes.slice(0,2))f.coat=[0,.16,.092,0];
+for(const f of PAINT['id-fxb38'].finishes.slice(0,2))f.coat=[0,.19,.11,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -926,7 +927,7 @@ export const ART={
   top(()=>{for(const x of [-1,1]){line(K,.055,[-2.2,.45*x],[-1.76,.39*x],[-1.44,.48*x],[-.85,.39*x]);line(R,.031,[-2.2,.40*x],[-1.75,.34*x],[-.85,.35*x]);}});tail(()=>word('MUSTANG',0,.75,.064,W));
  }],
  'id-fxb38':[a=>{const {both,top,tail,fill,line,disc,word}=a;
-  both(()=>{line(K,.14,[-2.15,.55],[2.25,.60]);line(R,.083,[-2.15,.62],[2.25,.67]);line(Y,.057,[-2.15,.70],[2.25,.75]);fill(W,[.0,.55],[.36,.55],[.36,.89],[.0,.89]);word('26',.18,.72,.18,K);word('VOLKSWAGEN',-.55,.95,.070,K,{slant:1});word('RRS',.62,.67,.10,W,{slant:1});word('GTR',-.67,.51,.064,R);}); 
+  both(()=>{line(K,.14,[-2.15,.55],[2.25,.60]);line(R,.083,[-2.15,.62],[2.25,.67]);line(Y,.057,[-2.15,.70],[2.25,.75]);fill(K,[-.012,.535],[.372,.535],[.372,.905],[-.012,.905]);fill(W,[.0,.55],[.36,.55],[.36,.89],[.0,.89]);word('26',.18,.72,.18,K);word('VOLKSWAGEN',-.55,.95,.070,K,{slant:1});word('RRS',.62,.67,.10,W,{slant:1});word('GTR',-.67,.51,.064,R);});
   top(()=>{fill(K,[-2.24,-.69],[2.25,-.69],[2.25,.69],[-2.24,.69]);for(const [x,col] of [[-.12,K],[0,R],[.12,Y]])line(col,.115,[-2.22,x],[2.22,x]);});
   tail(()=>{for(const [x,col] of [[-.12,K],[0,R],[.12,Y]])line(col,.12,[x,.52],[x,1.01]);disc(W,0,.78,.105);word('VW',0,.78,.08,K);});
  }]
