@@ -29,6 +29,8 @@ test('a redrawn 100% casting keeps its identity, takes its new measures and artw
  const r=makeHundredRegistry([p],[{cars:[{key:c.key,dims:{length:4}}],art:{[c.key]:drawn},load:fresh}]);
  assert.equal(r.cars.length,1);assert.equal(r.cars[0].id,2000);assert.equal(r.cars[0].dims.length,4);assert.equal(c.dims.length,5);
  assert.equal(r.art[c.key],drawn);assert.equal(r.files.at(-1)[1],fresh);assert.equal(r.paint[c.key].id,2000);
+ const own=r.paint[c.key].finishes[0],coat=makeHundredRegistry([p],[{cars:[{key:c.key}],coats:{[c.key]:{paint:'#123456'}},load}]).paint[c.key].finishes;
+ assert.equal(coat[0].paint,own.art?'#123456':own.paint);assert.ok(coat.filter(f=>!f.art).every(f=>f.paint!=='#123456'));
  assert.throws(()=>makeHundredRegistry([p],[{cars:[{key:'unknown'}],load}]),/Invalid refined/);
  assert.throws(()=>makeHundredRegistry([p],[{cars:[{key:c.key,open:{}}],load}]),/Invalid refined/);
 });

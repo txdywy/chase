@@ -29,6 +29,20 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1955 Nomad | 2300, 2301 | `road09c.js`, open hatch in the roof |
 | 1955 Bel Air | 2036, 2068, 2478 | `road02i.js`, level stance, no pipes under the doors |
 
+## Batch 2: Camaro, Mustang and Cougar
+
+`road100-fine-2.js` and `road100-fine-2-data.js`. A batch may also give the casting's own finish another paint (`COATS`), and `road100-donor.js` can hang a bonnet on another edge than the donor's (`hinge`).
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1969 Camaro Trans Am #6 | 2403 | `road24b.js` (Camaro SS), black top, bright lattice, eight-spoke wheels |
+| 1969 Pro Street Camaro | 2394, 2412, 2623, 2626 | `road24b.js`, carburettors and scoop through a bonnet that tips forward, hoop, bar on small wheels |
+| 1968 Camaro | 2023, 2281, 2282, 2302, 2303 | `road22.js`, round lamps in a black grille |
+| 1967 Shelby GT500 | 2228, 2395, 2455, 2603 | `road20.js` with a level tail, two lamps in the grille, scoops in the flank and the pillar |
+| 1967 Mustang | 2298, 2299 | `road20.js` with a level tail, ribs in the pillar |
+| 1970 Mustang | 2024, 2404, 2459, 2460, 2600, 2624, 2627 | `road24b.js` (Boss 302) with a slim flank and arches flush with it |
+| 1968 Cougar | 2264, 2265, 2318 | `road10l.js`, covered roof, two small scoops, lip on the deck |
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

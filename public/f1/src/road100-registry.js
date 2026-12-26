@@ -72,6 +72,7 @@ import {CARS as C63,PAINT as P63,ART as A63} from './road100-preferred-ar-data.j
 import {CARS as C64,PAINT as P64,ART as A64} from './road100-preferred-as-data.js?v=1';
 import {CARS as C65,PAINT as P65,ART as A65} from './road100-preferred-at-data.js?v=1';
 import {CARS as F1C,ART as F1A} from './road100-fine-1-data.js?v=1';
+import {CARS as F2C,ART as F2A,COATS as F2P} from './road100-fine-2-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -142,9 +143,10 @@ const PACKS=[
 ];
 
 // Castings redrawn since: what changes in the entry of each car (dimensions, tyres, bay), its artwork where that is drawn anew, and the
-// file with its new mesh, which counts instead of the one above.
+// file with its new mesh, which counts instead of the one above; coats: another paint for the finish of the casting itself.
 const REFINED=[
  {cars:F1C,art:F1A,load:()=>import('./road100-fine-1.js?v=1')},
+ {cars:F2C,art:F2A,coats:F2P,load:()=>import('./road100-fine-2.js?v=1')},
 ];
 
 // (roadfinish.js paints parts of some of these cars by their number, in the measures of the older mesh; the redrawn ones carry all in their artwork)
@@ -170,7 +172,7 @@ export function makeHundredRegistry(packs,refined=[]){
   for(const {key,...change} of pack.cars){
    const i=cars.findIndex(c=>c.key===key);
    if(i<0||change.id||change.open&&!cars[i].open)throw new Error('Invalid refined 100% casting '+key);
-   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH};if(pack.art?.[key])art[key]=pack.art[key];
+   cars[i]={...cars[i],...change};paint[key]={...paint[key],finish:NO_FINISH,...pack.coats?.[key]&&{finishes:paint[key].finishes.map(f=>f.art?{...f,...pack.coats[key]}:f)}};if(pack.art?.[key])art[key]=pack.art[key];
   }
   files.push([pack.cars.map(c=>c.key).join(' '),pack.load]);
  }
