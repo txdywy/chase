@@ -1,6 +1,7 @@
 // The Hummer H1 wagon of the 100% castings, drawn as a box: upright cab walls with real window openings, a hood with
 // folded wings that tips forward, riveted seams, a tubular guard and lugged tyres.
 // From photographs of the 26796 and 56577 castings (both sides, front, rear, underside). No scans or third-party meshes.
+import {tidy} from './road100-fine.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -31,7 +32,7 @@ export function hummerFeature(kit,{snorkel='#17181a',plated=false}={}){
  const {shop,stud}=clubTools(kit),{turning}=parts26(kit);
  const satin=C(.42,.1,.35),mat=C(.45,.07,.25),ink=[.010,.011,.013],coal=[.022,.023,.026],amber=[.90,.20,.012],hide=C(.60,.02,.08);
  return ctx=>{
-  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,dz,line,twin,prow,stern,trim}=ctx,{rod,box,drum}=shop(ctx),P=[paint,PAINT],shut=tint(paint,.30),soft=tint(paint,.62);
+  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,dz,line,twin,prow,stern,trim}=ctx,first=g.n,{rod,box,drum}=shop(ctx),P=[paint,PAINT],shut=tint(paint,.30),soft=tint(paint,.62);
   // Lay a grid so that it faces along `way`.
   const lay=(rows,c,m,way)=>{const [a,b,d]=[rows[0][0],rows[1][0],rows[0][1]],u=b.map((v,i)=>v-a[i]),w=d.map((v,i)=>v-a[i]);
    const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];grid(g,rows,c,m,n[0]*way[0]+n[1]*way[1]+n[2]*way[2]>0);};
@@ -145,14 +146,15 @@ export function hummerFeature(kit,{snorkel='#17181a',plated=false}={}){
   if(!far){box(0,.500,2.24,1.500,.100,1.70,coal,satin);for(const [d,r] of [[A,G.rF],[A+WB,G.rR]]){rod([[-.74,r,d],[.74,r,d]],.046,coal,satin,close?10:6);drum([0,r+.02,d],'z',[[.0005,-.17],[.105,-.14],[.120,0],[.090,.10],[.0005,.14]],plated?steel:coal,plated?METAL:satin,close?16:8);}rod([[0,.46,A+.1],[0,.46,A+WB-.1]],.036,plated?steel:coal,plated?METAL:satin,6);}
   // ---- tyres: staggered lugs round the tread; discs with two rings of bolts ----
   if(hi)for(const k of [0,1])twin(()=>turning(ctx,k,1,()=>{
-   const h=(k?G.wR:G.wF)/2,X=(k?G.trackR:G.trackF)/2,r=k?G.rR:G.rF,z=k?G.zr:G.zf,n=hero?44:close?30:0;
-   const lug=(a,v,w,l,o)=>{const p=(u,q,e)=>{const t=a+u/r;return [X+q,r+e*Math.cos(t),z+e*Math.sin(t)];},q=[[-l,v-w],[l,v-w],[l,v+w],[-l,v+w]],T=q.map(([u,x])=>p(u*.8,x*.98,r+o)),B=q.map(([u,x])=>p(u,x,r-.022));
-    grid(g,[[T[0],T[1]],[T[3],T[2]]],tyre,RUBBER);for(let j=0;j<4;j++){const i=(j+1)%4;grid(g,[[B[j],T[j]],[B[i],T[i]]],tyre,RUBBER);}};
-   for(let j=0;j<n;j++){const a=j*2*Math.PI/n;lug(a,h-.052,.046,.019,.006);lug(a+Math.PI/n,-h+.052,.046,.019,.006);if(hero){lug(a+Math.PI/n*.6,.034,.030,.016,.005);lug(a-Math.PI/n*.4,-.034,.030,.016,.005);}}
+   const h=(k?G.wR:G.wF)/2,X=(k?G.trackR:G.trackF)/2,r=k?G.rR:G.rF,z=k?G.zr:G.zf,n=hero?40:close?22:0;
+   const lug=(a,v,w,l,o,skip=-1)=>{const p=(u,q,e)=>{const t=a+u/r;return [X+q,r+e*Math.cos(t),z+e*Math.sin(t)];},q=[[-l,v-w],[l,v-w],[l,v+w],[-l,v+w]],T=q.map(([u,x])=>p(u*.8,x*.98,r+o)),B=q.map(([u,x])=>p(u,x,r-.022));
+    grid(g,[[T[0],T[1]],[T[3],T[2]]],tyre,RUBBER);for(let j=0;j<4;j++)if(j!==skip){const i=(j+1)%4;grid(g,[[B[j],T[j]],[B[i],T[i]]],tyre,RUBBER);}};
+   for(let j=0;j<n;j++){const a=j*2*Math.PI/n;lug(a,h-.052,.046,.019,.006,0);lug(a+Math.PI/n,-h+.052,.046,.019,.006,2);if(hero){lug(a+Math.PI/n*.6,.034,.030,.016,.005);lug(a-Math.PI/n*.4,-.034,.030,.016,.005);}}
    if(close){const c=ctx.spec.wheel?lin(ctx.spec.wheel):paint,m=plated?CHROME:C(.40,.05,.40),at=(u,v,l)=>[X+h-.020+l,r+u,z+v];
     for(let j=0;j<8;j++){const a=j*Math.PI/4;stud(g,at,.082*Math.cos(a),.082*Math.sin(a),.015,c,m,6);stud(g,at,.160*Math.cos(a+.39),.160*Math.sin(a+.39),.013,c,m,6);}
     g.lathe([X+h-.022,r,z],[[.050,-.01],[.048,.016],[.036,.026],[.0005,.028]],{segs:hero?20:12,c,m});}
   }));
+  tidy(ctx,first);
  };
 }
 

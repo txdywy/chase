@@ -1,6 +1,7 @@
 // The 1970 Superbird of the 100% castings, redrawn on the section tables of the winged car of 2007 (road07.js):
 // a blunter nose, black lids over the lamps, chrome slotted wheels, straps over the backlight, a net in the driver's window.
 // From photographs of the 20286 casting (both sides, front, rear). No scans or third-party meshes.
+import {tidy} from './road100-fine.js?v=1';
 import {SHAPES07} from './road07.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
@@ -10,7 +11,7 @@ const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(
 const Q=.440,L=5.600,LID=2.130,START=.600,EDGE=d=>mix(.640,.735,unit((d-START)/1.5)),base=SHAPES07.superbird;
 const SEAM=[[2.175,.850],[2.130,.800],[2.100,.240],[2.122,.208],[3.340,.208],[3.370,.240],[3.384,.560],[3.380,.880]];
 
-export const birdShape={...base,
+export const birdShape={...base,fan:28,
  shoulderAt(d){const e=1-smooth(d/.95),b=1-smooth((L-d)/.40);return [.115+.055*e-.055*b,.080+.010*e-.040*b];},
  body:[[0,.520,.508,.742],[.05,.566,.552,.776],[.20,.632,.610,.826],[.50,.708,.672,.884],[.85,.778,.736,.920],[1.20,.834,.796,.940],[1.60,.862,.832,.950],...base.body.filter(([d])=>d>1.9)],
  nose:[[.250,.190],[.300,.100],[.360,.038],[.430,.004],[.480,0],[.520,.012]],sweep:[.200,.170],
@@ -26,7 +27,7 @@ export function birdFeature(kit){
  const {shop,stud}=clubTools(kit),{dense}=forms26(kit),{hoop,turning}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],lid=[.020,.022,.026],chrome=[steel,CHROME],amber=[.98,.36,.02],ruby=[.62,.016,.022];
  return ctx=>{
-  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx),P=[paint,PAINT],shut=tint(paint,.18);
+  const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,first=g.n,{rod,box,drum}=shop(ctx),P=[paint,PAINT],shut=tint(paint,.18);
   const deck=(x,d,l)=>bonnet(d,x,l),A=S.front,Z=A+G.WB;
   twin(()=>{
    // ---- nose: a black panel over each lamp, with the lid itself outlined in it; a small mouth underneath ----
@@ -84,6 +85,7 @@ export function birdFeature(kit){
   if(hi)for(const k of [0,1]){const n=hero?32:close?20:10;
    hoop(ctx,k,[[.110,-.012],[.100,.004],[.074,.008],[.060,.002]],...chrome,n);hoop(ctx,k,[[.046,.000],[.044,.030],[.036,.038],[.0005,.040]],...chrome,hero?20:close?14:8);
    if(close)twin(()=>turning(ctx,k,1,()=>{const X=(k?G.trackR:G.trackF)/2+(k?G.wR:G.wF)/2,y=k?G.rR:G.rF,z=k?G.zr:G.zf;for(let j=0;j<5;j++){const a=j*2*Math.PI/5;stud(g,(u,v,l)=>[X+.006+l,y+u,z+v],.086*Math.cos(a),.086*Math.sin(a),.011,...chrome,6);}}));}
+  tidy(ctx,first);
  };
 }
 export const birdOpener=(kit,api)=>coupeBay(kit,api,{LID,EDGE,half:.630,high:.876,lip:9,D:.620,Y:-.066,start:START,shelf:-.075,nose:.560});

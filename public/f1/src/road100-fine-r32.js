@@ -3,7 +3,7 @@
 // From photographs of the 85735 and B2260 castings (both sides, front, rear). No scans or third-party meshes.
 import {clubTools} from './roadclub.js?v=5';
 import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=2';
-import {alike,recoat,sift} from './road100-fine.js?v=1';
+import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),base=SHAPES26B.r32;
 
 export const r32Shape={...base,
@@ -16,7 +16,7 @@ export const r32Shape={...base,
   const [f,b]=s.axles,sill=d>f[0]&&d<b[0]?.040*smooth((.345-y)/.030):0;
   return base.sideWidth(d,y,s)+Math.max(o,sill);
  }};
-export const r32Wheel={...WHEELS26B.r32,count:5,width:.0270,lip:.034,dish:.034,taper:[.95,.88,.92,1.25],tone:'#dadbd9',cap:'#c9cac8',bright:true,caliper:undefined};
+export const r32Wheel={...WHEELS26B.r32,count:5,width:.0270,lip:.034,dish:.034,taper:[.95,.88,.92,1.25],tone:'#dadbd9',cap:'#c9cac8',bright:true};
 
 export function r32Feature(kit,{street=false,pane,seats=false}={}){
  const {C,LIGHT,CHROME,GLASS,seal,grille,range,grid,lin,tint,steel}=kit,{shop,letters,spin,turned}=clubTools(kit),donor=features26b(kit).r32;
@@ -66,5 +66,6 @@ export function r32Feature(kit,{street=false,pane,seats=false}={}){
    recoat(ctx,first,([x,y,d],q)=>y<.42&&(d<.60||d>4.1)&&(alike(q,paint)||alike(q,tint(paint,.45))),ink,gloss);
    recoat(ctx,first,([x,y,d])=>d<.75&&y>.565&&y<.690&&x>.28,[.016,.017,.020],gloss);
   }
+  tidy(ctx,first);
  };
 }

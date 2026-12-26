@@ -264,10 +264,10 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
   assert.ok(m[1].i.length/3<12000,c.key+' race LOD triangle budget '+m[1].i.length/3);
   const [flo,fhi]=box(m[3].v);assert.ok(Math.abs((fhi[0]-flo[0])-c.dims.width)<.08,c.key+' width '+(fhi[0]-flo[0]));
   for(const mesh of [close,...m.slice(0,2)]){
-   const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster and the G 63 bite into the ground)
+   const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster, the G 63 and the Hummers bite into the ground)
    assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
    assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
-   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','silverado','cabbin'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
+   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','silverado','cabbin','100-26796','100-56577-orange','100-56577-silver'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
    let f=0,r=0,fz=0,rz=0,spokes=0,blur=0;
    for(let k=0;k<mesh.v.length;k+=STRIDE){
     const w=mesh.v[k+16],id=Math.floor(w+1e-4),sub=Math.round((w-id)*10)%5; // (+.5: a wheel of the truck that twists)
