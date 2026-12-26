@@ -442,7 +442,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   }
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
-  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==197||uRoad==198||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   if(uRoad==235&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines

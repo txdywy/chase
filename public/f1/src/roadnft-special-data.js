@@ -15,7 +15,7 @@ const make=(sku,id,name,short,brand,year,collection,paint,wheel,spec)=>({
  sources:[[sku.toUpperCase()+' 实物及移印、轮圈资料',refs[sku]],...spec.sources],
 });
 export const CARS=[
-make('hvx88',953,'Deora II · TEKU NFT','Deora II','Hot Wheels',2000,'ACCELERACERS (2023)','#f0f2f0','#8e9099',{
+make('hvx88',953,'Deora II · TEKU NFT','Deora II','Hot Wheels',2000,'ACCELERACERS (2023)','#fffdf3','#e9ecf1',{
  engine:'机械增压 V8（概念车估算）',layout:'中置后驱',gearbox:'5 速自动（模拟）',drive:'RWD',gears:5,shift:.24,
  ps:400,kw:294,nm:500,kg:1600,zero100:5.7,vmax:245,rpm:{torque:[4000,4000],power:[6000,6000]},
  dims:{length:4.48,width:1.90,height:1.24,wheelbase:2.85,trackF:1.57,trackR:1.57},tyres:{front:'235/40 R18',rear:'275/40 R18',rimF:18,rimR:18},
@@ -52,28 +52,34 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
 ]}]));
 export function hvx88({both,top,line,fill,word,tail}){
- const navy='#183d71',blue='#1c63ae',orange='#f38a21',white='#fcfbf6';
+ const navy='#112957',blue='#125cab',orange='#f5911e',white='#fffdf5';
  both(()=>{
-  // The physical GTC97 retool has a pale main side with a large dark-blue TEKU mark,
-  // white pinstripes bordering the block graphics and a navy rocker panel.
-  fill(navy,[-2.12,.16],[-1.16,.18],[-.65,.26],[.46,.26],[1.30,.26],[2.12,.20],[2.12,.33],[1.25,.35],[.39,.30],[-.78,.30],[-1.25,.25],[-2.12,.25]);
-  line(orange,.021,[-2.10,.74],[-.65,.72],[.8,.73],[1.84,.76]);
-  line(orange,.018,[-2.10,.693],[-.65,.673],[.8,.683],[1.84,.71]);
-  word('TEKU',.13,.49,.21,orange,{slant:1});word('TEKU',.13,.505,.193,blue,{slant:1});
-  // Large jagged rear fender cross motif follows the wheel opening.
-  fill(navy,[.83,.68],[1.64,.78],[1.97,.72],[1.68,.55],[1.34,.59],[1.46,.44],[1.25,.37],[1.07,.52],[1.11,.61]);
-  line(white,.035,[1.02,.71],[1.63,.73],[1.75,.67],[1.38,.50]);
-  line(orange,.018,[1.04,.74],[1.61,.76],[1.79,.68],[1.42,.49]);
-  word('CLONE',.95,.21,.062,white);word('WASCO',-.36,.235,.055,white);word('TWU',-1.54,.40,.045,navy);
+  fill(navy,[-1.046,.119],[1.023,.119],[1.029,.328],[.783,.297],[-.974,.269]);
+  line(white,.009,[-.971,.244],[.927,.27]);
+  line(blue,.024,[-.959,.289],[.798,.321]);
+  for(const y of [.614,.657])line(orange,.016,[-2.251,y-.121],[-1.628,y-.027],[-.636,y],[.16,y-.021],[.93,y+.008]);
+  word('TEKU',-.042,.44,.191,orange,{slant:1,squash:1.56});
+  word('TEKU',-.068,.455,.185,blue,{slant:1,squash:1.55});
+  // Two sweeping bars around the rear wheel, separated by exposed porcelain white.
+  fill(navy,[.611,.503],[.814,.638],[1.17,.689],[1.654,.758],[1.89,.625],[1.703,.679],[1.302,.636],[.928,.412],[.83,.417],[.982,.586]);
+  fill(navy,[.622,.368],[.759,.375],[1.018,.504],[.932,.328],[.796,.29]);
+  line(orange,.015,[.642,.529],[.843,.66],[1.239,.723],[1.597,.773]);
+  line(blue,.022,[.684,.352],[.818,.342],[.975,.411]);
+  word('CLONE',-.728,.188,.051,white,{slant:1});
+  word('TEKU',-1.976,.348,.045,navy,{slant:1});
+  word('WASCO',.298,.207,.044,white,{slant:1});
  });
- top(()=>{fill(orange,[-.39,-.64],[1.48,-.64],[1.48,.64],[-.39,.64]);line(blue,.018,[-.35,-.68],[1.48,-.68]);line(blue,.018,[-.35,.68],[1.48,.68]);});
- tail(()=>{fill(blue,[-.78,.25],[.78,.25],[.78,.63],[-.78,.63]);});
+ top(()=>{
+  fill(orange,[-.498,-.637],[1.292,-.637],[1.292,.637],[-.498,.637]);
+  for(const k of [-1,1])line(blue,.014,[-.439,k*.673],[1.241,k*.673]);
+ });
+ tail(()=>fill(blue,[-.905,.237],[.905,.237],[.905,.64],[-.905,.64]));
 }
 export function jfj03({both,top,tail,fill,line,word}){
  const silver='#c3c8d2',slate='#818a98';
