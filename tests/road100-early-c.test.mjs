@@ -145,13 +145,14 @@ test('early C true single windscreen and paired seats',()=>{
 const targets={
  // (redrawn: a dished seat a side, pleats, and a bench behind, all in one cream hide on a floor of a darker one)
  2015:{front:2.60,back:3.23,seat:'#e2dcbe',base:'#c3ba90',bench:false,floor:.44,column:[.95,.44]},
- 2016:{front:2.40,back:null,seat:'#ded5b7',base:'#a59d7e',bench:false},
+ // (redrawn: a black frame round the screen, dished seats on a darker floor)
+ 2016:{front:2.40,back:null,seat:'#ded5b7',base:'#a59d7e',bench:false,floor:.44,framed:true,column:[.7713,.555]},
  // (redrawn: two benches in pale hide between green walls)
  2017:{front:2.56,back:3.25,seat:'#e8efe6',base:'#2c6e22',bench:true,floor:.44,column:[1.03,.44]}
 };
 for(const spec of CARS.filter(c=>targets[c.id]))for(const detail of [2,3]){
  const m=targets[spec.id],{v,i}=buildRoadCar(spec,detail),{z0,S}=roadGeometry(spec),panes=[0,0,0,0],seat=lin(m.seat),base=lin(m.base),bucket=[0,0],rear=[0,0];let wheel=0,floor=0,mid=0;
- assert.ok(S.cabin.open?.bare);
+ assert.ok(m.framed?S.cabin.open.plain:S.cabin.open?.bare);
  for(let k=0;k<v.length;k+=STRIDE){
   const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16],kind=v[k+9];
   if(f===3){wheel++;const [h,back]=m.column||[.78,.30];assert.ok(Math.abs(v[k+13]+.34)<(m.column?.01:1e-5)&&Math.abs(v[k+14]-h)<(m.column?.01:1e-5)&&Math.abs(v[k+15]-z0-S.cabin.a-back)<(m.column?.01:1e-5));assert.ok(Math.abs(d-S.cabin.a-back)<(m.column?.10:.06));}
@@ -219,6 +220,8 @@ for(const spec of CARS){
  if(spec.id===2015||spec.id===2018)continue;
  // (the redrawn Ford of 1947 closes its bay with the blades of the grille; so does the Oldsmobile, whose cooler stands lower, behind the crate of bars)
  if(spec.id===2017||spec.id===2013)continue;
+ // (the cooler of the redrawn C5 is measured against the skin over it where it is drawn: road100-sport.js)
+ if(spec.id===2016)continue;
  const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
  // (the long nose cone of the Superbird sets its radiator further back)
  const at=bird?.90:.25,skin=[],radiator=[];

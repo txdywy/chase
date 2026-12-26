@@ -245,3 +245,26 @@ photograph and are drawn to match the rest of the car. 2453 was seen only in its
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.
+
+## Corvettes and sports cars (`road100-fine-16.js`, `road100-fine-17.js`)
+
+| Castings | Catalogue numbers | What moves |
+| --- | --- | --- |
+| Corvette of 1953 | 2025, 2084, 2085 | the bonnet, hinged at the nose |
+| Corvette SR-2 | 2349, 2350 | nothing |
+| Corvette of 1984 | 2306, 2307 | nothing |
+| Corvette C5, open | 2016, 2028 | the whole nose |
+| Corvette C5, coupe | 2353, 2354 | nothing |
+| Shelby Daytona Coupe | 2009, 2076, 2077, 2202 | the whole nose |
+| Dodge Viper GTS | 2010, 2069, 2285, 2286 | the whole nose |
+| Jaguar XKSS | 2055 | the whole nose |
+| Jaguar XJ13 | 2056 | nothing |
+| Jaguar XKR | 2058, 2256 | the bonnet, hinged at the screen |
+| Porsche 550 Spyder | 2051 | the whole tail, about a pin under its lamps |
+| Porsche Boxster | 2050 | nothing |
+| Shelby Series 1 | 2391, 2407 | the bonnet, hinged at the nose |
+
+`road100-sport.js` holds what they share: `clam` cuts a nose or a tail free and tips it over a bay, `motor` draws the engine under it and
+keeps it below the skin, `seat` slides a lamp's outline in from the shoulder it would hang over, and `fit` keeps the roll of a shoulder above
+the wheel openings. The lengths, widths and wheelbases are those the garage already had. Heights of the waist and the roof are read off
+photographs. The rear of the XJ13 and of the XKSS, and the front of the Series 1 seen from below, were not in any photograph and are estimated.

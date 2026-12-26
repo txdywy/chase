@@ -9,6 +9,7 @@ import {pack as HOPS} from './road100-late-g.js?v=2';
 import {pack as MIDS} from './road100-mid-d.js?v=1';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
 import {steelies} from './road100-fine-9.js?v=2';
+import {fit} from './road100-sport.js?v=1';
 import {mix,unit,smooth,bump,five,iron} from './road100-trim.js?v=1';
 
 // A flank: c(d): the height where it is widest; soft(d): how much of its roll inwards above that stays; add(d, y): what stands out of it.
@@ -355,14 +356,14 @@ const crate50=roof=>tailor('crate55',{wheel:{...five,taper:[1.05,.92,1.0,1.5],wi
 const EZ=d=>mix(.420,.620,unit(d/1.7)),LZ=1.720;
 const FIN=[[.280,.030],[.380,0],[.480,.020],[.580,.070],[.680,.140],[.780,.220],[.880,.300]],fin=y=>{let i=1;while(i<FIN.length-1&&y>FIN[i][0])i++;const [a,b]=[FIN[i-1],FIN[i]];return mix(a[1],b[1],unit((y-a[0])/(b[0]-a[0])));};
 const zz=tailor('zz48',{wheel:{...chromeWheel,count:5,width:.030,holes:[.150,.0045,1.2],lip:.010,dish:.006,capRadius:.150},
- shape:{...shell,front:1.020,length:5.450,shoulderAt(d){const e=1-smooth(d/.40),b=smooth((d-2.9)/.8);return [.200-.050*e-.040*b,.170-.040*e-.040*b];},arches:[[.412,.004,0,1],[.230,-.350,.34,.66]],
+ shape:fit({...shell,front:1.020,length:5.450,shoulderAt(d){const e=1-smooth(d/.40),b=smooth((d-2.9)/.8);return [.200-.050*e-.040*b,.170-.040*e-.040*b];},arches:[[.412,.004,0,1],[.230,-.350,.34,.66]],
   body:[[0,.700,.700,.800],[.05,.770,.760,.856],[.18,.850,.812,.910],[.50,.918,.850,.950],[1.00,.962,.872,.970],[1.60,.982,.886,.970],[2.10,.962,.888,.960],[2.60,.944,.884,.956],[3.00,.932,.884,.962],[3.40,.920,.900,.984],[3.80,.892,.910,.996],[4.30,.836,.904,.990],[4.70,.772,.884,.962],[5.00,.710,.850,.924],[5.20,.660,.800,.886],[5.340,.610,.700,.850],[5.450,.540,.580,.810]],
   nose:[[.270,.170],[.350,.100],[.450,.056],[.560,.030],[.660,.004],[.740,0],[.800,.020]],tail:FIN,sweep:[.150,.120],
   roof:[[1.740,1.000],[1.900,1.100],[2.080,1.206],[2.220,1.280],[2.360,1.326],[2.600,1.356],[2.880,1.360],[3.120,1.344],[3.380,1.300],[3.640,1.226],[3.900,1.130],[4.140,1.026],[4.340,.930],[4.480,.860]],
   cabin:{a:1.680,b:2.260,c:3.460,d:4.500,base:.760,roof:.540,door:2.920,quarter:3.600,drop:.120,crown:.060,round:.170,blend:.30,margin:[.930,.560],trim:.012,header:.050,frit:1.020},
   seat:2.660,trimming:['#b9b49e','#c9c4ae'],columns:14,
   bonnet(d,x,{yc,yh,f}){const front=1-smooth((d-LZ-.05)/.25),s=smooth((d-.05)/.25),back=smooth((d-3.3)/.9);return yc+(yh-yc)*mix(f**1.6,smooth((x-.560)/.230),back)+front*s*(.020*(1-smooth(x/.10))-.022*bump(x-EZ(d)-.05,.080)+.014*bump(x-.78,.09));},
-  sideWidth:flank({c:d=>mix(.700,.660,smooth((d-.6)/1.4)),soft:()=>2.0,add:(d,y)=>.030*smooth((d-3.020-.150*unit((y-.62)/.25)**2)/.13)*smooth((y-.30)/.10)*(1-.7*smooth((d-4.6)/.8)),skirt:true,lip:.012,tuck:.040}),hem:(d,open)=>Math.max(open,d<.50?mix(.330,.250,smooth(d/.45)):.236),floor:d=>d<.50?.330:.232},
+  sideWidth:flank({c:d=>mix(.700,.660,smooth((d-.6)/1.4)),soft:()=>2.0,add:(d,y)=>.030*smooth((d-3.020-.150*unit((y-.62)/.25)**2)/.13)*smooth((y-.30)/.10)*(1-.7*smooth((d-4.6)/.8)),skirt:true,lip:.012,tuck:.040}),hem:(d,open)=>Math.max(open,d<.50?mix(.330,.250,smooth(d/.45)):.236),floor:d=>d<.50?.330:.232},[.308,.340])(3.18),
  parts:t=>{const {ctx,hi,close,far,prow,stern,side,line,blob,twin,mouth,crate,beam,bullet,lights,joint,trim,under,silver,satin,bonnet,range,ruby,LIGHT,chrome,mix,disc,clear,LENS,g,dz,mirror,A,G}=t,{CHROME}=t.kit;void satin;void line;
   mouth(prow,[[-.02,.410,.600],[.420,.414,.590],[.580,.430,.560],[.640,.460,.530]],.012);crate(prow,.630,.420,.592,6,10,{l:.012,w:.0080,taper:u=>1-.14*Math.abs(2*u-1)**3,c:chrome});
   beam(prow,.940,[[.260,-.004],[.266,.050],[.300,.084],[.360,.088],[.396,.060],[.404,-.004]],u=>[.034*smooth((u-.55)/.2),-.030*smooth((u-.82)/.14),mix(.86,1.30,smooth((u-.55)/.2))]);bullet(.300,.440,.060,.130,null);
@@ -384,14 +385,14 @@ const CF=run([[.20,.87],[1.10,.87],[1.50,.80],[2.00,.62],[2.40,.44],[2.62,.28]])
 const onWing=(d,y)=>Math.max(smooth((CF(d)-y)/.09)*(1-smooth((d-2.50)/.12)),smooth((d-3.545-.560*unit((y-.30)/.60)**2)/.20)*smooth((CR(d)-y)/.09+.4));
 const EM=d=>mix(.440,.560,unit(d/1.8)),LM=1.900;
 const mutha=tailor('mutha',{wheel:{...WIRES,lip:.026},
- shape:{...shell,front:.950,length:6.020,arches:[[.400,.006,0,1],[.330,-.120,.10,.90]],shoulderAt(d){const e=1-smooth(d/.40);return [.180-.040*e,.150-.030*e];},
+ shape:fit({...shell,front:.950,length:6.020,arches:[[.400,.006,0,1],[.330,-.120,.10,.90]],shoulderAt(d){const e=1-smooth(d/.40);return [.180-.040*e,.150-.030*e];},
   body:[[0,.640,.600,0.794],[.05,.790,.720,0.865],[.18,.990,.800,0.916],[.45,1.080,.850,0.967],[1.00,1.100,.870,0.998],[1.60,1.090,.880,0.994],[2.10,1.070,.960,0.983],[2.50,1.070,1.050,0.977],[3.10,1.060,1.050,0.983],[3.55,1.030,.990,1.002],[4.10,.980,.930,1.028],[4.60,.910,.880,1.032],[5.00,.840,.790,1.008],[5.20,.770,.720,0.982],[5.40,.670,.640,0.947],[5.75,.520,.510,0.855],[6.020,.450,.430,0.753]],
   nose:[[.270,.160],[.350,.090],[.450,.050],[.560,.030],[.680,.010],[.780,0],[.880,.050]],tail:[[.160,.100],[.240,.030],[.320,0],[.460,.020]],sweep:[.180,.240],
   roof:[[2.030,1.080],[2.160,1.220],[2.290,1.340],[2.430,1.402],[2.700,1.424],[3.000,1.416],[3.350,1.384],[3.700,1.326],[4.050,1.246],[4.400,1.140],[4.700,1.024],[4.960,.890],[5.120,.786],[5.180,.730]],
   cabin:{a:1.980,b:2.340,c:3.560,d:5.190,base:.720,roof:.540,door:3.360,quarter:3.500,drop:.225,crown:.080,round:.200,blend:.30,margin:[.880,.300],trim:.012,header:.090,frit:1.090,closed:true},
   seat:2.900,trimming:['#17181a','#1c1d20'],columns:13,
   bonnet(d,x,{yc,yh,f}){const front=1-smooth((d-LM-.05)/.35),s=smooth((d-.05)/.25),h=mix(.250,.520,unit(d/1.8)),pod=1-smooth((x-h)/.200);return mix(yc+(yh-yc)*mix(f*f,smooth((x-.480)/.260),smooth((d-3.5)/.6)),mix(yh+.010,yc-.060*(x/.6)**2,pod)-.030*bump(x-h-.180,.070)*s,front)-.014*smooth((d-3.7)/.4)*bump(x-.800,.060);},
-  sideWidth:(d,y,{w,t,top,axles})=>w-.014-.050*(1-onWing(d,y))-.030*unit((y-.62)/.30)**2-.034*smooth((.40-y)/.20)-.006*t+lipOver(axles.slice(0,1),d,y,top,.012)},
+  sideWidth:(d,y,{w,t,top,axles})=>w-.014-.050*(1-onWing(d,y))-.030*unit((y-.62)/.30)**2-.034*smooth((.40-y)/.20)-.006*t+lipOver(axles.slice(0,1),d,y,top,.012)},[.348,.360])(3.53),
  parts:t=>{fillet(t);const {ctx,hi,close,far,prow,stern,side,line,blob,twin,mouth,crate,beam,joint,trim,under,silver,ink,gloss,bonnet,range,ruby,LIGHT,chrome,mix,disc,clear,LENS,screen,grid,g,deep,grille,A,G,Z}=t;void ctx;void Z;void grille;void deep;
   mouth(prow,[[-.02,.360,.560],[.300,.366,.550],[.420,.390,.520]],.014);crate(prow,.420,.372,.548,5,7,{l:.012,w:.0070,taper:u=>1-.14*Math.abs(2*u-1)**3,c:chrome});
   beam(prow,.900,[[.250,-.004],[.256,.060],[.290,.096],[.340,.098],[.372,.070],[.380,-.004]],u=>[.050*smooth((u-.4)/.3),.010-.030*smooth((u-.80)/.16),1]);beam(prow,.840,[[.396,-.002],[.400,.040],[.424,.060],[.450,.044],[.456,-.002]],u=>[.050*smooth((u-.4)/.3),0,1]);
@@ -421,7 +422,7 @@ const lightsOf=(t,pts,w,c)=>{const {line,twin,pane,dense,hi,close}=t;twin(()=>li
 const KF=run([[.10,.80],[.60,.94],[1.00,.88],[1.30,.70],[1.55,.44],[1.72,.20]]),hot=(d,y)=>Math.max(smooth((KF(d)-y)/.12)*(1-smooth((d-1.62)/.12)),smooth((d-2.700-.520*unit((y-.30)/.65)**2)/.30),smooth((.330-y)/.060));
 const LK=1.540,hood=run([[.10,.150],[.40,.215],[.90,.330],[1.50,.540],[1.80,.640]]);
 const merco=tailor('merco39',{wheel:{...chromeWheel,count:5,width:.030,lip:.026,dish:.024,taper:[1.3,.9,.86,1.16]},
- shape:{...shell,front:.920,length:4.740,shoulderAt(d){return [.260-.080*smooth((d-1.2)/.5)*(1-smooth((d-2.8)/.5)),.220-.080*smooth((d-1.2)/.5)*(1-smooth((d-2.8)/.5))];},arches:[[.392,.004,0,1],[.420,-.020,0,1]],
+ shape:fit({...shell,front:.920,length:4.740,shoulderAt(d){return [.260-.080*smooth((d-1.2)/.5)*(1-smooth((d-2.8)/.5)),.220-.080*smooth((d-1.2)/.5)*(1-smooth((d-2.8)/.5))];},arches:[[.392,.004,0,1],[.420,-.020,0,1]],
   body:[[0,.460,.560,0.813],[.05,.580,.690,0.904],[.16,.760,.810,0.975],[.40,.930,.900,1.026],[.80,1.030,.910,1.046],[1.20,1.090,.880,1.046],[1.55,1.120,.930,1.026],[1.90,1.130,1.080,1.016],[2.40,1.130,1.110,1.016],[2.75,1.090,1.070,1.026],[3.20,1.030,1.010,1.051],[3.60,1.010,1.020,1.061],[3.80,.970,1.000,1.061],[4.00,.890,.970,1.057],[4.35,.710,.860,1.016],[4.60,.570,.740,0.955],[4.740,.460,.640,0.874]],
   nose:[[.250,.120],[.340,.050],[.440,.014],[.560,0],[.680,.040],[.800,.150]],tail:[[.280,.260],[.380,.180],[.480,.110],[.580,.040],[.660,0],[.740,.020]],sweep:[.060,-.140],
   roof:[[1.590,1.120],[1.720,1.290],[1.840,1.436],[1.960,1.526],[2.120,1.572],[2.360,1.588],[2.620,1.566],[2.880,1.500],[3.120,1.404],[3.360,1.280],[3.600,1.110],[3.740,.980],[3.790,.920]],
@@ -430,7 +431,7 @@ const merco=tailor('merco39',{wheel:{...chromeWheel,count:5,width:.030,lip:.026,
   bonnet(d,x,{yc,yh,f}){const h=hood(d),front=1-smooth((d-LK-.10)/.40),back=smooth((d-2.9)/.5),pod=1-smooth((x-h)/.170),wing=yh+.050*(1-((x-.740)/.300)**2);
    return mix(mix(yc+(yh-yc)*f*f,mix(wing,yc-.050*(x/.5)**2,1-smooth((x-.600)/.200))-.012*bump(x-.700,.060),back),mix(wing-.050*bump(x-h-.150,.080),yc-.050*(x/h)**2,pod),front);},
   sideWidth:(d,y,{w,t,top,axles})=>w-.016-.200*(1-hot(d,y))-.090*unit((y-.60)/.42)**2*hot(d,y)-.040*unit((y-.70)/.4)**2-.030*smooth((.36-y)/.16)-.006*t+lipOver(axles,d,y,top,.012),
-  hem:(d,open)=>Math.max(open,d<.45?mix(.250,.210,smooth(d/.45)):d>3.95?mix(.240,.400,smooth((d-3.95)/.6)):.215),floor:d=>d<.50?.260:d>4.0?.420:.210},
+  hem:(d,open)=>Math.max(open,d<.45?mix(.250,.210,smooth(d/.45)):d>3.95?mix(.240,.400,smooth((d-3.95)/.6)):.215),floor:d=>d<.50?.260:d>4.0?.420:.210},[.331,.334])(3.05),
  parts:t=>{fillet(t);const {ctx,hi,close,far,prow,side,line,twin,mouth,joint,trim,under,bonnet,disc,clear,LENS,screen,grid,g,range,ink,gloss,paint,PAINT,shut}=t;void ctx;void trim;void paint;void clear;
   // (a dark letter-box between the wings under the bonnet's tip, silver lamps set flush in the wings)
   mouth(prow,[[-.02,.280,.400],[.200,.280,.400],[.270,.290,.390]],0);

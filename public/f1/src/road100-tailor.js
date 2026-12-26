@@ -25,8 +25,8 @@ export function tailor(name,{shape,wheel,parts,lid,bay,tip}){
   return {[name]:ctx=>{
    const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx),A=S.front,Z=A+G.WB,n=hero?20:close?14:hi?10:4,shut=tint(paint,.14);
    const pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
-   // rings about a point of a face: [outer radius, inner radius, how far they stand, colour, material]
-   const disc=(f,x,y,l,rings,q=1)=>{const m=pick(26,18,10,6);for(const [r0,r1,o,c,mt] of rings)grid(g,range(m,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*q*Math.sin(t*2*Math.PI),l+o))),c,mt);};
+   // rings about a point of a face: [outer radius, inner radius, how far they stand, colour, material]; each slopes to where the next one stands
+   const disc=(f,x,y,l,rings,q=1)=>{const m=pick(26,18,10,6);rings.forEach(([r0,r1,o,c,mt],i)=>{const e=rings[i+1]?.[0]===r1?rings[i+1][2]:o;grid(g,range(m,t=>[[r0,o],[r1,e]].map(([k,h])=>f(x+k*Math.cos(t*2*Math.PI),y+k*q*Math.sin(t*2*Math.PI),l+h))),c,mt);});};
    // a plated beam across a face, from the middle to x1: a list of [height, how far it stands] for its section; bend(u) moves it: [up, out, share of its height]
    const beam=(f,x1,sec,bend=()=>[0,0,1],c=chrome,x0=0)=>{const m=(sec[0][0]+sec.at(-1)[0])/2;twin(()=>grid(g,range(pick(24,16,9,4),t=>{const u=mix(x0,x1,t),[dy,out,k]=bend(u);return sec.map(([y,l],i)=>f(u,m+(y-m)*k+dy,i&&i<sec.length-1?l+out:l));}),...c,(sec[0][0]<sec.at(-1)[0])!==(f===stern||f===ctx.rear)));};
    // an opening of a face, dark, with a bright lip: rows of [across, foot, head]
@@ -54,7 +54,7 @@ export function tailor(name,{shape,wheel,parts,lid,bay,tip}){
    // a sheet let on to the flank between two edges
    const sheet=(d0,d1,lo,up,c,l=.004)=>twin(()=>grid(g,range(pick(26,16,8,3),t=>{const d=mix(d0,d1,t);return range(hi?4:2,u=>side(d,mix(lo(d),up(d),u),l));}),...c,false));
    const mirror=(d,x=.93,y=S.roof?1.06:1.0)=>{if(hi)twin(()=>{rod([[x-.12,y-.05,d+.05],[x-.04,y-.04,d+.03],[x,y-.015,d+.01]],.009,...chrome);g.loft([[-.055,.30],[-.036,.78],[.012,1],[.024,.96]].map(([v,k])=>({z:dz(d+v),x,w:.104*k,top:y+.046*k,bot:y-.046*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});});};
-   const under=(pipes=[.50,.59],end=S.length-.24)=>{if(far)return;box(0,.286,(A+Z)/2,1.40,.030,G.WB-1.1,ink,satin);for(const [d,r] of [[A,G.rF],[Z,G.rR]])rod([[-.70,r,d],[.70,r,d]],.034,coal,gloss,close?12:6);drum([0,G.rR,Z],'z',[[.0005,-.15],[.100,-.12],[.135,-.02],[.110,.06],[.0005,.12]],steel,METAL,close?20:8);
+   const under=(pipes=[.50,.59],end=S.length-.24)=>{if(far)return;box(0,.286,(A+Z)/2,1.40,.030,G.WB-1.1,ink,satin);for(const [d,r] of [[A,G.rF],[Z,G.rR]])rod([[-.70,r,d],[.70,r,d]],.034,coal,gloss,close?12:hi?6:4);if(hi)drum([0,G.rR,Z],'z',[[.0005,-.15],[.100,-.12],[.135,-.02],[.110,.06],[.0005,.12]],steel,METAL,close?20:8);
     if(hi)twin(()=>{for(const x of pipes)drum([x,.300,end],'z',[[.0005,-.60],[.028,-.60],[.028,.12],[.024,.124],[.021,.08],[.0005,.07]],...chrome,close?16:8);});};
    const handle=(d,y,c=chrome)=>twin(()=>blob(side,[[d,y,y+.030],[d+.014,y-.004,y+.034],[d+.130,y-.004,y+.034],[d+.144,y,y+.030]],...c,.014,{n:8,across:3,r0:.010,r1:.010}));
    const whitewall=(o,w)=>{for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-o,.0010],[R-o-.002,.0060],[R-o-w,.0060],[R-o-w-.002,.0010]],[.95,.94,.90],kit.enamel);}};
