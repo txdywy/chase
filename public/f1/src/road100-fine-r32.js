@@ -2,7 +2,7 @@
 // tool, with wider wings, a blade on two tall posts, and a black lower half on the street-racer pair.
 // From photographs of the 85735 and B2260 castings (both sides, front, rear). No scans or third-party meshes.
 import {clubTools} from './roadclub.js?v=5';
-import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=1';
+import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=2';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),base=SHAPES26B.r32;
 
