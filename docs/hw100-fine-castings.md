@@ -310,3 +310,11 @@ Eleven bodies for thirteen castings, all but one drawn from curves of their own 
 height of 2019 were measured again on side views, against the wheelbase or the tyres, and differ from the first version's. The undersides,
 the cabins and the engine under the bonnets of 2240, 2242 and 2402 are estimated, as is the far side of anything shown from one side only
 (2277, 2278, 2401, 2402). No photograph of the racing Camaro (2611) could be reached; it keeps its first body.
+
+## The Chevrolets of 1955 to 1957, once more
+
+A last look through the whole series showed that its twenty-one Bel Airs, 210s, 150s and Nomads still read like saloons of the sixties. They
+now stand on the shells that the club's cars of the same years got (`roadrlc-tri.js`), in the trim of each casting: `sedan` gives the longer
+roof and the post behind the door, `posts` and `ribs` the smooth roof and the single leaning post of the custom Nomads. The black custom
+Nomad wears its flames again: its artwork had been registered as a second layer, which nothing drew. From photographs; what they do not show
+(the undersides, the cabins, the far side) is estimated.

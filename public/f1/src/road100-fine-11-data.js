@@ -21,12 +21,12 @@ const split=a=>{a.both(()=>{poly(a,S65,K,[-.2,.590],[1.2,.592],[2.6,.580],[4.1,.
 
 // ---- the custom Nomads: flames from the nose ----
 const nomadic=a=>{const paint=[[0,'#f4d62a'],[.40,'#f3b428'],[.70,'#ea7a26'],[1,'#e05a28']],edge='#3f7fd0';
- a.both(()=>flames(a,S57,{from:-.1,lo:.16,hi:1.3,root:[1.34,1.52,1.40,1.26],paint,edge,w:.012,rows:[[.480,.052,2.40,.450],[.610,.054,2.96,.610],[.740,.050,2.60,.775],[.880,.040,2.16,.930]]}));
+ a.both(()=>flames(a,S57,{from:-.1,lo:.16,hi:1.3,root:[1.34,1.52,1.40,1.26],paint,edge,w:.012,rows:[[.400,.058,3.05,.380],[.540,.060,3.50,.520],[.690,.056,3.20,.725],[.850,.050,2.90,.905]]}));
  lid(a,S57,{from:-.1,lo:0,hi:.95,root:[.72,.86,.76],paint,edge,w:.012,rows:[[.060,.040,1.36,.065],[.200,.044,1.44,.235],[.350,.040,1.30,.395]]});};
 
-// (a silver line along the waist that opens into a panel on the rear wing, its front edge drawn out in tongues)
-const panel57=a=>a.both(()=>{const C='#c4c8cb';poly(a,S57,C,[.30,.812],[1.6,.826],[2.8,.820],[2.8,.804],[1.6,.808],[.30,.796]);
- poly(a,S57,C,[2.78,.820],[3.6,.812],[4.4,.836],[5.2,.850],[5.2,.560],[4.55,.548],[4.20,.560,4.05,.600,3.86,.604],[3.60,.608,3.42,.560,3.16,.566],[3.34,.590,3.46,.640,3.40,.668],[3.32,.700,3.02,.660,2.66,.690],[2.90,.704,3.10,.736,3.04,.764],[2.98,.790,2.80,.790,2.60,.804]);});
+// (a silver panel on the hind wing, drawn out to a point at the door, with two licks of flame at its tail and a darker edge)
+const panel57=a=>a.both(()=>{const C='#d3d8da',E='#56716f',P=[[2.66,.790],[2.86,.880,3.06,.902,3.40,.905],[3.90,.910,4.30,.926,4.72,.950],[4.60,.900,4.62,.880,4.80,.860],[4.72,.820,4.70,.780,4.86,.730],[4.66,.740,4.52,.700,4.50,.600],[4.20,.600,3.90,.690,3.55,.745],[3.20,.790,2.90,.800,2.66,.790]];
+ poly(a,S57,C,...P);a.line(E,.016,...along(S57,P));a.word('Hot Wheels',S57(4.02),.836,.098,E,{slant:1,squash:.95});});
 
 // ---- the Fury of 1957: a gold band that widens along the fin ----
 const band=a=>a.both(()=>poly(a,SF,'#c9a85c',[.090,.566],[1.6,.612],[3.0,.642],[4.56,.672],[4.80,1.010],[5.10,1.010],[5.10,.572],[3.0,.572],[1.6,.566],[.090,.552]));
@@ -67,8 +67,8 @@ export const CARS=[
 ];
 const none=()=>{};
 export const ART={
- '100-56583-green':[strobe],'100-56583-yellow':[strobe],'100-85626':[stick('')],'100-b2278-blue':[stick('CUDA',2.95),gills(K)],'100-b2278-magenta':[stick('CUDA',2.95),gills(K)],
+ '100-56583-green':[strobe],'100-56583-yellow':[strobe],'100-85626':[stick('')],'100-b2278-blue':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],'100-b2278-magenta':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],
  '100-20282-gold':[none],'100-b2271-purple':[split],'100-b2271-white':[split],'100-56589-black':[none],'100-56589-silver':[none],
- '100-24553-custom':[panel57],'100-29697-nomad-black':[panel57,nomadic],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[band],
+ '100-24553-custom':[panel57],'100-29697-nomad-black':[a=>{nomadic(a);panel57(a);}],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[band],
  '100-snake-17824':[snake1],'hundred-54511':[snake2],'100-54543':[goose],'100-54533':[blaze],
 };

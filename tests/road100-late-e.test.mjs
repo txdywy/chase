@@ -44,8 +44,7 @@ test('blue Camaro red roll cage is fixed behind windshield, not moving with fron
  for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0;if(Math.abs(x)<.51&&y>.55&&d>2.51&&d<3.32&&same(v,k,p)){red++;assert.equal(v[k+16],0);}}
  assert.ok(red>100);assert.equal(wheels[c.key].count,16);
 });
-test('white roof of the stock Nomad comes with its artwork; its long glass is fixed',()=>{
+test('white roof of the stock Nomad stands on its own body; its long glass is fixed',()=>{
  const c=get(2629),{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let glass=0;for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-z0,kind=v[k+9];if(d>3.05&&kind===K.GLASS)glass++;if(d>1.7)assert.ok(v[k+16]<6.5);}
- const roofs=[];const api={c:{createLinearGradient:()=>({addColorStop(){}})},X:x=>x,Y:y=>y,sides:f=>{f(1);f(-1);},both:f=>f(),tail:f=>f(),fill(){},line(){},word(){},disc(){},top:f=>{api.fill=(col,...p)=>roofs.push([col,p]);f();}};
- HUNDRED_ART[c.key][0](api);assert.ok(roofs.length&&/^#f/.test(roofs[0][0])&&glass>100);
+ let white=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+1]>1.40&&v[k+7]>.80&&v[k+4]>.8)white++;assert.ok(white>100&&glass>100);
 });

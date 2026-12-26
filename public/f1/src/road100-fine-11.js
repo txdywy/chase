@@ -5,7 +5,7 @@ import {pack as pony70} from './road14l.js?v=2';
 import {pack as fish67} from './road18g.js?v=1';
 import {pack as low64} from './road24d.js?v=1';
 import {pack as pony65} from './road08h.js?v=2';
-import {pack as estate57} from './road07j.js?v=1';
+import {trifive} from './roadrlc-tri.js?v=1';
 import {pack as finned} from './road15.js?v=1';
 import {pack as tipper} from './road06e.js?v=2';
 import {pack as tipper77} from './road14g.js?v=2';
@@ -90,6 +90,9 @@ const LID57=1.400,H57=[7,0,.930,LID57],lidded={...finned,openers:(kit,api)=>({fu
 // (the castings carry no tail lamps: the panels are plain)
 const blind=(ctx,kit)=>recoat(ctx,0,(p,c,m)=>m[0]===kit.LIGHT[0],lin('#1b1c1f'),kit.C(...SATIN));
 
+// the custom estate of 1957: a smooth roof in the car's colour, one leaning post behind the door, a line that runs into the panel of the hind wing
+const wagon57=trifive('wagon57',{year:57,estate:true,length:5,front:.75,plain:true,ribs:false,posts:[[2.960,2.780,.036]],r:[.384,.420],wheel:{...five,width:.0400,lip:.034,dish:.030},
+ trim:(t,{Y,D,trim,silver})=>trim([[.20,.812],[1.4,.806],[2.0,.800],[2.70,.788]].map(([d,y])=>[D(d),Y(y)]),.0110,silver)});
 export const pack=donorPack([
  {pack:tipper,car:'barracudafc',shape:{well:.495},drop:thinLine,after:all(patch,whole),cars:{'100-snake-17824':{open:true},'hundred-54511':{open:true},'100-54543':{open:true,after:blind}}},
  {pack:tipper77,car:'firebirdfc',shape:{well:.495},drop:any(thinLine,fin77),cars:{'100-54533':{open:true,after:all(plates,blind,whole,bar77.after),bay:bar77.bay}}},
@@ -102,7 +105,7 @@ export const pack=donorPack([
  {pack:low64,car:'impala',wheel:slotted,shape:{arches:[wide64.arches[0],[.345,-.060,0,1]],sideWidth:(d,y,{w})=>w-.010+.009*bump(y-.668,.040)-.007*bump(y-.560,.075)+.004*bump(y-.380,.09)-.034*smooth((.260-y)/.14),cabin:{paint:undefined}},
   drop:any(wheels64,under64),after:silver64,cars:{'100-b2271-purple':{shape:seats('#e8e4da','#cfcabd')},'100-b2271-white':{shape:dark}}},
  {pack:ragtop65,car:'mustang65',wheel:slotted,after:sill65,cars:{'100-56589-black':{open:true},'100-56589-silver':{open:true}}},
- {pack:estate57,car:'nomad57',wheel:five,drop:(p,c)=>inside([.70,2,.80,1.02,.10,.42])(p)&&alike(c.slice(0,3),[.86,.66,.26])||alike(c.slice(0,3),[.80,.80,.78])&&p.every(([x,y])=>x>.6&&y<.72),cars:{'100-24553-custom':{shape:cream},'100-29697-nomad-black':{shape:dark},'100-29697-nomad-aqua':{shape:cream}}},
+ {pack:wagon57,car:'wagon57',cars:{'100-24553-custom':{shape:cream},'100-29697-nomad-black':{shape:dark},'100-29697-nomad-aqua':{shape:cream}}},
  {pack:lidded,car:'fury58',shape:{cabin:{paint:undefined},cuts:LESS,columns:12,...seats('#cdb48a','#e4d8bd')},drop:redLine,cars:{'100-fury-16452':{open:true,...onLid(injector(1.02),H57)}}},
 ]);
 void unit;void within;void strip;void dye;

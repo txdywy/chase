@@ -71,7 +71,7 @@ import {CARS as C62,PAINT as P62,ART as A62} from './road100-preferred-aq-data.j
 import {CARS as C63,PAINT as P63,ART as A63} from './road100-preferred-ar-data.js?v=1';
 import {CARS as C64,PAINT as P64,ART as A64} from './road100-preferred-as-data.js?v=1';
 import {CARS as C65,PAINT as P65,ART as A65} from './road100-preferred-at-data.js?v=1';
-import {CARS as F1C,ART as F1A} from './road100-fine-1-data.js?v=1';
+import {CARS as F1C,ART as F1A} from './road100-fine-1-data.js?v=2';
 import {CARS as F2C,ART as F2A,COATS as F2P} from './road100-fine-2-data.js?v=1';
 import {CARS as F3C,ART as F3A} from './road100-fine-3-data.js?v=1';
 import {CARS as F4C,ART as F4A} from './road100-fine-4-data.js?v=1';
