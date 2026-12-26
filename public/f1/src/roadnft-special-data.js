@@ -28,7 +28,7 @@ make('jfj03',954,'日产 Skyline GT-R R34 · 速激 NFT','GT-R R34','Nissan',199
  est:{lat:1.04,brake:1.08,down:40,downAt:250,redline:8000,front:.55,lag:.55,boost:3200,spool:.45},
  sources:[['J-Garage · BNR34 技术数据','https://j-garage.com/nissan/skyline34spec2.html'],['JFJ03 实物包装及镀蓝枪灰轮','https://minkara.carview.co.jp/userid/2570592/blog/48286651/'],['2025 MSR1 与 JFJ03 车身同款（签名编号包装另计）','https://warmwheels.com/hw/nissan-skyline-gt-r-bnr34/spectraflame-dark-blue-2025-rr5spm']]
 }),
-make('jfj04',955,'蝙蝠车 · 1966 TV NFT','Batmobile','George Barris',1966,'BATMAN (2024)','#bf791a','#272827',{
+make('jfj04',955,'蝙蝠车 · 1966 TV NFT','Batmobile','George Barris',1966,'BATMAN (2024)','#d28739','#18181b',{
  engine:'6.4 L Ford FE V8（电影车）',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
  ps:305,kw:224,nm:520,kg:2041,zero100:8.5,vmax:190,rpm:{torque:[2800,2800],power:[4600,4600]},
  dims:{length:5.74,width:2.286,height:1.40,wheelbase:3.20,trackF:1.84,trackR:1.88},tyres:{front:'245/65 R15',rear:'275/60 R15',rimF:15,rimR:15},
@@ -52,7 +52,7 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
@@ -113,20 +113,26 @@ export function jfj03({both,top,tail,fill,line,word}){
  });
 }
 export function jfj04({both,top,tail,fill,line,word,disc}){
- const red='#b21924',cream='#fbdb89',white='#f8eee0',black='#21191a';
+ const red='#e02020',cream='#ffe4a4',white='#fff4df',black='#251916';
  both(()=>{
-  for(const [c,w,y] of [[black,.042,.66],[red,.030,.68],[cream,.014,.725],[white,.010,.746]])
-   line(c,w,[-2.3,y],[-1.13,y+.02],[.2,y],[1.32,y+.14],[2.39,y+.40]);
-  // Exact badge is the small red bat silhouette edged in cream, not the black/red circular emblem.
+  for(const [c,w,y] of [[black,.058,.493],[red,.017,.531],[cream,.012,.553]])
+   line(c,w,[-2.564,y-.04],[-2.203,y],[-1.621,y+.054],[-.895,y],[.619,y],[1.57,y+.086],[2.05,y+.038],[2.79,y+.026]);
+  line(cream,.012,[-1.15,.726],[-.619,.678],[.339,.704],[.965,.794]);
+  line(white,.013,[-1.064,.297],[-.994,.409],[1.021,.417],[.944,.287],[-1.064,.297]);
+  line(cream,.009,[-.911,.374],[.903,.385]);
+  for(let j=0;j<5;j++)line(cream,.009,[.621+j*.049,.299],[.659+j*.049,.376]);
+  for(const x of [-1.60,1.60]){
+   const arch=Array.from({length:25},(_,i)=>[x-.448*Math.cos(Math.PI*i/24),.331+.434*Math.sin(Math.PI*i/24)]);
+   line(red,.018,...arch);
+  }
   const bat=[[-.23,.625],[-.18,.654],[-.15,.61],[-.11,.65],[-.08,.615],[-.04,.65],[.00,.61],[.035,.654],[.09,.625],[.047,.60],[.016,.554],[-.04,.58],[-.08,.55],[-.13,.58],[-.18,.554],[-.20,.60]];
   fill(cream,...bat.map(([x,y])=>[-.07+(x+.07)*1.18,.607+(y-.607)*1.23]));
   fill(red,...bat);
-  line(cream,.009,[-2.49,.38],[-1.29,.384],[.72,.385],[2.3,.425]);
-  line(white,.010,[-2.40,.33],[-1.3,.334],[.72,.335],[2.22,.375]);
-
  });
- top(()=>{for(const x of [-.78,.78])line(red,.035,[-2.25,x],[-1.0,x],[2.3,x]);});
- tail(()=>word('BATMAN',0,.54,.12,black));
+ top(()=>{for(const k of [-1,1]){
+  line(red,.017,[-2.69,k*.686],[-2.15,k*.762],[-1.69,k*.836],[-.911,k*.875]);
+  line(cream,.009,[-2.567,k*.622],[-2.052,k*.705],[-1.543,k*.774]);
+ }});
 }
 export function hpw90({both,tail,top,fill,line,word}){
  const white='#f9f6ee',fine='#bb96c7';
