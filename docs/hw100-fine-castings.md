@@ -157,6 +157,22 @@ The flat four, the frames and the undersides are drawn from the general layout o
 
 The V8 is drawn from the general layout of the engine; the photographs show little of it.
 
+## Barracudas, funny cars, customs (`road100-fine-11.js`)
+
+| Castings | Catalogue numbers | Starting body |
+| --- | --- | --- |
+| 1970 Barracuda | 2283, 2284, 2317 | `challenger70` with one lamp a side |
+| 1970 Barracuda convertible | 2377, 2378 | the same shell opened by `road100-open.js` |
+| King Kuda | 2053 | `barracuda` with a ribbed bonnet and a lip |
+| Snake, Snake II, Mongoose II | 2008, 2212, 2235 | `barracudafc`, the whole shell tips up |
+| Top Fuel Firebird | 2226 | `firebirdfc` with a black blade between two plates |
+| 1965 Impala | 2363, 2364 | `impala` without its skirts and gilt |
+| 1965 Mustang convertible | 2296, 2297 | `mustang65` opened, its top folded |
+| Custom Nomad | 2081, 2461, 2462 | `nomad57` with a silver panel or flames |
+| 1957 Fury | 2005 | `fury58`; its bonnet opens instead of the doors |
+
+Sponsors' marks and mascots on the racers are left out; their names stand in plain letters.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

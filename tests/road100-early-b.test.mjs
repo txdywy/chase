@@ -106,7 +106,7 @@ for(const car of CARS){for(const f of PAINT[car.key].finishes){assert.ok(!names.
  ART[car.key][0](API);
 }
 assert.deepEqual(words.filter(x=>x[0]==='Danchuk').map(x=>[x[2],x[3]]),[[.865,.075],[.865,.062]]);
-assert.deepEqual(words.filter(x=>x[0]==='PLYMOUTH').map(x=>[x[2],x[3]]),[[.817,.046]]);
-console.log('all seven ART recipes invoke; 21 unique finish names; bounded Danchuk and Plymouth decal placement verified');
+assert.deepEqual(words.filter(x=>x[0]==='SNAKE').map(x=>[x[2],x[3]]),[[.560,.230],[.566,.212]]);
+console.log('all seven ART recipes invoke; 21 unique finish names; bounded Danchuk and Snake lettering placement verified');
 
 });

@@ -576,7 +576,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
   // have a single chassis-mounted central bucket and steering wheel; the
   // glazing travels with the painted outer shell rather than the chassis.
-  if(['100-mongoose-16452','100-snake-17824','100-54543','100-54655-design-center'].includes(car.key)){
+  if(['100-mongoose-16452','100-54655-design-center'].includes(car.key)){
    const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
    let central=0,floor=0,passenger=0;
    assert.ok(S.cabin.solo&&S.central,car.key);
@@ -610,7 +610,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
   }
   // The funny cars of 2014 and 2012: one bucket in the middle of the frame, which stays on the ground while the shell and its glass tip up.
-  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc'].includes(car.key)){
+  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533'].includes(car.key)){
    const bucket=lin('#26282c');let centre=0,beside=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],flag=v[k+16];
     if(flag===0&&v[k+9]===K.COLOR&&bucket.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(v[k+2]-z0-S.seat)<.4)Math.abs(x)<.25?centre++:beside++;
@@ -620,9 +620,8 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    continue;
   }
   // Exact 54517 Tudor Sedan: one left driver bucket and chrome hoop, not
-  // a fabricated passenger seat. Pontiac 54533: a fixed central driver with
-  // all four glass panes attached to the real full lift shell.
-  if(car.id===2224||car.id===2226){
+  // a fabricated passenger seat.
+  if(car.id===2224){
    const isSedan=car.id===2224,bucket=lin(isSedan?'#1a1b1c':'#222427');let seats=[0,0],center=0,hoop=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
     if(flag===3)assert.ok(Math.abs(v[k+13]-(isSedan?-.255:0))<1e-5);
@@ -635,10 +634,10 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    else assert.ok(S.central&&center>100&&panes.every(n=>n>100),car.key+' fixed central bucket and glass');
    continue;
   }
-  // Actual 54511 Snake II and 54520 Belly Tank have a single centered driver.
+  // Actual 54520 Belly Tank has a single centered driver.
   // Their independently tested true center seat, steering and chassis floor
   // are not two raised road-car buckets; all common glass material checks above remain.
-  if([2212,2213].includes(car.id)){
+  if(car.id===2213){
    assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
    continue;
   }
@@ -707,7 +706,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver'].includes(car.key)&&j<2); // (the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });

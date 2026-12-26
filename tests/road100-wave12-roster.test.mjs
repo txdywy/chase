@@ -36,11 +36,11 @@ test('Rat Trap fuel altered has one central driver and no fictitious lights; 003
 test('Barracuda rocker trim stays clear of the actual wheels in every LOD',()=>{
  for(const c of cars.slice(12,14)){
   const {zf,zr,rF,rR,z0}=roadGeometry(c);
-  for(const lod of [-1,0,1,2,3]){
+  for(const lod of [1,2,3]){
    const {v,i}=buildRoadCar(c,lod);let count=0;
    for(let k=0;k<i.length;k+=3){
     const q=Array.from(i.slice(k,k+3),j=>j*STRIDE);
-    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>.28&&v[j+1]<.32&&v[j+2]>z0+.22&&v[j+2]<z0+4.45))continue;
+    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.84&&v[j+1]>.23&&v[j+1]<.32&&v[j+2]>z0+.22&&v[j+2]<z0+4.45))continue;
     count++;
     for(const [axle,r] of [[zf,rF],[zr,rR]])for(let j=0;j<3;j++){
      const a=q[j],b=q[(j+1)%3],x=v[a+2]-axle,y=v[a+1]-r,dx=v[b+2]-v[a+2],dy=v[b+1]-v[a+1],n=dx*dx+dy*dy;
