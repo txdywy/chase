@@ -39,7 +39,7 @@ make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevr
  dims:{length:4.86,width:1.97,height:1.70,wheelbase:2.984,trackF:1.67,trackR:1.66},tyres:{front:'235/65 R15',rear:'255/60 R15',rimF:15,rimR:15},
  est:{lat:.76,brake:.80,down:0,redline:4800,front:.56},sources:[['1983 Chevrolet Pickup 厂家手册，C10 短床；速度/加速估算','https://xr793.com/wp-content/uploads/2017/07/1983-Chevrolet-pickups-CN.pdf']]
 }),
-make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Nissan',1973,'2023 SERIES COMPLETION','#168346','#c6a249',{
+make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Nissan',1973,'2023 SERIES COMPLETION','#218d79','#ffc341',{
  engine:'2.0 L 直列六缸 DOHC',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,ps:160,kw:118,nm:177,kg:1145,zero100:8.6,vmax:200,rpm:{torque:[5600,5600],power:[7000,7000]},
  dims:{length:4.460,width:1.695,height:1.380,wheelbase:2.610,trackF:1.395,trackR:1.375},tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
  est:{lat:.95,brake:.96,down:0,redline:7500,front:.55},sources:[['日产历史车馆 · Skyline Hardtop 2000GT-R','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html'],['HYT31 实物绿金配色与金轮','https://www.hwcgarage.com/en/vehicle/nissan-skyline-2000gt-r-2023-vert-hyt31']]
@@ -52,7 +52,7 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===3?[.129,.127,.165,.085]:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===4?[.158,.113,.185,.098]:i===3?[.129,.127,.165,.085]:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
@@ -160,14 +160,28 @@ export function hpw90({both,tail,top,fill,line,word}){
  });
 }
 export function hyt31({both,top,tail,fill,line,word}){
- const gold='#d8b563',dark='#222823';
+ const gold='#d3a552',green='#12483e',dark='#102321';
  both(()=>{
-  line(gold,.028,[-1.80,.66],[-1.02,.68],[.64,.70],[1.76,.77]);
-  line(gold,.018,[-1.76,.62],[-.93,.64],[.64,.66],[1.77,.72]);
-  word('73',-.20,.46,.24,gold,{slant:1});word('HWNFTG',-.20,.28,.065,gold);word('Skyline',1.25,.60,.075,gold,{slant:1});
+  line(gold,.011,[-2.125,.697],[-1.315,.726],[-.754,.763],[.326,.769],[.788,.795],[1.319,.824],[2.249,.767]);
+  line(gold,.009,[-2.09,.652],[-1.431,.668],[-.868,.655],[-.681,.619],[-.65,.368],[-.596,.338],[.277,.338],[.482,.379],[.806,.437],[.914,.564],[1.086,.697]);
+  fill(gold,[-.296,.367],[.152,.367],[.152,.623],[-.296,.623]);
+  word('73',-.072,.491,.209,green,{slant:1});
+  word('HWNFTG',-.481,.426,.042,gold,{slant:1});
+  word('Hot Wheels',1.337,.769,.049,gold,{slant:1});
+  word('Skyline',1.986,.626,.048,gold,{slant:1});
+  fill(gold,[.646,.342],[.946,.355],[.844,.432]);
  });
- top(()=>{for(const x of [-.48,.48])line(gold,.017,[-1.90,x],[-1.15,x]);});
- tail(()=>{fill(dark,[-.24,.44],[.24,.44],[.24,.57],[-.24,.57]);word('HWNFTG',0,.50,.062,gold);});
+ top(()=>{
+  for(const sign of [-1,1])line(gold,.011,[-2.049,sign*.529],[-1.866,sign*.523],[-1.645,sign*.321],[-.912,sign*.328]);
+  fill(gold,[-2.058,-.246],[-1.669,-.246],[-1.669,.246],[-2.058,.246]);
+  word('73',-1.862,0,.265,green,{turn:-Math.PI/2,slant:1});
+ });
+ tail(()=>{
+  fill(dark,[-.185,.493],[.185,.493],[.185,.638],[-.185,.638]);
+  word('HWNFTG',0,.563,.049,gold);
+  word('GT',.24,.636,.032,'#eeeeea');
+  word('R',.24,.603,.041,'#fa3122');
+ });
 }
 export function jdk54({both,top,tail,fill,line,word}){
  const black='#17191c',gold='#d9ba5b';
