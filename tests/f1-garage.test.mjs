@@ -1179,14 +1179,15 @@ test('100% mid Elwoody and Torino side chrome never spans a visible wheel openin
  }
 });
 
-test('100% 1999 550 chrome trim and XKSS hinge seam clear their tyres at all LODs',()=>{
- for(const id of [2051,2055]){const c=roadTeam(id).road,G=roadGeometry(c),z=id===2051?G.zr:G.zf,r=id===2051?G.rR:G.rF;
-  for(const lod of [3,2,1,0,-1]){const {v,i}=buildRoadCar(c,lod);let n=0,bad=0;
-   for(let k=0;k<i.length;k+=3){const q=[i[k]*STRIDE,i[k+1]*STRIDE,i[k+2]*STRIDE];
-    const selected=id===2051?q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+6]-.511)<.003&&Math.abs(v[j+7]-.530)<.003&&Math.abs(v[j+8]-.542)<.003&&v[j+1]>.48&&v[j+1]<.55&&v[j+2]-G.z0>2.42&&v[j+2]-G.z0<2.9):q.every(j=>(v[j+16]===0||v[j+16]>=7)&&v[j+9]===K.COLOR&&Math.abs(v[j+10]-.45)<.001&&Math.abs(v[j+11]-.07)<.001&&Math.abs(v[j+12]-.25)<.001&&v[j+1]>.42&&v[j+1]<.48&&v[j+2]-G.z0<1.82);
-    if(!selected)continue;n++;const a=Math.min(...q.map(j=>v[j+2])),b=Math.max(...q.map(j=>v[j+2]));if(b>z-r-.02&&a<z+r+.02)bad++;
+test('100% 1999 550 and XKSS: nothing fixed to the body stands in a tyre at any LOD',()=>{
+ // (both have bodies of their own now, without the strip and the seam that once cut into the tyres: so look at every triangle that does not turn with a wheel)
+ for(const id of [2051,2055]){const c=roadTeam(id).road,G=roadGeometry(c);
+  for(const lod of [3,2,1,0,-1]){const {v,i}=buildRoadCar(c,lod);let fixed=0,bad=0;
+   for(let k=0;k<i.length;k+=3){const q=[i[k]*STRIDE,i[k+1]*STRIDE,i[k+2]*STRIDE];if(!q.every(j=>v[j+16]===0||v[j+16]>=7))continue;fixed++;
+    for(const [a,b,d] of [[1/3,1/3,1/3],[.8,.1,.1],[.1,.8,.1],[.1,.1,.8]]){const p=[0,1,2].map(m=>v[q[0]+m]*a+v[q[1]+m]*b+v[q[2]+m]*d);
+     for(const [z,r,t,w] of [[G.zf,G.rF,G.trackF,G.wF],[G.zr,G.rR,G.trackR,G.wR]]){const h=Math.hypot(p[1]-r,p[2]-z);if(Math.abs(Math.abs(p[0])-t/2)<w/2-.02&&h<r-.015&&h>r-.07)bad++;}}
    }
-   assert.ok(id===2055&&lod===-1?n===0:n>=4,c.key+' '+lod+' retains intended trim');assert.equal(bad,0,c.key+' '+lod+' trim intersects tyre');
+   assert.ok(fixed>400,c.key+' '+lod);assert.equal(bad,0,c.key+' '+lod+' body or trim intersects tyre');
   }
  }
 });
