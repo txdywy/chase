@@ -509,7 +509,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     count++;
    }
    // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -645,7 +645,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // 54522 is the real low topless '40 Ford. Dedicated mid-c test checks both
   // red/ivory seats, fixed floor, genuine steering and separately molded glazing.
   if(car.id===2215){
-   assert.ok(S.cabin.open&&wheel>100&&panes[2]>=250&&panes[3]===0,car.key+' physical topless Ford');continue;
+   assert.ok(S.cabin.open&&wheel>100&&panes[2]>=80&&panes[3]===0,car.key+' physical topless Ford');continue;
   }
   // The G7407 Jack Baldwin race Camaro has a single left-hand bucket,
   // real roll cage and red woven driver's net, rather than a passenger seat.
@@ -1201,8 +1201,8 @@ test('100% mid Elwoody and Torino side chrome never spans a visible wheel openin
    const {v,i}=buildRoadCar(c,lod);let count=0,bad=0;
    for(let k=0;k<i.length;k+=3){
     const q=Array.from(i.slice(k,k+3),j=>j*STRIDE);
-    const low=id===2201?.39:.190,high=id===2201?.635:.240;
-    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>low&&v[j+1]<high&&v[j+2]>z0+.35&&v[j+2]<z0+(id===2201?3.35:4.9)))continue;
+    const low=id===2201?.18:.190,high=id===2201?.80:.240;
+    if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&Math.abs(v[j+10]-.1)<1e-5&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.65&&v[j+1]>low&&v[j+1]<high&&v[j+2]>z0+.35&&v[j+2]<z0+(id===2201?3.62:4.9)))continue;
     count++;
     for(const [axle,r] of [[zf,rF],[zr,rR]]){
      // Check actual triangle edges (not just vertices): a coarse LOD chord
@@ -1214,7 +1214,7 @@ test('100% mid Elwoody and Torino side chrome never spans a visible wheel openin
      }
     }
    }
-   assert.ok(count>=(id===2201||lod>0?4:0),c.key+' '+lod+' must retain visible chrome');
+   assert.ok(count>=(lod>(id===2201?-1:0)?4:0),c.key+' '+lod+' must retain visible chrome');
    assert.equal(bad,0,c.key+' '+lod+' chrome overlaps a wheel disc');
   }
  }

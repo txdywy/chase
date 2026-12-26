@@ -142,6 +142,21 @@ The flat four, the frames and the undersides are drawn from the general layout o
 | 1934 three-window coupe, bare | 2003, 2237, 2484 | `window34` without wings, bonnet sides or blower, 0.09 m lower |
 | Dry lakes coupe | 2219, 2382 | the same shell, 0.35 m longer, its roof cut to 62 % |
 
+## Batch 10: the 1940s and 1950
+
+`road100-fine-10.js` and `road100-fine-10-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| Timbered Buick of 1950 | 2201, 2011, 2074, 2075, 2279, 2280, 2440, 2447 | `buick50`, its posts in timber, one broad board |
+| 1940 Ford coupe | 2322, 2323 | `coupe40` with its boot shut |
+| 1940 Ford convertible, top up | 2273, 2274, 2442, 2443, 2426, 2452 | the same shell under a cloth top; the bonnet opens over a flathead V8 |
+| 1940 Ford convertible, top down | 2215 | the same shell, open |
+| 1941 Tail Dragger | 2326, 2327 | `dragger` with a bright spear |
+| Midnight Otto | 2324, 2325 | `vicky32` under a closed bonnet, on open wheels |
+
+The V8 is drawn from the general layout of the engine; the photographs show little of it.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

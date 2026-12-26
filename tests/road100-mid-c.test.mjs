@@ -37,7 +37,7 @@ test('100% mid C: actual fixed bright trim clears wheel openings at all five LOD
 });
 test('100% third-wave physical single-driver drag cockpits; topless Ford split glass and seats',()=>{
  for(const id of [2212,2213,2215,2217]){
-  const c=roadTeam(id).road,G=roadGeometry(c),pivot={2212:[0,.71,1.94],2213:[0,.96,1.24],2215:[-.37,1.01,2.02],2217:[0,.92,1.88]}[id];
+  const c=roadTeam(id).road,G=roadGeometry(c),pivot={2212:[0,.71,1.94],2213:[0,.96,1.24],2215:[-.29,.99,1.695],2217:[0,.92,1.88]}[id];
   assert.equal(Boolean(G.S.central),id!==2215);assert.ok(G.S.cabin.solo);
   for(const detail of [2,3]){
    const {v,i}=buildRoadCar(c,detail),n={wheel:0,seat:0,passenger:0,floor:0,glass:0,front:0,rear:0,sideL:0,sideR:0,white:[0,0],red:[0,0]};
@@ -49,8 +49,8 @@ test('100% third-wave physical single-driver drag cockpits; topless Ford split g
     if(id===2215&&kind===K.COLOR&&f===0&&Math.abs(x)>.1&&Math.abs(x)<.6&&d>2.1&&d<2.78){if(color('#efeee4'))n.white[+(x>0)]++;if(color('#cf2527'))n.red[+(x>0)]++;}
    }
    for(let j=0;j<i.length;j+=3){const k=i[j]*STRIDE;if(v[k+9]!==K.GLASS)continue;assert.ok([i[j+1],i[j+2]].every(a=>v[a*STRIDE+9]===K.GLASS));const x=v[k+3],z=v[k+5];if(Math.abs(x)>.7)n[x>0?'sideR':'sideL']++;else if(Math.abs(z)>.15)n[z>0?'rear':'front']++;}
-   assert.ok(n.wheel>100&&n.floor>=35&&n.glass>200,c.key+' steering/floor/glass');
-   if(id===2215){assert.ok(n.white.every(a=>a>=30)&&n.red.every(a=>a>=12)&&n.front>=250&&n.rear===0,c.key+' exact low red/ivory open seating and split screen, no fictitious roof');}
+   assert.ok(n.wheel>100&&n.floor>=(id===2215?8:35)&&n.glass>(id===2215?60:200),c.key+' steering/floor/glass '+JSON.stringify(n));
+   if(id===2215){assert.ok(n.white.every(a=>a>=30)&&n.red.every(a=>a>=12)&&n.front>=80&&n.rear===0,c.key+' exact low red/ivory open seating and split screen, no fictitious roof');}
    else{assert.ok(n.seat>70&&n.passenger===0&&n.sideL>140&&n.sideR>140&&n.front>180&&n.rear>400,c.key+' single centered driver and genuine glazing');}
   }
  }

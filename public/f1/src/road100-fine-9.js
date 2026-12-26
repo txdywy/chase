@@ -12,25 +12,25 @@ import {donorPack} from './road100-donor.js?v=1';
 import {stretched} from './road100-shift.js?v=1';
 import {mix,smooth,unit,seats} from './road100-trim.js?v=1';
 
-const all=(...f)=>(...a)=>{for(const g of f)g?.(...a);},any=(...f)=>(...a)=>f.some(g=>g?.(...a));
-const within=(x0,x1,y0,y1,d0,d1)=>p=>p.every(([x,y,d])=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&d>=d0&&d<=d1);
+export const all=(...f)=>(...a)=>{for(const g of f)g?.(...a);},any=(...f)=>(...a)=>f.some(g=>g?.(...a));
+export const within=(x0,x1,y0,y1,d0,d1)=>p=>p.every(([x,y,d])=>x>=x0&&x<=x1&&y>=y0&&y<=y1&&d>=d0&&d<=d1);
 const SATIN=[.42,.1,.35],black=[.010,.011,.013];
 const dark=seats('#1c1d1f','#2b2c2f'),tan=seats('#b98d4e','#a57a40');
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx);
 
 // ---- wheels ----
-const steelies={count:5,width:.030,lip:.026,twist:0,dish:.020,polished:true,bright:true,hub:true,holes:[.125,.014,2.4],taper:undefined,tone:'#d3d5d6',cap:'#dfe1e2',capRadius:.082,front:undefined};
+export const steelies={count:5,width:.030,lip:.026,twist:0,dish:.020,polished:true,bright:true,hub:true,holes:[.125,.014,2.4],taper:undefined,tone:'#d3d5d6',cap:'#dfe1e2',capRadius:.082,front:undefined};
 const caps=(tone,cap='#e2e4e5')=>({...steelies,tone,cap,holes:undefined,width:.075,count:6,taper:[1,1,1,1]});
-const rally={count:5,width:.044,lip:.040,twist:0,dish:.046,polished:true,bright:true,hub:true,taper:[.66,.86,1.06,1.30],tone:'#d6d8d9',cap:'#c9cbcc',holes:undefined};
+export const rally={count:5,width:.044,lip:.040,twist:0,dish:.046,polished:true,bright:true,hub:true,taper:[.66,.86,1.06,1.30],tone:'#d6d8d9',cap:'#c9cbcc',holes:undefined};
 const star={count:5,width:.022,lip:.024,twist:0,dish:.022,polished:true,bright:true,hub:true,taper:[1.5,.95,.80,.95],tone:'#d2d4d5',cap:'#dcdedf',holes:undefined,front:undefined};
 const thin={count:10,width:.0120,lip:.018,twist:0,dish:.010,polished:true,bright:true,hub:true,taper:[1.2,1,1,1.3],tone:'#d2d4d5',cap:'#dcdedf',holes:undefined};
 // (a white band on each tyre)
-const white=(w=.050,o=.034)=>(ctx,{enamel},{hoop})=>{const {G}=ctx;for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-o,.0010],[R-o-.002,.0060],[R-o-w,.0060],[R-o-w-.002,.0010]],[.95,.94,.90],enamel);}};
+export const white=(w=.050,o=.034)=>(ctx,{enamel},{hoop})=>{const {G}=ctx;for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-o,.0010],[R-o-.002,.0060],[R-o-w,.0060],[R-o-w-.002,.0010]],[.95,.94,.90],enamel);}};
 
 // Parts of a donor that lays its whole body itself, left out by place and colour; the wheels are not touched.
-const strip=f=>(ctx,kit)=>{const {g,G}=ctx,kept=[],v=g.v;for(let t=0;t<g.i.length;t+=3){const o=[0,1,2].map(j=>g.i[t+j]*17),k=v[o[0]+16];if(k>0&&k<6&&!alike(v.slice(o[0]+6,o[0]+9),[.95,.94,.90])&&!alike(v.slice(o[0]+6,o[0]+9),[.72,.016,.020])||!f(o.map(q=>[Math.abs(v[q]),v[q+1],v[q+2]-G.z0]),v.slice(o[0]+6,o[0]+13),kit))kept.push(g.i[t],g.i[t+1],g.i[t+2]);}g.i=kept;tidy(ctx,0);};
+export const strip=f=>(ctx,kit)=>{const {g,G}=ctx,kept=[],v=g.v;for(let t=0;t<g.i.length;t+=3){const o=[0,1,2].map(j=>g.i[t+j]*17),k=v[o[0]+16];if(k>0&&k<6&&!alike(v.slice(o[0]+6,o[0]+9),[.95,.94,.90])&&!alike(v.slice(o[0]+6,o[0]+9),[.72,.016,.020])&&!alike(v.slice(o[0]+6,o[0]+9),[.74,.016,.020])||!f(o.map(q=>[Math.abs(v[q]),v[q+1],v[q+2]-G.z0]),v.slice(o[0]+6,o[0]+13),kit))kept.push(g.i[t],g.i[t+1],g.i[t+2]);}g.i=kept;tidy(ctx,0);};
 // Another colour for the painted skin where pick(across, height, distance, how far it looks up) holds.
-const dye=(c,pick)=>ctx=>{const {g,G,paint,PAINT}=ctx,to=lin(c);for(let k=0;k<g.v.length;k+=17)if(g.v[k+9]===PAINT[0]&&Math.abs(g.v[k+10]-PAINT[1])<.002&&paint.every((q,j)=>Math.abs(q-g.v[k+6+j])<1e-4)&&pick(Math.abs(g.v[k]),g.v[k+1],g.v[k+2]-G.z0,g.v[k+4]))for(let j=0;j<3;j++)g.v[k+6+j]=to[j];};
+export const dye=(c,pick)=>ctx=>{const {g,G,paint,PAINT}=ctx,to=lin(c);for(let k=0;k<g.v.length;k+=17)if(g.v[k+9]===PAINT[0]&&Math.abs(g.v[k+10]-PAINT[1])<.002&&paint.every((q,j)=>Math.abs(q-g.v[k+6+j])<1e-4)&&pick(Math.abs(g.v[k]),g.v[k+1],g.v[k+2]-G.z0,g.v[k+4]))for(let j=0;j<3;j++)g.v[k+6+j]=to[j];};
 // Bright bars in place of a dark mouth.
 const bars=(ctx,{METAL})=>recoat(ctx,0,([x,y,d],q)=>x<.21&&d<.40&&alike(q,[.004,.005,.007]),[.52,.53,.54],METAL);
 
@@ -74,7 +74,7 @@ const blank=(ctx,{range,grid,PAINT:_,seal,tint})=>{
 };
 
 // ==== the sedan of 1932: a closed bonnet between the shell and the cowl, no wings in front ====
-const engineBay=within(0,.62,.30,1.30,.215,.998),wings32=p=>p.every(([x,,d])=>x>.40&&d<.96)&&!within(.20,.40,.66,.90,.03,.22)(p);
+export const engineBay=within(0,.62,.30,1.30,.215,.998),wings32=p=>p.every(([x,,d])=>x>.40&&d<.96)&&!within(.20,.40,.66,.90,.03,.22)(p);
 const redRing=(p,c)=>alike(c.slice(0,3),[.72,.016,.020])&&p.every(([x])=>x>.55);
 // One bucket on the left and a bright hoop behind it, in place of the donor's two seats and bench.
 const places=(p,c)=>within(-.6,.6,.45,1.10,1.75,3.10)(p)&&c[0]<.07&&(Math.abs(c[4]-.55)<.01||p.some(([,y])=>y>.52)&&p.every(([x])=>Math.abs(x)<.52));
@@ -83,7 +83,7 @@ const driver=(ctx,kit)=>{
  F([[1.82,.36,.480,.600],[1.85,.42,.470,.630],[2.23,.42,.470,.600],[2.26,.38,.480,.580]],4.5);F([[2.19,.36,.570,.940],[2.215,.42,.550,1.00],[2.295,.42,.550,1.01],[2.325,.36,.580,.960]],4);
  if(hi)rod([[-.50,.46,2.44],[-.50,1.02,2.44],[-.485,1.12,2.44],[-.44,1.20,2.44],[-.36,1.25,2.44],[-.255,1.27,2.44],[-.15,1.25,2.44],[-.07,1.20,2.44],[-.025,1.12,2.44],[-.01,1.02,2.44],[-.01,.46,2.44]],.022,steel,CHROME,hero?10:close?8:5);
 };
-const bonnet32=(ctx,kit)=>{
+export const bonnet32=(ctx,kit)=>{
  const {g,dz,paint,PAINT,twin,hero,close,hi,far}=ctx,{range,grid,seal,tint,C,CHROME,steel}=kit,{rod,drum}=shop(ctx,kit),D0=.140,D1=1.030,n=hero?14:close?9:hi?5:2,k=hero?10:close?7:hi?5:3;
  const P=(t,u)=>{const d=mix(D0,D1,t),w=mix(.205,.392,t**.9),b=mix(.965,1.030,t),h=mix(1.074,1.126,t),a=u*Math.PI/2,p=2/2.9;return [w*Math.max(0,Math.cos(a))**p,b+(h-b)*Math.sin(a)**p,dz(d)];};
  const S=(t,v,l=0)=>{const q=P(t,0);return [q[0]-.012*v+l,mix(q[1],.470,v),q[2]];};

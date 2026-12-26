@@ -46,6 +46,9 @@ const lean=(d,y)=>d+.040*unit((y-.50)/.46)**1.5*(1-smooth((d-NOSE)/.40));
 const over=(d,k)=>{const a=k*Math.PI/2,p=2/POWER(d),b=BELT(d);return [WIDE(d)*Math.max(0,Math.cos(a))**p,b+(TOP(d)-b)*Math.sin(a)**p,d];};
 const under=(d,y)=>[WIDE(d)*(1+.020*Math.sin(Math.PI*unit((BELT(d)-y)/.45))-.050*unit((BELT(d)-.35-y)/.35)**2),y,d];
 
+// (for the castings of road100-fine-10.js, which stand on this body)
+export const FORM04D={lean,over,under,TOP,BELT,WIDE,POWER,FOOT};
+
 export function features04d(kit){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,rubber,enamel,grille,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{tag,hoop}=parts26(kit);
