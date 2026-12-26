@@ -95,7 +95,7 @@ test('99c actual outer body bounds and fixed rear lamp geometry remain intact th
 });
 test('99c AMX actual scoop crest follows hood and never floats above fixed engine bay',()=>{
  const c=CARS[1],G=roadGeometry(c),{v}=buildRoadCar(c,3);let n=0;
- for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;if(d>.65&&d<1.40&&Math.abs(v[j])<.24&&v[j+1]>.86){
+ for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;if(d>.65&&d<1.33&&Math.abs(v[j])<.24&&v[j+1]>.89){
   n++;assert.ok(v[j+16]>6,'AMX scoop crest erroneously stationary');
  }}
  assert.ok(n>=25,'actual raised scoop crest');

@@ -43,6 +43,22 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1970 Mustang | 2024, 2404, 2459, 2460, 2600, 2624, 2627 | `road24b.js` (Boss 302) with a slim flank and arches flush with it |
 | 1968 Cougar | 2264, 2265, 2318 | `road10l.js`, covered roof, two small scoops, lip on the deck |
 
+## Batch 3: Mopar, Torino and AMX
+
+`road100-fine-3.js` and `road100-fine-3-data.js`; the lips, posts, scoops and lamps that batches share are in `road100-trim.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1971 Charger R/T | 2209, 2474 | `road03.js` |
+| 1972 Charger funny car "Chi-Town Hustler" | 2467 | `road03.js` on racing wheels, injector, side pipes, blade on the tail |
+| 1970 Challenger R/T | 2227, 2387 | `road14l.js` |
+| 1970 Challenger T/A | 2617 | `road14l.js`, black scoop, lip, side pipes |
+| 1969 GTX | 2430, 2437, 2438, 2439, 2621 | `road07.js` (Road Runner) with a flat bonnet, two scoops, foil round the wheels |
+| 1970 Superbird | 2616 | `road100-fine-bird.js` |
+| 1971 Torino GT | 2205, 2475 | `road08j.js` without the slats, bright scoop |
+| 1963 Plymouth Max Wedge | 2062, 2082, 2428 | `road14.js` (Dodge 330) with a bonnet that opens |
+| 1969 AMX | 2063, 2263, 2429 | `road14f.js` |
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.
