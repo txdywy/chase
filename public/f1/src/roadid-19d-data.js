@@ -878,6 +878,7 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
 ]}]));
 for(const f of PAINT['id-fxb30'].finishes.slice(0,2))f.coat=[0,.178,.096,0];
 for(const f of PAINT['id-fxb31'].finishes.slice(0,2))f.coat=[0,.169,.095,0];
+for(const f of PAINT['id-fxb32'].finishes.slice(0,2))f.coat=[0,.19,.11,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -898,7 +899,7 @@ export const ART={
   tail(()=>word('JAGUAR',0,.91,.067,S));
  }],
  'id-fxb32':[a=>{const {both,top,tail,fill,line,word}=a;
-  both(()=>{fill(W,[-1.11,.33],[1.92,.33],[2.12,.69],[1.87,.92],[-1.08,.94]);line('#253f78',.065,[-1.05,.89],[1.96,.91]);fill('#dce3e8',[-.75,.43],[-.35,.39],[-.18,.59],[-.19,.82],[-.70,.82],[-.83,.61]);line('#273447',.018,[-.76,.43],[-.35,.39],[-.18,.59],[-.19,.82],[-.70,.82],[-.83,.61],[-.76,.43]);word('LAW',-.50,.66,.115,K);word('PURSUIT',1.10,.77,.105,K,{slant:1});word('911',.87,.50,.21,K,{slant:1});});
+  both(()=>{fill(W,[-1.11,.33],[1.92,.33],[2.12,.69],[1.87,.92],[-1.08,.94]);line('#253f78',.065,[-1.05,.89],[1.96,.91]);fill('#dce3e8',[-.75,.43],[-.35,.39],[-.18,.59],[-.19,.82],[-.70,.82],[-.83,.61]);line('#273447',.018,[-.76,.43],[-.35,.39],[-.18,.59],[-.19,.82],[-.70,.82],[-.83,.61],[-.76,.43]);word('LAW',-.504,.628,.103,K);word('PURSUIT',.889,.771,.096,K,{slant:1});word('911',.797,.521,.188,K,{slant:1});});
   top(()=>{line('#192a5c',.09,[-2.16,-.34],[-.84,-.34]);line('#192a5c',.09,[-2.16,.34],[-.84,.34]);word('POLICE',-1.35,0,.09,S,{turn:Math.PI/2});});
   tail(()=>word('PURSUIT',0,.76,.07,W));
  }],
