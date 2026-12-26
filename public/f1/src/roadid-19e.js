@@ -52,9 +52,9 @@ export const shapes={
  cabin:{a:1.28,b:2.0,c:2.72,d:3.56,base:.73,roof:.565,door:2.80,quarter:3.16,crown:.028,round:.038,flat:true,margin:[.945,.84],taper:.30,chrome:true},seat:2.14,trimming:['#282a2a','#3b3c3e'],
  bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.010*bump(x-.55,.09)*s(d/.2)*s((1.35-d)/.4);},sideWidth(d,y,{w,t}){return w-.026*t*t+.012*bump(y-.52,.05);},floor:()=>.17},
  // HW50 retro-futurist drag coupe: exposed front tyres and long chassis rails, low bonnet engine bay, rear-set capsule.
- 'id-fxb45':{...base,front:.40,length:4.22,thin:true,clearance:.026,shoulder:[.048,.042],sill:.17,flare:[0,.55,.62],arches:[[.09,-.16,.1,.9],[.46,-.018,.03,.97]],sidewall:[.01,.02],
+ 'id-fxb45':{...base,front:.40,length:4.22,thin:true,clearance:.026,shoulder:[.062,.053],sill:.17,flare:[0,.55,.62],arches:[[.09,-.16,.1,.9],[.46,-.018,.03,.97]],sidewall:[.01,.02],
  body:[[0,.31,.34,.29],[.20,.36,.38,.32],[.40,.39,.41,.35],[.66,.44,.46,.42],[.91,.52,.55,.48],[1.13,.55,.58,.52],[1.40,.59,.62,.55],[1.70,.69,.71,.69],[1.94,.77,.79,.80],[2.27,.81,.83,.83],[2.68,.83,.86,.857],[3.05,.85,.91,.86],[3.42,.88,.92,.88],[3.76,.87,.91,.87],[4.05,.83,.86,.79],[4.22,.80,.81,.73]],
- nose:[[.17,.07],[.27,.02],[.38,0]],tail:[[.19,.16],[.36,.05],[.55,.01],[.8,0]],sweep:[.08,.17],
+ nose:[[.17,.07],[.27,.02],[.38,0]],tail:[[.19,.16],[.36,.05],[.55,.021],[.8,.013]],sweep:[.08,.17],
  roof:[[1.70,.865],[1.90,1.012],[2.12,1.141],[2.40,1.21],[2.70,1.233],[3.05,1.236],[3.30,1.195],[3.56,1.112],[3.80,.99]],pull:.17,
  cabin:{a:1.61,b:2.15,c:3.36,d:3.95,base:.660,roof:.49,door:3.0,quarter:3.44,crown:.036,round:.12,margin:[.95,.80],closed:true,solo:true},seat:2.65,central:.01,eye:.17,trimming:['#171a20','#292c39'],well:d=>m(.18,.57,s((d-1.40)/.35)),
  bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.07*bump(x,.25)*s((d-.58)/.18)*s((1.62-d)/.2);},hem:(d,o)=>Math.max(o,.17),floor:()=>.18},
@@ -272,12 +272,23 @@ export function features(kit){
   rod([[.12,G.rF,.40],[.75,G.rF,.40]],.044,silver,CHROME);
   // Bright molded net of rail, exposed manifolds and blue transparent base side blade.
   grid(g,[[.44,1.14],[.64,1.51],[.87,1.98],[.87,2.40],[.69,2.65]].map(([x,d])=>[[x-.10,.18,dz(d)],[x,.16,dz(d)],[x+.015,.28,dz(d)]]),B,C(.22,.02,.9));
-  for(let j=0;j<4;j++)rod([[.28,.47,.80+j*.16],[.47,.44,.84+j*.16],[.55,.31,.95+j*.15]],.023,silver,CHROME,hi?8:4);
+  for(let j=0;j<4;j++){
+   const d=.79+j*.154,x=.486+j*.027;
+   rod([[.239,.571,d],[x-.056,.548,d+.022],[x,.489,d+.041],[x+.04,.352,d+.102],[x+.061,.317,d+.178]],.026,steel,CHROME,hi?8:4);
+  }
+  rod([[.522,.318,.94],[.617,.316,1.43],[.697,.297,1.635]],.047,D,METAL,hi?10:6);
+  rod([[.31,.349,.21],[.681,.346,.406],[.392,.362,.657]],.018,steel,METAL,hi?8:4);
+
+  line(prow,[[.033,.296],[.23,.314]],.019,W,LENS,.022);
   line(side,[[1.76,.68],[1.68,.44],[1.79,.32],[2.83,.34],[3.12,.79]],.005,K,satin,.009);
-  blob(stern,[[.38,.62,.74],[.68,.65,.71]],R,LIGHT,.015,{n:10,across:4,r0:.01,r1:.01});
+  blob(stern,[[.204,.65,.699],[.491,.612,.742],[.681,.658,.729]],K,gloss,.012,{n:10,across:3,r0:.01,r1:.01});
+  line(stern,[[.24,.675],[.48,.653],[.637,.688]],.022,lin('#ff352b'),LIGHT,.027);
+  blob(stern,[[0,.242,.393],[.37,.231,.402],[.601,.304,.363]],K,CARBON,.018,{n:10,across:3,r0:0,r1:.013});
+  tip(.319,.337,4.171,.057);
  });
+  g.loft([[-.008,.266,.168,.219],[.031,.428,.141,.243],[.112,.478,.135,.279],[.215,.406,.162,.26],[.305,.282,.182,.244]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4,x:0})),{seg:hi?10:6,c:B,m:gloss});
  chromeMotor(ctx,1.03,.47,.53,.16,.77);
- box(0,.24,.07,.75,.16,.23,B,C(.22,.05,.8));plate(ctx,.01,.4,.33,.11,D);centralBucket(ctx,2.65,.79,1.13,.35);hw(ctx);
+ centralBucket(ctx,2.65,.79,1.13,.35);hw(ctx);
  },
  'id-fxb46'(ctx){const {g,G,front,prow,stern,side,bonnet,twin,dz,blob,line,hi,paint,PAINT}=ctx;const {box,rod,lamp,tip}=shop(ctx);
  twin(()=>{
