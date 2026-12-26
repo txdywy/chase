@@ -167,7 +167,7 @@ const REFINED=[
  {cars:F2C,art:F2A,coats:F2P,load:()=>import('./road100-fine-2.js?v=3')},
  {cars:F3C,art:F3A,load:()=>import('./road100-fine-3.js?v=3')},
  {cars:F4C,art:F4A,load:()=>import('./road100-fine-4.js?v=3')},
- {cars:F5C,art:F5A,load:()=>import('./road100-fine-5.js?v=2')},
+ {cars:F5C,art:F5A,load:()=>import('./road100-fine-5.js?v=3')},
  {cars:F6C,art:F6A,load:()=>import('./road100-fine-6.js?v=3')},
  {cars:F7C,art:F7A,load:()=>import('./road100-fine-7.js?v=2')},
  {cars:F8C,art:F8A,load:()=>import('./road100-fine-8.js?v=2')},

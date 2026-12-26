@@ -23,11 +23,11 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1951 Mercury (Hirohata) | 2031, 2609 | `road06b.js` |
 | 1949 Mercury | 2012, 2032, 2390, 2446, 2607 | `road06b.js` without the leaf on its flank, two windows a side, three teeth, a pipe along the sill |
 | 1949 Ford Shoe Box | 2268, 2269 | `road02b.js`, engine through the bonnet |
-| 1957 Chevrolet 150 | 2214, 2483 | `road11e.js`, level bright line, plated fin tips |
-| 1956 Chevrolet 210 | 2072, 2225, 2393, 2427, 2479, 2628 | `road10m.js`, post in the side window, blower through a hole in the bonnet |
-| 1957 Nomad | 2080, 2389, 2480, 2485, 2629 | `road07j.js` |
-| 1955 Nomad | 2300, 2301 | `road09c.js`, open hatch in the roof |
-| 1955 Bel Air | 2036, 2068, 2478 | `road02i.js`, level stance, no pipes under the doors |
+| 1957 Chevrolet 150 | 2214, 2483 | `roadrlc-tri.js`, level bright line, plated fin tips |
+| 1956 Chevrolet 210 | 2072, 2225, 2393, 2427, 2479, 2628 | `roadrlc-tri.js`, post in the side window, blower through a hole in the bonnet |
+| 1957 Nomad | 2080, 2389, 2480, 2485, 2629 | `roadrlc-tri.js` |
+| 1955 Nomad | 2300, 2301 | `roadrlc-tri.js`, open hatch in the roof |
+| 1955 Bel Air | 2036, 2068, 2478 | `roadrlc-tri.js`, level stance, no pipes under the doors |
 
 ## Batch 2: Camaro, Mustang and Cougar
 

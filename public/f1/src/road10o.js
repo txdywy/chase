@@ -1,4 +1,4 @@
-// The two-seater of 1962 under its hard top, a collectors' car of 2010, in the form of road10m.js: four lamps in the wings' ends, a
+// The two-seater of 1962 under its hard top, a collectors' car of 2010, in the form of its sisters of those years: four lamps in the wings' ends, a
 // screen that wraps right round, a hollow in the flank behind a row of slats, haunches that fall to a ducktail with four round lamps.
 // From a photograph of the casting, the drawing on its card and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
