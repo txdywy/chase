@@ -1,0 +1,21 @@
+// 2001 six physical collector finishes, with photo-supported colors and tooling.
+import {CARS as EA} from './road100-early-a-data.js?v=1';import {CARS as MC} from './road100-mid-c-data.js?v=1';import {CARS as NF} from './road100-99-f-data.js?v=1';import {CARS as EC} from './road100-early-c-data.js?v=1';import {CARS as NA} from './road100-99-a-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+const H='https://hwcollectorsnews.com/',G='https://www.hwcgarage.com/en/vehicle/',S='https://southtexasdiecast.com/hwguide/',I=H+'wp-content/uploads/';
+const f=EA.find(c=>c.id===2004);
+const rows=[
+[2481,'100-52576-fairlane-black','52576','1957 Ford Fairlane Convertible Black','#19191b','#f2eee8',87,f,'57-ford-fairlane-2001-noir-52576','57-ford-fairlane-87mm-1997/','2021/11/IMG_7370.jpg','enamel',.88],
+[2482,'100-52576-fairlane-red','52576','1957 Ford Fairlane Convertible Red','#d72830','#f4efe5',87,f,'57-ford-fairlane-2001-rouge-52576','57-ford-fairlane-87mm-1997/','2021/11/IMG_7975.jpg','enamel',.88],
+[2483,'100-54651-chevy150','54651','1957 Chevrolet 150 Sedan White Turquoise','#f4f4ee','#e9e8de',80,MC.find(c=>c.id===2214),'1957-chevy-150-2001-blanc-54651','https://catalog.hwcollectorsnews.com/Castings/Details/8589ef79-7e36-4a8a-a1aa-e8b3ae1b837c',null,'enamel',.94],
+[2485,'100-54653-nomad','54653','1957 Chevrolet Nomad Stock Yellow','#e4ce16','#f2eee8',75,NF.find(c=>c.id===2080),'1957-chevy-nomad-2001-jaune-54653','1957-chevy-nomad-stock-75mm-2000/','2021/11/IMG_7436.jpg','enamel',1.00],
+[2488,'100-54659-oldsmobile','54659','1957 Oldsmobile Black Yellow','#18191b','#252525',78,EC.find(c=>c.id===2013),'57-oldsmobile-2001-noir-54659','57-oldsmobile-78mm-1998/','2021/10/IMG_5113.jpg','enamel',1.00],
+[2489,'100-54661-gt350','54661','1965 Shelby GT350 Black Gold','#171719','#242427',74,NA.find(c=>c.id===2054),'1965-shelby-gt-350-2001-noir-54661','1965-shelby-gt-350-74mm-1999/','2021/11/IMG_7873.jpg','enamel',.8532]
+];
+export const CARS=rows.map(([id,key,sku,name,paint,trim,mm,d,page,hcn,photo],i)=>({...d,id,key,sku,physicalSku:sku,physicalEdition:'2001-'+key.slice(4),hundredReleaseYear:2001,series:'100% 限定',name:name+' · 100%',short:name,code:'AR'+(i+1),collection:'HOT WHEELS 100% / 2001 / '+sku,estimated:true,paint,trim,wheel:'#d8d9d4',castingLengthMm:mm,sources:[['实体多视图',G+page],['同工具物理版次',hcn.startsWith('https://')?hcn:H+hcn],['原装实体盒',S+'images/hwbox/'+sku+(i===0?'a':'')+'.jpg'],['实物目录',S+'hwbox.html'],...photo?[['实际脱盒照片',I+photo]]:[]]}));
+export const PAINT=Object.fromEntries(rows.map((r,i)=>{const c=CARS[i];return[c.key,{id:c.id,number:'HW100-'+c.id,atlas:{half:c.dims.length*.57,y:Math.min(1.12,1.55/c.dims.height),side:c.dims.width*.34},finishes:[{name:c.short+' · 实体原版',ink:c.paint,paint:c.paint,coat:idCoat(r[11]),art:1},{name:c.short+' · 原色净漆（模拟）',ink:c.paint,paint:c.paint,coat:idCoat('enamel')},{name:c.short+' · 石墨（模拟）',ink:'#292c32',paint:'#292c32',coat:idCoat('metalflake')}]}];}));
+const TURQ='#299db8',Y='#e9d329',GOLD='#857237',SIL='#d9d9d4';
+export const ART=Object.fromEntries(CARS.map((c,i)=>[c.key,[a=>{const z=d=>d-rows[i][12]-c.dims.wheelbase/2;
+ if(i===2){a.both(()=>{a.fill(TURQ,[z(3.10),.80],[z(3.30),1.02],[z(5.17),1.19],[z(5.26),.88],[z(5.23),.73],[z(3.32),.76]);a.line(SIL,.015,[z(2.98),.79],[z(3.31),.76],[z(5.23),.73]);});a.top(()=>a.fill(TURQ,[z(3.72),-.92],[z(5.25),-.89],[z(5.25),.89],[z(3.72),.92]));}
+ if(i===3){a.both(()=>{a.fill(SIL,[z(3.38),.68],[z(3.65),.84],[z(4.70),.89],[z(5.14),.87],[z(5.14),.65],[z(4.38),.66]);a.line(SIL,.013,[z(.14),.80],[z(4.01),.81]);});}
+ if(i===4){a.both(()=>{a.fill(Y,[z(3.18),.83],[z(3.46),1.06],[z(5.22),1.10],[z(5.25),.85],[z(4.81),.69],[z(3.58),.67]);a.line(SIL,.027,[z(3.20),.83],[z(3.57),.68],[z(5.23),.77]);});a.top(()=>a.fill(Y,[z(3.35),-.91],[z(5.31),-.88],[z(5.31),.88],[z(3.35),.91]));a.tail(()=>a.fill(Y,[-.90,.35],[.90,.35],[.90,.99],[-.90,.99]));}
+ if(i===5){a.top(()=>{for(const x of [-.17,.17])for(const [d,e] of [[.12,1.62],[2.12,3.26],[3.80,4.55]]){a.fill(GOLD,[z(d),x-.139],[z(e),x-.139],[z(e),x+.139],[z(d),x+.139]);a.line('#9b894f',.011,[z(d),x-.157],[z(e),x-.157]);}});a.both(()=>{a.line(GOLD,.048,[z(.22),.35],[z(4.26),.35]);a.line(GOLD,.011,[z(.22),.39],[z(4.26),.39]);a.word('G.T. 350',z(2.76),.35,.050,'#1b1b1e');});}
+ }]]));

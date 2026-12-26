@@ -390,11 +390,27 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==2244&&uClub){float d=p.z+2.165;float nose=1.-smoothstep(.45,.61,d);base=mix(base,vec3(1.,.686,.016)*(1.-.80*seam),nose);ink.a*=1.-nose;}
   // The front bumper of the 993 GT2's two-tone livery faces dead ahead, where the atlas has no island.
   if(uRoad==102&&uClub){float d=p.z+1.856;float bumper=(1.-smoothstep(.14,.22,d))*(1.-smoothstep(.476,.482,p.y));base=mix(base,vec3(.807,.127,.010)*(1.-.80*seam),bumper);ink.a*=1.-bumper;}
+  // 54659 black/yellow Oldsmobile: yellow includes integrated fin crowns and the rear fascia.
+  if(uRoad==2488&&uClub){float d=p.z+2.59,aa=clamp(px*.75,.001,.022);
+   float rear=smoothstep(3.26-aa,3.42+aa,d)*smoothstep(.72-aa,.83+aa,p.y);
+   float deck=smoothstep(3.32-aa,3.49+aa,d)*smoothstep(.34,.64,n.y);
+   float tail=smoothstep(5.17,5.29,d)*smoothstep(.31,.43,p.y);
+   float yellow=max(rear,max(deck,tail));base=mix(base,vec3(.82,.65,.02)*(1.-.80*seam),yellow);mask=max(mask,yellow);
+  }
+  // 54652: continuous yellow nose reaches both side islands.
+  if(uRoad==2484&&uClub){float d=p.z+1.71,aa=clamp(px*.8,.001,.025);float nose=1.-smoothstep(.92,1.09,d),side=smoothstep(.22,.55,abs(n.x)),fire=0.;
+   for(int f=0;f<4;f++){float j=float(f),end=3.58-.25*j,t=clamp((d-.78)/(end-.78),0.,1.);float cy=.49+.14*j+.095*sin(6.28318*t+j*.45)*sin(3.14159*t);float w=.095*pow(1.-t,.74);float b=(1.-smoothstep(w-aa,w+aa,abs(p.y-cy)))*(1.-smoothstep(end-aa,end+aa,d));fire=max(fire,b);}
+   vec3 heat=mix(vec3(.93,.79,.022),vec3(.92,.17,.018),smoothstep(1.65,3.56,d));float shape=max(nose,fire*side);base=mix(base,heat*(1.-.80*seam),shape);ink.a*=1.-max(nose,side); }
+  // 54655 Design Center's real rear wing is black; retain the top printed emblem.
+  if(uRoad==2487&&uClub){float d=p.z+2.49;float wing=smoothstep(4.79,4.91,d)*smoothstep(1.14,1.19,p.y);base=mix(base,vec3(.018,.019,.023)*(1.-.70*seam),wing);}
   // The bonnet decals stay on the opening stock 427 lid, not the engine bay.
   if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
+  if(uRoad==2477&&uClub&&studio&&vExt.w<6.5&&p.z<-.70&&abs(p.x)<.54)ink.a*=smoothstep(.77,.83,p.y);
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
+  // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
+  if(uRoad==2474&&uClub&&p.z<-.60&&n.y>.42&&ink.a>.02&&max(max(ink.r,ink.g),ink.b)<.15){rough=mix(rough,.68,ink.a);clear=mix(clear,.032,ink.a);coat*=1.-.53*ink.a;metal*=1.-ink.a;}
   // Lost Treasures 53540 has actual matte corrosion printing, not gloss vinyl.
   if(uRoad==2242&&uClub){rough=mix(rough,.94,ink.a);clear=mix(clear,.91,ink.a);coat*=1.-.83*ink.a;metal*=1.-.78*ink.a;}
   if(plated)pearl=0.;

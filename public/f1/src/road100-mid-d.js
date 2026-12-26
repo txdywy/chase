@@ -48,7 +48,7 @@ export const wheels={
  '100-54532':wh(3,.035,{wall:[.003,.115],holes:[.07,.008,1.0],front:wh(16,.006,{lace:true,wall:[.003,.046],dish:.008})}),
  '100-54534':wh(5,.027,{dish:.015})
 };
-export function features(kit){
+export function features(kit,{physicalGSXSpoiler=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal,GLASS}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#161719'),white=lin('#f1e9d8'),red=lin('#be2524'),amber=lin('#d99427'),ice=lin('#f2eee7'),mat=C(.45,.04,.35);
  const line=(c,f,p,w=.013,col=chrome,M=CHROME,l=.024)=>c.line(f,p,w,col,M,l,true);
@@ -92,8 +92,8 @@ export function features(kit){
   const start=g.i.length;
   twin(()=>{const y=bonnet(1.08,.32)[1];g.loft([[.88,.17,y+.005,y+.032],[1.00,.20,y+.006,y+.041],[1.16,.18,y+.002,y+.034],[1.27,.15,y+.003,y+.009]].map(([d,w,bot,top])=>({z:dz(d),x:.32,w,bot,top,e:4})),{seg:close?12:8,sub:1,c:black,m:mat});box(.32,y+.020,.93,.14,.025,.035,black,grille);});
   c.tail=[start,g.i.length];
-  g.box(0,1.14,dz(4.46),1.43,.07,.24,c.paint,c.PAINT);
-  twin(()=>g.box(.46,1.065,dz(4.46),.07,.15,.13,c.paint,c.PAINT));
+  g.box(0,1.14,dz(4.46),1.43,.07,.24,physicalGSXSpoiler?black:c.paint,physicalGSXSpoiler?mat:c.PAINT);
+  twin(()=>g.box(.46,1.065,dz(4.46),.07,.15,.13,physicalGSXSpoiler?black:c.paint,physicalGSXSpoiler?mat:c.PAINT));
   seams(c,1.81,3.15,.91);
  },
  '100-54530'(c){old['100-smoothster-15329'](c);},
