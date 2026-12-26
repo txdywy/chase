@@ -6,8 +6,8 @@ import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
 import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=7';
 import {HUNDRED_CARS,HUNDRED_FILES} from '../public/f1/src/road100-registry.js?v=7';
-import {CONV_CARS} from '../public/f1/src/garage-data.js?v=53';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=52';
+import {CONV_CARS} from '../public/f1/src/garage-data.js?v=54';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=53';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});

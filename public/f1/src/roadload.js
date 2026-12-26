@@ -1,13 +1,13 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars,roadPack} from './roadmodels.js?v=59';
-import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=52';
+import {addRoadCars,roadPack} from './roadmodels.js?v=60';
+import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=53';
 
 import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=5';
 import {HUNDRED_FILES} from './road100-registry.js?v=7';
-import {CONV_FILES} from './roadconv-registry.js?v=2';
+import {CONV_FILES} from './roadconv-registry.js?v=3';
 const FILES=[
  ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
