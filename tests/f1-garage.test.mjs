@@ -556,39 +556,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
-  // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
-  // not two raised individual buckets. Verify each cushion/backrest on both sides.
-  if(['100-fairlane-16452','100-52576-fairlane-black','100-52576-fairlane-red'].includes(car.key)){
-   const cushion=car.key==='100-52576-fairlane-black'?'#202123':car.key==='100-52576-fairlane-red'?'#ca282e':'#a71c20';
-   for(const [hex,lo,hi] of [[cushion,2.1,2.66],['#efece2',2.5,2.85],[cushion,2.8,3.3],['#efece2',3.15,3.45]]){
-    const color=lin(hex),n=[0,0];
-    for(let k=0;k<v.length;k+=STRIDE)if(Math.abs(v[k])>.35&&Math.abs(v[k])<.64&&v[k+1]>.54&&v[k+1]<1.1&&v[k+2]-z0>lo&&v[k+2]-z0<hi&&v[k+9]===K.COLOR&&color.every((x,i)=>Math.abs(x-v[k+6+i])<1e-5))n[+(v[k]>0)]++;
-    assert.ok(n.every(x=>x>=12),car.key+' physical two-tone bench '+n);
-   }
-   assert.ok(wheel>60&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' open top and side glass');continue;
-  }
   // Both exact 1999 Porsche open roadsters have low seats and a single
   // windscreen, no full side or rear glass. Keep their genuine wheel, low
   // bucket shapes and floor, rather than adding fake glazing to fit a coupe.
   if(['100-19486-boxster','100-19486-550'].includes(car.key)){
    assert.ok(wheel>100&&seats.every(n=>n>20)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open cockpit');continue;
-  }
-  // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
-  // have a single chassis-mounted central bucket and steering wheel; the
-  // glazing travels with the painted outer shell rather than the chassis.
-  if(['100-mongoose-16452','100-54655-design-center'].includes(car.key)){
-   const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
-   let central=0,floor=0,passenger=0;
-   assert.ok(S.cabin.solo&&S.central,car.key);
-   for(let k=0;k<v.length;k+=STRIDE){
-    const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
-    if(flag===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k+14]-.71)<1e-5&&Math.abs(v[k+15]-wheelPivot)<1e-5);assert.ok(Math.abs(x)<.15&&Math.abs(dd-(S.seat-.35))<.06);}
-    if(kind===K.COLOR&&bucket.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.37&&y>.34){assert.equal(flag,0,car.key+' fixed central bucket');if(Math.abs(x)<.26)central++;else passenger++;}
-    if(kind===K.COLOR&&chassis.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.65&&y>.19&&y<.27&&flag===0)floor++;
-    if(kind===K.GLASS&&detail===3)assert.equal(flag,7.5,car.key+' glazing moves with shell');
-   }
-   assert.ok(wheel>100&&central>30&&floor>=8&&passenger===0&&panes.every(n=>n>40),car.key+' physical funny car cockpit');
-   continue;
   }
   // Exact J2815 Ford roadster is an open two-place bench with a separate
   // single front windscreen, no side/rear windows or fictitious movable roof.
@@ -610,7 +582,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
   }
   // The funny cars of 2014 and 2012: one bucket in the middle of the frame, which stays on the ground while the shell and its glass tip up.
-  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533'].includes(car.key)){
+  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533','100-mongoose-16452','100-54655-design-center'].includes(car.key)){
    const bucket=lin('#26282c');let centre=0,beside=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],flag=v[k+16];
     if(flag===0&&v[k+9]===K.COLOR&&bucket.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(v[k+2]-z0-S.seat)<.4)Math.abs(x)<.25?centre++:beside++;

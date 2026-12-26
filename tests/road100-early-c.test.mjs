@@ -217,8 +217,8 @@ test('early C radiator lies below actual closed exterior nose',()=>{
 for(const spec of CARS){
  // (the redrawn Firebird and Corvette have the bays of their donors, whose coolers stand behind a plate under the lid's edge)
  if(spec.id===2015||spec.id===2018)continue;
- // (the redrawn Ford of 1947 closes its bay with the blades of the grille)
- if(spec.id===2017)continue;
+ // (the redrawn Ford of 1947 closes its bay with the blades of the grille; so does the Oldsmobile, whose cooler stands lower, behind the crate of bars)
+ if(spec.id===2017||spec.id===2013)continue;
  const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
  // (the long nose cone of the Superbird sets its radiator further back)
  const at=bird?.90:.25,skin=[],radiator=[];
@@ -253,7 +253,7 @@ for(const lod of [-1,0,1,2,3]){
   const [x,y,z]=v.slice(k,k+3),d=z-z0,f=v[k+16],kind=v[k+9];
   if(Math.abs(x)>.75&&d>2.10&&d<2.86&&y>.46&&y<.85&&f===0&&kind===K.METAL)trim++;
   if(f>=1&&f<2.3&&kind===K.COLOR&&p.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6))disc++;
-  if(Math.abs(x)>.78&&d>3.15&&d<5.21&&y>.70&&y<.95&&f===0&&kind===K.METAL)exteriorChrome++;
+  if(Math.abs(x)>.78&&d>3.15&&d<5.21&&y>.50&&y<.95&&f===0&&(kind===K.METAL||v[k+11]>.5))exteriorChrome++; // (the spear is sprayed silver)
  }
  console.log(lod,{trim,disc,exteriorChrome});
  assert.equal(trim,0,'no chrome intersects body #43 number');

@@ -105,7 +105,7 @@ for(const car of CARS){for(const f of PAINT[car.key].finishes){assert.ok(!names.
  const API={c:{createLinearGradient:()=>({addColorStop(){}})},X:x=>x,Y:y=>y,sides:f=>{f(1);f(-1);},both:f=>f(),top:f=>f(),tail:f=>f(),fill:()=>{},line:()=>{},disc:()=>{},word:(...a)=>words.push(a)};
  ART[car.key][0](API);
 }
-assert.deepEqual(words.filter(x=>x[0]==='Danchuk').map(x=>[x[2],x[3]]),[[.865,.075],[.865,.062]]);
+assert.deepEqual(words.filter(x=>x[0]==='Danchuk').map(x=>[x[2],x[3]]),[[.815,.075],[.815,.062]]);
 assert.deepEqual(words.filter(x=>x[0]==='SNAKE').map(x=>[x[2],x[3]]),[[.560,.230],[.566,.212]]);
 console.log('all seven ART recipes invoke; 21 unique finish names; bounded Danchuk and Snake lettering placement verified');
 

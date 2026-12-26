@@ -84,6 +84,7 @@ import {CARS as F10C,ART as F10A} from './road100-fine-10-data.js?v=1';
 import {CARS as F11C,ART as F11A} from './road100-fine-11-data.js?v=1';
 import {CARS as F12C,ART as F12A} from './road100-fine-12-data.js?v=1';
 import {CARS as F13C,ART as F13A,COATS as F13P} from './road100-fine-13-data.js?v=1';
+import {CARS as F14C,ART as F14A} from './road100-fine-14-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=1')},
@@ -169,6 +170,7 @@ const REFINED=[
  {cars:F11C,art:F11A,load:()=>import('./road100-fine-11.js?v=1')},
  {cars:F12C,art:F12A,load:()=>import('./road100-fine-12.js?v=1')},
  {cars:F13C,art:F13A,coats:F13P,load:()=>import('./road100-fine-13.js?v=1')},
+ {cars:F14C,art:F14A,load:()=>import('./road100-fine-14.js?v=1')},
 ];
 
 // (roadfinish.js paints parts of some of these cars by their number, in the measures of the older mesh; the redrawn ones carry all in their artwork)
