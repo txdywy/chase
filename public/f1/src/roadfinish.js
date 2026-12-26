@@ -410,6 +410,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
   if(uRoad==2477&&uClub&&studio&&vExt.w<6.5&&p.z<-.70&&abs(p.x)<.54)ink.a*=smoothstep(.77,.83,p.y);
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
+  if(uCoat.w<0.)print*=1.-ink.a*(1.-smoothstep(.010,.030,distance(ink.rgb,vec3(.584,.623,.665)))); // (#c9cfd5 in the artwork of a convention car is bare plating)
   flake*=1.-ink.a;pearl*=1.-ink.a;
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
@@ -446,6 +447,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
   if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   if(uRoad==235&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines

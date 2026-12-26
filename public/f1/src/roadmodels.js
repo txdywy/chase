@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=51';
+import {wheelRadius} from './garage-data.js?v=52';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=15';
@@ -119,6 +119,8 @@ export function addRoadCars({shapes,wheels,features,openers:open}){
  Object.assign(CARS,shapes);Object.assign(PACK_WHEELS,wheels);Object.assign(FEATURES,features(KIT));Object.assign(OPENERS,open(OPEN_KIT,MORE));
 }
 
+// What is known of one car, in the form of a file of cars: what a car of the convention series is made from (roadload.js).
+export const roadPack=key=>({shapes:{[key]:CARS[key]},wheels:{[key]:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key]},features:()=>({[key]:FEATURES[key]}),openers:()=>({[key]:OPENERS[key]})});
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
  // (length: the sheet metal alone, where exhausts or bars stand proud of it)

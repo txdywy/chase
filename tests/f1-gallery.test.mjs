@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=52';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=50';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=53';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=51';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:'),hundred=selection.startsWith('hundred:');
@@ -51,9 +51,13 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
     assert.equal(await d.locator('#road-stock').innerText(),'NFT 电镀紫');
     assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/NFT/);
    }
-   await d.locator('#road-club').click();
-   assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
-   await shot(d,'f1-road-'+id+'-club');
+   // (a convention car has only the finish it was made in, so there is nothing to press)
+   const one=road.series==='展会限定';
+   if(!one){
+    await d.locator('#road-club').click();
+    assert.equal(await d.locator('#road-club').getAttribute('aria-pressed'),'true');
+    await shot(d,'f1-road-'+id+'-club');
+   }
    assert.equal(await d.locator('#road-hood').isVisible(),!!road.open);
    if(road.open&&id!=='104'){
     // New collector physical-release evidence must capture the original paint
@@ -88,18 +92,20 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    // Physical NFT releases can have three or four: verify their declared buttons,
    // names and selection rather than require a nonexistent fourth simulation.
    const finishes=ROAD_PAINT[road.key].finishes;
+   if(one)assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 展会/);
    if(road.series==='100% 限定')assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 100%/);
    if(road.key.startsWith('id-'))assert.match(await d.locator('#team option:checked').evaluate(el=>el.parentElement.label),/风火轮 id/);
    if(road.key.startsWith('nft-')||road.key.startsWith('id-')||road.series==='100% 限定')assert.ok(finishes.length===3||finishes.length===4,road.key+' finish count');
+   else if(one)assert.equal(finishes.length,1);
    else assert.equal(finishes.length,id==='104'?3:4,road.key+' legacy finish count');
    const finishButtons=['road-stock','road-club','road-alt','road-art'];
    for(const [n,button] of finishButtons.entries()){
     const loc=d.locator('#'+button);
-    assert.equal(await loc.isVisible(),n<finishes.length,road.key+' '+button+' visibility');
-    if(n<finishes.length)assert.equal(await loc.innerText(),finishes[n].name,road.key+' '+button+' label');
+    assert.equal(await loc.isVisible(),!one&&n<finishes.length,road.key+' '+button+' visibility');
+    if(!one&&n<finishes.length)assert.equal(await loc.innerText(),finishes[n].name,road.key+' '+button+' label');
    }
    const last=d.locator('#'+finishButtons[finishes.length-1]);
-   await last.click();
+   if(!one)await last.click();
    assert.equal(await last.getAttribute('aria-pressed'),'true',road.key+' last finish selected');
    assert.equal(await d.locator('#road-finish [aria-pressed=true]').count(),1);
    await d.getByRole('dialog').getByRole('button',{name:'尾翼',exact:true}).click();await d.waitForTimeout(250);
