@@ -1,7 +1,7 @@
 // Photograph-grounded 2002/03 editions, same-tool bodies only when documented.
 import {clubTools} from './roadclub.js?v=5';
 import {blownV8} from './road22d.js?v=1';
-import {shapes as a,wheels as aw,features as af,openers as ao} from './road100-99-a.js?v=1';
+import {shapes as a,wheels as aw,features as af,openers as ao} from './road100-99-a.js?v=2';
 import {shapes as b,wheels as bw,features as bf,openers as bo} from './road100-99-b.js?v=1';
 import {shapes as c,wheels as cw,features as cf,openers as co} from './road100-99-c.js?v=1';
 import {openers as dragOpen,dragCockpit} from './road100-early-b.js?v=1';

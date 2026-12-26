@@ -31,7 +31,7 @@ export const SHAPES12U={
 };
 export const WHEELS12U={
  // plain bright dishes with a ring of small holes round a broad hub
- hiway:{count:10,width:.0520,lip:.034,twist:0,caliper:'#1c1d20',dish:.060,polished:true,hub:true,taper:[1.30,1.10,1.05,1.25],cap:'#d9dcdf'},
+ hiway:{count:10,width:.0520,lip:.034,twist:0,caliper:'#1c1d20',dish:.072,polished:true,hub:true,taper:[1.30,1.10,1.46,1.30],cap:'#d9dcdf',tone:'#aeb4ba'},
 };
 
 export function features12u(kit){
@@ -188,7 +188,6 @@ export function features12u(kit){
   rod([[-.90,G.rF,AXLE],[.90,G.rF,AXLE]],.055,kit.grey,METAL,pick(12,8,5,4));
   for(const a of [REAR-TANDEM,REAR+TANDEM]){rod([[-.90,G.rR,a],[.90,G.rR,a]],.065,kit.grey,METAL,pick(12,8,5,4));if(close)g.lathe([0,G.rR,dz(a)],[[.05,-.24],[.19,-.13],[.225,0],[.19,.13],[.05,.24]],{segs:18,c:coal,m:gloss});}
   if(hi)rod([[0,.70,1.9],[0,.56,REAR-TANDEM]],.045,coal,gloss,pick(10,7,5,4));
-  for(const k of [0,1]){const Q=k?G.rR:G.rF,v=g.n;for(const a of k?[-TANDEM,TANDEM]:[0]){const s=g.n;hoop(ctx,k,[[Q-.020,.0010],[Q-.023,.0070],[Q-.040,.0070],[Q-.043,.0010]],[.72,.016,.020],enamel);for(let i=s;i<g.n;i++){g.v[i*17+2]+=a;g.v[i*17+15]+=a;}}void v;}
   if(!hi)return;
 
   // ==== from here on: the two doors in the tail, each about its own post ====

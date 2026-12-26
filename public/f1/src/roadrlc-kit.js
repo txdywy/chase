@@ -1,6 +1,7 @@
 // What the club's cars on shells of their own share (roadrlc-3.js and on): lamps under a brow, the lines round the side glass, a wrapped
 // screen's edge, rings on the tyres, made-up plates. No scans, no third-party meshes, no marks.
 import {mix,smooth} from './road100-trim.js?v=1';
+import {sift,alike} from './road100-fine.js?v=1';
 
 export const FIVE={polished:true,count:5,width:.0340,lip:.034,twist:0,dish:.030,taper:[1.0,.92,.95,1.30],caliper:'#1c1d20',cap:'#e0e3e6'};
 export const TEN={count:10,width:.0300,lip:.026,twist:0,caliper:'#1c1d20',dish:.018,polished:true,hub:true,taper:[.90,1.0,1.1,1.2],cap:'#d9dcdf'};
@@ -23,3 +24,18 @@ export const screens=(t,{front=true,back=.90,side=0,c})=>{const {close,hero,g,ra
 // a bumper across a face: [height of its middle, half its height, how far it stands, half its length]; bend as in road100-tailor.js
 export const bar=(t,f,[y,h,l,x],bend,c)=>t.beam(f,x,[[y-h,-.004],[y-h*.90,l*.55],[y-h*.50,l*.92],[y,l],[y+h*.50,l*.86],[y+h*.92,l*.48],[y+h,-.004]],bend,c);
 export const slats=(t,d,x1=.62)=>{const {close,twin,line,bonnet,deep,grille}=t;if(close)for(let j=0;j<12;j++)twin(()=>line(bonnet,[[d,.040+j*x1/12],[d+.026,.040+j*x1/12]],.0080,deep,grille,.003));};
+// more points on a smooth run through the given ones
+export const arcs=(p,n)=>p.flatMap((q,i)=>{if(i===p.length-1)return [q];const a=p[Math.max(0,i-1)],b=p[i+1],c=p[Math.min(p.length-1,i+2)];return Array.from({length:n},(_,k)=>{const t=k/n;return q.map((_,j)=>.5*(2*q[j]+(b[j]-a[j])*t+(2*a[j]-5*q[j]+4*b[j]-c[j])*t*t+(3*q[j]-a[j]-3*b[j]+c[j])*t**3));});});
+// Away from the studio the turned disc of such a wheel is laid again with fewer corners: marks: [share of the radius, how far the ring stands].
+const plainer=(ctx,kit,hoop,marks)=>{if(ctx.hero||!ctx.hi)return;const {g,G,S,spec}=ctx,c=kit.lin('#dcdee0'),A=S.front,Z=A+G.WB,inch=[spec.tyres.rimF,spec.tyres.rimR],dish=marks.dish;
+ const near=([x,y,d])=>{const k=Math.abs(d-A)<Math.abs(d-Z)?0:1;return [Math.hypot(d-(k?Z:A),y-(k?G.rR:G.rF)),inch[k]*.0127,x];};
+ sift(ctx,0,(p,q)=>{if(!alike(q.slice(0,3),c))return false;const n=p.map(near);return n.every(([r,R])=>r<R)&&Math.min(...n.map(([r])=>r))<n[0][1]-.045&&Math.min(...n.map(([r])=>r))>.030;});
+ for(const k of [0,1]){const R=inch[k]*.0127-.022;hoop(ctx,k,[[R+.006,-dish-.030],...marks.at.flatMap(([m,o])=>[[R*m,-dish+o]]),[.038,-dish-.004]],c,kit.CHROME,ctx.close?20:marks.n||10);}};
+// a solid bright disc with rings turned in it and a bullet in the middle, as the slow cruisers of the shows wear
+export const DISC={...TEN,bright:true,tone:'#dcdee0',ribs:[.92,.75,.56],lip:.018};
+export const bullet=(ctx,kit,{hoop})=>{const {CHROME,steel}=kit;plainer(ctx,kit,hoop,{dish:.018,at:ctx.close?[[.86,-.010],[.62,-.002]]:[[.86,-.010],[.64,-.002]]});for(const k of [0,1])hoop(ctx,k,[[.056,-.026],[.050,-.006],[.034,.012],[.016,.026],[.0005,.030]],steel,CHROME,ctx.hero?24:ctx.close?16:10);};
+// a plain bright steel wheel: a deep lip, five nuts round a dark hub
+export const STEEL={...TEN,bright:true,tone:'#dcdee0',ribs:[.94,.70],lip:.006,dish:.036};
+export const nuts=(ctx,kit,{hoop,turning})=>{const {CHROME,METAL,steel}=kit,{g,G}=ctx;if(!ctx.close)plainer(ctx,kit,hoop,{dish:.030,at:[],n:14});if(!ctx.hero)return;for(const k of [0,1]){hoop(ctx,k,[[.050,-.040],[.046,-.018],[.032,-.016],[.0005,-.016]],[.16,.16,.17],METAL,ctx.hero?22:ctx.close?14:8);
+ if(ctx.close)hoop(ctx,k,[[.136,-.052],[.130,-.040],[.124,-.052]],[.05,.05,.055],METAL);
+ if(ctx.close)ctx.twin(()=>turning(ctx,k,1,()=>{const X=(k?G.trackR:G.trackF)/2+(k?G.wR:G.wF)/2,R=k?G.rR:G.rF,z=k?G.zr:G.zf;for(let j=0;j<5;j++){const a=j*.4*Math.PI;g.lathe([X-.044,R+.086*Math.cos(a),z+.086*Math.sin(a)],[[.013,0],[.010,.010],[.0005,.013]],{segs:ctx.hero?10:6,c:steel,m:CHROME});}}));}};

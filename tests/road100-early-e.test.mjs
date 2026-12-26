@@ -1,12 +1,12 @@
 // Six exact 1998 physical set members and actual C2 bonnet direction correction.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=53';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=39';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=58';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=51';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=6';
-import {wheels,shapes} from '../public/f1/src/road100-early-e.js?v=2';
-import {shapes as early} from '../public/f1/src/road100-early-c.js?v=2';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=54';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=40';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=59';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=52';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=7';
+import {wheels,shapes} from '../public/f1/src/road100-early-e.js?v=3';
+import {shapes as early} from '../public/f1/src/road100-early-c.js?v=3';
 import {shapes as late} from '../public/f1/src/road100-late-a.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2025&&t.id<=2030||t.id===2604),get=id=>ts.find(t=>t.id===id).road;await loadCars(ts);assert.ok(carsReady(ts));const fresh=ts.filter(t=>t.id!==2604).sort((a,b)=>a.id-b.id);

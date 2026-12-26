@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {any,bare,glazed,grooves,inside,mirrors,pipes,redrawn,rims,several,tinted,wall} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -115,4 +116,10 @@ export function openers08j(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES08J,wheels:WHEELS08J,features:features08j,openers:openers08j};
+export const donor={shapes:SHAPES08J,wheels:WHEELS08J,features:features08j,openers:openers08j};
+// The finale car of 2008 after its photographs: low over big plated wheels with a white line far out on the tyre, grey glass, no mirrors or pipes.
+export const pack=redrawn(donor,'torino70',{
+ shape:{columns:12,sill:.150,arches:[[.392,-.030,0,1],[.392,-.070,0,1]],hem:(d,open)=>Math.max(open,d<.50?mix(.250,.158,smooth(d/.48)):d>4.40?mix(.158,.310,smooth((d-4.40)/.66)):.150),floor:d=>d<.50?.240:d>4.5?.310:.150},
+ wheel:bare,drop:any(mirrors(1.80,2.05),pipes(4.4),tinted([.86,.85,.81]),inside([.70,1.1,.19,.22,1.30,3.50]),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.70&&y>.05&&y<.60&&(Math.abs(d-.92)<.25||Math.abs(d-3.892)<.25))),
+ after:several(rims('fan',{cap:'#6a5a34'}),wall('#e9e7e0',.880,.075),glazed('#33342f',.85),grooves(.46)),
+});

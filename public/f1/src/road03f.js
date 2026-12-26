@@ -35,7 +35,7 @@ export const SHAPES03F={
 };
 export const WHEELS03F={
  // five plated spokes, parallel-sided
- hypermite:{polished:true,hub:true,count:5,width:.0300,lip:.026,twist:0,dish:.016,taper:[.85,.95,1.05,1.20],caliper:'#1c1d20',cap:'#d9dcdf'},
+ hypermite:{polished:true,hub:true,count:5,width:.0240,lip:.024,twist:0,dish:.030,taper:[.80,.95,1.10,1.35],caliper:'#1c1d20',cap:'#d9dcdf'},
 };
 
 export function features03f(kit){
@@ -71,7 +71,7 @@ export function features03f(kit){
    face(ys.map(y=>us.map(u=>at(u,y))),...P,[.6,0,-.2]);
    face([us.map(u=>at(u,.150)),us.map(u=>{const p=cab(u,.130);return z([p[0]*.90,.130,mix(p[2],.48,.08)]);}),us.map(()=>z([0,.130,.48]))],ink,plain,D);
    if(!hi)return;
-   face([.200,.75,PART].map(y=>us.map(u=>at(u,y,-.026))),coal,hide,I);
+   face([.200,.330,.440,.560,.75,PART].map(y=>us.map(u=>at(u,y,-.026))),coal,hide,I);
    face([[0,.0005],[-.003,.007],[-.016,.009],[-.026,0]].map(([l,v])=>us.map(u=>{const p=at(u,PART,l);return [p[0],p[1]+v-.002,p[2]];})),shut,satin,U);
    face([us.map(u=>at(u,.240,-.020)),us.map(()=>z([0,.240,.50]))],ink,plain,U);
   });
@@ -128,14 +128,14 @@ export function features03f(kit){
     l([...K(q2,.300,.640).map(u=>[u,.480]),...K(q2,.500,.960).map(y=>[.650,y]),...K(q2,.640,.300).map(u=>[u,.980]),...K(q2,.960,.500).map(y=>[.290,y]),[.300,.480]]);
     if(close)for(const [u,y] of [[.310,.510],[.632,.510],[.632,.950],[.310,.950]])spin(g,turned(at(u,y,.003),[1,0,0]),[[.0085,-.002],[.007,.003],[.0005,.004]],8,...bright);}
   });
-  if(hero)tag(ctx,.300,dz(1.985)+.02,1,'MITE 12',[.012,.012,.013],[.86,.86,.84],.200,.066);
+  if(hero)tag(ctx,.300,dz(1.985)+.02,1,'MITE 10',[.012,.012,.013],[.86,.86,.84],.200,.066);
   for(const k of [0,1]){const w=k?G.rR:G.rF,s=k?.295:.104;hoop(ctx,k,[[s+.004,.0010],[s+.006,.0050],[s+.006+w*.045,.0050],[s+.008+w*.045,.0010]],[.60,.012,.024],enamel);}
 
   // ==== the upper half of the cab, from here on: three red windows in black, red ribs, a peak at its head ====
   const mark=g.n,Y0=PART+.006,Y1=2.110;
   window(at,[-.270,.270,Y0,Y1],[-.218,.218,1.430,2.030],.070,F);
   twin(()=>{
-   window(at,[.270,.800,Y0,Y1],[.330,.725,1.430,1.990],.160,O,[scarlet,C(.14,.06,.90)]);
+   window(at,[.270,.800,Y0,Y1],[.300,.725,1.410,1.995],.200,O,[scarlet,C(.14,.06,.90)]);
    face(K(pick(9,6,3,2),Y0,Y1).map(y=>K(pick(7,5,3,2),.800,1).map(u=>at(u,y))),...P,B);
    const us=ks(pick(14,9,5,3));face(K(pick(7,5,3,1),Y1,2.236).map(y=>us.map(u=>at(u,y))),...P,U);face([us.map(u=>at(u,2.236)),us.map(u=>{const p=cab(u,2.236);return z([p[0]*.5,2.248,mix(p[2],.95,.5)]);}),us.map(()=>z([0,2.250,.95]))],...P,U);
    if(!hi)return;

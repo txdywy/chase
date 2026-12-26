@@ -4,7 +4,7 @@
 import {donorPack} from './road100-donor.js?v=2';
 import {tailor,shell} from './road100-tailor.js?v=1';
 import {flank,hemOf,curve,fit} from './road100-sport.js?v=1';
-import {FIVE,RED,both,rings,plate,hooded,glassline,post,screens,bar,slats} from './roadrlc-kit.js?v=1';
+import {FIVE,RED,both,rings,plate,hooded,glassline,post,screens,bar,slats} from './roadrlc-kit.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
 const BROAD={polished:true,count:5,width:.0360,lip:.030,twist:0,dish:.036,taper:[.90,1.0,1.10,1.30],caliper:'#1c1d20',cap:'#c9ccd0'};

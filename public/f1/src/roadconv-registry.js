@@ -4,8 +4,9 @@
 // Row: id, key, base (the car whose figures it takes), mesh (whose mesh, if another), name, short, title (its name on the card), show
 // (L Los Angeles, N Nationals, and the year), role, sku, made, colour (the finish as the garage calls it), paint, finish (what the paint
 // is), ink, trim, wheel, over (figures of its own), src.
-import {ROWS} from './roadconv-data.js?v=1';
-const LOAD={a:()=>import('./roadconv-a.js?v=1'),b:()=>import('./roadconv-b.js?v=1'),c:()=>import('./roadconv-c.js?v=1'),d:()=>import('./roadconv-d.js?v=1')};
+import {ROWS} from './roadconv-data.js?v=2';
+const LOAD={a:()=>import('./roadconv-a.js?v=2'),b:()=>import('./roadconv-b.js?v=2'),c:()=>import('./roadconv-c.js?v=2'),d:()=>import('./roadconv-d.js?v=1'),
+ e:()=>import('./roadconv-e.js?v=1'),f:()=>import('./roadconv-f.js?v=1'),g:()=>import('./roadconv-g.js?v=1'),h:()=>import('./roadconv-h.js?v=1')};
 export const CONV_FILES=Object.entries(ROWS).map(([k,rows])=>[rows,LOAD[k]]);
 
 // [flake, pearl, clear-coat roughness, satin] of a finish, see roadfinish.js (a satin just below nothing lets the artwork show bare plating): enamels are solid, the others lie over plate.
@@ -34,7 +35,7 @@ export function convCars(cars){
   const {rlc,sources,hundredReleaseYear,idReleaseYear,physicalSku,physicalEdition,collection,nftDrop,conv,code,...base}=of.get(r.base);
   return {...base,make:base.make.replace(/ · .*/,'')+' · 展会车',...r.over,id:r.id,key:r.key,code:'V'+(r.id-3000).toString(36).toUpperCase().padStart(2,'0'),name:r.name,short:r.short,
    series:'展会限定',conv:{...event(r.show,r.role,r.sku,r.made),mesh:r.mesh||r.base},sku:r.sku,paint:r.paint,trim:r.trim||base.trim,wheel:r.wheel||base.wheel,
-   sources:[['164 Custom · '+r.title+'（'+r.sku+'）',r.src],...sources.filter(([,u])=>!u.includes('164custom'))]};
+   sources:[[(r.from||'164 Custom')+' · '+r.title+(r.sku?'（'+r.sku+'）':''),r.src],...sources.filter(([,u])=>!u.includes('164custom'))]};
  });
 }
 export const convPaint=()=>Object.fromEntries(CONV_FILES.flatMap(([rows])=>rows).map(r=>[r.key,{id:r.id,number:'CV'+r.id,finish:1999,finishes:[{name:r.colour,ink:r.ink||r.paint,paint:r.paint,coat:r.coat||COAT[r.finish],art:1}]}]));

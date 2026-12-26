@@ -34,7 +34,7 @@ export const SHAPES02G={
 };
 export const WHEELS02G={
  // five plated spokes, narrow at the hub, deep in a fat black tyre
- tbucket:{polished:true,count:5,width:.0360,lip:.030,twist:0,dish:.034,taper:[.60,.72,1.00,1.45],caliper:'#1c1d20',cap:'#c8ccd0'},
+ tbucket:{polished:true,bright:true,count:5,width:.0420,lip:.036,twist:0,dish:.046,taper:[.62,.78,1.05,1.45],tone:'#dcdee0',caliper:'#1c1d20',cap:'#c8ccd0'},
 };
 
 export function features02g(kit){

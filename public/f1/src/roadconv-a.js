@@ -35,7 +35,7 @@ export const TRIM={
   });
  }},
  // Black under a plated cap. A mural in blues along the flank: a long show coupe at the back, a fastback ahead of it.
- 'cv-b9887':{shape:{cap:[.58,.62,.66]},after:several(branded('HOT WHEELS'),glazed('#08090a')),art(t){
+ 'cv-b9887':{shape:{cap:[.58,.62,.66]},after:several(branded('DRAG BUS'),glazed('#08090a')),art(t){
   const {flank,plan,rear,fill,line,trace,blend,curve,cut,disc,c,X,Y,M}=studio(t,BUS),CH='#c9cfd5';
   flank(()=>{
    fill(CH,...rect(-1,SEAM,5,2.4));

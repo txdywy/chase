@@ -3,6 +3,7 @@
 // tail. The glass tips up. From photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
+import {glazed} from './roadconv-kit.js?v=1';
 import {parts26} from './road26f.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.
@@ -87,7 +88,8 @@ export function features10n(kit){
    // ---- the plated shutter let into each side, in a dark joint ----
    {const pt=(d,t,l)=>at(d,mix(.545,.945,t),l),a=2.050,b=2.830;
     if(hi)face(K(pick(6,4,2,1),-.030,1.030).map(t=>K(pick(8,5,3,1),a-.018,b+.018).map(d=>pt(d,t,.0015))),deep,satin,[.7,.7,0]);
-    face(K(pick(8,5,3,1),0,1).map(t=>K(pick(10,6,3,1),a,b).map(d=>pt(d,t,.010*(hi?1:.6)))),...bright,[.7,.7,0]);
+    face(K(pick(8,5,3,1),0,1).map(t=>K(pick(10,6,3,1),a,b).map(d=>pt(d,t,.010*(hi?1:.6)+(hi?.016*Math.sin(Math.PI*t)*Math.sin(Math.PI*(d-a)/(b-a))**.5:0)))),[.60,.61,.63],C(.20,.92,.50),[.7,.7,0]);
+    if(close)for(const q of [.12,.88])face([-.006,.006].map(e=>K(7,a+.02,b-.02).map(d=>pt(d,q+e,.0125+.016*Math.sin(Math.PI*q)*Math.sin(Math.PI*(d-a)/(b-a))**.5))),shade,satin,[.7,.7,0]);
     if(hi)for(const [f,n] of [[t=>[mix(a,b,t),0],U],[t=>[mix(a,b,t),1],D],[t=>[a,t],F],[t=>[b,t],B]])face([0,.010].map(l=>K(5,0,1).map(t=>pt(...f(t),l))),...bright,n);}
    // seams: round the glass, over the nose
    if(hi)rod(K(pick(6,4,3,2),.012,G0-.02).map(d=>{const p=[0,TOP(d)-.001,d];return p;}),.004,shut,satin,4);
@@ -159,6 +161,7 @@ export function features10n(kit){
    // the small blue block behind the pilot's head
    if(hi)form(0,[[1.760,.150,1.062,1.086],[1.772,.180,1.058,1.094],[1.832,.180,1.056,1.092],[1.844,.150,1.058,1.082]],[.05,.26,.42],enamel,{e:5,seg:18});}
   ctx.frame=[mark,g.n];
+  glazed('#c9d6dc')(ctx,kit); // (clear plastic)
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.048,.0010],[R-.050,.0060],[R-.070,.0060],[R-.072,.0010]],[.72,.016,.020],enamel);}
  },
  };

@@ -21,7 +21,7 @@ const plan=along([[2.00,0],[2.40,.026],[2.70,.078],[2.90,.128],[3.12,.200]]);
 // high over the tyres, its roof a little taller. For a coordinate, its new place and the slope there.
 const F0=.518,R0=2.918,cut=(u,k,w)=>{const t=unit(u/w);return [u*(1-(1-k)*smooth(t)),1-(1-k)*(smooth(t)+u*(t<1?6*t*(1-t)/w:0))];};
 const LONG=d=>{if(d<F0){const [u,v]=cut(F0-d,.60,.44);return [F0-u,v];}if(d>R0){const [u,v]=cut(d-R0,.62,.50);return [R0+u,v];}return [d,1];};
-const RISE=.160,TALL=y=>{const u=Math.max(0,y-1.02);return [y+RISE+.24*u*unit(u/.12),1+.24*(u<.12?2*u/.12:1)];};
+const RISE=.160,TALL=(y,k=.24)=>{const u=Math.max(0,y-1.02);return [y+RISE+k*u*unit(u/.12),1+k*(u<.12?2*u/.12:1)];};
 const back1=(f,v,a,b)=>{for(let k=0;k<40;k++){const m=(a+b)/2;if(f(m)[0]<v)a=m;else b=m;}return (a+b)/2;};
 // (from places measured on the casting back to the drawing)
 const drawn=l=>l.map(([d,y])=>[+back1(LONG,d,-.4,4.4).toFixed(4),+(y-RISE).toFixed(4)]);
@@ -74,6 +74,7 @@ export function features03d(kit){
  return {
  bajabug(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,rear,side,screen,pane,dz,line:draw,twin,blob}=ctx,{rod,box,drum}=tools.shop(ctx),face=facing(g,grid),shut=tint(paint,.15);
+  const own=ctx.key==='bajabug',HIGH=own?.10:.24; // (the club's car itself: a lower roof, blue-black wings, its own words)
   const at=(x,y,d)=>[x,y,dz(d)],n1=close?(hero?28:12):hi?7:5,F=[0,0,-1],O=[1,0,0],U=[0,1,0],D=[0,-1,0];
   // ================= the bonnet: it tips forward about the foot of the nose =================
   const lift=(x,d,l=0)=>{const e=.004,p=hoodAt(d,x),s=(hoodAt(d+e,x)-hoodAt(d-e,x))/(2*e),t=(hoodAt(d,x+e)-hoodAt(d,Math.max(0,x-e)))/(x<e?e+x:2*e)*(x<e?0:1),k=Math.hypot(1,s,t);return at(x-t/k*l,p+l/k,d-s/k*l);};
@@ -108,7 +109,7 @@ export function features03d(kit){
      if(!k){const h=Math.min(0,hoodAt(Math.max(.004,d),xi)-.012-pts[0][1]);pts[0][1]+=h;if(hi)pts[1][1]+=h*.30;}
      return [...pts,...[.35,.70,1].filter((_,j)=>hi||j===2).map(v=>at(xo+.008*Math.sin(v*Math.PI)-.004*v,mix(z[1],y2,v),mix(z[2]-dz(0),d2,v))),at(xo-.026,y2+.004,d2),at(xo-.030,y2+.012,d2)];
     });
-    grid(g,rows,white,WHITE,k===1);
+    grid(g,rows,own?[.007,.010,.046]:white,WHITE,k===1);
     if(!far)grid(g,rows.map(v=>{const w=v.at(-1);return [w,[k?.60:.62,w[1]+.01,w[2]]];}),black,rubber,k===0);
    }
    // ---- the nose between wing and bonnet, the scuttle behind it, the skirt under it ----
@@ -178,19 +179,19 @@ export function features03d(kit){
    // the skirt below the tail
    grid(g,range(close?18:6,t=>{const x=mix(-.44,.44,t);return [[.570,3.500],[.530,3.543],[.480,3.552],[.425,3.530],[.405,3.480]].map(([y,d])=>at(x,mix(y,.560,.92*Math.abs(x/.44)**2.4),d-.080*Math.abs(x/.44)**3));}),paint,PAINT,true);
    // ---- the open roof: a dark well in a rolled frame, the bars of the cage across it ----
-   {const P=(t,u,l)=>{const p=screen(1,t,u),q=screen(1,Math.min(1,t+.02),u),r=screen(1,Math.max(0,t-.02),u),dy=q[1]-r[1],dd=q[2]-r[2],k=Math.hypot(dy,dd);return [p[0],p[1]+dd/k*l,p[2]-dy/k*l];},n=close?5:2,box4=[-.70,.70,.070,.600],r=(o,l)=>{const p=rounded([box4[0]-o,box4[1]+o,box4[2]-o*.8,box4[3]+o*.8],.07+o,n);return [...p,p[0]].map(([u,t])=>P(t,u,l));};
+   {const P=(t,u,l)=>{const p=screen(1,t,u),q=screen(1,Math.min(1,t+.02),u),r=screen(1,Math.max(0,t-.02),u),dy=q[1]-r[1],dd=q[2]-r[2],k=Math.hypot(dy,dd);return [p[0],p[1]+dd/k*l,p[2]-dy/k*l];},n=close?5:2,box4=own?[-.70,.70,.315,.900]:[-.70,.70,.070,.600],r=(o,l)=>{const p=rounded([box4[0]-o,box4[1]+o,box4[2]-o*.8,box4[3]+o*.8],.07+o,n);return [...p,p[0]].map(([u,t])=>P(t,u,l));};
     face(range(close?(hero?14:8):5,v=>{const t=mix(box4[2],box4[3],v),e=Math.min(t-box4[2],box4[3]-t),w=.70-.07*(1-Math.sqrt(1-(1-Math.min(1,Math.max(0,e)/.07))**2));return range(close?(hero?14:8):5,q=>P(t,mix(-w,w,q),.007));}),[.0030,.0034,.0040],satin,U);
-    if(hi){for(const t of [.20,.46])g.tube(range(7,q=>P(t,mix(-.68,.68,q),.010)),.0150,.0150,{sides:close?8:4,c:coal,m:gloss,up:[0,1,0]});if(close)for(const s of [-1,1])g.tube([P(.20,s*.60,.012),P(.46,s*.02,.012)],.0120,.0120,{sides:7,c:coal,m:gloss,up:[0,1,0]});}
+    if(hi){for(const t of own?[.47,.72]:[.20,.46])g.tube(range(7,q=>P(t,mix(-.68,.68,q),.010)),.0150,.0150,{sides:close?8:4,c:coal,m:gloss,up:[0,1,0]});if(close)for(const s of [-1,1])g.tube([P(own?.47:.20,s*.60,.012),P(own?.72:.46,s*.02,.012)],.0120,.0120,{sides:7,c:coal,m:gloss,up:[0,1,0]});}
     if(hi)face([r(.050,.001),r(.040,.012),r(.010,.013),r(-.004,.006)],paint,PAINT,U);}
   }
   // ==== everything so far moves to its place on the cut-down car; what turns with the road wheels stays ====
   for(let i=0;i<g.n;i++){const o=i*17,f=g.v[o+16];if(f===1||f===2)continue;
-   const [d,a]=LONG(g.v[o+2]-dz(0)),[y,b]=TALL(g.v[o+1]),n=[g.v[o+3],g.v[o+4]/b,g.v[o+5]/a],l=Math.hypot(...n)||1;g.v[o+1]=y;g.v[o+2]=dz(d);for(let k=0;k<3;k++)g.v[o+3+k]=n[k]/l;
-   if(f){g.v[o+14]=TALL(g.v[o+14])[0];g.v[o+15]=dz(LONG(g.v[o+15]-dz(0))[0]);}}
+   const [d,a]=LONG(g.v[o+2]-dz(0)),[y,b]=TALL(g.v[o+1],HIGH),n=[g.v[o+3],g.v[o+4]/b,g.v[o+5]/a],l=Math.hypot(...n)||1;g.v[o+1]=y;g.v[o+2]=dz(d);for(let k=0;k<3;k++)g.v[o+3+k]=n[k]/l;
+   if(f){g.v[o+14]=TALL(g.v[o+14],HIGH)[0];g.v[o+15]=dz(LONG(g.v[o+15]-dz(0))[0]);}}
   // ==== from here in the car's own measures ====
   const form=(x,rows,c,m,{e=4,seg=16}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?10:hi?7:5,sub:1,c,m}),nn=close?(hero?14:8):hi?4:3;
   // the periscope: a square horn that leans forward over the open roof
-  form(0,[[2.235,.330,1.905,2.085],[2.245,.350,1.895,2.100],[2.330,.345,1.835,2.096],[2.440,.340,1.745,2.030],[2.570,.330,1.660,1.890],[2.690,.312,1.560,1.750],[2.810,.250,1.480,1.590]],paint,PAINT,{e:6,seg:24});
+  form(0,[[2.235,.330,1.905,2.085],[2.245,.350,1.895,2.100],[2.330,.345,1.835,2.096],[2.440,.340,1.745,2.030],[2.570,.330,1.660,1.890],[2.690,.312,1.560,1.750],[2.810,.250,1.480,1.590]].map(([d,w,b,h])=>[d,w,own?b-.075:b,h]),paint,PAINT,{e:6,seg:24});
   face([1.918,2.074].map(y=>[-.148,.148].map(x=>at(x,y,2.2335))),deep,grille,F);
   if(close)for(let j=0;j<4;j++)box(0,1.944+j*.035,2.231,.290,.007,.006,...silver);
   // the floor and the pan, the axles, trailing arms
@@ -226,10 +227,11 @@ export function features03d(kit){
    // the hoop of tube round it
    if(hi)twin(()=>{rod([[.420,.640,3.080],[.440,.560,3.300],[.340,.560,3.420],[0,.560,3.440]],.022,...bright,nn);rod([[.440,.560,3.300],[.400,.900,3.330],[.300,.960,3.340],[.300,.930,3.200]],.020,...bright,nn);});
   }
+  if(own&&close)for(const k of [0,1])hoop(ctx,k,hero?[[.094,-.034],[.090,-.012],[.074,-.005],[.040,-.002],[.034,.006],[.0005,.008]]:[[.090,-.012],[.0005,.004]],...bright);
   // blocks round the shoulders of all four tyres, white words on their walls
   if(close){const {turning,block,branded}=parts26(kit),n=hero?22:8;
    for(const k of [0,1])for(const q of [-1,1])turning(ctx,k,q,()=>{const z=k?G.zr:G.zf,R=k?G.rR:G.rF,X=q*(k?G.trackR:G.trackF)/2,W=k?G.wR:G.wF;for(let j=0;j<n;j++)for(const t of [-1,1]){const a=(j+(t>0?.5:0))*2*Math.PI/n,co=Math.cos(a),si=Math.sin(a);block(g,(u,v,h)=>[X+t*W*.30+v,R+(R-.022+h)*co-u*si,z+(R-.022+h)*si+u*co],W*.42,2*Math.PI*R/n*.56,.030);}});
-   if(hero)for(const k of [0,1]){const R=k?G.rR:G.rF;branded(ctx,k,'DUST RUN',R*.700,.052,.340,Math.PI*.5);branded(ctx,k,'SANDPIT',R*.700,.052,.300,-Math.PI*.5);}}
+   if(hero)for(const k of [0,1]){const R=k?G.rR:G.rF;branded(ctx,k,own?'CHARITY RUN':'DUST RUN',R*(own?.745:.700),.052,own?.470:.340,Math.PI*.5);branded(ctx,k,own?'2003':'SANDPIT',R*(own?.745:.700),.052,own?.170:.300,-Math.PI*.5);}}
  },
  };
 }

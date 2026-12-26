@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {bay17} from './road17.js?v=1';
+import {any,bare,glazed,grooves,mirrors,redrawn,rims,several} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -131,4 +132,10 @@ export function openers09t(kit,{doors}){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES09T,wheels:WHEELS09T,features:features09t,openers:openers09t};
+export const donor={shapes:SHAPES09T,wheels:WHEELS09T,features:features09t,openers:openers09t};
+// The car again with plated wheels of five drops in the manner of 1968, dyed glass, no mirrors, its nose a little down.
+export const pack=redrawn(donor,'nitty',{
+ shape:{rake:-.014,arches:[[.392,-.004,0,1],[.424,.004,0,1]]},
+ wheel:bare,drop:any(mirrors(1.76,2.02)),
+ after:several(rims('redline',{light:true}),glazed('#4c4a40',.85),grooves(.46)),
+});

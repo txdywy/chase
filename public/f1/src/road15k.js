@@ -1,6 +1,6 @@
 // The bus cut down to a cab and a cupboard, a convention car of 2015: a split-screen face on a wheelbase of a stride, panelled in wood under the
-// belt, a pane as long as the roof, square brows over the rear wheels, a wheelie bar; the tail lifts over a cooled flat six and what goes to
-// the beach. In the form of road07g.js. From photographs of the casting; no scans, third-party meshes or badges, and its words are invented.
+// belt, a pane as long as the roof, square brows over the rear wheels, a wheelie bar; the tail stands open over the boards, its lower part
+// lifts from a cooled flat six. In the form of road07g.js. From photographs of the casting; no scans, third-party meshes or badges, and its words are invented.
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
@@ -178,18 +178,28 @@ export function features15k(kit){
   // wheels: a red line on the tyre
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.036,.0010],[R-.038,.0065],[R-.052,.0065],[R-.054,.0010]],[.78,.040,.020],enamel,pick(28,18,10,6));}
 
-  // ==== the part of the tail that lifts: a skin round its window, a lining, the seal, a lamp, a handle ====
-  const mark=g.n;
-  {const m=.006,[w,p0,p1]=PANE,xs=flat([...K(pick(8,4,1,1),0,w),gw-m],.001),yy=flat([...K(pick(18,8,3,1),g0+m,p0),...K(pick(7,4,2,1),p0,p1),g1-m],.001),lid=(x,y,l)=>z([x,y,along(TAIL,y)+l]);
-   const X=[...xs.slice(1).reverse().map(x=>-x),...xs],leaf=(l,c,mat,n)=>{for(let j=1;j<yy.length;j++){const q=(yy[j-1]+yy[j])/2,cut=q>p0&&q<p1;for(const L of cut?[X.filter(x=>x<=-w+1e-6),X.filter(x=>x>=w-1e-6)]:[X])face([yy[j-1],yy[j]].map(y=>L.map(x=>lid(x,y,l))),c,mat,n);}};
-   leaf(.001,...P,B);if(hi)leaf(-.036,cream,hide,F);
-   face(K(pick(4,3,2,1),p0,p1).map(y=>K(4,-w,w).map(x=>lid(x,y,-.010))),glass,GLASS,B);
-   if(hi){const ring=(R,l,r,c,mat)=>g.tube([...R,R[0]].map(([x,y])=>lid(x,y,l)),r,r,{sides:pick(6,5,3,3),c,m:mat,up:[0,0,1]});ring(rounded([-w+.004,w-.004,p0+.004,p1-.004],.050,pick(5,3,2,1)),.001,.0130,ink,satin);
+  // ==== the tail in two parts, as on the casting: the upper one with its window stands open over the load, the lower one lifts ====
+  const LIP=1.096,half=(g0,g1,pane,trim)=>{const m=.006,[w,p0,p1]=PANE,xs=flat([...K(pick(8,4,1,1),0,w),gw-m],.001),yy=pane?flat([g0+m,...K(pick(7,4,2,1),p0,p1),g1-m],.001):flat(K(pick(15,7,3,1),g0+m,g1-m),.001),lid=(x,y,l)=>z([x,y,along(TAIL,y)+l]);
+   const X=[...xs.slice(1).reverse().map(x=>-x),...xs],leaf=(l,c,mat,n)=>{for(let j=1;j<yy.length;j++){const q=(yy[j-1]+yy[j])/2,cut=pane&&q>p0&&q<p1;for(const L of cut?[X.filter(x=>x<=-w+1e-6),X.filter(x=>x>=w-1e-6)]:[X])face([yy[j-1],yy[j]].map(y=>L.map(x=>lid(x,y,l))),c,mat,n);}};
+   leaf(.001,...P,B);if(hi)leaf(-.036,...(pane?P:[cream,hide]),F);
+   if(pane)face(K(pick(4,3,2,1),p0,p1).map(y=>K(4,-w,w).map(x=>lid(x,y,-.010))),glass,GLASS,B);
+   if(hi){const ring=(R,l,r,c,mat)=>g.tube([...R,R[0]].map(([x,y])=>lid(x,y,l)),r,r,{sides:pick(6,5,3,3),c,m:mat,up:[0,0,1]});if(pane)ring(rounded([-w+.004,w-.004,p0+.004,p1-.004],.050,pick(5,3,2,1)),.001,.0130,ink,satin);
     const E=rounded([-gw+m,gw-m,g0+m,g1-m],.030,pick(3,2,1,1));ring(E,-.010,.0110,shut,satin);face([0,1].map(k=>[...E,E[0]].map(([x,y])=>lid(x,y,-k*.036))),shut,satin,U);
-    // slots for the engine's air, a plate of the garage's own, a handle, two hinges
-    for(const s of [1,-1])for(let j=0;j<pick(9,7,3,1);j++){const x=s*(.20+j*(close?.040:.12));g.tube([lid(x,.900,.003),lid(x,1.010,.003)],.0090,.0050,{sides:4,c:deep,m:satin,up:[1,0,0]});}
-    form(0,[[along(TAIL,.62)+.002,.30,.560,.690],[along(TAIL,.62)+.012,.31,.555,.695],[along(TAIL,.62)+.016,.29,.565,.685]],[.70,.70,.66],enamel,{e:9,seg:18});
-    form(0,[[along(TAIL,.76)+.002,.15,.745,.775],[along(TAIL,.76)+.022,.17,.740,.780],[along(TAIL,.76)+.030,.14,.750,.770]],...chrome,{e:4,seg:12});}}
+    if(trim)trim(lid);}};
+  // (the upper part, turned up about the hinge under the eave until its foot points back and a little up)
+  {const v=g.n,y0=g1+.004,d0=along(TAIL,y0)-.006,A=-1.71,c=Math.cos(A),s=Math.sin(A);half(LIP,g1,true);for(let o=v*17;o<g.n*17;o+=17){const [y,q]=[g.v[o+1]-y0,g.v[o+2]-dz(d0)],[m,n]=[g.v[o+4],g.v[o+5]];g.v[o+1]=y0+y*c-q*s;g.v[o+2]=dz(d0)+y*s+q*c;g.v[o+4]=m*c-n*s;g.v[o+5]=m*s+n*c;}
+   if(hi)twin(()=>rod([[.480,1.400,2.830],[.500,1.655,3.130]],.0110,...chrome,pick(8,6,4,3)));}
+  // two boards on the load, their tails out over the sill: a bright line down each, a fin under it
+  if(hi)for(const [x,y,c,e] of [[-.190,1.372,[.62,.40,.17],0],[.150,1.402,[.70,.56,.34],-.10]]){const at=(s,u,l)=>z([x+u,y+l+.045*(s-.35)**2*4,1.560+e+1.700*s]),w=s=>.215*Math.sin(Math.PI*Math.min(1,Math.max(0,.03+s*.94)))**.55;
+   for(const k of [1,-1])face(K(pick(16,10,5,2),0,1).map(s=>K(pick(6,4,2,2),-1,1).map(u=>at(s,u*w(s),k*.026*(1-u*u*.75)))),c,gloss,[0,k,0]);
+   for(const u of [-.05,0,.05])g.tube(K(pick(10,7,3,2),.04,.96).map(s=>at(s,u*w(s)*4,.024)),.007,.004,{sides:4,c:u?[.50,.05,.02]:[.78,.72,.60],m:gloss,up:[0,1,0]});
+   for(const q of [1,-1])face([[.80,.93,0],[.88,.955,-.07],[.94,.965,-.125]].map(([a,b,h])=>[a,b].map(s=>at(s,q*.006,h-.022))),ink,gloss,[q,0,0]);}
+  const mark=g.n;
+  half(g0,LIP,false,lid=>{
+   // slots for the engine's air, a plate of the garage's own, a handle, two hinges
+   for(const s of [1,-1])for(let j=0;j<pick(9,7,3,1);j++){const x=s*(.20+j*(close?.040:.12));g.tube([lid(x,.900,.003),lid(x,1.010,.003)],.0090,.0050,{sides:4,c:deep,m:satin,up:[1,0,0]});}
+   form(0,[[along(TAIL,.62)+.002,.30,.560,.690],[along(TAIL,.62)+.012,.31,.555,.695],[along(TAIL,.62)+.016,.29,.565,.685]],[.70,.70,.66],enamel,{e:9,seg:18});
+   form(0,[[along(TAIL,.76)+.002,.15,.745,.775],[along(TAIL,.76)+.022,.17,.740,.780],[along(TAIL,.76)+.030,.14,.750,.770]],...chrome,{e:4,seg:12});});
   ctx.frame=[mark,g.n];
  },
  };
@@ -197,8 +207,8 @@ export function features15k(kit){
 
 export function openers15k(){
  return {
- // The tail lifts on hinges under the eave.
- koolkombi({g,G,frame:[a,b]}){const y=GATE[2]+.004,d=along(TAIL,y)-.012;for(let i=a;i<b;i++){const o=i*17;g.v[o+13]=0;g.v[o+14]=y;g.v[o+15]=G.z0+d;g.v[o+16]=7.5;}},
+ // The lower part of the tail lifts about the sill of the opening.
+ koolkombi({g,G,frame:[a,b]}){const y=1.100,d=along(TAIL,y)-.012;for(let i=a;i<b;i++){const o=i*17;g.v[o+13]=0;g.v[o+14]=y;g.v[o+15]=G.z0+d;g.v[o+16]=7.5;}},
  };
 }
 

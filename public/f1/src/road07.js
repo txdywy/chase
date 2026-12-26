@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {any,bare,glazed,grooves,inside,mirrors,pipes,redrawn,rims,several,tinted,wall} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -183,4 +184,14 @@ export function openers07(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES07,wheels:WHEELS07,features:features07,openers:openers07};
+export const donor={shapes:SHAPES07,wheels:WHEELS07,features:features07,openers:openers07};
+// The hardtop of 2007 after its photographs: a short flat roof on straight pillars, a window that slants off behind, black glass without a bright edge, five-bladed wheels with a broad red line.
+const fine=redrawn(donor,'runner70',{
+ shape:{columns:14,rake:-.016,arches:[[.386,-.020,0,1],[.428,-.076,0,1]],
+  roof:[[1.730,.945],[1.850,1.056],[1.980,1.180],[2.080,1.262],[2.190,1.306],[2.460,1.332],[2.840,1.340],[3.080,1.330],[3.260,1.294],[3.480,1.206],[3.700,1.100],[3.890,.990],[4.020,.918]],
+  cabin:{a:1.660,b:2.120,c:3.140,d:4.050,quarter:3.480,drop:undefined,taper:.560,slant:true,pillarless:true,header:.070}},
+ wheel:bare,drop:any(mirrors(1.76,2.02),pipes(4.4),tinted([.80,.030,.028]),inside([.60,1.1,.54,.61,.13,.31]),inside([.60,1.1,.55,.605,4.84,5.01]),inside([.60,1.1,.69,.775,3.13,3.37]),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.55&&y>.885&&d>1.80&&d<3.75||x>.70&&y>.05&&y<.60&&(Math.abs(d-.95)<.25||Math.abs(d-3.896)<.25)),(p,c)=>c[3]===7&&Math.abs(c[4]-.42)<.001&&p.every(([x,y,d])=>x>.45&&y>.90&&d>2.86&&d<3.04)),
+ after:several(rims('redline'),wall('#dc2a22',.765,.110),glazed('#0a0c10',.95),grooves(.42)),
+});
+// (the car with the long nose stays as it is)
+export const pack={shapes:{...SHAPES07,...fine.shapes},wheels:{...WHEELS07,...fine.wheels},features:kit=>({...features07(kit),...fine.features(kit)}),openers:(...a)=>({...openers07(...a),...fine.openers(...a)})};

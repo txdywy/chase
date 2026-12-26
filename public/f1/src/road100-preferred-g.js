@@ -1,7 +1,7 @@
 // Exact 1999 collector 930 body and five verified same-tool physical variants.
 // Geometry follows loose-model evidence, not digital-card illustrations or the RLC 930's custom kit.
 import {pack as J} from './road100-99-b.js?v=1';
-import {pack as F} from './road100-early-c.js?v=2';
+import {pack as F} from './road100-early-c.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));

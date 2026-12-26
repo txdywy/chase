@@ -84,6 +84,8 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   // (the redrawn 100% castings: what looks down takes nothing from above, so that a stripe over the bonnet ends at its edge; a face that looks forward takes what the flank has at the nose, so that flames begin at the grille)
   // (the wings of the cars of the thirties, marked in their material, take none; the flanks of those cars stand close together, their decks do not)
   if(uRoad==1999||uRoad==1998){if(vMat.z>.055&&vMat.z<.075)return vec4(0.);top=a.y>.36&&p.y>.26&&abs(p.x)<max(.75,uCollectorAtlas.z*1.52)&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
+  if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
+  if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
   if(!(tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
@@ -120,7 +122,7 @@ float specular(float r,float nl,float nv,float nh,float cone){
 }
 float cavity(vec3 p){
  float d=min(length(vec2(p.y-uAxles.z,p.z-uAxles.x))-uAxles.z,
-             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==1998||uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108||uRoad==115||uRoad==187||uRoad==204||uRoad==206||uRoad==227||uRoad==234||uRoad==261||uRoad==263||uRoad==265||uRoad==295?9.:0.)); // (physical rear wheel skirts hide the arch)
+             length(vec2(p.y-uAxles.w,p.z-uAxles.y))-uAxles.w+(uRoad==1998||uRoad==59||uRoad==2000||uRoad==2004||uRoad==2011||uRoad==2012||uRoad==2201||uRoad==2607||uRoad==2609||uRoad==2020||uRoad==2022||uRoad==2218||uRoad==2223||uRoad==2622||uRoad==108||uRoad==115||uRoad==187||uRoad==204||uRoad==206||uRoad==227||uRoad==234||uRoad==240||uRoad==242||uRoad==246||uRoad==261||uRoad==263||uRoad==265||uRoad==295?9.:0.)); // (physical rear wheel skirts hide the arch)
  // (the wings of the pick-up on air springs come down over the tyres: its openings are flatter and wider)
  if(uRoad==265)d=9.; // (nor does the front one show)
  if(uRoad==61)d=length(vec2(p.y-uAxles.z+.226,abs(p.z-(uAxles.x+uAxles.y)*.5)-(uAxles.y-uAxles.x)*.5))-.455;
@@ -446,11 +448,11 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   }
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
-  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==207||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
   if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
-  if(uRoad==235&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
+  if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
   opacity=mix(opacity,.83,rim);
   if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
   else alpha=1.;

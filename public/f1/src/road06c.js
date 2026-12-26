@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {RED,any,bare,glazed,grooves,mirrors,pins,redrawn,several,steelies,tinted,wall,windowFrame} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -129,4 +130,13 @@ export function openers06c(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES06C,wheels:WHEELS06C,features:features06c,openers:openers06c};
+export const donor={shapes:SHAPES06C,wheels:WHEELS06C,features:features06c,openers:openers06c};
+// The coupe of 2006 after its photographs: nose down on tall hind tyres, deep plated steel wheels, a red cabin, slim frames round a window in three panes.
+export const pack=redrawn(donor,'nova68',{
+ shape:{rake:-.030,trimming:['#c01424','#96101c',true],arches:[[.384,-.004,0,1],[.424,-.052,0,1]],
+  roof:[[1.700,1.040],[1.800,1.128],[1.900,1.212],[2.000,1.274],[2.180,1.318],[2.480,1.338],[2.800,1.338],[3.020,1.318],[3.220,1.262],[3.420,1.184],[3.640,1.094],[3.800,1.028],[3.880,.996]],
+  cabin:{door:2.700,quarter:3.140,drop:undefined,taper:.240,slant:true}},
+ wheel:bare,drop:any(mirrors(1.66,1.88),tinted(RED),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.45&&y>.945&&d>1.72&&d<3.30)),
+ after:several(steelies(),wall('#77797c',.800,.012),glazed('#5c2c38',.85),grooves(.48),pins([[.170,.500]],.024),
+  windowFrame([[[[1.760,.948],[1.900,1.090],[2.060,null],[2.250,null],[2.500,null],[2.750,null],[2.905,null,.004],[3.010,1.175],[3.120,1.000],[3.110,.962],[2.900,.952],[2.400,.944],[1.760,.948]],.95],[[[2.700,.950],[2.700,1.10],[2.696,null]],1.9],[[[2.030,.948],[2.030,1.08],[2.028,null,.006]],1.0]])),
+});

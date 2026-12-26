@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {RED,any,bare,glazed,grooves,inside,mirrors,pipes,post,redrawn,rims,several,tinted,wall} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -119,4 +120,13 @@ export function openers08e(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES08E,wheels:WHEELS08E,features:features08e,openers:openers08e};
+export const donor={shapes:SHAPES08E,wheels:WHEELS08E,features:features08e,openers:openers08e};
+// The collectors' car of 2008 after its photographs: five-bladed wheels with the red line half way up the tyre, black glass, a broad plated rail under the doors, bright mouths on the lid.
+export const pack=redrawn(donor,'goat69',{
+ shape:{rake:-.012,arches:[[.402,.000,0,1],[.430,-.034,0,1]],cabin:{pillarless:true}},
+ wheel:bare,drop:any(mirrors(1.78,2.02),pipes(4.4),post(3.00,3.08),tinted(RED),inside([.70,1.1,.245,.275,1.38,3.42]),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.60&&y>.925&&y<.990&&d>1.86&&d<3.36)),
+ after:several(rims('redline'),wall('#c02622',.735,.036),glazed('#0b0c0e',.95),grooves(.40),(ctx,{CHROME,steel,enamel})=>{
+  const {bonnet,line,twin,hi,g,dz}=ctx;if(!hi)return;
+  twin(()=>{g.box(.845,.236,dz(2.400),.075,.058,2.020,[.80,.81,.82],enamel);for(const e of [0,.012,.024])line(bonnet,[[1.022+e*1.2,.178],[1.022+e*1.2,.294]],.0120,steel,CHROME,.006+e*.35);});
+ }),
+});

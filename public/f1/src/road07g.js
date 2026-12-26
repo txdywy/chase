@@ -38,8 +38,8 @@ export const SHAPES07G={
  },
 };
 export const WHEELS07G={
- // five bright wedges, broad at the lip, over a dark well
- beachtoo:{count:5,width:.0400,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.60,.95,1.45,2.05],cap:'#d9dcdf'},
+ // five short plated spokes deep in a broad plated lip
+ beachtoo:{count:5,width:.0400,lip:.052,twist:0,caliper:'#1c1d20',dish:.040,polished:true,bright:true,hub:true,taper:[.95,1.05,1.25,1.60],cap:'#c9b9a8'},
 };
 
 export function features07g(kit){
@@ -54,7 +54,7 @@ export function features07g(kit){
   const form=(x,rows,c,m,{e=5,seg=14}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?Math.min(seg,10):hi?8:6,sub:1,c,m});
   const flat=(l,n)=>[...new Set(l.map(v=>+v.toFixed(4)))].sort((a,b)=>a-b).filter((v,i,q)=>!i||v-q[i-1]>n);
   const over=q=>[...q.slice(1).reverse().map(([x,d])=>[-x,d]),...q],corner=pick(9,6,3,2);
-  const arch=(c,r)=>d=>{const q=(r+.062)**2-(d-c)**2;return q>0?Math.max(FOOT,r+Math.sqrt(q)):FOOT;},footF=arch(AXLE,G.rF),footR=arch(REAR,G.rR),AF=G.rF+.062,AB=G.rR+.062;
+  const arch=(c,r)=>d=>{const q=(r+.046)**2-(d-c)**2;return q>0?Math.max(FOOT,r+Math.sqrt(q)):FOOT;},footF=arch(AXLE,G.rF),footR=arch(REAR,G.rR),AF=G.rF+.046,AB=G.rR+.046;
 
   // ==== the sides ====
   const n0=pick(16,10,5,2),df=flat([.430,CABIN[0],CABIN[1],STEP,...K(n0,AXLE-AF,AXLE+AF).filter(d=>d>.43)],.012),db=flat([STEP,...K(n0,REAR-AB,REAR+AB),...K(pick(6,3,1,1),1.40,2.80),...K(pick(4,2,1,1),3.62,4.000-R1)],.012);
@@ -190,7 +190,7 @@ export function features07g(kit){
    for(let i=v;i<g.n;i++){const j=i*17;g.v[j+13]=o[0];g.v[j+14]=o[1];g.v[j+15]=dz(o[2]);g.v[j+16]=3;}
    rod([[o[0],1.110,.745],[o[0],.80,.52]],.022,ink,satin,pick(8,6,4,4));}
   // wheels: a red line on the tyre
-  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.036,.0010],[R-.038,.0065],[R-.052,.0065],[R-.054,.0010]],[.78,.040,.020],enamel,pick(28,18,10,6));}
+  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.044,.0010],[R-.046,.0065],[R-.064,.0065],[R-.066,.0010]],[.62,.060,.030],enamel,pick(28,18,10,6));}
 
   // ==== the part of the tail that lifts: a skin round its window, a lining, the seal, a lamp, a handle ====
   const mark=g.n;

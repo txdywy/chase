@@ -268,28 +268,8 @@ export function features09r(kit){
     for(const o of [-.225,.225])rod(bent([[x+o,y0+.12,d+.44],[x+o,y+.447,d+.44],[x+o,y+.447,d-.45],[x+o,y0+.12,d-.45]],.03),.011,scarlet,satin,5);}
    for(const [x,d] of [[.300,6.70],[.720,6.30],[-.10,6.05]])drum([x,y0,d],'y',[[.0005,0],[.250,0],[.260,.012],[.260,.27],[.270,.285],[.260,.30],[.260,.56],[.270,.575],[.260,.59],[.260,.85],[.250,.862],[.0005,.850]],x>0?[.030,.10,.22]:scarlet,enamel,20);
   }
-  // ---- flames, cut out of black and laid on: the tail of the box, drawn forward in tongues, with drops of the livery left open in it ----
-  {const n=pick(7,4,2,1),cubic=(l)=>l.flatMap((q,i)=>{if(q.length===2)return [q];const p0=l[i-1].slice(-2);return range(n,t=>t).slice(1).map(t=>{const m=1-t;return [0,1].map(k=>m**3*p0[k]+3*m*m*t*q[k]+3*m*t*t*q[k+2]+t**3*q[k+4]);});});
-   const edge=cubic([[TAIL-.004,.740],[5.10,.740],[5.36,.700,5.80,.700,6.16,.640],[5.80,.690,5.30,.730,4.92,.560],[5.30,.620,5.70,.510,6.30,.480],[5.60,.480,4.95,.590,4.36,.290],[4.80,.390,5.20,.290,5.62,.275],[6.00,.265,6.10,.235,5.96,.170],[5.60,.200,5.40,.220,5.10,.080],[5.30,.100,5.50,.060,5.70,-.010],[TAIL-.004,-.010]]);
-   const eyes=[[7.75,.47,1],[6.78,.33,1],[7.08,.62,.62],[8.12,.17,.8],[6.62,.09,.55]].map(([d,v,k])=>cubic([[d+.42*k,v-.02],[d+.24*k,v-.02*k,d+.10*k,v-.05*k,d+.02*k,v-.10*k],[d-.10*k,v-.16*k,d-.25*k,v+.02*k,d-.55*k,v+.10*k],[d-.05*k,v+.10*k,d+.20*k,v+.16*k,d+.42*k,v-.02]]));
-   // one ring: each drop is joined to the outline along a cut, then ears are taken off it
-   let ring=edge.slice();const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),clear2=(a,b,L)=>L.every((p,i)=>{const q=L[(i+1)%L.length];if([a,b].some(o=>o===p||o===q))return true;return cross(a,b,p)*cross(a,b,q)>0||cross(p,q,a)*cross(p,q,b)>0;});
-   for(const e of eyes.slice().sort((a,b)=>b[0][0]-a[0][0])){let best=null;for(let i=0;i<ring.length;i++)for(let j=0;j<e.length-1;j++){const l=Math.hypot(ring[i][0]-e[j][0],ring[i][1]-e[j][1]);if((!best||l<best[0])&&clear2(ring[i],e[j],ring)&&eyes.every(o=>clear2(ring[i],e[j],o)))best=[l,i,j];}
-    if(!best)continue;const [,i,j]=best,o=e.slice(0,-1),turn=[...o.slice(j),...o.slice(0,j),o[j]];ring=[...ring.slice(0,i+1),...turn,ring[i],...ring.slice(i+1)];}
-   const area=ring.reduce((t,p,i)=>{const q=ring[(i+1)%ring.length];return t+p[0]*q[1]-q[0]*p[1];},0),sg=Math.sign(area),id=ring.map((_,i)=>i),tris=[];
-   for(let guard=0;id.length>3&&guard<4000;guard++){let done=false;for(let k=0;k<id.length;k++){const [a,b,c]=[id[(k+id.length-1)%id.length],id[k],id[(k+1)%id.length]],[A,Q,E]=[ring[a],ring[b],ring[c]];if(cross(A,Q,E)*sg<=1e-9)continue;
-     if(id.some(m=>{const p=ring[m];if(p===A||p===Q||p===E||[A,Q,E].some(o=>Math.hypot(o[0]-p[0],o[1]-p[1])<1e-9))return false;return cross(A,Q,p)*sg>=0&&cross(Q,E,p)*sg>=0&&cross(E,A,p)*sg>=0;}))continue;tris.push([a,b,c]);id.splice(k,1);done=true;break;}if(!done)break;}
-   if(id.length===3)tris.push(id);
-   for(const s of [1,-1])for(const [on,nn,o] of [[(d,v,l)=>z([s*(BW+l),2.030+v,d]),[s,0,0],s],[(d,v,l)=>z([s*(.985-v*1.30),CROWN+.014+l,d]),U,s]]){
-    const v0=g.n;for(const [d,v] of ring)g.add(on(d,v,.003),nn,...J);for(const [a,b,c] of tris)(o*sg>0)===(nn===U?false:true)?g.tri(v0+a,v0+c,v0+b):g.tri(v0+a,v0+b,v0+c);
-    if(close)for(const [L,w,l,c] of [[edge.slice(1,-1),.017,.006,[.42,.44,.47]],...eyes.map(e=>[e,.014,.006,[.42,.44,.47]]),...(hero?[[edge.slice(1,-1),.006,.009,[.62,.09,.02]],...eyes.map(e=>[e,.005,.009,[.62,.09,.02]])]:[])])
-     face([-w,w].map(q=>L.map((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],h=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return on(p[0]-(b[1]-a[1])/h*q,p[1]+(b[0]-a[0])/h*q,l);})),c,enamel,nn);
-   }}
-  // ---- the haulier's name along both flanks, a plate on the tail ----
-  if(close){for(const s of [1,-1]){const on=(c,y)=>(u,v,l)=>z([s*(BW+l),y+v,c-s*u]),put=(t,c,y,w,h,col,o)=>letters(g,on(c,y),t,0,0,w,h,col,enamel,{lift:.003,flip:true,...o});
-    put('GREEN VALLEY',7.440,1.820,1.980,.250,[.86,.40,.36],{pen:.20,gap:1.35});put('MOTOR FREIGHT',4.400,1.810,3.700,.250,[.82,.82,.80],{pen:.32,gap:1.35});
-    for(const y of [2.030,1.590])face([-.017,.017].map(o=>[HEADB+.05,5.4,TAIL-.01].map(d=>z([s*(BW+.0045),y+o,d]))),[.62,.09,.02],enamel,[s,0,0]);
-    if(hero)put('COAST TO COAST - SINCE 1938',5.300,1.470,4.500,.105,[.72,.72,.70],{pen:.26,gap:1.45});}
+  // ---- a plate on the tail (what is painted on the box lies in roadart26.js) ----
+  if(close){
    box(0,.350,END-.03,.420,.130,.014,[.012,.012,.013],enamel);if(hero)letters(g,(u,v,l)=>z([u,.350+v,END-.022+l]),'COE 38',0,0,.340,.074,[.86,.86,.84],enamel,{lift:.002,pen:.20,gap:1.35});}
   {const n=G.rF;for(const k of [0,1]){const Q=k?G.rR:G.rF;for(const a of k?[-TANDEM,TANDEM]:[0]){const s=g.n;hoop(ctx,k,[[Q-.150,.0010],[Q-.153,.0060],[Q-.168,.0060],[Q-.171,.0010]],...bright);for(let i=s;i<g.n;i++){g.v[i*17+2]+=a;g.v[i*17+15]+=a;}}}void n;}
   if(!hi)return;

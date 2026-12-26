@@ -3,6 +3,7 @@
 // The deck tips up off the engine. From photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
+import {glazed} from './roadconv-kit.js?v=1';
 import {parts26} from './road26f.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
@@ -183,6 +184,7 @@ export function features08k(kit){
    const [lx,ly]=[.330,.752];drum([lx,ly,L+.012],'z',hi?[[.030,-.06],[.052,-.030],[.058,.010],[.056,.024],[.048,.028]]:[[.05,-.04],[.056,.024],[.0005,.026]],...P,pick(24,16,9,6));if(hi)drum([lx,ly,L+.012],'z',[[.050,.024],[.030,.040],[.0005,.044]],ruby,LIGHT,pick(22,14,8,5));
   });
   ctx.frame=[mark,g.n];
+  glazed('#c9d6dc')(ctx,kit); // (clear plastic)
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.040,.0010],[R-.042,.0060],[R-.056,.0060],[R-.058,.0010]],[.72,.016,.020],enamel);}
  },
  };

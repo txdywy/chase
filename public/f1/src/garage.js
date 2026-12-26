@@ -1,9 +1,9 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=53';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=54';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=52';
-import {ROAD_PAINT} from './roadpaint.js?v=51';
+import {releaseYear} from './garage-data.js?v=53';
+import {ROAD_PAINT} from './roadpaint.js?v=52';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
 const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',conv:'风火轮 展会',hundred:'风火轮 100%'};
@@ -91,7 +91,7 @@ function fillSeries(select,catalog,{f1=false}={}){
 }
 function carLabel(t){
  const r=t.road;
- return r.key==='mustang'?'福特野马 GT500 · Code Red':r.idReleaseYear||isHundred(r)||r.series==='展会限定'?t.name+' · '+(r.physicalSku||r.sku||'员工礼品'):t.name+' · '+r.year+(r.series||r.rlc?' · '+(r.series||'RLC'):'');
+ return r.key==='mustang'?'福特野马 GT500 · Code Red':r.idReleaseYear||isHundred(r)||r.series==='展会限定'?t.name+' · '+(r.physicalSku||r.sku||(r.conv?'未公布编号':'员工礼品')):t.name+' · '+r.year+(r.series||r.rlc?' · '+(r.series||'RLC'):'');
 }
 // The player uses a native select even for a large collection. Search and
 // series controls narrow the list but NEVER change the selected team.

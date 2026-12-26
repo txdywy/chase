@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {RED,any,bare,glazed,grooves,mirrors,pipes,post,redrawn,rims,several,tinted,wall} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -111,5 +112,12 @@ export function openers11(kit,api){
  };
 }
 
-// What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES11,wheels:WHEELS11,features:features11,openers:openers11};
+// The coupe as the castings of other series start from it.
+export const donor={shapes:SHAPES11,wheels:WHEELS11,features:features11,openers:openers11};
+// What this file adds to the garage (roadload.js fetches it when one of its cars is wanted): the convention car of 2011 after its
+// photographs, nose down on small and big tyres, five-bladed wheels, a pale cabin behind clear glass, no mirrors or pipes.
+export const pack=redrawn(donor,'olds442',{
+ shape:{columns:14,rake:-.016,arches:[[.402,.004,0,1],[.440,-.040,0,1]],trimming:['#e9e5d6','#d8d3c2',true],cabin:{pillarless:true}},
+ wheel:bare,drop:any(mirrors(1.78,2.02),pipes(4.4),tinted(RED),post(3.00,3.08)),
+ after:several(rims('redline',{c:'#f1f2f2'}),wall('#d3252b',.745,.040),glazed('#c9c5b4',.85),grooves(.36)),
+});

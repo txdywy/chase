@@ -7,42 +7,44 @@ import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 const LID=1.430,EDGE=d=>mix(.560,.680,unit(d/1.4));
 // the measures are written for a car 5.00 long whose front wheel stands .75 from the nose, at the height it left the works
 // o: {year, estate, front, length, up: how much higher the body stands, r: radius of each wheel opening, trimming, seat, wheel, parts, hole;
+// tall: how much deeper the flank is than the car's, for the stocky castings (the roof keeps its own height above it); rake: nose down;
+// nose, top: rows of the flank's front and of the roof in place of the usual ones, glass: where the roof of an estate ends;
 // sedan: a longer roof with a post behind the door; posts: [[foot, head, half its width], ...] of an estate; ribs: false for a smooth roof}
 export function trifive(name,o){
- const {year,estate,sedan,front=.75,length=5,up=0,r=[.400,.400]}=o,more=sedan?.100:0,fins=year===57,s=front-.75,k=(length-3.74-s)/(5-3.74);
- const D=d=>d<.20?d*(1+s/.20):d<3.74?d+s:3.74+s+(d-3.74)*k,I=d=>d<.20+s?d/(1+s/.20):d<3.74+s?d-s:3.74+(d-3.74-s)/k,put=l=>l.map(([d,...h])=>[D(d),...h]),lift=(l,n=2)=>l.map(p=>p.map((v,i)=>i&&i<=n?v+up:v)),hi=l=>l.map(([y,q])=>[y+up,q]);
+ const {year,estate,sedan,front=.75,length=5,up=0,r=[.400,.400],tall=1}=o,V=y=>y*tall+up,U2=V(.996)-.996,more=sedan?.100:0,fins=year===57,s=front-.75,k=(length-3.74-s)/(5-3.74);
+ const D=d=>d<.20?d*(1+s/.20):d<3.74?d+s:3.74+s+(d-3.74)*k,I=d=>d<.20+s?d/(1+s/.20):d<3.74+s?d-s:3.74+(d-3.74-s)/k,put=l=>l.map(([d,...h])=>[D(d),...h]),lift=l=>l.map(p=>p.map((v,i)=>i&&i<=2?V(v):v)),raise=l=>l.map(([d,y])=>[d,y+U2]),hi=l=>l.map(([y,q])=>[V(y),q]);
  // (behind the door of the hardtop the waist drops a hand's breadth and climbs again to the tail)
  const rows=estate?[[2.10,.996,.998,.936],[2.70,.990,.998,.936],[3.10,.980,1.000,.938],[3.50,.964,1.004,.942],[3.90,.944,fins?1.016:1.008,.940],[4.30,.922,fins?1.034:1.006,.930],[4.65,.900,fins?1.048:.998,.914],[4.88,.884,fins?1.052:.986,.896],[5,.878,fins?1.046:.972,.884]]
   :[[2.10,.998,.998,.936],[2.60,.998,.996,.936],[2.88,.994,.990,.936],[3.02,.990,.966,.938],[3.16,.988,.950,.940],[3.50,.984,fins?.962:.950,.944],[3.90,.972,fins?.992:.952,.940],[4.30,.952,fins?1.022:.954,.928],[4.65,.926,fins?1.044:.950,.912],[4.88,.902,fins?1.050:.940,.896],[5,.890,fins?1.046:.928,.884]];
- const body=lift(put([[0,.860,.918,.892],[.05,.880,.936,.904],[.20,.906,.950,.914],[.50,.932,.962,.926],[1.00,.962,.976,.934],[1.44,.994,.988,.936],...rows]));
+ const body=lift(put([...(o.nose||[[0,.860,.918,.892],[.05,.880,.936,.904],[.20,.906,.950,.914],[.50,.932,.962,.926],[1.00,.962,.976,.934],[1.44,.994,.988,.936]]),...rows]));
  // hoods over the lamps ahead of the grille, a hollow for the grille between them; pods for the lamps of the tail
- const relief=(a,y,dir)=>{const h=y-up,side=smooth((a-.62)/.14);
+ const relief=(a,y,dir)=>{const h=(y-up)/tall,side=smooth((a-.62)/.14);
   if(dir<0)return -.058+.058*side*smooth((h-.660)/.10)+.022*side*smooth((h-.88)/.03)*(year===57?.4:1)-.024*(1-smooth((a-.66)/.10))*smooth((h-.50)/.03)*(1-smooth((h-.80)/.05));
   return -.046+(fins?.056*smooth((a-.78)/.10)*smooth((h-.70)/.30):.034*smooth((a-.76)/.10)*smooth((h-.62)/.10));};
- const roof=estate?[[1.560,1.060],[1.660,1.180],[1.750,1.296],[1.830,1.390],[1.950,1.452],[2.150,1.474],[2.500,1.496],[2.950,1.506],[3.400,1.502],[3.750,1.488],[3.960,1.462],[4.070,1.420],[4.220,1.318],[4.400,1.178],[4.560,1.044],[4.716,.904]]
-  :[[1.560,1.062],[1.660,1.180],[1.750,1.292],[1.830,1.392],[1.950,1.460],[2.120,1.493],[2.350,1.512],[2.600,1.518],[2.850,1.512],[3.060,1.490],[3.220,1.438],[3.360,1.344],[3.490,1.214],[3.600,1.078]].map(([d,y])=>[d+more*smooth((d-2.3)/.8),y+more*.48*bump(d-3.34,.34)]);
- const wedge=(d,y)=>{const t=unit((d-2.9)/2.1),lo=mix(.790,.560,t**1.15)+up,hiY=mix(.880,.965,t)+up;return smooth((d-2.80)/.30)*smooth((y-lo)/.030)*smooth((hiY-y)/.030);};
- const shape={...shell,front,length,...estate?{columns:10}:{columns:14},arches:[[r[0],.012,0,1],[r[1],.012,0,1]],body,relief,
+ const roof=o.top||(estate?[[1.560,1.060],[1.660,1.180],[1.750,1.296],[1.830,1.390],[1.950,1.452],[2.150,1.474],[2.500,1.496],[2.950,1.506],[3.400,1.502],[3.750,1.488],[3.960,1.462],[4.070,1.420],[4.220,1.318],[4.400,1.178],[4.560,1.044],[4.716,.904]]
+  :[[1.560,1.062],[1.660,1.180],[1.750,1.292],[1.830,1.392],[1.950,1.460],[2.120,1.493],[2.350,1.512],[2.600,1.518],[2.850,1.512],[3.060,1.490],[3.220,1.438],[3.360,1.344],[3.490,1.214],[3.600,1.078]].map(([d,y])=>[d+more*smooth((d-2.3)/.8),y+more*.48*bump(d-3.34,.34)]));
+ const wedge=(d,y)=>{const t=unit((d-2.9)/2.1),lo=V(mix(.790,.560,t**1.15)),hiY=V(mix(.880,.965,t));return smooth((d-2.80)/.30)*smooth((y-lo)/.030)*smooth((hiY-y)/.030);};
+ const shape={...shell,front,length,...o.rake?{rake:o.rake}:{},...estate?{columns:10}:{columns:14},arches:[[r[0],.012,0,1],[r[1],.012,0,1]],body,relief,
   shoulderAt(d){const e=1-smooth(d/.30),b=smooth((I(d)-3.5)/.8);return fins?[.105-.030*e-.062*b,.085-.030*e-.050*b]:[.105-.030*e-.010*b,.085-.030*e-.006*b];},
   nose:hi([[.260,.150],[.340,.070],[.420,.030],[.520,.018],[.700,.010],[.800,.004],[.870,0],[.918,.012]]),
   tail:hi(fins?[[.300,.170],[.390,.090],[.480,.044],[.600,.030],[.760,.022],[.900,.010],[.990,0],[1.046,.012]]:[[.300,.170],[.390,.090],[.480,.044],[.600,.030],[.760,.020],[.870,.006],[.928,.020]]),sweep:[.034,.040],
-  roof:lift(put(roof)),
-  cabin:{a:D(1.500),b:D(1.880),c:D(estate?3.990:3.060+more),d:D(estate?4.720:3.660+more),base:.790,roof:estate?.640:.630,door:D(estate?2.700:2.880),quarter:D(estate?4.380:3.300+more),drop:estate?.300:.110,crown:estate?.034:.040,round:.150,blend:.20,margin:[.900,estate?.880:.900],wrap:D(1.800),trim:.012,header:estate?.070:.052,pillarless:true,frit:(estate?.86:1.02)+up,...o.roof?{paint:o.roof,plated:true}:{},...o.hole?{roofHole:o.hole}:{}},
+  roof:raise(put(roof)),
+  cabin:{a:D(1.500),b:D(1.880),c:D(estate?o.glass||3.990:3.060+more),d:D(estate?4.720:3.660+more),base:.790,roof:estate?.640:.630,door:D(estate?2.700:2.880),quarter:D(estate?4.380:3.300+more),drop:estate?.300:.110,crown:estate?.034:.040,round:.150,blend:.20,margin:[.900,estate?.880:.900],wrap:D(1.800),trim:.012,header:estate?.070:.052,pillarless:true,frit:(estate?.86:1.02)+U2,...o.roof?{paint:o.roof,plated:true}:{},...o.hole?{roofHole:o.hole}:{}},
   seat:D(2.42),trimming:o.trimming||['#e6e2d8','#7c0c1c'],
   // the lid stands between two valleys, over the wings; the deck is flat between the fins, round without them
   bonnet(d,x,{yc,yh,f}){const e=I(d),lie=1-smooth((e-1.38)/.12),b=smooth((e-3.3)/.8);
    const front=mix(f**1.5,smooth((x-.600)/.200),lie),w=mix(front,smooth((x-(fins?.660:.560))/(fins?.150:.260)),b);
    return yc+(yh-yc)*w+lie*smooth((d-.03)/.16)*(.020*(1-smooth((x-.500)/.090))-.014*bump(x-.640,.060)+(year===57?.012*bump(x-.330,.045):.010*bump(x,.080)));},
-  sideWidth(d,y,{w,t,top,axles}){const e=I(d),c=.800+up;
+  sideWidth(d,y,{w,t,top,axles}){const e=I(d),c=V(.800);
    return w-.012-.034*unit((y-c)/.20)**1.8*(1-.7*b57(e)*(fins?1:.2))-.016*smooth((c-.10-y)/.20)-.050*smooth((.46+up*.6-y)/.22)-.004*t+lipOver(axles,d,y,top,.013)-(fins&&!o.plain?.010*wedge(e,y):0);},
   hem:(d,open)=>Math.max(open,d<.46?mix(.350,.285,smooth(d/.42))+up*.5:d>length-.70?mix(.285,.390,smooth((d-length+.70)/.60))+up*.5:.275+up*.5),floor:d=>d<.44?.340+up*.5:d>length-.62?.380+up*.5:.268+up*.5};
- return tailor(name,{shape,wheel:o.wheel,parts:t=>work(t,{...o,up,D,I,fins,estate,year,more}),
-  lid:{LID:D(LID),EDGE,half:.560,high:.985+up,lip:9,D:s,Y:-.045+up,start:.112,shelf:-.010}});
+ return tailor(name,{shape,wheel:o.wheel,parts:t=>work(t,{...o,up,D,I,fins,estate,year,more,V}),
+  lid:{LID:D(LID),EDGE,half:.560,high:V(.985),lip:9,D:s,Y:V(.985)-1.030,start:.112,shelf:-.010}});
 }
 const b57=e=>smooth((e-3.2)/.8);
 
 function work(t,o){
- const {g,S,A,Z,hero,close,hi,far,paint,PAINT,prow,stern,side,line,blob,twin,disc,beam,mouth,crate,joint,trim,sheet,mirror,under,handle,pick,dense,range,grid,drum,chrome,silver,ink,satin,deep,clear,ruby,bonnet,screen,pane,rail,dz,LENS,LIGHT,C,grille,lin}=t,{up:U,D,year,fins,estate,more}=o,Y=y=>y+U;
+ const {g,S,A,Z,hero,close,hi,far,paint,PAINT,prow,stern,side,line,blob,twin,disc,beam,mouth,crate,joint,trim,sheet,mirror,under,handle,pick,dense,range,grid,drum,chrome,silver,ink,satin,deep,clear,ruby,bonnet,screen,pane,rail,dz,LENS,LIGHT,C,grille,lin}=t,{up:U,D,year,fins,estate,more,V:Y}=o;
  const bars=[[.62,.62,.60],C(.22,.80,.55)],amber=[.98,.36,.02],W=S.cabin.wrap,TOP=[S.cabin.paint?lin(S.cabin.paint):paint,PAINT];
  // ---- the nose ----
  // (a lamp in a deep plated ring under the hood of the wing)

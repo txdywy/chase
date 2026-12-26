@@ -2,12 +2,12 @@
 // of 1971 and the funny car made from one, Challengers of 1970, the GTX of 1969, the winged car of 1970, Torinos of 1971, the big-engined
 // sedans of 1963 and the AMX. Each in the trim of the casting. From photographs of the castings; no scans, no third-party meshes, no marks.
 import {pack as charger71} from './road03.js?v=2';
-import {pack as pony70} from './road14l.js?v=2';
-import {pack as runner70} from './road07.js?v=2';
-import {pack as fast71} from './road08j.js?v=3';
+import {donor as pony70} from './road14l.js?v=3';
+import {donor as runner70} from './road07.js?v=3';
+import {donor as fast71} from './road08j.js?v=4';
 import {pack as sedan63} from './road14.js?v=2';
 import {pack as amx} from './road14f.js?v=1';
-import {birdShape,birdWheel,birdFeature} from './road100-fine-bird.js?v=2';
+import {birdShape,birdWheel,birdFeature} from './road100-fine-bird.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {lin} from './mesh.js?v=5';
 import {alike} from './road100-fine.js?v=1';

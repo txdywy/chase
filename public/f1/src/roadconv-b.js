@@ -1,9 +1,11 @@
 // Convention cars, set two: artwork and trim, from photographs of each car.
 import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {dairy,wings} from './roadconv-h.js?v=1';
 import {STRIDE} from './mesh.js?v=5';
 import {facing,rounded,holed} from './road21forms.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
+import {gasser,GASA} from './roadconv-h.js?v=1';
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 const ink=(...c)=>(p,q)=>c.some(k=>alike(q.slice(0,3),k));
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t));
@@ -45,61 +47,45 @@ const raise=(up,a=0,b=1e9)=>({g,G})=>{const q=.004;for(let i=a;i<Math.min(b,g.n)
 const hang=(ctx,y,d)=>{const {g,G,hero,frame:[a,b]}=ctx;if(hero)for(let i=a;i<b;i++){const o=i*STRIDE;g.v[o+13]=0;g.v[o+14]=y;g.v[o+15]=G.z0+d;g.v[o+16]=7.5;}ctx.frame=[0,0];};
 const run=(pts,d)=>{let i=1;while(i<pts.length-1&&pts[i][0]<d)i++;const [a,b]=[pts[i-1],pts[i]];return mix(a[1],b[1],smooth((d-a[0])/(b[0]-a[0])));};
 
+// (the frame of the Dairy Delivery's side glass in the colour of its band, before its body is painted)
+const framed=(c,o)=>({...o,after(ctx,kit,tools){recoat(ctx,0,(p,q,m)=>alike(m,kit.CHROME)&&p[0]>.60&&p[1]>1.150&&p[1]<1.560&&p[2]>.94&&p[2]<2.02,kit.lin(c),kit.C(.20,.05,.80));o.after(ctx,kit,tools);}});
 export const TRIM={
  // Spectraflame gold under a satin black roof, bright frames round the glass, and the stickers of a class racer: not the same on both sides.
- 'cv-fpn21':{
-  shape:{trimming:['#131315','#1c1c1f'],fan:28,arches:[[.462,.102,.095,.985],[.448,-.002,.03,.955]],cabin:{paint:'#c4c7c9',plated:true,cap:'#0b0b0c',trim:.046,header:.050,margin:[.935,.925]},
-   sideWidth(d,y,{w,t,axles}){
-    const [f,b]=axles;let o=0;for(const [a,cy,R,k] of [[f[0],f[1]+.102,.462,.022],[b[0],b[1],.448,.018]]){const q=Math.hypot(d-a,Math.max(0,y-cy))-R;o=Math.max(o,k*Math.exp(-((q/.085)**2)));}
-    return w-.004+.016*Math.sin(Math.PI*Math.min(1,t*1.15))+o-.030*t**4+(d>3.4?-.012*smooth(d-3.3)*Math.exp(-(((y-.90)/.10)**2)):0);
-   }},
-  wheel:{count:5,width:.036,lip:.030,dish:.075,taper:[1.05,1.15,1.35,1.75],cap:undefined,front:{count:5,holes:[.134,.047,1.62],lip:.024,twist:0,dish:.016,polished:true,hub:true,bright:true}},
-  // (no bright strips on the flanks, no line round the tyres)
-  drop:(p,c)=>Math.abs(c[4]-.23)>.001&&p.every(([x,y,d])=>x<.30&&y>.60&&y<.80&&d>4.70)||alike(c.slice(0,3),[.66,.68,.70])||alike(c.slice(0,3),[.58,.006,.045]),
-  after:several(glazed('#0b0a08'),plating('#e6e8ea'),(ctx,kit,{turning},first)=>{
-   recoat(ctx,first,ink([.80,.78,.74]),kit.lin('#ff7a18'),kit.LENS);
-   recoat(ctx,0,(p,c,m)=>alike(c,kit.lin('#0b0b0c'))&&m[0]!==kit.GLASS[0]&&p[1]>1.25,kit.lin('#0b0b0c'),kit.C(.52,.03,.12));
-   const {g,hi,close,hero,front,band,twin,dz}=ctx,bright=[kit.steel,kit.CHROME];
-   // the grille is a bright egg crate, the blower's case has broad ribs
-   if(hi){if(close)twin(()=>{const n=5;for(let j=0;j<n;j++){const y=.722+j*.156/(n-1);band(front,0,.548,y-.0065,y+.0065,...bright,.021,close?5:3);}const m=14;for(let j=0;j<=m;j++){const x=.012+j*.53/m;band(front,x-.0045,x+.0045,.692,.908,...bright,.0205,1);}});
-    const n=close?5:0;for(const s of [-1,1])for(let j=0;j<n;j++){const d=.645+j*.37/(n-1);g.tube([[s*.150,1.040,dz(d)],[s*.166,1.075,dz(d)],[s*.166,1.205,dz(d)],[s*.140,1.236,dz(d)]],.030,.030,{sides:hero?10:close?7:4,c:kit.steel,m:kit.CHROME,up:[0,0,1]});}}
-   if(ctx.close)word(ctx,kit,turning,1,'RACEWAY',.318,.058,.60,-.62,[.50,.60,.68]);
-  }),
+ 'cv-fpn21':gasser({frame:['#c9ccd0','chrome'],grille:['#d3d6d9','chrome'],tank:['#c9ccd0','chrome'],bands:['#16171a','gloss'],core:['#7a4a1c','silver'],covers:['#c9ccd0','chrome'],bay:'#0d0e10',seam:'#4a3606',glass:'#0b0a08',letters:'RACEWAY',white:'#b9c4cc',
+  shape:{cabin:{cap:'#0b0b0c'},trimming:['#131315','#1c1c1f']},roof:kit=>kit.C(.52,.03,.12),
   art(t){
-   const {flank,fill,line,trace,curve,cut,disc,c,X,Y,M}=studio(t,GAS),K='#0d0d0e',W='#f2f1ec',R='#cf1f27',B='#2746c8';
+   const {flank,fill,line,trace,curve,cut,disc,c,X,Y,M}=studio(t,GASA),K='#0d0d0e',W='#f2f1ec',R='#cf1f27',B='#2746c8';
    const sticker=(x,y,w,h,bg,text,col,size,o)=>{fill(bg,...rect(x-w/2,y-h/2,x+w/2,y+h/2));cut(text,x,y,size,col,null,0,o);};
    const oval=(x,y,a,b,col)=>{c.beginPath();c.ellipse(X(x),Y(y),a*M,b*M*t.scaleY(),0,0,7);c.fillStyle=col;c.fill();};
    flank(()=>{
     const left=!t.flipped(),s=left?1:-1;
-    line('#755c08',.0055,[.80,.905],[1.10,.900],[1.46,.893]);
     // the big figures
-    const at=(u,v)=>[2.10+s*u,.862+v];
+    const at=(u,v)=>[2.10+s*u,.945+v];
     const five=(m,l)=>{m(...at(-.075,.150));l(...at(-.232,.150));l(...at(-.268,.022));for(let i=0;i<=22;i++){const a=2.35-i/22*4.35;l(...at(-.170+.112*Math.cos(a)*1.0,-.046+.112*Math.sin(a)));}};
     const nought=(m,l)=>{for(let i=0;i<=44;i++){const a=-1.15+i/44*6.28;(i?l:m)(...at(.115+.146*Math.cos(a),.010+.148*Math.sin(a)));}};
     twinLine({trace,c},[five],K,.066,.018);twinLine({trace,c},[nought],K,.066,.018);
     for(const [v,e] of [[-.158,.345],[-.130,.325]])trace((m,l)=>{m(...at(.235,v));l(...at(e,v));},{line:K,w:.016});
     // below them a small flame with the show's number in it
-    const F=(u,v)=>[2.09+s*u,.645+v],fl=[[-.330,.074],[-.225,.036],[-.285,.016],[-.200,-.006],[-.262,-.046],[-.130,-.062],[.05,-.044],[.190,-.010],[.262,.030],[.290,.090],[.150,.070],[.00,.058],[-.130,.058],[-.225,.066]].map(p=>F(...p));
+    const F=(u,v)=>[2.09+s*u,.690+v],fl=[[-.330,.074],[-.225,.036],[-.285,.016],[-.200,-.006],[-.262,-.046],[-.130,-.062],[.05,-.044],[.190,-.010],[.262,.030],[.290,.090],[.150,.070],[.00,.058],[-.130,.058],[-.225,.066]].map(p=>F(...p));
     trace(curve(fl,true),{fill:K});cut('18th ANNUAL',F(.045,0)[0],F(0,.014)[1],.056,'#c9a016',null,0,{slant:1,squash:.70,turn:-.10});
-    cut('1968 - 2018',2.10+s*.170,.560,.042,K,null,0,{slant:1,squash:.9});
-    cut('327 CU IN',left?.93:.90,.985,.098,K,null,0,{squash:.62});
+    cut('1968 - 2018',2.10+s*.170,.585,.042,K,null,0,{slant:1,squash:.9});
+    cut('327 CU IN',.865,1.110,.098,K,null,0,{squash:.62});
     // a pair of ovals with the year of the car
-    for(const q of [-1,1]){const x=1.375+q*.058;oval(x,.680,.064,.092,K);}for(const q of [-1,1]){const x=1.375+q*.058;oval(x,.680,.053,.080,W);oval(x+.004*q,.672,.036,.056,K);cut('5',x+.004*q,.672,.066,W,null,0,{squash:.72});}
-    const [hx,hy]=left?[3.200,.905]:[4.290,.905];
+    for(const q of [-1,1]){const x=1.405+q*.058;oval(x,.765,.064,.092,K);}for(const q of [-1,1]){const x=1.405+q*.058;oval(x,.765,.053,.080,W);cut('5',x,.765,.108,K,null,0,{squash:.78});}
+    const [hx,hy]=left?[3.150,1.010]:[4.270,.985];
     cut("WELDER'S",hx,hy,.078,W,K,.020,{squash:1.02});
     script({trace,curve},s,'garage',hx+s*(left?-.045:.04),hy-(left?.112:.128),left?.108:.128,K,left?.0130:.0150);
-    const [rx,ry]=left?[3.150,.672]:[4.290,.672];disc(R,rx,ry,.068);cut('TOYS',rx,ry,.040,W,null,0,{turn:-.12,squash:.86});disc(K,rx+s*.092,ry-.052,.008);
+    const [rx,ry]=left?[3.090,.760]:[4.270,.735];disc(R,rx,ry,.068);cut('TOYS',rx,ry,.040,W,null,0,{turn:-.12,squash:.86});disc(K,rx+s*.092,ry-.052,.008);
     // the class
-    const [ax,ay]=left?[2.865,.735]:[2.850,.905];cut('A',ax-s*.072,ay+.030,.150,K,null,0,{squash:.74});cut('G',ax+s*.078,ay-.085,.150,K,null,0,{squash:.68});trace((m,l)=>{m(ax-s*.040,ay-.140);l(ax+s*.045,ay+.080);},{line:K,w:.018});
+    const [ax,ay]=left?[2.865,.800]:[2.850,.985];cut('A',ax-s*.072,ay+.030,.150,K,null,0,{squash:.74});cut('G',ax+s*.078,ay-.085,.150,K,null,0,{squash:.68});trace((m,l)=>{m(ax-s*.040,ay-.140);l(ax+s*.045,ay+.080);},{line:K,w:.018});
     // four small plates
-    const [p,q,u,v]=left?[[4.560,.930],[4.350,.735],[4.130,.925],[4.560,.752]]:[[3.215,.922],[3.105,.782],[3.000,.664],[2.955,.566]];
+    const [p,q,u,v]=left?[[4.482,.965],[4.230,.755],[4.000,.985],[4.430,.770]]:[[3.215,1.005],[3.105,.862],[3.000,.744],[2.955,.640]];
     fill(W,...rect(p[0]-.090,p[1]-.080,p[0]+.090,p[1]+.080));fill('#d8262e',...rect(p[0]-.082,p[1]+.018,p[0]+.082,p[1]+.072));cut('Fuels',p[0],p[1]-.008,.052,'#16171a',null,0,{squash:.9});fill('#16171a',...rect(p[0]-.082,p[1]-.072,p[0]+.082,p[1]-.044));cut('EQUIPPED',p[0],p[1]-.058,.018,W,null,0);
     oval(...q,.098,.052,W);oval(...q,.090,.045,R);oval(...q,.082,.038,W);cut('CREW',q[0],q[1],.042,R,null,0,{squash:.95});
     fill(K,...rect(u[0]-.116,u[1]-.040,u[0]+.116,u[1]+.040));fill('#d8262e',...rect(u[0]-.108,u[1]-.033,u[0]+.108,u[1]+.033));cut('Speedpart',u[0],u[1]+.002,.032,K,null,0,{slant:1,squash:.9,font:'700'});
     fill(B,[v[0]-s*.108,v[1]-.026],[v[0]+s*.088,v[1]-.026],[v[0]+s*.108,v[1]+.026],[v[0]-s*.088,v[1]+.026]);cut('OIL CO.',v[0],v[1],.036,W,null,0,{slant:1,squash:.95});
-    if(left)trace((m,l)=>{m(4.300,.880);l(4.300,.982);l(4.400,.982);l(4.400,.880);l(4.300,.880);},{line:'#4a3606',w:.005});
    });
-  }},
+  }}),
 // Burgundy metalflake with cream wings, a cream sweep that runs from the bonnet into the door, gold wire wheels.
  'cv-y0595':{
   shape:{trimming:['#3a1218','#2a0c10']},
@@ -133,29 +119,12 @@ export const TRIM={
    plan(()=>{trace((m,l,b)=>{m(1.86,-.38);b(1.80,-.38,1.80,.38,1.86,.38);l(2.58,.40);b(2.62,.40,2.62,-.40,2.58,-.40);l(1.86,-.38);},{line:'#2f0c12',w:.007});});
   }},
  // Black under a silver roof, orange along the box and round the side glass. Below the orange line silver flames reach forward over red and black.
- 'cv-g5552':{
-  shape:{trimming:['#2a1a12','#3a2214'],sill:.115,columns:14,fan:28,arches:[[.412,.004,0,1],[.432,.000,0,1]],
-   nose:[[.150,.100],[.330,.026],[.440,.004],[.560,0],[.680,.014],[.780,.040],[.880,.080]],tail:[[.105,.014],[.330,.004],[.450,0],[.700,.002],[.900,.006],[1.060,.012]],
-   body:[[0,.890,.700,.760],[.03,.945,.744,.820],[.08,1.002,.794,.866],[.18,1.080,.858,.904],[.34,1.145,.916,.926],[.50,1.178,.946,.930],[.64,1.194,.962,.924],[.76,1.200,.982,.902],[.88,1.198,1.006,.868],[1.00,1.186,1.026,.832],[1.12,1.170,1.046,.808],[1.30,1.156,1.056,.800],[1.60,1.150,1.056,.800],[2.00,1.140,1.050,.800],[3.00,1.140,1.050,.806],[3.70,1.138,1.050,.804],[3.88,1.136,1.056,.798],[3.95,1.132,1.062,.788],[3.99,1.118,1.066,.768]],
-   roof:[[.880,1.160],[.950,1.330],[1.030,1.460],[1.120,1.565],[1.240,1.636],[1.460,1.676],[1.900,1.700],[2.600,1.708],[3.300,1.706],[3.720,1.698],[3.825,1.684],[3.884,1.640],[3.914,1.480],[3.930,1.270],[3.946,1.110]],
-   stations:hero=>hero?Array.from({length:13},(_,i)=>2.33+i*.029).concat(Array.from({length:6},(_,i)=>3.62+i*.029)):[],
-   cuts:[[0,.03,.07,.115,.15,.19,.23,.27,.31,.35,.39,.43,.47,.51,.55,.60,.66,.73,.81,.90,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]],
-   // the wings: a round arch over each wheel that eases into the flank
-   sideWidth(d,y,{w,top,axles}){
-    const b=Math.min(w,mix(.780,.806,unit((d-1)/2))),W=.930,arc=Math.max(...axles.map(([a,r],i)=>smooth(((i?.705:.740)-Math.hypot(d-a,Math.max(0,y-r)))/.265)));
-    const held=(w-b)/(W-b)*(1-smooth((d-.52)/.40)*smooth((top-.030-y)/.170)),o=(W-b)*(1-(1-held)*(1-arc*smooth((d-.44)/.12)));
-    return b+o-.006-.020*smooth((.24-y)/.12)*(1-unit(o/.08));
-   },
-   hem:(d,open)=>Math.max(open,d<.30?mix(.200,.130,d/.3):.110),floor:d=>d<.4?.160:.105},
-  wheel:{count:5,ribs:[.88,.64,.36],lip:.022,dish:.016,polished:true,hub:true,cap:undefined,wall:[.016,.068]},
-  drop:(p,c,kit)=>alike(c.slice(3),kit.seal)&&p.every(([x,y])=>x>.70&&y>.980&&y<1.0)||alike(c.slice(0,3),[.95,.70,.030])||alike(c.slice(0,3),[.70,.86,.14]),
-  after(ctx,kit){
-   plating('#e6e8ea')(ctx,kit);glazed('#15100c',false)(ctx,kit);
-   // (the frame of the side glass is painted with the band)
-   recoat(ctx,0,(p,c,m)=>alike(m,kit.CHROME)&&p[0]>.60&&p[1]>1.150&&p[1]<1.560&&p[2]>.94&&p[2]<2.02,kit.lin('#ee6a1c'),kit.C(.20,.05,.80));
-  },
+ 'cv-g5552':framed('#ee6a1c',dairy({
+  // (the body of the casting is that of the later cars of roadconv-h.js)
+  shape:{trimming:['#2a1a12','#3a2214']},glass:'#15100c',dark:false,
+  wheel:{count:5,ribs:[.90,.66,.40],lip:.018,dish:.026,twist:0,polished:true,hub:true,taper:undefined,cap:undefined,wall:[.030,.052]},
   art(t){
-   const {flank,plan,rear,fill,line,trace,curve,cut,disc,blend,c,X,Y,M}=studio(t,{front:.57,wb:2.56,half:2.4,y:.68}),K='#0c0d0f',O='#ec5f17',S='#b4b1a9',R='#c2351f',E='#cf6a22';
+   const t2=studio(t,{front:.57,wb:2.56,half:2.4,y:.68}),{flank,plan,rear,fill,line,trace,curve,cut,disc,blend,c,X,Y,M}=t2,K='#0c0d0f',O='#ec5f17',S='#b4b1a9',R='#c2351f',E='#cf6a22';
    const lick=(pts,col)=>{const q=curve(pts,true);trace(q,{line:E,w:.026});trace(q,{line:'#3a1409',w:.012});trace(q,{fill:col});};
    flank(()=>{
     fill(S,...rect(-1,-.2,5,1.02));
@@ -165,8 +134,7 @@ export const TRIM={
     for(const q of [[[2.765,.588],[2.591,.586],[2.411,.562],[2.269,.538],[2.128,.509],[1.999,.471],[2.166,.472],[2.282,.46],[2.385,.42],[2.514,.396],[2.643,.406],[2.733,.427],[2.591,.422],[2.462,.437],[2.416,.467],[2.443,.506],[2.553,.534],[2.668,.549],[2.733,.556]],[[2.256,.624],[2.153,.654],[2.05,.649],[1.935,.598],[1.819,.554],[1.69,.531],[1.548,.538],[1.42,.574],[1.33,.617],[1.278,.655],[1.291,.697],[1.355,.701],[1.458,.668],[1.587,.629],[1.716,.614],[1.832,.622],[1.703,.629],[1.561,.661],[1.433,.718],[1.317,.765],[1.201,.791],[1.098,.767],[1.057,.708],[1.066,.631],[1.124,.568],[1.227,.576],[1.317,.565],[1.407,.516],[1.497,.453],[1.6,.411],[1.729,.398],[1.832,.416],[1.935,.45],[1.819,.423],[1.69,.418],[1.593,.449],[1.581,.481],[1.638,.512],[1.741,.519],[1.857,.493],[1.941,.459],[1.999,.464],[1.984,.496],[1.954,.534],[1.967,.579],[2.038,.623],[2.141,.638]],[[2.694,.329],[2.578,.351],[2.437,.328],[2.295,.287],[2.141,.255],[1.999,.248],[1.909,.265],[1.886,.294],[1.922,.327],[2.012,.35],[2.115,.357],[1.999,.37],[1.87,.337],[1.741,.316],[1.6,.31],[1.471,.324],[1.416,.355],[1.42,.391],[1.342,.369],[1.246,.359],[1.259,.249],[1.355,.222],[1.458,.178],[1.548,.146],[1.503,.202],[1.494,.247],[1.529,.287],[1.626,.293],[1.754,.27],[1.883,.213],[2.012,.172],[2.115,.146],[2.269,.146],[2.45,.156],[2.565,.184],[2.45,.184],[2.359,.211],[2.34,.253],[2.392,.299],[2.501,.33],[2.604,.334]]])lick(q,R);
     trace(curve([[2.231,.411],[2.115,.404],[2.012,.432],[1.941,.454],[2.025,.445],[2.128,.419]],true),{fill:'#6a2f14'});trace(curve([[1.433,.821],[1.304,.857],[1.149,.864],[.982,.84],[.815,.844]]),{line:'#7a3a18',w:.010});
     // the wings are plain black
-    fill(K,...[[.712,.932],[.776,.869],[.905,.782],[1.033,.669],[1.124,.529],[1.214,.351],[1.265,.133],[1.272,-.009]],[-1,-.2],[-1,1.1],[.72,1.1]);
-    c.beginPath();c.ellipse(X(3.165),Y(.330),.515*M,.478*M*t.scaleY(),0,0,7);c.fillStyle=K;c.fill();
+    wings(t2,K);fill(K,[-1,-.2],[-1,1.1],[.72,1.1],[.712,.932],[.776,.869],[.900,.765],[.950,.660],[.800,.720],[.44,.772],[.07,.30],[.07,-.2]);
     fill(K,...rect(-1,.985,5,3));
     fill(O,[4.3,.955],[4.3,1.002],[1.6,1.012],[.735,1.033],[.735,1.018],[1.6,.983]);
     fill(O,[4.3,1.197],[4.3,1.608],[2.2,1.618],[1.25,1.625],[1.08,1.60],[.985,1.43],[.895,1.203]);
@@ -190,7 +158,7 @@ export const TRIM={
     const pen=[[1.440,.030],[1.402,.045],[1.420,-.010],[1.398,-.100],[1.392,-.230],[1.430,-.330],[1.462,-.240],[1.470,-.110],[1.478,-.020]];trace(curve(pen,true),{line:'#17181b',w:.018});trace(curve(pen,true),{fill:'#d63a3e'});cut('CRUISE IN',1.434,-.145,.036,'#f4f1ea',null,0,T);
     cut('APRIL 1-4, 2004',1.838,-.130,.032,'#4a4950',null,0,T);
    });
-  }},
+  }})),
  // A gold cab without its lid on a black body: gold along the bonnet, the show's emblem on each door in a gold line, pale pipes, red lines on tall wheels.
  'cv-l7871':{
   wheel:{count:5,width:.029,lip:.058,twist:0,dish:.030,polished:true,hub:true,cap:undefined,taper:[1.05,1.14,1.24,1.30],front:{count:5,width:.024,lip:.070,twist:0,dish:.024,polished:true,hub:true,taper:[1.05,1.14,1.22,1.26]}},

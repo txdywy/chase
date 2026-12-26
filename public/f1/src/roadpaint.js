@@ -7,11 +7,11 @@
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=5';
 import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=5';
-import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=6';
-import {CONV_CARS} from './garage-data.js?v=52';
-import {convPaint} from './roadconv-registry.js?v=1';
+import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=7';
+import {CONV_CARS} from './garage-data.js?v=53';
+import {convPaint} from './roadconv-registry.js?v=2';
 import {valkyrie} from './roadmural.js?v=3';
-import {FINISH26,PAINT26} from './roadpaint26.js?v=36';
+import {FINISH26,PAINT26} from './roadpaint26.js?v=37';
 const FINISH={
  f40:[
   {name:'电镀赛车红',ink:'#c4121a',paint:'#c00a12',coat:[0,.24,.13,0]},

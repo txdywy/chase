@@ -36,7 +36,7 @@ function hundredSources(){
 }
 // The convention cars have an anchor each as well; those that the garage had before this series keep the garage's list.
 function conventionSources(){
- return '<h2 id="convention">风火轮收藏家大会与全美年会展会车</h2><p>车型、涂装、轮毂和车窗按实物照片绘制；商标和赞助商图案换成了原创图形和普通字体，照片没拍到的一面是推测；动力和操控是游戏估算。</p><ul>'+CONV_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.conv.label)+' · '+escapeHtml(c.sku)+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';
+ return '<h2 id="convention">风火轮收藏家大会与全美年会展会车</h2><p>车型、涂装、轮毂和车窗按实物照片绘制；商标和赞助商图案换成了原创图形和普通字体，照片没拍到的一面是推测；动力和操控是游戏估算。</p><ul>'+CONV_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.conv.label)+' · '+escapeHtml(c.sku||'未公布编号')+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';
 }
 // Links to the evidence behind each car belong to the sources page (above, and f1/sources.html); the game
 // itself never opens them, so its copy of the car lists goes out with every quoted address emptied. That is

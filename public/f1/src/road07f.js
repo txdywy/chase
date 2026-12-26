@@ -43,7 +43,7 @@ export const SHAPES07F={
 };
 export const WHEELS07F={
  // five plated spokes that flare to the rim
- motorhome:{polished:true,count:5,width:.0400,lip:.030,twist:0,dish:.030,taper:[.90,1.0,1.10,1.30],caliper:'#1c1d20',cap:'#c9ccd0'},
+ motorhome:{polished:true,count:8,width:.0400,lip:.026,twist:0,dish:.034,taper:[.80,.95,1.10,1.40],caliper:'#1c1d20',cap:'#c9ccd0'},
 };
 
 export function features07f(kit){
@@ -56,7 +56,7 @@ export function features07f(kit){
   undress(g,TANDEM);
   const F=[0,0,-1],O=[1,0,0],N=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d,K=(n,a,b)=>range(n,t=>mix(a,b,t));
   const form=(x,rows,c,m,{e=5,seg=14}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?Math.min(seg,10):hi?8:6,sub:1,c,m});
-  const A=AXLE,AR=G.rF+.085,Z0=REAR-TANDEM,Z1=REAR+TANDEM;
+  const A=AXLE,AR=G.rF+.070,Z0=REAR-TANDEM,Z1=REAR+TANDEM;
   // the edge of the openings for the wheels: how high the skin starts at a distance
   const foot=d=>{const f=c=>{const q=AR**2-(d-c)**2;return q>0?G.rF+Math.sqrt(q)*.92:0;};return Math.max(FOOT,f(A),d>Z0&&d<Z1?G.rR+AR*.92:f(d<REAR?Z0:Z1));};
 
@@ -95,8 +95,8 @@ export function features07f(kit){
    const rim=f=>{const a=f(2,0)[1],b=f(2,1)[1],w=f(2,.5)[0];return [...range(pick(6,4,2,1),t=>f(0,t)),...range(pick(10,7,4,2),t=>f(1,t)).slice(1),...K(n,.05,.95).map(t=>[w,mix(a,b,t)]),...range(pick(10,7,4,2),t=>f(3,t)),...range(pick(4,3,2,1),t=>f(4,t)).slice(1)];};
    const shell=rows.map(([q,y])=>{const h=rim(plan(EAVE,q));return [...h,...h.slice(1,-1).reverse().map(([x,d])=>[-x,d]),h[0]].map(([x,d])=>z([x,y,d]));});face(shell,...P,U);
    const top=(x,d)=>{const q=along(WIDE,EAVE)-x;return along(CAP,q);};
-   if(hi)twin(()=>{for(const x of [.200,.400,.600,.780])rod(K(pick(8,5,3,1),1.55+(x-.2)*.2,6.35).map(d=>[x,top(x,d)+.002,d]),.014,...P,pick(6,5,3,3));});
-   if(hi)twin(()=>rod(K(pick(10,6,3,1),1.20,6.60).map(d=>[1.056,EAVE+.004,d]),.017,...P,pick(6,5,3,3)));
+   if(close)twin(()=>{for(const x of [.200,.400,.600,.780])rod(K(pick(8,5,3,1),1.55+(x-.2)*.2,6.35).map(d=>[x,top(x,d)+.002,d]),.014,...P,pick(6,5,3,3));});
+   if(close)twin(()=>rod(K(pick(10,6,3,1),1.20,6.60).map(d=>[1.056,EAVE+.004,d]),.017,...P,pick(6,5,3,3)));
    form(0,[[3.500,.62,CREST-.03,CREST+.040],[3.530,.70,CREST-.03,CREST+.085],[4.180,.70,CREST-.03,CREST+.085],[4.240,.60,CREST-.03,CREST+.040]],...P,{e:6,seg:18});
    form(0,[[5.300,.34,CREST-.03,CREST+.026],[5.316,.38,CREST-.03,CREST+.040],[5.640,.38,CREST-.03,CREST+.040],[5.656,.34,CREST-.03,CREST+.026]],cream,satin,{e:8,seg:14});}
 
@@ -134,7 +134,7 @@ export function features07f(kit){
   const FL=.620;{const L=[.75,...[[A-AR,A+AR],[Z0-AR,Z1+AR]].flatMap(([a,b])=>[a-.001,a,b,b+.001]),6.78];
    face(L.map((d,i)=>{const w=(i-1&3)===1||(i-1&3)===2?(i>0&&i<9?.54:1.02):1.02;return [-1,0,1].map(s=>z([s*w,FL,d]));}),sand,cloth,U);
    // boxes over the wheels
-   if(hi)twin(()=>{for(const [a,b] of [[A-AR,A+AR],[Z0-AR,Z1+AR]]){const M=K(pick(14,9,5,3),a,b);face([.54,1.06].map(x=>M.map(d=>z([x,Math.max(foot(d)+.03,FL),d]))),cream,hide,U);face([0,1].map(k=>M.map(d=>z([.54,k?Math.max(foot(d)+.03,FL):FL,d]))),cream,hide,N);}});}
+   if(close)twin(()=>{for(const [a,b] of [[A-AR,A+AR],[Z0-AR,Z1+AR]]){const M=K(pick(14,9,5,3),a,b);face([.54,1.06].map(x=>M.map(d=>z([x,Math.max(foot(d)+.03,FL),d]))),cream,hide,U);face([0,1].map(k=>M.map(d=>z([.54,k?Math.max(foot(d)+.03,FL):FL,d]))),cream,hide,N);}});}
   const wall=(s,a,b,y0,y1,c,m,l=.040)=>{const L=[a,...[A,Z0,Z1].flatMap(c=>K(pick(14,9,4,1),c-AR,c+AR)),b].filter(d=>d>=a&&d<=b).sort((p,q)=>p-q);face([y0,y1].map(y=>L.map(d=>{const h=y<1?Math.max(y,foot(d)+.07):y;return z([s*(flank(d,h)-l),h,d]);})),c,m,[-s,0,0]);};
   if(hi)for(const s of [1,-1]){for(const [a,b] of s>0?[[1.10,DOOR[0]-.03],[DOOR[1]+.03,6.72]]:[[1.10,6.72]]){wall(s,a,b,FL,1.390,cream,hide);wall(s,a,b,2.200,2.330,cream,hide);}wall(s,4.08,5.90,1.39,2.20,...wood);wall(s,1.36,1.63,1.39,2.20,cream,hide);wall(s,6.60,6.74,1.39,2.20,cream,hide);if(s<0)wall(s,3.90,4.08,1.39,2.20,...wood);wall(s,3.09,DOOR[0]-.03,1.39,2.20,cream,hide);}
   if(hi){face([1.10,3.4,6.72].map(d=>[-1,0,1].map(s=>z([s*.99,2.330,d]))),cream,cloth,D);face([FL,1.4,2.33].map(y=>[-1,0,1].map(s=>z([s*1.02,y,6.76]))),...wood,F);}
@@ -148,22 +148,25 @@ export function features07f(kit){
    rod([[o[0],1.440,1.160],[o[0],1.260,.940]],.026,ink,satin,pick(8,6,4,4));}
   if(hi){
    // left side: a settee by the long window, then the galley with a sink, a stove and cupboards over it; a bed across the tail
-   form(-.740,[[2.260,.50,FL,1.020],[2.300,.56,FL,1.060],[3.060,.56,FL,1.060],[3.100,.50,FL,1.02]],rust,hide,{e:7,seg:14});form(-.980,[[2.260,.12,1.02,1.400],[2.300,.16,1.00,1.440],[3.060,.16,1.00,1.440],[3.100,.12,1.02,1.40]],rust,hide,{e:6,seg:12});
+   if(close)form(-.740,[[2.260,.50,FL,1.020],[2.300,.56,FL,1.060],[3.060,.56,FL,1.060],[3.100,.50,FL,1.02]],rust,hide,{e:7,seg:14});form(-.980,[[2.260,.12,1.02,1.400],[2.300,.16,1.00,1.440],[3.060,.16,1.00,1.440],[3.100,.12,1.02,1.40]],rust,hide,{e:6,seg:12});
    box(-.770,(FL+1.180)/2,4.05,.540,1.180-FL,1.700,...wood);box(-.765,1.195,4.05,.580,.030,1.740,cream,enamel);box(-.920,1.960,4.55,.300,.420,.900,...wood);
    if(close){for(let j=0;j<4;j++){const d=3.42+j*.42;box(-.496,.900,d,.012,.440,.360,[.27,.12,.040],wood[1]);rod([[-.486,1.040,d-.05],[-.486,1.040,d+.05]],.007,...chrome,5);}
     form(-.760,[[3.560,.30,1.190,1.216],[3.580,.36,1.190,1.218],[3.900,.36,1.190,1.218],[3.920,.30,1.190,1.216]],steel,METAL,{e:6,seg:14});box(-.760,1.219,3.74,.260,.004,.230,ink,satin);rod([[-.960,1.21,3.74],[-.960,1.36,3.74],[-.840,1.38,3.74],[-.830,1.33,3.74]],.010,...chrome,7);
     box(-.760,1.216,4.42,.460,.012,.480,ink,gloss);for(const [x,d] of [[-.87,4.30],[-.65,4.30],[-.87,4.54],[-.65,4.54]])drum([x,1.222,d],'y',[[.070,0],[.070,.010],[.056,.012],[.052,.006],[.022,.006],[.020,.012],[.0005,.012]],coal,satin,hero?18:10);
     drum([-.650,1.234,4.54],'y',[[.080,0],[.086,.02],[.086,.12],[.078,.13],[.030,.155],[.012,.16],[.016,.18],[.0005,.185]],amber,enamel,hero?20:12);rod([[-.65,1.35,4.46],[-.65,1.46,4.50],[-.65,1.46,4.58],[-.65,1.35,4.62]],.007,ink,satin,5);
     form(.55,[[2.30,.50,1.20,1.228],[2.32,.56,1.20,1.232],[2.96,.56,1.20,1.232],[2.98,.50,1.20,1.228]],...wood,{e:8,seg:14});drum([.55,FL,2.64],'y',[[.16,0],[.14,.02],[.035,.05],[.035,.58]],...chrome,12);}
-   form(0,[[5.900,1.80,FL,1.000],[5.930,1.90,FL,1.040],[6.700,1.90,FL,1.040],[6.740,1.80,FL,1.0]],sand,cloth,{e:9,seg:18});for(const x of [-.45,.45])form(x,[[6.440,.50,1.030,1.110],[6.480,.62,1.030,1.150],[6.660,.62,1.030,1.150],[6.700,.50,1.03,1.110]],cream,cloth,{e:3,seg:14});
+   form(0,[[5.900,1.80,.965,1.010],[5.930,1.90,.965,1.040],[6.700,1.90,.965,1.040],[6.740,1.80,.965,1.01]],sand,cloth,{e:9,seg:18});for(const x of [-.45,.45])form(x,[[6.440,.50,1.030,1.110],[6.480,.62,1.030,1.150],[6.660,.62,1.030,1.150],[6.700,.50,1.03,1.110]],cream,cloth,{e:3,seg:14});
    // a step in the doorway
    box(.880,.590,(DOOR[0]+DOOR[1])/2,.280,.060,DOOR[1]-DOOR[0]-.02,...chrome);
    for(const d of [DOOR[0],DOOR[1]])face([0,1].map(k=>K(4,DOOR[2],DOOR[3]).map(y=>z([flank(d,y)-k*.045,y,d]))),shut,satin,d===DOOR[0]?B:F);face([0,1].map(k=>[DOOR[0],DOOR[1]].map(d=>z([flank(d,DOOR[3])-k*.045,DOOR[3],d]))),shut,satin,D);
   }
   // wheels: a thin orange line on the tyre
-  if(hi)for(const [k,c] of [[0,0],[1,-TANDEM],[1,TANDEM]]){const R=k?G.rR:G.rF,v=g.n;hoop(ctx,k,[[R-.060,.0010],[R-.062,.0070],[R-.080,.0070],[R-.082,.0010]],[.86,.20,.02],enamel,pick(28,18,10,6));if(c)for(let i=v;i<g.n;i++){g.v[i*17+2]+=c;g.v[i*17+15]+=c;}}
+  if(hi)for(const [k,c] of [[0,0],[1,-TANDEM],[1,TANDEM]]){const R=k?G.rR:G.rF,v=g.n;hoop(ctx,k,[[R-.050,.0010],[R-.052,.0070],[R-.082,.0070],[R-.084,.0010]],[.86,.20,.03],enamel,pick(28,18,10,6));if(c)for(let i=v;i<g.n;i++){g.v[i*17+2]+=c;g.v[i*17+15]+=c;}}
 
   // ==== the door: its skin round a slit of a window, the seal, a lining with a pocket, a handle ====
+  // (glazing black as coal: a dark skin just behind every pane; the door's own is made with the door)
+  const darken=from=>{const v=g.v,ix=g.i,map=new Map(),same=i=>v[i*17+9]===GLASS[0]&&v[i*17+11]===GLASS[2];for(let t=0,n=ix.length;t<n;t+=3){const q=[ix[t],ix[t+1],ix[t+2]];if(!q.every(i=>i>=from&&same(i)))continue;g.tri(...q.map(i=>{if(!map.has(i)){const o=i*17,r=v.slice(o,o+17);for(let k=0;k<3;k++){r[k]-=.007*r[k+3];r[6+k]=.006;}LENS.forEach((m,k)=>r[9+k]=m);for(const x of r)v.push(x);map.set(i,g.n++);}return map.get(i);}));}};
+  darken(0);
   const mark=g.n;
   {const [a,b,c,e]=DOOR,[p,q,r,t]=WINDOWS[1],m=.006,ds=flat([a+m,...K(pick(5,3,1,1),a+m,p).slice(1),...K(pick(8,5,2,1),p,q),...K(pick(4,2,1,1),q,b-m)],.001),yy=flat([...K(pick(16,9,4,2),c+m,r),...K(pick(10,6,3,1),r,t),...K(pick(3,2,1,1),t,e-m)],.001);
    const leaf=(l,col,mat,n)=>{for(let j=1;j<yy.length;j++){const w=(yy[j-1]+yy[j])/2,cut=w>r&&w<t;for(const L of cut?[ds.filter(d=>d<=p+1e-6),ds.filter(d=>d>=q-1e-6)]:[ds])face([yy[j-1],yy[j]].map(y=>L.map(d=>z([flank(d,y)-l,y,d]))),col,mat,n);}};
@@ -176,6 +179,7 @@ export function features07f(kit){
     for(const y of [.80,1.95])drum([flank(0,y)+.004,y,a+.010],'y',[[.013,-.05],[.013,.05]],...chrome,pick(8,6,4,4));}
    if(close){form(1.060,[[a+.12,.020,.70,.98],[a+.14,.045,.69,.99],[b-.16,.045,.69,.99],[b-.14,.020,.70,.98]],rust,hide,{e:7,seg:12});rod([[1.080,1.18,b-.20],[1.040,1.18,b-.19],[1.040,1.18,b-.08],[1.080,1.18,b-.07]],.010,...chrome,6);}
   }
+  darken(mark);
   ctx.frame=[mark,g.n];
  },
  };

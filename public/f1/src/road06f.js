@@ -35,7 +35,7 @@ export const SHAPES06F={
 };
 export const WHEELS06F={
  // five bright spokes in a deep plated dish
- imp70:{polished:true,count:5,width:.0380,lip:.036,twist:0,dish:.036,taper:[.80,1.0,1.15,1.40],caliper:'#1c1d20',cap:'#d9dcdf'},
+ imp70:{polished:true,count:5,width:.0380,lip:.036,twist:0,dish:.075,taper:[.80,1.0,1.15,1.40],caliper:'#1c1d20',cap:'#d9dcdf'},
 };
 
 // The side of the body at (distance, height): upright below the belt and tucked under at the foot, leaning in above it.
@@ -98,7 +98,6 @@ export function features06f(kit){
    form(0,[[.070,.560,.300,.440],[.095,.640,.276,.476],[.300,.660,.276,.486],[.420,.620,.290,.480],[.450,.560,.310,.460]],...bright,{e:5,seg:22});
    if(hi)for(const y of [.340,.400])rod([[-.300,y,.082],[0,y,.074],[.300,y,.082]],.0070,deep,satin,5);
    face([0,1].map(k=>[-1,1].map(t=>z([t*.290,mix(.480,.930,k),.700]))),coal,satin,B);
-   if(hi)drum([0,.940,.590],'y',[[.034,0],[.034,.018],[.026,.026],[.0005,.028]],...bright,pick(20,12,7,5));
    if(hi)rod([[.080,.860,.69],[.10,.870,.72],[.06,.820,.76]],.024,ink,satin,pick(10,7,5,4));
    // a pair of small round lamps low at each side of it
    twin(()=>{const o=[.375,.600,.180];drum(o,'z',hi?[[.0005,.060],[.030,.052],[.044,.020],[.046,-.012],[.040,-.018]]:[[.0005,.05],[.046,-.012]],...chrome,pick(22,14,8,6));drum(o,'z',[[.0005,-.030],[.024,-.026],[.041,-.015]],[.80,.82,.84],kit.LENS,pick(22,14,8,6));
@@ -186,6 +185,7 @@ export function features06f(kit){
     face(close?[ring(0,0),ring(.004,-.008),ring(.014,-.011),ring(.026,-.006),ring(.030,.040)]:[ring(0,0),ring(.030,-.004),ring(.030,.040)],...P,F);
     {const r=ring(.029,.034),c=z([0,.64,COWL+.034]);face([r,r.map(()=>c)],tint(paint,.45),PAINT,F);}
     if(close)for(const [x,y] of [[.10,.86],[.26,.84],[.42,.72]])drum([x,y,COWL+.030],'z',[[.0005,-.014],[.012,-.014],[.014,0]],...bright,8);}
+   if(hi)rod([.62,.76,.88,.97].map(q=>{const w=sideX(SCREEN,BELT(SCREEN));return [w*q,BELT(SCREEN)+.052*(1-q**2.6)**.8+.004,SCREEN+.006];}),.016,...P,pick(7,5,4,4)); // (closes the corner under the frame of the screen)
    // ---- two broad steps along the foot, the upper one rising a little towards the front ----
    {const E=[COWL-.010,2.960],up=d=>.034*unit((2.96-d)/1.5),pro=[[-.012,.600,1],[.030,.584,1],[.052,.572,1],[.056,.552,1],[.050,.520,.7],[.060,.506,.5],[.096,.492,.3],[.104,.474,.2],[.104,.420,0],[.094,.398,0],[.030,.384,0]],pr=hi?pro:pro.filter((_,i)=>i%2===0);
     face(pr.map(([o,y,k])=>K(pick(16,9,5,2),...E).map(d=>z([PLAN(d)-.016+o,y+k*up(d),d]))),...P,[1,.4,0]);
@@ -226,7 +226,7 @@ export function features06f(kit){
   if(hi)twin(()=>grid(g,[[.0005,.560],[.400,.560],[.440,.600],[.440,.920]].map(([x,y])=>[-.0045,.0045].map(o=>{const t=TURN-.4*(END-BACK(y)),k=1+Math.acos(unit(x/sideX(t,y))**(1/.52))*2/Math.PI;const p=skin(Math.min(1.9995,k),y+(x<.42?o:0),.004);return [x+(x>.42?o:0),p[1],p[2]];})),shut,satin,true));
   if(hero)tag(ctx,.446,dz(4.204),1,'IMP 70',[.012,.012,.013],[.86,.86,.84],.230,.072);
   ctx.frame=[mark,g.n];
-  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.014,.0010],[R-.016,.0060],[R-.034,.0060],[R-.036,.0010]],[.72,.016,.020],enamel);}
+  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.044,.0010],[R-.046,.0060],[R-.060,.0060],[R-.062,.0010]],[.72,.016,.020],enamel);}
  },
  };
 }
