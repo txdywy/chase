@@ -10,7 +10,7 @@ test('five independently documented Cadillac physical releases retain tool-speci
  assert.deepEqual(cars.map(c=>!!c.open),[true,true,false,true,true]);
  assert.equal(new Set([0,1,2].map(i=>roadGeometry(cars[i]).S.body)).size,3);
  assert.ok(cars.every(c=>c.sources.length>=3&&c.make==='Cadillac'));
- for(const n of [0,3,4])assert.equal(cars[n].dims.height,1.58);
+ for(const n of [0,3,4])assert.equal(cars[n].dims.height,1.50);
  for(const c of cars){
   const mesh=buildRoadCar(c,3);assert.ok(mesh.v.length>1000*STRIDE);
   assert.ok(mesh.v.every(Number.isFinite),c.key);

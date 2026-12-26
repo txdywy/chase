@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=49';
+import {wheelRadius} from './garage-data.js?v=50';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=15';
@@ -240,7 +240,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
   return (x,y,lift=0)=>{
    const a=x/w;
    const bevel=key==='mustang'?(.17*a*a+.83*Math.abs(a)**5):.29*a*a+.71*a**6;
-   return [x,y,dz(dir<0?0:L)+dir*(lift-f(y)-sweep*bevel)];
+   return [x,y,dz(dir<0?0:L)+dir*(lift-f(y)-sweep*bevel+(S.relief?S.relief(Math.abs(a),y,dir):0))]; // (relief: hoods, pods and hollows of the face)
   };
  };
  const front=face(S.nose,-1,S.sweep[0]),rear=face(S.tail,1,S.sweep[1]);
@@ -609,9 +609,10 @@ function cabin(ctx){
    else{
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
     sheet(0,margin,0,1,glass,GLASS,N,step);
-    if(!(bar&&k===2))sheet(margin,margin+.026,0,1,black,seal,1,step);
+    if(!(bar&&k===2)&&!(k===0&&S.cabin.wrap))sheet(margin,margin+.026,0,1,black,seal,1,step);
     // (pillars: the screen's own dark surround runs right out to its edge)
-    if(bar&&k===2);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
+    // (wrap: the screen runs round the corner, as far as that station)
+    if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glass,GLASS,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
     if(!far){
      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
       const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
@@ -656,7 +657,7 @@ function cabin(ctx){
   const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
-  if(bar)stations.push(bar.hoop);
+  if(bar)stations.push(bar.hoop);if(S.cabin.wrap)stations.push(first+.03,S.cabin.wrap-.03,S.cabin.wrap,S.cabin.wrap+.03);
   if(amg||f40)stations.push(quarter-.32);
   // taper: the length over which a pointed side window closes (slant: along a straight edge)
   if(S.cabin.taper)for(const t of [.12,.3,.5,.7,.85,1])stations.push(quarter-S.cabin.taper*t);
@@ -669,7 +670,7 @@ function cabin(ctx){
    const bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
     unit((.024/h+(amg?.13:.028)*(1-q))*smooth(q*3));
    const upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
-    Math.max(bottom,Math.min(1-(S.cabin.header||.041)/h,S.cabin.slant?q:drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/.14)));
+    Math.max(bottom,Math.min(1-(S.cabin.wrap?mix(.006,S.cabin.header||.041,smooth((z-S.cabin.wrap+.03)/.06)):S.cabin.header||.041)/h,S.cabin.slant?q:drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/(S.cabin.wrap?.03:.14))));
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
   }

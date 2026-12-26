@@ -7,7 +7,7 @@ import {pack as fast67} from './road20.js?v=1';
 import {pack as cat68} from './road10l.js?v=3';
 import {lin} from './mesh.js?v=5';
 import {alike} from './road100-fine.js?v=1';
-import {donorPack,inside} from './road100-donor.js?v=1';
+import {donorPack,inside} from './road100-donor.js?v=2';
 import {mix,smooth,bump,INK,DEEP,seats,redLine,iron,lip,post,pod,flank,pillar,lamp,hump} from './road100-trim.js?v=1';
 
 const five={count:5,width:.036,lip:.027,twist:0,dish:.026,polished:true,bright:true,hub:true,taper:[1.30,.90,.86,1.16],tone:'#c9cccd',cap:'#dcdedd'};

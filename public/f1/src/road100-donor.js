@@ -23,7 +23,9 @@ export function donorPack(groups){
    const {g}=ctx,start=g.i.length,first=g.n,box=g.box,plates=[];
    g.box=(...a)=>{if(a[0]===0&&a[5]===.012)plates.push([a[1],a[2]-ctx.G.z0,a[3]/2+.01,a[4]/2+.01]);return box.apply(g,a);};
    try{of(e.pack)[e.car](ctx);}finally{delete g.box;}
-   sift(ctx,start,(p,c)=>plates.some(([y,d,w,h])=>p.every(q=>q[0]<w&&Math.abs(q[1]-y)<h&&Math.abs(q[2]-d)<.03))||e.drops.some(f=>f(p,c,kit)));
+   // (some donors remember where their tail lies in the list of triangles)
+   const tail=Array.isArray(ctx.tail)&&ctx.tail.every(m=>m>=start&&m%3===0)?ctx.tail:null;let seen=start;const gone=tail?.map(()=>0);
+   sift(ctx,start,(p,c)=>{const out=plates.some(([y,d,w,h])=>p.every(q=>q[0]<w&&Math.abs(q[1]-y)<h&&Math.abs(q[2]-d)<.03))||e.drops.some(f=>f(p,c,kit));if(out&&tail)tail.forEach((m,j)=>{if(seen<m)gone[j]+=3;});seen+=3;return out;});if(tail)ctx.tail=tail.map((m,j)=>m-gone[j]);
    for(const f of e.afters)f(ctx,kit,tools,first);
    axleEnds(ctx,kit,tools.hoop);tidy(ctx,first);
   }]));

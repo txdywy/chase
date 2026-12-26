@@ -7,7 +7,7 @@ import {pack as solid62} from './road10o.js?v=3';
 import {pack as shark68} from './road22b.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=1';
+import {donorPack} from './road100-donor.js?v=2';
 import {mix,smooth,bump,DEEP,INK,seats,redLine,lip,hump,five,six,onLid,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];

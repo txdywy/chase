@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=4';
+import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=5';
 const expected=[
  [2242,'53540',true],[2243,'53543',true],[2244,'53543',false],[2245,'53546',true],[2246,'53546',true],[2247,'54554',true],
  [2248,'54550',true],[2249,'54551',true],[2250,'54552',true],[2251,'54553',true],[2252,'57340',true],[2253,'19899',true],

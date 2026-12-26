@@ -4,9 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
-import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=4';
-import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=4';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=48';
+import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=5';
+import {HUNDRED_CARS,HUNDRED_FILES} from '../public/f1/src/road100-registry.js?v=5';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=49';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});
@@ -83,7 +83,8 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
    assert.equal(new Set(await select.locator('option').evaluateAll(opts=>opts.map(o=>o.textContent))).size,sharedSku.length+1,'each physical edition is visibly distinguishable');
    let arrived,release,finished;
    const requested=new Promise(r=>arrived=r),gate=new Promise(r=>release=r),handled=new Promise(r=>finished=r);
-   const pattern=/\/road100-early-a\.js\?/;
+   // (the mesh file that holds the car now: a redrawn casting has moved to a newer one)
+   const own=HUNDRED_FILES.findLast(([k])=>k.split(' ').includes(HUNDRED_CARS.find(c=>c.id===2005).key))[1].toString().match(/road100-[\w-]+\.js/)[0],pattern=url=>url.pathname.endsWith('/'+own);
    const delayed=async r=>{arrived();await gate;try{await r.continue();}finally{finished();}};
    await p.route(pattern,delayed);
    try{
@@ -101,7 +102,7 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
    await p.locator('#road-hood').click();
    assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');
    await p.locator('#close-livery').click();
-   assert.ok(packs.some(url=>url.includes('/road100-early-a.js')),'selected physical collection loaded on demand');
+   assert.ok(packs.some(url=>url.includes('/'+own)),'selected physical collection loaded on demand');
    const sourceLink=await p.locator('#team-meta .road-src').getAttribute('href');
    const src=await ctx.newPage();try{await src.goto(url+sourceLink);assert.equal(await src.locator('[id='+JSON.stringify(sourceLink.split('#')[1])+']').count(),1);}finally{await src.close();}
    await find.fill('');await filter.selectOption('all');

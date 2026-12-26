@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=4';
+import {HUNDRED_CARS,HUNDRED_PAINT} from '../public/f1/src/road100-registry.js?v=5';
 // Independent research roster: four physical sets and 2002/03 black-box cars.
 const expected=[
  [2031,'17632',false],[2032,'17632',false],[2033,'17632',false],[2034,'17632',false],

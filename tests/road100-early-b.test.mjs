@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {HUNDRED_CARS,HUNDRED_ART as ART,HUNDRED_PAINT as PAINT} from '../public/f1/src/road100-registry.js?v=4';
-import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=50';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {HUNDRED_CARS,HUNDRED_ART as ART,HUNDRED_PAINT as PAINT} from '../public/f1/src/road100-registry.js?v=5';
+import {ROAD_TEAMS,physics,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=51';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2006&&c.id<=2012);
@@ -105,8 +105,8 @@ for(const car of CARS){for(const f of PAINT[car.key].finishes){assert.ok(!names.
  const API={c:{createLinearGradient:()=>({addColorStop(){}})},X:x=>x,Y:y=>y,sides:f=>{f(1);f(-1);},both:f=>f(),top:f=>f(),tail:f=>f(),fill:()=>{},line:()=>{},disc:()=>{},word:(...a)=>words.push(a)};
  ART[car.key][0](API);
 }
-assert.deepEqual(words.filter(x=>x[0]==='Danchuk').map(x=>[x[2],x[3]]),[[.865,.075],[.865,.062]]);
-assert.deepEqual(words.filter(x=>x[0]==='PLYMOUTH').map(x=>[x[2],x[3]]),[[.817,.046]]);
-console.log('all seven ART recipes invoke; 21 unique finish names; bounded Danchuk and Plymouth decal placement verified');
+assert.deepEqual(words.filter(x=>x[0]==='Danchuk').map(x=>[x[2],x[3]]),[[.815,.075],[.815,.062]]);
+assert.deepEqual(words.filter(x=>x[0]==='SNAKE').map(x=>[x[2],x[3]]),[[.560,.230],[.566,.212]]);
+console.log('all seven ART recipes invoke; 21 unique finish names; bounded Danchuk and Snake lettering placement verified');
 
 });

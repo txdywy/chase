@@ -1,10 +1,10 @@
 // Exact 2002 physical variants, motion, five geometric levels and donor discipline.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=50';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=48';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=4';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=51';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=49';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=5';
 import {wheels,shapes} from '../public/f1/src/road100-mid-d.js?v=1';
 import {shapes as first} from '../public/f1/src/road100-early-a.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
@@ -30,7 +30,7 @@ test('Big Mutha moves complete front fenders and lamps, GSX/Mercohaulic do not m
  for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16],kind=v[k+9];
  if(kind===K.COLOR&&same(v,k,paint)&&Math.abs(x)>.74&&d>.35&&d<1.44&&y>.62)fender[+(f>6.5)]++;
  if(kind===K.COLOR&&same(v,k,paint)&&Math.abs(x)<.50&&d>.36&&d<1.40&&y>.65)front[+(f>6.5)]++;
- if(f>6.5&&d<.45&&kind===K.COLOR&&same(v,k,lin('#f2eee7')))lights++;
+ if(f>6.5&&d<.45&&kind===K.COLOR&&(same(v,k,lin('#f2eee7'))||v[k+6]===Math.fround(.80)&&v[k+8]===Math.fround(.86)))lights++;
  if(f===0&&Math.abs(x)<.35&&d>.55&&d<1.4&&kind===K.METAL)engine++;
  }
  assert.ok(front[1]>150,c.key+' actual hood moves');assert.ok(engine>50,c.key+' actual engine fixed');

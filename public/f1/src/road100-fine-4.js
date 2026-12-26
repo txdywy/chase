@@ -12,7 +12,7 @@ import {pack as hotbird} from './road08f.js?v=2';
 import {coupeBay} from './road13.js?v=4';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=1';
+import {donorPack} from './road100-donor.js?v=2';
 import {mix,unit,smooth,DEEP,seats,redLine,lip,hump,lamp,five,six,onLid,foil,rings,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];
