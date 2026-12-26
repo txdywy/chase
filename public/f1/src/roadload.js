@@ -5,7 +5,7 @@ import {addRoadCars} from './roadmodels.js?v=56';
 import {addArt,lateArt} from './roadpaint.js?v=49';
 
 import {NFT_FILES} from './roadnft-registry.js?v=4';
-import {ID_FILES} from './roadid-registry.js?v=5';
+import {ID_FILES} from './roadid-registry.js?v=4';
 import {HUNDRED_FILES} from './road100-registry.js?v=5';
 const FILES=[
  // (club castings on bodies of their own)

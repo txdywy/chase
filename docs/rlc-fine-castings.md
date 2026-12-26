@@ -1,6 +1,6 @@
 # Refined club castings
 
-The first cars of the Red Line Club series were drawn from a handful of shared shells, and some of them read as the wrong car. All 294 were looked at from the front and the back; those that did not hold up are being redrawn against photographs of the castings. A car keeps its key, number, measures, finishes, artwork and sources; only its mesh changes. `roadload.js` points its key at the new file; the old mesh files stay, since castings of the 100% series still build on them.
+The first cars of the Red Line Club series were drawn from a handful of shared shells, and some of them read as the wrong car. All 294 were looked at from the front and the back; those that did not hold up are being redrawn against photographs of the castings. A car keeps its key, number, measures, finishes, artwork and sources; only its mesh changes. `roadload.js` points its key at the new file; the old mesh files stay where castings of the 100% series still build on them.
 
 `roadmodels.js` has two more options for a shell, both off by default:
 

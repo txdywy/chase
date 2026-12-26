@@ -12,7 +12,7 @@
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
 import {NFT_CARS} from './roadnft-registry.js?v=4';
-import {ID_CARS} from './roadid-registry.js?v=5';
+import {ID_CARS} from './roadid-registry.js?v=4';
 import {HUNDRED_CARS} from './road100-registry.js?v=5';
 export const ROAD_CARS=[
  {
