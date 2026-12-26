@@ -11,7 +11,7 @@ const open=(a,b,c,d,foot,top,h)=>cabin(a,b,c,d,.61,top,{open:{foot:[a,foot],top:
 const hip=(d,y,{w,t})=>w-.034*t*t-.027*Math.exp(-(((y-.42)/.19)**2))*s((d-1)/.5)*(1-s((d-3)/.5));
 export const shapes={
 'id-fxb12':body(4.55,.83,{sill:.10,shoulder:[.105,.075],floor:d=>.12,thin:true,flare:[0,.69,.75],
- body:[[0,.24,.31,.38],[.13,.29,.45,.52],[.42,.44,.65,.91],[.83,.63,.78,.96],[1.15,.56,.71,.89],[1.44,.40,.46,.35],[1.75,.35,.37,.28],[2.10,.35,.38,.30],[2.48,.39,.41,.33],[2.85,.49,.59,.65],[3.15,.61,.77,.91],[3.68,.71,.83,.98],[4.05,.60,.68,.94],[4.32,.49,.54,.75],[4.55,.36,.38,.65]],
+ body:[[0,.24,.31,.38],[.13,.29,.45,.52],[.36,.405,.622,.866],[.58,.536,.746,.945],[.835,.632,.797,.966],[1.15,.56,.71,.89],[1.44,.40,.46,.35],[1.75,.35,.37,.28],[2.10,.35,.38,.30],[2.48,.39,.41,.33],[2.85,.49,.59,.65],[3.15,.61,.77,.91],[3.54,.706,.843,.982],[3.77,.704,.817,.979],[4.05,.60,.68,.94],[4.32,.49,.54,.75],[4.55,.36,.38,.65]],
  nose:[[.115,.07],[.24,.015],[.31,.05]],tail:[[.14,.03],[.25,.025],[.38,.12]],cabin:open(2.79,3.12,3.46,3.75,.46,.39,.88),seat:3.28,eye:.36,
  shoulderAt(d){return [.095+.055*s((d-2.9)/.35),.06+.04*s((d-3)/.35)];},
  bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.12)/Math.max(.15,w-.12)));}}),
@@ -69,7 +69,7 @@ export function features(kit){
 'id-fxb12'(ctx){const {box,rod,drum}=shop(ctx),{g,dz,hi,paint,PAINT,twin,prow,line}=ctx;
  // Separate multi-legged spider-like diecast rails, chrome cross-member and red forked exhaust.
  const metal=CHROME;
- twin(()=>{rod([[.25,.42,1.30],[.66,.70,1.55],[.76,.77,1.95],[.69,.64,2.24],[.42,.48,2.72]],.072,steel,metal,hi?12:6);
+ twin(()=>{rod([[.25,.42,1.30],[.487,.587,1.428],[.66,.70,1.55],[.728,.765,1.737],[.76,.77,1.95],[.744,.731,2.071],[.69,.64,2.24],[.42,.48,2.72]],.072,steel,metal,hi?12:6);
  if(hi)rod([[.24,.42,1.64],[.54,.51,1.79],[.7,.67,2.28],[.81,.72,2.65],[.53,.54,2.93]],.057,steel,metal,hi?12:6);
  g.loft([[1.55,.15,.42,.65],[1.65,.19,.45,.76],[2.32,.18,.43,.71],[2.46,.12,.40,.59]].map(([d,w,bot,top])=>({z:dz(d),x:.45,w,bot,top,e:4})),{seg:hi?12:5,c:steel,m:metal});
  for(let j=0;j<(hi?4:0);j++)box(.47,.74,1.72+j*(hi?.17:.32),.27,.039,.075,ink,satin);
@@ -81,6 +81,21 @@ export function features(kit){
  const ruby=lin('#b30a20');
  for(let i=0;i<g.v.length;i+=STRIDE)if(g.v[i+9]===5){g.v[i+6]=ruby[0];g.v[i+7]=ruby[1];g.v[i+8]=ruby[2];}
  g.loft([[2.98,.35,.62,.79],[3.14,.40,.65,.87],[3.39,.38,.65,.88],[3.65,.30,.66,.80]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.3})),{seg:hi?14:7,sub:1,c:ruby,m:C(.19,.11,.88)});
+ twin(()=>{
+  const {bonnet,blob,stern}=ctx;
+  // Articulated rails, recessed hub and a separate red pivot cap.
+  for(const [x,y,d,r] of [[.721,.764,1.953,.092],[.779,.72,2.65,.073]]){
+   if(!hi&&d>2)continue;
+   drum([x,y,d],'x',[[r,-.065],[r,.066],[r*.86,.081],[r*.57,.081],[r*.57,.072]],steel,CHROME,hi?14:6);
+   drum([x,y,d],'x',[[r*.59,.076],[.001,.078]],ruby,LIGHT,hi?12:6);
+  }
+  blob(bonnet,[[.18,.276,.39],[.279,.35,.542],[.411,.57,.643]],ink,satin,.011);
+  line(bonnet,[[.214,.351],[.296,.46],[.403,.595]],.024,ruby,LIGHT,.021);
+  if(hi){
+   for(const d of [1.814,1.971,2.128,2.285])rod([[.31,.639,d],[.388,.706,d],[.416,.689,d+.052]],.018,gray,CHROME,7);
+   line(stern,[[.115,.308],[.358,.306],[.527,.345]],.018,ruby,LIGHT,.011);
+  }
+ });
  hardwareFor(ctx,0);},
 'id-fxb13'(ctx){
  const {line,blob,prow,bonnet,side,twin,stern,hi,close,hero}=ctx,{tip,box}=shop(ctx);
