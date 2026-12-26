@@ -268,3 +268,22 @@ Wheelbases were corrected where the first version had them wrong: the H1 is 3.30
 keeps it below the skin, `seat` slides a lamp's outline in from the shoulder it would hang over, and `fit` keeps the roll of a shoulder above
 the wheel openings. The lengths, widths and wheelbases are those the garage already had. Heights of the waist and the roof are read off
 photographs. The rear of the XJ13 and of the XKSS, and the front of the Series 1 seen from below, were not in any photograph and are estimated.
+
+## Tuned cars and three of the street (`road100-fine-18.js`)
+
+Eight more bodies of their own, built with `road100-tailor.js`; `road100-street.js` draws what tuned cars share (planks and plates of wings,
+glass-edge mirrors, a banner across the screen, a four-cylinder engine laid across the bay).
+
+| Car | Ids | What opens |
+| --- | --- | --- |
+| Ford Focus ZX3 | 2241, 2245, 2396 | the bonnet |
+| Ford Focus, strip car with the tall wing | 2291, 2292, 2293 | nothing |
+| Honda Civic Si | 2246, 2252 (bonnet), 2342, 2343 | the bonnet of the first two |
+| Toyota Celica | 2344, 2345, 2346 | nothing |
+| Mercury Cougar | 2294, 2295 | nothing |
+| Volkswagen New Beetle | 2321, 2338, 2339 | nothing |
+| Super Tsunami | 2347, 2348 | nothing |
+| Dodge Ram | 2287, 2288 | nothing |
+
+The decals of 2241, 2294, 2295, 2342 and 2343 are drawn again for the new shells. Heights are read off photographs; the undersides, the
+engine bays beyond what the castings show and the inside of the cabins are estimated.

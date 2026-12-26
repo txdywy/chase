@@ -4,8 +4,9 @@ import {lin} from './mesh.js?v=5';
 import {lipOver} from './road100-tailor.js?v=1';
 import {mix,unit,smooth} from './road100-trim.js?v=1';
 
-// A flank: c(d): the height where it is widest; soft(d): how much of its roll inwards above that stays; add(d, y): what stands out of it.
-export const flank=({c,soft=()=>1,add=()=>0,tuck=.060,lip=.012,skirt,roll=.026})=>(d,y,{w,t,top,axles})=>{const m=c(d);return w-.014-roll*unit((y-m)/.20)**1.7*soft(d)-.012*smooth((m-y)/.06)*(1-smooth((m-.18-y)/.16))+add(d,y)-tuck*smooth((.46-y)/.22)-.006*t+lipOver(skirt?axles.slice(0,1):axles,d,y,top,lip);};
+// A flank: c(d): the height where it is widest; soft(d): how much of its roll inwards above that stays; add(d, y): what stands out of it; edge(d): how sharp the
+// step under it is.
+export const flank=({c,soft=()=>1,add=()=>0,tuck=.060,lip=.012,skirt,roll=.026,edge=()=>1})=>(d,y,{w,t,top,axles})=>{const m=c(d);return w-.014-roll*unit((y-m)/.20)**1.7*soft(d)-.012*edge(d)*smooth((m-y)/.06)*(1-smooth((m-.18-y)/.16))+add(d,y)-tuck*smooth((.46-y)/.22)-.006*t+lipOver(skirt?axles.slice(0,1):axles,d,y,top,lip);};
 export const hemOf=(L,mid=.262,nose=.350,tail=.390)=>(d,open)=>Math.max(open,d<.50?mix(nose,mid,smooth(d/.45)):d>L-.70?mix(mid,tail,smooth((d-L+.70)/.66)):mid);
 // A curve through [distance, value] points, eased between them.
 export const curve=p=>d=>{let i=1;while(i<p.length-1&&d>p[i][0])i++;const [a,b]=[p[i-1],p[i]];return mix(a[1],b[1],smooth((d-a[0])/(b[0]-a[0])));};
