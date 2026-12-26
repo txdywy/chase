@@ -5,9 +5,15 @@ import {addRoadCars} from './roadmodels.js?v=56';
 import {addArt,lateArt} from './roadpaint.js?v=49';
 
 import {NFT_FILES} from './roadnft-registry.js?v=4';
-import {ID_FILES} from './roadid-registry.js?v=4';
+import {ID_FILES} from './roadid-registry.js?v=5';
 import {HUNDRED_FILES} from './road100-registry.js?v=5';
 const FILES=[
+ // (club castings on bodies of their own)
+ ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=1')],
+ ['vette62 vette63 vette65 bird57',()=>import('./roadrlc-2.js?v=1')],
+ ['shoebox merc51 sofine51 buick50',()=>import('./roadrlc-3.js?v=1')],
+ ['mustang65 falcon64 deville63 buick57',()=>import('./roadrlc-4.js?v=1')],
+ ['flashsider apache58 ghia',()=>import('./roadrlc-5.js?v=1')],
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
  ['oxbow',()=>import('./roadbot.js?v=1')],
  ['veneno-nft',()=>import('./roadnft.js?v=1')],
@@ -101,9 +107,6 @@ const FILES=[
  ['londoncab',()=>import('./road05f.js?v=1')],
  ['escalade',()=>import('./road04g.js?v=1')],
  ['regal87',()=>import('./road13z.js?v=2')],
- ['chevy55',()=>import('./road02i.js?v=1')],
- ['nomad57',()=>import('./road07j.js?v=1')],
- ['deville63',()=>import('./road07i.js?v=1')],
  ['turbinetime',()=>import('./road15l.js?v=1')],
  ['koolkombi',()=>import('./road15k.js?v=1')],
  ['kafer',()=>import('./road18k.js?v=1')],
@@ -125,8 +128,6 @@ const FILES=[
  ['twinmill',()=>import('./road02e.js?v=1')],
  ['surfcrate',()=>import('./road02d.js?v=1')],
  ['eviltwin',()=>import('./road02c.js?v=1')],
- ['shoebox',()=>import('./road02b.js?v=1')],
- ['apache58',()=>import('./road02.js?v=1')],
  ['hypermite',()=>import('./road03f.js?v=1')],
  ['swoop',()=>import('./road03e.js?v=1')],
  ['bajabug',()=>import('./road03d.js?v=1')],
@@ -138,18 +139,13 @@ const FILES=[
  ['coupe40',()=>import('./road04d.js?v=2')],
  ['blown34',()=>import('./road04c.js?v=1')],
  ['window34',()=>import('./road04b.js?v=2')],
- ['vette63',()=>import('./road04.js?v=1')],
  ['charger67',()=>import('./road05e.js?v=1')],
- ['vette65',()=>import('./road05d.js?v=1')],
  ['deliv34',()=>import('./road05c.js?v=1')],
  ['deora2',()=>import('./road05b.js?v=1')],
- ['sofine51',()=>import('./road05.js?v=1')],
  ['bugopen',()=>import('./road06g.js?v=1')],
  ['imp70',()=>import('./road06f.js?v=1')],
  ['barracudafc',()=>import('./road06e.js?v=1')],
- ['buick50',()=>import('./road06d.js?v=1')],
  ['nova68',()=>import('./road06c.js?v=1')],
- ['merc51',()=>import('./road06b.js?v=1')],
  ['woody37',()=>import('./road06.js?v=1')],
  ['coach63',()=>import('./road07h.js?v=1')],
  ['beachtoo',()=>import('./road07g.js?v=1')],
@@ -163,14 +159,10 @@ const FILES=[
  ['whip2',()=>import('./road08r.js?v=1')],
  ['amazoom',()=>import('./road08q.js?v=2')],
  ['purple',()=>import('./road08p.js?v=2')],
- ['flashsider',()=>import('./road08o.js?v=1')],
- ['nomad56',()=>import('./road08n.js?v=2')],
  ['whipcream',()=>import('./road08m.js?v=1')],
- ['ghia',()=>import('./road08l.js?v=1')],
  ['sandcrab',()=>import('./road08k.js?v=1')],
  ['torino70',()=>import('./road08j.js?v=2')],
  ['bird69',()=>import('./road08i.js?v=2')],
- ['mustang65',()=>import('./road08h.js?v=2')],
  ['samba',()=>import('./road08g.js?v=1')],
  ['hotbird',()=>import('./road08f.js?v=2')],
  ['goat69',()=>import('./road08e.js?v=2')],
@@ -198,19 +190,14 @@ const FILES=[
  ['funnymoney',()=>import('./road09f.js?v=1')],
  ['scoolbus',()=>import('./road09e.js?v=1')],
  ['dbldemon',()=>import('./road09d.js?v=1')],
- ['nomad',()=>import('./road09c.js?v=2')],
- ['falcon64',()=>import('./road09b.js?v=2')],
  ['gremlin',()=>import('./road09.js?v=1')],
  ['vwfast',()=>import('./road10s.js?v=1')],
  ['gangster',()=>import('./road10r.js?v=3')],
  ['monte70',()=>import('./road10q.js?v=3')],
  ['superbee',()=>import('./road10p.js?v=3')],
- ['vette62',()=>import('./road10o.js?v=3')],
  ['rocketbye',()=>import('./road10n.js?v=1')],
- ['chevy56',()=>import('./road10m.js?v=3')],
  ['cougar68',()=>import('./road10l.js?v=3')],
  ['cord',()=>import('./road10k.js?v=1')],
- ['buick57',()=>import('./road10j.js?v=3')],
  ['larger',()=>import('./road10i.js?v=2')],
  ['jcar',()=>import('./road10h.js?v=1')],
  ['mixer',()=>import('./road10g.js?v=1')],
@@ -231,7 +218,6 @@ const FILES=[
  ['olds67',()=>import('./road11h.js?v=3')],
  ['coupe36',()=>import('./road11g.js?v=1')],
  ['vicky32',()=>import('./road11f.js?v=1')],
- ['chevy57',()=>import('./road11e.js?v=3')],
  ['gtowagon',()=>import('./road11d.js?v=3')],
  ['ssexpress',()=>import('./road11c.js?v=3')],
  ['dart68',()=>import('./road11b.js?v=3')],
@@ -246,7 +232,6 @@ const FILES=[
  ['mini01',()=>import('./road12v.js?v=1')],
  ['hiway',()=>import('./road12u.js?v=1')],
  ['milkvan',()=>import('./road12t.js?v=1')],
- ['bird57',()=>import('./road12s.js?v=4')],
  ['dragtruck',()=>import('./road12r.js?v=1')],
  ['mobster',()=>import('./road12q.js?v=1')],
  ['dodgevan',()=>import('./road12p.js?v=1')],
@@ -276,7 +261,7 @@ const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false
 // or whichever of the two arrived last would show.
 const mine=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>(file.get(k)||f)===f));
 const own=({shapes,wheels,features,openers},f)=>({shapes:mine(shapes,f),wheels:mine(wheels,f),features:kit=>mine(features(kit),f),openers:(...a)=>mine(openers(...a),f)});
-const art={get:()=>import('./roadart26.js?v=1'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
+const art={get:()=>import('./roadart26.js?v=2'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
 // A failed download is tried again at once, and the next time the car is asked for, under another address: Chrome (and
 // WeChat on Android) remembers a module that did not arrive and never asks for the same address twice.
 const fetchFile=f=>{

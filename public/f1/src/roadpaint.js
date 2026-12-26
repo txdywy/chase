@@ -6,7 +6,7 @@
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=4';
-import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=4';
+import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=5';
 import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=5';
 import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26} from './roadpaint26.js?v=36';
