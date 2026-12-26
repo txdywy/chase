@@ -48,7 +48,7 @@ export const shapes={
 export const wheels={
  'nft-jgl67':{twist:0,count:10,width:.025,lip:.014,dish:.018,taper:[1.14,.92,.88,1.19],polished:true,hub:true,caliper:'#bd2129'},
  'nft-jhg80':{twist:0,count:5,width:.035,lip:.021,dish:.021,taper:[1.16,.92,.78,1.12],tone:'#fffaf6',enamel:true,unpolished:true,cap:'#aba8a7',caliper:'#4b4d50'},
- 'nft-jgl65':{twist:0,count:10,width:.012,lip:.014,dish:.03,hub:true,caliper:'#282a2b'},
+ 'nft-jgl65':{twist:0,count:10,width:.023,lip:.013,dish:.023,taper:[1.28,.92,.72,1.06],hub:true,caliper:'#272c38'},
  'nft-hxn10':{twist:0,count:10,width:.014,lip:.023,dish:.042,hub:true,caliper:'#33363c',matt:true}
 };
 function features(kit){
@@ -56,11 +56,6 @@ function features(kit){
  const black=lin('#0b0d11'),dark=lin('#25282e'),red=lin('#ab1719'),white=lin('#e2eaf1'),amber=lin('#d67d12'),silver=lin('#b9bfc6'),blue=lin('#2b71a6'),bronze=lin('#ad8960'),satin=C(.35,.1,.35),gloss=C(.18,.04,.88);
  const deck=ctx=>(x,d,l)=>ctx.bonnet(d,x,l);
  const door=(ctx,pts)=>{if(!ctx.far)ctx.line(ctx.side,pts,.0048,black,satin,.011,true);};
- const wing=(ctx,y,chord=.25,w=.84,d=ctx.G.L-.4)=>{
-  const {g,dz,twin,hero,hi,paint,PAINT}=ctx;
-  twin(()=>grid(g,[[.59,y-.24,d-.16],[.70,y-.12,d-.05],[.73,y,d]].map(([x,h,z])=>[[x-.027,h,dz(z)],[x+.027,h,dz(z)],[x+.027,h,dz(z+.12)],[x-.027,h,dz(z+.12)]]),paint,PAINT));
-  g.wing({x0:-w,x1:w,z:dz(d),y,chord,aoa:.09,th:.095,camber:-.012,te:.045,steps:hero?6:hi?3:1,c:paint,m:PAINT});
- };
  const mirror=(ctx,d,y,x=.87)=>{const {g,dz,twin,paint,PAINT,hi,far}=ctx,{rod}=shop(ctx);if(far)return;twin(()=>{rod([[x-.17,y-.05,d-.02],[x-.02,y+.015,d+.03]],.014,black,satin);g.loft([[-.065,.4],[-.03,.88],[.02,1],[.08,.56]].map(([v,k])=>({z:dz(d+v),x:x+.035,w:.11*k,top:y+.048*k,bot:y-.030*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});});};
  return {
  'nft-jgl67'(ctx){
@@ -190,7 +185,20 @@ function features(kit){
  },
  'nft-jgl65'(ctx){
   const {g,G,S,dz,twin,paint,PAINT,front,rear,prow,stern,side,bonnet,blob,line,hero,close,hi,far}=ctx,{box,rod}=shop(ctx);
+  const brass=lin('#d99d41'),anodized=C(.19,.71,.67),smoke=lin('#142037'),{hoop}=parts26(kit);
   twin(()=>{
+   if(!far)grid(g,range(hi?14:6,t=>[.823,.908,.993].map(v=>{
+    const p=ctx.screen(0,v,t*.963);
+    return [p[0],p[1]+.006,p[2]-.006];
+   })),brass,anodized);
+   if(hi){
+    for(let j=0;j<4;j++){
+     const x=.64+j*.063;
+     line(prow,[[x,.272],[x-.022,.423]],.013,dark,CARBON,.031);
+    }
+    line(side,[[1.421,.183],[2.215,.18],[2.928,.185]],.011,brass,anodized,.011);
+    line(prow,[[0,.575],[.051,.612],[.083,.603],[.029,.569],[.047,.546]],.009,brass,anodized,.031);
+   }
    // The racing widebody has actual add-on flared wing pressings and deep recessed door channels.
    // A separately rolled arch meets the independent skirt, as on the RLC E30.
    for(const k of [0,1])arch(ctx,k,[[-.008,-.012],[-.003,.015],[.008,.030],[.033,.036],[.070,.029],[.107,.015],[.150,.004],[.182,-.004]],.185,.17);
@@ -202,14 +210,20 @@ function features(kit){
    blob(prow,[[-.025,.490,.551],[.22,.481,.551],[.43,.503,.581]],black,gloss,.018,{n:12,across:3,r0:0,r1:.012});
    line(prow,[[0,.546],[.24,.534],[.46,.561],[.57,.586]],.014,bronze,METAL,.023,true);
    blob(prow,[[.47,.50,.610],[.60,.496,.651],[.72,.517,.670],[.83,.548,.653]],black,gloss,.019,{n:16,across:4,r0:.009,r1:.012,rim:[.005,steel,METAL,.005]});
-   line(prow,[[.50,.575],[.62,.579],[.78,.628],[.71,.548],[.57,.565]],.022,white,LENS,.032,true);
+   blob(prow,[[.536,.548,.589],[.665,.542,.611],[.768,.576,.636]],smoke,LENS,.024,{r0:.006,r1:.009});
+   line(prow,[[.50,.581],[.624,.588],[.78,.628],[.71,.546],[.57,.563],[.50,.581]],.011,white,LENS,.03,true);
    // Flat carbon splitter with vertical rounded edge and a full-width curved forward lip.
    blade(ctx,front,.01,[[.100,.025],[.103,.067],[.117,.083],[.137,.076],[.147,.018]],black,CARBON,{end:.92});
    grid(g,[[0,-.039],[.58,-.026],[.88,.112],[.99,.45]].map(([x,d])=>[[x,.107,dz(d)],[x,.131,dz(d+.12)],[x,.145,dz(d+.23)]]),black,CARBON);
    grid(g,[[1.26,.945],[1.52,.902],[2.1,.901],[2.80,.925],[3.21,.968]].map(([d,x])=>[[x-.075,.174,dz(d)],[x+.044,.160,dz(d)],[x+.035,.116,dz(d)],[x-.04,.113,dz(d)]]),black,CARBON);
-   door(ctx,[[1.47,.915],[1.46,.65],[1.57,.29],[2.59,.29],[2.64,.94]]);
-   door(ctx,[[2.64,.94],[2.64,.31],[3.15,.31],[3.29,.68],[3.29,.98]]);
-   blob(stern,[[.015,.79,.835],[.44,.78,.83],[.75,.77,.85]],black,gloss,.017,{r0:0,r1:.01});line(stern,[[.02,.81],[.45,.81],[.73,.826],[.79,.80]],.017,red,LIGHT,.028,true);
+   door(ctx,[[1.401,.876],[1.36,.641],[1.372,.208],[2.59,.208],[2.64,.929]]);
+   door(ctx,[[2.59,.208],[3.032,.208],[3.075,.541],[3.205,.775],[3.206,.963]]);
+   blob(stern,[[0,.762,.837],[.39,.754,.839],[.646,.736,.864],[.809,.809,.875]],black,gloss,.017,{r0:0,r1:.008});
+   line(stern,[[0,.804],[.432,.797],[.624,.791],[.796,.856],[.589,.838],[.514,.802]],.019,red,LIGHT,.028,true);
+   if(!far){
+    line(stern,[[.47,.756],[.616,.634],[.716,.588],[.747,.486],[.707,.398]],.007,black,satin,.01);
+    blob(stern,[[.515,.435,.487],[.758,.469,.515]],dark,CARBON,.014,{r0:.01,r1:.009});
+   }
    grid(g,[[.05,.115],[.30,.12],[.60,.13],[.88,.18]].map(([x,y])=>[[x,y,dz(G.L-.30)],[x,y+.11,dz(G.L-.06)],[x,y+.28,dz(G.L+.008)]]),dark,CARBON);
    // Four actual curved diffuser tunnels separated by thin vertical strakes, not a single black plate.
    for(const x of [.17,.39,.62,.80]){
@@ -220,11 +234,16 @@ function features(kit){
    }
   });
   mirror(ctx,1.40,.956,.86);
-  // Twin sculpted supports and tall rectangular endplates hold the two-element race wing.
-  wing(ctx,1.345,.36,.96,4.10);
-  twin(()=>{grid(g,[[.93,1.25,3.94],[.96,1.26,4.23],[.96,1.395,4.24],[.93,1.38,3.96]].map(([x,y,d])=>[[x-.008,y,dz(d)],[x+.008,y,dz(d)]]),paint,PAINT);});
-  g.wing({x0:-.94,x1:.94,z:dz(4.24),y:1.368,chord:.16,aoa:.18,th:.07,camber:.008,te:.03,steps:hero?5:hi?3:1,c:paint,m:PAINT});
-  if(hi)grid(g,[[0,.555,dz(-.025)],[-.08,.60,dz(-.024)]].map(([x,y,z])=>[[x,y,z],[x+.08,y+.02,z]]),bronze,METAL);
+  // Mount each pylon on the hatch shoulder, with a swept foot and a wider saddle.
+  twin(()=>{
+   g.loft([[3.678,.561,1.043,1.105],[3.785,.572,1.008,1.159],[3.971,.601,1.123,1.319],[4.026,.606,1.228,1.358],[4.176,.608,1.319,1.352]].map(([d,x,bot,top])=>({z:dz(d),x,w:.044,bot,top,e:4})),{seg:hi?10:6,sub:1,c:paint,m:PAINT});
+   g.loft([[3.917,1.31,1.358],[3.957,1.279,1.388],[4.217,1.265,1.403],[4.346,1.292,1.399]].map(([d,bot,top])=>({z:dz(d),x:.94,w:.033,bot,top,e:4})),{seg:hi?10:6,sub:1,c:paint,m:PAINT});
+   if(close)for(const d of [3.993,4.25])box(.959,1.347,d,.005,.014,.014,steel,METAL);
+  });
+  g.wing({x0:-.945,x1:.945,z:dz(4.085),y:1.345,chord:.314,aoa:.07,th:.136,camber:-.012,te:.045,steps:hero?8:hi?5:2,c:paint,m:PAINT});
+  g.wing({x0:-.94,x1:.94,z:dz(4.263),y:1.368,chord:.148,aoa:.18,th:.104,camber:.008,te:.03,steps:hero?5:hi?3:1,c:paint,m:PAINT});
+  if(!far)for(const k of [0,1])hoop(ctx,k,[[.232,.002],[.228,.006],[.215,.007],[.211,-.004]],brass,anodized);
+  if(hi)g.loft([[2.972,.046,1.4],[3.012,.066,1.433],[3.081,.049,1.42],[3.138,.02,1.389]].map(([d,w,top])=>({z:dz(d),w,bot:1.368,top,e:2})),{seg:10,sub:1,c:paint,m:PAINT});
  },
  'nft-hxn10'(ctx){
   const {g,G,dz,twin,paint,PAINT,prow,stern,side,bonnet,blob,line,hi,far,hero}=ctx,{tip,box,rod,drum}=shop(ctx);
