@@ -157,6 +157,91 @@ The flat four, the frames and the undersides are drawn from the general layout o
 
 The V8 is drawn from the general layout of the engine; the photographs show little of it.
 
+## Barracudas, funny cars, customs (`road100-fine-11.js`)
+
+| Castings | Catalogue numbers | Starting body |
+| --- | --- | --- |
+| 1970 Barracuda | 2283, 2284, 2317 | `challenger70` with one lamp a side |
+| 1970 Barracuda convertible | 2377, 2378 | the same shell opened by `road100-open.js` |
+| King Kuda | 2053 | `barracuda` with a ribbed bonnet and a lip |
+| Snake, Snake II, Mongoose II | 2008, 2212, 2235 | `barracudafc`, the whole shell tips up |
+| Top Fuel Firebird | 2226 | `firebirdfc` with a black blade between two plates |
+| 1965 Impala | 2363, 2364 | `impala` without its skirts and gilt |
+| 1965 Mustang convertible | 2296, 2297 | `mustang65` opened, its top folded |
+| Custom Nomad | 2081, 2461, 2462 | `nomad57` with a silver panel or flames |
+| 1957 Fury | 2005 | `fury58`; its bonnet opens instead of the doors |
+
+Sponsors' marks and mascots on the racers are left out; their names stand in plain letters.
+
+## Gassers, estates, racers, show rods (`road100-fine-12.js`)
+
+| Castings | Catalogue numbers | Starting body |
+| --- | --- | --- |
+| Willys gasser of 1940 | 2250 | `willys` in one colour; its nose tips forward |
+| Ford estate of 1948 | 2216, 2457, 2458 | `woody40` without its boards and blower |
+| 917 K | 2052, 2231 | `k917` in the casting's liveries |
+| Red Baron, Twin Mill | 2409, 2410 | `redbaron`, `twinmill` |
+| Purple Passion II | 2371, 2372 | `purple` on black tyres |
+| 930 Turbo | 2254, 2255 | `targa` with a closed roof |
+
+The estate is drawn on the body of 1940: the garage has none of 1948, whose wings are fuller.
+
+## Cars of the thirties and forties (`road100-fine-13.js`, `road100-prewar.js`)
+
+| Castings | Catalogue numbers | What opens |
+| --- | --- | --- |
+| 1934 Ford, open | 2029, 2070, 2270, 2271, 2608 | nothing |
+| Smoothster of 1937 | 2002, 2221, 2470 | nothing |
+| Chevrolet coupe of 1937 | 2249 | the bonnet lifts off |
+| Willys gassers of 1933 | 2204, 2471 | the nose tips forward |
+| "0032" roadster | 2388, 2413 | the top comes off |
+| Phaeton | 2328, 2329 | nothing |
+| Anglia van | 2272, 2316 | the bonnet tips forward |
+| Ford convertible of 1947 | 2017, 2030 | the bonnet |
+
+The garage had no hand-drawn body for these. `road100-prewar.js` draws one from a description: curves for the body and for the wings that
+stand clear of it, a hard roof, a cloth one or none, a grille, lamps, bumpers, and what moves. Wings carry a mark in their material
+(metal .065) and take no artwork. The bee of 2204 and the makers' emblems are left out. For J2815 no clear photograph was found: its
+cream flanks follow the catalogue's words.
+
+## Finned cars of 1957 (`road100-fine-14.js`, `road100-tailor.js`)
+
+| Castings | Catalogue numbers | What opens |
+| --- | --- | --- |
+| Oldsmobile | 2013, 2386, 2488 | the bonnet (not on 2386) |
+| Cadillac Eldorado with its soft top | 2208, 2422, 2435, 2436 | the bonnet |
+| Eldorado Seville | 2006, 2400, 2454 | nothing |
+| Eldorado Brougham | 2361, 2362 | nothing |
+| Ford Fairlane, open | 2004, 2481, 2482 | nothing |
+| Ford Ranchero | 2381, 2619 | the bonnet tips forward (2619) |
+| CheZoom | 2001 | nothing |
+| Chevrolet funny cars | 2007, 2487 | the shell tips up from the tail |
+
+`road100-tailor.js` gives a saloon of the fifties its own shape on the shared shell and a kit of parts: plated bumpers, crates of bars,
+hooded lamps, bullets, blades of fins, bright lines round the glass. The funny cars stand on the frame of `road14g.js`. The flames of 2454
+follow the catalogue's words, for no clear photograph of it was found. A car whose hind wheels run behind a skirt no longer shows the
+shadow of an arch on it (`view.js` passes 1998 in place of 1999).
+
+## Lowriders, Rivieras and open Cadillacs (`road100-fine-15.js`)
+
+| Castings | Catalogue numbers | What moves |
+| --- | --- | --- |
+| Chevrolet Bel Air of 1953 | 2248, 2419, 2441, 2444, 2453 | the body rises off its axles |
+| Chevrolet of 1952 | 2625 | the bonnet |
+| Buick Riviera of 1969 | 2067, 2251, 2421 | the body rises off its axles (not on 2067) |
+| Buick Riviera of 1964 | 2359, 2360 | nothing |
+| Ford Thunderbird of 1963, two seats | 2357, 2358 | nothing |
+| Ford Thunderbolt | 2369, 2370 | nothing |
+| Cadillac Biarritz of 1953 | 2385, 2399, 2615 | the bonnet |
+| Golden Cadillac of 1965 | 2034 | nothing |
+| Ford wagon of the fifties | 2367, 2368 | nothing |
+| CadZZilla | 2000 | nothing |
+| Big Mutha | 2218 | the whole nose tips forward |
+| Mercohaulic | 2223 | the bonnet |
+
+The lifted frames are those of `road100-late-g.js`. The flanks of 2067, the rear lamps of 2223 and the front of 2218 were not seen in any
+photograph and are drawn to match the rest of the car. 2453 was seen only in its box.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

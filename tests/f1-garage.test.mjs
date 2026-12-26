@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=49';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=50';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=50';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=51';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=48';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=50';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=49';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=51';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -467,7 +467,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=61');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=62');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -509,7 +509,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     count++;
    }
    // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -525,7 +525,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -550,50 +550,22 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The two narrow fantasy formula bodies have one central bucket instead of
   // two seats; verify its geometry via the centre of the cockpit and wheel flag.
   let centralSeat=0;
-  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
    const d0=v[k+2]-z0;
    if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
   }
-  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key);
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
-  // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
-  // not two raised individual buckets. Verify each cushion/backrest on both sides.
-  if(['100-fairlane-16452','100-52576-fairlane-black','100-52576-fairlane-red'].includes(car.key)){
-   const cushion=car.key==='100-52576-fairlane-black'?'#202123':car.key==='100-52576-fairlane-red'?'#ca282e':'#a71c20';
-   for(const [hex,lo,hi] of [[cushion,2.1,2.66],['#efece2',2.5,2.85],[cushion,2.8,3.3],['#efece2',3.15,3.45]]){
-    const color=lin(hex),n=[0,0];
-    for(let k=0;k<v.length;k+=STRIDE)if(Math.abs(v[k])>.35&&Math.abs(v[k])<.64&&v[k+1]>.54&&v[k+1]<1.1&&v[k+2]-z0>lo&&v[k+2]-z0<hi&&v[k+9]===K.COLOR&&color.every((x,i)=>Math.abs(x-v[k+6+i])<1e-5))n[+(v[k]>0)]++;
-    assert.ok(n.every(x=>x>=12),car.key+' physical two-tone bench '+n);
-   }
-   assert.ok(wheel>60&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' open top and side glass');continue;
-  }
   // Both exact 1999 Porsche open roadsters have low seats and a single
   // windscreen, no full side or rear glass. Keep their genuine wheel, low
   // bucket shapes and floor, rather than adding fake glazing to fit a coupe.
   if(['100-19486-boxster','100-19486-550'].includes(car.key)){
    assert.ok(wheel>100&&seats.every(n=>n>20)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open cockpit');continue;
   }
-  // Exact lift-body Funny Car castings Mongoose (16452) and Snake (17824)
-  // have a single chassis-mounted central bucket and steering wheel; the
-  // glazing travels with the painted outer shell rather than the chassis.
-  if(['100-mongoose-16452','100-snake-17824','100-54543','100-54655-design-center'].includes(car.key)){
-   const bucket=lin('#222427'),chassis=lin('#161719'),wheelPivot=z0+S.seat-.35;
-   let central=0,floor=0,passenger=0;
-   assert.ok(S.cabin.solo&&S.central,car.key);
-   for(let k=0;k<v.length;k+=STRIDE){
-    const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
-    if(flag===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k+14]-.71)<1e-5&&Math.abs(v[k+15]-wheelPivot)<1e-5);assert.ok(Math.abs(x)<.15&&Math.abs(dd-(S.seat-.35))<.06);}
-    if(kind===K.COLOR&&bucket.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.37&&y>.34){assert.equal(flag,0,car.key+' fixed central bucket');if(Math.abs(x)<.26)central++;else passenger++;}
-    if(kind===K.COLOR&&chassis.every((c,j)=>Math.abs(c-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.65&&y>.19&&y<.27&&flag===0)floor++;
-    if(kind===K.GLASS&&detail===3)assert.equal(flag,7.5,car.key+' glazing moves with shell');
-   }
-   assert.ok(wheel>100&&central>30&&floor>=8&&passenger===0&&panes.every(n=>n>40),car.key+' physical funny car cockpit');
-   continue;
-  }
   // Exact J2815 Ford roadster is an open two-place bench with a separate
   // single front windscreen, no side/rear windows or fictitious movable roof.
   if(car.key==='hundred-j2815'){
-   assert.ok(!car.open&&S.cabin.open&&wheel>100&&seats.every(n=>n>30)&&deck>30&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open bench and windscreen');
+   assert.ok(!car.open&&S.cabin.open&&wheel>60&&seats.every(n=>n>15)&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical open bench and windscreen');
    continue;
   }
   // The exact Microbus has its low front seats and steering on the
@@ -610,7 +582,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
   }
   // The funny cars of 2014 and 2012: one bucket in the middle of the frame, which stays on the ground while the shell and its glass tip up.
-  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc'].includes(car.key)){
+  if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533','100-mongoose-16452','100-54655-design-center'].includes(car.key)){
    const bucket=lin('#26282c');let centre=0,beside=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],flag=v[k+16];
     if(flag===0&&v[k+9]===K.COLOR&&bucket.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(v[k+2]-z0-S.seat)<.4)Math.abs(x)<.25?centre++:beside++;
@@ -620,9 +592,8 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    continue;
   }
   // Exact 54517 Tudor Sedan: one left driver bucket and chrome hoop, not
-  // a fabricated passenger seat. Pontiac 54533: a fixed central driver with
-  // all four glass panes attached to the real full lift shell.
-  if(car.id===2224||car.id===2226){
+  // a fabricated passenger seat.
+  if(car.id===2224){
    const isSedan=car.id===2224,bucket=lin(isSedan?'#1a1b1c':'#222427');let seats=[0,0],center=0,hoop=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0,flag=v[k+16],kind=v[k+9];
     if(flag===3)assert.ok(Math.abs(v[k+13]-(isSedan?-.255:0))<1e-5);
@@ -635,10 +606,10 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    else assert.ok(S.central&&center>100&&panes.every(n=>n>100),car.key+' fixed central bucket and glass');
    continue;
   }
-  // Actual 54511 Snake II and 54520 Belly Tank have a single centered driver.
+  // Actual 54520 Belly Tank has a single centered driver.
   // Their independently tested true center seat, steering and chassis floor
   // are not two raised road-car buckets; all common glass material checks above remain.
-  if([2212,2213].includes(car.id)){
+  if(car.id===2213){
    assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
    continue;
   }
@@ -659,18 +630,6 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(kind===K.METAL&&Math.abs(x)>.40&&y>.68&&dd>2.02&&dd<3.34)cage++;
    }
    assert.ok(S.cabin.solo&&buckets[0]>80&&buckets[1]===0&&wheel>100&&deck>100&&net>50&&cage>40&&panes.every(n=>n>40),car.key+' physical left race bucket and safety cage');
-   continue;
-  }
-  // Exact M1680 Cadillac Biarritz has two real ivory benches and a single
-  // plain windshield. Verify four bench regions, dark floor and steering.
-  if(['hundred-m1680','100-57342','100-53692-biarritz'].includes(car.key)){
-   const ivory=lin('#ede4d6'),regions=[[2.19,2.62,.63,.89],[2.55,2.78,.79,1.13],[2.90,3.33,.63,.89],[3.28,3.51,.79,1.14]],counts=regions.map(()=>[0,0]);let floor=0;
-   for(let j=0;j<v.length;j+=STRIDE){const x=v[j],y=v[j+1],zz=v[j+2]-z0;
-    if(v[j+9]===K.COLOR&&Math.max(...v.slice(j+6,j+9))<.01&&Math.abs(v[j+10]-.68)<1e-5&&Math.abs(x)<.65&&y>.455&&y<.485&&zz>2.13&&zz<3.62)floor++;
-    if(v[j+9]!==K.COLOR||!ivory.every((q,k)=>Math.abs(q-v[j+6+k])<1e-5)||Math.abs(x)<.30||Math.abs(x)>.65)continue;
-    for(let k=0;k<4;k++){const [lo,hi,y0,y1]=regions[k];if(zz>lo&&zz<hi&&y>y0&&y<y1)counts[k][+(x>0)]++;}
-   }
-   assert.ok(car.open&&S.cabin.open?.plain&&wheel>100&&counts.every(q=>q.every(n=>n>12))&&floor>80&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0,car.key+' physical twin benches and plain windscreen '+[counts,floor,wheel,panes]);
    continue;
   }
   // Creature shells have a molded central canopy, no conventional steering wheel or two-seat cabin.
@@ -707,7 +666,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver'].includes(car.key)&&j<2); // (the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
@@ -915,7 +874,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=49')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=50')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1167,7 +1126,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=36');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=37');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
  assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.93);

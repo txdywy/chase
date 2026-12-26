@@ -247,3 +247,6 @@ export function openers03c(){
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
 export const pack={shapes:SHAPES03C,wheels:WHEELS03C,features:features03c,openers:openers03c};
+
+// (the lines of the bonnet, for castings that share this body: road100-fine-12.js)
+export const FORM03C={over,lean,TOP,WIDE,SIDE,HOUSE,EAVE,HOLE,HALF};

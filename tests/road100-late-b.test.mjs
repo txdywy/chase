@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pack} from '../public/f1/src/road100-late-b.js?v=1';
-import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=4';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=50';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=36';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=55';
+import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=5';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=51';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2606&&c.id<=2611);
@@ -35,7 +35,8 @@ for(const c of CARS) test(c.key+' all five LOD finite bounded and only authentic
  }
 });
 test('late B rocker chrome stays entirely between rotating tyre envelopes at every LOD',()=>{
- for(const c of CARS.slice(0,5)){const {zf,zr,rF,rR}=roadGeometry(c),y={J2816:.276,J0409:.200}[c.physicalSku]||.25; // (the foot of the leaf, the pipe along the sill)
+ for(const c of CARS.slice(0,5)){if(c.physicalSku==='J2815')continue; // (redrawn on running boards, without a bright sill)
+  const {zf,zr,rF,rR}=roadGeometry(c),y={J2816:.276,J0409:.200}[c.physicalSku]||.25; // (the foot of the leaf, the pipe along the sill)
   for(const lod of [-1,0,1,2,3]){const {v,i}=mesh(c,lod);let n=0;
    for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(j=>j*STRIDE);
     if(!q.every(j=>v[j+16]===0&&v[j+9]===K.METAL&&near(v[j+10],.1,1e-5)&&v[j+11]===1&&v[j+12]===0&&Math.abs(v[j])>.50&&near(v[j+1],y,.024)))continue;

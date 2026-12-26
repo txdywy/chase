@@ -11,7 +11,7 @@ import {birdShape,birdWheel,birdFeature} from './road100-fine-bird.js?v=1';
 import {coupeBay} from './road13.js?v=4';
 import {lin} from './mesh.js?v=5';
 import {alike} from './road100-fine.js?v=1';
-import {donorPack,inside} from './road100-donor.js?v=1';
+import {donorPack,inside} from './road100-donor.js?v=2';
 import {mix,unit,smooth,INK,DEEP,seats,redLine,lip,hump,five,eight,six,onLid,foil,rings,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];
