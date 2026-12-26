@@ -28,7 +28,7 @@ test('100% actual opening parts are isolated to hero meshes and never split a tr
 });
 
 test('99c full LOD finite, complete index, normal and wheel / hood animation budget',()=>{for(const c of CARS){
-const G=roadGeometry(c);assert.ok(G.WB/G.L>.53&&G.WB/G.L<(c.id===2065?.67:.63),c.key);
+const G=roadGeometry(c);assert.ok(G.WB/G.L>.53&&G.WB/G.L<(c.id===2065?.73:.63),c.key);
 for(const l of [3,2,1,0,-1]){
 const {v,i}=buildRoadCar(c,l);
 assert.ok(v.length%STRIDE===0&&i.length%3===0&&v.every(Number.isFinite)&&i.every(k=>k>=0&&k<v.length/STRIDE),c.key+' '+l);
@@ -102,7 +102,7 @@ test('99c AMX actual scoop crest follows hood and never floats above fixed engin
 });
 test('99c real Hummer brush guard sets total model length at every LOD without shifting road axle centres',()=>{
  const c=CARS.find(c=>c.id===2065),G=roadGeometry(c);
- assert.equal(G.L,4.67);assert.equal(c.dims.length,4.89);assert.equal(G.WB,3.02);
+ assert.equal(G.L,4.60);assert.equal(c.dims.length,4.89);assert.equal(G.WB,3.30);
  for(const lod of [3,2,1,0,-1]){const {v}=buildRoadCar(c,lod);let min=Infinity,max=-Infinity,n=0,f=0,r=0,fz=0,rz=0;
   for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;
    min=Math.min(min,d);max=Math.max(max,d);

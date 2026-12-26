@@ -1,8 +1,9 @@
-// Five period Preferred 100% editions. Same proven H1 and AMX tools;
+// Five period Preferred 100% editions. The AMX tools are shared, the H1 is the refined one;
 // independent 1968 Cougar body profile, roof vinyl and compact hood bay.
 import {pack as D} from './road100-99-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
+import {hummerShape,hummerWheel,hummerFeature,hummerOpener} from './road100-fine-hummer.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const cougar={
  front:1.03,length:4.82,eye:.20,fairing:.065,crisp:.012,clearance:.029,ownDoors:true,fan:30,columns:15,shoulder:[.083,.069],sill:.175,well:.55,flare:[0,.55,.63],
@@ -15,11 +16,11 @@ const cougar={
  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.012*B(x,.25)*s(d/.20)*s((1.60-d)/.30);}
 };
 cougar.body=cougar.body.map(([d,y,h,w])=>[d,y,h,w*.96]);
-const H=['100-56577-orange','100-56577-silver'],U=['100-56581-orange','100-56581-red'],a='100-56580',h='100-26796',am='100-26789';
+const H=['100-56577-orange','100-56577-silver'],U=['100-56581-orange','100-56581-red'],a='100-56580',am='100-26789';
 const shape=(d,trim)=>({...D.shapes[d],trimming:[trim,trim,true]});
-export const shapes=Object.fromEntries([...H.map(k=>[k,{...shape(h,'#191a1a'),sill:.43,roof:[...D.shapes[h].roof.slice(0,-2),[4.49,1.95],[4.57,1.94],[4.665,1.29]],cabin:{...D.shapes[h].cabin,c:4.54,d:4.665}}]),[a,shape(am,'#1b1c1c')],...U.map(k=>[k,cougar])]);
+export const shapes=Object.fromEntries([...H.map(k=>[k,hummerShape]),[a,shape(am,'#1b1c1c')],...U.map(k=>[k,cougar])]);
 const chrome={count:5,width:.029,lip:.024,dish:.025,twist:0,polished:true,bright:true,hub:true,tone:'#d7d8d5',cap:'#dcdcd8',taper:[1.10,.94,.98,1.18]};
-export const wheels=Object.fromEntries([...H.map(k=>[k,{...D.wheels[h],count:8,tone:'#d4d5d2',cap:'#e1e1de',bright:true,matt:false,polished:true,unpolished:false,dish:.023}]),[a,{...D.wheels[am],tone:'#d6d8d5',cap:'#d5d5d2'}],...U.map(k=>[k,{...chrome,tone:'#d0d1ce',cap:'#d6d7d1'}])]);
+export const wheels=Object.fromEntries([...H.map(k=>[k,hummerWheel('#dcddd9',true)]),[a,{...D.wheels[am],tone:'#d6d8d5',cap:'#d5d5d2'}],...U.map(k=>[k,{...chrome,tone:'#d0d1ce',cap:'#d6d7d1'}])]);
 const alias=(f,key)=>(ctx,p)=>{const k=ctx.key;ctx.key=key;try{return f(ctx,p);}finally{ctx.key=k;}};
 export function features(kit){
  const {C,CHROME,METAL,LIGHT,LENS,lin,range,grid,tint,seal,grille}=kit,{shop}=clubTools(kit),Cf=D.features(kit);
@@ -72,31 +73,7 @@ export function features(kit){
   const y=bonnet(1.03,0)[1];g.loft([[.75,.11,.0,.04],[.85,.19,.0,.08],[1.17,.18,.0,.07],[1.34,.11,.0,.02]].map(([d,w,b,t])=>({z:dz(d),w,bot:y+b-.01,top:y+t,e:3.4})),{seg:hi?15:8,sub:1,c:paint,m:PAINT});
   if(!far)rod(c,bonnet,[[.80,-.073],[.80,.073]],.012,black,mat,.034);
  };
- const hummer=c=>{const start=c.g.i.length;alias(Cf[h],h)(c);
-  // Remove the donor's rear glass overlay only, retaining its opaque rear shell.
-  const keep=c.g.i.slice(0,start);for(let t=start;t<c.g.i.length;t+=3){let tri=c.g.i.slice(t,t+3),k=tri[0]*STRIDE,d=tri.reduce((v,j)=>v+c.g.v[j*STRIDE+2]-c.G.z0,0)/3;
-   if(c.g.v[k+9]===kit.GLASS[0]&&d>4.30)continue;keep.push(...tri);}c.g.i=keep;
-
-  const {g,hi,far,pane,rail,bonnet,screen,paint,PAINT,twin,side,stern}=c;
-  // Authentic squared-off diecast hood vents, and heavy steel guard stays fixed.
-  if(!far)for(let i=0;i<(hi?10:5);i++){const d=.35+i*.049;rod(c,bonnet,[[d,-.23],[d,.23]],.012,black,mat,.026);}
-  // Real H1 has smaller, inset rectangular glazing and thick stamped door frames.
-  if(pane&&rail)twin(()=>{
-   const win=(d,y,l)=>{const q=pane(d,y);q[0]+=l;return q;};
-   grid(g,range(hi?24:10,t=>{const d=mix(1.64,4.51,t),top=rail(d)[1],low=bonnet(d,.84)[1];return [win(d,low+.004,.018),win(d,Math.min(low+.14,top-.15),.018)];}),paint,PAINT,true);
-   grid(g,range(hi?24:10,t=>{const d=mix(1.65,4.49,t),top=rail(d)[1];return [win(d,top-.11,.018),win(d,top-.015,.018)];}),paint,PAINT,true);
-   if(hi){for(const d of [1.94,2.73,3.59]){
-    rod(c,side,[[d-.07,1.17],[d+.075,1.17]],.012,tint(paint,.50),mat,.019);
-    for(const y of [.71,1.14])panel(c,side,d-.34,d-.27,y,y+.042,tint(paint,.74),METAL,.018);
-   }}
-  });
-  // Tiny twin rear cargo windows are almost black on the orange and silver toys.
-  if(screen){const f=(t,u,l=.010)=>{const p=screen(2,t,u);p[2]+=l;return p;};
-   twin(()=>{grid(g,range(hi?9:5,t=>range(hi?8:4,q=>f(mix(.37,.72,t),mix(.17,.49,q),.012))),black,C(.30,.04,.55),true);
-    if(hi){panel(c,stern,.72,.82,.86,1.09,black,mat,.027);panel(c,stern,.745,.795,.884,1.035,red,LIGHT,.031);rod(c,stern,[[.07,.70],[.07,1.04]],.008,tint(paint,.43),mat,.016);}
-   });
-  }
- };
+ const hummer=hummerFeature(kit,{plated:true,snorkel:'#d9dad8'});
  return Object.fromEntries([...H.map(k=>[k,hummer]),[a,amxFeature],...U.map(k=>[k,cougarFeature])]);
 }
 export function openers(kit,more){const Co=D.openers(kit,more),{lid,tools}=more,{lin,C,CHROME,METAL,pair}=kit;
@@ -107,6 +84,6 @@ export function openers(kit,more){const Co=D.openers(kit,more),{lid,tools}=more,
   box(0,Y+.06,d,.30,.10,.34,iron,METAL);drum([0,Y+.10,d],'y',[[.14,-.014],[.16,0],[.16,.047],[.001,.055]],silver,CHROME,20);
   box(0,.48,.28,.70,.26,.09,black,C(.55));pair(c.g,()=>rod([[.29,.65,.63],[.41,.60,.43],[.36,.50,.32]],.026,black,C(.55),9));
  };
- return Object.fromEntries([...H.map(k=>[k,alias(Co[h],h)]),[a,alias(Co[am],am)],...U.map(k=>[k,cougarOpen])]);
+ return Object.fromEntries([...H.map(k=>[k,hummerOpener(kit,more)]),[a,alias(Co[am],am)],...U.map(k=>[k,cougarOpen])]);
 }
 export const pack={shapes,wheels,features,openers};

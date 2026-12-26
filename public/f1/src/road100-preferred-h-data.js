@@ -8,7 +8,7 @@ const rows=[
     "sku": "56577",
     "name": "Hummer H1 Orange",
     "mm": 78,
-    "paint": "#e96f20",
+    "paint": "#e95a1c",
     "trim": "#1c1d1e",
     "wheel": "#d8d8d4",
     "coat": "enamel",
@@ -122,7 +122,7 @@ const cougar={make:'Mercury',year:1968,engine:'5.8 L V8 · 模拟估算',layout:
 const base=r=>r.id<=2262?C.find(c=>c.id===2065):r.id===2263?C.find(c=>c.id===2063):cougar;
 export const CARS=rows.map(r=>({...base(r),...(r.id<=2262?{open:{...base(r).open,view:2,shot:{a:-1.30,R:10.0,h:4.05,y:1.18,z:-.32}}}:{}),id:r.id,key:r.key,name:r.name+' · 100%',short:r.name,code:'J'+(r.id-2200).toString(36).toUpperCase().padStart(2,'0'),sku:r.sku,physicalSku:r.sku,physicalEdition:'2003-'+r.key.slice(4),hundredReleaseYear:2003,catalogYearAliases:[2002],series:'100% 限定',collection:'HOT WHEELS 100% / 2003 Preferred '+(r.id<=2262?'Motor Trend':'Popular Hot Rodding')+' / '+r.sku,paint:r.paint,trim:r.trim,wheel:r.wheel,castingLengthMm:r.mm,estimated:true,sources:[...new Set(r.refs)].map(u=>['实体版次及照片',u.replaceAll(' ','%20')])}));
 export const PAINT=Object.fromEntries(rows.map(r=>{const c=CARS.find(x=>x.id===r.id);return [r.key,{id:r.id,number:'HW100-'+r.id,atlas:{half:c.dims.length*.56,y:Math.min(1,1.55/c.dims.height),side:c.dims.width*.34},finishes:[{name:r.name+' '+r.sku+' · 实体原版',ink:r.paint,paint:r.paint,coat:idCoat(r.coat),art:1},{name:r.name+' · 原色净漆（模拟）',ink:r.paint,paint:r.paint,coat:idCoat(r.coat)},{name:r.name+' · 石墨（模拟）',ink:'#292c31',paint:'#292c31',coat:idCoat('metalflake')}]}]}));
-const hummer=a=>a.both(()=>{a.fill('#c6c7c4',[-1.35,.40],[1.38,.40],[1.38,.58],[-1.35,.58]);a.line('#656766',.020,[-1.35,.42],[1.38,.42]);a.word('HUMMER',0,.49,.125,'#18191b',{slant:1,squash:.85});});
+const hummer=a=>a.both(()=>{const W='#cfd0ce',K='#18191b';for(const y of [.518,.555,.592])a.line(W,.020,[-.95,y],[1.10,y]);a.fill(W,[-.60,.500],[.66,.500],[.70,.612],[-.56,.612]);a.word('HUMMER',.05,.556,.108,K,{slant:1,squash:1.25});});
 const amx=a=>{a.top(()=>{for(const x of [-.19,.19]){a.fill('#b62529',[-2.14,x-.085],[-.54,x-.085],[-.54,x+.085],[-2.14,x+.085]);a.fill('#b62529',[1.21,x-.085],[2.13,x-.085],[2.13,x+.085],[1.21,x+.085]);a.line('#e47b25',.012,[-2.14,x-.102],[-.54,x-.102]);}});a.both(()=>{a.word('390',-1.15,.69,.105,'#c92d23',{slant:1,squash:.86});a.line('#df7b21',.012,[-1.24,.62],[-1.05,.62]);});};
 const cougarArt=a=>a.both(()=>{a.word('Cougar',1.43,.73,.075,'#d6d7d4',{slant:1,squash:.84});});
 export const ART={'100-56577-orange':[hummer],'100-56577-silver':[hummer],'100-56580':[amx],'100-56581-orange':[cougarArt],'100-56581-red':[cougarArt]};

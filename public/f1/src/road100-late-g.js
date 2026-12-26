@@ -1,6 +1,6 @@
 // Exact loose-toy references: three independent body grids, same-tool Riviera,
 // Civic and Miura. Studio-only adjustment matches the real physical play feature.
-import {pack as G,miuraRear} from './road100-mid-g.js?v=1';
+import {pack as G} from './road100-mid-g.js?v=1';
 import {pack as C} from './road100-99-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
@@ -118,6 +118,6 @@ export function openers(kit,more){
  const hood=(c,parts,drag)=>{const {bonnet}=c,hinge=drag?[7,0,bonnet(1.48,0)[1],1.48]:[21,0,0,0];
   lid(c,parts,{outline:[[0,.16],[.17,.19],[.27,.43],[.39,.89],[.44,1.37],[.40,1.48],[0,1.48]],hinge,floor:.39,narrow:.42,depth:.057,carry:([x,y,d],t)=>drag&&Math.abs(x)<.20&&d>.55&&d<1.22&&y>bonnet(d,x)[1]+.01,lining:[black,mat]});engine(c,drag);
  };
- return {'100-54550':raise,'100-54551':(c,p)=>hood(c,p,false),'100-54552':(c,p)=>hood(c,p,true),'100-54553':raise,'100-57340':g['100-53546-civic'],'100-19899-miura':miuraRear(kit,more)};
+ return {'100-54550':raise,'100-54551':(c,p)=>hood(c,p,false),'100-54552':(c,p)=>hood(c,p,true),'100-54553':raise,'100-57340':g['100-53546-civic'],'100-19899-miura':g['100-54554']};
 }
 export const pack={shapes,wheels,features,openers};

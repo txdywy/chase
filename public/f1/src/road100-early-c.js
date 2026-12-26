@@ -2,6 +2,7 @@
 // Distinct nose, roof, fender, opening hood geometry derived from actual toy references.
 // Station coordinates in game metres, front = d0. No OEM mesh assets or runtime image requests.
 import {clubTools} from './roadclub.js?v=5';
+import {birdShape,birdWheel,birdFeature,birdOpener} from './road100-fine-bird.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,B=(v,w)=>Math.exp(-((v/w)**2));
 const P=o=>({fairing:.059,crisp:.009,ownDoors:true,clearance:.038,fan:26,columns:15,shoulder:[.10,.075],sill:.15,flare:[0,.55,.65],well:.53,cuts:[[0,.035,.08,.14,.23,.32,.42,.52,.62,.72,.82,.90,.96,1],[0,.12,.25,.40,.55,.70,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.034,round:.073,trim:.016,margin:[.92,.76],blend:.22,chrome:true,pull:[.11,.045,-.035,-.055],...more});
@@ -14,13 +15,7 @@ export const shapes={
   cabin:cab(1.83,2.42,3.22,4.12,.78,.60,3.08,3.88,{pillarless:false,header:.115,margin:[.86,.69],round:.06,pull:[.17,.05,-.055,-.12],drop:.18}),seat:2.53,trimming:['#222323','#28292a'],
   bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)+.016*B(x,.27)*s(d/.30)*s((1.82-d)/.42);},
   sideWidth(d,y,{w,t}){return w-.037*t*t-.021*B(d-2.7,.8)*B(y-.49,.18);}}),
- '100-superbird-20286-green':P({front:1.22,length:5.62,eye:.20,sill:.16,shoulder:[.092,.070],body:[
-  [0,.46,.50,.64],[.08,.54,.58,.71],[.24,.63,.68,.82],[.53,.73,.78,.91],[.84,.78,.83,.969],[1.22,.83,.89,1.00],[1.50,.845,.897,.989],[1.86,.864,.900,.966],[2.20,.884,.909,.947],[2.65,.889,.914,.947],[3.00,.889,.922,.951],[3.38,.883,.935,.967],[3.83,.880,.946,.986],[4.32,.868,.945,.992],[4.73,.84,.926,.98],[5.08,.81,.89,.941],[5.38,.75,.839,.872],[5.62,.72,.78,.83]],
-  nose:[[.19,.075],[.29,.025],[.40,0],[.50,.015],[.58,.045]],tail:[[.18,.10],[.30,.025],[.48,0],[.66,.045],[.74,.05]],sweep:[.13,.065],
-  roof:[[1.86,.92],[2.07,1.07],[2.30,1.23],[2.53,1.34],[2.78,1.40],[3.06,1.40],[3.32,1.37],[3.58,1.28],[3.86,1.13],[4.17,.99],[4.37,.94]],
-  cabin:cab(1.82,2.53,3.31,4.42,.76,.53,3.13,4.16,{pillarless:true,chrome:false,margin:[.88,.76],round:.07,pull:[.15,.06,-.05,-.10],drop:.16,header:.115,low:.36}),seat:2.74,trimming:['#20211f','#232521'],
-  bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.013*B(x-.40,.13)*s(d/.20)*s((1.82-d)/.35);},
-  sideWidth(d,y,{w,t}){return w-.03*t*t-.023*B(d-2.62,.78)*B(y-.50,.20);}}),
+ '100-superbird-20286-green':birdShape,
  '100-firebird-22055-green':open(P({front:.87,length:4.81,eye:.17,sill:.18,shoulder:[.115,.083],body:[
   [0,.57,.60,.79],[.06,.62,.67,.87],[.20,.70,.74,.932],[.45,.755,.80,.956],[.87,.79,.84,.955],[1.16,.802,.84,.933],[1.48,.815,.83,.907],[1.78,.83,.835,.883],[2.15,.831,.838,.882],[2.54,.832,.84,.897],[2.93,.835,.86,.921],[3.26,.845,.90,.953],[3.67,.855,.93,.966],[4.03,.81,.91,.965],[4.40,.77,.867,.93],[4.69,.72,.815,.865],[4.81,.69,.78,.83]],
   nose:[[.18,.075],[.27,.035],[.43,0],[.53,.015],[.61,.045]],tail:[[.18,.08],[.30,.02],[.49,0],[.65,.014],[.74,.045]],sweep:[.11,.085],
@@ -52,7 +47,7 @@ export const shapes={
 const w=(count,width,more={})=>({count,width,lip:.023,twist:0,dish:.015,polished:true,bright:true,cap:'#d7d7d4',taper:[1.18,.92,1.08,1.24],...more});
 export const wheels={
  '100-olds-20283-blue-white':w(5,.045,{holes:[.085,.009],tone:'#f7f6f1',cap:'#f6f4ed',dish:.004,polished:false,bright:false,matt:true,unpolished:true}),
- '100-superbird-20286-green':w(8,.020,{holes:[.090,.022,1.1],dish:.014}),
+ '100-superbird-20286-green':birdWheel,
  '100-firebird-22055-green':w(5,.032,{dish:.010}),
  '100-corvette-c5-22056-silver':w(5,.022,{twist:.14,dish:.008}),
  '100-ford-23399-lime':w(12,.011,{holes:[.08,.009,1.0],dish:.011}),
@@ -60,7 +55,6 @@ export const wheels={
 };
 const hoodSpec={
  '100-olds-20283-blue-white':{outline:[[0,.10],[.46,.109],[.65,.20],[.70,.58],[.70,1.68],[.61,1.77],[0,1.78]],hinge:[7,0,.92,1.76],floor:.42,narrow:.60},
- '100-superbird-20286-green':{outline:[[0,.36],[.51,.38],[.65,.51],[.68,1.68],[.63,1.77],[0,1.80]],hinge:[7,0,.85,1.78],floor:.35,narrow:.59},
  '100-firebird-22055-green':{outline:[[0,.095],[.44,.095],[.61,.20],[.66,1.49],[.58,1.61],[0,1.63]],hinge:[7,0,.79,1.61],floor:.32,narrow:.56},
  '100-corvette-c5-22056-silver':{outline:[[0,.095],[.40,.12],[.58,.24],[.66,1.21],[.63,1.57],[.54,1.66],[0,1.69]],hinge:[7,0,.36,.12],floor:.27,narrow:.56},
  '100-ford-23399-lime':{outline:[[0,.04],[.30,.08],[.43,.30],[.46,.66],[.52,1.30],[.49,1.66],[0,1.70]],hinge:[7,0,.96,1.68],floor:.35,narrow:.42},
@@ -124,25 +118,7 @@ export function features(kit,{c5Seat=['#ded5b7','#a59d7e'],fordSeat=['#f0efe9','
    if(hi){rod([[.46,.54,2.93],[.46,1.18,2.93],[.38,1.32,2.93]],.023,black,rubber,7);rod([[.45,1.18,2.93],[.49,.61,3.92]],.021,black,rubber,7);rod([[.45,1.17,2.93],[.45,1.09,2.28]],.020,black,rubber,7);}
   });hoodSeam(ctx);
  },
- '100-superbird-20286-green'(ctx){const {g,twin,side,prow,stern,bonnet,line,blob,hi,hero,dz}=ctx,{rod,box}=tools.shop(ctx);
-  // The sharply swept stock nose has two large rectangular black molded lamp overlays.
-  twin(()=>{panel(ctx,prow,[[.10,.405,.558],[.40,.405,.558],[.60,.42,.53]],black,satin,.018);bar(ctx,prow,[[.14,.425],[.57,.425]],.005,grey,satin,.021);
-   panel(ctx,stern,[[.45,.44,.59],[.76,.44,.59]],red,LIGHT,.019);bar(ctx,stern,[[.02,.27],[.81,.28]],.036);seam(ctx,1.83,3.19,.34,.84);bar(ctx,side,[[3.45,.68],[3.61,.68]],.015,ctx.paint,ctx.PAINT,.015);
-   // Actual aero wing two thin, steep swept pylons and elevated transverse slab.
-   fin(ctx,[[4.43,.83,.060,.927,.99],[4.55,.82,.074,.94,1.24],[4.68,.81,.075,1.10,1.47],[4.83,.79,.068,1.30,1.69],[4.96,.77,.056,1.54,1.75],[5.07,.76,.029,1.70,1.76]]);
-   // Side exhaust joins the sill in the wheel-free central area.
-   for(let j=0;j<2;j++)rod([[.64,.29,2.85+j*.12],[.83,.27,3.01+j*.12],[.93,.25,3.06+j*.12]],.029,chrome,CHROME,hi?10:6);
-  });bumper(ctx,5.58,.82,.245,.11,true);
-  // Driver side only: the original loose photo shows a small black window net.
-  // The net stays on its own pane, never floats over the roof or mirrors to passenger side.
-  if(hi&&ctx.pane){const at=(d,y)=>{const p=ctx.pane(d,y);p[0]=-p[0]+.019;return p;};
-   for(let j=0;j<5;j++){const d=2.56+j*.105;g.tube([at(d,.96),at(d,1.24)],.010,.010,{sides:5,c:black,m:rubber,up:[1,0,0]});}
-   for(let j=0;j<4;j++){const y=1.00+j*.065;g.tube([at(2.56,y),at(2.98,y)],.010,.010,{sides:4,c:black,m:rubber,up:[1,0,0]});}
-  }
-  // Full crossbar, thin profile with slightly cambered top.
-  g.loft([[4.83,1.34,1.68,1.735],[4.91,1.61,1.70,1.76],[5.02,1.58,1.695,1.752],[5.10,1.35,1.68,1.714]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:6})),{seg:hi?22:10,sub:1,c:ctx.paint,m:ctx.PAINT});
-  hoodSeam(ctx);
- },
+ '100-superbird-20286-green':birdFeature(kit),
  '100-firebird-22055-green'(ctx){const {g,twin,side,prow,stern,bonnet,hi}=ctx,{rod,box,drum}=tools.shop(ctx);
   grill(ctx,.035,.72,.31,.55,3);bumper(ctx,.055,.80,.235,.10);bumper(ctx,4.75,.78,.27,.11,true);
   twin(()=>{for(const x of [.53,.68])lamp(ctx,x,.49,.064);
@@ -198,9 +174,10 @@ export function features(kit,{c5Seat=['#ded5b7','#a59d7e'],fordSeat=['#f0efe9','
  }
  };
 }
-export function openers(kit,{lid}){
+export function openers(kit,api){
+ const {lid}=api;
  const {C,CHROME,METAL,black,lin,steel,pair}=kit,tools=clubTools(kit);
- const engine=(ctx,spec)=>{const {box,rod,drum}=tools.shop(ctx),d=ctx.key.includes('ford')?.88:ctx.key.includes('c5')?.91:.94,base=spec.floor+.08,body=lin(ctx.key.includes('firebird')?'#427c9c':ctx.key.includes('olds')?'#4a835d':ctx.key.includes('superbird')?'#b85b2a':ctx.key.includes('c3')?'#b0302b':'#222526'),cover=ctx.key.includes('c5')?lin('#222526'):steel;
+ const engine=(ctx,spec)=>{const {box,rod,drum}=tools.shop(ctx),d=ctx.key.includes('ford')?.88:ctx.key.includes('c5')?.91:.94,base=spec.floor+.08,body=lin(ctx.key.includes('firebird')?'#427c9c':ctx.key.includes('olds')?'#4a835d':ctx.key.includes('c3')?'#b0302b':'#222526'),cover=ctx.key.includes('c5')?lin('#222526'):steel;
   const Y=Math.min(ctx.bonnet(d,0)[1]-.25,base+.24);
   box(0,base+.045,d,.40,.23,.62,body,METAL);
   pair(ctx.g,()=>{box(.22,Y+.015,d,.20,.12,.55,cover,ctx.key.includes('c5')?C(.38,.08,.35):CHROME);for(let j=0;j<5;j++)rod([[.15,Y+.062,d-.22+j*.103],[.29,Y+.062,d-.22+j*.103]],.005,steel,METAL,5);rod([[.31,Y-.015,d-.19],[.42,base+.015,d+.02],[.41,base-.025,d+.25]],.020,steel,CHROME,8);});
@@ -214,10 +191,10 @@ export function openers(kit,{lid}){
   const radBot=Math.max(.12,Math.min(base-.035,radTop-.15));
   box(0,(radBot+radTop)/2,radD,radW,radTop-radBot,radL,black,C(.65));
  };
- return Object.fromEntries(Object.entries(hoodSpec).map(([key,spec])=>[key,(ctx,parts)=>{
+ return {'100-superbird-20286-green':birdOpener(kit,api),...Object.fromEntries(Object.entries(hoodSpec).map(([key,spec])=>[key,(ctx,parts)=>{
   const carry=([x,y,d])=>d>.45&&d<1.44&&Math.abs(x)<.48&&key==='100-firebird-22055-green'&&y>ctx.bonnet(d,x)[1]+.005;
   lid(ctx,parts,{...spec,from:spec.outline[0][1],depth:.052,carry,ribs:[[.018,[[.10,spec.outline[0][1]+.14],[.40,.56],[.42,1.25],[.13,spec.outline.at(-1)[1]-.12]]]]});
   engine(ctx,spec);
- }]));
+ }]))};
 }
 export const pack={shapes,wheels,features,openers};

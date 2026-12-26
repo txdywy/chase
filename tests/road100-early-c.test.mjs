@@ -180,13 +180,13 @@ for(const lod of [2,3]){
  let above=0,wing=0,highest=0,opaque=0;
  for(let k=0;k<v.length;k+=STRIDE){
   const [x,y,z]=v.slice(k,k+3),d=z-z0;
-  if(y>1.435){assert.ok(d>4.35&&d<5.15,'only exact wing projection may exceed roof: '+[x,y,d]);assert.ok(same(v,k,paint),'above roof paint');wing++;}
+  if(y>1.435){assert.ok(d>5.25&&d<5.70,'only exact wing projection may exceed roof: '+[x,y,d]);assert.ok(same(v,k,paint),'above roof paint');wing++;}
   if(d<4.35)highest=Math.max(highest,y); // actual highest roof apart from wing
-  if(d>2.45&&d<2.99&&Math.abs(x)<.59&&y>1.02&&v[k+9]===K.COLOR&&colors.some(c=>same(v,k,c))&&[.51,.78].some(r=>Math.abs(v[k+10]-r)<1e-5))seat.push([x,y,z,v[k+10],v[k+11],v[k+12]]);
+  if(d>2.85&&d<3.45&&Math.abs(x)<.59&&y>1.02&&v[k+9]===K.COLOR&&colors.some(c=>same(v,k,c))&&[.51,.78].some(r=>Math.abs(v[k+10]-r)<1e-5))seat.push([x,y,z,v[k+10],v[k+11],v[k+12]]);
  }
  for(let j=0;j<i.length;j+=3){
   const ix=[i[j],i[j+1],i[j+2]].map(k=>k*STRIDE);
-  if(ix.some(k=>!same(v,k,paint)||v[k+9]!==K.COLOR||v[k+1]<1.12||v[k+2]-z0>3.45||v[k+2]-z0<2.20))continue;
+  if(ix.some(k=>!same(v,k,paint)||v[k+9]!==K.COLOR||v[k+1]<1.12||v[k+2]-z0>3.90||v[k+2]-z0<2.55))continue;
   const p=ix.map(k=>Array.from(v.slice(k,k+3)));roof.push(p);
  }
  let worst=-Infinity,covered=0,missing=[];
@@ -202,7 +202,7 @@ for(const lod of [2,3]){
   else missing.push([x,y,z-z0,rough,metal,coat]);
  }
  console.log(lod,{wing,highest,seat:seat.length,roofTris:roof.length,covered,above,worst,missing:missing.length,first:missing.slice(0,8)});
- assert.ok(wing>40&&highest<1.435&&highest>1.38);
+ assert.ok(wing>40&&highest<1.435&&highest>1.36);
  assert.ok(roof.length>100&&seat.length>70&&covered>=seat.length*.75);
  assert.equal(above,0,'no dark seat or mirror vertex may pierce actual roof shell');
  assert.ok(missing.every(q=>q[1]<1.20),'every high cockpit vertex lies below actual opaque paint');
@@ -213,13 +213,14 @@ for(const lod of [2,3]){
 
 test('early C radiator lies below actual closed exterior nose',()=>{
 for(const spec of CARS){
- const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),black=lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
- const skin=[],radiator=[];
+ const {v,i}=buildRoadCar(spec,3),{z0}=roadGeometry(spec),paint=lin(spec.paint),bird=spec.id===2014,black=bird?[.012,.013,.015]:lin('#0d0e11'),same=(k,c)=>c.every((x,j)=>Math.abs(v[k+6+j]-x)<1e-5);
+ // (the long nose cone of the Superbird sets its radiator further back)
+ const at=bird?.90:.25,skin=[],radiator=[];
  for(let j=0;j<i.length;j+=3){const a=[i[j],i[j+1],i[j+2]].map(q=>q*STRIDE);
-  if(a.some(k=>v[k+9]!==K.COLOR||!same(k,paint)||v[k+2]-z0>.7||v[k+1]<.30))continue;
+  if(a.some(k=>v[k+9]!==K.COLOR||!same(k,paint)||v[k+2]-z0>at+.45||v[k+1]<.30))continue;
   skin.push(a.map(k=>Array.from(v.slice(k,k+3))));
  }
- for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&v[k+9]===K.COLOR&&same(k,black)&&Math.abs(v[k+10]-.65)<1e-5&&Math.abs(v[k+2]-z0-.25)<.034)radiator.push(Array.from(v.slice(k,k+3)));
+ for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&v[k+9]===K.COLOR&&same(k,black)&&Math.abs(v[k+10]-(bird?.84:.65))<1e-5&&Math.abs(v[k+2]-z0-at)<.034&&Math.abs(v[k])<.45)radiator.push(Array.from(v.slice(k,k+3)));
  let worst=-Infinity,n=0;
  for(const [x,y,z] of radiator){
   let cap=-Infinity;
