@@ -5,6 +5,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {curve,parts26} from './road26f.js?v=3';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -14,7 +15,7 @@ const HOLLOW=(d,x)=>smooth((d-.66)/.025)*(1-unit((d-.68)/.50))*smooth((x-.205)/.
 const BULGE=(d,x)=>.046*smooth((d-.30)/.62)*(1-smooth((d-1.17)/.16))*(1-smooth((x-mix(.12,.215,unit((d-.2)/.9)))/.13));
 
 export const SHAPES25D={
- charger:{
+ charger:square({
   front:1.020,length:5.215,fairing:.12,crisp:.012,clearance:.030,ownDoors:true,
   shoulder:[.095,.075],sill:.245,flare:[0,.5,.6],sidewall:[.010,.010],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((5.215-d)/.30);return [.095-.045*e-.030*b,.075-.040*e-.024*b];},
@@ -36,7 +37,7 @@ export const SHAPES25D={
    return w-.010-waist*.016*bump(y-.56,.16)+(c>0?.010*Math.exp(-c/.10):.010*bump(c,.13))-.074*t**2.6+o;
   },
   hem:(d,open)=>Math.max(open,mix(.300,0,smooth(d/.35)),mix(0,.300,smooth((d-4.30)/.10))+.130*smooth((d-4.40)/.60)),floor:d=>mix(mix(.290,.245,smooth(d/.35)),.430,smooth((d-3.95)/.6)),
- },
+ },{nose:[.800,.800,.945],sweep:[.060,.040],face:[[0,.96,.500,.730,-.040]]}),
  cobrar:{
   front:.980,length:4.590,fairing:.12,crisp:.012,clearance:.028,ownDoors:true,
   shoulder:[.105,.080],sill:.150,flare:[0,.5,.6],sidewall:[.006,.006],

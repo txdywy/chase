@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -13,7 +14,7 @@ const SEAM=[[1.740,.890],[1.716,.820],[1.706,.560],[1.728,.345],[1.752,.325],[2.
 const L0=4.900;
 
 export const SHAPES14D={
- maxitaxi:{
+ maxitaxi:square({
   thin:true,front:.800,length:L0,fairing:.10,crisp:.012,clearance:.036,ownDoors:true,eye:.06,
   shoulder:[.080,.066],sill:.290,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.28),b=1-smooth((L0-d)/.42);return [.080-.044*e-.034*b,.066-.034*e-.026*b];},
@@ -36,7 +37,7 @@ export const SHAPES14D={
    return w-.008-.022*smooth(c/.17)-.054*smooth((.58-y)/.30)+k*.010*bump(c,.040)-k*.008*bump(c+.110,.060)+o;
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.420,.350,smooth(d/.45)):d>4.02?mix(.340,.470,smooth((d-4.06)/.65)):.290),floor:d=>d<.46?.370:d>4.30?.440:.265,
- },
+ },{nose:[.850,.838,.905],sweep:[.050,.045],face:[[0,.95,.520,.770,-.028]]}),
 };
 export const WHEELS14D={
  // five bright wedges, broad at the lip, over a dark well

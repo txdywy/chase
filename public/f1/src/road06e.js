@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {chassis} from './road14g.js?v=2';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 
@@ -11,7 +12,7 @@ const bump=(v,w)=>Math.exp(-((v/w)**2));
 const AXLE=.620,END=4.800,PIN=[.330,4.690],SEAT=3.020;
 
 export const SHAPES06E={
- barracudafc:{
+ barracudafc:square({
   thin:true,front:AXLE,length:END,fairing:.06,crisp:.010,clearance:.030,ownDoors:true,eye:.10,central:true,fan:24,columns:14,
   shoulder:[.085,.070],sill:.110,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((END-d)/.40);return [.085-.035*e-.030*b,.070-.030*e-.022*b];},
@@ -36,7 +37,7 @@ export const SHAPES06E={
    return w-.008-.026*unit((y-e)/.24)**2-.034*smooth((.50-y)/.36)-.010*bump(y-e+.070,.035)*smooth((d-.9)/.3)*(1-smooth((d-3.2)/.3))+.014*bump(d-3.70,.45)*bump(y-.80,.12)+o;
   },
   hem:(d,open)=>Math.max(open,d<.40?mix(.150,.112,d/.4):d>3.95?mix(.250,.420,smooth((d-4.00)/.65)):.110),floor:d=>d>3.95?.420:.105,
- },
+ },{nose:[.768,.768,.880],face:[[0,.95,.440,.680,-.036]]}),
 };
 export const WHEELS06E={
  // five plated spokes, open between, a red line on each tyre

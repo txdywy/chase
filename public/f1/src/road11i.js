@@ -5,6 +5,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {chassis} from './road14g.js?v=2';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 
@@ -12,7 +13,7 @@ const bump=(v,w)=>Math.exp(-((v/w)**2));
 const AXLE=.620,END=4.800,PIN=[.330,4.690],SEAT=3.020;
 
 export const SHAPES11I={
- chargerfc:{
+ chargerfc:square({
   thin:true,front:AXLE,length:END,fairing:.06,crisp:.010,clearance:.030,ownDoors:true,eye:.10,central:true,fan:24,columns:14,
   shoulder:[.085,.070],sill:.110,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((END-d)/.40);return [.085-.035*e-.030*b,.070-.030*e-.022*b];},
@@ -37,7 +38,7 @@ export const SHAPES11I={
    return w-.008-.030*unit((y-e-.02)/.24)**2-.034*smooth((.48-y)/.34)-.012*(hol(2.36)+hol(2.62))+.012*bump(d-3.62,.40)*bump(y-.76,.10)+o;
   },
   hem:(d,open)=>Math.max(open,d<.40?mix(.150,.112,d/.4):d>3.95?mix(.250,.420,smooth((d-4.00)/.65)):.110),floor:d=>d>3.95?.420:.105,
- },
+ },{nose:[.742,.742,.900],face:[[0,.95,.420,.640,-.036]]}),
 };
 export const WHEELS11I={
  // five open spokes, plated, deep behind

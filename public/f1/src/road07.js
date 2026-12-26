@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -27,7 +28,7 @@ const shell=(q,over)=>({
  },...over});
 
 export const SHAPES07={
- runner70:shell(0,{
+ runner70:square(shell(0,{
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.40);return [.115-.062*e-.055*b,.080-.044*e-.040*b];},
   body:[[0,.756,.744,.860],[.05,.782,.770,.890],[.20,.812,.796,.924],[.50,.838,.818,.944],[1.00,.862,.836,.952],...aft],
   nose:[[.280,.100],[.350,.064],[.440,.034],[.540,.030],[.660,.016],[.740,0],[.780,.008]],sweep:[.080,.070],
@@ -37,7 +38,7 @@ export const SHAPES07={
    return yc+(yh-yc)*f*f+on*.030*(1-smooth((Math.abs(x)-w)/.060));
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.290,.206,smooth(d/.48)):d>4.44?mix(.206,.340,smooth((d-4.44)/.66)):.196),
- }),
+ }),{nose:[.800,.796,.930],face:[[0,.95,.480,.700,-.036]]}),
  superbird:shell(Q,{
   shoulderAt(d){const e=1-smooth(d/.95),b=1-smooth((L0+Q-d)/.40);return [.115+.030*e-.055*b,.080+.010*e-.040*b];},
   body:[[0,.520,.486,.600],[.05,.552,.512,.640],[.20,.606,.560,.716],[.50,.688,.640,.812],[.85,.772,.724,.886],[1.20,.832,.794,.930],[1.60,.862,.832,.948],...aft.map(([d,...r])=>[d+Q,...r])],

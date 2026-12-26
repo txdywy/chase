@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.650,.710,unit(d/1.4)),LID=1.440,L0=5.080;
 const SEAM=[[1.580,.780],[1.520,.720],[1.510,.230],[1.530,.196],[2.770,.196],[2.796,.224],[2.810,.500],[2.810,.790]];
 
 export const SHAPES11D={
- gtowagon:{
+ gtowagon:square({
   thin:true,front:.860,length:L0,fairing:.12,crisp:.012,clearance:.030,ownDoors:true,eye:.10,
   shoulder:[.090,.070],sill:.150,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.30),b=1-smooth((L0-d)/.34);return [.090-.045*e-.035*b,.070-.040*e-.025*b];},
@@ -36,7 +37,7 @@ export const SHAPES11D={
    return w-.010-.026*unit((y-c)/.17)**1.6-.012*smooth((c-y)/.10)-.040*smooth((.40-y)/.22)+o;
   },
   hem:(d,open)=>Math.max(open,d<.46?mix(.215,.160,smooth(d/.44)):d>4.40?mix(.160,.250,smooth((d-4.40)/.60)):.152),floor:d=>d<.46?.215:d>4.5?.250:.160,
- },
+ },{columns:16,nose:[.800,.806,.890],face:[[.10,.95,.460,.700,-.028]]}),
 };
 export const WHEELS11D={
  // a turned steel disc with four rings on it and a small dark cap

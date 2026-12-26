@@ -1,6 +1,6 @@
 // Physical 2020 catalogue-year releases; dates disputed by sources retained in roster audit.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as C19c} from './roadid-19c-data.js?v=1';
+import {CARS as C19c} from './roadid-19c-data.js?v=2';
 import {CARS as C19d} from './roadid-19d-data.js?v=1';
 import {CARS as C19e} from './roadid-19e-data.js?v=1';
 import {CARS as C19f} from './roadid-19f-data.js?v=1';

@@ -1,7 +1,7 @@
 // Original sectional recreations of nine distinct physical 2019 id castings.
 // The Batmobile family uses independently sculpted decks/pods/fins, not one
 // body recolored five times. No scans, mesh downloads or embedded photos.
-import {CARS} from './roadid-19c-data.js?v=1';
+import {CARS} from './roadid-19c-data.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=2';

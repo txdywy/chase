@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {chassis} from './road14g.js?v=2';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 
@@ -14,7 +15,7 @@ const AXLE=.620,END=4.840,PIN=[.330,4.690],SEAT=3.020;
 const FOLD=d=>mix(.640,.700,unit(d/2.4))+.075*smooth((d-2.35)/.55)-.030*smooth((d-3.9)/.8);
 
 export const SHAPES15G={
- challfc:{
+ challfc:square({
   thin:true,front:AXLE,length:END,fairing:.06,crisp:.010,clearance:.030,ownDoors:true,eye:.10,central:true,fan:24,columns:14,
   shoulder:[.085,.070],sill:.110,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((END-d)/.40);return [.085-.035*e-.030*b,.070-.030*e-.022*b];},
@@ -40,7 +41,7 @@ export const SHAPES15G={
    return w-.010+.012*bump(y-e,.030)-.022*unit((y-e)/.20)-.030*unit((e-y)/.34)**1.5-.030*smooth((.40-y)/.30)+o;
   },
   hem:(d,open)=>Math.max(open,d<.40?mix(.150,.112,d/.4):d>3.95?mix(.250,.420,smooth((d-4.00)/.65)):.110),floor:d=>d>3.95?.420:.105,
- },
+ },{nose:[.760,.772,.910],face:[[0,.95,.440,.670,-.040]]}),
 };
 export const WHEELS15G={
  // dark steel wheels with slots behind a polished lip, a red line on each tyre

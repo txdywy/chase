@@ -1,7 +1,7 @@
 // 1998 100% physical sets, independently registered members. Preserve
 // tooling proportions for the five demonstrably shared moulds; new C1 shape.
 import {clubTools} from './roadclub.js?v=5';
-import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-c.js?v=1';
+import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-c.js?v=2';
 import {shapes as l,wheels as lw,features as lf,openers as lo} from './road100-late-a.js?v=1';
 import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-99-d.js?v=1';
 const B=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;

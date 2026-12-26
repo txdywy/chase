@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -13,7 +14,7 @@ const SEAM=[[1.730,.880],[1.692,.850],[1.685,.420],[1.705,.300],[2.935,.300],[2.
 const L0=5.400;
 
 export const SHAPES14={
- dodge330:{
+ dodge330:square({
   thin:true,front:1.000,length:L0,fairing:.10,crisp:.012,clearance:.040,ownDoors:true,eye:.10,
   shoulder:[.056,.046],sill:.262,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.22),b=1-smooth((L0-d)/.30);return [.056-.026*e-.022*b,.046-.018*e-.014*b];},
@@ -37,7 +38,7 @@ export const SHAPES14={
    return w-.006-.012*smooth(c/.10)-.036*smooth((.50-y)/.24)+k*.010*bump(c,.024)-k*.009*bump(c+.052,.034)+o;
   },
   hem:(d,open)=>Math.max(open,d<.60?mix(.400,.300,smooth(d/.55)):d>4.45?mix(.300,.410,smooth((d-4.45)/.70)):.262),floor:d=>d<.60?.340:d>4.8?.410:.240,
- },
+ },{nose:[.836,.812,.918],face:[[0,.95,.540,.740,-.024]]}),
 };
 export const WHEELS14={
  // five bright wedges, broad at the lip, over a dark well

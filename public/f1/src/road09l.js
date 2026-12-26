@@ -7,6 +7,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {tower10} from './road10b.js?v=2';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -20,7 +21,7 @@ const hat=(g,dz,{hi,close},steel,CHROME,dark)=>{
 const SEAM=[[1.460,.930],[1.410,.880],[1.395,.360],[1.415,.322],[2.640,.322],[2.668,.352],[2.690,.620],[2.690,.950]];
 
 export const SHAPES09L={
- duster:{
+ duster:square({
   thin:true,front:.830,length:L0,fairing:.12,crisp:.012,clearance:.034,ownDoors:true,eye:.10,
   shoulder:[.090,.070],sill:.310,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.30),b=1-smooth((L0-d)/.34);return [.090-.046*e-.040*b,.070-.036*e-.030*b];},
@@ -45,7 +46,7 @@ export const SHAPES09L={
    return w-.010-.026*unit((y-c)/.17)**1.6-.014*smooth((c-y)/.12)-.040*smooth((.50-y)/.22)+o;
   },
   hem:(d,open)=>Math.max(open,d<.42?mix(.360,.310,smooth(d/.42)):d>4.05?mix(.310,.390,smooth((d-4.05)/.60)):.300),floor:d=>d<.42?.360:d>4.2?.390:.300,
- },
+ },{nose:[.858,.866,.880],tail:[.955,.950,.878],sweep:[.050,.050],face:[[0,.96,.520,.770,-.028]]}),
 };
 export const WHEELS09L={
  // five plated spokes in a deep polished dish

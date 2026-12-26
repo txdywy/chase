@@ -2,7 +2,7 @@
 // Fairlady Z and Camaro share base body form with prior road casts, not their
 // variant paint, moving parts, wheel patterns, or custom branding.
 import {SHAPES26B} from './road26b.js?v=2';
-import {SHAPES24B} from './road24b.js?v=1';
+import {SHAPES24B} from './road24b.js?v=2';
 import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';

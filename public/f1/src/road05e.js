@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -25,7 +26,7 @@ const shell=over=>({
  },...over});
 
 export const SHAPES05E={
- charger67:shell({
+ charger67:square(shell({
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.40);return [.100-.050*e-.045*b,.070-.036*e-.030*b];},
   body:[[0,.806,.800,.886],[.05,.832,.822,.908],[.20,.858,.844,.932],[.50,.882,.862,.944],[1.00,.898,.872,.950],[1.60,.908,.882,.950],[2.30,.912,.890,.948],[3.00,.920,.904,.950],[3.60,.934,.928,.956],[4.10,.934,.940,.956],[4.50,.920,.924,.946],[4.85,.900,.902,.928],[5.05,.884,.886,.910],[L0,.870,.872,.898]],
   nose:[[.290,.110],[.350,.070],[.440,.034],[.540,.014],[.660,.004],[.760,0],[.820,.012]],sweep:[.070,.070],
@@ -35,7 +36,7 @@ export const SHAPES05E={
    return yc+(yh-yc)*f*f+on*(.014*(1-smooth((Math.abs(x)-w)/.040))-.005*bump(Math.abs(x)-w-.045,.022));
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.290,.216,smooth(d/.48)):d>4.44?mix(.216,.330,smooth((d-4.44)/.62)):.206),
- }),
+ }),{nose:[.834,.826,.920],face:[[0,.96,.540,.745,-.032]],sweep:[.050,.050]}),
 };
 export const WHEELS05E={
  // five broad bright spokes

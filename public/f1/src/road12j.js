@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.690,.720,unit(d/1.5)),LID=1.600,L0=4.860;
 const SEAM=[[1.840,.860],[1.768,.800],[1.752,.300],[1.772,.262],[3.060,.262],[3.090,.290],[3.108,.600],[3.110,.900]];
 
 export const SHAPES12J={
- irocz:{
+ irocz:square({
   thin:true,front:1.090,length:L0,fairing:.10,crisp:.010,clearance:.034,ownDoors:true,eye:.10,
   shoulder:[.090,.070],sill:.180,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.40),b=1-smooth((L0-d)/.34);return [.090-.045*e-.050*b,.070-.036*e-.034*b];},
@@ -36,7 +37,7 @@ export const SHAPES12J={
    return w-.004-.040*unit(c/.20)**1.5-.030*unit(-c/.24)+.022*smooth((.330-y)/.024)*(1-smooth((.205-y)/.05)*.5)+o;
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.205,.185,smooth(d/.50)):d>4.30?mix(.185,.250,smooth((d-4.30)/.50)):.180),floor:d=>d<.50?.210:d>4.4?.260:.180,
- },
+ },{nose:[.716,.720,.870],tail:[.900,.900,.880],sweep:[.090,.055],edge:[.070,.050]}),
 };
 export const WHEELS12J={
  // five-pointed stars, broad at the hub, in a polished rim

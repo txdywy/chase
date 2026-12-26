@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.660,.740,unit(d/1.6)),LID=1.700,L0=5.130;
 const SEAM=[[1.750,.860],[1.700,.800],[1.670,.230],[1.692,.200],[2.920,.200],[2.950,.230],[2.962,.560],[2.956,.880]];
 
 export const SHAPES08J={
- torino70:{
+ torino70:square({
   thin:true,front:.920,length:L0,fairing:.12,crisp:.012,clearance:.036,ownDoors:true,eye:.08,
   shoulder:[.120,.080],sill:.190,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.40);return [.120-.070*e-.060*b,.080-.044*e-.040*b];},
@@ -35,7 +36,7 @@ export const SHAPES08J={
    return w-.010-.060*smooth((.44-y)/.24)-.030*unit((y-c)/.24)**1.6-.012*smooth((c-y)/.060)+.012*bump(d-3.75,.50)*bump(y-.800,.11)+o;
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.270,.200,smooth(d/.48)):d>4.40?mix(.200,.330,smooth((d-4.40)/.66)):.190),floor:d=>d<.50?.255:d>4.5?.330:.190,
- },
+ },{nose:[.762,.772,.905],tail:[.838,.846,.900],sweep:[.070,.050],edge:[.090,.070],beak:[.040,.60],face:[[0,.96,.500,.690,-.034]]}),
 };
 export const WHEELS08J={
  // a dark well: the polished dome and the bright ring are turned on in the features

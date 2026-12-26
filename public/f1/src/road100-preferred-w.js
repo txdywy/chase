@@ -4,7 +4,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {pack as LD} from './road100-late-d.js?v=1';
 import {pack as MD} from './road100-mid-d.js?v=1';
 import {pack as LC} from './road100-late-c.js?v=1';
-import {pack as EC} from './road100-early-c.js?v=1';
+import {pack as EC} from './road100-early-c.js?v=2';
 import {pack as ME} from './road100-mid-e.js?v=1';
 import {pack as LE} from './road100-late-e.js?v=1';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.010,clearance:.021,ownDoors:true,fan:29,columns:15,sill:.15,well:.58,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
