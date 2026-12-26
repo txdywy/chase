@@ -41,7 +41,7 @@ export const hump=(d0,d1,w,h,{x=0,c,m,k=1}={})=>(ctx,{C,range,grid,grille})=>{
  const {g,paint,PAINT,bonnet,dz,hero,close,hi,far}=ctx,ink=c||paint,mat=m?C(...m):PAINT,sec=[[-1.06,-.05],[-1,.62],[-.92,.92],[-.70,1],[0,1.04],[.70,1],[.92,.92],[1,.62],[1.06,-.05]],n=close?(hero?14:9):hi?5:2;
  for(const e of x?[x,-x]:[0]){
   const at=(u,[a,q],z=0)=>{const d=mix(d0,d1,u),X=e+a*w*mix(1,k,u),H=h*smooth(Math.min(1,u/.05+.80))*(1-smooth((u-.55)/.45)*.94);return [X,bonnet(d,Math.abs(X))[1]+H*q,dz(d+z)];};
-  grid(g,range(n,u=>sec.map(s=>at(u,s))),ink,mat,true);if(!far)grid(g,[sec.map(s=>at(0,s)),sec.map(([a,q])=>at(0,[a*.90,q*.72+.04],.002)),sec.map(([a,q])=>at(0,[a*.86,q*.5],.05))],DEEP,grille,true);
+  grid(g,range(n,u=>sec.map(s=>at(u,s))),ink,mat,false);if(!far)grid(g,[sec.map(s=>at(0,s)),sec.map(([a,q])=>at(0,[a*.90,q*.72+.04],.002)),sec.map(([a,q])=>at(0,[a*.86,q*.5],.05))],DEEP,grille,true);
  }
 };
 // Wheels of five, six and eight polished spokes.
