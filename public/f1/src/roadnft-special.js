@@ -8,7 +8,7 @@ const bump=(x,w)=>Math.exp(-((x/w)**2));
 const base={fairing:.075,crisp:.010,clearance:.03,ownDoors:true,shoulder:[.080,.060],sill:.15,flare:[.014,.52,.66],cuts:fine};
 const noLid=({lid,hood,...s})=>s;
 export const shapes={
- 'nft-jfj03':{...noLid(SHAPES.r34),cabin:{...SHAPES.r34.cabin,cap:'#202329'},trimming:['#18191b','#666a70']},
+ 'nft-jfj03':{...noLid(SHAPES.r34),cabin:{...SHAPES.r34.cabin,cap:'#2e3037'},trimming:['#18191b','#666a70']},
  // KPGC110 Kenmeri (not the RLC KPGC10/Hakosuka). 4.46 m length, 2.61 m WB,
  // swept fastback, pronounced rear surf line, short tail with lip on the deck.
  'nft-hyt31':{...base,front:.84,length:4.46,rhd:true,clearance:.035,shoulder:[.070,.050],flare:[.013,.46,.59],sill:.145,seat:2.26,sidewall:[.006,.006],
@@ -72,7 +72,7 @@ export const shapes={
 };
 export const wheels={
 'nft-hvx88':{twist:0,count:5,width:.046,lip:.016,dish:.026,taper:[1.24,.84,.79,1.33],polished:true,cap:'#ecebea'},
-'nft-jfj03':{twist:0,count:5,width:.029,lip:.018,dish:.014,matt:true,cap:'#9aa5b5',caliper:'#30333a'},
+'nft-jfj03':{twist:0,count:5,width:.044,lip:.014,dish:.027,taper:[1.05,.87,1.02,1.18],tone:'#232832',polished:true,cap:'#596069',caliper:'#30333a'},
 'nft-jfj04':{twist:0,count:7,width:.024,lip:.022,dish:.035,cap:'#9c9464'},
 'nft-hpw90':{twist:0,count:5,width:.049,lip:.035,dish:.065,cap:'#af8a35',wall:[.017,.115]},
 'nft-hyt31':{twist:0,count:4,width:.044,lip:.024,dish:.025,bright:true,cap:'#c9aa59'},
@@ -89,21 +89,81 @@ function features(kit){
  const rect=(ctx,f,a,b,y0,y1)=>{panel(ctx,f,a,b,y0,y1,ink,gloss,.010);panel(ctx,f,a+.025,b-.025,y0+.019,y1-.019,silver,LENS,.017);};
  return {
  'nft-jfj03'(ctx){
-  const {g,G,paint,PAINT,side,bonnet,front,prow,rear,dz,line,twin,blob,far,hi,close}=ctx;
+  const {g,paint,PAINT,side,bonnet,prow,rear,dz,line,twin,blob,far,hi,close,hero}=ctx;
+  const {rod,box,tip}=shop(ctx),deep=lin('#080b12'),smoke=lin('#343d4a'),ruby=lin('#ec2531'),alloy=C(.19,.67,.62),n=hero?24:close?16:hi?10:6;
+  const opening=(w,lo,h)=>blob(prow,[[-w,lo+.013,h-.008],[0,lo,h],[w,lo+.013,h-.008]],deep,satin,.014,{n:close?22:9,across:4,r0:.018,r1:.018,rim:[.009,ink,satin,.004]});
+  opening(.393,.237,.393);
+  opening(.341,.558,.675);
+  if(hi){
+   for(let i=0;i<6;i++)panel(ctx,prow,-.358,.358,.253+i*.023,.262+i*.023,steel,METAL,.021);
+   for(let i=0;i<3;i++)panel(ctx,prow,-.302,.302,.575+i*.033,.581+i*.033,smoke,METAL,.02);
+   panel(ctx,prow,.138,.201,.61,.635,silver,METAL,.028);
+   panel(ctx,prow,.152,.191,.581,.609,ruby,LIGHT,.028);
+  }
   twin(()=>{
-   blob(prow,[[.035,.232,.395],[.38,.23,.395],[.42,.26,.385]],ink,satin,.009,{n:12,across:3,r0:.004,r1:.012});
-   blob(prow,[[.475,.26,.36],[.66,.24,.37],[.79,.30,.36]],ink,satin,.013,{n:close?10:5,across:2,r0:.006,r1:.008});
-   blob(prow,[[.45,.566,.676],[.56,.57,.712],[.77,.58,.715],[.81,.595,.70]],ink,gloss,.01,{n:close?16:8,across:3,r0:.008,r1:.01});
-   for(const x of [.56,.73])circle(ctx,front,x,.624,.037,silver,LENS,.026);
-   panel(ctx,front,0,.39,.56,.64,ink,gloss);
-   for(const [x,r] of [[.48,.080],[.70,.102]]){circle(ctx,rear,x,.77,r+.01,ink,satin,.018);circle(ctx,rear,x,.77,r,red,LIGHT,.026);circle(ctx,rear,x,.77,r*.52,ink,gloss,.034);}
-   seams(ctx,1.48,2.78,.305,.84);
-   if(!far){line(bonnet,[[.08,0],[.08,.58],[.80,.65],[1.31,.61],[1.31,0]],.0045,tint(paint,.25),satin,.005);panel(ctx,side,2.54,2.68,.735,.756,ink,gloss);panel(ctx,side,1.31,1.38,.60,.64,amber,LENS);}
-   grid(g,[[3.97,.98],[4.09,1.10],[4.22,1.17]].map(([d,y])=>[[.52,y,dz(d)],[.57,y,dz(d)],[.57,y,dz(d+.21)],[.52,y,dz(d+.21)]]),paint,PAINT);
+   blob(prow,[[.463,.248,.385],[.639,.247,.403],[.773,.292,.392]],deep,satin,.013,{n:hi?13:6,across:3,r0:.013,r1:.011,rim:[.011,paint,PAINT,.005]});
+   blob(prow,[[.375,.562,.679],[.559,.557,.708],[.743,.571,.72],[.816,.602,.69]],ink,gloss,.012,{n:close?16:8,across:4,r0:.008,r1:.01,rim:[.007,deep,satin,.004]});
+   for(const [x,y,r] of [[.483,.626,.051],[.629,.641,.062]]){
+    circle(ctx,prow,x,y,r,steel,alloy,.02);
+    circle(ctx,prow,x,y,r*.79,smoke,LENS,.024);
+    if(hi)circle(ctx,prow,x,y,r*.49,silver,LENS,.029);
+   }
+   if(!far){
+    line(prow,[[.406,.581],[.626,.581],[.788,.615]],.008,silver,LENS,.025);
+    for(let j=0;j<4;j++)line(prow,[[.72+j*.017,.603],[.725+j*.017,.694]],.009,steel,LENS,.021);
+    line(prow,[[.489,.315],[.636,.317],[.742,.335]],.024,paint,PAINT,.028);
+    blob(prow,[[.497,.438,.477],[.717,.444,.482]],ink,satin,.016,{r0:.009,r1:.012});
+    line(prow,[[.504,.458],[.583,.46]],.021,amber,LENS,.023);
+    line(prow,[[.588,.46],[.711,.466]],.022,silver,LENS,.023);
+    line(bonnet,[[.08,0],[.08,.58],[.80,.65],[1.31,.61],[1.31,0]],.0045,tint(paint,.25),satin,.005);
+    panel(ctx,side,2.514,2.674,.749,.781,ink,gloss,.01);
+    panel(ctx,side,2.521,2.668,.762,.78,paint,PAINT,.014);
+    panel(ctx,side,1.264,1.349,.637,.662,amber,LENS);
+    line(side,[[1.296,.165],[1.538,.156],[2.744,.156],[3.119,.174]],.024,ink,CARBON,.014);
+    rod([[.713,.889,1.585],[.795,.939,1.663]],.019,ink,satin,6);
+    g.loft([[1.595,.055,.933,.979],[1.646,.138,.917,1.003],[1.714,.149,.916,1.001],[1.744,.126,.923,.991]].map(([d,w,bot,top])=>({z:dz(d),x:.824,w,bot,top,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
+    box(.824,.958,1.746,.108,.052,.008,steel,CHROME);
+   }
+   // Four folded vent lips cross the silver stripes without replacing the hood contour.
+   if(!far)for(const d of [.347,.497,.647,.797]){
+    grid(g,range(close?12:5,t=>{
+     const x=.329*t,z=d+.023*t*t;
+     return [[z,.006],[z+.035,.007],[z+.056,.026]].map(([e,l])=>bonnet(e,x,l*(1-.83*t**4)));
+    }),deep,satin);
+    grid(g,range(close?12:5,t=>{
+     const x=.329*t,z=d+.023*t*t;
+     return [bonnet(z+.056,x,.027*(1-.83*t**4)),bonnet(z+.081,x,.004)];
+    }),paint,PAINT);
+   }
+   grid(g,range(close?18:7,t=>[[.148,.002],[.142,.022],[.118,.023],[.113,-.015]].map(([y,l])=>prow(t*.978,y+.02*t*t,l))),ink,CARBON);
+   for(const [x,r] of [[.455,.077],[.676,.104]]){
+    circle(ctx,rear,x,.785,r+.012,deep,satin,.014);
+    circle(ctx,rear,x,.785,r,red,LIGHT,.021);
+    circle(ctx,rear,x,.785,r*.81,ruby,LIGHT,.026);
+    if(!far){
+     circle(ctx,rear,x,.785,r*.56,red,LENS,.029);
+     if(hi)circle(ctx,rear,x,.785,r*.38,ruby,LIGHT,.032);
+    }
+   }
+   seams(ctx,1.431,2.786,.191,.881);
+   if(!far){
+    line(rear,[[.364,.922],[.368,.704],[.322,.621],[.001,.619]],.007,ink,satin,.009);
+    line(rear,[[.313,.35],[.557,.336],[.731,.354]],.014,ink,satin,.012);
+    panel(ctx,rear,.422,.564,.442,.497,ink,satin,.006);
+    panel(ctx,rear,.431,.555,.449,.487,silver,LENS,.01);
+   }
+   // Hollow side pylons and swept end caps follow the cast wing.
+   grid(g,[[4.012,.967,.545,.27],[4.078,1.039,.566,.216],[4.175,1.135,.59,.149],[4.193,1.188,.588,.201]].map(([d,y,x,l])=>[[x-.027,y,dz(d)],[x+.028,y,dz(d)],[x+.027,y,dz(d+l)],[x-.027,y,dz(d+l)],[x-.027,y,dz(d)]]),paint,PAINT);
+   g.loft([[4.066,1.168,1.191],[4.114,1.136,1.213],[4.353,1.151,1.226],[4.405,1.177,1.218]].map(([d,bot,top])=>({z:dz(d),x:.747,w:.044,bot,top,e:4})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
   });
-  g.wing({x0:-.78,x1:.78,z:dz(4.22),y:1.18,chord:.29,aoa:.04,th:.10,camber:.005,te:.035,steps:close?5:2,c:paint,m:PAINT});
-  // The real GT-R casting has one detailed polished tailpipe.
-  g.lathe([-.61,.25,dz(4.56)],[[.058,-.10],[.058,.006],[.047,.008],[.046,-.028]],{axis:'z',segs:close?20:hi?10:6,c:steel,m:METAL});
+  g.wing({x0:-.754,x1:.754,z:dz(4.234),y:1.188,chord:.307,aoa:.071,th:.143,camber:.005,te:.041,steps:close?9:4,c:smoke,m:CARBON});
+  box(0,1.19,4.38,1.471,.024,.023,paint,PAINT);
+  panel(ctx,rear,-.146,.146,.915,.937,ruby,LIGHT,.011);
+  if(!far){
+   grid(g,range(n,t=>[.045,.057].map(r=>rear(r*Math.cos(t*2*Math.PI),.792+.81*r*Math.sin(t*2*Math.PI),.014))),silver,alloy);
+   panel(ctx,rear,-.066,.066,.783,.8,steel,alloy,.018);
+  }
+  tip(-.598,.25,4.624,.062);
  },
  'nft-hyt31'(ctx){
   const {g,paint,PAINT,front,rear,side,bonnet,line,twin,blob,close,hi}=ctx;

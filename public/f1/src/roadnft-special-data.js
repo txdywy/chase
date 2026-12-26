@@ -21,7 +21,7 @@ make('hvx88',953,'Deora II · TEKU NFT','Deora II','Hot Wheels',2000,'ACCELERACE
  dims:{length:4.48,width:1.90,height:1.24,wheelbase:2.85,trackF:1.57,trackR:1.57},tyres:{front:'235/40 R18',rear:'275/40 R18',rimF:18,rimR:18},
  est:{lat:1.02,brake:1.02,down:15,downAt:250,redline:6800,front:.44},sources:[['Deora II 模具及冲浪板参考；赛用参数均估算','https://hwcollectorsnews.com/deora-ii-70mm-2000/'],['HVX88 实物多角度','https://www.hwcgarage.com/en/vehicle/deora-ii-2023-blanc-hvx88'],['HVX88 实物包装照片','https://www.ebay.com/itm/296315548745']]
 }),
-make('jfj03',954,'日产 Skyline GT-R R34 · 速激 NFT','GT-R R34','Nissan',1999,'FAST & FURIOUS: QUARTER MILE LIFE (2024)','#153687','#697c99',{
+make('jfj03',954,'日产 Skyline GT-R R34 · 速激 NFT','GT-R R34','Nissan',1999,'FAST & FURIOUS: QUARTER MILE LIFE (2024)','#164baa','#65728a',{
  engine:'2.6 L 双涡轮直列六缸',layout:'前置四驱',gearbox:'6 速手动',drive:'AWD',gears:6,shift:.28,ps:280,kw:206,nm:392,kg:1560,zero100:5.4,vmax:250,
  rpm:{torque:[4400,4400],power:[6800,6800]},ratios:{gears:[3.827,2.360,1.685,1.312,1,.793],final:3.545},
  dims:{length:4.6,width:1.785,height:1.36,wheelbase:2.665,trackF:1.48,trackR:1.49},tyres:{front:'245/40 R18',rear:'245/40 R18',rimF:18,rimR:18},
@@ -52,7 +52,7 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
@@ -82,14 +82,35 @@ export function hvx88({both,top,line,fill,word,tail}){
  tail(()=>fill(blue,[-.905,.237],[.905,.237],[.905,.64],[-.905,.64]));
 }
 export function jfj03({both,top,tail,fill,line,word}){
- const silver='#c3c8d2',slate='#818a98';
+ const silver='#d0d3dc',slate='#929ba9',deep='#0c254b';
  both(()=>{
-  fill(silver,[-1.43,.36],[-.72,.42],[.75,.64],[1.66,.70],[1.61,.62],[.68,.55],[-.76,.31],[-1.43,.28]);
-  line(slate,.026,[-1.43,.26],[-.68,.30],[.7,.52],[1.68,.60]);
-  for(const y of [.50,.57])line(silver,.022,[-.61,y],[-.3,y+.10],[.04,y+.14]);
+  // Staggered silver blocks grow toward the rear haunch, with a narrow navy break.
+  for(let j=0;j<7;j++){
+   const d=-.95+j*.274,y=.38+j*.029;
+   fill(silver,[d,.315+j*.009],[d+.245,.323+j*.009],[d+.383,y+.036],[d+.117,y]);
+   fill(slate,[d,.207],[d+.242,.207],[d+.335,.287+j*.008],[d+.09,.277+j*.008]);
+  }
+  fill(silver,[-.39,.475],[.623,.688],[1.682,.829],[1.392,.752],[.692,.613]);
+  line(slate,.014,[-.647,.485],[.05,.633],[1.453,.836]);
+  fill(slate,[1.703,.678],[2.346,.784],[2.345,.687],[1.811,.542]);
+  line(silver,.023,[1.817,.536],[2.335,.665]);
+  line(deep,.012,[-.988,.181],[.948,.181]);
  });
- top(()=>{for(const x of [-.31,-.17,-.03,.11,.25])for(const z of [-1.96,-1.72,-1.48,-1.24,-1.0])fill(silver,[z,x],[z+.205,x],[z+.205,x+.115],[z,x+.115]);});
- tail(()=>{fill('#16191d',[-.26,.48],[.26,.48],[.26,.62],[-.26,.62]);word('QTRMLFE',0,.55,.075,'#f9f3e4');});
+ top(()=>{
+  for(const k of [-1,1]){
+   fill(silver,[-2.109,k*.021],[-2.109,k*.229],[-.881,k*.303],[-.881,k*.021]);
+   line(slate,.011,[-2.103,k*.252],[-.894,k*.331]);
+  }
+ });
+ tail(()=>{
+  fill('#141a22',[-.211,.396],[.211,.396],[.211,.605],[-.211,.605]);
+  fill('#faf7e9',[-.176,.416],[.176,.416],[.176,.577],[-.176,.577]);
+  word('QTRMLFE',0,.483,.059,deep,{squash:.85});
+  word('California',0,.549,.023,'#c12430',{slant:1});
+  word('S K Y L I N E',0,.647,.032,silver);
+  word('GT',.254,.802,.04,silver,{slant:1});
+  word('R',.254,.759,.055,'#fe352e',{slant:1});
+ });
 }
 export function jfj04({both,top,tail,fill,line,word,disc}){
  const red='#b21924',cream='#fbdb89',white='#f8eee0',black='#21191a';
