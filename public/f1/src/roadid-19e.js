@@ -45,7 +45,7 @@ export const shapes={
  cabin:{a:.10,b:.74,c:3.92,d:4.04,base:.847,roof:.775,door:1.37,quarter:1.56,crown:.021,round:.028,flat:true,margin:[.945,.9],closed:true,header:.045},seat:.9,trimming:['#da7b2d','#db7522'],rhd:false,eye:.14,
  sideWidth(d,y,{w,t}){return w-.021*t*t+.01*bump(y-.75,.10);},hem:(d,o)=>Math.max(o,.20,.26*(1-s(d/.18)),.27*s((d-3.82)/.22)),floor:()=>.205},
  // DeLorean BTTF car: straight wedge stainless body and a separate rear time-travel machine carrier.
- 'id-fxb44':{...base,front:.82,length:4.31,shoulder:[.050,.048],sill:.15,flare:[.008,.58,.65],
+ 'id-fxb44':{...base,front:.82,length:4.31,shoulder:[.063,.057],sill:.15,flare:[.008,.58,.65],
  body:[[0,.46,.47,.75],[.08,.51,.53,.81],[.27,.58,.60,.86],[.56,.66,.68,.91],[.82,.719,.73,.927],[1.12,.76,.765,.927],[1.44,.787,.788,.916],[1.74,.815,.808,.912],[2.15,.839,.831,.912],[2.55,.86,.85,.921],[2.91,.876,.874,.930],[3.23,.89,.89,.935],[3.56,.885,.882,.92],[3.91,.871,.86,.907],[4.31,.79,.80,.858]],
  nose:[[.15,.12],[.25,.045],[.36,.012],[.46,0],[.51,.028]],tail:[[.17,.09],[.33,.03],[.56,0],[.73,.015]],sweep:[.17,.09],
  roof:[[1.42,.91],[1.60,1.03],[1.82,1.145],[2.02,1.205],[2.26,1.221],[2.48,1.219],[2.66,1.20],[2.85,1.166],[3.06,1.08],[3.30,.976],[3.56,.9]],pull:.065,
@@ -246,14 +246,25 @@ export function features(kit){
   blade(ctx,front,0,[[.16,-.005],[.18,.02],[.23,.027],[.25,.005]],silver,CHROME,{end:.84});
   door(ctx,[[1.45,.79],[1.46,.55],[1.55,.25],[2.73,.25],[2.87,.54],[2.89,.84]]);
   // Time-machine conduits hug the sides and curve over rear fenders.
-  for(let j=0;j<3;j++)rod([[.81,.38+j*.05,1.06],[.86,.38+j*.05,2.56],[.89,.47+j*.05,3.30],[.87,.75+j*.04,3.75],[.67,1.02+j*.03,4.03]],.012,j===1?K:silver,METAL,hi?10:5);
-  for(const x of [.33,.56])box(x,.65,G.L-.018,.16,.10,.04,R,LIGHT);
+  for(let j=0;j<(hi?3:1);j++){
+   const y=.264+j*.037;
+   line(side,[[1.18,.49+j*.038],[1.35,y+.04],[1.54,y],[2.58,y],[2.76,y+.06],[2.89,.51+j*.04],[3.04,.733+j*.037],[3.24,.795+j*.03],[3.76,.80+j*.023]],.021,j===1?lin('#bf6629'):K,satin,.023+j*.004);
+  }
+  if(hi)for(const d of [1.56,2.26,2.67])line(side,[[d,.23],[d,.407]],.024,steel,METAL,.046);
+  line(prow,[[.59,.369],[.59,.457]],.016,K,satin,.028);
+  line(prow,[[.56,.316],[.705,.32]],.022,O,LENS,.026);
+  blob(stern,[[.225,.484,.712],[.789,.494,.707]],D,satin,.016,{n:9,across:3,r0:.014,r1:.017});
+  for(const [x,c] of [[.298,W],[.433,R],[.568,R],[.703,O]])blob(stern,[[x-.057,.557,.678],[x+.057,.557,.678]],c,LIGHT,.026,{n:4,across:2,r0:.006,r1:.006});
+  blob(stern,[[0,.331,.416],[.63,.331,.416],[.81,.36,.422]],K,satin,.021,{n:10,across:3,r0:0,r1:.009});
+  box(.61,.897,3.914,.225,.216,.612,D,CARBON);
+  box(.609,1.165,4.269,.166,.311,.019,K,satin);
+  rod([[.91,.81,3.68],[.862,.926,3.8],[.735,1.02,3.94]],.026,steel,METAL,hi?8:5);
   // Two actual tapered exhaust pods stand proud of the rear deck.
   g.loft([[3.56,.43,.92,.98],[3.70,.67,.91,1.09],[3.93,1,.91,1.27],[4.17,1,.92,1.36],[4.27,.82,.98,1.36]].map(([d,k,bot,top])=>({z:dz(d),x:.61,w:.12*k,bot,top,e:3})),{seg:hi?12:6,sub:1,c:silver,m:METAL});
-  if(hi)for(let j=0;j<5;j++)rod([[.47,.96+j*.055,4.24],[.70,.96+j*.055,4.24]],.007,K,satin,5);
+  if(hi)for(let j=0;j<5;j++)rod([[.53,1.04+j*.061,4.283],[.69,1.04+j*.061,4.283]],.009,steel,satin,5);
  });
  box(0,1.01,3.78,.55,.19,.59,D,satin);drum([0,1.17,3.78],'y',[[.18,-.08],[.16,.06],[.11,.07]],silver,CHROME,hi?18:8);
- plate(ctx,G.L-.005,.52,.42,.12);mirror(ctx,1.47,.86,.81);hw(ctx);
+ mirror(ctx,1.47,.86,.81);hw(ctx);
  },
  'id-fxb45'(ctx){const {g,G,front,prow,stern,side,bonnet,twin,dz,line,blob,hi,close,paint,PAINT}=ctx;const {rod,box,tip,drum}=shop(ctx);
  twin(()=>{
