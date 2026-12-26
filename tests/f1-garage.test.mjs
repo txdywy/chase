@@ -267,7 +267,7 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    const [lo,hi]=box(mesh.v); // (the knobbly treads of the Rockster, the G 63 and the Hummers bite into the ground)
    assert.ok(Math.abs(hi[0]+lo[0])<.01,c.key+' symmetric');
    assert.ok(Math.abs((hi[2]-lo[2])-c.dims.length)<.06,c.key+' length '+(hi[2]-lo[2]));
-   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','silverado','cabbin','100-26796','100-56577-orange','100-56577-silver'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
+   assert.ok(lo[1]>=(['rockster','g63','w200','wagon','raptor','mb44','thunder','steampunk','texas','bajabug','100-b2256-silver-blue','100-b2256-white-red','silverado','cabbin','100-26796','100-56577-orange','100-56577-silver'].includes(c.key)?-.013:-.001)&&Math.abs(hi[1]-c.dims.height)<.08,c.key+' height '+hi[1]);
    let f=0,r=0,fz=0,rz=0,spokes=0,blur=0;
    for(let k=0;k<mesh.v.length;k+=STRIDE){
     const w=mesh.v[k+16],id=Math.floor(w+1e-4),sub=Math.round((w-id)*10)%5; // (+.5: a wheel of the truck that twists)
@@ -495,7 +495,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // 54528 lightless drag chute/wheelie assembly has its own stricter real-part rear-face test.
   if(spec.id===2217)continue;
   // (the Firebirds of 1968: a plated bumper and a black panel over it fill the middle of the tail)
-  const plated=[2015,2259,2260].includes(spec.id);
+  const plated=[2015,2259,2260].includes(spec.id)||[2330,2331].includes(spec.id); // (the desert Beetles end in a bare engine)
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
   const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
@@ -600,7 +600,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // fixed chassis beneath the lifting shell, and no rear cab windows.
   // road100-mid-b.test.mjs verifies both fixed seats, cargo tray and hinge.
   if(car.key==='hundred-54513'){
-   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-.98)<1e-5&&Math.abs(v[k+15]-z0-.65)<1e-5,car.key+' fixed front steering pivot');
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-1.09303)<1e-5&&Math.abs(v[k+15]-z0-.585)<1e-5,car.key+' fixed front steering pivot');
    assert.ok(car.open&&wheel>100&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' actual low cab with opaque cargo rear');continue;
   }
   // Mantaray has one left-offset driver bubble. The dedicated mid-b
@@ -707,7 +707,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop'].includes(car.key)&&j<2); // (the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(car.key)&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });

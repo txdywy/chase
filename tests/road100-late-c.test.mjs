@@ -61,11 +61,12 @@ test('VW and Cadillac rear arch upper quarters do not expose tyres through roof/
   }}
  }
 });
+// (the ray at each side meets the board that lies on the cover)
 test('actual VW bed is covered, boards are static, and Cadillac open cabin not a false roof',()=>{
  const vw=CARS[0],cad=CARS[3];
  for(const lod of [-1,0,1,2,3]){const {v,i}=mesh(vw,lod),G=roadGeometry(vw);
   for(const d of [2.10,2.90,3.74])for(const x of [-.46,0,.46]){
-   const y=ray(v,i,0,2,1,x,G.z0+d);assert.ok(y>.91&&y<1.17,vw.key+' cargo cover '+[x,d,y]);
+   const y=ray(v,i,0,2,1,x,G.z0+d);assert.ok(y>.91&&y<1.24,vw.key+' cargo cover '+[x,d,y]);
   }
   const m=mesh(cad,lod),Gc=roadGeometry(cad);
   // Center of open area behind the separate fixed windscreen: no roof-height paint.

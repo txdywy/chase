@@ -32,7 +32,7 @@ test('fixed engine below actual closed hood; separate moving OEM scoops for Olds
   assert.ok(sheet.length>400,c.key);
   let n=0,scoop=0;for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],z=v[k+2]-z0;
    if(Math.abs(x)<.3&&z>.72&&z<1.49&&v[k+16]>6.5&&y>(id===2024?.90:.955)&&same(v,k,id===2021?paint:lin('#151719')))scoop++; // (the scoops of the redrawn Oldsmobile carry its own black, on a lid that ends at .93)
-   if(v[k+16]!==0||Math.abs(x)>.34||z<.54||z>1.39||y<.40||v[k+9]===K.RUBBER)continue;
+   if(v[k+16]!==0||Math.abs(x)>.34||z<.54||z>(id===2022?1.36:1.39)||y<.40||v[k+9]===K.RUBBER)continue;
    const cap=project(sheet,x,v[k+2]);if(Number.isFinite(cap)){n++;assert.ok(y<cap-.010,c.key+' fixed engine intersects closed hood '+JSON.stringify([x,y,z,cap]));}
   }
   assert.ok(n>80,c.key+' fixed engine samples '+n);
