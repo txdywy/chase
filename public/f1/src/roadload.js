@@ -1,21 +1,22 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars,roadPack} from './roadmodels.js?v=58';
-import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=51';
+import {addRoadCars,roadPack} from './roadmodels.js?v=59';
+import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=52';
 
 import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=5';
-import {HUNDRED_FILES} from './road100-registry.js?v=6';
-import {CONV_FILES} from './roadconv-registry.js?v=1';
+import {HUNDRED_FILES} from './road100-registry.js?v=7';
+import {CONV_FILES} from './roadconv-registry.js?v=2';
 const FILES=[
  ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
- ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=2')],
+ ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=3')],
  ['vette62 vette63 vette65 bird57',()=>import('./roadrlc-2.js?v=1')],
- ['shoebox merc51 sofine51 buick50',()=>import('./roadrlc-3.js?v=1')],
- ['mustang65 falcon64 deville63 buick57',()=>import('./roadrlc-4.js?v=1')],
- ['flashsider apache58 ghia',()=>import('./roadrlc-5.js?v=1')],
+ ['shoebox merc51 sofine51 buick50',()=>import('./roadrlc-3.js?v=2')],
+ ['purple window34 blown34 swoop deliv34 woody40',()=>import('./roadconv-own.js?v=1')],
+ ['mustang65 falcon64 deville63 buick57',()=>import('./roadrlc-4.js?v=2')],
+ ['flashsider apache58 ghia',()=>import('./roadrlc-5.js?v=2')],
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
  ['oxbow',()=>import('./roadbot.js?v=1')],
  ['veneno-nft',()=>import('./roadnft.js?v=1')],
@@ -109,14 +110,14 @@ const FILES=[
  ['londoncab',()=>import('./road05f.js?v=1')],
  ['escalade',()=>import('./road04g.js?v=1')],
  ['regal87',()=>import('./road13z.js?v=3')],
- ['turbinetime',()=>import('./road15l.js?v=1')],
- ['koolkombi',()=>import('./road15k.js?v=1')],
+ ['turbinetime',()=>import('./road15l.js?v=2')],
+ ['koolkombi',()=>import('./road15k.js?v=2')],
  ['kafer',()=>import('./road18k.js?v=1')],
- ['power70',()=>import('./road15j.js?v=1')],
- ['wagon510',()=>import('./road15i.js?v=1')],
+ ['power70',()=>import('./road15j.js?v=2')],
+ ['wagon510',()=>import('./road15i.js?v=2')],
  ['svo84',()=>import('./road15h.js?v=2')],
- ['charger70',()=>import('./road14m.js?v=2')],
- ['challenger70',()=>import('./road14l.js?v=2')],
+ ['charger70',()=>import('./road14m.js?v=3')],
+ ['challenger70',()=>import('./road14l.js?v=3')],
  ['chevelle69',()=>import('./road18j.js?v=2')],
  ['challfc',()=>import('./road15g.js?v=2')],
  ['caddyfc',()=>import('./road14k.js?v=1')],
@@ -125,62 +126,56 @@ const FILES=[
  ['wagoneer',()=>import('./road14i.js?v=2')],
  ['deora',()=>import('./road15f.js?v=1')],
  ['watson',()=>import('./road02h.js?v=1')],
- ['tbucket',()=>import('./road02g.js?v=1')],
+ ['tbucket',()=>import('./road02g.js?v=2')],
  ['muttmobile',()=>import('./road02f.js?v=1')],
  ['twinmill',()=>import('./road02e.js?v=1')],
  ['surfcrate',()=>import('./road02d.js?v=1')],
  ['eviltwin',()=>import('./road02c.js?v=1')],
- ['hypermite',()=>import('./road03f.js?v=1')],
- ['swoop',()=>import('./road03e.js?v=1')],
- ['bajabug',()=>import('./road03d.js?v=1')],
- ['woody40',()=>import('./road03c.js?v=2')],
+ ['hypermite',()=>import('./road03f.js?v=2')],
+ ['bajabug',()=>import('./road03d.js?v=2')],
  ['panel56',()=>import('./road03b.js?v=1')],
  ['charger71',()=>import('./road03.js?v=2')],
  ['packard',()=>import('./road04f.js?v=1')],
  ['bajavan',()=>import('./road04e.js?v=1')],
  ['coupe40',()=>import('./road04d.js?v=2')],
- ['blown34',()=>import('./road04c.js?v=1')],
- ['window34',()=>import('./road04b.js?v=2')],
- ['charger67',()=>import('./road05e.js?v=2')],
- ['deliv34',()=>import('./road05c.js?v=1')],
- ['deora2',()=>import('./road05b.js?v=1')],
- ['bugopen',()=>import('./road06g.js?v=1')],
- ['imp70',()=>import('./road06f.js?v=1')],
+ ['charger67',()=>import('./road05e.js?v=3')],
+ ['deora2',()=>import('./road05b.js?v=2')],
+ ['bugopen',()=>import('./road06g.js?v=2')],
+ ['imp70',()=>import('./road06f.js?v=2')],
  ['barracudafc',()=>import('./road06e.js?v=2')],
- ['nova68',()=>import('./road06c.js?v=2')],
- ['woody37',()=>import('./road06.js?v=1')],
+ ['nova68',()=>import('./road06c.js?v=3')],
+ ['woody37',()=>import('./road06.js?v=2')],
  ['coach63',()=>import('./road07h.js?v=1')],
- ['beachtoo',()=>import('./road07g.js?v=1')],
- ['motorhome',()=>import('./road07f.js?v=1')],
+ ['beachtoo',()=>import('./road07g.js?v=2')],
+ ['motorhome',()=>import('./road07f.js?v=2')],
  ['byefocal',()=>import('./road07e.js?v=1')],
  ['sled49',()=>import('./road07d.js?v=1')],
  ['camino68',()=>import('./road07c.js?v=2')],
- ['gt350',()=>import('./road07b.js?v=1')],
- ['superbird',()=>import('./road07.js?v=2')],
- ['runner70',()=>import('./road07.js?v=2')],
- ['whip2',()=>import('./road08r.js?v=1')],
+ ['gt350',()=>import('./road07b.js?v=2')],
+ ['superbird',()=>import('./road07.js?v=3')],
+ ['runner70',()=>import('./road07.js?v=3')],
+ ['whip2',()=>import('./road08r.js?v=2')],
  ['amazoom',()=>import('./road08q.js?v=2')],
- ['purple',()=>import('./road08p.js?v=2')],
- ['whipcream',()=>import('./road08m.js?v=1')],
- ['sandcrab',()=>import('./road08k.js?v=1')],
- ['torino70',()=>import('./road08j.js?v=3')],
+ ['whipcream',()=>import('./road08m.js?v=2')],
+ ['sandcrab',()=>import('./road08k.js?v=2')],
+ ['torino70',()=>import('./road08j.js?v=4')],
  ['bird69',()=>import('./road08i.js?v=3')],
  ['samba',()=>import('./road08g.js?v=1')],
  ['hotbird',()=>import('./road08f.js?v=3')],
- ['goat69',()=>import('./road08e.js?v=3')],
- ['signtruck',()=>import('./road08d.js?v=1')],
- ['vendtruck',()=>import('./road08d.js?v=1')],
+ ['goat69',()=>import('./road08e.js?v=4')],
+ ['signtruck',()=>import('./road08d.js?v=2')],
+ ['vendtruck',()=>import('./road08d.js?v=2')],
  ['ramptruck',()=>import('./road08c.js?v=1')],
  ['racetruck',()=>import('./road08c.js?v=1')],
  ['towtruck',()=>import('./road08c.js?v=1')],
- ['chief',()=>import('./road08b.js?v=3')],
+ ['chief',()=>import('./road08b.js?v=4')],
  ['openfire',()=>import('./road08.js?v=1')],
- ['nitty',()=>import('./road09t.js?v=1')],
- ['weevil',()=>import('./road09s.js?v=1')],
- ['coe38',()=>import('./road09r.js?v=1')],
+ ['nitty',()=>import('./road09t.js?v=2')],
+ ['weevil',()=>import('./road09s.js?v=2')],
+ ['coe38',()=>import('./road09r.js?v=2')],
  ['eldo59',()=>import('./road09q.js?v=2')],
  ['decovan',()=>import('./road09p.js?v=1')],
- ['camaro70',()=>import('./road09o.js?v=3')],
+ ['camaro70',()=>import('./road09o.js?v=4')],
  ['bonerod',()=>import('./road09n.js?v=1')],
  ['camino80',()=>import('./road09m.js?v=2')],
  ['duster',()=>import('./road09l.js?v=3')],
@@ -196,8 +191,8 @@ const FILES=[
  ['vwfast',()=>import('./road10s.js?v=1')],
  ['gangster',()=>import('./road10r.js?v=3')],
  ['monte70',()=>import('./road10q.js?v=4')],
- ['superbee',()=>import('./road10p.js?v=4')],
- ['rocketbye',()=>import('./road10n.js?v=1')],
+ ['superbee',()=>import('./road10p.js?v=5')],
+ ['rocketbye',()=>import('./road10n.js?v=2')],
  ['cougar68',()=>import('./road10l.js?v=4')],
  ['cord',()=>import('./road10k.js?v=1')],
  ['larger',()=>import('./road10i.js?v=3')],
@@ -218,21 +213,21 @@ const FILES=[
  ['showoff',()=>import('./road11j.js?v=1')],
  ['chargerfc',()=>import('./road11i.js?v=2')],
  ['olds67',()=>import('./road11h.js?v=4')],
- ['coupe36',()=>import('./road11g.js?v=1')],
+ ['coupe36',()=>import('./road11g.js?v=2')],
  ['vicky32',()=>import('./road11f.js?v=1')],
  ['gtowagon',()=>import('./road11d.js?v=4')],
  ['ssexpress',()=>import('./road11c.js?v=4')],
  ['dart68',()=>import('./road11b.js?v=4')],
- ['olds442',()=>import('./road11.js?v=5')],
+ ['olds442',()=>import('./road11.js?v=6')],
  ['bigf1',()=>import('./road12zc.js?v=1')],
- ['camarofc',()=>import('./road12zb.js?v=2')],
+ ['camarofc',()=>import('./road12zb.js?v=3')],
  ['coe50',()=>import('./road12za.js?v=1')],
  ['hotheap',()=>import('./road12z.js?v=1')],
  ['bandit',()=>import('./road12y.js?v=1')],
- ['busted',()=>import('./road12x.js?v=1')],
+ ['busted',()=>import('./road12x.js?v=2')],
  ['towncar',()=>import('./road12w.js?v=1')],
  ['mini01',()=>import('./road12v.js?v=1')],
- ['hiway',()=>import('./road12u.js?v=1')],
+ ['hiway',()=>import('./road12u.js?v=2')],
  ['milkvan',()=>import('./road12t.js?v=1')],
  ['dragtruck',()=>import('./road12r.js?v=1')],
  ['mobster',()=>import('./road12q.js?v=1')],
@@ -256,22 +251,23 @@ const FILES=[
  ['f499 p4',()=>import('./road25.js?v=1')],
  // (the F40 and the 22B are part of the game, but what is under their lids is not)
  ['nova p959 f40',()=>import('./road26g.js?v=2')],
- ['ht fd 22b',()=>import('./road26h.js?v=2')],
+ ['ht fd 22b',()=>import('./road26h.js?v=3')],
 ];
 const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false,failed:0};f.add=m=>addRoadCars(own(m.pack,f));return keys.split(' ').map(k=>[k,f]);}));
 // A file may still hold an older mesh of a car that has been redrawn in another one: it gives only the cars that are listed as its own,
 // or whichever of the two arrived last would show.
 const mine=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>(file.get(k)||f)===f));
 const own=({shapes,wheels,features,openers},f)=>({shapes:mine(shapes,f),wheels:mine(wheels,f),features:kit=>mine(features(kit),f),openers:(...a)=>mine(openers(...a),f)});
-const art={get:()=>import('./roadart26.js?v=2'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
+const art={get:()=>import('./roadart26.js?v=3'),add:m=>addArt(m.ART26),job:null,here:false,failed:0};
 // A convention car needs three things: the car it is made from, the workshop that alters it, and its own artwork and trim.
 const shelf=get=>{const f={get,job:null,here:false,failed:0,add:m=>{f.m=m;}};return f;};
 const workshop=shelf(()=>import('./road100-donor.js?v=2'));
 for(const [rows,get] of CONV_FILES){
  const trim=shelf(get);
  for(const {key,base,mesh=base} of rows)file.set(key,{job:null,here:false,failed:0,needs:[workshop,trim,file.get(mesh)].filter(Boolean),build(){
-  const {art,...own}=trim.m.TRIM[key],pack=roadPack(mesh);
+  const {art,opens,...own}=trim.m.TRIM[key],pack=roadPack(mesh);
   addOwnArt(key,art);addRoadCars(workshop.m.donorPack([{pack,car:mesh,cars:{[key]:{open:!!pack.openers()[mesh],...own}}}]));
+  if(opens)addRoadCars({shapes:{},wheels:{},features:()=>({}),openers:(kit,api)=>({[key]:opens(kit,api)})}); // (a car whose lid is not its base's)
  }});
 }
 // A failed download is tried again at once, and the next time the car is asked for, under another address: Chrome (and

@@ -18,7 +18,7 @@ export const SHAPES26H={
   nose:[[.265,.070],[.31,.050],[.42,.040],[.480,.030],[.500,.006],[.690,0],[.716,.006]],
   tail:[[.290,.075],[.34,.040],[.46,.022],[.62,.006],[.74,0],[.780,.006]],
   sweep:[.060,.050],
-  roof:[[1.42,.962],[1.54,1.078],[1.66,1.170],[1.80,1.210],[2.12,1.230],[2.58,1.224],[2.86,1.196],[3.03,1.136],[3.20,1.040],[3.33,.958]],pull:.06,
+  roof:[[1.40,.985],[1.52,1.108],[1.62,1.188],[1.72,1.228],[1.88,1.248],[2.20,1.256],[2.62,1.250],[2.84,1.230],[2.98,1.182],[3.16,1.070],[3.33,.958]],pull:.06,
   cabin:{a:1.300,b:1.690,c:2.930,d:3.440,base:.700,roof:.535,door:2.440,quarter:2.885,taper:.17,crown:.036,round:.060,blend:.24,margin:[.930,.840],trim:.020,frit:.900,lean:-.06},
   lid:{start:.050,end:1.080,half:d=>mix(.655,.668,unit(d)),c:'#efeeea',m:[.24,.05,.70]},
   seat:2.28,trimming:['#e4e0d6','#c81f86',true],cuts:FINE,
@@ -59,8 +59,8 @@ export const SHAPES26H={
 };
 export const WHEELS26H={
  // a cast five-spoke of its own day on striped tyres
- ht:{matt:true,count:5,width:.0400,lip:.018,twist:0,caliper:'#33363a',dish:.030,hub:true,taper:[.62,.74,1.02,1.32]},
- fd:{count:5,width:.0230,lip:.024,twist:0,caliper:'#33363a',dish:.030,polished:true,cap:'#c9ccd0',taper:[1.05,.86,.86,1.25]},
+ ht:{matt:true,count:5,width:.0300,lip:.012,twist:0,caliper:undefined,dish:.034,hub:true,polished:true,taper:[.70,1.05,1.60,2.10]},
+ fd:{count:5,width:.0300,lip:.024,twist:0,caliper:'#1c1d20',dish:.040,polished:true,cap:'#a8936a',capRadius:.026,taper:[1.02,.84,.86,1.30]},
 };
 
 export function features26h(kit){
@@ -71,14 +71,14 @@ export function features26h(kit){
  return {
  ht(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,twin,blob,prow,stern}=ctx,{rod,drum,box,lamp,tip}=shop(ctx);
-  const shut=tint(paint,.15),soft=tint(paint,.45);
+  const silver=[.64,.65,.67],CAST=C(.26,.72,.36),shut=tint(paint,.15),soft=tint(paint,.45);
   twin(()=>{
    // White arches bolted on over both wheels, and the white sill that joins them.
    for(const k of [0,1])arch(ctx,k,[[-.006,-.030],[-.006,.046],[.001,.056],[.014,.060],[.050,.058],[.086,.050],[.108,.036],[.116,-.003]],k?.215:.200,.165,WHITE,ENAMEL);
    grid(g,range(far?2:hero?16:8,t=>{const d=mix(1.000,2.790,t);return [[.352,.0025],[.346,.008],[.250,.010],[.180,.010],[.168,-.02]].map(([y,l])=>side(d,y,l));}),WHITE,ENAMEL);
-   if(hi)line(side,[[1.005,.366],[2.785,.366]],.0085,WHITE,ENAMEL,.003);
+   if(hi)line(side,[[1.005,.374],[2.785,.374]],.0140,WHITE,ENAMEL,.003);
    // The face: one bright pressing with four lamps and a black grille let into it.
-   blob(front,[[-.02,.508,.700],[.690,.508,.700],[.742,.524,.688]],[.52,.55,.58],C(.24,.92,.10),.004,{n:18,across:4,r0:0,r1:.030,rim:[.008,steel,CHROME,.012]});
+   blob(front,[[-.02,.508,.700],[.690,.508,.700],[.742,.524,.688]],[.80,.81,.82],CAST,.004,{n:18,across:4,r0:0,r1:.030,rim:[.008,steel,CHROME,.012]});
    blob(front,[[-.02,.552,.664],[.350,.552,.664],[.372,.560,.656]],deep,grille,.009,{n:12,across:3,r0:0,r1:.012,rim:[.006,steel,CHROME,.012]});
    if(!far)for(const y of [.580,.606,.632])band(front,0,.362,y,y+.006,dark,satin,.014,close?6:3);
    if(hi)band(front,0,.013,.554,.662,steel,CHROME,.018,1);
@@ -91,7 +91,7 @@ export function features26h(kit){
    blob(front,[[-.02,.452,.478],[.365,.452,.478],[.385,.456,.474]],deep,grille,.004,{n:10,across:2,r0:0,r1:.008,rim:[.004,soft,PAINT,.004]});
    blob(front,[[.440,.446,.484],[.640,.446,.484]],clear,LENS,.008,{n:8,across:3,r0:.008,r1:.008,rim:[.005,steel,CHROME,.008]});
    const sec=far?[[.295,0],[.355,.066],[.415,0]]:[[.292,-.012],[.296,.030],[.318,.058],[.350,.068],[.386,.062],[.408,.036],[.414,-.012]];
-   blade(ctx,prow,0,sec,bright,C(.22,.95,.10),{end:1.07});
+   blade(ctx,prow,0,sec,silver,CAST,{end:1.07});
    grid(g,range(hero?22:close?14:hi?6:3,t=>{const u=1.01*t,k=smooth((1.04-u)/.10);return [[.285,.004],[.268,.030*k],[.215,.050*k],[.150,.082*k],[.120,.094*k],[.112,.082*k],[.128,.020],[.170,-.03]].map(([v,l])=>prow(u,v,l));}),WHITE,ENAMEL);
    if(far)return;
    // Bonnet edge, cowl slots, doors.
@@ -103,12 +103,12 @@ export function features26h(kit){
    patch(side,[[2.215,.714,.726],[2.232,.702,.738],[2.350,.702,.738],[2.366,.714,.726]],steel,CHROME,.016,3,3);
    if(hi)drum([side(2.340,.655,.004)[0],.655,2.340],'x',[[.011,-.004],[.011,.004],[.0005,.005]],steel,CHROME,10);
    // Tail: four square lamps in bright frames, the bumper below.
-   for(const x of [.395,.560])blob(stern,[[x,.590,.700],[x+.135,.590,.700]],red,LIGHT,.010,{n:8,across:4,r0:.018,r1:.018,rim:[.010,steel,CHROME,.014]});
-   if(hi)for(const x of [.395,.560])blob(stern,[[x+.045,.624,.666],[x+.090,.624,.666]],[.70,.16,.12],LENS,.016,{n:6,across:3,r0:.008,r1:.008,rim:[.003,steel,CHROME,.016]});
+   for(const x of [.385,.560])blob(stern,[[x,.590,.706],[x+.150,.590,.706]],red,LIGHT,.010,{n:8,across:4,r0:.018,r1:.018,rim:[.013,[.82,.83,.84],CAST,.018]});
+   if(hi)for(const x of [.385,.560])blob(stern,[[x+.034,.622,.674],[x+.116,.622,.674]],[.16,.004,.03],LENS,.015,{n:6,across:3,r0:.010,r1:.010});
    line(stern,dense([[0,.560],[.330,.560],[.345,.735],[.70,.742]]),.0034,shut,seal,.003);
    line(bonnet,[[3.500,0],[3.500,.600],[3.60,.660],[4.06,.655]],.0034,shut,seal,.002);
    const ts=[[.318,-.012],[.322,.034],[.344,.066],[.378,.078],[.414,.070],[.436,.040],[.442,-.012]];
-   blade(ctx,stern,0,ts,bright,C(.22,.95,.10),{end:1.18,back:true});
+   blade(ctx,stern,0,ts,silver,CAST,{end:1.18,back:true});
    if(hi)line(stern,dense([[0,.560],[1.0,.560]]),.0030,shut,seal,.003);
    // Mirrors far out on the wings.
    {const f=[.700,bonnet(.420,.700)[1]-.004,.420],m=[.735,.915,.395];rod([f,[.722,.850,.408],[m[0],m[1]-.02,m[2]+.02]],.013,WHITE,ENAMEL);if(hi)drum([f[0],f[1]+.006,f[2]],'y',[[.028,-.006],[.026,.006],[.012,.016]],WHITE,ENAMEL,14);
@@ -139,7 +139,7 @@ export function features26h(kit){
    blob(prow,[[.600,.462,.500],[.800,.458,.508]],indicator,LENS,.012,{n:10,across:3,r0:.016,r1:.016});
    if(close)for(let j=0;j<8;j++)line(prow,[[.625+j*.022,.464],[.625+j*.022,.502]],.0016,[.45,.12,.005],LENS,.0155);
    // White lip standing out under the bumper.
-   grid(g,range(hero?28:close?16:hi?8:3,t=>{const u=1.10*t,k=smooth((1.13-u)/.10);return [[.222,.002],[.216,.026*k],[.190,.036*k],[.130,.040*k],[.108,.036*k],[.100,.020*k],[.106,-.06]].map(([v,l])=>prow(u,v,l));}),WHITE,ENAMEL);
+   grid(g,range(hero?28:close?16:hi?8:3,t=>{const u=1.10*t,k=smooth((1.13-u)/.10);return [[.236,.002],[.230,.030*k],[.206,.044*k],[.150,.066*k],[.112,.080*k],[.098,.062*k],[.104,-.06]].map(([v,l])=>prow(u,v,l));}),WHITE,ENAMEL);
    if(far)return;
    if(hi)spin(g,turned([0,.498,front(0,.498,.0)[2]],[0,.3,-1]),[[.036,0],[.035,.006],[.024,.006],[.022,.003],[.0005,.004]],24,steel,CHROME);
    // Lids of the hidden lamps, bonnet, doors.
@@ -149,7 +149,7 @@ export function features26h(kit){
    const door=curve([[1.530,.815],[1.470,.760],[1.440,.660],[1.432,.500],[1.438,.300],[1.455,.196],[1.600,.186],[1.950,.192],[2.200,.225],[2.420,.300],[2.590,.410],[2.695,.540],[2.735,.680],[2.715,.830]],close?40:16);
    if(hi)line(side,door,.0044,shut,seal,.004);
    // The vent behind the front wheel: a comma pressed into the wing with a fin in it.
-   blob(side,[[1.120,.290,.420],[1.170,.270,.452],[1.235,.256,.462],[1.310,.236,.380],[1.350,.232,.268]],deep,grille,.003,{n:18,across:4,r0:.050,r1:.012,rim:[.010,paint,PAINT,.010]});
+   blob(side,[[1.120,.290,.420],[1.170,.270,.452],[1.235,.256,.462],[1.310,.236,.380],[1.350,.232,.268]],tint(paint,.20),PAINT,.003,{n:18,across:4,r0:.050,r1:.012,rim:[.010,paint,PAINT,.010]});
    if(hi)grid(g,range(8,t=>{const y=mix(.268,.440,t);return [[1.190,.003],[1.205,.020],[1.250,.018],[1.262,.003]].map(([d,l])=>side(d-.12*(1-t)**2+.10*(1-t),y,l));}),paint,PAINT);
    blob(side,[[.180,.384,.412],[.280,.384,.412]],indicator,LENS,.006,{n:8,across:2,r0:.014,r1:.014,rim:[.004,shut,PAINT,.006]});
    blob(side,[[3.590,.480,.512],[3.660,.470,.514],[3.732,.480,.510]],[.40,.05,.04],LENS,.006,{n:8,across:2,r0:.014,r1:.014,rim:[.004,shut,PAINT,.006]});
@@ -162,9 +162,9 @@ export function features26h(kit){
     if(hi)grid(g,[-1,1].map(q=>[-1,1].map(k=>[m[0]+q*.066,m[1]+k*.034,dz(m[2]+.0445)])),bright,CHROME);}
    // Tail: a dark band with round lamps in it.
    blob(stern,[[-.02,.622,.690],[.340,.622,.690],[.420,.604,.708],[.80,.604,.708],[1.010,.622,.704]],ink,gloss,.006,{n:24,across:4,r0:0,r1:.040,rim:[.005,shut,PAINT,.006]});
-   for(const [x,c] of [[.462,red],[.610,red],[.770,indicator]]){
-    const n=close?22:hi?12:7;blob(stern,range(n,t=>{const a=t*Math.PI,r=.046;return [x-Math.cos(a)*r*1.12,.656-Math.sin(a)*r,.656+Math.sin(a)*r];}),c,c===red?LIGHT:LENS,.013,{n,across:4,r0:0,r1:0});
-    if(hi)line(stern,range(24,t=>[x+.054*Math.cos(t*2*Math.PI),.656+.048*Math.sin(t*2*Math.PI)]),.0040,ink,gloss,.012);
+   for(const [x,c] of [[.446,red],[.606,red],[.772,indicator]]){
+    const n=close?22:hi?12:7;blob(stern,range(n,t=>{const a=t*Math.PI,r=.036;return [x-Math.cos(a)*r*1.85,.656-Math.sin(a)*r,.656+Math.sin(a)*r];}),c,c===red?LIGHT:LENS,.013,{n,across:4,r0:0,r1:0});
+    if(hi)line(stern,range(24,t=>[x+.074*Math.cos(t*2*Math.PI),.656+.041*Math.sin(t*2*Math.PI)]),.0040,ink,gloss,.012);
    }
    if(hi)blob(stern,[[-.02,.646,.664],[.150,.646,.664]],red,LIGHT,.010,{n:6,across:2,r0:0,r1:.006});
    line(stern,dense([[0,.592],[1.06,.592]]),.0036,shut,seal,.003);line(stern,dense([[0,.712],[.72,.716]]),.0034,shut,seal,.004);
@@ -177,7 +177,8 @@ export function features26h(kit){
    // Finned tray and the pair of pipes on one side.
    for(const x of [-.300,-.385])tip(x,.232,3.985,.040);
    g.lathe([-.342,.235,dz(3.72)],[[.030,-.28],[.080,-.20],[.084,.10],[.040,.18]],{axis:'z',segs:close?16:6,c:[.55,.55,.56],m:METAL});
-   grid(g,range(close?10:4,t=>{const x=mix(-.50,.50,t);return [[3.52,.166],[3.80,.206],[3.960,.262]].map(([d,y])=>[x,y+.02*(x/.5)**2,dz(d)]);}),[.50,.50,.50],C(.45,.7,.15),true);
+   grid(g,range(close?10:4,t=>{const x=mix(-.56,.56,t);return [[3.52,.140],[3.80,.150],[3.975,.170],[3.992,.182],[3.985,.200],[3.90,.204]].map(([d,y])=>[x,y+.02*(x/.56)**2,dz(d-.030*(x/.56)**2)]);}),WHITE,ENAMEL,true);
+   if(hi)for(const x of [-.20,-.07,.06,.19,.32,.45])box(x,.150,3.88,.012,.046,.170,WHITE,ENAMEL);
   }
   // Wing: it leaves the deck in two feet and closes over the lamps as one long bow.
   const n=far?5:hero?30:close?16:8;

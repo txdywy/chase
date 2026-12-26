@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {any,bare,glazed,grooves,inside,lettered,mirrors,pins,redrawn,rims,several,wall,windowFrame} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -115,4 +116,13 @@ export function openers07b(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES07B,wheels:WHEELS07B,features:features07b,openers:openers07b};
+export const donor={shapes:SHAPES07B,wheels:WHEELS07B,features:features07b,openers:openers07b};
+// The fastback of 2007 after its photographs: heavy plated wheels with five windows, small white letters round the tyres, broad silver frames round black glass, no pipes along the sills.
+export const pack=redrawn(donor,'gt350',{
+ shape:{trimming:['#121316','#0d0e10',true]},
+ wheel:bare,drop:any(mirrors(1.68,1.92),inside([.70,1.1,.10,.235,2.20,3.05]),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.70&&y>.44&&y<.74&&d>2.66&&d<3.06||x>.48&&y>.905&&d>1.68&&d<2.90)),
+ after:several(rims('slots',{cap:'#b9bcc0'}),lettered('SPEEDWAY 350',{near:true,h:.026,arc:.62,arcs:[.12,.62],at:.62}),wall('#9a9b9c',.735,.014),glazed('#14171a',.95),grooves(.55),
+  windowFrame([[[[1.735,.915],[1.840,1.030],[1.950,null,.008],[2.030,null],[2.250,null],[2.480,null],[2.700,null],[2.790,null,.004],[2.836,1.130],[2.846,1.000],[2.850,.922],[2.700,.916],[2.300,.914],[1.735,.915]],1.55],[[[2.075,.916],[2.060,1.08],[2.048,null,.004]],1.3]],{c:'#bfc3c8',metal:false}),
+  (ctx,{METAL})=>{const {close,twin,screen,g}=ctx,R=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));if(!close)return;
+   twin(()=>{for(const [k,a] of [[0,.955],[2,.965]]){const q=p=>[p[0]+.002,p[1]+.005,p[2]+(k?.003:0)];g.tube([...R(7,t=>q(screen(k,k?.97-.94*t:.02+.95*t,a))),...R(7,t=>q(screen(k,k?.03:.985,a*(1-t))))],.0165,.0105,{sides:6,c:[.52,.54,.56],m:METAL});g.tube(R(7,t=>q(screen(k,k?.975:.025,a*(1-t)))),.0150,.0095,{sides:6,c:[.52,.54,.56],m:METAL});}});}),
+});

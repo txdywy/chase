@@ -7,6 +7,7 @@ import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {tower10} from './road10b.js?v=2';
 import {square} from './muscle-lines.js?v=1';
+import {bare,any,glazed,grooves,inside,lettered,mirrors,pipes,raised,redrawn,rims,several,tinted} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const EDGE=d=>mix(.640,.720,unit(d/1.5)),LID=1.590,L0=5.240,HOLE=[.620,1.240],HALF=.300;
@@ -118,4 +119,10 @@ export function openers14m(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES14M,wheels:WHEELS14M,features:features14m,openers:openers14m};
+export const donor={shapes:SHAPES14M,wheels:WHEELS14M,features:features14m,openers:openers14m};
+// The convention car of 2014 after its photographs: a body lifted over tall race tyres with white words round them, fans of thin plated blades.
+export const pack=redrawn(donor,'charger70',{
+ shape:{columns:12,crown:-.170,arches:[[.408,-.160,0,1],[.450,-.170,0,1]],sill:.200,hem:(d,open)=>Math.max(open,d<.60?mix(.330,.205,smooth(d/.58)):d>4.40?mix(.205,.360,smooth((d-4.40)/.66)):.200),trimming:['#15161a','#0e0f11',true]},
+ wheel:bare,drop:any(mirrors(1.78,2.02),pipes(4.58),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.60&&y>.20&&y<.32&&d>1.40&&d<4.0),tinted([.80,.80,.78])),
+ after:several(rims('fan',{light:true,cap:'#4c5056'}),lettered('RACER',{near:true,h:.052,arc:.56,arcs:[0,.5],at:.46}),glazed('#24272d',.85),grooves(.50),raised(.170).after),bay:raised(.170).bay,
+});

@@ -1,11 +1,11 @@
 // Muscle cars, drag racers and customs of the 100% series on the hand-drawn bodies that the garage has for the same cars or their nearest
 // relations: the Barracudas of 1970, closed and open, four racers whose whole shell tips up, King Kuda, the Impala of 1965, the open Mustang of the same year, the custom Nomads
 // and the Fury of 1957. From photographs of the castings; no scans, no third-party meshes, no marks.
-import {pack as pony70} from './road14l.js?v=2';
+import {donor as pony70} from './road14l.js?v=3';
 import {pack as fish67} from './road18g.js?v=1';
 import {pack as low64} from './road24d.js?v=1';
 import {pack as pony65} from './road08h.js?v=2';
-import {trifive} from './roadrlc-tri.js?v=2';
+import {trifive} from './roadrlc-tri.js?v=3';
 import {pack as finned} from './road15.js?v=1';
 import {pack as tipper} from './road06e.js?v=2';
 import {pack as tipper77} from './road14g.js?v=2';

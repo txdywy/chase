@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
+import {reform} from './roadreform.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 // A curve through [d, y] points with level tangents at its ends (Catmull-Rom over uneven steps).
@@ -23,8 +24,8 @@ const LID=along([[0,.070],[.063,.165],[.25,.320],[.55,.430],[1.04,.505]]);
 const plan=along([[2.10,0],[2.50,.026],[2.80,.078],[3.00,.128],[3.22,.200]]),BASE=.640;
 // Each wing: the line over its crown [station, height] from the bumper back, and how far out it stands there.
 const WING=[
- [[.004,.110],[.010,.230],[.048,.394],[.120,.515],[.220,.598],[.320,.667],[.430,.722],[.540,.744],[.660,.740],[.770,.712],[.864,.655],[.945,.565],[1.025,.430],[1.085,.293],[1.138,.128]],
- [[3.622,.118],[3.606,.233],[3.553,.330],[3.457,.463],[3.357,.590],[3.236,.683],[3.116,.732],[2.995,.748],[2.874,.728],[2.774,.667],[2.694,.555],[2.625,.400],[2.561,.253],[2.504,.128]]];
+ [[.004,.110],[.010,.230],[.048,.387],[.120,.489],[.220,.558],[.320,.616],[.430,.662],[.540,.681],[.660,.678],[.770,.654],[.864,.606],[.945,.531],[1.025,.417],[1.085,.293],[1.138,.128]],
+ [[3.622,.118],[3.606,.233],[3.553,.330],[3.457,.445],[3.357,.552],[3.236,.630],[3.116,.671],[2.995,.684],[2.874,.668],[2.774,.616],[2.694,.522],[2.625,.392],[2.561,.253],[2.504,.128]]];
 const WIDE=[along([[0,.600],[.05,.655],[.12,.700],[.25,.745],[.50,.770],[1.2,.770]]),along([[2.4,.770],[3.12,.770],[3.35,.752],[3.50,.715],[3.62,.640]])];
 
 // The engine lid, seen from behind: [x, height] down one side.
@@ -70,7 +71,7 @@ export function features06g(kit){
  return {
  bugopen(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,screen,pane,dz,line,twin,blob}=ctx;
-  const at=(x,y,d)=>[x,y,dz(d)],hubs=[[S.front,G.rF],[S.front+G.WB,G.rR]],R=.318;
+  const at=(x,y,d)=>[x,y,dz(d)],hubs=[[S.front,G.rF],[S.front+G.WB,G.rR]],R=.344,RISE=.258;
   twin(()=>{
    // ---- the wings: a crown over each wheel that rolls over into a flat side round the opening ----
    for(const k of [0,1]){
@@ -80,8 +81,8 @@ export function features06g(kit){
      const i=t*m,d=X(i),y=Y(i),e=.02,[dd,dy]=[X(Math.min(m,i+e))-X(Math.max(0,i-e)),Y(Math.min(m,i+e))-Y(Math.max(0,i-e))],l=Math.hypot(dd,dy),nd=dy/l*-dir*-1,ny=-dd/l*-dir*-1;
      const xo=WIDE[k](d),xi=Math.min(CORE(d)-(k?.05:.12*(1-smooth((d-.05)/.3))+.05),xo-.10);
      // the edge of the opening: round the wheel, then straight down to the hem
-     const a=Math.PI*t,c0=dir*Math.cos(a),s0=Math.sin(a),low=.118,ey=Math.max(low,hy+R*s0),ed=ey>hy?hd+R*c0:hd+dir*Math.sign(Math.cos(a))*R;
-     const y2=s0<.32?mix(low,hy+R*.32,s0/.32):hy+R*s0,d2=s0<.32?hd+Math.sign(c0)*mix(R*1.0,R*Math.sqrt(1-.32**2),s0/.32):ed;
+     const a=Math.PI*t,c0=dir*Math.cos(a),s0=Math.sin(a),low=.118,ey=Math.max(low,hy+RISE*s0),ed=ey>hy?hd+R*c0:hd+dir*Math.sign(Math.cos(a))*R;
+     const y2=s0<.32?mix(low,hy+RISE*.32,s0/.32):hy+RISE*s0,d2=s0<.32?hd+Math.sign(c0)*mix(R*1.0,R*Math.sqrt(1-.32**2),s0/.32):ed;
      const sec=[[0,-.012],[.30,0],[.55,0],[.74,-.010],[.88,-.036],[.96,-.076],[1,-.130]].filter((_,j)=>hi||[0,2,4,6].includes(j));
      const pts=sec.map(([u,o])=>at(mix(xi,xo,u),y+ny*o,d+nd*o)),z=pts.at(-1);
      return [...pts,...[.55,1].map(v=>at(xo-.004*v,mix(z[1],y2,v),mix(z[2]-dz(0),d2,v))),at(xo-.026,y2+.004,d2),at(xo-.030,y2+.012,d2)];
@@ -99,7 +100,7 @@ export function features06g(kit){
   const ring=(cx,cy,rx,ry,n,e=1)=>range(n,t=>{const a=t*2*Math.PI,c=Math.cos(a),q=Math.sin(a);return [cx+rx*Math.sign(c)*Math.abs(c)**e,cy+ry*Math.sign(q)*Math.abs(q)**e];});
   twin(()=>{
    // ---- lamps: round white lenses in bright rings, let into the crowns of the wings ----
-   {const o=[.532,.545,.108],prof=far?[[.0005,-.055],[.105,-.03],[.112,.06]]:[[.117,-.006],[.121,.020],[.112,.075],[.092,.150],[.060,.230]];
+   {const o=[.532,.518,.108],prof=far?[[.0005,-.055],[.105,-.03],[.112,.06]]:[[.117,-.006],[.121,.020],[.112,.075],[.092,.150],[.060,.230]];
     drum(o,'z',prof,far?clear:paint,far?LENS:PAINT,n1);
     if(!far){drum(o,'z',[[.101,-.016],[.111,-.024],[.119,-.014],[.117,-.004]],...chrome,n1);drum(o,'z',[[.0005,-.052],[.050,-.047],[.085,-.034],[.103,-.016]],clear,LENS,n1);}
     if(close)for(const x of [-.070,-.047,-.024,0,.024,.047,.070]){const h=Math.sqrt(.098**2-x*x);grid(g,[-1,-.5,0,.5,1].map(v=>[-.0025,.0025].map(w=>{const y=v*h,r=Math.min(1,Math.hypot(x,y)/.103);return at(o[0]+x+w,o[1]+y,o[2]-.053+.036*r**2.4);})),[.50,.51,.53],enamel);}}
@@ -143,7 +144,7 @@ export function features06g(kit){
    grid(g,strip.map((d,i)=>{const w=.0095*(i?1:.6);return [[-w,.001],[-w*.5,.010],[w*.5,.010],[w,.001]].map(([x,l])=>{const p=bonnet(d,Math.abs(x)),e=.01,k=(BONNET(d+e)-BONNET(d-e))/(2*e),h=Math.hypot(1,k);return [x,p[1]+l/h,p[2]-l*k/h];});}),...chrome,false);
    if(hi){g.tube([[.362,.002],[.378,.016],[.430,.021],[.482,.016],[.500,.002]].map(([y,l])=>nose(0,y,l)),.010,.010,{sides:close?8:5,c:steel,m:CHROME,up:[1,0,0]});}}
   // ---- bumpers: a curved blade on two irons, a rail over it, overriders ----
-  for(const [s,d,len] of [[-1,-.160,.200],[1,3.935,.220]]){
+  for(const [s,d,len] of [[-1,-.090,.200],[1,3.840,.220]]){
    const path=x=>d-s*len*(.30*(x/.716)**2+.70*(Math.abs(x)/.716)**7),xs=range(far?6:close?26:6,t=>.716*Math.sin(mix(-Math.PI/2,Math.PI/2,t)));
    const sec=far?[[.110,-.010],[.165,.014],[.220,-.010]]:[[.100,-.030],[.103,-.010],[.128,.010],[.168,.019],[.210,.010],[.236,-.010],[.239,-.030]];
    grid(g,xs.map(x=>sec.map(([y,o])=>at(x,y,path(x)+s*o))),alu,silver,s<0);
@@ -241,4 +242,6 @@ export function openers06g(kit,{lid,tools,each}){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES06G,wheels:WHEELS06G,features:features06g,openers:openers06g};
+// The casting is a stub: its ends stand close to its big wheels, its waist and its screen high over them.
+const drawn=(u,k,s)=>u<=0?u:u-k*u*u/(u+s);
+export const pack=reform({shapes:SHAPES06G,wheels:WHEELS06G,features:features06g,openers:openers06g},{bugopen:([x,y,d])=>[x,y+.150*smooth((y-.12)/.75)*unit((y-.27)/.06),d<.30?.30-drawn(.30-d,.40,.12):d>3.20?3.20+drawn(d-3.20,.41,.12):d]});

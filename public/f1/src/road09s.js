@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {along,blownV8} from './road22d.js?v=1';
 import {facing,rounded} from './road21forms.js?v=1';
+import {glazed} from './roadconv-kit.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // Down the middle: the bonnet, and the back from the roof to the hem. Half the width of the body behind the bonnet,
@@ -56,7 +57,7 @@ export const SHAPES09S={
 };
 export const WHEELS09S={
  // five broad plated spokes in a plated rim
- weevil:{count:5,width:.0420,lip:.020,twist:0,caliper:'#33363a',dish:.018,polished:true,bright:true,hub:true,taper:[.80,.95,1.20,1.50],cap:'#d9dcdf'},
+ weevil:{count:5,width:.0380,lip:.020,twist:0,caliper:'#1c1d20',dish:.018,polished:true,bright:true,hub:true,taper:[.60,.95,1.40,1.90],cap:'#d9dcdf'},
 };
 
 export function features09s(kit){
@@ -150,9 +151,9 @@ export function features09s(kit){
   });
   if(far)twin(()=>face([1.0,2.35].map(d=>[.40,.65].map(x=>at(x,.36,d))),ink,satin,D));
   // ---- the engine: block, blower, a scoop with three round mouths ----
-  blownV8(kit,ctx,tools,{D:.640,Y:.905});blownV8(kit,ctx,tools,{D:3.470,Y:1.060});
+  blownV8(kit,ctx,tools,{D:.640,Y:.865});blownV8(kit,ctx,tools,{D:3.430,Y:.985});
   // on each a scoop cut on the slant, stubs either side
-  for(const [D,Y] of [[.640,.905],[3.470,1.060]]){const form=(rows,c,m,e=4,caps)=>g.loft(rows.map(([d,w,bot,top])=>({x:0,z:dz(D+d),w,bot:Y+bot,top:Y+top,e})),{seg:far?8:hero?26:close?10:6,sub:1,c,m,...(caps?{caps}:{})});
+  for(const [D,Y] of [[.640,.865],[3.430,.985]]){const form=(rows,c,m,e=4,caps)=>g.loft(rows.map(([d,w,bot,top])=>({x:0,z:dz(D+d),w,bot:Y+bot,top:Y+top,e})),{seg:far?8:hero?26:close?10:6,sub:1,c,m,...(caps?{caps}:{})});
    form([[-.215,.200,.140,.170],[-.200,.236,.138,.178],[.170,.236,.138,.178],[.185,.200,.140,.170]],...bright,5);
    form([[-.250,.250,.172,.300],[-.262,.270,.166,.312],[-.248,.280,.164,.316],[-.10,.270,.166,.296],[.140,.250,.166,.240],[.165,.220,.172,.220]],...bright,4.6,[!hi,true]);
    if(hi){form([[-.252,.235,.182,.292],[-.246,.004,.236,.240]],deep,grille,4);if(close)for(const y of [.212,.262])box(0,Y+y,D-.250,.236,.008,.012,...bright);
@@ -213,6 +214,7 @@ export function features09s(kit){
   if(!far)twin(()=>rod([[.300,.440,-.03],[.300,.440,.16]],.034,...bright,close?10:5));
   // a thin red line in the wall of every tyre
   if(hi)for(const k of [0,1]){const w=k?G.rR:G.rF;hoop(ctx,k,[[w*.835,.0005],[w*.840,.0032],[w*.880,.0032],[w*.885,.0005]],[.72,.030,.020],enamel);}
+  glazed('#1583b8')(ctx,kit); // (sea-blue panes)
   if(!hi)return;
   // mirrors, spindles of the wipers
   twin(()=>{if(close)rod([[.600,1.045,1.030],[.660,1.110,1.020],[.715,1.140,1.025]],.006,...chrome,6);drum([.730,1.150,1.035],'z',[[.0005,-.022],[.030,-.016],[.042,0],[.042,.010]],...chrome,close?16:9);drum([.730,1.150,1.035],'z',[[.040,.008],[.0005,.0082]],[.5,.52,.55],kit.C(.05,1,.9),close?16:9);});

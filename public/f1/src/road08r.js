@@ -59,7 +59,7 @@ export const SHAPES08R={
 };
 export const WHEELS08R={
  // a bright mag with five round-cornered holes
- whip2:{count:5,width:.0520,lip:.022,twist:0,caliper:'#0c0c0e',dish:.012,polished:true,hub:true,taper:[1.15,1.0,1.05,1.45],cap:'#8d9094'},
+ whip2:{count:5,holes:[.124,.040,1.25],width:.0520,lip:.022,twist:0,caliper:'#0c0c0e',dish:.012,polished:true,hub:true,taper:[1.15,1.0,1.05,1.45],cap:'#17181a'},
 };
 
 export function features08r(kit){

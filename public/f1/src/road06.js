@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 import {parts26} from './road26f.js?v=3';
+import {STEEL,nuts} from './roadrlc-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [d, value] points.
 const flow=l=>d=>{if(d<=l[0][0])return l[0][1];if(d>=l.at(-1)[0])return l.at(-1)[1];let i=0;while(i<l.length-2&&l[i+1][0]<d)i++;const s=j=>j<=0?(l[1][1]-l[0][1])/(l[1][0]-l[0][0]):j>=l.length-1?(l[j][1]-l[j-1][1])/(l[j][0]-l[j-1][0]):(l[j+1][1]-l[j-1][1])/(l[j+1][0]-l[j-1][0]);
@@ -43,7 +44,7 @@ export const SHAPES06={
 };
 export const WHEELS06={
  // a plain plated dish with a low cap
- woody37:{polished:true,count:10,width:.0660,lip:.030,twist:0,dish:.012,taper:[1.05,1.02,1.0,1.0],caliper:'#1c1d20',cap:'#e8eaec'},
+ woody37:{...STEEL,lip:.012,dish:.030,taper:undefined},
 };
 
 // The bonnet: at (distance, k) with k 0 at the widest line and 1 on the middle; its side by height. The nose leans back.
@@ -55,7 +56,7 @@ export function features06(kit){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,rubber,enamel,grille,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{tag,hoop}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.12,.06,.09),hide=C(.55,.03,.05),plain=C(.62,.02,.05),plated=C(.13,.92,.50),timber=C(.34,.03,.40),board=C(.40,.03,.30);
- const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],dark=[.030,.031,.035],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME],pale=[.660,.420,.235],brown=[.260,.088,.030],oxblood=[.235,.040,.022],amber=[.95,.34,.02];
+ const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],dark=[.030,.031,.035],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME],pale=[.600,.315,.150],brown=[.205,.066,.022],oxblood=[.235,.040,.022],amber=[.95,.34,.02];
  return {
  woody37(ctx){
   const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum,box}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],W=[pale,timber],M=[brown,board],shut=tint(paint,.13);
@@ -119,6 +120,8 @@ export function features06(kit){
    for(const h of holes){face(K(pick(3,3,2,1),h[2],h[3]).map(y=>K(pick(5,4,2,1),h[0],h[1]).map(u=>lay(u,y,hi?-.014:.004))),glass,GLASS,O);
     if(hi){const L=rounded([h[0]+.006,h[1]-.006,h[2]+.006,h[3]-.006],.030,pick(4,3,2,1)),loop=[...L,L[0]];g.tube(loop.map(([u,y])=>lay(u,y,.010)),.0120,.0120,{sides:pick(6,5,3,3),c:pale,m:timber,up:[1,0,0]});face([0,1].map(k=>loop.map(([u,y])=>lay(u,y,.008-k*.026))),ink,satin,O);}}
    if(hi)for(const u of [3.460])plank(lay,[u-.010,u+.010,1.176,1.468],ink,satin,O,.004);
+   // the grain of the boards
+   if(close)for(const [a,b,y0,y1] of [[1.680,2.560,.775,1.050],[1.680,2.560,.390,.685],[2.740,4.215,.900,1.050],[2.740,3.000,.390,.685]])for(let j=0,n=hero?8:3;j<n;j++){const y=mix(y0,y1,(j+.5)/n),q=j*2.4+a*7,u0=mix(a,b,.02+.10*unit(Math.sin(q))),u1=mix(a,b,.98-.12*unit(Math.cos(q*1.7)));rod(K(hero?6:3,u0,u1).map((u,i)=>un(lay(u,y+.006*Math.sin(q+i*1.1),.0005))),.0022,[.110,.030,.010],satin,3);}
    // rails: under the glass, across the middle, along the foot; posts at each end and each side of the door
    plank(lay,[WOOD,E,1.070,1.165],...W,O,.016);plank(lay,[WOOD,E,.700,.752],...W,O);plank(lay,[WOOD,3.030,SILL,.370],...W,O);
    for(const [a,b] of [[WOOD,WOOD+.066],[2.572,2.640],[2.652,2.720],[E-.070,E]])plank(lay,[a,b,SILL,1.070],...W,O);
@@ -126,7 +129,7 @@ export function features06(kit){
     const arch=K(pick(18,11,6,3),2.92,4.22).map(d=>[d,CREST(d)+.036]);grid(g,arch.map(([d,y],i)=>{const a=arch[Math.max(0,i-1)],b=arch[Math.min(arch.length-1,i+1)],s=Math.hypot(b[0]-a[0],b[1]-a[1]),q=[-(b[1]-a[1])/s,(b[0]-a[0])/s];return [[-.030,0],[-.026,.013],[.026,.013],[.030,0]].map(([o,l])=>wall(d+q[0]*o,y+q[1]*o,.001+l));}),...W,false);
     plank(lay,[2.642,2.650,SILL,EAVE],deep,satin,O,.012);
     const w=wall(2.5,.98)[0];drum([w+.012,.985,2.520],'x',[[.020,-.002],[.020,.008],[.009,.012],[.009,.030]],...bright,pick(12,9,6,4));rod([[w+.044,.985,2.530],[w+.050,.985,2.470],[w+.046,.985,2.420]],.0085,...bright,pick(7,5,4,4));
-    for(const y of [.470,.920,1.330])drum([w+.006,y,1.655+(y>BELT?.16:0)],'y',[[.0005,-.034],[.011,-.032],[.011,.032],[.0005,.034]],...bright,9);}
+    if(close)for(const y of [.470,.920,1.330])drum([w+.006,y,1.655+(y>BELT?.16:0)],'y',[[.0005,-.034],[.011,-.032],[.011,.032],[.0005,.034]],...bright,9);}
   });
   // the gate behind, in two leaves, the glass over it, posts at the corners
   {const gate=(x,y,l)=>z([x,y,REARS(y)+.050*(1-(x/.75)**2)+l]),w=y=>HOUSE(y);
@@ -212,7 +215,8 @@ export function features06(kit){
     {const d=.420,y=TOP(d);form(0,[[lean(d,y)-.060,.010,y+.018,y+.034],[lean(d,y)-.030,.024,y+.006,y+.050],[lean(d,y)+.060,.016,y+.004,y+.046],[lean(d,y)+.130,.006,y+.004,y+.016]],...bright,{e:2.4,seg:12});}
     if(close)for(const s of [.42,.70])for(const q of [s,2-s])rod(K(8,l0+.10,l1-.08).map(d=>un(hood(d,q,-.024))),.010,tint(paint,.45),PAINT,5);}}
   ctx.frame=[mark,g.n];
-  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.030,.0010],[R-.032,.0060],[R-.098,.0060],[R-.100,.0010]],[.82,.81,.77],enamel,pick(30,20,10,6));}
+  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.042,.0010],[R-.044,.0060],[R-.080,.0060],[R-.082,.0010]],[.86,.85,.81],enamel,pick(30,20,10,6));}
+  nuts(ctx,kit,parts26(kit));
  },
  };
 }

@@ -39,8 +39,8 @@ export const SHAPES11G={
 };
 export const WHEELS11G={
  // five plated spokes in a deep dish
- coupe36:{polished:true,count:5,width:.0350,lip:.030,twist:0,dish:.034,taper:[1.0,.95,1.0,1.35],caliper:'#1c1d20',cap:'#e0e3e6',
-  front:{polished:true,count:5,width:.0330,lip:.026,twist:0,dish:.020,taper:[1.0,.95,1.0,1.35],caliper:'#1c1d20',cap:'#e0e3e6'}},
+ coupe36:{polished:true,bright:true,count:5,width:.0480,lip:.040,twist:0,dish:.060,taper:[1.15,1.05,1.0,1.10],caliper:'#1c1d20',cap:'#8d9094',tone:'#dcdee0',
+  front:{polished:true,bright:true,count:5,width:.0440,lip:.034,twist:0,dish:.036,taper:[1.15,1.05,1.0,1.10],caliper:'#1c1d20',cap:'#8d9094',tone:'#dcdee0'}},
 };
 
 // The body: at (distance, k) with k 0 at the belt and 1 on the middle line of the roof; below the belt by height. The nose leans back.

@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=52';
+import {wheelRadius} from './garage-data.js?v=53';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=15';
@@ -114,13 +114,13 @@ const CARS={
 // The RLC-inspired cars (roadclub.js, roadicons.js) bring their own section functions along with their tables.
 Object.assign(CARS,SHAPES,ICONS);
 // The other cars come in files of their own (road26*.js), which roadload.js fetches when one is wanted.
-const PACK_WHEELS={};
+const PACK_WHEELS={},PACK_OPEN={};
 export function addRoadCars({shapes,wheels,features,openers:open}){
- Object.assign(CARS,shapes);Object.assign(PACK_WHEELS,wheels);Object.assign(FEATURES,features(KIT));Object.assign(OPENERS,open(OPEN_KIT,MORE));
+ Object.assign(CARS,shapes);Object.assign(PACK_WHEELS,wheels);Object.assign(FEATURES,features(KIT));const ways=open(OPEN_KIT,MORE);Object.assign(OPENERS,ways);for(const k in ways)PACK_OPEN[k]=open;
 }
 
 // What is known of one car, in the form of a file of cars: what a car of the convention series is made from (roadload.js).
-export const roadPack=key=>({shapes:{[key]:CARS[key]},wheels:{[key]:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key]},features:()=>({[key]:FEATURES[key]}),openers:()=>({[key]:OPENERS[key]})});
+export const roadPack=key=>({shapes:{[key]:CARS[key]},wheels:{[key]:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key]},features:()=>({[key]:FEATURES[key]}),openers:(kit,api)=>({[key]:api?(PACK_OPEN[key]?.(kit,api)||openers(kit,api).cars)[key]:OPENERS[key]})});
 export function roadGeometry(spec){
  const {width:W,height:H,wheelbase:WB,trackF,trackR}=spec.dims,S=CARS[spec.key];
  // (length: the sheet metal alone, where exhausts or bars stand proud of it)
@@ -305,7 +305,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  details(ctx);
  if(hero&&OPENERS[key])OPENERS[key](ctx,parts);
  // A car that sits nose-high: everything but the wheels shears up towards the front about the rear axle.
- if(S.rake)for(let i=0;i<g.n;i++)if((i<sheet||i>=rolling)&&g.v[i*STRIDE+16]!==1&&g.v[i*STRIDE+16]!==2){
+ if(S.rake)for(let i=0;i<g.n;i++)if((i<sheet||i>=rolling)&&!(g.v[i*STRIDE+16]>=1&&g.v[i*STRIDE+16]<3)){
   const o=i*STRIDE,lift=(G.zr-g.v[o+2])*S.rake;
   g.v[o+1]+=lift;
   const nz=g.v[o+5]+g.v[o+4]*S.rake,l=Math.hypot(g.v[o+3],g.v[o+4],nz);g.v[o+3]/=l;g.v[o+4]/=l;g.v[o+5]=nz/l;

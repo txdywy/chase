@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {RED,any,bare,glazed,grooves,mirrors,pipes,redrawn,rims,several,tinted} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -119,4 +120,10 @@ export function openers05e(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES05E,wheels:WHEELS05E,features:features05e,openers:openers05e};
+export const donor={shapes:SHAPES05E,wheels:WHEELS05E,features:features05e,openers:openers05e};
+// The dinner car of 2005 after its photographs: wide plated dishes on thin tyres, one long black window without a post, no mirrors, pipes or red lines.
+export const pack=redrawn(donor,'charger67',{
+ shape:{columns:14,arches:[[.392,-.040,0,1],[.392,-.052,0,1]],trimming:['#101113','#0c0d0e',true],cabin:{pillarless:true}},
+ wheel:bare,drop:any(mirrors(1.66,1.90),pipes(4.4),tinted(RED),(p,c)=>c[3]===7&&Math.abs(c[4]-.42)<.001&&p.every(([x,y,d])=>x>.45&&y>.90&&d>2.80&&d<2.98),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.60&&y>.05&&y<.62&&(Math.abs(d-.88)<.25||Math.abs(d-3.85)<.25))),
+ after:several(rims('deep',{cap:'#3c3e42'}),glazed('#0a0b0d',.95),grooves(.62)),
+});

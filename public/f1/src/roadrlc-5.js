@@ -5,7 +5,10 @@
 import {facing} from './road21forms.js?v=1';
 import {donorPack} from './road100-donor.js?v=2';
 import {tailor,shell} from './road100-tailor.js?v=1';
-import {plate,hooded,glassline,post,screens,bar,slats} from './roadrlc-kit.js?v=1';
+import {plate,hooded,glassline,post,screens,bar,slats,FIVE} from './roadrlc-kit.js?v=2';
+import {recoat,alike} from './road100-fine.js?v=1';
+import {branded,several} from './roadconv-kit.js?v=1';
+import {reform} from './roadreform.js?v=1';
 import {pack as ghia} from './road08l.js?v=1';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
@@ -23,19 +26,19 @@ const cab=(t,Q,{W,B,C,c,back})=>{const {twin,hi,close,line,chrome,range,grid,g,r
 // ==== The step-side, 1956 ====
 const LS=1.250,ES=d=>mix(.590,.690,unit(d/1.2)),BED=2.500,SEAM=[[1.470,1.120],[1.425,1.060],[1.412,.420],[1.440,.352],[2.255,.352],[2.282,.385],[2.286,1.150]];
 // the hind wing: [distance, height] along its crown with the point of the opening under it; a round shoulder that falls away behind
-const WING=[[2.860,.360,2.960,.360],[2.858,.560,2.968,.540],[2.880,.740,3.020,.690],[2.930,.870,3.100,.790],[3.020,.960,3.205,.850],[3.160,1.010,3.330,.878],[3.340,1.028,3.449,.886],[3.560,1.022,3.568,.878],[3.780,.984,3.690,.848],[3.960,.904,3.796,.788],[4.080,.780,3.876,.690],[4.150,.600,3.930,.540],[4.186,.390,3.946,.390]],BEDW=.700;
+const WING=[[2.862,.360,2.985,.360],[2.856,.600,2.992,.520],[2.862,.840,3.026,.664],[2.884,.965,3.095,.775],[2.950,1.030,3.200,.852],[3.110,1.054,3.330,.892],[3.340,1.060,3.449,.902],[3.600,1.058,3.568,.892],[3.850,1.046,3.695,.852],[4.030,1.024,3.808,.786],[4.128,.965,3.888,.688],[4.166,.780,3.940,.545],[4.186,.390,3.960,.390]],BEDW=.700;
 const step=(()=>{const own=tailor('step',{lid:{},wheel:{count:5,width:.0400,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.60,.95,1.45,2.05],cap:'#d9dcdf'},
  shape:{...shell,front:.553,length:4.300,sill:.262,crown:-.060,arches:[[.420,.016,0,1],[.420,.016,0,1]],
-  shoulderAt(d){const e=1-smooth(d/.24),b=smooth((d-2.47)/.03),m=smooth((d-1.1)/.4);return [.130-.040*e-.030*m-.080*b,.120-.040*e-.030*m-.066*b];},
-  body:[[0,.990,1.000,.862],[.03,1.056,1.040,.892],[.10,1.108,1.068,.914],[.30,1.160,1.084,.930],[.60,1.206,1.094,.936],[.90,1.232,1.104,.936],[1.20,1.246,1.120,.932],[1.50,1.226,1.134,.930],[2.30,1.180,1.148,.930],[2.470,1.160,1.150,.926],[2.500,1.155,1.150,.700],[4.20,1.150,1.146,.700],[4.300,1.146,1.142,.698]],
-  nose:[[.500,.070],[.560,.034],[.640,.020],[.740,.012],[.900,.004],[1.000,0],[1.060,.016]],tail:[[.340,.010],[.500,.002],[.900,0],[1.060,.002],[1.130,.008]],sweep:[.070,.028],
+  shoulderAt(d){const e=1-smooth(d/.24),b=smooth((d-2.47)/.03),m=smooth((d-1.1)/.4);return [.074-.020*e-.012*m-.024*b,.070-.020*e-.012*m-.016*b];},
+  body:[[0,1.010,1.030,.872],[.03,1.085,1.092,.900],[.10,1.150,1.128,.918],[.30,1.222,1.142,.930],[.60,1.256,1.150,.936],[.90,1.274,1.156,.936],[1.20,1.286,1.166,.932],[1.36,1.290,1.206,.930],[1.50,1.300,1.262,.928],[2.30,1.312,1.300,.928],[2.440,1.300,1.292,.924],[2.480,1.180,1.170,.918],[2.500,1.155,1.150,.700],[4.20,1.150,1.146,.700],[4.300,1.146,1.142,.698]],
+  nose:[[.500,.070],[.560,.034],[.640,.020],[.740,.012],[.900,.004],[1.060,0],[1.120,.016]],tail:[[.340,.010],[.500,.002],[.900,0],[1.060,.002],[1.130,.008]],sweep:[.070,.028],
   // (each wing's end stands ahead of the hood with the lamp in it; the mouth lies back under the lid's edge)
-  relief(a,y,dir){return dir<0?-.004+.034*smooth((a-.68)/.10)*smooth((y-.68)/.14)-.020*(1-smooth((a-.66)/.06))*smooth((y-.63)/.03)*(1-smooth((y-.88)/.04)):0;},
-  roof:[[1.300,1.240],[1.350,1.340],[1.400,1.440],[1.460,1.546],[1.530,1.630],[1.640,1.682],[1.800,1.702],[2.000,1.712],[2.200,1.706],[2.310,1.684],[2.370,1.630],[2.408,1.470],[2.440,1.240]],pull:.040,
+  relief(a,y,dir){return dir<0?-.004+.034*smooth((a-.68)/.10)*smooth((y-.70)/.14)-.020*(1-smooth((a-.66)/.06))*smooth((y-.63)/.03)*(1-smooth((y-.88)/.04)):0;},
+  roof:[[1.300,1.284],[1.342,1.384],[1.384,1.484],[1.430,1.580],[1.496,1.664],[1.600,1.710],[1.780,1.730],[2.000,1.738],[2.200,1.732],[2.320,1.706],[2.382,1.640],[2.420,1.490],[2.452,1.290]],pull:.040,
   cabin:{a:1.250,b:1.580,c:2.330,d:2.470,base:.800,roof:.690,door:2.240,quarter:2.270,drop:.060,crown:.044,round:.110,blend:.20,margin:[.915,.860],wrap:1.480,trim:.012,header:.100,pillarless:true,frit:1.262,paint:'#0b0b0d',pull:[.115,.060,-.008,-.010]},
   seat:2.02,trimming:['#d8b010','#1a1a1c'],columns:14,
   bonnet(d,x,{yc,yh,f}){if(d>BED)return yh+.003;const on=smooth((d-.09)/.05)*(1-smooth((d-LS)/.050)),X=ES(d);return yc+(yh-yc)*f*f+on*(.020*(1-smooth((x-X+.030)/.055))+.010*bump(x,.05)-.012*bump(x-X-.055,.040));},
-  sideWidth(d,y,{w,top,axles}){let o=0;axles.forEach(([a,r])=>{if(a>2)return;const q=Math.hypot(d-a,Math.max(0,y-r))-.420;o=Math.max(o,.030*smooth((.105-q)/.045)*smooth((top-.030-y)/.10));});if(d>2.485)return w;const c=y-.955,k=smooth((d-.10)/.2);return w-.010-.010*smooth(c/.12)-.034*smooth((.50-y)/.22)+k*.014*bump(c,.026)-k*.008*bump(c+.060,.040)+.012*bump(d-.553,.50)*smooth((y-.5)/.2)*(1-smooth((y-.94)/.1))+o;},
+  sideWidth(d,y,{w,top,axles}){let o=0;axles.forEach(([a,r])=>{if(a>2)return;const q=Math.hypot(d-a,Math.max(0,y-r))-.420;o=Math.max(o,.030*smooth((.105-q)/.045)*smooth((top-.030-y)/.10));});if(d>2.485)return w;const c=y-.945,k=smooth((d-.10)/.2);return w-.010-.010*smooth(c/.12)-.034*smooth((.50-y)/.22)+k*.014*bump(c,.026)-k*.008*bump(c+.060,.040)+.012*bump(d-.553,.50)*smooth((y-.5)/.2)*(1-smooth((y-.94)/.1))+o;},
   hem:(d,open)=>Math.max(open,d<.35?.520:d>2.48?.330:.262),floor:d=>d<.45?.420:d>3.9?.380:.255},
  parts:t=>{const {g,hero,hi,close,far,prow,stern,side,line,blob,twin,mouth,crate,joint,dense,silver,ink,satin,gloss,bonnet,range,ruby,LIGHT,chrome,disc,clear,LENS,deep,grille,mirror,rod,box,drum,grid,dz,paint,PAINT,shut,A,Z,G}=t,{steel,METAL}=t.kit,Q=glassline(t,.070,.800),black=[[.0062,.0062,.0066],gloss];
   // ---- the black lid, the cover over the bed that carries the print ----
@@ -106,8 +109,14 @@ const bug={crown:-.030,
  // (a cone with the pointed lid on it runs out ahead between two hollows; each lamp stands on the end of its wing)
  relief(a,y,dir){return dir<0?-.030+.066*(1-smooth(a/.46))*smooth((y-.24)/.16)-.022*bump(a-.52,.12)*smooth((y-.40)/.08)+.030*Math.exp(-(((a-.80)/.17)**2)-(((y-.56)/.13)**2)):-.010+.018*Math.exp(-(((a-.80)/.18)**2)-(((y-.57)/.14)**2))-.012*bump(a-.55,.12);}};
 
-export const pack=donorPack([
+// what the show car wears besides: white words on its tyres in place of the thin line, a plated intake let into the foot of each quarter
+const vent=(ctx,{C,range,grid,steel,CHROME})=>{const {g,twin,side,hi,close}=ctx,n=close?20:hi?12:6,oval=(k,l)=>range(n,v=>{const a=v*2*Math.PI,c=Math.cos(a),s=Math.sin(a);return side(2.462+.135*k*Math.sign(c)*Math.abs(c)**.62,.292+.056*k*Math.sign(s)*Math.abs(s)**.80,l);});
+ twin(()=>{grid(g,[oval(1.18,-.004),oval(1.10,.014),oval(.92,.018),oval(.80,.004)],steel,CHROME,true);grid(g,[oval(.80,.005),oval(.02,.005)],[.34,.35,.37],C(.40,.45,.40),true);if(hi)for(const y of [.272,.312])g.tube([side(2.375,y,.009),side(2.549,y,.009)],.006,.004,{sides:4,c:steel,m:CHROME,up:[0,1,0]});});};
+const plain=(ctx,{lin,seal,C})=>{recoat(ctx,0,(p,c)=>alike(c,[.80,.80,.77]),lin('#17181a'),seal);recoat(ctx,0,(p,c)=>alike(c,[.30,.010,.018]),[.175,.010,.017],C(.24,.05,.70));};
+const mesh=donorPack([
  {pack:step,car:'step',cars:{flashsider:{open:true,after:plate('STEP 56',.480,.080)}}},
  {pack:wide,car:'wide',cars:{apache58:{open:true,after:plate('APC 58',.420,.080)}}},
- {pack:ghia,car:'ghia',shape:bug,cars:{ghia:{open:true,after:plate('KG 65',.345,.014)}}},
+ {pack:ghia,car:'ghia',shape:bug,wheel:{...FIVE,width:.0300,dish:.040,lip:.038,taper:[1.05,.90,.95,1.40],front:{...FIVE,width:.0290,lip:.034}},cars:{ghia:{open:true,after:several(plain,branded('CHARITY 2008',[0,1],{h:.040,arc:.62}),vent,plate('KG 65',.345,.014))}}},
 ]);
+// (the casting's glasshouse and its board stand taller over the belt)
+export const pack=reform(mesh,{ghia:([x,y,d])=>[x,y+.24*(y>.80?(y-.80)**2/(y-.80+.05):0),d]});

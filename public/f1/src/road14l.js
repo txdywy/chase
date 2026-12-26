@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {any,bare,glazed,grooves,inside,lettered,mirrors,pipes,redrawn,rims,several,tinted} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const EDGE=d=>mix(.640,.720,unit(d/1.5)),LID=1.560,L0=4.840;
@@ -114,4 +115,10 @@ export function openers14l(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES14L,wheels:WHEELS14L,features:features14l,openers:openers14l};
+export const donor={shapes:SHAPES14L,wheels:WHEELS14L,features:features14l,openers:openers14l};
+// The coupe of 2014 after its photographs: thin tyres on wide plated five-spokes with white words round them, dark clear glass, no mirrors or pipes.
+export const pack=redrawn(donor,'challenger70',{
+ shape:{columns:12,arches:[[.392,-.006,0,1],[.396,-.006,0,1]],trimming:['#15161a','#0e0f11',true]},
+ wheel:bare,drop:any(mirrors(1.78,2.02),pipes(4.20),tinted([.80,.80,.78])),
+ after:several(rims('street',{cap:'#54585e'}),lettered('CLUB RACER',{h:.034,arc:.72,arcs:[.10,.60],at:.45}),glazed('#4a4e54',.85),grooves(.55)),
+});

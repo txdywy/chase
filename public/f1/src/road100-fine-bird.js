@@ -2,7 +2,7 @@
 // a blunter nose, black lids over the lamps, chrome slotted wheels, straps over the backlight, a net in the driver's window.
 // From photographs of the 20286 casting (both sides, front, rear). No scans or third-party meshes.
 import {tidy} from './road100-fine.js?v=1';
-import {SHAPES07} from './road07.js?v=2';
+import {SHAPES07} from './road07.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';

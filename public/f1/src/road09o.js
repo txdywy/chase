@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {any,bare,glazed,grooves,mirrors,pipes,redrawn,rims,several,tinted} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -114,4 +115,10 @@ export function openers09o(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES09O,wheels:WHEELS09O,features:features09o,openers:openers09o};
+export const donor={shapes:SHAPES09O,wheels:WHEELS09O,features:features09o,openers:openers09o};
+// The convention car of 2009 after its photographs: wide plated dishes with a copper line round them, a cream cabin behind clear glass.
+export const pack=redrawn(donor,'camaro70',{
+ shape:{arches:[[.402,-.010,0,1],[.424,-.016,0,1]],trimming:['#ece6d2','#d9d2bb',true]},
+ wheel:bare,drop:any(mirrors(1.62,1.88),pipes(4.0),tinted([.62,.26,.16])),
+ after:several(rims('deep',{cap:'#8a4a3a',ring:'#cf8462'}),glazed('#cbc8b8',.85),grooves(.40)),
+});

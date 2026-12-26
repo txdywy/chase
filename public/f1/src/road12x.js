@@ -15,7 +15,7 @@ const flow=(l,d)=>{
 };
 
 // Distances run back from the front bumper. Hubs with their wheels' radii; the cowl; the end.
-const A=.840,Z=4.045,HF=.359,HR=.411,ARCH=.435,WELL=.462,END=5.140;
+const A=.840,Z=4.045,HF=.358,HR=.4465,ARCH=.435,WELL=.505,END=5.140;
 // Foot of the body, the belt under the windows, where the roof starts to turn in.
 const FOOT=.135,HEEL=.330,BELT=1.440,EAVE=2.130,RISE=.300,CF=.220,CR=.340;
 const FACE=y=>flow([[1.40,1.540],[1.62,1.570],[1.90,1.665],[2.05,1.750],[EAVE,1.805]],y),BACK=y=>flow([[.30,5.060],[1.45,5.060],[1.75,5.025],[1.95,4.965],[EAVE,4.880]],y);
@@ -52,7 +52,7 @@ export const SHAPES12X={
   hem:(d,open)=>Math.max(open,.30),floor:()=>.30,
  },
 };
-const wheel={count:8,holes:[.118,.017,1.7],width:.012,lip:.030,twist:0,caliper:'#1c1d20',dish:.030,polished:true,cap:'#d9dcdf'};
+const wheel={count:5,width:.0560,lip:.050,twist:0,caliper:'#1c1d20',dish:.034,polished:true,hub:true,taper:[.95,1.0,1.45,2.0],cap:'#c9ccd0'};
 export const WHEELS12X={busted:{...wheel,front:wheel}};
 
 export function features12x(kit){
@@ -88,7 +88,6 @@ export function features12x(kit){
    if(hi)limb([[.300,.230,1.50,.034],[.320,.180,2.40,.034],[.330,.180,3.30,.036],[.330,.250,3.60,.030]],...dull,pick(10,7,5,4));});
   rod([[-.80,HF,A],[-.55,.290,A],[.55,.290,A],[.80,HF,A]],.034,coal,satin,pick(10,7,5,4));rod([[-.85,HR,Z],[.85,HR,Z]],.052,kit.grey,METAL,pick(12,8,5,4));drum([0,HR,Z],'z',[[.0005,-.18],[.070,-.17],[.160,-.06],[.160,.06],[.0005,.14]],coal,gloss,pick(18,12,7,5));
   crate([-.99,.99,.140,.170,1.60,3.55],ink,satin);if(hi)crate([-.42,.42,.220,.420,4.52,4.98],coal,satin,.030);
-  for(const k of [0,1]){const q=k?G.rR:G.rF;hoop(ctx,k,[[q-.030,.0010],[q-.032,.0055],[q-.044,.0055],[q-.046,.0010]],[.62,.016,.014],enamel);}
 
   // ==== the nose and front wings ====
   const x0=d=>d<.335?0:Math.max(0,HALF(d)-.030),lip=([,,w])=>Array.isArray(w)?w:[A+ARCH*Math.sin(w*Math.PI/180),HF+ARCH*Math.cos(w*Math.PI/180)];
@@ -153,7 +152,7 @@ export function features12x(kit){
    if(hi){limb([[1.030,1.560,1.800,.008],[1.140,1.600,1.760,.008],[1.160,1.780,1.760,.008],[1.030,1.830,1.850,.008]],...bright,pick(8,6,4,4),pick(3,2,1,1));form(1.165,[[1.735,.11,1.62,1.77],[1.750,.13,1.605,1.785],[1.765,.12,1.612,1.778]],...bright,{e:4,seg:14});}
    // a warning lamp in a plated pod at each corner of the roof
    for(const [d,s] of [[2.000,-1],[4.690,1]]){const o=[.740,2.360,d],r=v=>v.map(([a,b])=>[a,b*s]);
-    drum(o,'z',r(hi?[[.0005,-.150],[.030,-.140],[.058,-.080],[.070,-.010],[.074,.050],[.066,.058]]:[[.01,-.14],[.074,.050]]),...bright,pick(24,14,8,5));drum(o,'z',r([[.066,.050],[.050,.074],[.0005,.088]]),s<0?amber:scarlet,LIGHT,pick(22,12,7,5));
+    drum(o,'z',r(hi?[[.0005,-.150],[.030,-.140],[.058,-.080],[.070,-.010],[.074,.050],[.066,.058]]:[[.01,-.14],[.074,.050]]),...P,pick(24,14,8,5));drum(o,'z',r([[.066,.050],[.050,.074],[.0005,.088]]),s<0?amber:scarlet,LIGHT,pick(22,12,7,5));
     if(hi)crate([.715,.765,2.270,2.330,d-.05,d+.03],...P,.008);}
   });
 

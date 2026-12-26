@@ -2,7 +2,7 @@
 // desert race. Drawn from curves of their own (road100-prewar.js) after photographs of the castings; no scans, no third-party meshes, no marks.
 import {donorPack} from './road100-donor.js?v=2';
 import {prewar,flow} from './road100-prewar.js?v=2';
-import {pack as fifties} from './road100-fine-15.js?v=2';
+import {pack as fifties} from './road100-fine-15.js?v=3';
 import {five,eight,mix,unit,smooth} from './road100-trim.js?v=1';
 import {steelies,white} from './road100-fine-9.js?v=2';
 

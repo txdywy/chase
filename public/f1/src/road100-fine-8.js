@@ -4,7 +4,7 @@
 import {pack as samba} from './road08g.js?v=1';
 import {pack as surf} from './road11l.js?v=1';
 import {pack as beetle} from './road24i.js?v=2';
-import {pack as baja} from './road03d.js?v=1';
+import {pack as baja} from './road03d.js?v=2';
 import {pack as ghia} from './road08l.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';

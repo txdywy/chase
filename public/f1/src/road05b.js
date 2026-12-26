@@ -46,7 +46,7 @@ export const WHEELS05B={
 // The two boards on their tray. They lie still in the lower levels and turn with the tray in the first.
 const load=(kit,ctx)=>{
  const {C,lin,CHROME,steel,range,grid,seal}=kit,{g,dz,hero,close,hi}=ctx,{box,rod}=clubTools(kit).shop(ctx);
- const gloss=C(.16,.05,.89),satin=C(.42,.1,.35),lacquer=C(.12,.62,.89),blue=[.010,.120,.420],pale=[.05,.34,.80],ink=[.012,.013,.016],[a,b,w,y]=BED;
+ const gloss=C(.16,.05,.89),satin=C(.42,.1,.35),lacquer=C(.12,.62,.89),blue=[.003,.062,.300],pale=[.02,.26,.72],fire=[.86,.26,.03],ink=[.012,.013,.016],[a,b,w,y]=BED;
  // tray: a black floor with long ribs, a turned-up edge
  box(0,y-.016,(a+b)/2,w*2-.02,.020,b-a-.03,ink,satin);
  for(const s of [-1,1])box(s*(w-.012),y+.010,(a+b)/2,.022,.040,b-a-.03,ink,gloss);
@@ -59,6 +59,8 @@ const load=(kit,ctx)=>{
   if(hi)grid(g,range(n,t=>{const [h,d]=at(.03+t*.94);return [-.005,.005].map(k=>[cx+k,h+.0252,dz(d)]);}),pale,lacquer,true);
   if(close)for(const e of [-1,1])grid(g,range(n,t=>{const q=.05+t*.90,[h,d]=at(q),k=W(q);return (e>0?[.72,.76]:[-.76,-.72]).map(v=>[cx+k*v,h+.024*Math.sqrt(1-v*v)+.0012,dz(d)]);}),pale,lacquer,true);
   if(hi)for(const [x,d] of [[-.13,d1-.17],[.13,d1-.17],[0,d1-.09]])g.loft([[0,.105],[.045,.085],[.085,.052],[.108,.020]].map(([v,q])=>({x:cx+x,z:dz(d+.020+v*.35),w:.014*(1-v*4),top:0,bot:0,h:v,q})).map(({x,z,w,h,q})=>({x,z,w,top:at(1)[0]+.020+h,bot:at(1)[0]+.018+h*.2,e:2})),{seg:close?8:5,sub:1,c:blue,m:lacquer});
+  // a name written along the deck in orange
+  if(close)g.tube(range(hero?46:16,t=>{const [h,d]=at(.34+t*.34);return [cx+(s>0?.045*Math.sin(t*40)*(1-t*.5):.030*Math.sign(Math.sin(t*46)))-.01,h+.0262,dz(d)];}),.0050,.0030,{sides:4,c:fire,m:lacquer,up:[0,1,0]});
   // a strap over each end
   if(hi)for(const t of [.22,.70]){const [h,d]=at(t),k=W(t)+.010;rod(range(close?10:5,u=>{const q=Math.PI*u;return [cx+k*Math.cos(q),h+.006+.026*Math.sin(q),d];}),.0070,ink,seal,close?6:4);}
  }

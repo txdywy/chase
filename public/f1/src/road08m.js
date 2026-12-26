@@ -3,6 +3,7 @@
 // From photographs of both castings; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
+import {glazed} from './roadconv-kit.js?v=1';
 import {parts26} from './road26f.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.
@@ -61,8 +62,8 @@ export const WHEELS08M={
 export function features08m(kit){
  const {C,GLASS,LIGHT,LENS,CHROME,METAL,glass,steel,enamel,tint,grid}=kit;
  const {shop,spin,turned}=clubTools(kit),{hoop}=parts26(kit);
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.46,.05,.14),cast=C(.30,.86,.40),plated=C(.13,.92,.50);
- const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],pale=[.46,.27,.055],shade=[.26,.145,.025],gold=[[.80,.54,.17],plated],chrome=[steel,CHROME],alloy=[[.60,.61,.63],cast],ruby=[.74,.030,.022],flame=[.86,.24,.02],clear=[.80,.83,.86];
+ const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.45,.86,.45),cast=C(.30,.86,.40),plated=C(.13,.92,.50);
+ const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],pale=[.72,.47,.15],shade=[.46,.28,.075],gold=[[.80,.54,.17],plated],chrome=[steel,CHROME],alloy=[[.60,.61,.63],cast],ruby=[.74,.030,.022],flame=[.86,.24,.02],clear=[.80,.83,.86];
  return {
  whipcream(ctx){
   const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],shut=tint(paint,.14);
@@ -165,6 +166,7 @@ export function features08m(kit){
    // runners under its edges
    twin(()=>{if(hi)rod([[.468,roof(1.60,HOLE)-.022,1.60],[.468,roof(2.70,HOLE)-.022,2.70],[.462,roof(3.60,HOLE)-.022,3.60]],.011,...chrome,pick(8,6,4,4));});}
   ctx.frame=[mark,g.n];
+  glazed('#c9d6dc')(ctx,kit); // (clear plastic)
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.040,.0010],[R-.042,.0060],[R-.056,.0060],[R-.058,.0010]],[.72,.016,.020],enamel);}
  },
  };

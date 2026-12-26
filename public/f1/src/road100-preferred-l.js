@@ -1,6 +1,6 @@
 // Nine exact 2003 Preferred Ford releases. Four castings, distinct paint and glazing.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as F} from './road100-late-f.js?v=2';
+import {pack as F} from './road100-late-f.js?v=3';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,r)=>Math.exp(-((x/r)**2));
 const P=o=>({fairing:.057,crisp:.009,clearance:.023,ownDoors:true,fan:27,columns:15,shoulder:[.090,.066],sill:.15,well:.54,flare:[0,.54,.66],cuts:[[0,.034,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.027,round:.035,trim:.015,margin:[.90,.78],blend:.20,pull:[.11,.035,-.035,-.05],chrome:true,...more});

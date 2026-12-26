@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {square} from './muscle-lines.js?v=1';
+import {any,bare,glazed,grooves,mirrors,pipes,redrawn,rims,several} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -122,4 +123,10 @@ export function openers10p(kit,api){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES10P,wheels:WHEELS10P,features:features10p,openers:openers10p};
+export const donor={shapes:SHAPES10P,wheels:WHEELS10P,features:features10p,openers:openers10p};
+// The convention car of 2010 after its photographs: wide plated dishes on thin tyres, dark glass, no mirrors or pipes.
+export const pack=redrawn(donor,'superbee',{
+ shape:{arches:[[.402,-.010,0,1],[.424,-.016,0,1]],trimming:['#141517','#0f1012',true]},
+ wheel:bare,drop:any(mirrors(1.72,1.95),pipes(4.4)),
+ after:several(rims('deep',{cap:'#2b2d30'}),glazed('#1b2226',.85),grooves(.40)),
+});
