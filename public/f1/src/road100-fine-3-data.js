@@ -1,6 +1,6 @@
 // Muscle cars of the 100% series, redrawn on the garage's hand-drawn bodies (road100-fine-3.js): their dimensions and tyres, and their
 // stripes, flames and numbers laid out on those bodies. From photographs of the castings; every flame and letter is drawn here.
-import {at,along,flames,lid} from './road100-ink.js?v=1';
+import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',K='#141518',SILVER='#cfd3d6',R='#d0312b',Y='#efc62c';
 const SG=at(.950,2.946),SD=at(1.010,2.921),SC=at(.930,2.794),ST=at(.920,2.972),SP=at(1.000,3.023),SA=at(.870,2.464),SB=at(1.390,2.946);
