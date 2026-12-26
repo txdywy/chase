@@ -268,14 +268,19 @@ export function features(kit){
  twin(()=>{const edge=[[0,-.03],[.30,-.02],[.55,.08],[.81,.22],[.98,.40]];
   grid(g,edge.map(([x,z])=>[[x,.09,dz(z+.13)],[x,.073,dz(z)],[x,.047,dz(z+.01)],[x,.044,dz(z+.15)]]),paint,PAINT,true);
   blob(prow,[[.02,.11,.25],[.38,.12,.24],[.61,.15,.29]],ink,grille,.015,{n:14,across:4,r0:0,r1:.022});
-  blob(deck,[[.57,.31,.52],[.67,.44,.66],[.78,.59,.75]],ink,gloss,.012,{n:14,across:4,r0:.021,r1:.016});line(deck,[[.60,.44],[.70,.57],[.77,.68]],.014,ice,LENS,.024);
+  blob(deck,[[.57,.31,.52],[.67,.44,.66],[.78,.59,.75]],ink,gloss,.012,{n:14,across:4,r0:.021,r1:.016});line(deck,[[.60,.44],[.70,.57],[.77,.68]],.034,ice,LENS,.027);
+  if(hi)line(deck,[[.61,.49],[.68,.59],[.73,.68]],.012,chrome,metal,.026);
   // Broad raised wheel-side duct and projecting fins.
   grid(g,[[[.58,.22,dz(.4)],[.92,.25,dz(.65)]],[[.62,.41,dz(1.11)],[.96,.44,dz(1.19)]]],paint,PAINT,true);
-  blob(side,[[1.45,.22,.34],[1.71,.24,.62],[2.20,.35,.62],[2.65,.36,.60]],ink,gloss,.012,{n:hi?18:8,across:4,r0:.015,r1:.02});
+  blob(side,[[2.22,.31,.33],[2.53,.30,.42],[2.78,.28,.56],[2.86,.29,.50]],ink,gloss,.012,{n:hi?18:8,across:4,r0:.015,r1:.02});
   line(side,[[1.38,.73],[1.5,.35],[2.84,.32],[2.97,.76]],.007,tint(paint,.18),mat,.012);
-  grid(g,[[[.45,.78,dz(3.22)],[.62,.82,dz(3.37)]],[[.60,1.20,dz(4.25)],[.78,1.20,dz(4.32)]]],paint,PAINT,true);
-  line(stern,[[.49,.64],[.83,.65]],.026,red,LIGHT,.022);for(const x of [.22,.48,.69])grid(g,[[[x,.09,dz(4.25)],[x,.24,dz(4.50)]],[[x,.07,dz(4.65)],[x,.25,dz(4.75)]]],ink,CARBON,true);
- });wing(ctx,.99,4.46,1.27,.25,paint);id(ctx,'NIGHTBURNERZ','#e0dfe0','#c51d26');
+  g.loft([[3.24,.54,.09,.76,.83],[3.56,.59,.085,.81,.94],[4.19,.68,.046,1.09,1.21],[4.46,.71,.042,1.20,1.26]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:6,c:paint,m:PAINT});
+  box(.98,1.26,4.46,.024,.15,.32,ink,CARBON);
+  blob(stern,[[.32,.51,.63],[.67,.50,.69],[.89,.56,.68]],ink,gloss,.015,{n:10,across:3,r0:.02,r1:.02});
+  for(const y of [.55,.605])line(stern,[[.38,y],[.68,y+.01],[.84,y+.038]],.027,lin('#ff2830'),LIGHT,.031);
+  if(hi)shop(ctx).tip(.33,.34,4.72,.069);
+  for(const x of [.22,.48,.69])grid(g,[[[x,.09,dz(4.25)],[x,.24,dz(4.50)]],[[x,.07,dz(4.65)],[x,.25,dz(4.75)]]],ink,CARBON,true);
+ });g.wing({x0:-.99,x1:.99,z:dz(4.46),y:1.27,chord:.25,aoa:.08,th:.085,camber:.018,te:.035,steps:close?7:hi?4:2,c:paint,m:PAINT});id(ctx,'NIGHTBURNERZ','#e0dfe0','#c51d26');
  },
  'id-fxb37'(ctx){
  const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,line,blob,bonnet}=ctx,{box,rod}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);

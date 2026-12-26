@@ -882,6 +882,7 @@ for(const f of PAINT['id-fxb32'].finishes.slice(0,2))f.coat=[0,.19,.11,0];
 for(const f of PAINT['id-fxb33'].finishes.slice(0,2))f.coat=[0,.205,.115,0];
 for(const f of PAINT['id-fxb34'].finishes.slice(0,2))f.coat=[0,.166,.093,0];
 for(const f of PAINT['id-fxb35'].finishes.slice(0,2))f.coat=[0,.168,.091,0];
+for(const f of PAINT['id-fxb36'].finishes.slice(0,2))f.coat=[0,.17,.097,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -916,7 +917,7 @@ export const ART={
   top(()=>{for(const x of [-.35,-.17,.17,.35]){line(BL,.022,[-2.30,x],[-1.44,x*.8],[-.81,x]);line(Y,.010,[-2.30,x+.018],[-.81,x+.018]);} });tail(()=>word('SOLID MUSCLE',0,.78,.065,W));
  }],
  'id-fxb36':[a=>{const {both,top,tail,fill,line,word}=a;
-  both(()=>{flame(a,-1.28,.29,.44,2.72,S,K);flame(a,-1.04,.56,.24,2.39,S,K);word('GT HUNTER',.34,.28,.072,W,{slant:1});});
+  both(()=>{flame(a,-1.28,.32,.41,2.72,S,K);flame(a,-1.04,.56,.24,2.39,S,K);word('GT HUNTER',.34,.28,.072,W,{slant:1});});
   top(()=>{fill(K,[-2.36,-.28],[-.62,-.43],[-.42,.43],[-2.36,.28]);for(const x of [-1,1])line(S,.038,[-2.10,0],[-1.49,x*.20],[-.62,x*.44]);});tail(()=>word('GT HUNTER',0,.61,.061,W));
  }],
  'id-fxb37':[a=>{const {both,top,tail,fill,line,word}=a;
