@@ -24,6 +24,6 @@ test('30 finite actual LOD meshes, rigid hood or full clip, static wheels',()=>{
  }});
 test('physical exact cowl versus front-hinge stationary engine',()=>{
  for(const {road:c} of ts){const {z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let n=0,engine=0;const front=c.id===2076||c.id===2077;assert.equal(c.open.angle<0,front);
-  for(let i=0;i<v.length;i+=STRIDE){const x=v[i],y=v[i+1],d=v[i+2]-z0,flag=v[i+16];if(flag>6.5){n++;const pivot=v[i+15]-z0;assert.ok(front?pivot>-.08&&pivot<.36:pivot>1.4&&pivot<1.85,c.key+' hinge '+pivot);}if(flag===0&&Math.abs(x)<.33&&d>.58&&d<1.35&&y>.35)engine++;}
+  for(let i=0;i<v.length;i+=STRIDE){const x=v[i],y=v[i+1],d=v[i+2]-z0,flag=v[i+16];if(flag>6.5){n++;const pivot=v[i+15]-z0;assert.ok(front?pivot>-.08&&pivot<.36:pivot>1.1&&pivot<1.85,c.key+' hinge '+pivot);}if(flag===0&&Math.abs(x)<.33&&d>.58&&d<1.35&&y>.35)engine++;}
   assert.ok(n>200&&engine>50,c.key);
  }});

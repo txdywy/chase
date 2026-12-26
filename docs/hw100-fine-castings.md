@@ -86,6 +86,20 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1958 Corvette | 2304, 2305, 2319, 2351, 2352 | `road10o.js` (1962) without its roof, with the well, seats and screen of `road05d.js` |
 | 1982 Corvette | 2018, 2026, 2239 | `road22b.js` (1968) with a glass back, soft ends and a smooth bonnet |
 
+## Batch 6: pick-ups and vans
+
+`road100-fine-6.js` and `road100-fine-6-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1959 El Camino | 2059, 2078, 2079, 2234, 2308, 2309, 2405, 2477 | `road25f.js` (1959 estate) cut down to a short cab under a flat roof, with an open bed and a bay of its own |
+| 1970 El Camino | 2060, 2310, 2311, 2431, 2432, 2601 | `road07c.js` (1968) with its bed open |
+| 1958 Apache | 2066, 2232, 2312, 2313, 2406 | `road02.js` with a round hind opening |
+| 1956 Ford pick-up | 2071, 2238 | `road14j.js` without its gear: a flat cover, or an empty bed on boards |
+| 1956 Ford panel | 2314, 2315 | `road03b.js` with a finned box on a lid that tips on the nose |
+
+The mascot of 2406 and 2477 and the makers' emblems are not copied: flames and plain words stand in their place.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

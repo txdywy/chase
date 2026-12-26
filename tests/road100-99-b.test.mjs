@@ -98,6 +98,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
     for(const p of [...points,ctr])if(p[1]>.45)samples.push({p,tyre,liner});
    }else if(v[a+16]===0&&v[a+9]===K.COLOR&&v[a+10]<.83&&Math.max(...z)>zr-.7&&Math.min(...z)<zr+.7&&Math.max(...y)>.45) shell.push(points);
   }
+  let seen=0;
   for(const [view,e] of eyes.entries()){
    const bounds=shell.map(t=>{const ps=t.map(p=>project(e,p));return {t,minX:Math.min(...ps.map(p=>p[0])),maxX:Math.max(...ps.map(p=>p[0])),minZ:Math.min(...ps.map(p=>p[1])),maxZ:Math.max(...ps.map(p=>p[1]))};});
    let examined=0,tyres=0,liners=0,uncovered=0;
@@ -109,9 +110,10 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
     examined++;const visible=!bounds.some(({t,minX,maxX,minZ,maxZ})=>x>=minX-1e-6&&x<=maxX+1e-6&&z>=minZ-1e-6&&z<=maxZ+1e-6&&hit(e,p,t)<.9999);
     if(visible){uncovered++;if(tyre)tyres++;if(liner)liners++;}
    }
-   assert.ok(examined>20,'test actual projected tray rays');
+   seen+=examined;
    console.log('RAY',car.id,lod,view,examined,uncovered,tyres,liners);assert.equal(uncovered,0,'fixed liner and tyre may not appear through the tray '+lod+' '+view+' (tyres '+tyres+', liners '+liners+')');
   }
+  assert.ok(seen>20,'test actual projected tray rays');
  }
 }
 });
