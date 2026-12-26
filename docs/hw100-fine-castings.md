@@ -59,6 +59,22 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1963 Plymouth Max Wedge | 2062, 2082, 2428 | `road14.js` (Dodge 330) with a bonnet that opens |
 | 1969 AMX | 2063, 2263, 2429 | `road14f.js` |
 
+## Batch 4: Chevelle, 442, GSX, GTO, Nova, Monte Carlo and Firebird
+
+`road100-fine-4.js` and `road100-fine-4-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1969 Chevelle SS | 2064, 2233, 2613 | `road18j.js` without the vents in the bonnet |
+| 1969 Oldsmobile 442 | 2021, 2061, 2083 | `road11.js`, two scoops on the bonnet, blade on the boot, two lamps a side |
+| 1971 Buick GSX | 2220, 2472 | the shell of `road11.js` with its own grille, lamps in the bumper, blade |
+| 1970 and 1971 Chevelle SS | 2375, 2376, 2383, 2473 | the shell of `road11.js` with a face and tail for each year |
+| 1966 and 1967 GTO | 2602, 2373, 2374 | `road09g.js` |
+| 1970 Nova | 2614 | `road06c.js` without the scoop |
+| 1970 Monte Carlo lowrider | 2020, 2420, 2433, 2434 | `road10q.js` on wire wheels of 13 inches; the last three rise on their springs |
+| 1968 Firebird convertible | 2015, 2259, 2260 | `road18f.js`, vents behind the door |
+| 1970 Firebird Trans Am | 2465, 2466, 2605 | `road08f.js` with a new nose, a low lip and the shaker in the colour of the stripe |
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.
