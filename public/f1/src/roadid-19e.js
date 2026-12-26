@@ -30,7 +30,7 @@ export const shapes={
  cabin:{a:1.12,b:1.67,c:2.45,d:3.16,base:.642,roof:.505,door:2.35,quarter:2.78,crown:.027,round:.055,margin:[.94,.88],taper:.20,chrome:true},seat:1.95,rhd:true,trimming:['#1a1c1c','#2f3030'],
  sideWidth(d,y,{w,t,axles}){const dent=Math.max(...axles.map(([a,r])=>.035*bump(d-a,.44)));return w-dent-.036*t*t+.012*bump(y-.64,.06);},hem:(d,o)=>Math.max(o,.18,.25*(1-s(d/.24)),.26*s((d-3.65)/.25)),floor:()=>.185},
  // Jurassic Park YJ: flat grille and bonnet, open half doors, squared windscreen, roll cage and spare wheel.
- 'id-fxb42':{...base,front:.66,length:3.68,shoulder:[.052,.045],sill:.46,flare:[.007,.55,.71],sidewall:[.012,.012],clearance:.035,
+ 'id-fxb42':{...base,front:.66,length:3.68,shoulder:[.071,.058],sill:.46,flare:[.007,.55,.71],sidewall:[.012,.012],clearance:.035,
  body:[[0,1.05,1.04,.69],[.11,1.075,1.07,.76],[.30,1.10,1.10,.84],[.66,1.12,1.13,.87],[.94,1.13,1.13,.852],[1.24,1.145,1.14,.81],[1.48,1.153,1.14,.801],[1.65,1.15,1.137,.81],[1.94,1.15,1.13,.825],[2.37,1.15,1.13,.85],[2.76,1.154,1.14,.866],[3.03,1.16,1.15,.87],[3.31,1.15,1.15,.863],[3.68,1.13,1.13,.835]],
  nose:[[.45,.1],[.56,.03],[.71,0],[.98,.01],[1.04,.03]],tail:[[.47,.12],[.64,.025],[.91,0],[1.12,.018]],sweep:[.05,.04],
  cabin:{open:{foot:[1.25,.731],top:[1.38,.70,1.86],bow:.015,plain:true},a:1.25,b:1.38,c:3.10,d:3.52,base:.72,roof:.70,door:2.17,quarter:3.2},seat:1.9,trimming:['#17191a','#242626'],
@@ -184,7 +184,14 @@ export function features(kit){
  'id-fxb42'(ctx){const {g,G,S,front,rear,prow,stern,side,bonnet,twin,dz,line,blob,hi,close,paint,PAINT}=ctx;const {rod,box,lamp,drum,tip}=shop(ctx);
  twin(()=>{
   blob(prow,[[.48,.845,1.013],[.66,.846,1.012]],W,LENS,.012,{n:10,across:4,r0:.01,r1:.011,rim:[.008,K,satin,.007]});
-  for(const x of [.10,.25,.40])line(prow,[[x,.68],[x,1.01]],.026,K,grille,.018);
+  for(const x of [.125,.25,.375])blob(prow,[[x-.036,.72,.998],[x+.036,.72,.998]],K,grille,.017,{n:5,across:2,r0:.018,r1:.018});
+  line(side,[[.19,.999],[.65,1.036],[1.16,1.049]],.009,D,satin,.01);
+  line(side,[[1.95,1.01],[2.09,1.01]],.023,K,satin,.016);
+  for(const y of [.69,.95])line(side,[[1.275,y],[1.39,y]],.021,steel,METAL,.017);
+  rod([[.802,.57,1.19],[.87,.466,1.31],[.87,.466,2.26],[.806,.57,2.38]],.034,D,satin,hi?8:5);
+  box(.72,.89,G.L-.009,.108,.038,.027,W,LENS);
+  box(.67,.545,G.L-.035,.29,.113,.102,D,satin);
+  if(hi)line(prow,[[.517,.82],[.631,.82]],.028,O,LENS,.021);
   for(const k of [0,1])arch(ctx,k,[[-.01,-.02],[0,.025],[.04,.035],[.08,.024],[.13,-.003]],.43,.455,D,satin);
   rod([[.70,1.60,1.34],[.72,1.855,1.39],[.72,1.86,2.22],[.71,1.82,2.85],[.70,1.17,3.24]],.033,paint,PAINT,hi?10:6);
   rod([[.70,1.15,1.55],[.71,1.81,1.92],[.71,1.81,2.25],[.71,1.15,2.26]],.025,paint,PAINT,hi?8:5);
@@ -192,6 +199,14 @@ export function features(kit){
   door(ctx,[[1.3,1.12],[1.33,.74],[1.55,.58],[2.13,.59],[2.18,1.12]]);
   box(.72,.93,G.L-.035,.15,.20,.05,D,satin);box(.72,.98,G.L-.015,.11,.10,.028,R,LIGHT);
  });
+ blob(prow,[[-.036,.72,.998],[.036,.72,.998]],K,grille,.017,{n:5,across:2,r0:.018,r1:.018});
+ if(hi){
+  drum([.04,1.16,G.L+.205],'z',[[.062,0],[.055,.01],[.001,.01]],steel,METAL,12);
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3;
+   drum([.04+.12*Math.cos(a),1.16+.12*Math.sin(a),G.L+.204],'z',[[.031,0],[.028,.002],[.001,.002]],K,satin,8);
+  }
+ }
  // Bumper winch and four auxiliary round lamps; central vertically slotted grille.
  box(0,.59,.02,1.66,.13,.10,D,satin);box(0,.71,.02,.49,.16,.17,D,satin);for(const x of [-.61,-.35,.35,.61])lamp([x,.745,-.03],[0,0,-1],.09,{out:.018});
  rod([[-.72,1.84,2.19],[.72,1.84,2.19]],.032,paint,PAINT,hi?10:6);
