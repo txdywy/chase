@@ -1,7 +1,7 @@
 // American cars of the fifties in the 100% series, redrawn on the garage's hand-drawn bodies (road100-fine-1.js): their dimensions and
 // tyres, and their two-tone paint, flames and panels laid out on those bodies. From photographs of the castings; every flame and
 // letter is drawn here, and makers' marks are left out.
-import {at,along,flames,lid} from './road100-ink.js?v=1';
+import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',SILVER='#cfd3d6',STEEL='#dfe3e6';
 const S56=at(.750,2.921),S55=at(.790,2.921),S51=at(.930,2.997),S49=at(.620,2.950);
