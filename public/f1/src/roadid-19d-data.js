@@ -876,6 +876,7 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
  {name:c.short+' · 同色素面模拟',paint:c.paint,ink:c.paint,coat:c.physicalSku==='FXB38'?[0,.33,.28,0]:coat},
  {name:c.short+' · 石墨灰模拟',paint:'#3e454c',ink:'#3e454c',coat:[0,.20,.14,0]},
 ]}]));
+for(const f of PAINT['id-fxb30'].finishes.slice(0,2))f.coat=[0,.178,.096,0];
 const K='#17171a',W='#eef0e9',S='#c5c6c6',R='#af1821',Y='#ebcb2b',BL='#209bd0';
 function flame(a,z,y,h,L,c,inner){
  const {fill,line}=a;
@@ -885,7 +886,7 @@ function flame(a,z,y,h,L,c,inner){
 export const ART={
  'id-fxb30':[a=>{const {both,top,tail,fill,line,disc,word}=a;
   both(()=>{for(let i=0;i<10;i++){const x=-2.18+i*.44;fill(i%2?K:W,[x,.52],[x+.22,.52],[x+.31,.62],[x+.09,.62]);fill(i%2?W:K,[x+.14,.62],[x+.35,.62],[x+.28,.71],[x+.07,.71]);}
-   line(K,.06,[-2.1,.85],[-.65,.88],[1.48,.94],[2.15,.93]);word('TIME',.50,.82,.135,BL,{slant:1});word('ATTAXI',.56,.67,.128,BL,{slant:1});
+   line(K,.041,[-2.1,.85],[-.65,.88],[1.48,.912],[2.15,.91]);fill(K,[.159,.51],[.81,.51],[.926,.86],[.262,.86]);word('TIME',.543,.783,.111,BL,{slant:1});word('ATTAXI',.518,.622,.108,BL,{slant:1});
    disc('#c8b89d',-.40,.70,.116);disc(K,-.44,.722,.028);disc(K,-.35,.723,.028);line(K,.014,[-.45,.666],[-.35,.659]);word('TAXI',-.4,.49,.071,K);});
   top(()=>{for(let i=0;i<15;i++)for(let j=0;j<4;j++)if((i+j)%2===0){let z=-2.22+i*.09,x=-.28+j*.14;fill(K,[z,x],[z+.09,x],[z+.09,x+.14],[z,x+.14]);}line(K,.08,[-2.2,-.60],[1.7,-.58]);line(K,.08,[-2.2,.60],[1.7,.58]);});
   tail(()=>word('TIME ATTAXI',0,.79,.06,K));
