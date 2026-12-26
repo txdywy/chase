@@ -128,6 +128,20 @@ The mascot of 2406 and 2477 and the makers' emblems are not copied: flames and p
 
 The flat four, the frames and the undersides are drawn from the general layout of these cars: the photographs show little of them.
 
+## Batch 9: Fords of 1932 to 1934
+
+`road100-fine-9.js` and `road100-fine-9-data.js`.
+
+| Casting | Cars | Built on |
+|---|---|---|
+| 1932 five-window coupe | 2200, 2035, 2417, 2418, 2445 | `ford32` with four bent stacks and a plate behind the engine |
+| 1932 three-window coupe | 2266, 2267 | the same shell, its quarter windows filled, with an injector of eight horns |
+| 1932 sedan | 2224 | `vicky32` under a closed bonnet, one seat and a hoop inside |
+| 1934 five-window coupe | 2203, 2411 | `blown34` |
+| 1934 three-window coupe on wings | 2275, 2276 | `window34` |
+| 1934 three-window coupe, bare | 2003, 2237, 2484 | `window34` without wings, bonnet sides or blower, 0.09 m lower |
+| Dry lakes coupe | 2219, 2382 | the same shell, 0.35 m longer, its roof cut to 62 % |
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

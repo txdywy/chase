@@ -76,6 +76,13 @@ const blank=(ctx,{range,grid,PAINT:_,seal,tint})=>{
 // ==== the sedan of 1932: a closed bonnet between the shell and the cowl, no wings in front ====
 const engineBay=within(0,.62,.30,1.30,.215,.998),wings32=p=>p.every(([x,,d])=>x>.40&&d<.96)&&!within(.20,.40,.66,.90,.03,.22)(p);
 const redRing=(p,c)=>alike(c.slice(0,3),[.72,.016,.020])&&p.every(([x])=>x>.55);
+// One bucket on the left and a bright hoop behind it, in place of the donor's two seats and bench.
+const places=(p,c)=>within(-.6,.6,.45,1.10,1.75,3.10)(p)&&c[0]<.07&&(Math.abs(c[4]-.55)<.01||p.some(([,y])=>y>.52)&&p.every(([x])=>Math.abs(x)<.52));
+const driver=(ctx,kit)=>{
+ const {g,dz,hero,close,hi,far}=ctx,{C,CHROME,steel}=kit,{rod}=shop(ctx,kit),c=lin('#1a1b1c'),hide=C(.55,.03,.05),F=(rows,e)=>g.loft(rows.map(([d,w,bot,top])=>({x:-.255,z:dz(d),w,bot,top,e})),{seg:far?8:hero?20:close?14:8,sub:1,c,m:hide});
+ F([[1.82,.36,.480,.600],[1.85,.42,.470,.630],[2.23,.42,.470,.600],[2.26,.38,.480,.580]],4.5);F([[2.19,.36,.570,.940],[2.215,.42,.550,1.00],[2.295,.42,.550,1.01],[2.325,.36,.580,.960]],4);
+ if(hi)rod([[-.50,.46,2.44],[-.50,1.02,2.44],[-.485,1.12,2.44],[-.44,1.20,2.44],[-.36,1.25,2.44],[-.255,1.27,2.44],[-.15,1.25,2.44],[-.07,1.20,2.44],[-.025,1.12,2.44],[-.01,1.02,2.44],[-.01,.46,2.44]],.022,steel,CHROME,hero?10:close?8:5);
+};
 const bonnet32=(ctx,kit)=>{
  const {g,dz,paint,PAINT,twin,hero,close,hi,far}=ctx,{range,grid,seal,tint,C,CHROME,steel}=kit,{rod,drum}=shop(ctx,kit),D0=.140,D1=1.030,n=hero?14:close?9:hi?5:2,k=hero?10:close?7:hi?5:3;
  const P=(t,u)=>{const d=mix(D0,D1,t),w=mix(.205,.392,t**.9),b=mix(.965,1.030,t),h=mix(1.074,1.126,t),a=u*Math.PI/2,p=2/2.9;return [w*Math.max(0,Math.cos(a))**p,b+(h-b)*Math.sin(a)**p,dz(d)];};
@@ -156,7 +163,7 @@ export const pack=donorPack([
   '100-20287-magenta':five32({wheel:caps('#d6d8d9')},['#d9d9d5'],white()),'100-20287-teal':five32({wheel:caps('#d6d8d9')},['#d9d9d5'],white()),
   '100-27009-ford':five32({wheel:caps('#c4262b')},['#17181a','#efeee8'],white())}},
  {pack:deuce,car:'ford32',shape:dark,drop:any(blower,braces),after:all(unburnt,bars,horns,panel('#17181a','#efeee8'),blank),wheel:{...rally,front:{...rally,dish:.024}},cars:{'100-56567-yellow':{},'100-56567-orange':{}}},
- {pack:vicky,car:'vicky32',shape:dark,wheel:{...star,count:3,width:.050},after:all(strip(any(engineBay,wings32,redRing)),bonnet32,dye('#c8262c',(x,y,d)=>d<.40&&x<.42)),cars:{'100-54517':{}}},
+ {pack:vicky,car:'vicky32',shape:{...dark,cabin:{solo:true}},wheel:{...star,count:3,width:.050},after:all(strip(any(engineBay,wings32,redRing,places)),bonnet32,driver,dye('#c8262c',(x,y,d)=>d<.40&&x<.42)),cars:{'100-54517':{}}},
  {pack:blown,car:'blown34',shape:dark,wheel:five34(),drop:(p,c)=>alike(c.slice(0,3),[.95,.94,.90]),after:slots(1.72,2.30,5,.20),cars:{'hundred-54512':{after:dye('#141518',(x,y,d,n)=>d>.38&&(y>1.055||y>.86&&n>.45))},'100-53820-blown-ford':{}}},
  {pack:three,car:'window34',shape:dark,wheel:{...slotted34()},after:all(strip(tag34),boards,block,cast),cars:{'100-56572-blue':{},'100-56572-grey':{}}},
  {pack:three,car:'window34',after:all(strip(any(bare,block34,tag34)),sides(false),lower(SINK),legs),cars:{
