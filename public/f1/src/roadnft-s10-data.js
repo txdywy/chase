@@ -13,12 +13,12 @@ export const CARS=[
  mk(0,'JGL67','RS2','奥迪 Avant RS2','Avant RS2','Audi',1994,'#ce1e29','#18191d','#dadde0',D(4.54,1.77,1.40,2.61,1.50,1.50),T('245/40 R17','245/40 R17',17,17),['2.2 L 涡轮增压直五','前置四驱','6 速手动','AWD',6,.21,315,410,1595,4.8,262,3000,6500,6800,.99,1.04,0,.59]),
  mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#36373e','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
  mk(2,'JGL65','CER','Cupra e-Racer','e-Racer','Cupra',2018,'#244f9c','#17191d','#d6a053',D(4.55,2.048,1.42,2.64,1.64,1.64),T('265/35 R18','275/35 R18',18,18),['四电机纯电 680 PS（仿真）','电动后驱','固定减速比（扭矩曲线近似）','RWD',1,.02,680,1370,1700,3.4,272,1800,6000,6800,1.20,1.26,180,.47]),
- mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#c8cacc','#155c9e','#51565d',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
+ mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#cdcfcb','#202127','#171719',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
 ];
 // First = actual release. Remaining alternate finishes labelled simulation, not NFT releases.
 CARS.find(c=>c.id===950).sources.push(['实物照片','https://www.hwcgarage.com/en/vehicle/nissan-skyline-gt-r-2025-noir-jhg80'],['实物后侧与轮圈','https://findmyhw.com/en/diecast-hot-wheels/nissan-skyline-gt-r-JHG80_1']);
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'S10-'+['01','14','26','38'][i],finishes:[
- {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===2?[.191,.09,.198,.142]:i===0?[.182,.091,.184,.125]:i===3?[.2,.03,.20,0]:[0,.12,.12,0],art:1},
+ {name:['NFT 激光红 RS2','NFT 黑曜痛车 R33','NFT 深蓝 e-Racer','NFT 裸锌银 Charger'][i],paint:c.paint,ink:c.paint,coat:i===2?[.191,.09,.198,.142]:i===0?[.182,.091,.184,.125]:i===3?[.045,.184,.198,.073]:[0,.12,.12,0],art:1},
  {name:c.short+' 原色无移印模拟',paint:c.paint,ink:c.paint,coat:i===3?[.2,.03,.20,0]:[0,.14,.12,0]},
  {name:c.short+' 冰灰模拟',paint:'#8d99a2',ink:'#8d99a2',coat:[.2,.15,.15,0]},
  {name:c.short+' 夜色模拟',paint:'#343041',ink:'#343041',coat:[0,.12,.15,0],art:1}
@@ -193,12 +193,30 @@ export const ART={
   });
   tail(()=>word('C U P R A',0,.715,.047,G));
  }],
- 'nft-hxn10':[({fill,line,word,both,top,tail})=>{
+ 'nft-hxn10':[({c,X,Y,fill,line,word,both,top,tail,flipped})=>{
+  const sky='#278ecc',orange='#ff7628';
   both(()=>{
-   fill(BLUE,[-1.15,.28],[2.26,.31],[2.26,.68],[1.38,.57],[.46,.40],[-1.15,.39]);line(O,.06,[-1.15,.43],[.52,.54],[2.2,.69]);
-   word('DODGE',.14,.71,.09,K,{slant:1});word('Charger',.22,.48,.245,BLUE,{slant:1});word('Charger',.22,.48,.225,O,{slant:1});word('SPEED DEMONS',.02,.27,.049,W,{slant:1});word('HWVG',1.75,.72,.065,BLUE);
+   fill(BLUE,[-.662,.424],[-.657,.795],[.67,.861],[1.365,.906],[2.681,.889],[2.684,.55],[1.75,.591],[.78,.461]);
+   fill(sky,[-.624,.469],[-.621,.773],[.843,.844],[1.572,.887],[2.61,.848],[2.61,.791],[.699,.554]);
+   fill(orange,[2.042,.398],[2.203,.414],[2.24,.937],[2.069,.942]);
+   // Continuous script in local lettering coordinates so the descender clears the rear arch.
+   c.save();c.translate(X(.289),Y(.625));c.scale((flipped()?-1:1)*(X(1)-X(0))/529,(Y(0)-Y(1))/400);
+   c.transform(1,0,-.34,1,-488,-33);c.lineCap='round';c.lineJoin='round';
+   const script=new Path2D('M208 9 C232 -38 55 -23 33 34 C10 100 174 85 226 40 L262 -14 L213 69 Q320 -28 282 50 Q258 91 335 36 M405 24 C373 3 302 64 336 67 Q360 70 408 20 Q354 97 437 45 L474 17 L445 65 Q491 7 517 23 L492 40 M609 27 C581 0 498 65 537 67 Q563 70 617 20 L556 102 C531 140 473 115 538 94 Q602 75 662 31 M646 49 C748 36 722 -8 662 29 Q599 90 709 57 L770 17 L739 65 Q804 -4 825 27 L810 37 M804 63 L952 42');
+   c.strokeStyle=BLUE;c.lineWidth=23;c.stroke(script);
+   c.strokeStyle=orange;c.lineWidth=14;c.stroke(script);
+   c.restore();
+   word('Dodge',.08,.772,.078,K,{slant:1});
+   word('HWVG',.777,.366,.06,K,{slant:1});
+   word('Hot Wheels',-1.285,.759,.069,O,{slant:1});
+   for(let j=0;j<3;j++)line(K,.014,[-.821+j*.034,.544],[-.846+j*.034,.671]);
   });
-  top(()=>{for(const s of [-1,1]){fill(BLUE,[-2.7,s*.11],[2.55,s*.11],[2.55,s*.26],[-2.7,s*.26]);fill(O,[-2.7,s*.28],[2.55,s*.28],[2.55,s*.345],[-2.7,s*.345]);}});
-  tail(()=>{fill(K,[-.19,.43],[.19,.43],[.19,.57],[-.19,.57]);word('HWVG68',0,.50,.05,W);});
+  top(()=>{for(const sign of [-1,1]){
+   line(sky,.075,[-2.56,sign*.301],[-.91,sign*.326]);
+   line(orange,.027,[-2.56,sign*.37],[-.87,sign*.389]);
+   fill(sky,[1.636,0],[2.71,0],[2.71,sign*.137],[1.636,sign*.137]);
+   line(orange,.045,[1.641,sign*.164],[2.72,sign*.164]);
+  }});
+  tail(()=>word('HWVG',0,.488,.05,G));
  }]
 };

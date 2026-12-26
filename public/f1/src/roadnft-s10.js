@@ -43,13 +43,13 @@ export const shapes={
   roof:[[1.74,.998],[1.88,1.115],[2.03,1.236],[2.17,1.292],[2.43,1.325],[2.72,1.327],[3.03,1.32],[3.30,1.298],[3.51,1.259],[3.74,1.18],[3.96,1.09],[4.12,1.036]],
   cabin:{...SHAPES25D.charger.cabin,b:2.17,c:3.34,margin:[.945,.86],round:.065,paint:null,cap:null,chrome:true},
   shoulderAt(d){const end=1-Math.min(s(d/.26),s((5.22-d)/.3));return [.093-.045*end,.071-.033*end];},
-  sideWidth(d,y,{w,t,axles}){const arch=Math.max(...axles.map(([a,r])=>.015*bump(Math.hypot((d-a)/1.08,Math.max(0,y-r))-r-.030,.037)));const arc=.70+.025*s((d-2.5)/.9);return w-.076*t**2.6+arch+.017*bump(y-arc,.072)-.020*s((d-1.35)/.35)*s((2.92-d)/.44)*bump(y-.48,.16);},trimming:['#2278ae','#0c416a',true],seat:2.68}
+  sideWidth(d,y,{w,t,axles}){const arch=Math.max(...axles.map(([a,r])=>.015*bump(Math.hypot((d-a)/1.08,Math.max(0,y-r))-r-.030,.037)));const arc=.70+.025*s((d-2.5)/.9);return w-.076*t**2.6+arch+.017*bump(y-arc,.072)-.020*s((d-1.35)/.35)*s((2.92-d)/.44)*bump(y-.48,.16);},trimming:['#161719','#2b2d31',true],seat:2.68}
 };
 export const wheels={
  'nft-jgl67':{twist:0,count:10,width:.025,lip:.014,dish:.018,taper:[1.14,.92,.88,1.19],polished:true,hub:true,caliper:'#bd2129'},
  'nft-jhg80':{twist:0,count:5,width:.035,lip:.021,dish:.021,taper:[1.16,.92,.78,1.12],tone:'#fffaf6',enamel:true,unpolished:true,cap:'#aba8a7',caliper:'#4b4d50'},
  'nft-jgl65':{twist:0,count:10,width:.023,lip:.013,dish:.023,taper:[1.28,.92,.72,1.06],hub:true,caliper:'#272c38'},
- 'nft-hxn10':{twist:0,count:10,width:.014,lip:.023,dish:.042,hub:true,caliper:'#33363c',matt:true}
+ 'nft-hxn10':{twist:0,count:8,width:.034,lip:.015,dish:.049,tone:'#111214',hub:true,caliper:'#33363c',matt:true}
 };
 function features(kit){
  const {C,LIGHT,LENS,CHROME,METAL,CARBON,steel,range,grid,lin}=kit,{shop,letters}=clubTools(kit),{arch,blade}=forms26(kit);
@@ -247,26 +247,53 @@ function features(kit){
  },
  'nft-hxn10'(ctx){
   const {g,G,dz,twin,paint,PAINT,prow,stern,side,bonnet,blob,line,hi,far,hero}=ctx,{tip,box,rod,drum}=shop(ctx);
+  const bright=lin('#e6e7e7'),alloy=C(.17,.76,.71),n=hero?20:ctx.close?12:6;
+  const panel=(f,w,lo,top,c,m,l)=>blob(f,[[-w,lo+.018,top-.012],[0,lo,top],[w,lo+.018,top-.012]],c,m,l,{n:hi?22:8,across:3,r0:.022,r1:.022});
+  panel(prow,.907,.431,.704,bright,alloy,.019);
+  panel(prow,.874,.471,.677,black,satin,.025);
+  panel(stern,.873,.667,.905,black,gloss,.015);
+  panel(stern,.912,.524,.644,silver,CHROME,.021);
+  panel(stern,.18,.404,.551,black,satin,.025);
+  if(ctx.close)letters(g,(x,y,l)=>stern(x,y,.038+l),'HWVG',0,.484,.197,.052,bronze,METAL);
+  if(hi){
+   for(let j=0;j<6;j++)line(prow,range(hero?24:10,t=>[1.66*(t-.5),.49+j*.029+.05*(t-.5)**2]),.006,steel,METAL,.036,true);
+   for(let j=-10;j<=10;j++)line(prow,[[j*.048,.479],[j*.048,.664]],.006,dark,satin,.033,true);
+  }
   twin(()=>{
-   // 1970 full-width recessed grille, with the bright chrome loop around it.
-   blob(prow,[[-.016,.48,.67],[.43,.47,.67],[.79,.48,.66],[.87,.50,.64]],black,satin,.023,{r0:0,r1:.02,rim:[.016,silver,METAL,.008]});
-   if(hi)for(let j=0;j<5;j++)line(prow,[[.02,.50+j*.03],[.82,.50+j*.03]],.005,silver,METAL,.032,true);
-   line(prow,[[0,.450],[.70,.448],[.91,.475]],.041,silver,CHROME,.018,true);
-   blob(prow,[[.48,.32,.39],[.67,.32,.39]],white,LENS,.02,{r0:.012,r1:.012});
-   door(ctx,[[1.76,.905],[1.72,.82],[1.72,.34],[1.79,.31],[3.04,.31],[3.09,.36],[3.11,.90]]);
-   if(!far)line(side,[[2.85,.804],[3.03,.804]],.013,steel,METAL,.020,true);
-   blob(stern,[[.12,.78,.88],[.40,.77,.88],[.81,.77,.87]],black,gloss,.015,{r0:.01,r1:.014});
-   line(stern,[[.16,.825],[.77,.824]],.036,red,LIGHT,.027,true);
-   line(stern,[[0,.67],[.56,.66],[.90,.68]],.038,silver,CHROME,.018,true);tip(.52,.31,G.L+.015,.048);
-   // Molded blue glasshouse interior and trailing chrome exhaust.
-   rod([[.46,.27,2.0],[.55,.25,3.30],[.55,.29,4.84]],.036,steel,METAL);
+   blob(prow,[[.497,.321,.389],[.585,.326,.39],[.672,.331,.39]],white,LENS,.024,{r0:.012,r1:.012,rim:[.009,dark,satin,.003]});
+   if(!far){
+    line(prow,[[.529,.49],[.529,.659]],.009,steel,METAL,.033);
+    line(side,[[.201,.43],[.35,.433]],.028,amber,LENS,.014);
+    line(side,[[4.884,.475],[5.038,.48]],.029,red,LIGHT,.015);
+    line(side,[[2.839,.789],[3.018,.789]],.03,dark,satin,.012);
+    line(side,[[2.845,.797],[3.012,.797]],.017,bright,alloy,.019);
+   }
+   door(ctx,[[1.76,.89],[1.72,.82],[1.72,.34],[1.79,.31],[3.04,.31],[3.09,.36],[3.11,.90]]);
+   blob(stern,[[.122,.745,.844],[.571,.748,.847],[.797,.755,.837]],red,LIGHT,.023,{r0:.009,r1:.009});
+   line(stern,[[.14,.791],[.46,.791],[.78,.795]],.006,black,gloss,.028,true);
+   if(hi)for(let j=1;j<=6;j++)line(stern,[[.12+j*.097,.75],[.12+j*.097,.839]],.008,dark,satin,.029);
+   tip(.546,.354,5.213,.045);
+   if(!far)rod([[.469,.302,2.0],[.546,.31,3.32],[.546,.367,4.768],[.546,.354,5.031]],.038,steel,METAL,6);
   });
-  // Massive protruding Roots blower and dual inlets, the real custom casting's signature.
-  g.loft([[.90,.22,.92,1.05],[.99,.29,.90,1.14],[1.18,.30,.90,1.16],[1.44,.27,.92,1.16],[1.59,.21,.94,1.10]].map(([d,w,b,t])=>({z:dz(d),x:0,w,bot:b,top:t,e:3.2})),{seg:hi?20:8,sub:1,c:steel,m:METAL});
-  g.loft([[.96,.18,1.12,1.19],[1.10,.25,1.13,1.22],[1.38,.25,1.13,1.22],[1.49,.16,1.14,1.18]].map(([d,w,b,t])=>({z:dz(d),x:0,w,bot:b,top:t,e:4})),{seg:hi?18:8,sub:1,c:silver,m:CHROME});
-  for(const x of [-.13,.13]){drum([x,1.24,1.08],'z',[[.077,-.07],[.084,.10],[.065,.10],[.062,.04],[.001,.04]],silver,CHROME);box(x,1.239,.966,.12,.12,.027,black,satin);}
-  if(hi)for(let k=0;k<7;k++)for(const x of [-.294,.294])box(x,1.034,1.03+k*.070,.018,.08,.024,steel,CHROME);
-  for(const x of [-.29,.29])rod([[x,.96,1.38],[x,1.1,1.42],[x*.64,1.20,1.42]],.018,steel,METAL);
+  // Blower case, ribbed rotor housing and the three butterflies share a single intake hat.
+  const casing=(rows,c,m)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:n,sub:1,c,m});
+  casing([[.789,.351,.811,.893],[.868,.48,.814,.935],[1.466,.471,.848,.95],[1.568,.389,.866,.933]],dark,satin);
+  casing([[.881,.371,.89,1.028],[.931,.436,.883,1.06],[1.393,.435,.898,1.077],[1.494,.343,.911,1.039]],silver,alloy);
+  casing([[.918,.428,1.034,1.147],[.964,.451,1.041,1.174],[1.191,.432,1.043,1.177],[1.415,.363,1.042,1.137],[1.465,.294,1.02,1.088]],bright,CHROME);
+  if(!far){
+   drum([0,.993,.849],'z',[[.066,-.022],[.069,.022],[.012,.022]],dark,satin,n);
+   drum([0,.993,.818],'z',[[.054,.011],[.05,0],[.012,0]],bright,alloy,n);
+   for(const sign of [-1,1])box(.063*sign,.933,.851,.012,.132,.03,black,satin);
+  }
+  for(const x of [-.129,0,.129]){
+   drum([x,1.099,.908],'z',[[.062,.034],[.061,-.017],[.052,-.021],[.048,.003]],bright,alloy,n);
+   drum([x,1.099,.908],'z',[[.05,.002],[.001,.003]],black,satin,n);
+   if(hi)box(x,1.099,.903,.096,.008,.009,steel,METAL);
+  }
+  if(ctx.close)twin(()=>{
+   for(let j=0;j<8;j++)box(.218,.981,.973+.055*j,.016,.101,.018,bright,CHROME);
+   rod([[.218,.919,1.399],[.243,.998,1.401],[.206,1.071,1.344]],.011,steel,METAL,6);
+  });
   if(hi){const {branded}=parts26(kit);for(const k of [0,1]){const r=k?G.rR:G.rF;branded(ctx,k,'HOT WHEELS',r-.028,.018,.22);branded(ctx,k,'RADIAL TIRES',r-.029,.018,.25,Math.PI);}}
   mirror(ctx,1.92,.99,.91);
  }
