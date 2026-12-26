@@ -98,8 +98,6 @@ export function features(kit){
   pipe(c,c.stern,[[-.80,1.26],[.80,1.26]],.011,black,seal,.023);
  };
  const birdArt=c=>{wrap(birdF,'100-superbird-20286-green')(c);if(!c.hi)return;const {g,G}=c;for(const sign of [-1,1])for(const [xx,r,z,w,f] of [[G.trackF/2,G.rF,G.zf,G.wF,2],[G.trackR/2,G.rR,G.zr,G.wR,1]]){const x=sign*xx,p=g.n,at=(a,y,l)=>[x+sign*(w/2+.005+l),r+(r-.05+y)*Math.cos(a),z-sign*(r-.05+y)*Math.sin(a)];letters(g,at,'GOODYEAR',0,0,1.68,.035,white,seal,{pen:.13,flip:sign>0});for(let j=p;j<g.n;j++){const k=j*17;g.v[k+13]=x;g.v[k+14]=r;g.v[k+15]=z;g.v[k+16]=f+.1;}}
-  // small Road Runner badge on wing pylon, intentionally geometric rather than invented sponsor deck.
-  c.twin(()=>{const {rod}=shop(c);rod([[.79,1.18,4.71],[.80,1.22,4.75],[.79,1.25,4.80]],.012,black,m,5);});
  };
  return Object.fromEntries(keys.flatMap((ks,i)=>ks.map(k=>[k,[camArt,cudaArt,vipF,ramArt,birdArt][i]])));
 }
