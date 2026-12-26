@@ -214,3 +214,6 @@ export function openers04b(){
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
 export const pack={shapes:SHAPES04B,wheels:WHEELS04B,features:features04b,openers:openers04b};
+
+// The body's own curves, for castings built on this one (road100-fine-9.js).
+export const FORM04B={lean,over,under,BELT,TOP,FOOT};

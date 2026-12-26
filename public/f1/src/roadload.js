@@ -137,7 +137,7 @@ const FILES=[
  ['bajavan',()=>import('./road04e.js?v=1')],
  ['coupe40',()=>import('./road04d.js?v=1')],
  ['blown34',()=>import('./road04c.js?v=1')],
- ['window34',()=>import('./road04b.js?v=1')],
+ ['window34',()=>import('./road04b.js?v=2')],
  ['vette63',()=>import('./road04.js?v=1')],
  ['charger67',()=>import('./road05e.js?v=1')],
  ['vette65',()=>import('./road05d.js?v=1')],
