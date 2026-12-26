@@ -38,9 +38,9 @@ export const shapes={
  bonnet(d,x,{yc,yh,f}){const cab=s((d-1.45)/.16)*s((3.54-d)/.18);return m(yc,yh,f*f)-.32*cab*s((.75-x)/.12);},
  sideWidth(d,y,{w,t,axles}){const arch=Math.max(...axles.map(([a,r])=>.032*bump(Math.hypot(d-a,Math.max(0,y-r))-r-.035,.045)));return w-.022*t*t+arch;},hem:(d,o)=>Math.max(o,.46),floor:d=>.44},
  // Mystery Machine cartoon van: near-vertical front glass, short forward control nose, blank rear cargo panels, two roof ridges.
- 'id-fxb43':{...base,front:.69,length:4.05,shoulder:[.070,.065],sill:.20,flare:[.005,.57,.68],sidewall:[.01,.015],
+ 'id-fxb43':{...base,front:.69,length:4.05,shoulder:[.096,.081],sill:.20,flare:[.005,.57,.68],sidewall:[.01,.015],
  body:[[0,1.03,1.035,.76],[.08,1.07,1.075,.82],[.20,1.105,1.105,.865],[.40,1.12,1.12,.892],[.69,1.13,1.13,.915],[1.04,1.14,1.137,.932],[1.42,1.14,1.138,.935],[1.90,1.14,1.14,.936],[2.45,1.14,1.14,.936],[2.94,1.14,1.14,.937],[3.13,1.14,1.14,.935],[3.48,1.13,1.13,.93],[3.81,1.115,1.115,.911],[4.05,1.10,1.10,.875]],
- nose:[[.22,.075],[.36,.022],[.57,0],[.87,0],[1.05,.025]],tail:[[.24,.10],[.47,.01],[.76,0],[1.08,.02]],sweep:[.075,.08],
+ nose:[[.22,.075],[.36,.022],[.57,.022],[.87,.019],[1.05,.032]],tail:[[.24,.10],[.47,.026],[.76,.02],[1.08,.032]],sweep:[.075,.08],
  roof:[[.24,1.37],[.39,1.64],[.56,1.81],[.77,1.88],[1.10,1.894],[1.65,1.894],[2.14,1.894],[2.68,1.894],[3.2,1.894],[3.70,1.89],[3.89,1.82],[4.0,1.59]],pull:.038,
  cabin:{a:.10,b:.74,c:3.92,d:4.04,base:.847,roof:.775,door:1.37,quarter:1.56,crown:.021,round:.028,flat:true,margin:[.945,.9],closed:true,header:.045},seat:.9,trimming:['#da7b2d','#db7522'],rhd:false,eye:.14,
  sideWidth(d,y,{w,t}){return w-.021*t*t+.01*bump(y-.75,.10);},hem:(d,o)=>Math.max(o,.20,.26*(1-s(d/.18)),.27*s((d-3.82)/.22)),floor:()=>.205},
@@ -219,14 +219,23 @@ export function features(kit){
   iface(ctx,.62,.79,.105);blob(prow,[[.18,.48,.71],[.36,.48,.71],[.78,.49,.69]],lin('#8db243'),gloss,.012,{n:13,across:4,r0:.009,r1:.016});
   door(ctx,[[.30,1.08],[.30,.50],[.37,.31],[1.36,.31],[1.42,.55],[1.45,1.09]]);
   line(side,[[1.50,1.09],[3.88,1.09]],.012,K,satin,.013,true);
-  box(.70,.69,G.L-.016,.18,.13,.05,R,LIGHT);box(.70,.59,G.L-.012,.14,.055,.03,W,LENS);
+  blob(stern,[[.59,.523,.78],[.79,.53,.776]],K,satin,.015,{n:8,across:3,r0:.022,r1:.022,rim:[.01,steel,CHROME,.006]});
+  blob(stern,[[.606,.616,.762],[.774,.616,.758]],R,LIGHT,.024,{n:6,across:2,r0:.012,r1:.012});
+  line(stern,[[.622,.574],[.757,.574]],.037,W,LENS,.027);
+  line(stern,[[.532,1.082],[.532,.48],[.48,.432],[0,.432]],.008,D,satin,.014);
+  line(side,[[1.19,.973],[1.325,.973]],.021,steel,CHROME,.019);
+  line(side,[[1.15,.257],[2.72,.257]],.017,steel,CHROME,.018);
+  if(hi){
+   for(const y of [.535,.59,.645])line(prow,[[.239,y],[.535,y]],.013,D,grille,.024);
+   line(prow,[[.618,.58],[.727,.58]],.033,O,LENS,.023);
+  }
   // Two silver roof pressings across the crown from actual toy.
   rod([[.72,1.893,1.22],[.60,1.925,1.22],[0,1.93,1.22]],.018,silver,CHROME,hi?8:5);
   rod([[.72,1.893,2.62],[.60,1.925,2.62],[0,1.93,2.62]],.018,silver,CHROME,hi?8:5);
  });
  // Flower medallion painted centrally on the photographed van's nose:
  // conform each petal to the curving panel, preserving the low front relief.
- const flowerDisk=(x,y,r,c)=>{const p=prow(x,y,.012),mid=g.add(p,[0,0,-1],c,satin),ids=Array.from({length:21},(_,i)=>g.add(prow(x+r*Math.cos(i*Math.PI/10),y+r*Math.sin(i*Math.PI/10),.013),[0,0,-1],c,satin));for(let i=0;i<20;i++)g.tri(mid,ids[i+1],ids[i]);};
+ const flowerDisk=(x,y,r,c)=>{const lift=r>.10?.012:r>.05?.018:.024,p=prow(x,y,lift),mid=g.add(p,[0,0,-1],c,satin),ids=Array.from({length:21},(_,i)=>g.add(prow(x+r*Math.cos(i*Math.PI/10),y+r*Math.sin(i*Math.PI/10),lift),[0,0,-1],c,satin));for(let i=0;i<20;i++)g.tri(mid,ids[i+1],ids[i]);};
  flowerDisk(0,.67,.142,lin('#9bbb4c'));for(let j=0;j<5;j++){let a=j*2*Math.PI/5;flowerDisk(.069*Math.cos(a),.67+.069*Math.sin(a),.057,lin('#ef6a37'));}flowerDisk(0,.67,.034,lin('#eacb53'));
  blade(ctx,front,-.80,[[.23,.01],[.27,.04],[.32,.04],[.35,.01]],D,satin,{end:.84});blade(ctx,rear,-.80,[[.25,.008],[.29,.031],[.35,.026]],D,satin,{end:.85,back:true});hw(ctx);
  },
