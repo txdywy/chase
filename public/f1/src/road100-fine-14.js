@@ -5,7 +5,7 @@ import {lin} from './mesh.js?v=5';
 import {donorPack} from './road100-donor.js?v=2';
 import {opened} from './road100-open.js?v=1';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {steelies,dye} from './road100-fine-9.js?v=1';
+import {steelies,dye} from './road100-fine-9.js?v=2';
 import {mix,unit,smooth,bump,five,iron} from './road100-trim.js?v=1';
 
 const along=(pts,d)=>{if(d<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(d<=pts[i][0])return mix(pts[i-1][1],pts[i][1],unit((d-pts[i-1][0])/(pts[i][0]-pts[i-1][0])));return pts.at(-1)[1];};

@@ -4,7 +4,7 @@ import {lin} from './mesh.js?v=5';
 import {donorPack} from './road100-donor.js?v=2';
 import {prewar,flow} from './road100-prewar.js?v=1';
 import {five,six,rings,mix,unit} from './road100-trim.js?v=1';
-import {rally,dye} from './road100-fine-9.js?v=1';
+import {rally,dye} from './road100-fine-9.js?v=2';
 
 // ==== 1934, open: a long bonnet, a rounded deck, wings that sweep down into the boards ====
 const A34=.400,Z34=A34+2.845;

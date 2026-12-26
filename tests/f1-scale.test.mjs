@@ -4,9 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
-import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=4';
-import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=4';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=48';
+import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=5';
+import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=5';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=49';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});

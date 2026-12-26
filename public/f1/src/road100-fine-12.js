@@ -14,7 +14,7 @@ import {facing} from './road21forms.js?v=1';
 import {alike,recoat} from './road100-fine.js?v=1';
 import {donorPack,inside} from './road100-donor.js?v=2';
 import {mix,INK,seats,five,redLine} from './road100-trim.js?v=1';
-import {all,strip,white} from './road100-fine-9.js?v=1';
+import {all,strip,white} from './road100-fine-9.js?v=2';
 
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx),SATIN=[.42,.1,.35],any=(...f)=>(p,c,kit)=>f.some(q=>q(p,c,kit));
 

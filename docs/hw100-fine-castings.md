@@ -204,6 +204,24 @@ stand clear of it, a hard roof, a cloth one or none, a grille, lamps, bumpers, a
 (metal .065) and take no artwork. The bee of 2204 and the makers' emblems are left out. For J2815 no clear photograph was found: its
 cream flanks follow the catalogue's words.
 
+## Finned cars of 1957 (`road100-fine-14.js`, `road100-tailor.js`)
+
+| Castings | Catalogue numbers | What opens |
+| --- | --- | --- |
+| Oldsmobile | 2013, 2386, 2488 | the bonnet (not on 2386) |
+| Cadillac Eldorado with its soft top | 2208, 2422, 2435, 2436 | the bonnet |
+| Eldorado Seville | 2006, 2400, 2454 | nothing |
+| Eldorado Brougham | 2361, 2362 | nothing |
+| Ford Fairlane, open | 2004, 2481, 2482 | nothing |
+| Ford Ranchero | 2381, 2619 | the bonnet tips forward (2619) |
+| CheZoom | 2001 | nothing |
+| Chevrolet funny cars | 2007, 2487 | the shell tips up from the tail |
+
+`road100-tailor.js` gives a saloon of the fifties its own shape on the shared shell and a kit of parts: plated bumpers, crates of bars,
+hooded lamps, bullets, blades of fins, bright lines round the glass. The funny cars stand on the frame of `road14g.js`. The flames of 2454
+follow the catalogue's words, for no clear photograph of it was found. A car whose hind wheels run behind a skirt no longer shows the
+shadow of an arch on it (`view.js` passes 1998 in place of 1999).
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

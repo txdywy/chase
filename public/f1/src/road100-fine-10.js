@@ -11,7 +11,7 @@ import {facing} from './road21forms.js?v=1';
 import {alike,recoat,slotted} from './road100-fine.js?v=1';
 import {donorPack} from './road100-donor.js?v=2';
 import {mix,smooth,unit,seats} from './road100-trim.js?v=1';
-import {all,within,steelies,white,strip,dye,bonnet32,engineBay,wings32} from './road100-fine-9.js?v=1';
+import {all,within,steelies,white,strip,dye,bonnet32,engineBay,wings32} from './road100-fine-9.js?v=2';
 
 const {over,under,BELT,TOP,WIDE,POWER,lean}=FORM04D;
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx),black=[.010,.011,.013],HIDE=[.55,.03,.05],SATIN=[.42,.1,.35];
