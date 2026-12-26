@@ -18,3 +18,11 @@ The first cars of the Red Line Club series were drawn from a handful of shared s
 | 1956 step-side, 1958 Apache, Ghia dragster | 325, 362, 322 | `roadrlc-5.js` | cabs with a wrapped screen, round hind wings, brows over the lamps; the Ghia's cone of a nose |
 
 Measures come from published figures of the real cars; how far a hood or a hollow stands out is judged from photographs. The 1959 Eldorado (304) was compared and left as it is.
+
+## Batch 2: muscle cars
+
+Forty-three hardtops, estates, pick-ups and funny cars had one front end between them: wings that fell away to a round nose, with lamps and grille laid on it. `muscle-lines.js` takes a finished shell and gives it the lines of its own car: how high the middle and the wing stand at the nose and the tail, how square the corners are, which part of the face lies back (a full-width grille, a split one, a pair of nostrils) or stands out (a beak, lamp pods), and how sharp the shoulder is. The roofs, the axles and the parts drawn on the shells stay as they were.
+
+Numbers: 143, 155, 198, 210, 213, 218, 225, 228, 232, 233, 251, 253 to 256, 260, 261, 277, 280, 284, 285, 294, 299, 302, 309, 315, 316, 319, 320, 329, 332, 340, 342, 349, 356, 372, 375 to 379, 388. Nitty Gritty Kitty (307) was compared and left as it is.
+
+Another 66 cars of the garage are built on these shells (Mighty Maverick 237 and castings of the 100%, iD and NFT series) and take over the same lines.

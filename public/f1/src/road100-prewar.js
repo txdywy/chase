@@ -22,11 +22,12 @@ export function skinOf(S){
 
 // The description:
 //  axles [front, rear]; ends [nose, tail]; top, belt, wide, power, foot: the body's curves; lean: how the nose leans back
-//  wing {crest, mid, out: curves; arch [[d, y, r], [d, y, r]]; low [front, board, rear]; pieces [[d0, d1], ...]; flat [d0, d1] the board; colour; ribs}
+//  wing {crest, mid, out: curves; arch [[d, y, r], [d, y, r]]; low [front, board, rear]; art: they carry the artwork of the flanks; pieces [[d0, d1], ...]; flat [d0, d1] the board; colour; ribs}
 //  screen {foot, head, y, half [foot, head], frame, glass, split}
 //  hard {kh, screen [d0, d1], hole, side [[d0, d1, w0, w1, v0, v1, r], ...], back [d0, d1, hole d0, d1, half width in k]} for a roof in one piece with the body
 //  well [d0, d1, k, r] and soft {top, belt, wide, power: curves; from, to; colour; door [d0, d1, v0, v1, r]; back} for an open car and its cover
 //  fixed: the wings and lamps stay when the nose tips
+//  cut [[d, y, r], ...]: wheel openings in the flank itself; hard.bright: plated beads round its glass, hard.bare: no glass at all
 //  bay [d0, d1]: the bonnet's sides are left off; slats: louvres in them; grille; lamps; bumpers; tail; pipes; seats {d, trim}; opens: 'front' (about pivot [y, d]), 'lid' (the bonnet's top) or 'roof'
 export function prewar(name,S,{shape={},wheel={}}={}){
  const {top:TOP,belt:BELT,wide:WIDE,power:POWER,foot:FOOT,lean,over,under}=skinOf(S),[A,Z]=S.axles,[NOSE,TAIL]=S.ends,W=S.wing,CREST=flow(W.crest),MID=flow(W.mid),OUT=flow(W.out),ARCHES=W.arch,[l0,l1,l2]=W.low,[f0,f1]=W.flat;
@@ -46,7 +47,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
   const satin=C(.42,.1,.35),gloss=C(.12,.06,.09),hide=C(.55,.03,.05),plain=C(.62,.02,.05),plated=C(.13,.92,.50),cloth=C(.72,.02,.05);
   const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME];
   return {[name]:ctx=>{
-   const {g,G,hero,close,hi,far,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],N=[W.colour?lin(W.colour):paint,C(PAINT[1],.065,PAINT[3])],shut=tint(paint,.13);
+   const {g,G,hero,close,hi,far,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],N=W.art?P:[W.colour?lin(W.colour):paint,C(PAINT[1],.065,PAINT[3])],shut=tint(paint,.13);
    undress(g);
    const F=[0,0,-1],O=[1,0,0],I=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
    const K=(n,a,b)=>range(n,t=>mix(a,b,t)),flat=p=>[p[0],p[1],p[2]-dz(0)],[hideC,doorC,wool]=S.seats.trim.map(c=>typeof c==='string'?lin(c):[.03,.03,.034]),floor=S.floor??.400;
@@ -74,7 +75,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
     const ks=pick([-1,-.86,-.68,-.48,-.26,-.08,0,.10,.24,.40,.56,.70,.82,.91,.97,1],[-1,-.75,-.45,-.15,0,.18,.40,.62,.80,.93,1],[-1,-.5,0,.35,.70,1],[-1,0,.6,1]);
     twin(()=>{face(ds.map(d=>ks.map(k=>z(wing(d,k)))),...N,[.3,1,0]);
      // (what is seen of them from below)
-     if(hi)face(ds.map(d=>ks.map(k=>{const p=wing(d,k);return z([p[0]-.010*Math.sign(k),p[1]-.012,p[2]]);})),coal,satin,[-.3,-1,0]);
+     if(hi)face(ds.map(d=>ks.map(k=>{const p=wing(d,k),o=k<0&&wing(d,-1)[1]<CREST(d)?-1:1;return z([p[0]-.010*o*Math.sign(Math.abs(k)),p[1]-.012,p[2]]);})),coal,satin,[-.3,-1,0]);
      if(hi){face(ds.map(d=>[[1,0,0],[1,-.030,.004],[1,-.034,.060]].map(([k,x,y],i)=>{const p=wing(d,k);return z([p[0]+x,p[1]+(i===2?Math.min(.05,CREST(d)-p[1]):y),p[2]]);})),coal,satin,I);
       rod(ds.map(d=>{const p=wing(d,1);return [p[0]-.004,p[1]+.002,p[2]];}),.0080,...N,pick(7,5,4,4));}});};
    const wells=()=>{if(hi)twin(()=>{for(const [i,[c,y,r]] of ARCHES.entries()){const a=W.sweep?.[i]||(i?[-1.45,1]:[-.72,1.45]),n=K(pick(18,11,6,4),...a),q=t=>y+(r+.015)*Math.cos(t);
@@ -95,7 +96,10 @@ export function prewar(name,S,{shape={},wheel={}}={}){
     else if(pane)face(K(3,box[0],box[1]).map(u=>K(4,box[2],box[3]).map(v=>at(u,v))),...c,n);else face(frame(at,box,w,q),...c,n);
     if(pane)face(K(8,w[0]-.008,w[1]+.008).map(u=>K(6,w[2]-.008,w[3]+.008).map(v=>at(u,v,hi?-.016:.006))),glass,GLASS,n);};
    const step=(a,b,n)=>K(Math.max(1,Math.round((b-a)*pick(12,7,3.4,1.7)*(n||1))),a,b),nose=hi?[0,.010,.025,.045,.075,.120,.180].map(e=>NOSE+e):[NOSE,NOSE+.04,NOSE+.180];
-   const low=(ds,c=P)=>face(ds.map(d=>K(pick(8,5,3,2),0,1).map(t=>flank(d,mix(BELT(d),Math.min(FOOT(d),BELT(d)-.02),t)))),...c,O);
+   // (openings for the wheels cut into a flank that has no wings: [[distance, height, radius], ...])
+   const cuts=S.cut||[],hem=d=>{let y=FOOT(d);for(const [c,q,r] of cuts)if(Math.abs(d-c)<r)y=Math.max(y,q+Math.sqrt(r*r-(d-c)**2));return y;},fine=ds=>{const [a,b]=[ds[0],ds.at(-1)],o=[...ds];for(const [c,,r] of cuts){for(let i=o.length;i--;)if(Math.abs(o[i]-c)<r+.012&&o[i]!==a&&o[i]!==b)o.splice(i,1);for(const d of [c-r-.0005,...K(pick(24,16,9,5),-1,1).map(t=>c+(r-.0002)*Math.sin(t*Math.PI/2)),c+r+.0005])if(d>a&&d<b)o.push(d);}return cuts.length?o.sort((p,q)=>p-q):ds;};
+   const low=(ds,c=P)=>face(fine(ds).map(d=>K(pick(8,5,3,2),0,1).map(t=>flank(d,mix(BELT(d),Math.min(hem(d),BELT(d)-.02),t)))),...c,O);
+   const arches=()=>{if(hi)twin(()=>{for(const [c,q,r] of cuts){const e=Math.asin(Math.max(-1,Math.min(1,(FOOT(c)-q)/r))),n=K(pick(24,15,8,4),-Math.PI/2+e,Math.PI/2-e).map(t=>[c+r*Math.sin(t),q+r*Math.cos(t)]);rod(n.map(([d,y])=>flat(flank(d,y,-.004))),.0085,...P,pick(6,5,4,4));face([0,1].map(k=>n.map(([d,y])=>{const p=flank(d,y);return [k?.50:p[0]-.006,p[1],p[2]];})),ink,satin,D);face([0,1].map(k=>n.map(([d,y])=>z([.50,k?Math.min(.40,y):y,d]))),ink,satin,O);}});};
    const top=(ds,k0,k1,n,c=P)=>face(ds.map(d=>K(n,k0,k1).map(k=>hood(d,k))),...c,[.2,1,0]);
    // -- ahead of the doors: the nose and the bonnet --
    const ahead=()=>twin(()=>{
@@ -118,23 +122,24 @@ export function prewar(name,S,{shape={},wheel={}}={}){
    const bulkhead=()=>{if(S.opens==='front'||S.opens==='lid')twin(()=>{const d=dBon+.004,e=[...K(4,FOOT(d),BELT(d)).map(y=>flank(d,y)),...K(8,0,1).slice(1).map(k=>hood(d,k,-.004))];face([e,e.map(p=>[0,p[1],p[2]])],coal,satin,F);});};
    const frameRails=()=>{if(S.bay||S.opens==='front'||S.opens==='lid')twin(()=>{const e=K(pick(8,5,3,2),b0??NOSE+.2,b1??dBon);face(e.map(d=>[.500,.460,.420].map(y=>flank(d,y))),...P,O);if(hi)face(e.map(d=>[0,1].map(t=>{const p=flank(d,.500);return [p[0]-.020*t,p[1],p[2]];})),...P,U);face(e.map(d=>[0,1].map(t=>{const p=flank(d,.430);return [p[0]*t*.98,p[1],p[2]];})),ink,plain,U);});};
    // -- from the scuttle back --
+   const astern=a=>a<Z+.1?[...step(a,Z+.1,1.2),...step(Z+.1,TAIL,1.4).slice(1)]:step(a,TAIL,1.6);
    const behind=()=>{twin(()=>{
      low([...step(dBon,Z,1.1),...step(Z,TAIL,1.4).slice(1)]);
      const n=pick(14,9,5,3),e=K(n,0,1).map(k=>hood(TAIL,k)),y=(BELT(TAIL)+FOOT(TAIL))/2+.02,m=[0,y,dz(lean(TAIL,y)+.012)];face([e,e.map(()=>m)],...P,B);const f=K(4,0,1).map(t=>flank(TAIL,mix(BELT(TAIL),FOOT(TAIL),t)));face([f,f.map(()=>m)],...P,B);face([[flank(TAIL,FOOT(TAIL)),m],[z([0,FOOT(TAIL),TAIL]),m]],...P,B);
-     if(open){const [w0,w1]=S.well;top(step(dBon,w0-.05),0,1,n);top([...step(w1+.05,Z+.1,1.2),...step(Z+.1,TAIL,1.4).slice(1)],0,1,n);return;}
+     if(open){const [w0,w1]=S.well;top(step(dBon,w0-.05),0,1,n);top(astern(w1+.05),0,1,n);return;}
      const H=S.hard,[s0,s1]=H.screen,a=H.side[0][0],b=H.side.at(-1)[1],[q0,q1]=H.back||[TAIL,TAIL];
      top(step(dBon,s0),0,1,n);if(a>s0+.004)top(step(s0,a),0,kh,pick(7,4,2,1));
-     for(const [u0,u1,...w] of H.side)window(hood,[u0,u1,0,kh],w.slice(0,4),w[4],O);
-     const sp=pick(9,6,3,2);top(step(s1+.030,q0),kh,1,sp);top(step(b,q1),0,kh,pick(7,4,2,1));if(H.back)top([...step(q1,Z+.1,1.2),...step(Z+.1,TAIL,1.4).slice(1)],0,1,n);
+     for(const [u0,u1,...w] of H.side)window(hood,[u0,u1,0,kh],w.slice(0,4),w[4],O,{...(H.bright?{bead:bright}:{}),pane:!H.bare});
+     const sp=pick(9,6,3,2);top(step(s1+.030,q0),kh,1,sp);top(step(b,q1),0,kh,pick(7,4,2,1));if(H.back)top(astern(q1),0,1,n);
     });
     if(open){const [w0,w1,wk,r]=S.well;face(frame(hood,[w0-.05,w1+.05,0,2],[w0,w1,wk,2-wk],r,pick(8,5,2,1)),...P,[0,1,0]);
      // the rolled edge of the cockpit and the lining that falls from it
      if(hi)face([[.018,.001],[.012,.008],[.002,.010],[-.008,.004],[-.010,-.012]].map(([o,l])=>round(hood,[w0,w1,wk,2-wk],r,o,l,6)),...P,U);
      const e=round(hood,[w0,w1,wk,2-wk],r,-.008,-.004,6);face([0,.10,.55,1].map((t,i)=>e.map(p=>[p[0]*(1-.03*(i>0)),mix(p[1],Math.max(floor,FOOT(p[2]-dz(0))+.03),t),p[2]])),doorC,hide,F);return;}
     const H=S.hard,[s0,s1]=H.screen,[q0,q1,...w]=H.back||[];
-    window((s,d,l)=>hood(d,s,l),[kh,2-kh,s0,s1+.030],[H.hole??.590,2-(H.hole??.590),s0+.036,s1-.016],.040,[0,.6,-1],{bead:H.bead?[ink,gloss]:P});
+    window((s,d,l)=>hood(d,s,l),[kh,2-kh,s0,s1+.030],[H.hole??.590,2-(H.hole??.590),s0+.036,s1-.016],.040,[0,.6,-1],{bead:H.bright?bright:H.bead?[ink,gloss]:P,pane:!H.bare});
     if(hi&&H.bar!==false)rod(K(6,s0+.03,s1-.014).map(d=>{const p=hood(d,1,-.004);return [0,p[1],p[2]-dz(0)];}),.0080,...bright,pick(7,5,4,4));
-    if(H.back)window((s,d,l)=>hood(d,s,l),[kh,2-kh,q0,q1],[1-w[2],1+w[2],w[0],w[1]],.030,[0,1,.4]);
+    if(H.back)window((s,d,l)=>hood(d,s,l),[kh,2-kh,q0,q1],[1-w[2],1+w[2],w[0],w[1]],.030,[0,1,.4],{bead:H.bright?bright:P,pane:!H.bare});
     if(close)for(const s of [-1,1])rod([[s*.07,TOP(s0-.025)+.006,s0-.01],[s*.28,mix(TOP(s0),TOP(s1),.35),mix(s0,s1,.45)]],.0050,...bright,5);
    };
 
@@ -232,9 +237,9 @@ export function prewar(name,S,{shape={},wheel={}}={}){
 
    // ==== what stays, then what moves ====
    const tool={ctx,kit,rod,drum,form,face,z,flat,hood,flank,on,wing,pick,K,P,N,bright,chrome,ink,coal,satin,gloss,hide,plain,spin,turned,lin,s,TOP,BELT,WIDE,step};
-   const clip=()=>{ahead();front();slats();if(!S.fixed){lamps();if(W.pieces.length>1&&S.opens==='front')wings(W.pieces[0]);}S.nose?.(tool);if(S.opens==='lid'){mark.a=g.n;lid();}};
+   const clip=()=>{ahead();front();slats();if(!S.fixed){lamps();if(W.pieces.length>1&&S.opens==='front')wings(W.pieces[0]);}S.nose?.(tool);if(S.opens==='lid'){mark.a=g.n;lid();S.cap?.(tool);}};
    if(W.pieces.length)wells();motor();if(W.pieces.length===1)wings(W.pieces[0]);else for(const q of S.opens==='front'&&!S.fixed?W.pieces.slice(1):W.pieces)wings(q);if(S.fixed)lamps();boards();frameRails();
-   behind();cab();if(open)pane();ends();joints();S.more?.(tool);
+   behind();arches();cab();if(open)pane();ends();joints();S.more?.(tool);
    if(S.opens==='roof'){clip();mark.a=g.n;cover();}else{if(S.soft)cover();bulkhead();mark.a=g.n;clip();}
    // (what moves is marked in the place of its pivot, since vertices may still be left out before the opener comes to them)
    if(hero&&S.opens)for(let i=mark.a;i<g.n;i++)g.v[i*17+13]=MOVES;

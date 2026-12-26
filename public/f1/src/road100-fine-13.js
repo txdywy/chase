@@ -2,7 +2,7 @@
 // Chevrolet of 1937, the gassers of 1933. From photographs of the castings; no scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
 import {donorPack} from './road100-donor.js?v=2';
-import {prewar,flow} from './road100-prewar.js?v=1';
+import {prewar,flow} from './road100-prewar.js?v=2';
 import {five,six,rings,mix,unit} from './road100-trim.js?v=1';
 import {rally,dye} from './road100-fine-9.js?v=2';
 

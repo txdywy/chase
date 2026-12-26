@@ -6,10 +6,11 @@ import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
 const LID=1.430,EDGE=d=>mix(.560,.680,unit(d/1.4));
 // the measures are written for a car 5.00 long whose front wheel stands .75 from the nose, at the height it left the works
-// o: {year, estate, front, length, up: how much higher the body stands, r: radius of each wheel opening, trimming, seat, wheel, parts, hole}
+// o: {year, estate, front, length, up: how much higher the body stands, r: radius of each wheel opening, trimming, seat, wheel, parts, hole;
+// sedan: a longer roof with a post behind the door; posts: [[foot, head, half its width], ...] of an estate; ribs: false for a smooth roof}
 export function trifive(name,o){
- const {year,estate,front=.75,length=5,up=0,r=[.400,.400]}=o,fins=year===57,s=front-.75,k=(length-3.74-s)/(5-3.74);
- const D=d=>d<3.74?d+s:3.74+s+(d-3.74)*k,I=d=>d<3.74+s?d-s:3.74+(d-3.74-s)/k,put=l=>l.map(([d,...h])=>[D(d),...h]),lift=(l,n=2)=>l.map(p=>p.map((v,i)=>i&&i<=n?v+up:v)),hi=l=>l.map(([y,q])=>[y+up,q]);
+ const {year,estate,sedan,front=.75,length=5,up=0,r=[.400,.400]}=o,more=sedan?.100:0,fins=year===57,s=front-.75,k=(length-3.74-s)/(5-3.74);
+ const D=d=>d<.20?d*(1+s/.20):d<3.74?d+s:3.74+s+(d-3.74)*k,I=d=>d<.20+s?d/(1+s/.20):d<3.74+s?d-s:3.74+(d-3.74-s)/k,put=l=>l.map(([d,...h])=>[D(d),...h]),lift=(l,n=2)=>l.map(p=>p.map((v,i)=>i&&i<=n?v+up:v)),hi=l=>l.map(([y,q])=>[y+up,q]);
  // (behind the door of the hardtop the waist drops a hand's breadth and climbs again to the tail)
  const rows=estate?[[2.10,.996,.998,.936],[2.70,.990,.998,.936],[3.10,.980,1.000,.938],[3.50,.964,1.004,.942],[3.90,.944,fins?1.016:1.008,.940],[4.30,.922,fins?1.034:1.006,.930],[4.65,.900,fins?1.048:.998,.914],[4.88,.884,fins?1.052:.986,.896],[5,.878,fins?1.046:.972,.884]]
   :[[2.10,.998,.998,.936],[2.60,.998,.996,.936],[2.88,.994,.990,.936],[3.02,.990,.966,.938],[3.16,.988,.950,.940],[3.50,.984,fins?.962:.950,.944],[3.90,.972,fins?.992:.952,.940],[4.30,.952,fins?1.022:.954,.928],[4.65,.926,fins?1.044:.950,.912],[4.88,.902,fins?1.050:.940,.896],[5,.890,fins?1.046:.928,.884]];
@@ -18,15 +19,15 @@ export function trifive(name,o){
  const relief=(a,y,dir)=>{const h=y-up,side=smooth((a-.62)/.14);
   if(dir<0)return -.058+.058*side*smooth((h-.660)/.10)+.022*side*smooth((h-.88)/.03)*(year===57?.4:1)-.024*(1-smooth((a-.66)/.10))*smooth((h-.50)/.03)*(1-smooth((h-.80)/.05));
   return -.046+(fins?.056*smooth((a-.78)/.10)*smooth((h-.70)/.30):.034*smooth((a-.76)/.10)*smooth((h-.62)/.10));};
- const roof=estate?[[1.560,1.060],[1.660,1.180],[1.750,1.296],[1.830,1.390],[1.950,1.452],[2.150,1.474],[2.500,1.496],[2.950,1.506],[3.400,1.502],[3.750,1.488],[3.960,1.462],[4.070,1.420],[4.220,1.318],[4.400,1.184],[4.560,1.064],[4.660,.986]]
-  :[[1.560,1.062],[1.660,1.180],[1.750,1.292],[1.830,1.392],[1.950,1.460],[2.120,1.493],[2.350,1.512],[2.600,1.518],[2.850,1.512],[3.060,1.490],[3.220,1.438],[3.360,1.344],[3.490,1.214],[3.600,1.078]];
+ const roof=estate?[[1.560,1.060],[1.660,1.180],[1.750,1.296],[1.830,1.390],[1.950,1.452],[2.150,1.474],[2.500,1.496],[2.950,1.506],[3.400,1.502],[3.750,1.488],[3.960,1.462],[4.070,1.420],[4.220,1.318],[4.400,1.178],[4.560,1.044],[4.716,.904]]
+  :[[1.560,1.062],[1.660,1.180],[1.750,1.292],[1.830,1.392],[1.950,1.460],[2.120,1.493],[2.350,1.512],[2.600,1.518],[2.850,1.512],[3.060,1.490],[3.220,1.438],[3.360,1.344],[3.490,1.214],[3.600,1.078]].map(([d,y])=>[d+more*smooth((d-2.3)/.8),y+more*.48*bump(d-3.34,.34)]);
  const wedge=(d,y)=>{const t=unit((d-2.9)/2.1),lo=mix(.790,.560,t**1.15)+up,hiY=mix(.880,.965,t)+up;return smooth((d-2.80)/.30)*smooth((y-lo)/.030)*smooth((hiY-y)/.030);};
  const shape={...shell,front,length,...estate?{columns:10}:{columns:14},arches:[[r[0],.012,0,1],[r[1],.012,0,1]],body,relief,
   shoulderAt(d){const e=1-smooth(d/.30),b=smooth((I(d)-3.5)/.8);return fins?[.105-.030*e-.062*b,.085-.030*e-.050*b]:[.105-.030*e-.010*b,.085-.030*e-.006*b];},
   nose:hi([[.260,.150],[.340,.070],[.420,.030],[.520,.018],[.700,.010],[.800,.004],[.870,0],[.918,.012]]),
   tail:hi(fins?[[.300,.170],[.390,.090],[.480,.044],[.600,.030],[.760,.022],[.900,.010],[.990,0],[1.046,.012]]:[[.300,.170],[.390,.090],[.480,.044],[.600,.030],[.760,.020],[.870,.006],[.928,.020]]),sweep:[.034,.040],
   roof:lift(put(roof)),
-  cabin:{a:D(1.500),b:D(1.880),c:D(estate?3.990:3.060),d:D(estate?4.720:3.660),base:.790,roof:estate?.640:.630,door:D(estate?2.700:2.880),quarter:D(estate?4.380:3.300),drop:estate?.300:.110,crown:estate?.034:.040,round:.150,blend:.20,margin:[.900,estate?.880:.900],wrap:D(1.800),trim:.012,header:estate?.070:.052,pillarless:true,frit:(estate?.86:1.02)+up,...o.roof?{paint:o.roof,plated:true}:{},...o.hole?{roofHole:o.hole}:{}},
+  cabin:{a:D(1.500),b:D(1.880),c:D(estate?3.990:3.060+more),d:D(estate?4.720:3.660+more),base:.790,roof:estate?.640:.630,door:D(estate?2.700:2.880),quarter:D(estate?4.380:3.300+more),drop:estate?.300:.110,crown:estate?.034:.040,round:.150,blend:.20,margin:[.900,estate?.880:.900],wrap:D(1.800),trim:.012,header:estate?.070:.052,pillarless:true,frit:(estate?.86:1.02)+up,...o.roof?{paint:o.roof,plated:true}:{},...o.hole?{roofHole:o.hole}:{}},
   seat:D(2.42),trimming:o.trimming||['#e6e2d8','#7c0c1c'],
   // the lid stands between two valleys, over the wings; the deck is flat between the fins, round without them
   bonnet(d,x,{yc,yh,f}){const e=I(d),lie=1-smooth((e-1.38)/.12),b=smooth((e-3.3)/.8);
@@ -35,14 +36,14 @@ export function trifive(name,o){
   sideWidth(d,y,{w,t,top,axles}){const e=I(d),c=.800+up;
    return w-.012-.034*unit((y-c)/.20)**1.8*(1-.7*b57(e)*(fins?1:.2))-.016*smooth((c-.10-y)/.20)-.050*smooth((.46+up*.6-y)/.22)-.004*t+lipOver(axles,d,y,top,.013)-(fins&&!o.plain?.010*wedge(e,y):0);},
   hem:(d,open)=>Math.max(open,d<.46?mix(.350,.285,smooth(d/.42))+up*.5:d>length-.70?mix(.285,.390,smooth((d-length+.70)/.60))+up*.5:.275+up*.5),floor:d=>d<.44?.340+up*.5:d>length-.62?.380+up*.5:.268+up*.5};
- return tailor(name,{shape,wheel:o.wheel,parts:t=>work(t,{...o,up,D,I,fins,estate,year}),
+ return tailor(name,{shape,wheel:o.wheel,parts:t=>work(t,{...o,up,D,I,fins,estate,year,more}),
   lid:{LID:D(LID),EDGE,half:.560,high:.985+up,lip:9,D:s,Y:-.045+up,start:.112,shelf:-.010}});
 }
 const b57=e=>smooth((e-3.2)/.8);
 
 function work(t,o){
- const {g,S,A,Z,hero,close,hi,far,paint,PAINT,prow,stern,side,line,blob,twin,disc,beam,mouth,crate,joint,trim,sheet,mirror,under,handle,pick,dense,range,grid,drum,chrome,silver,ink,satin,deep,clear,ruby,bonnet,screen,pane,rail,dz,LENS,LIGHT,C,grille}=t,{up:U,D,year,fins,estate}=o,Y=y=>y+U;
- const bars=[[.62,.62,.60],C(.22,.80,.55)],amber=[.98,.36,.02],W=S.cabin.wrap;
+ const {g,S,A,Z,hero,close,hi,far,paint,PAINT,prow,stern,side,line,blob,twin,disc,beam,mouth,crate,joint,trim,sheet,mirror,under,handle,pick,dense,range,grid,drum,chrome,silver,ink,satin,deep,clear,ruby,bonnet,screen,pane,rail,dz,LENS,LIGHT,C,grille,lin}=t,{up:U,D,year,fins,estate,more}=o,Y=y=>y+U;
+ const bars=[[.62,.62,.60],C(.22,.80,.55)],amber=[.98,.36,.02],W=S.cabin.wrap,TOP=[S.cabin.paint?lin(S.cabin.paint):paint,PAINT];
  // ---- the nose ----
  // (a lamp in a deep plated ring under the hood of the wing)
  const lampY=year===57?.796:.786,lampX=.756;
@@ -52,7 +53,7 @@ function work(t,o){
  if(year===55){
   mouth(prow,[[-.02,Y(.560),Y(.756)],[.430,Y(.560),Y(.756)],[.520,Y(.580),Y(.744)],[.560,Y(.620),Y(.710)]],.020,[deep,grille],.012);
   crate(prow,.530,Y(.566),Y(.750),9,14,{l:.022,w:.0044,c:bars,taper:u=>1-.06*Math.abs(2*u-1)**3});
-  twin(()=>blob(prow,[[.630,Y(.600),Y(.650)],[.650,Y(.586),Y(.664)],[.740,Y(.586),Y(.664)],[.765,Y(.602),Y(.648)]],...(hi?[amber,LENS]:chrome),.006,{n:8,across:3,r0:.02,r1:.02,rim:!hi?null:[.008,...chrome,.012]}));
+  twin(()=>blob(prow,[[.630,Y(.600),Y(.650)],[.650,Y(.586),Y(.664)],[.740,Y(.586),Y(.664)],[.765,Y(.602),Y(.648)]],...(hi?[amber,LENS]:chrome),.022,{n:8,across:3,r0:.02,r1:.02,rim:!hi?null:[.008,...chrome,.016]}));
   bumper([[.386,-.004],[.392,.050],[.420,.084],[.470,.092],[.512,.076],[.530,.044],[.536,-.004]],.950,u=>[.012*smooth((u-.7)/.25),-.010*smooth((u-.86)/.1),1]);
  }else if(year===56){
   mouth(prow,[[-.02,Y(.556),Y(.716)],[.780,Y(.556),Y(.716)],[.850,Y(.566),Y(.706)]],.016,[deep,grille],.012);
@@ -97,27 +98,28 @@ function work(t,o){
    if(hi)disc(stern,.776,Y(.700),.018,[[.030,.024,.006,...chrome],[.024,.0005,.012,clear,LENS]]);
   }});
  if(hi){const w=fins?.640:.660,h=Y(estate?.884:.880);
-  if(estate){twin(()=>grid(g,range(4,v=>range(close?8:4,u=>B(mix(S.cabin.d-.075,S.length-.012,v),u*.700,.007))),paint,PAINT));// (the gate: seven plated strips, its lower edge, a chain of light round the glass)
+  if(estate){twin(()=>grid(g,range(4,v=>range(close?8:4,u=>B(mix(S.cabin.d-.075,S.length-.012,v),u*.700,.007))),paint,PAINT)); // (the gate: seven plated strips, its lower edge, a chain of light round the glass)
    for(let j=-3;j<4;j++)line(stern,[[j*.150,Y(.610)],[j*.150,Y(.740)],[j*.150,Y(.858)]],.0095,...chrome,.012);twin(()=>joint(stern,[[0,Y(.580)],[w-.02,Y(.580)],[w,Y(.610)],[w,h]],.0046));}
-  else{joint(bonnet,[[D(3.720),0],[D(3.720),.520],[D(3.770),w-.02],[D(4.60),w-.03],[D(4.94),w-.06]],.0046);twin(()=>joint(stern,[[w-.06,h],[w-.06,Y(.640)],[w-.10,Y(.604)],[0,Y(.604)]],.0046));
+  else{joint(bonnet,[[D(3.720+more),0],[D(3.720+more),.520],[D(3.770+more),w-.02],[D(4.60),w-.03],[D(4.94),w-.06]],.0046);twin(()=>joint(stern,[[w-.06,h],[w-.06,Y(.640)],[w-.10,Y(.604)],[0,Y(.604)]],.0046));
    twin(()=>line(stern,[[0,Y(fins?.800:.770)],[.090,Y(fins?.816:.806)],[.180,Y(fins?.840:.838)]],.0100,...chrome,.012));}
   blob(stern,[[-.155,Y(.626),Y(.704)],[-.145,Y(.622),Y(.708)],[.145,Y(.622),Y(.708)],[.155,Y(.626),Y(.704)]],ink,satin,.010,{n:close?8:4,across:3,r0:.004,r1:.004,rim:[.006,...chrome,.012]});}
  // ---- the glass: the screen runs round the corner to an upright post; a quarter light, plated drip rail ----
  const P=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.003));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1]-(estate?.074:.056),belt=d=>B(d,.79)[1]+.006,q0=S.cabin.quarter;
  twin(()=>{
-  const post=(d0,d1,w,c,l=.006)=>grid(g,range(hi?5:2,v=>[-1,1].map(s=>P(mix(d0,d1,v)+s*w,mix(belt(d0)-.02,rail(d1)[1]-.006,v),l))),...c,true);
+  const post=(d0,d1,w,c,l=.006)=>grid(g,range(hi?5:2,v=>[-1,1].map(s=>P(mix(d0,d1,v)+s*w,mix(belt(d0)-.02,T(d1)+.010,v),l))),...c,true);
   post(W+.004,W+.004,.026,[paint,PAINT]);if(hi)for(const s of [-1,1])line(P,[[W+.004+s*.026,belt(W)],[W+.004+s*.024,rail(W)[1]-.03]],.0062,...chrome,.010);
   if(hi)line(P,[[W+.200,belt(W+.2)],[W+.150,T(W+.15)]],.0066,...chrome,.009);
   const w=hi?.0088:.018,back=estate?[[q0-.400,T(q0-.40)],[q0-.300,T(q0-.30)-.010],[q0-.150,mix(T(q0-.15),belt(q0-.15),.30)],[q0-.030,mix(T(q0-.03),belt(q0),.60)],[q0,belt(q0)+.02]]:[[q0-.150,T(q0-.15)],[q0-.080,T(q0-.08)-.024],[q0-.026,mix(T(q0),belt(q0),.42)],[q0-.002,belt(q0)+.030]];
   line(P,[[W+.03,belt(W)],[W+.03,mix(belt(W),T(W),.5)],[W+.034,T(W+.03)-.02],[W+.070,T(W+.07)],...range(close?10:4,v=>{const d=mix(W+.12,q0-(estate?.46:.200),v);return [d,T(d)];}),...back,[q0-.05,belt(q0-.05)],...range(close?6:2,v=>{const d=mix(q0-.2,W+.2,v);return [d,belt(d)];}),[W+.03,belt(W)]],w,...chrome,.008);
   if(hi)line(P,range(close?16:6,v=>{const d=mix(W-.02,q0-.04,v);return [d,rail(d)[1]-.016];}),.0060,...chrome,.010);
   if(estate){// (broad posts that lean forward, plated down both edges)
-   for(const [b,h,m] of [[2.690,2.560,.062],[3.620,3.440,.056]]){post(D(b),D(h),m,o.roof?silver:[paint,PAINT],.007);if(hi)for(const s of [-1,1])line(P,[[D(b)+s*m,belt(D(b))],[D(h)+s*m,T(D(h))]],.0070,...chrome,.012);}}
+   for(const [b,h,m] of o.posts||[[2.690,2.560,.062],[3.620,3.440,.056]]){post(D(b),D(h),m,o.roof?silver:TOP,.007);if(hi)for(const s of [-1,1])line(P,[[D(b)+s*m,belt(D(b))],[D(h)+s*m,T(D(h))]],.0070,...chrome,.012);}}
+  if(o.sedan){post(D(2.866),D(2.856),.052,TOP,.007);if(hi)for(const s of [-1,1])line(P,[[D(2.866)+s*.052,belt(D(2.87))],[D(2.856)+s*.052,T(D(2.86))]],.0066,...chrome,.012);}
   if(close){g.tube([...range(8,v=>{const p=screen(0,.985,v);return [p[0],p[1]+.006,p[2]];})],.0076,.0060,{sides:hero?6:4,c:chrome[0],m:chrome[1]});g.tube(range(10,v=>{const p=screen(0,.016,v);return [p[0],p[1]+.008,p[2]];}),.0076,.0060,{sides:hero?6:4,c:chrome[0],m:chrome[1]});}
   if(close&&!estate)g.tube([...range(8,v=>{const p=screen(2,.03,v*.90);return [p[0],p[1]+.006,p[2]];}),...range(8,v=>{const p=screen(2,mix(.03,.96,v),.90);return [p[0]+.002,p[1]+.005,p[2]];}),...range(8,v=>{const p=screen(2,.97,.90*(1-v));return [p[0],p[1]+.006,p[2]];})],.0076,.0060,{sides:hero?6:4,c:chrome[0],m:chrome[1]});
  });
  if(o.hole&&!far){const [a,b,w]=o.hole,R=(v,u)=>{const p=screen(1,v,u);return [p[0],p[1]+.004,p[2]];};twin(()=>g.tube([...range(6,v=>R(a,w*v)),...range(6,v=>R(mix(a,b,v),w)),...range(6,v=>R(b,w*(1-v)))],.0110,.0090,{sides:close?6:3,c:chrome[0],m:chrome[1]}));}
- if(estate&&hi){const R=(d,u,l)=>{const c0=S.cabin.b,c1=S.cabin.c,p=screen(1,unit((d-c0)/(c1-c0)),u);return [p[0],p[1]+l,p[2]];},c=o.roof?chrome:[paint,PAINT];
+ if(estate&&hi&&o.ribs!==false){const R=(d,u,l)=>{const c0=S.cabin.b,c1=S.cabin.c,p=screen(1,unit((d-c0)/(c1-c0)),u);return [p[0],p[1]+l,p[2]];},c=o.roof?chrome:TOP;
   for(let j=0;j<(close?9:5);j++){const d=D(2.900)+j*(close?.118:.236);if(d>S.cabin.c-.06)break;twin(()=>g.tube(range(close?9:5,v=>R(d,v*.93,.001)),.0100,.0076,{sides:close?5:3,c:c[0],m:c[1]}));}}
  // ---- the flank ----
  const m=D(estate?2.68:2.86);if(hi)joint(side,[[W-.02,belt(W)-.06],[W-.05,Y(.90)],[W-.06,Y(.36)],[W-.03,Y(.306)],[m-.05,Y(.306)],[m-.01,Y(.35)],[m,Y(.70)],[m,belt(m)-.07]]);
@@ -126,3 +128,10 @@ function work(t,o){
  o.trim?.(t,{Y,D,trim,sheet,silver,chrome,side,line,blob,joint,belt});
  o.after?.(t,{Y,D,belt});
 }
+
+// the bright lines of each year: a bar along the wing and the door that meets a slash from the dip in the waist (1955), a line that falls
+// along the whole flank with the slash behind the door (1956), a wedge let into the hind wing (1957)
+export const bar55=(t,{Y,D,trim,silver})=>{trim([[.13,.872],[1.40,.858],[2.80,.842]].map(([d,y])=>[D(d),Y(y)]),.0110,silver);trim([[2.90,.742],[3.60,.768],[4.90,.796]].map(([d,y])=>[D(d),Y(y)]),.0110,silver);trim([[2.90,.742],[2.99,.840],[3.08,.918]].map(([d,y])=>[D(d),Y(y)]),.0110,silver);};
+export const line56=(t,{Y,D,trim,silver})=>{trim([[.14,.782],[1.0,.800],[2.0,.780],[2.95,.735],[3.7,.670],[4.4,.590],[4.86,.530]].map(([d,y])=>[D(d),Y(y)]),.0110,silver);trim([[2.92,.735],[3.02,.840],[3.12,.905]].map(([d,y])=>[D(d),Y(y)]),.0100,silver);};
+export const wedge57=(t,{Y,D,trim,silver})=>{const lo=d=>Y(mix(.790,.560,unit((d-2.9)/2.1)**1.15));
+ trim([[.13,.826],[1.4,.815],[2.80,.790]].map(([d,y])=>[D(d),Y(y)]),.0110,silver);trim([[2.80,.790],[2.92,.866],[3.10,.892],[3.6,.912],[4.3,.940],[4.90,.962]].map(([d,y])=>[D(d),Y(y)]),.0100,silver);trim([2.80,3.1,3.5,3.9,4.3,4.6,4.90].map(d=>[D(d),lo(d)]),.0100,silver);};

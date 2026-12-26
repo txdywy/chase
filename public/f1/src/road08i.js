@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.610,.680,unit(d/1.5)),LID=1.560,L0=4.780;
 const SEAM=[[1.740,.880],[1.712,.780],[1.700,.260],[1.722,.226],[2.910,.226],[2.940,.256],[2.954,.560],[2.954,.900]];
 
 export const SHAPES08I={
- bird69:{
+ bird69:square({
   thin:true,front:.940,length:L0,fairing:.12,crisp:.012,clearance:.040,ownDoors:true,eye:.08,
   shoulder:[.100,.072],sill:.215,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.30),b=1-smooth((L0-d)/.30);return [.100-.050*e-.040*b,.072-.036*e-.030*b];},
@@ -36,7 +37,7 @@ export const SHAPES08I={
    return w-.012-.055*smooth((.46-y)/.24)-.024*unit((y-c)/.22)**1.5-.014*smooth((c-y)/.050)-.016*v+.012*bump(d-3.45,.45)*bump(y-.800,.10)+o;
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.310,.225,smooth(d/.48)):d>4.22?mix(.225,.345,smooth((d-4.22)/.54)):.215),floor:d=>d<.50?.290:d>4.3?.345:.212,
- },
+ },{nose:[.772,.776,.860],tail:[.850,.848,.880],sweep:[.080,.050],face:[[.52,.95,.440,.680,-.026]]}),
 };
 export const WHEELS08I={
  // five bright wedges, broad at the lip, over a dark well

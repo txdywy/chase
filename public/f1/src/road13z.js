@@ -4,6 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -13,7 +14,7 @@ const SEAM=[[1.545,.900],[1.515,.860],[1.508,.270],[1.528,.232],[2.780,.232],[2.
 const RISE=[.560,.064,.215];
 
 export const SHAPES13Z={
- regal87:{
+ regal87:square({
   thin:true,front:.830,length:L0,fairing:.12,crisp:.012,clearance:.034,ownDoors:true,eye:.14,
   shoulder:[.050,.042],sill:.225,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.22);return [.050-.022*e,.042-.018*e];},
@@ -36,7 +37,7 @@ export const SHAPES13Z={
    return w-.008-.020*unit((y-.780)/.10)**1.6-.018*smooth((.70-y)/.30)-.010*smooth((.400-y)/.020)-.030*smooth((.36-y)/.16)+o;
   },
   hem:(d,open)=>Math.max(open,d<.40?mix(.250,.214,smooth(d/.40)):d>4.10?mix(.214,.280,smooth((d-4.10)/.55)):.208),floor:d=>d<.4?.260:d>4.2?.290:.208,
- },
+ },{nose:[.826,.822,.882],face:[[0,.96,.540,.740,-.022]]}),
 };
 export const WHEELS13Z={
  // ten black spokes in a bright dish

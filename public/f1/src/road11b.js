@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.610,.680,unit(d/1.5)),LID=1.420,L0=4.940;
 const SEAM=[[1.600,.870],[1.510,.820],[1.500,.330],[1.520,.292],[2.760,.292],[2.786,.320],[2.800,.600],[2.800,.900]];
 
 export const SHAPES11B={
- dart68:{
+ dart68:square({
   thin:true,front:.870,length:L0,fairing:.09,crisp:.010,clearance:.044,ownDoors:true,eye:.10,
   shoulder:[.080,.060],sill:.245,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.30),b=1-smooth((L0-d)/.30);return [.080-.034*e-.026*b,.060-.024*e-.018*b];},
@@ -34,7 +35,7 @@ export const SHAPES11B={
    return w-.004-.034*unit((y-.735)/.17)**1.4-.044*smooth((.48-y)/.24)-.008*bump(y-.60,.10)+o;
   },
   hem:(d,open)=>Math.max(open,d<.52?mix(.330,.255,smooth(d/.50)):d>4.50?mix(.255,.370,smooth((d-4.50)/.56)):.245),floor:d=>d<.52?.320:d>4.6?.370:.240,
- },
+ },{nose:[.842,.838,.862],tail:[.896,.892,.862],face:[[0,.96,.510,.760,-.028]],edge:[.060,.045]}),
 };
 export const WHEELS11B={
  // five broad spokes in a deep polished dish

@@ -1,10 +1,10 @@
 // Twenty-six pony cars of the 100% series on the hand-drawn bodies that the garage has for the same cars: the Camaros of 1969 (one racer,
 // four for the strip) and of 1968, the Mustangs of 1967 and 1970, the Cougar of 1968. Each in the trim of the casting: its stance, wheels
 // and lamps, its scoops and what stands on its bonnet. From photographs of the castings; no scans, no third-party meshes, no makers' marks.
-import {pack as coupe69} from './road24b.js?v=1';
+import {pack as coupe69} from './road24b.js?v=2';
 import {pack as pony67} from './road22.js?v=1';
 import {pack as fast67} from './road20.js?v=1';
-import {pack as cat68} from './road10l.js?v=3';
+import {pack as cat68} from './road10l.js?v=4';
 import {lin} from './mesh.js?v=5';
 import {alike} from './road100-fine.js?v=1';
 import {donorPack,inside} from './road100-donor.js?v=2';

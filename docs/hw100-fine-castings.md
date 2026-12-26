@@ -23,11 +23,11 @@ From here on a batch is one mesh file and one data file (`road100-fine-1.js`, `r
 | 1951 Mercury (Hirohata) | 2031, 2609 | `road06b.js` |
 | 1949 Mercury | 2012, 2032, 2390, 2446, 2607 | `road06b.js` without the leaf on its flank, two windows a side, three teeth, a pipe along the sill |
 | 1949 Ford Shoe Box | 2268, 2269 | `road02b.js`, engine through the bonnet |
-| 1957 Chevrolet 150 | 2214, 2483 | `road11e.js`, level bright line, plated fin tips |
-| 1956 Chevrolet 210 | 2072, 2225, 2393, 2427, 2479, 2628 | `road10m.js`, post in the side window, blower through a hole in the bonnet |
-| 1957 Nomad | 2080, 2389, 2480, 2485, 2629 | `road07j.js` |
-| 1955 Nomad | 2300, 2301 | `road09c.js`, open hatch in the roof |
-| 1955 Bel Air | 2036, 2068, 2478 | `road02i.js`, level stance, no pipes under the doors |
+| 1957 Chevrolet 150 | 2214, 2483 | `roadrlc-tri.js`, level bright line, plated fin tips |
+| 1956 Chevrolet 210 | 2072, 2225, 2393, 2427, 2479, 2628 | `roadrlc-tri.js`, post in the side window, blower through a hole in the bonnet |
+| 1957 Nomad | 2080, 2389, 2480, 2485, 2629 | `roadrlc-tri.js` |
+| 1955 Nomad | 2300, 2301 | `roadrlc-tri.js`, open hatch in the roof |
+| 1955 Bel Air | 2036, 2068, 2478 | `roadrlc-tri.js`, level stance, no pipes under the doors |
 
 ## Batch 2: Camaro, Mustang and Cougar
 
@@ -287,3 +287,34 @@ glass-edge mirrors, a banner across the screen, a four-cylinder engine laid acro
 
 The decals of 2241, 2294, 2295, 2342 and 2343 are drawn again for the new shells. Heights are read off photographs; the undersides, the
 engine bays beyond what the castings show and the inside of the cabins are estimated.
+
+## The last ones (`road100-fine-19.js`, `road100-fine-20.js`)
+
+Eleven bodies for thirteen castings, all but one drawn from curves of their own with `road100-prewar.js`.
+
+| Car | Ids | What it has now |
+| --- | --- | --- |
+| 1932 pick-up | 2392 | a bare V8 between the cowl and a grille shell that stands alone, a cloth top, a bed under a black cover |
+| Ala Kart | 2033, 2414 | the round nose with its oval mouth and lamps on end, bobbed wings, silver curbs over the boards, rails and a gilt tail |
+| 1937 Chevrolet Pro Mod | 2217 | full wings, a tall plated prow, a tail of two blades over a black deck, parachutes, a wheelie bar |
+| 1941 Willys Pro Mod | 2277, 2278 | a pointed prow between full wings, chopped top, blown engine, a duck's tail that is cut away below |
+| HemisFear | 2401 | bare front wheels, a nose like an arrow, one line from it over the cabin to the hips |
+| Manhattan | 2402 | pontoons that fade along the doors, thin blades in the prow, skirts in white over the hind wheels; the bonnet tips back |
+| Go-Mad | 2230 | the wagon of 1957 cut in two around four blown engines |
+| Bizarro | 2240, 2242 | the curved screen, the silver spine over the cockpit, fins, the deep plated sill; the bonnet tips back |
+| Desert truck | 2019 | a bare cage without glass, high arches, the bed's two panels with a spare between them |
+| 1952 Chevrolet custom | 2610 | the shell of `tin52` (`road100-fine-15.js`) with flames of its own |
+
+`road100-prewar.js` gained wheel openings cut into a plain flank (`cut`), windows with plated beads or without glass (`hard.bright`,
+`hard.bare`), wings that carry the artwork (`wing.art`) and parts that rise with the bonnet (`cap`). The lengths of 2392, 2033, 2414 and the
+height of 2019 were measured again on side views, against the wheelbase or the tyres, and differ from the first version's. The undersides,
+the cabins and the engine under the bonnets of 2240, 2242 and 2402 are estimated, as is the far side of anything shown from one side only
+(2277, 2278, 2401, 2402). No photograph of the racing Camaro (2611) could be reached; it keeps its first body.
+
+## The Chevrolets of 1955 to 1957, once more
+
+A last look through the whole series showed that its twenty-one Bel Airs, 210s, 150s and Nomads still read like saloons of the sixties. They
+now stand on the shells that the club's cars of the same years got (`roadrlc-tri.js`), in the trim of each casting: `sedan` gives the longer
+roof and the post behind the door, `posts` and `ribs` the smooth roof and the single leaning post of the custom Nomads. The black custom
+Nomad wears its flames again: its artwork had been registered as a second layer, which nothing drew. From photographs; what they do not show
+(the undersides, the cabins, the far side) is estimated.

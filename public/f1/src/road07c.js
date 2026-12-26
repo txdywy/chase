@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.640,.725,unit(d/1.4)),LID=1.500,L0=5.180,BED=[3.560,5.060,.70
 const SEAM=[[1.560,.880],[1.505,.830],[1.484,.250],[1.506,.214],[2.720,.214],[2.746,.244],[2.756,.560],[2.752,.905]];
 
 export const SHAPES07C={
- camino68:{
+ camino68:square({
   thin:true,front:.880,length:L0,fairing:.12,crisp:.012,clearance:.036,ownDoors:true,eye:.10,
   shoulder:[.100,.070],sill:.200,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.34);return [.100-.052*e-.045*b,.070-.036*e-.030*b];},
@@ -36,7 +37,7 @@ export const SHAPES07C={
    return w-.010-.056*smooth((.46-y)/.24)-.026*unit((y-c)/.24)**1.6-.012*smooth((c-y)/.060)+.010*bump(d-4.0,.60)*bump(y-.820,.12)+o;
   },
   hem:(d,open)=>Math.max(open,d<.46?mix(.300,.212,smooth(d/.44)):d>4.36?mix(.212,.340,smooth((d-4.36)/.70)):.200),floor:d=>d<.46?.270:d>4.6?.330:.200,
- },
+ },{nose:[.822,.822,.905],tail:[.900,.905,.905],sweep:[.060,.050],face:[[0,.96,.520,.730,-.030]]}),
 };
 export const WHEELS07C={
  // deep wells: five broad plated spokes over them

@@ -4,13 +4,14 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
-import {SHAPES24B,openers24b} from './road24b.js?v=1';
+import {SHAPES24B,openers24b} from './road24b.js?v=2';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const BASE=SHAPES24B.boss302,L0=BASE.length;
 
 export const SHAPES13B={
- mustang69:{...BASE,sill:.170,trimming:['#17181b','#24262b'],
+ mustang69:square({...BASE,sill:.170,trimming:['#17181b','#24262b'],
   cabin:{...BASE.cabin,quarter:3.250,chrome:true},
   bonnet(d,x,{yc,yh,t,f}){
    // the lid; a low lip at the end of the deck
@@ -23,7 +24,7 @@ export const SHAPES13B={
    const [f,b]=axles,c=y-mix(.640,.700,unit((d-1)/2.4)),k=smooth((d-.6)/.5)*(1-smooth((d-4.2)/.4)),hip=.024*bump(d-3.55,.55)*smooth((y-.40)/.25),mid=d>f[0]&&d<b[0]?1:0;
    return w-.010-.026*unit((y-.70)/.22)**2-.040*smooth((.52-y)/.26)+k*(c>0?.010*Math.exp(-c/.06):.010*bump(c,.05))+hip+Math.max(o,mid*.020*smooth((.290-y)/.035));
   },
- },
+ },{nose:[.806,.812,.885],face:[[0,.60,.500,.720,-.035],[.70,.98,.480,.740,.020,.07,.05]]}),
 };
 export const WHEELS13B={
  // five long flat spokes out to a thin lip

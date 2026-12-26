@@ -3,6 +3,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -11,7 +12,7 @@ const arch=(d,y,a,r)=>(Math.abs(d-a)**2.9+Math.max(0,y-r)**2.9)**(1/2.9)-r;
 
 export const SHAPES24B={
  // Wide and low, a flat flank with a crease blown back from each wheel, a full-width lip on the tail.
- ss69:{
+ ss69:square({
   front:.866,length:4.690,fairing:.10,crisp:.012,clearance:.028,ownDoors:true,
   shoulder:[.095,.075],sill:.200,flare:[0,.5,.6],sidewall:[.006,.006],
   shoulderAt(d){const e=1-smooth(d/.20),b=1-smooth((4.690-d)/.30);return [.095-.050*e-.035*b,.075-.040*e-.030*b];},
@@ -33,7 +34,7 @@ export const SHAPES24B={
    const c=y-.572;return w-.014+(c>0?k*Math.exp(-c/.075):k*bump(c,.110))-.050*t**2.4+o;
   },
   hem:(d,open)=>Math.max(open,mix(.060,0,smooth(d/.30)),.034*smooth((d-3.98)/.70)),floor:d=>mix(.170,.280,smooth((d-3.80)/.5)),
- },
+ },{columns:16,nose:[.782,.786,.925],sweep:[.060,.050],face:[[0,.96,.450,.670,-.030]]}),
  // Fastback with its own shape of tail: big blistered arches over a slim waist, a scoop of the flank behind the door.
  boss302:{
   front:.985,length:4.705,fairing:.10,crisp:.010,clearance:.026,ownDoors:true,

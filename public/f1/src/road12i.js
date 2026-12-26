@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.660,.740,unit(d/1.5)),LID=1.640,L0=5.110,DOME=.335;
 const SEAM=[[1.800,.880],[1.700,.820],[1.692,.330],[1.712,.292],[3.040,.292],[3.066,.320],[3.090,.600],[3.092,.900]];
 
 export const SHAPES12I={
- gtx71:{
+ gtx71:square({
   thin:true,front:1.000,length:L0,fairing:.12,crisp:.012,clearance:.044,ownDoors:true,eye:.10,
   shoulder:[.130,.090],sill:.245,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.34);return [.130-.070*e-.060*b,.090-.050*e-.040*b];},
@@ -35,7 +36,7 @@ export const SHAPES12I={
    return w-.004-.060*smooth((.50-y)/.26)-.020*unit((y-.70)/.22)**2-.012*bump(d-2.55,.55)*bump(y-.60,.22)+o;
   },
   hem:(d,open)=>Math.max(open,d<.52?mix(.330,.255,smooth(d/.50)):d>4.50?mix(.255,.370,smooth((d-4.50)/.56)):.245),floor:d=>d<.52?.320:d>4.6?.370:.240,
- },
+ },{nose:[.810,.800,.930],tail:[.880,.870,.930],sweep:[.070,.060],face:[[0,.93,.460,.710,-.040]]}),
 };
 export const WHEELS12I={
  // bright steel wheels with five slots in a deep dish

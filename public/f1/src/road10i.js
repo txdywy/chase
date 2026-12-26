@@ -3,7 +3,7 @@
 // third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
-import {SHAPES25D,features25d} from './road25d.js?v=2';
+import {SHAPES25D,features25d} from './road25d.js?v=3';
 import {tower10} from './road10b.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const C0=SHAPES25D.charger,HOLE=[.560,1.300],HALF=.385;

@@ -4,13 +4,14 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
 const EDGE=d=>mix(.700,.780,unit(d/1.3)),LID=1.330,L0=4.500;
 
 export const SHAPES18I={
- blazer70:{
+ blazer70:square({
   thin:true,front:.810,length:L0,fairing:.10,crisp:.012,clearance:.034,ownDoors:true,eye:.16,
   shoulder:[.070,.060],sill:.330,flare:[0,.5,.6],sidewall:[.002,.002],
   arches:[[.418,.016,0,1],[.418,.016,0,1]],
@@ -32,7 +33,7 @@ export const SHAPES18I={
    const c=.868;return w-.012-.022*unit((y-c)/.24)**1.6+.010*bump(y-c,.026)-.012*smooth((c-y)/.10)-.036*smooth((.52-y)/.20)+o;
   },
   hem:(d,open)=>Math.max(open,d<.40?mix(.350,.330,d/.4):d>4.1?mix(.330,.380,smooth((d-4.1)/.4)):.330),floor:()=>.345,
- },
+ },{face:[[0,.95,.660,.920,-.030]]}),
 };
 export const WHEELS18I={
  // five plated wedges with dark between them, a tyre with a broad red ring

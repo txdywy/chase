@@ -6,6 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {tower10} from './road10b.js?v=2';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const EDGE=d=>mix(.640,.720,unit(d/1.5)),LID=1.590,L0=5.240,HOLE=[.620,1.240],HALF=.300;
@@ -17,7 +18,7 @@ const SEAM=[[1.760,.880],[1.700,.820],[1.690,.330],[1.710,.292],[3.010,.292],[3.
 const FOLD=d=>mix(.660,.700,unit(d/2.4))+.070*smooth((d-2.65)/.70)-.020*smooth((d-4.3)/.8);
 
 export const SHAPES14M={
- charger70:{
+ charger70:square({
   thin:true,front:.970,length:L0,fairing:.12,crisp:.012,clearance:.044,ownDoors:true,eye:.10,
   shoulder:[.130,.090],sill:.245,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.34);return [.130-.070*e-.060*b,.090-.050*e-.040*b];},
@@ -41,7 +42,7 @@ export const SHAPES14M={
    return w-.010+.012*bump(y-e,.030)-.022*unit((y-e)/.20)-.030*unit((e-y)/.34)**1.5-.035*smooth((.42-y)/.24)+o;
   },
   hem:(d,open)=>Math.max(open,d<.52?mix(.345,.255,smooth(d/.50)):d>4.50?mix(.255,.370,smooth((d-4.50)/.56)):.245),floor:d=>d<.52?.320:d>4.6?.370:.240,
- },
+ },{nose:[.790,.792,.940],tail:[.924,.926,.935],sweep:[.060,.050],edge:[.090,.065],face:[[0,.96,.480,.710,-.045]]}),
 };
 export const WHEELS14M={
  // a fan of fine plated spokes in a deep polished lip

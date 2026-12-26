@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.610,.670,unit(d/1.4)),LID=1.480,L0=4.640;
 const SEAM=[[1.640,.850],[1.580,.810],[1.560,.560],[1.600,.270],[1.630,.242],[2.900,.242],[2.940,.280],[3.010,.560],[3.020,.860]];
 
 export const SHAPES09O={
- camaro70:{
+ camaro70:square({
   thin:true,front:.830,length:L0,fairing:.12,crisp:.012,clearance:.034,ownDoors:true,eye:.10,
   shoulder:[.110,.080],sill:.225,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.34);return [.110-.050*e-.040*b,.080-.036*e-.030*b];},
@@ -35,7 +36,7 @@ export const SHAPES09O={
    return w-.008-.030*unit((y-.640)/.22)**1.8-.034*smooth((.52-y)/.28)-.008*bump(d-2.3,.6)*bump(y-.560,.12)+o;
   },
   hem:(d,open)=>Math.max(open,d<.42?mix(.290,.236,smooth(d/.42)):d>4.05?mix(.236,.310,smooth((d-4.05)/.50)):.230),floor:d=>d<.4?.280:d>4.2?.310:.230,
- },
+ },{nose:[.758,.790,.875],tail:[.862,.866,.890],sweep:[.070,.050],face:[[0,.38,.400,.720,.045,.05,.05],[0,.33,.440,.690,-.036]]}),
 };
 export const WHEELS09O={
  // five plated spokes in a deep polished dish

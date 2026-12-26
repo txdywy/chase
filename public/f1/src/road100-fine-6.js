@@ -2,7 +2,7 @@
 // the car-based pick-ups of 1959 and 1970, the half-tons of 1958 and 1956, the panel van of 1956. From photographs of the castings; no scans,
 // no third-party meshes, no marks.
 import {pack as wagon59} from './road25f.js?v=1';
-import {pack as camino68} from './road07c.js?v=1';
+import {pack as camino68} from './road07c.js?v=2';
 import {pack as apache58} from './road02.js?v=1';
 import {pack as step56} from './road14j.js?v=1';
 import {pack as panel56} from './road03b.js?v=1';

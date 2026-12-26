@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -15,7 +16,7 @@ const HIP=d=>smooth((d-2.80)/.55)*(1-smooth((d-3.95)/.75)),LINE=.402;
 const DOOR=[[1.700,.905],[1.682,.840],[1.687,.300],[1.707,.276],[2.898,.276],[2.920,.300],[2.930,.925]];
 
 export const SHAPES10L={
- cougar68:{
+ cougar68:square({
   thin:true,front:.860,length:4.780,fairing:.10,crisp:.012,clearance:.040,ownDoors:true,eye:.10,
   shoulder:[.060,.050],sill:.320,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((4.780-d)/.40);return [.060-.030*e-.020*b,.050-.022*e-.016*b];},
@@ -38,7 +39,7 @@ export const SHAPES10L={
    return w-.008-.020*unit((y-(top-.090))/.10)**1.6-HIP(d)*.014*smooth((y-.84)/.12)-.010*bump(y-.700,.075)*smooth((d-1.2)/.4)*(1-smooth((d-3.1)/.5))-.040*smooth((.46-y)/.20)+o;
   },
   hem:(d,open)=>Math.max(open,d<.56?mix(.430,.330,smooth(d/.50)):d>3.80?mix(.250,.390,smooth((d-3.90)/.75)):.240),floor:d=>d<.50?.360:d>4.15?.370:.235,
- },
+ },{nose:[.858,.862,.905],face:[[.10,.96,.500,.770,-.030]]}),
 };
 
 export const WHEELS10L={

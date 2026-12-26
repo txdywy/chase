@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -15,7 +16,7 @@ const HIP=d=>smooth((d-2.72)/.50)*(1-smooth((d-3.85)/.75));
 const DOOR=[[1.700,.905],[1.682,.840],[1.687,.300],[1.707,.276],[2.800,.276],[2.822,.300],[2.832,.925]];
 
 export const SHAPES06C={
- nova68:{
+ nova68:square({
   thin:true,front:.840,length:4.660,fairing:.10,crisp:.012,clearance:.040,ownDoors:true,eye:.10,
   shoulder:[.060,.050],sill:.320,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.24),b=1-smooth((4.660-d)/.40);return [.060-.030*e-.020*b,.050-.022*e-.016*b];},
@@ -38,7 +39,7 @@ export const SHAPES06C={
    return w-.010-.026*unit((y-(top-.100))/.11)**1.6-HIP(d)*.016*smooth((y-.83)/.13)-.006*bump(y-.740,.060)+.006*bump(y-.600,.050)-.046*smooth((.48-y)/.22)+o;
   },
   hem:(d,open)=>Math.max(open,d<.56?mix(.430,.330,smooth(d/.50)):d>3.80?mix(.250,.390,smooth((d-3.85)/.70)):.240),floor:d=>d<.50?.360:d>4.05?.370:.235,
- },
+ },{nose:[.838,.836,.885],face:[[0,.96,.560,.760,-.026]]}),
 };
 
 export const WHEELS06C={

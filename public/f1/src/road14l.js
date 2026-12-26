@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const EDGE=d=>mix(.640,.720,unit(d/1.5)),LID=1.560,L0=4.840;
@@ -14,7 +15,7 @@ const SEAM=[[1.740,.860],[1.660,.800],[1.650,.330],[1.670,.292],[2.930,.292],[2.
 const FOLD=d=>mix(.650,.700,unit(d/2.4))+.060*smooth((d-2.45)/.55)-.030*smooth((d-3.9)/.8);
 
 export const SHAPES14L={
- challenger70:{
+ challenger70:square({
   thin:true,front:.930,length:L0,fairing:.12,crisp:.012,clearance:.044,ownDoors:true,eye:.10,
   shoulder:[.130,.090],sill:.245,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.34),b=1-smooth((L0-d)/.34);return [.130-.070*e-.060*b,.090-.050*e-.040*b];},
@@ -37,7 +38,7 @@ export const SHAPES14L={
    return w-.010+.012*bump(y-e,.030)-.022*unit((y-e)/.20)-.030*unit((e-y)/.34)**1.5-.035*smooth((.42-y)/.24)+o;
   },
   hem:(d,open)=>Math.max(open,d<.52?mix(.345,.255,smooth(d/.50)):d>4.50?mix(.255,.370,smooth((d-4.50)/.56)):.245),floor:d=>d<.52?.320:d>4.6?.370:.240,
- },
+ },{nose:[.770,.786,.920],tail:[.880,.886,.925],sweep:[.055,.050],edge:[.090,.065],face:[[0,.96,.480,.690,-.048]]}),
 };
 export const WHEELS14L={
  // five plated spokes with a sunk middle, a polished lip

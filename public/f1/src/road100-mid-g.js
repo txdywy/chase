@@ -1,8 +1,8 @@
 // Six physical collectible models: 2002 magazine sets and red 2003 Miura.
 // Shape donors are deliberately limited to proven identical casting families.
 import {miuraShape,miuraWheel,miuraFeature,miuraOpener} from './road100-fine-miura.js?v=1';
-import {pack as F} from './road100-late-f.js?v=1';
-import {pack as E} from './road100-early-e.js?v=1';
+import {pack as F} from './road100-late-f.js?v=2';
+import {pack as E} from './road100-early-e.js?v=2';
 import {pack as B} from './road100-mid-b.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 const mix=(a,b,t)=>a+(b-a)*t,u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),bump=(x,w)=>Math.exp(-((x/w)**2));

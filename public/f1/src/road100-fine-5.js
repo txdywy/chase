@@ -3,7 +3,7 @@
 // scans, no third-party meshes, no marks.
 import {pack as split63} from './road04.js?v=1';
 import {pack as open65} from './road05d.js?v=1';
-import {pack as solid62} from './road10o.js?v=3';
+import {pack as solid62} from './road10o.js?v=4';
 import {pack as shark68} from './road22b.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';

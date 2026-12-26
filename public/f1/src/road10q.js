@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -12,7 +13,7 @@ const EDGE=d=>mix(.640,.720,unit(d/1.6)),LID=1.700,L0=5.140;
 const SEAM=[[1.780,.900],[1.744,.820],[1.736,.300],[1.758,.266],[3.030,.266],[3.056,.292],[3.066,.560],[3.080,.960]];
 
 export const SHAPES10Q={
- monte70:{
+ monte70:square({
   thin:true,front:.905,length:L0,fairing:.12,crisp:.012,clearance:.042,ownDoors:true,eye:.10,
   shoulder:[.120,.090],sill:.240,flare:[0,.5,.6],sidewall:[.004,.004],
   shoulderAt(d){const e=1-smooth(d/.32),b=1-smooth((L0-d)/.36);return [.120-.060*e-.040*b,.090-.046*e-.030*b];},
@@ -36,7 +37,7 @@ export const SHAPES10Q={
    return w-.006-.030*unit((y-c)/(top-c))**1.5*(1-.75*h)-.020*smooth((c-y)/.05)*(1-smooth((c-.13-y)/.16))*(1-h)-.020*h*unit((y-.84)/.12)**1.6-.052*smooth((.46-y)/.22)+o;
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.350,.255,smooth(d/.48)):d>4.50?mix(.255,.360,smooth((d-4.50)/.55)):.240),floor:d=>d<.50?.335:d>4.6?.355:.240,
- },
+ },{nose:[.850,.856,.885],tail:[.862,.874,.885],face:[[0,.52,.480,.740,-.030],[.60,.92,.500,.760,.022,.10,.06]]}),
 };
 export const WHEELS10Q={
  // five plated spokes in a deep polished dish

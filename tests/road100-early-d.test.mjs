@@ -1,10 +1,10 @@
 // Six independent physical collector editions, exact motion/colour variants.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=51';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=49';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=5';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=52';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=38';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=57';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=50';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=6';
 import {wheels,shapes} from '../public/f1/src/road100-early-d.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2019&&t.id<=2024),get=id=>teams.find(t=>t.id===id).road;
@@ -43,7 +43,7 @@ test('truck external spare/cage and woodie surfboards are fixed only, never thir
  const b=get(2019),w=get(2022);
  for(let l=-1;l<=3;l++){
   const {v}=buildRoadCar(b,l),z0=roadGeometry(b).z0;let spare=0,cage=0;
-  for(let k=0;k<v.length;k+=STRIDE){let x=v[k],y=v[k+1],z=v[k+2]-z0;if(Math.abs(x)<.47&&z>3.40&&z<4.50&&y>1.46&&v[k+16]===0&&same(v,k,lin('#151719')))spare++;if(Math.abs(x)>.47&&y>1.63&&z>2.1&&z<4.7&&v[k+16]===0&&same(v,k,lin('#dededb')))cage++;}
+  for(let k=0;k<v.length;k+=STRIDE){let x=v[k],y=v[k+1],z=v[k+2]-z0;if(Math.abs(x)<.47&&z>4.10&&z<5.05&&y>1.20&&v[k+16]===0&&same(v,k,[.022,.022,.024]))spare++;if(y>1.45&&z>2.0&&z<3.1&&v[k+16]===0&&same(v,k,[.60,.61,.62]))cage++;}
   assert.ok(spare>20&&cage>10,b.key+' spare+cage LOD '+l);
   const m=buildRoadCar(w,l),g=roadGeometry(w);let boards=[0,0];for(let k=0;k<m.v.length;k+=STRIDE){const x=m.v[k],y=m.v[k+1],z=m.v[k+2]-g.z0;if(z>4.3&&y>1.05&&m.v[k+16]===0){if(x<0&&same(m.v,k,lin('#bd3433')))boards[0]++;if(x>0&&same(m.v,k,lin('#45293b')))boards[1]++;}}
   assert.ok(boards.every(n=>n>20),w.key+' surfboards LOD '+l);

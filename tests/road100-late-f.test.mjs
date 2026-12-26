@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=51';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=37';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=56';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=49';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=52';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=38';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=57';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=50';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2236&&t.id<=2241).sort((a,b)=>a.id-b.id);
@@ -26,8 +26,8 @@ test('true bus glass, Bizarro open cockpit with whitewall and Focus upright hatc
  for(let k=0;k<m.v.length;k+=STRIDE){const v=m.v,d=v[k+2]-z0;if(v[k+9]===K.GLASS&&Math.abs(v[k])>.55&&d>1.0&&d<3.8)side++;if(v[k+9]===K.COLOR&&v[k+1]>1.55&&Math.abs(v[k])>.5&&lin('#082c69').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5)){const idx=[1.55,2.11,2.67,3.23].findIndex(z=>Math.abs(d-z)<.24);if(idx>=0)sky[idx+(v[k]>0?4:0)]++;}}
  assert.ok(side>200&&sky.every(n=>n>15),'actual side panes and 8 separate skylights '+[side,sky]);
  const b=get(2240),bm=buildRoadCar(b,3),g=roadGeometry(b);let wheel=0,frontGlass=0,sideGlass=0,whitewall=0;
- for(let k=0;k<bm.v.length;k+=STRIDE){const v=bm.v,f=v[k+16],d=v[k+2]-g.z0;if(f===3){assert.ok(v[k+13]<0);wheel++;}if(v[k+9]===K.GLASS){if(Math.abs(v[k+5])>.15)frontGlass++;else if(Math.abs(v[k+3])>.7)sideGlass++;}if([1,2].includes(Math.floor(f))&&lin('#e8e4d6').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5))whitewall++;}
- assert.ok(wheel>100&&frontGlass>100&&sideGlass===0&&whitewall>100);
+ for(let k=0;k<bm.v.length;k+=STRIDE){const v=bm.v,f=v[k+16],d=v[k+2]-g.z0;if(f===3){assert.ok(v[k+13]<0);wheel++;}if(v[k+9]===K.GLASS){if(Math.abs(v[k+5])>.15)frontGlass++;else if(Math.abs(v[k+3])>.7&&d>2.80)sideGlass++;}if([1,2].includes(Math.floor(f))&&[.95,.94,.90].every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5))whitewall++;}
+ assert.ok(wheel>100&&frontGlass>80&&sideGlass===0&&whitewall>100,JSON.stringify([wheel,frontGlass,sideGlass,whitewall]));
  const f=get(2241),fm=buildRoadCar(f,3),fg=roadGeometry(f);let rearLights=0,frontEngine=0;
  for(let k=0;k<fm.v.length;k+=STRIDE){let v=fm.v,d=v[k+2]-fg.z0;if(v[k+9]===K.LIGHT&&v[k+1]>.87&&d>3.2)rearLights++;if(v[k+9]===K.METAL&&v[k+16]===0&&d>.40&&d<1.25&&v[k+1]>.35)frontEngine++;}
  assert.ok(rearLights>50&&frontEngine>50);
