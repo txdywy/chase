@@ -19,9 +19,9 @@ const porsche={
 const P=['100-56575-silver','100-56575-yellow'],X=['100-56578-red','100-56578-silver'],FB=['100-56579-blue','100-56579-green'];
 const jk='100-22320-xke',jr='100-22320-xkr',fk='100-firebird-22055-green';
 const recolorShape=(shape,trim)=>({...shape,trimming:[trim,trim,true]});
-export const shapes=Object.fromEntries([...P.map(k=>[k,porsche]),...X.map(k=>[k,{...recolorShape(J.shapes[jk],'#202123'),cabin:{...J.shapes[jk].cabin,chrome:true}}]),['100-56576',recolorShape(J.shapes[jr],'#a58c73')],...FB.map(k=>[k,{...F.shapes[fk],trimming:['#17191b','#17191b',true]}])]);
+export const shapes=Object.fromEntries([...P.map(k=>[k,porsche]),...X.map(k=>[k,recolorShape(J.shapes[jk],'#202123')]),['100-56576',recolorShape(J.shapes[jr],'#a58c73')],...FB.map(k=>[k,{...F.shapes[fk],trimming:['#17191b','#17191b',true]}])]);
 const mag={count:5,width:.025,lip:.026,dish:.018,twist:0,polished:true,bright:true,hub:true,tone:'#d6d7d4',cap:'#dfdfdd',holes:[.125,.026],taper:[1.1,.95,.96,1.15]};
-export const wheels=Object.fromEntries([...P.map(k=>[k,{...mag,width:.019,lip:.021,dish:.035,holes:[.125,.039],taper:[1.02,.83,.90,1.18]}]),...X.map(k=>[k,{...J.wheels[jk],tone:'#d8d8d5',cap:'#e4e4df'}]),['100-56576',{...J.wheels[jr],tone:'#dadbd8'}],...FB.map(k=>[k,{...F.wheels[fk],...mag,holes:[.104,.030],dish:.025}])]);
+export const wheels=Object.fromEntries([...P.map(k=>[k,{...mag,width:.019,lip:.021,dish:.035,holes:[.125,.039],taper:[1.02,.83,.90,1.18]}]),...X.map(k=>[k,J.wheels[jk]]),['100-56576',{...J.wheels[jr],tone:'#dadbd8'}],...FB.map(k=>[k,{...F.wheels[fk],...mag,holes:[.104,.030],dish:.025}])]);
 const alias=(f,k)=>(c,p)=>{const old=c.key;c.key=k;try{return f(c,p);}finally{c.key=old;}};
 export function features(kit){
  const {C,CHROME,METAL,LIGHT,LENS,lin,range,grid,tint,seal,grille}=kit,{shop,letters,turned,spin}=clubTools(kit),Jf=J.features(kit),Ff=F.features(kit);
@@ -114,13 +114,9 @@ export function features(kit){
   oval(c.prow,0,.31,.28,.062,black,grille,.019);
   if(c.hi)rod(c,c.prow,[[-.22,.311],[.22,.311]],.008,silver,METAL,.025);
  };
- const xke=c=>{const start=c.g.i.length;alias(Jf[jk],jk)(c);stripOldFrontLenses(c,start);
-  c.twin(()=>{c.blob((x,d,l)=>c.bonnet(d,x,l),[[.43,.255,.364],[.48,.19,.44],[.57,.167,.47],[.63,.21,.42],[.67,.275,.35]],white,LENS,.016,{n:c.hi?15:8,across:4,r0:.009,r1:.009,rim:[.0055,silver,CHROME,.015]});});
-  c.twin(()=>{if(c.hi){rod(c,c.prow,[[.22,.277],[.44,.270],[.61,.29]],.012,silver,CHROME,.028);rod(c,c.stern,[[.20,.31],[.46,.31],[.62,.35]],.013,silver,CHROME,.022);panel(c,c.prow,.51,.60,.278,.315,amber,LENS,.022);}});
- };
  const map=[['#a6292c','#141616'],['#939558','#232426'],['#7e8048','#171819'],['#b5ad70','#c6c7c4']].map(([a,b])=>[lin(a),lin(b)]);
  const fb=c=>{const n=c.g.n;alias(Ff[fk],fk)(c);for(let i=n;i<c.g.n;i++){const o=i*STRIDE+6;for(const [a,b] of map)if(a.every((x,j)=>Math.abs(x-c.g.v[o+j])<1e-6))for(let j=0;j<3;j++)c.g.v[o+j]=b[j];}c.twin(()=>{if(c.close)for(let j=0;j<2;j++){const y=.48+j*.09;rod(c,c.stern,[[.37,y-.025],[.73,y-.025],[.73,y+.025],[.37,y+.025],[.37,y-.025]],.007,silver,CHROME,.022);}});};
- return Object.fromEntries([...P.map(k=>[k,pFeatures]),...X.map(k=>[k,xke]),['100-56576',xkr],...FB.map(k=>[k,fb])]);
+ return Object.fromEntries([...P.map(k=>[k,pFeatures]),...X.map(k=>[k,Jf[jk]]),['100-56576',xkr],...FB.map(k=>[k,fb])]);
 }
 export function openers(kit,more){
  const {lin,C}=kit,{lid,flatSix,tools,moving}=more,Jo=J.openers(kit,more),Fo=F.openers(kit,more);
@@ -130,6 +126,6 @@ export function openers(kit,more){
   for(let i=n;i<g.n;i++)g.v[i*STRIDE+1]-=.17;
   moving(c,hinge,()=>{for(const x of [-.46,.46])rod([[x,.80,3.34],[x,.72,3.70]],.009,lin('#292b2d'),C(.55),6);});
  };
- return Object.fromEntries([...P.map(k=>[k,rear]),...X.map(k=>[k,alias(Jo[jk],jk)]),['100-56576',alias(Jo[jr],jr)],...FB.map(k=>[k,alias(Fo[fk],fk)])]);
+ return Object.fromEntries([...P.map(k=>[k,rear]),...X.map(k=>[k,Jo[jk]]),['100-56576',alias(Jo[jr],jr)],...FB.map(k=>[k,alias(Fo[fk],fk)])]);
 }
 export const pack={shapes,wheels,features,openers};

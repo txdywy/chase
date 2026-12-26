@@ -2,6 +2,7 @@
 // Body stations trace actual loose model proportions: see evidence notes.
 import {CARS} from './road100-99-a-data.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
+import {gt350Shape,gt350Wheel,gt350Feature,gt350Opener} from './road100-fine-gt350.js?v=1';
 const clamp=t=>Math.min(1,Math.max(0,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const fine=[[0,.025,.05,.08,.12,.17,.24,.32,.40,.48,.56,.64,.72,.79,.85,.91,.96,1],[0,.07,.14,.22,.32,.43,.55,.68,.82,1]];
 function form(id,{front,rows,roof,cab,sill,shoulder,nose,tail,sweep,extra={}}){
@@ -34,10 +35,7 @@ export const shapes={
  rows:[[0,.55,.55,.84],[.035,.58,.58,.94],[.12,.61,.61,.97],[.19,.65,.65,.97],[.28,.66,.66,.94],[.37,.67,.66,.91],[.46,.67,.66,.90],[.55,.69,.69,.94],[.66,.71,.72,.98],[.75,.72,.74,.98],[.85,.72,.72,.96],[.95,.68,.69,.90],[1,.65,.67,.87]],
  roof:[[.365,.73],[.42,.88],[.49,.965],[.56,.98],[.64,.95],[.71,.86],[.79,.75]],cab:[.348,.49,.61,.80,.81,.60,.62,.77],nose:[[.15,.11],[.23,.04],[.43,0],[.53,.025]],tail:[[.15,.11],[.29,.025],[.52,0],[.65,.03]],
  extra:{sideWidth(d,y,{w,t}){return w-.030*t*t+.015*bump(y-.83,.04)-.026*bump(y-.63,.19)*s((d-1.42)/.45)*s((3.03-d)/.35);}}}),
- '100-19902-gt350':form(2054,{front:.180,sill:.19,shoulder:[.087,.07],sweep:[.085,.07],
- rows:[[0,.51,.53,.84],[.035,.56,.58,.90],[.12,.60,.61,.96],[.18,.63,.64,.97],[.27,.64,.65,.94],[.36,.65,.65,.91],[.45,.66,.66,.90],[.55,.68,.69,.92],[.65,.69,.72,.94],[.76,.71,.73,.98],[.88,.70,.71,.96],[.96,.66,.66,.90],[1,.64,.64,.87]],
- roof:[[.32,.74],[.38,.91],[.45,.97],[.56,.98],[.63,.94],[.71,.85],[.80,.73]],cab:[.315,.45,.58,.81,.79,.59,.62,.78],nose:[[.14,.09],[.23,.023],[.43,0],[.51,.025]],tail:[[.14,.12],[.27,.04],[.49,0],[.64,.024]],
- extra:{sideWidth(d,y,{w,t}){return w-.035*t*t+.015*bump(y-.97,.05)-.021*bump(y-.58,.10)*s((d-1.2)/.4)*s((3.3-d)/.4);}}}),
+ '100-19902-gt350':gt350Shape(),
  '100-22320-xkss':form(2055,{front:.186,sill:.20,shoulder:[.18,.12],sweep:[.235,.21],
  rows:[[0,.36,.43,.60],[.035,.42,.50,.75],[.10,.48,.63,.87],[.19,.49,.68,.96],[.26,.55,.67,.96],[.34,.60,.66,.90],[.42,.61,.64,.87],[.50,.61,.63,.86],[.58,.63,.65,.88],[.68,.66,.72,.96],[.77,.65,.72,.98],[.86,.61,.67,.95],[.94,.51,.56,.78],[1,.43,.46,.59]],
  roof:[[.37,.76],[.42,.94],[.46,.98],[.55,.98],[.59,.95],[.65,.74]],cab:[.348,.455,.550,.685,.70,.58,.53,.61],nose:[[.14,.18],[.23,.05],[.36,0],[.43,.036]],tail:[[.17,.17],[.27,.06],[.40,0],[.46,.035]],
@@ -50,10 +48,10 @@ export const wheels={
  '100-19486-550':wheel(9,.016,{holes:[.135,.025],cap:'#c9c9c5'}),
  '100-19486-917':wheel(5,.032,{tone:'#282628',unpolished:true,matt:true,bright:false,cap:'#262426',dish:.025}),
  '100-20282-gold':wheel(5,.028,{tone:'#eeede6',matt:true,bright:false,unpolished:true,cap:'#e5e2d9',taper:[1.1,1.0,.85,1.2]}),
- '100-19902-gt350':wheel(5,.025,{cap:'#b1b4b4'}),
+ '100-19902-gt350':gt350Wheel,
  '100-22320-xkss':wheel(10,.014,{holes:[.143,.021],cap:'#c4c4c2'})
 };
-export function features(kit,{physical29362=false}={}){
+export function features(kit){
  const {C,CHROME,METAL,RUBBER,LIGHT,LENS,lin,grid,range,tint}=kit,{shop,letters}=clubTools(kit);
  const dark=lin('#141519'),black=lin('#090b0e'),silver=lin('#bcbfc1'),ice=lin('#ebedf0'),red=lin('#b71918'),amber=lin('#e89520'),mat=C(.45,.07,.25),gloss=C(.24,.1,.75);
  const oval=(ctx,fn,x,y,w,h,c,m,l=.01)=>ctx.blob(fn,range(ctx.hi?12:6,t=>{const q=t*2-1,a=x+w*q,r=h*Math.sqrt(Math.max(.002,1-q*q));return [a,y-r,y+r]}),c,m,l,{n:ctx.hi?16:7,across:4,r0:.001,r1:.001});
@@ -153,21 +151,7 @@ export function features(kit,{physical29362=false}={}){
  if(!far)ctx.twin(()=>{for(const [x,z,r,w,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
  const h=w/2,e=[x,r,z,flag];g.lathe([x,r,z],[[r-.052,h-.002],[r-.059,h+.002],[r-.073,h+.002],[r-.080,h-.003]],{segs:hi?40:16,c:red,m:gloss,e});}});
  },
- '100-19902-gt350'(ctx){
- const {g,G,hi,far,dz,paint,PAINT,side,bonnet}=ctx,{box,rod,drum}=shop(ctx);
- bumper(ctx,ctx.prow,.80,.27);bumper(ctx,ctx.stern,.84,.28);
- if(physical29362){rect(ctx,ctx.prow,0,.58,.78,.19,ice,mat,.009,.005);}
- rect(ctx,ctx.prow,0,.53,.59,.112,dark,mat,.013,.065);ctx.line(ctx.prow,[[-.54,.53],[0,.53],[.54,.53]],.009,silver,METAL,.017);
- ctx.twin(()=>{shop(ctx).lamp([.70,.55,.025],[0,0,-1],.106,{ring:silver,out:.018});shop(ctx).lamp([.69,.31,.02],[0,0,-1],.034,{ring:silver,out:.019,c:amber});
- // '65 fastback three shark-gill vents aft of each window.
- if(hi)for(let i=0;i<5;i++){const d=3.06+i*.078;ctx.line(side,[[d,1.03],[d+.036,.94]],.012,tint(paint,.62),mat,.010);}
- rect(ctx,ctx.stern,.61,.65,.16,.112,silver,CHROME,.015,.012);
- for(let i=0;i<3;i++){const x=.515+i*.095;rect(ctx,ctx.stern,x,.65,.035,.084,red,LIGHT,.025,.008);}
- });
- // Raised longitudinal scoop in two seams, not a flat decal.
- g.loft([[.68,.20,.91,.96],[.78,.24,.95,1.06],[1.28,.24,.99,1.055],[1.47,.18,.99,1.01]].map(([d,w,b,t])=>({x:0,z:dz(d),w,bot:b,top:t,e:4})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
- oval(ctx,ctx.prow,0,.35,.29,.047,dark,mat,.022);seam(ctx,.15,1.42,.62);door(ctx,1.51,2.94,.96);pipes(ctx,.67,.18,2.52,3.05);
- },
+ '100-19902-gt350':gt350Feature(kit),
  '100-22320-xkss'(ctx){
  const {g,G,hi,far,dz,paint,PAINT,side,bonnet}=ctx,{box,rod,drum}=shop(ctx);const D=deck(ctx);
  ctx.twin(()=>ctx.blob(D,[[.44,.07,.19],[.51,.055,.27],[.58,.085,.25],[.64,.13,.19]],ice,LENS,.014,{n:hi?15:7,across:4,r0:.018,r1:.014,rim:[.008,silver,CHROME,.016]}));
@@ -219,7 +203,7 @@ export function openers(kit,{lid,tools,carve,beside,hull,each,moving,above,lacqu
  '100-19486-550'(ctx,parts){const L=ctx.G.L,a=2.47,b=L-.15;lid(ctx,parts,{outline:[[0,a],[.58,a+.02],[.61,a+.27],[.56,b-.23],[.37,b],[0,b]],hinge:[7,0,.62,a],floor:.20,narrow:.51,depth:.065});engine(ctx,a+.12,b-.11,'flat4',.46);},
  '100-19486-917'(ctx,parts){let a=2.89,b=ctx.G.L+.05;clip(ctx,parts,a,b,[7,0,.71,a],.34);engine(ctx,a+.10,b-.23,'flat12',.51);},
  '100-20282-gold'(ctx,parts){lid(ctx,parts,{outline:[[0,.15],[.72,.19],[.76,.56],[.74,1.52],[0,1.55]],hinge:[7,0,.95,1.55],floor:.32,narrow:.63,depth:.08});engine(ctx,.35,1.39,'v8',.62);},
- '100-19902-gt350'(ctx,parts){lid(ctx,parts,{outline:[[0,.15],[.70,.16],[.72,.55],[.69,1.44],[0,1.44]],hinge:[7,0,.94,1.44],floor:.31,narrow:.59,depth:.08,carry:([x,y,d])=>y>.90&&d>.66&&d<1.49&&Math.abs(x)<.28});engine(ctx,.37,1.30,'v8',.61);},
+ '100-19902-gt350':gt350Opener(kit,{lid,tools,carve,beside,hull,each,moving,above,lacquer}),
  '100-22320-xkss'(ctx,parts){clip(ctx,parts,-.045,1.82,[7,0,.44,.07],.30);engine(ctx,.46,1.70,'straight6',.55);}
  };
 }

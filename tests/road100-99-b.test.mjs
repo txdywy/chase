@@ -162,7 +162,7 @@ test('99b XKE bonnet does not drag the independent door leading seam during open
  const c=CARS.find(c=>c.id===2057),G=roadGeometry(c),{v}=buildRoadCar(c,3);let doors=0;
  for(let j=0;j<v.length;j+=STRIDE){const d=v[j+2]-G.z0;
   if(v[j+16]>6)assert.ok(d<1.935,'XKE moved a fixed feature aft of the bonnet cut '+d);
-  else if(d>2&&d<2.03&&v[j+1]>.24&&v[j+1]<.73&&v[j+9]===K.COLOR&&Math.abs(v[j+10]-.45)<.01)doors++;
+  else if(d>2.01&&d<2.09&&Math.abs(v[j])>.6&&v[j+1]>.30&&v[j+1]<.73&&v[j+9]===K.COLOR)doors++;
  }
  assert.ok(doors>15,'XKE independent stationary door seam retained');
 });
