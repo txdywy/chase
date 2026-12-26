@@ -54,7 +54,7 @@ export const shapes={
  nose:[[.25,.065],[.32,.013],[.42,.006],[.50,0],[.68,0],[.83,.004],[.90,.033]],
  tail:[[.25,.11],[.36,.025],[.48,0],[.62,0],[.98,0],[1.045,.013]],sweep:[.045,.025],
  roof:[[1.38,1.18],[1.53,1.43],[1.68,1.63],[1.80,1.676],[1.94,1.682],[2.16,1.682],[2.34,1.675],[2.48,1.62],[2.54,1.48],[2.60,1.26],[2.63,1.16]],pull:.035,
- cabin:{a:1.32,b:1.80,c:2.44,d:2.64,base:.84,roof:.71,door:2.43,quarter:2.46,crown:.024,round:.044,blend:.19,margin:[.95,.86],trim:.019,pillarless:true,cap:'#fffdf7',frit:.97},seat:2.10,
+ cabin:{a:1.32,b:1.80,c:2.44,d:2.64,base:.84,roof:.71,door:2.43,quarter:2.46,crown:.024,round:.044,blend:.19,margin:[.95,.86],trim:.019,pillarless:true,cap:'#f7f5ee',frit:.95},seat:2.10,
  lid:{open:.72,start:2.75,end:4.69,half:()=>.80,c:'#17161a',m:[.6,0,.1]},
  sideWidth(d,y,{w,t}){return w+.008*Math.sin(t*Math.PI)-.025*t**5+.018*bump(y-.79,.035)-.018*bump(y-.67,.045)-.019*smooth((.36-y)/.14);},
  },
@@ -74,7 +74,7 @@ export const wheels={
 'nft-hvx88':{twist:0,count:5,width:.046,lip:.016,dish:.026,taper:[1.24,.84,.79,1.33],polished:true,cap:'#ecebea'},
 'nft-jfj03':{twist:0,count:5,width:.044,lip:.014,dish:.027,taper:[1.05,.87,1.02,1.18],tone:'#232832',polished:true,cap:'#596069',caliper:'#30333a'},
 'nft-jfj04':{twist:0,count:8,width:.027,lip:.014,dish:.043,cap:'#252529',tone:'#151518',taper:[1.18,.87,.92,1.21]},
-'nft-hpw90':{twist:0,count:5,width:.061,lip:.027,dish:.037,taper:[1.05,1.13,1.24,1.32],unpolished:true,cap:'#ffc949',tone:'#c28a26',wall:[.009,.117]},
+'nft-hpw90':{twist:0,count:5,width:.049,lip:.035,dish:.065,cap:'#af8a35',wall:[.017,.115]},
 'nft-hyt31':{twist:0,count:4,width:.044,lip:.024,dish:.025,bright:true,cap:'#c9aa59'},
 'nft-jdk54':{twist:0,count:10,width:.013,lip:.020,dish:.025,lace:1,matt:true,cap:'#5f6469'},
 };
@@ -86,6 +86,7 @@ function features(kit){
  }
  function circle(ctx,at,x,y,r,color,mat,l=.022){grid(ctx.g,range(ctx.hero?28:ctx.close?16:ctx.hi?10:6,t=>{const a=t*Math.PI*2;return [at(x+.0001*Math.cos(a),y+.0001*Math.sin(a),l),at(x+r*Math.cos(a),y+r*Math.sin(a),l)];}),color,mat);}
  const seams=(ctx,from,to,low,high)=>{if(!ctx.far)ctx.line(ctx.side,[[from,high],[from-.02,low+.10],[from+.08,low],[to-.07,low],[to,low+.10],[to,high]],.006,tint(ctx.paint,.18),satin,.006);};
+ const rect=(ctx,f,a,b,y0,y1)=>{panel(ctx,f,a,b,y0,y1,ink,gloss,.010);panel(ctx,f,a+.025,b-.025,y0+.019,y1-.019,silver,LENS,.017);};
  return {
  'nft-jfj03'(ctx){
   const {g,paint,PAINT,side,bonnet,prow,rear,dz,line,twin,blob,far,hi,close,hero}=ctx;
@@ -330,77 +331,20 @@ function features(kit){
   }
  },
  'nft-hpw90'(ctx){
-  const {g,paint,PAINT,front,rear,side,bonnet,dz,line,twin,hi,close,far,hero,blob}=ctx;
-  const {box,rod}=shop(ctx),chrome=lin('#ecebee'),alloy=C(.165,.73,.61),shadow=tint(paint,.32),gold=lin('#f5b542'),deep=lin('#101018');
-  // Wrap the pressed bumpers around the corners, with two small bevels on each face.
-  const bumper=(f,y)=>grid(g,range(close?30:hi?18:8,t=>{
-   const x=(2*t-1)*.943,k=smooth((Math.abs(x)-.837)/.106);
-   return [[-.078,.004],[-.064,.022],[-.037,.028],[.047,.028],[.072,.018],[.08,.002]].map(([h,l])=>f(x,y+h+.021*k,l*(1-.5*k)));
-  }),chrome,alloy);
-  bumper(front,.463);bumper(rear,.412);
-  panel(ctx,front,-.926,.926,.551,.937,chrome,alloy,.012);
-  panel(ctx,front,-.602,.602,.581,.914,deep,satin,.018);
-  if(!far){
-   for(let j=0;j<9;j++){
-    const y=.606+j*.035;
-    panel(ctx,front,-.583,.583,y,y+.008,steel,METAL,.024);
-   }
-   for(const x of [-.431,-.222,0,.222,.431])panel(ctx,front,x-.006,x+.006,.599,.891,ink,METAL,.026);
-   panel(ctx,front,-.591,.591,.727,.749,steel,CHROME,.027);
-  }
-  for(const [w,h,l,c] of [[.133,.046,.025,chrome],[.124,.036,.028,gold]]){
-   const p=(x,y)=>front(x,.74+y,l);
-   grid(g,[[p(-w,-h*.48),p(-w+.011,h*.48)],[p(w-.011,-h*.48),p(w,h*.48)]],c,alloy);
-   grid(g,[[p(-.05,-h),p(-.028,h)],[p(.027,-h),p(.05,h)]],c,alloy);
-  }
+  const {g,paint,PAINT,front,rear,side,bonnet,dz,line,twin,hi,close}=ctx;
   twin(()=>{
-   panel(ctx,front,.621,.895,.583,.913,ink,gloss,.018);
-   for(const y of [.599,.777]){
-    panel(ctx,front,.637,.881,y,y+.123,silver,LENS,.022);
-    if(hi){
-     panel(ctx,front,.654,.862,y+.017,y+.106,chrome,LENS,.025);
-     for(let j=0;j<8;j++)panel(ctx,front,.666+.026*j,.671+.026*j,y+.021,y+.1,steel,METAL,.027);
-    }
-   }
-   panel(ctx,front,.632,.883,.729,.767,amber,LENS,.022);
-   panel(ctx,rear,.789,.92,.672,1.012,steel,CHROME,.012);
-   panel(ctx,rear,.799,.911,.683,1.001,red,LIGHT,.019);
-   panel(ctx,rear,.801,.909,.741,.795,chrome,LENS,.022);
-   seams(ctx,1.406,2.473,.294,1.065);
-   if(!far){
-    line(bonnet,[[.063,0],[.067,.822],[.457,.847],[1.248,.849],[1.255,0]],.006,shadow,satin,.005);
-    panel(ctx,side,2.213,2.409,.929,.964,deep,satin,.013);
-    panel(ctx,side,2.215,2.395,.944,.965,chrome,alloy,.019);
-    panel(ctx,side,.142,.302,.749,.797,amber,LENS,.015);
-    line(side,[[2.672,.278],[2.672,.655],[2.672,1.05]],.014,deep,satin,.01);
-    line(side,[[1.246,.272],[2.639,.268],[3.315,.274]],.012,chrome,alloy,.012);
-    line(rear,[[.764,1.031],[.768,.56],[.731,.537],[0,.537]],.01,shadow,satin,.008);
-    line(rear,[[0,.625],[.68,.625],[.718,.647],[.718,.867],[.68,.89],[0,.89]],.012,shadow,satin,.009);
-    rod([[.828,1.015,1.58],[.911,1.123,1.577],[.948,1.136,1.602]],.012,steel,CHROME,6);
-    box(.95,1.162,1.604,.082,.114,.033,steel,alloy);
-    box(.95,1.162,1.623,.07,.103,.007,ink,LENS);
-   }
-   // The stamped wells rise from the ribbed floor and join the bedside liner.
-   const well=[[3.256,.729],[3.311,.793],[3.419,.866],[3.551,.892],[3.946,.892],[4.082,.861],[4.216,.792],[4.276,.729]];
-   g.loft(well.map(([d,top])=>({x:.657,z:dz(d),bot:.722,top,w:.252,e:4})),{seg:close?16:hi?10:6,sub:1,c:paint,m:PAINT});
-   if(hi)for(const x of [.604,.716])rod(well.map(([d,h])=>[x,h-.002,d]),.009,paint,PAINT,6);
-   box(.776,.888,3.72,.024,.331,1.942,paint,PAINT);
-   if(!far){
-    box(.789,1.061,3.72,.107,.026,1.951,paint,PAINT);
-    for(const d of [2.83,3.164,4.355,4.589])box(.75,.887,d,.038,.322,.043,paint,PAINT);
-   }
+   panel(ctx,front,0,.90,.63,.93,steel,CHROME,.014);
+   panel(ctx,front,.03,.56,.66,.90,ink,satin,.021);
+   for(const y of [.70,.75,.80,.85])panel(ctx,front,.02,.56,y,y+.012,steel,METAL,.027);
+   rect(ctx,front,.622,.91,.774,.927);rect(ctx,front,.622,.91,.622,.753);
+   panel(ctx,front,0,.91,.43,.57,steel,CHROME,.030);
+   panel(ctx,rear,.77,.93,.72,1.013,ink,satin,.012);panel(ctx,rear,.807,.91,.79,.99,red,LIGHT,.018);
+   panel(ctx,rear,0,.92,.40,.56,steel,CHROME,.028);
+   seams(ctx,1.41,2.48,.36,1.075);
+   if(hi){line(bonnet,[[.04,0],[.06,.83],[1.24,.86],[1.25,0]],.006,tint(paint,.24),satin,.006);panel(ctx,side,2.20,2.39,.93,.96,steel,CHROME);line(side,[[2.68,.36],[2.68,1.06]],.012,ink,satin,.007);}
   });
-  box(0,.724,3.72,1.549,.011,1.941,paint,PAINT);
-  for(const d of [2.769,4.668])box(0,.89,d,1.535,.323,.029,paint,PAINT);
-  if(!far){
-   for(let j=-6;j<=6;j++){
-    const x=j*.109;
-    grid(g,[2.801,2.852,4.582,4.635].map(d=>[[-.029,.728],[-.019,.746],[.019,.746],[.029,.728]].map(([u,y])=>[x+u,y,dz(d)])),paint,PAINT);
-   }
-   panel(ctx,rear,-.149,.149,.926,.98,ink,satin,.013);
-   panel(ctx,rear,-.128,.128,.951,.973,chrome,alloy,.018);
-   panel(ctx,rear,-.166,.166,.353,.47,ink,satin,.03);
-  }
+  // Ribbed cast bed floor, raised metal strips and tailgate stamping.
+  for(let i=-4;i<=4;i++)grid(g,[[2.81,.731],[4.68,.731]].map(([d,y])=>[[i*.16-.018,y,dz(d)],[i*.16+.018,y,dz(d)]]),ink,satin);
  },
  'nft-jdk54'(ctx){
   const {g,paint,PAINT,front,rear,prow,stern,side,bonnet,dz,line,twin,blob,hero,close,hi,far}=ctx;

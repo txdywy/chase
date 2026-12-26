@@ -34,7 +34,7 @@ make('jfj04',955,'蝙蝠车 · 1966 TV NFT','Batmobile','George Barris',1966,'BA
  dims:{length:5.74,width:2.286,height:1.40,wheelbase:3.20,trackF:1.84,trackR:1.88},tyres:{front:'245/65 R15',rear:'275/60 R15',rimF:15,rimR:15},
  est:{lat:.83,brake:.85,down:0,redline:5500,front:.53},sources:[['1966 电影车 Ford FE V8、轴距、长度；速度及动力估算','https://www.sixtiescity.net/Batman/Batman.htm'],['JFJ04 实物四面照片','https://www.hwcgarage.com/en/vehicle/classic-tv-series-batmobile-2024-marron-jfj04']]
 }),
-make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevrolet',1983,'2022 SERIES COMPLETION','#88419f','#ffc14a',{
+make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevrolet',1983,'2022 SERIES COMPLETION','#7320a7','#b89442',{
  engine:'5.7 L 350 V8',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.35,ps:175,kw:129,nm:370,kg:1770,zero100:11.8,vmax:158,rpm:{torque:[2000,2000],power:[3800,3800]},
  dims:{length:4.86,width:1.97,height:1.70,wheelbase:2.984,trackF:1.67,trackR:1.66},tyres:{front:'235/65 R15',rear:'255/60 R15',rimF:15,rimR:15},
  est:{lat:.76,brake:.80,down:0,redline:4800,front:.56},sources:[['1983 Chevrolet Pickup 厂家手册，C10 短床；速度/加速估算','https://xr793.com/wp-content/uploads/2017/07/1983-Chevrolet-pickups-CN.pdf']]
@@ -52,7 +52,7 @@ make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lambo
 ];
 const names=['TEKU 雪白赛装','速激深海蓝','蝙蝠侠冰铜金','Silverado 白紫双拼','Kenmeri 翡翠金线','Huracán Blu Cepheus'];
 export const PAINT=Object.fromEntries(CARS.map((car,i)=>[car.key,{id:car.id,number:'NFT'+car.id,finishes:[
- {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===3?[.129,.127,.165,.085]:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
+ {name:names[i],ink:car.paint,paint:car.paint,wheel:car.wheel,coat:i===2?[.184,.103,.179,.115]:i===1?[.174,.092,.186,.122]:i===0?[.063,.163,.18,.073]:[0,.26,.105,0],art:1},
  {name:car.short+' · 模拟素色',ink:car.paint,paint:car.paint,wheel:car.wheel,coat:[0,.25,.12,0]},
  {name:car.short+' · 模拟曜石',ink:'#25272d',paint:'#25272d',wheel:car.wheel,coat:[.11,.18,.14,0],art:1},
  {name:car.short+' · 模拟银锌',ink:'#989ca4',paint:'#989ca4',wheel:'#353840',coat:[.09,.12,.14,0]},
@@ -135,29 +135,10 @@ export function jfj04({both,top,tail,fill,line,word,disc}){
  }});
 }
 export function hpw90({both,tail,top,fill,line,word}){
- const white='#fffdf7',gold='#d09a51',shadow='#482955';
- both(()=>{
-  // Stagger the two swept tips and carry both bands across the box seam.
-  for(const [lo,hi,z] of [[.413,.521,-.421],[.584,.711,-.559]]){
-   fill(white,[z,hi],[z+.062,hi-.018],[z+.14,lo+.01],[z+.19,lo],[2.593,lo],[2.593,hi]);
-   line(gold,.012,[z,hi+.013],[2.59,hi+.013]);
-   line(shadow,.009,[z+.18,lo-.012],[2.59,lo-.012]);
-  }
-  line(gold,.011,[-2.166,.778],[-1.584,.807],[-.891,.814],[.347,.816],[2.49,.807]);
-  word('SILVERADO',-1.056,.717,.042,white,{squash:.85});
-  word('10',-1.053,.662,.041,gold);
-  word('Hot Wheels',.742,.349,.043,gold,{slant:1});
- });
- top(()=>{
-  for(const sign of [-1,1]){
-   fill(white,[-2.278,sign*.042],[-1.008,sign*.042],[-1.008,sign*.331],[-2.278,sign*.297]);
-   line(gold,.012,[-2.271,sign*.322],[-1.016,sign*.356]);
-  }
- });
- tail(()=>{
-  word('C H E V R O L E T',0,.76,.099,shadow);
-  word('C H E V R O L E T',0,.766,.093,white);
- });
+ const white='#f9f6ee',fine='#bb96c7';
+ both(()=>{for(const y of [.65,.49]){fill(white,[-2.18,y],[-1.28,y],[-.95,y+.055],[.20,y+.055],[.4,y],[2.18,y],[2.18,y-.095],[.4,y-.095],[.20,y-.04],[-.95,y-.04],[-1.28,y-.095],[-2.18,y-.095]);line('#b4914a',.015,[-2.18,y-.10],[-1.28,y-.10],[-.95,y-.045],[.20,y-.045],[.4,y-.10],[2.18,y-.10]);}});
+ top(()=>{fill(white,[-.61,-.73],[.55,-.73],[.55,.73],[-.61,.73]);for(const x of [-.29,.13])fill(white,[-2.22,x],[-1.12,x],[-1.12,x+.16],[-2.22,x+.16]);});
+ tail(()=>word('CHEVROLET',0,.72,.14,white));
 }
 export function hyt31({both,top,tail,fill,line,word}){
  const gold='#d8b563',dark='#222823';

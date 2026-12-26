@@ -1,15 +1,15 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars} from './roadmodels.js?v=53';
+import {addRoadCars} from './roadmodels.js?v=54';
 
-import {NFT_FILES} from './roadnft-registry.js?v=4';
+import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=4';
-import {HUNDRED_FILES} from './road100-registry.js?v=2';
+import {HUNDRED_FILES} from './road100-registry.js?v=3';
 const FILES=[
  ...NFT_FILES,...ID_FILES,...HUNDRED_FILES,
  ['oxbow',()=>import('./roadbot.js?v=1')],
- ['veneno-nft',()=>import('./roadnft.js?v=1')],
+ ['veneno-nft',()=>import('./roadnft.js?v=2')],
  ['e30 nsx golf',()=>import('./road26.js?v=3')],
  ['r32 z240 targa',()=>import('./road26b.js?v=2')],
  ['s1 k720 j2000',()=>import('./road26c.js?v=2')],
@@ -99,7 +99,7 @@ const FILES=[
  ['aok',()=>import('./road09u.js?v=1')],
  ['londoncab',()=>import('./road05f.js?v=1')],
  ['escalade',()=>import('./road04g.js?v=1')],
- ['regal87',()=>import('./road13z.js?v=1')],
+ ['regal87',()=>import('./road13z.js?v=2')],
  ['chevy55',()=>import('./road02i.js?v=1')],
  ['nomad57',()=>import('./road07j.js?v=1')],
  ['deville63',()=>import('./road07i.js?v=1')],
@@ -271,8 +271,12 @@ const FILES=[
  ['ht fd 22b',()=>import('./road26h.js?v=2')],
 ];
 const file=new Map(FILES.flatMap(([keys,get])=>{const f={get,job:null,here:false};return keys.split(' ').map(k=>[k,f]);}));
+// A file may still hold an older mesh of a car that has been redrawn in another one: it gives only the cars that are listed as its own,
+// or whichever of the two arrived last would show.
+const mine=(o,f)=>Object.fromEntries(Object.entries(o||{}).filter(([k])=>(file.get(k)||f)===f));
+const own=({shapes,wheels,features,openers},f)=>({shapes:mine(shapes,f),wheels:mine(wheels,f),features:kit=>mine(features(kit),f),openers:(...a)=>mine(openers(...a),f)});
 // (a failed download is tried again the next time the car is asked for)
-const load=f=>f.job??=f.get().then(m=>{addRoadCars(m.pack);f.here=true;}).catch(e=>{f.job=null;throw e;});
+const load=f=>f.job??=f.get().then(m=>{addRoadCars(own(m.pack,f));f.here=true;}).catch(e=>{f.job=null;throw e;});
 
 const missing=teams=>[...new Set(teams.map(t=>file.get(t.road?.key)).filter(f=>f&&!f.here))];
 export const carsReady=teams=>!missing(teams).length;

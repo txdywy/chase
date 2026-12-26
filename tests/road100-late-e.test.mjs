@@ -1,10 +1,10 @@
 // Six exact 2008 physical releases; separate shared-package members and audited same-tool reuse.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=48';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=34';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=53';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=46';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=2';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=49';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=35';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=54';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=47';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=3';
 import {wheels,shapes} from '../public/f1/src/road100-late-e.js?v=1';
 import {shapes as boss} from '../public/f1/src/road100-early-d.js?v=1';
 import {shapes as cam} from '../public/f1/src/road100-late-d.js?v=1';
@@ -44,7 +44,8 @@ test('blue Camaro red roll cage is fixed behind windshield, not moving with fron
  for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0;if(Math.abs(x)<.51&&y>.55&&d>2.51&&d<3.32&&same(v,k,p)){red++;assert.equal(v[k+16],0);}}
  assert.ok(red>100);assert.equal(wheels[c.key].count,16);
 });
-test('white roof and rear load bay of distinct stock Nomad are physical fixed meshes',()=>{
- const c=get(2629),{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let white=0,load=0,glass=0;for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-z0,kind=v[k+9];if(d>2.3&&d<4.42&&v[k+1]>1.45&&same(v,k,lin('#f1eee8')))white++;if(d>3.64&&d<4.48&&same(v,k,lin('#6a9eb1')))load++;if(d>3.05&&kind===K.GLASS)glass++;if(d>1.7)assert.ok(v[k+16]<6.5);}
- assert.ok(white>100&&load>20&&glass>100);
+test('white roof of the stock Nomad comes with its artwork; its long glass is fixed',()=>{
+ const c=get(2629),{z0}=roadGeometry(c),{v}=buildRoadCar(c,3);let glass=0;for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-z0,kind=v[k+9];if(d>3.05&&kind===K.GLASS)glass++;if(d>1.7)assert.ok(v[k+16]<6.5);}
+ const roofs=[];const api={c:{createLinearGradient:()=>({addColorStop(){}})},X:x=>x,Y:y=>y,sides:f=>{f(1);f(-1);},both:f=>f(),tail:f=>f(),fill(){},line(){},word(){},disc(){},top:f=>{api.fill=(col,...p)=>roofs.push([col,p]);f();}};
+ HUNDRED_ART[c.key][0](api);assert.ok(roofs.length&&/^#f/.test(roofs[0][0])&&glass>100);
 });

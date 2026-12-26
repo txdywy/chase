@@ -10,10 +10,10 @@
 // no badges, logos or artwork are reproduced.
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
-import {VENENO} from './roadnft-data.js?v=1';
-import {NFT_CARS} from './roadnft-registry.js?v=4';
+import {VENENO} from './roadnft-data.js?v=2';
+import {NFT_CARS} from './roadnft-registry.js?v=5';
 import {ID_CARS} from './roadid-registry.js?v=4';
-import {HUNDRED_CARS} from './road100-registry.js?v=2';
+import {HUNDRED_CARS} from './road100-registry.js?v=3';
 export const ROAD_CARS=[
  {
   key:'f40',code:'F40',name:'法拉利 F40',short:'F40',make:'Ferrari · RLC',year:1987,rlc:'RLC / FERRARI F40',

@@ -9,9 +9,9 @@ import {buildCar,livery,DIM} from './car.js?v=7';
 import {buildCircuit} from './circuit.js?v=9';
 import {prepare} from './build.js?v=6';
 import {Geo,lin} from './mesh.js?v=5';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=46';
-import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=53';
-import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=36';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=47';
+import {buildRoadCar,roadEye,roadGeometry} from './roadmodels.js?v=54';
+import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=37';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
 import {treeTemplates,drawLeaves,forestAtlas,adoptForest} from './trees.js?v=3';
@@ -134,9 +134,11 @@ export function nftStudioFit(road,inspection){
  }
  // Collector castings include long custom bodies and large continental kits.
  // Reserve a wider side-view margin; restore the full outline, not a cropped tail.
- const side=road?.series==='100% 限定'&&inspection===2?road.dims.length/4.45:1;
+ const side=road?.series==='100% 限定'&&inspection===2?road.dims.length/4.45:road?.dims&&inspection<=3?Math.max(1,road.dims.length/5.0):1;
  return {back:Math.max(1+delta*.61,twins?1.09:1,road?.id===917?1.10:1,focusWing?(inspection>=3?1.26:1.16):1,side),aim:inspection===4?(focusWing?.12:0):Math.max(delta*.46,focusWing?(inspection===3?.28:.18):0),shift:twins?-.34:0};
 }
+// How far the middle of a long car's body lies behind that of its wheelbase: the camera looks there, so that neither end is cut off.
+const longShift=road=>{if(!(road?.dims.length>5.2))return 0;const {z0,L}=roadGeometry(road);return z0+L/2;};
 // Bottom edge of the side glass (its dark printed band), where it is not the usual height.
 const FRIT={f40:.691,quattro:.814,'22b':.836};
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
@@ -695,7 +697,7 @@ export function makeView(canvas,root,opts={}){
   gl.uniform4fv(u.uWheel,k.wheel);gl.uniform4fv(u.uAnim,k.anim);dmgSet(p,k.dmg);
   gl.uniform1f(u.uRain,k.blink);gl.uniform4fv(u.uDash,k.dash);gl.uniform1f(u.uGhost,k.ghost||0);
   const nf=finishOf(key,opts.roadPaint?.[key]),F=finish(key,nf,k.team.road.paint),club=!!F.art;
-  gl.uniform1i(u.uRoad,ROAD_PAINT[key].id);gl.uniform1i(u.uClub,club);
+  gl.uniform1i(u.uRoad,ROAD_PAINT[key].finish??ROAD_PAINT[key].id);gl.uniform1i(u.uClub,club);
   const atlas=ROAD_PAINT[key].atlas;if(atlas)gl.uniform4f(u.uCollectorAtlas,atlas.half,atlas.y,atlas.side,G.z0+(atlas.tail??G.L-.25));else gl.uniform4f(u.uCollectorAtlas,0,0,0,0);
   gl.uniform3fv(u.uPaint,F.paint);gl.uniform3fv(u.uStripe,F.stripe);gl.uniform4fv(u.uCoat,F.coat);
   gl.uniform1i(u.uCapture,capture);gl.uniform1i(u.uGlazing,glazing);
@@ -859,7 +861,7 @@ export function makeView(canvas,root,opts={}){
    const gt=g.team.road?.key==='mustang'&&inspection===1;
    const offset=gt?.177*Math.cos(S.a+orbit)*(1-focus):0;
    const nftFit=nftStudioFit(g.team.road,inspection);
-   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset+nftFit.shift;
+   const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset+(nftFit.shift||longShift(g.team.road)*(1-hood));
    fov=F[small?1:0];
    if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
    // Turn a road car lengthwise on a portrait screen for the overhead view.
