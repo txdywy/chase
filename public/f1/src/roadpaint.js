@@ -84,7 +84,7 @@ const FINISH={
  ],
  // (this car is known by its artwork, so the livery comes first)
  s2000:[
-  {name:'NFT 女武神',ink:'#ff3d80',paint:'#ff2a72',coat:[0,.30,.15,0],art:1},
+  {name:'NFT 女武神',ink:'#ff5288',paint:'#ff2a72',coat:[.101,.166,.184,.082],art:1},
   {name:'电镀素粉',ink:'#ff86b0',paint:'#ff2a72',coat:[0,.30,.15,0]},
   {name:'电镀明黄',ink:'#ffc400',paint:'#ffb800',coat:[0,.32,.16,0],wheel:'#23262b'},
   {name:'夜樱女武神',ink:'#5b2a86',paint:'#3c1466',coat:[0,.22,.15,0],art:2,wheel:'#d9ab4e'},
@@ -478,7 +478,7 @@ const ART={
  ],
  s2000:[
   // NFT 女武神: magenta, violet and white over the pink, as on the casting.
-  tools=>valkyrie(tools,{ink:'#4b1287',deep:'#8e1391',mid:'#c41ba4',pale:'#f3a9d8',light:'#fff6fb',skin:'#e8336f',shade:'#c01f74',fade:'#c41ba400'}),
+  tools=>valkyrie(tools,{ink:'#6c238e',deep:'#a044a2',mid:'#d756b6',pale:'#ffbbdf',light:'#fffafd',skin:'#ff729d',shade:'#ce307b',fade:'#d756b600'}),
   // 夜樱女武神: the same drawing by night, in rose and lilac over deep violet.
   tools=>valkyrie(tools,{ink:'#1c0630',deep:'#8a1c74',mid:'#e0489f',pale:'#ffc4de',light:'#ffe6f1',skin:'#a855c9',shade:'#7d36a6',fade:'#e0489f00'}),
  ],
