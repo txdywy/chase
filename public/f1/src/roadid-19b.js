@@ -23,7 +23,21 @@ export const shapes={
  cabin:cabin(1.46,2.13,3.33,4.53,.78,.65,{door:2.88,quarter:3.65,crown:.052,margin:[.94,.82]}),roof:[[1.50,.95],[1.78,1.16],[2.03,1.335],[2.36,1.414],[2.65,1.445],[2.99,1.425],[3.33,1.38],[3.70,1.267],[4.12,1.103],[4.39,1.004],[4.53,.968]],pull:.1,seat:2.32,sideWidth:hip}),
 'id-fxb15':body(4.546,.90,{fan:34,columns:14,shoulder:[.16,.091],body:[[0,.61,.65,.78],[.15,.69,.76,.879],[.375,.739,.839,.934],[.611,.79,.898,.956],[.90,.825,.935,.969],[1.27,.86,.913,.957],[1.68,.90,.91,.922],[2.06,.94,.91,.904],[2.47,.943,.933,.912],[2.92,.94,.960,.932],[3.31,.937,.987,.965],[3.58,.933,.999,.973],[3.91,.92,.957,.943],[4.30,.86,.907,.891],[4.546,.81,.84,.82]],
  nose:[[.14,.13],[.25,.04],[.48,.023],[.67,.05]],tail:[[.15,.19],[.31,.07],[.65,.024],[.84,.09]],cabin:cabin(2.01,2.60,3.25,4.19,.73,.565,{pillarless:true,quarter:3.55,crown:.039}),roof:[[2.03,.954],[2.27,1.086],[2.52,1.205],[2.77,1.267],[3.07,1.277],[3.32,1.229],[3.57,1.14],[3.87,1.015],[4.18,.91]],seat:2.78,sideWidth:hip}),
-'id-fxb16':camaro['nft-hlp64'],
+'id-fxb16':{
+ ...camaro['nft-hlp64'],
+ shoulderAt(d){
+  const [w,h]=camaro['nft-hlp64'].shoulderAt(d);
+  const rear=Math.exp(-(((d-3.68)/.51)**2));
+  return [w+.022*rear,h+.016*rear];
+ },
+ bonnet(d,x,p){
+  const spine=s((d-.28)/.48)*(1-s((d-1.27)/.35));
+  return camaro['nft-hlp64'].bonnet(d,x,p)+.018*spine*(1-s((Math.abs(x)-.19)/.108));
+ },
+ sideWidth(d,y,p){
+  return camaro['nft-hlp64'].sideWidth(d,y,p)+.012*Math.exp(-(((d-3.61)/.49)**2+((y-.744)/.102)**2));
+ }
+},
 'id-fxb17':body(4.605,.87,{sill:.10,shoulder:[.14,.10],body:[[0,.29,.45,.76],[.16,.36,.59,.88],[.47,.49,.72,.979],[.87,.64,.80,1.018],[1.23,.65,.79,.99],[1.55,.63,.70,.923],[1.93,.67,.72,.91],[2.33,.69,.75,.93],[2.83,.70,.82,.99],[3.35,.74,.89,1.015],[3.85,.78,.91,1.018],[4.25,.77,.86,.983],[4.605,.67,.72,.91]],
  nose:[[.11,.1],[.22,.03],[.36,0],[.45,.09]],tail:[[.14,.22],[.30,.07],[.56,.03],[.72,0]],cabin:cabin(1.18,1.88,2.69,3.36,.60,.54,{trim:.016,quarter:2.92,closed:true,crown:.022}),roof:[[1.35,.7],[1.62,.92],[1.9,1.065],[2.14,1.15],[2.41,1.16],[2.69,1.10],[2.96,.95],[3.36,.75]],seat:2.15,eye:.2,
  bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.20)/Math.max(.30,w-.20)));},sideWidth(d,y,{w,t}){return w-.03*t*t-.09*s((d-1.22)/.38)*(1-s((d-2.8)/.45))*Math.exp(-(((y-.39)/.15)**2));}}),
@@ -185,7 +199,19 @@ export function features(kit){
  for(let j=0;j<3;j++){const q=j*Math.PI*2/3;line(prow,[[0,.431],[.073*Math.sin(q),.431+.073*Math.cos(q)]],.013,steel,CHROME,.032);}
  hardwareFor(ctx,3);
 },
-'id-fxb16'(ctx){camaroDetails(kit)['nft-hlp64'](ctx);hardwareFor(ctx,4);},
+'id-fxb16'(ctx){camaroDetails(kit)['nft-hlp64'](ctx);
+ const {twin,line,side,stern,prow,hi,close}=ctx;
+ twin(()=>{
+  line(side,[[.178,.487],[.322,.492]],.019,amber,LENS,.016);
+  line(side,[[4.385,.59],[4.56,.582]],.018,red,LIGHT,.017);
+  line(stern,[[0,.934],[.42,.939],[.748,.921]],.028,ink,kit.CARBON,.012);
+  if(hi){
+   line(prow,[[.754,.308],[.789,.331],[.785,.437]],.012,ice,LENS,.026);
+   line(side,[[1.428,.219],[1.775,.212],[2.887,.216],[3.19,.243]],.009,steel,CHROME,.023);
+  }
+  if(close)for(const x of [.152,.334])line(stern,[[x,.193],[x,.314]],.018,gray,satin,.023);
+ });
+ hardwareFor(ctx,4);},
 'id-fxb17'(ctx){const {box,rod,drum}=shop(ctx),{twin,line,blob,stern,bonnet,side,paint,PAINT,dz}=ctx;simple(ctx,[[.60,.45,.53],[.75,.55,.65],[.86,.60,.68]],[[-.02,.18,.28],[.44,.22,.35],[.72,.25,.39]]);twin(()=>{for(const [x,y] of [[.70,.62],[.78,.68],[.73,.74]])blob(stern,[[x-.039,y-.032,y+.03],[x,y-.041,y+.041],[x+.039,y-.032,y+.03]],red,LIGHT,.008,{n:10,across:3,r0:.026,r1:.026});for(const [d,x] of [[.34,.70],[.49,.79]]){const [px,py,pz]=bonnet(d,x,.015);gLamp(ctx,px,py,pz,.047);}line(side,[[1.42,.48],[1.68,.40],[2.77,.54]],.041,ink,satin,.012);line(bonnet,[[4.11,.55],[4.35,.55]],.065,ink,satin,.016);});for(const x of [-.12,.12])for(const y of [.55,.67])drum([x,y,4.6],'z',[[.061,0],[.061,.021],[.046,.027],[.046,.008]],steel,CHROME,ctx.hi?14:6);box(0,1.159,2.26,.115,.018,.78,ink,satin);hardwareFor(ctx,5);},
 'id-fxb18'(ctx){const {box,rod}=shop(ctx),{g,dz,hi,twin,line,bonnet,prow,paint,PAINT}=ctx;simple(ctx,[[.54,.57,.68],[.73,.68,.72],[.86,.70,.68]],[[0,.30,.54],[.42,.33,.50],[.56,.46,.49]]);line(prow,[[-.57,.43],[-.40,.52],[0,.53],[.40,.52],[.57,.43]],.019,steel,CHROME,.025);tails(ctx,[[.45,.70,.78],[.69,.72,.80],[.83,.69,.76]]);twin(()=>{line(bonnet,[[1.05,.40],[1.56,.40]],.06,ink,satin,.012);rod([[.28,.87,2.68],[.29,1.16,2.79],[.41,1.16,2.79],[.41,.88,2.89]],.042,steel,CHROME,hi?10:5);});
  // D-type driver's fairing and tall rear wing.
