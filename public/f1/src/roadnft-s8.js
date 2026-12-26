@@ -91,11 +91,15 @@ Object.assign(shapes['nft-jcx87'],{front:.88,cabin:{...zbody.cabin,crown:.035,ro
 Object.assign(shapes['nft-jcx84'],{cabin:{...shapes['nft-jcx84'].cabin,crown:.036,round:.074,trim:.016},roof:[[1.68,.96],[1.80,1.057],[1.94,1.15],[2.08,1.23],[2.40,1.257],[2.79,1.254],[3.10,1.225],[3.38,1.151],[3.62,1.055],[3.86,.958]]});
 Object.assign(shapes['nft-jcx85'],{
  front:.64,
+ body:shapes['nft-jcx85'].body.map(([e,y,h,w])=>{
+  const f=bump(e-.66,.54),q=bump(e-3.782,.665);
+  return [e,y-.026*f+.011*q,h-.021*f+.035*q,w-.028*f];
+ }),
  cabin:{...shapes['nft-jcx85'].cabin,crown:.026,round:.062,blend:.24,pull:[.12,.045,-.018,-.065]},
  roof:[[1.58,.868],[1.76,.995],[1.98,1.091],[2.18,1.127],[2.47,1.132],[2.72,1.129],[3.00,1.097],[3.36,1.024],[3.82,.925]],
  shoulderAt(d){return [.048+.033*span(d,.18,1.48,.32)+.037*span(d,3.20,4.37,.40),.040+.026*span(d,3.0,4.33,.36)];},
- bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f+.014*span(d,.35,1.40,.24)*(1-smooth((x-.32)/.10));},
- sideWidth(d,y,{w,t,axles}){return w-.024*t*t+.021*span(d,3.02,4.30,.30)*bump(y-.69,.13)-.015*span(d,1.38,2.96,.33)*bump(y-.48,.14)+lip(d,y,axles);}
+ bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f+.026*span(d,.35,1.40,.24)*(1-smooth((x-.32)/.10));},
+ sideWidth(d,y,{w,t,axles}){return w-.024*t*t+.021*span(d,3.02,4.30,.30)*bump(y-.69,.13)-.032*span(d,1.38,2.96,.33)*bump(y-.48,.14)+lip(d,y,axles);}
 });
 Object.assign(shapes['nft-jdj57'],{
  front:.96,
@@ -116,7 +120,7 @@ Object.assign(shapes['nft-hxn08'],{
  sideWidth(d,y,{w,t,axles}){return w-.028*t*t+span(d,1.39,3.31,.42)*(-.061*bump(y-.482,.202)+.031*bump(y-.34-.114*(d-1.39),.061)+.026*bump(y-.184,.069))+lip(d,y,axles);}
 });
 const wheel=(count,cap='#b0b0ac',other={})=>({count,width:count>=10?.015:count===6?.029:.037,lip:.023,dish:.038,twist:0,matt:true,cap,caliper:'#282a2d',...other});
-export const wheels={'nft-jcx87':wheel(6,'#f2eee4',{tone:'#292a2e',width:.041,dish:.017,taper:[1.14,.88,.94,.827]}),'nft-jcx83':wheel(6,'#ece9e0',{dish:.016,width:.040,lip:.017,tone:'#f0eee7',unpolished:true,taper:[.85,.96,1.03,.88]}),'nft-jcx84':wheel(5,'#c7c7bc',{tone:'#111214',dish:.041,width:.043,lip:.012,taper:[1.25,.87,.74,1.19]}),'nft-jcx85':{...wheel(5,'#bfc1c3',{dish:.055,bright:true}),front:wheel(5,'#c4c5c5',{width:.018,bright:true})},'nft-jdj57':wheel(16,'#9ca5a0',{bright:true,width:.012}),'nft-hxn08':wheel(10,'#4e5054',{matt:true,twist:.16,width:.014,tone:'#15151a',taper:[1.1,.83,.95,1.25]})};
+export const wheels={'nft-jcx87':wheel(6,'#f2eee4',{tone:'#292a2e',width:.041,dish:.017,taper:[1.14,.88,.94,.827]}),'nft-jcx83':wheel(6,'#ece9e0',{dish:.016,width:.040,lip:.017,tone:'#f0eee7',unpolished:true,taper:[.85,.96,1.03,.88]}),'nft-jcx84':wheel(5,'#c7c7bc',{tone:'#111214',dish:.041,width:.043,lip:.012,taper:[1.25,.87,.74,1.19]}),'nft-jcx85':{...wheel(5,'#bfc1c3',{dish:.052,lip:.018,holes:[.119,.037,1.08],bright:true}),front:wheel(5,'#c4c5c5',{width:.018,bright:true})},'nft-jdj57':wheel(16,'#9ca5a0',{bright:true,width:.012}),'nft-hxn08':wheel(10,'#4e5054',{matt:true,twist:.16,width:.014,tone:'#15151a',taper:[1.1,.83,.95,1.25]})};
 function features(kit){
  const {C,CARBON,CHROME,METAL,LIGHT,LENS,lin,grid,range,tint}=kit,{shop,letters}=clubTools(kit),dark=lin('#111217'),black=lin('#08090b'),silver=lin('#c4c7c9'),ice=lin('#e7ecf1'),red=lin('#b8272d'),amber=lin('#d98725'),mat=C(.35,.05,.4),gloss=C(.13,.05,.85);
  const disc=(ctx,surf,x,y,r,c,m,l=.016)=>grid(ctx.g,range(ctx.hi?20:8,t=>[surf(x,y,l),surf(x+r*Math.cos(t*Math.PI*2),y+r*Math.sin(t*Math.PI*2),l)]),c,m);
@@ -355,18 +359,58 @@ function features(kit){
    }
   }
  },
- 'nft-jcx85'(ctx){const {g,hi,far,prow,stern,side,bonnet,dz,twin,blob,line}=ctx,{box}=shop(ctx);
- grille(ctx,.83,.42,.625);bumper(ctx,prow,.86,.34,silver,CHROME);bumper(ctx,stern,.85,.36,dark,gloss);
- twin(()=>{for(let j=0;j<2;j++){disc(ctx,prow,.60+j*.15,.53,.066,ice,LENS,.026);disc(ctx,prow,.60+j*.15,.53,.043,ice,LENS,.031);}rect(ctx,stern,.70,.64,.27,.105,red,LIGHT,.026);
- if(!far){seam(ctx,[[1.62,.82],[1.68,.28],[2.79,.28],[2.83,.855]]);line(side,[[2.56,.77],[2.72,.77]],.013,silver,METAL,.018);
- // Side-exit metallic exhaust headers; short and tucked underneath the drag body.
- for(let j=0;j<4;j++)g.lathe([.82,.25,dz(1.50+j*.065)],[[.027,-.035],[.027,.02],[.022,.02]],{axis:'x',segs:hi?8:5,c:silver,m:METAL});}
- });
- // Low scoop and molded rear lip match the physical closed-shell funny car.
- // The carded physical funny car has a low flush dark bonnet panel and
- // moulded tail lip (not a freestanding wing hovering above the boot).
- grid(g,range(hi?16:6,t=>{const z=mix(.52,1.34,t);return range(hi?10:4,u=>{const x=(u*2-1)*(.27+.03*Math.sin(Math.PI*t));return bonnet(z,x,.010);});}),dark,gloss);
- grid(g,range(hi?14:6,t=>{const x=(t*2-1)*.81;return [[4.52,.908],[4.70,.930],[4.77,.921]].map(([z,y])=>[x,y,dz(z)]);}),dark,gloss);
+ 'nft-jcx85'(ctx){
+  const {g,G,hi,close,hero,far,prow,stern,side,bonnet,dz,twin,blob,line,paint,PAINT}=ctx;
+  const {box,rod}=shop(ctx),{hoop,branded}=parts26(kit),n=hero?24:close?16:hi?10:6;
+  const alloy=lin('#b9bdbe'),graphite=lin('#34383c'),seal=tint(paint,.19);
+  grille(ctx,.833,.412,.616);
+  bumper(ctx,prow,.86,.36,silver,CHROME);
+  for(const y of [.437,.588])line(prow,[[-.72,y],[-.4,y],[0,y],[.4,y],[.72,y]],.009,graphite,METAL,.027);
+  rect(ctx,prow,0,.51,.023,.155,alloy,METAL,.021);
+  // Polished intake hat and three recessed butterfly bores above the cowl.
+  g.loft([[1.102,.31,.868,.963],[1.141,.348,.851,.979],[1.295,.334,.821,.962],[1.436,.291,.80,.91],[1.477,.241,.797,.856]].map(([e,w,bot,top])=>({z:dz(e),w,bot,top,e:3})),{seg:n,sub:1,c:silver,m:CHROME});
+  box(0,.844,1.263,.277,.111,.233,alloy,METAL);
+  for(const x of [-.099,0,.099]){
+   g.lathe([x,.915,dz(1.097)],[[.045,.036],[.045,-.003],[.038,-.005],[.038,.013]],{axis:'z',segs:n,c:alloy,m:METAL});
+   g.lathe([x,.915,dz(1.094)],[[.037,.001],[.001,.001]],{axis:'z',segs:n,c:black,m:mat});
+  }
+  twin(()=>{
+   disc(ctx,prow,.717,.514,.091,black,mat,.023);
+   disc(ctx,prow,.717,.514,.078,silver,CHROME,.029);
+   disc(ctx,prow,.717,.514,.063,ice,LENS,.035);
+   if(hi)disc(ctx,prow,.717,.514,.036,alloy,LENS,.04);
+   rect(ctx,prow,.457,.252,.294,.113,graphite,METAL,.018);
+   if(hi)for(let j=0;j<7;j++){
+    const x=.337+j*.038;
+    line(prow,[[x,.203],[x,.298]],.013,black,mat,.024);
+   }
+   blob(stern,[[.242,.505,.739],[.658,.521,.738],[.804,.536,.701]],black,gloss,.004,{n,across:3,r0:.019,r1:.024});
+   rect(ctx,stern,.592,.635,.329,.109,silver,CHROME,.008);
+   rect(ctx,stern,.592,.635,.304,.086,red,LIGHT,.012);
+   line(stern,[[.596,.591],[.596,.68]],.017,black,mat,.014,true);
+   rect(ctx,side,4.523,.579,.193,.047,red,LIGHT,.016);
+   if(!far){
+    seam(ctx,[[1.613,.806],[1.687,.286],[2.774,.29],[2.846,.839]]);
+    line(side,[[2.566,.779],[2.72,.779]],.011,seal,mat,.013);
+    line(bonnet,[[.115,.518],[.498,.564],[1.053,.589],[1.39,.607]],.007,seal,mat,.007,true);
+    // Four swept zoomie headers on each bank, with open dark tips.
+    for(let j=0;j<4;j++){
+     const e=1.723+j*.087;
+     rod([[.497,.274,e],[.61,.154,e+.013],[.698,.117,e+.044],[.821,.116,e+.102],[.923,.158,e+.121]],.037,silver,CHROME,hi?10:6);
+     g.lathe([.932,.159,dz(e+.121)],[[.039,-.029],[.039,.008],[.031,.008],[.031,-.007]],{axis:'x',segs:n,c:alloy,m:METAL});
+     g.lathe([.932,.159,dz(e+.121)],[[.031,.003],[0,.003]],{axis:'x',segs:n,c:black,m:mat});
+    }
+    // A-frame and rollers sit underneath the extended short tail.
+    rod([[.39,.184,4.028],[.247,.107,4.687],[.199,.103,4.765]],.023,silver,METAL,8);
+    rod([[.195,.108,4.752],[.211,.427,4.784]],.017,alloy,METAL,6);
+    g.lathe([.199,.092,dz(4.764)],[[.001,-.026],[.056,-.026],[.056,.026],[.001,.026]],{axis:'x',segs:n,c:graphite,m:mat});
+   }
+  });
+  box(0,.545,4.793,.362,.288,.059,seal,mat);
+  if(hi)for(const sign of [-1,1])rod([[-.162,.545+.119*sign,4.825],[.162,.545-.119*sign,4.825]],.011,graphite,METAL,6);
+  g.loft([[4.483,1.568,.855,.891],[4.644,1.67,.835,.957],[4.773,1.706,.841,1.006],[4.806,1.694,.849,.994]].map(([e,w,bot,top])=>({z:dz(e),w,bot,top,e:4})),{seg:n,sub:1,c:paint,m:PAINT});
+  for(const k of [0,1])hoop(ctx,k,[[.207,.001],[.2,.008],[.181,.009],[.174,-.009]],silver,CHROME);
+  if(close)for(const a of [0,Math.PI])branded(ctx,1,'HOT WHEELS',G.rR-.046,.025,.436,a);
  },
  'nft-jdj57'(ctx){const {g,hi,far,prow,stern,side,bonnet,dz,twin,blob,line,pane}=ctx;
  // Massive full-width bright grille and double round lamps, no exaggerated tail fins.
