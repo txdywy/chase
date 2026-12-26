@@ -509,7 +509,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     count++;
    }
    // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','dbldemon','scoolbus','funnymoney','redbaron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29'].includes(spec.key)&&!plated)assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -525,7 +525,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -550,11 +550,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The two narrow fantasy formula bodies have one central bucket instead of
   // two seats; verify its geometry via the centre of the cockpit and wheel flag.
   let centralSeat=0;
-  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
+  if(['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key))for(let k=0;k<v.length;k+=STRIDE){
    const d0=v[k+2]-z0;
    if(v[k+9]===K.COLOR&&v[k+10]>.60&&Math.abs(v[k])<.17&&Math.abs(d0-S.seat)<.24&&v[k+1]>.38)centralSeat++;
   }
-  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express','100-53815-red-baron'].includes(car.key);
+  const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
   // The exact 1957 Fairlane convertible has two full-width red/ivory benches,
   // not two raised individual buckets. Verify each cushion/backrest on both sides.

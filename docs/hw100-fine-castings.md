@@ -173,6 +173,19 @@ The V8 is drawn from the general layout of the engine; the photographs show litt
 
 Sponsors' marks and mascots on the racers are left out; their names stand in plain letters.
 
+## Gassers, estates, racers, show rods (`road100-fine-12.js`)
+
+| Castings | Catalogue numbers | Starting body |
+| --- | --- | --- |
+| Willys gasser of 1940 | 2250 | `willys` in one colour; its nose tips forward |
+| Ford estate of 1948 | 2216, 2457, 2458 | `woody40` without its boards and blower |
+| 917 K | 2052, 2231 | `k917` in the casting's liveries |
+| Red Baron, Twin Mill | 2409, 2410 | `redbaron`, `twinmill` |
+| Purple Passion II | 2371, 2372 | `purple` on black tyres |
+| 930 Turbo | 2254, 2255 | `targa` with a closed roof |
+
+The estate is drawn on the body of 1940: the garage has none of 1948, whose wings are fuller.
+
 Shapes, trim and liveries follow collectors' photographs of the physical cars (the sources listed with each car). `road100-fine.js` holds the helpers for leaving out or refinishing parts of a donor.
 
 Wheelbases were corrected where the first version had them wrong: the H1 is 3.30 m, and the Superbird 2.95 m with its long nose.

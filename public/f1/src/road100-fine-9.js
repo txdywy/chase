@@ -8,7 +8,7 @@ import {pack as vicky} from './road11f.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=1';
+import {donorPack} from './road100-donor.js?v=2';
 import {stretched} from './road100-shift.js?v=1';
 import {mix,smooth,unit,seats} from './road100-trim.js?v=1';
 

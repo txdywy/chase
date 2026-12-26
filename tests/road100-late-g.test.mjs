@@ -10,7 +10,7 @@ const ts=ROAD_TEAMS.filter(t=>t.id>=2248&&t.id<=2253).sort((a,b)=>a.id-b.id);
 await loadCars(ts);assert.ok(carsReady(ts));
 const car=i=>ts.find(t=>t.id===i).road;
 test('six independently evidenced editions including actual detachable hood and dual-axle pose',()=>{
- assert.deepEqual(ts.map(t=>[t.id,t.road.physicalSku,t.road.open.name[0]]),[[2248,'54550','升高悬挂'],[2249,'54551','拆下机盖（展示）'],[2250,'54552','打开机盖'],[2251,'54553','升高悬挂'],[2252,'57340','开机盖'],[2253,'19899','掀开后舱盖']]);
+ assert.deepEqual(ts.map(t=>[t.id,t.road.physicalSku,t.road.open.name[0]]),[[2248,'54550','升高悬挂'],[2249,'54551','拆下机盖（展示）'],[2250,'54552','掀起车头'],[2251,'54553','升高悬挂'],[2252,'57340','开机盖'],[2253,'19899','掀开后舱盖']]);
  for(const {road:c} of ts){assert.ok(c.estimated&&c.sources.length>=6);assert.equal(ROAD_PAINT[c.key].finishes[0].art,1);}
  assert.ok(car(2253).collection.includes('19901'));assert.equal(car(2252).drive,'FWD');
 });

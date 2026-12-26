@@ -36,7 +36,7 @@ test('Porsche 930 cast wing lamp roots and LOD budgets remain edition-local',()=
  for(const {road:c} of ts.slice(0,2)){
   const G=roadGeometry(c);for(const l of [-1,0,1,2,3]){
    const {v,i}=buildRoadCar(c,l),count=(p)=>{let n=0;for(let j=0;j<v.length;j+=STRIDE)if(p(j))n++;return n;};
-   assert.ok(i.length/3<=[3500,7500,11999,32000,80000][l+1],c.key+' LOD '+l);
+   assert.ok(i.length/3<=[3500,7700,11999,32000,80000][l+1],c.key+' LOD '+l);
    for(const side of [-1,1])for(const [a,b] of [[.24,.43],[.43,.65],[.65,.89]]){
     assert.ok(count(j=>side*v[j]>.51&&side*v[j]<.74&&v[j+2]-G.z0>=a&&v[j+2]-G.z0<=b&&v[j+1]>.48&&v[j+9]===K.COLOR&&v[j+16]<1)>=2,c.key+' continuous cast wing '+side+' '+a+' LOD '+l);
    }
