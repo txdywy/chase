@@ -38,7 +38,7 @@ const configs=[
  {face:'#c9a04b',metal:true,rimColor:'#c89e4a',band:'#e6c955',series:'BAJA BLAZERS'},
  {face:'#303235',rimColor:'#d8b653',band:'#bf312b',series:'BAJA BLAZERS'},
  {face:'#303236',rimColor:'#b92d30',band:'#3262a0',bandSegments:8,series:'HW HOT TRUCKS'},
- {face:'#292b2e',rimColor:'#bfc4c2',band:'#e8e8e4',series:'SCREEN TIME'},
+ {face:'#41444a',metal:true,rimColor:'#232527',band:'#e8e8e4',series:'SCREEN TIME'},
  {face:'#292a2d',rimColor:'#d2d5d4',band:'#bb282d',series:'MOVING FORWARD'},
  {face:'#292a2d',rimColor:'#e6e5e0',band:'#e5e5e3',bandSegments:10,series:'MOVING FORWARD'}
 ];
@@ -162,7 +162,18 @@ export function features(kit){
   fin(ctx,[[G.L-.206,1.433,.51,.632],[G.L-.073,1.633,.488,.647],[G.L+.039,1.213,.518,.609]],blue,gloss);
   if(close)clubTools(kit).letters(g,(u,v,l)=>prow(-u,v,l),'BRONCO',0,.863,.786,.087,white,satin,{lift:.031,pen:.21});
   wheelsAndBase(ctx,2);},
- 'id-hbg33'(ctx){fa['nft-hww89'](ctx);wheelsAndBase(ctx,3);},
+ 'id-hbg33'(ctx){fa['nft-hww89'](ctx);
+  const {twin,line,side,nose,close,paint,PAINT}=ctx,{rod,box}=shop(ctx);
+  twin(()=>{
+   line(nose,[[.487,.432],[.581,.46],[.676,.507],[.782,.602]],.012,white,LENS,.032);
+   if(!close)return;
+   rod([[.801,.738,1.464],[.893,.773,1.543],[.964,.802,1.586]],.018,ink,CARBON,6);
+   fin(ctx,[[1.492,.049,.793,.819,.986],[1.546,.144,.779,.859,.997],[1.653,.145,.781,.849,1.008],[1.672,.121,.786,.835,1.007]],paint,PAINT,8);
+   box(1.005,.812,1.674,.11,.038,.007,steel,METAL);
+   line(side,[[2.571,.362],[2.812,.458],[3.098,.655]],.012,lin('#44464a'),CARBON,.023);
+   for(const x of [.309,.522,.707])fin(ctx,[[4.401,.014,.161,.229,x],[4.56,.018,.107,.27,x],[4.698,.015,.144,.241,x]],ink,CARBON,6);
+  });
+  wheelsAndBase(ctx,3);},
  'id-hbg34'(ctx){superFeatures(ctx,4);
    // Actual second-generation toy has one transparent panoramic roof, not
    // a painted cap. Convert precisely the roof panel material, not adjacent
