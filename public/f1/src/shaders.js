@@ -172,6 +172,8 @@ void main(){
   else if(id==43.){float a=38.*uAnim.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));p.xz=r*p.xz;n.xz=r*n.xz;}
   // US Power Pad snap-on camper: release the tab, lift clear then slide aft.
   else if(id==44.){float t=clamp(uAnim.y/1.8,0.,1.);p.y+=.48*smoothstep(0.,.25,t)-1.10*smoothstep(.80,1.,t);p.z+=2.92*smoothstep(.20,.80,t);}
+  // US Sky Show Fleetside: the original detachable molded track ramp clears its two tabs and is set beside the car.
+  else if(id==45.){float t=clamp(uAnim.y/1.8,0.,1.);p.y+=.50*smoothstep(0.,.25,t)-1.08*smoothstep(.78,1.,t);p.x+=2.65*smoothstep(.20,.78,t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
