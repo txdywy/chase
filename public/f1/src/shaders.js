@@ -184,6 +184,8 @@ void main(){
   // The rear tires and the independent stabilizer stay on the studio floor;
   // front wheels and single rigid casting turn together around the real bearing.
   else if(id==49.||id==50.){float sub=aExt.w-id;if(id==50.&&sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;p=rotX(p,.5*uAnim.y);n=rotX(n,.5*uAnim.y);}
+  // Original 1971 Pit Crew Car: the tool tray extends only after the actual rear hatch rises.
+  else if(id==51.){float t=clamp(uAnim.y/2.1,0.,1.);p.z+=.48*smoothstep(.50,1.,t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{

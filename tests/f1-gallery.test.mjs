@@ -138,7 +138,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.deepEqual(errors,[]);
   // Long original Sky Show accessories must fit narrow phone screens as
   // well as the wide gallery. Detached ramp is visibly independent.
-  const sky=ids.filter(id=>['6073','6074','6081','6084','6085','6086','6087','6088','6089','6090','6091','6092'].includes(id));
+  const sky=ids.filter(id=>['6073','6074','6081','6084','6085','6086','6087','6088','6089','6090','6091','6092','6093','6094'].includes(id));
   if(sky.length){
    for(const [width,height] of [[390,844],[320,568]]){
     const mc=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
@@ -154,9 +154,9 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
       const layout=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,box:document.querySelector('#livery-dialog').getBoundingClientRect().toJSON()}));
       assert.ok(layout.overflow<=1&&layout.box.x>=-1&&layout.box.right<=width+1, 'narrow Sky Show layout fits');
       await shot(p,'f1-road-'+id+'-mobile-'+width+'-top');
-      if(['6074','6081','6084','6085','6086','6087','6088','6089','6090','6091','6092'].includes(id)){await p.locator('#road-hood').click();assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));await shot(p,'f1-road-'+id+'-mobile-'+width+'-detached');
+      if(['6074','6081','6084','6085','6086','6087','6088','6089','6090','6091','6092','6093','6094'].includes(id)){await p.locator('#road-hood').click();assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));await shot(p,'f1-road-'+id+'-mobile-'+width+'-detached');
        const png=await p.screenshot();
-       const visible=await p.evaluate(async ({data,id})=>{const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;let n=0,lo=c.width,hi=0;for(let y=132;y<c.height-146;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(id==='6084'?r>150&&g>145&&b>130&&Math.max(r,g,b)-Math.min(r,g,b)<45:['6081','6085'].includes(id)?g>75&&g>r*1.22&&g>b*1.18:id==='6087'?r>95&&g>85&&r>b*1.25&&g>b*1.20:id==='6091'?g>75&&g>r*1.25&&b>r*1.18:['6089','6090'].includes(id)?b>85&&b>r*1.28&&b>g*1.10:['6086','6088','6092'].includes(id)?r>75&&r>g*1.35&&r>b*1.25:r>110&&g>55&&r>g*1.20&&g>b*1.12){n++;lo=Math.min(lo,x);hi=Math.max(hi,x);}}return{n,lo,hi,w:c.width};},{data:png.toString('base64'),id});
+       const visible=await p.evaluate(async ({data,id})=>{const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;let n=0,lo=c.width,hi=0;for(let y=132;y<c.height-146;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(['6084','6094'].includes(id)?r>150&&g>145&&b>130&&Math.max(r,g,b)-Math.min(r,g,b)<45:['6081','6085'].includes(id)?g>75&&g>r*1.22&&g>b*1.18:['6087','6093'].includes(id)?r>95&&g>85&&r>b*1.25&&g>b*1.20:id==='6091'?g>75&&g>r*1.25&&b>r*1.18:['6089','6090'].includes(id)?b>85&&b>r*1.28&&b>g*1.10:['6086','6088','6092'].includes(id)?r>75&&r>g*1.35&&r>b*1.25:r>110&&g>55&&r>g*1.20&&g>b*1.12){n++;lo=Math.min(lo,x);hi=Math.max(hi,x);}}return{n,lo,hi,w:c.width};},{data:png.toString('base64'),id});
        assert.ok(visible.n>=500&&visible.lo>=3&&visible.hi<=visible.w-4,'physical car/accessory is fully inside the phone frame '+JSON.stringify(visible));
       }
       await dialog.getByRole('button',{name:'返回车库'}).click();
