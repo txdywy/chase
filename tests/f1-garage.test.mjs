@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,6011].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -568,6 +568,13 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   const custom=centralSeat>30&&['nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key);
   const seatOK=custom||seats.every(n=>n>(S.cabin.open?.bare?15:30));
+  // US 6220 Custom Volkswagen: original single center seat and steering.
+  if(car.id===6008){let center=0,other=0;const fabric=lin('#ded2b0');
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],dd=v[k+2]-z0;
+    if(v[k+16]===3)assert.equal(v[k+13],0);
+    if(v[k+9]===K.COLOR&&v[k+16]===0&&fabric.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5)&&dd>1.83&&dd<2.60&&v[k+1]>.60){if(Math.abs(x)<.30)center++;else other++;}}
+   assert.ok(S.central&&S.cabin.solo&&wheel>60&&center>80&&other===0&&panes.every(n=>n>40),car.key+' actual central seat and real glazing '+[wheel,center,other,panes]);continue;
+  }
   // Both exact 1999 Porsche open roadsters have low seats and a single
   // windscreen, no full side or rear glass. Keep their genuine wheel, low
   // bucket shapes and floor, rather than adding fake glazing to fit a coupe.
@@ -700,11 +707,34 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Low period two-piece molded seats are documented on the MoMA 911
   // and the 1968 original Redlines (rather than high modern racing buckets).
   // Check the actual upholstered meshes, steering, glass and roof clearance.
-  if([5007,6002,6003,6004].includes(car.id)){
+  if([5007,6002,6003,6004,6012,7005].includes(car.id)){
    const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    const glazing=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:panes.every(n=>n>40);
    assert.ok(S.cabin.periodSeat&&wheel>100&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&glazing,car.key+' period seats '+molded+' roof '+tall+' panes '+panes);continue;
+  }
+  // Original US Ford J-Car's low black molded RHD bucket seats and opaque rear shell.
+  if(car.id===6011){
+   const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
+   assert.ok(S.rhd&&S.cabin.periodSeat&&S.cabin.closed&&wheel>100&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' molded RHD seats '+[molded,tall,panes]);continue;
+  }
+  // The original 1968 fixed bubble domes: two molded cream seats, opaque-free
+  // curved glass and either a period control stick or an actual steering wheel.
+  if([6014,6015].includes(car.id)){
+   const fabric=lin('#e0d2ac'),molded=[0,0];let glassCount=0,glassMove=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+9]===K.GLASS){glassCount++;if(v[k+16]>=6)glassMove++;}if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.48&&Math.abs(x)>.12&&Math.abs(x)<.62&&y>.43)molded[+(x>0)]++;}
+   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>(car.id===6014?30:60)&&molded.every(n=>n>60)&&glassCount>150&&glassMove===0,car.key+' fixed dome '+[wheel,molded,glassCount,glassMove]);continue;
+  }
+  // US Python's exact cream molded buckets with small headrests and clear rear glazing.
+  if(car.id===6013){
+   const fabric=lin('#e0d4b5'),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.47&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
+   assert.ok(S.cabin.solo&&wheel>60&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes.every(n=>n>40),car.key+' molded seats '+[wheel,deck,molded,tall,panes]);continue;
+  }
+  // The original US 6207 and 6218 have molded ivory two-part seats
+  // and a matching wheel, with no fictitious glass in the open sides.
+  if([6009,6010].includes(car.id)){
+   const fabric=lin('#e1d2b0'),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.46&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
+   assert.ok(S.cabin.solo&&wheel>60&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40,car.key+' molded cream seats '+[wheel,deck,molded,tall,panes]);continue;
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
