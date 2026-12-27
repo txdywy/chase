@@ -790,11 +790,12 @@ export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID
  {name:c.physicalSku+' '+c.short+' 模拟暗夜',paint:'#282c35',ink:'#282c35',coat:idCoat('spectraflame'),art:1}
 ]}]));
 for(const f of PAINT['id-gmk79'].finishes.slice(0,2))f.coat=[0,.161,.093,0];
+for(const f of PAINT['id-gmk85'].finishes.slice(0,2))f.coat=[0,.164,.092,0];
 const W='#eeece8',K='#181b1d',O='#ef7419',B='#158cd1',G='#82ad82',R='#d22434',S='#adb8c1',T='#1d8b83';
 const smallId=(a,z,y,c=S)=>{a.word('id',z,y,.065,c,{slant:1});};
 export const ART={
 'id-gmk79':[a=>{a.both(()=>smallId(a,.415,.391));a.tail(()=>{a.word('GT',.232,.818,.051,S);a.word('R',.232,.752,.08,R,{slant:1});a.fill(K,[-.189,.506],[.189,.506],[.189,.635],[-.189,.635]);smallId(a,0,.57);});}],
-'id-gmk85':[a=>{const {both,top,fill,line,word}=a;both(()=>{for(let i=0;i<8;i++){let z=-1.64+i*.38;fill(W,[z,.3],[z+.29,.43],[z+.05,.63],[z+.44,.78],[z+.18,.53],[z+.35,.32]);}word('SM',.43,.67,.27,O,{slant:1});smallId(a,1.42,.66,W);});top(()=>{for(let i=0;i<11;i++){let z=-2.2+.38*i;for(const k of [-1,1])fill(W,[z,k*.58],[z+.32,k*.64],[z+.16,k*.19],[z+.40,k*.13]);}word('88',-1.6,0,.38,W,{slant:1,turn:Math.PI/2});smallId(a,-1.16,.3,W);});}],
+'id-gmk85':[a=>{const {both,top,fill,line,word}=a;both(()=>{for(let i=0;i<8;i++){let z=-1.64+i*.38;fill(W,[z,.3],[z+.29,.43],[z+.05,.63],[z+.44,.78],[z+.18,.53],[z+.35,.32]);}word('SM',.387,.635,.235,O,{slant:1});smallId(a,.683,.39,W);});top(()=>{for(let i=0;i<11;i++){let z=-2.2+.38*i;for(const k of [-1,1])fill(W,[z,k*.58],[z+.32,k*.64],[z+.16,k*.19],[z+.40,k*.13]);}word('88',-1.6,0,.38,W,{slant:1,turn:Math.PI/2});smallId(a,-1.16,.3,W);});}],
 'id-gmk89':[a=>{a.both(()=>smallId(a,1.1,.4,W));a.tail(()=>a.word('MCLAREN',0,.67,.043,S));}],
 'id-gmk92':[a=>{a.top(()=>{a.fill(K,[-2.0,-.30],[-.94,-.37],[-.55,-.52],[1.94,-.28],[1.94,.28],[-.55,.52],[-.94,.37],[-2.0,.30]);});a.both(()=>{a.line(B,.064,[-1.06,.23],[.45,.40],[1.55,.40]);a.fill(K,[.53,.20],[1.44,.20],[1.62,.40],[.53,.33]);a.word('HUAYRA',.66,.5,.055,K,{slant:1});smallId(a,-1.0,.53,K);});a.tail(()=>a.word('PAGANI HUAYRA',0,.57,.046,W));}],
 'id-gmk98':[a=>{a.both(()=>{a.fill('#7d6745',[-1.7,.32],[1.84,.5],[1.92,.94],[.62,.86],[-1.13,.52]);a.line(B,.045,[-1.6,.35],[-.4,.48],[1.69,.84]);a.word('SHIFT N DRIFT',.42,.85,.21,W,{slant:1,squash:.85});a.word('27',.35,.43,.17,W,{slant:1});a.word('SHIFT 101',.82,1.11,.075,G);smallId(a,1.13,.42,W);});a.top(()=>{a.word('SND',-1.53,0,.26,W,{turn:Math.PI/2,slant:1});a.word('27',-1.87,.22,.13,W);a.line(S,.06,[-2,-.56],[-1.25,-.64]);});}],
