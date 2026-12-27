@@ -532,7 +532,7 @@ function windscreen(ctx){
 // Glass, seals and painted pillars use common edges instead of a second shell just above
 // the glass. A curved screen meets a narrower roof, with extra rake towards the corners.
 function cabin(ctx){
- if(ctx.S.cabin.open){windscreen(ctx);return;}
+ if(ctx.S.cabin.open){if(!ctx.S.cabin.open.opaqueCowl)windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
@@ -804,7 +804,12 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
  const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.enamel?C(.46,.025,.32):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
-  for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]]){
+  // Real tandem-axle collector trucks have two independently placed rear
+  // pairs. Same rear wheel flag rotates each about its own stored axle pin;
+  // normal road cars keep exactly the original two entries.
+  const tandem=G.S.tandemRear;
+  const rear=tandem?[-tandem,tandem].map(d=>[G.trackR/2,G.zr+d,G.rR,G.wR,spec.tyres.rimR,1]):[[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]];
+  for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],...rear]){
    const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)

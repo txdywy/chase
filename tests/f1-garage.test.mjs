@@ -282,9 +282,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    assert.ok(Math.abs((rz/r-fz/f)-c.dims.wheelbase+(c.key==='openfire'?.45:0))<.03,c.key+' wheelbase '+(rz/r-fz/f));
    const kinds=new Set();for(let k=9;k<mesh.v.length;k+=STRIDE)kinds.add(mesh.v[k]);
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...(c.id===2019?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if(c.id===2019)assert.ok(!kinds.has(K.GLASS),'the desert truck runs a bare cage without any glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,...([2019,2495].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2019,2495].includes(c.id))assert.ok(!kinds.has(K.GLASS),'the desert truck runs a bare cage without any glass');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -617,6 +617,8 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
    continue;
   }
+  // 29215 red/white So-Cal has the real low raked, open-back clear screen.
+  if(car.id===2497){assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]+panes[1]+panes[2]+panes[3]>200,car.key+' low clear screen and central steering');assert.ok(v.every(Number.isFinite));continue;}
   // 54522 is the real low topless '40 Ford. Dedicated mid-c test checks both
   // red/ivory seats, fixed floor, genuine steering and separately molded glazing.
   if(car.id===2215){
@@ -656,6 +658,17 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(['id-fxb24','id-fxb26','id-fxb27','id-fxb28','id-gtd61','id-hbf92'].includes(car.key)){
    let armor=0;for(let k=0;k<v.length;k+=STRIDE){const zz=v[k+2]-z0;if(v[k+9]===K.COLOR&&Math.abs(v[k])<.30&&zz>a&&zz<d&&v[k+1]>.7)armor++;}
    assert.ok(S.cabin.closed&&S.cabin.solo&&wheel===0&&deck>300&&panes[0]>250&&panes[1]>250&&panes[2]>500&&panes[3]===0&&armor>600,car.key+' closed armored capsule');continue;
+  }
+  // Bruce Meyer Gallery's actual 1952 Indy cast has a solid white cowl,
+  // not fictitious glazing, and the dragster has one clear low windscreen.
+  if([2495,2496].includes(car.id)){
+   const fabric=lin(car.id===2495?'#b92d32':'#17191c');let center=0,other=0;
+   assert.ok(S.central&&S.cabin.solo&&!car.open&&wheel>100);
+   for(let k=0;k<v.length;k+=STRIDE){let dd=v[k+2]-z0;if(v[k+16]===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k])<.16);}
+    if(v[k+9]===K.COLOR&&v[k+16]===0&&fabric.every((n,j)=>Math.abs(n-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.39&&v[k+1]>.48){if(Math.abs(v[k])<.28)center++;else other++;}}
+   assert.ok(center>40&&other===0,car.key+' single fixed race bucket');
+   if(car.id===2495)assert.deepEqual(panes,[0,0,0,0],car.key+' real opaque cowl');else assert.ok(panes[0]===0&&panes[1]===0&&panes[2]>100&&panes[3]===0,car.key+' one clear windshield');
+   continue;
   }
   // 29703 physical funny car has one fixed central racing bucket and printed rear lights; no hinge is claimed.
   if(car.key==='100-29703-chi-town'){

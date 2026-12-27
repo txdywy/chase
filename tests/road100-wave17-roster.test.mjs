@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
+
+
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=37';
+import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+const teams=ROAD_TEAMS.filter(t=>t.id>=2490&&t.id<=2514).sort((a,b)=>a.id-b.id);await loadCars(teams);
+const cars=teams.map(t=>t.road),get=id=>cars.find(c=>c.id===id);
+test('23 physically evidenced 2001 collectibles; no fictitious fourth wheel on Streetliner',()=>{
+ assert.deepEqual(cars.map(c=>c.id),Array.from({length:25},(_,i)=>i+2490).filter(id=>id!==2503&&id!==2514));
+ assert.equal(new Set(cars.map(c=>c.physicalEdition)).size,23);
+ const counts=Object.fromEntries([...new Set(cars.map(c=>c.physicalSku))].sort().map(s=>[s,cars.filter(c=>c.physicalSku===s).length]));
+ assert.deepEqual(counts,{'29213':2,'29214':2,'29215':4,'29216':1,'29217':2,'29361':3,'29784':2,'53969':2,'54662':1,'54663':1,'54664':1,'54665':1,'56291':1});
+ assert.deepEqual(cars.filter(c=>!c.open).map(c=>c.id),[2490,2494,2495,2496,2497,2499,2500,2501,2507]);
+ for(const c of cars){assert.equal(c.series,'100% 限定');assert.ok(c.estimated&&c.sources.length>=2);assert.equal(ROAD_PAINT[c.key].id,c.id);assert.match(c.paint,/^#[\da-f]{6}$/i);}
+});
+test('four distinct Bruce Meyer castings, two tandem COEs, and separable BDS clip',()=>{
+ const shp=id=>roadGeometry(get(id)).S;
+ assert.equal(new Set([2494,2495,2496,2497].map(id=>shp(id).body)).size,4);
+ assert.equal(get(2495).castingLengthMm,64);assert.equal(get(2496).castingLengthMm,68);
+ assert.ok(shp(2495).cabin.open.opaqueCowl);
+ assert.ok(shp(2490).tandemRear>0&&shp(2502).tandemRear>0);
+ assert.equal(get(2493).physicalAdjustment,'removable-hood');
+ const {v}=buildRoadCar(get(2493),3);let n=0;for(let j=16;j<v.length;j+=STRIDE)if(v[j]===21.5)n++;
+ assert.ok(n>300,'actual separate front shell');
+});
+test('all 23 new hero meshes finite and actual opening triangles not split',()=>{
+ for(const c of cars){const {v,i}=buildRoadCar(c,3);assert.ok(v.length/STRIDE>2000&&i.length>3000,c.key);assert.ok(v.every(Number.isFinite));let n=0;
+  for(let j=0;j<i.length;j+=3){const f=[i[j],i[j+1],i[j+2]].map(x=>v[x*STRIDE+16]);if(f.every(x=>x>=7)){assert.ok(f.every(x=>x===f[0]),c.key+' opening split');n++;}}
+  if(c.open)assert.ok(n>10,c.key+' opening mesh');else assert.equal(n,0,c.key+' no invented opening');
+ }
+});

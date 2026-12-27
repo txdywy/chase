@@ -408,6 +408,12 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
    vec3 heat=mix(vec3(.93,.79,.022),vec3(.92,.17,.018),smoothstep(1.65,3.56,d));float shape=max(nose,fire*side);base=mix(base,heat*(1.-.80*seam),shape);ink.a*=1.-max(nose,side); }
   // 54655 Design Center's real rear wing is black; retain the top printed emblem.
   if(uRoad==2487&&uClub){float d=p.z+2.49;float wing=smoothstep(4.79,4.91,d)*smoothstep(1.14,1.19,p.y);base=mix(base,vec3(.018,.019,.023)*(1.-.70*seam),wing);}
+  // 29215 Pierson tricolour and So-Cal white nose are physical continuous
+  // masks, not disconnected atlas islands at the panel seams.
+  if(uRoad==2494&&uClub){float d=p.z+1.985;float white=smoothstep(1.03,1.10,d)*(1.-smoothstep(2.64,2.76,d)),blue=smoothstep(2.64,2.76,d);base=mix(base,vec3(.91,.90,.86)*(1.-.80*seam),white);base=mix(base,vec3(.015,.10,.51)*(1.-.80*seam),blue);float panel=smoothstep(1.81,1.86,d)*(1.-smoothstep(2.45,2.50,d))*(1.-smoothstep(.25,.28,abs(p.x)))*smoothstep(1.39,1.45,p.y)*smoothstep(.48,.62,n.y);base=mix(base,vec3(.015,.015,.017),panel);ink.a*=1.-panel;}
+  if(uRoad==2497&&uClub){float d=p.z+1.78;float white=1.-smoothstep(1.65+p.x*p.x*.35,1.76+p.x*p.x*.35,d);base=mix(base,vec3(.92,.91,.87)*(1.-.80*seam),white);}
+  // 54664 pearl-white pickup bed is undecorated; side flames stay on outer panels.
+  if(uRoad==2509&&uClub){float d=p.z+2.49;float tray=smoothstep(3.16,3.29,d)*(1.-smoothstep(.56,.73,abs(p.x)));ink.a*=1.-tray;}
   // The bonnet decals stay on the opening stock 427 lid, not the engine bay.
   if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
   if(uRoad==2477&&uClub&&studio&&vExt.w<6.5&&p.z<-.70&&abs(p.x)<.54)ink.a*=smoothstep(.77,.83,p.y);
