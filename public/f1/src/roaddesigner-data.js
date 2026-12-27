@@ -194,3 +194,64 @@ DESIGNER_ART[bape]=[a=>{
  a.top(()=>{patchwork(-2.40,2.4,-1,1,7,16,27);ape(-1.36,0,.20,.15,white,brown,Math.PI/2);a.word('A BATHING APE®',-1.08,0,.09,white,{turn:Math.PI/2});a.word('A BATHING APE®',1.65,0,.088,white,{turn:-Math.PI/2});});
  a.tail(()=>{patchwork(-.94,.94,.12,.92,4,6,39);});
 }];
+
+const gucci='designer-hhb82',gWhite='#f5f2ec';
+DESIGNER_CARS.push({id:5012,key:gucci,code:'GUC',name:'1982 Cadillac Seville · Gucci · Designer',short:'Seville Gucci',make:'Cadillac · Gucci',year:1982,designerReleaseYear:2021,physicalSku:'HHB82',sku:'HHB82',physicalEdition:'designer-2021-HHB82-gucci-100',series:'Designer 联名',collection:'HOT WHEELS DESIGNER / GUCCI 100 / HHB82',engine:'4.1 L V8（游戏估算）',layout:'前置前驱',drive:'FWD',gearbox:'4 速自动',gears:4,shift:.22,ps:137,kw:101,nm:271,kg:1820,zero100:13.2,vmax:170,rpm:{torque:[2400,2400],power:[4200,4200]},dims:{length:5.19,width:1.82,height:1.415,wheelbase:3.10,trackF:1.52,trackR:1.52},tyres:{front:'205/70 R15',rear:'205/70 R15',rimF:15,rimR:15},est:{lat:.72,brake:.77,down:0,redline:5200,front:.61,cda:1.01},paint:gWhite,trim:'#222527',wheel:'#e2e4e6',estimated:true,physicalAdjustment:'original-fixed-sunroof-and-vinyl-roof',sources:[['Mattel · Gucci 100 2021 官方四面实物正投影','https://creations.mattel.com/pages/hot-wheels-gucci-cadillac-seville'],['Gucci · 2021限量5,000件，82Seville实体合作公告','https://www.gucci.com/us/en/st/stories/inspirations-and-codes/article/hot-wheels-gucci'],['HWCGarage · 具体实物HHB82','https://www.hwcgarage.com/en/vehicle/the-cadillac-seville-designed-by-gucci-2021-blanc-hhb82']],dimensionNote:'2021 Gucci百周年HHB82 5000台实体。沿用同一1982 Seville物理铸件的长车头、四门、bustle-back后部，独立原版白漆、镀铬前栅和保险杠、Real Riders亮银线辐轮和真实白胎边金线、黑内饰金滚边、固定暗色天窗、车尾Gucci与Seville标识和米金GG图案后半包覆车顶；非NFT HPM56或普通主线。图案与徽标为原生矢量近似重绘，未贴入官方照片。'});
+DESIGNER_PAINT[gucci]={id:5012,number:'HHB82',finishes:[{name:'Gucci 100 原版白 · HHB82',ink:gWhite,paint:gWhite,coat:[-1,.24,.12,0],art:1},{name:'HHB82 珍珠白净漆（模拟）',ink:gWhite,paint:gWhite,coat:[.08,.17,.15,0]},{name:'HHB82 石墨（模拟）',ink:'#39383b',paint:'#39383b',coat:[.10,.20,.17,0]}]};
+DESIGNER_ART[gucci]=[a=>{
+ const z=d=>d-2.42,beige='#c9b993',gold='#8f7752',dark='#6c5a3e',chrome='#9ea0a0',red='#a91e2b',green='#20563e',ivory='#f8f3e7';
+ const g=(x,y,r,c)=>{for(const dir of[-1,1]){const pts=Array.from({length:17},(_,i)=>{const q=dir>0?(-.35+i*5.25/16):(Math.PI-.35+i*5.25/16);return[x+dir*r*.48+r*.53*Math.cos(q),y+r*.65*Math.sin(q)]});a.line(c,r*.15,...pts);a.line(c,r*.15,[x+dir*r*.45,y],[x+dir*r*.05,y],[x+dir*r*.05,y-r*.25]);}};
+ // Rear half wraps down the C-pillars; its printed fabric has a small repeating
+ // diagonal interlocking GG pattern. Front roof remains body white.
+ a.top(()=>{
+  a.fill(beige,[z(2.82),-.73],[z(3.99),-.73],[z(3.99),.73],[z(2.82),.73]);
+  for(let d=2.87;d<3.96;d+=.076)for(let i=-8;i<=8;i++){const x=i*.077+((Math.round(d*100)%2)?.024:0);if(Math.abs(x)<.70)g(z(d),x,.038,dark);}
+  for(const x of[-.46,.46]){a.line(chrome,.061,[z(4.19),x],[z(5.08),x*.93]);}
+  g(z(4.69),0,.073,'#a17928');a.word('GUCCI',z(4.79),-.47,.063,'#a17928',{turn:Math.PI/2});a.word('SEVILLE',z(4.79),.48,.063,'#a17928',{turn:Math.PI/2,slant:1});
+ });
+ a.both(()=>{
+  a.fill(beige,[z(3.17),1.405],[z(3.48),1.405],[z(3.90),1.00],[z(3.42),1.00]);
+  for(let j=0;j<6;j++){const y=1.04+j*.061,d0=3.41-(3.41-3.18)*j/5,d1=3.90-(3.90-3.49)*j/5;for(let d=d0+.035;d<d1-.025;d+=.074)g(z(d),y,.035,dark);}
+  g(z(3.70),1.18,.053,'#aa8627');a.word('SEVILLE',z(.44),.799,.045,'#b49447',{slant:1});
+  for(const [c,y,w]of[[green,.351,.015],[red,.376,.015]])a.line(c,w,[z(.12),y],[z(5.10),y]);
+  a.line(chrome,.015,[z(.23),.61],[z(3.87),.61],[z(4.85),.55]);
+ });
+ a.tail(()=>{a.word('GUCCI',-.57,.63,.063,'#a17928');a.word('SEVILLE',.56,.63,.053,'#a17928',{slant:1});g(0,.64,.058,'#a17928');});
+}];
+
+const ar930='designer-hpj30',arWhite='#f5f1e9';
+DESIGNER_CARS.push({id:5013,key:ar930,code:'AR3',name:'1986 Porsche 930A · Daniel Arsham · Designer',short:'930A Arsham',make:'Porsche · Daniel Arsham',year:1986,designerReleaseYear:2024,physicalSku:'HPJ30',sku:'HPJ30',physicalEdition:'designer-2024-HPJ30-arsham-930a',series:'Designer 联名',collection:'HOT WHEELS DESIGNER / ARSHAM LAP 3 / HPJ30',engine:'3.3 L 涡轮增压水平对置六缸（游戏估算）',layout:'后置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.25,ps:300,kw:221,nm:412,kg:1300,zero100:5.4,vmax:260,rpm:{torque:[3800,4200],power:[5300,5500]},dims:{length:4.291,width:1.80,height:1.255,wheelbase:2.272,trackF:1.49,trackR:1.51},tyres:{front:'205/50 R16',rear:'225/50 R16',rimF:16,rimR:16},est:{lat:.92,brake:.91,down:0,downAt:250,front:.39,redline:6600,cda:.63},paint:arWhite,trim:'#6f8684',wheel:'#d5d7d7',estimated:true,physicalAdjustment:'original-fixed-930a-racing-casting',sources:[['Mattel · HPJ30 官方实物五面与实体5辐轮和3020 Rallye徽标','https://creations.mattel.com/products/hot-wheels-x-daniel-arsham-livery-porsche-930a-hpj30'],['Mattel · Arsham Lap 3 2024官方发售','https://creations.mattel.com/pages/daniel-arsham-hot-wheels-drop-3']],dimensionNote:'2024第三轮HPJ30独立实体压铸车，1986 Arsham 930A实车重建，白净漆、薄荷绿/浅蓝/灰/深紫侧面波浪、空白赛车号码框、浅蓝透明玻璃、布与皮革内饰、银5辐Real Riders、薄荷轮胎字及930:A牌。固定尾翼和车体，不是假造Silkstone侵蚀或RLC宽体。所有标识以原生矢量近似重绘而非贴实物照片。'});
+DESIGNER_PAINT[ar930]={id:5013,number:'HPJ30',finishes:[{name:'Arsham 930A 原版 · HPJ30',ink:arWhite,paint:arWhite,coat:[-1,.19,.12,0],art:1},{name:'HPJ30 珍珠白净漆（模拟）',ink:arWhite,paint:arWhite,coat:[.08,.17,.15,0]},{name:'HPJ30 石墨（模拟）',ink:'#39383b',paint:'#39383b',coat:[.10,.20,.17,0]}]};
+DESIGNER_ART[ar930]=[a=>{
+ const z=d=>d-2.071,m='#65c9b5',b='#badce2',gray='#9b9e9b',olive='#565c42',purple='#484254',k='#26272a',w='#f5f1e9';
+ const wave=[[.20,.64],[.45,.68],[.78,.63],[1.05,.58],[1.40,.55],[1.85,.54],[2.31,.55],[2.70,.62],[3.10,.69],[3.40,.63],[3.80,.51],[4.19,.47]];
+ a.both(()=>{
+  for(const [c,o,t]of [[m,0,.042],[gray,-.048,.036],[w,-.087,.031],[b,-.12,.048],[olive,-.172,.044],[purple,-.22,.042]])a.line(c,t,...wave.map(([d,y])=>[z(d),y+o]));
+  // Physical sample's racing number squares intentionally have no number.
+  a.fill(k,[z(1.66),.35],[z(2.19),.35],[z(2.19),.80],[z(1.66),.80]);
+  a.fill(w,[z(1.678),.367],[z(2.172),.367],[z(2.172),.782],[z(1.678),.782]);
+  a.word('ARSHAM STUDIO',z(1.94),.31,.070,k,{squash:.91});a.word('ARSHAM',z(1.94),.87,.084,k,{slant:1});
+  a.word('SAFARI',z(1.05),.78,.054,k,{slant:1});a.word('STANDARD',z(1.45),.84,.043,k);a.word('ISSUE',z(1.45),.79,.043,k);
+  a.word('ARSHAM',z(2.38),.83,.04,m);a.disc(k,z(2.66),.82,.054);a.disc(w,z(2.66),.82,.023);
+ });
+ a.top(()=>{
+  for(const [c,x,t]of [[m,-.09,.033],[gray,-.055,.030],[b,-.018,.031]])a.line(c,t,[z(.14),x],[z(1.25),x]);
+  a.word('ARSHAM',z(.55),0,.09,k,{turn:Math.PI/2});a.word('STUDIO',z(.77),0,.086,k,{turn:Math.PI/2});
+  a.line(k,.009,[z(.88),-.29],[z(1.19),-.29],[z(1.19),.29],[z(.88),.29],[z(.88),-.29]);
+  for(const [d,c]of [[2.02,m],[2.41,k]]){a.fill(c,[z(d-.13),-.40],[z(d+.12),-.40],[z(d+.12),-.25],[z(d-.03),-.12],[z(d+.12),.05],[z(d+.12),.24],[z(d-.13),.24],[z(d-.13),.11],[z(d-.01),-.03],[z(d-.13),-.2]);}
+  a.word('ARSHAM STUDIO',z(2.21),-.52,.075,k,{turn:0});a.word('ARSHAM STUDIO',z(2.21),.52,.075,k,{turn:Math.PI});
+  for(const [c,x,t]of [[m,-.12,.042],[gray,-.075,.034],[b,-.03,.035]])a.line(c,t,[z(3.43),x],[z(4.17),x]);
+  a.word('ARSHAM',z(3.99),.30,.063,k,{turn:Math.PI/2});
+ });
+ a.tail(()=>{a.word('PORSCHE',0,.50,.064,k);});
+}];
+
+const bonsai='designer-hpj29',bonsaiZinc='#969a93';
+DESIGNER_CARS.push({id:5014,key:bonsai,code:'ARB',name:'1956 Porsche 356 Speedster · Bonsai · Daniel Arsham',short:'356 Bonsai',make:'Porsche · Daniel Arsham',year:1956,designerReleaseYear:2023,physicalSku:'HPJ29',sku:'HPJ29',physicalEdition:'designer-2023-HPJ29-bonsai-356',series:'Designer 联名',collection:'HOT WHEELS DESIGNER / ARSHAM LAP 2 / HPJ29',engine:'1.6 L 水平对置四缸（游戏估算）',layout:'后置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.36,ps:75,kw:55,nm:116,kg:795,zero100:11.5,vmax:165,rpm:{torque:[2800,3250],power:[4400,4800]},dims:{length:3.95,width:1.68,height:1.10,wheelbase:2.10,trackF:1.33,trackR:1.32},tyres:{front:'165/80 R15',rear:'175/75 R15',rimF:15,rimR:15},est:{lat:.78,brake:.78,down:0,redline:5200,front:.42},paint:bonsaiZinc,trim:'#233e65',wheel:'#b6b3a9',estimated:true,physicalVectorLivery:true,physicalAdjustment:'original-fixed-open-boro-interior',sources:[['Mattel · HPJ29 官方实物照片、手工焊缝、ZAMAC做旧、蓝染织物和BONSA1铭牌','https://creations.mattel.com/products/hot-wheels-x-daniel-arsham-porsche-356-bonsai-speedster-hpj29'],['Mattel · Hot Wheels x Daniel Arsham 八件档案系列第二轮','https://creations.mattel.com/products/hot-wheels-arsham-bundle-jkj11']],dimensionNote:'2023第二轮 HPJ29 真实限量实体 Porsche 356 Bonsai Speedster，非Silkstone侵蚀件。手工独立曲面、ZAMAC铸体金属做旧的稳定顶点色、真实焊缝、原版裸露开式座舱、独立透明低挡风、蓝染boro拼布与刺子绣几何、原版深碟钢圈、BONSA1牌、固定机盖和保险杠。游戏参数按真实原型估算。不用产品图贴图。'});
+DESIGNER_PAINT[bonsai]={id:5014,number:'HPJ29',finishes:[{name:'Bonsai 裸锌做旧原版 · HPJ29',ink:bonsaiZinc,paint:bonsaiZinc,coat:[.04,.52,.27,0]},{name:'HPJ29 裸锌净漆（模拟）',ink:'#a4a69f',paint:'#a4a69f',coat:[.10,.32,.22,0]},{name:'HPJ29 深灰净漆（模拟）',ink:'#39383b',paint:'#39383b',coat:[.10,.20,.17,0]}]};
+
+const eroded=[
+ {key:'designer-hpj32',id:5015,sku:'HPJ32',code:'ATM',name:'1969 Twin Mill · Eroded · Daniel Arsham',short:'Eroded Twin Mill',make:'Hot Wheels · Daniel Arsham',year:1969,designerReleaseYear:2024,paint:'#e2d0cf',engine:'双机械增压V8（游戏估算）',ps:970,kw:713,nm:1100,kg:1570,zero100:3,vmax:310,gears:6,shift:.18,rpm:{torque:[4400,4600],power:[5900,6500]},dims:{length:4.86,width:2.03,height:1.04,wheelbase:3.1,trackF:1.6,trackR:1.65},tyres:{front:'260/40 R19',rear:'325/43 R20',rimF:19,rimR:20},est:{lat:.97,brake:.99,down:0,downAt:250,redline:6800,front:.48,cda:.79},url:'hot-wheels-x-daniel-arsham-eroded-twin-mill-hpj32',note:'第三轮 2024 HPJ32 原版淡粉 Silkstone 雕塑实体，前车头偏左不规则晶化凹槽、驾驶舱右侧边缘、后端晶洞、侧边凹蚀。原版不透明淡粉座舱和两台浅粉引擎、彩色浅粉胎面和银白轮，与NFT普通黄漆版本完全不同。'},
+ {key:'designer-hpj28',id:5016,sku:'HPJ28',code:'ARD',name:'1974 Rodger Dodger · Eroded · Daniel Arsham',short:'Eroded Rodger Dodger',make:'Hot Wheels · Daniel Arsham',year:1974,designerReleaseYear:2023,paint:'#c7dde1',engine:'机械增压 V8（游戏估算）',ps:760,kw:559,nm:1000,kg:1540,zero100:3.5,vmax:265,gears:6,shift:.18,rpm:{torque:[4400,4600],power:[5900,6500]},dims:{length:4.92,width:1.99,height:1.39,wheelbase:2.99,trackF:1.57,trackR:1.57},tyres:{front:'245/45 R18',rear:'315/40 R19',rimF:18,rimR:19},est:{lat:.9,brake:.91,down:0,downAt:250,redline:6800,front:.54,cda:.96},url:'hot-wheels-x-daniel-arsham-eroded-rodger-dodger-hpj28',note:'第一轮 2023 HPJ28 原版浅白蓝 Silkstone 雕塑实体，前翼侧面、引擎后部小碎晶、屋顶后侧及右后备箱不规则凹蚀，晶体真实几何。固定不透明雕塑玻璃与浅色轮胎，无虚构开启件。'}
+];
+for(const a of eroded){const {url,note,...r}=a;DESIGNER_CARS.push({...r,physicalSku:r.sku,physicalEdition:'designer-'+r.designerReleaseYear+'-'+r.sku+'-silkstone-eroded',series:'Designer 联名',physicalPlainPaint:true,physicalAdjustment:'real-recessed-silkstone-crystal-sculpture-fixed',collection:'HOT WHEELS DESIGNER / ARSHAM ERODED / '+r.sku,layout:'中置后驱',drive:'RWD',gearbox:r.gears+' 速（游戏估算）',wheel:r.paint,trim:r.paint,estimated:true,sources:[['Mattel · '+r.sku+' 官方实物雕塑、多角度与Silkstone晶体','https://creations.mattel.com/products/'+url],['Mattel · Daniel Arsham 完整八件实体档案','https://creations.mattel.com/products/hot-wheels-arsham-bundle-jkj11']],dimensionNote:note+' 依据真实物理照片原生建立凹槽与晶体棱面，不是照片纹理，动力为游戏估算。'});DESIGNER_PAINT[r.key]={id:r.id,number:r.sku,finishes:[{name:r.sku+' 原版Silkstone侵蚀雕塑',ink:r.paint,paint:r.paint,coat:[-1,.58,.04,0]},{name:r.sku+' 浅色净漆（模拟）',ink:r.paint,paint:r.paint,coat:[.05,.43,.09,0]},{name:r.sku+' 石墨（模拟）',ink:'#39383b',paint:'#39383b',coat:[.10,.20,.17,0]}]};}
