@@ -86,6 +86,8 @@ const FILES=[
  ['vintage-6450-hk-blue vintage-6451-hk-green',()=>import('./roadvintage-1970-heavy-short.js?v=1')],
  ['vintage-6453-hk-green vintage-6452-hk-copper',()=>import('./roadvintage-1970-heavy-long.js?v=1')],
  ['vintage-6454-hk-red vintage-6455-hk-blue',()=>import('./roadvintage-1970-heavy-semi.js?v=1')],
+ ['vintage-6457-us-purple',()=>import('./roadvintage-1970-whip.js?v=1')],
+ ['vintage-6459-us-red',()=>import('./roadvintage-1970-power-pad.js?v=1')],
  ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=1')],
  ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=1')],
  ['vintage-6404-us-purple vintage-6403-us-red vintage-6401-hk-green',()=>import('./roadvintage-1970-customs.js?v=1')],
