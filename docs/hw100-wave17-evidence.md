@@ -29,3 +29,9 @@
 | 2513 | 53969 | 1970 Dodge Challenger T/A #77 | #bddb24 | 打开机盖 | [1](https://www.hwcgarage.com/en/vehicle/70-dodge-challenger-trans-am-2002-vert-53969) [2](https://hwcollectorsnews.com/70-dodge-charger-70mm-2002/) [3](https://southtexasdiecast.com/hwguide/hwset.html) [4](https://southtexasdiecast.com/hwguide/images/hwset/53969.jpg) |
 
 Do not count the Airstream trailer as a racing car. The red/ivory BDS model has a removable front clip, documented as detachable rather than a fictitious hinge. Authentic paint and markings remain distinct from simulated alternate finishes. Exact box-only evidence establishes the visible design, not invisible underside details.
+
+### Second visual review against the physical releases (27 Dec)
+
+- 2491 Ford pickup and 2492 Chevrolet coupe now use the independently redrawn, same-casting bodies in `road100-fine-6.js` and `road100-fine-13.js`, with the exact new physical editions' roof, fender, paint and livery retained. The Ford's black cab/bed details and original Mooneyes door graphic were recalibrated using the boxed-set photograph. The Chevrolet's yellow fenders and black running boards match the two unboxed photographs. The documented removable bonnet remains a display action.
+- 2494 Pierson Brothers uses the chopped, independently redrawn Lakes Coupe from `road100-fine-9.js` with the distinct white/red/blue #2D livery and metallic wheels. The two COEs retain six independent wheel positions and the flatbed's real pivot; their cab contours and window framing were revised to a more upright cast profile. All dimensions are still estimates, not measured scans.
+- These retouches are confined to five new IDs; all other eighteen wave-17 meshes are unchanged at all five detail levels. Existing garage meshes are unaffected by these new edition-only files.
