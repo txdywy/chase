@@ -363,9 +363,31 @@ export function features(kit){
  twin(()=>{meshintake(ctx,[[-.01,.24,.43],[.39,.25,.46],[.68,.28,.45]],.014);meshintake(ctx,[[-.01,.51,.61],[.27,.53,.61],[.40,.55,.61]],.014);
   blob(prow,[[.43,.54,.66],[.63,.55,.68],[.77,.56,.66]],K,gloss,.014,{n:16,across:4,r0:.011,r1:.012});line(prow,[[.45,.61],[.64,.62],[.77,.60]],.031,I,LENS,.024);
   if(hi)for(let j=0;j<3;j++)line(prow,[[.12,.30+j*.042],[.62,.31+j*.042]],.006,D,mat,.025);
-  door(ctx,[[1.52,.87],[1.53,.31],[2.85,.31],[3.02,.53],[3.09,.89]]);box(.56,.24,4.58,.13,.10,.10,steel,CHROME);
-  for(const [x,r] of [[.49,.085],[.72,.097]]){const p=ctx.stern(x,.72,.022);drum([p[0],p[1],p[2]-dz(0)],'z',[[r,.0],[r*.94,.011],[r*.88,.017]],R,LIGHT,hi?20:10);}
- });apron(ctx,0,.125,.84);wing(ctx,4.25,1.30,.85,.24,K);mirrors(ctx,1.53,.80,.96);wheel(ctx,'SPEED GRAPHICS','#c9ccca','#ca2736','#a4a7aa',{metal:true});},
+  door(ctx,[[1.52,.87],[1.53,.31],[2.85,.31],[3.02,.53],[3.09,.89]]);
+  g.loft([[1.31,.839,.046,.191,.25],[1.432,.876,.066,.111,.262],[2.84,.896,.065,.117,.241],[3.093,.901,.072,.137,.327],[3.169,.879,.044,.198,.343]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT});
+  blob(stern,[[0,.179,.388],[.451,.18,.386],[.75,.241,.399]],K,CARBON,.011,{n:10,across:3,r0:0,r1:.025});
+  line(side,[[1.437,.192],[2.85,.185],[3.104,.261]],.013,D,METAL,.023);
+  if(hi){
+   line(side,[[2.727,.828],[2.867,.831]],.017,D,gloss,.018);
+   line(side,[[.346,.506],[.475,.511]],.021,lin('#f59622'),LENS,.019);
+   line(prow,[[.573,.468],[.729,.466]],.025,lin('#f59a28'),LENS,.022);
+   line(stern,[[.467,.502],[.669,.504]],.036,I,LENS,.017);
+   for(const x of [.497,.608,.701]){
+    const p=prow(x,.609,.017);
+    drum([x,p[1],p[2]-dz(0)],'z',[[.043,0],[.036,-.009],[.029,-.009],[.001,-.01]],steel,CHROME,12);
+   }
+   for(const x of [.164,.331])line(stern,[[x,.218],[x,.352]],.021,D,METAL,.017);
+   line(deck,[[.442,.175],[.475,.792],[.635,1.354]],.007,D,mat,.011);
+  }
+  for(const [x,r] of [[.49,.085],[.72,.097]]){const p=ctx.stern(x,.72,.022);const at=[p[0],p[1],p[2]-dz(0)];
+   drum(at,'z',[[r*1.09,-.018],[r*1.05,.001],[r*.92,.005]],D,gloss,hi?22:10);
+   drum(at,'z',[[r*.93,.004],[r*.83,.011],[r*.58,.011],[r*.47,.007]],R,LIGHT,hi?22:10);
+   drum(at,'z',[[r*.49,.007],[.001,.009]],lin('#7e0b16'),gloss,hi?16:8);}
+ });apron(ctx,0,.125,.84);wing(ctx,4.25,1.30,.85,.24,K);aeroMirror(ctx,1.626,.951,.989,paint);
+ tip(.57,.253,4.574,.082,steel,CHROME);
+ line(prow,[[-.066,.559],[.066,.559]],.018,steel,METAL,.018);
+ line(prow,[[0,.542],[.038,.542]],.019,R,LIGHT,.021);
+ wheel(ctx,'SPEED GRAPHICS','#c9ccca','#ca2736','#a4a7aa',{metal:true});},
 'id-hbg08'(ctx){const {g,twin,hi,close,dz,paint,PAINT,side,prow,stern,line,blob}=ctx,{box,rod,drum}=shop(ctx);
  // Chrome rail hot rod has fully visible side truss and longitudinal
  // engine cylinder bank in several independently sculpted machine assemblies.
