@@ -1,0 +1,129 @@
+// HRG98 physical 2023 DeLorean collector set. The DMC-12 is the distinct
+// zinc-plated closed-door revised casting, silver eight-spoke VUM hubs,
+// clear glazing and gray interior. Alpha5 is reconstructed from the
+// delivered casting's actual front / side / rear views, with the slender
+// LEDs, black roof, molded diffuser and ten grey spokes. No fake hinges,
+// no real-world production claims for the electric concept car.
+import {pack as dmc} from './road12m.js?v=1';
+import {donorPack} from './road100-donor.js?v=2';
+import {alike} from './road100-fine.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {fit} from './road100-sport.js?v=1';
+import {five,mix,smooth,bump} from './road100-trim.js?v=1';
+import {lin,STRIDE} from './mesh.js?v=5';
+import {K} from './car.js?v=7';
+import {clubTools} from './roadclub.js?v=5';
+import {rearText,hoodText} from './roaddesigner-rally-trim.js?v=1';
+const old='designer-hrg98-dmc12',neo='designer-hrg98-alpha5';
+const black=lin('#101214'),ink=lin('#202225'),chrome=lin('#c5c8cb'),gray=lin('#95989a'),red=lin('#ae1b26'),led=lin('#e6e9e7'),silver=lin('#bcbdb9');
+const historic=donorPack([{pack:dmc,car:'dmc',shape:{trimming:['#aaa9a3','#767772',true],cabin:{glassTint:null}},wheel:{count:8,width:.035,lip:.032,dish:.023,bright:true,polished:true,hub:true,twist:0,tone:'#d5d5d4',cap:'#dce0e0',taper:[1.13,.83,.99,1.37]},cars:{[old]:{open:false,
+ // Remove the RLC-only red sidewall stripes, raised mirrors and plate tag.
+ drop:(p,c)=>alike(c.slice(0,3),[.72,.016,.020])||p.every(([x,y,d])=>x>.785&&y>.81&&d>1.40&&d<1.70)||p.every(([x,y,d])=>x<.19&&y>.647&&y<.757&&d>4.20),
+ after:(ctx,kit)=>{
+  const {g,G,hero,hi,close,prow,stern,side,screen,twin,blob,line,paint,PAINT}=ctx,{C,METAL,LIGHT,LENS,grid,range}=kit,{letters}=clubTools(kit),mat=C(.50,.04,.32);
+  // The delivered casting's rear louvers are the zinc-plated cast surface,
+  // not the dark plastic rear grille of the previous RLC variant.
+  for(let i=0;i<g.v.length;i+=STRIDE){const v=g.v,d=v[i+2]-G.z0;if(d>2.75&&d<3.91&&v[i+1]>.94&&Math.abs(v[i])<.61&&alike(v.slice(i+6,i+9),[.010,.011,.013]))for(let j=0;j<3;j++)v[i+6+j]=lin('#666868')[j];}
+  // Cast rear louvers stay silver on the outer blade faces; darker seams
+  // between them still read as individual louvers in the showroom.
+  for(let j=0;j<(hero?6:close?5:hi?4:3);j++){
+   const u=mix(.13,.85,j/((hero?6:close?5:hi?4:3)-1));
+   grid(g,[0,1].map(v=>range(hi?16:8,s=>{const p=screen(2,u+(v-.5)*.055,mix(-.75,.75,s));return [p[0],p[1]+(v?.023:.041),p[2]];})),silver,C(.56,.48,.13),true);
+  }
+  // Exact delivered DMC has black bumpers and sill, not a fully silver
+  // lower face. Rounded black end panels follow the wedge's actual surface.
+  twin(()=>{
+   blob(prow,[[0,.325,.526],[.50,.323,.527],[.82,.335,.516]],black,C(.40,.015,.30),.011,{n:hi?20:8,r0:.014,r1:.027,across:3});
+   blob(stern,[[0,.295,.535],[.50,.294,.535],[.84,.317,.526]],black,C(.40,.015,.30),.018,{n:hi?20:8,r0:.012,r1:.027,across:3});
+   line(side,[[.10,.207],[.53,.199]],.030,black,C(.38,.015,.32),.008);
+   line(side,[[1.27,.185],[2.90,.185]],.035,black,C(.38,.015,.32),.009);
+   line(side,[[3.75,.215],[4.18,.235]],.032,black,C(.38,.015,.32),.010);
+   // VUM-era exact tail panel: the little amber/red molded lattice.
+   if(hi){blob(stern,[[.298,.590,.806],[.77,.591,.802]],ink,C(.45,.03,.27),.025,{n:12,r0:.004,r1:.007,across:4});for(let x=0;x<5;x++)for(let y=0;y<3;y++){
+     const a=.309+x*.092,b=.383+x*.092,lo=.608+y*.061,up=lo+.042;
+     blob(stern,[[a,lo,up],[b,lo,up]],y===2&&x>1?lin('#d87e16'):y===1&&x===0?led:lin('#ac2524'),y===1&&x===0?LENS:LIGHT,.033,{n:5,r0:.003,r1:.003});
+    }
+   }
+   // Orange lower lamp printed to stand on the black bumper.
+   blob(prow,[[.56,.423,.467],[.67,.423,.467]],lin('#e07925'),LENS,.021,{n:7,r0:.004,r1:.004});
+  });
+  if(hi){
+   letters(g,(x,y,l)=>prow(x,y,l),'DMC',0,.583,.168,.035,led,mat,{lift:.024,pen:.18,gap:1.1,flip:false});
+   grid(g,[[stern(-.16,.611,.022),stern(.16,.611,.022)],[stern(-.16,.748,.022),stern(.16,.748,.022)]],chrome,METAL,true);
+   letters(g,(x,y,l)=>stern(x,y,l),'DMC',0,.680,.144,.035,black,mat,{lift:.028,pen:.17,gap:1.15,flip:true});
+   letters(g,(x,y,l)=>stern(x,y,l),'DELOREAN',-.47,.459,.385,.031,silver,mat,{lift:.018,pen:.16,gap:1.24,flip:true});
+  }
+ }
+}}}]);
+const L=4.97,F=.93,WB=2.97,R=F+WB;
+const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,sill:.125,clearance:.024,fairing:.095,crisp:.009,shoulder:[.112,.082],sidewall:[.018,.017],arches:[[.394,.012,0,1],[.397,.014,0,1]],
+ body:[[0,.592,.630,.750],[.075,.632,.669,.814],[.20,.673,.723,.866],[.37,.716,.774,.923],[.62,.763,.818,.968],[.93,.825,.882,.993],[1.20,.849,.890,.988],[1.48,.890,.908,.962],[1.73,.924,.932,.948],[2.01,.935,.940,.936],[2.42,.940,.943,.942],[2.77,.929,.937,.957],[3.14,.916,.930,.978],[3.51,.921,.941,1.000],[3.90,.931,.966,1.022],[4.18,.917,.952,1.012],[4.48,.886,.918,.977],[4.74,.854,.886,.930],[4.97,.826,.852,.881]],
+ nose:[[.11,.13],[.18,.051],[.31,.016],[.46,.009],[.57,.002],[.65,.014],[.71,.056]],
+ sweep:[.125,.083],tail:[[.12,.12],[.19,.034],[.30,.012],[.48,.008],[.69,.003],[.78,.014],[.82,.035]],
+ roof:[[1.48,.902],[1.64,1.001],[1.84,1.126],[2.05,1.246],[2.25,1.335],[2.49,1.371],[2.77,1.382],[3.05,1.363],[3.33,1.328],[3.58,1.268],[3.81,1.194],[4.03,1.111],[4.25,1.030],[4.43,.927]],pull:.088,
+ cabin:{a:1.48,b:2.36,c:3.12,d:4.45,base:.908,roof:.665,door:3.57,quarter:4.12,crown:.033,round:.080,blend:.28,margin:[.98,.92],trim:.018,drop:.09,glassTint:'#625a4f',low:.23},seat:2.48,trimming:['#242220','#49433b',true],
+ bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)-.005*bump(x-.53,.32)*bump(d-.74,.68);},
+ sideWidth(d,y,{w,t,top,axles}){return w-.024*t*t-.097*bump(d-2.35,1.10)*smooth((.41-y)/.34)+lipOver(axles,d,y,top,.020);},
+ hem:(d,o)=>Math.max(.125+.063*bump(d-2.44,1.0)+.025*bump(d,.25)+.053*bump(d-L,.34),o),floor:()=>.137,eye:.12},[.386,.382])(WB);
+const modern=tailor(neo,{shape,wheel:{...five,count:10,width:.029,lip:.018,dish:.025,twist:0,bright:true,polished:false,hub:true,taper:[1.06,.93,.90,1.12],tone:'#92969a',cap:'#898c90',caliper:'#3d3e40'},parts:t=>{
+ const {g,G,hi,close,hero,far,prow,stern,twin,side,bonnet,line,blob,beam,box,rod,grid,range,paint,PAINT}=t,M=t.kit.METAL;
+ // Black fixed glazing/roof on the actual molded canopy, not a slab.
+ // Shape-local body recoloring leaves the red sculpted quarter panels.
+ for(let i=0;i<g.v.length;i+=STRIDE){const v=g.v,d=v[i+2]-G.z0;if(d>1.51&&d<4.41&&v[i+1]>t.ctx.B(d).yh+.015&&v[i+9]===K.COLOR&&v[i+12]>.80&&alike(v.slice(i+6,i+9),paint)){for(let j=0;j<3;j++)v[i+6+j]=black[j];v[i+10]=.18;v[i+11]=.1;v[i+12]=.78;}}
+ // A continuous recessed graphite fascia, separate narrow white optical
+ // stripes which blend into the leading edges of the fenders.
+ const slit=(c,l,lo,up,mat)=>twin(()=>grid(g,range(t.pick(28,18,10,6),s=>{const x=mix(0,.855,s),k=smooth((x-.42)/.48),y=.525+.11*k;return [prow(x,y+lo,l),prow(x,y+up,l)];}),c,mat,true));
+ slit(black,.014,-.026,.056,t.satin);
+ twin(()=>grid(g,range(t.pick(24,16,9,4),u=>{const x=mix(.26,.855,u),k=smooth((x-.42)/.48),y=.525+.11*k;return [prow(x,y+.023,.024),prow(x,y+.039,.024)];}),led,t.LENS,true));
+ // Light continues along the outer molded quarter panel rather than
+ // suddenly stopping at the nose; the fine silver strip stays on the cast shell.
+ twin(()=>{line(side,[[.032,.610],[.118,.642],[.247,.667],[.324,.668]],.019,black,t.satin,.009);line(side,[[.032,.626],[.118,.652],[.247,.674],[.315,.674]],.009,led,t.LENS,.014);});
+ // Lower central chin has the physical black two-pod mouth with a
+ // compact central V. No inappropriate combustion-engine exhaust.
+ for(const [s,e] of [[-.765,-.06],[.06,.765]]){
+  const a=Math.min(s,e),b=Math.max(s,e);
+  blob(prow,[[a,.18,.301],[mix(a,b,.33),.145,.324],[mix(a,b,.84),.147,.32],[b,.175,.286]],black,t.satin,.020,{n:t.pick(18,12,8,4),r0:.015,r1:.015});
+ }
+ twin(()=>{
+  const k=t.pick(4,3,2,1);for(let j=0;j<k;j++){const y=.186+j*.029;line(prow,[[.11,y],[.66,y+.004]],.007,ink,t.satin,.030,true);}
+  line(prow,[[.045,.150],[.13,.30]],.016,gray,M,.028,true);
+  line(prow,[[.16,.163],[.74,.175]],.012,black,t.gloss,.032,true);
+ });
+ if(hi){const {letters}=clubTools(t.kit);letters(g,(x,y,l)=>prow(x,y,l),'DELOREAN',0,.556,.48,.036,led,t.satin,{lift:.027,pen:.18,gap:1.2,flip:false});}
+ // Rear black molded fascia, signature thin three-level red optics
+ // in the sides and continuous upper red bar, deep V diffuser.
+ blob(stern,[[-.866,.43,.690],[-.64,.405,.731],[0,.383,.746],[.64,.405,.731],[.866,.43,.690]],black,t.gloss,.013,{n:t.pick(28,20,12,7),r0:.027,r1:.025,across:4});
+ line(stern,[[-.852,.742],[-.55,.775],[0,.779],[.55,.775],[.852,.742]],.018,red,t.LIGHT,.022,true);
+ twin(()=>{for(let i=0;i<3;i++)line(stern,[[.24,.71-i*.046],[.60,.704-i*.042],[.87,.683-i*.039]],.014,red,t.LIGHT,.024,true);});
+ beam(stern,.875,[[.11,.012],[.145,.052],[.237,.055],[.30,.047],[.405,.008]],u=>[.02*bump(u-.65,.3),.006*bump(u-.62,.3),1],[black,t.gloss]);
+ if(hi){
+  for(const x of [-.69,-.39,0,.39,.69]){g.loft([[4.70,.035,.135,.228],[4.83,.044,.129,.248],[4.96,.052,.119,.277]].map(([z,w,bot,top])=>({z:t.dz(z),x,w,bot,top,e:4})),{seg:8,sub:1,c:ink,m:t.gloss});}
+  // Two sharp moulded diffuser channels and central V relief, not a flat black slab.
+  twin(()=>{
+   // Each pod is a shallow, curved three-dimensional cast profile;
+   // the central pointed notch and separate channels remain black.
+   const graphite=lin('#333538'),highlight=lin('#535659');
+   blob(stern,[[.18,.153,.196],[.24,.165,.237],[.34,.154,.293],[.64,.162,.298],[.78,.148,.236],[.84,.144,.181]],graphite,t.satin,.059,{n:16,r0:.010,r1:.010,across:3});
+   line(stern,[[.12,.132],[.26,.208],[.34,.293],[.63,.298],[.75,.232],[.82,.171]],.014,highlight,t.satin,.065,true);
+   line(stern,[[.12,.132],[.16,.208],[.17,.273]],.012,red,t.satin,.058,true);
+   line(stern,[[.32,.181],[.65,.181]],.013,black,t.satin,.067,true);
+  });
+  rearText(t,'DELOREAN',0,.705,.40,.038,gray,.029,.14);
+ }
+ // Fixed rear window louvers, painted black in physical references.
+ const {screen}=t;for(let j=0;j<t.pick(6,5,3,2);j++){const u=mix(.24,.86,j/(t.pick(6,5,3,2)-1));grid(g,[0,1].map(v=>range(t.pick(16,12,8,4),s=>{const p=screen(2,u+(v-.5)*.055,mix(-.86,.86,s));return [p[0],p[1]+(v?.010:.023),p[2]];})),black,t.satin,false);}
+ if(hi)twin(()=>{
+  const d0=1.56,d1=3.52;
+  line(side,[[d0,.902],[d0-.035,.713],[d0+.04,.253],[d1-.04,.237],[d1,.416],[d1+.05,.910]],.006,t.tint(paint,.31),t.seal,.009,true);
+  line(side,[[1.32,.704],[1.50,.703]],.018,black,t.gloss,.018,true);
+  line(side,[[3.30,.855],[3.50,.855]],.007,paint,PAINT,.012,true);
+  line(side,[[1.44,.193],[1.75,.208],[2.62,.233],[3.30,.202],[3.48,.175]],.037,black,t.gloss,.013,true);
+  blob(side,[[1.43,.145,.199],[1.76,.153,.211],[2.42,.170,.253],[3.23,.15,.213],[3.48,.136,.18]],black,t.gloss,.008,{n:18,r0:.009,r1:.010,across:3});
+  // Rounded integrated mirror on each of the massive gullwing doors.
+  rod([[.76,.916,1.66],[.895,.949,1.64]],.018,black,t.gloss,6);
+  g.loft([[1.54,.060,.934,1.012],[1.59,.085,.927,1.041],[1.68,.088,.930,1.035],[1.74,.045,.948,1.015]].map(([d,w,bot,top])=>({z:t.dz(d),x:.895,w,bot,top,e:3.8})),{seg:t.pick(16,12,8,4),sub:1,c:black,m:t.gloss});
+ });
+ if(!far){box(0,.145,2.44,1.43,.038,2.28,black,t.satin);for(const [d,r] of [[F,G.rF],[R,G.rR]])rod([[-.76,r,d],[.76,r,d]],.032,gray,M,close?12:6);}
+ if(hi)hoodText(t,'ALPHA5',1.08,0,.205,.048,silver,.010,.14);
+}});
+export const pack={shapes:{...historic.shapes,...modern.shapes},wheels:{...historic.wheels,...modern.wheels},features:kit=>({...historic.features(kit),...modern.features(kit)}),openers:()=>({})};
