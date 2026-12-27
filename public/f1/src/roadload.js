@@ -63,6 +63,7 @@ const FILES=[
  ['designer-hwf10',()=>import('./roaddesigner-dirtmeister.js?v=1')],
  ['designer-hyh22',()=>import('./roaddesigner-rally-r33.js?v=1')],
  ['designer-hxd50',()=>import('./roaddesigner-kenny-tbird.js?v=1')],
+ ['designer-jnn04',()=>import('./roaddesigner-naruto-s15.js?v=1')],
  ['vintage-6250-us-bronze vintage-6251-us-brown vintage-6252-us-purple vintage-6253-us-blue',()=>import('./roadvintage-1969-classics.js?v=1')],
  ['vintage-6266-us-pink vintage-6267-us-green vintage-6268-us-blue vintage-6269-us-white',()=>import('./roadvintage-1969-customs.js?v=1')],
  ['vintage-6275-hk-red vintage-6276-hk-aqua-black vintage-6277-hk-red',()=>import('./roadvintage-1969-europe.js?v=1')],
