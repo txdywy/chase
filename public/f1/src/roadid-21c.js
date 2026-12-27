@@ -284,8 +284,23 @@ export function features(kit){
  if(hi)for(const x of [-.318,.318])shop(ctx).drum([x,1.763,3.063],'x',[[.058,-.109],[.062,.079],[.041,.104],[.001,.105]],steel,chrome,12);
  hw(ctx);},
 'id-hbg21'(ctx){const {g,G,prow,stern,twin,line,blob,hi,side,dz}=ctx,{box,rod}=shop(ctx);
- twin(()=>{line(prow,[[0,1.05],[.99,1.05]],.017,W,LENS,.013,true);line(stern,[[0,1.12],[.97,1.12]],.021,R,LIGHT,.015,true);seam(ctx,[[1.15,1.29],[1.17,.63],[2.76,.63],[2.79,1.39]]);seam(ctx,[[2.83,1.39],[2.83,.63],[3.78,.63],[3.82,1.34]]);for(const d of [1.00,4.52])rod([[.89,.53,d-.57],[1.016,.79,d-.39],[1.024,1.02,d-.25],[1.017,1.02,d+.29],[1.00,.79,d+.50],[.91,.55,d+.60]],.042,K,satin,hi?8:4);});
- box(0,.57,.039,2.01,.18,.10,K,satin);box(0,.975,.021,1.82,.036,.065,W,LENS);box(0,.57,5.62,2.01,.18,.10,K,satin);box(0,1.12,5.62,1.79,.034,.035,R,LIGHT);hw(ctx);},
+ twin(()=>{for(const surface of [prow,stern])grid(g,range(17,t=>[surface(t*.914,.431,.01),surface(t*.948,.507,.018),surface(t*.949,.61,.015)]),K,satin,true);
+  grid(g,range(15,t=>[prow(t*.88,.944,.019),prow(t*.88,.998,.019)]),W,LENS,true);
+  grid(g,range(17,t=>[stern(t*.921,1.038,.011),stern(t*.921,1.136,.011)]),K,gloss,true);
+  grid(g,range(17,t=>[stern(t*.91,1.077,.017),stern(t*.91,1.115,.017)]),R,LIGHT,true);
+  line(stern,[[0,.659],[.798,.659],[.849,.714],[.849,1.031]],.011,K,satin,.008);
+  line(side,[[1.54,.476],[3.99,.476]],.081,K,satin,.024);
+  if(hi)for(const d of [2.476,3.502])line(side,[[d,1.198],[d+.189,1.198]],.021,D,METAL,.009);
+  seam(ctx,[[1.15,1.29],[1.17,.63],[2.76,.63],[2.79,1.39]]);seam(ctx,[[2.83,1.39],[2.83,.63],[3.78,.63],[3.82,1.34]]);for(const d of [.97,4.52]){
+   const arch=[[-.674,.474],[-.386,1.013],[.366,1.013],[.673,.474]];
+   grid(g,arch.map(([u,y])=>[side(d+u*.88,y-.057,.116),side(d+u,y+.032,.097)]),K,satin,true);
+   grid(g,arch.map(([u,y])=>[side(d+u,y+.032,.097),side(d+u,y+.032,.002)]),D,METAL,true);
+  }});
+ for(const end of [0,G.L]){
+  const sign=end?-1:1;
+  g.loft([[-.009,.954,.451,.599],[.012,1.018,.423,.622],[.198,1.007,.412,.61],[.312,.905,.459,.584]].map(([u,w,bot,top])=>({z:dz(end+sign*u),w,bot,top,e:8})).sort((a,b)=>a.z-b.z),{seg:12,c:K,m:satin});
+ }
+ hw(ctx);},
 'id-hbg22'(ctx){const {g,G,prow,stern,twin,line,blob,hi,paint,PAINT}=ctx,{box}=shop(ctx);face(ctx);twin(()=>{blob(prow,[[.57,.42,.62],[.81,.45,.64]],W,LENS,.014,{n:12,across:3,r0:.01,r1:.01});seam(ctx,[[1.45,.80],[1.46,.44],[1.54,.30],[2.92,.30],[3.03,.65],[3.04,.81]]);});wing(ctx,4.17,1.31,.94,.40,paint,PAINT);box(0,.168,.055,1.87,.08,.16,R,gloss);twin(()=>{shop(ctx).tip(.58,.26,G.L-.012,.045);});wheelsRing(ctx,'front','#d83d43',true);wheelsRing(ctx,'rear','#d83d43',true);},
 'id-hbg23'(ctx){const {g,G,prow,stern,twin,line,blob,hi,hero,dz,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
  // Sculpted raised locomotive bonnet/boiler, silver exhaust tops and actual side connecting rods.
