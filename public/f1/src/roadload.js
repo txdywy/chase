@@ -57,6 +57,8 @@ const FILES=[
  ['designer-hpj30',()=>import('./roaddesigner-arsham-930a.js?v=1')],
  ['designer-hpj29',()=>import('./roaddesigner-arsham-bonsai.js?v=1')],
  ['designer-hpj32 designer-hpj28',()=>import('./roaddesigner-arsham-eroded.js?v=1')],
+ ['designer-jgk64',()=>import('./roaddesigner-arsham-rsa.js?v=1')],
+ ['designer-hpj27 designer-hpj31 designer-hpj33 designer-hpj34',()=>import('./roaddesigner-arsham-eroded-2.js?v=1')],
  ['vintage-6208-us-blue-black vintage-6206-hk-red',()=>import('./roadvintage-1968.js?v=1')],
  ['vintage-6211-us-lightblue vintage-6205-us-green vintage-6215-us-blue',()=>import('./roadvintage-1968-2.js?v=1')],
  ['vintage-6212-us-red vintage-6213-us-blue',()=>import('./roadvintage-1968-3.js?v=1')],
