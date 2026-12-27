@@ -44,6 +44,7 @@ for(const f of PAINT['id-gjp05'].finishes.slice(0,2))f.coat=[0,.172,.096,0];
 for(const f of PAINT['id-gjp06'].finishes.slice(0,2))f.coat=[0,.17,.094,0];
 for(const f of PAINT['id-gjp07'].finishes.slice(0,2))f.coat=[0,.168,.096,0];
 for(const f of PAINT['id-gmk73'].finishes.slice(0,2))f.coat=[0,.195,.104,0];
+for(const f of PAINT['id-gmk78'].finishes.slice(0,2))f.coat=[0,.169,.091,0];
 const W='#f1eee4',K='#15161a',B='#237bb9',Y='#e9c13b',G='#9cba44',R='#d63c23',Aq='#b3dcd2',O='#f29530';
 const id=(a,z,y,c=W)=>{a.word('HW',z,y+.048,.052,c,{slant:1});a.word('id',z+.10,y,.075,c);};
 const diamond=(a,z,y,c)=>a.fill(c,[z-.11,y],[z,y+.056],[z+.13,y],[z,y-.05]);
@@ -57,5 +58,5 @@ export const ART={
  'id-gjp06':[a=>{a.both(()=>{a.fill(K,[-.84,.39],[.83,.39],[.83,.88],[-.84,.87]);for(let j=0;j<8;j++)for(let k=0;k<3;k++)a.disc([R,Y,O][(j+k)%3],-.72+j*.18,.45+k*.10,.027);a.word('BONE',.037,.74,.151,W,{slant:1});a.disc(Y,.32,.50,.104);a.disc(R,.32,.50,.09);a.disc(K,.30,.526,.024);a.disc(K,.35,.526,.024);a.line(K,.017,[.31,.45],[.36,.45]);a.line(Y,.009,[-.7,.397],[.735,.397]);id(a,.58,.62,W);});a.top(()=>{for(let j=0;j<4;j++)a.fill(O,[-1.38+j*.16,-.15],[-1.14+j*.16,.12],[-1.39+j*.16,.21]);});}],
  'id-gjp07':[a=>{a.top(()=>{for(const x of [-.26,.26])a.line(W,.23,[-.55,x],[.59,x],[.97,x],[2.36,x]);});a.both(()=>{for(const [j,c] of [B,R,Y,W].entries())a.line(c,.034,[-2.47,.55+j*.038],[-.15,.55+j*.038],[.55,.56+j*.038]);a.fill(W,[1.18,.36],[1.91,.48],[2.38,.80],[1.22,.86]);a.disc(K,2.04,.70,.115);a.disc(Y,2.04,.70,.103);a.word('MOPAR',2.04,.70,.052,K);a.word('HEMI',-.19,.442,.088,W);a.word('426',.84,.45,.065,W);a.word('R/T',1.12,.57,.065,R);id(a,.242,.428,W);});}],
  'id-gmk73':[a=>{a.both(()=>{a.line(W,.045,[-2.72,.67],[-1.0,.67],[2.77,.67]);a.word('HW TRANSPORT',-2.06,.996,.067,W);id(a,-2.0,.827,W);});}],
- 'id-gmk78':[a=>{a.both(()=>id(a,.04,.47,'#beb4ac'));a.tail(()=>a.word('NSX',0,.63,.069,W));}]
+ 'id-gmk78':[a=>{a.both(()=>id(a,-.071,.437,'#dfd8ca'));a.tail(()=>a.word('NSX',.51,.55,.061,W,{slant:1}));}]
 };

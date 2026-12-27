@@ -28,7 +28,7 @@ export const shapes={
   body:[[0,.94,.96,.94],[.13,1.04,1.07,1.02],[.40,1.10,1.11,1.075],[.74,1.13,1.13,1.084],[1.02,1.13,1.12,1.084],[1.39,1.10,1.10,1.08],[1.67,1.03,1.00,1.06],[1.92,.93,.92,1.04],[2.33,.92,.92,1.06],[2.84,.92,.92,1.069],[3.32,.92,.92,1.069],[3.86,.92,.92,1.070],[4.32,.92,.92,1.069],[4.81,.92,.92,1.073],[5.31,.91,.91,1.066],[5.80,.87,.87,1.04]],
   roof:[[.08,1.10],[.16,1.48],[.22,1.89],[.35,2.10],[.45,2.14],[1.29,2.14],[1.46,2.13],[1.56,1.96],[1.7,1.16]],
   cabin:{a:.08,b:.35,c:1.45,d:1.72,base:.98,roof:.92,door:.96,quarter:1.3,flat:true,round:.025,trim:.026,closed:true,header:.084,margin:[.9,.77]},floor:()=>.31},
- 'id-gmk78':wrap(N,'nft-hnv34')
+ 'id-gmk78':{...wrap(N,'nft-hnv34'),shoulder:[.119,.097],flare:[.015,.61,.725]}
 };
 const wheel=(count,width,extras={})=>({count,width,lip:.022,twist:0,dish:.022,unpolished:true,...extras});
 export const wheels={
@@ -223,6 +223,16 @@ function features(kit){
  },
  'id-gmk78'(ctx){
   n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));
+  const {g,twin,dz,close,hi,side,line,paint,PAINT}=ctx,{rod}=shop(ctx);
+  twin(()=>{
+   rod([[.765,.769,1.592],[.878,.852,1.686],[.96,.89,1.739]],.017,blk,gloss,close?8:4);
+   g.loft([[1.659,.027,.887,.916],[1.712,.095,.868,.958],[1.781,.105,.874,.95],[1.809,.078,.89,.935]].map(([d,w,bot,top])=>({x:.96,z:dz(d),w,bot,top,e:2.7})),{seg:close?12:5,c:paint,m:PAINT});
+   if(close){
+    rod([[.889,.907,1.808],[.957,.917,1.818],[1.03,.919,1.807]],.019,steel,METAL,6);
+    line(side,[[2.625,.461],[2.779,.663],[3.065,.775]],.011,blk,gloss,.018);
+    line(side,[[1.447,.198],[1.819,.164],[2.573,.165],[3.086,.211]],.024,blk,satin,.012);
+   }
+  });
   // The detailed NSX casting donor now uses more body triangles. Keep the
   // full actual studio wheel faces; only the middle race LOD uses the
   // ordinary 20-segment ID5 rim overlay instead of the 30-segment version.
