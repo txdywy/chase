@@ -290,9 +290,9 @@ export function openers25(kit,{tools,carve,above,beside,hull,each,lacquer}){
  const satin=C(.42,.1,.35),cast=C(.36,.75,.1),alloy=[.40,.41,.43],ink=[.012,.013,.015],crinkle=C(.62,.2,.12),yellow=[.82,.56,.02],scarlet=[.42,.010,.012],milk=[.80,.80,.78],resin=C(.34,.03,.60);
  return {
  // The engine cover comes away as on the casting: it lifts straight off, fin and all, tilting a little.
- // (its hinge lies far ahead of the car, so that the turn is very nearly a lift)
+ // Use the true detachable-cover vertical-lift studio pose, not a fictitious far-away hinge.
  f499(ctx,parts){
-  const {g,G,S,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[7,0,.660,-6.0],ax=S.front+G.WB,{rR}=G,half=G.trackR/2-G.wR/2;
+  const {g,G,S,dz}=ctx,{box,rod,pipe,form,drum,cap}=tools(ctx),hinge=[21,0,.660,3.5],ax=S.front+G.WB,{rR}=G,half=G.trackR/2-G.wR/2;
   const lid=beside(hull([[2.985,.520],[4.180,.520],[4.180,2],[2.985,2]])),on=([x,y,d])=>d>2.96&&d<4.21&&y>.50;
   const spine=([x,y,d])=>Math.abs(x)<.20&&y>1.0&&d>2.81&&d<3.05;
   carve(ctx,[

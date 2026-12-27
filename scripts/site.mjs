@@ -12,7 +12,7 @@ import {join,dirname,posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {BUILD_INFO_PATH,gitRevision,makeBuildInfo} from './deployment-info.mjs';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
-import {CONV_CARS} from '../public/f1/src/garage-data.js?v=1';
+import {CONV_CARS,ROAD_CARS} from '../public/f1/src/garage-data.js?v=1';
 
 const root=join(dirname(fileURLToPath(import.meta.url)),'..'),pub=join(root,'public');
 const APPS=['f1/','x/'];
@@ -44,8 +44,7 @@ function conventionSources(){
 // Links to the evidence behind each car belong to the sources page (above, and f1/sources.html); the game
 // itself never opens them, so its copy of the car lists goes out with every quoted address emptied. That is
 // a sixteenth less to fetch before the garage opens. (The iD cars keep theirs: roadid-tools.js asks for them.)
-import {DESIGNER_CARS} from '../public/f1/src/roaddesigner-data.js?v=1';
-function designerSources(){return '<h2 id="designer">Hot Wheels Designer 联名实体资料</h2><ul>'+DESIGNER_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(String(c.designerReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
+function designerSources(){return '<h2 id="designer">Hot Wheels Designer 联名实体资料</h2><ul>'+ROAD_CARS.filter(c=>c.series==='Designer 联名').map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(String(c.designerReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
 import {VINTAGE_CARS} from '../public/f1/src/roadvintage-data.js?v=1';
 function vintageSources(){return '<h2 id="vintage">Hot Wheels Vintage 经典红线实体资料</h2><ul>'+VINTAGE_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(String(c.vintageReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
 import {EMPLOYEE_CARS} from '../public/f1/src/roademployee-data.js?v=1';

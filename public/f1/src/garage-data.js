@@ -605,14 +605,14 @@ export const ROAD_CARS=[
  },
  {
   // Hybrid drive to all four wheels: 707 hp of petrol engine is what it can hold; the 870 hp of the boost button is not counted.
-  key:'f499',code:'499',name:'法拉利 499P Modificata',short:'499P Modificata',make:'Ferrari · RLC',year:2023,rlc:'RLC / FERRARI 499P MODIFICATA',
+  key:'f499',code:'499',name:'法拉利 499P Modificata',short:'499P Modificata',make:'Ferrari × Hot Wheels',year:2023,series:'Designer 联名',designerReleaseYear:2025,sku:'JDK37',physicalSku:'JDK37',physicalEdition:'designer-2025-JDK37-499p-24',specComponent:'499P Modificata #24',collection:'HOT WHEELS DESIGNER / FERRARI HERITAGE SET / JDK37 · 499P',physicalAdjustment:'true-removable-heritage-engine-cover',
   engine:'3.0 L 双涡轮 V6 混动',layout:'中置四驱',gearbox:'7 速序列式',drive:'AWD',gears:7,shift:.05,
   ps:717,kw:527,nm:800,kg:1030,zero100:2.2,vmax:346,rpm:{torque:[5200,5600],power:[8500,8500]},
   dims:{length:5.100,width:2.000,height:1.200,wheelbase:3.148,trackF:1.690,trackR:1.660},
   tyres:{front:'310/43 R18',rear:'340/39 R18',rimF:18,rimR:18},
   est:{lat:1.70,brake:1.72,down:1.6,redline:9200,front:.47,lag:.3,boost:3200,spool:.4},
   paint:'#b80c14',trim:'#121316',wheel:'#17181b',
-  open:{name:['取下后舱盖','装回后舱盖'],view:2,angle:-.066,shot:{a:-Math.PI/2+.52,R:9.2,h:3.7,y:.98,z:.62}},
+  open:{name:['取下后舱盖','装回后舱盖'],view:2,angle:1.48,shot:{a:-Math.PI/2+.52,R:10.2,h:4.4,y:1.13,z:.62}},
   sources:[
    ['Ferrari · 499P Modificata（V6、前轴电机、七速序列式）','https://www.ferrari.com/en-EN/corse-clienti/499p-modificata'],
    ['Encycarpedia · Ferrari 499P Modificata（功率、扭矩、质量、尺寸、轴距、极速）','https://www.encycarpedia.com/us/ferrari/23-499p-modificata-coupe'],
