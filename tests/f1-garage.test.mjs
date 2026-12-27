@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,6011,6021,6024,6025,6026,6027].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,6011,6021,6024,6025,6026,6027].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -290,9 +290,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The 1934 Bugatti Type 59 HNJ62 physical edition has no road headlamps or tail lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2019,2495].includes(c.id))assert.ok(!kinds.has(K.GLASS),'the desert truck runs a bare cage without any glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,...([2019,2495,5015,5016].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2019,2495,5015,5016].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -511,7 +511,26 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
   const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
-   const {v}=buildRoadCar(spec,lod);
+   const {v,i}=buildRoadCar(spec,lod);
+   // Actual physical editions can end in bare zinc, a sculptural double
+   // shell or a separate rounded bumper rather than flat original paint.
+   // Inspect the real referenced exterior faces instead of passing an
+   // empty paint-color selection or treating inner return normals as outer.
+   if([5014,5015,5020,5021,6028].includes(spec.id)){
+    const samples=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<=.01&&v[k+2]>=z0+L-.16&&v[k+1]>=.265&&v[k+1]<=top&&Math.abs(v[k+4])<=.9);
+    if(spec.id===5014){
+     // HPJ29 Bonsai physical patina body has a distinct silver half-round bumper.
+     const zinc=lin('#c5c6bf'),bumper=samples.filter(k=>v[k+9]===K.METAL&&zinc.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5));
+     assert.ok(bumper.length>=6&&bumper.every(k=>v[k+5]>.5),spec.key+' zinc bumper outward normals '+lod);
+    }else{
+     // Eroded sculpture returns and the original Vicky's round bumper
+     // contain legitimate forward-facing inner surfaces. Pick the external
+     // rear envelope at each height, with a 7mm tolerance for triangulation.
+     const outer=samples.filter(k=>!samples.some(j=>Math.abs(v[j+1]-v[k+1])<.021&&v[j+2]>v[k+2]+.007));
+     assert.ok(outer.length>=(spec.id===6028?1:5)&&outer.every(k=>v[k+5]>.49),spec.key+' outer rear envelope normals '+lod);
+    }
+    continue;
+   }
    let count=0;
    for(let k=0;k<v.length;k+=STRIDE){
     if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>top)continue;
@@ -699,6 +718,20 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(v[k+16]===3){assert.equal(v[k+13],0);assert.ok(Math.abs(v[k+14]-.75)<1e-5);}
    }
    assert.ok(wheel>100&&central>50&&passengers===0&&panes.every(n=>n>40),car.key+' fixed single racer cockpit');continue;
+  }
+  // HPJ32/HPJ28 are opaque Silkstone sculptures with no transparent
+  // glazing, visible cabin steering, or artificial opening parts.
+  if([5015,5016].includes(car.id)){
+   const palette=(car.id===5015?['#a77c76','#bf918a','#d6aaa2','#ead0c7','#f0d9d2']:['#6c9ba9','#87b2bd','#abcbd3','#c4dfe1','#e4eef0']).map(lin);let crystal=0,body=0;
+   for(let k=0;k<v.length;k+=STRIDE){if(v[k+9]===K.COLOR&&v[k+16]===0){body++;if(palette.some(c=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)))crystal++;}}
+   assert.ok(!car.open&&wheel===0&&panes.every(n=>n===0)&&body>500&&crystal>100,car.key+' physical opaque sculpture '+[wheel,panes,body,crystal]);continue;
+  }
+  // HPJ29 is the physical Bonsai Speedster: two low indigo fabric buckets
+  // and a separate clear open windshield, not a tall modern cockpit.
+  if(car.id===5014){
+   const fabric=[lin('#1b3660'),lin('#416b9c'),lin('#6184b2'),lin('#d5e0da')],molded=[0,0];let shelf=0,glass=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,flag=v[k+16];if(flag===3)assert.ok(Math.abs(v[k+13]+.28)<1e-5);if(v[k+9]===K.GLASS){assert.equal(flag,0);assert.ok(d0<1.92);glass++;}if(flag===0&&v[k+9]===K.COLOR&&fabric.some(c=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5))){if(d0>1.70&&d0<2.4&&Math.abs(x)>.07&&Math.abs(x)<.55&&y>.42)molded[+(x>0)]++;if(d0>2.40&&d0<2.79&&y>.68)shelf++;}}
+   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>60&&molded.every(n=>n>60)&&glass>100&&shelf>50,car.key+' genuine indigo cockpit '+[wheel,molded,glass,shelf]);continue;
   }
   // MoMA JGL49 is a genuine topless roadster. Its official open-hood photograph
   // shows a left wooden steering wheel, two pale upholstered seats and a single
