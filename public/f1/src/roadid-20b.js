@@ -93,9 +93,14 @@ export function features(kit){
  twin(()=>{blob(side,[[1.60,.37,.50],[1.98,.37,.60],[2.45,.36,.66],[2.89,.48,.72]],ink,grille,.006,{n:20,across:4,r0:.03,r1:.04});line(side,[[1.60,.54],[2.12,.63],[2.65,.70],[2.97,.77]],.026,paint,PAINT,.012);
  blob(bonnet,[[.26,.44,.63],[.53,.42,.71],[.94,.38,.62],[1.20,.31,.46]],ink,grille,.009,{n:16,across:3,r0:.04,r1:.04});
  line(bonnet,[[.45,.62],[.65,.73],[.95,.66]],.016,ice,LENS,.013);
- box(.86,.13,2.28,.13,.073,1.31,ink,satin);});
+ g.loft([[1.422,.908,.05,.11,.19],[1.715,.899,.074,.084,.156],[2.52,.94,.079,.083,.178],[3.076,.985,.053,.11,.278]].map(([d,x,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3.6})),{seg:hi?10:5,c:ink,m:kit.CARBON});
+   rod([[.671,.716,1.647],[.835,.801,1.697],[.916,.843,1.729]],.016,ink,satin,6);
+   g.loft([[1.641,.023,.828,.854],[1.714,.103,.815,.895],[1.785,.089,.824,.887]].map(([d,w,bot,top])=>({x:.931,z:dz(d),w,bot,top,e:2.6})),{seg:hi?10:5,c:paint,m:PAINT});
+   blob(ctx.stern,[[0,.133,.524],[.434,.115,.495],[.767,.207,.462],[.862,.301,.411]],ink,grille,.013,{n:14,across:3,r0:0,r1:.02});
+   for(const x of [.184,.382,.601])g.loft([[4.244,.081,.18],[4.513,.074,.242],[4.706,.097,.278]].map(([d,bot,top])=>({x,z:dz(d),w:.011,bot,top,e:4})),{seg:6,c:ink,m:kit.CARBON});
+   g.loft([[4.17,.016,1.102,1.156],[4.324,.018,1.049,1.196],[4.539,.017,1.068,1.232],[4.604,.014,1.111,1.239]].map(([d,w,bot,top])=>({x:.952,z:dz(d),w,bot,top,e:4})),{seg:8,c:paint,m:PAINT});});
  // High rear wing is two distinct support arms and broad rectangular endplates.
- wing(ctx,4.38,1.15,1.93,paint,PAINT,.40);twin(()=>g.loft([[4.10,.047,.76,.89],[4.19,.055,.80,1.04],[4.26,.061,.84,1.112],[4.34,.054,1.04,1.145]].map(([d,w,bot,top])=>({z:dz(d),x:.58,w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT}));box(0,.64,4.66,.96,.13,.11,ink,satin);for(const x of [-.20,.20])shop(ctx).drum([x,.69,4.716],'z',[[.064,0],[.064,.018],[.044,.019],[.044,0]],steel,CHROME,hi?14:6);
+ g.wing({x0:-.959,x1:.959,z:dz(4.38),y:1.15,chord:.40,aoa:.124,th:.133,camber:.019,te:.028,steps:hi?9:4,c:paint,m:PAINT});twin(()=>g.loft([[4.10,.047,.685,.89],[4.19,.055,.80,1.04],[4.26,.061,.84,1.112],[4.34,.043,1.04,1.171]].map(([d,w,bot,top])=>({z:dz(d),x:.58,w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT}));box(0,.64,4.66,.96,.13,.11,ink,satin);for(const x of [-.20,.20])shop(ctx).drum([x,.69,4.716],'z',[[.064,0],[.064,.018],[.044,.019],[.044,0]],steel,CHROME,hi?14:6);
  }),
 'id-gmk92':wrap('id-gmk92',ctx=>donor(from19b['id-fxb17'],ctx)),
 'id-gmk98':wrap('id-gmk98',ctx=>{const {g,dz,twin,line,blob,side,paint,PAINT,hi}=ctx,{box,rod,drum}=shop(ctx);
