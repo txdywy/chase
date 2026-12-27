@@ -140,13 +140,28 @@ export function features(kit){
   }
   box(0,.78,.045,.60,.15,.12,r,gloss);drum([0,.83,.045],'x',[[.102,-.28],[.103,-.23],[.076,-.21],[.075,.21],[.103,.23],[.102,.28]],silver,METAL,hi?18:8);tintGlass(ctx,'#a11914');wheelsAndBase(ctx,1);},
  'id-hbg32'(ctx){const {g,G,paint,PAINT,hi,close,dz,twin,blob,line,prow,stern,side}=ctx,{box,rod}=shop(ctx);
-  twin(()=>{blob(prow,[[0,.77,.99],[.52,.77,.99],[.82,.80,.98]],ink,satin,.014,{r0:0,r1:.015});line(prow,[[.40,.88],[.78,.88]],.045,white,LENS,.026);for(let j=0;j<4;j++)line(prow,[[.05,.79+j*.04],[.69,.79+j*.04]],.008,steel,METAL,.024);box(.86,.43,2.20,.22,.15,1.68,ink,satin);for(const [axle,rr] of ctx.axles){const arc=range(hi?20:8,t=>{const a=Math.PI*t;return [axle+(rr+.042)*Math.cos(a),rr+(rr+.042)*Math.sin(a)];});line(side,arc,.039,ink,satin,.024);}
+  twin(()=>{blob(prow,[[0,.77,.99],[.52,.77,.99],[.82,.80,.98]],ink,satin,.014,{r0:0,r1:.015});line(prow,[[.441,.865],[.74,.865]],.029,white,LENS,.026);
+   const lamp=prow(.669,.865,.018);
+   shop(ctx).drum([lamp[0],lamp[1],lamp[2]-dz(0)],'z',[[.101,0],[.088,-.009],[.069,-.009],[.068,-.006]],white,LENS,hi?18:9);
+   for(let j=0;j<2;j++)line(prow,[[.012,.793+j*.142],[.517,.793+j*.142]],.008,steel,METAL,.022);
+   blob(stern,[[.439,.936,1.084],[.806,.941,1.079]],ink,satin,.012,{n:8,across:2,r0:.026,r1:.029});
+   blob(stern,[[0,.689,.936],[.436,.702,.924],[.759,.779,.899]],ink,kit.grille,.012,{n:9,across:3,r0:0,r1:.024});
+   if(hi){
+    rod([[.323,.527,.004],[.508,.554,.049],[.851,.672,.169],[.921,.693,.342]],.033,blue,gloss,7);
+    line(side,[[2.373,1.064],[2.519,1.064]],.021,ink,satin,.021);
+    line(stern,[[.478,.981],[.714,.985]],.019,r,LIGHT,.02);
+    for(const x of [.142,.307,.472])line(stern,[[x,.745],[x,.882]],.014,steel,METAL,.017);
+   }box(.86,.43,2.20,.22,.15,1.68,ink,satin);for(const [axle,rr] of ctx.axles){const arc=range(hi?20:8,t=>{const a=Math.PI*t;return [axle+(rr+.042)*Math.cos(a),rr+(rr+.042)*Math.sin(a)];});line(side,arc,.039,ink,satin,.024);}
    line(side,[[1.52,1.14],[1.54,.70],[2.56,.70],[2.67,1.15]],.013,ink,satin,.014);line(stern,[[.43,1.03],[.74,1.03]],.04,red,LIGHT,.025);
    // Exposed blue protection/recovery cage exactly as molded plastic in HBG32.
    rod([[.70,.80,3.84],[.86,.71,4.25],[.78,.56,4.43],[.39,.55,4.43]],.048,blue,gloss);
    rod([[.69,1.19,1.60],[.69,1.72,1.86],[.69,1.75,3.90],[.69,1.0,4.17]],.044,blue,gloss);
    rod([[.69,1.11,1.62],[.69,1.68,2.05]],.042,blue,gloss);
-  });box(0,.57,G.L-.035,1.51,.12,.16,blue,gloss);wheelsAndBase(ctx,2);},
+  });
+  fin(ctx,[[-.004,.869,.468,.609],[.064,1.465,.419,.628],[.203,1.67,.429,.623],[.375,1.615,.493,.591]],ink,satin);
+  fin(ctx,[[G.L-.206,1.433,.51,.632],[G.L-.073,1.633,.488,.647],[G.L+.039,1.213,.518,.609]],blue,gloss);
+  if(close)clubTools(kit).letters(g,(u,v,l)=>prow(-u,v,l),'BRONCO',0,.863,.786,.087,white,satin,{lift:.031,pen:.21});
+  wheelsAndBase(ctx,2);},
  'id-hbg33'(ctx){fa['nft-hww89'](ctx);wheelsAndBase(ctx,3);},
  'id-hbg34'(ctx){superFeatures(ctx,4);
    // Actual second-generation toy has one transparent panoramic roof, not
