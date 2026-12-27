@@ -121,6 +121,15 @@ export function features(kit){
   grid(g,[[[sign*half,y-.075,dz(d-chord*.44)],[sign*half,y+.075,dz(d-chord*.44)]],[[sign*half,y-.075,dz(d+chord*.54)],[sign*half,y+.07,dz(d+chord*.54)]]],tips,gloss,true);}
   g.wing({x0:-half,x1:half,z:dz(d),y,chord,aoa:.09,th:.11,camber:.013,te:.04,steps:close?6:hi?4:2,c:col,m:gloss});};
  const mirrors=(ctx,d,x,y,col=ctx.paint)=>{const {twin}=ctx,{box,rod}=shop(ctx);twin(()=>{rod([[x-.13,y-.06,d+.05],[x,y,d]],.022,col,gloss,6);box(x,y,d,.16,.06,.13,col,gloss);});};
+ const aeroMirror=(ctx,d,y,x,col)=>{
+  if(!ctx.hi)return;
+  const {box,rod}=shop(ctx);
+  ctx.twin(()=>{
+   rod([[x-.207,y-.098,d+.053],[x-.098,y-.052,d+.01],[x-.042,y-.031,d]],.018,K,mat,7);
+   ctx.g.loft([[-.086,.033,-.017,.025],[-.022,.101,-.058,.065],[.048,.109,-.054,.056],[.081,.086,-.041,.043]].map(([z,w,b,t])=>({z:ctx.dz(d+z),x,w,bot:y+b,top:y+t,e:2.85})),{seg:ctx.close?16:10,c:col,m:gloss});
+   box(x,y,d+.083,.136,.063,.007,steel,CHROME);
+  });
+ };
  const meshintake=(ctx,pts,off=.012)=>ctx.blob(ctx.prow,pts,K,grille,off,{n:ctx.hi?17:8,across:4,r0:.014,r1:.015});
  const lamp=(ctx,x,y,z,r=.07,col=I)=>shop(ctx).lamp([x,y,z],[0,0,-1],r,{c:col,m:LENS,out:.012,bucket:.024});
  const tail=(ctx,pts,width=.025)=>ctx.line(ctx.stern,pts,width,R,LIGHT,.025,true);
@@ -331,8 +340,23 @@ export function features(kit){
  twin(()=>{meshintake(ctx,[[-.01,.19,.41],[.37,.20,.44],[.68,.24,.43]],.014);
   blob(deck,[[.48,.25,.38],[.64,.34,.5],[.79,.48,.65]],K,gloss,.010,{n:14,across:4,r0:.012,r1:.014});line(deck,[[.49,.30],[.64,.41],[.76,.57]],.022,I,LENS,.027);
   door(ctx,[[1.25,.84],[1.42,.37],[2.79,.31],[2.93,.79]]);blob(side,[[2.83,.36,.69],[3.04,.41,.78],[3.21,.45,.79]],K,grille,.014,{n:12,across:4,r0:.016,r1:.020});
-  tail(ctx,[[.43,.70],[.63,.77],[.78,.82]],.029);tip(.56,.30,4.32,.049);
- });apron(ctx,.0,.13,.83);wing(ctx,4.02,1.28,.91,.29,K);mirrors(ctx,1.4,.80,.89);tintscreen(ctx,lin('#a135ad'));wheel(ctx,'HW TURBO','#8a37bd','#b075cd','#7c3caf',{metal:true});},
+  blob(stern,[[.37,.641,.748],[.59,.654,.824],[.81,.728,.843]],K,gloss,.014,{n:11,across:3,r0:.017,r1:.021});
+  tail(ctx,[[.43,.70],[.63,.77],[.78,.82]],.029);
+  blob(stern,[[0,.165,.418],[.376,.173,.434],[.727,.233,.492]],K,CARBON,.012,{n:10,across:3,r0:0,r1:.026});
+  g.loft([[1.147,.845,.032,.182,.226],[1.292,.874,.056,.127,.262],[2.61,.896,.067,.112,.246],[2.93,.903,.059,.154,.347],[3.024,.907,.043,.192,.371]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?12:6,c:K,m:CARBON});
+  if(hi){
+   line(side,[[1.343,.202],[2.617,.192],[2.959,.289]],.017,P,gloss,.021);
+   for(let j=0;j<3;j++){
+    line(side,[[2.89+.08*j,.439],[2.954+.08*j,.712]],.016,D,METAL,.022);
+    line(prow,[[0,.243+.06*j],[.369,.243+.06*j],[.59,.271+.049*j]],.01,D,METAL,.019);
+   }
+   for(const x of [.148,.319,.441])line(stern,[[x,.211],[x,.376]],.021,D,METAL,.019);
+   line(stern,[[.532,.696],[.705,.754]],.014,I,LENS,.025);
+   line(deck,[[.574,.386],[.671,.482],[.725,.556]],.014,I,LENS,.023);
+   line(side,[[2.511,.802],[2.658,.811]],.016,steel,CHROME,.017);
+  }
+  tip(.56,.30,4.32,.049);
+ });apron(ctx,.0,.13,.83);wing(ctx,4.02,1.28,.91,.29,K);aeroMirror(ctx,1.449,.914,.986,paint);tintscreen(ctx,lin('#a135ad'));wheel(ctx,'HW TURBO','#8a37bd','#b075cd','#7c3caf',{metal:true});},
 'id-hbg07'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,drum,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  // Squared R34 grille & bumper apertures, rear four circular lenses and low
  // race spoiler. Real casting's face is not the RLC opening hood mold.
