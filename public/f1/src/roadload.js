@@ -104,6 +104,8 @@ const FILES=[
  ['vintage-6461-us-apple-green',()=>import('./roadvintage-1971-grass-hopper.js?v=1')],
  ['vintage-6458-us-red',()=>import('./roadvintage-1971-hairy-hauler.js?v=1')],
  ['vintage-6184-hk-yellow',()=>import('./roadvintage-1971-ice-t.js?v=1')],
+ ['vintage-6003-hk-aqua',()=>import('./roadvintage-1971-six-shooter.js?v=1')],
+ ['vintage-6176-hk-aqua',()=>import('./roadvintage-1971-short-order.js?v=1')],
  ['vintage-6193-hk-green',()=>import('./roadvintage-1971-scooper.js?v=1')],
  ['vintage-6468-hk-yellow',()=>import('./roadvintage-1971-scool-bus.js?v=1')],
  ['vintage-6186-hk-blue',()=>import('./roadvintage-1971-rocket-bye-baby.js?v=1')],

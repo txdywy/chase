@@ -195,6 +195,8 @@ void main(){
   else if(id==55.){float t=clamp(uAnim.y/1.1,0.,1.);p=rotX(p,-1.392316*t);n=rotX(n,-1.392316*t);}
   // Original 1971 Scooper toy: separate white arms rotate; yellow bucket remains upright on its own swivel.
   else if(id==56.||id==57.){float a=-.85*clamp(uAnim.y,0.,2.1);if(id==57.){vec3 h=vec3(0.,.42,2.04);p=rotX(p-h,-a)+h;n=rotX(n,-a);}p=rotX(p,a);n=rotX(n,a);}
+  // Original 1971 Short Order sliding orange toy bed insert.
+  else if(id==58.){p.z+=.66*smoothstep(0.,1.,clamp(uAnim.y/2.2,0.,1.));}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
