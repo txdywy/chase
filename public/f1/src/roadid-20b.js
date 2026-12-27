@@ -172,7 +172,23 @@ export function features(kit){
  g.loft([[2.14,.13,1.32,1.40],[2.39,.18,1.34,1.43],[2.76,.18,1.33,1.42],[3.10,.12,1.28,1.34]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT});
  g.wing({x0:-.914,x1:.914,z:ctx.dz(4.52),y:1.37,chord:.32,th:.136,aoa:.092,te:.026,camber:.014,steps:hi?8:3,c:paint,m:PAINT});g.loft([[.015,.68,.119,.155],[.08,.83,.115,.17],[.20,.91,.12,.192],[.34,.88,.135,.19]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:5})),{seg:hi?14:7,c:ink,m:satin});cut(ctx,[[1.79,.86],[1.76,.35],[3.02,.35],[3.13,.87]]);
  }),
-'id-gml08':wrap('id-gml08',ctx=>{if(ctx.hi){const g=ctx.g,stem=g.n;nft['nft-hlp61'](ctx.close?ctx:{...ctx,hi:false});for(let i=stem*STRIDE;i<g.v.length;i+=STRIDE){const d=g.v[i+2]-ctx.G.z0;if(g.v[i+9]===4&&d>1.4&&d<2.2&&g.v[i+1]>.94){g.v[i+6]=.013;g.v[i+7]=.014;g.v[i+8]=.017;g.v[i+9]=7;g.v[i+10]=.35;g.v[i+11]=.06;}}}else{const {box}=shop(ctx);ctx.twin(()=>{box(.478,.72,1.76,.41,.27,.65,steel,CHROME);box(.478,.91,1.77,.23,.18,.41,gray,satin);box(.86,.37,2.26,.10,.10,.80,steel,CHROME);});tail(ctx,[[.31,.52,.60],[.69,.55,.62],[.82,.57,.61]]);}const {box}=shop(ctx);box(-.15,1.026,2.85,.26,.045,.17,red,LIGHT);box(.15,1.026,2.85,.26,.045,.17,blue,LIGHT);}),
+'id-gml08':wrap('id-gml08',ctx=>{if(ctx.hi){const g=ctx.g,stem=g.n;nft['nft-hlp61'](ctx.close?ctx:{...ctx,hi:false});for(let i=stem*STRIDE;i<g.v.length;i+=STRIDE){const d=g.v[i+2]-ctx.G.z0;if(g.v[i+9]===4&&d>1.4&&d<2.2&&g.v[i+1]>.94){g.v[i+6]=.013;g.v[i+7]=.014;g.v[i+8]=.017;g.v[i+9]=7;g.v[i+10]=.35;g.v[i+11]=.06;}}}else{const {box}=shop(ctx);ctx.twin(()=>{box(.478,.72,1.76,.41,.27,.65,steel,CHROME);box(.478,.91,1.77,.23,.18,.41,gray,satin);box(.86,.37,2.26,.10,.10,.80,steel,CHROME);});tail(ctx,[[.31,.52,.60],[.69,.55,.62],[.82,.57,.61]]);}
+ const {box,rod}=shop(ctx),{g,dz,twin,hi,close}=ctx;
+ box(0,1.014,2.85,.604,.032,.163,ink,satin);
+ for(const sign of [-1,1]){
+  const c=sign<0?lin('#fa2431'):lin('#1763fb');
+  g.loft([[2.762,.107,1.024,1.05],[2.798,.137,1.022,1.083],[2.904,.138,1.022,1.082],[2.94,.11,1.023,1.047]].map(([d,w,bot,top])=>({z:dz(d),x:sign*.152,w,bot,top,e:3.2})),{seg:hi?10:5,c,m:LIGHT});
+  if(hi)for(const x of [.081,.151,.221])box(sign*x,1.047,2.759,.046,.019,.008,ice,LENS);
+ }
+ twin(()=>{
+  if(hi){
+   box(.551,.969,1.584,.156,.041,.017,ink,satin);
+   for(const d of [2.31,3.266])box(.94,.379,d,.069,.109,.028,gray,kit.METAL);
+   if(close)for(const x of [.431,.671])rod([[x,.848,1.486],[x,.893,1.58],[x,.896,1.819],[x,.869,2.041]],.009,steel,CHROME,6);
+  }
+  ctx.line(ctx.bonnet,[[.249,.545],[.36,.614],[.574,.694]],.015,ice,LENS,.014);
+ });
+}),
 'id-gml20':wrap('id-gml20',ctx=>donor(from19a['id-fxb06'],ctx)),
 'id-gml22':wrap('id-gml22',ctx=>{const {box,drum}=shop(ctx),{twin,blob,line,prow,stern,bonnet,side,hi}=ctx;
  nose(ctx,[[0,.46,.65],[.55,.46,.64],[.71,.48,.61]],[[.59,.48,.64],[.79,.49,.64],[.88,.51,.62]]);
