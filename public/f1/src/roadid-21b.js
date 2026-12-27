@@ -262,11 +262,23 @@ export function features(kit){
  // casting ridges above rear platform, no weapon mechanisms.
  twin(()=>{meshintake(ctx,[[-.01,.34,.64],[.38,.33,.61],[.69,.38,.64]],.02);lamp(ctx,.47,.65,.025,.063);lamp(ctx,.68,.66,.025,.068);
   grid(g,[[[.24,.49,dz(.06)],[.74,.47,dz(.16)]],[[.27,.38,dz(.28)],[.89,.39,dz(.44)]]],K,gloss);
-  box(.77,.34,2.04,.16,.15,1.24,K,mat);
+  g.loft([[1.169,.832,.043,.286,.347],[1.352,.877,.083,.23,.385],[2.516,.911,.085,.23,.376],[2.852,.896,.048,.29,.424]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:6,c:K,m:CARBON});
+  blob(stern,[[0,.423,.862],[.376,.428,.849],[.682,.513,.793]],K,grille,.006,{n:12,across:3,r0:0,r1:.028});
+  line(stern,[[0,.409],[.582,.414],[.742,.501]],.047,D,METAL,.016);
+  if(hi){
+   for(let j=0;j<5;j++){
+    line(stern,[[0,.506+j*.068],[.426,.51+j*.068],[.578,.564+j*.046]],.012,D,METAL,.01);
+    line(prow,[[0,.381+j*.045],[.356,.378+j*.045]],.012,D,METAL,.022);
+   }
+   line(side,[[2.338,.904],[2.513,.91]],.023,steel,METAL,.023);
+   rod([[.952,.322,1.393],[.986,.32,2.49],[.942,.36,2.706]],.017,steel,METAL,6);
+  }
   door(ctx,[[1.28,.92],[1.32,.58],[1.44,.40],[2.63,.42],[2.79,1.04]]);
-  for(let j=0;j<3;j++){const x=.28+j*.15;box(x,1.20,3.43,.13,.13,1.22,steel,met);}
+  for(let j=0;j<3;j++){const x=.28+j*.15;drum([x,1.202,3.43],'z',[[.041,-.61],[.067,-.54],[.069,.48],[.061,.591],[.035,.607],[.001,.608]],steel,met,hi?12:7);
+   if(ctx.close)for(const z of [3.207,3.782])drum([x,1.202,z],'z',[[.067,-.031],[.074,-.02],[.074,.02],[.067,.031]],D,METAL,12);}
   tail(ctx,[[.54,.91],[.77,.94]],.055);
- });box(0,1.17,1.10,.52,.12,.51,R,gloss);wing(ctx,3.94,1.52,.86,.25,K);tintscreen(ctx,lin('#ab1e25'));wheel(ctx,'HW DAREDEVILS','#dadad7','#d32836');},
+ });g.loft([[.787,.19,.884,1.051],[.874,.254,.899,1.158],[1.172,.262,.919,1.194],[1.396,.216,.954,1.158]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,c:R,m:gloss});
+ box(0,1.012,.783,.316,.058,.012,K,grille);wing(ctx,3.94,1.52,.86,.25,K);tintscreen(ctx,lin('#ab1e25'));wheel(ctx,'HW DAREDEVILS','#dadad7','#d32836');},
 'id-hbg03'(ctx){const {g,twin,hi,close,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,rod,drum}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  twin(()=>{meshintake(ctx,[[.18,.16,.31],[.46,.17,.31],[.56,.21,.28]],.013);line(prow,[[.41,.30],[.56,.31]],.015,I,LENS,.019);
   grid(g,[[[.64,.13,dz(.14)],[.78,.13,dz(.35)]],[[.80,.12,dz(3.15)],[.97,.14,dz(3.42)]]],R,gloss,true);
