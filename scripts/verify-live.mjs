@@ -4,6 +4,9 @@
 //   node scripts/verify-live.mjs https://chase.hackx64.eu.org
 import { readFileSync } from 'node:fs';
 import { site } from './site.mjs';
+import { gitRevision,makeBuildInfo } from './deployment-info.mjs';
+import { readLiveIdentity } from './deployment-guard.mjs';
+import { fileURLToPath } from 'node:url';
 
 const base = process.argv[2];
 const files = site();
@@ -23,6 +26,11 @@ async function check() {
       const f = await fetch(new URL(u, base + '/'));
       if (!f.ok || /html/.test(f.headers.get('content-type') || '')) bad.push(`${u}: HTTP ${f.status}`);
     }
+  }
+  const revision=gitRevision(fileURLToPath(new URL('../',import.meta.url)));
+  if(revision.clean){
+    const want=makeBuildInfo(files,revision),live=await readLiveIdentity(base);
+    if(!live||!live.clean||live.commit!==want.commit||live.releaseSha256!==want.releaseSha256)bad.push('Production build identity differs from the deployed source');
   }
   return bad;
 }
