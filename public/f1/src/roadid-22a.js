@@ -273,7 +273,19 @@ export function features(kit){
    const x=0,y=.89,d=1.72,p=g.n;g.tube(range(hero?32:18,t=>[.11*Math.cos(t*Math.PI*2),y+.11*Math.sin(t*Math.PI*2),dz(d-.02*Math.sin(t*Math.PI*2))]),.012,.012,{sides:6,c:black,m:satin,up:[0,0,1]});for(let k=p*STRIDE;k<g.v.length;k+=STRIDE){g.v[k+13]=x;g.v[k+14]=y;g.v[k+15]=dz(d);g.v[k+16]=3;}}
   idp7Faces(kit,ctx,{spoke:'#d9dedb',band:'#d4ab51'});
  },
- 'id-hbg28'(ctx){old(ctx,yy,'id-gtd65');hw.wheelFaces(ctx,{face:'#d2d6d4',rimColor:'#d7dad9',band:'#b92e35',bandSegments:10,series:'MOVING FORWARD'});}
+ 'id-hbg28'(ctx){old(ctx,yy,'id-gtd65');
+  const {g,twin,hi,close,stern,side,prow,line,blob}=ctx;
+  twin(()=>{
+   blob(stern,[[0,.318,.498],[.291,.328,.493],[.374,.365,.473]],dark,satin,.009,{n:10,across:3,r0:0,r1:.021});
+   line(stern,[[.524,.381],[.68,.398],[.788,.448]],.018,red,LIGHT,.015);
+   line(side,[[1.366,.227],[2.232,.203],[3.363,.22],[3.641,.304]],.022,dark,CARBON,.022);
+   if(hi){
+    line(prow,[[.524,.18],[.727,.198],[.808,.287]],.018,steel,METAL,.021);
+    for(const d of [2.645,3.596])line(side,[[d,.866],[d+.091,.866]],.008,steel,METAL,.018);
+   }
+  });
+  if(close)letters(g,(u,v,l)=>{const p=ctx.screen(0,.782+v,Math.abs(u));return [-Math.sign(u)*Math.abs(p[0]),p[1]+l,p[2]-l];},'PORSCHE',0,0,.818,.108,white,gloss,{lift:.012,pen:.18,flip:false});
+  hw.wheelFaces(ctx,{face:'#d2d6d4',rimColor:'#d7dad9',band:'#b92e35',bandSegments:10,series:'MOVING FORWARD'});}
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};
