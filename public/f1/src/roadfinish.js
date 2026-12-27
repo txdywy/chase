@@ -138,7 +138,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  bool studio=uStudio>.5;
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
- bool paint=kind==7&&coat>.99,plated=uRoad>4;
+ bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009);
+ bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal;
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
@@ -417,9 +418,14 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // The bonnet decals stay on the opening stock 427 lid, not the engine bay.
   if(uRoad==2243&&uClub&&studio&&vExt.w<6.5&&p.z<-.65&&abs(p.x)<.49)ink.a*=smoothstep(.64,.70,p.y);
   if(uRoad==2477&&uClub&&studio&&vExt.w<6.5&&p.z<-.70&&abs(p.x)<.54)ink.a*=smoothstep(.77,.83,p.y);
+  // HPH63's cyan nose is a continuous solid panel over the upper bumper and
+  // hood, including the forward face outside the standard atlas islands.
+  if(uRoad==5000&&uClub){float d=p.z+2.24;float nose=(1.-smoothstep(.20,.43,d))*smoothstep(.30,.38,p.y);base=mix(base,vec3(.004,.40,.70)*(1.-.80*seam),nose);mask=max(mask,nose);ink.a*=1.-nose*(1.-smoothstep(.3,.60,n.y));}
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   if(uCoat.w<0.)print*=1.-ink.a*(1.-smoothstep(.010,.030,distance(ink.rgb,vec3(.584,.623,.665)))); // (#c9cfd5 in the artwork of a convention car is bare plating)
   flake*=1.-ink.a;pearl*=1.-ink.a;
+  // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
+  if(eliteMetal){metal=mix(uRoad==4006?.59:.34,0.,ink.a);rough=mix(.28,.39,ink.a);clear=max(clear,.19);}
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
   if(uRoad==2474&&uClub&&p.z<-.60&&n.y>.42&&ink.a>.02&&max(max(ink.r,ink.g),ink.b)<.15){rough=mix(rough,.68,ink.a);clear=mix(clear,.032,ink.a);coat*=1.-.53*ink.a;metal*=1.-ink.a;}
@@ -489,7 +495,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float t=(r-rim)/max(.01,vExt.y-rim);
   float shoulder=smoothstep(.76,.97,t);
   float bead=panel(t-.19,.016,.018)+panel(t-.72,.012,.017);
-  base=vec3(.017,.018,.02)*(.7+.55*shoulder+.26*bead);
+  base=(uRoad==5002&&vExt.w>.5&&vExt.w<2.1?vCol:vec3(.017,.018,.02))*(.7+.55*shoulder+.26*bead);
   rough=.64+.24*shoulder;
 #ifndef LITE
   float angle=atan(q.y,q.z+.000001);

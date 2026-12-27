@@ -2,6 +2,7 @@ import {boundedCache} from './roadcache.js?v=1';
 import {buildRoadCar} from './roadmodels.js?v=60';
 import {STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
+import {ROAD_PAINT,finishOf} from './roadpaint.js?v=53';
 import {LIVERIES} from './liveries.js?v=2';
 import {clamp,pose,mod} from './sim.js?v=10';
 const rgb=(s)=>[parseInt(s.slice(1,3),16)/255,parseInt(s.slice(3,5),16)/255,parseInt(s.slice(5,7),16)/255];
@@ -163,7 +164,7 @@ function glProgram(gl){
  const frag=shader(gl,gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 col;varying float dep;uniform vec3 fog;void main(){gl_FragColor=vec4(mix(col,fog,smoothstep(95.,680.,dep)*.94),1.);}');
  const p=gl.createProgram();gl.attachShader(p,vert);gl.attachShader(p,frag);gl.linkProgram(p);gl.deleteShader(vert);gl.deleteShader(frag);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;
 }
-export function makeView(canvas,root){
+export function makeView(canvas,root,opts={}){
  // Used directly when WebGL2 is missing, or on the WebGL2 context the full renderer could not finish setting up.
  const gl=canvas.getContext('webgl',{alpha:true,antialias:false,powerPreference:'high-performance',depth:true})||canvas.getContext('webgl2');
  if(!gl)throw new Error('WebGL unavailable');
@@ -190,7 +191,8 @@ export function makeView(canvas,root){
   root.style.setProperty('--horizon',m.palette[1]);root.style.setProperty('--sky',m.palette[0]);
  }
  function draw(team,where,steer=0,hasShadow=true){
-  let mesh=cars.get(team.id);if(!mesh)mesh=cars.set(team.id,buf(carShape(team)));
+  const rk=team.road?.key,configuration=rk&&ROAD_PAINT[rk]?.finishes[finishOf(rk,opts.roadPaint?.[rk])]?.configuration,key=configuration?rk+':'+configuration:team.id;
+  let mesh=cars.get(key);if(!mesh)mesh=cars.set(key,buf(carShape(configuration?{...team,road:{...team.road,physicalConfiguration:configuration}}:team)));
   if(hasShadow)use(shadow,where.x,where.z,where.tx,where.tz);
   const c=Math.cos(steer),s=Math.sin(steer);use(mesh,where.x,where.z,where.tx*c-where.tz*s,where.tz*c+where.tx*s);
  }

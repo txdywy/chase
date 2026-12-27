@@ -170,7 +170,10 @@ void main(){
    // New collectible studio-only poses: 19 lifts the complete body; 20
    // extends a suspension linkage along the vertical between its two mounts.
    // 21 separates a physically removable hood instead of fabricating a hinge.
-   if(id>21.5){p=rotX(p,.235545);n=rotX(n,.235545);mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;p=rotX(p,-.235545);n=rotX(n,-.235545);p.y+=.48*sin(.5*uAnim.y);}
+   // 23 is a separate toy nose module: lift it clear, set it beside the
+   // car in front on the studio floor; no fake hinge or obscured engine.
+   if(id==23.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=1.20*t;p.z-=1.80*t;p.y+=.52*sin(3.14159265*t)-.28*t;}
+   else if(id>21.5){p=rotX(p,.235545);n=rotX(n,.235545);mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;p=rotX(p,-.235545);n=rotX(n,-.235545);p.y+=.48*sin(.5*uAnim.y);}
    else if(id>20.5){float h=sin(.5*uAnim.y);p.y+=.88*h;p.z-=.28*h;}
    else if(id>19.5){float lift=.48*sin(.5*uAnim.y),scl=1.+lift/.19;p.y*=scl;n.y/=scl;n=normalize(n);}
    else if(id>18.5)p.y+=.48*sin(.5*uAnim.y);

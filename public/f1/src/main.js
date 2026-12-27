@@ -283,7 +283,7 @@ const FINISH_BUTTONS=['road-stock','road-club','road-alt','road-art'];
 function syncFinish(){
  const key=team().road?.key;
  const row=$('road-finish'),label=$('livery-finish-name');row.hidden=!key;
- const collection=!!key&&(team().road?.series==='id 限定'||team().road?.series==='100% 限定'||team().road?.series==='展会限定'||Number.isInteger(team().road?.hundredReleaseYear));label.hidden=!collection;row.toggleAttribute('data-compact',collection);
+ const collection=!!key&&(team().road?.series==='id 限定'||team().road?.series==='100% 限定'||team().road?.series==='展会限定'||team().road?.series==='Elite 64 限定'||Number.isInteger(team().road?.hundredReleaseYear));label.hidden=!collection;row.toggleAttribute('data-compact',collection);
  if(!key){label.textContent='';return;}
  if(collection)label.textContent=ROAD_PAINT[key].finishes[P.roadPaint[key]??0]?.name||ROAD_PAINT[key].finishes[0].name;
  $('road-hood').hidden=!team().road.open||!gl.orbit;hoodControl(hoodOpen);
@@ -292,7 +292,7 @@ function syncFinish(){
   const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f||!ROAD_PAINT[key].finishes[1];b.setAttribute('aria-pressed',String((P.roadPaint[key]??0)===n));
   if(f){
    b.setAttribute('aria-label',f.name);b.title=f.name;b.style.setProperty('--ink',f.ink);
-   if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
+   if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':f.configuration?'实物换件':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
    else b.textContent=f.name;
   }
  }
@@ -1008,7 +1008,7 @@ function createView(opts){
   }
  }
  document.documentElement.dataset.renderer='lite';
- return makeLite(skyCanvas,app);
+ return makeLite(skyCanvas,app,{roadPaint:P.roadPaint});
 }
 setupInstall($('install'),$('install-help'));
 try { gl=createView();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);readSettings();selectTrack(P.track);renderTeam(); }

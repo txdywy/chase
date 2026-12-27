@@ -1,3 +1,6 @@
+import {DESIGNER_CARS,DESIGNER_PAINT,DESIGNER_ART} from './roaddesigner-data.js?v=1';
+import {VINTAGE_CARS,VINTAGE_PAINT} from './roadvintage-data.js?v=1';
+import {EMPLOYEE_CARS,EMPLOYEE_PAINT,EMPLOYEE_ART} from './roademployee-data.js?v=1';
 // The finishes of the 名车车库 road cars: two plain colours and two original liveries each (the GT500
 // has three plated colours). Every name, stripe and board on them is made up for this game.
 // paint: the body colour (sRGB). coat: [flake, pearl, clear-coat roughness, satin], see roadfinish.js:
@@ -99,10 +102,10 @@ export const ROAD_PAINT={
 };
 Object.assign(FINISH,FINISH26);Object.assign(ROAD_PAINT,PAINT26);
 ROAD_PAINT['veneno-nft']=NFT_PAINT;
-Object.assign(ROAD_PAINT,PACK_PAINT,ID_PAINT,HUNDRED_PAINT,ELITE_PAINT,convPaint());
+Object.assign(ROAD_PAINT,PACK_PAINT,ID_PAINT,HUNDRED_PAINT,ELITE_PAINT,DESIGNER_PAINT,VINTAGE_PAINT,EMPLOYEE_PAINT,convPaint());
 // Larger independent series need their own physical atlas scale, not growing
 // lists of shader-specific numeric IDs. Prior RLC/NFT mappings are unchanged.
-for(const c of [...ID_CARS,...HUNDRED_CARS,...CONV_CARS,...ELITE_CARS]){const d=c.dims;ROAD_PAINT[c.key].atlas={half:Math.max(2.4,d.length*.56),y:Math.min(1,1.55/d.height),side:d.width*.34,...c.atlas};}
+for(const c of [...ID_CARS,...HUNDRED_CARS,...CONV_CARS,...ELITE_CARS,...DESIGNER_CARS,...VINTAGE_CARS,...EMPLOYEE_CARS]){const d=c.dims;ROAD_PAINT[c.key].atlas={half:Math.max(2.4,d.length*.56),y:Math.min(1,1.55/d.height),side:d.width*.34,...c.atlas};}
 for(const k in FINISH)ROAD_PAINT[k].finishes=FINISH[k];
 // A saved choice: a finish number; older saves held only "livery on" (true) or off.
 export const finishOf=(key,saved)=>{const n=saved===true?1:Number.isInteger(saved)?saved:0;return ROAD_PAINT[key]?.finishes[n]?n:0;};
@@ -167,7 +170,7 @@ export function roadDecals(key,scale=1,art=1){
  const top=fn=>{c.save();c.beginPath();c.rect(0,512,1024,512);c.clip();X=z=>(z+half)*M;Y=x=>768+x*M;fn(s=>x=>x*s);c.restore();};
  const tail=fn=>{c.save();c.beginPath();c.rect(0,1024,1024,256);c.clip();sy=atlasY;X=x=>512+x*M;Y=h=>1280-h*M*sy;fn();sy=1;c.restore();};
  const sides=fn=>{fn(1);fn(-1);};
- (key==='veneno-nft'?[venenoArt]:(OWN_ART[key]||ELITE_ART[key]||HUNDRED_ART[key]||ID_ART[key]||NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip,scaleY:()=>sy});
+ (key==='veneno-nft'?[venenoArt]:(OWN_ART[key]||ELITE_ART[key]||DESIGNER_ART[key]||EMPLOYEE_ART[key]||HUNDRED_ART[key]||ID_ART[key]||NFT_ART[key]||ART[key]||ART26[key]))[art-1]({c,fill,line,disc,word,plate,roundel,both,top,tail,sides,number,X:v=>X(v),Y:v=>Y(v),metre:M,flipped:()=>flip,scaleY:()=>sy});
  return canvas;
 }
 

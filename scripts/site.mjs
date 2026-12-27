@@ -43,7 +43,13 @@ function conventionSources(){
 // Links to the evidence behind each car belong to the sources page (above, and f1/sources.html); the game
 // itself never opens them, so its copy of the car lists goes out with every quoted address emptied. That is
 // a sixteenth less to fetch before the garage opens. (The iD cars keep theirs: roadid-tools.js asks for them.)
-const LISTS=/\/(garage-data|road(100|nft|conv|elite)-[\w-]*data)\.js$/;
+import {DESIGNER_CARS} from '../public/f1/src/roaddesigner-data.js?v=1';
+function designerSources(){return '<h2 id="designer">Hot Wheels Designer 联名实体资料</h2><ul>'+DESIGNER_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(String(c.designerReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
+import {VINTAGE_CARS} from '../public/f1/src/roadvintage-data.js?v=1';
+function vintageSources(){return '<h2 id="vintage">Hot Wheels Vintage 经典红线实体资料</h2><ul>'+VINTAGE_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku)+' · '+escapeHtml(String(c.vintageReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
+import {EMPLOYEE_CARS} from '../public/f1/src/roademployee-data.js?v=1';
+function employeeSources(){return '<h2 id="employee">Hot Wheels 员工限定实体资料</h2><ul>'+EMPLOYEE_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku||c.employeeCode||"未公布编号")+' · '+escapeHtml(String(c.employeeReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
+const LISTS=/\/(garage-data|road(100|nft|conv|elite|designer|vintage|employee)-[\w-]*data)\.js$/;
 export const withoutLinks=text=>text.replace(/(["'])https?:\/\/(?:(?!\1)[^`\\\n])*\1/g,'$1$1');
 export function site(){
  const text=new Map(),done=new Map(),open=new Set();
@@ -64,7 +70,7 @@ export function site(){
  const files=new Map([...done].map(([f,r])=>[f,r.out]));
  const sourcePage='f1/sources.html',marker='<!-- HUNDRED_SOURCES -->';
  if(files.get(sourcePage).split(marker).length!==2)throw new Error('Expected one 100% sources marker');
- files.set(sourcePage,files.get(sourcePage).replace(marker,hundredSources()+conventionSources()+eliteSources()));
+ files.set(sourcePage,files.get(sourcePage).replace(marker,hundredSources()+conventionSources()+eliteSources()+designerSources()+vintageSources()+employeeSources()));
  // every module the F1 page will ask for, nearest first
  const main='f1/src/main.js',order=[...new Set((function walk(q){const next=[...new Set(q.flatMap(f=>deps.get(f)))];return next.length?[...next,...walk(next)]:[];})([main]))];
  const links=order.map(f=>'<link rel="modulepreload" href="/'+f+'?v='+done.get(f).hash+'">').join('\n');
