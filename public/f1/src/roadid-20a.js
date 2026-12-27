@@ -21,7 +21,7 @@ export const shapes={
  'id-gjp04':{...trim(D,'id-fxb34','#b39135','#5084b2'),shoulder:[.12,.081]},
  'id-gjp05':{...trim(E,'id-fxb41','#202224','#111317'),shoulder:[.092,.077],flare:[.014,.52,.70]},
  'id-gjp06':trim(F,'id-fxb50','#75a39d','#a1c1c4'),
- 'id-gjp07':trim(A,'id-fxb03','#c4c7cc','#878d95'),
+ 'id-gjp07':{...trim(A,'id-fxb03','#c4c7cc','#878d95'),shoulderAt(d){const [w,h]=A.shapes['id-fxb03'].shoulderAt(d);return [w*1.129,h*1.12];}},
  // GMK73 has a uniquely low cab-over with a separate long polished
  // pressurized tanker body, flat upper walkway and red ladder/back rails.
  'id-gmk73':{...D.shapes['id-fxb33'],front:.74,length:5.80,sill:.31,seat:.81,trimming:['#232024','#3d3532',true],
@@ -168,7 +168,18 @@ function features(kit){
    ctx.line(ctx.side,[[1.68,.348],[1.91,.31],[2.57,.31],[2.79,.355]],.018,blk,METAL,.016);
   });
   newWheels(ctx,{tire:'#409de7',rim:'#151b22'});},
- 'id-gjp07'(ctx){same(ctx,7,a,'id-fxb03');newWheels(ctx,{rim:'#c5a148'});},
+ 'id-gjp07'(ctx){same(ctx,7,a,'id-fxb03');
+  const {g,twin,dz,hi,line,bonnet,side,paint,PAINT}=ctx,{rod}=shop(ctx);
+  twin(()=>{
+   rod([[.823,.879,1.96],[.901,.947,2.012],[.964,.966,2.056]],.018,steel,CHROME,6);
+   g.loft([[1.977,.023,.947,.98],[2.024,.074,.917,1.034],[2.078,.092,.92,1.043],[2.104,.074,.934,1.026]].map(([d,w,bot,top])=>({z:dz(d),x:.965,w,bot,top,e:3})),{seg:hi?10:6,c:paint,m:PAINT});
+   if(hi){
+    rod([[.9,.977,2.106],[1.026,.98,2.106]],.029,silver,METAL,8);
+    line(bonnet,[[.36,.425],[.65,.442],[1.082,.469],[1.564,.466]],.009,blk,satin,.011);
+    for(const d of [3.19,3.32])line(side,[[d,.458],[d+.06,.695]],.011,blk,satin,.017);
+   }
+  });
+  newWheels(ctx,{rim:'#c5a148'});},
  'id-gmk73'(ctx){
   const {g,G,dz,hi,close,twin,prow,stern,side,line,blob,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
   // Chrome elliptical-section tank, rounded end caps and flat high access catwalk.
