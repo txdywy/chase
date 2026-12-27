@@ -366,7 +366,19 @@ export function features(kit){
  const endZ=dz(G.L-.018);const panel=[[-.30,.38],[0,.38],[.30,.38],[-.30,.55],[0,.55],[.30,.55]].map(([x,y])=>g.add([x,y,endZ],[0,0,1],paint,PAINT));g.quad(panel[0],panel[1],panel[4],panel[3]);g.quad(panel[1],panel[2],panel[5],panel[4]);
  g.wing({x0:-.806,x1:.806,z:dz(4.001),y:2.225,chord:.52,aoa:.12,th:.102,camber:.026,te:.024,steps:hi?6:3,c:paint,m:PAINT});g.wing({x0:-.81,x1:.81,z:dz(4.11),y:2.35,chord:.42,aoa:.10,th:.10,camber:.015,te:.03,steps:hi?4:2,c:paint,m:PAINT});
  centralSeat(ctx,3.08,1.63,2.02,.31);if(hi)hardware.wheelFaces(ctx,{face:'#151617',rimColor:'#d9bf36',band:'#c63a36',bandSegments:8,series:'HW METRO',rear:{skip:true}});wheelsRing(ctx,'rear','#dab52a');},
-'id-hcj08'(ctx){donorFeatures(kit)['id-hbg07']({...ctx,skipIdHardware:true});hw(ctx);}
+'id-hcj08'(ctx){donorFeatures(kit)['id-hbg07']({...ctx,skipIdHardware:true});
+ const {g,dz,twin,side,prow,stern,line,blob,close,paint,PAINT}=ctx;
+ twin(()=>{
+  if(!close)return;
+  g.loft([[.074,.561,.291,.135,.183],[.197,.636,.311,.128,.214],[.358,.754,.223,.131,.227],[.538,.83,.093,.156,.213]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:12,c:K,m:CARBON});
+  blob(side,[[.123,.246,.382],[.29,.255,.408],[.452,.299,.414]],K,grille,.012,{n:10,across:3,r0:.026,r1:.025});
+  line(side,[[.176,.32],[.381,.355]],.013,D,METAL,.021);
+  line(side,[[1.471,.177],[2.778,.177],[3.019,.213]],.012,lin('#2268bf'),gloss,.035);
+  line(stern,[[0,.844],[.401,.841],[.77,.857]],.009,D,satin,.01);
+  line(prow,[[.433,.652],[.64,.676],[.757,.652]],.009,steel,CHROME,.019);
+  g.loft([[4.087,.716,.035,1.278,1.318],[4.165,.716,.042,1.24,1.335],[4.368,.716,.042,1.26,1.342],[4.403,.716,.036,1.311,1.338]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:8,c:paint,m:PAINT});
+ });
+ hw(ctx);}
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};
