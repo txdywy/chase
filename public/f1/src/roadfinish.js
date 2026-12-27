@@ -139,7 +139,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
- bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal;
+ bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=6087; // exact 1971 Ice T opaque yellow enamel
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.

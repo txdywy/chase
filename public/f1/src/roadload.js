@@ -103,6 +103,8 @@ const FILES=[
  ['vintage-6018-hk-white-racing-fuel',()=>import('./roadvintage-1971-fuel-tanker.js?v=1')],
  ['vintage-6461-us-apple-green',()=>import('./roadvintage-1971-grass-hopper.js?v=1')],
  ['vintage-6458-us-red',()=>import('./roadvintage-1971-hairy-hauler.js?v=1')],
+ ['vintage-6184-hk-yellow',()=>import('./roadvintage-1971-ice-t.js?v=1')],
+ ['vintage-6179-hk-red-15',()=>import('./roadvintage-1971-jet-threat.js?v=1')],
  ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=1')],
  ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=1')],
  ['vintage-6404-us-purple vintage-6403-us-red vintage-6401-hk-green',()=>import('./roadvintage-1970-customs.js?v=1')],
