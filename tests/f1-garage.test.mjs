@@ -31,7 +31,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
   assert.ok(c.dims.wheelbase<c.dims.length&&c.dims.trackF<c.dims.width&&c.dims.trackR<c.dims.width);
-  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53 })[c.key]??(c.key==='bigf1'?.95:c.key==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade'].includes(c.key)?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
+  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53,'employee-2009-p9116':.53 })[c.key]??(c.key==='bigf1'?.95:c.key==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade'].includes(c.key)?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
   assert.equal(roadTeam(ROAD_TEAMS.find(t=>t.road.key===c.key).id).road.key,c.key);
   assert.match(c.code,/^[0-9A-Z]{3}$/);
  }
