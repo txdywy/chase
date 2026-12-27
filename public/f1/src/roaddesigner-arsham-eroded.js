@@ -2,7 +2,7 @@
 // HPJ28 pale-blue Rodger Dodger. The original sculptural cavities are
 // real recessed independent geometry with faceted mineral clusters.
 // No transparent windows, glowing lights, fake moving seams, or photos.
-import{pack as s1}from'./roadnft-s1.js?v=1';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{pack as s1}from'./roadnft-s1.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 import{mix,unit,smooth}from'./road100-trim.js?v=1';
 const TM='designer-hpj32',RD='designer-hpj28';
 const entries={
