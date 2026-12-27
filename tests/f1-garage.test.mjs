@@ -816,6 +816,19 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    }
    assert.ok(wheel>60&&molded.every(n=>n>100)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0&&yellow>100,car.key+' genuine gold interior and yellow glazing '+[wheel,molded,panes,yellow]);continue;
   }
+  // H6498 Passion Too uses the original low white upholstered cushions and
+  // backrests under its short fitted convertible roof, not modern tall race
+  // seats. Check their exact material, both distinct sides, cushions, backs,
+  // steering wheel and all four real glass groups in both studio meshes.
+  if(car.id===7015){
+   const fabric=lin('#e5dfcf'),seats=[0,0],backs=[0,0],cushions=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;
+    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){
+     const s=+(x>0);seats[s]++;if(y>.75)backs[s]++;if(y<.61)cushions[s]++;
+    }
+   }
+   assert.ok(S.cabin.periodSeat&&wheel>60&&deck>100&&seats.every(n=>n>=80)&&backs.every(n=>n>=12)&&cushions.every(n=>n>=50)&&panes.every(n=>n>40),car.key+' exact period white seats '+[wheel,deck,seats,backs,cushions,panes]);continue;
+  }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);

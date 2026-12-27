@@ -82,6 +82,11 @@ const FILES=[
  ['employee-1989-57chevy-d1 employee-1989-57chevy-d2',()=>import('./roademployee-57.js?v=1')],
  ['employee-1996-drag-bus-white employee-1998-00026',()=>import('./roademployee-holiday-96-98.js?v=1')],
  ['employee-2000-00003 employee-2010-w1326 employee-2009-p9116 employee-1997-fat-fendered-40-white employee-1999-00002',()=>import('./roademployee-holiday-97-10.js?v=1')],
+ ['employee-2002-88519',()=>import('./roademployee-beachbomb-02.js?v=1')],
+ ['employee-2003-85788',()=>import('./roademployee-beachbomb-03.js?v=1')],
+ ['employee-2001-54509',()=>import('./roademployee-elwoody-01.js?v=1')],
+ ['employee-1994-viper-dark-chrome',()=>import('./roademployee-viper-94.js?v=1')],
+ ['employee-2004-h6498',()=>import('./roademployee-passion-04.js?v=1')],
  ['employee-1992-purple-passion-silver',()=>import('./roademployee-passion-92.js?v=1')],
  ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
