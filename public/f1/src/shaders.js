@@ -191,6 +191,10 @@ void main(){
   // Original 1971 Rocket Bye Baby cosmetic toy side panels and black rear plastic piece.
   else if(id==53.){float t=clamp(uAnim.y,0.,1.),a=.12*sign(c.x)*smoothstep(.15,1.,t),co=cos(a),si=sin(a);p.xz=vec2(co*p.x+si*p.z,-si*p.x+co*p.z);n.xz=vec2(co*n.x+si*n.z,-si*n.x+co*n.z);}
   else if(id==54.){p.z+=.23*smoothstep(0.,1.,clamp(uAnim.y,0.,1.));}
+  // Original 1971 S’Cool Bus black molded crossed body prop, deployed from front base.
+  else if(id==55.){float t=clamp(uAnim.y/1.1,0.,1.);p=rotX(p,-1.392316*t);n=rotX(n,-1.392316*t);}
+  // Original 1971 Scooper toy: separate white arms rotate; yellow bucket remains upright on its own swivel.
+  else if(id==56.||id==57.){float a=-.85*clamp(uAnim.y,0.,2.1);if(id==57.){vec3 h=vec3(0.,.42,2.04);p=rotX(p-h,-a)+h;n=rotX(n,-a);}p=rotX(p,a);n=rotX(n,a);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
