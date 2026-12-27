@@ -1,7 +1,7 @@
 // 2024 HPJ30 Daniel Arsham 930A: stock 1986 930 silhouette, adapted to the
 // photographed physical racing casting, not the RLC widebody/slant-nose or
 // the separate Silkstone eroded Porsche. No invented opening parts.
-import{pack as porsche}from'./road100-preferred-g.js?v=1';import{donorPack}from'./road100-donor.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{mix}from'./road100-trim.js?v=1';
+import{pack as porsche}from'./road100-preferred-g.js?v=4';import{donorPack}from'./road100-donor.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{mix}from'./road100-trim.js?v=1';
 const key='designer-hpj30',stock='100-56575-silver',mint=lin('#55bda9'),black=lin('#171a1d'),paper=lin('#f3f1e8'),silver=lin('#d4d6d5'),glass=lin('#63a5bb'),smoke=lin('#4a4c4e');
 const wheel={count:5,width:.035,lip:.025,dish:.027,cap:'#d1d5d5',tone:'#d5d7d7',holes:undefined,polished:true,hub:true,taper:[1.10,.82,.94,1.25]};
 const after=(ctx,kit,tools,first)=>{
