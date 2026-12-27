@@ -182,7 +182,22 @@ export function features(kit){
    }
   });},
  'id-hbf89'(ctx){const n=ctx.g.n;donor(ctx,fZ['nft-jcx87'],6);
- // Physical DHP27 has a body-color raised ducktail bonded to its hatch;
+ const {g,twin,hi,close,dz,side,stern,prow,line}=ctx,{rod,box}=shop(ctx);
+ if(hi)twin(()=>{
+  rod([[.677,.792,1.03],[.719,.89,1.058],[.764,.932,1.09]],.016,ink,satin,6);
+  g.loft([[1.023,.764,.018,.924,.967],[1.064,.771,.062,.899,.998],[1.134,.776,.068,.899,.999],[1.151,.776,.064,.902,.996]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.45})),{seg:close?14:8,c:ink,m:gloss});
+  box(.776,.948,1.153,.093,.065,.008,steel,CHROME);
+  line(side,[[2.449,.718],[2.595,.719]],.014,steel,CHROME,.033);
+  line(stern,[[0,.665],[.185,.665]],.012,steel,CHROME,.024);
+  line(prow,[[.615,.39],[.741,.379]],.032,lin('#ff9821'),LENS,.03);
+  for(const y of [.267,.309,.351])line(prow,[[0,y],[.433,y],[.542,y-.009]],.008,steel,METAL,.044);
+  if(close)for(const [d,r] of ctx.axles)for(let i=0;i<7;i++){
+   const t=.32+i*.416;
+   const p=side(d-(r+.061)*Math.cos(t),r+(r+.061)*Math.sin(t),.032);
+   box(p[0],p[1],p[2]-dz(0),.012,.015,.015,steel,CHROME);
+  }
+ });
+ // Physical HBF89 has a body-color raised ducktail bonded to its hatch;
  // connect donor's trim blade to the deck and color it like the yellow casting.
  for(let k=n*STRIDE;k<ctx.g.v.length;k+=STRIDE){const v=ctx.g.v;if(v[k+9]===2&&v[k+2]-ctx.G.z0>3.72){v[k+6]=ctx.paint[0];v[k+7]=ctx.paint[1];v[k+8]=ctx.paint[2];v[k+9]=7;v[k+10]=.22;v[k+11]=.05;v[k+12]=.85;}}
  fin(ctx,[[3.71,.65,.76,.82],[3.84,.73,.77,.92],[3.96,.72,.78,.96],[4.05,.68,.79,.91]],ctx.paint,ctx.PAINT);
