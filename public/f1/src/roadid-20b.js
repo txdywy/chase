@@ -26,7 +26,7 @@ export const shapes={
  // 2018 Mustang GT tuner; unlike 2015 custom has bodywide splitter, roof scoop and independent strut wing.
  'id-gml07':body(4.79,.96,{sill:.14,shoulder:[.12,.075],body:[[0,.64,.67,.85],[.18,.73,.78,.96],[.48,.80,.85,1.01],[.96,.86,.90,1.02],[1.35,.88,.90,.996],[1.77,.91,.92,.96],[2.18,.95,.96,.95],[2.65,.97,1.0,.97],[3.19,.98,1.02,1.013],[3.68,.99,1.033,1.02],[4.15,.97,1.01,.985],[4.48,.92,.953,.945],[4.79,.90,.923,.87]],nose:[[.14,.14],[.24,.055],[.43,.005],[.67,0]],tail:[[.16,.15],[.36,.05],[.7,.01],[.91,.02]],cabin:cabin(1.62,2.25,3.02,4.03,.78,.61,{quarter:3.33,crown:.038,pillarless:true}),roof:[[1.77,1.04],[2.0,1.22],[2.25,1.37],[2.52,1.405],[2.79,1.38],[3.02,1.34],[3.32,1.25],[3.62,1.13],[4.03,.97]],pull:.10,seat:2.41,sideWidth:hip}),
  'id-gml08':F.shapes['id-fxb52'],
- 'id-gml20':A.shapes['id-fxb06'],
+ 'id-gml20':{...A.shapes['id-fxb06'],shoulderAt(d){const [w,h]=A.shapes['id-fxb06'].shoulderAt(d);return [w*1.08,h*1.064];}},
  // Dedicated '69 Camaro: long flat hood, narrow chromed split fascia, notchback, tall rear quarters.
  'id-gml22':body(4.73,.89,{sill:.16,shoulder:[.095,.065],body:[[0,.71,.72,.84],[.11,.76,.79,.89],[.35,.83,.84,.928],[.89,.86,.88,.94],[1.28,.87,.88,.931],[1.75,.89,.89,.917],[2.19,.92,.918,.91],[2.62,.93,.95,.922],[3.17,.95,.98,.938],[3.63,.95,.98,.94],[4.03,.95,.98,.93],[4.43,.95,.97,.91],[4.73,.92,.94,.87]],nose:[[.18,.13],[.30,.04],[.51,0],[.72,.03]],tail:[[.16,.13],[.32,.05],[.69,.005],[.93,.02]],cabin:cabin(1.79,2.37,3.11,3.87,.75,.62,{quarter:3.38,crown:.035,margin:[.94,.85],chrome:true}),roof:[[1.97,1.06],[2.18,1.20],[2.37,1.28],[2.60,1.30],[2.88,1.29],[3.11,1.25],[3.41,1.15],[3.87,.96]],pull:.10,seat:2.60,sideWidth:hip})
 };
@@ -189,7 +189,19 @@ export function features(kit){
   ctx.line(ctx.bonnet,[[.249,.545],[.36,.614],[.574,.694]],.015,ice,LENS,.014);
  });
 }),
-'id-gml20':wrap('id-gml20',ctx=>donor(from19a['id-fxb06'],ctx)),
+'id-gml20':wrap('id-gml20',ctx=>{
+ donor(from19a['id-fxb06'],ctx);
+ const {g,twin,dz,hi,close,line,side,bonnet,paint,PAINT}=ctx,{rod}=shop(ctx);
+ twin(()=>{
+  rod([[.724,.75,1.406],[.798,.819,1.442],[.859,.865,1.442]],.015,steel,CHROME,hi?7:4);
+  g.loft([[1.345,.017,.851,.881],[1.394,.055,.833,.936],[1.451,.069,.821,.947],[1.488,.057,.832,.935]].map(([d,w,bot,top])=>({x:.871,z:dz(d),w,bot,top,e:2})),{seg:close?14:6,c:paint,m:PAINT});
+  if(hi){
+   rod([[.828,.88,1.489],[.87,.881,1.498],[.916,.88,1.489]],.025,steel,CHROME,6);
+   line(side,[[2.348,.668],[2.456,.681]],.012,steel,CHROME,.012);
+  }
+  if(close)for(let i=0;i<5;i++)line(bonnet,[[.674+.055*i,.03],[.678+.055*i,.303]],.014,gray,satin,.013);
+ });
+}),
 'id-gml22':wrap('id-gml22',ctx=>{const {box,drum}=shop(ctx),{twin,blob,line,prow,stern,bonnet,side,hi}=ctx;
  nose(ctx,[[0,.46,.65],[.55,.46,.64],[.71,.48,.61]],[[.59,.48,.64],[.79,.49,.64],[.88,.51,.62]]);
  twin(()=>{const r=.085;for(const x of [.66,.79])blob(prow,[[x-r,.49,.61],[x,.45,.64],[x+r,.49,.61]],ice,LENS,.014,{n:12,across:3,r0:.05,r1:.05});for(const x of [.53,.71])blob(stern,[[x-.07,.64,.73],[x+.07,.64,.73]],red,LIGHT,.01,{n:8,across:2,r0:.01,r1:.01});line(prow,[[0,.46],[.70,.46],[.85,.48]],.025,steel,CHROME,.011);line(prow,[[0,.67],[.70,.67],[.85,.63]],.020,steel,CHROME,.012);line(side,[[1.84,.83],[1.81,.35],[3.05,.35],[3.16,.86]],.006,ink,satin,.007);line(side,[[2.85,.82],[3.00,.82]],.015,steel,CHROME,.012);});box(0,.35,.11,1.66,.085,.15,steel,CHROME);box(0,.36,4.65,1.64,.080,.12,steel,CHROME);line(bonnet,[[.32,0],[1.72,0]],.009,gray,satin,.008);
