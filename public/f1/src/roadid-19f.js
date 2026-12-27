@@ -111,6 +111,20 @@ export function features(kit){
    });
   }
  };
+ const mill=(ctx,blue)=>{
+  morph({...ctx,hero:false},'nft-hlp61',blue?'id-fxb53-twin-mill':'id-fxb52',blue?'millChrome':'millBlack');
+  const {g,twin,dz,line,bonnet,hi}=ctx,{box,rod}=shop(ctx);
+  twin(()=>{
+   g.loft([[2.11,.867,.049,.211,.312],[2.38,.892,.071,.175,.313],[3.06,.907,.058,.171,.312],[3.41,.906,.033,.212,.297]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3.4})),{seg:hi?10:5,c:blue?lin("#153e59"):ink,m:gloss});
+   line(bonnet,[[.25,.54],[.355,.611],[.57,.697]],.015,ivory,LENS,.015);
+   if(hi){
+    if(ctx.hero)for(const x of [.431,.671])rod([[x,.849,1.479],[x,.893,1.58],[x,.897,1.818],[x,.866,2.041]],.009,steel,METAL,6);
+    for(const d of [2.31,3.26])box(.946,.372,d,.061,.118,.027,blue?steel:gray,METAL);
+    box(.551,.974,1.587,.159,.038,.015,ink,satin);
+    if(ctx.hero)for(const x of [.503,.551,.599])box(x,.974,1.575,.008,.038,.01,steel,CHROME);
+   }
+  });
+ };
  const cockpit=(ctx,a,seat,h=.89)=>{
   const {g,G,dz,hi,close}=ctx,{box,rod}=shop(ctx);
   ctx.twin(()=>{box(.34,h-.17,seat,.38,.19,.43,gray,C(.65,.03,.15));
@@ -181,20 +195,7 @@ export function features(kit){
    if(hi)rod([[.134,.559,3.676],[.19,.66,3.363],[.213,.748,3.09]],.017,steel,CHROME,7);
   });
  }),
- 'id-fxb52':wrap('id-fxb52',ctx=>{
-  morph({...ctx,hero:false},'nft-hlp61','id-fxb52','millBlack');
-  const {g,twin,dz,line,side,bonnet,hi,close}=ctx,{box,rod}=shop(ctx);
-  twin(()=>{
-   g.loft([[2.11,.867,.049,.211,.312],[2.38,.892,.071,.175,.313],[3.06,.907,.058,.171,.312],[3.41,.906,.033,.212,.297]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3.4})),{seg:hi?10:5,c:ink,m:gloss});
-   line(bonnet,[[.25,.54],[.355,.611],[.57,.697]],.015,ivory,LENS,.015);
-   if(hi){
-    if(ctx.hero)for(const x of [.431,.671])rod([[x,.849,1.479],[x,.893,1.58],[x,.897,1.818],[x,.866,2.041]],.009,steel,METAL,6);
-    for(const d of [2.31,3.26])box(.946,.372,d,.061,.118,.027,gray,METAL);
-    box(.551,.974,1.587,.159,.038,.015,ink,satin);
-    if(ctx.hero)for(const x of [.503,.551,.599])box(x,.974,1.575,.008,.038,.01,steel,CHROME);
-   }
-  });
- }),
+ 'id-fxb52':wrap('id-fxb52',ctx=>mill(ctx,false)),
  'id-fxb53-gt-hunter':wrap('id-fxb53-gt-hunter',ctx=>{const {g,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx);
   twin(()=>{
    const at=(x,d,l)=>bonnet(d,x,l);blob(at,[[.44,.23,.48],[.6,.30,.64],[.78,.42,.83]],ink,satin,.014,{n:close?16:6,across:3,r0:.008,r1:.012});
@@ -214,7 +215,7 @@ export function features(kit){
   g.wing({x0:-1,x1:1,z:dz(4.20),y:1.19,chord:.46,th:.12,aoa:.08,te:.025,steps:close?8:3,c:paint,m:PAINT});
   box(0,1.24,2.25,.28,.12,.50,paint,PAINT);
  }),
- 'id-fxb53-twin-mill':wrap('id-fxb53-twin-mill',ctx=>morph(ctx,'nft-hlp61','id-fxb53-twin-mill','millChrome')),
+ 'id-fxb53-twin-mill':wrap('id-fxb53-twin-mill',ctx=>mill(ctx,true)),
  'id-gfp20-rally-finale':wrap('id-gfp20-rally-finale',ctx=>{const {g,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx);
   twin(()=>{
    blob(prow,[[.10,.30,.45],[.38,.30,.46],[.66,.31,.45]],ink,satin,.013,{n:close?14:6,across:3,r0:.01,r1:.015});
