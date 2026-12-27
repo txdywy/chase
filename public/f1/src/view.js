@@ -123,7 +123,7 @@ const ROAD_SHOTS=[null,{a:.82,R:7.95,h:1.71,y:.53,z:.06,f:[.397,.76]},
 // The physical lifted NFT castings and the RLC lorry (tall) need extra vertical
 // clearance. Keep the other RLC and low-car studio shots unchanged.
 export function nftStudioFit(road,inspection){
- const h=road?.id>=901||road?.tall?road.dims.height:0,delta=Math.max(0,h-1.65);
+ const h=road?.id>=901||road?.tall?road.studioHeight??road.dims.height:0,delta=Math.max(0,h-1.65);
  const twins=road?.id===903;
  // The physical Preferred Focus has a tall external hatch wing above roof height.
  const focusWing=road?.id>=2291&&road?.id<=2293;

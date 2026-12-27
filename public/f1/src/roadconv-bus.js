@@ -65,6 +65,7 @@ export function features(kit){
   const shut=tint(paint,.16),pick=(a,b,c,d)=>hero?a:close?b:hi?c:d,z=(x,y,d)=>[x,y,dz(d)];
   const wall=(d,y,l=0)=>{if(y<=1.140)return side(d,y,l);const p=pane(d,Math.min(y,1.410));return [p[0]+l,p[1],p[2]];};
   const disc=(f,x,y,l,rings)=>{const n=pick(26,16,10,6);for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*Math.sin(t*2*Math.PI),l+q))),c,m);};
+  const openingStart=ctx.employeeBusOpening?g.i.length:0;
   twin(()=>{
    // ---- the pressing of the face: a raised line that dips to a point, lamps in body-coloured rings, a plain ring amidships ----
    const vee=x=>mix(.520,1.075,smooth(x/.74)**.74);
@@ -94,8 +95,10 @@ export function features(kit){
    rod([z(.300,.330,3.80),z(.280,.300,4.10),z(.270,.290,4.200)].map(p=>[p[0],p[1],p[2]-dz(0)]),.020,steel,METAL,pick(10,7,5,4));
    rod([[0,.290,4.200],[.400,.290,4.200],[.440,.290,4.196]],.030,steel,METAL,pick(12,8,6,4));
   });
+  const sideEnd=ctx.employeeBusOpening?g.i.length:0;
   if(!far){
    grid(g,range(8,t=>[-.015,.015].map(u=>{const p=screen(0,mix(.02,.98,t),u);return [p[0],p[1]+.005,p[2]-.005];})),paint,PAINT);
+   if(ctx.employeeBusOpening)ctx.employeeBusRanges=[openingStart,sideEnd,g.i.length];
    if(hi){rod([[0,.960,4.075],[0,.900,4.150],[0,.500,4.215],[0,.330,4.200]],.022,steel,CHROME,close?9:5);drum([0,.960,4.080],'z',[[.0005,.04],[.050,.034],[.050,-.02]],steel,CHROME,close?14:8);}
    // the trumpet: out of the tail on the right, high up
    drum([.250,1.040,4.150],'z',[[.0005,-.40],[.050,-.40],[.056,-.10],[.074,.06],[.078,.075],[.070,.078],[.056,.00],[.0005,-.06]],steel,METAL,pick(28,18,12,6));
@@ -103,6 +106,7 @@ export function features(kit){
    box(0,.270,2.02,1.20,.050,1.62,coal,satin);
    drum([0,G.rR,AX[1]],'z',[[.0005,-.16],[.110,-.12],[.150,-.02],[.120,.07],[.0005,.13]],steel,METAL,pick(24,16,10,6));
   }
+  if(ctx.employeeBusOpening){ctx.employeeBusRanges??=[openingStart,sideEnd,sideEnd];ctx.employeeBusRanges.push(g.i.length);}
   // ---- the cap: a crown that overhangs the glass like a peak, its rolled edge, the step where the wing begins ----
   const roof=S.cap||paint; // (S.cap: the colour of what the artwork cannot reach)
   const ds=[...range(pick(16,10,6,3),t=>mix(.115,1.10,t**1.7)),...range(pick(12,8,5,2),t=>mix(1.10,STEP,t)).slice(1)];

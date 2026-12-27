@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=55';import {site} from '../scripts/site.mjs';
-const list=ROAD_TEAMS.filter(t=>t.road.series==='Vintage 经典红线');await loadCars(list);
+const list=ROAD_TEAMS.filter(t=>t.id>=6000&&t.id<=6001);await loadCars(list);
 test('two original 1968 releases have distinct mold/country/physical edition identity, never RLC replicas',()=>{
  assert.deepEqual(list.map(t=>t.road.physicalSku),['6208','6206']);assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_TEAMS.length);
  for(const {road:r} of list){assert.equal(r.vintageReleaseYear,1968);assert.equal(r.year,1967);assert.ok(!r.rlc&&r.estimated&&r.physicalPlainPaint&&r.open);assert.match(r.physicalEdition,/vintage-1968-620[68]-(?:us|hk)-/);assert.ok(r.sources.some(([_,u])=>u.includes('hwcgarage.com'))&&r.sources.some(([_,u])=>u.includes('onlineredlineguide.com')));assert.ok(!ROAD_PAINT[r.key].finishes[0].art);}
