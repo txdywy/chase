@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import{createHash}from'node:crypto';
+import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';import{ROAD_PAINT}from '../public/f1/src/roadpaint.js?v=53';import{STRIDE}from '../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from '../public/f1/src/garage.js?v=55';import{site}from '../scripts/site.mjs';
+const defs=[[4032,'HNJ64',['overland','base','cap','tent']],[4033,'HWR97',['overland','base-steel','offroad','tent']],[4034,'HWR96',['overland','base-steel','offroad','tent']]];
+const ts=ROAD_TEAMS.filter(t=>defs.some(([id])=>id===t.id));await loadCars(ts);const hash=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
+for(const[id,sku,configs]of defs){const t=ts.find(t=>t.id===id),r=t.road;
+ test(sku+' exact Mod Shop physical edition, one car, four distinct actual presets',()=>{assert.equal(r.physicalSku,sku);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalSku===sku).length,1);assert.equal(seriesOf(t),'elite');assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(id).text,sku));assert.ok(site().get('f1/sources.html').includes('id="elite-'+sku.toLowerCase()+'"'));assert.deepEqual(ROAD_PAINT[r.key].finishes.map(f=>f.configuration),configs);assert.equal(r.open,undefined);});
+ test(sku+' true removable roof and cargo parts, four wheel configurations and all five LODs',()=>{const maxY=m=>{let y=-Infinity;for(let j=1;j<m.v.length;j+=STRIDE)y=Math.max(y,m.v[j]);return y;};
+ for(const l of [-1,0,1,2,3]){const meshes=configs.map(physicalConfiguration=>buildRoadCar({...r,physicalConfiguration},l));assert.equal(new Set(meshes.map(hash)).size,4);for(const m of meshes){assert.ok(m.v.every(Number.isFinite)&&m.i.every(i=>i<m.v.length/STRIDE));assert.ok(m.i.length/3<(l===3?67000:l===2?32000:12000),sku+' budget '+l+': '+m.i.length/3);for(let j=16;j<m.v.length;j+=STRIDE)assert.ok(m.v[j]<7);}
+ assert.ok(maxY(meshes[0])>maxY(meshes[1])+.20);if(id===4033)assert.ok(maxY(meshes[3])>maxY(meshes[0])+.65,'actual expanded rooftop tent');else assert.ok(maxY(meshes[3])>=maxY(meshes[0])-.06);}
+ });
+}

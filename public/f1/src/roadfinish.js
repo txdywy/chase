@@ -427,6 +427,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
   if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
+  if(uRoad==4021){rough=max(rough,.46);clear=.085;metal=.04;coat*=.57;}
   if(uRoad==4013){rough=max(rough,.54);clear=.058;metal=0.;coat*=.45;if(uClub&&p.z<-.65&&n.y>.38&&ink.a>.03){rough=max(rough,.64);clear=.032;coat*=.5;}}
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.

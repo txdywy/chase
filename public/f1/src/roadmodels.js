@@ -303,7 +303,7 @@ export function buildRoadCar(spec,detail=1,slate=false){
  const rolling=g.n;
  // Display-casting wheel stance: the real HGW10 die-cast has independent axle stubs.
  // Keep race LOD axes unchanged; studio wheels are stopped. Only explicitly opted-in physical casts.
- if(hero&&S.studioCamber)for(let i=sheet;i<rolling;i++){const o=i*STRIDE,f=g.v[o+16];if(f<1||f>=3)continue;const px=g.v[o+13],py=g.v[o+14],a=Math.sign(px)*S.studioCamber,c=Math.cos(a),s=Math.sin(a),x=g.v[o]-px,y=g.v[o+1]-py,nx=g.v[o+3],ny=g.v[o+4];g.v[o]=px+c*x-s*y;g.v[o+1]=py+s*x+c*y+.004;g.v[o+3]=c*nx-s*ny;g.v[o+4]=s*nx+c*ny;}
+ if(hero&&(S.studioCamber||S.studioCamberFront))for(let i=sheet;i<rolling;i++){const o=i*STRIDE,f=g.v[o+16];if(f<1||f>=3)continue;const camber=S.studioCamber||(f>=2?S.studioCamberFront:0);if(!camber)continue;const px=g.v[o+13],py=g.v[o+14],a=Math.sign(px)*camber,c=Math.cos(a),s=Math.sin(a),x=g.v[o]-px,y=g.v[o+1]-py,nx=g.v[o+3],ny=g.v[o+4];g.v[o]=px+c*x-s*y;g.v[o+1]=py+s*x+c*y+.004;g.v[o+3]=c*nx-s*ny;g.v[o+4]=s*nx+c*ny;}
 
  parts.features=g.i.length;
  details(ctx);
@@ -344,9 +344,9 @@ function compact(g){
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
  const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid};
  const amg=key==='amg';
- const n=S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
+ const n=S.eliteCompactLOD&&!hi&&!far?7:S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
  // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
- const cols=hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?S.thin?4:5:far?2:4;
+ const cols=S.eliteCompactLOD&&!hi&&!far?3:hero?S.columns||(gt||amg?16:18):close?(amg?9:10):hi?S.thin?4:5:far?2:4;
  // (stations: more of them where a close mesh needs them)
  const rows=[...S.body.map(([d])=>d),...close&&S.stations?.(hero)||[]].filter(d=>d<=L).map(d=>[d,S.sill]);
 
@@ -383,7 +383,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   return skin(mix(w-rx,x,Math.sin(a)),yh-ry*(1-Math.cos(a)),d);
  };
  const sideFrame=(d,y)=>normalAt(side,d,y,-1,key==='quattro'?.006:S.fold?.007:d<.4||L-d<.4?.054:.022);
- const archSamples=hero?(gt?10:12):close?(gt?7:8):hi?(gt?3:4):far?1:2;
+ const archSamples=S.eliteCompactLOD&&!hi&&!far?1:hero?(gt?10:12):close?(gt?7:8):hi?(gt?3:4):far?1:2;
  for(const [d,opening] of rows){
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
@@ -810,7 +810,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const recipe=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],R0=spec.physicalConfiguration==='r34'&&recipe?.variantR34?recipe.variantR34:recipe,lock=key==='f40',alloy=key==='quattro';
+ const recipe=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],R0=spec.physicalConfiguration==='r34'&&recipe?.variantR34?recipe.variantR34:spec.physicalConfiguration==='base-steel'&&recipe?.variantSteel?recipe.variantSteel:recipe,lock=key==='f40',alloy=key==='quattro';
  const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.enamel?C(.46,.025,.32):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   // Real tandem-axle collector trucks have two independently placed rear
@@ -819,7 +819,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
   const tandem=G.S.tandemRear;
   const rear=tandem?[-tandem,tandem].map(d=>[G.trackR/2,G.zr+d,G.rR,G.wR,spec.tyres.rimR,1]):[[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]];
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],...rear]){
-   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
+   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=inches*.0127,q=h-(R.dish||0),segs=G.S.eliteSixLOD?(hero?44:close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
@@ -840,7 +840,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
     ring([[.087,q-.065],[.051,q-.064]],dark,METAL,24);
    }
    if(hi&&R.caliper)g.box(x+q-.053,r+.02,z+inner-.046,.025,.144,.054,lin(R.caliper),enamel);
-   const hub=q,n=close&&alloy?15:R.count,es=[...centre,flag+.1];
+   const hub=q,n=R.eliteRoadCount&&!close?R.eliteRoadCount:close&&alloy?15:R.count,es=[...centre,flag+.1];
    if(hero){
     // Turned lip, tyre bead, centre-lock recess and fasteners on the split rim.
     ring([[rr+.016,h-.003],[rr+.01,h+.001],[rr+.007,h]],tyre,RUBBER);
