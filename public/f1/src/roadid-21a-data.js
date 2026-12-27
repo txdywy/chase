@@ -1136,6 +1136,7 @@ for(const f of PAINT['id-gtd68'].finishes.slice(0,2))f.coat=[0,0.155,0.089,0];
 for(const f of PAINT['id-hbf92'].finishes.slice(0,2))f.coat=[0,0.182,0.102,0];
 for(const f of PAINT['id-hbf93'].finishes.slice(0,2))f.coat=[0,0.153,0.087,0];
 for(const f of PAINT['id-hbf94'].finishes.slice(0,2))f.coat=[0,0.153,0.085,0];
+for(const f of PAINT['id-hbf95'].finishes.slice(0,2))f.coat=[0,0.155,0.091,0];
 const B='#14161b',W='#e6e8e8',Y='#e9d24a',R='#be1c28',S='#b1bbc3',C='#62cba8',P='#bd448e';
 const stripe=(a,l,c,x=0,w=.10)=>a.top(()=>a.line(c,w,[-l,x],[l,x]));
 const id=(a,z,y,c=W,h=.10)=>a.word('id',z,y,h,c,{slant:1});
@@ -1152,6 +1153,6 @@ export const ART={
  'id-hbf92':[a=>{a.both(()=>{for(const [z,y] of [[-1.54,.45],[1.45,.86]])a.word('HA HA HA',z,y,.10,Y,{slant:1});a.word('BATMAN',1.4,.687,.075,Y);});a.top(()=>{a.word('HA HA',-.95,0,.13,Y,{turn:Math.PI/2});a.word('HA HA',1.20,0,.10,Y,{turn:Math.PI/2});});}],
  'id-hbf93':[a=>{a.both(()=>{for(let j=0;j<3;j++)a.line(Y,j===2?.035:.019,[-2.7,.37+j*.11],[-1.61,.42+j*.11],[.14,.43+j*.11],[1.51,.48+j*.11],[2.68,.55+j*.11]);bat(a,.07,.747);});a.top(()=>{for(const q of [-.65,.65])a.line(Y,.027,[-2.68,q],[2.67,q]);});}],
  'id-hbf94':[a=>{stripe(a,2.34,B,0,.32);for(const x of [-.18,.18])stripe(a,2.34,B,x,.011);a.top(()=>a.word('AMG',-1.56,0,.16,W,{turn:Math.PI/2}));a.both(()=>{a.line(B,.12,[-1.0,.41],[1.18,.47]);});a.tail(()=>a.word('AMG',0,.77,.07,W));}],
- 'id-hbf95':[a=>{a.top(()=>{a.word('H',-1.69,0,.10,S,{turn:Math.PI/2});});a.both(()=>{a.word('TYPE R',1.20,.43,.048,W);});a.tail(()=>{a.word('H',0,.93,.095,S);a.word('CIVIC',-.53,.81,.065,W);id(a,0,.41,S);});}],
+ 'id-hbf95':[a=>{a.top(()=>{a.word('H',-1.69,0,.10,S,{turn:Math.PI/2});});a.both(()=>{a.word('TYPE R',.742,.37,.075,W,{slant:1});});a.tail(()=>{a.fill('#9f1220',[-.073,.873],[.073,.873],[.079,.997],[-.079,.997]);a.word('H',0,.935,.094,S);a.word('CIVIC',-.53,.81,.065,W);id(a,0,.41,S);});}],
  'id-hbf96':[a=>{a.both(()=>{a.fill('#77b92d',[-1.91,.23],[1.88,.25],[1.88,.46],[-1.91,.43]);a.disc(W,.39,.61,.24);a.word('1',.39,.61,.22,B);a.word('SHIN',-.55,.74,.16,Y);a.word('RACING',-.55,.62,.074,Y);a.word('SEND IT',1.27,.67,.080,W);});a.top(()=>{a.disc(W,-1.18,0,.32);a.word('1',-1.18,0,.27,B,{turn:Math.PI/2});a.word('SEND IT',-1.75,0,.12,Y,{turn:Math.PI/2});});}]
 };
