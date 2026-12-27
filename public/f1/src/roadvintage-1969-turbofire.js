@@ -20,7 +20,7 @@ const tpack=tailor(key,{shape,wheel,parts:t=>{
  const p=(v,q,l=0)=>{const f=Math.cos(v*Math.PI/2),x=W*f*Math.sin(q),d=C+R*f*Math.cos(q);return[x,bonnet(d,x)[1]+H*Math.sin(v*Math.PI/2)+l,dz(d)];};
  // Continuous clear wrap glass, a broad fixed roof cap with the rear edge
  // attached to the actual die-cast engine-bay bulkhead.
- grid(g,range(pick(18,12,8,6),v=>range(pick(38,26,16,12),u=>p(v,u*Math.PI*2))),clear,glass,false);
+ grid(g,range(pick(18,14,8,6),v=>range(pick(38,32,16,12),u=>p(v,u*Math.PI*2))),clear,glass,false);
  const rad=d=>Math.sqrt(Math.max(0,1-((d-C)/R)**2));
  grid(g,range(pick(26,18,12,8),u=>{const d=mix(C-.03,E-.025,u),k=rad(d);return range(pick(22,15,10,7),v=>{const f=mix(-1,1,v),x=mix(W*k*.88,.43,smooth((d-C-R*.61)/(.39*R)))*f;return [x,bonnet(d,Math.abs(x))[1]+H*k*Math.sqrt(Math.max(0,1-(f*.88)**2))+.014*(1-smooth((d-C-R*.82)/(.18*R))),dz(d)];});}),paint,PAINT,true);
  grid(g,range(pick(48,32,20,12),u=>{const q=u*Math.PI*2,si=Math.sin(q),co=Math.cos(q),outer=Math.min(.69/(W*Math.max(.001,Math.abs(si))),.76/(R*Math.max(.001,Math.abs(co))));return range(pick(12,8,5,3),i=>{const a=mix(1.015,outer,i),x=W*a*si,d=Math.min(E-.008,C+R*a*co);return[x,bonnet(d,x)[1]+.012+.009*(1-i),dz(d)];});}),paint,PAINT,true);

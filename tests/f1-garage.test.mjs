@@ -537,7 +537,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
-    assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    if(car.id===6017)assert.ok(Math.abs(Math.abs(v[k+13])-.475)<1e-5,car.key+' two original steering pivots');else assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -717,6 +717,16 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if(car.id===6011){
    const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    assert.ok(S.rhd&&S.cabin.periodSeat&&S.cabin.closed&&wheel>100&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' molded RHD seats '+[molded,tall,panes]);continue;
+  }
+  // 6261 Splittin' Image has two fully independent original cockpits.
+  if(car.id===6017){
+   const fabric=lin('#392b22'),pivots=[0,0],molded=[0,0],glass=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],d0=v[k+2]-z0,flag=v[k+16];
+    if(flag===3)pivots[+(v[k+13]>0)]++;
+    if(v[k+9]===K.GLASS){assert.equal(flag,0);if(Math.abs(x)>.13)glass[+(x>0)]++;}
+    if(flag===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.60&&Math.abs(x)>.17)molded[+(x>0)]++;
+   }
+   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&pivots.every(n=>n>60)&&molded.every(n=>n>60)&&glass.every(n=>n>100),car.key+' two original independent cockpits '+[pivots,molded,glass]);continue;
   }
   // The original 1968 fixed bubble domes: two molded cream seats, opaque-free
   // curved glass and either a period control stick or an actual steering wheel.
