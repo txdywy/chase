@@ -272,7 +272,28 @@ function features(kit){
    }
    idface(ctx,{face:'#303135',band:'#ded6ce',series:'BATMAN',print:'#e6d9c8'});
   },
-  'id-hbf93'(ctx){let n=ctx.g.n;same(ctx,B,'id-fxb25');repl(ctx,n,'#c51d2c','#d5bd52');idface(ctx,{face:'#303135',metal:false,rimColor:'#bec1c1',band:'#d9c955',series:'BATMAN',print:'#e6dbaf'});},
+  'id-hbf93'(ctx){let n=ctx.g.n;same(ctx,B,'id-fxb25');repl(ctx,n,'#c51d2c','#d5bd52');
+   const {twin,close,line,side,front,G}=ctx,{rod,drum}=shop(ctx),lemon=lin('#eaca3d');
+   twin(()=>{
+    line(side,[[1.664,.28],[2.052,.241],[3.292,.255],[3.89,.312]],.021,silver,CHROME,.019);
+    if(!close)return;
+    for(const [z,x,w] of [[2.33,.39,.29],[3.18,.38,.28]]){
+     rod(range(15,t=>[x+w*Math.sin(t*Math.PI),.907,z-.48*Math.cos(t*Math.PI)]),.012,silver,CHROME,6);
+    }
+    rod([[.113,.914,2.464],[.119,1.05,2.624],[.09,1.159,2.762],[.103,1.06,2.868],[.119,.914,3.062]],.024,dark,gloss,8);
+    line(front,[[.117,.287],[.519,.239],[.822,.304]],.016,silver,CHROME,.023);
+    for(let i=0;i<3;i++)line(side,[[3.672+i*.097,.769],[3.73+i*.097,.904]],.015,grey,METAL,.019);
+    rod([[.928,.836,3.62],[1.025,.939,4.108],[1.064,1.037,4.621],[1.026,1.139,5.026],[.965,1.189,5.372]],.009,lemon,gloss,5);
+   });
+   if(close){
+    for(const x of [-.29,0,.29])drum([x,1.01,3.72],'z',[[.051,.127],[.001,.127]],black,CARBON,16);
+    drum([0,.603,G.L-.025],'z',[[.117,.014],[.109,.018],[.102,.018]],grey,METAL,24);
+    for(let i=0;i<10;i++){
+     const a=i*Math.PI/5;
+     rod([[.04*Math.cos(a),.603+.04*Math.sin(a),G.L-.006],[.105*Math.cos(a+.32),.603+.105*Math.sin(a+.32),G.L-.007]],.007,grey,METAL,5);
+    }
+   }
+   idface(ctx,{face:'#303135',metal:false,rimColor:'#bec1c1',band:'#d9c955',series:'BATMAN',print:'#e6dbaf'});},
   'id-hbf94'(ctx){
    const {g,hi,far,paint,PAINT,prow,stern,bonnet,side,twin,line,dz}=ctx,{box,rod,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
    // Physical diecast AMG GT3: upright rounded/tapered Panamericana grille.
