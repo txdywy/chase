@@ -7,7 +7,7 @@ import {site} from '../scripts/site.mjs';
 import {galleryMatrix} from '../scripts/gallery-matrix.mjs';
 import {affected,carLines,snapshot} from '../scripts/gallery-affected.mjs';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=7';
-import {CONV_CARS} from '../public/f1/src/garage-data.js?v=53';
+import {CONV_CARS} from '../public/f1/src/garage-data.js?v=54';
 import {headerRules} from '../scripts/serve.mjs';
 
 const root=new URL('../',import.meta.url),files=site();

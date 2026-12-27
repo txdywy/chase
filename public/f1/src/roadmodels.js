@@ -5,7 +5,7 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=53';
+import {wheelRadius} from './garage-data.js?v=54';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
 import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
 import {openers} from './roadopen.js?v=15';
@@ -924,6 +924,7 @@ const LETTERS={
  1:['112026'],S:['400003434606'],L:['000646'],P:['06003041423303'],T:['0040','2026'],K:['0006','400346'],
  E:['40000646','0333'],N:['06004640'],X:['0046','4006'],I:['2026'],
  Z:['00400646'],V:['002640'],W:['0016223640'],H:['0006','4046','0343'],J:['4045361605'],D:['06003041453606'],
+ O:['0040460600'],C:['40000646'],Y:['002340','2326'],
  6:['400006464303'],7:['004016'],8:['0040460600','0343'],9:['064640000343'],
 };
 
