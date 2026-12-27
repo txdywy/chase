@@ -1,0 +1,28 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+const cars=ROAD_TEAMS.filter(t=>[6024,6025,6026,6027].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
+test('four original 1969 Hong Kong Grand Prix castings with separate SKU, shape, source and applied paper markings',()=>{
+ assert.deepEqual(cars.map(t=>t.road.physicalSku),['6262','6263','6264','6265']);const source=site().get('f1/sources.html'),cat=makeGarageCatalog(ROAD_TEAMS);for(const t of cars){const r=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(r.vintageReleaseYear,1969);assert.equal(r.open,undefined);assert.equal(r.physicalVectorLivery,true);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===r.physicalEdition).length,1);assert.ok(matchesCatalog(cat.byId.get(t.id).text,r.physicalSku));assert.equal(source.split('<li id="'+r.key+'">').length,2);assert.ok(ROAD_PAINT[r.key].finishes[0].name.includes('原始实体'));assert.ok(!ROAD_PAINT[r.key].finishes[0].art);}
+ const sections=cars.map(t=>JSON.stringify(roadGeometry(t.road).S.body));assert.equal(new Set(sections).size,4);
+});
+test('five LODs per exact casting: exposed wheel linkages, tinted screens, redline rolling wheels, no fake lamps or opening part',()=>{
+ const blue=lin('#4b92b8'),bright=lin('#e0e1de');for(const t of cars){let previous=0;const r=t.road,G=roadGeometry(r);for(const lod of[-1,0,1,2,3]){const m=buildRoadCar(r,lod);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(i=>Number.isInteger(i)&&i>=0&&i<m.v.length/STRIDE));assert.ok(m.i.length>previous);previous=m.i.length;assert.ok(m.i.length/3<(lod===3?80000:lod===2?32000:12000));let f=0,b=0,glass=0,red=0,metal=0,chrome=0,left=0,right=0,frontPart=0,rearPart=0;
+ for(let i=0;i<m.v.length;i+=STRIDE){const v=m.v,[x,y,z]=v.slice(i,i+3),d=z-G.z0,flag=Math.floor(v[i+16]+1e-5),k=v[i+9];assert.ok(Math.abs(Math.hypot(v[i+3],v[i+4],v[i+5])-1)<.001);assert.ok(d>=-.06&&d<=r.dims.length+.06);assert.ok(Math.abs(x)<=r.dims.width/2+.03);assert.ok(y>=-.003&&y<r.dims.height+.09);assert.ok(flag<6);assert.notEqual(k,K.LIGHT);if(flag===2)f++;if(flag===1)b++;if((flag===1||flag===2)&&v[i+6]>.45&&v[i+7]<.025&&v[i+8]<.04)red++;if(k===K.GLASS){glass++;assert.equal(flag,0);assert.ok(blue.every((q,j)=>Math.abs(v[i+6+j]-q)<1e-4));if(x<-.01)left++;if(x>.01)right++;}
+ if(flag===0&&k===K.METAL){metal++;if(Math.abs(d-G.S.front)<.12&&Math.abs(x)>.35)frontPart++;if(Math.abs(d-G.S.front-G.WB)<.12&&Math.abs(x)>.35)rearPart++;}
+ if(flag===0&&d>2.5&&y>.55&&bright.every((q,j)=>Math.abs(v[i+6+j]-q)<1e-4))chrome++;
+ }
+ assert.ok(f>100&&b>100&&glass>20&&metal>50&&frontPart>10&&rearPart>10,[t.id,lod,f,b,glass,metal,frontPart,rearPart]);if(lod>=1)assert.ok(red>30);assert.ok(chrome>20,[t.id,lod,chrome]);if(t.id===6027)assert.ok(left>right*3,[left,right]);else assert.ok(left>20&&right>20);
+ }}
+});
+
+test('Shelby 6265 is not two cockpits: raised right turbine deck is solid across the full opening',()=>{
+ const r=cars.find(t=>t.id===6027).road,G=roadGeometry(r),{v,i}=buildRoadCar(r,3);
+ const top=(x,d)=>{const z=d+G.z0;let h=-Infinity;for(let k=0;k<i.length;k+=3){
+  const [a,b,c]=[i[k],i[k+1],i[k+2]].map(j=>v.slice(j*STRIDE,j*STRIDE+3)),den=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);
+  if(Math.abs(den)<1e-9)continue;
+  const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/den,w=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/den;
+  if(u>=-1e-5&&w>=-1e-5&&u+w<=1.00001)h=Math.max(h,a[1]*u+b[1]*w+c[1]*(1-u-w));
+ }return h;};
+ for(const d of [1.5,1.9,2.3,2.6])for(const x of [.065,.15,.25,.35,.43,.46])assert.ok(top(x,d)>.60,[x,d,top(x,d)]);
+ assert.ok(top(.25,2.1)-top(-.235,2.1)>.13,'offset cockpit aperture is open, turbine deck is solid');
+});
