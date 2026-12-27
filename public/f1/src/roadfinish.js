@@ -468,6 +468,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
+  if((uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;} // exact original clear Nomad glazing and US Sand Crab visor
   opacity=mix(opacity,.83,rim);
   if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
   else alpha=1.;
