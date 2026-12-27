@@ -208,7 +208,26 @@ function features(kit){
     }
    });
   },
-  'id-gtd68'(ctx){same(ctx,Q,'id-gml22');rim(ctx,'#c9cdcf');},
+  'id-gtd68'(ctx){same(ctx,Q,'id-gml22');rim(ctx,'#c9cdcf');
+   const {g,hi,twin,dz,stern,prow,side,line,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
+   const sculpt=(rows,c,m)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?20:10,sub:hi?2:1,c,m});
+   sculpt([[.368,.112,.761,.836],[.618,.219,.789,.89],[1.294,.256,.821,.961],[1.599,.258,.814,.983],[1.702,.239,.809,.969]],paint,PAINT);
+   sculpt([[4.423,.734,.913,.957],[4.53,.802,.915,.998],[4.641,.831,.921,1.056],[4.675,.815,.932,1.054]],lin('#214580'),gloss);
+   twin(()=>{
+    line(prow,[[0,.221],[.531,.227],[.804,.281]],.035,black,CARBON,.013);
+    line(stern,[[0,.482],[.337,.482],[.392,.503]],.009,grey,METAL,.014);
+    if(hi){
+     rod([[.86,.855,1.991],[.961,.939,1.968],[.991,.96,1.952]],.017,silver,CHROME,7);
+     drum([1.006,.988,1.949],'z',[[.034,-.059],[.078,-.031],[.082,.013],[.071,.02]],silver,CHROME,18);
+     drum([1.006,.988,1.949],'z',[[.069,.019],[.001,.019]],lin('#65839a'),gloss,18);
+     for(let i=0;i<3;i++)line(side,[[3.126+.056*i,.435],[3.157+.056*i,.57]],.012,dark,mat,.015);
+     line(side,[[.198,.506],[.338,.517]],.024,lin('#ffa22d'),LENS,.017);
+     line(side,[[4.322,.587],[4.471,.584]],.023,red,LIGHT,.018);
+     line(prow,[[.386,.294],[.508,.294]],.038,ice,LENS,.018);
+     box(.111,.94,1.705,.211,.026,.009,black,CARBON);
+    }
+   });
+  },
   'id-hbf92'(ctx){
    const {g,G,dz}=ctx,n=g.n,first=g.i.length;same(ctx,B,'id-fxb24');
    // Joker edition's armour is dark-tinted, unlike the 2019 silver casting.
