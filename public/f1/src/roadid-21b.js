@@ -393,11 +393,30 @@ export function features(kit){
  // engine cylinder bank in several independently sculpted machine assemblies.
  box(0,.28,2.65,1.20,.13,4.55,O,gloss);
  twin(()=>{grid(g,[[[.54,.22,dz(.06)],[.75,.23,dz(.24)]],[[.65,.17,dz(.45)],[.90,.18,dz(.52)]]],O,gloss,true);
-  box(.65,.39,2.64,.13,.13,3.42,steel,CHROME);box(.69,.64,2.64,.13,.10,3.04,steel,CHROME);
-  for(let j=0;j<6;j++){const z=1.33+j*.47;rod([[.65,.46,z],[.66,.62,z+.33]],.027,steel,CHROME,hi?8:5);rod([[.65,.62,z],[.66,.46,z+.33]],.027,steel,CHROME,hi?8:5);}
+  rod([[.689,.341,1.064],[.768,.31,1.353],[.798,.327,3.639],[.844,.421,4.009]],.035,steel,CHROME,hi?10:6);
+  rod([[.714,.643,1.112],[.766,.691,1.367],[.791,.714,3.597],[.82,.627,4.041]],.028,steel,CHROME,hi?10:6);
+  blob(stern,[[0,.289,.484],[.421,.293,.496],[.724,.364,.479]],K,grille,.009,{n:9,across:3,r0:0,r1:.017});
+  line(stern,[[0,.289],[.467,.3],[.718,.362]],.026,O,gloss,.015);
+  if(close){
+   for(let i=0;i<4;i++){
+    const d=1.35+i*.49;
+    drum([.36,.78,d],'x',[[.065,.165],[.066,.179],[.047,.19],[.001,.19]],D,METAL,16);
+    drum([.36,.78,d],'x',[[.033,.19],[.029,.201],[.001,.202]],O,met,12);
+    rod([[.316,.878,d],[.359,.969,d+.047],[.442,.938,d+.134],[.476,.84,d+.163]],.014,O,gloss,7);
+   }
+   for(const y of [.35,.405,.454])line(stern,[[0,y],[.499,y+.009]],.009,D,METAL,.018);
+  }
+  for(let j=0;j<6;j++){const z=1.33+j*.47;const x=.77+j*.006;
+   if(j===2||j===3){
+    const post=j===2?2.148:3.119;
+    rod([[x,.323,post],[x,.699,post]],.017,steel,CHROME,hi?7:4);
+    continue;
+   }
+   rod([[x,.322,z],[x+.004,.69,z+.33]],.017,steel,CHROME,hi?7:4);
+   rod([[x,.69,z],[x+.004,.322,z+.33]],.017,steel,CHROME,hi?7:4);}
   for(let j=0;j<4;j++)drum([.36,.78,1.35+j*.49],'x',[[.087,.03],[.092,.14],[.072,.17],[.001,.17]],steel,CHROME,hi?14:7);
   lamp(ctx,.48,.55,.12,.073);tail(ctx,[[.53,.56],[.72,.63]],.035);
- });engine(ctx,2.26,.79,.88,2.32,steel,CHROME);box(0,1.035,2.42,.50,.14,1.75,K,gloss);for(let j=0;j<7;j++)box(0,1.10,1.65+j*.24,.48,.042,.055,steel,CHROME);
+ });engine(ctx,2.26,.79,.88,2.32,steel,CHROME);g.loft([[1.438,.122,.891,1.015],[1.604,.243,.896,1.112],[3.087,.247,.899,1.112],[3.341,.173,.878,1.004]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.5})),{seg:hi?14:7,c:K,m:gloss});for(let j=0;j<7;j++)box(0,1.10,1.65+j*.24,.48,.042,.055,steel,CHROME);
  box(0,.72,4.64,.62,.16,.45,O,gloss);tintscreen(ctx,lin('#b46d27'),false);wheel(ctx,'HW DAREDEVILS','#dededf','#d9dde2','#d0d4d4',{metal:true});},
 'id-hbg10'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,line,blob}=ctx,{box,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  twin(()=>{meshintake(ctx,[[-.01,.18,.37],[.28,.20,.43],[.42,.22,.41]],.013);meshintake(ctx,[[.52,.18,.37],[.69,.21,.43],[.79,.27,.40]],.016);
