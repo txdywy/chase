@@ -110,8 +110,8 @@ export function features12t(kit){
    drum([0,G.rR,Z],'z',[[.0005,-.15],[.090,-.12],[.110,-.02],[.090,.06],[.0005,.12]],steel,METAL,close?20:8);
   }
   // One fine yellow line on each tyre.
-  for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.030,.0010],[R-.032,.0060],[R-.044,.0060],[R-.046,.0010]],[.95,.70,.030],enamel);}
-  if(hero)tag(ctx,.360,stern(0,.360,.012)[2],1,'MILK 2',[.012,.012,.013],[.70,.86,.14],.240,.080);
+  if(!ctx.employeeDairyOriginal)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.030,.0010],[R-.032,.0060],[R-.044,.0060],[R-.046,.0010]],[.95,.70,.030],enamel);}
+  if(hero&&!ctx.employeeDairyOriginal)tag(ctx,.360,stern(0,.360,.012)[2],1,'MILK 2',[.012,.012,.013],[.70,.86,.14],.240,.080);
  },
  };
 }

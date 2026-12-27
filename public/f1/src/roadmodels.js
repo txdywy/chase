@@ -615,7 +615,13 @@ function cabin(ctx){
    }
    else{
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
-    sheet(0,margin,0,1,glazing,tintMat,N,step);
+    // The 1959 MoMA Beetle has markedly smaller inset glass within the
+    // rounded die-cast cabin. Split the actual sheet at its painted bands,
+    // rather than drawing painted fake glass over an existing window.
+    const inset=S.cabin.screenInset?.[k===2?1:0],t0=inset?.[0]??0,t1=inset?.[1]??1;
+    sheet(0,margin,t0,t1,glazing,tintMat,N,step);
+    if(t0>0)sheet(0,margin,0,t0,paint,PAINT,N,Math.max(2,Math.ceil(step*t0)));
+    if(t1<1)sheet(0,margin,t1,1,paint,PAINT,N,Math.max(2,Math.ceil(step*(1-t1))));
     if(!(bar&&k===2)&&!(k===0&&S.cabin.wrap))sheet(margin,margin+.026,0,1,black,seal,1,step);
     // (pillars: the screen's own dark surround runs right out to its edge)
     // (wrap: the screen runs round the corner, as far as that station)
@@ -624,7 +630,7 @@ function cabin(ctx){
      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
       const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
      })),black,seal);
-     trim(0,.034);trim(.969,.031);
+     trim(t0,.034);trim(t1-.031,.031);
      if(hi&&k===0){
       // Two blades resting along the curved lower edge of the windscreen.
       const blade=t=>range(6,u=>{

@@ -28,3 +28,41 @@ function holiday(a){const z=d=>d-2.345,green='#79b965',dark='#394c2c',red='#c923
  });
 }
 export const EMPLOYEE_ART={'employee-1989-57chevy-d1':[holiday],'employee-1989-57chevy-d2':[holiday]};
+const emplBus='employee-1996-drag-bus-white',emplDairy='employee-1998-00026',dairyGreen='#147c48',busWhite='#f1f1e8';
+EMPLOYEE_CARS.push(
+ {id:7003,key:emplBus,physicalSku:null,sku:null,employeeCode:'1996 HOLIDAY',physicalEdition:'employee-1996-vw-drag-bus-white-season-greetings',employeeReleaseYear:1996,series:'员工限定',name:'VW Drag Bus 白色圣诞老人 · 1996 员工节日',short:'VW Drag Bus Holiday 1996',make:'Volkswagen · Hot Wheels',year:1963,code:'E96',collection:'MATTEL EMPLOYEE HOLIDAY / 1996 / VW DRAG BUS',engine:'2.3 L 机械增压水平对置四缸（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'3 速自动',gears:3,shift:.27,ps:406,kw:299,nm:520,kg:1190,zero100:3.9,vmax:214,rpm:{torque:[4400,4400],power:[6400,6400]},ratios:{gears:[2.52,1.52,1],final:5.9},dims:{length:4.215,width:1.72,height:1.97,wheelbase:2.66,trackF:1.40,trackR:1.29},tyres:{front:'205/46 R15',rear:'380/58 R22',rimF:15,rimR:22},est:{lat:.86,brake:.88,redline:7000,front:.40},atlas:{half:2.25,y:.52,side:.515,tail:1.95},paint:busWhite,trim:'#303030',wheel:'#c5c8c5',estimated:true,tall:true,open:{name:['翻开整车壳','合上车壳'],view:2,angle:1.04,shot:{a:2.45,R:10.1,h:3.45,y:1.18,z:-.1}},sources:[['Warm Wheels · 1996 白色 Employee Holiday 原版 5SP / 10DOT 实物','https://warmwheels.com/hw/volkswagen-drag-bus/white-1996-rl5sp'],['South Texas Diecast · 原始 1996 员工圣诞款','https://southtexasdiecast.com/hwguide/vwbus.html'],['Hot Wheels Collectors News · 原始 1996 Drag Bus 铸模','https://hwcollectorsnews.com/vw-drag-bus-85mm-1996/']],dimensionNote:'独立员工节日实体，无可信公开玩具号（不编造）。白身、绿色祝福横幅、红衣圣诞老人、异径5辐/10孔后轮与白色铆接尾翼；原始 Drag Bus 全车壳向前翻起（实体铸模同源），动力为模拟估算。与后续 RLC 节日及展会版本严格分开。'},
+ {id:7004,key:emplDairy,physicalSku:'00026',sku:'00026',employeeCode:'00026',physicalEdition:'employee-1998-00026-dairy-delivery-green-gold',employeeReleaseYear:1998,series:'员工限定',name:'Dairy Delivery 绿色三十周年 · 1998 员工节日',short:'Dairy Delivery Holiday 1998',make:'Hot Wheels · Dairy Delivery',year:1998,code:'E98',collection:'MATTEL EMPLOYEE HOLIDAY / 1998 / 00026',engine:'复古 V8 热棒送奶车（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'4 速自动',gears:4,shift:.35,ps:350,kw:257,nm:522,kg:1740,zero100:7.3,vmax:185,rpm:{torque:[3300,3500],power:[4900,5200]},ratios:{gears:[3.06,1.63,1,.70],final:4.55},dims:{length:4.12,width:1.86,height:1.75,wheelbase:2.56,trackF:1.49,trackR:1.54},tyres:{front:'225/55 R16',rear:'235/53 R16',rimF:16,rimR:16},est:{lat:.78,brake:.82,down:0,redline:5900,front:.56},atlas:{half:2.40,y:.68,side:.60},paint:dairyGreen,trim:'#272923',wheel:'#c69a32',estimated:true,tall:true,sources:[['Warm Wheels · 1998 编号 00026 Spectraflame Green，金5辐实物','https://warmwheels.com/hw/dairy-delivery/spectraflame-green-1998-5sp'],['South Texas Diecast · 00026 员工 Happy Holidays、30 Years 车顶及金轮规格','https://www.southtexasdiecast.com/hwguide/dairydelivery_new.html']],dimensionNote:'1998 三十周年员工实体 00026 绿色金属光、红金 Hot Wheels 火焰标、侧上方 Happy Holidays、车顶 30 Years 和金5辐轮，透明玻璃灰色马来西亚底盘。1998 原始版本未确认可开门，不套用后期 2012 收藏版的开门设定。驾驶参数为估算。'}
+);
+EMPLOYEE_PAINT[emplBus]={id:7003,number:'1996 HOLIDAY BUS',finishes:[{name:'白色 Season’s Greetings · 1996 员工原版',ink:busWhite,paint:busWhite,coat:[-1,.15,.18,0],art:1},{name:'Drag Bus 白净漆（模拟）',ink:busWhite,paint:busWhite,coat:[-1,.18,.18,0]},{name:'Drag Bus 深红（模拟）',ink:'#8c272b',paint:'#8c272b',coat:[-1,.19,.18,0]}]};
+EMPLOYEE_PAINT[emplDairy]={id:7004,number:'00026',finishes:[{name:'Spectraflame 绿 · 00026 员工原版',ink:dairyGreen,paint:dairyGreen,coat:[.05,.21,.15,0],art:1},{name:'Dairy 深绿净漆（模拟）',ink:'#225738',paint:'#225738',coat:[.08,.19,.15,0]},{name:'Dairy 深红（模拟）',ink:'#843137',paint:'#843137',coat:[.09,.18,.15,0]}]};
+EMPLOYEE_ART[emplBus]=[a=>{
+ const z=d=>d-2.06,R='#d12d29',G='#087e33',GD='#135b24',Y='#e6be49',W='#f4eee1',K='#202823',skin='#e3b58c';
+ a.both(()=>{
+  // Photographed original employee side graphic, reconstructed as vector
+  // forms rather than imported photographic pixels. Green banner and Santa.
+  a.fill(GD,[z(.94),1.20],[z(2.94),1.20],[z(3.18),1.29],[z(3.03),1.45],[z(1.00),1.46],[z(.92),1.38]);
+  a.fill(G,[z(1.02),1.25],[z(2.95),1.25],[z(3.10),1.33],[z(2.96),1.41],[z(1.02),1.42],[z(.99),1.33]);
+  a.word("SEASON'S GREETINGS",z(1.98),1.333,.112,Y,{squash:.79});
+  a.word("& A GREAT '97",z(2.05),1.116,.120,K,{squash:.8});
+  a.word('FROM THE',z(2.05),.974,.098,K,{squash:.8});
+  const logo=z(a.flipped()?2.30:1.48),team=z(a.flipped()?1.48:2.30);
+  a.fill(Y,[logo-.44,.865],[logo-.29,.938],[logo+.46,.902],[logo+.37,.792],[logo-.26,.785]);
+  a.fill(R,[logo-.39,.866],[logo-.25,.914],[logo+.40,.891],[logo+.33,.811],[logo-.23,.805]);
+  a.word('HOT WHEELS',logo,.86,.083,W,{slant:1,squash:.78});
+  a.word('TEAM',team,.845,.114,K,{slant:1,squash:.86});
+  a.fill(G,[z(1.03),.65],[z(2.69),.65],[z(2.69),.72],[z(1.03),.72]);
+  // Santa's red coat, mittens, face, white beard and curled cap.
+  const x=z(3.10),h=1.05;
+  a.disc(K,x,h-.15,.231);a.disc(R,x,h-.15,.202);a.fill(R,[x-.21,h-.04],[x-.39,h+.08],[x-.37,h+.17],[x-.20,h+.10],[x+.15,h+.10],[x+.33,h+.16],[x+.38,h+.07],[x+.20,h-.06]);a.disc(W,x-.37,h+.15,.067);a.disc(W,x+.36,h+.14,.067);
+  a.fill(W,[x-.17,h-.18],[x+.17,h-.18],[x+.15,h-.235],[x-.16,h-.235]);a.fill(K,[x-.17,h-.13],[x+.17,h-.13],[x+.17,h-.092],[x-.17,h-.092]);a.disc(Y,x,h-.11,.042);
+  a.disc(W,x,h+.13,.159);a.disc(skin,x,h+.18,.117);a.fill(W,[x-.122,h+.17],[x-.06,h+.109],[x,h+.071],[x+.065,h+.11],[x+.12,h+.17],[x+.10,h+.008],[x,h-.05],[x-.11,h+.018]);
+  a.fill(R,[x-.145,h+.236],[x-.13,h+.35],[x+.06,h+.38],[x+.13,h+.29],[x+.17,h+.23]);a.fill(W,[x-.15,h+.217],[x+.15,h+.217],[x+.15,h+.265],[x-.15,h+.265]);a.disc(W,x+.13,h+.31,.052);
+  a.disc(K,x-.041,h+.196,.014);a.disc(K,x+.041,h+.196,.014);a.disc(R,x,h+.159,.019);
+ });
+}];
+EMPLOYEE_ART[emplDairy]=[a=>{
+ const z=d=>d-1.85,R='#bc312e',Y='#d7b451',W='#efe9c9',G='#24513c';
+ const flame=(x,y,w,h)=>{a.fill(Y,[x-w*.52,y-h*.15],[x-w*.27,y+h*.20],[x+w*.07,y+h*.29],[x+w*.51,y+h*.16],[x+w*.31,y-h*.20],[x-w*.31,y-h*.22]);a.fill(R,[x-w*.47,y-h*.10],[x-w*.27,y+h*.15],[x+w*.06,y+h*.22],[x+w*.43,y+h*.13],[x+w*.26,y-h*.15],[x-w*.27,y-h*.16]);a.word('HOT WHEELS',x,y,.115,W,{slant:1,squash:.90});};
+ a.both(()=>{a.fill(G,[z(1.90),1.24],[z(2.12),1.50],[z(3.81),1.50],[z(3.81),1.24]);a.line(Y,.014,[z(1.96),1.25],[z(2.15),1.475],[z(3.75),1.475],[z(3.75),1.265],[z(1.96),1.265]);a.word('HAPPY HOLIDAYS',z(2.91),1.365,.114,Y,{slant:1,squash:.9});flame(z(1.48),.875,.73,.43);});
+ a.top(()=>{a.word('30 YEARS',z(2.46),-.20,.19,Y,{slant:1,squash:.88});a.fill(Y,[z(1.74),.025],[z(2.12),.25],[z(3.25),.25],[z(3.35),.13],[z(3.11),-.01],[z(1.86),-.06]);a.fill(R,[z(1.84),.052],[z(2.15),.218],[z(3.20),.218],[z(3.26),.13],[z(3.07),.015],[z(1.99),.005]);a.word('HOT WHEELS',z(2.55),.115,.135,W,{slant:1,squash:.87});});
+}];
