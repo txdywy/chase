@@ -27,7 +27,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   // Slim sweep LED optical housings follow the bonnet curvature; separate
   // black inner recess, silver clear lens and three individual emitters.
   const pts=[[.26,.64,.67],[.33,.63,.74],[.45,.67,.79],[.56,.72,.82],[.64,.77,.80]];
-  blob(bonnet,pts,black,seal,.004,{n:18,across:5,r0:.035,r1:.035});blob(bonnet,[[.29,.655,.685],[.35,.65,.73],[.46,.695,.775],[.57,.744,.795],[.61,.767,.79]],[.42,.46,.50],LENS,.008,{n:18,across:4,r0:.025,r1:.03});
+  blob(bonnet,pts,black,seal,.004,{n:hi?18:7,across:hi?5:2,r0:.035,r1:.035});blob(bonnet,[[.29,.655,.685],[.35,.65,.73],[.46,.695,.775],[.57,.744,.795],[.61,.767,.79]],[.42,.46,.50],LENS,.008,{n:hi?18:7,across:hi?4:2,r0:.025,r1:.03});
   if(hi)for(const [d,x] of [[.34,.68],[.43,.73],[.53,.77]])line(bonnet,[[d,x-.021],[d+.051,x+.014]],.006,[.88,.91,.93],LENS,.012);
   // Arched front fender vents and rear haunch radiator intakes are set into
   // the side rather than pasted upon a flat door panel.
@@ -48,6 +48,6 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  for(const sign of [-1,1]){const at=(d,x,l)=>{const p=bonnet(d,Math.abs(x),l);return [sign*Math.abs(p[0]),p[1],p[2]];};const n=pick(24,17,10,5);grid(g,range(n,u=>{const d=mix(3.18,4.44,u),w=mix(.42,.59,smooth(u/.40))*(1-.20*smooth((u-.72)/.28));return range(pick(12,8,5,3),v=>at(d,mix(.05,w,v),.008));}),carbon,satin,sign>0);if(hi)for(let i=0;i<8;i++){const d=3.21+i*.132;line((u,v,l)=>at(u,v,l),[[d,.11],[d+.019,.45]],.008,black,grille,.016);}}
  // A single central exhaust and its two smaller bypass pipes.
  drum([0,.31,L+.015],'z',[[.082,-.17],[.081,.018],[.071,.037],[.06,.037],[.059,-.055]],...chrome,pick(32,22,13,8));
- for(const s of [-1,1])drum([s*.127,.34,L+.002],'z',[[.032,-.112],[.032,.023],[.026,.026],[.022,-.033]],...chrome,pick(20,14,8,5));
- if(!far){beam(stern,.85,[[.15,-.018],[.17,.045],[.21,.062],[.229,.03],[.238,-.014]],()=>[0,0,1],[carbon,satin]);for(const x of [-.7,-.48,-.24,.24,.48,.7])g.plateX(x,[[dz(4.02),.139],[dz(4.75),.151],[dz(4.76),.266],[dz(4.28),.193]],.024,black,satin);box(0,.135,2.40,1.49,.027,2.58,black,satin);}
+ if(hi)for(const s of [-1,1])drum([s*.127,.34,L+.002],'z',[[.032,-.112],[.032,.023],[.026,.026],[.022,-.033]],...chrome,pick(20,14,8,5));
+ if(hi){beam(stern,.85,[[.15,-.018],[.17,.045],[.21,.062],[.229,.03],[.238,-.014]],()=>[0,0,1],[carbon,satin]);for(const x of [-.7,-.48,-.24,.24,.48,.7])g.plateX(x,[[dz(4.02),.139],[dz(4.75),.151],[dz(4.76),.266],[dz(4.28),.193]],.024,black,satin);box(0,.135,2.40,1.49,.027,2.58,black,satin);}
 }});

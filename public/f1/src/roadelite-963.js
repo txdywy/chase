@@ -6,11 +6,11 @@ import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {fit} from './road100-sport.js?v=1';
 import {parts26} from './road26f.js?v=3';
 const L=5.10,F=.91,WB=3.148,Z=F+WB,key='elite-jcp46';
-const shape=fit({...shell,thin:false,front:F,length:L,fairing:.056,crisp:.007,clearance:.017,ownDoors:true,valley:true,eye:.13,shoulder:[.13,.08],sill:.115,flare:[0,.5,.75],arches:[[.373,.012,0,1],[.378,.012,0,1]],
+const shape=fit({...shell,thin:false,front:F,length:L,fairing:.056,crisp:.007,clearance:.017,ownDoors:true,valley:true,eye:.32,shoulder:[.13,.08],sill:.115,flare:[0,.5,.75],arches:[[.373,.012,0,1],[.378,.012,0,1]],
  body:[[0,.245,.354,.917],[.035,.27,.386,.952],[.12,.309,.445,.970],[.25,.348,.508,.974],[.44,.39,.63,.984],[.65,.411,.735,.994],[.91,.424,.769,.997],[1.15,.455,.759,.996],[1.38,.50,.70,.979],[1.62,.543,.55,.930],[1.82,.583,.598,.909],[2.08,.592,.604,.921],[2.35,.58,.615,.943],[2.58,.57,.628,.959],[2.82,.56,.648,.975],[3.08,.57,.684,.980],[3.37,.575,.704,.988],[3.63,.568,.749,.997],[3.85,.55,.765,1.003],[4.058,.525,.77,1.003],[4.29,.511,.721,.994],[4.49,.488,.648,.991],[4.70,.465,.55,.970],[4.91,.463,.52,.948],[5.10,.444,.506,.908]],
  nose:[[.106,.033],[.128,.012],[.177,.012],[.22,.021],[.293,.039],[.35,.044]],tail:[[.11,.039],[.15,.008],[.22,.013],[.28,.03],[.37,.025],[.44,.019],[.50,.043]],sweep:[.081,.051],
  roof:[[1.42,.53],[1.57,.617],[1.70,.809],[1.85,.91],[2.03,.996],[2.25,1.044],[2.49,1.046],[2.69,1.019],[2.85,.93],[3.01,.82],[3.22,.69],[3.41,.585]],pull:.07,
- cabin:{a:1.42,b:2.04,c:2.68,d:3.43,base:.51,roof:.355,door:2.54,quarter:2.82,drop:.04,crown:.03,round:.09,blend:.2,margin:[.94,.79],trim:.014,header:.03,frit:.92},seat:2.30,trimming:['#16171a','#303338'],columns:18,
+ cabin:{a:1.42,b:2.04,c:2.68,d:3.43,base:.51,roof:.355,door:2.54,quarter:2.82,low:.030,drop:.04,crown:.03,round:.09,blend:.2,margin:[.94,.79],trim:.014,header:.03,frit:.92},seat:2.30,trimming:['#16171a','#303338'],columns:18,
  shoulderAt(d){const f=smooth((d+.02)/.18)*smooth((1.6-d)/.32),r=smooth((d-3.16)/.48)*smooth((L-d)/.39);return [.068+.082*f+.087*r,.055+.09*f+.09*r];},
  bonnet(d,x,{yc,yh}){const v=smooth((d-.1)/.4)*smooth((1.64-d)/.32),r=smooth((d-3.14)/.5)*smooth((L-d)/.48);const h=mix(yc,yh,smooth((Math.abs(x)-.44)/.28))+.018*v*bump(x-.69,.12)+.012*r*bump(x-.72,.14);const cover=Math.max(...[F,Z].map(a=>smooth((d-a+.55)/.17)*smooth((a+.55-d)/.17))),archTop=mix(yc,yh,smooth((x-.21)/.315));return mix(h,Math.max(h,archTop),cover);},
  sideWidth(d,y,{w,t,top,axles}){const duct=smooth((d-1.45)/.32)*smooth((3.4-d)/.50)*bump(y-.42,.14);return w-.021*t*t-.080*duct+lipOver(axles,d,y,top,.013);},hem:(d,open)=>Math.max(open,.012*(1-smooth(d/.24)),.03*smooth((d-4.65)/.36)),floor:d=>mix(.11,.14,smooth((d-4.6)/.35))
@@ -47,5 +47,5 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // transom. A large double opening remains visible through the stern.
  beam(stern,.91,[[.108,-.01],[.13,.046],[.19,.08],[.216,.035],[.236,-.01]],()=>[0,0,1],[carbon,satin]);
  if(!far){box(0,.111,2.57,1.71,.026,4.03,carbon,satin);for(const x of [-.79,-.53,-.28,.28,.53,.79])g.plateX(x,[[dz(4.3),.106],[dz(5.10),.117],[dz(5.10),.35],[dz(4.52),.199]],.022,carbon,satin);box(0,.395,4.70,.73,.045,.31,carbon,satin);g.plateX(0,[[dz(4.43),.23],[dz(5.07),.245],[dz(5.07),.464],[dz(4.56),.43]],.042,carbon,satin);for(const q of [-1,1]){box(q*.52,.348,4.87,.62,.030,.21,carbon,satin);box(q*.81,.324,4.96,.037,.18,.14,carbon,satin);if(hi)for(let k=0;k<4;k++)rod([[q*.30,.269+k*.032,4.99],[q*.72,.269+k*.032,4.99]],.009,char,satin,6);}}
- if(hi){for(let j=0;j<6;j++){line(bonnet,[[3.29+j*.118,.135],[3.37+j*.118,.37]],.014,char,grille,.010);line(bonnet,[[3.29+j*.118,-.135],[3.37+j*.118,-.37]],.014,char,grille,.010);}}
+ if(hi){twin(()=>{rod([[.44,.255,4.01],[.69,.35,4.058]],.017,[.38,.40,.41],kit.METAL,7);});for(let j=0;j<6;j++){line(bonnet,[[3.29+j*.118,.135],[3.37+j*.118,.37]],.014,char,grille,.010);line(bonnet,[[3.29+j*.118,-.135],[3.37+j*.118,-.37]],.014,char,grille,.010);}}
 }});

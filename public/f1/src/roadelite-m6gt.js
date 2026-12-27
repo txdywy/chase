@@ -69,8 +69,8 @@ export const pack={...base,openers:(kit,api)=>({[key](ctx,parts){
    // analytic circle as the fixed tire, with a short return under the lip.
    grid(g,stations.map(d=>range(9,u=>side(d,mix(ledge(d).y,lower(d),u)))),paint,PAINT);
    grid(g,stations.map(d=>{const p=side(d,lower(d));return [p,[p[0]-.018,p[1]+.007,p[2]]];}),paint.map(x=>x*.63),PAINT);
-   grid(g,range(13,u=>{const y=mix(lower(L),ledge(L).y,u);return range(10,k=>ctx.rear(mix(0,side(L,y)[0],k),y));}),paint,PAINT);
-   grid(g,range(8,u=>range(10,k=>{const y=mix(ledge(L).y,ctx.B(L).yh,u),x=mix(0,rearW*.97,k);return ctx.rear(x,y); })),paint,PAINT);
+   grid(g,range(13,u=>{const y=mix(lower(L),ledge(L).y,u);return range(10,k=>ctx.rear(mix(0,side(L,y)[0],k),y));}),paint,PAINT,true);
+   grid(g,range(8,u=>range(10,k=>{const y=mix(ledge(L).y,ctx.B(L).yh,u),x=mix(0,rearW*.97,k);return ctx.rear(x,y); })),paint,PAINT,true);
    // Sculpted front return behind the fixed cockpit, not a second skin.
    grid(g,range(12,u=>{const p=bonnet(E,ledge(E).x*u);return [p,[p[0],p[1]-.018,p[2]+.008]];}),paint,PAINT);
    g.tube([[.72,.65,dz(E+.06)],[.70,.70,dz(3.43)],[.69,.62,dz(L-.12)]],.011,.011,{sides:8,c:dark,m:satin});
