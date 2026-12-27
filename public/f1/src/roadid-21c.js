@@ -320,7 +320,21 @@ export function features(kit){
  g.loft(boiler,{seg:hi?18:10,sub:1,c:paint,m:PAINT});
  for(let i=0;i<4;i++)drum([0,1.44,1.26+i*.49],'y',[[.17,-.07],[.19,-.005],[.17,.07],[.12,.09],[.04,.09]],silver,chrome,hi?16:8);
  twin(()=>{rod([[.89,.48,1.06],[.90,.52,2.31],[.91,.67,3.77]],.039,silver,chrome,hi?10:5);box(.87,.53,2.03,.18,.31,.42,silver,chrome);g.lathe([.92,.43,dz(2.75)],[[.05,-.03],[.30,-.03],[.33,.01],[.30,.035],[.21,.042],[.06,.060]],{segs:hi?24:12,c:silver,m:chrome});for(let i=0;i<3;i++)rod([[.91,.36,1.73+i*.30],[.92,.70,1.77+i*.30]],.029,D,METAL,hi?8:4);lamp(ctx,.27,.97,.083);});
- box(0,.43,.06,1.47,.13,.14,paint,PAINT);box(0,1.65,4.23,1.63,.10,.97,paint,PAINT);twin(()=>box(.66,.72,G.L-.025,.14,.08,.034,R,LIGHT));centralSeat(ctx,4.08,1.34,1.62,.34);tintGlass(ctx,'#a5afb0');hw(ctx);},
+ g.loft([[.003,.87,.344,.442],[.053,1.326,.318,.479],[.205,1.535,.289,.473],[.39,1.561,.28,.409]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,c:paint,m:PAINT});
+ g.loft([[3.681,1.28,1.631,1.669],[3.794,1.614,1.634,1.704],[4.184,1.691,1.645,1.732],[4.604,1.65,1.636,1.717],[4.741,1.399,1.616,1.675]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?16:8,c:paint,m:PAINT});
+ twin(()=>{
+  blob(stern,[[.434,.647,.812],[.764,.667,.834]],D,gloss,.009,{n:7,across:2,r0:.05,r1:.05});
+  line(stern,[[.49,.728],[.701,.747]],.063,R,LIGHT,.019);
+  line(stern,[[0,.425],[.55,.426],[.763,.483]],.034,steel,chrome,.017);
+  line(prow,[[0,.523],[.415,.523],[.559,.557]],.026,steel,chrome,.011);
+  if(hi){
+   const hub=(p,a,c)=>g.lathe(p,a,{segs:hero?24:10,c,m:METAL});
+   hub([.966,.43,dz(2.75)],[[.226,0],[.204,.017],[.015,.017]],D);
+   hub([.985,.43,dz(2.75)],[[.098,0],[.074,.018],[.001,.018]],Y);
+   rod([[.993,.43,2.75],[.993,.548,2.064]],.04,steel,chrome,6);
+   for(const d of [1.927,2.022,2.117])box(.966,.537,d,.015,.206,.034,D,METAL);
+  }
+ });centralSeat(ctx,4.08,1.34,1.62,.34);tintGlass(ctx,'#a5afb0');hw(ctx);},
 'id-hbg29'(ctx){const {g,G,prow,stern,twin,line,blob,hi,hero,dz,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
  // Huge rear six-spoke wheel and small front ID style; broad orange shovel blade
  // curves forward into a low cutting lip, tall exposed ribbed radiator.
