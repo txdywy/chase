@@ -263,13 +263,26 @@ export function features(kit){
  });
  hw(ctx);},
 'id-hbg20'(ctx){const {g,G,prow,stern,twin,line,blob,hi,hero,dz,paint,PAINT,side}=ctx,{box,rod}=shop(ctx);
- twin(()=>{lamp(ctx,.57,.85,.10);for(let i=0;i<3;i++)rod([[.14+i*.12,.52,.035],[.14+i*.12,.92,.035]],.013,silver,chrome,hi?8:4);seam(ctx,[[1.38,1.20],[1.39,.58],[2.51,.58],[2.53,1.22]]);rod([[.82,.35,.98],[.84,.35,2.84]],.044,K,METAL,hi?10:5);rod([[.73,.50,2.57],[.82,.43,3.18]],.045,K,METAL,hi?10:5);});
+ twin(()=>{lamp(ctx,.57,.85,.10);blob(prow,[[0,.435,.912],[.264,.46,.889],[.427,.52,.795]],K,grille,.011,{n:13,across:4,r0:0,r1:.061,rim:[.015,steel,CHROME,.006]});
+  for(let i=0;i<4;i++)line(prow,[[.051+i*.098,.47+i*.014],[.051+i*.098,.881-i*.024]],.016,silver,chrome,.017);
+  blob(stern,[[.574,.571,.761],[.758,.579,.755]],K,gloss,.011,{n:8,across:3,r0:.027,r1:.027});
+  line(stern,[[.602,.679],[.728,.683]],.039,R,LIGHT,.014);
+  line(stern,[[0,.441],[.564,.443],[.752,.488]],.032,steel,CHROME,.018);
+  if(hi){
+   line(side,[[2.251,1.114],[2.416,1.112]],.022,steel,CHROME,.019);
+   for(const d of [1.204,2.396])rod([[.727,.405,d],[.835,.356,d]],.031,steel,chrome,7);
+   rod([[.731,1.215,1.649],[.943,1.298,1.604]],.019,steel,CHROME,7);
+   shop(ctx).drum([.966,1.341,1.608],'z',[[.033,-.04],[.082,-.013],[.081,.015],[.001,.016]],steel,chrome,16);
+  }
+  seam(ctx,[[1.38,1.20],[1.39,.58],[2.51,.58],[2.53,1.22]]);rod([[.82,.35,.98],[.84,.35,2.84]],.044,K,METAL,hi?10:5);rod([[.73,.50,2.57],[.82,.43,3.18]],.045,K,METAL,hi?10:5);});
  // Gold toilet pan and thick molded oval seat: lathed hollow interior, not a painted disk.
  const center=[0,1.18,dz(3.55)],v0=g.n,N=hero?44:hi?28:14;
  g.lathe(center,[[.34,0],[.49,.11],[.65,.24],[.74,.39],[.76,.53],[.69,.59],[.57,.58],[.53,.44],[.39,.26],[.20,.18],[.001,.18]],{axis:'y',segs:N,c:paint,m:PAINT});
  g.lathe(center,[[.56,.57],[.59,.64],[.66,.67],[.76,.66],[.79,.61],[.78,.58]],{axis:'y',segs:N,c:paint,m:PAINT});
  for(let j=v0*17;j<g.n*17;j+=17)g.v[j+2]=center[2]+(g.v[j+2]-center[2])*1.11;
- box(0,1.70,3.05,.97,.17,.35,paint,PAINT);box(0,1.88,1.99,1.42,.08,.89,paint,PAINT);twin(()=>box(.63,.64,G.L-.025,.10,.08,.035,R,LIGHT));hw(ctx);},
+ box(0,1.70,3.05,.97,.17,.35,paint,PAINT);g.loft([[1.513,.582,1.847,1.89],[1.578,.704,1.838,1.914],[1.977,.731,1.842,1.938],[2.375,.712,1.837,1.922],[2.461,.601,1.84,1.898]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?18:8,c:paint,m:PAINT});
+ if(hi)for(const x of [-.318,.318])shop(ctx).drum([x,1.763,3.063],'x',[[.058,-.109],[.062,.079],[.041,.104],[.001,.105]],steel,chrome,12);
+ hw(ctx);},
 'id-hbg21'(ctx){const {g,G,prow,stern,twin,line,blob,hi,side,dz}=ctx,{box,rod}=shop(ctx);
  twin(()=>{line(prow,[[0,1.05],[.99,1.05]],.017,W,LENS,.013,true);line(stern,[[0,1.12],[.97,1.12]],.021,R,LIGHT,.015,true);seam(ctx,[[1.15,1.29],[1.17,.63],[2.76,.63],[2.79,1.39]]);seam(ctx,[[2.83,1.39],[2.83,.63],[3.78,.63],[3.82,1.34]]);for(const d of [1.00,4.52])rod([[.89,.53,d-.57],[1.016,.79,d-.39],[1.024,1.02,d-.25],[1.017,1.02,d+.29],[1.00,.79,d+.50],[.91,.55,d+.60]],.042,K,satin,hi?8:4);});
  box(0,.57,.039,2.01,.18,.10,K,satin);box(0,.975,.021,1.82,.036,.065,W,LENS);box(0,.57,5.62,2.01,.18,.10,K,satin);box(0,1.12,5.62,1.79,.034,.035,R,LIGHT);hw(ctx);},
