@@ -1125,12 +1125,13 @@ export const CARS=[
 const labels=["赤红黑甲", "蓝白蓝图", "深蓝双增压", "金色黑饰", "深红电动", "黄金救援7", "青蓝蜘蛛", "薄荷蓝88", "暗红涂鸦", "深蓝黄蝙蝠", "翠绿AMG", "深红Type R", "石墨荧绿"];
 export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'ID'+c.id,finishes:[{name:'id 2021 '+c.physicalSku+' · '+labels[i],paint:c.paint,ink:c.paint,coat:idCoat('spectraflame'),art:1},{name:'id 2021 '+c.physicalSku+' · 模拟素色',paint:c.paint,ink:c.paint,coat:idCoat('spectraflame')},{name:'id 2021 '+c.physicalSku+' · 模拟夜黑',paint:'#23262d',ink:'#23262d',coat:idCoat('spectraflame'),art:1}]}]));
 // Edition-specific hand-drawn graphics, no embedded reference photographs.
+for(const f of PAINT['id-gtd61'].finishes.slice(0,2))f.coat=[0,0.16,0.096,0];
 const B='#14161b',W='#e6e8e8',Y='#e9d24a',R='#be1c28',S='#b1bbc3',C='#62cba8',P='#bd448e';
 const stripe=(a,l,c,x=0,w=.10)=>a.top(()=>a.line(c,w,[-l,x],[l,x]));
 const id=(a,z,y,c=W,h=.10)=>a.word('id',z,y,h,c,{slant:1});
 const bat=(a,z,y,k=.14)=>{a.disc(Y,z,y,k*1.16);a.fill(B,...[[-1,.25],[-.5,.45],[-.27,.05],[-.1,.40],[.1,.40],[.27,.05],[.5,.45],[1,.25],[.55,-.22],[.2,-.08],[0,-.47],[-.2,-.08],[-.55,-.22]].map(([u,v])=>[z+k*u,y+k*v]));};
 export const ART={
- 'id-gtd61':[a=>{a.both(()=>{a.fill(B,[-.6,.36],[1.1,.48],[.9,.76],[-.3,.81]);a.line(B,.085,[-1.77,.57],[.2,.85],[1.88,.99]);});stripe(a,2.35,B,0,.14);}],
+ 'id-gtd61':[a=>{a.both(()=>{a.fill(B,[-.6,.36],[1.1,.48],[.9,.76],[-.3,.81]);a.line(B,.085,[-1.77,.57],[.2,.85],[1.88,.99]);});stripe(a,2.35,B,0,.14);for(const x of [-.086,.086])stripe(a,2.35,'#45474c',x,.011);}],
  'id-gtd62':[a=>{a.top(()=>{for(const q of [-.32,.32]){a.line(W,.014,[-2.14,q],[-1.40,q],[.1,q*.7],[1.92,q]);for(let j=0;j<6;j++)a.line(W,.009,[-1.9+j*.24,q-.20],[-1.9+j*.24,q+.20]);}a.word('GT HUNTER',-1.07,0,.11,W,{turn:Math.PI/2});a.word('HW ART CARS',.16,0,.09,W,{turn:Math.PI/2});});a.both(()=>{for(let j=0;j<5;j++)a.line(W,.009,[-1.0,.31+j*.07],[.9,.31+j*.07]);a.line(W,.018,[-1.02,.66],[-1.02,.31],[.9,.31],[.9,.66],[-1.02,.66]);a.word('GT HUNTER',.08,.61,.10,W);id(a,.50,.42);});}],
  'id-gtd63':[a=>{a.top(()=>{for(const q of [-.32,.32]){a.line(Y,.044,[-2.32,0],[-1.78,q],[-.95,q*.86],[1.98,q]);a.line(W,.015,[-2.32,.03*Math.sign(q)],[-1.78,q+.06*Math.sign(q)],[-.95,q],[1.98,q+.045*Math.sign(q)]);}});a.both(()=>{a.line(W,.038,[-1.97,.40],[-.83,.45],[1.84,.51]);a.word('TWIN MILL',.48,.53,.105,Y);});}],
  'id-gtd64':[a=>{stripe(a,2.22,B,0,.62);a.both(()=>{a.fill(B,[-1.16,.41],[-.87,.55],[-.62,.46],[1.67,.38],[1.62,.25],[-1.18,.22]);a.word('Huayra',.72,.64,.09,B,{slant:1});id(a,1.38,.30,S);a.word('HOT WHEELS',-1.03,.58,.046,B,{slant:1});});}],
