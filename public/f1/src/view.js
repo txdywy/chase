@@ -858,11 +858,14 @@ export function makeView(canvas,root,opts={}){
     const {R,h,y,z}=open.shot,to={R,h:inspection===4?9.5:h,y,z};S={...S,w:0,f:hood>.5?ROAD_SHOTS[2].f:S.f};
     for(const k in to)S[k]+=(to[k]-S[k])*hood;
    }
-   // The JJY51 carrier is a studio-exclusive physical accessory. Reserve an
+   // The Elite 64 carriers are studio-exclusive physical accessories. Reserve an
    // independent camera view of the long connected truck and trailer.
-   const releaseConfig=g.team.road?.key==='elite-jjy51'&&ROAD_PAINT['elite-jjy51']?.finishes[finishOf('elite-jjy51',opts.roadPaint?.['elite-jjy51'])]?.configuration;
+   const carrierKey=['elite-jjy51','elite-hnj63','elite-hwr95'].includes(g.team.road?.key)?g.team.road.key:null;
+   const releaseConfig=carrierKey&&ROAD_PAINT[carrierKey]?.finishes[finishOf(carrierKey,opts.roadPaint?.[carrierKey])]?.configuration;
    const carrierView=releaseConfig==='carrier'||releaseConfig==='carrier-ramp';
    if(carrierView){const ramp=releaseConfig==='carrier-ramp';S=inspection===1?{a:.62,R:27,h:8.6,y:1.45,z:ramp?6.6:5.9,f:[.53,.80]}:inspection===2?{a:-Math.PI/2,R:29,h:5.7,y:1.25,z:ramp?6.6:5.9,f:[.55,.84]}:inspection===3?{a:2.42,R:28,h:8.8,y:1.45,z:ramp?6.6:5.9,f:[.53,.80]}:{a:1.38,R:19,h:32,y:1.0,z:ramp?6.6:5.9,f:[.55,.84]};}
+   const tentKey=g.team.road?.key==='elite-hwr97'&&ROAD_PAINT['elite-hwr97']?.finishes[finishOf('elite-hwr97',opts.roadPaint?.['elite-hwr97'])]?.configuration==='tent';
+   if(tentKey){S={...S,R:Math.max(S.R,11.5),h:inspection===4?13.4:4.8,y:1.50,z:.04};}
    const F=S.f||[.5,.78];
    // Ease the close rear view back to a centred full-car framing on rotation.
    const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
