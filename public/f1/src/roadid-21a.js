@@ -297,9 +297,13 @@ function features(kit){
   'id-hbf94'(ctx){
    const {g,hi,far,paint,PAINT,prow,stern,bonnet,side,twin,line,dz}=ctx,{box,rod,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
    // Physical diecast AMG GT3: upright rounded/tapered Panamericana grille.
-   ctx.blob(prow,[[-.70,.32,.57],[-.48,.28,.65],[0,.26,.68],[.48,.28,.65],[.70,.32,.57]],black,gloss,.016,{n:hi?22:10,across:5,r0:.04,r1:.04});
-   for(let j=0;j<(hi?13:7);j++){let x=-.62+1.24*j/(hi?12:6);const f=1-(x/.75)**2;line(prow,[[x,.31-.04*f],[x,.55+.09*f]],.012,silver,METAL,.010);}
-   for(const a of [0,2.094,4.189])line(prow,[[0,.48],[.048*Math.sin(a),.48+.048*Math.cos(a)]],.008,silver,CHROME,.015);
+   ctx.blob(prow,[[-.70,.32,.57],[-.48,.28,.65],[0,.26,.68],[.48,.28,.65],[.70,.32,.57]],black,gloss,.006,{n:hi?22:10,across:5,r0:.04,r1:.04});
+   for(let j=0;j<(hi?13:7);j++){let x=-.62+1.24*j/(hi?12:6);const f=1-(x/.75)**2;line(prow,[[x,.31-.04*f],[x,.55+.09*f]],.014,silver,METAL,.011);}
+   const badge=(a,b,c,m,l)=>grid(g,range(hi?28:12,t=>[a,b].map(r=>prow(r*Math.cos(t*6.283),.476+r*Math.sin(t*6.283),l))),c,m,true);
+   badge(.001,.117,black,gloss,.014);
+   badge(.102,.118,silver,CHROME,.017);
+   for(const a of [0,2.094,4.189])line(prow,[[0,.476],[.107*Math.sin(a),.476+.107*Math.cos(a)]],.018,ice,CHROME,.018);
+   slit(ctx,stern,[[-.86,.216,.48],[-.50,.181,.565],[0,.184,.561],[.50,.181,.565],[.86,.216,.48]],dark,CARBON,.008);
    // Sculpted low carbon splitter curled up at the corners, no floating slab.
    g.loft([[.015,.69,.105,.146],[.07,.93,.105,.163],[.23,.97,.112,.17],[.37,.90,.12,.17]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?16:8,c:black,m:CARBON});
    twin(()=>{
@@ -312,7 +316,16 @@ function features(kit){
     line(side,[[1.47,.31],[1.66,.30],[2.70,.29],[3.26,.41]],.028,paint,PAINT,.029);
     rod([[.78,.28,1.40],[.95,.26,1.63],[.95,.28,3.08]],.032,paint,PAINT);
     line(stern,[[.45,.78],[.72,.80],[.87,.79]],.025,red,LIGHT,.010);
-    if(hi){rod([[.63,.96,2.12],[.89,1.07,2.20]],.017,black,CARBON);box(.90,1.08,2.22,.13,.07,.13,paint,PAINT);}
+    if(hi){
+     rod([[.748,.89,2.138],[.936,.978,2.177],[1.024,1.032,2.176]],.019,black,CARBON,7);
+     g.loft([[2.057,1.037,.028,1.026,1.076],[2.137,1.052,.11,.999,1.114],[2.228,1.066,.109,1.002,1.104],[2.25,1.063,.085,1.019,1.096]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3})),{seg:14,c:paint,m:PAINT});
+     box(1.064,1.057,2.253,.135,.05,.009,silver,CHROME);
+     for(const x of [.13,.307,.467,.724])line(stern,[[x,.194],[x,.374]],.022,grey,METAL,.022);
+     for(const y of [.399,.458,.516])line(stern,[[0,y],[.511,y],[.695,y-.053]],.01,grey,METAL,.014);
+     for(let i=0;i<3;i++)line(side,[[1.56+i*.107,.391],[1.706+i*.105,.648]],.02,grey,METAL,.023);
+     line(side,[[2.768,.74],[2.928,.74]],.015,black,gloss,.015);
+     line(stern,[[.493,.746],[.748,.767],[.846,.743]],.015,red,LIGHT,.021);
+    }
     // Two independently tapered backstay pylons physically connect the
     // rear body to the broad high wing. Neither uses the cabin roof.
     g.loft([[4.03,.70,.94,1.11,3],[4.15,.710,.97,1.29,3],[4.27,.710,1.08,1.41,3],[4.38,.71,1.17,1.42,3]].map(([d,x,w0,t,e])=>({z:dz(d),x,w:.070,bot:w0,top:t,e})),{seg:hi?12:6,c:paint,m:PAINT});
