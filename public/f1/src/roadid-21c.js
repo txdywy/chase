@@ -242,8 +242,26 @@ export function features(kit){
   }
   line(bonnet,[[.32,.35],[.45,.73],[.69,.70]],.017,K,gloss,.009);seam(ctx,[[1.42,.73],[1.48,.41],[1.61,.25],[2.74,.26],[2.85,.61],[2.84,.79]]);});wing(ctx,4.03,1.27,.89,.33,paint,PAINT);hw(ctx);},
 'id-hbg19'(ctx){const {g,G,prow,stern,twin,line,blob,hi,dz,side}=ctx,{box,rod,tip}=shop(ctx);
- twin(()=>{blob(prow,[[-.015,.48,.72],[.41,.49,.74],[.81,.51,.72]],silver,chrome,.020,{n:14,across:4,r0:.008,r1:.01});lamp(ctx,.72,.77,.098);line(prow,[[.13,.53],[.57,.53]],.012,D,satin,.026,true);seam(ctx,[[1.57,.93],[1.57,.56],[1.70,.34],[3.09,.34],[3.13,.63],[3.14,.96]]);line(side,[[.26,.77],[3.12,.77],[4.76,.55]],.015,silver,chrome,.015,true);blob(stern,[[.67,.73,.79],[.84,.76,.81]],R,LIGHT,.022,{n:12,across:4,r0:.01,r1:.01});tip(.55,.29,G.L-.002,.05);});
- box(0,.40,.030,1.72,.15,.13,silver,chrome);box(0,.39,4.986,1.76,.15,.10,silver,chrome);hw(ctx);},
+ twin(()=>{blob(prow,[[-.015,.48,.72],[.41,.49,.74],[.81,.51,.72]],D,grille,.013,{n:14,across:4,r0:.008,r1:.01,rim:[.018,silver,CHROME,.006]});lamp(ctx,.72,.77,.098);
+  for(const y of [.524,.582,.64,.697])line(prow,[[0,y],[.48,y+.012],[.789,y+.009]],.013,steel,CHROME,.021);
+  blob(stern,[[.685,.557,.916],[.768,.532,.97],[.854,.613,.933]],silver,CHROME,.013,{n:12,across:4,r0:.027,r1:.026});
+  blob(stern,[[.713,.677,.897],[.766,.656,.926],[.82,.692,.89]],R,LIGHT,.019,{n:9,across:3,r0:.019,r1:.016});
+  line(stern,[[.727,.624],[.792,.625]],.032,W,LENS,.019);
+  line(side,[[1.538,.277],[2.314,.256],[3.323,.28]],.02,steel,CHROME,.019);
+  if(hi){
+   for(let j=0;j<6;j++)line(prow,[[.057+j*.119,.505],[.057+j*.119,.71]],.009,steel,CHROME,.024);
+   line(side,[[2.893,.891],[3.054,.896]],.021,silver,CHROME,.017);
+   rod([[.857,.929,1.87],[.946,1.006,1.842],[.995,1.035,1.822]],.016,steel,CHROME,6);
+   const {drum}=shop(ctx);
+   drum([.993,1.064,1.83],'z',[[.025,-.059],[.079,-.023],[.082,.01],[.071,.018]],silver,CHROME,16);
+   drum([.993,1.064,1.83],'z',[[.07,.017],[.001,.017]],lin('#748895'),gloss,16);
+  }
+  line(prow,[[.13,.53],[.57,.53]],.012,D,satin,.026,true);seam(ctx,[[1.57,.93],[1.57,.56],[1.70,.34],[3.09,.34],[3.13,.63],[3.14,.96]]);line(side,[[.26,.77],[3.12,.77],[4.76,.55]],.015,silver,chrome,.015,true);tip(.55,.29,G.L-.002,.05);});
+ twin(()=>{
+  for(const surface of [prow,stern])blob(surface,[[0,.325,.462],[.563,.323,.467],[.824,.347,.481],[.898,.38,.473]],silver,CHROME,.011,{n:hi?18:9,across:5,r0:0,r1:.02});
+  if(hi)line(prow,[[.491,.337],[.491,.485]],.024,steel,CHROME,.014);
+ });
+ hw(ctx);},
 'id-hbg20'(ctx){const {g,G,prow,stern,twin,line,blob,hi,hero,dz,paint,PAINT,side}=ctx,{box,rod}=shop(ctx);
  twin(()=>{lamp(ctx,.57,.85,.10);for(let i=0;i<3;i++)rod([[.14+i*.12,.52,.035],[.14+i*.12,.92,.035]],.013,silver,chrome,hi?8:4);seam(ctx,[[1.38,1.20],[1.39,.58],[2.51,.58],[2.53,1.22]]);rod([[.82,.35,.98],[.84,.35,2.84]],.044,K,METAL,hi?10:5);rod([[.73,.50,2.57],[.82,.43,3.18]],.045,K,METAL,hi?10:5);});
  // Gold toilet pan and thick molded oval seat: lathed hollow interior, not a painted disk.
