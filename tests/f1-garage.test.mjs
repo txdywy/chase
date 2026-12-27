@@ -31,7 +31,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
   assert.ok(c.dims.wheelbase<c.dims.length&&c.dims.trackF<c.dims.width&&c.dims.trackR<c.dims.width);
-  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53 })[c.key]??(c.key==='bigf1'?.95:c.key==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade'].includes(c.key)?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
+  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53,'employee-2009-p9116':.53 })[c.key]??(c.key==='bigf1'?.95:c.key==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade'].includes(c.key)?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
   assert.equal(roadTeam(ROAD_TEAMS.find(t=>t.road.key===c.key).id).road.key,c.key);
   assert.match(c.code,/^[0-9A-Z]{3}$/);
  }
@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,6011,6021,6024,6025,6026,6027].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,6011,6021,6024,6025,6026,6027,6035].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -112,7 +112,7 @@ test('engine and gearbox from the published figures: torque and power peaks, rat
   // the drag area this gives is a road car's (Cd x frontal area, plus the AMG's wing)
   // (the Demon's claimed top speed leaves over a square metre to its scoop, flares and drag tyres; the Bronco is as tall as it is wide, the Rockster taller; the Charger and the Typhoon ran out of revs, not of power; the lifted pick-up stands as tall)
   // (and the GT40 is a racing car barely a metre high, the Jesko shaped for nothing but top speed, the McLaren F1 small and smooth; the Barracuda, the van and the two muscle cars of 2024 ran out of revs too, and the G 63 and the Raptor are held to their limits by their makers)
-  assert.ok(r.id>=901?rp.cda>.35&&rp.cda<({hiway:4.6,convoy:3.1,thunder:3.7,coe50:3.4,'100-29213-coe-box':3.8,'100-29361-coe-flatbed':3.4}[like(r)]||2.8):rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({oxbow:3.6,demon:1.2,tbucket:2.7,watson:2.4,deora:2.6,wagoneer:2.9,blazer70:2.4,truck56:2.2,caddyfc:2.4,challfc:1.9,chevelle69:2.2,challenger70:2.2,charger70:2.5,svo84:2.2,wagon510:1.9,power70:3.1,kafer:2.2,koolkombi:2.0,turbinetime:3.7,deville63:2.6,nomad57:2.2,chevy55:2.2,regal87:1.9,escalade:3.4,londoncab:2.3,aok:2.7,pickup29:3.0,goldenarrow:1.05,sentinel:1.9,patriot:1.6,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4,grosser:1.6,bird57:1.9,milkvan:2.4,hiway:4.6,towncar:2.3,busted:3.2,bandit:2.1,hotheap:2.6,coe50:3.4,camarofc:1.9,bigf1:5.5,olds442:1.9,dart68:1.9,ssexpress:2.0,gtowagon:2.0,chevy57:2.6,vicky32:2.6,coupe36:2.4,olds67:2.2,chargerfc:1.9,showoff:2.2,wrecker:3.4,surfpickup:1.9,bajabruiser:1.9,ttotaller:2.6,ambulance:2.5,goat73:3.1,rodger:2.6,pinto:2.6,turbine:2.9,icet:2.4,supervan:2.6,mixer:7,jcar:1.6,larger:3.0,buick57:3.4,cord:3.4,cougar68:2.8,chevy56:2.6,rocketbye:3.0,vette62:1.8,superbee:2.2,monte70:2.4,gangster:2.4,vwfast:1.6,gremlin:2.6,falcon64:2.3,nomad:3.0,dbldemon:2.6,scoolbus:5.0,funnymoney:5.0,goat67:2.2,redbaron:2.6,sugarcad:2.4,pitcrew:2.0,tribaby:1.7,duster:2.2,camino80:2.3,bonerod:2.6,camaro70:2.2,decovan:2.4,eldo59:2.4,coe38:4.2,weevil:2.8,nitty:2.2,openfire:2.6,chief:2.2,towtruck:3.3,racetruck:2.8,ramptruck:3.4,vendtruck:3.8,signtruck:4.3,goat69:2.2,hotbird:2.2,samba:3.2,mustang65:2.1,bird69:2.2,torino70:2.2,sandcrab:1.4,ghia:2.0,whipcream:1.8,nomad56:2.6,flashsider:2.6,purple:2.6,amazoom:2.6,whip2:1.8,runner70:2.2,superbird:2.0,gt350:2.1,camino68:2.2,sled49:2.4,byefocal:2.2,motorhome:3.0,beachtoo:1.7,coach63:2.0,woody37:1.9,merc51:1.6,nova68:1.8,buick50:1.9,barracudafc:1.9,imp70:2.6,bugopen:2.2,sofine51:1.9,deora2:1.6,deliv34:1.9,vette65:1.6,charger67:2.2,vette63:1.6,window34:1.9,blown34:1.6,coupe40:1.9,bajavan:2.9,packard:2.4,charger71:2.0,panel56:3.0,woody40:3.4,bajabug:2.2,swoop:1.6,hypermite:3.6,apache58:2.4,shoebox:2.1,eviltwin:2.6,surfcrate:2.6,twinmill:2.9,muttmobile:2.8,ssexpress:2.0,dart68:1.9,ssexpress:2.0,bigf1:5.5,eldorado:2.1,mb44:2.6,thunder:3.7,longgone:3.7,convoy:3.1,dairy:1.7,fury58:1.9,elcamino:1.9,airflow:1.9,greenwood:1.9,haulflame:2.8,dodge330:1.9,silverado:4.6,bucket:1.9,maxitaxi:2.1,rocketoil:3.1,customamx:1.9,firebirdfc:1.9,galaxie:1.9,mustang69:1.9,mustang92:1.9,k917:1.9,dragbug:1.9,honkytonk:1.9,passion:1.9,mark3:1.9,otto:1.9,vision:1.9,dumper:6,woody31:2.9,gtx71:1.9,irocz:1.9,cyclone65:1.4,dragger:1.9,dmc:1.9,mightymav:1.9,panel55:1.9,mobster:2.7,dragtruck:2.7,dodgevan:2.2,maverick:1.9,hornet:1.9,merc:2.1,tvbat:2.2,mustang67:1.9,steampunk:4.1,customvw:1.9,texas:4.6,tbird:2.1,cougar:1.9,silhouette:1.9,cheetah:1.9,firebird:1.9,barracuda:1.9,kingkuda:1.9,heavychevy:1.9,tntbird:2.0,lightfire:1.9,torino:1.9,goat64:1.9,champ63:1.9,gmc64:2.2,cabbin:3.1,raptor:3.7})[like(r)]||1.05),r.key+' CdA '+rp.cda);
+  assert.ok(r.id>=901?rp.cda>.35&&rp.cda<({hiway:4.6,convoy:3.1,thunder:3.7,coe50:3.4,'100-29213-coe-box':3.8,'100-29361-coe-flatbed':3.4,'employee-2000-00003':3.1,'employee-1999-00002':3.0}[like(r)]||2.8):rp.cda>({gt40:.54,jesko:.48,mcf1:.47}[r.key]||.55)&&rp.cda<(({oxbow:3.6,demon:1.2,tbucket:2.7,watson:2.4,deora:2.6,wagoneer:2.9,blazer70:2.4,truck56:2.2,caddyfc:2.4,challfc:1.9,chevelle69:2.2,challenger70:2.2,charger70:2.5,svo84:2.2,wagon510:1.9,power70:3.1,kafer:2.2,koolkombi:2.0,turbinetime:3.7,deville63:2.6,nomad57:2.2,chevy55:2.2,regal87:1.9,escalade:3.4,londoncab:2.3,aok:2.7,pickup29:3.0,goldenarrow:1.05,sentinel:1.9,patriot:1.6,bronco:1.7,rockster:2,sr5:1.6,ss454:1.5,typhoon:1.7,brookwood:1.75,charger:1.9,cuda:1.7,tradesman:2.2,g63:1.9,ss69:1.7,boss302:1.4,impala:1.95,monte:1.35,c10:2.3,w200:2.7,wagon:2.1,lincoln:2.15,kawabug:1.6,snova:1.4,camaro67:1.6,vette:1.4,bosshoss:1.7,willys:1.4,ford32:1.4,delivery:1.7,fleetside:2.1,hauler:1.4,grosser:1.6,bird57:1.9,milkvan:2.4,hiway:4.6,towncar:2.3,busted:3.2,bandit:2.1,hotheap:2.6,coe50:3.4,camarofc:1.9,bigf1:5.5,olds442:1.9,dart68:1.9,ssexpress:2.0,gtowagon:2.0,chevy57:2.6,vicky32:2.6,coupe36:2.4,olds67:2.2,chargerfc:1.9,showoff:2.2,wrecker:3.4,surfpickup:1.9,bajabruiser:1.9,ttotaller:2.6,ambulance:2.5,goat73:3.1,rodger:2.6,pinto:2.6,turbine:2.9,icet:2.4,supervan:2.6,mixer:7,jcar:1.6,larger:3.0,buick57:3.4,cord:3.4,cougar68:2.8,chevy56:2.6,rocketbye:3.0,vette62:1.8,superbee:2.2,monte70:2.4,gangster:2.4,vwfast:1.6,gremlin:2.6,falcon64:2.3,nomad:3.0,dbldemon:2.6,scoolbus:5.0,funnymoney:5.0,goat67:2.2,redbaron:2.6,sugarcad:2.4,pitcrew:2.0,tribaby:1.7,duster:2.2,camino80:2.3,bonerod:2.6,camaro70:2.2,decovan:2.4,eldo59:2.4,coe38:4.2,weevil:2.8,nitty:2.2,openfire:2.6,chief:2.2,towtruck:3.3,racetruck:2.8,ramptruck:3.4,vendtruck:3.8,signtruck:4.3,goat69:2.2,hotbird:2.2,samba:3.2,mustang65:2.1,bird69:2.2,torino70:2.2,sandcrab:1.4,ghia:2.0,whipcream:1.8,nomad56:2.6,flashsider:2.6,purple:2.6,amazoom:2.6,whip2:1.8,runner70:2.2,superbird:2.0,gt350:2.1,camino68:2.2,sled49:2.4,byefocal:2.2,motorhome:3.0,beachtoo:1.7,coach63:2.0,woody37:1.9,merc51:1.6,nova68:1.8,buick50:1.9,barracudafc:1.9,imp70:2.6,bugopen:2.2,sofine51:1.9,deora2:1.6,deliv34:1.9,vette65:1.6,charger67:2.2,vette63:1.6,window34:1.9,blown34:1.6,coupe40:1.9,bajavan:2.9,packard:2.4,charger71:2.0,panel56:3.0,woody40:3.4,bajabug:2.2,swoop:1.6,hypermite:3.6,apache58:2.4,shoebox:2.1,eviltwin:2.6,surfcrate:2.6,twinmill:2.9,muttmobile:2.8,ssexpress:2.0,dart68:1.9,ssexpress:2.0,bigf1:5.5,eldorado:2.1,mb44:2.6,thunder:3.7,longgone:3.7,convoy:3.1,dairy:1.7,fury58:1.9,elcamino:1.9,airflow:1.9,greenwood:1.9,haulflame:2.8,dodge330:1.9,silverado:4.6,bucket:1.9,maxitaxi:2.1,rocketoil:3.1,customamx:1.9,firebirdfc:1.9,galaxie:1.9,mustang69:1.9,mustang92:1.9,k917:1.9,dragbug:1.9,honkytonk:1.9,passion:1.9,mark3:1.9,otto:1.9,vision:1.9,dumper:6,woody31:2.9,gtx71:1.9,irocz:1.9,cyclone65:1.4,dragger:1.9,dmc:1.9,mightymav:1.9,panel55:1.9,mobster:2.7,dragtruck:2.7,dodgevan:2.2,maverick:1.9,hornet:1.9,merc:2.1,tvbat:2.2,mustang67:1.9,steampunk:4.1,customvw:1.9,texas:4.6,tbird:2.1,cougar:1.9,silhouette:1.9,cheetah:1.9,firebird:1.9,barracuda:1.9,kingkuda:1.9,heavychevy:1.9,tntbird:2.0,lightfire:1.9,torino:1.9,goat64:1.9,champ63:1.9,gmc64:2.2,cabbin:3.1,raptor:3.7})[like(r)]||1.05),r.key+' CdA '+rp.cda);
  }
  // published ratios where they exist: AMG seven, quattro and 22B five; the F40's, the race 510's and the Countach's are spaced
  assert.deepEqual(ROAD_TEAMS.filter(t=>!t.road.ratios&&!t.road.key.startsWith('nft-')&&!t.road.key.startsWith('id-')&&!['100% 限定','展会限定','Elite 64 限定','Designer 联名','Vintage 经典红线','员工限定'].includes(t.road.series)).map(t=>t.road.key),['f40','d510','countach','s1','k720','j2000','f100','javelin','fleetline','bronco','huayra','p312','rockster','nova','p959','ht','f499','p4','supra','itr','e36','etype','e46','gt40','charger','cobrar','typhoon','ss454','sr5','brookwood','miura','fox93','cuda','tradesman','jesko','mcf1','g63','monte','w200','wagon','lincoln','kawabug','mangusta','snova','vette','bosshoss','willys','ford32','delivery','hauler','grosser','eldorado','raptor','mb44','thunder','tvbat','mustang67','steampunk','customvw','texas','tbird','cougar','silhouette','cheetah','firebird','barracuda','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','bucket','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','honkytonk','passion','mark3','otto','vision','dumper','maverick','hornet','merc','woody31','gtx71','irocz','dragger','dmc','mightymav','panel55','dodgevan','mobster','dragtruck','bird57','milkvan','hiway','mini01','towncar','busted','bandit','hotheap','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cord','cougar68','chevy56','rocketbye','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','deora','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','regal87','escalade','londoncab','aok','pickup29','goldenarrow','sentinel','patriot','oxbow','veneno-nft']);
@@ -159,7 +159,10 @@ test('every road car laps Monza and Spa (with its hills) on its own power, much 
    assert.ok(g.t<roadProfile(track,t.road.phys).ideal*1.06,'close to its own ideal lap');
    // The low-powered DS 23 reaches its documented flat-road top speed in the separate power test;
    // over Spa's uphill straight it reaches ~161.6 km/h, and must still match its ideal lap.
-   const speedFraction=t.road.key==='designer-jgl48'&&track===spa?.87:.88;
+   // The original Silver Shadow has a 2,050 kg sedan's three-speed
+   // drivetrain. It hits 166 km/h at Monza and 161 up Spa's incline;
+   // its flat-road 185 km/h and ideal lap are independently validated.
+   const speedFraction=track===spa?(t.road.key==='vintage-6276-hk-aqua-black'?.86:t.road.key==='designer-jgl48'?.87:.88):.88;
    assert.ok(g.vtop*3.6>Math.min(165,t.road.vmax*speedFraction)&&g.vtop*3.6<=t.road.vmax+2,t.road.key+' top '+g.vtop*3.6);
    assert.equal(g.ers,0);assert.equal(g.fuel,0);assert.equal(g.aero,false);assert.equal(g.wear,0);
    assert.ok(g.gear>=1&&g.gear<=t.road.gears);
@@ -290,9 +293,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The 1934 Bugatti Type 59 HNJ62 physical edition has no road headlamps or tail lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2019,2495].includes(c.id))assert.ok(!kinds.has(K.GLASS),'the desert truck runs a bare cage without any glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,...([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -511,7 +514,26 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
   const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
   for(const lod of [3,2,1,0,-1]){
-   const {v}=buildRoadCar(spec,lod);
+   const {v,i}=buildRoadCar(spec,lod);
+   // Actual physical editions can end in bare zinc, a sculptural double
+   // shell or a separate rounded bumper rather than flat original paint.
+   // Inspect the real referenced exterior faces instead of passing an
+   // empty paint-color selection or treating inner return normals as outer.
+   if([5014,5015,5020,5021,6028].includes(spec.id)){
+    const samples=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<=.01&&v[k+2]>=z0+L-.16&&v[k+1]>=.265&&v[k+1]<=top&&Math.abs(v[k+4])<=.9);
+    if(spec.id===5014){
+     // HPJ29 Bonsai physical patina body has a distinct silver half-round bumper.
+     const zinc=lin('#c5c6bf'),bumper=samples.filter(k=>v[k+9]===K.METAL&&zinc.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5));
+     assert.ok(bumper.length>=6&&bumper.every(k=>v[k+5]>.5),spec.key+' zinc bumper outward normals '+lod);
+    }else{
+     // Eroded sculpture returns and the original Vicky's round bumper
+     // contain legitimate forward-facing inner surfaces. Pick the external
+     // rear envelope at each height, with a 7mm tolerance for triangulation.
+     const outer=samples.filter(k=>!samples.some(j=>Math.abs(v[j+1]-v[k+1])<.021&&v[j+2]>v[k+2]+.007));
+     assert.ok(outer.length>=(spec.id===6028?1:5)&&outer.every(k=>v[k+5]>.49),spec.key+' outer rear envelope normals '+lod);
+    }
+    continue;
+   }
    let count=0;
    for(let k=0;k<v.length;k+=STRIDE){
     if(Math.abs(v[k])>.01||v[k+2]<z0+L-.16||v[k+1]<.265||v[k+1]>top)continue;
@@ -700,6 +722,20 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    }
    assert.ok(wheel>100&&central>50&&passengers===0&&panes.every(n=>n>40),car.key+' fixed single racer cockpit');continue;
   }
+  // HPJ32/HPJ28 are opaque Silkstone sculptures with no transparent
+  // glazing, visible cabin steering, or artificial opening parts.
+  if([5015,5016,5018,5019,5020,5021].includes(car.id)){
+   const palette=({5015:['#a77c76','#bf918a','#d6aaa2','#ead0c7','#f0d9d2'],5016:['#6c9ba9','#87b2bd','#abcbd3','#c4dfe1','#e4eef0'],5018:['#aaa9a5','#c6c5bd','#e0ded7','#b5b4ad','#f1eee7'],5019:['#747a77','#969b98','#c6cbc6','#a8ada9','#e0e1dc'],5020:['#15181a','#24292b','#3e4545','#515959','#737b7b'],5021:['#956137','#c17938','#dbac62','#b9894a','#7c553a']}[car.id]).map(lin);let crystal=0,body=0;
+   for(let k=0;k<v.length;k+=STRIDE){if(v[k+9]===K.COLOR&&v[k+16]===0){body++;if(palette.some(c=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)))crystal++;}}
+   assert.ok(!car.open&&wheel===0&&panes.every(n=>n===0)&&body>500&&crystal>100,car.key+' physical opaque sculpture '+[wheel,panes,body,crystal]);continue;
+  }
+  // HPJ29 is the physical Bonsai Speedster: two low indigo fabric buckets
+  // and a separate clear open windshield, not a tall modern cockpit.
+  if(car.id===5014){
+   const fabric=[lin('#1b3660'),lin('#416b9c'),lin('#6184b2'),lin('#d5e0da')],molded=[0,0];let shelf=0,glass=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,flag=v[k+16];if(flag===3)assert.ok(Math.abs(v[k+13]+.28)<1e-5);if(v[k+9]===K.GLASS){assert.equal(flag,0);assert.ok(d0<1.92);glass++;}if(flag===0&&v[k+9]===K.COLOR&&fabric.some(c=>c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5))){if(d0>1.70&&d0<2.4&&Math.abs(x)>.07&&Math.abs(x)<.55&&y>.42)molded[+(x>0)]++;if(d0>2.40&&d0<2.79&&y>.68)shelf++;}}
+   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>60&&molded.every(n=>n>60)&&glass>100&&shelf>50,car.key+' genuine indigo cockpit '+[wheel,molded,glass,shelf]);continue;
+  }
   // MoMA JGL49 is a genuine topless roadster. Its official open-hood photograph
   // shows a left wooden steering wheel, two pale upholstered seats and a single
   // clear windshield; no fictitious side or rear glazing.
@@ -772,10 +808,44 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    const fabric=lin('#e1d2b0'),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.46&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    assert.ok(S.cabin.solo&&wheel>60&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40,car.key+' molded cream seats '+[wheel,deck,molded,tall,panes]);continue;
   }
+  // Physical 00002 employee 1999 Ford panel: explicitly plated gold
+  // seats/interior and yellow windows on the original loose model, not
+  // the tall modern fabric seats of an ordinary vehicle.
+  if(car.id===7010){
+   const gold=lin('#bc8e42'),molded=[0,0];let yellow=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0;
+    if(v[k+16]===0&&v[k+9]===K.METAL&&gold.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.52&&Math.abs(x)>.12&&Math.abs(x)<.58&&y>.55&&y<1.50)molded[+(x>0)]++;
+    if(v[k+9]===K.GLASS&&v[k+16]===0&&v[k+6]>v[k+8]*3&&v[k+11]>.8)yellow++;
+   }
+   assert.ok(wheel>60&&molded.every(n=>n>100)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0&&yellow>100,car.key+' genuine gold interior and yellow glazing '+[wheel,molded,panes,yellow]);continue;
+  }
+  // Original 1969 US customs and HK European sedans use low molded
+  // period seats. Preserve their distinct paired cushions and backrests,
+  // exact chosen material, actual steering wheel and full glasshouse.
+  if([6032,6033,6034,6035,6037,6038,6039].includes(car.id)){
+   const fabric=lin(S.trimming[0]),molded=[0,0],backs=[0,0],cushions=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;
+    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){const s=+(x>0);molded[s]++;if(y>.74)backs[s]++;if(y<.61)cushions[s]++;}
+   }
+   assert.ok(S.cabin.periodSeat&&wheel>60&&deck>100&&molded.every(n=>n>=80)&&backs.every(n=>n>=12)&&cushions.every(n=>n>=50)&&panes.every(n=>n>40),car.key+' exact period seats '+[wheel,deck,molded,backs,cushions,panes]);continue;
+  }
+  // H6498 Passion Too uses the original low white upholstered cushions and
+  // backrests under its short fitted convertible roof, not modern tall race
+  // seats. Check their exact material, both distinct sides, cushions, backs,
+  // steering wheel and all four real glass groups in both studio meshes.
+  if(car.id===7015){
+   const fabric=lin('#e5dfcf'),seats=[0,0],backs=[0,0],cushions=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;
+    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){
+     const s=+(x>0);seats[s]++;if(y>.75)backs[s]++;if(y<.61)cushions[s]++;
+    }
+   }
+   assert.ok(S.cabin.periodSeat&&wheel>60&&deck>100&&seats.every(n=>n>=80)&&backs.every(n=>n>=12)&&cushions.every(n=>n>=50)&&panes.every(n=>n>40),car.key+' exact period white seats '+[wheel,deck,seats,backs,cushions,panes]);continue;
+  }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:car.id===2019?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','vette65','bugopen','id-fxb49','merc','bird57','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:car.id===2019?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(like(car))&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });

@@ -500,6 +500,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float shoulder=smoothstep(.76,.97,t);
   float bead=panel(t-.19,.016,.018)+panel(t-.72,.012,.017);
   base=(uRoad==5002&&vExt.w>.5&&vExt.w<2.1?vCol:vec3(.017,.018,.02))*(.7+.55*shoulder+.26*bead);
+  if((uRoad==5015||uRoad==5016)&&vExt.w>.5&&vExt.w<2.1)base=vCol*(.7+.55*shoulder+.26*bead);
+  if((uRoad==5018||uRoad==5019||uRoad==5020||uRoad==5021)&&vExt.w>.5&&vExt.w<2.1)base=vCol*(.7+.55*shoulder+.26*bead);
   rough=.64+.24*shoulder;
 #ifndef LITE
   float angle=atan(q.y,q.z+.000001);
