@@ -97,6 +97,8 @@ const FILES=[
  ['vintage-6187-hk-blue-clear',()=>import('./roadvintage-1971-bye-focal.js?v=1')],
  ['vintage-6460-us-yellow',()=>import('./roadvintage-1971-amx2.js?v=1')],
  ['vintage-6178-hk-magenta',()=>import('./roadvintage-1971-bugeye.js?v=1')],
+ ['vintage-6472-us-green',()=>import('./roadvintage-1971-classic-cord.js?v=1')],
+ ['vintage-6466-hk-red',()=>import('./roadvintage-1971-cockney-cab.js?v=1')],
  ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=1')],
  ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=1')],
  ['vintage-6404-us-purple vintage-6403-us-red vintage-6401-hk-green',()=>import('./roadvintage-1970-customs.js?v=1')],
