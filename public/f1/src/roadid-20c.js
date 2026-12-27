@@ -105,7 +105,21 @@ export function features(kit){
    for(const x of [.126,.522])g.loft([[4.146,.128,.186],[4.308,.099,.246],[4.449,.116,.274]].map(([d,bot,top])=>({z:dz(d),x,w:.013,bot,top,e:4})),{seg:6,c:ink,m:CARBON});
   });
  },
- 'id-gml27'(ctx){donor(ctx,fD['id-fxb38'],1,(v,k,G)=>((v[k+1]<.5||v[k+2]<G.z0+.6)&&v[k+9]===7&&v[k+6]>.25&&v[k+7]<.1)?lin('#234aa0'):null);tintGlass(ctx,'#1455d8');},
+ 'id-gml27'(ctx){donor(ctx,fD['id-fxb38'],1,(v,k,G)=>((v[k+1]<.5||v[k+2]<G.z0+.6)&&v[k+9]===7&&v[k+6]>.25&&v[k+7]<.1)?lin('#234aa0'):null);tintGlass(ctx,'#1455d8');
+  const {prow,stern,side,twin,line,blob,g,hi}=ctx;
+  grid(g,range(hi?28:12,t=>[.081,.095].map(r=>prow(r*Math.cos(t*2*Math.PI),.862+r*Math.sin(t*2*Math.PI),.031))),steel,CHROME,true);
+  twin(()=>{
+   line(prow,[[0,.862],[.035,.938]],.014,steel,CHROME,.032);
+   line(prow,[[0,.846],[.034,.792],[.082,.899]],.014,steel,CHROME,.032);
+   blob(side,[[1.37,.189,.2],[1.55,.15,.248],[3.02,.144,.225],[3.18,.16,.29]],ink,CARBON,.018,{r0:0,r1:.01});
+   line(side,[[1.45,.203],[1.56,.226],[3.01,.204],[3.15,.264]],.014,lin('#2866dc'),gloss,.027);
+   if(hi){
+    line(stern,[[0,.84],[.115,.84],[.131,.824]],.024,steel,CHROME,.022);
+    line(stern,[[0,.96],[.56,.96]],.009,steel,METAL,.016);
+    for(let i=0;i<5;i++)line(side,[[3.663+i*.075,.84],[3.703+i*.073,.96]],.006,steel,METAL,.017);
+   }
+  });
+ },
  'id-gml39'(ctx){donor(ctx,fC['id-fxb21'],2,(v,k)=>v[k+1]>1.42&&v[k+9]===7?lin('#c9c9c6'):null);},
  'id-gvy30'(ctx){donor(ctx,fE['id-fxb43'],3);const {prow,g,hi}=ctx;
  function disc(x,y,r,c){const at=(a,rr)=>prow(x+Math.cos(a)*rr,y+Math.sin(a)*rr,.027);grid(g,range(hi?20:10,t=>[at(t*6.283,0),at(t*6.283,r)]),c,gloss);}
