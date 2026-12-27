@@ -33,6 +33,7 @@ for(const f of PAINT['id-fxb52'].finishes.slice(0,2))f.coat=[0,.163,.091,0];
 for(const f of PAINT['id-fxb53-gt-hunter'].finishes.slice(0,2))f.coat=[0,.188,.099,0];
 for(const f of PAINT['id-fxb53-twin-mill'].finishes.slice(0,2))f.coat=[0,.17,.092,0];
 for(const f of PAINT['id-gfp20-rally-finale'].finishes.slice(0,2))f.coat=[0,.174,.095,0];
+for(const f of PAINT['id-gfp20-super-blitzen'].finishes.slice(0,2))f.coat=[0,.16,.092,0];
 const W='#efeee7',B='#17191e',O='#f5751d',G='#92ce36',R='#d92327',T='#40cade',S='#a9b5be';
 const stripe=(a,z1,z2,y,w,col)=>a.line(col,w,[z1,y],[z2,y]);
 const idBadge=(a,z,y,col=W)=>{a.word('HW',z,y,.055,col,{slant:1});a.word('id',z+.14,y,.10,col);};
@@ -45,6 +46,6 @@ export const ART={
  'id-fxb53-gt-hunter':[a=>{a.both(()=>{for(let j=0;j<6;j++){const z=-1.96+j*.61;a.fill("#87939e",[z,.34],[z+.22,.61],[z+.45,.80],[z+.31,.55],[z+.56,.45],[z+.14,.38]);}stripe(a,-2.27,2.22,.19,.087,R);idBadge(a,-.12,.58,R);});a.top(()=>{for(const x of [-.45,.45])for(let j=0;j<4;j++)a.line(S,.06,[-2.20+j*.65,x],[-1.97+j*.65,x*.65],[-1.79+j*.65,x]);});}],
  'id-fxb53-twin-mill':[a=>{a.top(()=>{for(const s of [-1,1]){a.line('#f2fbff',.024,[-2.25,s*.37],[-1.62,s*.25],[-.96,s*.33]);a.line('#1668a2',.12,[-2.24,s*.13],[-1.25,s*.13]);}});a.both(()=>{a.line('#d8f2ff',.034,[.28,.36],[1.45,.64],[1.74,.69],[1.33,.53],[.52,.27]);a.line('#175d96',.026,[.30,.32],[1.34,.60]);a.line('#d8f2ff',.012,[.011,.535],[.63,.61],[1.62,.73]);});}],
  'id-gfp20-rally-finale':[a=>{a.both(()=>{a.fill('#183b37',[-1.83,.31],[-.6,.33],[-.1,.52],[.77,.85],[1.8,.68],[1.92,.30]);a.fill(W,[-.337,.405],[.267,.405],[.267,.735],[-.337,.735]);a.fill(B,[-.32,.42],[.25,.42],[.25,.72],[-.32,.72]);a.word('13',-.02,.55,.24,W);a.word('HOT WHEELS',.601,.595,.075,W,{slant:1});});a.top(()=>{a.fill(B,[-2,-.27],[2.02,-.27],[2.02,.27],[-2,.27]);for(const x of [-.18,.18])a.line(W,.028,[-1.97,x],[1.91,x]);});}],
- 'id-gfp20-super-blitzen':[a=>{a.both(()=>{a.fill('#355578',[-2.02,.37],[-.57,.42],[.32,.72],[1.91,.72],[2.04,.30]);a.word('HOT WHEELS',.48,.49,.145,W,{slant:1});a.word('81',1.21,.68,.23,W,{slant:1});a.word('HW RACE TEAM',.16,.27,.05,W);});a.top(()=>{a.fill('#283b69',[-2.18,-.38],[2.05,-.38],[2.05,.38],[-2.18,.38]);for(const x of [-.15,.15])a.line(W,.055,[-2.10,x],[2.00,x]);a.word('81',-1.05,0,.24,W,{turn:Math.PI/2});});}],
+ 'id-gfp20-super-blitzen':[a=>{a.both(()=>{a.fill('#355578',[-2.02,.37],[-.57,.42],[.32,.72],[1.91,.72],[2.04,.30]);a.word('HOT WHEELS',.12,.486,.095,W,{slant:1});a.word('81',.685,.553,.179,W,{slant:1});a.word('HW RACE TEAM',.16,.27,.05,W);});a.top(()=>{a.fill('#283b69',[-2.18,-.38],[2.05,-.38],[2.05,.38],[-2.18,.38]);for(const x of [-.15,.15])a.line(W,.055,[-2.10,x],[2.00,x]);a.word('81',-1.05,0,.24,W,{turn:Math.PI/2});});}],
  'id-gml53':[a=>{a.top(()=>{a.fill('#37383a',[-.95,-.22],[-.51,-.20],[-.44,.20],[-.95,.22]);for(let j=0;j<3;j++){a.fill(j===0?'#d22b23':'#8b9294',[-.88+j*.10,-.13],[-.84+j*.10,-.13],[-.84+j*.10,.13],[-.88+j*.10,.13]);}});a.both(()=>{a.line(R,.032,[-1.26,.17],[1.24,.17]);});}]
 };
