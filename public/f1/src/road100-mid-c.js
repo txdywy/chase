@@ -59,7 +59,7 @@ export const wheels={
  'hundred-54525':{...cc,count:5,width:.031,dish:.014},
  'hundred-54528':{...cc,count:10,lace:true,width:.012,dish:.041,front:{...cc,count:10,lace:true,width:.010,dish:.015}}
 };
-export function features(kit,{physical29687=false}={}){
+export function features(kit,{physical29687=false,physicalBelly28=false,physicalBds=false}={}){
  const {C,CHROME,METAL,GLASS,LENS,LIGHT,lin,steel,grid,range,tint,grille}=kit,tools=clubTools(kit),{shop,letters}=tools;
  const black=lin('#151719'),white=lin('#efeee4'),red=lin('#cf2527'),amber=lin('#e28c20'),chrome=lin('#deddd8'),wood=lin('#b97837'),woodDark=lin('#7c3822'),satin=C(.38,.045,.42),enamel=C(.25,.025,.72);
  const lamp=(ctx,x,y,r,rear=false,lift=.024)=>{const p=(rear?ctx.stern:ctx.prow)(x,y,lift);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[.045,0,rear?1:-1],r,{c:rear?red:white,m:rear?LIGHT:LENS,out:.010,bucket:.015});};
@@ -148,7 +148,7 @@ export function features(kit,{physical29687=false}={}){
   // almost-zero holes of the core geometry still create wheel-spin flags.
   const d0=.95,d1=1.89,cx=.0;
   bucket(ctx,cx,1.53,.72,.26);steering(ctx,cx,.96,1.24,.085);
-  const bubble=(t,a)=>{const k=Math.sin(Math.PI*t),ang=Math.PI*a;return [cx+.36*k**.65*Math.cos(ang),.735+.56*k**.78*Math.sin(ang),dz(m(d0,d1,t))];};
+  const bubble=(t,a)=>{const k=Math.sin(Math.PI*t),ang=Math.PI*a;if(physicalBelly28){const w=.14+.22*Math.sin(Math.PI*.53*t);return [cx+w*Math.cos(ang),.735+.30*t*Math.sin(ang),dz(m(d0,d1,t))];}return [cx+.36*k**.65*Math.cos(ang),.735+.56*k**.78*Math.sin(ang),dz(m(d0,d1,t))];};
   grid(g,range(hi?20:9,t=>range(hi?18:8,a=>bubble(t,a))),lin('#bfc9c5'),GLASS,true);
   twin(()=>rod(range(hi?16:6,t=>{const p=bubble(t,0);return [p[0],p[1],p[2]-G.z0];}),.009,steel,CHROME,hi?6:4));
   // Tiny actual silver rear vertical stopper/rib.
@@ -243,16 +243,17 @@ export function features(kit,{physical29687=false}={}){
   });
   // Fixed visible silver blower and headers emerge from the exact cover.
   // The documented removable cover is not a proven hinged panel.
+  if(physicalBds)ctx.bdsClipEnd=g.i.length;
   rect(ctx,bonnet,1.08,0,.47,.36,black,satin,.015);exposedBlower(ctx,1.10,0,.91);bucket(ctx,0,2.24,.49,.54);steering(ctx,0,.92,1.88,.11);
   // Large squared black wing with blue surround above rear chassis.
-  twin(()=>{box(.86,1.10,4.24,.10,.26,.52,paint,PAINT);box(.84,1.31,4.24,.09,.13,.79,paint,PAINT);});
-  g.loft([[3.94,.85,1.24,1.30],[4.24,.89,1.27,1.36],[4.61,.87,1.29,1.40]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:6})),{seg:hi?18:8,sub:1,c:black,m:C(.31,.03,.62)});
-  if(hi)letters(g,(x,y,l)=>[x,1.374+l,dz(4.25+y)],'HOT WHEELS',0,0,.84,.09,lin('#e6ae25'),enamel,{pen:.08});
+  twin(()=>{box(.86,1.10,4.24,.10,.26,.52,physicalBds?white:paint,physicalBds?enamel:PAINT);box(.84,1.31,4.24,.09,.13,.79,physicalBds?white:paint,physicalBds?enamel:PAINT);});
+  g.loft([[3.94,.85,1.24,1.30],[4.24,.89,1.27,1.36],[4.61,.87,1.29,1.40]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:6})),{seg:hi?18:8,sub:1,c:physicalBds?white:black,m:C(.31,.03,.62)});
+  if(hi&&!physicalBds)letters(g,(x,y,l)=>[x,1.374+l,dz(4.25+y)],'HOT WHEELS',0,0,.84,.09,lin('#e6ae25'),enamel,{pen:.08});
   band(ctx,stern,[[-.84,.44,.87],[0,.44,.87],[.84,.44,.87]],white,enamel,.045);
   twin(()=>{for(let y=.47;y<=.79;y+=.08)for(let x=.45;x<=.75;x+=.075)rect(ctx,stern,x,y,.056,.040,lin('#cacbca'),enamel,.052);});
   twin(()=>rect(ctx,stern,.30,.64,.26,.28,steel,CHROME,.063));
   // Long blue wheelie extension is static and counted in the model's dimensions.
-  g.loft([[4.57,.29,.22,.41],[4.82,.24,.20,.39],[5.13,.11,.15,.23],[5.33,.04,.13,.18]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:4})),{seg:hi?15:7,sub:1,c:paint,m:PAINT});
+  g.loft([[4.57,.29,.22,.41],[4.82,.24,.20,.39],[5.13,.11,.15,.23],[5.33,.04,.13,.18]].map(([d,w,b,t])=>({z:dz(d),w,bot:b,top:t,e:4})),{seg:hi?15:7,sub:1,c:physicalBds?black:paint,m:physicalBds?satin:PAINT});
   drum([0,.145,5.31],'x',[[.045,-.045],[.047,.04],[.025,.041],[.001,.041]],black,satin,hi?12:6);
  }
  };

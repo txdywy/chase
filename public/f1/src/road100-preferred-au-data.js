@@ -1,0 +1,41 @@
+// Five 2001 boxed 100% release variations, verified exact HWC gallery images.
+// 51 Mercury 54662 also corroborated by HCN loose photograph IMG_8308.
+import {CARS as EF} from './road100-early-f-data.js?v=1';import {CARS as EA} from './road100-early-a-data.js?v=1';import {CARS as AF} from './road100-preferred-af-data.js?v=1';import {CARS as AN} from './road100-preferred-an-data.js?v=1';import {CARS as AI} from './road100-preferred-ai-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+const G='https://www.hwcgarage.com/en/vehicle/',H='https://hwcollectorsnews.com/',S='https://southtexasdiecast.com/hwguide/images/hwbox/';
+const rows=[
+[2507,'100-54662-merc51','54662','1951 Mercury Hirohata Gray Hop Up','#858782','#18191a',85,EF.find(c=>c.id===2031),'51-merc-2001-gris-54662','hirohata-merc-85mm-1997/','satin',.93],
+[2508,'100-54663-fury','54663','1957 Plymouth Fury Red White','#cb252c','#caa092',82,EA.find(c=>c.id===2005),'1957-plymouth-fury-2001-rouge-54663','1957-plymouth-fury-82mm-1997/','enamel',.80],
+[2509,'100-54664-elcamino','54664','1970 Chevrolet El Camino Pearl White Flames','#f5f3eb','#202123',78,AF.find(c=>c.id===2431),'1970-chevy-el-camino-2001-blanc-54664','1970-el-camino-78mm-1999/','pearl',5.24*.19],
+[2510,'100-54665-cad63','54665','1963 Cadillac Coupe DeVille Black Blue Flames','#18191b','#eeeae3',85,AN.find(c=>c.id===2450),'1963-cadillac-coupe-deville-2001-noir-54665','1963-cadillac-coupe-de-ville-85mm-2001/','enamel',1.06],
+[2511,'100-56291-gt500','56291','1967 Shelby GT500 eBay Black Silver','#17181b','#202123',70,AI.find(c=>c.id===2455),'67-shelby-gt500-2001-noir-56291','67-mustang-gt500-70mm-2000/','enamel',.93]];
+export const CARS=rows.map(([id,key,sku,name,paint,trim,mm,d,url,hcn],i)=>({...d,id,key,sku,physicalSku:sku,physicalEdition:'2001-'+key.slice(4),hundredReleaseYear:2001,series:'100% 限定',name:name+' · 100%',short:name,code:'AU'+(i+1),collection:'HOT WHEELS 100% / 2001 / '+sku,estimated:true,paint,trim,wheel:'#d7d7d2',castingLengthMm:mm,sources:[['实体版照片',G+url],['同模实物',H+hcn],['原包装',S+sku+'.jpg'],...(i===0?[['实物脱盒照片',H+'wp-content/uploads/2021/11/IMG_8308.jpg']]:[])]}));
+export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,number:'HW100-'+c.id,atlas:{half:c.dims.length*.57,y:Math.min(1.12,1.55/c.dims.height),side:c.dims.width*.34},finishes:[{name:c.short+' · 实体原版',ink:c.paint,paint:c.paint,coat:i===0?[-1,.50,.03,0]:i===2?[-1,.255,.20,0]:idCoat(rows[i][10]),art:1},{name:c.short+' · 原色净漆（模拟）',ink:c.paint,paint:c.paint,coat:idCoat('enamel')},{name:c.short+' · 石墨（模拟）',ink:'#292c30',paint:'#292c30',coat:idCoat('metalflake')}]}]));
+const W='#f7f5ed',M='#a83a82',Y='#f2d927',O='#ea8a29',R='#d63c25',B='#2065c7',P='#833cb3',SIL='#c8ccca',K='#202123';
+function fire(a,z,start,end,y,width,phase,outer,inner){const hi=[],lo=[],c=[];for(let j=0;j<=35;j++){const t=j/35,d=start+(end-start)*t,cy=y+.06*Math.sin(3*Math.PI*t+phase)*Math.sin(Math.PI*t),w=width*Math.pow(1-t,.72)*(.89+.11*Math.cos(4*Math.PI*t));hi.push([z(d),cy+w]);lo.push([z(d),cy-w]);c.push(cy);}a.fill(outer,...hi,...lo.slice().reverse());if(inner){const blend=(p,i)=>[p[0],c[i]+(p[1]-c[i])*.76];a.fill(inner,...hi.map(blend),...lo.map(blend).reverse());}}
+// Curved paint-mask contours from the photographed sides. A cubic segment
+// uses (control d, y, control d, y, end d, y), and the path is closed by fill().
+function contour(a,z,col,pts){a.fill(col,...pts.map(p=>p.length===2?[z(p[0]),p[1]]:[z(p[0]),p[1],z(p[2]),p[3],z(p[4]),p[5]]));}
+export const ART=Object.fromEntries(CARS.map((c,i)=>[c.key,[a=>{const z=d=>d-rows[i][11]-c.dims.wheelbase/2;
+ if(i===0){a.both(()=>{
+  const body=c.paint;
+  contour(a,z,W,[[0,.25],[0,1.03],[.53,1.05],[1.10,1.02,1.40,.86,2.45,.88],[2.16,.80,1.25,.73,.56,.78],[1.26,.65,2.08,.73,2.88,.67],[2.58,.63,1.65,.60,1.06,.63],[1.30,.48,2.15,.53,3.11,.46],[3.03,.39,2.04,.37,1.32,.38],[1.73,.27,2.53,.25,3.48,.28],[3.21,.21,1.53,.21,.43,.25]]);
+  for(const [y,w,end] of [[.89,.07,3.95],[.69,.065,2.78],[.46,.06,3.20]]){const pts=[[.13,y],[.77,y+.03,1.48,y+w,end,y+.018],[2.4,y-.035,1.24,y-w,.30,y-.025]];contour(a,z,M,pts);contour(a,z,body,[[.20,y],[.79,y+.014,1.47,y+w-.016,end-.09,y+.012],[2.38,y-.024,1.26,y-w+.016,.35,y-.011]]);}
+  a.line(M,.018,[z(1.62),.28],[z(1.74),.44,z(2.46),.58,z(3.25),.61],[z(3.58),.63,z(4.22),.65,z(4.93),.63]);
+ });a.top(()=>{a.fill(W,[z(0),-.82],[z(.78),-.82],[z(.78),.82],[z(0),.82]);for(let j=0;j<5;j++){const y=-.61+j*.305,e=1.77-.17*Math.abs(j-2);contour(a,z,M,[[.08,y-.105],[.48,y-.11,.92,y-.105,e,y],[.94,y+.09,.42,y+.10,.08,y+.105]]);contour(a,z,c.paint,[[.15,y-.089],[.49,y-.085,.96,y-.065,e-.08,y],[.95,y+.064,.43,y+.086,.15,y+.089]]);}a.word('HOP UP',z(.23),0,.079,R,{turn:Math.PI/2,slant:1});});a.tail(()=>a.word('HOP UP',-.46,.55,.079,R));}
+
+ if(i===1){a.both(()=>{a.line(W,.072,[z(.15),.748],[z(2.8),.748],[z(4.42),.80],[z(4.95),.91]);});}
+ if(i===2){a.both(()=>{const g=a.c.createLinearGradient(a.X(z(.04)),0,a.X(z(4.3)),0);g.addColorStop(0,Y);g.addColorStop(.27,O);g.addColorStop(.52,R);g.addColorStop(.78,P);g.addColorStop(1,B);
+  contour(a,z,g,[[0,.25],[0,1.02],[.75,1.02],[1.28,.98,1.76,.78,2.23,.87],[2.79,.99,3.31,.90,4.56,.95],[3.57,.74,2.89,.68,2.33,.75],[1.89,.82,1.57,.65,2.06,.59],[2.61,.52,3.55,.63,4.72,.64],[3.64,.45,2.78,.48,2.12,.44],[1.68,.38,1.58,.35,2.18,.30],[2.74,.24,3.17,.26,4.13,.30],[2.91,.19,1.26,.18,.68,.25]]);
+  for(const [j,y,e] of [[0,.84,4.60],[1,.61,4.62],[2,.35,4.23]]){const pts=[[.52,y+.07],[1.11,y+.13,1.40,y-.02,1.76,y+.03],[2.14,y+.12,2.42,y-.07,2.77,y-.01],[3.23,y+.09,3.64,y-.04,e,y+.02],[3.94,y-.09,3.38,y-.12,2.85,y-.09],[2.33,y-.13,2.11,y+.005,1.78,y-.06],[1.29,y-.13,.92,y-.03,.52,y-.005]];contour(a,z,P,pts);contour(a,z,W,[[.67,y+.052],[1.12,y+.08,1.42,y-.02,1.76,y+.005],[2.14,y+.08,2.44,y-.06,2.77,y-.035],[3.22,y+.051,3.67,y-.05,e-.13,y+.012],[3.94,y-.06,3.39,y-.09,2.85,y-.069],[2.33,y-.09,2.13,y+.005,1.78,y-.04],[1.28,y-.08,.93,y-.02,.67,y+.008]]);}
+ });a.top(()=>{a.fill(Y,[z(0),-.79],[z(.73),-.79],[z(.73),.79],[z(0),.79]);for(let j=0;j<6;j++){const yy=-.60+j*.24,ee=1.84-.10*Math.abs(j-2.5);contour(a,z,P,[[.24,yy-.10],[.65,yy-.13,.89,yy+.04,1.04,yy-.01],[1.31,yy-.07,1.51,yy+.04,ee,yy],[1.41,yy+.15,1.20,yy+.085,1.06,yy+.10],[.81,yy+.09,.62,yy+.08,.24,yy+.09]]);contour(a,z,O,[[.31,yy-.080],[.65,yy-.095,.90,yy+.035,1.05,yy+.013],[1.30,yy-.043,1.52,yy+.035,ee-.09,yy],[1.38,yy+.10,1.20,yy+.06,1.06,yy+.08],[.83,yy+.04,.62,yy+.06,.31,yy+.07]]);}});}
+
+ if(i===3){a.both(()=>{
+  // White front-quarter panel flows into separate blue-outlined flame tongues.
+  const outline=[[.09,.27],[.09,.64],[.58,.70,.91,.73,1.22,.79],[1.59,.87,1.49,.72,1.23,.68],[1.58,.73,1.96,.94,2.30,.87],[2.59,.74,2.81,.81,3.02,.90],[3.33,.98,3.70,.92,3.95,.85],[4.28,.88,4.56,.86,4.97,1.00],[4.55,.81,4.35,.79,3.97,.80],[3.64,.78,3.25,.87,2.96,.78],[2.61,.66,2.43,.67,2.18,.72],[2.48,.60,2.73,.61,3.14,.64],[3.54,.78,3.96,.65,4.26,.71],[3.8,.60,3.39,.60,3.11,.53],[2.67,.41,2.43,.46,2.06,.53],[2.25,.42,2.51,.44,2.92,.36],[2.55,.35,2.30,.35,1.96,.33],[1.65,.32,1.97,.40,1.62,.38],[1.32,.38,.99,.27,.09,.27]];
+  contour(a,z,'#185ba9',outline);
+  const inner=[[.10,.28],[.10,.60],[.50,.66,.90,.69,1.23,.76],[1.52,.83,1.46,.71,1.18,.65],[1.56,.69,1.95,.90,2.28,.83],[2.56,.70,2.80,.77,3.03,.86],[3.31,.93,3.65,.89,3.94,.82],[4.22,.84,4.48,.84,4.76,.92],[4.49,.80,4.33,.80,3.96,.78],[3.63,.75,3.24,.83,2.95,.74],[2.60,.62,2.40,.63,2.12,.69],[2.47,.57,2.70,.58,3.11,.60],[3.49,.73,3.91,.64,4.08,.68],[3.74,.57,3.38,.57,3.10,.50],[2.74,.39,2.42,.43,2.00,.49],[2.27,.39,2.50,.43,2.72,.36],[2.47,.35,2.25,.36,1.94,.34],[1.65,.30,1.96,.38,1.59,.35],[1.29,.35,.99,.28,.10,.28]];
+  contour(a,z,W,inner);
+ });a.top(()=>{a.line('#2478bd',.014,[z(.30),-.14],[z(.48),0],[z(.30),.14]);a.line(W,.012,[z(.28),-.08],[z(.41),0],[z(.28),.08]);});}
+
+ if(i===4){a.top(()=>{for(const x of [-.23,.23])a.fill(SIL,[z(0),x-.135],[z(4.71),x-.135],[z(4.71),x+.135],[z(0),x+.135]);});a.both(()=>{a.line(SIL,.086,[z(.15),.32],[z(4.66),.32]);const xx=z(2.35);for(const [j,ch,color] of [[0,'e','#e0322c'],[1,'b','#1c68c5'],[2,'a','#f1cb20'],[3,'y','#67b63b']])a.word(ch,xx+(a.flipped()?-1:1)*(-.35+j*.23),.64,.26,color,{squash:.9});a.word('GT500',z(3.36),.36,.065,K,{slant:1});});}
+}]]));

@@ -48,7 +48,7 @@ export const wheels={
  '100-54532':wh(3,.035,{wall:[.003,.115],holes:[.07,.008,1.0],front:wh(16,.006,{lace:true,wall:[.003,.046],dish:.008})}),
  '100-54534':wh(5,.027,{dish:.015})
 };
-export function features(kit,{physicalGSXSpoiler=false}={}){
+export function features(kit,{physicalGSXSpoiler=false,physicalBigDreamz=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,lin,tint,grid,range,grille,seal,GLASS}=kit,{shop}=clubTools(kit);
  const chrome=lin('#dededb'),black=lin('#161719'),white=lin('#f1e9d8'),red=lin('#be2524'),amber=lin('#d99427'),ice=lin('#f2eee7'),mat=C(.45,.04,.35);
  const line=(c,f,p,w=.013,col=chrome,M=CHROME,l=.024)=>c.line(f,p,w,col,M,l,true);
@@ -67,11 +67,15 @@ export function features(kit,{physicalGSXSpoiler=false}={}){
   const {g,dz,twin,close,hi}=c,{box}=shop(c);
   // Whole nose/fenders move as one clip; record actual index range of fascia pieces.
   const start=g.i.length;
-  plate(c,c.front,-.58,.58,.34,.50,black,grille);bar(c,c.front,.70,.28,.025,.037);
-  twin(()=>{c.blob(c.nose,[[.56,.53,.66],[.68,.57,.66]],ice,LENS,.027,{n:close?12:5,across:2,r0:.009,r1:.009,rim:[.007,chrome,CHROME,.007]});line(c,c.front,[[.08,.43],[.55,.43]],.013,chrome,CHROME,.032);});
+  if(!physicalBigDreamz){plate(c,c.front,-.58,.58,.34,.50,black,grille);bar(c,c.front,.70,.28,.025,.037);
+  twin(()=>{c.blob(c.nose,[[.56,.53,.66],[.68,.57,.66]],ice,LENS,.027,{n:close?12:5,across:2,r0:.009,r1:.009,rim:[.007,chrome,CHROME,.007]});line(c,c.front,[[.08,.43],[.55,.43]],.013,chrome,CHROME,.032);});}
+  else{ // Distinct actual black livery front: V-shaped chrome ribs and triangular yellow lamps.
+   twin(()=>{for(let j=0;j<4;j++)line(c,c.front,[[.04,.34+j*.065],[.23,.44+j*.065],[.53,.58+j*.039]],.014,chrome,CHROME,.033,true);
+    c.blob(c.nose,[[.62,.51,.64],[.71,.54,.66]],lin('#dace56'),LENS,.030,{n:close?15:6,across:3,r0:.010,r1:.012,rim:[.009,chrome,CHROME,.008]});line(c,c.front,[[.09,.29],[.33,.27],[.62,.34]],.031,chrome,CHROME,.035,true);});
+  }
   c.frame=[start,g.i.length];
   twin(()=>{line(c,c.side,[[1.65,.75],[2.16,.59],[3.26,.47],[4.45,.42],[5.64,.30]],.014,chrome,CHROME,.020);line(c,c.side,[[3.37,.32],[5.66,.29]],.009,chrome,CHROME,.018);});
-  lantern(c,.30,.42,.29,.40);bar(c,c.rear,.35,.22,.01,.025);seams(c,1.92,3.32,.99);
+  lantern(c,.30,.42,.29,.40);if(!physicalBigDreamz)bar(c,c.rear,.35,.22,.01,.025);else{twin(()=>line(c,c.rear,[[0,.36],[.22,.27],[.48,.35],[.64,.45]],.027,chrome,CHROME,.027,true));}seams(c,1.92,3.32,.99);
  },
  '100-54523'(c){
   const {g,dz,twin,close,hi,far}=c,{rod,box}=shop(c);

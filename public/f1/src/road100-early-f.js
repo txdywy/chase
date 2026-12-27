@@ -29,8 +29,8 @@ export const shapes={'100-17632-merc51':merc51,'100-17632-merc49':merc49,'100-17
 const wh=(tone,wall=true,opt={})=>({count:10,width:.011,lip:.023,twist:0,bright:true,polished:true,tone,cap:'#d8d8d5',dish:.011,...(wall?{wall:[.006,.082],holes:[.093,.011,1]}:{}),...opt});
 export const wheels={'100-17632-merc51':{...lw['hundred-j2816']},'100-17632-merc49':{...lw['hundred-j0409']},'100-17632-ala':wh('#c7c8c6'),'100-17632-elvis':wh('#d9b366',true,{count:18,width:.007,cap:'#d4b669'}),'100-19025-ford':{...mw['hundred-54508']},'100-19025-belair':wh('#c7c9c7',false,{count:9,width:.010})};
 const alias=(f,key)=>(c,p)=>{const k=c.key;c.key=key;try{return f(c,p);}finally{c.key=k;}};
-export function features(kit){
- const {C,CHROME,METAL,LENS,LIGHT,lin,grid,range,tint,seal,grille}=kit,{shop,letters}=clubTools(kit),L=lf(kit,{merc49Pillar:'#cf2f2a'}),M=mf(kit,{graffiti:true}),N=nf(kit),steel=lin('#deded8'),black=lin('#171819'),red=lin('#ba2628'),cream=lin('#efe4d0'),gold=lin('#d3aa54'),soft=C(.50,.04,.32);
+export function features(kit,{physicalMerc51Gray=false,physicalMercPlate=null,physicalMercPillar=null,physicalMercLimbo=false,physicalMerc51Tint=null}={}){
+ const {C,CHROME,METAL,LENS,LIGHT,lin,grid,range,tint,seal,grille}=kit,{shop,letters}=clubTools(kit),L=lf(kit,{merc49Pillar:physicalMercPillar??'#cf2f2a',physicalMercLimbo}),M=mf(kit,{graffiti:true}),N=nf(kit),steel=lin('#deded8'),black=lin('#171819'),red=lin('#ba2628'),cream=lin('#efe4d0'),gold=lin('#d3aa54'),soft=C(.50,.04,.32);
  const tube=(c,f,pts,r=.014,col=steel,mat=CHROME,lift=.019)=>c.g.tube(pts.map(([x,y])=>f(x,y,lift)),r,r,{sides:c.close?8:c.hi?5:4,c:col,m:mat,up:[0,1,0]});
  const plate=(c,f,w,y0,y1,col,mat=C(.45,.05,.38),push=.023)=>grid(c.g,range(c.hi?13:6,t=>range(c.close?6:3,q=>f(-w+2*w*t,mix(y0,y1,q),push))),col,mat,true);
  const plateText=(c,label,y,w=.17,ink=cream,back=black)=>{plate(c,c.rear,w,y-.057,y+.057,back,soft,.021);if(c.hi)letters(c.g,(x,y,l)=>c.rear(x,y,l+.026),label,0,y,2*w*.88,.065,ink,soft,{pen:.14});};
@@ -102,21 +102,21 @@ export function features(kit){
   }
  };
  const mercBright=(c,hiro)=>{const {g,hi,twin}=c;
-  bar(c,c.front,.29,.85,.037);bar(c,c.rear,.29,.84,.037);
+  bar(c,c.front,.29,.85,.037);if(!physicalMercLimbo||hiro)bar(c,c.rear,.29,.84,.037);
   if(hiro){bar(c,c.front,.38,.76,.031);bar(c,c.rear,.37,.78,.025);}
   const n=c.close?14:hi?8:5;
   if(!hiro)for(let j=0;j<n;j++){const x=-.65+1.30*j/(n-1);tube(c,c.front,[[x,.42],[x,.58]],.018,steel,CHROME,.044);}
   else {tube(c,c.front,[[-.76,.53],[-.51,.54],[-.24,.51],[0,.51],[.24,.51],[.51,.54],[.76,.53]],.026,steel,CHROME,.028);}
   twin(()=>{const x=.73,y=.74,pod=(r,k,l)=>c.prow(x+r*.093*Math.cos(k*Math.PI*2),y+r*.093*Math.sin(k*Math.PI*2),l);
-   grid(g,range(c.close?25:hi?14:8,k=>[pod(.76,k,.015),pod(1,k,.015)]),steel,CHROME,true);
-   grid(g,range(c.close?25:hi?14:8,k=>[pod(.006,k,.017),pod(.76,k,.017)]),hiro?lin('#4d6461'):cream,LENS,true);
+   if(!physicalMercLimbo||hiro)grid(g,range(c.close?25:hi?14:8,k=>[pod(.76,k,.015),pod(1,k,.015)]),steel,CHROME,true);
+   grid(g,range(c.close?25:hi?14:8,k=>[pod(.006,k,.017),pod(physicalMercLimbo&&!hiro?.43:.76,k,.017)]),hiro?lin(physicalMerc51Tint??(physicalMerc51Gray?'#222426':'#4d6461')):physicalMercLimbo?lin('#393f2d'):cream,LENS,true);
    c.blob(c.stern,[[.76,.47,.65],[.82,.49,.69]],red,LIGHT,.025,{n:c.hi?12:7,across:4,r0:.010,r1:.010,rim:[.010,steel,CHROME,.008]});
    if(hiro){for(const x of [.21,.62]){tube(c,c.prow,[[x,.28],[x,.47]],.024,steel,CHROME,.034);tube(c,c.stern,[[x,.27],[x,.48]],.024,steel,CHROME,.034);}}
   });
  };
  return {
-  '100-17632-merc51'(c){L['hundred-j2816'](c);mercBright(c,true);plateText(c,'RGC 432',.37,.16,gold,black);},
-  '100-17632-merc49'(c){L['hundred-j0409'](c);mercBright(c,false);plateText(c,'KUSTOM',.36,.16,gold,black);},
+  '100-17632-merc51'(c){L['hundred-j2816'](c);mercBright(c,true);if(physicalMercPlate!==false)plateText(c,physicalMercPlate|| (physicalMerc51Gray?'HOP UP':'RGC 432'),.37,.16,gold,black);},
+  '100-17632-merc49'(c){L['hundred-j0409'](c);mercBright(c,false);if(physicalMercPlate!==false)plateText(c,physicalMercPlate||'KUSTOM',.36,.16,gold,black);},
   '100-17632-ala':alaArt,'100-17632-elvis':elArt,
   '100-19025-ford'(c){alias(M['hundred-54508'],'hundred-54508')(c);plateText(c,'THX 1138',.53,.12,gold,black);const {g,dz}=c;const outline=range(c.close?26:14,t=>{const a=t*Math.PI*2;return [.23*Math.cos(a),.665+.30*Math.sin(a)];});g.tube(outline.map(([x,y])=>[x,y,dz(.074)]),.022,.022,{sides:c.close?9:5,c:c.paint,m:c.PAINT,up:[0,0,1]});
    const {rod}=shop(c);for(let j=0;j<(c.hi?11:5);j++){const x=-.18+j*.36/((c.hi?11:5)-1),s=Math.sqrt(Math.max(.1,1-(x/.22)**2));rod([[x,.665-.267*s,.060],[x,.665+.267*s,.060]],.008,steel,CHROME,5);}

@@ -11,9 +11,9 @@ export const shapes=Object.fromEntries(k.map((key,i)=>{const s=packs[i].shapes[d
 const common={count:5,width:.033,lip:.022,twist:0,dish:.020,polished:true,bright:true,cap:'#deded9',tone:'#dad9d5',hub:true};
 export const wheels=Object.fromEntries(k.map((key,i)=>[key,i<2?common:i<4?{...common,count:16,width:.009,lace:true,wall:[.006,.090],dish:.009}:i===4?{...common,count:6,width:.028,holes:[.078,.024],dish:.012}: {...MA.wheels[d[i]],count:12,width:.008,dish:.034,front:{...common,count:10,width:.009,dish:.012}}]));
 const alias=(f,key)=>(c,...a)=>{const old=c.key;c.key=key;try{return f(c,...a);}finally{c.key=old;}};
-export function features(kit){
+export function features(kit,{physicalPonyBlue=false}={}){
  const {C,CHROME,METAL,GLASS,lin,grid,range}=kit,chrome=lin('#deded7'),white=lin('#f5f4e9'),black=lin('#202123'),m=C(.42,.03,.43),{shop,letters}=clubTools(kit);
- const f=(c,i)=>{const {g,hi,hero,dz,bonnet,paint,PAINT,stern,prow,side,twin,blob,line}=c,col=i?lin('#95853c'):white;
+ const f=(c,i)=>{const {g,hi,hero,dz,bonnet,paint,PAINT,stern,prow,side,twin,blob,line}=c,col=physicalPonyBlue?lin('#249de2'):i?lin('#95853c'):white;
  const {LENS,LIGHT,grille,seal}=kit,steel=lin('#bfc1bb'),dark=lin('#141719'),red=lin('#b62126'),amber=lin('#cf8238');
  // Paired inset grilles and circular headlamps integrated into the Pontiac nose.
  twin(()=>{
