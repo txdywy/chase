@@ -9,6 +9,8 @@ import {ID_FILES} from './roadid-registry.js?v=5';
 import {HUNDRED_FILES} from './road100-registry.js?v=7';
 import {CONV_FILES} from './roadconv-registry.js?v=3';
 const FILES=[
+ ['elite-hgw10',()=>import('./roadelite-chaser.js?v=1')],
+ ['elite-hng51',()=>import('./roadelite-300sl.js?v=1')],
  ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
  ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=3')],
