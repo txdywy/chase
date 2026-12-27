@@ -191,7 +191,16 @@ export function features(kit){
 },
 'id-hbg17'(ctx){const {g,G,prow,stern,side,twin,line,blob,hi,hero,dz,paint,PAINT}=ctx,{box,drum,rod}=shop(ctx);
  twin(()=>{lamp(ctx,.60,.90,.09);line(prow,[[.08,.67],[.69,.67]],.034,silver,chrome,.018);seam(ctx,[[.90,1.15],[.91,.59],[1.86,.59],[1.92,1.27]]);box(.77,1.47,3.28,.09,.20,2.13,paint,PAINT);box(.75,1.49,4.30,.18,.12,.30,paint,PAINT);box(.77,.70,4.58,.17,.15,.04,R,LIGHT);});
- box(0,.53,.055,1.60,.16,.14,Y,gloss);box(0,1.48,3.15,1.55,.10,1.70,D,satin);// The photographed rear juice cup leans back. Taper its actual yellow
+ g.loft([[-.009,.623,.457,.575],[.046,.789,.442,.616],[.213,.837,.465,.62]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,c:Y,m:gloss});
+ twin(()=>{
+  blob(prow,[[0,.724,.943],[.278,.736,.932],[.435,.778,.907]],K,grille,.012,{n:10,across:3,r0:0,r1:.014});
+  if(hi){
+   for(const y of [.778,.836,.895])line(prow,[[0,y],[.351,y+.008]],.011,steel,METAL,.019);
+   line(stern,[[0,.503],[.59,.508],[.74,.562]],.029,steel,CHROME,.016);
+   line(side,[[1.594,1.074],[1.733,1.081]],.022,steel,METAL,.017);
+  }
+ });
+ box(0,1.48,3.15,1.55,.10,1.70,D,satin);// The photographed rear juice cup leans back. Taper its actual yellow
  // body and dark teal rim, then shear along z to match the toy.
  const cup0=g.n,cup=[0,1.03,dz(4.04)],nn=hi?22:10;
  g.lathe(cup,[[.13,0],[.20,.08],[.225,.40],[.29,.88],[.285,.94],[.255,.94],[.241,.90]],{axis:'y',segs:nn,c:lin('#bd962d'),m:gloss});
@@ -204,11 +213,13 @@ export function features(kit){
  disk([[.13,0],[.55,0],[.70,.08],[.75,.19],[.68,.27]],'#d3a15b',gloss);
  disk([[.67,.25],[.75,.30],[.74,.38],[.70,.42]],'#9a6639');
  disk([[.68,.38],[.77,.41],[.72,.44],[.67,.46]],'#cfad55',gloss);
- disk([[.63,.45],[.74,.48],[.78,.57],[.77,.71],[.72,.82],[.60,.91],[.40,.98],[.07,.995]],'#d3a15b',gloss);
- if(hi)for(let i=0;i<9;i++){const a0=i*2.399963,r0=.45*(.3+.65*(i%4)/3);box(r0*Math.cos(a0),2.31+r0*.06,a+r0*Math.sin(a0),.045,.016,.024,lin('#ead1a2'),gloss);}
+ disk([[.63,.45],[.74,.48],[.78,.57],[.77,.71],[.72,.82],[.60,.91],[.40,.98],[.001,.995]],'#d3a15b',gloss);
+ if(hi)for(let i=0;i<9;i++){const a0=i*2.399963,r0=.45*(.3+.65*(i%4)/3);box(r0*Math.cos(a0),2.498-.104*r0*r0,a+r0*Math.sin(a0),.045,.016,.024,lin('#ead1a2'),gloss);}
  // Yellow fries in an elevated turquoise packet over driver.
- box(0,1.80,1.55,.83,.33,.62,paint,PAINT);
- for(let i=0;i<(hi?10:5);i++){let k=i%5,j=Math.floor(i/5);box((k-2)*.13,2.14+(i%3)*.065,1.45+j*.18,.12,.45,.13,Y,gloss);}
+ g.loft([[1.219,.326,1.633,1.893],[1.289,.427,1.592,1.938],[1.817,.421,1.609,1.968],[1.881,.325,1.64,1.94]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?16:8,c:paint,m:PAINT});
+ g.lathe([0,2.002,dz(4.254)],[[.001,0],[.213,0],[.237,-.018]],{axis:'y',segs:nn,c:paint,m:PAINT});
+ for(let i=0;i<(hi?10:5);i++){let k=i%5,j=Math.floor(i/5);const x=(k-2)*.143,h=2.35+((i*7)%5)*.03+j*.013;
+ g.loft([[-.073,.046,h-.026],[0,.061,h],[.076,.048,h-.018]].map(([o,w,top])=>({z:dz(1.414+j*.226+o+.019*(k%2)),x,w,bot:1.866,top,e:5})),{seg:hi?8:5,sub:1,c:i%3?Y:lin('#e8ad32'),m:gloss});}
  tintGlass(ctx,'#e1c831');hw(ctx);},
 'id-hbg18'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,paint,PAINT}=ctx;face(ctx);twin(()=>{blob(prow,[[.42,.41,.54],[.74,.46,.58]],W,LENS,.014,{n:10,across:3,r0:.015,r1:.01});line(bonnet,[[.32,.35],[.45,.73],[.69,.70]],.017,K,gloss,.009);seam(ctx,[[1.42,.73],[1.48,.41],[1.61,.25],[2.74,.26],[2.85,.61],[2.84,.79]]);});wing(ctx,4.03,1.27,.89,.33,paint,PAINT);hw(ctx);},
 'id-hbg19'(ctx){const {g,G,prow,stern,twin,line,blob,hi,dz,side}=ctx,{box,rod,tip}=shop(ctx);
