@@ -172,7 +172,9 @@ void main(){
    // 21 separates a physically removable hood instead of fabricating a hinge.
    // 23 is a separate toy nose module: lift it clear, set it beside the
    // car in front on the studio floor; no fake hinge or obscured engine.
-   if(id==28.){float t=smoothstep(0.,.50,uAnim.y);p.z+=.405*t;p.y-=.142*t;}
+   // Original Swingin' Wing motor moves only along its captive longitudinal slide.
+   if(id==29.){float t=smoothstep(0.,1.50,uAnim.y);p.z+=.91*t;}
+   else if(id==28.){float t=smoothstep(0.,.50,uAnim.y);p.z+=.405*t;p.y-=.142*t;}
    else if(id==27.){float t=smoothstep(0.,2.50,uAnim.y);p.x+=2.20*t;p.y+=1.02*sin(3.14159265*t)-1.275*t;}
    else if(id==23.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=1.20*t;p.z-=1.80*t;p.y+=.52*sin(3.14159265*t)-.28*t;}
    else if(id==24.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=1.32*t;p.z+=.30*t;p.y+=.46*sin(3.14159265*t)-.66*t;}
