@@ -92,8 +92,24 @@ export function features(kit){
    fin(ctx,[[1.46,.07,1.39,1.48,.65],[1.74,.10,1.42,1.53,.67],[2.11,.10,1.41,1.53,.68],[2.48,.08,1.40,1.51,.67],[2.72,.05,1.39,1.48,.65]],paint,PAINT);
    for(let j=0;j<4;j++)box(.56,.89+j*.005,3.46+j*.15,.42,.10,.085,paint,PAINT);
   });
+  const lime=lin('#f2cc37');
+  twin(()=>{
+   blob(stern,[[0,.37,.573],[.463,.39,.546],[.658,.443,.534]],ink,kit.grille,.009,{n:9,across:3,r0:0,r1:.026});
+   line(stern,[[0,.294],[.452,.306],[.697,.356]],.043,ink,satin,.013);
+   fin(ctx,[[2.107,.261,.944,1.106,.29],[2.166,.336,.94,1.176,.29],[2.257,.305,.918,1.225,.29],[2.318,.254,.923,1.204,.29]],r,satin);
+   if(hi){
+    for(const x of [.213,.358])rod([[x,1.19,2.246],[x,1.152,2.077],[x,.974,2.026]],.019,ink,satin,6);
+    rod([[.42,1.385,2.608],[.526,1.118,2.955],[.681,.879,3.292]],.035,paint,PAINT,7);
+    line(side,[[1.532,.454],[2.49,.705]],.021,ink,satin,.043);
+    for(const x of [.138,.278,.418])line(stern,[[x,.408],[x,.527]],.014,steel,METAL,.016);
+   }
+  });
+  // The roof is a separate loft, so the graphic must follow its own crown.
+  const roof=(x,d,l)=>[x,1.489+.047*(d-2)-.003*Math.pow(Math.abs(x)/.32,4)+l,dz(d)];
+  for(const [a,b,col] of [[1.78,2.321,white],[2.346,2.464,lime]])grid(g,range(9,t=>[roof(-.302+t*.604,a,0),roof(-.302+t*.604,b,0)]),col,gloss,true);
+  if(hi)clubTools(kit).letters(g,(u,v,l)=>roof(-u,2.054+v,l),'94',0,0,.419,.316,ink,satin,{pen:.22,lift:.007});
   // Distinct wing-shaped roof plate, broad centre with lifted front/back edges.
-  fin(ctx,[[1.44,.58,1.40,1.47],[1.64,.66,1.39,1.45],[1.90,.66,1.42,1.48],[2.31,.66,1.40,1.46],[2.61,.65,1.41,1.50],[2.75,.57,1.43,1.52]],paint,PAINT);seats(ctx,2.10,1.02,r);wheelsAndBase(ctx,0);},
+  fin(ctx,[[1.44,1.24,1.40,1.47],[1.64,1.33,1.39,1.45],[1.90,1.35,1.42,1.475],[2.31,1.35,1.40,1.486],[2.61,1.32,1.41,1.50],[2.75,1.21,1.43,1.52]],paint,PAINT);seats(ctx,2.10,1.02,r);wheelsAndBase(ctx,0);},
  'id-hbg31'(ctx){const {g,G,paint,PAINT,hi,close,dz,twin,blob,line,prow,stern,side}=ctx,{box,rod,drum,lamp}=shop(ctx);
   // tall rectangular truck grille and headlamps in lower metal bumper; red molded tow winch
   twin(()=>{blob(prow,[[0,.83,1.11],[.27,.83,1.11],[.49,.85,1.10]],ink,satin,.016,{n:hi?15:7,r0:0,r1:.015});for(let j=0;j<4;j++)line(prow,[[.025,.86+j*.054],[.46,.86+j*.054]],.009,silver,METAL,.028);const p=prow(.72,.72,.02);lamp([p[0],p[1],p[2]-G.z0],[0,0,-1],.090,{c:white,m:LENS,out:.012});rod([[.90,.63,.41],[.99,.69,.83],[.98,.66,1.10]],.045,ink,satin);line(side,[[.56,1.26],[.58,.78],[1.61,.78],[1.65,1.26]],.010,ink,satin,.012);box(.85,.54,2.35,.19,.16,1.82,r,gloss);box(.64,.62,2.30,.25,.26,1.65,ink,satin);for(const [axle,rr] of ctx.axles){const arc=range(hi?18:8,t=>{const a=Math.PI*t;return [axle+(rr+.047)*Math.cos(a),rr+(rr+.047)*Math.sin(a)];});line(side,arc,.054,ink,satin,.025);}
