@@ -211,15 +211,29 @@ export function features(kit){
 'id-hbg00'(ctx){const {g,twin,hi,close,dz,paint,PAINT,prow,stern,side,bonnet,blob,line}=ctx,{box,tip}=shop(ctx);
  // Chiron horseshoe: narrow oval grille with chromed border and four individual
  // light segments in each low horizontal lamp recess.
- blob(prow,[[-.19,.20,.44],[-.14,.16,.50],[0,.145,.542],[.14,.16,.50],[.19,.20,.44]],K,grille,.022,{n:24,across:5,r0:.025,r1:.025,rim:[.018,steel,CHROME,.012]});
+ blob(prow,[[-.19,.20,.44],[-.14,.16,.50],[0,.145,.542],[.14,.16,.50],[.19,.20,.44]],K,grille,.009,{n:24,across:5,r0:.025,r1:.025,rim:[.018,steel,CHROME,.012]});
  twin(()=>{meshintake(ctx,[[.27,.20,.40],[.52,.19,.42],[.69,.26,.41]],.021);
   blob(prow,[[.39,.44,.53],[.61,.47,.58],[.77,.47,.57]],K,gloss,.016,{n:14,across:4,r0:.01,r1:.012});for(let j=0;j<4;j++)line(prow,[[.42+j*.077,.493],[.466+j*.077,.508]],.018,I,LENS,.034);
   blob(side,[[2.71,.31,.63],[2.92,.26,.72],[3.10,.28,.77]],K,grille,.015,{n:14,across:4,r0:.018,r1:.02});
   if(hi)for(let j=0;j<7;j++){line(side,[[2.76+j*.042,.44],[2.80+j*.042,.62]],.004,D,mat,.023);line(prow,[[.29+j*.056,.245],[.31+j*.056,.38]],.004,D,mat,.028);}
   // Signature C arc is a narrow raised polished rail on the casting flank.
-  line(side,[[1.45,.70],[1.54,.47],[1.79,.36],[2.15,.30],[2.55,.33],[2.84,.43],[3.02,.63],[3.02,.83]],.022,steel,CHROME,.022,true);
-  tail(ctx,[[.04,.73],[.45,.73],[.83,.73]],.020);tip(.58,.25,4.52,.055);
- });apron(ctx,.001,.11,.86);mirrors(ctx,1.47,.86,.84);wheel(ctx,'HW TURBO','#dadbd8','#c22835','#daddd9',{metal:true});},
+  line(side,[[1.45,.70],[1.54,.47],[1.79,.36],[2.15,.30],[2.55,.33],[2.81,.404],[2.946,.516],[3.012,.655],[3.024,.758],[2.99,.851]],.026,steel,CHROME,.022,true);
+  blob(stern,[[0,.362,.582],[.32,.36,.584],[.614,.383,.585],[.812,.465,.609]],K,grille,.007,{n:14,across:4,r0:0,r1:.031});
+  blob(stern,[[0,.155,.355],[.369,.173,.36],[.699,.221,.369]],K,CARBON,.013,{n:11,across:3,r0:0,r1:.026});
+  line(stern,[[0,.73],[.45,.73],[.83,.73]],.020,R,LIGHT,.01);
+  g.loft([[4.386,.128,.172,.285],[4.489,.145,.164,.299],[4.527,.139,.168,.296]].map(([d,w,bot,top])=>({z:dz(d),x:.148,w,bot,top,e:4})),{seg:hi?14:8,c:steel,m:CHROME});
+  box(.148,.233,4.528,.234,.087,.009,K,CARBON);
+  if(hi){
+   shop(ctx).rod([[.826,.738,1.575],[.951,.815,1.516],[.992,.873,1.488]],.019,D,met,7);
+   g.loft([[1.362,1.008,.027,.86,.896],[1.438,1.03,.098,.818,.947],[1.524,1.038,.108,.828,.938],[1.558,1.04,.086,.836,.922]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.4})),{seg:14,c:paint,m:PAINT});
+   box(1.04,.877,1.559,.134,.058,.008,steel,CHROME);
+   line(side,[[2.457,.722],[2.609,.737]],.013,steel,CHROME,.018);
+   for(const x of [.372,.531,.639])line(stern,[[x,.222],[x,.35]],.019,D,METAL,.018);
+   for(const y of [.416,.477,.538])line(stern,[[.07,y],[.556,y+.008],[.714,y+.054]],.007,D,METAL,.011);
+   for(let i=0;i<5;i++)line(bonnet,[[3.682+i*.113,.118],[3.72+i*.111,.487]],.037,K,grille,.012);
+   line(prow,[[.011,.474],[.051,.471]],.025,R,gloss,.015);
+  }
+ });apron(ctx,.001,.11,.86);wheel(ctx,'HW TURBO','#dadbd8','#c22835','#daddd9',{metal:true});},
 'id-hbg01'(ctx){const {g,twin,hi,dz,paint,prow,stern,side,bonnet,blob,line}=ctx,{tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  twin(()=>{meshintake(ctx,[[-.01,.21,.43],[.33,.21,.46],[.55,.25,.42]],.018);meshintake(ctx,[[.62,.18,.34],[.75,.22,.36],[.80,.24,.31]],.020);
   blob(deck,[[.55,.24,.36],[.70,.39,.52],[.78,.49,.62]],K,gloss,.012,{n:14,across:4,r0:.012,r1:.016});line(deck,[[.58,.29],[.70,.42],[.78,.55]],.018,I,LENS,.025);
