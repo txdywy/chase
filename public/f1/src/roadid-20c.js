@@ -131,9 +131,21 @@ export function features(kit){
    });
   }
  },
- 'id-gvy30'(ctx){donor(ctx,fE['id-fxb43'],3);const {prow,g,hi}=ctx;
- function disc(x,y,r,c){const at=(a,rr)=>prow(x+Math.cos(a)*rr,y+Math.sin(a)*rr,.027);grid(g,range(hi?20:10,t=>[at(t*6.283,0),at(t*6.283,r)]),c,gloss);}
- disc(0,.64,.16,lin('#95b945'));for(let j=0;j<5;j++){const t=j*6.283/5;disc(.068*Math.cos(t),.64+.068*Math.sin(t),.057,lin('#df5932'));}disc(0,.64,.038,lin('#edb047'));},
+ 'id-gvy30'(ctx){donor(ctx,fE['id-fxb43'],3);
+  const {prow,stern,g,hi,twin,line,dz}=ctx,{rod,box}=shop(ctx);
+  grid(g,range(hi?28:14,t=>[.141,.153].map(r=>prow(r*Math.cos(t*2*Math.PI),.67+r*Math.sin(t*2*Math.PI),.017))),lin('#72992e'),gloss,true);
+  twin(()=>{
+   if(hi){
+    rod([[.82,1.11,.525],[.964,1.14,.453],[1.008,1.201,.45]],.014,steel,CHROME,hi?8:5);
+    g.loft([[.41,.994,.042,1.207,1.316],[.44,1,.075,1.175,1.35],[.489,1,.078,1.18,1.345]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?16:8,c:steel,m:CHROME});
+    box(1,1.263,.491,.122,.141,.009,lin('#53768b'),gloss);
+    for(const y of [.548,.603,.658])line(prow,[[.24,y],[.532,y]],.007,steel,METAL,.025);
+    line(stern,[[0,1.082],[.532,1.082]],.009,ink,satin,.015);
+    for(const y of [.526,.988])line(stern,[[.514,y],[.555,y]],.026,steel,CHROME,.019);
+    line(stern,[[0,.583],[.091,.583],[.11,.57]],.021,steel,CHROME,.021);
+   }
+  });
+ },
  'id-gwt05'(ctx){donor(ctx,fF['id-fxb50'],4,(v,k)=>isChrome(v,k)?gold:null);},
  'id-hbf88'(ctx){const {g,G,paint,PAINT,twin,hi,blob,line,prow,stern,side,bonnet}=ctx,{box,rod,lamp,tip}=shop(ctx);
  twin(()=>{blob(prow,[[.36,.52,.68],[.70,.52,.67],[.80,.54,.66]],ink,satin,.014,{n:hi?12:7});const lampPos=prow(.65,.60,.006);lamp([lampPos[0],lampPos[1],lampPos[2]-ctx.dz(0)],[.04,0,-1],.085,{c:W,m:LENS,out:.006,bucket:.025});blob(prow,[[.11,.30,.45],[.70,.30,.44]],ink,satin,.012,{r0:0,r1:.014});line(side,[[1.14,.81],[1.17,.34],[2.39,.34],[2.54,.77]],.008,ink,satin,.012);blob(side,[[2.72,.53,.75],[3.08,.56,.77]],ink,satin,.012,{r0:.01,r1:.008});rod([[.67,.91,3.45],[.67,1.08,3.62],[.67,1.15,3.70]],.028,ink,satin);line(stern,[[.52,.71],[.79,.71]],.065,red,LIGHT,.018);tip(.54,.34,G.L-.035,.043);});fin(ctx,[[2.14,.11,1.30,1.33],[2.25,.16,1.31,1.36],[2.33,.15,1.30,1.35],[2.43,.10,1.29,1.31]],paint,PAINT);wing(ctx,3.72,1.15,.83,.24);h(ctx,5);tintGlass(ctx,'#e86a16');},
