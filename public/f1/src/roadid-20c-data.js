@@ -36,6 +36,7 @@ for(const f of PAINT['id-gwt05'].finishes.slice(0,2))f.coat=[0,.14,.085,0];
 for(const f of PAINT['id-hbf88'].finishes.slice(0,2))f.coat=[0,.18,.097,0];
 for(const f of PAINT['id-hbf89'].finishes.slice(0,2))f.coat=[0,.155,.09,0];
 for(const f of PAINT['id-hbf90'].finishes.slice(0,2))f.coat=[0,.17,.095,0];
+for(const f of PAINT['id-hbf91'].finishes.slice(0,2))f.coat=[0,.142,.083,0];
 const W='#ecebe3',K='#15171a',R='#d42d2c',O='#e57a27',Y='#e4c92e',S='#b8bfc3',B='#21418b';
 const stripe=(a,c,w,z0,z1,y)=>a.line(c,w,[z0,y],[z1,y]);
 export const ART={
