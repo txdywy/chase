@@ -850,7 +850,7 @@ export function makeView(canvas,root,opts={}){
    let S=(g.team.road?ROAD_SHOTS:SHOTS)[inspection]||SHOTS[1];
    // Move round to what has been opened.
    if(hood&&open.shot&&inspection===open.view){
-    const from=S,to={...S,...open.shot};S={...to};
+    const from=S,to={...S,...open.shot,...(small&&open.shot.portrait?open.shot.portrait:{})};S={...to};
     for(const k of ['a','R','h','y','z','w'])if(from[k]!==undefined)S[k]=from[k]+(to[k]-from[k])*hood;
    }
    // (a car that stands up is as tall from every side: the other views step back as far, the plan view looks down on its shoulders)
