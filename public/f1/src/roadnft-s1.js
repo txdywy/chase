@@ -122,7 +122,7 @@ export function features(kit){
    twin(()=>{lamp([.32,.46,.20],[0,0,-1],.072,{out:.016});rod([[.23,.21,.42],[.49,.28,.51],[.70,.30,.56]],.026,...chrome);});
    // Cast grille, with a separate maxilla and a dark gap between teeth.
    const casting=(rows,col=steel,mat=CHROME,e=3)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e})),
-    {seg:close?32:hi?14:8,sub:close?3:1,c:col,m:mat});
+    {seg:close?32:hi?(ctx.headerSteps?10:14):8,sub:close?3:1,c:col,m:mat});
    casting([[.015,.155,.326,.638],[.045,.235,.324,.742],[.115,.284,.38,.793],[.21,.287,.41,.786],[.33,.24,.46,.724]],steel,CHROME,2.35);
    box(0,.338,.039,.34,.131,.059,hi?ink:steel,hi?grille:CHROME);
    if(hi)for(let k=-3;k<=3;k++){
@@ -161,10 +161,10 @@ export function features(kit){
     // Four separately curved zoomie pipes; their exposed chrome is a signature of the casting.
     for(let j=0;j<4;j++){
      const d=.94+j*.143;
-     const path=range(close?15:4,t=>[.338+.582*t,.649+.013*j-.39*smooth(t),d+.276*t*t]);
-     rod(path,.054,...chrome,close?14:5);
-     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.054,-.02],[.056,.021],[.045,.026],[.043,.012]],...chrome,close?14:5);
-     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.045,.018],[.001,.018]],ink,grille,close?14:5);
+     const path=range(close?(ctx.headerSteps||15):4,t=>[.338+.582*t,.649+.013*j-.39*smooth(t),d+.276*t*t]);
+     rod(path,.054,...chrome,close?14:ctx.headerSteps?4:5);
+     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.054,-.02],[.056,.021],[.045,.026],[.043,.012]],...chrome,close?14:ctx.headerSteps?4:5);
+     if(hi)drum([.921,.259+.013*j,d+.276],'x',[[.045,.018],[.001,.018]],ink,grille,close?14:ctx.headerSteps?4:5);
     }
    });box(0,1.42,1.76,1.20,.066,.065,paint,PAINT);box(0,1.42,2.64,1.20,.066,.065,paint,PAINT);
    if(close){

@@ -3,7 +3,7 @@
 import {pack as p19c} from './roadid-19c.js?v=2';
 import {pack as p19d} from './roadid-19d.js?v=1';
 import {pack as p19e} from './roadid-19e.js?v=1';
-import {pack as p19f} from './roadid-19f.js?v=2';
+import {pack as p19f} from './roadid-19f.js?v=3';
 import {pack as pZ} from './roadnft-s8.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
@@ -146,7 +146,17 @@ export function features(kit){
    }
   });
  },
- 'id-gwt05'(ctx){donor(ctx,fF['id-fxb50'],4,(v,k)=>isChrome(v,k)?gold:null);},
+ 'id-gwt05'(ctx){donor({...ctx,headerSteps:11},fF['id-fxb50'],4,(v,k)=>isChrome(v,k)?gold:null);
+  if(ctx.close){
+   const {rod,box}=shop(ctx);
+   ctx.twin(()=>{
+    rod([[.41,.807,1.29],[.476,.848,1.367],[.52,.875,1.5],[.53,.856,1.612]],.012,ink,CARBON,6);
+    for(const d of [2.89,3.35,3.78])box(.643,1.09,d,.105,.016,.028,gold,CHROME);
+    ctx.line(ctx.stern,[[0,.746],[.425,.746],[.459,.713]],.013,gold,CHROME,.021);
+    ctx.line(ctx.stern,[[0,.523],[.425,.523],[.459,.556]],.013,gold,CHROME,.021);
+   });
+  }
+ },
  'id-hbf88'(ctx){const {g,G,paint,PAINT,twin,hi,blob,line,prow,stern,side,bonnet}=ctx,{box,rod,lamp,tip}=shop(ctx);
  twin(()=>{blob(prow,[[.36,.52,.68],[.70,.52,.67],[.80,.54,.66]],ink,satin,.014,{n:hi?12:7});const lampPos=prow(.65,.60,.006);lamp([lampPos[0],lampPos[1],lampPos[2]-ctx.dz(0)],[.04,0,-1],.085,{c:W,m:LENS,out:.006,bucket:.025});blob(prow,[[.11,.30,.45],[.70,.30,.44]],ink,satin,.012,{r0:0,r1:.014});line(side,[[1.14,.81],[1.17,.34],[2.39,.34],[2.54,.77]],.008,ink,satin,.012);blob(side,[[2.72,.53,.75],[3.08,.56,.77]],ink,satin,.012,{r0:.01,r1:.008});rod([[.67,.91,3.45],[.67,1.08,3.62],[.67,1.15,3.70]],.028,ink,satin);line(stern,[[.52,.71],[.79,.71]],.065,red,LIGHT,.018);tip(.54,.34,G.L-.035,.043);});fin(ctx,[[2.14,.11,1.30,1.33],[2.25,.16,1.31,1.36],[2.33,.15,1.30,1.35],[2.43,.10,1.29,1.31]],paint,PAINT);wing(ctx,3.72,1.15,.83,.24);h(ctx,5);tintGlass(ctx,'#e86a16');},
  'id-hbf89'(ctx){const n=ctx.g.n;donor(ctx,fZ['nft-jcx87'],6);
