@@ -119,9 +119,20 @@ export function features(kit){
 'id-gmk98':wrap('id-gmk98',ctx=>{const {g,dz,twin,line,blob,side,paint,PAINT,hi}=ctx,{box,rod,drum}=shop(ctx);
  tintGlass(ctx,'#176895');nose(ctx,[[0,.37,.58],[.56,.37,.57],[.72,.37,.52]],[[.61,.55,.68],[.78,.55,.69],[.89,.57,.69]]);tail(ctx,[[.70,.46,.78],[.82,.46,.76]]);
  // Distinct exposed twin bonnet intakes and the long raised tinted-blue parcel-rack.
- for(const x of [-.29,.29]){box(x,.94,1.00,.25,.19,.38,blue,gloss);box(x,1.02,.88,.21,.075,.15,ink,satin);}
- box(0,1.523,3.06,1.14,.13,1.96,blue,gloss);twin(()=>{box(.49,1.565,3.06,.06,.056,1.77,blue,gloss);for(let j=0;j<(hi?5:3);j++)box(.33,1.59,2.40+j*(hi?.29:.57),.06,.022,.085,ink,satin);
- box(.90,.20,3.30,.12,.11,2.01,purple,gloss);});box(0,.18,4.47,1.63,.17,.24,purple,gloss);box(0,.18,.15,1.59,.13,.25,purple,gloss);
+ const shell=(x,rows,c)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4.2})),{seg:hi?14:7,c,m:gloss});
+ shell(0,[[2.074,.424,1.466,1.524],[2.22,.568,1.455,1.572],[3.69,.571,1.45,1.568],[3.986,.529,1.43,1.531],[4.048,.408,1.406,1.482]],blue);
+ shell(0,[[.037,.71,.138,.216],[.136,.851,.113,.249],[.309,.898,.146,.21]],purple);
+ shell(0,[[4.268,.86,.137,.196],[4.449,.89,.099,.253],[4.557,.768,.138,.236]],purple);
+ twin(()=>{
+  shell(.29,[[.757,.104,.889,1.046],[.84,.146,.874,1.079],[1.12,.133,.867,1.042],[1.29,.097,.873,.94]],blue);
+  box(.29,.987,.752,.181,.086,.017,ink,satin);
+  rod([[.499,1.51,2.173],[.499,1.597,2.306],[.499,1.597,3.774],[.499,1.49,3.99]],.023,blue,gloss,7);
+  for(const d of [2.43,3.054,3.662])box(.247,1.58,d,.503,.022,.047,ink,satin);
+  line(side,[[1.398,.223],[1.659,.195],[2.976,.193],[3.294,.244]],.049,purple,gloss,.014);
+  line(ctx.stern,[[0,.363],[.504,.365],[.618,.48],[.618,.936]],.009,gray,satin,.012);
+  line(ctx.stern,[[.71,.581],[.807,.581]],.029,ice,LENS,.022);
+  if(hi)for(let j=0;j<3;j++)line(ctx.prow,[[0,.404+j*.053],[.551,.41+j*.05]],.009,steel,CHROME,.018);
+ });
  cut(ctx,[[1.53,.90],[1.53,.32],[2.65,.32],[2.69,.98]]);
  }),
 'id-gml05':wrap('id-gml05',ctx=>{const {g,dz,twin,line,blob,bonnet,side,paint,PAINT,hi}=ctx,{box,rod,drum}=shop(ctx);
