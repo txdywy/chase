@@ -123,6 +123,15 @@ function features(kit){
   glass(ctx,lin('#9f9358'));newWheels(ctx,{rim:'#d4bf53'});
  },
  'id-gjp03'(ctx){const start=same(ctx,3,c,'id-fxb25'),g=ctx.g;glass(ctx,lin('#a7b4bd'));newWheels(ctx,{rim:'#d9dce1'});
+  const {rod}=shop(ctx);
+  ctx.twin(()=>{
+   for(const [z,x,w,h] of [[2.33,.39,.29,1.38],[3.18,.38,.28,1.34]]){
+    rod([[x+w,.896,z-.48],[x+w,.896,z+.48]],.012,steel,METAL,5);
+    if(ctx.close)rod(range(13,t=>{const q=(t-.5)*Math.PI;return [x+w*Math.sin(q),.89+(h-.89)*Math.cos(q),z];}),.009,steel,CHROME,5);
+   }
+   ctx.line(ctx.side,[[1.51,.36],[1.84,.319],[3.41,.319],[3.86,.387]],.021,steel,METAL,.016);
+   ctx.line(ctx.front,[[.125,.298],[.54,.249],[.819,.326]],.015,red,gloss,.022);
+  });
   // Actual red interior, not duplicated or fictitious rear seats.
   for(let k=start*STRIDE;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-ctx.G.z0;if(g.v[k+9]===7&&g.v[k+10]>.65&&d>2.61&&d<2.95&&g.v[k+1]>.86&&Math.abs(g.v[k])<.61)rgb(g,k,red);}
  },
