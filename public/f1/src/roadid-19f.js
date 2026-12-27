@@ -24,7 +24,7 @@ export const shapes={
  'id-fxb50':same('nft-hlp65',{shoulder:[.054,.047],trimming:['#1a282c','#3e4b50']}),
  // Rip Rod: exposed high offset wheels, low narrow front chassis, chunky upright
  // windscreen on tall closed pod, twin rear outlet pipes.
- 'id-fxb51':{...base,front:.52,length:3.88,eye:.25,shoulder:[.052,.047],sill:.22,flare:[.007,.45,.50],thin:true,sidewall:[.004,.005],seat:1.65,
+ 'id-fxb51':{...base,front:.52,length:3.88,eye:.25,shoulder:[.071,.058],sill:.22,flare:[.007,.45,.50],thin:true,sidewall:[.004,.005],seat:1.65,
   body:[[0,.35,.37,.32],[.09,.35,.38,.34],[.23,.38,.41,.37],[.52,.42,.45,.43],[.79,.51,.53,.50],[1.02,.62,.64,.58],[1.26,.72,.73,.68],[1.52,.76,.76,.75],[1.77,.77,.77,.76],[2.05,.79,.80,.77],[2.34,.80,.81,.78],[2.61,.79,.80,.78],[2.89,.75,.78,.75],[3.22,.70,.77,.73],[3.49,.61,.67,.69],[3.67,.57,.63,.60],[3.88,.51,.55,.53]],
   nose:[[.245,.045],[.34,.015],[.51,0]],tail:[[.29,.10],[.39,.03],[.55,0]],sweep:[.018,.09],
   roof:[[.98,.75],[1.12,.90],[1.27,1.12],[1.45,1.27],[1.63,1.38],[1.89,1.382],[2.16,1.37],[2.43,1.30],[2.68,1.17],[2.94,.92],[3.08,.79]],pull:.052,
@@ -164,14 +164,21 @@ export function features(kit){
  'id-fxb51':wrap('id-fxb51',ctx=>{const {g,G,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx),leaf=lin('#4da62c');
   // Exposed front axle, triple green radiator lobes, narrow arm rail and raised silver body pod.
   rod([[-G.trackF/2,G.rF,.52],[G.trackF/2,G.rF,.52]],.031,steel,METAL);
-  for(const x of [-.15,0,.15])g.loft([[.07,.115,.25,.58],[.18,.15,.24,.64],[.37,.126,.25,.61]].map(([d,w,b,t])=>({z:dz(d),x,w,bot:b,top:t,e:3.2})),{seg:close?16:8,sub:1,c:leaf,m:gloss});
+  for(const x of [-.17,0,.17])g.loft([[.043,.068,.304,.553],[.102,.084,.275,.615],[.202,.085,.26,.658],[.37,.079,.263,.60]].map(([d,w,b,t])=>({z:dz(d),x,w,bot:b,top:t,e:3.2})),{seg:close?16:8,sub:1,c:leaf,m:gloss});
   twin(()=>{
    rod([[.25,.29,.64],[.46,.33,.83],[.62,.35,1.26]],.047,ink,satin);box(.60,.26,2.20,.15,.13,1.36,ink,satin);
-   blob(side,[[1.28,.29,.40],[1.49,.34,.62],[2.38,.37,.64],[2.77,.46,.70]],ink,gloss,.013,{n:close?16:6,across:3,r0:.012,r1:.012});
+   rod([[.27,.32,.29],[.746,.355,.52],[.398,.367,.802]],.024,steel,METAL,hi?8:5);
+   rod([[.323,.406,.67],[.65,.353,.49]],.034,ink,satin,hi?8:5);
+   blob(side,[[1.36,.561,.58],[1.59,.562,.676],[2.26,.594,.707],[2.64,.65,.692]],ink,gloss,.012,{n:hi?12:6,across:3,r0:.009,r1:.014});
+   line(side,[[1.45,.273],[1.62,.247],[2.43,.25],[2.73,.302]],.021,steel,METAL,.017);
+   if(hi)for(let i=0;i<4;i++)line(side,[[2.06+i*.09,.60+i*.009],[2.115+i*.09,.68]],.011,gray,METAL,.024);
+   g.loft([[2.91,.027,.723,.79],[3.12,.095,.712,.832],[3.31,.091,.689,.807],[3.48,.049,.645,.737]].map(([d,w,bot,top])=>({x:.35,z:dz(d),w,bot,top,e:3})),{seg:hi?10:5,c:gray,m:METAL});
    // Twin high angled exhausts at tail on the physical cast engine box.
    rod([[.28,.65,2.94],[.34,.76,3.26],[.43,.85,3.47]],.065,ink,gloss,close?12:6);
-   tip(.48,.42,3.84,.064);
-   if(hi)line(stern,[[.20,.47],[.45,.51]],.020,red,LIGHT,.018);
+   tip(.411,.398,3.87,.056);
+   blob(stern,[[0,.337,.442],[.24,.326,.446],[.506,.367,.454]],ink,satin,.009,{n:9,across:3,r0:0,r1:.014});
+   line(stern,[[.144,.472],[.31,.485],[.463,.519]],.021,red,LIGHT,.014);
+   if(hi)rod([[.134,.559,3.676],[.19,.66,3.363],[.213,.748,3.09]],.017,steel,CHROME,7);
   });
  }),
  'id-fxb52':wrap('id-fxb52',ctx=>morph(ctx,'nft-hlp61','id-fxb52','millBlack')),
