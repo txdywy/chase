@@ -858,13 +858,18 @@ export function makeView(canvas,root,opts={}){
     const {R,h,y,z}=open.shot,to={R,h:inspection===4?9.5:h,y,z};S={...S,w:0,f:hood>.5?ROAD_SHOTS[2].f:S.f};
     for(const k in to)S[k]+=(to[k]-S[k])*hood;
    }
+   // The JJY51 carrier is a studio-exclusive physical accessory. Reserve an
+   // independent camera view of the long connected truck and trailer.
+   const releaseConfig=g.team.road?.key==='elite-jjy51'&&ROAD_PAINT['elite-jjy51']?.finishes[finishOf('elite-jjy51',opts.roadPaint?.['elite-jjy51'])]?.configuration;
+   const carrierView=releaseConfig==='carrier'||releaseConfig==='carrier-ramp';
+   if(carrierView){const ramp=releaseConfig==='carrier-ramp';S=inspection===1?{a:.62,R:27,h:8.6,y:1.45,z:ramp?6.6:5.9,f:[.53,.80]}:inspection===2?{a:-Math.PI/2,R:29,h:5.7,y:1.25,z:ramp?6.6:5.9,f:[.55,.84]}:inspection===3?{a:2.42,R:28,h:8.8,y:1.45,z:ramp?6.6:5.9,f:[.53,.80]}:{a:1.38,R:19,h:32,y:1.0,z:ramp?6.6:5.9,f:[.55,.84]};}
    const F=S.f||[.5,.78];
    // Ease the close rear view back to a centred full-car framing on rotation.
    const turn=g.team.road&&inspection===3?Math.min(1,Math.abs(Math.sin(.5*orbit))*2.9):0;
    const focus=inspection===1&&!open?.shot?hood:0;
    const gt=g.team.road?.key==='mustang'&&inspection===1;
    const offset=gt?.177*Math.cos(S.a+orbit)*(1-focus):0;
-   const nftFit=nftStudioFit(g.team.road,inspection);
+   const nftFit=carrierView?{back:1,aim:0,shift:.001}:nftStudioFit(g.team.road,inspection);
    const z=(S.z??.05)*(1-turn)+.05*turn-1.34*focus-offset+(nftFit.shift||longShift(g.team.road)*(1-hood));
    fov=F[small?1:0];
    if(g.team.road&&!small&&inspection<3)fov*=clamp(1.68/asp,.76,1);
@@ -874,7 +879,7 @@ export function makeView(canvas,root,opts={}){
    const span=portraitTop?.208:g.team.road?.345-(small?.107*focus:0):.454,half=Math.tan(fov/2)*asp;
    const distance=S.R-3.2*focus;
    // (a car that stands tall and long: a step further back, aiming a little higher)
-   const back=Math.max(g.team.road?.dims.height>1.5?1.15:1,g.team.road?.id>=901?g.team.road.dims.length/5.05:1,nftFit.back);
+   const back=carrierView?1:Math.max(g.team.road?.dims.height>1.5?1.15:1,g.team.road?.id>=901?g.team.road.dims.length/5.05:1,nftFit.back);
    const R=back*(S.w?Math.max(S.R+turn*1.8,(S.w+turn*.98)/(2*half)):distance*clamp(span/half,1,2.6));
    // Photograph the casting with a longer lens at wheel-arch height. Keep
    // the same framing and ease back into the engine close-up as it opens.

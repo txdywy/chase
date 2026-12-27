@@ -292,7 +292,7 @@ function syncFinish(){
   const f=ROAD_PAINT[key].finishes[n],b=$(id);b.hidden=!f||!ROAD_PAINT[key].finishes[1];b.setAttribute('aria-pressed',String((P.roadPaint[key]??0)===n));
   if(f){
    b.setAttribute('aria-label',f.name);b.title=f.name;b.style.setProperty('--ink',f.ink);
-   if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=n===0?'原版':f.configuration?'实物换件':'模拟 '+n;short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
+   if(collection){const full=document.createElement('span'),short=document.createElement('span');full.className='finish-full';full.textContent=f.name;short.className='finish-short';short.textContent=f.shortName??(n===0?'原版':f.configuration?'实物换件':'模拟 '+n);short.setAttribute('aria-hidden','true');b.replaceChildren(full,short);}
    else b.textContent=f.name;
   }
  }

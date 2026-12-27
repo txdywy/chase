@@ -138,7 +138,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  bool studio=uStudio>.5;
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
- bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009);
+ bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
  bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal;
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
@@ -421,11 +421,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // HPH63's cyan nose is a continuous solid panel over the upper bumper and
   // hood, including the forward face outside the standard atlas islands.
   if(uRoad==5000&&uClub){float d=p.z+2.24;float nose=(1.-smoothstep(.20,.43,d))*smoothstep(.30,.38,p.y);base=mix(base,vec3(.004,.40,.70)*(1.-.80*seam),nose);mask=max(mask,nose);ink.a*=1.-nose*(1.-smoothstep(.3,.60,n.y));}
+  if(uRoad==4015&&uClub){float d=p.z+2.04;float chin=smoothstep(.12,.15,p.y)*(1.-smoothstep(.228,.25,p.y))*(1.-smoothstep(.27,.48,d));base=mix(base,vec3(.78,.039,.025)*(1.-.8*seam),chin);ink.a*=1.-chin;mask=max(mask,chin);}
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   if(uCoat.w<0.)print*=1.-ink.a*(1.-smoothstep(.010,.030,distance(ink.rgb,vec3(.584,.623,.665)))); // (#c9cfd5 in the artwork of a convention car is bare plating)
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
-  if(eliteMetal){metal=mix(uRoad==4006?.59:.34,0.,ink.a);rough=mix(.28,.39,ink.a);clear=max(clear,.19);}
+  if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
+  if(uRoad==4013){rough=max(rough,.54);clear=.058;metal=0.;coat*=.45;if(uClub&&p.z<-.65&&n.y>.38&&ink.a>.03){rough=max(rough,.64);clear=.032;coat*=.5;}}
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
   if(uRoad==2474&&uClub&&p.z<-.60&&n.y>.42&&ink.a>.02&&max(max(ink.r,ink.g),ink.b)<.15){rough=mix(rough,.68,ink.a);clear=mix(clear,.032,ink.a);coat*=1.-.53*ink.a;metal*=1.-ink.a;}
@@ -490,6 +492,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   pattern=mix(.5,(1.-thread*.7)*(.32+lit),1.-smoothstep(.001,.007,px));
 #endif
   base=vec3(.009,.011,.014)*(.6+1.45*pattern);metal=.10;rough=max(rough,.42);clear=mix(.30,.13,smoothstep(.3,.85,coat));
+  if(uRoad==4013){rough=max(rough,.79);clear=.045;metal=.035;coat=.38;}
  }else if(kind==3){
   vec3 q=p-vExt.xyz;float r=length(q.yz),rim=vExt.w>1.5?uRims.x:uRims.y;
   float t=(r-rim)/max(.01,vExt.y-rim);
