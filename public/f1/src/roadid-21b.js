@@ -284,7 +284,22 @@ export function features(kit){
   grid(g,[[[.64,.13,dz(.14)],[.78,.13,dz(.35)]],[[.80,.12,dz(3.15)],[.97,.14,dz(3.42)]]],R,gloss,true);
   blob(side,[[2.14,.24,.42],[2.45,.27,.50],[2.85,.26,.47]],K,grille,.015,{n:12,across:4,r0:.015,r1:.017});
   tail(ctx,[[.50,.69],[.84,.74]],.035);
- });apron(ctx,-.025,.09,.64,R);box(0,.77,1.24,.42,.16,.61,Gd,gloss);box(0,.839,1.13,.31,.085,.29,R,gloss);
+ });apron(ctx,-.025,.09,.64,R);g.loft([[.889,.16,.465,.669],[.978,.237,.468,.781],[1.31,.224,.495,.791],[1.56,.142,.537,.689]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4})),{seg:hi?18:8,c:Gd,m:met});
+ g.loft([[.936,.137,.73,.849],[1.017,.177,.734,.89],[1.287,.148,.744,.876],[1.431,.103,.719,.785]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.5})),{seg:hi?14:7,c:R,m:gloss});
+ box(0,.798,.931,.222,.065,.012,K,grille);
+ twin(()=>{
+  blob(stern,[[0,.18,.566],[.467,.186,.603],[.824,.28,.494]],K,grille,.009,{n:14,across:3,r0:0,r1:.024});
+  line(stern,[[0,.238],[.483,.246],[.756,.304]],.021,R,gloss,.018);
+  g.loft([[1.03,.664,.037,.139,.215],[1.31,.745,.072,.103,.212],[2.681,.848,.062,.107,.22],[3.238,.922,.056,.124,.344]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3})),{seg:hi?12:6,c:K,m:CARBON});
+  if(hi){
+   rod([[.19,.728,.995],[.294,.716,1.081],[.301,.607,1.239],[.308,.536,1.415]],.024,steel,CHROME,7);
+   for(const d of [1.079,1.188,1.297])box(.229,.669,d,.028,.128,.037,D,METAL);
+   for(const y of [.379,.442,.505])line(stern,[[0,y],[.443,y+.009],[.682,y-.038]],.009,D,METAL,.016);
+   for(const x of [.152,.32,.511,.667])line(stern,[[x,.237],[x,.359]],.024,D,METAL,.019);
+   for(let i=0;i<4;i++)line(side,[[2.276+i*.117,.292],[2.378+i*.117,.449]],.013,Gd,METAL,.023);
+   line(prow,[[.25,.204],[.465,.207]],.01,steel,METAL,.019);
+  }
+ });
  wing(ctx,4.56,1.24,.97,.48,Gd,Gd);tintscreen(ctx,lin('#dfba1c'));wheel(ctx,'WORLD RACE','#cda72d','#cc252d','#b99928',{metal:true,front:{band:null,series:null,rimColor:'#dcb72b'}});},
 'id-hbg04'(ctx){const {g,twin,hi,close,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,rod,drum}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  // Separate bat-shaped curved fenders and long side fins, distinct blue-tinted center cockpit.
