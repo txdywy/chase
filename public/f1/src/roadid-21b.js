@@ -442,8 +442,23 @@ export function features(kit){
  twin(()=>{meshintake(ctx,[[-.01,.23,.56],[.33,.22,.57],[.55,.26,.53]],.017);
   blob(deck,[[.48,.21,.37],[.62,.36,.50],[.76,.48,.65]],K,gloss,.012,{n:16,across:4,r0:.015,r1:.015});line(deck,[[.51,.30],[.65,.44],[.76,.58]],.025,I,LENS,.022);
   door(ctx,[[1.22,.88],[1.23,.37],[2.25,.32],[2.31,.92]]);door(ctx,[[2.33,.92],[2.39,.34],[3.05,.35],[3.21,.95]]);
-  line(stern,[[.71,.83],[.77,.96],[.71,1.08]],.042,R,LIGHT,.025,true);tip(.61,.24,4.04,.043);
- });apron(ctx,-.018,.13,.83,P);g.wing({x0:-.79,x1:.79,z:dz(3.91),y:1.43,chord:.21,aoa:.06,th:.11,camber:.005,steps:hi?4:2,c:paint,m:PAINT});mirrors(ctx,1.20,.80,.96);tintscreen(ctx,lin('#244da4'));
+  g.loft([[3.185,.539,.049,1.269,1.347],[3.345,.583,.066,1.25,1.378],[3.629,.626,.055,1.255,1.417],[3.865,.673,.041,1.358,1.439],[3.949,.691,.031,1.398,1.441]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:3.3})),{seg:hi?12:6,c:paint,m:PAINT});
+  blob(stern,[[.62,.756,1.042],[.699,.732,1.136],[.78,.794,1.037]],K,gloss,.013,{n:10,across:4,r0:.02,r1:.019});
+  line(stern,[[.655,.817],[.746,.944],[.693,1.089]],.046,R,LIGHT,.025,true);
+  blob(stern,[[0,.187,.393],[.43,.21,.422],[.752,.252,.394]],K,CARBON,.013,{n:10,across:3,r0:0,r1:.021});
+  g.loft([[1.122,.839,.041,.16,.234],[1.294,.87,.062,.125,.266],[2.56,.886,.057,.121,.245],[2.784,.886,.055,.144,.302]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:5,c:K,m:CARBON});
+  line(side,[[1.242,.198],[2.484,.171],[2.75,.238]],.019,P,gloss,.019);
+  if(hi){
+   for(const d of [2.072,2.855])line(side,[[d,.859],[d+.14,.861]],.016,D,METAL,.019);
+   line(stern,[[.654,.859],[.728,.876]],.026,I,LENS,.03);
+   line(stern,[[0,.524],[.494,.529],[.606,.632],[.606,.868]],.009,D,mat,.012);
+   line(stern,[[0,.652],[.157,.652]],.019,steel,CHROME,.017);
+   for(const x of [.154,.287,.422])line(stern,[[x,.225],[x,.369]],.018,D,METAL,.02);
+   for(let j=0;j<4;j++)line(prow,[[0,.297+j*.061],[.449,.306+j*.059]],.008,D,METAL,.021);
+   line(deck,[[.524,.342],[.635,.457],[.709,.55]],.014,I,LENS,.024);
+  }
+  tip(.61,.24,4.04,.043);
+ });apron(ctx,-.018,.13,.83,P);g.wing({x0:-.79,x1:.79,z:dz(3.91),y:1.43,chord:.21,aoa:.06,th:.11,camber:.005,steps:hi?4:2,c:paint,m:PAINT});aeroMirror(ctx,1.287,1.034,.979,paint);tintscreen(ctx,lin('#244da4'));
  // Dedicated seven-spoke rim above with convex red anodised ring and dashed
  // notches. No ID5 face hardware; wheel centres & spin flags preserved.
  for(const [track,z,r,w,inch,flag] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1]])for(const sign of [-1,1]){
