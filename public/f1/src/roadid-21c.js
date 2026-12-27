@@ -153,7 +153,20 @@ export function features(kit){
   const lens=(r,h,a)=>bonnet(.39+1.42*r*Math.sin(a),.625+r*Math.cos(a),h);
   spin(g,lens,[[.151,-.002],[.145,.004],[.139,.008],[.132,.008]],n,paint,PAINT);
   spin(g,lens,[[.132,.007],[.125,.010],[.110,.011],[.001,.014]],n,dark,gloss);
-  if(hi)spin(g,lens,[[.075,.014],[.057,.016],[.001,.017]],n,lin('#24282c'),LENS);
+  if(hi){
+   spin(g,lens,[[.105,.012],[.099,.016]],close?20:12,lin('#525961'),METAL);
+   spin(g,lens,[[.071,.014],[.058,.017],[.001,.019]],close?18:10,lin('#424a52'),LENS);
+   for(const dx of [-.056,.056])for(const dd of [-.074,.074]){
+    const light=(r,h,a)=>bonnet(.39+dd+r*Math.sin(a),.625+dx+r*Math.cos(a),h);
+    spin(g,light,[[.017,.018],[.013,.022],[.001,.022]],close?10:6,W,LENS);
+   }
+   line(side,[[2.529,.757],[2.651,.755]],.016,trim,satin,.015);
+   for(const d of [2.912,2.96,3.008])line(side,[[d,.581],[d+.033,.66]],.008,D,METAL,.022);
+   for(const d of [.828,.9,.972,1.044,1.116])line(deck,[[.647,d],[.789,d+.025]],.026,K,satin,.014);
+   for(const x of [.495,.581,.67,.756])line(stern,[[x,.633],[x,.681]],.006,trim,gloss,.019);
+   for(const x of [.259,.421,.574])line(stern,[[x,.163],[x,.227]],.019,D,METAL,.023);
+   line(prow,[[.464,.404],[.695,.422]],.013,W,LENS,.019);
+  }
   duct(prow,[[.42,.235,.357],[.49,.225,.376],[.66,.232,.376],[.765,.249,.355]],{n:hero?23:close?14:9,r:.030,lip:.016,c:paint,m:PAINT});
   // Raised black front lip, side skirt, shallow cast rear-quarter intake.
   blade(ctx,ctx.front,0,[[.115,.003],[.12,.032],[.14,.040],[.158,.008]],K,satin,{end:.94});
@@ -164,7 +177,7 @@ export function features(kit){
   if(hi)line(stern,[[.48,.638],[.63,.655],[.80,.666]],.008,lin('#d14336'),LENS,.018,true);
   line(prow,[[.455,.405],[.70,.422]],.008,K,satin,.013,true);
   seam(ctx,[[1.40,.77],[1.47,.43],[1.62,.26],[2.72,.27],[2.82,.60],[2.82,.77]]);
-  if(hi){for(let j=0;j<3;j++){const d=.95+j*.051;line(bonnet,[[d,.66],[d+.01,.75]],.008,trim,satin,.009,true);}mirror(.868,.842,1.55,[.72,.80,dz(1.52)]);}
+  if(hi){mirror(.868,.842,1.55,[.72,.80,dz(1.52)]);}
   // Solid swept cast pedestals and rounded raised endcaps, not separate rods.
   form(.50,[[3.72,.112,.855,.965],[3.82,.11,.854,1.12],[3.94,.10,.857,1.29],[4.03,.115,1.26,1.35],[4.10,.10,1.26,1.34]],paint,PAINT,4.2);
   form(.837,[[3.91,.049,1.301,1.35],[3.97,.07,1.29,1.397],[4.20,.067,1.30,1.398],[4.28,.050,1.323,1.37]],paint,PAINT,3.4);
