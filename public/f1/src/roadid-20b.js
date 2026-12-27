@@ -28,7 +28,7 @@ export const shapes={
  'id-gml08':F.shapes['id-fxb52'],
  'id-gml20':{...A.shapes['id-fxb06'],shoulderAt(d){const [w,h]=A.shapes['id-fxb06'].shoulderAt(d);return [w*1.08,h*1.064];}},
  // Dedicated '69 Camaro: long flat hood, narrow chromed split fascia, notchback, tall rear quarters.
- 'id-gml22':body(4.73,.89,{sill:.16,shoulder:[.095,.065],body:[[0,.71,.72,.84],[.11,.76,.79,.89],[.35,.83,.84,.928],[.89,.86,.88,.94],[1.28,.87,.88,.931],[1.75,.89,.89,.917],[2.19,.92,.918,.91],[2.62,.93,.95,.922],[3.17,.95,.98,.938],[3.63,.95,.98,.94],[4.03,.95,.98,.93],[4.43,.95,.97,.91],[4.73,.92,.94,.87]],nose:[[.18,.13],[.30,.04],[.51,0],[.72,.03]],tail:[[.16,.13],[.32,.05],[.69,.005],[.93,.02]],cabin:cabin(1.79,2.37,3.11,3.87,.75,.62,{quarter:3.38,crown:.035,margin:[.94,.85],chrome:true}),roof:[[1.97,1.06],[2.18,1.20],[2.37,1.28],[2.60,1.30],[2.88,1.29],[3.11,1.25],[3.41,1.15],[3.87,.96]],pull:.10,seat:2.60,sideWidth:hip})
+ 'id-gml22':body(4.73,.89,{sill:.16,shoulder:[.111,.079],body:[[0,.71,.72,.84],[.11,.76,.79,.89],[.35,.83,.84,.928],[.89,.86,.88,.94],[1.28,.87,.88,.931],[1.75,.89,.89,.917],[2.19,.92,.918,.91],[2.62,.93,.95,.922],[3.17,.95,.98,.938],[3.63,.95,.98,.94],[4.03,.95,.98,.93],[4.43,.95,.97,.91],[4.73,.92,.94,.87]],nose:[[.18,.13],[.30,.04],[.51,.019],[.72,.043]],tail:[[.16,.13],[.32,.061],[.69,.026],[.93,.02]],cabin:cabin(1.79,2.37,3.11,3.87,.75,.62,{quarter:3.38,crown:.035,margin:[.94,.85],chrome:true}),roof:[[1.97,1.06],[2.18,1.20],[2.37,1.28],[2.60,1.30],[2.88,1.29],[3.11,1.25],[3.41,1.15],[3.87,.96]],pull:.10,seat:2.60,sideWidth:hip})
 };
 export const wheels=Object.fromEntries(Object.keys(shapes).map(k=>[k,id5WheelRecipe()]));
 const cfg={
@@ -203,8 +203,20 @@ export function features(kit){
  });
 }),
 'id-gml22':wrap('id-gml22',ctx=>{const {box,drum}=shop(ctx),{twin,blob,line,prow,stern,bonnet,side,hi}=ctx;
- nose(ctx,[[0,.46,.65],[.55,.46,.64],[.71,.48,.61]],[[.59,.48,.64],[.79,.49,.64],[.88,.51,.62]]);
- twin(()=>{const r=.085;for(const x of [.66,.79])blob(prow,[[x-r,.49,.61],[x,.45,.64],[x+r,.49,.61]],ice,LENS,.014,{n:12,across:3,r0:.05,r1:.05});for(const x of [.53,.71])blob(stern,[[x-.07,.64,.73],[x+.07,.64,.73]],red,LIGHT,.01,{n:8,across:2,r0:.01,r1:.01});line(prow,[[0,.46],[.70,.46],[.85,.48]],.025,steel,CHROME,.011);line(prow,[[0,.67],[.70,.67],[.85,.63]],.020,steel,CHROME,.012);line(side,[[1.84,.83],[1.81,.35],[3.05,.35],[3.16,.86]],.006,ink,satin,.007);line(side,[[2.85,.82],[3.00,.82]],.015,steel,CHROME,.012);});box(0,.35,.11,1.66,.085,.15,steel,CHROME);box(0,.36,4.65,1.64,.080,.12,steel,CHROME);line(bonnet,[[.32,0],[1.72,0]],.009,gray,satin,.008);
+ twin(()=>{
+  blob(prow,[[0,.432,.681],[.62,.44,.674],[.846,.458,.656]],ink,grille,.013,{n:14,across:3,r0:0,r1:.017});
+  const ring=(a,b,l,c,m)=>kit.grid(ctx.g,range(hi?24:10,t=>[a,b].map(r=>prow(.711+r*Math.cos(t*2*Math.PI),.558+r*Math.sin(t*2*Math.PI),l))),c,m,true);
+  ring(.089,.108,.026,steel,CHROME);
+  ring(.001,.083,.03,ice,LENS);
+  if(hi)for(let j=0;j<5;j++)line(prow,[[0,.479+j*.039],[.59,.482+j*.038]],.007,gray,satin,.021);
+  blob(stern,[[.367,.57,.775],[.757,.583,.762]],ink,gloss,.016,{n:10,across:3,r0:.018,r1:.018,rim:[.012,steel,CHROME,.006]});
+  for(const x of [.445,.563,.681])blob(stern,[[x-.052,.604,.742],[x+.052,.609,.739]],red,LIGHT,.024,{n:5,across:2,r0:.009,r1:.009});
+  line(stern,[[.528,.65],[.601,.65]],.037,ice,LENS,.031);
+  line(side,[[1.346,.222],[1.88,.211],[3.208,.227]],.017,steel,CHROME,.017);
+  shop(ctx).tip(.552,.237,4.692,.052);
+  line(prow,[[0,.46],[.70,.46],[.85,.48]],.025,steel,CHROME,.011);line(prow,[[0,.67],[.70,.67],[.85,.63]],.020,steel,CHROME,.012);line(side,[[1.84,.83],[1.81,.35],[3.05,.35],[3.16,.86]],.006,ink,satin,.007);line(side,[[2.85,.82],[3.00,.82]],.015,steel,CHROME,.012);});
+ for(const [surface,y] of [[prow,.384],[stern,.397]])twin(()=>blob(surface,[[0,y-.048,y+.042],[.686,y-.041,y+.047],[.836,y-.012,y+.069]],steel,CHROME,.023,{n:12,across:4,r0:0,r1:.019}));
+ line(bonnet,[[.32,0],[1.72,0]],.009,gray,satin,.008);
  })
  };
 }
