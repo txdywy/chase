@@ -141,6 +141,10 @@ test('the browser matrix draws the cars that differ, and every car when somethin
  const now=await snapshot(fileURLToPath(new URL('..',import.meta.url))),copy=()=>({cars:new Map([...now.cars].map(([k,c])=>[k,{...c}])),shared:new Map(now.shared),test:now.test});
  assert.ok(now.cars.size>400&&now.shared.has('view.js')&&now.shared.has('roadmodels.js')&&now.shared.has('public/f1/index.html'));
  assert.ok(!now.shared.has('road18.js'),'a mesh file belongs to its cars');
+ // Named release tables are scoped only after complete edition/paint key
+ // validation. The two independent collections must not redraw all cars.
+ for(const f of ['roadvintage-data.js','roademployee-data.js'])assert.ok(!now.shared.has(f),f+' collection scoped');
+ assert.ok(now.shared.has('roadnft-data.js')&&now.shared.has('roadconv-data.js'),'unclassified data remains conservative');
  assert.deepEqual(affected(copy(),now),{all:[],ids:[]});
  const car=copy();car.cars.get('goat64').print='';assert.deepEqual(affected(car,now),{all:[],ids:[now.cars.get('goat64').id]});
  const fresh=copy();fresh.cars.delete('goat64');assert.deepEqual(affected(fresh,now).ids,[now.cars.get('goat64').id]);

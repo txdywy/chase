@@ -162,3 +162,35 @@ DESIGNER_ART[futura]=[a=>{const z=d=>d-2.195,b='#161719',r='#b8393c',w='#e6e9e3'
  });
  a.tail(()=>{a.fill('#35434a',[-.91,.21],[.91,.21],[.91,.70],[-.91,.70]);a.line(cyan,.014,[-.88,.37],[.88,.37]);a.line(r,.021,[-.35,.21],[-.29,.70]);a.fill(w,[-.27,.33],[.27,.33],[.27,.46],[-.27,.46]);a.word('DOSMIL',0,.394,.073,b,{squash:.9});for(const A of [0,Math.PI/3,Math.PI*2/3]){const ps=Array.from({length:29},(_,i)=>{let t=i*2*Math.PI/28,x=.12*Math.cos(t),y=.045*Math.sin(t);return[.59+x*Math.cos(A)-y*Math.sin(A),.35+x*Math.sin(A)+y*Math.cos(A)]});a.line('#cbd1ce',.006,...ps);}});
 }];
+
+const bape='designer-hjp38',bapeGreen='#158b3a';
+DESIGNER_CARS.push({id:5011,key:bape,code:'BAP',name:'1955 Mercedes-Benz 300 SL · BAPE · Designer',short:'300 SL BAPE',make:'Mercedes-Benz · A Bathing Ape',year:1955,designerReleaseYear:2022,physicalSku:'HJP38',sku:'HJP38',physicalEdition:'designer-2022-HJP38',series:'Designer 联名',collection:'HOT WHEELS DESIGNER / BAPE / HJP38',engine:'3.0 L 直列六缸（原型游戏估算）',layout:'前置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.36,ps:215,kw:158,nm:274,kg:1295,zero100:10,vmax:235,rpm:{torque:[4600,4600],power:[5800,5800]},ratios:{gears:[3.34,1.97,1.39,1],final:3.64},dims:{length:4.52,width:1.85,height:1.30,wheelbase:2.4,trackF:1.385,trackR:1.435},tyres:{front:'185/85 R15',rear:'185/85 R15',rimF:15,rimR:15},est:{lat:.80,brake:.82,down:0,redline:6600,front:.49},paint:bapeGreen,trim:'#49362b',wheel:'#cfd0cb',estimated:true,physicalAdjustment:'opening-original-gullwing-doors',open:{name:['打开原版鸥翼门','关闭鸥翼门'],view:2,angle:1.32,shot:{a:-Math.PI/2+.38,R:7.6,h:2.02,y:.82,z:.10}},sources:[['Mattel · 2022-05-27 HJP38 官方五面实物、开鸥翼门、1st camo 与 RR Exotic','https://creations.mattel.com/pages/mc-drop-bape-hw'],['Mattel · HJP38 实体规格（棕内饰，浅烟色玻璃、镀锌底盘、银箔5辐轮）','https://creations.mattel.com/products/bape-hot-wheels-1955-mercedes-benz-300-sl-hjp38'],['BAPE · 联名 2009周年实车与 ABC Camo','https://eu.bape.com/de/blogs/news/bape-r-hot-wheels'],['Wheel Wonderland · 实体后部黑California BAPE 19/93牌','https://www.wheelwonderland.com/fr/hot-wheels-2022/55-mercedes-benz-300-sl-hjp38/']],dimensionNote:'2022 独立 HJP38 印尼产实体，绿色镜面 1st Camo / A Bathing Ape 标记、米绿褐深绿不规则迷彩图案，镀锌底盘、RR Exotic银色五辐轮、深褐座舱、浅烟色玻璃和真正两扇独立鸥翼门。实物图确认与原版300SL共用车壳比例，独立轮圈、内外配色、图案和加州1993号牌重新绘制。迷彩为矢量重建近似，不复制照片像素；不混入Elite或RLC其它SKU。'});
+DESIGNER_PAINT[bape]={id:5011,number:'HJP38',finishes:[{name:'BAPE 原版迷彩 · HJP38',ink:bapeGreen,paint:bapeGreen,coat:[.01,.20,.13,0],art:1},{name:'BAPE 青绿净漆（模拟）',ink:bapeGreen,paint:bapeGreen,coat:[.03,.17,.13,0]},{name:'BAPE 石墨净漆（模拟）',ink:'#272c2d',paint:'#272c2d',coat:[.12,.22,.18,0]}]};
+DESIGNER_ART[bape]=[a=>{
+ const sand='#d6d0a7',leaf='#268b35',olive='#526f37',deep='#103c2a',brown='#4a3027',black='#243129',white='#f2eee2';
+ // The original FIRST CAMO has broad irregular overlapping olive/forest and brown
+ // cells, with small ape silhouettes integrated into several patches. Curves are
+ // reconstructed natively with a stable per-view layout, not pasted product pixels.
+ const rand=(i,j,s)=>{let x=Math.sin(i*127.1+j*311.7+s*93.47)*43758.5453;return x-Math.floor(x);};
+ const organic=(x,y,rx,ry,phase,c)=>{let pts=[];for(let i=0;i<40;i++){const q=i*Math.PI*2/40,k=1+.16*Math.sin(q*3+phase)+.10*Math.cos(q*5-phase*.7)+.06*Math.sin(q*7+phase*.35);pts.push([x+rx*k*Math.cos(q),y+ry*k*Math.sin(q)]);}a.fill(c,...pts);};
+ const ape=(x,y,sx,sy,c,cut,turn=0)=>{const P=(u,v)=>[x+sx*(u*Math.cos(turn)-v*Math.sin(turn)),y+sy*(u*Math.sin(turn)+v*Math.cos(turn))];const Q=(...v)=>{let out=[];for(let i=0;i<v.length;i+=2)out.push(...P(v[i],v[i+1]));return out;};
+  a.fill(c,Q(-.15,-1),Q(-.50,-1.04,-.77,-.79,-.79,-.54),Q(-.98,-.44,-.94,-.06,-.83,.12),Q(-.84,.51,-.68,.83,-.34,.93),Q(-.15,1.02,.41,1.00,.62,.72),Q(.81,.52,.82,.30,.74,.05),Q(.96,-.16,.85,-.43,.72,-.54),Q(.70,-.78,.47,-1.01,-.15,-1));
+  a.fill(cut,Q(-.45,-.29),Q(-.21,-.55,.21,-.57,.46,-.31),Q(.43,-.14,.28,-.10,.13,-.16),Q(-.05,-.11,-.35,-.11,-.45,-.29));
+  a.fill(cut,Q(-.41,.01),Q(-.28,-.10,-.14,-.04,.00,.05),Q(.15,-.06,.29,-.06,.43,.04),Q(.62,.44,.20,.71,-.08,.65),Q(-.44,.60,-.61,.31,-.41,.01));
+  a.fill(c,Q(-.21,.12),Q(-.08,.05,.10,.08,.20,.14),Q(.12,.23,-.09,.25,-.21,.12));
+  a.fill(c,Q(-.20,.38),Q(-.03,.33,.12,.33,.24,.39),Q(.03,.49,-.10,.47,-.20,.38));
+ };
+ const patchwork=(z0,z1,y0,y1,rows,cols,seed)=>{
+  a.fill(sand,[z0,y0],[z1,y0],[z1,y1],[z0,y1]);const dx=(z1-z0)/cols,dy=(y1-y0)/rows;
+  for(let iy=-1;iy<=rows;iy++)for(let iz=-1;iz<=cols;iz++){
+   const i=iz+3,j=iy+3,x=z0+(iz+.48+.50*(rand(i,j,seed)-.5))*dx,y=y0+(iy+.50+.55*(rand(i,j,seed+1)-.5))*dy;
+   const r=rand(i,j,seed+2),col=[leaf,deep,brown,olive,black][Math.floor(r*5)];
+   organic(x,y,dx*(.47+.34*rand(i,j,seed+3)),dy*(.43+.35*rand(i,j,seed+4)),rand(i,j,seed+5)*Math.PI*2,col);
+   if((i+2*j+seed)%9===0)ape(x,y,dx*.22,dy*.31,col,sand,rand(i,j,seed+6)*1.1-.55);
+  }
+  for(let j=0;j<10;j++){const x=z0+rand(j,1,seed+8)*(z1-z0),y=y0+rand(j,2,seed+8)*(y1-y0);organic(x,y,dx*.19,dy*.27,j*.76,j%2?deep:brown);}
+ };
+ a.both(()=>{patchwork(-2.4,2.4,.08,1.42,5,14,a.flipped()?18:11);const logoZ=a.flipped()?-.08:.12;ape(logoZ,.78,.090,.105,white,brown);a.word('A BATHING APE®',logoZ,.40,.087,white,{squash:.96});});
+ a.top(()=>{patchwork(-2.40,2.4,-1,1,7,16,27);ape(-1.36,0,.20,.15,white,brown,Math.PI/2);a.word('A BATHING APE®',-1.08,0,.09,white,{turn:Math.PI/2});a.word('A BATHING APE®',1.65,0,.088,white,{turn:-Math.PI/2});});
+ a.tail(()=>{patchwork(-.94,.94,.12,.92,4,6,39);});
+}];

@@ -1,0 +1,118 @@
+// Individually sectioned 1969 Hot Wheels Grand Prix open-wheel HK castings.
+// Original factory plastic chrome engines/axles and blue windscreens, not a
+// full-size modern F1 shell. Reference: each original physical SKU's own
+// photos, including the period applied water-slide racing numbers.
+import{tailor,shell}from'./road100-tailor.js?v=1';
+import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
+const zinc=lin('#bfc5c6'),chrome=lin('#e0e1de'),black=lin('#182020'),blue=lin('#4b92b8'),ivory=lin('#e9e7d9'),paper=lin('#f3ece3'),red=lin('#a62528');
+const L='vintage-6262-hk-rose',E='vintage-6263-hk-aqua',B='vintage-6264-hk-green',S='vintage-6265-hk-green';
+const profiles={
+ [L]:{front:.79,wb:2.43,len:3.86,top:.86,cut:[1.39,2.64],cx:0,half:.267,bot:.37,seat:'#222826',
+ // Lotus type 56: nose drops from steep triangular scoop to pointed wedge;
+ // turbine body has tall planar, near-rectangular rear body with square tail.
+ rows:[[0,.275,.31,.15],[.10,.31,.34,.23],[.24,.35,.37,.26],[.46,.41,.40,.28],[.67,.48,.45,.29],[.79,.53,.49,.33],[1.04,.61,.56,.39],[1.23,.66,.62,.44],[1.39,.67,.65,.465],[1.66,.65,.64,.48],[1.95,.65,.64,.49],[2.22,.67,.66,.49],[2.49,.70,.68,.49],[2.64,.71,.69,.49],[2.85,.70,.69,.49],[3.08,.70,.69,.49],[3.22,.70,.69,.49],[3.66,.68,.68,.49],[3.86,.68,.68,.475]]},
+ [E]:{front:.65,wb:2.51,len:3.67,top:.90,cut:[1.29,2.42],cx:0,half:.237,bot:.34,seat:'#e6dfc9',
+ // Eagle: rounded flat eagle beak, long narrow fuselage and separate shiny
+ // engine between the rear wheels, swept back pipes with transverse brace.
+ rows:[[0,.315,.333,.14],[.07,.345,.359,.25],[.18,.39,.39,.355],[.34,.425,.42,.36],[.52,.46,.443,.337],[.65,.483,.457,.32],[.85,.505,.477,.31],[1.07,.555,.51,.34],[1.29,.606,.55,.37],[1.48,.629,.58,.392],[1.70,.64,.60,.398],[1.96,.65,.62,.406],[2.20,.64,.61,.412],[2.42,.633,.599,.408],[2.58,.597,.57,.402],[2.75,.54,.51,.39],[2.96,.513,.49,.36],[3.16,.485,.45,.31],[3.38,.43,.41,.23],[3.57,.38,.37,.17],[3.67,.35,.335,.12]]},
+ [B]:{front:.63,wb:2.54,len:3.60,top:.965,cut:[1.31,2.43],cx:0,half:.25,bot:.34,seat:'#1d2420',
+ // Repco: tall round cigar flanks, bulbous nose, cockpit at middle, abrupt
+ // narrowing behind headrest for the tall vertical injection stack array.
+ rows:[[0,.30,.32,.13],[.07,.38,.38,.235],[.18,.47,.455,.30],[.33,.53,.49,.36],[.50,.577,.53,.39],[.63,.59,.528,.407],[.86,.62,.558,.437],[1.10,.655,.59,.449],[1.31,.682,.605,.46],[1.54,.674,.626,.465],[1.80,.672,.632,.47],[2.04,.672,.631,.471],[2.27,.674,.628,.462],[2.43,.685,.620,.445],[2.61,.64,.58,.418],[2.79,.54,.51,.36],[2.97,.48,.46,.32],[3.17,.45,.42,.28],[3.42,.38,.36,.20],[3.60,.31,.30,.14]]},
+ [S]:{front:.77,wb:2.48,len:3.89,top:.88,cut:[1.39,2.66],cx:-.235,half:.448,bot:.36,seat:'#1b2321',
+ // Shelby's left cockpit and right turbine pod occupy a very broad,
+ // narrow-nose asymmetric casting. Separate painted pod covers its half
+ // of the cut-out, leaving the actual offset cockpit open.
+ rows:[[0,.295,.306,.11],[.10,.33,.337,.19],[.28,.38,.371,.25],[.46,.43,.413,.31],[.64,.49,.453,.365],[.77,.54,.48,.405],[.97,.604,.528,.48],[1.17,.65,.56,.54],[1.39,.684,.59,.595],[1.61,.72,.61,.624],[1.89,.737,.635,.638],[2.15,.75,.65,.64],[2.38,.755,.668,.645],[2.66,.761,.689,.64],[2.88,.764,.70,.62],[3.07,.75,.699,.60],[3.25,.733,.674,.56],[3.49,.698,.63,.51],[3.70,.65,.59,.43],[3.89,.62,.56,.38]]}
+};
+// The shell cross-sections above are independent. Shared tooling is only the
+// original redline hubs, zinc linkage and a one-seat blue windshield system.
+function shape(k,p){const [a,b]=p.cut,wing=k===S;const width=d=>{let i=p.rows.findIndex(r=>r[0]>=d);if(i<1)return p.rows[Math.max(0,i)][3];const x=p.rows[i-1],y=p.rows[i];return mix(x[3],y[3],unit((d-x[0])/(y[0]-x[0])));};
+ return {...shell,eliteCompactLOD:true,central:k!==S,front:p.front,length:p.len,sill:.218,well:.107,shoulder:[.036,.033],sidewall:[.011,.017],arches:[[.013,-.27,0,1],[.013,-.35,0,1]],clearance:.016,fairing:k===L?.025:.058,crisp:k===L?.023:.035,body:p.rows,columns:13,eye:.255,
+ nose:[[.218,.026],[.27,.008],[.32,.005]],tail:[[.218,.035],[.29,.014],[.43,.008],[.55,.005]],sweep:[.07,.04],
+ roof:[[a,.64],[a+.13,p.top],[b-.07,p.top],[b,.64]],
+ cabin:{a,b:a+.13,c:b-.12,d:b,base:wing?.47:.31,roof:.23,door:b-.12,quarter:b-.06,solo:true,open:{foot:[a,p.half],top:[a+.14,p.half,p.top],bow:.07,bare:true,opaqueCowl:true},crown:.016,round:.035},seat:a+.76,trimming:[p.seat,p.seat],
+ lid:{start:a,end:b,half:d=>Math.min(Math.max(.025,width(d)-.058),p.half-(wing?.08:.045)*bump(d-a,.17)-.035*bump(d-b,.15)),open:p.bot,c:p.seat,m:[.57,.03,.23]},
+ bonnet(d,x,{yc,yh,f,t}){let n=k===L?.033*bump(d-1.09,.35)*bump(x-.19,.065):k===S?.066*bump(d-1.05,.7)*bump(x-.16,.12):0;return mix(yc,yh,k===L?f**6:f*f)+n*(1-t);},
+ sideWidth(d,y,{w,t}){return w-.012-.015*t*t;},hem:(d,o)=>Math.max(.218,o),floor:()=>.22
+ };
+}
+const wheel={...five,count:5,width:.022,lip:.026,dish:.026,bright:true,polished:true,hub:true,cap:'#d9dbdc',tone:'#d3d6d6',taper:[1.18,.78,.86,1.22],holes:undefined};
+function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick,rod,box,drum,line,paint,PAINT,bonnet,side,satin}=t,{CHROME,METAL,GLASS}=t.kit;
+ const [a,b]=p.cut,LEN=p.len,F=p.front,Z=F+p.wb,cx=p.cx,half=k===S?.213:p.half-.012,seatColor=lin(p.seat),hide=t.C(.56,.035,.28);
+ // Original exposed axle pins and short polished hubs (the physical toy
+ // has simple axles, not modern Formula One wings or elaborate suspension).
+ for(const [d,r,x] of [[F,G.rF,G.trackF/2-G.wF/2],[Z,G.rR,G.trackR/2-G.wR/2]]){
+  rod([[-x-.022,r,d],[x+.022,r,d]],.037,zinc,METAL,hi?10:6);
+  twin(()=>{drum([x-.035,r,d],'x',[[.041,-.055],[.070,-.025],[.070,.028],[.035,.044]],chrome,CHROME,hi?16:8);});
+ }
+ if(hi)twin(()=>{rod([[.12,G.rF+.035,F-.11],[G.trackF/2-G.wF/2-.03,G.rF,F]],.014,zinc,METAL,8);rod([[.14,G.rF-.052,F+.095],[G.trackF/2-G.wF/2-.035,G.rF,F]],.013,zinc,METAL,8);if(k===E||k===B){rod([[.14,.31,Z-.44],[G.trackR/2-G.wR/2-.02,G.rR,Z]],.016,zinc,METAL,8);}});
+ g.loft(p.rows.map(([d,,,w])=>({z:dz(mix(.06,LEN-.055,d/LEN)),w:w*.86,bot:.215,top:.247,e:4})),{seg:hi?16:8,sub:1,c:zinc,m:METAL});
+ // Cabin floor and single-piece molded seat, actually visible within opening.
+ g.loft([[a+.12,.12,p.bot+.015,p.bot+.08],[a+.30,half*.79,p.bot+.015,p.bot+.10],[b-.38,half*.82,p.bot+.015,p.bot+.11],[b-.23,half*.77,p.bot+.045,p.bot+.16]].map(([d,w,bot,top])=>({x:cx,z:dz(d),w,bot,top,e:3.3})),{seg:pick(17,13,7,5),sub:1,c:seatColor,m:hide});
+ const back=(u,v,l=0)=>{const x=cx+mix(-half*.82,half*.82,v);return[x,mix(p.bot+.08,p.bot+.34-.045*Math.abs(2*v-1)**3,u),dz(b-.21+.10*u-.04*(2*v-1)**2+l)];};
+ grid(g,range(pick(12,8,5,3),u=>range(pick(13,9,6,4),v=>back(u,v))),seatColor,hide,true);
+ grid(g,range(pick(12,8,5,3),u=>range(pick(13,9,6,4),v=>back(u,v,.027))),seatColor,hide,false);
+ for(const u of[0,1])grid(g,range(9,v=>[back(u,v),back(u,v,.027)]),seatColor,hide,u>0);
+ if(hi)for(let j=0;j<7;j++){const v=(j+.5)/7;g.tube(range(9,u=>back(.08+.84*u,v,-.005)),.004,.004,{sides:4,c:seatColor.map(n=>n*.73),m:hide});}
+ // Actual curved blue polycarbonate front U-shaped glazing with short swept sides.
+ // It is separate from the painted shell and no generic passenger cabin is kept.
+ const W=half*.99,Y=(k===B?.67:k===E?.63:k===L?.68:.70),H=p.top-.022;
+ const wind=(u,v)=>{let q=mix(-1,1,v),d=mix(a+.025,a+.21,u)+.21*q*q+.066*u*Math.abs(q);return[cx+q*W*(1-.06*u),mix(Y,H+.008*(1-q*q)-.07*Math.abs(q)**4,u),dz(d)];};
+ grid(g,range(pick(10,7,4,3),u=>range(pick(24,16,10,7),v=>wind(u,v))),blue,GLASS,false);
+ for(const s of[-1,1]){
+  const p0=wind(0,s<0?0:1),p1=wind(1,s<0?0:1);
+  grid(g,range(pick(15,10,5,3),u=>{const d=mix(p0[2]-G.z0,a+.70,u),x=mix(p0[0],cx+s*W*.98,u);return [[x,mix(Y,Y-.018,u),dz(d)],[x,mix(p1[1],Y+.006,u),dz(d+.08*(1-u))]];}),blue,GLASS,s>0);
+ }
+ if(hi)g.tube(range(18,v=>wind(0,v)),.006,.006,{sides:4,c:paint,m:PAINT});
+ // Tiny steering wheel and its real pivot. No animation on the collectible
+ // body itself: the four race cars have no factory opening feature.
+ if(hi){const d=a+.31,y=p.bot+.265;rod([[cx,p.bot+.10,d-.13],[cx,y,d]],.013,black,satin,7);const i0=g.n,r=.11,sw=(q,k)=>[cx+k*Math.cos(q),y+k*.88*Math.sin(q),dz(d-k*.46*Math.sin(q))];g.tube(range(20,u=>sw(u*2*Math.PI,r)),.010,.010,{sides:6,c:black,m:hide});for(let i=0;i<3;i++)g.tube([sw(i*Math.PI*2/3,.016),sw(i*Math.PI*2/3,r*.90)],.008,.008,{sides:5,c:zinc,m:METAL});if(close)for(let i=i0;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=cx;g.v[o+14]=y;g.v[o+15]=dz(d);g.v[o+16]=3;}}
+ // Period molded details distinguish the turbine and piston engine shells.
+ if(k===L||k===S){
+  if(k===S){
+   // Right turbine pod covers only its own half of the shell opening; its
+   // long painted ridge is not a mirrored second cockpit.
+   const pod=(u,v)=>{const d=mix(a,b,u),x=mix(-.003,p.half,v),q=bonnet(d,x);return[x,q[1]+.014+.05*Math.sin(Math.PI*v)*Math.sin(Math.PI*u),q[2]];};
+   grid(g,range(pick(23,15,9,5),u=>range(pick(13,9,4,3),v=>pod(u,v))),paint,PAINT,false);
+   grid(g,range(13,u=>{const q=pod(u,0);return[q,[q[0],p.bot+.02,q[2]]];}),paint,PAINT,true);
+   // Stitch the outer boundary down to the original shell, rather than
+   // leave a slit where its raised panel meets the deck.
+   grid(g,range(pick(26,18,10,6),u=>{const q=pod(u,1),d=mix(a,b,u);return[q,bonnet(d,p.half+.022,.004)];}),paint,PAINT,false);
+   for(const u of[0,1])grid(g,range(13,v=>{const q=pod(u,v),d=mix(a,b,u);return[q,bonnet(d,q[0],.004)];}),paint,PAINT,u>0);
+
+   if(hi)line(bonnet,[[.36,.05],[.90,.25],[1.25,.40]],.008,t.tint(paint,.55),satin,.008);
+  }
+  const at=k===L?2.79:2.79,xx=k===S?.24:0,y=k===L?.715:.775;
+  drum([xx,y,at],'y',[[.10,-.028],[.123,-.008],[.112,.015],[.09,.024],[.001,.024]],chrome,CHROME,hi?22:10);
+  if(hi)for(let i=-3;i<=3;i++)rod([[xx-.073,y+.024,at+i*.022],[xx+.073,y+.024,at+i*.022]],.004,zinc,METAL,6);
+  if(k===L){if(hi){twin(()=>line(bonnet,[[.26,.19],[.75,.30],[1.17,.32],[1.28,.12]],.009,t.tint(paint,.58),satin,.012));}}
+  if(k===S){if(hi){const c=paint;g.loft([[.32,.032,.377,.415],[.68,.065,.445,.502],[.90,.04,.54,.585],[1.15,.035,.58,.62]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.8})),{seg:12,sub:1,c,m:PAINT});}}
+ }else{
+  const front=b+.03,end=k===B?3.95:3.96,base=.55,top=k===B?.82:.72;
+  // fixed chrome plastic engine block and twin hollow tailpipes. On the
+  // Eagle the tailpipes are physically joined by a transverse bridge.
+  g.loft([[front,.18,.40,base],[front+.09,.23,.41,top-.08],[3.13,.23,.41,top-.07],[3.37,.175,.38,.61],[3.52,.10,.32,.48]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.2})),{seg:pick(18,12,8,5),sub:1,c:chrome,m:CHROME});
+  twin(()=>{box(.173,top-.08,2.87,.14,.08,.59,chrome,CHROME);for(let j=0;j<4;j++){const d=2.57+j*.125,x=k===B?.152:.135;drum([x,top,d],'y',[[.037,-.085],[.042,-.012],[.043,.018],[.03,.018],[.018,.004]],chrome,CHROME,hi?15:8);}
+   let x=k===B?.225:.270,y=k===B?.89:.72;rod([[x,top-.17,3.05],[x+.025,top-.09,3.28],[x+.028,y-.08,3.61],[x+.030,y,end-.016]],.044,chrome,CHROME,hi?12:7);drum([x+.03,y,end-.022],'z',[[.044,-.04],[.044,.012],[.034,.013],[.024,-.018],[.001,-.020]],chrome,CHROME,hi?14:7);
+  });
+  if(k===E)rod([[-.31,.69,3.83],[.31,.69,3.83]],.027,chrome,CHROME,hi?10:5);
+ }
+ // Tiny native period decals, not video-game sponsorship textures.
+ const {letters}=clubTools(t.kit);
+ const flank=(sign,center)=>(d,y,l)=>{let q=side(center-sign*(d-center),y,l);return[q[0]*sign,q[1],q[2]];};
+ const top=(d,x,l)=>{const q=bonnet(d,x,l);if(k===S&&d>=a&&d<=b&&x>=-.003&&x<=p.half){const u=(d-a)/(b-a),v=(x+.003)/(p.half+.003);q[1]+=.019+.05*Math.sin(Math.PI*v)*Math.sin(Math.PI*u);}return q;};
+ const badge=(f,d,y,r,txt)=>{grid(g,range(pick(24,15,10,8),u=>{let q=u*Math.PI*2;return [1,.001].map(v=>f(d+r*v*Math.cos(q),y+r*v*Math.sin(q),.011));}),paper,satin,true);letters(g,f,txt,d,y,.122,.143,black,satin,{lift:.024,pen:.17});};
+ const mark=(f,d,y,w,h,txt)=>{grid(g,range(pick(18,12,8,5),u=>range(5,v=>f(d+(u-.5)*w,y+(v-.5)*h,.01))),paper,satin,true);letters(g,f,txt,d,y,w*.81,h*.63,red,satin,{lift:.022,pen:.15});};
+ if(k===L){const f=flank(1,1.97);const pts=[[-.31,.045],[-.22,.027],[-.13,.051],[.25,.045],[.31,.005],[.27,-.048],[.03,-.055],[-.12,-.034],[-.26,-.055],[-.22,-.015],[-.31,.045]];const q=pts.map(([x,y])=>f(1.97+x,.45+y,.011));g.tube(q,.008,.008,{sides:5,c:paper,m:satin});grid(g,range(9,u=>range(3,v=>f(1.97+mix(-.19,.23,u),.45+mix(-.032,.032,v),.013))),paper,satin,true);letters(g,f,'HOT WHEELS',1.99,.45,.39,.059,red,satin,{lift:.024,pen:.14});}
+ if(k===E){mark(top,.99,0,.245,.185,'48');}
+ if(k===B){
+   grid(g,range(12,u=>range(5,v=>top(mix(.15,1.23,u),mix(-.085,.085,v),.009))),paper,satin,true);badge(top,.73,0,.117,'1');
+   for(const sign of[-1,1])badge(flank(sign,1.80),1.80,.44,.114,'1');
+   mark(flank(1,2.65),2.65,.48,.38,.10,'REPCO');
+ }
+ if(k===S){mark(top,3.11,-.245,.22,.18,'69');mark(top,1.86,.245,.55,.13,'SHELBY');for(const sign of[-1,1])mark(flank(sign,2.12),2.12,.48,.18,.15,'69');}
+ if(hi){const{hoop}=parts26(t.kit);for(let i of[0,1]){const r=i?G.rR:G.rF;hoop(ctx,i,[[r-.017,.001],[r-.019,.0035],[r-.033,.0035],[r-.035,.001]],[.61,.016,.023],t.kit.enamel);}}
+}
+const packs=Object.entries(profiles).map(([k,p])=>tailor(k,{shape:shape(k,p),wheel,parts:t=>fittings(k,p,t)}));
+export const pack={shapes:Object.assign({},...packs.map(p=>p.shapes)),wheels:Object.assign({},...packs.map(p=>p.wheels)),features:kit=>Object.assign({},...packs.map(p=>p.features(kit))),openers:()=>({})};

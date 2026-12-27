@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,6011].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,6011,6021,6024,6025,6026,6027].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -290,9 +290,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The 1934 Bugatti Type 59 HNJ62 physical edition has no road headlamps or tail lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   for(const k of [K.COLOR,...([2019,2495].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
    if([2019,2495].includes(c.id))assert.ok(!kinds.has(K.GLASS),'the desert truck runs a bare cage without any glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,6004,6020,6021,6022,6023,6024,6025,6026,6027].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -727,6 +727,32 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(flag===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.60&&Math.abs(x)>.17)molded[+(x>0)]++;
    }
    assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&pivots.every(n=>n>60)&&molded.every(n=>n>60)&&glass.every(n=>n>100),car.key+' two original independent cockpits '+[pivots,molded,glass]);continue;
+  }
+  // Original US Can-Am castings have true shallow RHD molded seats and
+  // a short U-shaped transparent windshield, not a two-door coupe cabin.
+  if([6020,6021].includes(car.id)){
+   const fabric=lin(S.trimming?.[0]|| (car.id===6020?'#392a24':'#222622')),molded=[0,0],glass=[0,0],cx=car.id===6020?.28:.245;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,flag=v[k+16];if(flag===3)assert.ok(Math.abs(v[k+13]-cx)<1e-5);if(v[k+9]===K.GLASS){assert.equal(flag,0);glass[+(x>0)]++;}if(flag===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.44&&Math.abs(x)>.12&&y>.40)molded[+(x>0)]++;}
+   assert.ok(S.rhd&&S.cabin.solo&&S.cabin.open.opaqueCowl&&car.open&&wheel>60&&molded.every(n=>n>60)&&glass.every(n=>n>60),car.key+' two molded seats and fixed U-shaped screen '+[wheel,molded,glass]);continue;
+  }
+  // US Mark IV and HK Lola: original low RHD pair of molded period seats
+  // and an opaque metal rear engine cover. No elevated modern seat backs.
+  if([6022,6023].includes(car.id)){
+   const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.46&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.04)tall[+(x>0)]++;}}
+   assert.ok(S.rhd&&S.cabin.periodSeat&&S.cabin.closed&&car.open&&wheel>100&&deck>60&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' period molded RHD seats '+[wheel,deck,molded,tall,panes]);continue;
+  }
+  // HK 1969 Grand Prix cars: real one-seat open cockpit, short blue wrap screen.
+  // A Shelby is left-offset, the three others are centered. No extra passenger
+  // bucket to satisfy a generic two-seat road car heuristic.
+  if([6024,6025,6026,6027].includes(car.id)){
+   const tint=lin('#4b92b8'),fabric=lin(S.trimming[0]),cx=car.id===6027?-.235:0;let seat=0,other=0,window=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,flag=v[k+16];
+    if(flag===3)assert.ok(Math.abs(v[k+13]-cx)<1e-5,car.key+' physical driver pivot');
+    if(v[k+9]===K.GLASS){assert.equal(flag,0);assert.ok(tint.every((t,j)=>Math.abs(v[k+6+j]-t)<1e-5));window++;}
+    if(flag===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.6&&y>.35){if(Math.abs(x-cx)<.27)seat++;else other++;}
+   }
+   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>60&&window>80&&seat>60&&other===0,car.key+' exact single seat and blue wrap glass '+[wheel,window,seat,other]);continue;
   }
   // The original 1968 fixed bubble domes: two molded cream seats, opaque-free
   // curved glass and either a period control stick or an actual steering wheel.
