@@ -538,6 +538,7 @@ function windscreen(ctx){
 function cabin(ctx){
  if(ctx.S.cabin.open){if(!ctx.S.cabin.open.opaqueCowl)windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
+ const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
@@ -614,11 +615,11 @@ function cabin(ctx){
    }
    else{
     const margin=S.cabin.margin?.[k===2?1:0]??(f40&&k===2?.77:gt?(k===2?.823:.882):.92);
-    sheet(0,margin,0,1,glass,GLASS,N,step);
+    sheet(0,margin,0,1,glazing,tintMat,N,step);
     if(!(bar&&k===2)&&!(k===0&&S.cabin.wrap))sheet(margin,margin+.026,0,1,black,seal,1,step);
     // (pillars: the screen's own dark surround runs right out to its edge)
     // (wrap: the screen runs round the corner, as far as that station)
-    if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glass,GLASS,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
+    if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glazing,tintMat,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
     if(!far){
      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
       const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
@@ -682,12 +683,13 @@ function cabin(ctx){
   }
   flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
-  if(amg||S.cabin.pillarless)flank(bands[1],glass,GLASS);
+  if(S.cabin.sideOpen){/* original redline casting open side glazing */}
+ else if(amg||S.cabin.pillarless)flank(bands[1],glazing,tintMat);
   else{
    const start=zs.indexOf(door-.032),end=zs.indexOf(door+.032);
-   flank(bands[1].slice(0,start+1),glass,GLASS);
+   flank(bands[1].slice(0,start+1),glazing,tintMat);
    flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
-   flank(bands[1].slice(end),glass,GLASS);
+   flank(bands[1].slice(end),glazing,tintMat);
   }
   flank(bands[2],rail,RAIL);
   if(S.cabin.pillars){
@@ -702,7 +704,7 @@ function cabin(ctx){
   sail[0]=baseRow;
   if(bar){
    const n=aft.findIndex(z=>z>=bar.hoop-1e-6);
-   flank(sail.slice(0,n+1),lin(bar.c),seal);flank(sail.slice(n),glass,GLASS);
+   flank(sail.slice(0,n+1),lin(bar.c),seal);flank(sail.slice(n),glazing,tintMat);
    if(!far)flank(aft.slice(n).map(z=>{const h=Math.max(.02,top(z)[1]-belt(z));return [0,Math.min(1,.022/h)].map(t=>{const p=point(z,t);p[0]+=.003;return p;});}),black,seal);
   }else flank(sail,paint,PAINT);
   if(key==='mustang'&&close){
@@ -808,7 +810,7 @@ const RIMS={
 };
 function wheels({g,G,key,hero,close,hi,far,slate},spec){
  const gt=key==='mustang';
- const R0=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],lock=key==='f40',alloy=key==='quattro';
+ const recipe=gt&&slate?RIMS.slate:RIMS[key]||WHEELS[key]||ICON_WHEELS[key]||PACK_WHEELS[key],R0=spec.physicalConfiguration==='r34'&&recipe?.variantR34?recipe.variantR34:recipe,lock=key==='f40',alloy=key==='quattro';
  const rim0=lin(alloy?'#efece3':typeof slate==='string'?slate:spec.wheel),mat=alloy?C(.32,.22,.46):R0.enamel?C(.46,.025,.32):R0.matt?C(.5,.25,.2):C(.24,.61,.31);
  pair(g,()=>{
   // Real tandem-axle collector trucks have two independently placed rear

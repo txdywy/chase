@@ -11,6 +11,18 @@ import {CONV_FILES} from './roadconv-registry.js?v=3';
 const FILES=[
  ['elite-hgw10',()=>import('./roadelite-chaser.js?v=1')],
  ['elite-hng51',()=>import('./roadelite-300sl.js?v=1')],
+ ['elite-hgw13',()=>import('./roadelite-mustang.js?v=1')],
+ ['elite-hwr92',()=>import('./roadelite-stagea.js?v=1')],
+ ['elite-hwr94',()=>import('./roadelite-gt2evo.js?v=1')],
+ ['elite-hwg05',()=>import('./roadelite-m6gt.js?v=1')],
+ ['elite-jjy48',()=>import('./roadelite-amgone.js?v=1')],
+ ['elite-jcp46',()=>import('./roadelite-963.js?v=1')],
+ ['designer-hph63',()=>import('./roaddesigner-circle.js?v=1')],
+ ['designer-hny48',()=>import('./roaddesigner-lovevan.js?v=1')],
+ ['designer-hjv83',()=>import('./roaddesigner-deora.js?v=1')],
+ ['vintage-6208-us-blue-black vintage-6206-hk-red',()=>import('./roadvintage-1968.js?v=1')],
+ ['employee-2008-p3114',()=>import('./roademployee-otto.js?v=1')],
+ ['employee-1989-57chevy-d1 employee-1989-57chevy-d2',()=>import('./roademployee-57.js?v=1')],
  ['cvbus',()=>import('./roadconv-bus.js?v=1')],
  // (club castings on bodies of their own)
  ['chevy57 chevy56 chevy55 nomad nomad56 nomad57',()=>import('./roadrlc-1.js?v=3')],

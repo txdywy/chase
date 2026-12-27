@@ -410,10 +410,11 @@ export function makeView(canvas,root,opts={}){
   if(!team.road)return F1;
   // A finish can bring its own wheels: the GT500's second set, or another colour of the same ones.
   const rk=team.road.key,nf=finishOf(rk,opts.roadPaint?.[rk]),slate=rk==='mustang'?nf>0:ROAD_PAINT[rk].finishes[nf].wheel||false;
-  const key=slate?rk+slate:team.id;
+  const configuration=ROAD_PAINT[rk].finishes[nf].configuration;
+  const key=configuration?rk+':'+configuration+':'+slate:slate?rk+slate:team.id;
   let m=roads.get(key);
-  if(!m){const G=roadGeometry(team.road);m={G,slate,hi:carMesh(buildRoadCar(team.road,1,slate)),lo:carMesh(buildRoadCar(team.road,0,slate)),far:carMesh(buildRoadCar(team.road,-1,slate)),
-   rF:G.rF,rR:G.rR,eye:roadEye(team.road),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(key,m);}
+  if(!m){const spec=configuration?{...team.road,physicalConfiguration:configuration}:team.road,G=roadGeometry(spec);m={G,slate,spec,hi:carMesh(buildRoadCar(spec,1,slate)),lo:carMesh(buildRoadCar(spec,0,slate)),far:carMesh(buildRoadCar(spec,-1,slate)),
+   rF:G.rF,rR:G.rR,eye:roadEye(spec),roof:[0,G.H+.12,G.z0+G.S.cabin.b+.05]};roads.set(key,m);}
   return m;
  }
  // Noise texture: fine grain, medium blotches, large clouds, white noise.
@@ -677,7 +678,7 @@ export function makeView(canvas,root,opts={}){
  // tier keeps glazing and the cabin, with simpler seats, panels and wheels.
  function playerMesh(M,spec){
   const fine=showroom||quality===2,key=fine?'studio':'close';
-  return M[key]??=carMesh(buildRoadCar(spec,fine?3:2,M.slate),true);
+  return M[key]??=carMesh(buildRoadCar(M.spec||spec,fine?3:2,M.slate),true);
  }
  // A finish as the shader takes it: the colour relative to the paint baked into the mesh (whose
  // darker shades, in the shut lines and ducts, follow it), or for the GT500 the dye itself.
