@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
+import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=55';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';import{site}from '../scripts/site.mjs';
+const ts=ROAD_TEAMS.filter(t=>[4010,4011].includes(t.id));await loadCars(ts);
+for(const [id,sku] of [[4010,'HGW11'],[4011,'HGW12']]){
+ const t=ts.find(t=>t.id===id);
+ test(sku+' exact physical edition, independent Elite class, fixed casting and official source',()=>{assert.equal(t.road.physicalSku,sku);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalSku===sku).length,1);assert.equal(seriesOf(t),'elite');assert.equal(t.road.open,undefined);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(id).text,sku));assert.ok(site().get('f1/sources.html').includes('id="elite-'+sku.toLowerCase()+'"'));assert.equal(ROAD_PAINT[t.road.key].finishes.length,3);});
+ test(sku+' 5 LODs finite, ascending, no phantom opening; rotation flags stable',()=>{let prev=0;for(const l of [-1,0,1,2,3]){const m=buildRoadCar(t.road,l);assert.ok(m.v.every(Number.isFinite)&&m.i.every(i=>i<m.v.length/STRIDE));assert.ok(m.i.length>prev&&m.i.length/3<(l===3?80000:l===2?32000:13000));prev=m.i.length;for(let i=16;i<m.v.length;i+=STRIDE)assert.ok(m.v[i]<7);}});
+}
+test('HGW12 offroad tread follows each of four physical axles and spare is fixed',()=>{const t=ts.find(t=>t.id===4011),m=buildRoadCar(t.road,3),G=roadGeometry(t.road);let tread=new Set(),fixed=0;for(let i=0;i<m.v.length;i+=STRIDE){const f=m.v[i+16],x=m.v[i],y=m.v[i+1],z=m.v[i+2];if(f===1||f===2){const a=m.v[i+13],b=m.v[i+14],c=m.v[i+15],r=Math.hypot(y-b,z-c);if(r>b+.005)tread.add([f,Math.sign(a)].join(':'));}else if(f===0&&y>1.20&&z-G.z0>3.35&&Math.abs(x)<.42)fixed++;}assert.deepEqual([...tread].sort(),['1:-1','1:1','2:-1','2:1']);assert.ok(fixed>100);});
