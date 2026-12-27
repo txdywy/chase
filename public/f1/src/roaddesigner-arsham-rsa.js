@@ -3,7 +3,7 @@
 // and pinstriping, two-tone tan corduroy cockpit, correct 1973 RSA plate.
 // The 930 structure is a related period Porsche base; the rear aero/body
 // details and lamps are not the 1986 whale-tail donor.
-import{pack as porsche}from'./road100-preferred-g.js?v=1';import{donorPack}from'./road100-donor.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{mix,smooth,bump}from'./road100-trim.js?v=1';
+import{pack as porsche}from'./road100-preferred-g.js?v=4';import{donorPack}from'./road100-donor.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{mix,smooth,bump}from'./road100-trim.js?v=1';
 const key='designer-jgk64',stock='100-56575-silver',blue=lin('#1889af'),teal=lin('#69b7b2'),black=lin('#141719'),chrome=lin('#c9d1d1'),brown=lin('#a97e56'),rib=lin('#7f5b40'),yellow=lin('#e7cf24'),amber=lin('#d58d35'),red=lin('#b43b38'),ivory=lin('#e8e3ce'),smoke=lin('#4a4c4e');
 const base=porsche.shapes[stock],shape={eliteCompactLOD:true,thin:true,fan:20,columns:15,
  body:base.body.map(([d,c,h,w])=>[d,c-.018*bump(d-3.3,.60),h-.028*bump(d-3.3,.59),w-.025-.028*bump(d-3.2,.55)]),
