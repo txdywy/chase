@@ -58,8 +58,18 @@ export async function snapshot(root){
  const own=new Map([...keys].map(k=>[k,''])),shared=[];
  for(const f of [...page].sort()){
   if(/-data\.js$/.test(f)&&f!=='garage-data.js'){
-   const cars=(await load(f)).CARS;
-   if(Array.isArray(cars)&&cars.length){for(const c of cars)if(own.has(c.key))own.set(c.key,own.get(c.key)+plain(text.get(f)));continue;}
+   const module=await load(f);
+   // These two established modules export named edition tables. Their
+   // paint and artwork exports are keyed strictly by the same collection.
+   // Verify that every record/paint/art key belongs to the known roster;
+   // otherwise retain conservative all-gallery coverage.
+   const prefix={'roadvintage-data.js':'VINTAGE','roademployee-data.js':'EMPLOYEE'}[f];
+   const cars=prefix?module[prefix+'_CARS']:module.CARS;
+   const editions=new Set(Array.isArray(cars)?cars.map(c=>c?.key):[]);
+   const scoped=prefix&&Array.isArray(cars)&&cars.length>0&&editions.size===cars.length&&[...editions].every(k=>own.has(k))
+       &&Object.keys(module).every(k=>[prefix+'_CARS',prefix+'_PAINT',prefix+'_ART','CARS'].includes(k))
+       &&[prefix+'_PAINT',prefix+'_ART'].every(k=>!module[k]||Object.keys(module[k]).every(key=>editions.has(key)));
+   if(prefix?scoped:Array.isArray(cars)&&cars.length){for(const c of cars)if(own.has(c.key))own.set(c.key,own.get(c.key)+plain(text.get(f)));continue;}
   }
   if(/-registry\.js$/.test(f)){shared.push([f,plain(text.get(f)).split('\n').filter(l=>!/-data\.js'|import\('\.\/|^\s*\/\/|^$/.test(l)).join('\n').replace(/\b[CPAF]\d+[a-z]?\b,?/g,'')]);continue;}
   if(['garage-data.js','roadload.js','roadpaint.js','roadpaint26.js','roadart26.js'].includes(f)){const c=carLines(text.get(f),keys);for(const [k,s] of c.own)own.set(k,own.get(k)+s);shared.push([f,c.rest]);continue;}
