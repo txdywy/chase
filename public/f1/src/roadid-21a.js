@@ -389,13 +389,26 @@ function features(kit){
     slit(ctx,deck,[[.54,.11,.23],[.71,.23,.39],[.79,.35,.42]],black,mat);
     line(deck,[[.57,.18],[.74,.32]],.025,ice,LENS,.026);
     line(stern,[[.50,.64],[.82,.65]],.026,red,LIGHT,.022);
-    box(.85,.185,2.20,.11,.12,1.67,green,gloss);
+    g.loft([[1.234,.851,.041,.176,.247],[1.39,.888,.068,.115,.244],[2.71,.892,.078,.116,.23],[3.042,.91,.076,.116,.316],[3.12,.886,.04,.159,.325]].map(([d,x,w,bot,top])=>({z:ctx.dz(d),x,w,bot,top,e:4})),{seg:hi?12:6,c:green,m:gloss});
+    slit(ctx,stern,[[0,.154,.358],[.406,.153,.353],[.779,.209,.392]],black,CARBON,.012);
+    line(stern,[[.412,.594],[.756,.608],[.844,.634]],.021,red,LIGHT,.019);
+    line(prow,[[0,.154],[.653,.152],[.832,.194]],.026,green,gloss,.022);
+    if(hi){
+     for(const y of [.207,.256])line(prow,[[0,y],[.44,y],[.695,y+.01]],.011,grey,METAL,.021);
+     for(const x of [.145,.324,.45])line(stern,[[x,.161],[x,.316]],.021,grey,METAL,.02);
+     line(side,[[2.595,.741],[2.735,.752]],.015,silver,CHROME,.018);
+     for(const [d,r] of ctx.axles)line(side,range(20,t=>[d-(r+.054)*Math.cos(t*3.14),r+(r+.054)*Math.sin(t*3.14)]),.018,dark,gloss,.014);
+    }
     if(!far){line(side,[[1.24,.75],[1.37,.35],[2.84,.33],[2.97,.78]],.007,tint(paint,.23),mat,.012);}
-    rod([[.54,.73,1.35],[.76,.85,1.41]],.018,dark,mat);box(.79,.87,1.42,.12,.07,.12,paint,PAINT);
+    if(hi){
+     rod([[.762,.743,1.349],[.939,.825,1.374],[.979,.873,1.395]],.017,dark,mat);
+     g.loft([[1.317,.986,.03,.855,.892],[1.392,1.011,.099,.825,.948],[1.47,1.019,.088,.838,.939]].map(([d,x,w,bot,top])=>({z:ctx.dz(d),x,w,bot,top,e:3})),{seg:12,c:paint,m:PAINT});
+     box(1.019,.888,1.473,.13,.062,.008,silver,CHROME);
+    }
     tip(.58,.21,4.22,.060,silver,CHROME);
    });
    // Low integrated duck-tail, not a raised GT race wing.
-   wing(ctx,4.02,.91,.91,.21,paint,PAINT);
+   g.loft([[3.799,.724,.782,.817],[3.935,.817,.781,.859],[4.083,.888,.768,.937],[4.15,.875,.769,.923]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:5})),{seg:hi?24:10,c:paint,m:PAINT});
    box(0,.14,4.10,1.65,.09,.18,green,gloss);
    tinted(ctx,'#78a744');idface(ctx,{face:'#313634',rimColor:'#6cb735',metal:false,band:'#8cc742',series:'HW DAREDEVILS',print:'#e0e3d9'});
   }
