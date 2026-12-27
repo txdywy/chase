@@ -189,10 +189,25 @@ export function features(kit){
  g.loft([[.004,.14,.37,.62],[.022,.195,.34,.673],[.058,.203,.36,.68]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.1})),{seg:hi?20:10,sub:1,c:I,m:gloss});
  twin(()=>{drum([.107,.588,.006],'z',[[.054,-.008],[.040,-.012],[.001,-.015]],K,gloss,hi?12:8);rod([[.058,.438,.005],[.126,.454,.012],[.169,.491,.022]],.022,R,gloss,8);
   for(let j=0;j<(hi?4:2);j++)rod([[.28,.72,1.00+j*.15],[.43,.62,1.06+j*.15],[.65,.39,1.16+j*.15],[.89,.30,1.25+j*.15]],.05,Green,CHROME,hi?10:6);
-  box(.61,.99,3.41,.13,.24,1.31,paint,PAINT);box(.58,1.08,3.97,.17,.13,.27,paint,PAINT);box(.64,.67,4.21,.11,.07,.05,R,LIGHT);
+  g.loft([[2.71,.04,.887,1.066],[2.833,.083,.865,1.092],[3.76,.079,.88,1.115],[4.033,.088,.914,1.142],[4.115,.057,.934,1.094]].map(([d,w,bot,top])=>({z:dz(d),x:.61,w,bot,top,e:4})),{seg:hi?10:6,c:paint,m:PAINT});
+  rod([[.622,1.089,2.824],[.625,1.112,3.751],[.623,1.137,4.022]],.012,Green,CHROME,6);
+  line(stern,[[0,.438],[.473,.438],[.549,.492],[.549,.747]],.011,K,mat,.014);
+  if(close){
+   rod([[.017,.411,.000],[.064,.438,.002]],.019,R,gloss,6);
+   rod([[.043,.605,.001],[.112,.648,.009],[.157,.659,.031]],.013,K,gloss,6);
+   for(let i=0;i<4;i++){
+    const d=1.25+i*.15;
+    drum([.887,.30,d],'x',[[.053,-.012],[.054,.037],[.043,.048],[.036,.041]],Green,CHROME,10);
+    drum([.887,.30,d],'x',[[.037,.042],[.001,.042]],K,CARBON,10);
+    box(.061+i*.117,.875,3.45,.027,.016,1.114,Green,CHROME);
+   }
+   line(side,[[2.43,.906],[2.571,.906]],.018,steel,CHROME,.016);
+   line(stern,[[.145,.458],[.285,.458]],.021,steel,METAL,.019);
+  }
+  box(.64,.67,4.21,.11,.07,.05,R,LIGHT);
  });box(0,.84,3.46,1.03,.06,1.28,Green,CHROME);engine(ctx,1.24,.66,.59,.63,Green,CHROME);
  door(ctx,[[1.79,.91],[1.82,.49],[2.69,.49],[2.70,.91]]);
- box(0,1.47,2.17,1.22,.075,.94,paint,PAINT);tintscreen(ctx,lin('#236b29'),false);wheel(ctx,'BATMAN','#d02640','#eeeeea');},
+ g.loft([[1.69,.53,1.436,1.477],[1.761,.613,1.429,1.505],[2.152,.625,1.432,1.517],[2.563,.612,1.429,1.502],[2.656,.56,1.431,1.472]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?18:8,c:paint,m:PAINT});tintscreen(ctx,lin('#236b29'),false);wheel(ctx,'BATMAN','#d02640','#eeeeea');},
 'id-hbg00'(ctx){const {g,twin,hi,close,dz,paint,PAINT,prow,stern,side,bonnet,blob,line}=ctx,{box,tip}=shop(ctx);
  // Chiron horseshoe: narrow oval grille with chromed border and four individual
  // light segments in each low horizontal lamp recess.
