@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -763,6 +763,20 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(flag===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.60&&Math.abs(x)>.17)molded[+(x>0)]++;
    }
    assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&pivots.every(n=>n>60)&&molded.every(n=>n>60)&&glass.every(n=>n>100),car.key+' two original independent cockpits '+[pivots,molded,glass]);continue;
+  }
+  // Original 1970 physical Grand Prix pair: 312P has a low U-shaped
+  // blue wind deflector and two molded seats; 917 has the tapering rear
+  // glass on the opening engine cover, not modern tall race seats.
+  if([6041,6042].includes(car.id)){
+   const fabric=lin(car.id===6041?'#1b1d1e':'#ece8d7'),molded=[0,0],tall=[0,0];let glazed=0,movedGlass=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0;
+    if(v[k+9]===K.GLASS){glazed++;if(v[k+16]>=7&&v[k+16]<8)movedGlass++;}
+    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.60){molded[+(x>0)]++;if(y>cabinTop-.04)tall[+(x>0)]++;}
+   }
+   assert.ok(S.rhd&&car.open&&wheel>100&&molded.every(n=>n>60)&&tall.every(n=>n===0),car.key+' physically low paired seats');
+   if(car.id===6041){assert.ok(S.cabin.open.opaqueCowl&&panes[2]>100&&panes[3]===0&&glazed>100&&movedGlass===0,car.key+' actual fixed open wind deflector');}
+   else {assert.ok(S.cabin.rearTaper&&panes.every(n=>n>40)&&glazed>500,car.key+' actual tapered rear window');assert.equal(movedGlass>0,detail===3);}
+   continue;
   }
   // Original US Can-Am castings have true shallow RHD molded seats and
   // a short U-shaped transparent windshield, not a two-door coupe cabin.

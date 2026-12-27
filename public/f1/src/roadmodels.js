@@ -595,7 +595,7 @@ function cabin(ctx){
   }
  };
  // (oval: a backlight with rounded corners, drawn in towards its upper and lower edges)
- const oval=(k,t)=>k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;
+ const oval=(k,t)=>{const o=k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;return k===2&&S.cabin.rearTaper?o*mix(S.cabin.rearTaper[0],S.cabin.rearTaper[1],smooth(t)):o;};
  pair(g,()=>{
   const rim=[];
   for(let k=0;k<3;k++){
