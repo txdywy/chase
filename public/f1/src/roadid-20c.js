@@ -158,7 +158,29 @@ export function features(kit){
   }
  },
  'id-hbf88'(ctx){const {g,G,paint,PAINT,twin,hi,blob,line,prow,stern,side,bonnet}=ctx,{box,rod,lamp,tip}=shop(ctx);
- twin(()=>{blob(prow,[[.36,.52,.68],[.70,.52,.67],[.80,.54,.66]],ink,satin,.014,{n:hi?12:7});const lampPos=prow(.65,.60,.006);lamp([lampPos[0],lampPos[1],lampPos[2]-ctx.dz(0)],[.04,0,-1],.085,{c:W,m:LENS,out:.006,bucket:.025});blob(prow,[[.11,.30,.45],[.70,.30,.44]],ink,satin,.012,{r0:0,r1:.014});line(side,[[1.14,.81],[1.17,.34],[2.39,.34],[2.54,.77]],.008,ink,satin,.012);blob(side,[[2.72,.53,.75],[3.08,.56,.77]],ink,satin,.012,{r0:.01,r1:.008});rod([[.67,.91,3.45],[.67,1.08,3.62],[.67,1.15,3.70]],.028,ink,satin);line(stern,[[.52,.71],[.79,.71]],.065,red,LIGHT,.018);tip(.54,.34,G.L-.035,.043);});fin(ctx,[[2.14,.11,1.30,1.33],[2.25,.16,1.31,1.36],[2.33,.15,1.30,1.35],[2.43,.10,1.29,1.31]],paint,PAINT);wing(ctx,3.72,1.15,.83,.24);h(ctx,5);tintGlass(ctx,'#e86a16');},
+ twin(()=>{blob(prow,[[.36,.52,.68],[.70,.52,.67],[.80,.54,.66]],ink,satin,.014,{n:hi?12:7});const lampPos=prow(.65,.60,.006);lamp([lampPos[0],lampPos[1],lampPos[2]-ctx.dz(0)],[.04,0,-1],.085,{c:W,m:LENS,out:.006,bucket:.025});blob(prow,[[.11,.30,.45],[.70,.30,.44]],ink,satin,.012,{r0:0,r1:.014});line(side,[[1.14,.81],[1.17,.34],[2.39,.34],[2.54,.77]],.008,ink,satin,.012);rod([[.67,.91,3.45],[.67,1.08,3.62],[.67,1.15,3.70]],.028,ink,satin);line(stern,[[.52,.71],[.79,.71]],.065,red,LIGHT,.018);tip(.54,.34,G.L-.035,.043);});fin(ctx,[[2.14,.11,1.30,1.33],[2.25,.16,1.31,1.36],[2.33,.15,1.30,1.35],[2.43,.10,1.29,1.31]],paint,PAINT);wing(ctx,3.72,1.15,.83,.24);h(ctx,5);tintGlass(ctx,'#e86a16');
+  twin(()=>{
+   const rim=[.012,steel,METAL,.004];
+   blob(stern,[[0,.422,.642],[.455,.42,.64],[.532,.46,.62]],ink,CARBON,.013,{n:9,across:3,r0:0,r1:.02});
+   blob(side,[[2.54,.50,.74],[2.68,.486,.781],[2.96,.57,.766]],ink,satin,.017,{n:9,across:3,r0:.022,r1:.015,rim});
+   line(side,[[1.27,.234],[1.4,.201],[2.39,.198],[2.62,.24]],.042,ink,CARBON,.018);
+   line(prow,[[0,.212],[.54,.213],[.714,.248]],.042,ink,CARBON,.024);
+   if(hi){
+    for(let j=0;j<4;j++){
+     const y=.449+j*.052;
+     line(stern,[[0,y],[.441,y],[.499,y+.009]],.011,steel,METAL,.021);
+     line(prow,[[.138,.321+.035*j],[.62,.32+.035*j]],.009,steel,METAL,.019);
+    }
+    for(const d of [2.67,2.742,2.814])line(side,[[d,.544],[d+.04,.74]],.02,steel,METAL,.027);
+    line(side,[[2.22,.779],[2.359,.779]],.022,ink,satin,.02);
+    line(stern,[[.695,.71],[.776,.71]],.056,lin('#ff952a'),LENS,.026);
+    line(stern,[[.533,.71],[.58,.71]],.043,W,LENS,.025);
+    line(prow,[[.516,.475],[.643,.475]],.029,lin('#ff9c24'),LENS,.026);
+    rod([[.778,.856,1.364],[.918,.909,1.35]],.021,ink,satin,6);
+    g.loft([[1.284,.938,.032,.89,.94],[1.337,.949,.091,.874,.973],[1.391,.95,.094,.879,.969]].map(([d,x,w,bot,top])=>({z:ctx.dz(d),x,w,bot,top,e:3})),{seg:12,c:paint,m:PAINT});
+    box(.95,.924,1.394,.148,.059,.008,steel,CHROME);
+   }
+  });},
  'id-hbf89'(ctx){const n=ctx.g.n;donor(ctx,fZ['nft-jcx87'],6);
  // Physical DHP27 has a body-color raised ducktail bonded to its hatch;
  // connect donor's trim blade to the deck and color it like the yellow casting.
