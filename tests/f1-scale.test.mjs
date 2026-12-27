@@ -6,7 +6,8 @@ import {startServer} from '../scripts/serve.mjs';
 import {chromium} from 'playwright';
 import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=7';
 import {HUNDRED_CARS,HUNDRED_FILES} from '../public/f1/src/road100-registry.js?v=7';
-import {CONV_CARS} from '../public/f1/src/garage-data.js?v=54';
+import {TEAMS} from '../public/f1/src/sim.js?v=10';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
 import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=53';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
@@ -42,7 +43,7 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),
    args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-sandbox']});
   const ctx=await browser.newContext({viewport:{width:320,height:568},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  const p=await ctx.newPage(),errors=[],packs=[];p.on('pageerror',e=>errors.push(String(e)));p.on('request',r=>{if(/\/road(?:id|100)-.*\.js\?/.test(r.url())&&!r.url().includes('-data.js')&&!r.url().includes('registry')&&!r.url().includes('tools'))packs.push(r.url());});
+  const p=await ctx.newPage(),errors=[],packs=[];p.on('pageerror',e=>errors.push(String(e)));p.on('request',r=>{if(/\/road(?:id|100|elite|designer|vintage)-.*\.js\?/.test(r.url())&&!r.url().includes('-data.js')&&!r.url().includes('registry')&&!r.url().includes('tools'))packs.push(r.url());});
   await p.goto(url+'/f1/?q=low');await p.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:30000});
   const select=p.locator('#team'),find=p.locator('#car-search'),filter=p.locator('#car-series');
   const initial=await select.inputValue();
@@ -56,7 +57,20 @@ test('F1 catalog selection: native filters and paginated rival chips, including 
   assert.equal(await select.locator('option').count(),1,'mismatched current car still available');
   await find.fill('');assert.equal(await select.inputValue(),'1200');
   await filter.selectOption('all');assert.equal(await select.inputValue(),'1200');
-  assert.equal(await select.locator('option').count(),504+HUNDRED_CARS.length+CONV_CARS.length,'all F1 and road versions available again');
+  const expected=[...TEAMS,...ROAD_TEAMS].map(t=>String(t.id)).sort();
+  assert.deepEqual((await select.locator('option').evaluateAll(opts=>opts.map(o=>o.value))).sort(),expected,'all registered F1 and road identities available again, with no duplicates');
+  // New collector categories are independent, and filtering must preserve
+  // the pinned selection even when it is not a member of the category.
+  for(const [key,series] of [['elite','Elite 64 限定'],['designer','Designer 联名'],['vintage','Vintage 经典红线']]){
+   const ids=ROAD_TEAMS.filter(t=>t.road.series===series).map(t=>String(t.id));
+   if(!ids.length)continue;
+   await filter.selectOption(key);
+   assert.deepEqual((await select.locator('option').evaluateAll(opts=>opts.map(o=>o.value))).sort(),['1200',...ids].sort(),key+' filter includes all its physical SKUs plus pinned current car');
+   assert.equal(await select.inputValue(),'1200');
+  }
+  await filter.selectOption('all');
+  assert.deepEqual((await select.locator('option').evaluateAll(opts=>opts.map(o=>o.value))).sort(),expected);
+
   await p.locator('#inspect-livery').click({timeout:30000});
   await p.locator('#road-club').click();
   assert.equal(await p.locator('#road-club').getAttribute('aria-pressed'),'true');

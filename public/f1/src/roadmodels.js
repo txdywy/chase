@@ -301,6 +301,10 @@ export function buildRoadCar(spec,detail=1,slate=false){
  const sheet=g.n;
  wheels(ctx,spec);
  const rolling=g.n;
+ // Display-casting wheel stance: the real HGW10 die-cast has independent axle stubs.
+ // Keep race LOD axes unchanged; studio wheels are stopped. Only explicitly opted-in physical casts.
+ if(hero&&S.studioCamber)for(let i=sheet;i<rolling;i++){const o=i*STRIDE,f=g.v[o+16];if(f<1||f>=3)continue;const px=g.v[o+13],py=g.v[o+14],a=Math.sign(px)*S.studioCamber,c=Math.cos(a),s=Math.sin(a),x=g.v[o]-px,y=g.v[o+1]-py,nx=g.v[o+3],ny=g.v[o+4];g.v[o]=px+c*x-s*y;g.v[o+1]=py+s*x+c*y+.004;g.v[o+3]=c*nx-s*ny;g.v[o+4]=s*nx+c*ny;}
+
  parts.features=g.i.length;
  details(ctx);
  if(hero&&OPENERS[key])OPENERS[key](ctx,parts);
@@ -728,6 +732,9 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  })),{seg:hero?(key==='mustang'?14:16):8,sub:hero?2:1,c:col,m:mat});
  const rod=(pts,r,c,m=leather)=>g.tube(pts,r,r,{sides:hero?6:4,c,m,up:[0,0,1]});
  const chair=(dx,seat)=>{
+  // A period coupe has low upholstered buckets, not the modern high-backed race harnesses.
+  if(S.cabin.periodSeat){const lo=.405,back=top-.165;form(dx,seat,[[-.37,.33,lo,.515],[-.20,.43,lo,.55],[.03,.42,lo,.54]],suede,leather);form(dx,seat,[[-.06,.32,.50,back-.035],[.02,.42,.48,back],[.10,.38,.49,back-.02]],suede,leather,.065);if(hero)for(const sign of [-1,1])rod([[dx+sign*.12,.55,dz(seat-.05)],[dx+sign*.12,back-.045,dz(seat+.01)]],.004,seam);return;}
+
   const shoulder=top-(box?.141:.098),middle=(shoulder+h)*.5;
   form(dx,seat,[[-.094,.29,h,shoulder-.045],[-.04,.429,h,shoulder],[.052,.39,h,shoulder-.01]],whole?suede:dark,cloth,.055);
   form(dx,seat,[[-.111,.227,h,shoulder-.04],[-.082,.286,h,shoulder-.035]],suede,cloth,.055);
