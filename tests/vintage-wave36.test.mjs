@@ -1,0 +1,17 @@
+// Two exact original 1971 releases, separate from later reproductions.
+import test from 'node:test';import assert from 'node:assert/strict';
+import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';
+import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';
+import{K}from'../public/f1/src/car.js?v=7';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';
+import{site}from'../scripts/site.mjs';
+const cars=ROAD_TEAMS.filter(t=>[6079,6080].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
+const flag=(v,k)=>Math.floor(v[k+16]+1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);
+test('original AMX/2 6460 US and Bugeye 6178 HK, unique physical editions and correct category',()=>{assert.deepEqual(cars.map(t=>t.road.physicalSku),['6460','6178']);for(const t of cars){const c=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(c.vintageReleaseYear,1971);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===c.physicalEdition).length,1);assert.equal(site().get('f1/sources.html').split('<li id="'+c.key+'">').length,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,c.physicalSku));assert.ok(c.open&&c.physicalPlainPaint&&!ROAD_PAINT[c.key].finishes[0].art);}});
+test('five finite decreasing cost meshes; all cap redlines and accurate studio-only separate moving parts',()=>{for(const t of cars){let n=0;for(const l of[-1,0,1,2,3]){const m=buildRoadCar(t.road,l);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(j=>Number.isInteger(j)&&j>=0&&j<m.v.length/STRIDE));assert.ok(m.i.length>n);n=m.i.length;assert.ok(m.i.length/3<=(l===3?80000:l===2?32000:12000));if(l===2)assert.ok(m.v.length/STRIDE<=22000);if(l===3)assert.ok(m.v.length/STRIDE<52000);for(const j of new Set(m.i)){const k=j*STRIDE;assert.ok(Math.abs(Math.hypot(m.v[k+3],m.v[k+4],m.v[k+5])-1)<.001);} assert.ok([1,2].every(f=>sample(m,(v,k)=>flag(v,k)===f&&color(v,k,[.72,.016,.020])).length>8));assert.equal(sample(m,(v,k)=>v[k+9]===K.LIGHT).length,0);const moving=sample(m,(v,k)=>flag(v,k)>=7);assert.equal(moving.length>0,l===3);if(moving.length){const f=t.id===6079?9:7;assert.ok(moving.length>400);assert.ok(moving.every(j=>flag(m.v,j*STRIDE)===f));for(let i=0;i<m.i.length;i+=3){const flags=Array.from(m.i.slice(i,i+3),j=>flag(m.v,j*STRIDE));if(flags.includes(f))assert.ok(flags.every(x=>x===f));}}}}});
+test('AMX/2 two separate inner long hinges and fixed zinc engine ribs; Bugeye two tinted pods, authentic rear pivot and fixed motor',()=>{const [a,b]=cars,GA=roadGeometry(a.road),GB=roadGeometry(b.road),ma=buildRoadCar(a.road,3),mb=buildRoadCar(b.road,3);
+ for(const s of[-1,1]){assert.ok(sample(ma,(v,k)=>flag(v,k)===9&&v[k]*s>.07&&v[k+13]*s>.02&&v[k+13]*s<.15&&v[k+2]-GA.z0>2.85).length>400);assert.ok(sample(ma,(v,k)=>flag(v,k)===0&&v[k+9]===K.METAL&&v[k]*s>.13&&v[k+2]-GA.z0>2.9&&v[k+1]>.72).length>100);
+ assert.ok(sample(mb,(v,k)=>v[k+9]===K.GLASS&&v[k]*s>.04&&v[k+2]-GB.z0>=1.47&&v[k+2]-GB.z0<=2.88&&v[k+1]>.90).length>110);}
+ const hinge=sample(mb,(v,k)=>flag(v,k)===7);assert.ok(hinge.every(j=>Math.abs(mb.v[j*STRIDE+15]-GB.z0-3.99)<.0001&&mb.v[j*STRIDE+2]<=mb.v[j*STRIDE+15]+.003));assert.ok(sample(mb,(v,k)=>flag(v,k)===0&&v[k+9]===K.METAL&&v[k+2]-GB.z0>3.02&&v[k+1]>.68).length>160);
+});
