@@ -184,7 +184,15 @@ export function features(kit){
   twin(()=>{
    blob(prow,[[.00,.48,.79],[.64,.46,.80],[.86,.49,.77]],black,grille,.015,{n:14,r0:0,r1:.013});for(let j=0;j<(hi?6:3);j++)line(prow,[[.01,.52+j*.048],[.64,.52+j*.048]],.011,silver,METAL,.022);
    line(prow,[[.71,.82],[.95,.83]],.028,white,LENS,.026);
-   box(.52,.33,.035,.91,.12,.14,red,gloss);
+   if(ctx.close){
+    blob(stern,[[0,.303,.506],[.547,.316,.516],[.823,.383,.482]],black,grille,.011,{n:10,across:3,r0:0,r1:.016});
+    for(const x of [.138,.342,.524])line(stern,[[x,.315],[x,.476]],.018,dark,METAL,.018);
+    line(side,[[1.815,1.004],[1.972,1.004]],.024,black,satin,.017);
+    line(prow,[[0,.802],[.586,.813],[.797,.785]],.016,steel,CHROME,.018);
+    box(.93,2.077,4.787,.076,.029,.324,red,gloss);
+    box(.781,.565,5.15,.315,.175,.047,black,satin);
+    rod([[.61,1.43,3.31],[.752,1.435,3.31]],.078,dark,METAL,10);
+   }
    line(side,[[.94,1.16],[.94,.46],[2.11,.45],[2.17,1.13]],.008,black,satin,.013);
    for(let j=0;j<3;j++)line(side,[[.41,.95-j*.054],[.63,.95-j*.054]],.013,black,satin,.018);
    rod([[.97,1.02,1.18],[1.11,1.04,1.23]],.022,black,satin);box(1.10,1.12,1.24,.095,.15,.20,silver,METAL);
@@ -197,6 +205,11 @@ export function features(kit){
    box(.78,.57,5.18,.26,.12,.045,red,LIGHT);
   });
   for(const x of [-.72,.72])rod([[x,1.52,3.75],[x,2.14,4.66]],.038,silver,CHROME);
+  loft(ctx,[[-.033,1.368,.263,.337],[.032,1.818,.243,.363],[.184,1.965,.238,.365],[.409,1.912,.265,.327]],red,gloss,10);
+  if(ctx.close){
+   box(0,.308,.009,.711,.071,.097,black,grille);
+   for(const sign of [-1,1])letters(g,(u,v,l)=>[sign*(.965+l),v,dz(4.74-sign*u)],'ID',0,2.19,.213,.124,white,gloss,{lift:.006,pen:.23,flip:sign<0});
+  }
   wing(ctx,4.75,2.24,.99,.57,silver,CHROME);
   engine(ctx,2.78,.81,.72,.77);
   idp7Faces(kit,ctx,{spoke:'#17191d',front:{band:'#e0e2de'},rear:{band:'#c52d28'}});
