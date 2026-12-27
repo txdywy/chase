@@ -1,0 +1,73 @@
+name: Restore previously verified production 1130
+on:
+  push:
+    branches: [ops/restore-verified-1130]
+    paths: [.github/workflows/restore-verified-1130.yml]
+permissions:
+  contents: read
+concurrency: cloudflare-chase-production
+jobs:
+  restore:
+    if: github.repository == 'txdywy/chase' && github.ref == 'refs/heads/ops/restore-verified-1130'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1bc4bdd271bb126921e502b0dba964addbe7f87f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the immutable previously published snapshot
+        run: |
+          test "$(git rev-parse HEAD)" = 1bc4bdd271bb126921e502b0dba964addbe7f87f
+          test -z "$(git status --porcelain)"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {site} from './scripts/site.mjs';
+          import {makeBuildInfo,gitRevision} from './scripts/deployment-info.mjs';
+          import {fileURLToPath} from 'node:url';
+          const info=makeBuildInfo(site(),gitRevision(process.cwd()));
+          assert.equal(info.commit,'1bc4bdd271bb126921e502b0dba964addbe7f87f');
+          assert.equal(info.clean,true);
+          assert.equal(info.mainSha256,'a443dc81bec82d8a4ba592c72772a7ef59f2adbee4f8c65858ae27ed804bb4a7');
+          assert.equal(info.releaseSha256,'3d7bd1655d65ce74fa7de97dab28b7590251bd35af8f88695114a52295d7a427');
+          console.log('Exact previously verified 1130-car release');
+          JS
+          node --test tests/deployment-guard.test.mjs
+      - name: Confirm the known legacy rollback or an identified live release
+        id: observed
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {appendFileSync} from 'node:fs';
+          import {readLiveIdentity} from './scripts/deployment-guard.mjs';
+          const base='https://chase.hackx64.eu.org';
+          const live=await readLiveIdentity(base);
+          if(live){
+            if(live.commit==='1bc4bdd271bb126921e502b0dba964addbe7f87f' && live.releaseSha256==='3d7bd1655d65ce74fa7de97dab28b7590251bd35af8f88695114a52295d7a427') appendFileSync(process.env.GITHUB_OUTPUT,'skip=true\n');
+          }else{
+            const page=await fetch(base+'/f1/?recovery='+Date.now(),{headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000)});
+            assert.ok(page.ok);
+            const stamp=(await page.text()).match(/<script type="module" src="\/f1\/src\/main\.js\?v=([0-9a-f]{10})"/)?.[1];
+            assert.equal(stamp,'3e42abc653','Only recover the specifically observed older 5852 release without an identity.');
+          }
+          JS
+      - name: Do not replace a newer verified release
+        id: guard
+        if: steps.observed.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deployment-guard.mjs https://chase.hackx64.eu.org
+      - name: Redeploy the immutable previously verified release only
+        if: steps.observed.outputs.skip != 'true' && steps.guard.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx --yes wrangler@4.170.0 deploy
+      - name: Verify production after recovery
+        if: steps.observed.outputs.skip != 'true' && steps.guard.outputs.skip != 'true'
+        run: node scripts/verify-live.mjs https://chase.hackx64.eu.org
