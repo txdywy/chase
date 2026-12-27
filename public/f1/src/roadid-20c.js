@@ -120,7 +120,17 @@ export function features(kit){
    }
   });
  },
- 'id-gml39'(ctx){donor(ctx,fC['id-fxb21'],2,(v,k)=>v[k+1]>1.42&&v[k+9]===7?lin('#c9c9c6'):null);},
+ 'id-gml39'(ctx){donor(ctx,fC['id-fxb21'],2,(v,k,G)=>v[k+1]>1.42&&v[k+2]-G.z0>.78&&v[k+9]===7?lin('#d6d6d3'):null);
+  if(ctx.close){
+   const {rod,box}=shop(ctx);
+   ctx.twin(()=>{
+    rod([[.265,1.374,.975],[.322,1.38,.954],[.351,1.326,.937],[.353,1.19,.937],[.395,1.125,1.01]],.018,steel,CHROME,8);
+    rod([[.204,1.435,1.33],[.278,1.431,1.385],[.329,1.36,1.389],[.329,1.14,1.389]],.014,gold,METAL,8);
+    for(const y of [1.22,1.29])box(.353,y,.937,.045,.023,.046,ink,CARBON);
+    ctx.line(ctx.side,[[1.39,.26],[1.62,.236],[3.04,.236],[3.27,.28]],.016,steel,CHROME,.018);
+   });
+  }
+ },
  'id-gvy30'(ctx){donor(ctx,fE['id-fxb43'],3);const {prow,g,hi}=ctx;
  function disc(x,y,r,c){const at=(a,rr)=>prow(x+Math.cos(a)*rr,y+Math.sin(a)*rr,.027);grid(g,range(hi?20:10,t=>[at(t*6.283,0),at(t*6.283,r)]),c,gloss);}
  disc(0,.64,.16,lin('#95b945'));for(let j=0;j<5;j++){const t=j*6.283/5;disc(.068*Math.cos(t),.64+.068*Math.sin(t),.057,lin('#df5932'));}disc(0,.64,.038,lin('#edb047'));},
