@@ -56,11 +56,11 @@ function features(kit){
  // The dyed-glass shader reads vMat.z: RGB alone would leave the ordinary tint.
  const glass=(ctx,color)=>{for(let k=0;k<ctx.g.v.length;k+=STRIDE)if(ctx.g.v[k+9]===5){rgb(ctx.g,k,color);ctx.g.v[k+11]=.86;}};
  const newWheels=(ctx,{rim=null,tire=null})=>{
-  const {g,G,spec,hero,close,hi,far}=ctx,N=hero?64:close?44:hi?26:far?10:16;
+  const {g,G,spec,hero,close,hi,far}=ctx,N=spec.key==="id-gjp06"&&!hero?(close?32:hi?18:far?10:14):hero?64:close?44:hi?26:far?10:16;
   for(const [track,z,r,w,inch,flag] of [[G.trackF,G.zf,G.rF,G.wF,spec.tyres.rimF,2],[G.trackR,G.zr,G.rR,G.wR,spec.tyres.rimR,1]])for(const sign of [-1,1]){
    const rr=inch*.0127,h=w*.5,x=sign*track/2,e=[x,r,z,flag],es=[x,r,z,flag+.1];
    if(tire){
-    const p=far?[[rr,-h-.002],[r+.00035,-h+.017],[r+.00035,h-.017],[rr,h+.002]]:
+    const p=far||spec.key==="id-gjp06"&&!hero?[[rr,-h-.002],[r+.00035,-h+.017],[r+.00035,h-.017],[rr,h+.002]]:
     [[rr,-h-.003],[r-.029,-h-.003],[r-.0035,-h+.016],[r+.00035,h-.027],[r-.0085,h-.008],[r-.0315,h+.0045],[rr+.005,h+.002]];
     g.lathe([x,r,z],p,{segs:N,c:lin(tire),m:gloss,e});
    }
@@ -161,7 +161,13 @@ function features(kit){
    }
   });
   newWheels(ctx,{rim:'#e2e4e3'});},
- 'id-gjp06'(ctx){same(ctx,6,f,'id-fxb50');newWheels(ctx,{tire:'#409de7',rim:'#151b22'});},
+ 'id-gjp06'(ctx){same(ctx,6,f,'id-fxb50');
+  const {rod}=shop(ctx);
+  if(ctx.close)ctx.twin(()=>{
+   rod([[.586,1.064,2.766],[.59,1.092,2.87],[.59,1.098,3.76],[.574,1.059,3.932]],.015,steel,CHROME,6);
+   ctx.line(ctx.side,[[1.68,.348],[1.91,.31],[2.57,.31],[2.79,.355]],.018,blk,METAL,.016);
+  });
+  newWheels(ctx,{tire:'#409de7',rim:'#151b22'});},
  'id-gjp07'(ctx){same(ctx,7,a,'id-fxb03');newWheels(ctx,{rim:'#c5a148'});},
  'id-gmk73'(ctx){
   const {g,G,dz,hi,close,twin,prow,stern,side,line,blob,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
