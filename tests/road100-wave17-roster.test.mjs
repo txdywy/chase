@@ -31,3 +31,14 @@ test('all 23 new hero meshes finite and actual opening triangles not split',()=>
   if(c.open)assert.ok(n>10,c.key+' opening mesh');else assert.equal(n,0,c.key+' no invented opening');
  }
 });
+
+test('physical Yellow Chevy wings retain black running boards without donor black enamel',()=>{
+ const chevy=get(2492),G=roadGeometry(chevy),m=buildRoadCar(chevy,3),rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255].map(x=>(x/255)**2.2)},ink=rgb('#0f1012'),yellow=rgb(chevy.paint);
+ const same=(i,c)=>c.every((x,j)=>Math.abs(m.v[i+6+j]-x)<1e-4);let wing=0,board=0,wrong=0;
+ for(let i=0;i<m.v.length;i+=STRIDE){const d=m.v[i+2]-G.z0;if(m.v[i+9]!==7||m.v[i+12]!==1)continue;
+  if(d>1.48&&d<2.64&&same(i,ink)&&Math.abs(m.v[i+11]-.065)<.001)board++;
+  else if(d<=1.48||d>=2.64){if(same(i,ink)&&Math.abs(m.v[i+11]-.065)<.001)wrong++;
+   if(same(i,yellow)&&Math.abs(m.v[i])>.57&&m.v[i+1]>.42&&m.v[i+1]<.95)wing++;}
+ }
+ assert.equal(wrong,0,'donor black enamel must not remain on physical yellow fenders');assert.ok(wing>200&&board>20,'yellow front/rear wings with original black running boards');
+});
