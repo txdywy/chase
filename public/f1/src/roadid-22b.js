@@ -39,7 +39,7 @@ const configs=[
  {face:'#303235',rimColor:'#d8b653',band:'#bf312b',series:'BAJA BLAZERS'},
  {face:'#303236',rimColor:'#b92d30',band:'#3262a0',bandSegments:8,series:'HW HOT TRUCKS'},
  {face:'#41444a',metal:true,rimColor:'#232527',band:'#e8e8e4',series:'SCREEN TIME'},
- {face:'#292a2d',rimColor:'#d2d5d4',band:'#bb282d',series:'MOVING FORWARD'},
+ {face:'#393b41',metal:true,rimColor:'#191b20',band:'#bb282d',series:'MOVING FORWARD'},
  {face:'#292a2d',rimColor:'#e6e5e0',band:'#e5e5e3',bandSegments:10,series:'MOVING FORWARD'}
 ];
 export function features(kit){
@@ -179,6 +179,19 @@ export function features(kit){
    // a painted cap. Convert precisely the roof panel material, not adjacent
    // painted body triangles; all roof triangles retain one uniform K.GLASS.
    const v=ctx.g.v,c=lin('#15202d');for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===7&&Math.abs(v[k+10]-.40)<1e-5&&Math.abs(v[k+11]-.10)<1e-5&&Math.abs(v[k+12]-.45)<1e-5){v[k+6]=c[0];v[k+7]=c[1];v[k+8]=c[2];v[k+9]=5;v[k+10]=.12;v[k+11]=.25;v[k+12]=.85;}
+   const {twin,bonnet,side,stern,prow,blob,line,hi,close}=ctx,deck=(x,d,l)=>bonnet(d,x,l);
+   twin(()=>{
+    line(deck,[[.584,.183],[.683,.257],[.78,.357],[.851,.461]],.021,white,LENS,.029);
+    blob(stern,[[.204,.612,.693],[.528,.619,.718],[.802,.638,.694]],ink,gloss,.012,{n:14,across:3,r0:.013,r1:.019});
+    line(stern,[[.241,.656],[.467,.677],[.721,.68],[.789,.663]],.017,r,LIGHT,.024);
+    blob(stern,[[0,.163,.318],[.46,.157,.312],[.743,.223,.377],[.814,.304,.414]],ink,CARBON,.012,{n:14,across:4,r0:0,r1:.022});
+    fin(ctx,[[1.191,.086,.154,.192,.881],[1.517,.128,.108,.185,.883],[2.653,.126,.121,.174,.864],[2.935,.11,.127,.249,.901],[3.062,.056,.164,.268,.923]],ink,CARBON,8);
+    if(hi){
+     line(side,[[1.52,.316],[2.575,.285],[2.89,.393]],.011,ctx.paint,ctx.PAINT,.021);
+     line(prow,[[0,.155],[.503,.16],[.779,.211]],.018,ink,CARBON,.021);
+     for(const x of [.187,.39,.605])line(stern,[[x,.18],[x,.288]],.016,lin('#343539'),satin,.022);
+    }
+   });
    wheelsAndBase(ctx,4);},
  'id-hbg35'(ctx){superFeatures(ctx,5);wheelsAndBase(ctx,5);}
  };
