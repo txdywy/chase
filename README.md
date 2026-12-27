@@ -206,3 +206,22 @@ GitHub Actions 需要仓库密钥 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TO
 **测试**：`python tools/f1/verify-data.py --check` 验证原始数据和预览轮廓；`npm test` 验证物理、AI、模型、正赛规则、碰撞、画面流畅度和模块地址；`npm run e2e` 验证车库、触控、比赛流程、音乐，横屏手机、小屏手机和平板的布局（带线上的安全响应头），并记录手机帧耗时与截图（`tests/f1-perf.test.mjs`、`tests/f1-gallery.test.mjs`）。部署沿用现有 Cloudflare Worker。
 
 车名、动力单元和车队配色只用于指示真实参赛车型，部分赞助标识为简化重绘；游戏不加载官方图片，与 FIA、Formula 1、各车队及品牌无隶属或赞助关系，性能差异是模拟调校。资料、授权与模拟边界见 [/f1/sources.html](https://chase.hackx64.eu.org/f1/sources.html)。
+
+### Production deployment ordering
+
+The production build generates `/f1/build-info.json` from a clean Git checkout,
+including the revision and generated entry-module hash. CI checks this identity
+before deployment and again after deployment. An older successfully tested
+commit may deploy only if it cannot replace a newer commit already on the
+website; direct deployments are therefore taken into account rather than relying
+on GitHub Actions history alone. From a clean checkout, use the same preflight for
+a local production deploy:
+
+```sh
+node scripts/deployment-guard.mjs https://chase.hackx64.eu.org && npx wrangler deploy
+```
+
+Exit code 3 means that production is already newer (do not deploy); exit code
+1 means the live identity is unknown/inconsistent or ancestry cannot be verified.
+When a new revision is propagating, retry after the existing deployment settles.
+The production build identity is public and contains no credentials.

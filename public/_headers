@@ -38,3 +38,7 @@
 
 /x/night.css
   Cache-Control: public, max-age=31536000, immutable
+
+# Release identity must never be cached across production deployments.
+/f1/build-info.json
+  Cache-Control: no-store, max-age=0

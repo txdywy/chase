@@ -10,6 +10,7 @@ import {readFileSync,readdirSync,writeFileSync,mkdirSync,rmSync,cpSync} from 'no
 import {createHash} from 'node:crypto';
 import {join,dirname,posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {BUILD_INFO_PATH,gitRevision,makeBuildInfo} from './deployment-info.mjs';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=1';
 import {CONV_CARS} from '../public/f1/src/garage-data.js?v=1';
 
@@ -87,5 +88,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  for(const f of readdirSync(dist))if(f!=='.assetsignore')rmSync(join(dist,f),{recursive:true});
  cpSync(pub,dist,{recursive:true});
  for(const [f,t] of files){mkdirSync(dirname(join(dist,f)),{recursive:true});writeFileSync(join(dist,f),t);}
+ // Identity is a generated deployment asset, not part of the cache-stamped site() input.
+ writeFileSync(join(dist,BUILD_INFO_PATH),JSON.stringify(makeBuildInfo(files,gitRevision(root)))+'\n');
  console.log('dist/: '+files.size+' files stamped');
 }
