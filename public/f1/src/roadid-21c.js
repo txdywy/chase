@@ -301,7 +301,19 @@ export function features(kit){
   g.loft([[-.009,.954,.451,.599],[.012,1.018,.423,.622],[.198,1.007,.412,.61],[.312,.905,.459,.584]].map(([u,w,bot,top])=>({z:dz(end+sign*u),w,bot,top,e:8})).sort((a,b)=>a.z-b.z),{seg:12,c:K,m:satin});
  }
  hw(ctx);},
-'id-hbg22'(ctx){const {g,G,prow,stern,twin,line,blob,hi,paint,PAINT}=ctx,{box}=shop(ctx);face(ctx);twin(()=>{blob(prow,[[.57,.42,.62],[.81,.45,.64]],W,LENS,.014,{n:12,across:3,r0:.01,r1:.01});seam(ctx,[[1.45,.80],[1.46,.44],[1.54,.30],[2.92,.30],[3.03,.65],[3.04,.81]]);});wing(ctx,4.17,1.31,.94,.40,paint,PAINT);box(0,.168,.055,1.87,.08,.16,R,gloss);twin(()=>{shop(ctx).tip(.58,.26,G.L-.012,.045);});wheelsRing(ctx,'front','#d83d43',true);wheelsRing(ctx,'rear','#d83d43',true);},
+'id-hbg22'(ctx){const {g,G,prow,stern,twin,line,blob,hi,paint,PAINT}=ctx,{box}=shop(ctx);const deck=(x,d,l)=>ctx.bonnet(d,x,l);
+ twin(()=>{
+  blob(prow,[[0,.214,.428],[.435,.221,.451],[.732,.288,.405]],K,grille,.011,{n:14,across:4,r0:0,r1:.018});
+  blob(deck,[[.534,.138,.244],[.665,.18,.366],[.822,.383,.521]],K,gloss,.023,{n:14,across:3,r0:.023,r1:.038});
+  for(const d of [.192,.236])line(deck,[[.586,d],[.669,d+.044],[.792,d+.217]],.027,W,LENS,.037);
+  blob(stern,[[.277,.544,.673],[.587,.546,.697],[.84,.597,.718]],K,gloss,.009,{n:13,across:3,r0:.023,r1:.028});
+  for(const x of [.335,.488,.641])line(stern,[[x,.598+x*.062],[x+.116,.61+x*.062]],.032,R,LIGHT,.013);
+  blob(stern,[[0,.202,.392],[.476,.21,.398],[.803,.281,.432]],K,grille,.009,{n:12,across:3,r0:0,r1:.025});
+  blob(ctx.side,[[2.847,.328,.39],[3.079,.352,.61],[3.253,.408,.703]],K,grille,.013,{n:11,across:3,r0:.019,r1:.032});
+  line(ctx.side,[[1.405,.241],[2.91,.241],[3.152,.31]],.026,R,gloss,.016);
+  seam(ctx,[[1.45,.80],[1.46,.44],[1.54,.30],[2.92,.30],[3.03,.65],[3.04,.81]]);});wing(ctx,4.17,1.31,.94,.40,paint,PAINT);
+ g.loft([[-.007,1.19,.131,.18],[.031,1.634,.125,.192],[.134,1.834,.131,.216],[.389,1.892,.148,.19]].map(([d,w,bot,top])=>({z:ctx.dz(d),w,bot,top,e:6})),{seg:hi?20:10,c:R,m:gloss});
+ twin(()=>{shop(ctx).tip(.58,.26,G.L-.012,.045);});wheelsRing(ctx,'front','#d83d43',true);wheelsRing(ctx,'rear','#d83d43',true);},
 'id-hbg23'(ctx){const {g,G,prow,stern,twin,line,blob,hi,hero,dz,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
  // Sculpted raised locomotive bonnet/boiler, silver exhaust tops and actual side connecting rods.
  const boiler=[.20,.48,.72,1.06,1.48,2.0,2.56,3.05,3.43].map((d,i)=>({z:dz(d),w:[.37,.47,.60,.68,.69,.69,.69,.66,.58][i],bot:.89,top:[1.25,1.35,1.43,1.46,1.46,1.46,1.46,1.44,1.43][i],e:3.2}));
