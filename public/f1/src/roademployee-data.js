@@ -74,3 +74,132 @@ EMPLOYEE_ART[passionHoliday]=[a=>{const z=d=>d-2.37,L='#8fc879',D='#285640';
  a.both(()=>{const shape=(c,y,h,d0,d1)=>a.fill(c,[z(d0),y],[z(d0+.18),y+h*.54,z(d0+.22),y+h,z(d0+.5),y+h*.63],[z(d0+.76),y+h*.25,z(d1-.65),y+h*.13,z(d1),y],[z(d1-.65),y-h*.10,z(d0+.68),y-h*.24,z(d0+.45),y-h*.47],[z(d0+.20),y-h*.46,z(d0+.13),y-h*.2,z(d0),y]);shape(D,.52,.26,.68,4.69);shape(L,.52,.205,.75,4.51);shape(D,.39,.095,1.32,4.62);shape(L,.39,.057,1.40,4.46);});
  a.top(()=>{for(const s of [-1,1]){a.fill(D,[z(.24),s*.04],[z(.49),s*.42,z(.82),s*.53,z(1.13),s*.39],[z(1.45),s*.12],[z(.69),s*.09]);a.fill(L,[z(.35),s*.07],[z(.60),s*.37,z(.81),s*.45,z(1.04),s*.33],[z(1.29),s*.14],[z(.67),s*.13]);}
  a.word('SEASON’S',z(2.28),-.16,.12,D,{turn:Math.PI/2,squash:.94});a.word('GREETINGS',z(2.44),-.16,.12,D,{turn:Math.PI/2,squash:.94});a.word('25th ANNIVERSARY',z(2.64),-.16,.073,D,{turn:Math.PI/2,squash:.91});a.word('1993',z(2.80),-.16,.106,D,{turn:Math.PI/2});a.word('HOT WHEELS',z(2.96),-.16,.063,D,{turn:Math.PI/2,slant:1});});}];
+
+// Independently sourced employee Holiday physical editions, no convention duplicates.
+EMPLOYEE_CARS.push({"engine":"12.7 L 直六 涡轮柴油","layout":"前置后双桥驱动","drive":"RWD","gearbox":"6 速手动","ps":558,"kw":410,"nm":2300,"kg":5600,"zero100":12,"vmax":155,"gears":6,"shift":0.42,"rpm":{"torque":[1200,1500],"power":[2300,2300]},"dims":{"length":7.28,"width":2.17,"height":2.39,"wheelbase":4.197,"trackF":1.64,"trackR":1.56},"tyres":{"front":"235/65 R21","rear":"235/65 R21","rimF":21,"rimR":21},"est":{"lat":0.66,"brake":0.64,"down":0,"redline":2700,"front":0.42,"cda":3},"open":{"name":["翻起外壳","放下外壳"],"view":2,"angle":-0.7,"shot":{"a":1.9,"R":15.5,"h":4.6,"y":1.95,"z":-0.2}},"trim":"#a3a3a0","tall":true,"id":7006,"key":"employee-2000-00003","code":"ER0","name":"Rocket Oil 银绿三色 · 2000 员工节日","short":"Rocket Oil Holiday 2000","make":"Hot Wheels · Mattel Employee","year":2000,"employeeReleaseYear":2000,"physicalSku":"00003","sku":"00003","employeeCode":"00003","physicalEdition":"employee-2000-00003","series":"员工限定","collection":"MATTEL EMPLOYEE HOLIDAY / 2000 / 00003","paint":"#23774b","wheel":"#c6c8c6","estimated":true,"sources":[["HW Price Guide · 正版员工实物包装与涂装照片","https://hwpriceguide.com/item/2000-mattel-employee-holiday-rocket-oil/"],["Hot Wheels Collector Newsletter · 00003 绿银与红黑条纹原版","https://hwcollectorsnews.com/rocket-oil-112mm-2000/"],["Wheel Wonderland · 2000 00003 物理编号","https://www.wheelwonderland.com/en/hot-wheels-2000/rocket-oil-00003/"]],"dimensionNote":"原版绿银双段铸造油罐车，三轴、黄透明玻璃、镀锌底盘、红黑细条和 Happy Holidays 2000 车身字样；整体车壳前翻原有机构，非另一年 RLC 涂装。 原版照片与目录交叉核实，游戏动力为估算。"});
+EMPLOYEE_PAINT["employee-2000-00003"]={"id":7006,"number":"00003","finishes":[{"name":"2000 原版员工涂装","ink":"#23774b","paint":"#23774b","coat":[0.0,0.15,0.11,0],"art":1},{"name":"2000 净漆（模拟）","ink":"#23774b","paint":"#23774b","coat":[0.0,0.15,0.11,0]},{"name":"2000 石墨（模拟）","ink":"#39383b","paint":"#39383b","coat":[0.08,0.19,0.18,0]}]};
+EMPLOYEE_CARS.push({"engine":"复古 V8 热棒送奶车（模拟估算）","layout":"前置后驱","drive":"RWD","gearbox":"4 速自动","ps":350,"kw":257,"nm":522,"kg":1740,"zero100":7.3,"vmax":185,"gears":4,"shift":0.35,"rpm":{"torque":[3300,3500],"power":[4900,5200]},"dims":{"length":4.12,"width":1.86,"height":1.75,"wheelbase":2.56,"trackF":1.49,"trackR":1.54},"tyres":{"front":"225/55 R16","rear":"235/53 R16","rimF":16,"rimR":16},"est":{"lat":0.78,"brake":0.82,"down":0,"redline":5900,"front":0.56},"trim":"#e4e2dc","tall":true,"id":7007,"key":"employee-2010-w1326","code":"EDD","name":"Dairy Delivery 红白花纹 · 2010 员工节日","short":"Dairy Holiday 2010","make":"Hot Wheels · Mattel Employee","year":1950,"employeeReleaseYear":2010,"physicalSku":"W1326","sku":"W1326","employeeCode":"W1326","physicalEdition":"employee-2010-W1326","series":"员工限定","collection":"MATTEL EMPLOYEE HOLIDAY / 2010 / W1326","paint":"#b31b34","wheel":"#c6c8c6","estimated":true,"atlas":{"half":2.60,"y":0.66,"side":0.54,"tail":3.74},"sources":[["HW Price Guide · 正版员工实物包装与涂装照片","https://hwpriceguide.com/item/2010-mattel-employee-holiday-dairy-delivery/"],["Die Carz · W1326 2010 实体红色、白内饰、透明玻璃、白边轮","https://diecarz.com/cars/hotwheels/dairy-delivery-173577"],["Wheel Wonderland · W1326 原始员工编号","https://www.wheelwonderland.com/en/hot-wheels-2010/dairy-delivery-w1326/"]],"dimensionNote":"2010 原版红色 Spectraflame，白色内饰和白边五辐轮；按实物重画红白装饰卷纹和 Season’s Greetings、Hot Wheels 2010，固定箱体。 原版照片与目录交叉核实，游戏动力为估算。"});
+EMPLOYEE_PAINT["employee-2010-w1326"]={"id":7007,"number":"W1326","finishes":[{"name":"2010 原版员工涂装","ink":"#b31b34","paint":"#b31b34","coat":[0.0,0.15,0.11,0],"art":1},{"name":"2010 净漆（模拟）","ink":"#b31b34","paint":"#b31b34","coat":[0.0,0.15,0.11,0]},{"name":"2010 石墨（模拟）","ink":"#39383b","paint":"#39383b","coat":[0.08,0.19,0.18,0]}]};
+EMPLOYEE_CARS.push({"engine":"2.3 L 机械增压水平对置四缸（模拟估算）","layout":"中置后驱","drive":"RWD","gearbox":"3 速自动","ps":406,"kw":299,"nm":520,"kg":1190,"zero100":3.9,"vmax":214,"gears":3,"shift":0.27,"rpm":{"torque":[4400,4400],"power":[6400,6400]},"dims":{"length":4.215,"width":1.72,"height":1.97,"wheelbase":2.66,"trackF":1.4,"trackR":1.29},"tyres":{"front":"205/46 R15","rear":"380/58 R22","rimF":15,"rimR":22},"est":{"lat":0.86,"brake":0.88,"redline":7000,"front":0.4},"open":{"name":["翻开整车壳","合上车壳"],"view":2,"angle":1.04,"shot":{"a":2.45,"R":10.1,"h":3.45,"y":1.18,"z":-0.1}},"trim":"#bfc2c2","tall":true,"id":7008,"key":"employee-2009-p9116","code":"EVB","name":"VW Drag Bus 镀铬红轮 · 2009 员工节日","short":"Drag Bus 2009 Chrome","make":"Volkswagen · Mattel Employee","year":1963,"employeeReleaseYear":2009,"physicalSku":"P9116","sku":"P9116","employeeCode":"P9116","physicalEdition":"employee-2009-P9116","series":"员工限定","collection":"MATTEL EMPLOYEE HOLIDAY / 2009 / P9116","paint":"#c6c8c9","wheel":"#b31b2e","estimated":true,"atlas":{"half":2.60,"y":0.64,"side":0.50,"tail":3.94},"sources":[["HW Price Guide · 正版员工实物包装与涂装照片","https://hwpriceguide.com/item/2009-mattel-employee-holiday-volkswagen-drag-bus/"],["Warm Wheels · P9116 2009 原版铬面、红玻璃与红白边五辐","https://warmwheels.com/hw/volkswagen-drag-bus/chrome-2009"]],"dimensionNote":"泰国原版 P9116 抛光镀铬，暗红透明塑料、白边红色五辐、侧面银火焰、反铬车顶及 From Mattel 2009。保存真实前翻车身与原版独立底盘。 原版照片与目录交叉核实，游戏动力为估算。"});
+EMPLOYEE_PAINT["employee-2009-p9116"]={"id":7008,"number":"P9116","finishes":[{"name":"2009 原版员工涂装","ink":"#c6c8c9","paint":"#c6c8c9","coat":[0,0,0.1,0],"art":1},{"name":"2009 净漆（模拟）","ink":"#c6c8c9","paint":"#c6c8c9","coat":[0,0,0.1,0]},{"name":"2009 石墨（模拟）","ink":"#39383b","paint":"#39383b","coat":[0.08,0.19,0.18,0]}]};
+EMPLOYEE_CARS.push({"engine":"5.7 L V8 350","layout":"前置后驱","drive":"RWD","gearbox":"4 速手动","ps":325,"kw":239,"nm":475,"kg":1290,"zero100":6.6,"vmax":206,"gears":4,"shift":0.3,"rpm":{"torque":[3600,3600],"power":[5400,5400]},"dims":{"length":4.34,"width":1.82,"height":1.562,"wheelbase":2.845,"trackF":1.5,"trackR":1.51},"tyres":{"front":"205/60 R16","rear":"225/60 R16","rimF":16,"rimR":16},"est":{"lat":0.78,"brake":0.78,"down":0,"redline":5800,"front":0.5},"trim":"#b21f31","id":7009,"key":"employee-1997-fat-fendered-40-white","code":"EF4","name":"Fat Fendered ’40 白色冬青 · 1997 员工节日","short":"Fat Fendered 40 Holiday","make":"Ford · Mattel Employee","year":1940,"employeeReleaseYear":1997,"physicalSku":null,"sku":null,"employeeCode":"1997 WHITE BW HOLIDAY","physicalEdition":"employee-1997-fat-fendered-40-white-bw","series":"员工限定","collection":"MATTEL EMPLOYEE HOLIDAY / 1997 / FAT FENDERED 40","paint":"#f3f0e9","wheel":"#c6c8c6","estimated":true,"sources":[["HW Price Guide · 正版员工实物包装与涂装照片","https://hwpriceguide.com/item/1997-mattel-employee-holiday-fat-fendered-40/"],["South Texas Diecast · 1997 员工白色、红绿冬青、原版 BW","https://southtexasdiecast.com/hwguide/fatfendered40.html"],["Warm Wheels · 1997 白色 BW 实体变体","https://warmwheels.com/hw/fat-fendered-40/white-1997-bw"]],"dimensionNote":"原版白色实体、红色玻璃、银色五孔 BW 黑轮胎，车侧真实冬青、红丝带与金铃，车顶 Happy Holidays 97。固定车壳，不添加现代 RLC 后备箱开启机构。 原版照片与目录交叉核实，游戏动力为估算。"});
+EMPLOYEE_PAINT["employee-1997-fat-fendered-40-white"]={"id":7009,"number":"1997 HOLIDAY","finishes":[{"name":"1997 原版员工涂装","ink":"#f3f0e9","paint":"#f3f0e9","coat":[-1,0.16,0.16,0],"art":1},{"name":"1997 净漆（模拟）","ink":"#f3f0e9","paint":"#f3f0e9","coat":[-1,0.16,0.16,0]},{"name":"1997 石墨（模拟）","ink":"#39383b","paint":"#39383b","coat":[0.08,0.19,0.18,0]}]};
+EMPLOYEE_CARS.push({"engine":"5.0 L V8 机械增压","layout":"前置后驱","drive":"RWD","gearbox":"3 速自动","ps":406,"kw":299,"nm":610,"kg":1780,"zero100":6.6,"vmax":188,"gears":3,"shift":0.3,"rpm":{"torque":[3400,3400],"power":[5600,5600]},"dims":{"length":4.83,"width":1.95,"height":1.82,"wheelbase":2.794,"trackF":1.56,"trackR":1.56},"tyres":{"front":"225/70 R15","rear":"235/70 R15","rimF":15,"rimR":15},"est":{"lat":0.76,"brake":0.76,"down":0,"redline":6000,"front":0.52},"open":{"name":["翻开前部车壳","合上前部车壳"],"view":1,"angle":-1.0,"shot":{"a":1.35,"R":7.8,"h":3.20,"y":1.0,"z":-0.82}},"trim":"#bd923f","tall":true,"id":7010,"key":"employee-1999-00002","code":"EF6","name":"1956 Ford F-100 Panel 红金 · 1999 员工节日","short":"Ford Panel 1999 Holiday","make":"Ford · Mattel Employee","year":1956,"employeeReleaseYear":1999,"physicalSku":"00002","sku":"00002","employeeCode":"00002","physicalEdition":"employee-1999-00002","series":"员工限定","collection":"MATTEL EMPLOYEE HOLIDAY / 1999 / 00002","paint":"#b32b4d","wheel":"#c9a13e","estimated":true,"atlas":{"half":2.70,"y":0.65,"side":0.53,"tail":4.52},"sources":[["HW Price Guide · 正版员工实物包装与涂装照片","https://hwpriceguide.com/item/1999-mattel-employee-holiday-56-ford-truck/"],["Model Car Database · 00002 1999 独立实体编号","https://modelcardatabase.com/model/ford-56-truck-hot-wheels-00002-452499"],["Hot Wheels Collector Newsletter · 原版铸造与开启机构","https://hwcollectorsnews.com/56-ford-truck-70mm-1999/"],["Original First Edition · 真实前部翻开","https://warmwheels.com/hw/56-ford-truck/light-blue-gray-1999-5sp"],["Warm Wheels 00002 实际拆卡顶侧照片、黄色玻璃及镀金内饰","https://warmwheels.com/hw/56-ford-truck/spectraflame-red-1999-cddrr"]],"dimensionNote":"根据原版员工金卡实车，红色偏玫红 Spectraflame、金色 Real Riders、金镀铬底盘与 V8、黄透明塑料，Happy Holidays、车顶礼物标签、银金蝴蝶结和丝带以及浅金 Hot Wheels 侧标。原模完整前翼/机盖向前翻开，固定镀铬 V8 和独立轮轴。 Warm Wheels 00002 实际拆卡多角度色彩核实，原版照片与目录交叉核实，游戏动力为估算。"});
+EMPLOYEE_PAINT["employee-1999-00002"]={"id":7010,"number":"00002","finishes":[{"name":"1999 原版员工涂装","ink":"#b32b4d","paint":"#b32b4d","coat":[0.0,0.15,0.11,0],"art":1},{"name":"1999 净漆（模拟）","ink":"#b32b4d","paint":"#b32b4d","coat":[0.0,0.15,0.11,0]},{"name":"1999 石墨（模拟）","ink":"#39383b","paint":"#39383b","coat":[0.08,0.19,0.18,0]}]};
+
+// A hand-redrawn Hot Wheels flame mark using the same distinctive period
+// colors and wordmark layout as the photographed employee gifts.
+function holidayMark(a,z,y,w,h){
+ const R='#b51f25',Y='#ffe16a',W='#fff1ca';
+ a.fill(R,[z-w*.69,y+h*.07],[z-w*.50,y+h*.28],[z-w*.60,y+h*.44],[z-w*.23,y+h*.34],[z+w*.34,y+h*.39],[z+w*.56,y+h*.22],[z+w*.58,y-h*.16],[z+w*.34,y-h*.40],[z-w*.20,y-h*.32],[z-w*.48,y-h*.20]);
+ a.line(W,.012,[z-w*.30,y+h*.32],[z+w*.31,y+h*.39],[z+w*.56,y+h*.22],[z+w*.58,y-h*.16],[z+w*.34,y-h*.40],[z-w*.20,y-h*.32]);
+ a.word('HOT WHEELS',z+.025,y,h*.48,Y,{slant:1,squash:.72});
+}
+function holly(a,z,y,dx=.10,dy=.055){
+ const G='#37623d',L='#618f43',R='#c32c31',D='#7c2228';
+ for(const s of[-1,1]){a.fill(G,[z,y],[z+s*dx*.26,y+dy*.3],[z+s*dx*.22,y+dy*.87],[z+s*dx*.66,y+dy*.60],[z+s*dx*.86,y+dy*1.02],[z+s*dx,y+dy*.42],[z+s*dx*.61,y+dy*.26],[z+s*dx*.66,y-dy*.18],[z+s*dx*.23,y-dy*.12]);a.line(L,.008,[z,y],[z+s*dx*.84,y+dy*.56]);}
+ for(const [x,h]of [[-.022,-.008],[.022,-.008],[0,.027]]){a.disc(D,z+x,y+h,.030);a.disc(R,z+x-.004,y+h+.004,.024);}
+}
+EMPLOYEE_ART['employee-2000-00003']=[a=>{
+ const z=d=>d-2.8185,R='#b92326',G='#356544',K='#272725',Y='#f5d35b';
+ a.both(()=>{
+  // Long thin red stripe at the green/silver belt with black shadow.
+  const line=[[.08,1.405],[.60,1.43],[1.62,1.44],[2.40,1.44],[4.50,1.42],[5.30,1.36],[6.10,1.14],[6.93,.62]];
+  a.line(K,.052,...line.map(([d,h])=>[z(d),h-.012]));a.line(R,.032,...line.map(([d,h])=>[z(d),h]));
+  holidayMark(a,z(3.53),1.84,.85,.37);
+  a.word('HAPPY HOLIDAYS',z(3.56),1.22,.158,R,{squash:.91});a.word('2000',z(3.54),1.04,.108,R,{squash:1});
+  for(let i=0;i<3;i++)holly(a,z(3.14+i*.34),.87,.19,.07);
+ });
+}];
+EMPLOYEE_ART['employee-2010-w1326']=[a=>{
+ const z=d=>d-2.025,W='#fff5e8',R='#b52236',D='#9a1627';
+ a.both(()=>{
+  a.word('Season’s Greetings',z(3.05),1.53,.115,W,{slant:1,squash:.91});
+  a.word('HOT WHEELS · 2010',z(3.05),1.38,.067,W,{squash:.87});
+  // The source side has a dense ornamental red/white flourish across
+  // the entire lower panel, including the fender crowns, not isolated icons.
+  const curls=[[.65,.63,.22,.22,1],[1.00,.79,.23,.20,-1],[1.27,.57,.22,.19,1],[1.59,.83,.24,.22,-1],[1.86,.56,.24,.20,1],[2.12,.84,.23,.21,1],[2.41,.56,.25,.20,-1],[2.72,.84,.22,.21,1],[3.01,.54,.22,.20,-1],[3.28,.80,.21,.20,1],[3.53,.58,.18,.18,-1]];
+  for(const [d,y,rx,ry,sgn] of curls){
+   const x=z(d);
+   // Wide filled paisley leaf, red inset, and two fine tapered curls.
+   a.fill(W,[x-rx,y-ry],[x-rx*1.07,y+ry*.6,x-rx*.16,y+ry*1.2,x+rx*.72,y+ry*.51],[x+rx*1.17,y+ry*.07,x+rx*.64,y-ry*.59,x+rx*.22,y-ry*.38],[x-rx*.25,y-ry*.15,x+rx*.42,y+ry*.20,x+rx*.48,y+ry*.02],[x+rx*.62,y-ry*.28,x+rx*.13,y-ry*.55,x-rx*.54,y-ry*.76],[x-rx,y-ry]);
+   a.line(R,.017,[x-rx*.80,y-ry*.52],[x-rx*.95,y+ry*.42,x-rx*.04,y+ry*.89,x+rx*.60,y+ry*.38],[x+rx*.89,y+ry*.04,x+rx*.47,y-ry*.31,x+rx*.22,y-ry*.12]);
+   const spiral=[];for(let j=0;j<=25;j++){let t=j/25,ang=sgn*(.32+t*2.5*Math.PI);let rr=(1-t)*.84+.05;spiral.push([x+rx*rr*Math.cos(ang),y+ry*rr*Math.sin(ang)]);}
+   a.line(W,.027,...spiral);
+   for(let j=0;j<3;j++){a.disc(W,x+sgn*rx*(.4+.22*j),y-ry*(.82-.16*j),.024);a.disc(R,x+sgn*rx*(.4+.22*j),y-ry*(.82-.16*j),.011);}
+  }
+  // Connecting serpentine tendrils keep the continuous livery readable
+  // when wrapped around the true 3D wheel arches.
+  for(let j=0;j<10;j++){let x=z(.69+j*.29),y=.49+(j%2)*.25;a.line(W,.031,[x-.11,y],[x-.07,y+.14,x+.11,y+.16,x+.16,y+.02],[x+.21,y-.085,x+.08,y-.12,x+.025,y-.04]);}
+ });
+}];
+EMPLOYEE_ART['employee-2009-p9116']=[a=>{
+ const z=d=>d-1.99,S='#b8b9b7',L='#e7e7e2',C='#8d9093',R='#ad2635',K='#4f5053';
+ a.both(()=>{
+  // Continuous silver reverse-flame with three narrow curled branches:
+  // the actual polished chrome portions remain visible between tips.
+  a.fill(S,[z(.42),1.04],
+   [z(.68),1.19,z(.92),1.12,z(1.20),1.04],
+   [z(1.50),.88,z(1.65),1.12,z(1.97),1.16],
+   [z(2.25),1.22,z(2.44),1.10,z(2.68),1.06],
+   [z(3.08),.95,z(3.38),1.08,z(3.86),1.18],
+   [z(3.52),.96,z(3.22),.87,z(2.87),.95],
+   [z(2.56),1.06,z(2.43),1.02,z(2.20),.87],
+   [z(1.92),.75,z(1.67),.88,z(1.49),.95],
+   [z(1.15),1.03,z(.87),.82,z(.42),.85]);
+  a.fill(S,[z(.44),.78],
+   [z(.73),.91,z(.93),.84,z(1.20),.72],
+   [z(1.45),.58,z(1.64),.73,z(1.93),.81],
+   [z(2.20),.91,z(2.42),.76,z(2.73),.71],
+   [z(3.03),.67,z(3.36),.82,z(3.94),.77],
+   [z(3.54),.58,z(3.16),.49,z(2.80),.59],
+   [z(2.37),.70,z(2.04),.61,z(1.70),.52],
+   [z(1.37),.44,z(.96),.60,z(.44),.57]);
+  a.fill(S,[z(1.15),.52],[z(1.43),.60,z(1.60),.54,z(1.90),.45],[z(2.20),.37,z(2.56),.54,z(3.10),.52],[z(2.86),.43,z(2.29),.32,z(1.80),.38],[z(1.47),.43,z(1.25),.36,z(1.06),.39]);
+  a.word('Happy',z(.62),1.27,.102,R,{slant:1,squash:.79});a.word('Holidays',z(.66),1.14,.100,R,{slant:1,squash:.77});
+ });
+ a.top(()=>{a.fill(S,[z(.30),-.61],[z(3.75),-.61],[z(3.95),-.43],[z(3.95),.43],[z(3.75),.61],[z(.30),.61]);
+  for(const side of[-1,1])for(let j=0;j<3;j++){let x=side*(.16+j*.15);a.fill(C,[z(.32),x-.045],[z(.79),x-.090,z(1.14),x+.10,z(1.48),x+.025],[z(1.81),x-.10,z(2.13),x+.08,z(2.55),x+.035],[z(2.88),x-.01,z(3.11),x+.09,z(3.47),x+.09],[z(3.05),x-.06,z(2.57),x-.065,z(2.21),x-.02],[z(1.85),x+.08,z(1.47),x-.07,z(1.08),x-.02],[z(.78),x+.08,z(.50),x+.03,z(.32),x+.045]);}
+  a.word('FROM: MATTEL 2009',z(3.72),0,.090,K,{turn:Math.PI/2,squash:.77});
+ });
+}];
+EMPLOYEE_ART['employee-1997-fat-fendered-40-white']=[a=>{
+ const z=d=>d-1.86,G='#2d613b',W='#f8edcf',R='#b5212f',Y='#c39c43';
+ a.both(()=>{
+  a.line(Y,.016,[z(1.10),.90],[z(1.25),.78],[z(1.76),.72],[z(2.21),.88],[z(2.61),.72],[z(3.03),.85]);
+  for(let i=0;i<8;i++)holly(a,z(1.27+i*.254),.91+Math.sin(i*1.1)*.066,.13,.075);
+  for(const [d,y] of [[1.75,.75],[2.51,.76]]){a.line(Y,.017,[z(d),y],[z(d-.03),y-.16]);a.fill(Y,[z(d-.056),y-.16],[z(d+.022),y-.16],[z(d+.055),y-.25],[z(d-.09),y-.25]);a.disc(R,z(d-.017),y-.264,.022);}
+ });
+ a.top(()=>{a.word('HAPPY',z(2.17),-.08,.132,G,{turn:Math.PI/2,slant:1});a.word('HOLIDAYS ’97',z(2.48),.04,.116,G,{turn:Math.PI/2,slant:1,squash:.86});
+  for(let i=0;i<4;i++)holly(a,z(.37+i*.19),-.02,.10,.065);
+ });
+}];
+EMPLOYEE_ART['employee-1999-00002']=[a=>{
+ const z=d=>d-2.257,R='#a3284a',W='#fff1d4',Y='#dbc68e',S='#a4a58e',G='#4c4a39';
+ a.both(()=>{
+  a.word('HAPPY HOLIDAYS ’99',z(3.42),1.53,.143,W,{slant:1,squash:.84});
+  // Loose original shows a diagonal silver-gold gift ribbon, not the
+  // candy cane illustrated on its packaging. It crosses the front door.
+  a.line(G,.102,[z(3.04),1.76],[z(2.88),1.57],[z(2.70),1.27],[z(2.43),1.04],[z(2.19),.96]);
+  a.line(Y,.081,[z(3.04),1.76],[z(2.88),1.57],[z(2.70),1.27],[z(2.43),1.04],[z(2.19),.96]);
+  a.line(W,.014,[z(3.07),1.76],[z(2.91),1.57],[z(2.73),1.27],[z(2.46),1.04],[z(2.22),.96]);
+  a.fill(Y,[z(1.88),.88],[z(2.15),1.06],[z(2.47),1.16],[z(2.80),1.14],[z(2.97),1.03],[z(2.79),.86],[z(2.46),.81],[z(2.11),.77]);
+  a.line(W,.016,[z(1.88),.88],[z(2.15),1.06],[z(2.47),1.16],[z(2.80),1.14],[z(2.97),1.03],[z(2.79),.86],[z(2.46),.81],[z(2.11),.77],[z(1.88),.88]);
+  a.word('HOT WHEELS',z(2.45),.95,.113,W,{slant:1,squash:.73});
+  a.word('FROM THE',z(2.86),.73,.055,W,{squash:.85});a.word('HOT WHEELS GROUP',z(2.91),.64,.049,W,{squash:.78});
+ });
+ a.top(()=>{
+  // Bow, silver ribbons, and a white gift label seen on actual roof.
+  a.line(G,.115,[z(2.62),-.69],[z(3.13),0],[z(3.08),.69]);a.line(Y,.086,[z(2.62),-.69],[z(3.13),0],[z(3.08),.69]);
+  const x=z(3.17);
+  for(const s of[-1,1]){
+   a.fill(G,[x,0],[x+s*.50,.09],[x+s*.49,.36],[x+s*.24,.39],[x+s*.06,.14],[x,0]);
+   a.fill(Y,[x+s*.06,.025],[x+s*.45,.10],[x+s*.44,.31],[x+s*.23,.33],[x+s*.09,.13],[x+s*.06,.025]);
+   a.fill(S,[x,.02],[x+s*.35,-.34],[x+s*.50,-.29],[x+s*.34,-.08],[x,0]);
+   a.line(W,.016,[x+s*.06,.08],[x+s*.45,.13],[x+s*.43,.29]);
+  }
+  a.disc(G,x,0,.11);a.disc(Y,x,0,.079);
+  const tag=[[2.32,-.03],[2.75,-.31],[3.04,-.11],[2.65,.21]].map(([d,x])=>[z(d),x]);
+  a.fill(W,...tag);a.line(G,.020,...tag,tag[0]);a.word('TO:',z(2.63),-.045,.062,G,{turn:-.45});a.word('HAPPY',z(2.66),.015,.055,G,{turn:-.45,squash:.85});
+ });
+}];
