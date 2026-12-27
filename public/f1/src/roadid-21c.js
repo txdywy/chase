@@ -124,8 +124,23 @@ export function features(kit){
  box(0,1.226,4.47,1.507,.022,1.417,K,satin);
  tintGlass(ctx,'#c7b126');hw(ctx);},
 'id-hbg15'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,dz}=ctx;const {box,rod,tip}=shop(ctx);
- twin(()=>{blob(prow,[[.02,.40,.59],[.38,.40,.59],[.79,.42,.62]],K,grille,.016,{n:14,across:4,r0:.01,r1:.012,rim:[.008,silver,chrome,.004]});for(const x of [.52,.67])lamp(ctx,x,.52,.057);line(prow,[[.20,.36],[.73,.36]],.021,silver,chrome,.021);seam(ctx,[[1.52,.86],[1.48,.53],[1.67,.29],[2.85,.29],[2.94,.59],[2.99,.88]]);blob(stern,[[.46,.67,.75],[.76,.68,.75]],R,LIGHT,.018,{n:12,across:3,r0:.008,r1:.01});tip(.55,.28,G.L+.003,.041);box(.27,.71,.90,.28,.12,.79,D,satin);for(let j=0;j<4;j++)rod([[.31,.77,.65+j*.15],[.45,.65,.70+j*.15]],.024,silver,chrome,hi?8:4);});
- box(0,.65,.90,.62,.20,.87,D,satin);box(0,.77,.92,.35,.06,.43,K,satin);for(let i=0;i<(hi?5:2);i++)box(0,.815,.64+i*.12,.37,.018,.025,silver,METAL);box(0,.84,4.46,1.57,.12,.21,ctx.paint,ctx.PAINT);hw(ctx);},
+ twin(()=>{blob(prow,[[.02,.40,.59],[.38,.40,.59],[.79,.42,.62]],K,grille,.016,{n:14,across:4,r0:.01,r1:.012,rim:[.008,silver,chrome,.004]});for(const x of [.52,.67])lamp(ctx,x,.52,.057);line(prow,[[.20,.36],[.73,.36]],.021,silver,chrome,.021);seam(ctx,[[1.52,.86],[1.48,.53],[1.67,.29],[2.85,.29],[2.94,.59],[2.99,.88]]);blob(stern,[[.46,.67,.75],[.76,.68,.75]],R,LIGHT,.018,{n:12,across:3,r0:.008,r1:.01});tip(.55,.28,G.L+.003,.041);
+  blob(stern,[[0,.339,.411],[.661,.349,.425],[.839,.396,.467]],silver,CHROME,.013,{n:11,across:3,r0:0,r1:.014});
+  blob(prow,[[0,.269,.35],[.691,.275,.359],[.828,.312,.386]],silver,CHROME,.012,{n:11,across:3,r0:0,r1:.017});
+  line(side,[[1.396,.227],[2.269,.201],[3.249,.231]],.021,steel,CHROME,.019);
+  if(hi){
+   const {drum}=shop(ctx);
+   rod([[.844,.803,1.85],[.934,.903,1.835],[.972,.934,1.832]],.018,steel,CHROME,7);
+   drum([.993,.958,1.837],'z',[[.032,-.051],[.082,-.016],[.083,.012],[.068,.018]],silver,CHROME,16);
+   drum([.993,.958,1.837],'z',[[.069,.017],[.001,.017]],lin('#668499'),gloss,16);
+   for(const x of [.553,.673])line(stern,[[x,.67],[x,.747]],.009,K,satin,.023);
+   for(const y of [.443,.493,.543])line(prow,[[.055,y],[.416,y]],.007,D,METAL,.021);
+   line(side,[[2.722,.767],[2.874,.778]],.019,steel,CHROME,.017);
+   for(let j=0;j<4;j++)rod([[.119,.815,.706+j*.107],[.19,.854,.699+j*.107],[.257,.806,.731+j*.107],[.332,.778,.756+j*.107]],.012,R,gloss,6);
+  }
+  box(.27,.71,.90,.28,.12,.79,D,satin);for(let j=0;j<4;j++)rod([[.31,.77,.65+j*.15],[.45,.65,.70+j*.15]],.024,silver,chrome,hi?8:4);});
+ box(0,.65,.90,.62,.20,.87,D,satin);box(0,.77,.92,.35,.06,.43,K,satin);for(let i=0;i<(hi?5:2);i++)box(0,.815,.64+i*.12,.37,.018,.025,silver,METAL);g.loft([[4.273,.679,.815,.869],[4.438,.797,.816,.931],[4.579,.823,.827,.987],[4.625,.79,.833,.97]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4.5})),{seg:hi?18:8,c:ctx.paint,m:ctx.PAINT});
+ hw(ctx);},
 // HBG16 is the 991 toy casting, not HRX26's 997; shared curved-surface
 // tooling is reused, but each station and colour comes from this physical ID.
 'id-hbg16'(ctx){const {g,G,prow,stern,side,bonnet,twin,line,blob,hi,close,hero,far,paint,PAINT,dz}=ctx,deck=(x,d,l)=>bonnet(d,x,l);
