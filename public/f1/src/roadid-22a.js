@@ -129,13 +129,24 @@ export function features(kit){
  },
  'id-hbg24'(ctx){
   const {g,G,dz,hi,hero,twin,prow,stern,side,blob,line,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
-  twin(()=>{blob(prow,[[.02,.56,.72],[.55,.56,.75],[.82,.61,.73]],black,grille,.017,{r0:0,r1:.018});line(prow,[[.58,.70],[.83,.76]],.034,white,LENS,.023);
+  twin(()=>{blob(prow,[[.02,.56,.72],[.55,.56,.75],[.82,.61,.73]],black,grille,.017,{r0:0,r1:.018});line(prow,[[.49,.643],[.598,.659],[.68,.664]],.029,white,LENS,.021);
+   blob(stern,[[.458,.633,.791],[.843,.648,.797]],black,gloss,.01,{n:9,across:2,r0:.043,r1:.027});
+   if(hi){
+    line(stern,[[.511,.666],[.767,.678]],.014,white,LENS,.018);
+    for(let i=0;i<3;i++)line(side,[[2.322+i*.115,.482],[2.41+i*.115,.612]],.021,dark,METAL,.032);
+    rod([[.284,.431,.02],[.347,.525,.047],[.602,.534,.087],[.702,.468,.136]],.026,steel,METAL,7);
+   }
    blob(side,[[1.17,.40,.56],[1.48,.39,.64],[2.60,.45,.68],[2.84,.51,.64]],black,satin,.017,{n:14,r0:.012,r1:.012});
    rod([[.87,.42,1.21],[.89,.40,1.43],[.89,.40,2.79],[.85,.43,2.98]],.052,paint,PAINT,hi?10:6);
    for(const [d,r] of [[.70,G.rF],[3.36,G.rR]]){const N=hi?18:8;grid(g,range(N,t=>{let a=(.06+.88*t)*Math.PI,x=.88+.09*Math.sin(a),h=r+(r+.025)*Math.sin(a),d0=d+(r+.025)*Math.cos(a);return [[x-.10,h,dz(d0)],[x,h+.025,dz(d0)],[x+.035,h,dz(d0)]];}),dark,satin);}
    line(stern,[[.56,.71],[.85,.73]],.043,red,LIGHT,.023);
   });
-  box(0,.40,.025,1.57,.15,.16,black,satin);box(0,.42,G.L-.028,1.56,.14,.11,black,satin);
+  loft(ctx,[[-.041,.968,.312,.421],[.022,1.352,.289,.46],[.162,1.634,.315,.477],[.311,1.631,.371,.457]],black,satin);
+  loft(ctx,[[G.L-.291,1.482,.347,.442],[G.L-.137,1.659,.311,.473],[G.L-.036,1.522,.301,.48],[G.L+.019,1.132,.34,.455]],black,satin);
+  if(hi){
+   loft(ctx,[[-.046,.657,.344,.39],[.042,.76,.248,.357],[.234,.805,.236,.28]],steel,METAL,8);
+   for(const x of [-.29,0,.29])box(x,.39,G.L+.021,.115,.036,.012,steel,METAL);
+  }
   // Photo: roof-mounted amber plastic spare wheel and upright three-part lamp
   // unit, not a black rubber spare or a fake sunroof.
   const c=lin('#d0bc20'),m=C(.24,.03,.80),z=2.18;
@@ -143,6 +154,14 @@ export function features(kit){
   drum([0,1.825,z],'y',[[.18,0],[.15,.046],[.06,.055],[.002,.055]],c,m,hi?18:8);
   for(let j=0;j<(hi?12:6);j++){let a=j*Math.PI*2/(hi?12:6);rod([[.315*Math.cos(a),1.68,z+.315*Math.sin(a)],[.315*Math.cos(a),1.80,z+.315*Math.sin(a)]],.016,c,m,5);}
   for(const x of [-.25,0,.25])loft(ctx,[[1.38,.072,1.33,1.67,x],[1.46,.097,1.39,1.83,x],[1.54,.089,1.42,1.86,x],[1.60,.061,1.46,1.74,x]],c,m);
+  loft(ctx,[[1.824,.513,1.589,1.667],[2.121,.608,1.556,1.68],[2.469,.507,1.518,1.675]],paint,PAINT,10);
+  if(hi){
+   rod([[-.346,1.627,1.471],[.346,1.627,1.471]],.022,dark,METAL,8);
+   for(const x of [-.25,0,.25]){
+    drum([x,1.734,1.45],'z',[[.105,.059],[.108,-.015],[.091,-.036],[.075,-.037]],c,m,14);
+    drum([x,1.734,1.411],'z',[[.078,0],[.061,-.015],[.001,-.021]],lin('#fff29b'),LENS,12);
+   }
+  }
   // Raised shoulder lugs are independently modeled, not merely dark
   // wheel-face stripes. Actual bounding radius is maintained.
   for(const [track,z,r,w,flag] of [[G.trackF,G.zf,G.rF,G.wF,2],[G.trackR,G.zr,G.rR,G.wR,1]])for(const sign of [-1,1]){
