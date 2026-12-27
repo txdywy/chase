@@ -139,7 +139,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
- bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=6087&&uRoad!=6094; // exact 1971 Ice T yellow and Pit Crew Car white opaque enamel
+ bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=6087&&uRoad!=6094&&uRoad!=6095; // exact 1971 Ice T yellow and Pit Crew Car white opaque enamel
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
@@ -471,7 +471,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;}
   if((uRoad==6085||uRoad==6086)&&vMat.z>.8){rim=0.;tint=vCol*.055;opacity=.16+.30*f;env*=.68;}
   if((uRoad==6092||uRoad==6093)&&vMat.z>.8){rim=0.;tint=vec3(.018,.025,.028);opacity=.13+.30*f;env*=.65;} // original US Noodle Head and Olds 442 actual clear window plastic // two actual US clear molded windscreens // exact original clear Nomad glazing and US Sand Crab visor
-  if(uRoad==6094&&vMat.z>.8){rim=0.;tint=vCol*.20;opacity=.23+.36*f;env*=.75;} // original Pit Crew Car translucent blue window insert
+  if((uRoad==6094||uRoad==6095||uRoad==6096)&&vMat.z>.8){rim=0.;tint=vCol*.20;opacity=.23+.36*f;env*=.75;} // original Pit Crew Car translucent blue window insert
   opacity=mix(opacity,.83,rim);
   if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
   else alpha=1.;

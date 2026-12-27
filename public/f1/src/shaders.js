@@ -186,6 +186,11 @@ void main(){
   else if(id==49.||id==50.){float sub=aExt.w-id;if(id==50.&&sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;p=rotX(p,.5*uAnim.y);n=rotX(n,.5*uAnim.y);}
   // Original 1971 Pit Crew Car: the tool tray extends only after the actual rear hatch rises.
   else if(id==51.){float t=clamp(uAnim.y/2.1,0.,1.);p.z+=.48*smoothstep(.50,1.,t);}
+  // Original 1971 Racer Rig molded slide-out toy loading ramp.
+  else if(id==52.){float t=clamp(uAnim.y/2.,0.,1.),a=.49*smoothstep(.69,1.,t);p=rotX(p,a);n=rotX(n,a);p.z+=2.60*smoothstep(.03,.73,t);}
+  // Original 1971 Rocket Bye Baby cosmetic toy side panels and black rear plastic piece.
+  else if(id==53.){float t=clamp(uAnim.y,0.,1.),a=.12*sign(c.x)*smoothstep(.15,1.,t),co=cos(a),si=sin(a);p.xz=vec2(co*p.x+si*p.z,-si*p.x+co*p.z);n.xz=vec2(co*n.x+si*n.z,-si*n.x+co*n.z);}
+  else if(id==54.){p.z+=.23*smoothstep(0.,1.,clamp(uAnim.y,0.,1.));}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
