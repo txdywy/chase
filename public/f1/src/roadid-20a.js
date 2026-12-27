@@ -183,8 +183,8 @@ function features(kit){
  'id-gmk73'(ctx){
   const {g,G,dz,hi,close,twin,prow,stern,side,line,blob,paint,PAINT}=ctx,{box,rod,drum}=shop(ctx);
   // Chrome elliptical-section tank, rounded end caps and flat high access catwalk.
-  const tank=[ [1.75,.79,1.15,2.10],[1.82,.95,1.02,2.23],[1.96,1.02,.99,2.325],[2.26,1.041,.99,2.33],[3.22,1.041,.99,2.33],[4.12,1.041,.99,2.33],[4.98,1.041,.99,2.33],[5.42,1.021,1.01,2.32],[5.64,.93,1.07,2.23],[5.72,.75,1.17,2.12] ];
-  g.loft(tank.map(([z,w,b,t])=>({z:dz(z),w,bot:b,top:t,e:2.8})),{seg:close?28:hi?16:8,sub:1,c:silver,m:CHROME});
+  const tank=[ [1.75,.79,1.15,2.10],[1.82,.95,1.02,2.23],[1.96,1.02,.99,2.325],[2.26,1.041,.99,2.33],[3.22,1.041,.99,2.33],[4.12,1.041,.99,2.33],[4.98,1.041,.99,2.33],[5.42,1.021,1.01,2.32],[5.64,.93,1.07,2.23],[5.69,.844,1.12,2.181],[5.72,.75,1.17,2.12],[5.748,.573,1.29,2.018],[5.764,.305,1.473,1.856],[5.769,.035,1.637,1.69] ];
+  g.loft(tank.map(([z,w,b,t])=>({z:dz(z),w,bot:b,top:t,e:2.8})),{seg:close?40:hi?16:8,sub:1,c:silver,m:CHROME});
   box(0,2.33,3.74,.83,.045,3.29,silver,METAL);
   for(const z of [2.35,3.77,5.17])drum([0,2.35,z],'y',[[.15,-.033],[.15,.012],[.12,.026],[.0001,.026]],silver,CHROME,hi?16:8);
   twin(()=>{
@@ -198,7 +198,14 @@ function features(kit){
    line(prow,[[.73,.97],[.95,.98]],.030,ivory,LENS,.023);
    line(side,[[.21,1.10],[.24,.57],[1.37,.57],[1.39,1.10]],.010,blk,satin,.016);
    rod([[.86,1.73,.43],[1.08,1.77,.48]],.025,blk,satin);box(1.06,1.78,.47,.12,.22,.20,blk,satin);
-   box(.82,.56,5.78,.25,.115,.05,red,LIGHT);
+   box(.82,.56,5.772,.299,.162,.042,blk,satin);
+   box(.778,.56,5.79,.157,.105,.026,red,LIGHT);
+   box(.907,.56,5.79,.069,.104,.026,lin('#ee9221'),LENS);
+   if(close){
+    for(const z of [2.205,5.221])rod(range(24,t=>{const q=Math.PI*t-Math.PI/2;return [1.057*Math.pow(Math.max(0,Math.cos(q)),2/2.8),1.66+.676*Math.sign(q)*Math.pow(Math.abs(Math.sin(q)),2/2.8),z];}),.022,steel,METAL,6);
+    for(const y of [1.25,1.89])rod([[.49,y,5.597],[.62,y,5.751],[.70,y,5.785]],.023,steel,METAL,6);
+    box(.903,1.199,.646,.054,.046,.171,steel,CHROME);
+   }
    for(const y of [1.07,1.46,1.90])rod([[.70,y,5.72],[.70,y,5.79]],.025,silver,METAL);
    rod([[.57,1.12,5.79],[.57,2.23,5.77]],.025,silver,CHROME);rod([[.83,1.12,5.79],[.83,2.23,5.75]],.025,silver,CHROME);
    for(let j=0;j<5;j++)rod([[.57,1.18+j*.20,5.78],[.83,1.18+j*.20,5.78]],.021,silver,METAL);
@@ -207,9 +214,9 @@ function features(kit){
    // The tank graphics follow the actual curved metal; no flat rectangular billboard.
    const xAt=y=>1.041*Math.pow(Math.max(0,1-Math.pow(Math.abs(y-1.66)/.67,2.8)),1/2.8);
    const at=(x,y,l)=>[sign*(xAt(y)+.011+l),y,dz(3.74-sign*x)];
-   grid(g,[[at(-1.66,1.50,0),at(1.66,1.50,0)],[at(-1.66,1.66,0),at(1.66,1.66,0)]],red,gloss,true);
-   grid(g,[[at(-1.63,1.68,0),at(1.63,1.68,0)],[at(-1.63,1.73,0),at(1.63,1.73,0)]],ivory,gloss,true);
-   if(hi)letters(g,at,'METRO FUEL',0,1.80,1.90,.23,red,gloss,{pen:.17,lift:.008});
+   grid(g,[[at(-1.43,1.50,0),at(1.43,1.50,0)],[at(-1.43,1.66,0),at(1.43,1.66,0)]],red,gloss,true);
+   grid(g,[[at(-1.43,1.68,0),at(1.43,1.68,0)],[at(-1.43,1.73,0),at(1.43,1.73,0)]],ivory,gloss,true);
+   if(hi)letters(g,at,'METRO FUEL',0,1.873,1.90,.206,red,gloss,{pen:.17,lift:.008});
    for(let i=0;i<10;i++){let z=2.11+i*.31;box(sign*1.008,1.013,z,.032,.045,.13,i%2?ivory:red,gloss);}
   }
   HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#dadee0',band:'#c2262a',bandSegments:10,series:'SPEED RIGS'});
