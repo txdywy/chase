@@ -40,7 +40,7 @@ const configs=[
  {face:'#303236',rimColor:'#b92d30',band:'#3262a0',bandSegments:8,series:'HW HOT TRUCKS'},
  {face:'#41444a',metal:true,rimColor:'#232527',band:'#e8e8e4',series:'SCREEN TIME'},
  {face:'#393b41',metal:true,rimColor:'#191b20',band:'#bb282d',series:'MOVING FORWARD'},
- {face:'#292a2d',rimColor:'#e6e5e0',band:'#e5e5e3',bandSegments:10,series:'MOVING FORWARD'}
+ {face:'#393c40',metal:true,rimColor:'#181a1e',band:'#e5e5e3',bandSegments:10,series:'MOVING FORWARD'}
 ];
 export function features(kit){
  const {C,CHROME,LENS,LIGHT,METAL,CARBON,RUBBER,grid,range,steel,red,tyre}=kit,{shop}=clubTools(kit),{block}=parts26(kit),hw=idHardware(kit),fa=av.features(kit);
@@ -193,7 +193,23 @@ export function features(kit){
     }
    });
    wheelsAndBase(ctx,4);},
- 'id-hbg35'(ctx){superFeatures(ctx,5);wheelsAndBase(ctx,5);}
+ 'id-hbg35'(ctx){superFeatures(ctx,5);
+  const {hi,close,paint,PAINT,twin,side,bonnet,line,blob,stern}=ctx,deck=(x,d,l)=>bonnet(d,x,l);
+  const {rod,box}=shop(ctx);
+  twin(()=>{
+   line(deck,[[0,.093],[.315,.119],[.56,.213],[.706,.347],[.828,.465]],.026,ink,gloss,.024);
+   line(deck,[[0,.094],[.315,.12],[.56,.214],[.706,.348],[.828,.466]],.011,white,LENS,.032);
+   blob(stern,[[0,.17,.427],[.403,.162,.447],[.697,.193,.446],[.842,.329,.389]],ink,CARBON,.014,{n:12,across:4,r0:0,r1:.024});
+   blob(stern,[[.284,.628,.722],[.489,.621,.781],[.687,.607,.761],[.824,.629,.698]],ink,gloss,.011,{n:12,across:3,r0:.016,r1:.022});
+   fin(ctx,[[1.318,.082,.166,.214,.911],[1.645,.125,.112,.188,.892],[2.445,.124,.109,.195,.874],[2.861,.104,.146,.316,.906],[3.011,.055,.227,.364,.918]],ink,CARBON,8);
+   if(hi){
+    line(side,[[2.374,.323],[2.682,.356],[2.976,.571]],.014,steel,METAL,.021);
+    rod([[.746,.788,1.494],[.858,.853,1.562],[.978,.862,1.601]],.019,ink,CARBON,7);
+    fin(ctx,[[1.504,.051,.859,.898,.976],[1.579,.171,.84,.921,.992],[1.682,.143,.84,.908,1.011],[1.699,.101,.851,.893,1.012]],paint,PAINT,8);
+    box(1.011,.873,1.701,.097,.036,.008,steel,METAL);
+   }
+  });
+  wheelsAndBase(ctx,5);}
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};

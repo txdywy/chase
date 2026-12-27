@@ -21,6 +21,7 @@ for(const f of PAINT['id-hbg31'].finishes.slice(0,2))f.coat=[0,0.184,0.106,0];
 for(const f of PAINT['id-hbg32'].finishes.slice(0,2))f.coat=[0,0.179,0.1,0];
 for(const f of PAINT['id-hbg33'].finishes.slice(0,2))f.coat=[0,0.144,0.081,0];
 for(const f of PAINT['id-hbg34'].finishes.slice(0,2))f.coat=[0,0.137,0.079,0];
+for(const f of PAINT['id-hbg35'].finishes.slice(0,2))f.coat=[0,0.17,0.097,0];
 export const ART={
  'id-hbg30':[a=>{a.both(()=>{for(let j=0;j<10;j++){const z=-1.7+j*.31;a.fill(j%2?W:Y,[z,.30],[z+.13,.30],[z+.22,.47],[z+.09,.47]);}star(a,-.954,.769,.098,W);star(a,.778,.766,.083,Y);});a.top(()=>{a.fill(W,[-.46,-.34],[.83,-.34],[.83,.34],[-.46,.34]);a.word('94',.16,0,.28,K,{turn:1.57});a.fill(Y,[.91,-.34],[1.11,-.34],[1.11,.34],[.91,.34]);a.word('TORO',-1.16,0,.15,R,{turn:1.57});});}],
  'id-hbg31':[a=>{a.both(()=>{for(let i=0;i<29;i++){const z=-2.05+i*.145,y=.826+.078*((i*7)%4);a.fill(i%2?B:"#92704b",[z,y],[z+.20,y],[z+.20,y+.09],[z+.08,y+.09],[z+.08,y+.16],[z,y+.16]);}for(const y of [.78,.83,1.26])a.line(R,.026,[-1.90,y],[1.88,y]);a.word('019',-1.047,1.012,.212,'#bd2022',{slant:1});a.word('BAJA LONG TRAVEL',.62,1.137,.081,W,{slant:1});a.word('HW SUPPORT',.56,.989,.104,'#bd2022',{slant:1});});a.top(()=>{for(let j=0;j<9;j++){const z=-1.95+j*.30,x=(j%3-1)*.35;a.fill(j%2?B:T,[z,x-.16],[z+.18,x-.16],[z+.18,x+.14],[z,x+.14]);}for(const x of [-.28,.28])a.line(R,.046,[-1.93,x],[1.25,x]);a.word('019',-1.963,0,.24,R,{turn:1.57});});}],
@@ -28,5 +29,5 @@ export const ART={
  // Minimal actual decoration: badges and tail script only; head/taillights are sculpted.
  'id-hbg33':[a=>a.top(()=>{a.fill('#d8ad51',[-2.122,-.039],[-2.122,.039],[-2.177,.032],[-2.207,0],[-2.177,-.032]);a.fill(K,[-2.131,-.03],[-2.131,.03],[-2.192,0]);})],
  'id-hbg34':[a=>{a.top(()=>{a.line('#dedfe0',.012,[-2.10,-.046],[-2.10,.046]);a.line('#dedfe0',.012,[-2.10,0],[-2.03,0]);});a.tail(()=>a.word('T E S L A',0,.56,.065,W));}],
- 'id-hbg35':[a=>{a.top(()=>a.line(K,.016,[-2.05,-.70],[-2.21,0],[-2.05,.70]));a.tail(()=>a.word('BATTISTA',0,.62,.065,K));}]
+ 'id-hbg35':[a=>{a.top(()=>{a.fill(K,[-2.141,-.032],[-2.083,-.032],[-2.083,.032],[-2.141,.032]);a.line(W,.012,[-2.13,0],[-2.091,0]);});a.tail(()=>a.word('BATTISTA',0,.62,.065,K));}]
 };
