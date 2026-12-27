@@ -40,5 +40,6 @@ test('physical Yellow Chevy wings retain black running boards without donor blac
   else if(d<=1.48||d>=2.64){if(same(i,ink)&&Math.abs(m.v[i+11]-.065)<.001)wrong++;
    if(same(i,yellow)&&Math.abs(m.v[i])>.57&&m.v[i+1]>.42&&m.v[i+1]<.95)wing++;}
  }
+ assert.equal(chevy.physicalPlainPaint,true);assert.ok(!ROAD_PAINT[chevy.key].finishes[0].art,'unadorned factory paint, not invented graphics');
  assert.equal(wrong,0,'donor black enamel must not remain on physical yellow fenders');assert.ok(wing>200&&board>20,'yellow front/rear wings with original black running boards');
 });

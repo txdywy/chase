@@ -1,7 +1,7 @@
 // Physical id 2019 final ten. Same-mold Mach Speeder, Bone Shaker and Twin Mill
 // use the existing corrected *casting-specific* station data as a starting point;
 // six other castings have distinct handwritten volume, windshield and fascias.
-import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=2';
+import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=3';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
@@ -86,7 +86,7 @@ export function features(kit){
  const {C,GRID,LIGHT,LENS,CHROME,METAL,CARBON,GLASS,steel,grid,range,tint}=kit,{shop}=clubTools(kit),hardware=idHardware(kit),nf=nfFeatures(kit);
  const ink=lin('#0a0b0d'),gray=lin('#333638'),ivory=lin('#ececec'),red=lin('#bb2027'),orange=lin('#f36c16'),gloss=C(.16,.05,.88),satin=C(.44,.06,.25);
  const spot=(ctx,at,x,y,r,c,mat,l=.014)=>grid(ctx.g,range(ctx.hero?22:ctx.close?14:8,t=>{let a=t*Math.PI*2;return [at(x+.001*Math.cos(a),y+.001*Math.sin(a),l),at(x+r*Math.cos(a),y+r*Math.sin(a),l)];}),c,mat);
- const wrap=(key,fn)=>(ctx)=>{fn(ctx);const q=!ctx.hi&&!ctx.far?{...ctx,far:true}:ctx;hardware.wheelFaces(q,configs[key]);};
+ const wrap=(key,fn)=>(ctx)=>{fn(ctx);if(ctx.skipIdHardware)return;const q=!ctx.hi&&!ctx.far?{...ctx,far:true}:ctx;hardware.wheelFaces(q,configs[key]);};
  const morph=(ctx,base,key,kind)=>{
   // Same mold. Preserve individually authored mechanical parts and panel meshes;
   // change only physically different molded color treatment/trim for exact release.
