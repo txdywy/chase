@@ -13,7 +13,7 @@ const cabin=(a,b,c,d,base,roof,opts={})=>({a,b,c,d,base,roof,door:c,quarter:mix(
 const hip=(d,y,{w,t})=>w-.033*t*t-.07*Math.exp(-(((y-.43)/.18)**2))*s((d-1.2)/.5)*(1-s((d-3.1)/.5));
 const arch=(d,x,{yc,yh,w})=>mix(yc,yh,s((Math.abs(x)-.23)/Math.max(.22,w-.23)));
 export const shapes={
- 'id-gmk79':B.shapes['id-fxb13'],
+ 'id-gmk79':{...B.shapes['id-fxb13'],shoulder:[.104,.079],flare:[.016,.60,.68]},
  // Broad tuner front, dramatically sculpted front/rear wing arches; tall separate orange splitter.
  'id-gmk85':body(4.75,.92,{sill:.12,shoulder:[.15,.08],body:[[0,.50,.55,.78],[.15,.56,.65,.88],[.42,.64,.74,.97],[.92,.70,.84,1.01],[1.28,.76,.85,.98],[1.60,.79,.80,.91],[2.0,.81,.82,.91],[2.5,.81,.84,.94],[3.0,.84,.90,.99],[3.76,.84,.96,1.01],[4.13,.81,.89,.99],[4.43,.76,.83,.94],[4.75,.73,.77,.86]],nose:[[.14,.09],[.24,.02],[.44,0],[.55,.025]],tail:[[.13,.16],[.29,.055],[.57,.01],[.77,0]],cabin:cabin(1.40,2.10,2.97,3.94,.65,.55,{crown:.028,closed:true}),roof:[[1.59,.91],[1.87,1.06],[2.13,1.15],[2.40,1.18],[2.70,1.17],[2.97,1.12],[3.22,1.03],[3.58,.91],[3.94,.80]],pull:.11,seat:2.22,sideWidth:hip,bonnet:arch}),
  // Senna has tall race wing, narrow teardrop greenhouse, rear haunch inlets, twin front ducts.
@@ -57,7 +57,21 @@ export function features(kit){
  const wing=(ctx,d,y,width,col,mat,chord=.30)=>{const {rod,box}=shop(ctx);for(const x of [-width*.30,width*.30])rod([[x,ctx.B(d-.17).yc-.015,d-.18],[x,y,d]],.044,col,mat,ctx.hi?8:5);box(0,y,d,width,.052,chord,col,mat);for(const x of [-width*.49,width*.49])box(x,y,d,.04,.13,chord+.04,col,mat);};
  const cut=(ctx,points)=>ctx.twin(()=>{ctx.line(ctx.side,points,.006,ink,satin,.006);});
  return {
-'id-gmk79':wrap('id-gmk79',ctx=>donor(from19b['id-fxb13'],ctx)),
+'id-gmk79':wrap('id-gmk79',ctx=>{
+ donor(from19b['id-fxb13'],ctx);
+ const {g,twin,dz,line,side,stern,bonnet,paint,PAINT,hi}=ctx,{rod}=shop(ctx);
+ twin(()=>{
+  rod([[.736,.889,1.75],[.876,.958,1.825],[.89,.985,1.847]],.022,ink,gloss,hi?8:5);
+  g.loft([[1.775,.028,.972,1.014],[1.825,.094,.945,1.061],[1.901,.107,.958,1.061],[1.933,.082,.97,1.042]].map(([d,w,bot,top])=>({x:.891,z:dz(d),w:w*.87,bot,top,e:3.1})),{seg:hi?12:6,c:paint,m:PAINT});
+  if(hi){
+   rod([[.826,1.005,1.932],[.889,1.008,1.944],[.95,1.008,1.929]],.023,steel,CHROME,6);
+   line(bonnet,[[.178,.425],[.677,.483],[1.188,.51],[1.437,.536]],.006,ink,satin,.007);
+   line(side,[[1.432,.453],[1.482,.568],[1.507,.658]],.009,gray,gloss,.027);
+  }
+  line(stern,[[.023,.454],[.39,.462],[.602,.49],[.817,.538]],.012,ink,satin,.012);
+  line(stern,[[.586,.446],[.738,.471]],.018,red,LIGHT,.017);
+ });
+}),
 'id-gmk85':wrap('id-gmk85',ctx=>{const {box,rod}=shop(ctx),{line,blob,side,bonnet,twin,paint,PAINT,hi}=ctx;
  tintGlass(ctx,'#eb6e18');nose(ctx,[[0,.27,.38],[.54,.28,.40],[.70,.32,.42]],[[.51,.44,.55],[.71,.49,.62],[.89,.50,.61]]);
  tail(ctx,[[.45,.58,.70],[.70,.65,.75],[.89,.62,.70]]);
