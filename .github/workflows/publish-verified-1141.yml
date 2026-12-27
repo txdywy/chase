@@ -1,0 +1,85 @@
+name: Publish exact CI-verified 1141-car release
+on:
+  push:
+    branches: [ops/publish-verified-1141]
+    paths: [.github/workflows/publish-verified-1141.yml]
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+concurrency: cloudflare-chase-production
+jobs:
+  publish:
+    if: github.repository == 'txdywy/chase' && github.ref == 'refs/heads/ops/publish-verified-1141'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9434d8dac7bfaad1a5007195277d3da931c6eba0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify the exact approved PR's full successful CI and squash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/52098750382" --jq '.head_sha+":"+.conclusion')" = '00d5b6b92c53a0ecf563c02824f81998744e09cf:success'
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/128" --jq '.merge_commit_sha+":"+(.merged|tostring)')" = '9434d8dac7bfaad1a5007195277d3da931c6eba0:true'
+          test "$(git rev-parse HEAD)" = '9434d8dac7bfaad1a5007195277d3da931c6eba0'
+          test -z "$(git status --porcelain)"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {site} from './scripts/site.mjs';
+          import {makeBuildInfo,gitRevision} from './scripts/deployment-info.mjs';
+          import {ROAD_TEAMS} from './public/f1/src/roadcar.js?v=55';
+          const i=makeBuildInfo(site(),gitRevision(process.cwd()));
+          assert.equal(i.commit,'9434d8dac7bfaad1a5007195277d3da931c6eba0');
+          assert.equal(i.clean,true);
+          assert.equal(i.mainSha256,'5355e7df6237a84f68aaa27383352898f0da04e8df08dd6eaa189a88458b181d');
+          assert.equal(i.releaseSha256,'b7d328d1e70719001f05da183a196542dbad979ef0a3c8f43d1734dcfef12867');
+          assert.equal(ROAD_TEAMS.length,1141);
+          assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,1141);
+          JS
+      - name: Avoid redeploying the same already-published immutable version
+        id: already
+        run: |
+          node --input-type=module <<'JS'
+          import {appendFileSync} from 'node:fs';
+          import {readLiveIdentity} from './scripts/deployment-guard.mjs';
+          const live=await readLiveIdentity('https://chase.hackx64.eu.org');
+          if(live?.commit==='9434d8dac7bfaad1a5007195277d3da931c6eba0' && live.releaseSha256==='b7d328d1e70719001f05da183a196542dbad979ef0a3c8f43d1734dcfef12867') appendFileSync(process.env.GITHUB_OUTPUT,'skip=true\n');
+          JS
+      - name: Check live version before spending build time
+        if: steps.already.outputs.skip != 'true'
+        id: before
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deployment-guard.mjs https://chase.hackx64.eu.org
+      - name: Verify exact merged main source natively and dry-run deployment
+        if: steps.already.outputs.skip != 'true' && steps.before.outputs.skip != 'true'
+        run: |
+          npm ci
+          npm test
+          node --test tests/deployment-guard.test.mjs
+          npx --yes wrangler@4.170.0 deploy --dry-run
+      - name: Recheck production under the same deployment lock
+        if: steps.already.outputs.skip != 'true' && steps.before.outputs.skip != 'true'
+        id: after
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/deployment-guard.mjs https://chase.hackx64.eu.org
+      - name: Deploy precisely the checked and fully PR-CI-verified source
+        if: steps.already.outputs.skip != 'true' && steps.before.outputs.skip != 'true' && steps.after.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$(git rev-parse HEAD)" = '9434d8dac7bfaad1a5007195277d3da931c6eba0'
+          test -z "$(git status --porcelain --untracked-files=normal -- public scripts src package.json package-lock.json wrangler.jsonc .github)"
+          npx --yes wrangler@4.170.0 deploy
+      - name: Verify the live site this release
+        if: steps.already.outputs.skip != 'true' && steps.before.outputs.skip != 'true' && steps.after.outputs.skip != 'true'
+        run: node scripts/verify-live.mjs https://chase.hackx64.eu.org
