@@ -18,7 +18,7 @@ chev.body=chev.body.map(([d,y,h,w])=>[d,y,h,w*.92]);willys.body=willys.body.map(
 Object.assign(chev.cabin,{paint:'#e97808',chrome:false,round:.032,margin:[.79,.66],closed:true});
 const chrome={twist:0,bright:true,polished:true,dish:.018,lip:.02,tone:'#dcdcdc',cap:'#e0e0df',hub:true};
 export const wheels={'100-54550':{...chrome,count:20,width:.012,twist:.019},'100-54551':{...chrome,count:5,width:.042,taper:[1.2,.90,.90,1.25]},'100-54552':{...chrome,count:5,width:.038,front:{...chrome,count:5,width:.032}},'100-54553':{...C.wheels['100-24561'],tone:'#e7e7e4',cap:'#dfdfdf'},'100-57340':{...G.wheels['100-53546-civic'],tone:'#f0efe9',cap:'#f0efe9',bright:false,polished:false,matt:true,unpolished:true},'100-19899-miura':G.wheels['100-54554']};
-export function features(kit,{goldLowrider=false}={}){
+export function features(kit,{goldLowrider=false,physicalChevyPaint=false}={}){
  const {C,CHROME,METAL,LENS,LIGHT,GLASS,lin,grid,range,tint,seal,grille}=kit,{shop}=clubTools(kit),gf=G.features(kit);
  const black=lin('#15161a'),chrome=lin('#d7d9d8'),dark=lin('#33373b'),white=lin('#ecebe4'),red=lin('#bb1822'),blue=lin('#2666aa'),satin=C(.45,.05,.28);
  const band=(c,f,x0,x1,y0,y1,col,m,l=.014)=>grid(c.g,range(c.hi?18:8,t=>[f(mix(x0,x1,t),y0,l),f(mix(x0,x1,t),y1,l)]),col,m,true);
@@ -66,7 +66,7 @@ export function features(kit,{goldLowrider=false}={}){
     grid(g,range(hi?16:7,t=>{let v=mix(.19,.46,t),w=.58*Math.sqrt(Math.max(.08,1-((t-.5)*2)**6));return range(hi?14:6,u=>f(v,mix(-w,w,u)));}),blue,GLASS,true);
    }
    // More glass is hidden by the authentic orange quarter pillar.
-   if(c.pane)twin(()=>{for(const [d,w] of [[2.46,.070],[2.68,.067]]){const f=(d,y,l)=>{const p=c.pane(d,y);p[0]+=l;return p;};grid(g,range(6,t=>{let z=d+(t-.5)*w,y0=c.B(z).yh+.01,y1=c.rail(z)[1]-.032;return [f(z,y0,.012),f(z,y1,.012)];}),lin('#e97808'),C(.24,.05,.80),true);}});
+   if(c.pane)twin(()=>{for(const [d,w] of [[2.46,.070],[2.68,.067]]){const f=(d,y,l)=>{const p=c.pane(d,y);p[0]+=l;return p;};grid(g,range(6,t=>{let z=d+(t-.5)*w,y0=c.B(z).yh+.01,y1=c.rail(z)[1]-.032;return [f(z,y0,.012),f(z,y1,.012)];}),physicalChevyPaint?c.paint:lin('#e97808'),C(.24,.05,.80),true);}});
   }else{
    bumpers(c,.75,.46,.38);band(c,c.prow,-.52,.52,.57,.72,chrome,CHROME,.015);band(c,c.prow,-.49,.49,.60,.69,black,grille,.023);for(let i=0;i<4;i++)rod(c,c.prow,[[-.47,.607+i*.025],[.47,.607+i*.025]],.009);
    twin(()=>{lamp(c,.61,.83,.19,.098);band(c,c.stern,.66,.72,.49,.58,red,LIGHT,.018);rod(c,c.side,[[.31,.72],[1.60,.69],[3.80,.61]],.012);});

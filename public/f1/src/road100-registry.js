@@ -91,6 +91,15 @@ import {CARS as F17C,ART as F17A} from './road100-fine-17-data.js?v=1';
 import {CARS as F18C,ART as F18A} from './road100-fine-18-data.js?v=1';
 import {CARS as F19C,ART as F19A,COATS as F19P} from './road100-fine-19-data.js?v=1';
 import {CARS as F20C,ART as F20A} from './road100-fine-20-data.js?v=1';
+import {CARS as C66,PAINT as P66,ART as A66} from './road100-preferred-au-data.js?v=1';
+import {CARS as C67,PAINT as P67,ART as A67} from './road100-preferred-av-data.js?v=1';
+import {CARS as C68,PAINT as P68,ART as A68} from './road100-preferred-aw-data.js?v=1';
+import {CARS as C69,PAINT as P69,ART as A69} from './road100-preferred-ax-data.js?v=1';
+import {CARS as C70,PAINT as P70,ART as A70} from './road100-preferred-ay-data.js?v=1';
+import {CARS as C71,PAINT as P71,ART as A71} from './road100-preferred-az-data.js?v=1';
+import {CARS as C72,PAINT as P72,ART as A72} from './road100-preferred-ba-data.js?v=1';
+import {CARS as C73,PAINT as P73,ART as A73} from './road100-preferred-bb-data.js?v=1';
+import {CARS as C74,PAINT as P74,ART as A74} from './road100-preferred-bc-data.js?v=1';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
  {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=2')},
@@ -158,6 +167,15 @@ const PACKS=[
  {cars:C63,paint:P63,art:A63,load:()=>import('./road100-preferred-ar.js?v=3')},
  {cars:C64,paint:P64,art:A64,load:()=>import('./road100-preferred-as.js?v=1')},
  {cars:C65,paint:P65,art:A65,load:()=>import('./road100-preferred-at.js?v=3')},
+ {cars:C66,paint:P66,art:A66,load:()=>import('./road100-preferred-au.js?v=1')},
+ {cars:C67,paint:P67,art:A67,load:()=>import('./road100-preferred-av.js?v=1')},
+ {cars:C68,paint:P68,art:A68,load:()=>import('./road100-preferred-aw.js?v=1')},
+ {cars:C69,paint:P69,art:A69,load:()=>import('./road100-preferred-ax.js?v=1')},
+ {cars:C70,paint:P70,art:A70,load:()=>import('./road100-preferred-ay.js?v=1')},
+ {cars:C71,paint:P71,art:A71,load:()=>import('./road100-preferred-az.js?v=1')},
+ {cars:C72,paint:P72,art:A72,load:()=>import('./road100-preferred-ba.js?v=1')},
+ {cars:C73,paint:P73,art:A73,load:()=>import('./road100-preferred-bb.js?v=1')},
+ {cars:C74,paint:P74,art:A74,load:()=>import('./road100-preferred-bc.js?v=1')},
 ];
 
 // Castings redrawn since: what changes in the entry of each car (dimensions, tyres, bay), its artwork where that is drawn anew, and the
