@@ -176,6 +176,8 @@ void main(){
   else if(id==45.){float t=clamp(uAnim.y/1.8,0.,1.);p.y+=.50*smoothstep(0.,.25,t)-1.08*smoothstep(.78,1.,t);p.x+=2.65*smoothstep(.20,.78,t);}
   // 1971 Classic Cord: an actual removable molded roof, set on the studio floor.
   else if(id==46.){float t=clamp(uAnim.y/1.8,0.,1.),a=3.14159265*smoothstep(.66,.88,t);mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));p.xy=r*p.xy;n.xy=r*n.xy;p.y+=.48*smoothstep(0.,.23,t)-1.572*smoothstep(.83,1.,t);p.x+=2.28*smoothstep(.18,.68,t);}
+  // Original 1971 Fuel Tanker toy: two captive pull-out dispensing hoses.
+  else if(id==47.){float t=clamp(uAnim.y/1.8,0.,1.);p.z+=2.70*smoothstep(0.,1.,t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
