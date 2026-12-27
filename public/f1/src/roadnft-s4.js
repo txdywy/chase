@@ -335,21 +335,33 @@ export function idHuayra2021Features(kit){
  const d=(ctx,f,x,y,r,c,material=LENS,l=.012)=>grid(ctx.g,range(ctx.hi?20:8,t=>{let a=t*Math.PI*2;return [f(x,y,l),f(x+Math.cos(a)*r,y+Math.sin(a)*r,l)];}),c,material);
  return function(ctx){
   const {g,dz,twin,blob,line,prow,stern,bonnet,side,paint,PAINT,hi,far}=ctx,{rod,box,tip}=shop(ctx),deck=(x,e,l)=>bonnet(e,x,l);
+  shop(ctx).drum([0,.637,4.574],'z',[[.159,-.088],[.157,.023],[.137,.031],[.001,.031]],ink,CARBON,hi?24:10);
   twin(()=>{
    blob(prow,[[.03,.17,.29],[.40,.17,.31],[.68,.20,.34],[.83,.24,.35]],dark,satin,.013,{n:16,across:4,r0:0,r1:.02});
    blob(deck,[[.61,.20,.40],[.75,.23,.57],[.87,.36,.62]],ink,lens,.012,{n:12,across:3,r0:.03,r1:.03});
-   for(const [x,e,r] of [[.70,.35,.055],[.81,.45,.052]])d(ctx,deck,x,e,r,ice,LENS,.020);
+   for(const [x,e,r] of [[.686,.317,.044],[.75,.401,.042],[.807,.49,.033]])d(ctx,deck,x,e,r,ice,LENS,.020);
    line(prow,[[.11,.31],[.61,.345],[.79,.38]],.01,gray,chrome,.018,true);
    blob(side,[[2.45,.25,.51],[2.78,.28,.72],[3.12,.43,.76]],dark,satin,.015,{n:14,across:4,r0:.01,r1:.03});
    line(side,[[1.43,.72],[1.49,.35],[2.26,.28],[2.58,.58],[2.64,.74]],.006,tint(paint,.15),satin,.013,true);
    if(hi)rod([[.67,.79,1.27],[.92,.94,1.32],[1.00,.96,1.37]],.015,steel,CHROME,7);
    if(!far)g.loft([[1.31,.045],[1.35,.095],[1.40,.100],[1.46,.055]].map(([e,w])=>({z:dz(e),x:1.0,w,top:.999,bot:.933,e:2})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});
    // Road-going Huayra has four movable aero tabs, not the R's large wing.
-   grid(g,range(6,t=>{const x=m(.43,.91,t);return [bonnet(.31,x,.016),bonnet(.65,x,.025)];}),paint,PAINT);
+   grid(g,range(6,t=>{const x=m(.43,.91,t);return [bonnet(.65,x,.016),bonnet(.87,x,.025)];}),paint,PAINT);
    grid(g,range(6,t=>{const x=m(.40,.87,t);return [bonnet(4.27,x,.022),bonnet(4.53,x,.025)];}),paint,PAINT);
    for(const y of [.54,.62,.70])d(ctx,stern,.73,y,.037,red,LIGHT,.016);
    blob(stern,[[.06,.29,.52],[.41,.29,.54],[.58,.32,.51]],dark,satin,.012,{n:10,across:3,r0:.02,r1:.02});
-   if(hi)for(const x of [.053,.152])for(const y of [.66,.76])tip(x,y,4.59,.042,steel,METAL);
+   for(const y of [.581,.691])tip(.055,y,4.61,.049,steel,METAL);
+   line(side,[[2.459,.51],[2.793,.733],[3.106,.772]],.016,steel,METAL,.021);
+   line(side,[[1.469,.23],[1.73,.19],[2.61,.19],[3.152,.289]],.042,ink,CARBON,.023);
+   if(hi){
+    for(const y of [.54,.62,.70])grid(g,range(17,t=>[.037,.043].map(r=>stern(.73+r*Math.cos(t*6.283),y+r*Math.sin(t*6.283),.019))),steel,CHROME,true);
+    for(let j=0;j<4;j++){
+     line(stern,[[.149,.33+j*.043],[.503,.338+j*.043]],.008,gray,METAL,.018);
+     line(side,[[2.679+j*.084,.419+j*.027],[2.82+j*.081,.644+j*.017]],.012,gray,METAL,.024);
+    }
+    line(prow,[[.34,.189],[.392,.325]],.021,gray,METAL,.021);
+    line(side,[[2.316,.71],[2.442,.716]],.016,steel,CHROME,.022);
+   }
   });
  };
 }
