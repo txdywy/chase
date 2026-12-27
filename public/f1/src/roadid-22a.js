@@ -215,7 +215,23 @@ export function features(kit){
   idp7Faces(kit,ctx,{spoke:'#17191d',front:{band:'#e0e2de'},rear:{band:'#c52d28'}});
  },
  'id-hbg26'(ctx){
-  old(ctx,e,'id-fxb44');idp7Faces(kit,ctx,{spoke:'#d9dedb'});
+  old(ctx,e,'id-fxb44');
+  const {close,hi,twin,line,side,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
+  twin(()=>{
+   if(hi){
+    loft(ctx,[[3.22,.091,.838,.938,.374],[3.53,.158,.823,1.013,.382],[3.86,.172,.811,1.047,.389],[4.124,.134,.816,.932,.391]],dark,METAL,8);
+    rod([[.29,.906,3.28],[.34,1.029,3.56],[.347,1.061,3.85],[.381,.938,4.108],[.578,.852,4.19]],.018,lin('#a44c23'),satin,6);
+    line(side,[[2.421,.687],[2.621,.69]],.021,black,satin,.013);
+   }
+   if(close){
+    for(let i=0;i<5;i++)box(.38,1.037,3.616+i*.054,.146,.042,.019,steel,METAL);
+    rod([[.728,.871,3.912],[.761,1.008,4.022],[.736,1.174,4.196]],.016,dark,METAL,7);
+    line(prow,[[.448,.454],[.638,.459],[.734,.451]],.012,dark,METAL,.023);
+    line(stern,[[.299,.476],[.721,.478]],.017,steel,METAL,.015);
+   }
+  });
+  if(hi)drum([0,1.236,3.78],'y',[[.115,0],[.096,.023],[.056,.023],[.002,.017]],dark,METAL,16);
+  idp7Faces(kit,ctx,{spoke:'#d9dedb'});
  },
  'id-hbg27'(ctx){
   const {g,G,dz,hero,hi,close,twin,prow,stern,side,bonnet,line,blob,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
