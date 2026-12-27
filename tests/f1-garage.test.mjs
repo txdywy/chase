@@ -293,9 +293,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The 1934 Bugatti Type 59 HNJ62 physical edition has no road headlamps or tail lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   for(const k of [K.COLOR,...([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
    if([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058,6059,6060,6061,6062,6063,6064,6065,6066,6067,6068,6069,6070,6072,6073,6074,6075,6076,6077,6078,6079,6080,6081,6082,6083,6084,6085,6086].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -524,6 +524,8 @@ test('shadow offset points out of the painted rear bumper at every detail level'
    // Original 6402 has a separate open rear step, not a conventional bumper.
    // The original Light My Firebird rear ends in a full zinc cast panel,
    // not an invented painted bumper. Verify actual referenced outward faces.
+   if([6085,6086].includes(spec.id)){const d0=spec.id===6085?3.90:4.13,rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>v[k+16]===0&&v[k+2]-z0>d0&&Math.abs(v[k])<.82&&v[k+1]>.30&&v[k+1]<(spec.id===6085?.95:1.07)&&[K.COLOR,K.METAL].includes(v[k+9])&&v[k+5]>.40);
+    const painted=rear.filter(k=>paint.every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5));assert.ok(rear.length>=(spec.id===6085?22:40)&&painted.length>=(spec.id===6085?18:12),spec.key+' actual original rear cast panel normals '+lod);continue;}
    if(spec.id===6082){const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>v[k+16]===0&&v[k+2]-z0>L-.13&&Math.abs(v[k])<.80&&v[k+1]>.30&&v[k+1]<.50&&v[k+9]===K.METAL);assert.ok(rear.length>=30&&rear.filter(k=>v[k+5]>.4).length>=8,spec.key+' original zinc rear bumper '+lod);continue;}
    if([6069,6070].includes(spec.id)){const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>v[k+16]===0&&v[k+2]-z0>L-.20&&Math.abs(v[k])<.80&&v[k+1]>.32&&v[k+1]<.92&&v[k+9]===K.METAL);assert.ok(rear.length>=50&&rear.filter(k=>v[k+5]>.45).length>=(spec.id===6069?40:10),spec.key+' outward physical zinc rear casting '+lod);continue;}
    if([6067,6068].includes(spec.id)){const f=lod===3?42:0,rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.floor(v[k+16]+1e-5)===f&&v[k+2]-z0>7.27&&Math.abs(v[k])<.78&&v[k+1]>.30&&v[k+1]<.65&&v[k+9]===K.METAL),panel=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.floor(v[k+16]+1e-5)===f&&v[k+2]-z0>L-.15&&Math.abs(v[k])<.96&&v[k+1]>.45&&v[k+1]<2.63&&v[k+9]===K.COLOR&&v[k+5]>.45);assert.ok(rear.length>=20&&rear.filter(k=>v[k+5]>.4).length>=4&&panel.length>=(lod>=1?14:8),spec.key+' real original trailer rear casting and panels '+lod+' '+[rear.length,panel.length]);continue;}
@@ -930,6 +932,13 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(v[k+9]===K.COLOR&&v[k+16]===0&&Math.abs(x)>.10&&Math.abs(x)<.60&&d0>1.8&&d0<3.51&&y>.46&&fabric.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5))benches[q]++;
    }
    assert.ok(wheel>60&&roof>100&&front>70&&rear>70&&benches.every(n=>n>80),car.key+' real roof/windscreen/rear glass and molded benches '+[wheel,roof,front,rear,benches]);continue;
+  }
+  if([6085,6086].includes(car.id)){const fabric=lin(car.trim),molded=[0,0],backs=[0,0];let front=0,glassCount=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,q=Number(x>0);
+    if(v[k+9]===K.GLASS){glassCount++;if(d0<S.cabin.b+.20&&y>.80&&v[k+11]>.8)front++;}
+    if(v[k+9]===K.COLOR&&v[k+16]===0&&Math.abs(x)>.10&&Math.abs(x)<.60&&Math.abs(d0-S.seat)<.60&&y>.35&&fabric.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5)){molded[q]++;if(y>.7)backs[q]++;}
+   }
+   assert.ok(wheel>60&&front>70&&glassCount>130&&molded.every(n=>n>100)&&backs.every(n=>n>=15),car.key+' exact real original open cabin/white buckets with clear physical glazing '+[wheel,front,glassCount,molded,backs]);continue;
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
