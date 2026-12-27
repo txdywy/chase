@@ -343,10 +343,28 @@ export function features(kit){
  twin(()=>{grid(g,scoop.map(([d,w,y,t])=>[[w,y,dz(d)],[w,t+.04,dz(d)]]),paint,PAINT);rod([[.76,.49,.29],[.61,.84,.64],[.60,1.12,1.08]],.052,paint,PAINT,hi?10:5);
  for(let j=0;j<(hi?6:3);j++)rod([[.925,1.26,1.39+j*(hi?.15:.30)],[.935,.85,1.55+j*(hi?.15:.30)],[.94,.48,1.72+j*(hi?.15:.30)]],.043,silver,chrome,hi?10:5);
  box(.76,1.51,3.92,.13,.22,.42,paint,PAINT);rod([[.59,1.68,3.84],[.62,1.97,4.01],[.65,2.25,4.15]],.055,paint,PAINT,hi?10:5);});
- box(0,1.23,1.80,1.00,.52,1.10,D,satin);for(let i=0;i<(hi?6:3);i++){const x=(i-(hi?2.5:1))*(hi?.15:.30);rod([[x,1.29,1.74],[x,2.05,1.74]],.059,silver,chrome,hi?12:6);}
+ const shell=(sections,c,m)=>g.loft(sections.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?16:8,c,m});
+ shell([[1.22,.79,1.04,1.369],[1.324,.995,1.043,1.486],[1.72,1.064,1.071,1.534],[2.24,.96,1.14,1.49],[2.36,.79,1.205,1.457]],D,satin);
+ shell([[-.386,1.797,.137,.197],[-.354,1.84,.134,.256],[-.302,1.858,.157,.29]],steel,METAL);
+ twin(()=>{
+  rod([[.884,.238,-.364],[.922,.36,-.25],[.937,.532,-.08],[.899,.789,.15],[.868,.902,.3]],.021,paint,PAINT,hi?8:4);
+  box(.804,2.286,4.244,.052,.21,.528,paint,PAINT);
+  blob(stern,[[.416,1.262,1.478],[.738,1.28,1.48]],K,satin,.009,{n:8,across:2,r0:.033,r1:.033});
+  line(stern,[[.463,1.361],[.676,1.37]],.061,R,LIGHT,.016);
+  blob(stern,[[0,.681,1.166],[.424,.72,1.143],[.546,.79,1.086]],K,grille,.011,{n:8,across:3,r0:0,r1:.038});
+  if(hi){
+   for(let i=0;i<4;i++)line(stern,[[0,.756+i*.101],[.453,.78+i*.094]],.021,steel,METAL,.019);
+   for(let i=0;i<4;i++)box(.511,1.386,1.506+i*.169,.033,.061,.091,steel,METAL);
+   rod([[.914,.433,1.66],[.93,.433,2.528]],.063,D,METAL,8);
+   rod([[.926,1.3,1.359],[.926,1.3,2.188]],.055,D,METAL,8);
+   for(const d of [1.578,1.927])rod([[.913,.719,d],[.916,1.017,d-.11]],.018,Y,METAL,6);
+  }
+ });
+ for(let i=0;i<(hi?6:3);i++){const x=(i-(hi?2.5:1))*(hi?.15:.30);drum([x,1.77,1.74],'y',[[.069,-.306],[.057,.165],[.071,.253],[.069,.28],[.049,.28]],silver,chrome,hi?10:6);
+ drum([x,2.043,1.74],'y',[[.05,0],[.001,0]],K,satin,hi?10:6);}
  // Rear compact panel between the giant rear tyres; explicit outward normal at every LOD.
  const endZ=dz(G.L-.018);const panel=[[-.30,.38],[0,.38],[.30,.38],[-.30,.55],[0,.55],[.30,.55]].map(([x,y])=>g.add([x,y,endZ],[0,0,1],paint,PAINT));g.quad(panel[0],panel[1],panel[4],panel[3]);g.quad(panel[1],panel[2],panel[5],panel[4]);
- box(0,2.23,4.14,1.65,.18,.55,paint,PAINT);twin(()=>box(.66,1.40,G.L-.025,.13,.08,.035,R,LIGHT));g.wing({x0:-.81,x1:.81,z:dz(4.11),y:2.35,chord:.42,aoa:.10,th:.10,camber:.015,te:.03,steps:hi?4:2,c:paint,m:PAINT});
+ g.wing({x0:-.806,x1:.806,z:dz(4.001),y:2.225,chord:.52,aoa:.12,th:.102,camber:.026,te:.024,steps:hi?6:3,c:paint,m:PAINT});g.wing({x0:-.81,x1:.81,z:dz(4.11),y:2.35,chord:.42,aoa:.10,th:.10,camber:.015,te:.03,steps:hi?4:2,c:paint,m:PAINT});
  centralSeat(ctx,3.08,1.63,2.02,.31);if(hi)hardware.wheelFaces(ctx,{face:'#151617',rimColor:'#d9bf36',band:'#c63a36',bandSegments:8,series:'HW METRO',rear:{skip:true}});wheelsRing(ctx,'rear','#dab52a');},
 'id-hcj08'(ctx){donorFeatures(kit)['id-hbg07']({...ctx,skipIdHardware:true});hw(ctx);}
  };
