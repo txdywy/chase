@@ -20,7 +20,7 @@ const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,si
 const wheel={...five,count:6,width:.032,lip:.024,dish:.046,tone:'#202225',cap:'#2d3031',capRadius:.057,bright:true,polished:false,unpolished:true,hub:true,caliper:'#292b2c',lug:.013};
 const black=lin('#17191b'),grey=lin('#41464a'),chrome=lin('#c3c9ca'),amber=lin('#db9a29'),white=lin('#e9e8dd'),red=lin('#bc2726'),flagYellow=lin('#d9c14f'),green=lin('#467a50');
 export const pack=tailor(key,{shape,wheel,parts:t=>{
- const{g,G,dz,hi,close,hero,prow,stern,side,bonnet,twin,grid,range,line,mouth,beam,joint,rod,disc,blob,box,drum,paint,PAINT,clear,LENS,LIGHT,satin,gloss,ruby,C}=t,dark=[black,satin],metal=[chrome,C(.23,.76,.50)],body=[paint,PAINT];
+ const{g,G,dz,hi,close,hero,prow,stern,side,bonnet,twin,grid,range,line,mouth,beam,joint,rod,disc,blob,box,drum,paint,PAINT,clear,LENS,LIGHT,satin,gloss,ruby,C}=t,dark=[black,satin],metal=[chrome,t.kit.METAL],body=[paint,PAINT];
  // Three silver-framed horizontal grille cells and rectangular sealed lamps.
  mouth(prow,[[-.01,.985,1.186],[.49,.985,1.189],[.545,.998,1.175]],.014,dark,.014);
  if(hi){for(const y of [1.061,1.13])line(prow,[[-.49,y],[.49,y]],.009,...metal,.023);for(const x of [-.31,0,.31])line(prow,[[x,1.002],[x,1.179]],.009,...metal,.023);}
