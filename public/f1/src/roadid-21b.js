@@ -238,8 +238,25 @@ export function features(kit){
  twin(()=>{meshintake(ctx,[[-.01,.21,.43],[.33,.21,.46],[.55,.25,.42]],.018);meshintake(ctx,[[.62,.18,.34],[.75,.22,.36],[.80,.24,.31]],.020);
   blob(deck,[[.55,.24,.36],[.70,.39,.52],[.78,.49,.62]],K,gloss,.012,{n:14,across:4,r0:.012,r1:.016});line(deck,[[.58,.29],[.70,.42],[.78,.55]],.018,I,LENS,.025);
   door(ctx,[[1.38,.82],[1.37,.60],[1.52,.28],[2.61,.28],[2.78,.47],[2.80,.86]]);
-  tail(ctx,[[.43,.72],[.60,.78],[.81,.78]],.033);tip(.58,.26,4.34,.041);
- });apron(ctx,-.015,.12,.83);wing(ctx,4.03,1.27,.85,.22,steel);mirrors(ctx,1.48,.79,.90);tintscreen(ctx,lin('#b58b17'));wheel(ctx,'SPEED GRAPHICS','#bc9929','#d9bf26');},
+  blob(stern,[[.408,.666,.799],[.602,.666,.832],[.804,.714,.826]],K,gloss,.013,{n:11,across:3,r0:.018,r1:.024});
+  tail(ctx,[[.444,.743],[.535,.798],[.763,.794],[.734,.726],[.553,.709]],.024);
+  blob(stern,[[0,.154,.394],[.391,.162,.383],[.69,.19,.421],[.812,.28,.39]],K,CARBON,.014,{n:11,across:4,r0:0,r1:.024});
+  g.loft([[1.164,.83,.03,.171,.221],[1.33,.861,.062,.113,.249],[2.65,.876,.058,.121,.221],[2.964,.898,.067,.131,.307],[3.035,.906,.035,.184,.338]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:5,sub:1,c:K,m:CARBON});
+  if(hi){
+   const {box,rod}=shop(ctx);
+   rod([[.776,.842,1.53],[.907,.936,1.492],[.94,.957,1.481]],.019,K,mat,7);
+   g.loft([[1.396,.946,.036,.947,.987],[1.46,.964,.094,.905,1.031],[1.539,.973,.102,.919,1.021],[1.564,.975,.086,.927,1.014]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.6})),{seg:14,c:paint,m:ctx.PAINT});
+   box(.976,.968,1.567,.132,.061,.007,steel,CHROME);
+   line(stern,[[.554,.754],[.691,.762]],.021,I,LENS,.028);
+   for(const x of [.16,.285,.427])line(stern,[[x,.18],[x,.324]],.025,D,METAL,.021);
+   line(side,[[1.201,.743],[1.289,.71],[1.47,.71]],.024,K,gloss,.016);
+   line(side,[[2.523,.809],[2.671,.814]],.017,steel,CHROME,.015);
+   line(deck,[[.574,.332],[.673,.46],[.739,.565]],.013,I,LENS,.026);
+   for(const y of [.261,.309,.357])line(prow,[[0,y],[.307,y],[.475,y+.006]],.008,D,METAL,.021);
+   rod([[.516,.88,3.961],[.518,1.139,3.987],[.539,1.246,4.076]],.016,D,METAL,6);
+  }
+  tip(.58,.26,4.34,.041);
+ });apron(ctx,-.015,.12,.83);wing(ctx,4.03,1.27,.85,.22,steel);tintscreen(ctx,lin('#b58b17'));wheel(ctx,'SPEED GRAPHICS','#bc9929','#d9bf26');},
 'id-hbg02'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,rod,drum}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  // Toy's non-functional sculpted rear aero tubes are visual only: paired rounded
  // casting ridges above rear platform, no weapon mechanisms.
