@@ -19,7 +19,7 @@ export const shapes={
  'id-gjp02':{...trim(D,'id-fxb30','#1b1917','#393229'),shoulder:[.089,.061]},
  'id-gjp03':trim(PC,'id-fxb25','#b22525','#861c1a'),
  'id-gjp04':{...trim(D,'id-fxb34','#b39135','#5084b2'),shoulder:[.12,.081]},
- 'id-gjp05':trim(E,'id-fxb41','#202224','#111317'),
+ 'id-gjp05':{...trim(E,'id-fxb41','#202224','#111317'),shoulder:[.092,.077],flare:[.014,.52,.70]},
  'id-gjp06':trim(F,'id-fxb50','#75a39d','#a1c1c4'),
  'id-gjp07':trim(A,'id-fxb03','#c4c7cc','#878d95'),
  // GMK73 has a uniquely low cab-over with a separate long polished
@@ -148,7 +148,19 @@ function features(kit){
   });
   glass(ctx,lin('#60829c'));newWheels(ctx,{rim:'#cfaa45'});
  },
- 'id-gjp05'(ctx){same(ctx,5,e,'id-fxb41');newWheels(ctx,{rim:'#e2e4e3'});},
+ 'id-gjp05'(ctx){same(ctx,5,e,'id-fxb41');
+  const {rod,box}=shop(ctx);
+  ctx.twin(()=>{
+   rod([[.098,.341,.017],[.302,.35,.029],[.411,.365,.058]],.014,steel,CHROME,6);
+   for(const x of [.11,.316])box(x,.362,.036,.039,.072,.034,blk,satin);
+   ctx.line(ctx.side,[[1.048,.718],[1.29,.732],[1.49,.743]],.009,steel,METAL,.014);
+   ctx.line(ctx.stern,[[0,.492],[.358,.494],[.51,.524]],.013,steel,CHROME,.014);
+   if(ctx.hi){
+    ctx.line(ctx.bonnet,[[.284,.462],[.34,.466]],.027,steel,CHROME,.018);
+    rod([[.21,.85,1.241],[.339,.859,1.197],[.505,.863,1.182]],.009,blk,satin,5);
+   }
+  });
+  newWheels(ctx,{rim:'#e2e4e3'});},
  'id-gjp06'(ctx){same(ctx,6,f,'id-fxb50');newWheels(ctx,{tire:'#409de7',rim:'#151b22'});},
  'id-gjp07'(ctx){same(ctx,7,a,'id-fxb03');newWheels(ctx,{rim:'#c5a148'});},
  'id-gmk73'(ctx){
