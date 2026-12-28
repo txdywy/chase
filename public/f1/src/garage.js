@@ -102,7 +102,7 @@ export function fillGarage(select,{query,series,status,catalog=CATALOG}={}){
  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;g.append(...items);return g;};
  function sync(){
   const current=select.value,q=query?.value||'',f=series?.value||'all',groups=[],match=new Set();
-  const acceptF1=f1.filter(x=>accepts(x,f,q));
+  const acceptF1=select.dataset.roadOnly==='true'?[]:f1.filter(x=>accepts(x,f,q));
   if(acceptF1.length){acceptF1.forEach(e=>match.add(String(e.id)));groups.push(group(SERIES_LABELS.f1,acceptF1.map(x=>makeOption(x.id,x.label))));}
   for(const g of catalog.headings){const matches=g.items.filter(e=>accepts(e,f,q));if(!matches.length)continue;
    matches.forEach(e=>match.add(String(e.t.id)));groups.push(group(g.label,matches.map(({t,optionLabel})=>makeOption(t.id,optionLabel))));

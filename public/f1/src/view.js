@@ -554,7 +554,7 @@ export function makeView(canvas,root,opts={}){
    if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(quality>1?8:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
    gl.activeTexture(gl.TEXTURE0);
   }
-  const E=ENV[m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
+  const E=ENV[m.environment||m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
   env={
    sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
    sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),
