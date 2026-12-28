@@ -89,6 +89,8 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   // HWR94 uses the unused upper tail strip for the wraparound front apron.
   bool apron=uRoad==4004&&p.z< -1.53&&p.y<.472;
   if(uRoad==4004){
+   // Continuous HWR94 side decals around the round fender shoulders; the roof and bonnet retain their top art.
+   if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
    if(p.z>1.54&&p.y>.68){tail=false;side=false;top=true;}
    if(p.z>1.57&&p.y<.68&&a.z>.48)tail=true;
   }
