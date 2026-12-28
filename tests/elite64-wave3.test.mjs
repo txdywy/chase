@@ -39,3 +39,20 @@ test('HWR94 993 curved greenhouse: inset door glass and elongated round quarter 
  assert.ok(front.every(p=>p[1]<.97),'sloped, inset A-pillar rather than full pane');
  assert.ok(G.S.cabin.lean>.07&&G.S.cabin.roof>.58,'raked B pillar and wider rounded roof');
 });
+// The close die-cast mesh must be more than colored patches on one shell:
+// the side glass is recessed, with independent rubber and painted trim that
+// sit proud of the glass. Test material and geometry, not a texture flag.
+test('HWR94 separate inset glass, curved rubber gasket and raised metal frame on both close LODs',()=>{
+ const r=list[0].road,G=roadGeometry(r);
+ for(const lod of [2,3]){const m=buildRoadCar(r,lod),glass=[],rubber=[],frame=[];
+  for(let i=0;i<m.v.length;i+=STRIDE){const [x,y,z,nx]=m.v.slice(i,i+4),p=[x,y,z-G.z0];if(x<.45||y<.86||p[2]<1.45||p[2]>3.4)continue;
+   if(m.v[i+9]===5&&nx>.65)glass.push(p);
+   if(m.v[i+9]===7&&Math.abs(m.v[i+10]-.67)<1e-5&&Math.abs(m.v[i+11]-.02)<1e-5)rubber.push(p);
+   if(m.v[i+9]===7&&Math.abs(m.v[i+10]-.29)<1e-5&&Math.abs(m.v[i+11]-.06)<1e-5)frame.push(p);
+  }
+  assert.ok(glass.length>100&&rubber.length>200&&frame.length>50,'three separate surface materials');
+  const raised=glass.filter(p=>frame.some(q=>Math.abs(q[1]-p[1])<.021&&Math.abs(q[2]-p[2])<.024&&q[0]-p[0]>.009&&q[0]-p[0]<.045));
+  assert.ok(raised.length>(lod===3?150:8),'real recessed glass below the raised frame, not a coplanar paint strip');
+  assert.ok(frame.some(p=>p[2]<2)&&frame.some(p=>p[2]>3.2),'continuous front-to-rear window and gutter trim');
+ }
+});
