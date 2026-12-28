@@ -444,6 +444,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==5000&&uClub){float d=p.z+2.24;float nose=(1.-smoothstep(.20,.43,d))*smoothstep(.30,.38,p.y);base=mix(base,vec3(.004,.40,.70)*(1.-.80*seam),nose);mask=max(mask,nose);ink.a*=1.-nose*(1.-smoothstep(.3,.60,n.y));}
   if(uRoad==4015&&uClub){float d=p.z+2.04;float chin=smoothstep(.12,.15,p.y)*(1.-smoothstep(.228,.25,p.y))*(1.-smoothstep(.27,.48,d));base=mix(base,vec3(.78,.039,.025)*(1.-.8*seam),chin);ink.a*=1.-chin;mask=max(mask,chin);}
   if(uRoad==4006&&uClub){float d=p.z+2.35;float fade=smoothstep(3.05,4.35,d);base=mix(base,vec3(.013,.016,.021)*(1.-.55*seam),fade);flake*=1.-fade*.8;}
+  if(uRoad==4007&&uClub){float d=p.z+2.484;float nose=(1.-smoothstep(.11,.27,d))*smoothstep(.235,.285,p.y)*(1.-smoothstep(.35,.68,n.y));base=mix(base,vec3(.88,.87,.84)*(1.-.8*seam),nose);ink.a*=1.-nose;if(d<.23&&abs(p.x)<.51&&p.y<.25){float chin=1.-smoothstep(.19,.25,p.y);base=mix(base,vec3(.013,.014,.016),chin);ink.a*=1.-chin;}}
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   if(uCoat.w<0.)print*=1.-ink.a*(1.-smoothstep(.010,.030,distance(ink.rgb,vec3(.584,.623,.665)))); // (#c9cfd5 in the artwork of a convention car is bare plating)
   flake*=1.-ink.a;pearl*=1.-ink.a;
