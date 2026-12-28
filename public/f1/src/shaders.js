@@ -200,6 +200,12 @@ void main(){
   // Original 1971 Snorkel: two articulated plastic links and a separately
   // pivoting, always upright work cage. The two actual pivots stay connected.
   else if(id==59.||id==60.||id==61.){float t=clamp(uAnim.y/2.2,0.,1.),a=1.68*smoothstep(.25,.98,t),q=-3.033185307*smoothstep(0.,.80,t),b=q-a;vec3 h=vec3(0.,.15,-1.72),e=vec3(0.,.23,-.02);if(id==61.){p=rotX(p-e,-a-b)+e;n=rotX(n,-a-b);}if(id>=60.){p=rotX(p-h,b)+h;n=rotX(n,b);}p=rotX(p,a);n=rotX(n,a);}
+  // Original 1971 T-4-2 removable black plastic roof, lifted clear and
+  // placed level beside the two-ended cast vehicle (not an invented hinge).
+  else if(id==62.){float t=clamp(uAnim.y/2.,0.,1.);p.y+=.45*smoothstep(0.,.23,t)-2.31*smoothstep(.73,1.,t);p.x+=2.18*smoothstep(.18,.72,t);}
+  // Original Team Trailer passenger door hinges on the actual lower floor
+  // edge and follows the trailer rear axle through its separation display.
+  else if(id==63.){float t=clamp(uAnim.y/2.5,0.,1.),sl=smoothstep(.10,.70,t),pitch=smoothstep(.66,1.,t),a=-1.32*smoothstep(.48,1.,t);vec3 h=vec3(1.02,.49,-1.51);vec3 q=p-h;float co=cos(a),si=sin(a);q.xy=vec2(co*q.x-si*q.y,si*q.x+co*q.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);p=rotX(q+h,-.176*pitch);n=rotX(n,-.176*pitch);p.z+=2.30*sl;p.y+=.32*sin(3.14159265*t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
