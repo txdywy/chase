@@ -14,3 +14,16 @@ test('five LODs and genuine M6GT rear hinge: rear wheels remain fixed to their h
 }});
 test('HWR94 yellow lenses, white cage, red/black physical ADVAN scheme and raised tire branding',()=>{const m=buildRoadCar(list[0].road,3);let yellow=0,cage=0,letters=0;for(let i=0;i<m.v.length;i+=STRIDE){const f=m.v[i+16];if(Math.abs(m.v[i+6]-.89)<1e-5&&Math.abs(m.v[i+7]-.71)<1e-5)yellow++;if(f===0&&m.v[i+1]>.72&&m.v[i+6]>.86&&m.v[i+7]>.84&&m.v[i+8]>.77)cage++;if((f===1||f===2)&&Math.abs(m.v[i+6]-.86)<1e-5&&Math.abs(m.v[i+7]-.86)<1e-5)letters++;}assert.ok(yellow>100&&cage>70&&letters>150,String(yellow)+' '+cage+' '+letters);
 });
+// HWR94 photo-aligned shape guard: preserve the wheelbase and ceiling while
+// correcting the fender crown, lower bumper overhang and one-piece Evo wing.
+test('HWR94 physical profile: rounded front crown, compact wing and paired teardrop mirrors',()=>{
+ const r=list[0].road,G=roadGeometry(r),m=buildRoadCar(r,3),P=[];for(let i=0;i<m.v.length;i+=STRIDE)P.push([m.v[i],m.v[i+1],m.v[i+2]-G.z0]);
+ assert.equal(G.WB,2.34);assert.equal(G.S.front,.87);assert.ok(G.L>4.13&&G.L<4.21);
+ const crown=P.filter(([x,y,d])=>d>.66&&d<1.02&&Math.abs(x)>.52&&Math.abs(x)<.82);
+ assert.ok(Math.max(...crown.map(p=>p[1]))>.90,'raised 993 front fender');
+ const wing=P.filter(([x,y,d])=>y>1.18&&d>3.5);assert.ok(wing.length>200);
+ assert.ok(Math.max(...wing.map(p=>Math.abs(p[0])))<.65&&Math.max(...wing.map(p=>p[2]))<4.16,'compact, inset Evo wing');
+ assert.ok(wing.some(([x,y,d])=>Math.abs(x)<.05&&y>1.24&&d>3.85),'connected transverse wing blade');
+ for(const sign of [-1,1])assert.ok(P.filter(([x,y,d])=>sign*x>1.035&&y>.93&&d>1.5&&d<1.8).length>10,'independent sculpted mirror');
+ assert.ok(Math.max(...P.map(p=>p[2]))<4.24&&Math.max(...P.map(p=>p[1]))<1.42,'bounded silhouette');
+});
