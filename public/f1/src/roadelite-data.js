@@ -42,8 +42,8 @@ ELITE_ART[gt2key]=[a=>{
   a.fill(red,[z(2.43),.08],[z(2.88),1.16],[z(4.42),1.16],[z(4.42),.06]);
   for(const [d,w,c] of [[2.08,.052,red],[2.23,.092,red],[2.64,.075,black],[2.94,.065,black]])
    a.fill(c,[z(d),.11],[z(d+.46),1.16],[z(d+w+.46),1.16],[z(d+w),.11]);
-  panel(1.71,.542,0,1);
-  a.word('YOKOHAMA',z(1.773),.238,.069,white,{squash:.88});
+  panel(1.71,.565,0,.83);
+  a.word('YOKOHAMA',z(1.773),.263,.064,white,{squash:.88});
   a.fill(red,[z(1.354),.284],[z(1.42),.236],[z(1.354),.189],[z(1.444),.236]);
  });
  a.top(()=>{
@@ -64,7 +64,7 @@ ELITE_ART[gt2key]=[a=>{
   a.word('ADVAN',z(1.757),0,.085,white,{turn:front,slant:1});
   a.word('ADVAN',z(4.005),0,.140,white,{turn:-front,slant:1});
  });
- a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});
+ a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});a.word('911 GT',0,.633,.041,black,{slant:1});
   // Upper strip of the rear atlas is reserved for the forward-facing bumper.
   a.c.save();a.c.translate(2*a.X(0),0);a.c.scale(-1,1);
   a.word('YOKOHAMA',.039,.935,.069,white,{squash:.91});
