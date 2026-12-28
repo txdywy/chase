@@ -87,18 +87,28 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
   if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
   // HWR94 uses the unused upper tail strip for the wraparound front apron.
-  bool apron=uRoad==4004&&p.z< -1.53&&p.y<.472;
+  bool apron=(uRoad==4004||uRoad==4015)&&p.z< -1.53&&p.y<.472;
   if(uRoad==4004){
    // Continuous HWR94 side decals around the round fender shoulders; the roof and bonnet retain their top art.
    if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
    if(p.z>1.54&&p.y>.68){tail=false;side=false;top=true;}
    if(p.z>1.57&&p.y<.68&&(a.z>.48||(p.y>.58&&abs(p.x)<.34&&n.z>.08))) {tail=true;top=false;side=false;}
   }
+  if(uRoad==4015){
+   // The physical red front lip and cyan-blue rear are exclusive paint panels; never reuse their atlas position on the deck.
+   if(apron&&p.y<.235)return vec4(pow(vec3(.90,.16,.11),vec3(2.2)),1.);
+   if(p.z>1.55&&p.y<.265)return vec4(pow(vec3(.07,.47,.86),vec3(2.2)),1.);
+   if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
+   if(p.z>1.54&&p.y>.72){tail=false;side=false;top=true;}
+   if(p.z>1.54&&p.y>.83&&p.y<1.225&&abs(p.x)>.50&&a.x>.45){tail=false;side=true;top=false;}
+   if(p.z>1.52&&p.y<.70&&(a.z>.38||(p.y>.58&&abs(p.x)<.36&&n.z>.08))){tail=true;top=false;side=false;}
+  }
   if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
   // The blade and its vented pedestal share a footprint, but only the blade is lettered.
   if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
+  if(uRoad==4015&&p.z>1.54&&p.y>.70&&p.y<1.225&&!tail&&!side)uv=vec2(.5,1.25-.82/unit);
   if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+.527)/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
