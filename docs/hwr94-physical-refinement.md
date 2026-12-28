@@ -24,3 +24,20 @@ The objective is the specific Mattel **HWR94** casting (Elite 64 ADVAN #83), not
 ## 4. Independent overhead backlight check
 
 The 993's side DLO may already be accurate while the rear window remains too long. Register the official overhead view to the overall length/centreline, trace the backlight separately from the roof silhouette, and preserve the painted bridges above and below the pane. In HWR94 the former projected backlight extended about 0.86 m in model space; the recalibrated pane is about 0.59 m long, with tapered rounded corners, independent longitudinal half-width stations and a shallow curved crown. The approximate hand-traced overhead overlap increased from 68% to 97%, while the side-window overlay remained about 89%. Align the roof chevron and rear fender graphics with the actual new aperture, add the tiny visible roof aerial and maintain a separate deck-lid seam and curved slatted vent. Re-check the two views independently; an overhead photo is not a calibrated scan.
+
+### V5 — front and rear die-cast detailing
+Use Mattel's HWR94 physical front and rear photographs (07/08 in the official
+15-view set), not generic 993 reference bodywork. The yellow headlamp is an
+optical assembly: rolled painted fender housing, black rubber bezel, gold
+reflector annulus, darker projector centre and radial flutes. The front bumper
+has separate amber and clear corner units with a black divider and a recessed
+radiator opening. At the rear, the broad dark-red lens has distinct amber
+outer corners and small clear reversing inserts; a gently curved separate
+bumper plate recess is cut into the face via the actual surface function.
+Maintain polished hollow exhaust tips and narrow the wing upright above the
+sculpted pedestal. Keep the V4 cabin/roof/backlight profile. Only close and
+hero LODs use fine optical geometry; the existing five-LOD triangle ceilings
+remain enforced. Test the generated actual mesh, material/colour boundaries,
+the actual photo-traced surface relief, and actual stock-livery WebGL front
+and rear photos before submitting. Do not confuse cosmetic highlights with
+shape accuracy, or label a visual approximation as a physical scan.
