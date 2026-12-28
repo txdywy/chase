@@ -129,6 +129,7 @@ export function nftStudioFit(road,inspection){
  const focusWing=road?.id>=2291&&road?.id<=2293;
  // These long-tail Porsches extend farther behind the rear axle than
  // ahead of the front one. Centre the whole casting when orbiting.
+ if(road?.id===4002&&inspection>0)return {back:inspection===3?1.12:1.10,aim:0,shift:.18}; // HGW13 physical rear wing overhang
  if((road?.id===930||road?.id===936)&&inspection<=2){
   return {back:road.id===930?1.075:1.052,aim:-.1,shift:road.id===930?.15:.104};
  }
