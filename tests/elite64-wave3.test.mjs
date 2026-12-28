@@ -56,3 +56,16 @@ test('HWR94 separate inset glass, curved rubber gasket and raised metal frame on
   assert.ok(frame.some(p=>p[2]<2)&&frame.some(p=>p[2]>3.2),'continuous front-to-rear window and gutter trim');
  }
 });
+// Actual rear-screen vertices are constrained independently of the side DLO.
+// The physical 993 has a short slightly tapered backlight and visible painted
+// roof/deck bridges. V3's generic screen extended over 0.86 m in model space.
+test('HWR94 overhead-traced compact rear backlight and rounded C-pillar roof transition',()=>{
+ const r=list[0].road,G=roadGeometry(r),m=buildRoadCar(r,3),rear=[];
+ for(let i=0;i<m.v.length;i+=STRIDE){const [x,y,z,nx,ny]=m.v.slice(i,i+5),d=z-G.z0;if(m.v[i+9]===5&&ny>.25&&Math.abs(nx)<.68&&d>2.55)rear.push([x,y,d]);}
+ assert.ok(rear.length>700,'independent curved rear glass');
+ const ds=rear.map(p=>p[2]),xs=rear.map(p=>Math.abs(p[0]));
+ assert.ok(Math.min(...ds)>2.82&&Math.min(...ds)<2.89&&Math.max(...ds)>3.40&&Math.max(...ds)<3.47,'compact glass with painted upper and lower bridges');
+ assert.ok(Math.max(...ds)-Math.min(...ds)<.64&&Math.max(...xs)>.44&&Math.max(...xs)<.48,'photo-traced rear-glass length and width');
+ const front=rear.filter(p=>p[2]>2.86&&p[2]<2.98),back=rear.filter(p=>p[2]>3.34&&p[2]<3.45);
+ assert.ok(Math.max(...front.map(p=>Math.abs(p[0])))>Math.max(...back.map(p=>Math.abs(p[0])))+.02,'mild taper towards the rear deck');
+});
