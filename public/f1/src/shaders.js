@@ -214,6 +214,8 @@ void main(){
   else if(id==68.||id==69.){float t=smoothstep(0.,1.,clamp(uAnim.y/1.85,0.,1.));float a=(id==68.?1.14:-.51)*t;p=rotX(p,a);n=rotX(n,a);}
   // C111 roof-hinged gull wings: each actual cast door and glass rotates in place.
   else if(id==70.){float a=1.45*smoothstep(0.,1.,clamp(uAnim.y/1.75,0.,1.))*sign(c.x),co=cos(a),si=sin(a);p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
+  // Original 1972 rear-engine dragsters: one front-pivot cast wedge.
+  else if(id==71.){float a=-1.50*smoothstep(0.,1.,clamp(uAnim.y/1.9,0.,1.));p=rotX(p,a);n=rotX(n,a);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
