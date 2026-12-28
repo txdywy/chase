@@ -28,7 +28,8 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  if(hi)crate(prow,.405,.251,.367,5,13,{l:.019,w:.004,c:[[.096,.102,.11],satin]});
  twin(()=>{
   blob(prow,[[.53,.235,.362],[.69,.235,.370],[.82,.249,.347]],ink,grille,.013,{n:hi?14:6,across:3,r0:.018,r1:.030});
-  blob(prow,[[.58,.389,.444],[.73,.387,.446],[.81,.395,.437]],amber,LENS,.020,{n:hi?10:5,across:3,r0:.012,r1:.010,rim:[.003,ink,seal,.014]});
+  blob(prow,[[.46,.387,.445],[.58,.389,.444],[.73,.387,.446],[.81,.395,.437]],amber,LENS,.020,{n:hi?10:5,across:3,r0:.012,r1:.010,rim:[.003,ink,seal,.014]});
+  if(hi)blob(prow,[[.442,.387,.443],[.583,.388,.447]],[.46,.44,.38],LENS,.025,{n:7,across:2,r0:.009,r1:.006});
   // 993 headlights lean back into the bonnet, not the taller 964 bowls.
   const p=bonnet(.255,.649,-.010),at=turned(p,[.10,.80,-.80]),n=pick(38,25,13,8);
   spin(g,at,[[.140,-.044],[.133,-.009],[.126,.003]],n,paint,PAINT);
@@ -37,8 +38,8 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   if(close)for(const x of [-.042,.045])spin(g,(r,h,a)=>at(r,h,a).map((v,i)=>i===0?v+x:v),[[.025,.038],[.005,.040]],16,[.98,.84,.25],LENS);
   // 993 rear light lies almost flush in the wraparound wing, with separate
   // amber corners and the low twin exhausts.
-  blob(stern,[[.36,.537,.616],[.65,.538,.615],[.80,.550,.601]],ruby,LIGHT,.012,{n:hi?16:7,across:4,r0:.008,r1:.018});
-  blob(stern,[[.73,.545,.600],[.83,.549,.594]],amber,LENS,.022,{n:hi?10:6,across:3,r0:.010,r1:.015});
+  blob(stern,[[.015,.525,.597],[.54,.524,.608],[.80,.536,.601]],ruby,LIGHT,.012,{n:hi?16:7,across:4,r0:.008,r1:.018});
+  blob(stern,[[.65,.532,.610],[.80,.542,.605],[.842,.549,.587]],amber,LENS,.022,{n:hi?10:6,across:3,r0:.010,r1:.015});
   if(!far)drum([.57,.222,L+.022],'z',[[.050,-.096],[.050,.011],[.043,.022],[.039,.022],[.036,-.023]],...chrome,pick(20,14,10,6));
   // Physical widened arches have a restrained line of small fasteners.
   if(hi)for(const [a,r] of [[A,G.rF],[Z,G.rR]]){for(let j=0;j<(close?10:5);j++){const q=mix(.14,Math.PI-.14,j/(close?9:4)),d=a+(r+.047)*Math.cos(q),y=r+(r+.044)*Math.sin(q),p=side(d,y,.004);g.lathe(p,[[.008,0],[.008,.006],[.004,.008],[.001,.008]],{segs:close?8:5,c:[.20,.20,.21],m:satin});}}
@@ -49,19 +50,28 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // no floating bar. Its curved upturned endplates sit flush with the wing.
  // The lower spoiler pedestal is physically rooted in the shell along
  // the car's curved rear deck; broad aft pylons replace floating sheets.
- g.loft([[3.53,.47,.702,.834],[3.66,.63,.708,.892],[3.82,.76,.675,.956],[3.99,.82,.637,.963],[4.12,.83,.599,.915],[4.20,.75,.565,.830]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.8})),{seg:pick(24,16,12,6),sub:1,c:paint,m:PAINT});
+ g.loft([[3.49,1.08,.743,.857],[3.62,1.29,.708,.883],[3.82,1.43,.675,.913],[3.99,1.48,.637,.919],[4.12,1.46,.606,.900],[4.18,1.36,.595,.821],[4.21,1.30,.611,.714]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.8})),{seg:pick(24,16,12,6),sub:1,c:paint,m:PAINT});
  for(const s of [-1,1]){
-  const x=s*.746;
-  g.plateX(x,[[dz(3.72),.819],[dz(3.87),.925],[dz(3.99),1.15],[dz(3.97),1.28],[dz(4.16),1.31],[dz(4.20),1.075],[dz(4.15),.902],[dz(3.99),.818]],.067,paint,PAINT);
-  if(hi)g.plateX(s*.862,[[dz(3.87),1.20],[dz(3.85),1.338],[dz(4.18),1.35],[dz(4.20),1.273],[dz(4.11),1.20]],.037,paint,PAINT);
+  const x=s*.641;
+  g.plateX(x,[[dz(3.56),.814],[dz(3.78),.954],[dz(3.925),1.04],[dz(3.97),1.28],[dz(4.16),1.31],[dz(4.20),1.075],[dz(4.15),.902],[dz(3.99),.818]],.108,paint,PAINT);
+  if(hi)g.plateX(s*.679,[[dz(3.87),1.20],[dz(3.85),1.338],[dz(4.18),1.35],[dz(4.20),1.273],[dz(4.11),1.20]],.037,paint,PAINT);
  }
- g.wing({x0:-.89,x1:.89,z:dz(4.02),y:1.287,chord:.33,aoa:.13,th:.13,camber:.013,te:.15,steps:pick(8,5,3,2),c:paint,m:PAINT});
+ g.wing({x0:-.696,x1:.696,z:dz(4.02),y:1.287,chord:.33,aoa:.13,th:.13,camber:.013,te:.15,steps:pick(8,5,3,2),c:paint,m:PAINT});
  if(close){const {branded}=parts26(kit);for(const k of [0,1]){const r=(k?G.rR:G.rF)-.041;branded(ctx,k,'YOKOHAMA',r,.031,.36,0);branded(ctx,k,'ADVAN',r,.037,.29,Math.PI);}}
 
  if(!far){
   for(const s of [-1,1]){rod([[s*.49,.76,2.42],[s*.50,1.15,2.40],[s*.45,1.23,2.64],[s*.42,.73,3.0]],.019,[.91,.89,.82],satin,hi?10:6);rod([[s*.46,1.20,2.59],[-s*.46,.85,2.95]],.014,[.88,.86,.80],satin,hi?8:5);}
   box(0,.190,2.15,1.42,.032,2.20,ink,satin);
-  if(hi)for(let j=0;j<6;j++)line(bonnet,[[3.48+j*.043,.05],[3.48+j*.043,.54]],.007,ink,grille,.006);
+  if(hi)for(let j=0;j<7;j++){
+   const y=.893+.009*j-.001*j*j,d=3.61+j*.062;
+   box(0,y+.018,d,1.078,.018,.044,paint,PAINT);
+   box(0,y+.011,d-.026,1.035,.008,.010,ink,satin);
+  }
+  // Painted sunstrip follows the curvature of the windscreen.
+  grid(g,range(hi?20:6,i=>range(3,j=>{
+   const p=ctx.screen(0,.697+.248*j,(2*i-1)*.923);
+   return [p[0],p[1]+.006,p[2]-.008];
+  })),paint,PAINT,true);
  }
  // Lower rear mild lip under the body and front splitter.
  beam(stern,.85,[[.178,-.014],[.186,.027],[.212,.033],[.225,-.010]],()=>[0,0,1],lip);

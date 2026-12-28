@@ -86,9 +86,18 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   if(uRoad==1999||uRoad==1998){if(vMat.z>.055&&vMat.z<.075)return vec4(0.);top=a.y>.36&&p.y>.26&&abs(p.x)<max(.75,uCollectorAtlas.z*1.52)&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
   if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
   if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
-  if(!(tail||side||top))return vec4(0.);
+  // HWR94 uses the unused upper tail strip for the wraparound front apron.
+  bool apron=uRoad==4004&&p.z< -1.53&&p.y<.472;
+  if(uRoad==4004){
+   if(p.z>1.54&&p.y>.68){tail=false;side=false;top=true;}
+   if(p.z>1.57&&p.y<.68&&a.z>.48)tail=true;
+  }
+  if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
+  // The blade and its vented pedestal share a footprint, but only the blade is lettered.
+  if(uRoad==4004&&p.z>1.54&&p.y>.68&&p.y<1.225)uv=vec2(.5,1.25-.27/unit);
+  if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+.527)/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
   vec4 d=textureLod(uDecals,uv,min(lod,5.));

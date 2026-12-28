@@ -26,10 +26,50 @@ ELITE_PAINT[skey]={id:4003,number:'HWR92',finishes:[{name:'HWR92 实体曜黄',i
 const gt2key='elite-hwr94',gt2black='#16171a',gt2red='#d21a25';
 ELITE_CARS.push({id:4004,key:gt2key,sku:'HWR94',physicalSku:'HWR94',physicalEdition:'elite-2025-HWR94',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 911 GT2 EVO 993 ADVAN · Elite 64',short:'911 GT2 EVO 993',make:'Porsche · Elite 64',year:1997,code:'G2E',collection:'HOT WHEELS ELITE 64 / HWR94 / ADVAN 83',engine:'3.8 L 双涡轮水平对置六缸（Evo模拟估算）',layout:'后置后驱',drive:'RWD',gearbox:'6 速赛车序列式',gears:6,shift:.20,ps:600,kw:441,nm:720,kg:1130,zero100:3.5,vmax:320,rpm:{power:[6500,6800],torque:[4200,5000]},dims:{length:4.37,width:1.99,height:1.37,wheelbase:2.34,trackF:1.63,trackR:1.67},tyres:{front:'245/35 R18',rear:'295/35 R18',rimF:18,rimR:18},est:{lat:1.19,brake:1.13,down:.35,redline:7300,front:.40,boost:3200,lag:.62,spool:.22},paint:gt2black,trim:'#1a1a1e',wheel:'#b59b34',estimated:true,sources:[['Mattel · HWR94 官方实物多视图、白色防滚笼','https://creations.mattel.com/products/hot-wheels-elite64-porsche-911-gt2-evo-993-hwr94'],['Porsche · 993 GT2 基础车尺寸参数','https://newsroom.porsche.com/en/2024/scene-passion/porsche-911-993-gt2-coppa-florio-36266.html'],['Porsche · GT2 Evo 赛车开发范围','https://newsroom.porsche.com/en/press-kits/50-years-porsche-turbo/Porsche-and-turbo-technology-in-motorsport--from-pioneer-to-world-champion.html']],dimensionNote:'HWR94 官方原版黑红 ADVAN #83、金色多辐轮、黄色前灯、宽体和上翘翼端、白色防滚笼。无已证实开盖。模拟按真实车型范围估算，不是实物的动力数据。'});
 ELITE_PAINT[gt2key]={id:4004,number:'83',finishes:[{name:'ADVAN 红黑 #83 · HWR94 实体原版',ink:gt2red,paint:gt2black,coat:[.04,.08,.14,0],art:1},{name:'GT2 黑净漆（模拟）',ink:gt2black,paint:gt2black,coat:[.10,.12,.15,0]},{name:'GT2 银灰（模拟）',ink:'#91999e',paint:'#91999e',coat:[.22,.20,.16,0]}]};
-ELITE_ART[gt2key]=[a=>{const z=d=>d-2.04,white='#f2eee9',black='#151719',red='#d31d27',r2='#aa1823';
- a.both(()=>{a.fill(red,[z(2.33),.09],[z(2.74),1.21],[z(4.39),1.21],[z(4.39),.06],[z(2.65),.06]);for(const off of [0,.21,.43])a.fill(black,[z(2.67+off),.12],[z(3.11+off),1.23],[z(3.22+off),1.23],[z(2.79+off),.12]);a.fill(red,[z(1.92),.11],[z(2.30),.94],[z(2.37),.94],[z(2.00),.11]);a.fill(r2,[z(2.09),.11],[z(2.45),.94],[z(2.53),.94],[z(2.17),.11]);a.fill(red,[z(-.08),.06],[z(.37),.06],[z(.47),.36],[z(-.08),.36]);a.fill(white,[z(1.48),.40],[z(1.93),.40],[z(1.93),.83],[z(1.48),.83]);a.fill(black,[z(1.50),.42],[z(1.91),.42],[z(1.91),.81],[z(1.50),.81]);a.fill(white,[z(1.52),.43],[z(1.89),.43],[z(1.89),.70],[z(1.52),.70]);a.word('83',z(1.705),.535,.198,black,{squash:.85});a.word('HOT WHEELS',z(1.70),.745,.045,white,{squash:.80,slant:1});a.word('YOKOHAMA',z(1.78),.267,.067,white,{squash:.88});a.fill(red,[z(1.30),.15],[z(1.41),.19],[z(1.30),.23]);});
- a.top(()=>{a.fill(red,[z(3.12),-1],[z(3.12),1],[z(4.42),1],[z(4.42),-1]);for(const off of [0,.18,.36])a.fill(black,[z(2.72+off),-.75],[z(2.80+off),-.75],[z(3.48+off),.75],[z(3.40+off),.75]);a.fill(red,[z(.42),0],[z(.82),-.26],[z(.82),.26]);a.fill(black,[z(.52),0],[z(.76),-.17],[z(.76),.17]);a.word('ADVAN',z(.32),0,.105,white,{turn:-Math.PI/2,squash:.92});a.word('YOKOHAMA',z(.18),0,.070,white,{turn:-Math.PI/2});a.word('83',z(1.02),-.24,.145,white,{turn:-Math.PI/2});a.word('ADVAN',z(3.95),0,.110,white,{turn:Math.PI/2});});
- a.tail(()=>{a.fill(red,[-.98,.18],[.98,.18],[.98,1.5],[-.98,1.5]);a.word('ADVAN',0,.57,.125,white);});
+ELITE_ART[gt2key]=[a=>{
+ const z=d=>d-2.04,white='#fffaf4',black=gt2black,red=gt2red;
+ const rect=(c,d,e,l,h)=>a.fill(c,[z(d),l],[z(e),l],[z(e),h],[z(d),h]);
+ // Rotate the entire scrutineering panel, including its border and header.
+ const panel=(d,x,angle,k)=>{
+  const point=(u,v)=>[z(d)+k*(Math.cos(angle)*u+Math.sin(angle)*v),x+k*(angle?Math.sin(angle)*u-Math.cos(angle)*v:v)];
+  for(const [c,w,l,h] of [[white,.192,-.232,.232],[black,.179,-.219,.219],[white,.166,-.207,.096]])
+   a.fill(c,point(-w,l),point(w,l),point(w,h),point(-w,h));
+  a.word('83',...point(0,-.066),.218*k,black,{turn:angle,squash:.8});
+  a.word('HOT WHEELS',...point(0,.156),.042*k,white,{turn:angle,squash:.77,slant:1});
+ };
+ a.both(()=>{
+  rect(red,-.11,.53,.07,.466);
+  a.fill(red,[z(2.43),.08],[z(2.88),1.16],[z(4.42),1.16],[z(4.42),.06]);
+  for(const [d,w,c] of [[2.08,.052,red],[2.23,.092,red],[2.64,.075,black],[2.94,.065,black]])
+   a.fill(c,[z(d),.11],[z(d+.46),1.16],[z(d+w+.46),1.16],[z(d+w),.11]);
+  panel(1.71,.542,0,1);
+  a.word('YOKOHAMA',z(1.773),.238,.069,white,{squash:.88});
+  a.fill(red,[z(1.354),.284],[z(1.42),.236],[z(1.354),.189],[z(1.444),.236]);
+ });
+ a.top(()=>{
+  rect(red,-.15,.065,-1,1);
+  rect(red,3.14,4.45,-1,1);
+  for(const side of [-1,1]){
+   for(const [d,w] of [[2.23,.049],[2.45,.075],[2.75,.21]])
+    a.fill(red,[z(d),side*.94],[z(d+.32),0],[z(d+.32+w),0],[z(d+w),side*.94]);
+   a.line(black,.065,[z(3.27),side*.98],[z(3.57),side*.48]);
+  }
+  for(const [d,w] of [[.846,.307],[.726,.224],[.606,.14]])
+   a.line(red,.049,[z(.403),-w],[z(d),0],[z(.403),w]);
+  const front=Math.PI/2;
+  a.word('Get a step ahead',z(.356),0,.049,white,{turn:front,slant:1});
+  a.word('ADVAN',z(.245),0,.108,white,{turn:front,squash:1.16,slant:1});
+  panel(.978,-.281,front+.46,.86);
+  rect(red,1.671,1.842,-.63,.63);
+  a.word('ADVAN',z(1.757),0,.085,white,{turn:front,slant:1});
+  a.word('ADVAN',z(4.005),0,.140,white,{turn:-front,slant:1});
+ });
+ a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});
+  // Upper strip of the rear atlas is reserved for the forward-facing bumper.
+  a.c.save();a.c.translate(2*a.X(0),0);a.c.scale(-1,1);
+  a.word('YOKOHAMA',.039,.935,.069,white,{squash:.91});
+  a.fill(white,[-.332,.974],[-.26,.935],[-.332,.896],[-.294,.935]);
+  a.c.restore();});
 }];
 const m6='elite-hwg05',m6orange='#f68c12';
 ELITE_CARS.push({id:4005,key:m6,sku:'HWG05',physicalSku:'HWG05',physicalEdition:'elite-2025-HWG05',eliteReleaseYear:2025,series:'Elite 64 限定',name:'迈凯伦 M6GT · Elite 64',short:'McLaren M6GT',make:'McLaren · Elite 64',year:1969,code:'M6G',collection:'HOT WHEELS ELITE 64 / HWG05',engine:'5.7 L V8（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.31,ps:375,kw:276,nm:460,kg:900,zero100:4.5,vmax:264,rpm:{power:[6000,6300],torque:[3600,4300]},dims:{length:4.27,width:1.85,height:1.06,wheelbase:2.42,trackF:1.53,trackR:1.56},tyres:{front:'225/55 R15',rear:'265/55 R15',rimF:15,rimR:15},est:{lat:.95,brake:.90,down:.04,redline:6800,front:.43},paint:m6orange,trim:'#1b1a1b',wheel:'#23262a',estimated:true,open:{name:['开后发动机罩','关后发动机罩'],view:2,angle:.95,shot:{a:1.38,R:8.1,h:2.65,y:.68,z:.22}},sources:[['Mattel · HWG05 原版全角度及真实可开启后发动机罩','https://creations.mattel.com/products/hot-wheels-elite-64-mclaren-m6gt-hwg05'],['Mattel Creations · 2025 年1月实体发售记录','https://community.creations.mattel.com/forums/topic/145014-elite-64-mclaren-m6gt-on-sale-jan-21-2025-all-purpose-topic/']],dimensionNote:'官方原版 McLaren Orange、深色实物轮、透明后车窗、银色长门槛排气及可打开完整后罩，露出银色发动机。比例按官方照片近似，动力均为模拟估算。'});
