@@ -96,12 +96,35 @@ ELITE_ART[amgOne]=[a=>{const z=d=>d-2.35,K='#26292d',G='#7a7d7e',T='#00a99e',S='
  a.tail(()=>{a.word('AMG',0,.46,.070,S,{slant:.20});});
 }];
 const p963='elite-jcp46',p963red='#df202d';
-ELITE_CARS.push({id:4007,key:p963,sku:'JCP46',physicalSku:'JCP46',physicalEdition:'elite-2025-JCP46',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 963 · Elite 64',short:'Porsche 963',make:'Porsche · Elite 64',year:2023,code:'963',collection:'HOT WHEELS ELITE 64 / JCP46',engine:'4.6 L V8 涡轮混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.14,ps:680,kw:500,nm:650,kg:1030,zero100:2.6,vmax:330,ratios:{gears:[3.45,2.56,2.04,1.68,1.40,1.18,1],final:3.36132},rpm:{power:[7800,8300],torque:[4800,6000]},dims:{length:5.21,width:2.00,height:1.09,wheelbase:3.148,trackF:1.68,trackR:1.68},tyres:{front:'290/35 R18',rear:'340/30 R18',rimF:18,rimR:18},est:{lat:1.55,brake:1.44,down:.75,redline:8900,front:.45,cda:.8},paint:p963red,trim:'#18191c',wheel:'#232427',estimated:true,sources:[['Mattel · JCP46 官方全角度实物，红白黑车漆与烟灰车窗','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-963-jcp46']],dimensionNote:'官方实体原版红白黑赛车涂装，蓝色轮胎标识、黑色尾翼、红色车顶和尾鳍，透明座舱。原版无证实活动件。按原版多角度照片重建，模型外廓含尾翼与扩散器，真车参数及游戏性能为估算。'});
+ELITE_CARS.push({id:4007,key:p963,sku:'JCP46',physicalSku:'JCP46',physicalEdition:'elite-2025-JCP46',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 963 · Elite 64',short:'Porsche 963',make:'Porsche · Elite 64',year:2023,code:'963',collection:'HOT WHEELS ELITE 64 / JCP46',engine:'4.6 L V8 涡轮混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.14,ps:680,kw:500,nm:650,kg:1030,zero100:2.6,vmax:330,ratios:{gears:[3.45,2.56,2.04,1.68,1.40,1.18,1],final:3.36132},rpm:{power:[7800,8300],torque:[4800,6000]},dims:{length:5.21,width:2.00,height:1.09,wheelbase:3.148,trackF:1.68,trackR:1.68},tyres:{front:'290/35 R18',rear:'340/30 R18',rimF:18,rimR:18},est:{lat:1.55,brake:1.44,down:.75,redline:8900,front:.45,cda:.8},paint:p963red,trim:'#18191c',wheel:'#232427',estimated:true,sources:[['Mattel · JCP46 官方全角度实物，红白黑车漆与烟灰车窗','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-963-jcp46']],dimensionNote:'官方实体原版红白黑赛车涂装，蓝色轮胎标识、黑色尾翼、红色车顶、黑色阶梯尾鳍、独立烟灰座舱玻璃。原版无证实活动件。按原版多角度照片重建，模型外廓含尾翼与扩散器，真车参数及游戏性能为估算。'});
 ELITE_PAINT[p963]={id:4007,number:'963',finishes:[{name:'红白黑赛用 · JCP46 实体原版',ink:p963red,paint:p963red,coat:[-1,.16,.16,0],art:1},{name:'963 红净漆（模拟）',ink:p963red,paint:p963red,coat:[-1,.18,.16,0]},{name:'963 石墨（模拟）',ink:'#33363c',paint:'#33363c',coat:[.16,.12,.16,0]}]};
 ELITE_ART[p963]=[a=>{const z=d=>d-2.484,W='#f3f2ed',R='#df202d',K='#17181a',G='#b41f2a',B='#1671cf';
- a.both(()=>{a.fill(W,[z(-.03),.13],[z(1.60),.13],[z(1.70),.68],[z(1.37),.91],[z(-.03),.86]);a.fill(K,[z(1.43),.17],[z(2.90),.17],[z(3.10),.43],[z(2.10),.61],[z(1.65),.48]);a.fill(K,[z(3.04),.47],[z(3.48),.40],[z(4.02),.60],[z(4.53),.60],[z(4.92),.40],[z(4.90),.35],[z(4.01),.54],[z(3.48),.35],[z(3.07),.42]);a.fill(G,[z(2.05),.77],[z(2.30),.88],[z(3.36),.55],[z(3.74),.65],[z(3.44),.72],[z(2.34),.90]);a.fill(B,[z(.8),.106],[z(1.12),.106],[z(1.12),.15],[z(.8),.15]);a.word('PORSCHE',z(2.46),.53,.075,W,{squash:.94,slant:1});a.word('PENSKE',z(1.34),.68,.055,K,{squash:.82});a.word('963',z(.49),.19,.065,W);});
- a.top(()=>{a.fill(W,[z(-.02),-1],[z(1.68),-1],[z(1.52),-.43],[z(1.43),.43],[z(1.68),1],[z(-.02),1]);a.fill(R,[z(-.02),-.045],[z(.58),-.08],[z(1.43),-.43],[z(1.62),-.34],[z(1.62),.34],[z(1.43),.43],[z(.58),.08],[z(-.02),.045]);for(const s of [-1,1]){a.fill(K,[z(2.82),s*.17],[z(3.22),s*.31],[z(3.75),s*.49],[z(4.81),s*.15],[z(4.80),s*.26],[z(3.76),s*.55],[z(3.18),s*.34]);a.word('PENSKE',z(.72),s*.70,.08,K,{turn:-Math.PI/2,squash:.88});}a.word('PORSCHE',z(4.85),0,.105,W,{turn:Math.PI/2});});
- a.tail(()=>{a.fill(K,[-1,.12],[1,.12],[1,.57],[-1,.57]);a.word('PORSCHE',0,.48,.075,W);});
+ a.both(()=>{
+  a.fill(W,[z(-.03),.13],[z(1.57),.13],[z(1.73),.54],[z(1.38),.91],[z(-.03),.86]);
+  a.fill(K,[z(1.57),.12],[z(3.31),.12],[z(2.98),.20],[z(2.60),.47],[z(2.12),.55],[z(1.60),.51]);
+  a.fill(K,[z(2.54),.59],[z(3.10),.54],[z(3.55),.39],[z(3.85),.30],[z(4.18),.37],[z(4.58),.51],[z(4.70),.51],[z(4.60),.45],[z(4.18),.32],[z(3.85),.25],[z(3.55),.34],[z(3.10),.48],[z(2.54),.54]);
+  a.fill(K,[z(4.68),.12],[z(5.12),.12],[z(5.12),.61],[z(4.70),.48]);
+  // Red sponsor panel below the independently smoked LED housing.
+  a.fill(R,[z(.05),.17],[z(.43),.17],[z(.44),.33],[z(.07),.33]);
+  a.fill(B,[z(.13),.184],[z(.37),.184],[z(.37),.224],[z(.13),.224]);a.word('MICHELIN',z(.25),.196,.026,W,{squash:.82});
+  a.word('MOBIL 1',z(.25),.263,.041,W,{squash:.91});a.word('PENSKE',z(3.37),.60,.065,W,{squash:.92,slant:.09});
+  a.word('ANSYS',z(4.77),.33,.043,W,{squash:.90});a.word('MICHELIN',z(4.79),.20,.035,W,{squash:.85});
+ });
+ a.top(()=>{
+  a.fill(W,[z(-.02),-1],[z(1.55),-1],[z(1.74),-.66],[z(1.38),-.42],[z(1.38),.42],[z(1.74),.66],[z(1.55),1],[z(-.02),1]);
+  // Mattel's red centre is wide towards windshield and narrow at nose.
+  a.fill(R,[z(.17),-.19],[z(1.38),-.40],[z(1.62),-.34],[z(1.62),.34],[z(1.38),.40],[z(.17),.19]);
+  for(let j=-3;j<=3;j++){const f=j/4;a.fill(W,[z(.18),f*.18-.004],[z(1.54),f*.37-.006],[z(1.54),f*.37+.006],[z(.18),f*.18+.004]);}
+  for(const sg of [-1,1]){
+   a.fill(K,[z(1.67),sg*.50],[z(2.14),sg*.61],[z(2.74),sg*.80],[z(3.29),sg*.96],[z(2.76),sg*.93],[z(2.11),sg*.70],[z(1.60),sg*.58]);
+   a.fill(K,[z(2.21),sg*.31],[z(3.05),sg*.40],[z(3.65),sg*.69],[z(4.73),sg*.82],[z(4.73),sg*.77],[z(3.68),sg*.62],[z(3.08),sg*.35],[z(2.21),sg*.27]);
+   a.fill(K,[z(2.13),sg*.17],[z(3.08),sg*.18],[z(4.78),sg*.45],[z(4.72),sg*.38],[z(3.10),sg*.14],[z(2.13),sg*.13]);
+   a.word('PENSKE',z(.53),sg*.72,.078,K,{turn:-Math.PI/2,squash:.88});
+   a.word('ANSYS',z(3.81),sg*.81,.074,W,{turn:Math.PI/2,squash:.92});
+  }
+  a.word('ANSYS',z(.92),0,.06,W,{turn:-Math.PI/2,squash:.92});
+ });
+ a.tail(()=>{a.fill(K,[-1,.12],[1,.12],[1,.38],[-1,.38]);});
 }];
 const val='elite-hwr91',teal='#138296';
 ELITE_CARS.push({id:4008,key:val,sku:'HWR91',physicalSku:'HWR91',physicalEdition:'elite-2025-HWR91',eliteReleaseYear:2025,series:'Elite 64 限定',name:'阿斯顿·马丁 Valkyrie · Elite 64',short:'Aston Martin Valkyrie',make:'Aston Martin · Elite 64',year:2021,code:'VAK',collection:'HOT WHEELS ELITE 64 / HWR91',engine:'6.5 L V12 混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.15,ps:1139,kw:838,nm:870,kg:1270,zero100:2.6,vmax:350,rpm:{power:[9700,11000],torque:[5000,7000]},dims:{length:4.62,width:2.014,height:1.065,wheelbase:2.77,trackF:1.68,trackR:1.66},tyres:{front:'265/35 R20',rear:'325/30 R21',rimF:20,rimR:21},est:{lat:1.43,brake:1.37,down:.80,redline:11200,front:.45,cda:.91},ratios:{gears:[3.55,2.75,2.15,1.75,1.43,1.20,1],final:4.393605},paint:teal,trim:'#1a1b1c',wheel:'#232526',physicalPlainPaint:true,estimated:true,open:{name:['开鸥翼门','关鸥翼门'],view:1,angle:1.36,shot:{a:.40,R:8.8,h:3.10,y:.76,z:-.07}},sources:[['Mattel · HWR91 官方金属青、黑色底盘、真实开鸥翼门和细部实物','https://creations.mattel.com/products/hot-wheels-elite-64-aston-martin-valkyrie-hwr91']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。官方原版金属青色，黑色底盘、定制 Real Riders、浅烟灰车窗，真车原型与物理鸥翼门结构依官方原版照片重建；动力/齿比为游戏估算。'});
