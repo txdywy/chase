@@ -69,3 +69,17 @@ test('HWR94 overhead-traced compact rear backlight and rounded C-pillar roof tra
  const front=rear.filter(p=>p[2]>2.86&&p[2]<2.98),back=rear.filter(p=>p[2]>3.34&&p[2]<3.45);
  assert.ok(Math.max(...front.map(p=>Math.abs(p[0])))>Math.max(...back.map(p=>Math.abs(p[0])))+.02,'mild taper towards the rear deck');
 });
+// Physical HWR94 front/back assemblies: distinguish optical materials,
+// projector centre vs yellow annulus, amber/clear inserts, and a real recess.
+test('HWR94 independent multi-material optical assemblies and recessed fascia',()=>{
+ const r=list[0].road,G=roadGeometry(r),m=buildRoadCar(r,3),front=[],rear=[];
+ for(let i=0;i<m.v.length;i+=STRIDE){const [x,y,z]=m.v.slice(i,i+3),d=z-G.z0,p={x,y,d,r:m.v[i+6],g:m.v[i+7],b:m.v[i+8]};if(x>0&&d<.68)front.push(p);if(x>=0&&d>3.85)rear.push(p);}
+ const rgb=(p,r,g,b)=>Math.abs(p.r-r)<1e-5&&Math.abs(p.g-g)<1e-5&&Math.abs(p.b-b)<1e-5;
+ assert.ok(front.filter(p=>rgb(p,.89,.71,.035)).length>100,'gold lens annulus');
+ assert.ok(front.filter(p=>rgb(p,.39,.30,.018)).length>40,'separate darker projector core');
+ assert.ok(front.filter(p=>rgb(p,.98,.79,.16)).length>30,'raised reflector flutes');
+ assert.ok(front.filter(p=>rgb(p,.68,.63,.48)).length>25&&front.filter(p=>rgb(p,.90,.39,.012)).length>25,'independent amber and clear bumper lenses');
+ assert.ok(rear.filter(p=>rgb(p,.76,.68,.54)).length>10&&rear.filter(p=>rgb(p,.90,.39,.012)).length>25,'rear reverse and turn inserts');
+ assert.ok(G.S.relief(.10,.30,1)<-.05&&G.S.relief(.42,.30,1)>-.008,'recess is in body geometry, not dark painted rectangle');
+ assert.ok(G.S.relief(.2,.28,-1)<-.035&&G.S.relief(.60,.40,-1)<-.015,'separate air and lamp pockets');
+});
