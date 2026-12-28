@@ -29,3 +29,20 @@ test('HWR91 compact side glass, lifting panes, opaque spine and twin diffuser re
   assert.ok(tunnels.every(n=>n>=3),'left and right recessed rear faces');
  }
 });
+
+test('HGW14 keeps inset side glazing, seals and low fixed exhausts with the kit removed',()=>{
+ const {z0}=roadGeometry(lb.road);
+ const {v}=buildRoadCar(lb.road,3);
+ for(const side of [-1,1]){
+  let glass=0,seal=0,outlet=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=side*v[i],y=v[i+1],d=v[i+2]-z0;
+   if(x>.42&&y>.71&&y<1.07&&d>1.75&&d<2.94){
+    if(v[i+9]===5&&Math.abs(v[i+3])>.65)glass++;
+    if(v[i+9]===7&&Math.abs(v[i+10]-.67)<1e-5)seal++;
+   }
+   if(x>.50&&x<.59&&y<.20&&d>4.83&&v[i+16]<24)outlet++;
+  }
+  assert.ok(glass>10&&seal>10&&outlet>5,JSON.stringify({side,glass,seal,outlet}));
+ }
+});
