@@ -539,6 +539,11 @@ function cabin(ctx){
  if(ctx.S.cabin.open){if(!ctx.S.cabin.open.opaqueCowl)windscreen(ctx);return;}
  const {g,G,S,key,hero,close,hi,far,dz,bonnet}=ctx;
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
+ // HWR94's physical glass is a separate recessed insert. Opt in only for the
+ // two close display meshes, keeping all earlier castings and racing LODs exact.
+ const insetGlazing=key==='elite-hwr94'&&close&&S.cabin.separateGlazing;
+ const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
+ const frameEnamel=C(.29,.06,.38),gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
@@ -565,7 +570,7 @@ function cabin(ctx){
   const h=y-beltLine(z);
   return base-plan(z)-slope*h+(S.cabin.flat?0:(box?.008:.024)*Math.sin(7*h)+.012*Math.cos(3*(z-b)));
  };
- const step=hero?(gt?18:22):close?12:hi?5:far?2:4,N=hero?(gt?21:24):close?(gt?11:12):hi?6:far?2:4;
+ const step=hero?(gt?18:22):close?(insetGlazing?9:12):hi?5:far?2:4,N=hero?(gt?21:24):close?(insetGlazing?8:gt?11:12):hi?6:far?2:4;
  function screen(k,t,u){
   const z=mix(D[k],D[k+1],t);
   // Ease into the roof at the header and out at the rear screen. The original
@@ -576,11 +581,14 @@ function cabin(ctx){
   const y=fastback?fastback(z):arc(Y[k],Y[k+1],u0,k===1?crown*.36:box?.007:.014);
   const ht=fastback?.006+(crown-.006)*smooth((z-a)/.75)*smooth((d-z)/1.05):
    k===1?crown*.64:mix(k===0?.006:crown*.64,k===0?crown*.64:.006,t);
-  const edge=box?.004:amg?.027:.017;
+  const edge=insetGlazing&&k===1?.027:box?.004:amg?.027:.017;
   const w=paneX(z+mix(pull[k],pull[k+1],t),y);
   return [w*u,y+ht*(1-u*u)+edge*(u*u-u**10),dz(z+mix(pull[k],pull[k+1],t)*u*u)];
  }
  ctx.screen=screen;ctx.pane=(z,y)=>[paneX(z,y),y,dz(z)];
+ // Cardinal surface offset along the actual local normal, not a fake decal.
+ const screenLayer=(k,t,u,offset)=>{const p=screen(k,t,u),n=normalAt((v,w)=>screen(k,v,w),t,u)||[0,1,0];return p.map((x,j)=>x+offset*n[j]);};
+ if(insetGlazing)ctx.hwr94GlassSurface=(k,t,u)=>screenLayer(k,t,u,-windowDepth);
  const strip=(rows,col,mat)=>grid(g,rows,col,mat);
  const flank=(rows,col,mat)=>{
   const v=g.n;
@@ -601,7 +609,7 @@ function cabin(ctx){
   for(let k=0;k<3;k++){
    const sheet=(l,r,t0,t1,col,mat,nu,nt)=>{
     const sample=fn=>range(nt,v=>{const t=mix(t0,t1,v),e=oval(k,t);return range(nu,u=>fn(t,mix(l<1?l*e:l,r<1?r*e:r,u)));});
-    const pane=(t,u)=>screen(k,t,u);
+    const pane=(t,u)=>insetGlazing&&mat===tintMat?screenLayer(k,t,u,-windowDepth):screen(k,t,u);
     grid(g,sample(pane),col,mat,false,hero?sample((t,u)=>normalAt(pane,t,u)):null);
    };
    // (closed: bodywork behind the roof in place of a rear window)
@@ -627,14 +635,25 @@ function cabin(ctx){
     // (wrap: the screen runs round the corner, as far as that station)
     if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glazing,tintMat,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+.026,1,0,1,black,seal,1,step);else sheet(margin+.026,1,0,1,paint,PAINT,1,step);
     if(!far){
-     const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
-      const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
-     })),black,seal);
-     trim(t0,.034);trim(t1-.031,.031);
+     if(insetGlazing){
+      // Seal sections are distinct curved geometry: rounded outer black frame,
+      // then rubber taper down to the recessed glass. No painted overlay on glass.
+      const sections=hero?[[0,.001],[.008,windowLip],[.018,.003],[.032,-windowDepth]]:[[0,.001],[.012,windowLip*.65],[.032,-windowDepth]];
+      const band=(path)=>{const rows=path.map(([v,w,dirT,dirU])=>sections.map(([d,h])=>screenLayer(k,v+dirT*d,w+dirU*d,h)));
+       if(hero){strip(rows.map(r=>r.slice(0,3)),black,frameEnamel);strip(rows.map(r=>r.slice(2)),gasketColor,gasketMat);}
+       else strip(rows,gasketColor,gasketMat);};
+      band(range(N,u=>[t0,u*margin*oval(k,t0),1,0]));band(range(N,u=>[t1,u*margin*oval(k,t1),-1,0]));
+      band(range(step,v=>{const t=mix(t0,t1,v);return [t,margin*oval(k,t),0,-1];}));
+     }else{
+      const trim=(t,dt)=>strip([t,t+dt].map(v=>range(N,u=>{
+       const p=screen(k,v,u*margin*oval(k,v));p[1]+=.004;return p;
+      })),black,seal);
+      trim(t0,.034);trim(t1-.031,.031);
+     }
      if(hi&&k===0){
       // Two blades resting along the curved lower edge of the windscreen.
       const blade=t=>range(6,u=>{
-       const p=screen(0,t+.046*u,.04+.74*u);p[1]+=.006;return p;
+       const p=insetGlazing?screenLayer(0,t+.046*u,.04+.74*u,-windowDepth+.006):screen(0,t+.046*u,.04+.74*u);if(!insetGlazing)p[1]+=.006;return p;
       });
       strip([blade(.057),blade(.08)],black,rubber);
      }
@@ -659,11 +678,18 @@ function cabin(ctx){
    return p.map((v,k)=>mix(v,q[k],unit((dz(z)-p[2])/(q[2]-p[2]))));
   };
   ctx.rail=top;
+  if(insetGlazing){
+   // The 993 has a separate rolled drip channel at the roof-side join. It
+   // catches a narrow highlight, unlike the broad painted roof stamping.
+   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
+   g.tube(edge,.0075,.0055,{sides:hero?8:5,c:black,m:frameEnamel,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
+  }
   const point=(z,t)=>{
    // Keep the roof seam on the actual rim. Below it, rake the B pillar
    // and sample both rails at the displaced station so the glass follows it.
    if(gt&&t===1)return top(z);
    const at=gt?z-.084*t*smooth((.43-Math.abs(z-door))/.342):S.cabin.lean?z+S.cabin.lean*t*smooth((.40-Math.abs(z-door))/.32):z;
+   if(insetGlazing&&t===1)return top(at); // close the rolled roof seam at the exact stamped rim
    const y=mix(belt(at),top(at)[1],t);
    return [paneX(at,y),y,dz(at)];
   };
@@ -690,7 +716,7 @@ function cabin(ctx){
     Math.max(bottom,Math.min(1-(S.cabin.wrap?mix(.006,S.cabin.header||.041,smooth((z-S.cabin.wrap+.03)/.06)):S.cabin.header||.041)/h,S.cabin.slant?q:drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/(S.cabin.wrap?.03:.14))));
    if(sideProfile){const {low,high}=sideProfile(z);bottom=unit((low-belt(z))/h);upper=Math.max(bottom,unit((high-belt(z))/h));}
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
-   cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
+   cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?(insetGlazing&&!hero?3:5):1,u=>point(z,mix(cuts[j],t,u)))));
   }
   flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
@@ -698,9 +724,33 @@ function cabin(ctx){
  else if(amg||S.cabin.pillarless)flank(bands[1],glazing,tintMat);
   else{
    const start=zs.indexOf(door-.032),end=zs.indexOf(door+.032);
-   flank(bands[1].slice(0,start+1),glazing,tintMat);
-   flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
-   flank(bands[1].slice(end),glazing,tintMat);
+   if(insetGlazing){
+    // Each door/quarter glazing is independently inset, with a bevelled
+    // black-painted surround, recessed rubber seal and a real side-panel reveal.
+    // The source glass points retain their y/z silhouette; depth is across x.
+    const insert=rows=>{
+     flank(rows.map(row=>row.map(([x,y,z])=>[x-windowDepth,y,z])),glazing,tintMat);
+     const active=rows.map((row,i)=>Math.hypot(row[0][1]-row.at(-1)[1],row[0][2]-row.at(-1)[2])>.004?i:-1).filter(i=>i>=0);
+     if(!active.length)return;
+     const edges=rows.slice(Math.max(0,active[0]-1),Math.min(rows.length,active.at(-1)+2));
+     const raw=[...edges.map(row=>row[0]),...edges.slice().reverse().map(row=>row.at(-1))];
+     const loop=raw.filter((p,i)=>Math.hypot(p[1]-raw[(i+raw.length-1)%raw.length][1],p[2]-raw[(i+raw.length-1)%raw.length][2])>.0005);
+     if(loop.length<3)return;
+     const profile=hero?[[-.009,.001],[-.003,windowLip],[.006,.004],[.013,-.005],[.019,-windowDepth]]:[[-.005,.001],[.004,windowLip*.65],[.017,-windowDepth]];
+     const ring=loop.map((p,i)=>{const a=loop[(i+loop.length-1)%loop.length],b=loop[(i+1)%loop.length],dy=b[1]-a[1],dz0=b[2]-a[2],len=Math.hypot(dy,dz0)||1;
+      return profile.map(([d,x])=>{const z=p[2]-G.z0-d*dy/len,y=p[1]+d*dz0/len;return [paneX(z,y)+x,y,G.z0+z];});});ring.push(ring[0]);
+     if(hero){grid(g,ring.map(r=>r.slice(0,3)),black,frameEnamel,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
+     else grid(g,ring,gasketColor,gasketMat,true);
+    };
+    insert(bands[1].slice(0,start+1));
+    // Independent B-pillar cap, slightly proud of both seals, bevelled on either edge.
+    const pillar=bands[1].slice(start,end+1).map((row,i,a)=>row.map(([x,y,z])=>[x+(i===0||i===a.length-1 ? .002:windowLip),y,z]));
+    flank(pillar,black,frameEnamel);insert(bands[1].slice(end));
+   }else{
+    flank(bands[1].slice(0,start+1),glazing,tintMat);
+    flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
+    flank(bands[1].slice(end),glazing,tintMat);
+   }
   }
   flank(bands[2],rail,RAIL);
   if(S.cabin.pillars){
