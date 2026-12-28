@@ -448,7 +448,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
     const part=m=>m.slice(l,r+1).map(row=>row.slice(from,to));
     grid(g,part(decks),c,m,false,hi?part(deckNormals):null);
    };
-   sheet(0,a,0);sheet(a,b,cut);sheet(b,rows.length-1,0);
+   sheet(0,a,0);sheet(a,b,cut);if(!lid?.openTail)sheet(b,rows.length-1,0);
    const first=g.n;
    if(lid&&!lid.open)sheet(a,b,0,cut+1,lin(lid.c),lid.carbon?CARBON:C(...lid.m));
    else if(lid){
@@ -457,7 +457,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
     const down=([x,y,z],k)=>[x-.012*k,mix(y,deep,k),z];
     grid(g,wall.map(p=>[0,.12,1].map(k=>down(p,k))),black,rubber,true);
     grid(g,wall.map(([x,,z])=>[[0,deep,z],[x-.012,deep,z]]),black,rubber);
-    for(const [r,flip] of [[a,true],[b,false]])grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);
+    for(const [r,flip] of (lid.openTail?[[a,true]]:[[a,true],[b,false]]))grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);
    }
    else{sheet(a,b,0,cut+1);hinge(g,first,G);}
   }else grid(g,decks,paint,enamel,false,hi?deckNormals:null);
@@ -485,7 +485,13 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    // Keep reflections straight across the bumper, independent of the denser
    // vertex spacing where the shoulder rolls onto the front or rear face.
    const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):null;
-   grid(g,lines,paint,PAINT,end===rear,frames);
+   if(end===rear&&lid?.openTail){
+    // HGW12 has no centre tailgate. Terminate the lower apron at the bed floor.
+    grid(g,lines.map(row=>row.slice(cut)),paint,PAINT,true);
+    const sill=lines.filter(row=>row[0][1]<lid.open-.001).map(row=>row.slice(0,cut+1));
+    sill.push(cap.slice(0,cut+1).map(([x,,z])=>[x,lid.open,z]));
+    grid(g,sill,paint,PAINT,true);
+   }else grid(g,lines,paint,PAINT,end===rear,frames);
    // At the centreline both halves of a curved bumper have the same tangent.
    for(let j=start*STRIDE;j<g.n*STRIDE;j+=STRIDE)if(g.v[j]===0){
     const l=Math.hypot(g.v[j+4],g.v[j+5]);
@@ -541,7 +547,7 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-hgw11')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-hgw11'||key==='elite-hgw12')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -686,7 +692,7 @@ function cabin(ctx){
   if(insetGlazing){
    // The 993 has a separate rolled drip channel at the roof-side join. It
    // catches a narrow highlight, unlike the broad painted roof stamping.
-   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:key==='elite-hwr91'?2.58:key==='elite-hgw14'?2.98:key==='elite-hgw11'?3.77:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
+   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:key==='elite-hwr91'?2.58:key==='elite-hgw14'?2.98:key==='elite-hgw11'?3.77:key==='elite-hgw12'?2.40:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
    g.tube(edge,.0075,.0055,{sides:hero?8:5,c:frameColor,m:frameMaterial,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
   }
   const point=(z,t)=>{
@@ -703,7 +709,7 @@ function cabin(ctx){
   if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-hgw11')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-hgw11'||key==='elite-hgw12')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -728,7 +734,7 @@ function cabin(ctx){
   flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}
- else if(amg||S.cabin.pillarless)flank(bands[1],glazing,tintMat);
+ else if(amg||S.cabin.pillarless||S.cabin.singlePane&&!insetGlazing)flank(bands[1],glazing,tintMat);
   else{
    const start=zs.indexOf(door-bw),end=zs.indexOf(door+bw);
    if(insetGlazing){
@@ -749,6 +755,8 @@ function cabin(ctx){
      if(hero){grid(g,ring.map(r=>r.slice(0,3)),frameColor,frameMaterial,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
      else grid(g,ring,gasketColor,gasketMat,true);
     };
+    if(S.cabin.singlePane)insert(bands[1]);
+    else{
     insert(bands[1].slice(0,start+1));
     // Independent B-pillar cap, slightly proud of both seals, bevelled on either edge.
     const pillar=bands[1].slice(start,end+1).map((row,i,a)=>row.map(([x,y,z])=>[x+(i===0||i===a.length-1 ? .002:windowLip),y,z]));
@@ -759,6 +767,7 @@ function cabin(ctx){
      flank(bands[1].slice(c0,c1+1).map((row,i,a)=>row.map(([x,y,z])=>[x+(i===0||i===a.length-1?.002:windowLip),y,z])),black,frameEnamel);
      insert(bands[1].slice(c1));
     }else insert(bands[1].slice(end));
+    }
    }else{
     flank(bands[1].slice(0,start+1),glazing,tintMat);
     flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
