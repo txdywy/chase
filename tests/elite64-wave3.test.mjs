@@ -27,3 +27,15 @@ test('HWR94 physical profile: rounded front crown, compact wing and paired teard
  for(const sign of [-1,1])assert.ok(P.filter(([x,y,d])=>sign*x>1.035&&y>.93&&d>1.5&&d<1.8).length>10,'independent sculpted mirror');
  assert.ok(Math.max(...P.map(p=>p[2]))<4.24&&Math.max(...P.map(p=>p[1]))<1.42,'bounded silhouette');
 });
+// Side daylight-opening landmarks digitized from the official HWR94 photo.
+// Use actual glass vertices, never only parameter existence: the previous
+// generic tall pane ended early and had a vertical B pillar.
+test('HWR94 993 curved greenhouse: inset door glass and elongated round quarter light',()=>{
+ const r=list[0].road,G=roadGeometry(r),m=buildRoadCar(r,3),P=[];
+ for(let i=0;i<m.v.length;i+=STRIDE){const [x,y,z,nx]=m.v.slice(i,i+4);if(m.v[i+9]===5&&nx>.75&&x>.4&&y>.85)P.push([x,y,z-G.z0]);}
+ const middle=P.filter(p=>p[2]>2.05&&p[2]<2.20),rear=P.filter(p=>p[2]>3.1&&p[2]<3.28),front=P.filter(p=>p[2]>1.59&&p[2]<1.70);
+ assert.ok(middle.length>25&&Math.min(...middle.map(p=>p[1]))>.91&&Math.max(...middle.map(p=>p[1]))<1.26,'glass lies within shaped roof and sill');
+ assert.ok(rear.length>20&&Math.max(...rear.map(p=>p[2]))>3.23&&Math.max(...rear.map(p=>p[1]))<1.07,'sweeping rear quarter');
+ assert.ok(front.every(p=>p[1]<.97),'sloped, inset A-pillar rather than full pane');
+ assert.ok(G.S.cabin.lean>.07&&G.S.cabin.roof>.58,'raked B pillar and wider rounded roof');
+});
