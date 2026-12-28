@@ -60,8 +60,9 @@ ELITE_ART[gt2key]=[a=>{
   a.word('Get a step ahead',z(.356),0,.049,white,{turn:front,slant:1});
   a.word('ADVAN',z(.245),0,.108,white,{turn:front,squash:1.16,slant:1});
   panel(.978,-.281,front+.46,.86);
-  rect(red,1.671,1.842,-.63,.63);
-  a.word('ADVAN',z(1.757),0,.085,white,{turn:front,slant:1});
+  // Curved upper windscreen band follows the recalibrated HWR94 screen.
+  a.fill(red,[z(1.810),0],[z(1.832),-.32],[z(1.875),-.67],[z(2.018),-.67],[z(1.986),-.32],[z(1.957),0],[z(1.986),.32],[z(2.018),.67],[z(1.875),.67],[z(1.832),.32]);
+  a.word('ADVAN',z(1.883),0,.085,white,{turn:front,slant:1});
   a.word('ADVAN',z(4.005),0,.140,white,{turn:-front,slant:1});
  });
  a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});a.word('911 GT',0,.633,.041,black,{slant:1});
