@@ -16,7 +16,7 @@ const shape=fit({...shell,thin:false,front:F,length:L,fairing:.100,crisp:.009,cl
  // rolled A-pillar, thicker inset glass frame and rounded rear quarter yield
  // a smaller DLO (daylight opening) rather than a triangular full-side pane.
  roof:[[1.44,.926],[1.53,1.018],[1.69,1.147],[1.84,1.264],[1.97,1.337],[2.10,1.360],[2.28,1.360],[2.45,1.345],[2.60,1.310],[2.78,1.248],[3.00,1.154],[3.22,1.048],[3.41,.965],[3.56,.884]],
- cabin:{a:1.43,b:1.98,c:2.64,d:3.58,base:.744,roof:.599,door:2.58,quarter:3.27,lean:.086,crown:.030,round:.135,blend:.25,margin:[.92,.79],trim:.022,header:.085,frit:.90,oval:.20,rearTaper:[1,.88],pull:[.135,.077,-.052,-.128],screenInset:[[.023,.962],[.055,.948]],glassTint:'#575145',plan:d=>.040*smooth((d-2.58)/.60)+.055*smooth((d-3.00)/.55),
+ cabin:{a:1.43,b:1.98,c:2.64,d:3.58,base:.744,roof:.599,door:2.58,quarter:3.27,lean:.086,crown:.030,round:.135,blend:.25,margin:[.92,.79],trim:.022,header:.085,frit:.90,oval:.20,rearTaper:[1,.88],pull:[.135,.077,-.052,-.128],screenInset:[[.023,.962],[.055,.948]],glassTint:'#575145',separateGlazing:{inset:.018,lip:.008},plan:d=>.040*smooth((d-2.58)/.60)+.055*smooth((d-3.00)/.55),
   // Measured side glass outline, lower and upper ordinates in vehicle scale.
   // The front point closes behind the A-pillar; the aft window has a soft rounded tip.
   sideProfile:[[1.56,.933,.933],[1.66,.934,.934],[1.70,.935,.941],[1.75,.937,1.002],[1.87,.938,1.126],[1.98,.937,1.207],[2.08,.934,1.245],[2.24,.928,1.245],[2.42,.924,1.231],[2.58,.922,1.202],[2.70,.921,1.178],[2.82,.919,1.145],[2.97,.920,1.092],[3.10,.923,1.043],[3.19,.930,.996],[3.24,.938,.965],[3.27,.945,.945]]},
@@ -81,7 +81,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   }
   // Painted sunstrip follows the curvature of the windscreen.
   grid(g,range(hi?20:6,i=>range(3,j=>{
-   const p=ctx.screen(0,.697+.248*j,(2*i-1)*.923);
+   const p=(ctx.hwr94GlassSurface||ctx.screen)(0,.697+.248*j,(2*i-1)*.923);
    return [p[0],p[1]+.006,p[2]-.008];
   })),paint,PAINT,true);
  }
