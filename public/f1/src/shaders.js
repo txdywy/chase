@@ -216,6 +216,8 @@ void main(){
   else if(id==70.){float a=1.45*smoothstep(0.,1.,clamp(uAnim.y/1.75,0.,1.))*sign(c.x),co=cos(a),si=sin(a);p.xy=vec2(co*p.x-si*p.y,si*p.x+co*p.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);}
   // Original 1972 rear-engine dragsters: one front-pivot cast wedge.
   else if(id==71.){float a=-1.50*smoothstep(0.,1.,clamp(uAnim.y/1.9,0.,1.));p=rotX(p,a);n=rotX(n,a);}
+  // Original Side Kick: black tail control pulls out and its captive metal cockpit slides to the right.
+  else if(id==72.||id==73.){float t=smoothstep(0.,1.,clamp(uAnim.y/1.7,0.,1.));if(id==72.)p.x+=.73*t;else p.z+=.53*t;}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
