@@ -108,6 +108,8 @@ const FILES=[
  ['vintage-6192-hk-light-green',()=>import('./roadvintage-1971-waste-wagon.js?v=1')],
  ['vintage-6001-hk-magenta',()=>import('./roadvintage-1971-what4.js?v=1')],
  ['vintage-6021-hk-red',()=>import('./roadvintage-1972-ferrari512s.js?v=1')],
+ ['vintage-6005-hk-metallic-silver',()=>import('./roadvintage-1972-funny-money.js?v=1')],
+ ['vintage-6169-hk-blue',()=>import('./roadvintage-1972-mercedes-c111.js?v=1')],
  ['vintage-6177-hk-aqua',()=>import('./roadvintage-1971-t42.js?v=1')],
  ['vintage-6019-hk-red-team-trailer',()=>import('./roadvintage-1971-team-trailer.js?v=1')],
  ['vintage-6188-hk-aqua-7',()=>import('./roadvintage-1971-strip-teaser.js?v=1')],
