@@ -20,7 +20,7 @@ const wheel={...five,count:5,width:.035,tone:'#272a2d',cap:'#333537',lip:.023,di
 // studio clamshell. Dimensions below are distances from its recessed face.
 function rearTrim(ctx,kit){
  const {g,rear,close,hi,paint,PAINT}=ctx,{grid,range,steel,CHROME,LENS,C}=kit;
- const panel=(l,r,b,h,c,m,lift)=>grid(g,range(hi?8:3,u=>[b,h].map(y=>rear(mix(l,r,u),y,lift))),c,m,true);
+ const panel=(l,r,b,h,c,m,lift)=>grid(g,range(hi?8:3,u=>[b,h].map(y=>rear(mix(l,r,u),y,lift))),c,m);
  const shade=paint.map(x=>x*.47),dark=[.012,.011,.009],satin=C(.53,.04,.31);
  panel(0,.43,.265,.514,shade,PAINT,.006);
  panel(0,.179,.321,.469,dark,satin,.013);

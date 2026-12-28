@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
 import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=55';
-import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {site} from '../scripts/site.mjs';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {site} from '../scripts/site.mjs';
 const list=ROAD_TEAMS.filter(t=>[4004,4005].includes(t.id));await loadCars(list);
 test('2025 physical Elite SKU identity and source anchors',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['HWR94','HWG05']);assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_TEAMS.length);
  const catalog=makeGarageCatalog(ROAD_TEAMS),files=site();for(const t of list){assert.equal(seriesOf(t),'elite');assert.equal(t.road.eliteReleaseYear,2025);assert.ok(t.road.estimated);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalSku===t.road.physicalSku).length,1);assert.ok(matchesCatalog(catalog.byId.get(t.id).text,t.road.physicalSku));assert.equal(files.get('f1/sources.html').split('<li id="'+t.road.key+'">').length,2);assert.ok(files.get('f1/sources.html').includes(t.road.sources[0][1]));}
@@ -107,5 +107,17 @@ test('HWR92 stock rear bumper bevel retains outward normals at every LOD',async(
    if(Math.abs(v[k])>.01||v[k+2]<G.z0+G.L-.16||v[k+1]<.265||v[k+1]>top||!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5)||Math.abs(v[k+4])>.9)continue;
    assert.ok(v[k+5]>.5,'true outward rear bumper normals');count++;
   }assert.ok(count>0);
+ }
+});
+test('HWG05 sculpted rear trim is actually outward winding, including moving clamshell',()=>{
+ const r=list[1].road,G=roadGeometry(r),paint=lin(r.paint),top=Math.min(Math.max(.68,G.S.sill+.30),G.S.body.at(-1)[1]-.01);
+ // orange physical release: the painted front-facing returns were generated
+ // by a reversed rear trim grid. Check every selected centerline sample.
+ for(const lod of [3,2,1,0,-1]){const {v}=buildRoadCar(r,lod);let total=0,moved=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   if(Math.abs(v[k])>.01||v[k+2]<G.z0+G.L-.16||v[k+1]<.265||v[k+1]>top||Math.abs(v[k+4])>.9)continue;
+   if(!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5))continue;
+   assert.ok(v[k+5]>.5,'rear orange surface outward, including hinge trim');total++;if(v[k+16]===7.5)moved++;
+  }assert.ok(total>0);if(lod===3)assert.ok(moved>0);
  }
 });

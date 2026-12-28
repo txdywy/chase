@@ -57,3 +57,13 @@ Keep actual red stop-light material in all LODs. The original HWR92 rear bumper
 crest had a nearly horizontal negative-shadow bevel at every LOD; correct the
 two central bevel samples by reshaping its painted return, not by relaxing the
 global shadow test. The Stagea change is an independently identifiable fix.
+
+After the original two whole-garage gates were rerun, geometry budgets passed
+for the entire catalog but the next existing rear-normal defect surfaced on
+the HWG05 McLaren M6GT: the rectangular rear trim grid had reversed winding.
+Correct the winding in its shared fixed/moving clamshell trim, preserving every
+vertex position, authentic rear hinge and engine. Scan the exact original rear
+gate for every car across four independent shards, collecting all errors rather
+than stopping at the next one. With this correction all 1,215 catalog entries
+were checked without further rear-normal failures. No global assertion,
+threshold or performance ceiling is weakened.
