@@ -22,3 +22,20 @@ test('HWR92 registered three side window apertures and distinct real optical and
   assert.ok(G.S.relief(.1,.67,1)<-.04&&G.S.relief(.2,.30,-1)<-.03,'rear license and radiator recessed into body');
  }
 });
+test('HGW13 photo-registered short nose, recessed fastback glazing, six red lamps and genuine wing/diffuser',async()=>{
+ const r=list[0].road,G=roadGeometry(r),m=buildRoadCar(r,3),v=m.v,panes=[0,0];let chrome=0,rubber=0,red=0,light=0,diff=0,wing=0;
+ assert.equal(G.WB,2.743);assert.equal(G.S.front,.80);assert.equal(G.L,4.56);
+ for(let i=0;i<v.length;i+=STRIDE){const [x,y,z,nx]=v.slice(i,i+4),d=z-G.z0,c=(r,g,b)=>[r,g,b].every((n,j)=>Math.abs(v[i+6+j]-n)<1e-5);
+  if(x>.3&&nx>.65&&y>.86&&v[i+9]===5&&d>1.74&&d<3.1)panes[d<2.79?0:1]++;
+  if(x>.35&&y>.85&&d>1.7&&d<3.1&&v[i+9]===7&&Math.abs(v[i+10]-.67)<1e-5)rubber++;
+  if(x>.35&&y>.85&&d>1.7&&d<3.1&&v[i+9]===4&&Math.abs(v[i+10]-.1)<1e-5)chrome++;
+  if(d>4.45&&c(.80,.028,.02))red++;
+  if(d<.3&&c(.8,.83,.86))light++;
+  if(d>4.20&&y<.42&&v[i+6]<.06&&v[i+7]<.06)diff++;
+  if(d>4.65&&y>1.1&&v[i+6]<.06)wing++;
+ }
+ assert.ok(panes.every(n=>n>60)&&chrome>200&&rubber>200,'independent door/quarter glass, silver frame, matte rubber');
+ assert.ok(red>120&&light>70&&diff>200&&wing>100,'physical red optics, clear lamps, black diffuser and overhanging wing');
+ assert.ok(G.S.relief(.16,.56,-1)<-.05&&G.S.relief(.16,.57,1)<-.03,'actual front and tail fascia recess');
+ const {nftStudioFit}=await import('../public/f1/src/view.js');assert.ok(nftStudioFit(r,2).back>=1.1&&nftStudioFit(r,2).shift>0,'long rear wing fits studio at side');
+});
