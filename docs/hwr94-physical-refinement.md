@@ -1,0 +1,22 @@
+# Hot Wheels physical-model refinement: the HWR94 case
+
+The objective is the specific Mattel **HWR94** casting (Elite 64 ADVAN #83), not an approximate road-car model. The official [Mattel photos](https://creations.mattel.com/products/hot-wheels-elite64-porsche-911-gt2-evo-993-hwr94) include front, rear, side, top and several angled views. The procedure is reusable, but these geometry coefficients must not be copied to different castings or paint editions.
+
+## 1. Register the shape before adding details
+
+1. Confirm the physical SKU and distinguish it from same-casting releases, digital-only cars and road-car references. Establish axle/ground/wheelbase anchors in side photos; top and front/rear photos constrain width. Photographs are perspective projections, not calibrated scans.
+2. Fit the structural silhouette as longitudinal body and roof stations, with real front/rear fender crowns, wheel openings, fastback and bumper transitions. Use smooth radiused cross-sections, not generic shell scaling.
+3. Trace the **side daylight opening** separately from the roof silhouette. Fit the lower sill, upper opening curve, A pillar and inclined B pillar, independent rear-quarter shape and rear screen. A large glass patch on a correctly sized roof is still an inaccurate casting. On HWR94 the hand-traced photo/mesh side-window overlap increased from roughly 56% to 90%; neither number measures overall vehicle accuracy.
+
+## 2. Build the junctions as actual geometry
+
+- **Metal roof and pillars:** a smooth crown with a distinct rolled edge and narrow raised roof gutter, following the exact shared outer rim without leaving cracks. B-pillar cap has its own black enamel material and sits above the adjoining glazing.
+- **Glass:** each pane (front, rear, door and quarter) owns its own mesh. In the two close display LODs recess it under the metal surface; HWR94 uses an approximately 0.018 m model-space depth. Inset front and rear glazing along the local curved surface normal, not along a global vertical axis. Side glass is set back across the lateral direction while retaining the calibrated side projection. This is a model-proportional setting, not a physical millimetre measurement of a 1:64 toy.
+- **Seal and bright trim:** model a rounded exterior black frame, a slimmer matte rubber inner seal, and a bevelled recess between panel and glass. These are independent strips with shared boundaries and material-specific roughness, not dark painted decals. Avoid overlapping coplanar polygons, degenerate closure strips and discontinuities of the normals. Attach windshield artwork and wipers to the recessed curved glass face, not the old outer shell.
+- **Other stamped or casting seams:** use material changes only where supported by physical photos, and physically fit the flange, shoulder radii, grooves and fasteners. Small details stay faithful to the actual toy; do not invent opening parts.
+
+## 3. Validate each candidate, not just the screenshots
+
+- Compare official side/front/rear/top pictures with actual WebGL at multiple camera positions, including close-ups of joints. Register side-window mesh outlines over the physical photo and show before/after using the same game camera. Check specular roll-off, glass transparency, material separation, shading seams, wheel stance and paint/decals together. A reference photo is not a game render.
+- Prove actual material and vertex separation (glass kind, separate rubber and enamel roughness, positive physical recess under the frame). A color change or test of configuration flags is insufficient. Keep finite indices, five sensible LODs, fixed wheels/axles, and acceptable per-LOD triangle counts; retain cheaper geometry for driving LODs.
+- Verify the exact physical SKU, all non-target metadata and raw vertex/index hashes across all LODs. Use target-only opt-ins; generic model packs and all other casts must remain unchanged. Do not convert a general lesson into changes to unrelated models without their own reference and validation.
