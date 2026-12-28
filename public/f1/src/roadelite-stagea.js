@@ -1,6 +1,7 @@
 // HWR92 Elite 64 Mod Shop Nissan Stagea 260RS. Stock Stagea front and
 // silver wheels are the default physical kit configuration, without roof box.
 // The separate R34 front module and black wheels are not a second physical SKU.
+import {clubTools} from './roadclub.js?v=5';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
 import {fit,motor,wipers} from './road100-sport.js?v=1';
 import {five,mix,smooth,unit,bump} from './road100-trim.js?v=1';
@@ -31,6 +32,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
   // separate lower openings. The same stock body accepts the interchangeable part.
   mouth(prow,[[-.02,.508,.658],[.34,.508,.658],[.415,.520,.640]],.004,black,.014);
   if(hi)crate(prow,.40,.515,.647,4,18,{w:.003,l:.020,c:[[.14,.15,.16],satin]});
+  if(close){const {letters}=clubTools(t.kit);letters(g,prow,'GT',0,.609,.070,.037,[.76,.79,.80],satin,{lift:.040,pen:.18,gap:1.06});letters(g,prow,'R',0,.553,.064,.055,[.79,.024,.030],satin,{lift:.042,pen:.20,gap:1.0});}
   twin(()=>{
    blob(prow,[[.420,.523,.675],[.465,.508,.677],[.64,.529,.674],[.807,.559,.644]],[.34,.37,.38],C(.31,.22,.51),.012,{n:hi?16:7,across:3,r0:.012,r1:.012});
    blob(prow,[[.434,.535,.661],[.477,.520,.666],[.64,.543,.663],[.793,.569,.633]],clear,LENS,.021,{n:hi?16:7,across:3,r0:.012,r1:.012});
@@ -44,6 +46,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
  // The authentic Autech 260RS nose; clear rectangular headlights.
  mouth(prow,[[-.02,.506,.641],[.29,.507,.640],[.40,.518,.630]],.004,black);
  if(hi)crate(prow,.37,.512,.632,3,13,{w:.0032,l:.012,c:[[.13,.14,.13],satin]});
+ if(hero){const {letters}=clubTools(t.kit);letters(g,prow,'AUTECH',.25,.55,.126,.025,[.71,.72,.70],satin,{lift:.030,pen:.15,gap:1.07});}
  twin(()=>{
   blob(prow,[[.403,.506,.663],[.455,.496,.669],[.652,.503,.656],[.801,.527,.630]],[.34,.36,.37],C(.31,.22,.51),.010,{n:hi?16:5,across:3,r0:.012,r1:.012});
   blob(prow,[[.417,.520,.654],[.469,.510,.660],[.652,.515,.646],[.787,.540,.620]],clear,LENS,.022,{n:hi?14:5,across:3,r0:.010,r1:.010});
