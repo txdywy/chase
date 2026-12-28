@@ -32,3 +32,25 @@ test('JJY48 independently inset side panes, opaque rear cover and cut-out dorsal
  }
  assert.ok(G.S.relief(.65,.32,-1)<-.03&&G.S.relief(.65,.32,1)<-.03,'real fascia pockets');
 });
+// The photographed JCP46 has two small separate windows, opaque rear
+// engine casing, black stepped fin, and two arcs of blue tire printing.
+test('JCP46 fitted side apertures, black dorsal fin, smoked rear cover and segmented rotating labels',()=>{
+ const r=list[1].road,G=roadGeometry(r);
+ for(const l of [2,3]){
+  const m=buildRoadCar(r,l),glass=[],gasket=[],fin=[],blue=[];let rearGlass=0;
+  for(let i=0;i<m.v.length;i+=STRIDE){
+   const [x,y,z,nx,ny]=m.v.slice(i,i+5),d=z-G.z0;
+   if(m.v[i+9]===5&&nx>.65&&x>.30&&d>1.69&&d<2.92)glass.push([x,y,d]);
+   if(x>.30&&y>.62&&d>1.6&&d<3.0&&m.v[i+9]===7&&Math.abs(m.v[i+10]-.67)<1e-5)gasket.push([x,y,d]);
+   if(Math.abs(x)<.035&&d>3.4&&y>1.07&&Math.abs(m.v[i+6]-.015)<1e-5)fin.push([x,y,d]);
+   if(m.v[i+9]===5&&ny>.35&&Math.abs(nx)<.6&&d>2.78)rearGlass++;
+   if(Math.abs(m.v[i+6]-.013)<1e-5&&Math.abs(m.v[i+7]-.24)<1e-5&&Math.abs(m.v[i+8]-.63)<1e-5)blue.push(Math.atan2(-(z-m.v[i+15])*Math.sign(x),y-m.v[i+14]));
+  }
+  assert.ok(glass.length>100&&gasket.length>200,'independent recessed glass and curved frames');
+  assert.ok(Math.max(...glass.map(p=>p[1]))<.96&&Math.min(...glass.map(p=>p[1]))>.63,'narrow lower profile');
+  assert.ok(Math.max(...glass.map(p=>p[2]))>2.88&&Math.max(...glass.map(p=>p[2]))<2.94,'swept quarter ends behind B pillar');
+  assert.equal(rearGlass,0);assert.ok(fin.length>15&&Math.max(...fin.map(p=>p[2]))>4.58);
+  assert.ok(blue.length>100&&blue.every(a=>Math.abs(Math.sin(a-.25))<.58),'distinct blue segments, no continuous ring');
+ }
+ assert.ok(G.S.relief(.65,.34,-1)<-.02,'molded front optical recess');
+});
