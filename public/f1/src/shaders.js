@@ -206,6 +206,8 @@ void main(){
   // Original Team Trailer passenger door hinges on the actual lower floor
   // edge and follows the trailer rear axle through its separation display.
   else if(id==63.){float t=clamp(uAnim.y/2.5,0.,1.),sl=smoothstep(.10,.70,t),pitch=smoothstep(.66,1.,t),a=-1.32*smoothstep(.48,1.,t);vec3 h=vec3(1.02,.49,-1.51);vec3 q=p-h;float co=cos(a),si=sin(a);q.xy=vec2(co*q.x-si*q.y,si*q.x+co*q.y);n.xy=vec2(co*n.x-si*n.y,si*n.x+co*n.y);p=rotX(q+h,-.176*pitch);n=rotX(n,-.176*pitch);p.z+=2.30*sl;p.y+=.32*sin(3.14159265*t);}
+  // Original 1971 The Hood captive plastic roof slides backward in its two molded rails.
+  else if(id==64.){p.z+=.76*smoothstep(0.,1.,clamp(uAnim.y/2.,0.,1.));}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
