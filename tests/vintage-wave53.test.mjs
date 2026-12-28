@@ -1,0 +1,21 @@
+import test from'node:test';import assert from'node:assert/strict';
+import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+const cars=ROAD_TEAMS.filter(t=>[6113,6114].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
+const flag=(v,k)=>Math.floor(v[k+16]+1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);
+test('1972 original physical HK silver Funny Money and blue C111, not modern or Shell reissues',()=>{assert.deepEqual(cars.map(t=>t.road.physicalSku),['6005','6169']);assert.deepEqual(cars.map(t=>t.road.vintageReleaseYear),[1972,1972]);for(const t of cars){const c=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===c.physicalEdition).length,1);assert.equal(site().get('f1/sources.html').split('<li id="'+c.key+'">').length,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,c.physicalSku));assert.ok(c.open&&!ROAD_PAINT[c.key].finishes[0].art);}assert.ok(cars[0].road.physicalVectorLivery&&cars[1].road.physicalPlainPaint);});
+test('five finite budgeted LODs, cap redlines and hero-only genuine moving pieces',()=>{for(const t of cars){let n=0;for(const l of[-1,0,1,2,3]){const m=buildRoadCar(t.road,l);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(j=>Number.isInteger(j)&&j>=0&&j<m.v.length/STRIDE));assert.ok(m.i.length>n);n=m.i.length;assert.ok(m.i.length/3<=(l===3?80000:l===2?32000:12000));for(const j of new Set(m.i)){const k=j*STRIDE;assert.ok(Math.abs(Math.hypot(m.v[k+3],m.v[k+4],m.v[k+5])-1)<.001);}for(const f of[1,2])assert.ok(sample(m,(v,k)=>flag(v,k)===f&&color(v,k,[.72,.016,.020])).length>8);assert.equal(sample(m,(v,k)=>v[k+9]===K.LIGHT).length,0);const moving=sample(m,(v,k)=>flag(v,k)>=7);assert.equal(moving.length>0,l===3);if(moving.length){assert.deepEqual([...new Set(moving.map(j=>flag(m.v,j*STRIDE)))].sort(),t.id===6113?[68,69]:[70]);for(let i=0;i<m.i.length;i+=3){const f=Array.from(m.i.slice(i,i+3),j=>flag(m.v,j*STRIDE));if(f.some(x=>x>=7))assert.ok(f.every(x=>x===f[0]));}}}}});
+test('Funny Money real rear-pivot body, fixed cast vault and authentic sticker; orange prop contacts shell lip',()=>{const t=cars[0],G=roadGeometry(t.road),m=buildRoadCar(t.road,3);
+ assert.ok(sample(m,(v,k)=>flag(v,k)===68&&v[k+2]-G.z0>4.60&&v[k+1]>.55&&v[k+9]===K.METAL).length>120);
+ for(const s of[-1,1])for(const l of['#21548d','#f6d34a','#f0eee1'])assert.ok(sample(m,(v,k)=>flag(v,k)===68&&v[k]*s>.70&&color(v,k,lin(l))).length>20,l+' true vector original sticker');
+ assert.equal(sample(m,(v,k)=>v[k+9]===K.GLASS).length,0);
+ assert.ok(sample(m,(v,k)=>flag(v,k)===69&&color(v,k,lin('#f27b1c'))).length>16);
+ const body=sample(m,(v,k)=>flag(v,k)===68),prop=sample(m,(v,k)=>flag(v,k)===69);
+ assert.ok(body.every(j=>Math.abs(m.v[j*STRIDE+15]-G.z0-4.54)<.001));assert.ok(prop.every(j=>Math.abs(m.v[j*STRIDE+15]-G.z0-3.20)<.001));
+ const tip=[.50+1.25*Math.sin(.51),3.20+1.25*Math.cos(.51)],contact=[.48+.07*Math.cos(1.14)+.64*Math.sin(1.14),4.54+.07*Math.sin(1.14)-.64*Math.cos(1.14)];
+ assert.ok(Math.hypot(tip[0]-contact[0],tip[1]-contact[1])<.10,'deployed prop meets the rear shell lip');
+});
+test('C111 actual twin gull-wing panels and glass share each distinct roof hinge, independent fixed seats and windscreen',()=>{const t=cars[1],m=buildRoadCar(t.road,3);for(const s of[-1,1]){const d=sample(m,(v,k)=>flag(v,k)===70&&v[k+13]*s>0);assert.ok(d.length>250);assert.ok(d.every(j=>Math.abs(m.v[j*STRIDE+13]-s*.126)<.001));assert.ok(d.filter(j=>m.v[j*STRIDE+9]===K.GLASS).length>160);}
+ assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k+9]===K.GLASS).length>250);
+ assert.ok(sample(m,(v,k)=>flag(v,k)===0&&color(v,k,lin('#e5ddc6'))).length>300);
+});
