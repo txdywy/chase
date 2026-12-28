@@ -471,7 +471,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;}
   if((uRoad==6085||uRoad==6086)&&vMat.z>.8){rim=0.;tint=vCol*.055;opacity=.16+.30*f;env*=.68;}
   if((uRoad==6092||uRoad==6093)&&vMat.z>.8){rim=0.;tint=vec3(.018,.025,.028);opacity=.13+.30*f;env*=.65;} // original US Noodle Head and Olds 442 actual clear window plastic // two actual US clear molded windscreens // exact original clear Nomad glazing and US Sand Crab visor
-  if((uRoad==6094||uRoad==6095||uRoad==6096||uRoad==6098||uRoad==6099||uRoad==6100)&&vMat.z>.8){rim=0.;tint=vCol*.20;opacity=.23+.36*f;env*=.75;} // original Pit Crew Car translucent blue window insert
+  if((uRoad==6094||uRoad==6095||uRoad==6096||uRoad==6098||uRoad==6099||uRoad==6100||uRoad==6103)&&vMat.z>.8){rim=0.;tint=vCol*.20;opacity=.23+.36*f;env*=.75;} // original Pit Crew Car translucent blue window insert
   if(uRoad==6101){rim=0.;tint=vCol*.28;opacity=.30+.35*f;env*=.68;} // original HK blue molded glazing of the 1971 Snake II
   opacity=mix(opacity,.83,rim);
   if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;

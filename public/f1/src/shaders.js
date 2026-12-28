@@ -197,6 +197,9 @@ void main(){
   else if(id==56.||id==57.){float a=-.85*clamp(uAnim.y,0.,2.1);if(id==57.){vec3 h=vec3(0.,.42,2.04);p=rotX(p-h,-a)+h;n=rotX(n,-a);}p=rotX(p,a);n=rotX(n,a);}
   // Original 1971 Short Order sliding orange toy bed insert.
   else if(id==58.){p.z+=.66*smoothstep(0.,1.,clamp(uAnim.y/2.2,0.,1.));}
+  // Original 1971 Snorkel: two articulated plastic links and a separately
+  // pivoting, always upright work cage. The two actual pivots stay connected.
+  else if(id==59.||id==60.||id==61.){float t=clamp(uAnim.y/2.2,0.,1.),a=1.68*smoothstep(.25,.98,t),q=-3.033185307*smoothstep(0.,.80,t),b=q-a;vec3 h=vec3(0.,.15,-1.72),e=vec3(0.,.23,-.02);if(id==61.){p=rotX(p-e,-a-b)+e;n=rotX(n,-a-b);}if(id>=60.){p=rotX(p-h,b)+h;n=rotX(n,b);}p=rotX(p,a);n=rotX(n,a);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
