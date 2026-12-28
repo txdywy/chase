@@ -92,7 +92,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
   }
  });
  mouth(stern,[[-.02,.594,.771],[.161,.595,.768]],0,black,.015);
- beam(stern,.819,[[.345,.002],[.372,.029],[.399,.026],[.411,.003]],undefined,body);
+ beam(stern,.819,[[.345,.002],[.372,.029],[.399,.026],[.417,.007]],undefined,body);
  if(hi){
   const onGlass=(x,u)=>{const p=t.ctx.screen(2,u,x);return [p[0],p[1]+.006,p[2]+.020];};
   g.tube([onGlass(0,.945),onGlass(.27,.844),onGlass(.61,.816)],.012,.010,{sides:6,c:ink,m:satin});

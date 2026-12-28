@@ -24,7 +24,7 @@ ELITE_CARS.push({id:4003,physicalPlainPaint:true,key:skey,sku:'HWR92',physicalSk
 ELITE_PAINT[skey]={id:4003,number:'HWR92',finishes:[{name:'HWR92 实体曜黄',ink:syellow,paint:syellow,coat:[-1,.30,.18,0]},{name:'Stagea 黄净漆（模拟）',ink:syellow,paint:syellow,coat:[-1,.30,.18,0]},{name:'Stagea 深灰（模拟）',ink:'#303339',paint:'#303339',coat:[.28,.25,.14,0]},{name:'R34 前脸 · 黑轮 · 行李箱（实物换件）',ink:syellow,paint:syellow,coat:[-1,.30,.18,0],configuration:'r34'}]};
 
 const gt2key='elite-hwr94',gt2black='#16171a',gt2red='#d21a25';
-ELITE_CARS.push({id:4004,key:gt2key,sku:'HWR94',physicalSku:'HWR94',physicalEdition:'elite-2025-HWR94',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 911 GT2 EVO 993 ADVAN · Elite 64',short:'911 GT2 EVO 993',make:'Porsche · Elite 64',year:1997,code:'G2E',collection:'HOT WHEELS ELITE 64 / HWR94 / ADVAN 83',engine:'3.8 L 双涡轮水平对置六缸（Evo模拟估算）',layout:'后置后驱',drive:'RWD',gearbox:'6 速赛车序列式',gears:6,shift:.20,ps:600,kw:441,nm:720,kg:1130,zero100:3.5,vmax:320,rpm:{power:[6500,6800],torque:[4200,5000]},dims:{length:4.37,width:1.99,height:1.37,wheelbase:2.34,trackF:1.63,trackR:1.67},tyres:{front:'245/35 R18',rear:'295/35 R18',rimF:18,rimR:18},est:{lat:1.19,brake:1.13,down:.35,redline:7300,front:.40,boost:3200,lag:.62,spool:.22},paint:gt2black,trim:'#1a1a1e',wheel:'#b59b34',estimated:true,sources:[['Mattel · HWR94 官方实物多视图、白色防滚笼','https://creations.mattel.com/products/hot-wheels-elite64-porsche-911-gt2-evo-993-hwr94'],['Porsche · 993 GT2 基础车尺寸参数','https://newsroom.porsche.com/en/2024/scene-passion/porsche-911-993-gt2-coppa-florio-36266.html'],['Porsche · GT2 Evo 赛车开发范围','https://newsroom.porsche.com/en/press-kits/50-years-porsche-turbo/Porsche-and-turbo-technology-in-motorsport--from-pioneer-to-world-champion.html']],dimensionNote:'HWR94 官方原版黑红 ADVAN #83、金色多辐轮、黄色前灯、宽体和上翘翼端、白色防滚笼。无已证实开盖。模拟按真实车型范围估算，不是实物的动力数据。'});
+ELITE_CARS.push({id:4004,studioLength:4.20,key:gt2key,sku:'HWR94',physicalSku:'HWR94',physicalEdition:'elite-2025-HWR94',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 911 GT2 EVO 993 ADVAN · Elite 64',short:'911 GT2 EVO 993',make:'Porsche · Elite 64',year:1997,code:'G2E',collection:'HOT WHEELS ELITE 64 / HWR94 / ADVAN 83',engine:'3.8 L 双涡轮水平对置六缸（Evo模拟估算）',layout:'后置后驱',drive:'RWD',gearbox:'6 速赛车序列式',gears:6,shift:.20,ps:600,kw:441,nm:720,kg:1130,zero100:3.5,vmax:320,rpm:{power:[6500,6800],torque:[4200,5000]},dims:{length:4.37,width:1.99,height:1.37,wheelbase:2.34,trackF:1.63,trackR:1.67},tyres:{front:'245/35 R18',rear:'295/35 R18',rimF:18,rimR:18},est:{lat:1.19,brake:1.13,down:.35,redline:7300,front:.40,boost:3200,lag:.62,spool:.22},paint:gt2black,trim:'#1a1a1e',wheel:'#b59b34',estimated:true,sources:[['Mattel · HWR94 官方实物多视图、白色防滚笼','https://creations.mattel.com/products/hot-wheels-elite64-porsche-911-gt2-evo-993-hwr94'],['Porsche · 993 GT2 基础车尺寸参数','https://newsroom.porsche.com/en/2024/scene-passion/porsche-911-993-gt2-coppa-florio-36266.html'],['Porsche · GT2 Evo 赛车开发范围','https://newsroom.porsche.com/en/press-kits/50-years-porsche-turbo/Porsche-and-turbo-technology-in-motorsport--from-pioneer-to-world-champion.html']],dimensionNote:'HWR94 官方原版黑红 ADVAN #83、金色多辐轮、黄色前灯、宽体和上翘翼端、白色防滚笼。展示外廓按实物照片轴距注册约4.20 m，真车规格4.37 m。无已证实开盖。模拟按真实车型范围估算，不是实物的动力数据。'});
 ELITE_PAINT[gt2key]={id:4004,number:'83',finishes:[{name:'ADVAN 红黑 #83 · HWR94 实体原版',ink:gt2red,paint:gt2black,coat:[.04,.08,.14,0],art:1},{name:'GT2 黑净漆（模拟）',ink:gt2black,paint:gt2black,coat:[.10,.12,.15,0]},{name:'GT2 银灰（模拟）',ink:'#91999e',paint:'#91999e',coat:[.22,.20,.16,0]}]};
 ELITE_ART[gt2key]=[a=>{
  const z=d=>d-2.04,white='#fffaf4',black=gt2black,red=gt2red;
@@ -42,17 +42,21 @@ ELITE_ART[gt2key]=[a=>{
   a.fill(red,[z(2.43),.08],[z(2.88),1.16],[z(4.42),1.16],[z(4.42),.06]);
   for(const [d,w,c] of [[2.08,.052,red],[2.23,.092,red],[2.64,.075,black],[2.94,.065,black]])
    a.fill(c,[z(d),.11],[z(d+.46),1.16],[z(d+w+.46),1.16],[z(d+w),.11]);
-  panel(1.71,.542,0,1);
-  a.word('YOKOHAMA',z(1.773),.238,.069,white,{squash:.88});
+  panel(1.71,.565,0,.83);
+  a.word('YOKOHAMA',z(1.773),.263,.064,white,{squash:.88});
   a.fill(red,[z(1.354),.284],[z(1.42),.236],[z(1.354),.189],[z(1.444),.236]);
  });
  a.top(()=>{
   rect(red,-.15,.065,-1,1);
-  rect(red,3.14,4.45,-1,1);
+  // Register the four roof stripes to the original HWR94 backlight corners.
+  // The roof centre stays black: the red chevrons terminate to either side
+  // of the actual aerial and meet the C-pillar paint, not a generic V across it.
+  a.fill(red,[z(2.59),-1],[z(2.67),-.70],[z(2.84),-.48],[z(2.86),0],[z(2.84),.48],[z(2.67),.70],[z(2.59),1],[z(4.45),1],[z(4.45),-1]);
   for(const side of [-1,1]){
-   for(const [d,w] of [[2.23,.049],[2.45,.075],[2.75,.21]])
-    a.fill(red,[z(d),side*.94],[z(d+.32),0],[z(d+.32+w),0],[z(d+w),side*.94]);
-   a.line(black,.065,[z(3.27),side*.98],[z(3.57),side*.48]);
+   a.line(red,.048,[z(2.48),side*.48],[z(2.86),side*.13]);
+   a.line(red,.065,[z(2.64),side*.63],[z(2.87),side*.36]);
+   a.line(black,.047,[z(3.06),side*.98],[z(3.30),side*.49]);
+   a.line(black,.047,[z(2.82),side*.94],[z(3.06),side*.49]);
   }
   for(const [d,w] of [[.846,.307],[.726,.224],[.606,.14]])
    a.line(red,.049,[z(.403),-w],[z(d),0],[z(.403),w]);
@@ -60,11 +64,12 @@ ELITE_ART[gt2key]=[a=>{
   a.word('Get a step ahead',z(.356),0,.049,white,{turn:front,slant:1});
   a.word('ADVAN',z(.245),0,.108,white,{turn:front,squash:1.16,slant:1});
   panel(.978,-.281,front+.46,.86);
-  rect(red,1.671,1.842,-.63,.63);
-  a.word('ADVAN',z(1.757),0,.085,white,{turn:front,slant:1});
+  // Curved upper windscreen band follows the recalibrated HWR94 screen.
+  a.fill(red,[z(1.810),0],[z(1.832),-.32],[z(1.875),-.67],[z(2.018),-.67],[z(1.986),-.32],[z(1.957),0],[z(1.986),.32],[z(2.018),.67],[z(1.875),.67],[z(1.832),.32]);
+  a.word('ADVAN',z(1.883),0,.085,white,{turn:front,slant:1});
   a.word('ADVAN',z(4.005),0,.140,white,{turn:-front,slant:1});
  });
- a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});
+ a.tail(()=>{a.fill(red,[-1,.09],[1,.09],[1,1.6],[-1,1.6]);a.word('ADVAN',0,.465,.086,white,{slant:1});a.word('911 GT',0,.633,.041,black,{slant:1});
   // Upper strip of the rear atlas is reserved for the forward-facing bumper.
   a.c.save();a.c.translate(2*a.X(0),0);a.c.scale(-1,1);
   a.word('YOKOHAMA',.039,.935,.069,white,{squash:.91});
@@ -163,7 +168,7 @@ ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周�
 ELITE_ART[rawSL]=[a=>{const z=d=>d-2.04,R='#d3452b',K='#232628',W='#eeeae0';a.top(()=>{for(const s of [-1,1])a.fill(R,[z(.81),s*.44],[z(1.19),s*.42],[z(1.47),s*.50],[z(1.47),s*.67],[z(1.12),s*.69],[z(.82),s*.64]);a.word('140 YEARS',z(3.76),0,.09,K,{turn:Math.PI/2,squash:.85});a.word('OF INNOVATION',z(3.91),0,.055,K,{turn:Math.PI/2,squash:.82});});
  a.both(()=>{a.fill(K,[z(1.71),.51],[z(2.68),.51],[z(2.68),.91],[z(1.71),.91]);a.word('140',z(2.18),.71,.27,W,{squash:.96});a.fill(R,[z(1.18),.155],[z(3.11),.155],[z(3.16),.285],[z(1.23),.285]);a.word('MERCEDES',z(2.22),.225,.073,W,{squash:.88});a.word('BOSCH',z(1.39),.6,.055,K);a.word('DUNLOP',z(2.96),.46,.056,K);});}];
 const playGT='elite-jnf07',playBlack='#17171c',playOrig=ELITE_CARS.find(c=>c.id===4004);
-ELITE_CARS.push({...playOrig,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
+ELITE_CARS.push({...playOrig,studioLength:undefined,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
 ELITE_PAINT[playGT]={id:4015,number:'JNF07',finishes:[{name:'PlayStation 97 · JNF07 实体原版',ink:playBlack,paint:playBlack,coat:[-1,.18,.16,0],art:1},{name:'GT2 亮黑净漆（模拟）',ink:playBlack,paint:playBlack,coat:[-1,.14,.14,0]},{name:'GT2 石墨黑（模拟）',ink:'#33343a',paint:'#33343a',coat:[-1,.15,.16,0]}]};
 ELITE_ART[playGT]=[a=>{const z=d=>d-2.04,R='#e53729',B='#17a7d7',G='#1fba83',Y='#f2c928',W='#f3f2ea',K='#11131a';
  const mark=(x,y,k=1)=>{a.fill(R,[x-.08*k,y-.16*k],[x-.08*k,y+.14*k],[x+.05*k,y+.14*k],[x+.12*k,y+.08*k],[x+.12*k,y-.015*k],[x+.05*k,y-.05*k],[x+.02*k,y+.02*k],[x+.02*k,y-.16*k]);a.fill(Y,[x-.19*k,y-.15*k],[x+.10*k,y-.08*k],[x+.16*k,y-.13*k],[x-.10*k,y-.20*k]);a.fill(G,[x-.10*k,y-.20*k],[x+.16*k,y-.13*k],[x+.21*k,y-.17*k],[x-.05*k,y-.24*k]);a.fill(B,[x-.04*k,y-.24*k],[x+.20*k,y-.18*k],[x+.24*k,y-.22*k],[x+.04*k,y-.29*k]);};

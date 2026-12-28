@@ -89,14 +89,16 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   // HWR94 uses the unused upper tail strip for the wraparound front apron.
   bool apron=uRoad==4004&&p.z< -1.53&&p.y<.472;
   if(uRoad==4004){
+   // Continuous HWR94 side decals around the round fender shoulders; the roof and bonnet retain their top art.
+   if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
    if(p.z>1.54&&p.y>.68){tail=false;side=false;top=true;}
-   if(p.z>1.57&&p.y<.68&&a.z>.48)tail=true;
+   if(p.z>1.57&&p.y<.68&&(a.z>.48||(p.y>.58&&abs(p.x)<.34&&n.z>.08))) {tail=true;top=false;side=false;}
   }
   if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
   // The blade and its vented pedestal share a footprint, but only the blade is lettered.
-  if(uRoad==4004&&p.z>1.54&&p.y>.68&&p.y<1.225)uv=vec2(.5,1.25-.27/unit);
+  if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
   if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+.527)/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
