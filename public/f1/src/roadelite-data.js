@@ -48,11 +48,15 @@ ELITE_ART[gt2key]=[a=>{
  });
  a.top(()=>{
   rect(red,-.15,.065,-1,1);
-  rect(red,3.14,4.45,-1,1);
+  // Register the four roof stripes to the original HWR94 backlight corners.
+  // The roof centre stays black: the red chevrons terminate to either side
+  // of the actual aerial and meet the C-pillar paint, not a generic V across it.
+  a.fill(red,[z(2.59),-1],[z(2.67),-.70],[z(2.84),-.48],[z(2.86),0],[z(2.84),.48],[z(2.67),.70],[z(2.59),1],[z(4.45),1],[z(4.45),-1]);
   for(const side of [-1,1]){
-   for(const [d,w] of [[2.23,.049],[2.45,.075],[2.75,.21]])
-    a.fill(red,[z(d),side*.94],[z(d+.32),0],[z(d+.32+w),0],[z(d+w),side*.94]);
-   a.line(black,.065,[z(3.27),side*.98],[z(3.57),side*.48]);
+   a.line(red,.048,[z(2.48),side*.48],[z(2.86),side*.13]);
+   a.line(red,.065,[z(2.64),side*.63],[z(2.87),side*.36]);
+   a.line(black,.047,[z(3.06),side*.98],[z(3.30),side*.49]);
+   a.line(black,.047,[z(2.82),side*.94],[z(3.06),side*.49]);
   }
   for(const [d,w] of [[.846,.307],[.726,.224],[.606,.14]])
    a.line(red,.049,[z(.403),-w],[z(d),0],[z(.403),w]);
