@@ -90,7 +90,9 @@ function beam(g,A,B,w,col,m){
 }
 
 export function buildCircuit(track,meta){
- const p=track.p,n=p.length,d=track.delta,CH=40,id=meta.id,site=SITE[id]||SITE.Monza;
+ const p=track.p,n=p.length,d=track.delta,CH=40,id=meta.id,stage=meta.mfg,base=SITE[meta.environment||id]||SITE.Monza;
+ const site=stage?{...base,stands:[],bridges:[],sausage:[],bill:500,armco:[[0,track.length]],cards:stage===1?base.cards:[],
+  trees:{...base.trees,step:stage===5?8:stage===1?2:4}}:base;
  const at=i=>p[((i%n)+n)%n],wrap=i=>((i%n)+n)%n;
  const pt=(q,o,y,ds=0)=>[q.x-q.tz*o+q.tx*ds,y,q.z+q.tx*o+q.tz*ds];
 
@@ -152,7 +154,13 @@ export function buildCircuit(track,meta){
   for(let x=m1,dx=F;x<hi+1500;){dx*=1.45;x=Math.min(hi+1500,x+dx);a.push(x);}
   return a;};
  const GX=axis(bx0,bx1),GZ=axis(bz0,bz1),gw=GX.length,gh=GZ.length,GY=new Float32Array(gw*gh);
- for(let b=0;b<gh;b++)for(let a=0;a<gw;a++)GY[b*gw+a]=L.terrain(GX[a],GZ[b])-.4;
+ // Lake basin and a tidal shelf beyond the seaward shoulder.
+ const water=(x,z)=>stage===2?Math.hypot(x/810,(z-bz1*.48)/(bz1*.49))<1&&clearance(x,z)>36:stage>=3&&z< -19;
+ for(let b=0;b<gh;b++)for(let a=0;a<gw;a++){
+  const x=GX[a],z=GZ[b],inland=stage&&z>bz1+120;
+  const ridge=inland?Math.min(1,(z-bz1-120)/400)*(stage<=2?260:120)*(.72+.18*Math.cos(x*.012)+.1*Math.sin(x*.032)):0;
+  GY[b*gw+a]=water(x,z)?-2:L.terrain(x,z)-.4+ridge;
+ }
  const cell=(A,x)=>{let lo=0,hi=A.length-2;if(x<=A[0])return 0;if(x>=A[hi+1])return hi;while(lo<hi){const m=(lo+hi+1)>>1;if(A[m]<=x)lo=m;else hi=m-1;}return lo;};
  const groundAt=(x,z)=>{
   const a=cell(GX,x),b=cell(GZ,z),u=Math.min(1,Math.max(0,(x-GX[a])/(GX[a+1]-GX[a]))),v=Math.min(1,Math.max(0,(z-GZ[b])/(GZ[b+1]-GZ[b])));
@@ -176,7 +184,8 @@ export function buildCircuit(track,meta){
    const bad=o=>{const v=pt(q,sg*o,0);return clearance(v[0],v[2])<o-e-3;};
    let lo=a0,hi=a0+62;if(!bad(hi))lo=hi;else for(let r=0;r<5;r++){const m=(lo+hi)/2;if(bad(m))hi=m;else lo=m;}
    const om=Math.max(lo,a0+2);
-   const f=Math.max(a0,Math.min((pitS?e+40:(w?WO[s][i]:e+8)+22),om-15)),off=[a0,f,f+(om-f)/3,f+2*(om-f)/3,om];
+   const shore=water(q.x-q.tz*sg*om,q.z+q.tx*sg*om);
+   const f=shore?a0+1:Math.max(a0,Math.min((pitS?e+40:(w?WO[s][i]:e+8)+22),om-15)),off=[a0,f,f+(om-f)/3,f+2*(om-f)/3,om];
    for(let k=0;k<5;k++){const v=pt(q,sg*off[k],0,k?0:ds0);AO[s][i*5+k]=off[k];A[ix(i,k)]=v[0];A[ix(i,k)+2]=v[2];}
   }
  }
@@ -323,7 +332,7 @@ export function buildCircuit(track,meta){
   const pitSide=i=>s===0&&pit(i);
   let i=0;
   while(i<n){
-   if(!has(i,s)||pitSide(i)||cornerOut(i,s)){i++;continue;}
+   if(stage||!has(i,s)||pitSide(i)||cornerOut(i,s)){i++;continue;}
    // a block of panels, then a short bare stretch
    const b=brand(),reps=2+Math.floor(hash(i,s+40)*4),len=9.6*1.05;let s0=i*d+1;
    for(let k=0;k<reps;k++){const j=Math.floor((s0+len)/d);let ok=true;for(let q=Math.floor(s0/d);q<=j;q++)if(!has(q,s)||pitSide(q)||cornerOut(q,s))ok=false;if(!ok)break;addPanel(plan.face[s],s0,len,SIGN.wide[b]);s0+=len;}
@@ -500,7 +509,7 @@ export function buildCircuit(track,meta){
   });
  };
  if(site.pit==='shanghai'&&hasPit&&hasStand)for(const m of [-126,118])wingBridge(m);
- const nameCell=SIGN.name[id]??SIGN.name.Monza;
+ const nameCell=SIGN.name[stage?'MFG':id]??SIGN.name.Monza;
  if(hasPit&&hasStand)bridge(-2,[SIGN.tile.fin,nameCell,SIGN.tile.fin],{h:6.6,tall:1.4,deck:1.8,col:C.dark});
  site.bridges.forEach((m,k)=>bridge(m,k%2?[SIGN.wide[brand()],SIGN.wide[14]]:[SIGN.wide[15],SIGN.wide[brand()]]));
 
@@ -519,6 +528,7 @@ export function buildCircuit(track,meta){
    for(let i=0;i<n;i+=step)for(let s=0;s<2;s++){
     const w=wrap(i),q=at(w),sg=s?1:-1;
     if(start(w)&&(s===1?hasStand:hasPit))continue;
+    if(stage>=3&&s===0&&q.z<100||stage===2&&s===1||stage===5&&i%8<5)continue;
     if(R.seg&&hash(Math.floor(w/seg)*5+row,s+61)>R.seg)continue;
     if(hash(w*7+row,s+1)>R.keep)continue;
     const W=wall[s][w]||E(w,s)+6,off=W+o0+hash(w*5+row,s+3)*(o1-o0),dsT=(hash(w,s+7+row)-.5)*d*step,v=pt(q,sg*off,0,dsT);
@@ -594,7 +604,7 @@ export function buildCircuit(track,meta){
   ribbon(()=>true,i=>[[-at(i).l,.03,bw[wrap(i)]],[at(i).r,.03,bw[wrap(i)]]],C.asphalt,ASPH,{ex:(i,k)=>(k?at(i).r:-at(i).l)-L.line[wrap(i)]});
   for(let s=0;s<2;s++){
    const sg=s?1:-1,o=(i,v)=>sg*(E(i,s)+v);
-   const kerb=i=>!!curv[wrap(i)],cOut=i=>cornerOut(i,s);
+   const kerb=i=>!stage&&!!curv[wrap(i)],cOut=i=>cornerOut(i,s);
    const pitSide=i=>s===0&&pit(i);
    const inside=i=>outside[wrap(i)]===-sg;
    ribbon(()=>true,i=>[[o(i,-.26),.036],[o(i,-.04),.036]],C.line,LINE);
@@ -606,7 +616,7 @@ export function buildCircuit(track,meta){
    const outer=i=>pitSide(i)?E(i,s)+2:Wf(i,s)?WO[s][wrap(i)]:E(i,s)+8;
    // the drawn (fold-free) wall line: offset plus the shift along the track
    const wd=i=>pitSide(i)?0:WD[s][wrap(i)],Wl=(i,dl=0)=>sg*(WO[s][wrap(i)]+dl);
-   const straight=i=>!curv[wrap(i)];
+   const straight=i=>stage||!curv[wrap(i)];
    ribbon(i=>straight(i)&&!pitSide(i),i=>[[sg*E(i,s),.028+lift,0],[sg*Math.min(outer(i),E(i,s)+1.1),.028+lift,1]],C.runoff,RUN,{ex:()=>0});
    ribbon(i=>straight(i)&&!pitSide(i),i=>[[sg*Math.min(outer(i),E(i,s)+1.1),lift],[sg*outer(i),lift,lift,wd(i)]],grassC,GRASS);
    ribbon(i=>pitSide(i)&&straight(i),i=>[[sg*E(i,s),.028],[sg*outer(i),.028]],C.runoff,RUN,{ex:()=>0});
@@ -621,7 +631,7 @@ export function buildCircuit(track,meta){
    for(let i=a;i<b;i++)if(Wn(i)&&!Bn(i))faceRun(g,s,i,Wo,0,1.05,plan.face[s],[C.concrete,CONC],wd);
    ribbon(Wn,i=>[[Wl(i),1.05,1.05,wd(i)],[Wl(i,.35),1.05,1.05,wd(i)]],C.concrete,CONC);
    ribbon(Wn,i=>[[Wl(i,.35),1.05,1.05,wd(i)],[Wl(i,.35),0,0,wd(i)]],C.concrete,CONC,{nf:side(sg)});
-   ribbon(Wn,i=>[[Wl(i,.18),1.05,0,wd(i)],[Wl(i,.18),3.9,2.85,wd(i)]],C.fence,FENCE,{nf:side(-sg)});
+   if(!stage)ribbon(Wn,i=>[[Wl(i,.18),1.05,0,wd(i)],[Wl(i,.18),3.9,2.85,wd(i)]],C.fence,FENCE,{nf:side(-sg)});
    // LED boards on the wall top (start straight, in front of the stands).
    for(let i=a;i<b;i++)if(Wn(i)&&plan.led[s][wrap(i)]){faceRun(g,s,i,j=>Wo(j)+.02,1.06,1.82,plan.led[s],null,wd);}
    ribbon(i=>Wn(i)&&plan.led[s][wrap(i)]&&plan.led[s][wrap(i+1)],i=>[[Wl(i,.02),1.82,1.82,wd(i)],[Wl(i,.16),1.82,1.82,wd(i)]],C.dark,PAINT,{geo:gd});
@@ -659,7 +669,66 @@ export function buildCircuit(track,meta){
   for(let i=a;i<b;i++)for(const fn of feat.get(i)||[]){const n0=g.n,m0=gd.n;fn(g,gd);span(g,n0,i);span(gd,m0,i);}
   // Forest edges behind the trees (dense circuits) and the trees themselves.
   {const n0=g.n;for(const [off,h0,h1,kind] of site.cards)forest(g,off,h0,h1,kind==='spire');
-   if(id==='Shanghai')skyline(g);span(g,n0,-1);}
+   if(id==='Shanghai'||stage===5)skyline(g);span(g,n0,-1);}
+  if(stage){
+   // Raised amber centre stripe and white shoulder dashes along the public roads.
+   ribbon(i=>i%4<2,()=>[[-.07,.056],[.07,.056]],C.yellow,LINE);
+   for(let i=a;i<b;i++){
+    const f=at(i),s=i*d,u=i/n;
+    if(stage===2&&i===126){
+     // Vermilion lakeside gate with a separate cap and lower tie.
+     const o=(wall[1][i]||12)+9;
+     for(const ds of [-4,4]){
+      obox(g,pt(f,o,4,ds),R(f),.81,14,.81,lin('#bf3921'),PAINT);
+      obox(g,pt(f,o,.6,ds),R(f),1.04,4,1.04,C.dark,PLAIN);
+     }
+     for(const [y,w,len,c] of [[8.2,.52,11,C.orange],[10.6,.81,13,lin('#bf3921')],[11.3,.6,14,C.dark]])
+      obox(g,pt(f,o,y),R(f),1.1,w,len,c,PLAIN);
+    }
+    if(stage===1&&u>.31&&u<.54){
+     // Retaining wall cut into the mountainside, topped by a drainage cap.
+     const off=(wall[0][i]||14)+3,h=5+1.9*Math.sin(u*96);
+     obox(g,pt(f,-off,h/2-1),R(f),2,h+2,d+1.6,lin('#63675f'),CONC);
+     obox(g,pt(f,-off,h),R(f),2.24,.3,d+1.7,C.concrete,CONC);
+    }
+    if(i%85===24){
+     const x=(wall[1][i]||12)+1;
+     obox(g,pt(f,x,1.85),R(f),.14,3.7,.14,C.steel,STEEL);
+     board(g,pt(f,x,3.39),R(f),5.4,.92,nameCell);
+    }
+    if(stage===3&&u>.302&&u<.345){
+     // Concrete half-gallery with seaward openings and recessed ceiling strips.
+     obox(g,pt(f,0,6.8),R(f),33,.67,d+.6,C.concrete,CONC);
+     for(const side of [-1,1]){
+      const off=side*Math.max(10,(wall[side>0?1:0][i]||9)+1);
+      if(side===1||i%3===0)obox(g,pt(f,off,3.25),R(f),.9,6.7,side===1?d+.45:1,C.concrete,CONC);
+      obox(g,pt(f,side*4,6.41),R(f),.23,.08,d+.1,C.white,LAMP);
+     }
+    }
+    if(stage===3&&s>180&&s<760&&i%20===0){
+     const off=Math.max(wall[0][i],wall[1][i],10)+2;
+     for(const sign of [-1,1]){
+      obox(g,pt(f,sign*off,11),R(f),1.2,22,1.3,C.orange,PAINT);
+      beam(g,pt(f,sign*off,20),pt(f,sign*off,1,36),.17,C.steel,STEEL);
+      beam(g,pt(f,sign*off,20),pt(f,sign*off,1,-36),.17,C.steel,STEEL);
+     }
+     obox(g,pt(f,0,21),R(f),2*off+1.2,1.4,1.3,C.orange,PAINT);
+    }
+    if(stage===5&&i%6===0){
+     const off=(wall[1][i]||14)+19,base=pt(f,off,0);
+     if(clearance(base[0],base[2])>14){
+      const h=9+Math.floor(hash(i,8)*6)*3;
+      obox(g,pt(f,off,h/2-2),R(f),14,h+4,18,C.stand,CONC);
+      for(let y=3;y<h-1;y+=3)obox(g,pt(f,off-7.08,y),R(f),.2,1.45,16,C.glass,GLASS);
+     }
+    }
+    if(stage===4&&i%10===0&&f.z<110){
+     const x=-(wall[0][i]||12)-1.5;
+     obox(g,pt(f,x,4),R(f),.16,8,.16,C.steel,STEEL);
+     obox(g,pt(f,x+1.55,8),R(f),3.25,.14,.33,C.white,LAMP);
+    }
+   }
+  }
   if(a===0)startArea(g,gd);
   raise([g,gd],a,b);
   // Merge: main triangles first, then the near-only detail range.
@@ -893,8 +962,8 @@ export function buildCircuit(track,meta){
    const col=(Math.floor(x+50)+row)%2?C.white:C.black,x1=Math.min(q.r,x+1),a=row*.6,b=a+.6;
    g.quad(g.add(pt(q,x,.038,a),UP,col,LINE),g.add(pt(q,x1,.038,a),UP,col,LINE),g.add(pt(q,x1,.038,b),UP,col,LINE),g.add(pt(q,x,.038,b),UP,col,LINE));
   }
-  for(let k=0;k<8;k++){
-   const s=8+Math.floor(k/2)*11+3,i=Math.floor(s/d),ds=s-i*d,r=at(i),x=k%2===0?-2.35:2.35;
+  for(let k=0;k<(stage?15:8);k++){
+   const s=stage?44-11*Math.floor(k/2):8+Math.floor(k/2)*11+3,i=Math.floor(s/d),ds=s-i*d,r=at(i),x=k%2===0?-2.35:2.35;
    const bar=(x0,x1,s0,s1)=>g.quad(g.add(pt(r,x0,.037,s0),UP,C.white,LINE),g.add(pt(r,x1,.037,s0),UP,C.white,LINE),g.add(pt(r,x1,.037,s1),UP,C.white,LINE),g.add(pt(r,x0,.037,s1),UP,C.white,LINE));
    bar(x-.9,x+.9,ds,ds+.14);bar(x-.9,x-.76,ds-.8,ds);bar(x+.76,x+.9,ds-.8,ds);
   }
@@ -924,9 +993,20 @@ export function buildCircuit(track,meta){
  for(let b=0;b<gh;b++)for(let a=0;a<gw;a++){
   const a0=Math.max(0,a-1),a1=Math.min(gw-1,a+1),b0=Math.max(0,b-1),b1=Math.min(gh-1,b+1);
   const dx=(gi(a1,b)-gi(a0,b))/(GX[a1]-GX[a0]),dz=(gi(a,b1)-gi(a,b0))/(GZ[b1]-GZ[b0]),l=Math.hypot(dx,1,dz);
-  row.push(gnd.add([GX[a],GY[b*gw+a],GZ[b]],[-dx/l,1/l,-dz/l],grassC,GRASS,[0,0,0,1]));
+  const sea=water(GX[a],GZ[b]);
+  row.push(gnd.add([GX[a],GY[b*gw+a],GZ[b]],[-dx/l,1/l,-dz/l],sea?lin(stage===2?'#296771':'#277296'):grassC,sea?M(S.PLAIN,.23,.17):GRASS,[0,0,0,1]));
  }
  for(let b=0;b<gh-1;b++)for(let a=0;a<gw-1;a++){const k=b*gw+a;gnd.quad(row[k],row[k+gw],row[k+gw+1],row[k+1]);}
+ if(stage>=3){
+  // Coastal landmarks stay level with the water, independent of the road camber.
+  for(let x=bx0;x<bx1;x+=173){
+   const z=-66-hash(Math.round(x),4)*93;
+   obox(gnd,[x,-1.09,z],[1,0],13,1.9,4,C.white,PAINT);
+   obox(gnd,[x+.8,.28,z],[1,0],6.2,1.45,3.5,C.glass,GLASS);
+   obox(gnd,[x+.8,1.08,z],[1,0],7,.23,3.9,C.white,PAINT);
+   obox(gnd,[x,4.1,z],[1,0],.16,8.4,.16,C.white,PLAIN);
+  }
+ }
  // Foliage tints per species: the circuit's dark and light greens, shifted per species.
  const shift={plane:[1,1,1],oak:[.94,1,.88],birch:[1.2,1.22,.8],spruce:[.82,.94,1.02],fir:[.74,.86,.9],poplar:[1.06,1.12,.86],bush:[1.04,1.06,.92]};
  const tint=SPECIES.map(k=>green.map(c=>c.map((x,i)=>x*shift[k][i])));

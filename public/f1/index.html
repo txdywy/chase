@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
+<meta name="theme-color" content="#11161d"><meta name="description" content="CHASE / FORMULA 26，四条真实赛道、五站 MFG 公路赛、十一支车队，手机和电脑都能玩的非官方方程式赛车。">
 <title>FORMULA 26 · 方程式赛车</title>
-<meta property="og:title" content="FORMULA 26 · 方程式赛车"><meta property="og:description" content="四条真实赛道、十一支车队和名车车库，手机和电脑都能跑。">
+<meta property="og:title" content="FORMULA 26 · 方程式赛车"><meta property="og:description" content="四条真实赛道、五站 MFG 公路赛、十一支车队和名车车库，手机和电脑都能跑。">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="FORMULA 26">
 <link rel="icon" href="/f1/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/f1/icon-180.png">
@@ -20,15 +20,17 @@
 <div class="vignette" aria-hidden="true"></div>
 <header class="top">
  <a href="/chase/" class="top-btn" aria-label="去玩橘宝快逃">← <span>橘宝快逃</span></a>
- <div class="wordmark">FORMULA<span>26</span></div>
+ <div id="series-mark" class="wordmark">FORMULA<span>26</span></div>
  <div class="cluster"><button id="audio" class="top-btn" aria-pressed="true">声音开</button><button id="music" class="top-btn music-btn" aria-pressed="true" aria-label="音乐开，点按关闭"><i aria-hidden="true">♪</i><span>音乐开</span></button><button id="pause" class="top-btn" hidden>暂停</button><button id="camera" class="top-btn" hidden aria-label="切换镜头">追尾</button></div>
 </header>
 <section id="garage" class="garage" aria-labelledby="title">
  <div class="kicker"><span></span> CHASE MOTORSPORT / 2026</div>
  <h1 id="title">在弯心，<br>赢下这<span>一圈</span>。</h1>
- <p class="intro-copy">真实赛道线形，2026 赛季车阵。单指开跑，也可以自己重刹和部署电能。</p>
+ <p class="intro-copy">F1 大奖赛与 MFG 十五车公路赛。单指开跑，也可以自己重刹和部署电能。</p>
  <fieldset><legend><b>01</b> 赛道</legend>
- <div id="tracks" class="track-grid" aria-label="赛道"></div></fieldset>
+ <div class="seg" id="championship" role="group" aria-label="赛事"><button type="button" id="formula-tab">F1 · 大奖赛</button><button type="button" id="mfg-tab">MFG · TOP 15</button></div>
+ <div id="tracks" class="track-grid" aria-label="赛道"></div>
+ <div id="mfg-note" hidden><strong>MF GHOST · 日本公路赛</strong>　保留自选公路车，每场随机抽取 14 辆非 F1 赛车。</div></fieldset>
  <fieldset><legend><b>02</b> 赛车</legend>
  <div class="car-filters"><label for="car-search" class="sr">搜索车型或款号</label><input id="car-search" type="search" placeholder="搜索车型 / 款号" autocomplete="off" aria-describedby="car-search-status"><label for="car-series" class="sr">车型系列</label><select id="car-series" aria-label="车型系列"></select></div>
  <p id="car-search-status" class="car-search-status" role="status" aria-live="polite"></p>
