@@ -98,7 +98,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
   // The blade and its vented pedestal share a footprint, but only the blade is lettered.
-  if(uRoad==4004&&p.z>1.54&&p.y>.68&&p.y<1.225)uv=vec2(.5,1.25-.27/unit);
+  if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
   if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+.527)/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
