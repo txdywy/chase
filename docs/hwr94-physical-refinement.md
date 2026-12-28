@@ -45,3 +45,15 @@ V5 final pass after comparing the side/rear photos: reshape the continuous
 whale-tail foot into a raised transverse rolled shelf with a narrow lower
 shut line, keeping the upper wing open, and give the bonnet its own shallow
 black cowl vent. This is target-only; do not broaden the changes to other 993s.
+
+### Release gates — no performance-budget exceptions
+
+The global fixed-body studio budget is 67,000 triangles / fewer than 45,000
+vertices; close view 32,000 / 22,000, race <12,000. Reduce only the close-up
+wheel tessellation and arch/deck sampling, keeping every physical glass knot,
+curved seam and optical component. The photographed casting's axle-registered
+display length is approximately 4.20 m, distinct from 4.37 m road-car spec.
+Keep actual red stop-light material in all LODs. The original HWR92 rear bumper
+crest had a nearly horizontal negative-shadow bevel at every LOD; correct the
+two central bevel samples by reshaping its painted return, not by relaxing the
+global shadow test. The Stagea change is an independently identifiable fix.

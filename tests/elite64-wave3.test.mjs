@@ -83,3 +83,29 @@ test('HWR94 independent multi-material optical assemblies and recessed fascia',(
  assert.ok(G.S.relief(.10,.30,1)<-.05&&G.S.relief(.42,.30,1)>-.008,'recess is in body geometry, not dark painted rectangle');
  assert.ok(G.S.relief(.2,.28,-1)<-.035&&G.S.relief(.60,.40,-1)<-.015,'separate air and lamp pockets');
 });
+// Close-up physical refinement still obeys the actual global release budgets:
+// fixed castings <= 67k/45k, close <= 32k/22k, and real light material.
+test('HWR94 global release mesh ceilings, real lamp material and documented casting length',()=>{
+ const r=list[0].road;
+ for(const lod of [3,2,1,0,-1]){
+  const m=buildRoadCar(r,lod),kinds=new Set();
+  for(let i=9;i<m.v.length;i+=STRIDE)kinds.add(m.v[i]);
+  assert.ok(kinds.has(6),'real light material across all LODs');
+  if(lod===3){assert.ok(m.i.length/3<=67000&&m.v.length/STRIDE<45000);
+   let zmin=Infinity,zmax=-Infinity;for(let i=2;i<m.v.length;i+=STRIDE){zmin=Math.min(zmin,m.v[i]);zmax=Math.max(zmax,m.v[i]);}
+   assert.ok(Math.abs(zmax-zmin-r.studioLength)<.06);
+  }else if(lod===2)assert.ok(m.i.length/3<=32000&&m.v.length/STRIDE<=22000);
+  else if(lod===1)assert.ok(m.i.length/3<12000);
+ }
+ assert.equal(r.studioLength,4.20);
+});
+test('HWR92 stock rear bumper bevel retains outward normals at every LOD',async()=>{
+ const t=ROAD_TEAMS.find(t=>t.id===4003);await loadCars([t]);const r=t.road,G=roadGeometry(r);
+ const {lin}=await import('../public/f1/src/mesh.js?v=5'),paint=lin(r.paint),top=Math.min(Math.max(.68,G.S.sill+.30),G.S.body.at(-1)[1]-.01);
+ for(const l of [3,2,1,0,-1]){const {v}=buildRoadCar(r,l);let count=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   if(Math.abs(v[k])>.01||v[k+2]<G.z0+G.L-.16||v[k+1]<.265||v[k+1]>top||!paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5)||Math.abs(v[k+4])>.9)continue;
+   assert.ok(v[k+5]>.5,'true outward rear bumper normals');count++;
+  }assert.ok(count>0);
+ }
+});

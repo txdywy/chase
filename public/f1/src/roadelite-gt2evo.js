@@ -6,7 +6,7 @@ import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {fit} from './road100-sport.js?v=1';
 import {parts26} from './road26f.js?v=3';
 const L=4.17,F=.87,WB=2.34,Z=F+WB,key='elite-hwr94';
-const shape=fit({...shell,thin:false,front:F,length:L,fairing:.100,crisp:.009,clearance:.030,ownDoors:true,valley:true,eye:.20,shoulder:[.135,.105],sill:.185,flare:[0,.5,.6],arches:[[.342,.010,0,1],[.365,.012,0,1]],
+const shape=fit({...shell,elitePrecisionLOD:true,fan:28,thin:false,front:F,length:L,fairing:.100,crisp:.009,clearance:.030,ownDoors:true,valley:true,eye:.20,shoulder:[.135,.105],sill:.185,flare:[0,.5,.6],arches:[[.342,.010,0,1],[.365,.012,0,1]],
  // Re-fitted with the two wheel centres as the scale anchors on Mattel's physical side view.
  body:[[0,.495,.514,.765],[.06,.532,.574,.806],[.15,.569,.657,.850],[.27,.615,.746,.883],[.44,.690,.825,.917],[.68,.775,.887,.941],[.87,.829,.913,.950],[1.08,.861,.916,.938],[1.32,.896,.916,.898],[1.52,.893,.904,.869],[1.94,.868,.869,.845],[2.32,.871,.875,.852],[2.57,.88,.900,.884],[2.79,.899,.926,.939],[3.03,.899,.942,.983],[3.21,.893,.945,.991],[3.46,.866,.914,.987],[3.65,.822,.86,.969],[3.86,.755,.790,.936],[4.04,.667,.706,.896],[4.17,.607,.641,.840]],
  nose:[[.18,.035],[.22,.008],[.26,.015],[.30,.025],[.35,.023],[.43,.014],[.50,.038],[.54,.075]],tail:[[.205,.063],[.26,.014],[.34,.005],[.43,.010],[.51,.020],[.59,.035],[.66,.065]],sweep:[.145,.13],
@@ -28,7 +28,7 @@ const shape=fit({...shell,thin:false,front:F,length:L,fairing:.100,crisp:.009,cl
   // Measured side glass outline, lower and upper ordinates in vehicle scale.
   // The front point closes behind the A-pillar; the aft window has a soft rounded tip.
   sideProfile:[[1.56,.933,.933],[1.66,.934,.934],[1.70,.935,.941],[1.75,.937,1.002],[1.87,.938,1.126],[1.98,.937,1.207],[2.08,.934,1.245],[2.24,.928,1.245],[2.42,.924,1.231],[2.58,.922,1.202],[2.70,.921,1.178],[2.82,.919,1.145],[2.97,.920,1.092],[3.10,.923,1.043],[3.19,.930,.996],[3.24,.938,.965],[3.27,.945,.945]]},
- seat:2.14,trimming:['#232326','#36363b'],columns:14,
+ seat:2.14,trimming:['#232326','#36363b'],columns:13,
  shoulderAt(d){const f=smooth((d+.02)/.12)*smooth((1.44-d)/.4),r=smooth((d-2.45)/.36)*smooth((L-d)/.42);return [.078+.097*f+.080*r,.068+.086*f+.067*r];},
  bonnet(d,x,{yc,yh,f}){const k=smooth((d-.09)/.42),v=smooth((1.44-d)/.42),cut=mix(.23,.38,k);return mix(yc,yh,smooth((x-cut)/.30))+.013*bump(x-.64,.14)*v+.015*bump(x,.023)*smooth((d-.23)/.21)*(1-smooth((d-1.24)/.12));},
  sideWidth(d,y,{w,t,top,axles}){let lip=0;for(const [a,r] of axles){const q=Math.hypot(d-a,Math.max(0,y-r))-r;lip=Math.max(lip,.017*smooth((.07-q)/.060)*smooth((top-y)/.08));}const waist=smooth((d-1.18)/.40)*smooth((2.77-d)/.38);return w-.053*t*t+.018*bump(y-.65,.10)-.028*waist*bump(y-.43,.18)+.020*waist*bump(y-.25,.07)+lip;},
@@ -71,7 +71,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   // clear reversing inserts, red stop lamps and amber tips.
   const rearSeal=[[0,.505,.576],[.43,.505,.577],[.59,.506,.581],[.70,.518,.585],[.83,.529,.585],[.855,.542,.577]];
   if(close)blob(stern,rearSeal,[.24,.025,.027],seal,.014,{n:pick(34,18,12,6),across:4,r0:0,r1:.020});
-  blob(stern,[[0,.514,.566],[.40,.514,.566],[.46,.518,.567]],ruby,lensRed,.038,{n:pick(24,16,10,5),across:4,r0:0,r1:.003});
+  blob(stern,[[0,.514,.566],[.40,.514,.566],[.46,.518,.567]],ruby,LIGHT,.038,{n:pick(24,16,10,5),across:4,r0:0,r1:.003});
   blob(stern,[[.475,.516,.568],[.55,.517,.571],[.685,.526,.574]],ruby,lensRed,.039,{n:pick(21,14,8,5),across:4,r0:.004,r1:.010});
   blob(stern,[[.692,.529,.575],[.750,.535,.577],[.830,.542,.574]],amber,lensGold,.039,{n:pick(18,12,8,5),across:4,r0:.005,r1:.014});
   if(hero)blob(stern,[[.402,.519,.537],[.427,.518,.538],[.459,.519,.539]],[.76,.68,.54],lensClear,.045,{n:pick(10,8,6,4),across:2,r0:.003,r1:.003});
