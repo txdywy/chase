@@ -541,7 +541,7 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -686,7 +686,7 @@ function cabin(ctx){
   if(insetGlazing){
    // The 993 has a separate rolled drip channel at the roof-side join. It
    // catches a narrow highlight, unlike the broad painted roof stamping.
-   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
+   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
    g.tube(edge,.0075,.0055,{sides:hero?8:5,c:frameColor,m:frameMaterial,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
   }
   const point=(z,t)=>{
@@ -698,12 +698,12 @@ function cabin(ctx){
    const y=mix(belt(at),top(at)[1],t);
    return [paneX(at,y),y,dz(at)];
   };
-  const bw=(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
+  const bw=key==='elite-jcp46'?.065:(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
   const stations=[...rim.map(p=>p[2]-G.z0),door-bw,door+bw,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -799,7 +799,7 @@ function cabin(ctx){
 function interior({g,key,G,S,B,dz,hero,slate}){
  const {a,b,c,d}=S.cabin,box=key==='quattro',rally=key==='22b'||S.rhd,f40=key==='f40';
  const top=G.H-.106-(S.cabin.low||0),seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
- const h=B(seat).yc-.025,dx=box?.343:S.central?.385:.36;
+ const h=B(seat).yc-.025,dx=key==='elite-jcp46'?.17:box?.343:S.central?.385:.36;
  const whole=f40||key==='mustang'||S.trimming?.[2];
  const cloth=C(.78),leather=C(.51,.04),suede=lin(S.trimming?.[0]??(key==='mustang'?(slate?'#cc1824':'#0a78d1'):f40?'#cf161b':rally?'#244795':box?'#514b47':'#292933'));
  const seam=S.trimming?lin(S.trimming[1]):key==='mustang'?lin('#ea1321'):f40?red:rally?lin('#4187c4'):box?lin('#816b52'):lin('#de6129');
@@ -836,7 +836,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
   if(rally||box)form(dx,c+.15,[[-.064,.193,B(c).yc-.03,B(c).yc+.105],[.06,.243,B(c).yc-.02,B(c).yc+.096]],dark);
  };
  // (central: the driver in the middle, a passenger on either side and further back by that much)
- pair(g,()=>chair(dx,seat+(S.central||0)));
+ if(key==='elite-jcp46')chair(-dx,seat);else pair(g,()=>chair(dx,seat+(S.central||0)));
  if(S.central)chair(0,seat);
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
  const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53);
