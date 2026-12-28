@@ -581,9 +581,10 @@ function cabin(ctx){
   const y=fastback?fastback(z):arc(Y[k],Y[k+1],u0,k===1?crown*.36:box?.007:.014);
   const ht=fastback?.006+(crown-.006)*smooth((z-a)/.75)*smooth((d-z)/1.05):
    k===1?crown*.64:mix(k===0?.006:crown*.64,k===0?crown*.64:.006,t);
+  const rearBow=key==='elite-hwr94'&&k===2&&S.cabin.rearGlassBow?S.cabin.rearGlassBow*Math.sin(Math.PI*unit(t))**2:0;
   const edge=insetGlazing&&k===1?.027:box?.004:amg?.027:.017;
   const w=paneX(z+mix(pull[k],pull[k+1],t),y);
-  return [w*u,y+ht*(1-u*u)+edge*(u*u-u**10),dz(z+mix(pull[k],pull[k+1],t)*u*u)];
+  return [w*u,y+(ht+rearBow)*(1-u*u)+edge*(u*u-u**10),dz(z+mix(pull[k],pull[k+1],t)*u*u)];
  }
  ctx.screen=screen;ctx.pane=(z,y)=>[paneX(z,y),y,dz(z)];
  // Cardinal surface offset along the actual local normal, not a fake decal.
@@ -603,7 +604,11 @@ function cabin(ctx){
   }
  };
  // (oval: a backlight with rounded corners, drawn in towards its upper and lower edges)
- const oval=(k,t)=>{const o=k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;return k===2&&S.cabin.rearTaper?o*mix(S.cabin.rearTaper[0],S.cabin.rearTaper[1],smooth(t)):o;};
+ // HWR94 top photograph fixes the rear-glass outline in physical half-width
+ // stations, separate from the roof rail. Other cars keep their original oval.
+ const rearBacklight=key==='elite-hwr94'&&S.cabin.rearBacklight&&table(['half'],S.cabin.rearBacklight,.034);
+ const oval=(k,t)=>{if(k===2&&rearBacklight)return rearBacklight(t).half/((S.cabin.margin?.[1]??.92)*screen(k,t,1)[0]);
+  const o=k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;return k===2&&S.cabin.rearTaper?o*mix(S.cabin.rearTaper[0],S.cabin.rearTaper[1],smooth(t)):o;};
  pair(g,()=>{
   const rim=[];
   for(let k=0;k<3;k++){
