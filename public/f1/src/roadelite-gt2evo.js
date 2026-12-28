@@ -16,7 +16,7 @@ const shape=fit({...shell,thin:false,front:F,length:L,fairing:.100,crisp:.009,cl
  // rolled A-pillar, thicker inset glass frame and rounded rear quarter yield
  // a smaller DLO (daylight opening) rather than a triangular full-side pane.
  roof:[[1.44,.926],[1.53,1.018],[1.69,1.147],[1.84,1.264],[1.97,1.337],[2.10,1.360],[2.28,1.360],[2.45,1.345],[2.60,1.310],[2.78,1.248],[3.00,1.154],[3.22,1.048],[3.41,.965],[3.56,.884]],
- cabin:{a:1.43,b:1.98,c:2.64,d:3.58,base:.744,roof:.599,door:2.58,quarter:3.27,lean:.086,crown:.030,round:.135,blend:.25,margin:[.92,.79],trim:.022,header:.085,frit:.90,oval:.20,rearTaper:[1,.88],pull:[.135,.077,-.052,-.128],screenInset:[[.023,.962],[.055,.948]],glassTint:'#575145',separateGlazing:{inset:.018,lip:.008},plan:d=>.040*smooth((d-2.58)/.60)+.055*smooth((d-3.00)/.55),
+ cabin:{a:1.43,b:1.98,c:2.64,d:3.58,base:.744,roof:.599,door:2.58,quarter:3.27,lean:.086,crown:.030,round:.135,blend:.25,margin:[.92,.79],trim:.022,header:.085,frit:.90,oval:.20,rearTaper:[1,.88],pull:[.135,.077,-.014,-.025],screenInset:[[.023,.962],[.240,.860]],rearBacklight:[[0,.425],[.20,.421],[.24,.418],[.265,.448],[.31,.466],[.44,.464],[.60,.452],[.76,.431],[.815,.424],[.86,.391],[1,.385]],rearGlassBow:.018,glassTint:'#575145',separateGlazing:{inset:.018,lip:.008},plan:d=>.040*smooth((d-2.58)/.60)+.055*smooth((d-3.00)/.55),
   // Measured side glass outline, lower and upper ordinates in vehicle scale.
   // The front point closes behind the A-pillar; the aft window has a soft rounded tip.
   sideProfile:[[1.56,.933,.933],[1.66,.934,.934],[1.70,.935,.941],[1.75,.937,1.002],[1.87,.938,1.126],[1.98,.937,1.207],[2.08,.934,1.245],[2.24,.928,1.245],[2.42,.924,1.231],[2.58,.922,1.202],[2.70,.921,1.178],[2.82,.919,1.145],[2.97,.920,1.092],[3.10,.923,1.043],[3.19,.930,.996],[3.24,.938,.965],[3.27,.945,.945]]},
@@ -75,10 +75,26 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   for(const s of [-1,1]){rod([[s*.49,.76,2.42],[s*.50,1.15,2.40],[s*.45,1.23,2.64],[s*.42,.73,3.0]],.019,[.91,.89,.82],satin,hi?10:6);rod([[s*.46,1.20,2.59],[-s*.46,.85,2.95]],.014,[.88,.86,.80],satin,hi?8:5);}
   box(0,.190,2.15,1.42,.032,2.20,ink,satin);
   if(hi)for(let j=0;j<7;j++){
-   const y=.909+.012*j-.0018*j*j,d=3.59+j*.049;
-   box(0,y+.015,d,.91,.017,.036,paint,PAINT);
-   box(0,y+.011,d-.024,.87,.008,.010,ink,satin);
+   const d=3.59+j*.049,y=.909+.012*j-.0018*j*j;
+   if(close){
+    // The engine cover is a separate shallow slatted panel, with radiused
+    // cast-metal edges and black gaps rather than square stacked bars.
+    const width=.434+.035*smooth(j/6),deck=[[3.49,.872],[3.61,.907],[3.75,.953],[3.88,.946],[3.995,.862]];
+    const deckY=z=>{let i=1;while(i<deck.length-1&&z>deck[i][0])i++;const [a,b]=[deck[i-1],deck[i]];return mix(a[1],b[1],unit((z-a[0])/(b[0]-a[0])));};
+    const row=(u,off,h)=>{const x=(2*u-1)*width;return [x,deckY(d+off)+.012-.024*Math.pow(Math.abs(x)/width,2)+h,dz(d+off)];};
+    const n=hero?15:8;
+    grid(g,range(n,u=>[[-.019,.004],[-.012,.014],[.006,.019],[.018,.006]].map(([off,h])=>row(u,off,h))),paint,PAINT,true);
+    grid(g,range(n,u=>[row(u,-.028,.006),row(u,-.019,.004)]),ink,satin,true);
+   }else{box(0,y+.015,d,.91,.017,.036,paint,PAINT);box(0,y+.011,d-.024,.87,.008,.010,ink,satin);}
   }
+  if(close){
+   // The curved painted deck bridge between backlight and engine lid is real;
+   // the narrow shut line follows the same surface, ahead of the louvres.
+   const n=hero?22:11,edge=range(n,u=>{const p=ctx.screen(2,.949,(2*u-1)*.82);return [p[0],p[1]+.002,p[2]+.002];});
+   g.tube(edge,.0045,.003,{sides:hero?7:5,c:ink,m:seal});
+  }
+  // Small moulded antenna button visible in the official overhead photo.
+  if(close){const p=ctx.screen(1,.88,0);g.loft([[-.021,.014,.003,.009],[0,.034,.001,.022],[.021,.010,.002,.009]].map(([q,w,b,h])=>({x:0,z:p[2]+q,w,bot:p[1]+b,top:p[1]+h,e:2.2})),{seg:hero?14:8,sub:1,c:ink,m:satin});}
   // Painted sunstrip follows the curvature of the windscreen.
   grid(g,range(hi?20:6,i=>range(3,j=>{
    const p=(ctx.hwr94GlassSurface||ctx.screen)(0,.697+.248*j,(2*i-1)*.923);
