@@ -41,3 +41,7 @@ remain enforced. Test the generated actual mesh, material/colour boundaries,
 the actual photo-traced surface relief, and actual stock-livery WebGL front
 and rear photos before submitting. Do not confuse cosmetic highlights with
 shape accuracy, or label a visual approximation as a physical scan.
+V5 final pass after comparing the side/rear photos: reshape the continuous
+whale-tail foot into a raised transverse rolled shelf with a narrow lower
+shut line, keeping the upper wing open, and give the bonnet its own shallow
+black cowl vent. This is target-only; do not broaden the changes to other 993s.
