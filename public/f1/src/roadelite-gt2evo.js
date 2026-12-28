@@ -93,10 +93,24 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  });
  // Mattel's moulded whale-tail rises gradually from the engine lid. A rounded lower
  // pedestal with two rising curled cheeks replaces the previous flat slab supports.
- g.loft([[3.49,.89,.788,.872],[3.61,1.11,.774,.907],[3.75,1.25,.731,.953],[3.88,1.29,.681,.946],[3.995,1.26,.659,.862],[4.075,1.16,.622,.760],[4.13,1.02,.605,.668]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:2.8,wt:w*.92,wb:w*.91})),{seg:pick(28,18,10,6),sub:close?2:1,c:paint,m:PAINT});
+ g.loft([[3.49,.86,.788,.858],[3.61,1.05,.779,.897],[3.75,1.20,.750,.936],[3.88,1.26,.722,.938],[3.995,1.28,.696,.915],[4.075,1.25,.715,.877],[4.13,1.15,.735,.840]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:2.8,wt:w*.92,wb:w*.91})),{seg:pick(28,18,10,6),sub:close?2:1,c:paint,m:PAINT});
  for(const s of [-1,1]){
   // Upright has a broad sculpted foot and rounded section narrowing into the wing tip.
   g.loft([[3.53,.52,.090,.805,.857],[3.65,.55,.134,.820,.934],[3.74,.56,.137,.847,1.045],[3.84,.565,.098,.885,1.22],[3.90,.572,.075,.928,1.320],[4.00,.575,.070,.914,1.329],[4.10,.572,.067,.879,1.301],[4.13,.556,.043,.862,1.236]].map(([d,x,w,bot,top])=>({x:s*x,z:dz(d),w,bot,top,e:2.9,wt:w*.76,wb:w*.86})),{seg:pick(28,16,8,6),sub:close?2:1,c:paint,m:PAINT});
+ }
+ if(hero){
+  // Distinct die-cast whale-tail shelf: the lower deck is not a smooth
+  // extension of the body shell. Rounded lip falls away below the blade.
+  const shelf=(u,d,h)=>{const x=.572*(2*u-1),q=Math.abs(x)/.572;return [x,h+.018*q*q,dz(d-.027*q*q)];};
+  grid(g,range(20,u=>[[4.04,.883],[4.085,.886],[4.125,.865],[4.130,.839],[4.100,.821]].map(([d,h])=>shelf(u,d,h))),paint,PAINT,true);
+  // Black shut line under the raised spoiler, broken only at its integral feet.
+  g.tube(range(18,u=>shelf(u,4.102,.817)),.0045,.004,{sides:5,c:shut,m:seal});
+  // Black moulded cowl vent and separate raised painted surround just ahead
+  // of the screen. The front of the 993 bonnet has its own panel and hardware.
+  const cowl=(u,v,l=0)=>{const x=.335*(2*u-1),d=mix(1.258,1.357,v)-.022*Math.pow(Math.abs(x)/.335,2);return bonnet(d,x,l);};
+  grid(g,range(17,u=>range(4,v=>cowl(u,v,.007))),ink,grille,true);
+  g.tube(range(17,u=>cowl(u,.03,.014)),.005,.004,{sides:5,c:shut,m:seal});
+  g.tube(range(17,u=>cowl(u,.97,.015)),.005,.004,{sides:5,c:paint,m:PAINT});
  }
  // Wing leading edge now ahead of the curved endplates' tips; its span is entirely inside the rear quarters.
  g.wing({x0:-.586,x1:.586,z:dz(3.850),y:1.286,chord:.260,aoa:.105,th:.110,camber:.010,te:.12,steps:pick(10,6,4,2),c:paint,m:PAINT});
@@ -110,7 +124,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
    if(close){
     // The engine cover is a separate shallow slatted panel, with radiused
     // cast-metal edges and black gaps rather than square stacked bars.
-    const width=.434+.035*smooth(j/6),deck=[[3.49,.872],[3.61,.907],[3.75,.953],[3.88,.946],[3.995,.862]];
+    const width=.434+.035*smooth(j/6),deck=[[3.49,.858],[3.61,.897],[3.75,.936],[3.88,.938],[3.995,.915]];
     const deckY=z=>{let i=1;while(i<deck.length-1&&z>deck[i][0])i++;const [a,b]=[deck[i-1],deck[i]];return mix(a[1],b[1],unit((z-a[0])/(b[0]-a[0])));};
     const row=(u,off,h)=>{const x=(2*u-1)*width;return [x,deckY(d+off)+.012-.024*Math.pow(Math.abs(x)/width,2)+h,dz(d+off)];};
     const n=hero?15:8;
