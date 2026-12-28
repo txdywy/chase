@@ -71,10 +71,15 @@ ELITE_ART[gt2key]=[a=>{
   a.fill(white,[-.332,.974],[-.26,.935],[-.332,.896],[-.294,.935]);
   a.c.restore();});
 }];
-const m6='elite-hwg05',m6orange='#f68c12';
+const m6='elite-hwg05',m6orange='#ff8509';
 ELITE_CARS.push({id:4005,key:m6,sku:'HWG05',physicalSku:'HWG05',physicalEdition:'elite-2025-HWG05',eliteReleaseYear:2025,series:'Elite 64 限定',name:'迈凯伦 M6GT · Elite 64',short:'McLaren M6GT',make:'McLaren · Elite 64',year:1969,code:'M6G',collection:'HOT WHEELS ELITE 64 / HWG05',engine:'5.7 L V8（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.31,ps:375,kw:276,nm:460,kg:900,zero100:4.5,vmax:264,rpm:{power:[6000,6300],torque:[3600,4300]},dims:{length:4.27,width:1.85,height:1.06,wheelbase:2.42,trackF:1.53,trackR:1.56},tyres:{front:'225/55 R15',rear:'265/55 R15',rimF:15,rimR:15},est:{lat:.95,brake:.90,down:.04,redline:6800,front:.43},paint:m6orange,trim:'#1b1a1b',wheel:'#23262a',estimated:true,open:{name:['开后发动机罩','关后发动机罩'],view:2,angle:.95,shot:{a:1.38,R:8.1,h:2.65,y:.68,z:.22}},sources:[['Mattel · HWG05 原版全角度及真实可开启后发动机罩','https://creations.mattel.com/products/hot-wheels-elite-64-mclaren-m6gt-hwg05'],['Mattel Creations · 2025 年1月实体发售记录','https://community.creations.mattel.com/forums/topic/145014-elite-64-mclaren-m6gt-on-sale-jan-21-2025-all-purpose-topic/']],dimensionNote:'官方原版 McLaren Orange、深色实物轮、透明后车窗、银色长门槛排气及可打开完整后罩，露出银色发动机。比例按官方照片近似，动力均为模拟估算。'});
 ELITE_PAINT[m6]={id:4005,number:'HWG05',finishes:[{name:'McLaren 橙 · HWG05 实体原版',ink:m6orange,paint:m6orange,coat:[-1,.21,.14,0],art:1},{name:'M6GT 橙净漆（模拟）',ink:m6orange,paint:m6orange,coat:[-1,.20,.14,0]},{name:'M6GT 石墨（模拟）',ink:'#34383c',paint:'#34383c',coat:[.16,.16,.14,0]}]};
-ELITE_ART[m6]=[a=>{const z=d=>d-2.075;a.both(()=>{a.word('McLaren',z(1.82),.445,.057,'#f9f6ea',{squash:.85});a.fill('#f2f2ed',[z(.87),.200],[z(2.54),.200],[z(2.54),.244],[z(.87),.244]);});}];
+ELITE_ART[m6]=[a=>a.both(()=>{
+ const z=2.397-2.075;
+ a.fill('#d2d0cb',[z-.055,.606],[z+.051,.606],[z+.055,.672],[z-.054,.672]);
+ a.disc('#767573',z,.64,.017);
+ a.disc('#e8e5dd',z,.64,.008);
+})];
 
 const amgOne='elite-jjy48',amgSilver='#d2d6d8',amgTeal='#00a99e';
 ELITE_CARS.push({id:4006,key:amgOne,sku:'JJY48',physicalSku:'JJY48',physicalEdition:'elite-2026-JJY48',eliteReleaseYear:2026,series:'Elite 64 限定',name:'梅赛德斯 AMG ONE · Elite 64',short:'Mercedes-AMG ONE',make:'Mercedes-AMG · Elite 64',year:2022,code:'ONE',collection:'HOT WHEELS ELITE 64 / JJY48',engine:'1.6 L V6 涡轮混合动力（模拟估算）',layout:'中置四驱',drive:'AWD',gearbox:'7 速自动序列',gears:7,shift:.18,ps:1063,kw:782,nm:920,kg:1695,zero100:2.9,vmax:352,ratios:{gears:[3.50,2.68,2.10,1.72,1.45,1.22,1],final:4.17635},rpm:{power:[9000,10500],torque:[4400,6500]},dims:{length:4.84,width:2.010,height:1.261,wheelbase:2.720,trackF:1.70,trackR:1.65},tyres:{front:'285/35 ZR19',rear:'335/30 ZR20',rimF:19,rimR:20},est:{lat:1.35,brake:1.23,down:.48,redline:11000,front:.44,cda:.84},paint:amgSilver,trim:'#1a1a1c',wheel:'#383b40',estimated:true,sources:[['Mattel · JJY48 官方实物、银色漆面、青色刹车卡钳及碳饰','https://creations.mattel.com/products/hot-wheels-elite-64-mercedes-amg-one-jjy48']],dimensionNote:'原版金属银、碳纤维图样及三叉星渐密点阵、青色门槛和青色卡钳、三排气及中央尾鳍。官方实物固定外壳，无虚构活动件。模型外廓长度含独立前后气动件，真车参数近似，游戏动力估算。'});
