@@ -541,9 +541,9 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
- const frameEnamel=C(.29,.06,.38),gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
+ const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
@@ -645,7 +645,7 @@ function cabin(ctx){
       // then rubber taper down to the recessed glass. No painted overlay on glass.
       const sections=hero?[[0,.001],[.008,windowLip],[.018,.003],[.032,-windowDepth]]:[[0,.001],[.012,windowLip*.65],[.032,-windowDepth]];
       const band=(path)=>{const rows=path.map(([v,w,dirT,dirU])=>sections.map(([d,h])=>screenLayer(k,v+dirT*d,w+dirU*d,h)));
-       if(hero){strip(rows.map(r=>r.slice(0,3)),black,frameEnamel);strip(rows.map(r=>r.slice(2)),gasketColor,gasketMat);}
+       if(hero){strip(rows.map(r=>r.slice(0,3)),frameColor,frameMaterial);strip(rows.map(r=>r.slice(2)),gasketColor,gasketMat);}
        else strip(rows,gasketColor,gasketMat);};
       band(range(N,u=>[t0,u*margin*oval(k,t0),1,0]));band(range(N,u=>[t1,u*margin*oval(k,t1),-1,0]));
       band(range(step,v=>{const t=mix(t0,t1,v);return [t,margin*oval(k,t),0,-1];}));
@@ -686,8 +686,8 @@ function cabin(ctx){
   if(insetGlazing){
    // The 993 has a separate rolled drip channel at the roof-side join. It
    // catches a narrow highlight, unlike the broad painted roof stamping.
-   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
-   g.tube(edge,.0075,.0055,{sides:hero?8:5,c:black,m:frameEnamel,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
+   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
+   g.tube(edge,.0075,.0055,{sides:hero?8:5,c:frameColor,m:frameMaterial,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
   }
   const point=(z,t)=>{
    // Keep the roof seam on the actual rim. Below it, rake the B pillar
@@ -698,12 +698,12 @@ function cabin(ctx){
    const y=mix(belt(at),top(at)[1],t);
    return [paneX(at,y),y,dz(at)];
   };
-  const bw=key==='elite-hwr92'?.018:.032;
+  const bw=(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
   const stations=[...rim.map(p=>p[2]-G.z0),door-bw,door+bw,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -746,7 +746,7 @@ function cabin(ctx){
      const profile=hero?[[-.009,.001],[-.003,windowLip],[.006,.004],[.013,-.005],[.019,-windowDepth]]:[[-.005,.001],[.004,windowLip*.65],[.017,-windowDepth]];
      const ring=loop.map((p,i)=>{const a=loop[(i+loop.length-1)%loop.length],b=loop[(i+1)%loop.length],dy=b[1]-a[1],dz0=b[2]-a[2],len=Math.hypot(dy,dz0)||1;
       return profile.map(([d,x])=>{const z=p[2]-G.z0-d*dy/len,y=p[1]+d*dz0/len;return [paneX(z,y)+x,y,G.z0+z];});});ring.push(ring[0]);
-     if(hero){grid(g,ring.map(r=>r.slice(0,3)),black,frameEnamel,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
+     if(hero){grid(g,ring.map(r=>r.slice(0,3)),frameColor,frameMaterial,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
      else grid(g,ring,gasketColor,gasketMat,true);
     };
     insert(bands[1].slice(0,start+1));
