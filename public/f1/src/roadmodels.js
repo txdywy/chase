@@ -668,6 +668,10 @@ function cabin(ctx){
    return [paneX(at,y),y,dz(at)];
   };
   const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
+  // An edition-specific photographed side-glass envelope, in the same
+  // metres as the body stations. Without an opt-in all original cuts remain exact.
+  const sideProfile=key==='elite-hwr94'&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
   if(bar)stations.push(bar.hoop);if(S.cabin.wrap)stations.push(first+.03,S.cabin.wrap-.03,S.cabin.wrap,S.cabin.wrap+.03);
@@ -680,10 +684,11 @@ function cabin(ctx){
   for(const z of zs){
    if(z>quarter)break;
    const h=Math.max(.001,top(z)[1]-belt(z)),q=unit((quarter-z)/(drop||S.cabin.taper||(amg||f40?.38:.23)));
-   const bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
+   let bottom=gt?unit((.025+.023*smooth((z-door)/.54)+.051*(1-smooth((quarter-z)/.142)))/h):
     unit((.024/h+(amg?.13:.028)*(1-q))*smooth(q*3));
-   const upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
+   let upper=gt?Math.max(bottom,Math.min(1-(.052+.014*(1-q))/h,smooth((quarter-z)/.088),smooth((z-first-.074)/.183))):
     Math.max(bottom,Math.min(1-(S.cabin.wrap?mix(.006,S.cabin.header||.041,smooth((z-S.cabin.wrap+.03)/.06)):S.cabin.header||.041)/h,S.cabin.slant?q:drop?.30+.70*Math.sqrt(1-(1-q)**2):smooth(q)*.94,unit((z-first)/(S.cabin.wrap?.03:.14))));
+   if(sideProfile){const {low,high}=sideProfile(z);bottom=unit((low-belt(z))/h);upper=Math.max(bottom,unit((high-belt(z))/h));}
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?5:1,u=>point(z,mix(cuts[j],t,u)))));
   }
