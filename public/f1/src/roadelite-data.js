@@ -182,7 +182,8 @@ ELITE_ART[playGT]=[a=>{
   a.fill(B,[.44,.354],[.71,.354],[.71,.438],[.44,.438]);a.word('BILSTEIN',.575,.397,.042,W);
   gt(0,.62,.63);
   // Dedicated unused upper strip maps the front bumper: red chin, white tire sponsor.
-  a.word('MICHELIN',0,.935,.070,W,{squash:1.05});
+  a.c.save();a.c.translate(2*a.X(0),0);a.c.scale(-1,1);
+  a.word('MICHELIN',0,.935,.070,W,{squash:1.05});a.c.restore();
  });
 }];
 const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#e12627';
