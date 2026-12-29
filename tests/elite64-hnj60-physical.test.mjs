@@ -205,3 +205,22 @@ test('HNJ60 rear transparent optical covers are physically separate from the und
   }
  }
 });
+
+test('HNJ60 sill faces outward and the detached shell has closed edges and a floor gap',()=>{
+ const {v}=mesh(3),paint=lin(spec.paint);
+ let gap=Infinity,rim=0;
+ const faces=[0,0];
+ for(let k=0;k<v.length;k+=STRIDE){
+  const x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+  if(v[k+16]===24.5){
+   gap=Math.min(gap,y-.66+v[k+14]);
+   assert.ok(x-1.32-v[k+13]<-1.1);
+   if(Math.abs(v[k+4])<.01)rim++;
+  }
+  if(d>1.4&&d<2.65&&Math.abs(x)>.81&&y>.11&&y<.22&&paint.every((c,j)=>Math.abs(v[k+6+j]-c)<1e-5)){
+   if(Math.sign(x)*v[k+3]>.6)faces[Number(x>0)]++;
+  }
+ }
+ assert.ok(gap>0&&gap<.01&&rim>120);
+ assert.ok(faces.every(n=>n>15),String(faces));
+});
