@@ -969,7 +969,15 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      for(let j=0;j<n;j++)for(const s of [-1,1])ribbon((hero?[.40,.52,.66,.82,1.01]:[.40,.70,1.01]).map(t=>[inner*t,2*p*j+s*p*2.1*(t-.40)/.61]));
      for(let j=0;j<(hero?n:0);j++){const a=2*p*j,b=(u,o)=>[x+q+o,r+(inner*.94+u[0])*Math.cos(a)-u[1]*Math.sin(a),z+(inner*.94+u[0])*Math.sin(a)+u[1]*Math.cos(a)];grid(g,range(6,t=>{const w=t*2*Math.PI;return [b([.0045*Math.cos(w),.0045*Math.sin(w)],-.006),b([.001*Math.cos(w),.001*Math.sin(w)],.004)];}),rim,mat);}
     }
-    for(let j=0;j<(R.lace===2?0:n);j++){
+    if(R.lace===3){
+     // Type 59 piano wires run radially between a fluted drum and a bright outer rim.
+     ring([[inner*.27,q-.025],[inner*.32,q-.005],[inner*.36,q-.006]],rim,mat,hi?24:12);
+     for(let j=0;j<n;j++){
+      const a=j*2*p;
+      ribbon([[inner*.26,a],[inner*.55,a],[inner*1.015,a]]);
+     }
+    }
+    for(let j=0;j<(R.lace===2||R.lace===3?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
       ribbon(close?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);

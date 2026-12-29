@@ -50,3 +50,18 @@ test('HNJ58 open hatch, fixed horizontal spare and six rally lenses across all L
   assert.ok(tire>10&&hub>3&&glass===0&&lamps.size===6,JSON.stringify({lod,tire,hub,glass,lamps:[...lamps]}));
  }
 });
+
+test('HNJ62 removable bonnet has outward paint, inward lining and clears the studio floor',()=>{
+ const car=teams.find(t=>t.id===4019).road,{z0}=roadGeometry(car),{v}=buildRoadCar(car,3);
+ let outer=0,inner=0,floor=Infinity;
+ for(let i=0;i<v.length;i+=STRIDE){
+  if(v[i+16]!==24.5)continue;
+  const y=v[i+1],d=v[i+2]-z0;
+  floor=Math.min(floor,y-.66+v[i+14]);
+  if(y<=.89||d<=.7||d>=1.2)continue;
+  if(Math.abs(v[i+10]-.23)<.001){assert.ok(v[i+4]>0);outer++;}
+  if(Math.abs(v[i+10]-.46)<.001){assert.ok(v[i+4]<0);inner++;}
+ }
+ assert.ok(outer>40&&inner>20);
+ assert.ok(floor>=0&&floor<.01,String(floor));
+});
