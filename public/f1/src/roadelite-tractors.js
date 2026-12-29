@@ -20,8 +20,8 @@ const cascading={...common,front:1.14,length:7.10,tandemRear:.66,
 const scania={...common,front:1.17,length:6.55,tandemRear:.64,well:d=>d<3.23?.76:.44,
  body:[[0,2.12,2.05,.92],[.09,2.23,2.18,1.09],[.25,2.27,2.20,1.20],[.52,2.29,2.23,1.21],[.85,2.31,2.25,1.22],[1.17,2.33,2.28,1.22],[1.55,2.33,2.29,1.21],[2.0,2.33,2.29,1.21],[2.55,2.33,2.29,1.21],[2.94,2.30,2.25,1.20],[3.14,2.17,2.12,1.16],[3.22,1.96,1.94,1.08],[3.34,.85,.81,.58],[3.56,.78,.76,.44],[4.14,.78,.76,.44],[5.56,.78,.76,.44],[6.55,.76,.74,.43]],
  nose:[[.48,.045],[.65,.029],[.94,.013],[1.18,.004],[1.47,.007],[1.75,.017],[2.02,.032]],tail:[[.48,.03],[.64,.02],[.76,.01]],sweep:[.11,.05],
- roof:[[.12,2.2],[.18,2.75],[.30,3.25],[.48,3.59],[.72,3.73],[1.05,3.79],[1.60,3.80],[2.28,3.80],[2.76,3.76],[3.05,3.66],[3.13,3.46],[3.18,2.72],[3.22,2.1]],
- cabin:{a:.13,b:.32,c:2.99,d:3.22,base:.98,roof:.92,door:1.76,quarter:2.35,closed:true,glassTint:"#35434f",low:.22,drop:.13,flat:true,crown:.035,round:.075,blend:.13,trim:.015,header:.48,margin:[.94,.89],frit:.97,pull:[.105,.06,-.025,-.025]},seat:1.54,trimming:['#25272a','#323538'],sideWidth(d,y,{w,t,top,axles}){return w-.039*t*t-.021*smooth((.83-y)/.32)+lipOver(axles,d,y,top,.013);},
+ roof:[[.12,2.2],[.18,2.75],[.30,3.29],[.40,3.61],[.59,3.74],[1.05,3.79],[1.60,3.80],[2.28,3.80],[2.76,3.76],[3.05,3.66],[3.13,3.46],[3.18,2.72],[3.22,2.1]],
+ cabin:{a:.13,b:.32,c:2.99,d:3.22,base:1.12,roof:1.065,door:1.53,quarter:1.87,closed:true,glassTint:"#35434f",low:.22,drop:.13,flat:true,crown:.035,round:.075,blend:.13,trim:.015,header:.48,margin:[.94,.89],frit:.97,pull:[.105,.06,-.025,-.025]},seat:1.54,trimming:['#25272a','#323538'],sideWidth(d,y,{w,t,top,axles}){return w-.039*t*t-.021*smooth((.83-y)/.32)+lipOver(axles,d,y,top,.013);},
  hem:(d,o)=>d>3.34?.48:Math.max(.49,o)
 };
 const dark=lin('#15171a'),steel=lin('#c8cacb'),silver=lin('#a1a5a6'),red=lin('#bd1820'),white=lin('#e5e5e1'),amber=lin('#c89732'),dimGrey=lin('#323539');
@@ -68,10 +68,18 @@ function carrier(t,scarlet,lowered){
 function model(key,shape,wheel,scarlet){return tailor(key,{shape,wheel,parts:t=>{
  const {ctx,g,G,dz,hi,close,hero,far,paint,PAINT,prow,stern,side,bonnet,screen,twin,rod,box,drum,grid,range,line,disc,blob,beam,crate,joint,mouth,lights,LENS,LIGHT,chrome,ink,satin,gloss,seal,C}=t;
  const S=G.S,L=G.L,body=[paint,PAINT],black=[dark,satin],mat=C(.3,.45,.35),ty=G.rR,{letters}=clubTools(t.kit);
- const grille=scarlet?[[0,.94,1.98],[.42,.94,1.98],[.73,.99,1.91],[.88,1.13,1.73]]:[[0,.58,1.37],[.43,.58,1.36],[.51,.93,1.35],[.59,1.31,1.33]];
- mouth(prow,grille,scarlet?.014:.022,black,.021);
+ const grille=scarlet?[[0,.66,2.14],[.51,.66,2.14],[.66,.69,2.14],[.78,1.47,2.14],[.90,2.04,2.14]]:[[0,.58,1.37],[.43,.58,1.36],[.51,.93,1.35],[.59,1.31,1.33]];
+ mouth(prow,grille,scarlet?0:.022,scarlet?[lin("#464952"),mat]:black,.021);
  if(hi){
-  if(scarlet){for(let j=0;j<8;j++){let y=1.0+j*.103,x=.72+.08*Math.sin(j/8*Math.PI);line(prow,[[-x,y],[0,y-.018],[x,y]],.024,dimGrey,mat,.040);}letters(g,(x,y,l)=>prow(-x,y,l),'SCANIA',0,2.035,.89,.108,dimGrey,mat,{lift:.036,pen:.21,flip:true});}
+  if(scarlet){
+   for(const [y,x,h] of [[.70,.54,.076],[.825,.56,.079],[.96,.57,.10],[1.11,.60,.18],[1.36,.64,.18],[1.61,.68,.16]]){
+    if(close)mouth(prow,[[0,y,y+h],[x-.07,y,y+h],[x,y+.03,y+h-.012]],0,[ink,satin],.045);
+    else twin(()=>grid(g,[0,x-.07,x].map(u=>[prow(u,y,.045),prow(u,y+h,.045)]),ink,satin));
+    line(prow,[[-x,y],[0,y-.006],[x,y]],.009,dimGrey,mat,.053);
+   }
+   letters(g,(x,y,l)=>prow(-x,y,l),'SCANIA',0,1.981,1.05,.133,white,mat,{lift:.052,pen:.19,flip:true});
+   disc(prow,.625,1.86,.065,[[.059,.048,.004,silver,mat],[.048,.001,.004,lin('#214683'),gloss]]);
+  }
   else {
    const rim=[[-.59,1.33],[0,1.37],[.59,1.33],[.43,.58],[0,.58],[-.43,.58],[-.59,1.33]];
    line(prow,rim,.022,steel,chrome[1],.045);
@@ -84,16 +92,26 @@ function model(key,shape,wheel,scarlet){return tailor(key,{shape,wheel,parts:t=>
   }
  }
  twin(()=>{
-  const x=scarlet?.91:.84,yl=scarlet?.79:1.04;
+  const x=scarlet?.974:.84,yl=scarlet?.91:1.04;
   blob(prow,[[x-.17,yl-.08,yl+.13],[x,yl-.07,yl+.15],[x+.10,yl,yl+.125]],dark,satin,.021,{n:hi?13:7,r0:.016,r1:.010,across:4});
   if(hi){line(prow,[[x-.14,yl+.055],[x,yl+.07],[x+.09,yl+.11]],.022,white,LENS,.041);line(prow,[[x+.07,yl+.045],[x+.13,yl+.075]],.015,amber,LIGHT,.042);disc(prow,x-.066,yl-.01,.033,[[.052,.0005,.006,steel,LENS]]);}
   // Real side running step and fairings ahead of the exposed tandem chassis.
   const a=scarlet?.50:1.86,b=scarlet?3.23:4.55,y=scarlet?2.12:1.79;
   if(hi){joint(side,[[a+.12,y],[a+.08,1.02],[b-.26,.77],[b-.22,y]],.006,dark);box(1.04,.61,(a+b)/2,.27,.15,b-a-.25,dimGrey,mat);for(let j=0;j<5;j++)box(1.13,.66,a+.22+j*.13,.075,.02,.06,steel,mat);
-   rod([[1.02,scarlet?2.48:2.39,a+.2],[1.28,scarlet?2.60:2.55,a+.33]],.027,dark,satin,8);box(1.29,scarlet?2.65:2.56,a+.38,.105,.29,.17,dark,satin);
+   if(!scarlet){rod([[1.02,2.39,a+.2],[1.28,2.55,a+.33]],.027,dark,satin,8);box(1.29,2.56,a+.38,.105,.29,.17,dark,satin);}
    if(scarlet){
-    // White 770 S: black window-surround and red angular stripe with large 770.
-    // Red-black original 770 side bands are surface artwork, not raised rails.
+    // The white side fairing ends just before the first drive axle.
+    box(1.042,.741,3.594,.242,.545,.602,paint,PAINT);
+    box(1.158,.766,3.61,.022,.46,.016,dimGrey,satin);
+    box(1.17,.90,3.72,.018,.056,.115,amber,LENS);
+    box(1.162,.728,2.31,.072,.18,.48,dark,satin);
+    for(const y of [.66,.75])box(1.212,y,2.31,.076,.023,.44,steel,mat);
+    box(1.275,2.77,.63,.135,.515,.235,dark,gloss);
+    box(1.28,2.766,.752,.11,.411,.014,dimGrey,mat);
+    rod([[1.08,3.14,.44],[1.26,3.13,.54],[1.28,2.95,.63]],.027,dark,satin,8);
+    box(.89,.596,L+.008,.48,.37,.035,dark,satin);
+    box(.89,.709,L+.033,.36,.077,.024,red,LENS);
+    box(1.075,2.16,3.196,.065,2.91,.066,dark,satin);
    }else{
     for(const y of [.81,.95,1.11])line(side,[[2.04,y],[4.40,y]],.019,dimGrey,satin,.016);
     joint(side,[[3.20,1.91],[3.20,1.15],[4.43,1.15],[4.43,1.91]],.006,dimGrey);line(side,[[3.30,1.86],[4.30,1.86]],.014,dimGrey,mat,.017);
@@ -116,7 +134,7 @@ function model(key,shape,wheel,scarlet){return tailor(key,{shape,wheel,parts:t=>
    grid(g,range(hi?20:10,u=>{const q=mix(-.1,Math.PI+.1,u),d=a+rr*Math.cos(q),y=G.rR+rr*Math.sin(q);return [[ax-.31,y,dz(d)],[ax+.16,y,dz(d)]];}),dark,satin);
    if(hi)rod([[ax+.165,.61,a-.47],[ax+.165,.64,a+.47]],.018,dimGrey,mat,8);
   }
-  box(.72,.60,L-.015,.28,.16,.09,dark,satin);box(.79,.62,L+.036,.16,.065,.031,red,LIGHT);
+  if(!scarlet||!hi){box(.72,.60,L-.015,.28,.16,.09,dark,satin);box(.79,.62,L+.036,.16,.065,.031,red,LIGHT);}
  });
  // Crisp vector tampo: tessellate narrow paint strips on the actual
  // curved side, then form the separate letters from flush strips. No diffuse
@@ -124,9 +142,19 @@ function model(key,shape,wheel,scarlet){return tailor(key,{shape,wheel,parts:t=>
  if(hi)for(const s of [-1,1]){
   const at=(d,y,l)=>{const p=side(d,y,l);return[s*Math.abs(p[0]),p[1],p[2]];};
   if(scarlet){
-   const stripe=[[.31,2.08],[.64,1.87],[1.37,1.59],[2.65,1.59],[2.97,1.78]];
-   for(const [dy,h,col]of [[0,.10,red],[.13,.038,dark]])grid(g,stripe.map(([d,y])=>[at(d,y+dy,.010),at(d,y+dy+h,.010)]),col,satin,s<0);
-   letters(g,(d,y,l)=>at(1.88-s*(d-1.88),y,l),'770',1.88,1.31,.70,.30,dark,satin,{lift:.010,pen:.22,flip:s<0});
+   // Both doors carry forward-facing hooked ribbons and readable numerals.
+   const upper=(d,y,l)=>[s*(ctx.pane(d,y)[0]+l),y,dz(d)];
+   const band=(f,rows,col)=>grid(g,rows.map(([d,a,b])=>[f(d,a,.014),f(d,b,.014)]),col,satin,s>0);
+   band(at,[[.35,1.27,1.96],[.40,1.22,2.04],[.56,1.22,2.125],[.62,1.30,2.15],[.72,2.02,2.16],[1.2,2.105,2.20],[1.88,2.235,2.24]],red);
+   band(at,[[.40,1.22,1.34],[.64,1.22,1.32],[1.24,1.29,1.35],[2.89,1.49,1.50]],red);
+   for(const h of [1.44,1.51,1.58])band(at,[[.35,h,h+.021],[.66,h,h+.021]],white);
+   band(at,[[.76,1.99,2.015],[1.45,2.035,2.11],[2.44,2.09,2.21],[2.64,2.10,2.26],[2.82,2.18,2.27]],dark);
+   band(upper,[[2.55,2.26,3.386],[2.71,2.22,3.415],[2.80,2.26,3.35],[2.83,2.37,3.21]],dark);
+   band(upper,[[1.28,3.29,3.30],[2.51,3.28,3.38],[2.71,3.25,3.415]],dark);
+   band(upper,[[.51,3.27,3.37],[.67,3.29,3.41],[2.14,3.512,3.519]],red);
+   letters(g,(d,y,l)=>at(2.135-s*(d-2.135+.32*(y-1.77)),y,l),'770',2.135,1.77,.898,.385,ink,satin,{lift:.022,pen:.18,flip:s<0});
+   for(const h of [1.625,1.687,1.749])grid(g,[h,h+.019].map(y=>[1.58,2.70].map(d=>at(d,y,.024))),paint,PAINT,s<0);
+   band(at,[[1.08,1.47,1.64],[1.34,1.49,1.66]],dark);
   }else{
    // Wrap the dark-on-metallic tampo across the belt seam without
    // stretching any triangle from the door skin to the recessed bunk.
@@ -151,8 +179,26 @@ function model(key,shape,wheel,scarlet){return tailor(key,{shape,wheel,parts:t=>
  box(0,.57,L-.25,1.56,.16,.34,dark,satin);
  // Surface indicators and high roof vent.
  if(hi){
-  for(const x of (scarlet?[-.47,-.235,0,.235,.47]:[-.86,-.145,0,.145,.86]))box(x,scarlet?3.28:2.70,scarlet?.31:2.18,.085,.054,.085,amber,LENS);
-  if(scarlet){box(0,3.78,1.49,.65,.065,.71,dark,satin);box(0,3.82,1.49,.43,.023,.49,dimGrey,mat);}
+  if(!scarlet)for(const x of [-.86,-.145,0,.145,.86])box(x,scarlet?3.28:2.70,scarlet?.31:2.18,.085,.054,.085,amber,LENS);
+  if(scarlet){
+   box(0,3.821,1.25,.66,.04,.62,dimGrey,satin);
+   box(0,3.793,2.64,2.08,.06,.38,dark,gloss);
+   box(0,2.137,3.155,2.073,2.98,.146,paint,PAINT);
+   if(close){
+    // Cast rear bulkhead, electrical sockets and the looped tractor lines.
+    for(const x of [-.61,-.50,-.39]){
+     box(x,1.23,3.212,.075,.105,.094,dark,satin);
+     rod([[x,1.23,3.25],[x-.033,1.56,3.25],[x+.02,1.82,3.25],[x+.072,1.56,3.25],[x+.052,1.22,3.25]],.016,dark,satin,6);
+    }
+   }
+   for(const y of [1.37,1.55,1.73,1.91,2.73,3.48])box(0,y,3.232,1.61,.061,.048,paint,PAINT);
+   for(const x of [-.79,.79])box(x,2.32,3.23,.055,2.30,.047,paint,PAINT);
+   box(0,2.182,.032,2.014,.112,.103,dark,satin);
+   for(const x of [-.77,.77]){
+    box(x,3.455,.337,.264,.15,.064,dark,satin);
+    box(x,3.454,.302,.186,.085,.018,white,LENS);
+   }
+  }
   else{for(const d of [3.04,3.36])line(bonnet,[[d,-.7],[d,.7]],.011,dimGrey,satin,.013);}
  }
  ctx.frame=g.i.length;
