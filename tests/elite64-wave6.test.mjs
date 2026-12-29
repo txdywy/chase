@@ -29,3 +29,19 @@ test('HGW11 rear quarter glazing, inset seals and exposed twin oval outlets',()=
   }
  }
 });
+
+test('HGW12 open bed, falling spare and single inset cab pane',()=>{
+ const car=ts.find(t=>t.id===4011).road,{z0}=roadGeometry(car);
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(car,lod);
+  let gate=0,front=-Infinity,back=-Infinity,seals=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=Math.abs(v[i]),y=v[i+1],d=v[i+2]-z0;
+   if(x<.36&&d>3.89&&d<3.96&&y>.86&&y<1.29&&v[i+9]===7&&v[i+12]===1)gate++;
+   if(x<.14&&y>1.12&&d>3.20&&d<3.43)front=Math.max(front,y);
+   if(x<.14&&y>1.12&&d>3.90)back=Math.max(back,y);
+   if(x>.58&&d>1.49&&d<2.32&&y>1.38&&v[i+9]===7&&Math.abs(v[i+10]-.67)<1e-5)seals++;
+  }
+  assert.ok(gate===0&&Number.isFinite(back)&&front>back+.12&&(lod<2||seals>30),JSON.stringify({lod,gate,front,back,seals}));
+ }
+});
