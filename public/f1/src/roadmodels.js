@@ -547,7 +547,7 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
