@@ -26,3 +26,27 @@ for(const id of [4016,4017])test(id+' Pandem inset quarter windows and outward-f
   }
  }
 });
+
+test('HNJ58 open hatch, fixed horizontal spare and six rally lenses across all LODs',()=>{
+ const car=teams.find(t=>t.id===4018).road,{z0}=roadGeometry(car);
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(car,lod);
+  let tire=0,glass=0,hub=0;
+  const lamps=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,r=Math.hypot(x,d-3.462);
+   if(r<.38&&y>1.02){
+    assert.equal(v[i+16],0);
+    if(v[i+9]===5)glass++;
+    if(r>.33&&r<.37&&y<1.23)tire++;
+    if(r<.06&&y>1.19&&v[i+6]>.5)hub++;
+   }
+   if(d<.13&&y>.55&&v[i+6]>.79&&v[i+8]>.79){
+    for(const [a,b] of [[.138,.986],[.386,.944],[.296,.709]]){
+     if(Math.hypot(Math.abs(x)-a,y-b)<.035)lamps.add(Math.sign(x)*a);
+    }
+   }
+  }
+  assert.ok(tire>10&&hub>3&&glass===0&&lamps.size===6,JSON.stringify({lod,tire,hub,glass,lamps:[...lamps]}));
+ }
+});
