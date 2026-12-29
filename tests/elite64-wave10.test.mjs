@@ -29,3 +29,23 @@ test('HNJ60 tilted roof stays fixed and detached bonnet rests above the floor',(
  assert.ok(Math.abs(high-car.studioHeight)<.005);
  assert.ok(edge>100&&floor>0&&floor<.01);
 });
+
+test('HWR93 black roof panel, wraparound red lamp tips and four inboard exhaust mouths',()=>{
+ const car=teams.find(t=>t.id===4021).road;
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod);
+  let roof=0;
+  const tips=new Set(),pipes=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const [x,y,z]=v.subarray(i,i+3);
+   const [r,g,b]=v.subarray(i+6,i+9);
+   if(y>1.43&&Math.abs(x)<.44&&Math.abs(z-.65)<.51&&Math.max(r,g,b)<.025)roof++;
+   if(z>2&&Math.abs(x)>.9&&y>.69&&y<.87&&r>g*4&&r>b*4)tips.add(Math.sign(x));
+   if(z>2.45&&y>.16&&y<.294&&Math.max(r,g,b)<.04&&Math.abs(x)>.12&&Math.abs(x)<.39)
+    pipes.add(Math.sign(x)*(Math.abs(x)<.255?1:2));
+  }
+  assert.ok(roof>10,'dark roof '+roof);
+  assert.equal(tips.size,2);
+  assert.equal(pipes.size,4);
+ }
+});
