@@ -23,11 +23,11 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  // outlines in the elevated official side photo. Fit both, not a taller
  // generic greenhouse. A roof bridge remains ahead of the raised insert.
  roof:[[1.36,.815],[1.47,.930],[1.58,1.083],[1.71,1.235],[1.81,1.320],[1.89,1.360],[2.03,1.380],[2.26,1.389],[2.60,1.394],[2.95,1.391],[3.34,1.385],[3.62,1.376],[3.78,1.350],[3.88,1.251],[4.03,1.064],[4.17,.816]],
- cabin:{a:1.34,b:CAB_B,c:CAB_C,d:4.18,base:.735,roof:.645,door:2.32,quarter:3.865,drop:.29,flat:true,crown:.019,round:.05,blend:.10,pull:[.034,.037,-.036,-.055],margin:[.935,.94],trim:.016,header:.075,
+ cabin:{a:1.34,b:CAB_B,c:CAB_C,d:4.18,base:.735,roof:.645,door:2.32,quarter:3.910,drop:.34,flat:true,crown:.026,round:.05,blend:.10,pull:[.034,.037,-.036,-.055],margin:[.935,.94],trim:.009,header:.047,
   // Correct painted A/D pillars and rounded, deep-black optical surrounds;
   // front opening narrows toward the roof and the hatch opening widens toward
   // its lower edge, but both retain a distinct thicker header/lower crossbar.
-  separateGlazing:{inset:.017,lip:.006},glassTint:'#0a0d12',rearGlassBow:.011,
+  separateGlazing:{inset:.022,lip:.010},glassTint:'#15191c',physicalE30Join:true,rearGlassBow:.011,
   frontBacklight:[[0,.623],[.045,.652],[.14,.659],[.35,.632],[.58,.592],[.77,.561],[.93,.538],[1,.510]],
   rearBacklight:[[0,.533],[.07,.566],[.16,.583],[.35,.605],[.56,.629],[.75,.649],[.89,.652],[1,.624]],
   screenInset:[[.076,.887],[.045,.886]],frit:.82,sidePaintBelow:true,
@@ -36,8 +36,8 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
   // The earlier first-round mesh's B/C posts were 20-30px too far forward
   // against both registered axles; the photographed C post also leans toward
   // the front at its top. Trace the corrected upper/lower rails separately.
-  sideProfile:[[1.345,.815,.815],[1.42,.815,.875],[1.52,.820,.975],[1.63,.827,1.105],[1.75,.835,1.225],[1.87,.840,1.265],[1.98,.841,1.273],[2.21,.841,1.273],[2.52,.843,1.273],[2.87,.845,1.271],[3.13,.845,1.268],[3.39,.845,1.266],[3.52,.845,1.254],[3.63,.844,1.208],[3.72,.844,1.101],[3.79,.844,.990],[3.84,.845,.859],[3.865,.845,.845]],
-  sidePillars:[[2.285,2.349],[3.252,3.313]],pillarSlants:[[2.317,.043,.29],[3.282,-.108,.26]],
+  sideProfile:[[1.345,.815,.815],[1.415,.823,.823],[1.505,.828,.922],[1.625,.831,1.061],[1.76,.838,1.236],[1.865,.843,1.301],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.271],[3.68,.847,1.155],[3.76,.849,1.032],[3.84,.849,.909],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
+  sidePillars:[[2.294,2.362],[3.250,3.318]],pillarSlants:[[2.328,.038,.29],[3.284,-.112,.26]],
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
@@ -93,7 +93,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  }
  // Four doors with carefully rounded stamped seams, black recessed handles,
  // body-coloured deep long rocker moulding, wraparound bumper rubber strip.
- for(const [a,b]of [[1.32,2.32],[2.35,3.25]]){
+ for(const [a,b]of [[1.32,2.328],[2.362,3.284]]){
   const cut=b>3?[[a,.829],[a-.023,.71],[a-.012,.244],[a+.03,.184],[b-.285,.184],[b-.267,.31],[b-.223,.445],[b-.163,.586],[b-.072,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.016,.302],[b+.014,.65],[b,.829]];
   joint(side,cut,.0035,tint);
   if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.212,.721,.747],[b-.139,.721,.747]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
@@ -134,10 +134,19 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  g.tube(outer,.009,.008,{sides:close?7:5,c:ink,m:satin,up:[0,1,0]});
  if(hi){const rim=outline(SUN_D0+.023,SUN_D1-.022,.936).map(([d,u])=>sun(d,u,.004));g.tube(rim,.005,.0045,{sides:5,c:[.24,.23,.19],m:gloss,up:[0,1,0]});
   for(const u of[-.72,.72]){const a=stationary(SUN_D0+.045,u,-.007),b=sun(SUN_D0+.055,u,-.024);g.tube([a,b],.013,.011,{sides:6,c:ink,m:satin,up:[0,0,1]});}}
- // Roof lip joins the painted roof, with thicker rounded ends and a slightly
- // recessed centre. Top/bottom and outer end faces are closed 3D geometry.
- const spoiler=(u,v,k)=>{const x=mix(-.676,.676,u),e=smooth((Math.abs(x)-.50)/.176),d=mix(3.64,3.935-.025*e,v),y=1.341+.028*(1-v)+.012*v+.045*e*smooth(v/.7);return [x,y+k*.024*(.5+.5*e)*(.8+.2*Math.sin(v*Math.PI)),dz(d)];};
- const sn=pick(18,12,8,4),sv=pick(10,7,5,3);
+ // Roof spoiler is a SOLID cast continuation of the hatch header. The
+ // real roof has raised end haunches, not a suspended racing aero plane.
+ // Inner leading edge follows the actual roof's crown, with a continuous
+ // lower return connected to the rear header beneath both end haunches.
+ const spoiler=(u,v,k)=>{
+  const t=2*u-1,e=smooth((Math.abs(t)-.78)/.22);
+  const d=mix(3.575+.025*e,3.930-.050*e,v);
+  const q=d<CAB_C?screen(1,unit((d-CAB_B)/(CAB_C-CAB_B)),t):screen(2,unit((d-CAB_C)/(4.18-CAB_C)),t);
+  const x=mix(q[0],.675*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.328+.017*e,smooth(v/.66));
+  const top=Math.max(bottom+.014,mix(q[1]+.006,1.365+.036*e,smooth(v/.75)));
+  return [x,k<0?bottom:top,dz(d)];
+ };
+ const sn=pick(22,14,8,4),sv=pick(13,8,5,3);
  for(const k of[-1,1])grid(g,range(sv,v=>range(sn,u=>spoiler(u,v,k))),paint,PAINT,k<0);
  for(const v of[0,1])grid(g,range(sn,u=>[-1,1].map(k=>spoiler(u,v,k))),paint,PAINT,v===1);
  for(const u of[0,1])grid(g,range(sv,v=>[-1,1].map(k=>spoiler(u,v,k))),paint,PAINT,u===0);

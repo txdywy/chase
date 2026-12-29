@@ -515,7 +515,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==4021&&vMat.z>.8){tint=mix(tint,vec3(.030,.027,.024),.55);opacity=abs(n.x)>.5?max(opacity,.65):max(opacity,.56);env*=.82;} // smoke glazing with warm ivory interior
   if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
   // HNJ60's actual touring windows are dark smoked inserts, not pale acrylic.
-  if(uRoad==4020){opacity=max(opacity,abs(n.x)>.45?.92:.84);tint*=.34;env*=.67;}
+  if(uRoad==4020){opacity=max(opacity,abs(n.x)>.45?.81:.87);tint=mix(tint,vec3(.020,.019,.018),.52);env*=abs(n.x)>.45?1.16:.93;}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines

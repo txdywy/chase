@@ -22,12 +22,12 @@ function sidePanes({v,i}){
 }
 test('HNJ60 physical side windows are three separate connected glass meshes in all five LODs',()=>{
  assert.equal(spec.physicalSku,'HNJ60');assert.equal(spec.dims.wheelbase,2.57);assert.equal(spec.dims.length,4.44);
- assert.ok(G.S.front>.70&&G.S.front<.76);assert.equal(spec.studioLength,4.32);assert.equal(G.S.cabin.separateGlazing.inset,.017);
+ assert.ok(G.S.front>.70&&G.S.front<.76);assert.equal(spec.studioLength,4.32);assert.equal(G.S.cabin.separateGlazing.inset,.022);
  for(const l of[-1,0,1,2,3]){
   const p=sidePanes(mesh(l));assert.equal(p.length,3,'three independent panes at LOD '+l);
-  for(const [j,b] of [[0,[1.374,2.318]],[1,[2.350,3.251]],[2,[3.232,3.865]]]){
+  for(const [j,b] of [[0,[1.415,2.332]],[1,[2.362,3.250]],[2,[3.225,3.910]]]){
    assert.ok(Math.abs(p[j].d0-b[0])<.06&&Math.abs(p[j].d1-b[1])<.06,'pane station bounds');
-   assert.ok(p[j].y0>.80&&p[j].y0<.86&&p[j].y1>1.24&&p[j].y1<1.29,'daylight opening height');
+   assert.ok(p[j].y0>.80&&p[j].y0<.86&&p[j].y1>1.29&&p[j].y1<1.34,'daylight opening height');
   }
  }
 });
@@ -97,4 +97,26 @@ test('HNJ60 measured deck-mask fits the inset backlight and leaves exposed hatch
   exposed++;assert.ok(!(d>c.a+f+fc*q*q&&d<c.d-r-rc*q*q),'painted hatch vertex no longer classified as tray');
  }
  assert.ok(exposed>=20,'real previously misclassified hatch vertices');
+});
+
+// Actual vertex-level dimensional and material verification of the five-layer
+// side-window assembly. The B/C return is proud of the glass, rather than a
+// second flat dark polygon lying in the same side plane.
+test('HNJ60 E30 separately modelled B/C metal bevels, gasket returns and bright outer flange form a measurable recess',()=>{
+ const {v}=mesh(3),edge=lin('#777b7e'),rim=lin('#53575c'),gasket=[.013,.014,.015],paint=lin(spec.paint);
+ const positions=(color,glass=false)=>{const a=[];for(let k=0;k<v.length;k+=STRIDE){
+  const x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+  if(x>.47&&y>.86&&y<1.34&&d>1.4&&d<3.95&&(glass?v[k+9]===K.GLASS:color.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5)))a.push([x,y,d]);
+ }return a;};
+ const panes=positions(null,true),bevel=positions(edge),metal=positions(rim),rubber=positions(gasket),outer=positions(paint);
+ assert.ok(metal.length>150&&rubber.length>400&&outer.length>500);
+ for(const [a,b]of[[2.25,2.42],[3.1,3.4]]){
+  const part=bevel.filter(p=>p[2]>a&&p[2]<b);assert.ok(part.length>=16,'each physical post has two distinct angled metal edges');
+  for(const p of part){
+   const near=panes.reduce((q,r)=>Math.hypot(p[1]-r[1],p[2]-r[2])<Math.hypot(p[1]-q[1],p[2]-q[2])?r:q,panes[0]);
+   assert.ok(Math.hypot(p[1]-near[1],p[2]-near[2])<.045&&p[0]-near[0]>.020&&p[0]-near[0]<.045,'visible bevel-to-glass recess across x');
+  }
+ }
+ assert.ok(G.S.cabin.sideProfile.find(r=>r[0]===3.565)[2]>1.30,'upper aft corner follows photographed body-side station');
+ assert.equal(G.S.cabin.quarter,3.91,'rounded lower aft tip remains independent of the upper corner');
 });
