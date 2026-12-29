@@ -28,7 +28,7 @@ const shape=fit({...shell,elitePrecisionLOD:true,fan:28,thin:false,front:F,lengt
   // Measured side glass outline, lower and upper ordinates in vehicle scale.
   // The front point closes behind the A-pillar; the aft window has a soft rounded tip.
   sideProfile:[[1.72,.930,.930],[1.77,.932,.940],[1.82,.934,1.018],[1.91,.936,1.135],[2.03,.935,1.221],[2.13,.934,1.242],[2.30,.931,1.242],[2.47,.927,1.228],[2.64,.924,1.200],[2.74,.922,1.171],[2.86,.919,1.135],[2.98,.920,1.087],[3.10,.923,1.033],[3.17,.929,.984],[3.21,.936,.959],[3.23,.942,.942]]},
- seat:2.14,trimming:['#232326','#36363b'],columns:14,
+ seat:2.14,trimming:['#232326','#36363b'],columns:13,
  shoulderAt(d){const f=smooth((d+.02)/.12)*smooth((1.44-d)/.4),r=smooth((d-2.45)/.36)*smooth((L-d)/.42);return [.078+.097*f+.080*r,.068+.086*f+.067*r];},
  bonnet(d,x,{yc,yh,f}){const k=smooth((d-.09)/.42),v=smooth((1.44-d)/.42),cut=mix(.23,.38,k);return mix(yc,yh,smooth((x-cut)/.30))+.013*bump(x-.64,.14)*v+.015*bump(x,.023)*smooth((d-.23)/.21)*(1-smooth((d-1.24)/.12));},
  sideWidth(d,y,{w,t,top,axles}){let lip=0;for(const [a,r] of axles){const q=Math.hypot(d-a,Math.max(0,y-r))-r;lip=Math.max(lip,.017*smooth((.07-q)/.060)*smooth((top-y)/.08));}const waist=smooth((d-1.18)/.40)*smooth((2.77-d)/.38);return w-.053*t*t+.018*bump(y-.65,.10)-.028*waist*bump(y-.43,.18)+.020*waist*bump(y-.25,.07)+lip;},
@@ -71,7 +71,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   // clear reversing inserts, red stop lamps and amber tips.
   const rearSeal=[[0,.505,.576],[.43,.505,.577],[.59,.506,.581],[.70,.518,.585],[.83,.529,.585],[.855,.542,.577]];
   if(close)blob(stern,rearSeal,[.24,.025,.027],seal,.014,{n:pick(34,18,12,6),across:4,r0:0,r1:.020});
-  blob(stern,[[0,.514,.566],[.40,.514,.566],[.46,.518,.567]],ruby,LIGHT,.038,{n:pick(24,16,10,5),across:4,r0:0,r1:.003});
+  blob(stern,[[0,.514,.566],[.40,.514,.566],[.46,.518,.567] ],ruby,LIGHT,.038,{n:pick(24,16,10,5),across:4,r0:0,r1:.003});
   blob(stern,[[.475,.516,.568],[.55,.517,.571],[.685,.526,.574]],ruby,lensRed,.039,{n:pick(21,14,8,5),across:4,r0:.004,r1:.010});
   blob(stern,[[.692,.529,.575],[.750,.535,.577],[.830,.542,.574]],amber,lensGold,.039,{n:pick(18,12,8,5),across:4,r0:.005,r1:.014});
   if(hero)blob(stern,[[.402,.519,.537],[.427,.518,.538],[.459,.519,.539]],[.76,.68,.54],lensClear,.045,{n:pick(10,8,6,4),across:2,r0:.003,r1:.003});
