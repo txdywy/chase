@@ -553,7 +553,7 @@ function cabin(ctx){
  // A separately photo-registered outer roof/rim, thin seals and deck connection.
  const touringMargins=key==='elite-hwr93'&&S.cabin.touringMargins;
  const e30Join=key==='elite-hnj60'&&S.cabin.physicalE30Join;
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93'||key==='elite-jcv06'||key==='elite-jcp42'||key==='elite-jcp44'||key==='elite-jcp43')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93'||key==='elite-jcv06'||key==='elite-jcp42'||key==='elite-jcp44'||key==='elite-jcp43'||key==='elite-jcp45')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -1011,7 +1011,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
   const tandem=G.S.tandemRear;
   const rear=tandem?[-tandem,tandem].map(d=>[G.trackR/2,G.zr+d,G.rR,G.wR,spec.tyres.rimR,1]):[[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]];
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],...rear]){
-   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=key==='elite-hnj60'&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?44:close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
+   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=key==='elite-hnj60'&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?(G.S.wheelSegments??44):close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
