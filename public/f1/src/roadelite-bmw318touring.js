@@ -41,14 +41,14 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
- sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=.018*bump(y-.49,.16)*middle;
-  return w-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+.026*bump(d-F,.40)*smooth((y-.26)/.24)+.030*bump(d-Z,.43)*smooth((y-.26)/.24)-.004*t+lipOver(axles,d,y,top,.013);},
+ sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.012*bump(y-.454,.057)-.009*bump(y-.345,.075)+.010*bump(y-.677,.041))*middle;
+  return w-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+.026*bump(d-F,.40)*smooth((y-.26)/.24)+.030*bump(d-Z,.43)*smooth((y-.26)/.24)-.004*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
 // is the display rim proportion of the diecast only; performance tyre metadata
 // remains the original estimate (the real 1:64 wheel is not a 20" road rim).
-const wheel={...five,count:8,width:.022,taper:[1.18,.85,.92,1.23],visualRatio:.825,tone:'#c7c9c8',cap:'#aeb1b2',capRadius:.051,dish:.012,lip:.014,bright:true,polished:true,hub:true,caliper:'#393a3c'};
-function module(ctx,fn){const{g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=0;g.v[o+14]=0;g.v[o+15]=G.z0;g.v[o+16]=24.5;}}
+const wheel={...five,count:8,width:.029,taper:[1.20,.90,.96,1.32],visualRatio:.825,tone:'#c7c9c8',cap:'#aeb1b2',capRadius:.051,dish:.022,lip:.019,bright:true,polished:true,hub:true,caliper:'#393a3c'};
+function module(ctx,fn){const{g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=.59;g.v[o+14]=-.053;g.v[o+15]=G.z0;g.v[o+16]=24.5;}}
 export const pack=tailor(key,{shape,wheel,parts:t=>{
  const{ctx,g,dz,hi,hero,close,far,pick,prow,stern,side,bonnet,screen,twin,grid,range,line,crate,beam,joint,trim,rod,drum,blob,disc,box,paint,PAINT,ink,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t,black=[ink,satin],body=[paint,PAINT],tint=t.tint(paint,.56),darkGlass=[.028,.034,.042];
  // Actual HNJ60 black mask and four separate halogen/projector cups.
@@ -113,7 +113,16 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // Real separate hood, paint and underside share the exact opening. Remains
  // rigid when lifted sideways; the lamp mask and fenders never move with it.
  module(ctx,()=>{const n=pick(26,16,10,5),w=pick(15,11,8,5);grid(g,range(n,u=>{const d=mix(H0+.002,H1-.002,u);return range(w,v=>bonnet(d,mix(-hw(d)+.003,hw(d)-.003,v),.009));}),paint,PAINT,false);
- if(!far)grid(g,range(n,u=>{const d=mix(H0+.002,H1-.002,u);return range(w,v=>bonnet(d,mix(-hw(d)+.003,hw(d)-.003,v),-.012));}),paint.map(x=>x*.60),C(.43,.02,.26),true);});
+ if(!far)grid(g,range(n,u=>{const d=mix(H0+.002,H1-.002,u);return range(w,v=>bonnet(d,mix(-hw(d)+.003,hw(d)-.003,v),-.012));}),paint.map(x=>x*.60),C(.43,.02,.26),true);
+ if(hero){
+  // Close all four edges of the moving stamping, including the curved sides.
+  for(const sign of [-1,1])grid(g,range(n,u=>{
+   const d=mix(H0+.002,H1-.002,u);
+   return [-.012,.009].map(h=>bonnet(d,sign*(hw(d)-.003),h));
+  }),paint,PAINT,sign>0);
+  for(const d of [H0+.002,H1-.002])grid(g,[-.012,.009].map(h=>range(w,v=>bonnet(d,mix(-hw(d)+.003,hw(d)-.003,v),h))),paint,PAINT,d>H0+.002);
+ }
+ });
  if(hero){
   const alloy=[.55,.56,.56],bBlue=lin('#118cc7'),brace=lin('#e22123');
   box(0,.46,.752,.56,.22,.86,ink,satin);
@@ -131,20 +140,20 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  }
  // Four doors with carefully rounded stamped seams, black recessed handles,
  // body-coloured deep long rocker moulding, wraparound bumper rubber strip.
- for(const [a,b]of [[1.32,2.293],[2.326,3.259]]){
-  const cut=b>3?[[a,.829],[a-.023,.71],[a-.012,.244],[a+.03,.184],[b-.285,.184],[b-.267,.31],[b-.223,.445],[b-.163,.586],[b-.072,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.016,.302],[b+.014,.65],[b,.829]];
-  joint(side,cut,.0035,tint);
-  if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.212,.721,.747],[b-.139,.721,.747]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
+ for(const [a,b]of [[1.32,2.293],[2.326,3.235]]){
+  const cut=b>3?[[a,.829],[a-.023,.71],[a-.012,.244],[a+.03,.184],[b-.334,.242],[b-.325,.31],[b-.292,.445],[b-.217,.586],[b-.095,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.016,.302],[b+.014,.65],[b,.829]];
+  joint(side,cut,.0045,t.tint(paint,.48));
+  if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.242,.718,.754],[b-.110,.718,.754]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
  }
  twin(()=>{
   if(hi){rod([[.711,.866,1.44],[.811,.922,1.47]],.018,...black,7);g.loft([[1.40,.801,.031,.906,.950],[1.44,.821,.081,.901,.964],[1.52,.817,.082,.899,.960],[1.56,.801,.045,.906,.948]].map(([d,x,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3})),{seg:close?12:8,sub:1,c:paint,m:PAINT});}
   // Deep rocker in the photographed white aero kit. Curved cross section
   // bridges between the wheel arcs; no silver floating or skinny bar.
-  grid(g,range(pick(28,18,10,5),u=>{const d=mix(F+.347,Z-.347,u),f=.55+.45*smooth(u/.14)*smooth((1-u)/.14);return [[.11,.004],[.124,.030*f],[.167,.037*f],[.205,.025*f],[.233,.002]].map(([y,x])=>side(d,y,x));}),paint,PAINT);
+  grid(g,range(pick(28,18,10,5),u=>{const d=mix(F+.347,Z-.347,u),f=.55+.45*smooth(u/.14)*smooth((1-u)/.14);return [[.10,.002],[.115,.041*f],[.192,.045*f],[.238,.030*f],[.252,.001]].map(([y,x])=>side(d,y,x));}),paint,PAINT,true);
  });
- joint(side,[[.19,.712],[.86,.746],[1.31,.775],[2.03,.782],[2.70,.786],[3.28,.792],[3.78,.787],[4.12,.746]],.0021,t.tint(paint,.85));
+ joint(side,[[.19,.681],[.86,.682],[1.31,.677],[2.03,.674],[2.70,.675],[3.28,.678],[3.78,.679],[4.12,.685]],.0028,t.tint(paint,.64));
  // Right-hand square fuel-filler stamped recess, physically bounded.
- if(hi)line(side,[[3.63,.542],[3.64,.653],[3.78,.657],[3.81,.642],[3.81,.548],[3.78,.537],[3.63,.542]],.0032,t.tint(paint,.55),satin,.006);
+ if(hi)line(side,[[3.686,.506],[3.686,.621],[3.699,.633],[3.837,.633],[3.849,.621],[3.849,.506],[3.835,.493],[3.699,.493],[3.686,.506]],.004,t.tint(paint,.39),satin,.006);
  // The pop-up glass panel is fixed in the physical casting. A separate
  // stationary painted roof cut, real deep rubber reveal, and raised glass slab
  // form the photo's perimeter. The front edge remains hinged to the opening,

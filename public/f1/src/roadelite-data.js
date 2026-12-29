@@ -17,7 +17,7 @@ ELITE_ART[slkey]=[({word,both,top})=>{const z0=-.84-1.20;both(()=>word('417',2.1
 export const CARS=ELITE_CARS;
 
 const mkey='elite-hgw13',mblue='#078de2';
-ELITE_CARS.push({id:4002,physicalPlainPaint:true,key:mkey,sku:'HGW13',physicalSku:'HGW13',physicalEdition:'elite-2023-HGW13',eliteReleaseYear:2023,series:'Elite 64 限定',name:'福特 1969 Mustang 改装版 · Elite 64',short:'69 Mustang Modified',make:'Ford · Elite 64',year:1969,code:'E69',collection:'HOT WHEELS ELITE 64 / HGW13',engine:'改装 V8（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'6 速手动',gears:6,shift:.23,ps:450,kw:331,nm:530,kg:1480,zero100:4.4,vmax:275,rpm:{power:[6200,6500],torque:[3800,4600]},dims:{length:4.92,width:2.03,height:1.30,wheelbase:2.743,trackF:1.71,trackR:1.71},tyres:{front:'265/35 R18',rear:'295/35 R19',rimF:18,rimR:19},est:{lat:1.05,brake:1.02,down:.16,redline:7000,front:.53},paint:mblue,trim:'#26282d',wheel:'#c2c5c8',estimated:true,physicalAdjustment:'removable-front-clip',open:{name:['拆下前罩（展示）','装回前罩'],view:1,angle:2.50,shot:{a:.72,R:13.8,h:5.6,y:.99,z:-1.50}},sources:[['Mattel · HGW13 官方实物十三视图及可卸前罩','https://creations.mattel.com/products/hot-wheels-elite-modified-69-ford-mustang-hgw13']],dimensionNote:'独立实物改装型；蓝色金属漆、银色支撑柱和整片可卸前罩以官方照片为准。游戏参数估算。'});
+ELITE_CARS.push({id:4002,studioLength:5.025,physicalPlainPaint:true,key:mkey,sku:'HGW13',physicalSku:'HGW13',physicalEdition:'elite-2023-HGW13',eliteReleaseYear:2023,series:'Elite 64 限定',name:'福特 1969 Mustang 改装版 · Elite 64',short:'69 Mustang Modified',make:'Ford · Elite 64',year:1969,code:'E69',collection:'HOT WHEELS ELITE 64 / HGW13',engine:'改装 V8（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'6 速手动',gears:6,shift:.23,ps:450,kw:331,nm:530,kg:1480,zero100:4.4,vmax:275,rpm:{power:[6200,6500],torque:[3800,4600]},dims:{length:4.92,width:2.03,height:1.30,wheelbase:2.743,trackF:1.71,trackR:1.71},tyres:{front:'265/35 R18',rear:'295/35 R19',rimF:18,rimR:19},est:{lat:1.05,brake:1.02,down:.16,redline:7000,front:.53},paint:mblue,trim:'#26282d',wheel:'#c2c5c8',estimated:true,physicalAdjustment:'removable-front-clip',open:{name:['拆下前罩（展示）','装回前罩'],view:1,angle:2.50,shot:{a:.72,R:13.8,h:5.6,y:.99,z:-1.50}},sources:[['Mattel · HGW13 官方实物十三视图及可卸前罩','https://creations.mattel.com/products/hot-wheels-elite-modified-69-ford-mustang-hgw13']],dimensionNote:'独立实物改装型；蓝色金属漆、银色支撑柱和整片可卸前罩以官方照片为准。游戏参数估算。'});
 ELITE_PAINT[mkey]={id:4002,number:'HGW13',finishes:[{name:'亮钴蓝 · HGW13 实体漆',ink:mblue,paint:mblue,coat:[.22,.55,.12,0]},{name:'亮钴蓝净漆（模拟）',ink:mblue,paint:mblue,coat:[.05,.28,.12,0]},{name:'Mustang 石墨（模拟）',ink:'#33383e',paint:'#33383e',coat:[.2,.2,.13,0]}]};
 const skey='elite-hwr92',syellow='#ffd31c';
 ELITE_CARS.push({id:4003,physicalPlainPaint:true,key:skey,sku:'HWR92',physicalSku:'HWR92',physicalEdition:'elite-2026-HWR92',eliteReleaseYear:2026,series:'Elite 64 限定',name:'日产 Stagea 260RS Mod Shop · Elite 64',short:'Nissan Stagea 260RS',make:'Nissan · Elite 64',year:1997,code:'STG',collection:'HOT WHEELS ELITE 64 MOD SHOP / HWR92',engine:'2.6L RB26DETT 双涡轮直六',layout:'前置四驱',drive:'AWD',gearbox:'5 速手动',gears:5,shift:.28,ps:280,kw:206,nm:368,kg:1720,zero100:5.8,vmax:235,rpm:{power:[6800,6800],torque:[4400,4400]},dims:{length:4.82,width:1.93,height:1.53,wheelbase:2.72,trackF:1.53,trackR:1.55},tyres:{front:'225/45 R17',rear:'225/45 R17',rimF:17,rimR:17},est:{lat:.91,brake:.93,down:0,redline:7600,front:.57,boost:3000,lag:.54,spool:.28},paint:syellow,trim:'#202124',wheel:'#d5d5d3',estimated:true,physicalAdjustment:'removable-front-clip',open:{name:['拆下前罩（展示）','装回前罩'],view:1,angle:2.50,shot:{a:.72,R:13.8,h:5.6,y:1.0,z:-1.50}},sources:[['Mattel · HWR92 官方十一视图、可换前端及轮组','https://creations.mattel.com/products/hot-wheels-elite-64-mod-shop-nissan-stagea-hwr92']],dimensionNote:'原厂 260RS 前端、银多辐轮组与黑色行李架为当前实体配置；R34 前端、黑轮与行李箱可在第四个实物配件配置中切换；均属于同一实物套件，不另计车辆数。游戏参数估算。'});
@@ -128,45 +128,115 @@ ELITE_ART[amgOne]=[a=>{const z=d=>d-2.35,K='#26292d',G='#6d7274',T='#00a99e',S='
  a.tail(()=>{a.fill('#101217',[-1,.09],[1,.09],[1,.85],[-1,.85]);a.word('AMG',0,.475,.066,S,{slant:1});});
 }];
 const p963='elite-jcp46',p963red='#df202d';
-ELITE_CARS.push({id:4007,key:p963,sku:'JCP46',physicalSku:'JCP46',physicalEdition:'elite-2025-JCP46',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 963 · Elite 64',short:'Porsche 963',make:'Porsche · Elite 64',year:2023,code:'963',collection:'HOT WHEELS ELITE 64 / JCP46',engine:'4.6 L V8 涡轮混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.14,ps:680,kw:500,nm:650,kg:1030,zero100:2.6,vmax:330,ratios:{gears:[3.45,2.56,2.04,1.68,1.40,1.18,1],final:3.36132},rpm:{power:[7800,8300],torque:[4800,6000]},dims:{length:5.21,width:2.00,height:1.09,wheelbase:3.148,trackF:1.68,trackR:1.68},tyres:{front:'290/35 R18',rear:'340/30 R18',rimF:18,rimR:18},est:{lat:1.55,brake:1.44,down:.75,redline:8900,front:.45,cda:.8},paint:p963red,trim:'#18191c',wheel:'#232427',estimated:true,sources:[['Mattel · JCP46 官方全角度实物，红白黑车漆与烟灰车窗','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-963-jcp46']],dimensionNote:'官方实体原版红白黑赛车涂装，蓝色轮胎标识、黑色尾翼、红色车顶和尾鳍，透明座舱。原版无证实活动件。按原版多角度照片重建，模型外廓含尾翼与扩散器，真车参数及游戏性能为估算。'});
+ELITE_CARS.push({id:4007,key:p963,sku:'JCP46',physicalSku:'JCP46',physicalEdition:'elite-2025-JCP46',eliteReleaseYear:2025,series:'Elite 64 限定',name:'保时捷 963 · Elite 64',short:'Porsche 963',make:'Porsche · Elite 64',year:2023,code:'963',collection:'HOT WHEELS ELITE 64 / JCP46',engine:'4.6 L V8 涡轮混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.14,ps:680,kw:500,nm:650,kg:1030,zero100:2.6,vmax:330,ratios:{gears:[3.45,2.56,2.04,1.68,1.40,1.18,1],final:3.36132},rpm:{power:[7800,8300],torque:[4800,6000]},dims:{length:5.21,width:2.00,height:1.09,wheelbase:3.148,trackF:1.68,trackR:1.68},tyres:{front:'290/35 R18',rear:'340/30 R18',rimF:18,rimR:18},est:{lat:1.55,brake:1.44,down:.75,redline:8900,front:.45,cda:.8},paint:p963red,trim:'#18191c',wheel:'#232427',estimated:true,sources:[['Mattel · JCP46 官方全角度实物，红白黑车漆与烟灰车窗','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-963-jcp46']],dimensionNote:'官方实体原版红白黑赛车涂装，蓝色轮胎标识、黑色尾翼、红色车顶、黑色阶梯尾鳍、独立烟灰座舱玻璃。原版无证实活动件。按原版多角度照片重建，模型外廓含尾翼与扩散器，真车参数及游戏性能为估算。'});
 ELITE_PAINT[p963]={id:4007,number:'963',finishes:[{name:'红白黑赛用 · JCP46 实体原版',ink:p963red,paint:p963red,coat:[-1,.16,.16,0],art:1},{name:'963 红净漆（模拟）',ink:p963red,paint:p963red,coat:[-1,.18,.16,0]},{name:'963 石墨（模拟）',ink:'#33363c',paint:'#33363c',coat:[.16,.12,.16,0]}]};
 ELITE_ART[p963]=[a=>{const z=d=>d-2.484,W='#f3f2ed',R='#df202d',K='#17181a',G='#b41f2a',B='#1671cf';
- a.both(()=>{a.fill(W,[z(-.03),.13],[z(1.60),.13],[z(1.70),.68],[z(1.37),.91],[z(-.03),.86]);a.fill(K,[z(1.43),.17],[z(2.90),.17],[z(3.10),.43],[z(2.10),.61],[z(1.65),.48]);a.fill(K,[z(3.04),.47],[z(3.48),.40],[z(4.02),.60],[z(4.53),.60],[z(4.92),.40],[z(4.90),.35],[z(4.01),.54],[z(3.48),.35],[z(3.07),.42]);a.fill(G,[z(2.05),.77],[z(2.30),.88],[z(3.36),.55],[z(3.74),.65],[z(3.44),.72],[z(2.34),.90]);a.fill(B,[z(.8),.106],[z(1.12),.106],[z(1.12),.15],[z(.8),.15]);a.word('PORSCHE',z(2.46),.53,.075,W,{squash:.94,slant:1});a.word('PENSKE',z(1.34),.68,.055,K,{squash:.82});a.word('963',z(.49),.19,.065,W);});
- a.top(()=>{a.fill(W,[z(-.02),-1],[z(1.68),-1],[z(1.52),-.43],[z(1.43),.43],[z(1.68),1],[z(-.02),1]);a.fill(R,[z(-.02),-.045],[z(.58),-.08],[z(1.43),-.43],[z(1.62),-.34],[z(1.62),.34],[z(1.43),.43],[z(.58),.08],[z(-.02),.045]);for(const s of [-1,1]){a.fill(K,[z(2.82),s*.17],[z(3.22),s*.31],[z(3.75),s*.49],[z(4.81),s*.15],[z(4.80),s*.26],[z(3.76),s*.55],[z(3.18),s*.34]);a.word('PENSKE',z(.72),s*.70,.08,K,{turn:-Math.PI/2,squash:.88});}a.word('PORSCHE',z(4.85),0,.105,W,{turn:Math.PI/2});});
- a.tail(()=>{a.fill(K,[-1,.12],[1,.12],[1,.57],[-1,.57]);a.word('PORSCHE',0,.48,.075,W);});
+ a.both(()=>{
+  a.fill(W,[z(-.03),.13],[z(1.57),.13],[z(1.73),.54],[z(1.38),.91],[z(-.03),.86]);
+  a.fill(K,[z(1.57),.12],[z(3.31),.12],[z(2.98),.20],[z(2.60),.47],[z(2.12),.55],[z(1.60),.51]);
+  a.fill(K,[z(2.54),.59],[z(3.10),.54],[z(3.55),.39],[z(3.85),.30],[z(4.18),.37],[z(4.58),.51],[z(4.70),.51],[z(4.60),.45],[z(4.18),.32],[z(3.85),.25],[z(3.55),.34],[z(3.10),.48],[z(2.54),.54]);
+  a.fill(K,[z(4.68),.12],[z(5.12),.12],[z(5.12),.61],[z(4.70),.48]);
+  // Red sponsor panel below the independently smoked LED housing.
+  a.fill(R,[z(.05),.17],[z(.43),.17],[z(.44),.33],[z(.07),.33]);
+  a.fill(B,[z(.13),.184],[z(.37),.184],[z(.37),.224],[z(.13),.224]);a.word('MICHELIN',z(.25),.196,.026,W,{squash:.82});
+  a.word('MOBIL 1',z(.25),.263,.041,W,{squash:.91});a.word('PENSKE',z(3.37),.60,.065,W,{squash:.92,slant:.09});
+  a.word('ANSYS',z(4.77),.33,.043,W,{squash:.90});a.word('MICHELIN',z(4.79),.20,.035,W,{squash:.85});
+ });
+ a.top(()=>{
+  a.fill(W,[z(-.02),-1],[z(1.55),-1],[z(1.74),-.66],[z(1.38),-.42],[z(1.38),.42],[z(1.74),.66],[z(1.55),1],[z(-.02),1]);
+  // Mattel's red centre is wide towards windshield and narrow at nose.
+  a.fill(R,[z(.17),-.19],[z(1.38),-.40],[z(1.62),-.34],[z(1.62),.34],[z(1.38),.40],[z(.17),.19]);
+  for(let j=-3;j<=3;j++){const f=j/4;a.fill(W,[z(.18),f*.18-.004],[z(1.54),f*.37-.006],[z(1.54),f*.37+.006],[z(.18),f*.18+.004]);}
+  for(const sg of [-1,1]){
+   a.fill(K,[z(1.67),sg*.50],[z(2.14),sg*.61],[z(2.74),sg*.80],[z(3.29),sg*.96],[z(2.76),sg*.93],[z(2.11),sg*.70],[z(1.60),sg*.58]);
+   a.fill(K,[z(2.21),sg*.31],[z(3.05),sg*.40],[z(3.65),sg*.69],[z(4.73),sg*.82],[z(4.73),sg*.77],[z(3.68),sg*.62],[z(3.08),sg*.35],[z(2.21),sg*.27]);
+   a.fill(K,[z(2.13),sg*.17],[z(3.08),sg*.18],[z(4.78),sg*.45],[z(4.72),sg*.38],[z(3.10),sg*.14],[z(2.13),sg*.13]);
+   a.word('PENSKE',z(.53),sg*.72,.078,K,{turn:-Math.PI/2,squash:.88});
+   a.word('ANSYS',z(3.81),sg*.81,.074,W,{turn:Math.PI/2,squash:.92});
+  }
+  a.word('ANSYS',z(.92),0,.06,W,{turn:-Math.PI/2,squash:.92});
+ });
+ a.tail(()=>{a.fill(K,[-1,.12],[1,.12],[1,.38],[-1,.38]);});
 }];
-const val='elite-hwr91',teal='#138296';
+const val='elite-hwr91',teal='#087ca2';
 ELITE_CARS.push({id:4008,key:val,sku:'HWR91',physicalSku:'HWR91',physicalEdition:'elite-2025-HWR91',eliteReleaseYear:2025,series:'Elite 64 限定',name:'阿斯顿·马丁 Valkyrie · Elite 64',short:'Aston Martin Valkyrie',make:'Aston Martin · Elite 64',year:2021,code:'VAK',collection:'HOT WHEELS ELITE 64 / HWR91',engine:'6.5 L V12 混合动力（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'7 速序列',gears:7,shift:.15,ps:1139,kw:838,nm:870,kg:1270,zero100:2.6,vmax:350,rpm:{power:[9700,11000],torque:[5000,7000]},dims:{length:4.62,width:2.014,height:1.065,wheelbase:2.77,trackF:1.68,trackR:1.66},tyres:{front:'265/35 R20',rear:'325/30 R21',rimF:20,rimR:21},est:{lat:1.43,brake:1.37,down:.80,redline:11200,front:.45,cda:.91},ratios:{gears:[3.55,2.75,2.15,1.75,1.43,1.20,1],final:4.393605},paint:teal,trim:'#1a1b1c',wheel:'#232526',physicalPlainPaint:true,estimated:true,open:{name:['开鸥翼门','关鸥翼门'],view:1,angle:1.36,shot:{a:.40,R:8.8,h:3.10,y:.76,z:-.07}},sources:[['Mattel · HWR91 官方金属青、黑色底盘、真实开鸥翼门和细部实物','https://creations.mattel.com/products/hot-wheels-elite-64-aston-martin-valkyrie-hwr91']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。官方原版金属青色，黑色底盘、定制 Real Riders、浅烟灰车窗，真车原型与物理鸥翼门结构依官方原版照片重建；动力/齿比为游戏估算。'});
-ELITE_PAINT[val]={id:4008,number:'HWR91',finishes:[{name:'金属深青 · HWR91 实体原版',ink:teal,paint:teal,coat:[.32,.23,.16,0]},{name:'Valkyrie 深银（模拟）',ink:'#768185',paint:'#768185',coat:[.25,.20,.16,0]},{name:'Valkyrie 石墨（模拟）',ink:'#2e3639',paint:'#2e3639',coat:[.22,.18,.16,0]}]};
-const lb='elite-hgw14',lbblue='#02aadc';
-ELITE_CARS.push({id:4009,key:lb,sku:'HGW14',physicalSku:'HGW14',physicalEdition:'elite-2023-HGW14',eliteReleaseYear:2023,series:'Elite 64 限定',name:'兰博基尼 LBWK Aventador LP700-4 · Elite 64',short:'LBWK Aventador',make:'Lamborghini · Elite 64',year:2011,code:'LBW',collection:'HOT WHEELS ELITE 64 / HGW14',engine:'6.5 L 改装 V12 双涡轮（模拟估算）',layout:'中置四驱',drive:'AWD',gearbox:'7 速 ISR',gears:7,shift:.19,ps:840,kw:618,nm:800,kg:1580,zero100:2.9,vmax:340,rpm:{power:[7400,8100],torque:[3600,5400]},dims:{length:4.87,width:2.26,height:1.15,wheelbase:2.92,trackF:1.80,trackR:1.81},tyres:{front:'255/35 R19',rear:'335/30 R20',rimF:19,rimR:20},est:{lat:1.17,brake:1.21,down:.08,redline:8500,front:.42,cda:.81},ratios:{gears:[3.45,2.55,2.04,1.68,1.4,1.18,1],final:3.34108},paint:lbblue,trim:'#181a1d',wheel:'#1f2428',estimated:true,open:{name:['卸下三件原版套件','装回原版套件'],view:3,angle:2.5,shot:{a:2.38,R:13.7,h:5.6,y:.64,z:.60}},sources:[['Mattel · HGW14 珍珠蓝原版，多视图与三件真实可卸组件','https://creations.mattel.com/products/elite-64-series-lbwk-lamborghini-aventador-lp-700-4-hgw14']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。官方珍珠蓝原版，LBWK 加宽车身、哑黑轮毂和尾翼，三件真实拆卸套件（尾翼、后保险杠、发动机盖）以及露出的双涡轮 V12。动力、齿比与改装宽度为游戏估算。'});
-ELITE_PAINT[lb]={id:4009,number:'HGW14',finishes:[{name:'珍珠蓝 · HGW14 实体原版',ink:lbblue,paint:lbblue,coat:[.18,.30,.18,0],art:1},{name:'LBWK 纯蓝（模拟）',ink:lbblue,paint:lbblue,coat:[.14,.25,.16,0]},{name:'LBWK 石墨（模拟）',ink:'#2b3138',paint:'#2b3138',coat:[.25,.17,.15,0]}]};
-ELITE_ART[lb]=[a=>{const z=d=>d-2.43,K='#1a222b';a.both(()=>{a.word('LB WORKS',z(1.98),.355,.068,K,{squash:.88,slant:1});a.word('LIBERTY WALK',z(2.11),.283,.039,K,{squash:.83});a.fill(K,[z(.26),.14],[z(.53),.14],[z(.53),.17],[z(.26),.17]);});}];
-const rs7='elite-hgw11',rsGrey='#c7c9cb';
+ELITE_PAINT[val]={id:4008,number:'HWR91',finishes:[{name:'金属深青 · HWR91 实体原版',ink:teal,paint:teal,coat:[.45,.31,.14,0]},{name:'Valkyrie 深银（模拟）',ink:'#768185',paint:'#768185',coat:[.25,.20,.16,0]},{name:'Valkyrie 石墨（模拟）',ink:'#2e3639',paint:'#2e3639',coat:[.22,.18,.16,0]}]};
+const lb='elite-hgw14',lbblue='#04b9f1';
+ELITE_CARS.push({id:4009,key:lb,sku:'HGW14',physicalSku:'HGW14',physicalEdition:'elite-2023-HGW14',eliteReleaseYear:2023,series:'Elite 64 限定',name:'兰博基尼 LBWK Aventador LP700-4 · Elite 64',short:'LBWK Aventador',make:'Lamborghini · Elite 64',year:2011,code:'LBW',collection:'HOT WHEELS ELITE 64 / HGW14',engine:'6.5 L 改装 V12 双涡轮（模拟估算）',layout:'中置四驱',drive:'AWD',gearbox:'7 速 ISR',gears:7,shift:.19,ps:840,kw:618,nm:800,kg:1580,zero100:2.9,vmax:340,rpm:{power:[7400,8100],torque:[3600,5400]},dims:{length:4.87,width:2.26,height:1.15,wheelbase:2.92,trackF:1.80,trackR:1.81},tyres:{front:'255/35 R19',rear:'335/30 R20',rimF:19,rimR:20},est:{lat:1.17,brake:1.21,down:.08,redline:8500,front:.42,cda:.81},ratios:{gears:[3.45,2.55,2.04,1.68,1.4,1.18,1],final:3.34108},paint:lbblue,trim:'#181a1d',wheel:'#1f2428',estimated:true,open:{name:['卸下三件原版套件','装回原版套件'],view:3,angle:2.5,shot:{a:3.02,R:10.7,h:8.9,y:.44,z:.68}},sources:[['Mattel · HGW14 珍珠蓝原版，多视图与三件真实可卸组件','https://creations.mattel.com/products/elite-64-series-lbwk-lamborghini-aventador-lp-700-4-hgw14']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。官方珍珠蓝原版，LBWK 加宽车身、哑黑轮毂和尾翼，三件真实拆卸套件（尾翼、后保险杠、发动机盖）以及露出的双涡轮 V12。动力、齿比与改装宽度为游戏估算。'});
+ELITE_PAINT[lb]={id:4009,number:'HGW14',finishes:[{name:'珍珠蓝 · HGW14 实体原版',ink:lbblue,paint:lbblue,coat:[.24,.38,.145,0],art:1},{name:'LBWK 纯蓝（模拟）',ink:lbblue,paint:lbblue,coat:[.14,.25,.16,0]},{name:'LBWK 石墨（模拟）',ink:'#2b3138',paint:'#2b3138',coat:[.25,.17,.15,0]}]};
+ELITE_ART[lb]=[a=>{
+ const z=d=>d-2.43,K='#101921';
+ a.both(()=>{
+  a.fill('#f8f8f5',[z(1.624),.51],[z(1.695),.51],[z(1.695),.557],[z(1.624),.557]);
+  a.disc('#c02336',z(1.66),.533,.015);
+  a.word('Imagine all the people living life in peace',z(2.168),.536,.032,K,{squash:.89});
+  a.word('LIBERTY WALK',z(3.005),.217,.055,K,{squash:.84});
+  a.word('LB',z(3.22),.451,.049,K,{slant:1});
+  a.word('PERFORMANCE',z(3.357),.413,.023,K,{squash:.90});
+  for(const d of [.386,4.419])a.word('LBWK',z(d),.413,.056,K,{squash:.79,slant:1});
+  a.fill(K,[z(3.01),.665],[z(3.26),.777],[z(3.57),.657],[z(3.55),.633],[z(3.25),.736]);
+ });
+}];
+const rs7='elite-hgw11',rsGrey='#b6bbc0';
 ELITE_CARS.push({id:4010,physicalPlainPaint:true,key:rs7,sku:'HGW11',physicalSku:'HGW11',physicalEdition:'elite-2023-HGW11',eliteReleaseYear:2023,series:'Elite 64 限定',name:'奥迪 RS 7 Sportback · Elite 64',short:'Audi RS 7 Sportback',make:'Audi · Elite 64',year:2021,code:'RS7',collection:'HOT WHEELS ELITE 64 / HGW11',engine:'4.0 L V8 双涡轮（模拟估算）',layout:'前置四驱',drive:'AWD',gearbox:'8 速 Tiptronic',gears:8,shift:.12,ps:600,kw:441,nm:800,kg:2140,zero100:3.6,vmax:305,ratios:{gears:[5,3.2,2.14,1.72,1.31,1,.84,.67],final:4.577615},rpm:{power:[6000,6250],torque:[2050,4500]},dims:{length:5.08,width:1.95,height:1.424,wheelbase:2.929,trackF:1.67,trackR:1.66},tyres:{front:'285/30 R22',rear:'285/30 R22',rimF:22,rimR:22},est:{lat:1.06,brake:1.13,down:.05,redline:6800,front:.55,boost:2200,lag:.26,spool:.2,cda:.74},paint:rsGrey,trim:'#171819',wheel:'#282a2c',estimated:true,sources:[['Mattel · HGW11 官方酷灰高光、黑色开放五辐轮、前后独立灯组','https://creations.mattel.com/products/elite-64-series-21-audi-rs-7-sportback-hgw11']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按原版侧面、前尾角度及同批照片重建 C8 Sportback 车顶曲线、酷灰高光、黑轮、独立镜子及灯组；官方无证实开启车门或引擎盖。游戏性能估算。'});
 ELITE_PAINT[rs7]={id:4010,number:'HGW11',finishes:[{name:'酷灰高光 · HGW11 实体原版',ink:rsGrey,paint:rsGrey,coat:[-1,.19,.15,0]},{name:'RS 7 冰银（模拟）',ink:'#9ea3a7',paint:'#9ea3a7',coat:[.28,.26,.16,0]},{name:'RS 7 石墨（模拟）',ink:'#34373c',paint:'#34373c',coat:[.16,.22,.15,0]}]};
 const d90='elite-hgw12',dGreen='#a2c4b5';
 ELITE_CARS.push({id:4011,physicalPlainPaint:true,key:d90,sku:'HGW12',physicalSku:'HGW12',physicalEdition:'elite-2023-HGW12',eliteReleaseYear:2023,series:'Elite 64 限定',name:'路虎 Defender 90 Pickup · Elite 64',short:'Defender 90 Pickup',make:'Land Rover · Elite 64',year:1990,code:'D90',collection:'HOT WHEELS ELITE 64 / HGW12',engine:'2.5 L 涡轮柴油（改装模拟估算）',layout:'前置四驱',drive:'AWD',gearbox:'5 速手动',gears:5,shift:.35,ps:150,kw:110,nm:360,kg:1820,zero100:13.4,vmax:150,rpm:{power:[3500,3800],torque:[1800,2450]},dims:{length:4.33,width:2.0,height:2.18,wheelbase:2.36,trackF:1.50,trackR:1.51},tyres:{front:'285/75 R16',rear:'285/75 R16',rimF:16,rimR:16},est:{lat:.67,brake:.76,down:0,redline:4450,front:.55,boost:1650,lag:.50,spool:.25,cda:1.20},paint:dGreen,trim:'#1c211e',wheel:'#252728',estimated:true,sources:[['Mattel · HGW12 官方绿青色实物、越野 Real Riders 和独立细部','https://creations.mattel.com/products/elite-64-series-land-rover-defender-90-pickup-hgw12']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。短轴距单排座、浅绿青原版、淡沙色车顶、四枚灯组、双红拉环、斜置越野备胎及管式架；不增加未证实的开启部件。改装模拟尺寸及动力估算。'});
 ELITE_PAINT[d90]={id:4011,number:'HGW12',finishes:[{name:'浅绿青 · HGW12 实体原版',ink:dGreen,paint:dGreen,coat:[-1,.23,.16,0]},{name:'Defender 橄榄绿（模拟）',ink:'#75806b',paint:'#75806b',coat:[-1,.22,.16,0]},{name:'Defender 沙褐（模拟）',ink:'#b7aa8c',paint:'#b7aa8c',coat:[-1,.22,.16,0]}]};
-const c30='elite-jjy51',c30Black='#17191b';
+const c30='elite-jjy51',c30Black='#1d1e23';
 ELITE_CARS.push({id:4012,key:c30,sku:'JJY51',physicalSku:'JJY51',physicalEdition:'elite-2026-JJY51',eliteReleaseYear:2026,series:'Elite 64 限定',name:'雪佛兰 C30 Crew Cab Dually 4x4 · Elite 64',short:'1979 Chevy C30 Dually',make:'Chevrolet · Elite 64',year:1979,code:'C30',collection:'HOT WHEELS ELITE 64 / JJY51',engine:'Duramax 6.6 L V8 涡轮柴油（改装模拟估算）',layout:'前置四驱，后双胎',drive:'AWD',gearbox:'6 速自动',gears:6,shift:.27,ps:397,kw:292,nm:1037,kg:3200,zero100:8.5,vmax:167,rpm:{power:[3000,3200],torque:[1600,2200]},dims:{length:6.8,width:2.53,height:2.65,wheelbase:4.20,trackF:1.75,trackR:2.10},tyres:{front:'285/75 R18',rear:'285/75 R18',rimF:18,rimR:18},est:{lat:.66,brake:.74,down:0,redline:3500,front:.54,boost:1700,lag:.48,spool:.25,cda:1.50},paint:c30Black,trim:'#1b1c1d',wheel:'#544b3d',estimated:true,tall:true,open:{name:['开机盖','关机盖'],view:1,angle:1.02,shot:{a:.64,R:8.8,h:3.8,y:.94,z:-1.00}},sources:[['Mattel · JJY51 官方 1979 C30 四驱双胎、可开机盖、可卸导流罩与双层五车拖架','https://creations.mattel.com/products/hot-wheels-elite-64-1979-chevy-c30-crew-cab-dually-4x4-jjy51']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。实物黑底黑纹、浅棕内饰、实体后双胎共六轮、可开机盖；可拆导流罩及三轴五车拖架为同一实物 SKU 的展台组件。拖架在展台可配置升降装车板，不列为独立赛车；驾驶仅 C30，性能参数估算。'});
-ELITE_PAINT[c30]={id:4012,number:'JJY51',finishes:[{name:'JJY51 黑金属光 · 原版卡车',ink:c30Black,paint:c30Black,coat:[-1,.13,.24,0],art:1},{name:'卸下原版导流罩',shortName:'卸导流罩',ink:c30Black,paint:c30Black,coat:[-1,.13,.24,0],art:1,configuration:'bare'},{name:'连接实体双层拖架 · 展台',shortName:'接拖架',ink:c30Black,paint:c30Black,coat:[-1,.13,.24,0],art:1,configuration:'carrier'},{name:'拖架下放装车板 · 展台',shortName:'下放坡道',ink:c30Black,paint:c30Black,coat:[-1,.13,.24,0],art:1,configuration:'carrier-ramp'}]};
+ELITE_PAINT[c30]={id:4012,number:'JJY51',finishes:[{name:'JJY51 黑金属光 · 原版卡车',ink:c30Black,paint:c30Black,coat:[.13,.19,.208,0],art:1},{name:'卸下原版导流罩',shortName:'卸导流罩',ink:c30Black,paint:c30Black,coat:[.13,.19,.208,0],art:1,configuration:'bare'},{name:'连接实体双层拖架 · 展台',shortName:'接拖架',ink:c30Black,paint:c30Black,coat:[.13,.19,.208,0],art:1,configuration:'carrier'},{name:'拖架下放装车板 · 展台',shortName:'下放坡道',ink:c30Black,paint:c30Black,coat:[.13,.19,.208,0],art:1,configuration:'carrier-ramp'}]};
 ELITE_ART[c30]=[a=>{let z=d=>d-3.17;const D='#25272a';a.both(()=>{a.word('HOT WHEELS',z(2.5),1.06,.155,D,{squash:.88,slant:1});a.fill(D,[z(1.65),.95],[z(2.4),1.10],[z(3.7),1.0],[z(3.05),.96]);});}];
 // Official distinct physical SKUs of already independently sculpted Elite tooling;
 // same frame/true moving parts, but different paint, cockpit, lights and graphics.
 const gLB='elite-jnf04',olive='#56653b',gOrig=ELITE_CARS.find(c=>c.id===4009);
 ELITE_CARS.push({...gOrig,id:4013,key:gLB,sku:'JNF04',physicalSku:'JNF04',physicalEdition:'elite-2026-JNF04',eliteReleaseYear:2026,name:'兰博基尼 LBWK Aventador 哑光绿 · Elite 64',short:'LBWK Aventador Matte Green',code:'LBG',collection:'HOT WHEELS ELITE 64 / JNF04',paint:olive,wheel:'#1d2022',sources:[['Mattel · JNF04 哑光绿色实物、碳纤维饰板、三可拆卸组件','https://creations.mattel.com/products/hot-wheels-elite-64-lbwk-lamborghini-aventador-lp-700-4-jnf04']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。JNF04 哑光橄榄绿与碳纹引擎盖、黑轮及白色后肩装饰；独立新实体 SKU，沿用相同铸造工具的精确车身与尾部三件拆卸结构，不与 HGW14 合并或重复计数。'});
 ELITE_PAINT[gLB]={id:4013,number:'JNF04',finishes:[{name:'哑光绿碳纹 · JNF04 实体原版',ink:olive,paint:olive,coat:[-1,.08,.52,.28],art:1},{name:'LBWK 橄榄绿净漆（模拟）',ink:olive,paint:olive,coat:[-1,.09,.50,.27]},{name:'LBWK 墨绿（模拟）',ink:'#374333',paint:'#374333',coat:[-1,.10,.48,.24]}]};
-ELITE_ART[gLB]=[a=>{const z=d=>d-2.43,K='#171d1b',W='#e9e8dc';a.top(()=>{const x=d=>mixHood(d);function mixHood(d){return .47+.10*Math.max(0,Math.min(1,(d-.25)/.82));}
- a.fill(K,[z(.12),-.44],[z(.32),-.52],[z(1.35),-.56],[z(1.57),-.49],[z(1.57),.49],[z(1.35),.56],[z(.32),.52],[z(.12),.44]);
- for(let j=0;j<39;j++){let d=.15+j*.035;for(let i=-15;i<15;i++){let v=i*.035,xx=x(d);if(Math.abs(v)>.92*xx)continue;if((i+j)%2===0)a.fill('#222a27',[z(d),v],[z(d+.028),v],[z(d+.028),v+.017],[z(d),v+.017]);}}
- a.fill(K,[z(2.86),-.43],[z(3.23),-.43],[z(3.23),.43],[z(2.86),.43]);});
- a.both(()=>{a.word('LB WORKS',z(1.98),.355,.065,K,{squash:.88,slant:1});a.fill(W,[z(3.25),.89],[z(3.42),.845],[z(3.61),.56],[z(3.45),.54]);a.fill(W,[z(3.48),.91],[z(3.59),.87],[z(3.78),.64],[z(3.67),.61]);});}];
+ELITE_ART[gLB]=[a=>{
+ const z=d=>d-2.43,K='#101711',W='#f1f0e6',Y='#ebc654';
+ a.both(()=>{
+  // Paired ribbons bend around the intake and stop at the arch.
+  for(const [offset,width] of [[0,.094],[.133,.042]]){
+   const edges=[[3.29,.952],[3.377,.839],[3.396,.781],[3.39,.717],[3.364,.650],[3.31,.561],[3.245,.479],[3.18,.42]];
+   const band=edges.map(([d,y])=>[z(d+offset),y]);
+   a.fill(W,...band,...band.slice().reverse().map(([x,y])=>[x+width,y]));
+  }
+  a.fill('#b83322',[z(.304),.459],[z(.50),.455],[z(.422),.317]);
+  a.word('LB',z(.41),.41,.044,W,{squash:.86});
+  a.word('LIBERTY WALK',z(2.943),.203,.059,W,{slant:1});
+  a.word('Imagine all the people living life in peace',z(2.115),.529,.029,K,{squash:.84});
+  a.fill(W,[z(2.528),.507],[z(2.59),.507],[z(2.59),.553],[z(2.528),.553]);
+  a.disc('#b62d26',z(2.558),.53,.014);
+  for(const d of [3.145,4.213]){
+   a.fill(Y,[z(d-.105),.711],[z(d),.681],[z(d+.105),.711],[z(d),.63]);
+   a.disc(K,z(d),.679,.016);
+  }
+ });
+ a.top(()=>{for(const sign of [-1,1])for(const [o,w] of [[0,.094],[.133,.042]])
+  a.fill(W,[z(3.29+o),sign*1.08],[z(3.29+o+w),sign*1.08],[z(3.2+o+w),sign*.77],[z(3.20+o),sign*.77]);});
+}];
 const rawSL='elite-jnf05',raw='#c6cac6',slOrig=ELITE_CARS.find(c=>c.id===4001);
 ELITE_CARS.push({...slOrig,id:4014,key:rawSL,sku:'JNF05',physicalSku:'JNF05',physicalEdition:'elite-2026-JNF05',eliteReleaseYear:2026,name:'梅赛德斯 300 SL #140 ZAMAC · Elite 64',short:'300 SL 140 Years',code:'140',collection:'HOT WHEELS ELITE 64 / JNF05',paint:raw,trim:'#ad2621',wheel:'#292a2b',sources:[['Mattel · JNF05 官方裸锌合金 140 周年车、红舱及鸥翼门','https://creations.mattel.com/products/hot-wheels-elite-64-mercedes-benz-300-sl-jnf05']],dimensionNote:'实物 140 周年裸 ZAMAC 表面、缎面清漆、红条和红色内饰，黑轮心，真实双鸥翼门同铸造工具重建；不同于 HNG51 417 号灰色原版。'});
-ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周年 · JNF05',ink:raw,paint:raw,coat:[.65,.12,.40,.33],art:1},{name:'缎银净漆（模拟）',ink:raw,paint:raw,coat:[.42,.11,.38,.30]},{name:'深锌灰（模拟）',ink:'#777d7a',paint:'#777d7a',coat:[.35,.09,.38,.29]}]};
-ELITE_ART[rawSL]=[a=>{const z=d=>d-2.04,R='#d3452b',K='#232628',W='#eeeae0';a.top(()=>{for(const s of [-1,1])a.fill(R,[z(.81),s*.44],[z(1.19),s*.42],[z(1.47),s*.50],[z(1.47),s*.67],[z(1.12),s*.69],[z(.82),s*.64]);a.word('140 YEARS',z(3.76),0,.09,K,{turn:Math.PI/2,squash:.85});a.word('OF INNOVATION',z(3.91),0,.055,K,{turn:Math.PI/2,squash:.82});});
- a.both(()=>{a.fill(K,[z(1.71),.51],[z(2.68),.51],[z(2.68),.91],[z(1.71),.91]);a.word('140',z(2.18),.71,.27,W,{squash:.96});a.fill(R,[z(1.18),.155],[z(3.11),.155],[z(3.16),.285],[z(1.23),.285]);a.word('MERCEDES',z(2.22),.225,.073,W,{squash:.88});a.word('BOSCH',z(1.39),.6,.055,K);a.word('DUNLOP',z(2.96),.46,.056,K);});}];
+ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周年 · JNF05',ink:raw,paint:raw,coat:[.76,.17,.356,.28],art:1},{name:'缎银净漆（模拟）',ink:raw,paint:raw,coat:[.42,.11,.38,.30]},{name:'深锌灰（模拟）',ink:'#777d7a',paint:'#777d7a',coat:[.35,.09,.38,.29]}]};
+ELITE_ART[rawSL]=[a=>{
+ const z=d=>d-2.04,R='#ed3922',K='#191819',W='#ede8d9';
+ a.top(()=>{
+  for(const s of [-1,1])for(const [d,w] of [[.826,.214],[1.078,.045]])
+   a.fill(R,[z(d),s*.397],[z(d+w),s*.397],[z(d+w+.061),s*.914],[z(d+.061),s*.914]);
+  a.word('140 YEARS',z(3.78),0,.071,K,{turn:Math.PI/2,squash:.85});
+  a.word('OF INNOVATION',z(3.884),0,.046,K,{turn:Math.PI/2,squash:.82});
+ });
+ a.both(()=>{
+  a.disc(K,z(2.136),.612,.236);
+  a.word('140',z(2.131),.612,.237,W,{squash:.82,slant:1});
+  for(const [d,w] of [[.887,.214],[1.139,.045]])
+   a.fill(R,[z(d),.97],[z(d+w),.97],[z(d+w+.029),.718],[z(d+.029),.718]);
+  a.fill(R,[z(1.15),.198],[z(2.927),.198],[z(2.86),.361],[z(1.224),.361]);
+  a.fill('#128249',[z(1.165),.55],[z(1.258),.55],[z(1.258),.687],[z(1.165),.687]);
+  a.disc(W,z(1.212),.614,.035);
+  a.disc('#248750',z(1.212),.614,.023);
+ });
+}];
 const playGT='elite-jnf07',playBlack='#17171c',playOrig=ELITE_CARS.find(c=>c.id===4004);
 ELITE_CARS.push({...playOrig,studioLength:4.20,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
 ELITE_PAINT[playGT]={id:4015,number:'JNF07',finishes:[{name:'PlayStation 97 · JNF07 实体原版',ink:playBlack,paint:playBlack,coat:[-1,.18,.16,0],art:1},{name:'GT2 亮黑净漆（模拟）',ink:playBlack,paint:playBlack,coat:[-1,.14,.14,0]},{name:'GT2 石墨黑（模拟）',ink:'#33343a',paint:'#33343a',coat:[-1,.15,.16,0]}]};
@@ -218,25 +288,95 @@ ELITE_ART[playGT]=[a=>{
   a.word('MICHELIN',0,.935,.070,W,{squash:1.05});a.c.restore();
  });
 }];
-const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#e12627';
+const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#d4101c';
 const dp={series:'Elite 64 限定',make:'Datsun · Elite 64',year:1979,engine:'2.8 L L28 改装直六（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.26,ps:280,kw:206,nm:340,kg:1260,zero100:5.8,vmax:245,rpm:{power:[6400,6500],torque:[3600,4500]},dims:{length:4.52,width:1.92,height:1.27,wheelbase:2.32,trackF:1.55,trackR:1.59},tyres:{front:'245/40 R17',rear:'265/35 R18',rimF:17,rimR:18},est:{lat:1.02,brake:1.05,down:0,redline:7300,front:.53,boost:3000,lag:.40,spool:.25},estimated:true,trim:'#1c1e20',wheel:'#c19d53'};
 ELITE_CARS.push({...dp,id:4016,key:p280,sku:'HNJ59',physicalSku:'HNJ59',dims:{...dp.dims,width:2.05},physicalEdition:'elite-2024-HNJ59',eliteReleaseYear:2024,name:'日产 Pandem Datsun 280ZX 白红蓝 · Elite 64',short:'Pandem 280ZX White',code:'PZ8',collection:'HOT WHEELS ELITE 64 / HNJ59',paint:pWhite,sources:[['Mattel · HNJ59 官方白红蓝实物、金轮白心、深色窗及多角度造型','https://creations.mattel.com/products/hot-wheels-elite-64-pandem-nissan-280zx-hnj59']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。S130 双座宽体，黑色螺栓轮眉、白色车身、红色前盖和尾扰流、蓝色下缘，金色深唇轮。固定实物铸造件，无证实活动件，模拟性能估算。'});
 ELITE_CARS.push({...dp,id:4017,key:pRed,sku:'JNF06',physicalSku:'JNF06',dims:{...dp.dims,width:2.05},physicalEdition:'elite-2026-JNF06',eliteReleaseYear:2026,name:'日产 Pandem Datsun 280ZX Works 红 · Elite 64',short:'Pandem 280ZX Works Red',code:'PZR',collection:'HOT WHEELS ELITE 64 / JNF06',paint:pR,wheel:'#c5a050',sources:[['Mattel · JNF06 官方红色实物、负外倾金色深唇轮与竞赛贴花','https://creations.mattel.com/products/hot-wheels-elite-64-pandem-datsun-280zx-jnf06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。独立 2026 实体 SKU，亮红 Works 风格白印、黑色轮眉、金色深唇轮与实际负外倾，固定铸造件。与 HNJ59 为同一铸造工具不同实体涂装，不重复计数。'});
 ELITE_PAINT[p280]={id:4016,number:'HNJ59',finishes:[{name:'白红蓝 · HNJ59 实体原版',ink:pWhite,paint:pWhite,coat:[-1,.12,.18,0],art:1},{name:'280ZX 白净漆（模拟）',ink:pWhite,paint:pWhite,coat:[-1,.10,.18,0]},{name:'280ZX 墨蓝（模拟）',ink:'#22374d',paint:'#22374d',coat:[-1,.10,.18,0]}]};
 ELITE_PAINT[pRed]={id:4017,number:'JNF06',finishes:[{name:'Works 曜红 · JNF06 实体原版',ink:pR,paint:pR,coat:[-1,.15,.15,0],art:1},{name:'280ZX 曜红净漆（模拟）',ink:pR,paint:pR,coat:[-1,.12,.15,0]},{name:'280ZX 石墨（模拟）',ink:'#34373a',paint:'#34373a',coat:[-1,.14,.18,0]}]};
-ELITE_ART[p280]=[a=>{const z=d=>d-2.18,R='#e82629',B='#164b8d',K='#20242a',W='#f5f3ee';a.top(()=>{a.fill(R,[z(.02),-.47],[z(.35),-.52],[z(1.51),-.47],[z(1.61),-.38],[z(1.61),.38],[z(1.51),.47],[z(.35),.52],[z(.02),.47]);a.word('HOT WHEELS',z(.68),0,.175,W,{turn:Math.PI/2,squash:.86,slant:1});a.word('NISSAN',z(.20),0,.11,W,{turn:Math.PI/2});a.fill(R,[z(4.12),-.74],[z(4.52),-.74],[z(4.52),.74],[z(4.12),.74]);});
- a.both(()=>{a.fill(B,[z(.08),.30],[z(1.35),.30],[z(1.47),.53],[z(4.4),.53],[z(4.40),.43],[z(3.15),.43],[z(2.2),.40],[z(1.35),.28],[z(.08),.23]);a.fill(R,[z(1.33),.45],[z(1.60),.77],[z(2.85),.82],[z(3.01),.68],[z(2.55),.48],[z(1.53),.47]);a.word('HOT WHEELS',z(2.11),.64,.14,W,{squash:.91,slant:1});a.word('PANDEM',z(2.13),.32,.067,K);a.word('TOYO TIRES',z(3.84),.46,.063,W);a.word('NISSAN',z(3.68),.75,.06,K);});
- a.tail(()=>{a.fill(B,[-.75,.25],[.75,.25],[.75,.36],[-.75,.36]);a.word('NISSAN',0,.67,.084,W);});}];
-ELITE_ART[pRed]=[a=>{const z=d=>d-2.18,W='#f3e8de',K='#202225';a.top(()=>{a.word('NISSAN',z(.42),0,.15,W,{turn:Math.PI/2});});a.both(()=>{a.word('PANDEM',z(1.64),.74,.052,W);a.word('NISSAN',z(3.88),.55,.061,W);a.word('TOYO TIRES',z(.72),.30,.052,W);a.fill(W,[z(1.34),.22],[z(1.55),.22],[z(1.55),.39],[z(1.34),.39]);a.word('2',z(1.44),.307,.12,K);for(let j=0;j<3;j++)a.fill(W,[z(1.70+j*.14),.49],[z(1.80+j*.14),.57],[z(1.83+j*.14),.55],[z(1.73+j*.14),.47]);a.disc(W,z(2.35),.62,.15);a.disc(pR,z(2.35),.62,.143);a.word('NISSAN',z(2.35),.63,.059,W,{squash:.82});for(const [d,y,mark]of [[1.78,.39,'MOTUL'],[2.63,.48,'WORKS'],[3.55,.76,'PANDEM']])a.word(mark,z(d),y,.055,W);});a.tail(()=>{a.word('NISSAN',0,.73,.13,W);});}];
-const safari='elite-hnj58',sOrange='#ef9e16';
-ELITE_CARS.push({id:4018,key:safari,sku:'HNJ58',physicalSku:'HNJ58',physicalEdition:'elite-2024-HNJ58',eliteReleaseYear:2024,series:'Elite 64 限定',name:'保时捷 928 Safari #28 · Elite 64',short:'Porsche 928 Safari',make:'Porsche · Elite 64',year:1978,code:'S28',collection:'HOT WHEELS ELITE 64 / HNJ58',engine:'4.5 L V8 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.28,ps:270,kw:199,nm:360,kg:1550,zero100:6.9,vmax:220,rpm:{power:[5300,5500],torque:[3300,3800]},dims:{length:4.69,width:1.95,height:1.60,wheelbase:2.50,trackF:1.56,trackR:1.59},tyres:{front:'235/60 R17',rear:'235/60 R17',rimF:17,rimR:17},est:{lat:.83,brake:.89,down:0,redline:6300,front:.52,cda:.84},paint:sOrange,trim:'#1b1b1b',wheel:'#c59942',estimated:true,sources:[['Mattel · HNJ58 官方橙色 928 Safari #28、独立六灯及金色越野轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-928-safari-hnj58']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按官方实物重建升高的 928、橙色车壳、白底黑 28 号、四枚上灯和两枚下灯、金色越野五辐及胎块，固定铸件无证实开启机构。驾驶参数估算。'});
+// S130 side graphics are registered to the axle centres at 1.02 and 3.34 m.
+ELITE_ART[p280]=[a=>{
+ const z=d=>d-2.18,R='#e31822',B='#142e62',K='#171921',W='#fffefa';
+ a.top(()=>{
+  a.fill(R,[z(.03),-.46],[z(.46),-.557],[z(1.69),-.672],[z(1.69),.672],[z(.46),.557],[z(.03),.46]);
+  a.word('NISSAN',z(.22),0,.108,W,{turn:Math.PI/2});
+  a.word('HOT WHEELS',z(.496),0,.131,W,{turn:Math.PI/2,squash:.83,slant:1});
+  a.word('Rocket Bunny Racing',z(.801),0,.059,W,{turn:Math.PI/2,squash:.87,slant:1});
+  for(const sign of [-1,1])a.line(W,.014,[z(.34),sign*.42],[z(.56),sign*.49],[z(.69),sign*.34],[z(.58),sign*.30]);
+  a.fill(R,[z(3.998),-.745],[z(4.52),-.745],[z(4.52),.745],[z(3.998),.745]);
+ });
+ a.both(()=>{
+  for(const [lo,hi] of [[.341,.52],[.547,.58]])a.fill(B,[z(1.08),lo],[z(4.431),lo],[z(4.431),hi],[z(1.08),hi]);
+  a.fill(B,[z(3.71),.22],[z(4.44),.22],[z(4.44),.30],[z(3.71),.30]);
+  // White keyline surrounds the sweeping red door graphic.
+  const ribbon=[[z(1.334),.48],[z(1.62),.821,z(1.97),.795,z(2.34),.592],
+   [z(2.59),.466,z(2.719),.508,z(2.845),.61],[z(2.795),.526],[z(3.114),.536],
+   [z(2.79),.379,z(2.62),.547,z(2.724),.321],[z(2.607),.421,z(2.717),.307,z(2.94),.303],
+   [z(2.507),.138,z(2.292),.309,z(2.08),.424],[z(1.832),.551,z(1.568),.541,z(1.334),.48]];
+  a.line(W,.036,...ribbon);a.fill(R,...ribbon);
+  const label='HOTWHEELS';
+  for(let i=0;i<label.length;i++){
+   const u=a.flipped()?1-i/8:i/8;
+   a.word(label[i],z(1.576+u*.985),.602-.226*u+.021*Math.sin(2*Math.PI*u),.137+.039*Math.sin(Math.PI*u),W,{slant:1,squash:.605});
+  }
+  a.word('WORK',z(1.76),.409,.053,W,{slant:1});
+  a.word('www.tra-kyoto.com',z(2.18),.208,.057,K,{squash:.94});
+  a.word('TOYO TIRES',z(4.042),.445,.059,W,{slant:1});
+  a.word('Rocket Bunny Racing',z(3.989),.67,.042,K,{squash:.9,slant:1});
+ });
+ a.tail(()=>{a.fill(B,[-.85,.22],[.85,.22],[.85,.31],[-.85,.31]);});
+}];
+ELITE_ART[pRed]=[a=>{
+ const z=d=>d-2.18,W='#fff4e8',K='#261921';
+ a.top(()=>a.word('NISSAN',z(.247),0,.119,W,{turn:Math.PI/2}));
+ a.both(()=>{
+  const P=(d,y)=>[z(d),y],line=(...pts)=>a.line(W,.012,...pts);
+  line(P(1.38,.62),P(1.91,.62),[z(2.005),.721,z(2.163),.721,z(2.26),.62],P(2.91,.62),
+   P(2.755,.346),P(2.25,.346),[z(2.168),.245,z(2.018),.245,z(1.918),.346],P(1.53,.346),P(1.38,.62));
+  a.disc(W,z(2.085),.484,.106);a.disc(pR,z(2.085),.484,.094);
+  line(P(2.022,.563),P(1.985,.629),P(2.049,.6),P(2.072,.656),P(2.1,.608),P(2.144,.634),P(2.13,.573));
+  for(const [d,y,r] of [[1.98,.471,.034],[2.202,.491,.025],[2.05,.372,.022],[2.093,.37,.021]]){
+   a.disc(W,z(d),y,r);a.disc(pR,z(d),y,r-.009);
+  }
+  a.disc(W,z(2.019),.515,.009);
+  a.word('HOT WHEELS',z(2.51),.488,.057,W,{squash:.85,slant:1});
+  a.word('Racing',z(1.646),.477,.056,W,{slant:1});
+  a.word('Rocket Bunny Racing',z(1.49),.747,.046,W,{squash:.92});
+  a.word('www.tra-kyoto.com',z(2.453),.145,.046,W);
+  line(P(3.704,.665),P(4.167,.665),P(4.167,.508),P(3.987,.508),P(3.987,.441),P(3.857,.441),P(3.704,.665));
+  a.word('J.C.C.S',z(3.956),.593,.077,W);
+  a.fill(W,P(1.538,.096),P(1.742,.096),P(1.742,.289),P(1.538,.289));
+  a.disc(K,z(1.64),.178,.037);a.line(K,.017,P(1.632,.199),P(1.602,.257),P(1.654,.206),P(1.672,.259));
+ });
+}];
+const safari='elite-hnj58',sOrange='#f68a0e';
+ELITE_CARS.push({id:4018,key:safari,sku:'HNJ58',physicalSku:'HNJ58',physicalEdition:'elite-2024-HNJ58',eliteReleaseYear:2024,series:'Elite 64 限定',name:'保时捷 928 Safari #28 · Elite 64',short:'Porsche 928 Safari',make:'Porsche · Elite 64',year:1978,code:'S28',collection:'HOT WHEELS ELITE 64 / HNJ58',engine:'4.5 L V8 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.28,ps:270,kw:199,nm:360,kg:1550,zero100:6.9,vmax:220,rpm:{power:[5300,5500],torque:[3300,3800]},dims:{length:4.69,width:1.95,height:1.60,wheelbase:2.50,trackF:1.56,trackR:1.59},tyres:{front:'235/60 R17',rear:'235/60 R17',rimF:17,rimR:17},est:{lat:.83,brake:.89,down:0,redline:6300,front:.52,cda:.84},paint:sOrange,trim:'#1b1b1b',wheel:'#c59942',estimated:true,sources:[['Mattel · HNJ58 官方橙色 928 Safari #28、独立六灯及金色越野轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-928-safari-hnj58']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按官方实物重建升高的 928、橙色车壳、白底黑 28 号、四枚上灯和两枚下灯、敞开式尾舱、横置备胎、金色越野五辐及胎块，固定铸件无证实开启机构。驾驶参数估算。'});
 ELITE_PAINT[safari]={id:4018,number:'HNJ58',finishes:[{name:'Safari 橙 28 · HNJ58 实体原版',ink:sOrange,paint:sOrange,coat:[-1,.14,.17,0],art:1},{name:'928 橙净漆（模拟）',ink:sOrange,paint:sOrange,coat:[-1,.13,.18,0]},{name:'928 沙黄（模拟）',ink:'#b69c64',paint:'#b69c64',coat:[-1,.14,.18,0]}]};
-ELITE_ART[safari]=[a=>{const z=d=>d-2.19,W='#f0ede4',K='#151719',R='#b72c22',B='#2c87a7';a.both(()=>{a.disc(K,z(2.22),.74,.274);a.disc(W,z(2.22),.74,.261);a.word('28',z(2.22),.755,.275,K,{squash:.91});a.word('PORSCHE',z(2.15),.48,.085,K,{squash:.92});a.word('MICHELIN',z(3.49),.84,.061,W,{squash:.92});a.fill(B,[z(1.20),.69],[z(1.57),.69],[z(1.57),.78],[z(1.20),.78]);a.word('BILSTEIN',z(1.385),.735,.042,W);a.disc(R,z(.69),.74,.103);a.disc(sOrange,z(.69),.74,.083);a.word('SHELL',z(.69),.74,.044,K);});a.tail(()=>{a.word('PORSCHE',0,.765,.095,K,{squash:.9});});}];
+ELITE_ART[safari]=[a=>{
+ const z=d=>d-2.19,W='#faf9f2',K='#17171a',R='#c62e18',B='#1574ba';
+ a.both(()=>{
+  a.disc(K,z(2.286),.759,.254);a.disc(W,z(2.286),.759,.243);
+  a.word('28',z(2.286),.754,.314,K,{squash:.69});
+  a.word('PORSCHE',z(2.236),.435,.082,K,{squash:1.39});
+  for(const [d,e] of [[1.28,1.61],[2.86,3.09]])a.fill(K,[z(d),.388],[z(e),.388],[z(e),.479],[z(d),.479]);
+  a.word('MICHELIN',z(3.454),.912,.053,K,{slant:1});
+  for(const [d,y,r] of [[3.806,.922,.038],[3.803,.96,.026],[3.765,.902,.033]]){
+   a.disc(K,z(d),y,r);a.disc(W,z(d),y,r-.009);
+  }
+  a.fill(B,[z(1.295),.741],[z(1.574),.741],[z(1.574),.836],[z(1.295),.836]);
+  a.word('BILSTEIN',z(1.403),.789,.039,W,{squash:.71});
+  a.disc('#ffdb4a',z(1.535),.789,.036);a.line(K,.012,[z(1.524),.765],[z(1.546),.81]);
+  a.fill(R,[z(.247),.706],[z(.237),.784],[z(.28),.847],[z(.364),.871],[z(.448),.847],[z(.491),.784],[z(.478),.706],[z(.419),.667],[z(.308),.667]);
+  for(let i=-2;i<=2;i++)a.line('#ffd73d',.009,[z(.364+i*.014),.687],[z(.364+i*.049),.83-.018*i*i]);
+  a.word('Shell',z(.364),.622,.061,R);
+ });
+ a.tail(()=>a.word('PORSCHE',0,.76,.078,K,{squash:1.22}));
+}];
 const bg='elite-hnj62',bBlue='#41c0e5';
-ELITE_CARS.push({id:4019,key:bg,sku:'HNJ62',physicalSku:'HNJ62',physicalEdition:'elite-2024-HNJ62',eliteReleaseYear:2024,series:'Elite 64 限定',name:'布加迪 Type 59 · Elite 64',short:'Bugatti Type 59',make:'Bugatti · Elite 64',year:1934,code:'T59',collection:'HOT WHEELS ELITE 64 / HNJ62',engine:'3.3 L 增压直列八缸（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.38,ps:250,kw:184,nm:340,kg:750,zero100:5.9,vmax:250,rpm:{power:[5100,5300],torque:[3400,4200]},dims:{length:3.73,width:1.45,height:1.05,wheelbase:2.60,trackF:1.26,trackR:1.27},tyres:{front:'175/85 R19',rear:'175/85 R19',rimF:19,rimR:19},ratios:{gears:[3.00,1.92,1.36,1],final:3.235},est:{lat:.72,brake:.78,down:0,redline:5500,front:.52,boost:1600,lag:.16,spool:.13,cda:.64},paint:bBlue,trim:'#955429',wheel:'#c9cdd1',physicalPlainPaint:true,estimated:true,open:{name:['卸下发动机罩','装回发动机罩'],view:1,angle:2.5,shot:{a:.59,R:10.3,h:4.8,y:.70,z:-.22}},sources:[['Mattel · HNJ62 官方 14 张实物图、真实可卸全长发动机罩及裸露直八','https://creations.mattel.com/products/hot-wheels-elite-64-bugatti-type-59-hnj62']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按 14 张实体照片重建天蓝细长车壳、马蹄散热器、裸露车轴与片弹簧、琴弦轮、棕色赛车座舱及可完整卸下的发动机罩。前置直八保持固定，驾驶性能模拟估算。'});
+ELITE_CARS.push({id:4019,key:bg,sku:'HNJ62',physicalSku:'HNJ62',physicalEdition:'elite-2024-HNJ62',eliteReleaseYear:2024,series:'Elite 64 限定',name:'布加迪 Type 59 · Elite 64',short:'Bugatti Type 59',make:'Bugatti · Elite 64',year:1934,code:'T59',collection:'HOT WHEELS ELITE 64 / HNJ62',engine:'3.3 L 增压直列八缸（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.38,ps:250,kw:184,nm:340,kg:750,zero100:5.9,vmax:250,rpm:{power:[5100,5300],torque:[3400,4200]},dims:{length:3.73,width:1.45,height:1.05,wheelbase:2.60,trackF:1.26,trackR:1.27},tyres:{front:'175/85 R19',rear:'175/85 R19',rimF:19,rimR:19},ratios:{gears:[3.00,1.92,1.36,1],final:3.235},est:{lat:.72,brake:.78,down:0,redline:5500,front:.52,boost:1600,lag:.16,spool:.13,cda:.64},paint:bBlue,trim:'#955429',wheel:'#c9cdd1',physicalPlainPaint:true,estimated:true,open:{name:['卸下发动机罩','装回发动机罩'],view:1,angle:2.5,shot:{a:.39,R:9.65,h:5.6,y:.58,z:-.18}},sources:[['Mattel · HNJ62 官方 14 张实物图、真实可卸全长发动机罩及裸露直八','https://creations.mattel.com/products/hot-wheels-elite-64-bugatti-type-59-hnj62']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按 14 张实体照片重建天蓝细长车壳、马蹄散热器、裸露车轴与片弹簧、琴弦轮、棕色赛车座舱及可完整卸下的发动机罩。前置直八保持固定，驾驶性能模拟估算。'});
 ELITE_PAINT[bg]={id:4019,number:'HNJ62',finishes:[{name:'天青 · HNJ62 实体原版',ink:bBlue,paint:bBlue,coat:[-1,.12,.19,0]},{name:'Type 59 法国蓝（模拟）',ink:'#2766a0',paint:'#2766a0',coat:[-1,.12,.19,0]},{name:'Type 59 银灰（模拟）',ink:'#9ba3a7',paint:'#9ba3a7',coat:[-1,.15,.20,0]}]};
 const e30t='elite-hnj60',eWhite='#f0efec';
-ELITE_CARS.push({id:4020,key:e30t,studioLength:4.32,studioHeight:1.54,sku:'HNJ60',physicalSku:'HNJ60',physicalEdition:'elite-2024-HNJ60',eliteReleaseYear:2024,series:'Elite 64 限定',name:'宝马 318i Touring E30 · Elite 64',short:'1990 BMW 318i Touring',make:'BMW · Elite 64',year:1990,code:'318',collection:'HOT WHEELS ELITE 64 / HNJ60',engine:'S54 3.2 L 直六移植（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'6 速手动',gears:6,shift:.24,ps:343,kw:252,nm:365,kg:1300,zero100:5.2,vmax:257,rpm:{power:[7600,7900],torque:[4850,5000]},dims:{length:4.44,width:1.87,height:1.42,wheelbase:2.57,trackF:1.48,trackR:1.48},tyres:{front:'225/40 R17',rear:'225/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.04,down:0,redline:8000,front:.53},paint:eWhite,trim:'#1d1e20',wheel:'#c1c4c6',estimated:true,open:{name:['卸下发动机盖','装回发动机盖'],view:1,angle:2.5,shot:{a:.75,R:9.4,h:4.4,y:.79,z:-.72}},sources:[['Mattel · HNJ60 官方 1990 318i Touring、可卸机盖、S54 移植及氮气瓶','https://creations.mattel.com/products/hot-wheels-elite-64-bmw-318i-e21-hnj60']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。原版 E30 五门旅行车，官方实物轴距注册的短车头与 4.32 m 展示外廓、三独立深色玻璃、8 辐低扁平银轮、固定翘起黑色天窗；M 三色仅后翼子板及机盖。整块机盖可卸，实际 S54 移植直六及蓝色 N2O 瓶。无其他开件，轮胎与动力模拟估算。'});
+ELITE_CARS.push({id:4020,key:e30t,studioLength:4.32,studioHeight:1.54,sku:'HNJ60',physicalSku:'HNJ60',physicalEdition:'elite-2024-HNJ60',eliteReleaseYear:2024,series:'Elite 64 限定',name:'宝马 318i Touring E30 · Elite 64',short:'1990 BMW 318i Touring',make:'BMW · Elite 64',year:1990,code:'318',collection:'HOT WHEELS ELITE 64 / HNJ60',engine:'S54 3.2 L 直六移植（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'6 速手动',gears:6,shift:.24,ps:343,kw:252,nm:365,kg:1300,zero100:5.2,vmax:257,rpm:{power:[7600,7900],torque:[4850,5000]},dims:{length:4.44,width:1.87,height:1.42,wheelbase:2.57,trackF:1.48,trackR:1.48},tyres:{front:'225/40 R17',rear:'225/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.04,down:0,redline:8000,front:.53},paint:eWhite,trim:'#1d1e20',wheel:'#c1c4c6',estimated:true,open:{name:['卸下发动机盖','装回发动机盖'],view:1,angle:2.5,shot:{a:.36,R:10.2,h:5.7,y:.68,z:-.33}},sources:[['Mattel · HNJ60 官方 1990 318i Touring、可卸机盖、S54 移植及氮气瓶','https://creations.mattel.com/products/hot-wheels-elite-64-bmw-318i-e21-hnj60']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。原版 E30 五门旅行车，官方实物轴距注册的短车头与 4.32 m 展示外廓、三独立深色玻璃、8 辐低扁平银轮、固定翘起黑色天窗；M 三色仅后翼子板及机盖。整块机盖可卸，实际 S54 移植直六及蓝色 N2O 瓶。无其他开件，轮胎与动力模拟估算。'});
 ELITE_PAINT[e30t]={id:4020,number:'HNJ60',finishes:[{name:'M 三色白 · HNJ60 实体原版',ink:eWhite,paint:eWhite,coat:[-1,.13,.18,0],art:1},{name:'318i 白净漆（模拟）',ink:eWhite,paint:eWhite,coat:[-1,.12,.17,0]},{name:'318i 石墨（模拟）',ink:'#35383c',paint:'#35383c',coat:[-1,.13,.18,0]}]};
 // HNJ60 physical source 05 side strip and 01/02/07 hood/plate: the M
 // stripes are not printed on the roof or glass; they stop at the rear arch.
@@ -247,7 +387,7 @@ ELITE_ART[e30t]=[a=>{
   // The three fan-shaped bands occupy the outer front corner of the real hood,
   // not a straight central racing stripe.
   for(let i=0;i<3;i++){const k=i*.10;a.fill(cs[i],[z(.14+k),.25],[z(.20+k),.33,z(.30+k),.52,z(.42+k),.675],[z(.53+k),.675],[z(.37+k),.50,z(.29+k),.33,z(.23+k),.25]);}
-  a.disc('#17191c',z(.178),-.07,.037);a.disc('#eee',z(.178),-.07,.027);a.fill('#2388d3',[z(.154),-.07],[z(.178),-.095],[z(.178),-.07]);a.fill('#2388d3',[z(.178),-.07],[z(.202),-.07],[z(.178),-.045]);
+  a.disc('#17191c',z(.178),0,.037);a.disc('#eee',z(.178),0,.027);a.fill('#2388d3',[z(.154),0],[z(.178),-.025],[z(.178),0]);a.fill('#2388d3',[z(.178),0],[z(.202),0],[z(.178),.025]);
  });
  a.tail(()=>{
   const W='#faf8ed',B='#1357ad',R='#b93130';a.fill(W,[-.144,.512],[.144,.512],[.144,.611],[-.144,.611]);a.word('ON TOUR',0,.552,.054,B,{squash:.82});a.word('HOT WHEELS',0,.594,.021,R,{squash:.86});
@@ -258,9 +398,52 @@ const mt='elite-hwr93',mB='#2946ad';
 ELITE_CARS.push({id:4021,key:mt,sku:'HWR93',physicalSku:'HWR93',physicalEdition:'elite-2025-HWR93',eliteReleaseYear:2025,series:'Elite 64 限定',name:'宝马 M3 Touring G81 · Elite 64',short:'BMW M3 Touring G81',make:'BMW · Elite 64',year:2023,code:'M3T',collection:'HOT WHEELS ELITE 64 / HWR93',engine:'3.0 L S58 双涡轮直六（模拟估算）',layout:'前置四驱',drive:'AWD',gearbox:'8 速自动',gears:8,shift:.12,ps:510,kw:375,nm:650,kg:1865,zero100:3.6,vmax:280,ratios:{gears:[5,3.2,2.14,1.72,1.31,1,.84,.67],final:4.912138},rpm:{power:[6150,6250],torque:[2750,5400]},dims:{length:4.87,width:2.07,height:1.446,wheelbase:2.857,trackF:1.63,trackR:1.61},tyres:{front:'275/35 R19',rear:'285/30 R20',rimF:19,rimR:20},est:{lat:1.12,brake:1.14,down:.03,redline:7200,front:.53,boost:2700,lag:.25,spool:.23,cda:.75},paint:mB,trim:'#202224',wheel:'#232426',physicalPlainPaint:true,estimated:true,sources:[['Mattel · HWR93 官方 Frozen Portimao Blue 缎面原版、黑轮、浅灰舱','https://creations.mattel.com/products/hot-wheels-elite64-bmw-m3-touring-hwr93']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。G81 旅行车精确独立双肾格栅、LED、黑色车顶架、黑轮及四排气；原版 Frozen Portimao Blue 缎面蓝和浅灰座舱，未证实活动件，模拟性能估算。'});
 ELITE_PAINT[mt]={id:4021,number:'HWR93',finishes:[{name:'Frozen Portimao 缎蓝 · HWR93',ink:mB,paint:mB,coat:[.18,.09,.38,.50]},{name:'M3 深蓝（模拟）',ink:'#27477d',paint:'#27477d',coat:[-1,.12,.34,.15]},{name:'M3 石墨灰（模拟）',ink:'#393d43',paint:'#393d43',coat:[-1,.12,.34,.15]}]};
 const ae='elite-jcv06',aeW='#f0efeb';
-ELITE_CARS.push({id:4022,key:ae,sku:'JCV06',physicalSku:'JCV06',physicalEdition:'elite-2025-JCV06',eliteReleaseYear:2025,series:'Elite 64 限定',name:'丰田 Corolla Levin AE86 Turn14 · Elite 64',short:'AE86 Levin Custom Turn14',make:'Toyota · Elite 64',year:1985,code:'AE8',collection:'HOT WHEELS ELITE 64 / JCV06',engine:'4A-GE 1.6 L 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:230,kw:169,nm:230,kg:1020,zero100:5.6,vmax:220,rpm:{power:[7400,7600],torque:[5200,5800]},dims:{length:4.34,width:1.89,height:1.29,wheelbase:2.40,trackF:1.48,trackR:1.53},tyres:{front:'235/40 R17',rear:'245/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.02,down:.10,redline:8500,front:.52},paint:aeW,trim:'#225a60',wheel:'#ac8744',estimated:true,sources:[['Mattel · JCV06 官方 Turner14 白色原版、负外倾及浅蓝色内饰','https://creations.mattel.com/products/hot-wheels-elite64-toyota-corolla-levin-ae86-custom-jcv06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。Levin 固定矩形大灯区分 Trueno，白色 Turn14 青黑条带、金色深唇轮、真实负外倾及大型固定尾翼、青色座舱浅蓝座椅。原版无证实开启组件，驾驶参数估算。'});
+ELITE_CARS.push({id:4022,key:ae,sku:'JCV06',physicalSku:'JCV06',physicalEdition:'elite-2025-JCV06',eliteReleaseYear:2025,series:'Elite 64 限定',name:'丰田 Corolla Levin AE86 Turn14 · Elite 64',short:'AE86 Levin Custom Turn14',make:'Toyota · Elite 64',year:1985,code:'AE8',collection:'HOT WHEELS ELITE 64 / JCV06',engine:'4A-GE 1.6 L 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:230,kw:169,nm:230,kg:1020,zero100:5.6,vmax:220,rpm:{power:[7400,7600],torque:[5200,5800]},dims:{length:4.34,width:1.89,height:1.29,wheelbase:2.40,trackF:1.48,trackR:1.53},tyres:{front:'235/40 R17',rear:'245/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.02,down:.10,redline:8500,front:.52},paint:aeW,trim:'#225a60',wheel:'#ac8744',estimated:true,sources:[['Mattel · JCV06 官方 Turn14 白色原版、负外倾及浅蓝色内饰','https://creations.mattel.com/products/hot-wheels-elite64-toyota-corolla-levin-ae86-custom-jcv06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。Levin 固定矩形大灯区分 Trueno，白色 Turn14 青黑条带、金色深唇轮、真实负外倾及大型固定尾翼、青色座舱浅蓝座椅。原版无证实开启组件，驾驶参数估算。'});
 ELITE_PAINT[ae]={id:4022,number:'JCV06',finishes:[{name:'Turn14 白青 · JCV06 实体原版',ink:aeW,paint:aeW,coat:[-1,.12,.17,0],art:1},{name:'Levin 白净漆（模拟）',ink:aeW,paint:aeW,coat:[-1,.11,.18,0]},{name:'Levin 深青（模拟）',ink:'#245d67',paint:'#245d67',coat:[-1,.11,.18,0]}]};
-ELITE_ART[ae]=[a=>{const z=d=>d-2.04,T='#2fb8c3',K='#15171c',W='#f3f2ee',R='#c93035';a.both(()=>{a.fill(T,[z(.55),.77],[z(1.12),.78],[z(1.41),.54],[z(1.31),.47],[z(.94),.67],[z(.61),.60]);a.fill(T,[z(2.92),.96],[z(3.18),.91],[z(3.45),.74],[z(4.12),.70],[z(4.12),.54],[z(3.33),.57]);a.fill(K,[z(3.22),.97],[z(3.39),.90],[z(3.72),.66],[z(3.57),.63]);a.word('TURN',z(a.flipped()?2.38:1.93),.61,.185,K,{squash:.91,slant:1});a.word('14',z(a.flipped()?1.72:2.54),.61,.22,T,{squash:.9,slant:1});a.word('DISTRIBUTION',z(2.26),.47,.054,K,{squash:.92});for(const [x,m]of [[1.51,'MOTUL'],[1.85,'TOYO'],[2.28,'HKS'],[2.65,'FALKEN']])a.word(m,z(x),.253,.047,K);a.fill(R,[z(.19),.18],[z(.53),.18],[z(.53),.23],[z(.19),.23]);});a.top(()=>{a.fill(T,[z(.36),-.70],[z(.70),-.70],[z(1.31),-.30],[z(1.31),-.44]);a.fill(T,[z(.36),.70],[z(.70),.70],[z(1.31),.30],[z(1.31),.44]);a.fill(T,[z(3.70),-.65],[z(4.12),-.65],[z(4.12),.65],[z(3.70),.65]);});a.tail(()=>a.word('TURN14',0,.575,.105,K));}];
+ELITE_ART[ae]=[a=>{
+ const z=d=>d-2.04,T='#04c2db',K='#101117',W='#f4f4f4',R='#dc2333';
+ // The wordmark reads left to right on either door. Only the bands follow the car.
+ const logo=(x,y,w,h,c)=>{
+  const sign=a.flipped()?-1:1;
+  const patch=(color,...pts)=>a.fill(color,...pts.map(([u,v])=>[x+sign*w*((u+.36*v)/6.54-.5),y+h*(v-.5)]));
+  patch(c,[0,1],[1.12,1],[1.12,.77],[0,.77]);
+  patch(c,[.43,.81],[.71,.81],[.71,0],[.43,0]);
+  patch(c,[1.15,1],[1.41,1],[1.41,.32],[1.5,.23],[1.97,.23],[2.04,.32],[2.04,1],[2.30,1],[2.30,.23],[2.07,0],[1.35,0],[1.15,.22]);
+  patch(c,[2.39,1],[3.36,1],[3.55,.82],[3.55,.55],[3.34,.38],[3.61,0],[3.28,0],[3.02,.36],[2.63,.36],[2.63,0],[2.39,0],[2.39,.57],[3.21,.57],[3.29,.65],[3.29,.73],[3.22,.79],[2.39,.79]);
+  patch(c,[3.65,0],[3.65,1],[3.92,1],[4.57,.35],[4.57,1],[4.83,1],[4.83,0],[4.57,0],[3.91,.65],[3.91,0]);
+  patch(T,[4.9,.77],[5.08,1],[5.29,1],[5.29,0],[5.03,0],[5.03,.77]);
+  patch(T,[5.36,.38],[5.92,1],[6.18,1],[5.64,.39],[5.92,.39],[5.92,.56],[6.15,.56],[6.15,.39],[6.24,.39],[6.24,.19],[6.15,.19],[6.15,0],[5.91,0],[5.91,.19],[5.36,.19]);
+  a.word('DISTRIBUTION',x+sign*w*.10,y-h*.85,h*.255,c,{squash:1.31,slant:1});
+ };
+ a.both(()=>{
+  a.fill(T,[z(.19),.80],[z(.82),.846],[z(1.03),.708],[z(.53),.728],[z(.21),.63]);
+  for(const [d,c] of [[1.082,K],[1.18,T],[3.06,T],[3.18,K]])
+   a.fill(c,[z(d),.864],[z(d+.129),.864],[z(d+.24),.659],[z(d+.12),.659]);
+  a.fill(T,[z(3.56),.91],[z(4.3),.91],[z(4.3),.665],[z(3.86),.684]);
+  for(const [d,e]of [[-.12,.519],[3.66,4.4]]){
+   a.fill(K,[z(d),.08],[z(e),.08],[z(e),.433],[z(d),.433]);
+   a.line(R,.021,[z(d),.396],[z(e),.396]);
+  }
+  logo(z(2.117),.554,1.205,.167,K);
+  for(const [d,m]of [[1.664,'ENKEI'],[1.96,'HKS'],[2.24,'GReddy'],[2.57,'YOKOHAMA']])a.word(m,z(d),.247,.038,K,{slant:1,squash:.94});
+  a.word('KW',z(.275),.23,.068,'#cc4690',{slant:1});
+  a.word('SUSPENSIONS',z(.279),.174,.022,W);
+ });
+ a.top(()=>{
+  for(const s of [-1,1]){
+   a.fill(T,[z(.165),s*.615],[z(.38),s*.562],[z(.84),s*.589],[z(1.04),s*.9],[z(.18),s*.91]);
+   for(const [d,c] of [[1.082,K],[1.18,T]])a.fill(c,[z(d),s*.66],[z(d+.125),s*.66],[z(d+.216),s*.9],[z(d+.085),s*.9]);
+  }
+  a.fill(T,[z(3.665),-.86],[z(4.32),-.86],[z(4.32),.86],[z(3.665),.86]);
+  a.word('BRIDE',z(.126),.491,.049,K,{turn:Math.PI/2,slant:1});
+ });
+ a.tail(()=>{
+  a.fill(K,[-.98,.05],[.98,.05],[.98,.408],[-.98,.408]);
+  a.line(R,.021,[-.95,.38],[.95,.38]);
+  a.fill(K,[-.776,.474],[.776,.474],[.776,.687],[-.776,.687]);
+  logo(0,.593,.53,.078,W);
+ });
+}];
 const ferr='elite-jcp47',fRed='#df2228';
 ELITE_CARS.push({id:4023,key:ferr,sku:'JCP47',physicalSku:'JCP47',physicalEdition:'elite-2025-JCP47',eliteReleaseYear:2025,series:'Elite 64 限定',name:'法拉利 330 P4 #3 · Elite 64',short:'Ferrari 330 P4 #3',make:'Ferrari · Elite 64',year:1967,code:'P43',collection:'HOT WHEELS ELITE 64 / JCP47',engine:'4.0 L V12 原型耐力赛车（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.24,ps:450,kw:331,nm:410,kg:790,zero100:4.1,vmax:320,rpm:{power:[7900,8000],torque:[6000,6500]},dims:{length:4.165,width:1.81,height:1.00,wheelbase:2.40,trackF:1.50,trackR:1.47},tyres:{front:'225/60 R15',rear:'265/55 R15',rimF:15,rimR:15},est:{lat:1.15,brake:1.13,down:.10,redline:8400,front:.43},paint:fRed,trim:'#1d1b1b',wheel:'#ba8b32',estimated:true,open:{name:['打开后发动机罩','关闭后发动机罩'],view:3,angle:1.12,shot:{a:2.36,R:8.7,h:4.1,y:.95,z:.47}},sources:[['Mattel · JCP47 官方 Ferrari 原版 16 图、真实后罩向前翻、V12 及备用轮','https://creations.mattel.com/products/hot-wheels-elite-64-1967-ferrari-330-p4-jcp47']],dimensionNote:'Elite 64 原版 Rosso Corsa 3 号，金色五辐及无红线黑胎、透明灯罩、红底盘、黑红内饰，真实后罩前缘铰链，备用轮和 V12 在下方保持固定。动力/尺寸估算。'});
 ELITE_PAINT[ferr]={id:4023,number:'JCP47',finishes:[{name:'Rosso Corsa #3 · JCP47 实体原版',ink:fRed,paint:fRed,coat:[-1,.13,.16,0],art:1},{name:'P4 红净漆（模拟）',ink:fRed,paint:fRed,coat:[-1,.11,.17,0]},{name:'P4 深红（模拟）',ink:'#ab222a',paint:'#ab222a',coat:[-1,.13,.19,0]}]};

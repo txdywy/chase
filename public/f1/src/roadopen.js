@@ -228,7 +228,7 @@ export function openers(kit){
  // pillar; roof: [front, rear, half width] of the piece of roof that lifts with a gullwing; shelf: how far in
  // from the flank the door's top reaches; top: the height of its upper edge, for a door that stops short of the
  // roof rail in a painted side of its own.
- const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0],shelf=.16,top=9,lining})=>{
+ const doors=(ctx,parts,{seam,post,hinge,roof,tub,wide,mirror,rear=seam.at(-1)[0],shelf=.16,innerEdge,top=9,lining})=>{
   const {g,G,S,B,bonnet,side,rail,dz}=ctx,{base,a}=S.cabin,[id,hx,hy,hd]=hinge;
   const rules=[];
   const lower=hull([...seam,[seam[0][0],B(seam[0][0]).yh+.035],[rear,B(rear).yh+.035]]);
@@ -241,7 +241,7 @@ export function openers(kit){
   for(const s of [-1,1]){
    const hinge=[id,s*hx,hy,hd],inside=x=>[-s,0,0,-x];
    if(mirror)rules.push({pick:([x,y,d],t)=>t>=parts.features&&x*s>mirror[0]&&y>mirror[1]&&d>mirror[2]&&d<mirror[3],hinge});
-   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+(top<9&&t>=parts.features?.004:.05)&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-shelf,cut:[...beside(lower),inside(base-.02)],hinge,
+   rules.push({pick:([x,y,d],t)=>(t<parts.cabin||t>=parts.features)&&x*s>base-.02&&y<B(Math.max(0,d)).yh+(top<9&&t>=parts.features?.004:.05)&&x*s>side(d,Math.min(y,B(d).yh-.05))[0]-shelf,cut:[...beside(lower),inside(innerEdge??base-.02)],hinge,
     back:(r,t)=>lacquer(r)&&t<parts.cabin&&r[4]<.75?[.042,lined,hide]:null,jamb});
    rules.push({pick:([x,y,d],t)=>t>=parts.cabin&&t<parts.interior&&x*s>0||t>=parts.features&&(roof?x*s>roof[2]-.02:top<9&&x*s>S.cabin.roof-.05&&y>B(Math.max(0,d)).yh),cut:[...beside(upper),inside(roof?roof[2]:S.cabin.roof-.05)],hinge,
     back:(r,t)=>lacquer(r)&&(top<9||t<parts.features)?[.022,lined,hide]:null,jamb:p=>jamb([p[0]-s*.03,p[1]-(roof?.02:0),p[2]])});
@@ -430,6 +430,8 @@ export function openers(kit){
  // Gullwings hinged in the roof, over a high sill on its space frame.
  sl300(ctx,parts){
   doors(ctx,parts,{seam:[[1.735,.800],[1.722,.70],[1.735,.600],[1.785,.566],[2.42,.566],[2.505,.590],[2.545,.67],[2.560,.800]],
+   // Carry the wide inner return with the anniversary door so no deck strip spans the opening.
+   ...(ctx.spec.key==='elite-jnf05'?{shelf:.26,innerEdge:.578}:{}),
    post:1.790,hinge:[9,.080,1.285,2.37],roof:[2.156,2.593,.078],wide:[.600,.800],
    tub:{w:.60,y0:.270,d0:1.36,d1:2.72,cushion:.20,ty:.17,rug:lin('#5a1a14')}});
  },
