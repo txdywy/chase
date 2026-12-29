@@ -448,7 +448,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
     const part=m=>m.slice(l,r+1).map(row=>row.slice(from,to));
     grid(g,part(decks),c,m,false,hi?part(deckNormals):null);
    };
-   sheet(0,a,0);sheet(a,b,cut);sheet(b,rows.length-1,0);
+   sheet(0,a,0);sheet(a,b,cut);if(!lid?.openTail)sheet(b,rows.length-1,0);
    const first=g.n;
    if(lid&&!lid.open)sheet(a,b,0,cut+1,lin(lid.c),lid.carbon?CARBON:C(...lid.m));
    else if(lid){
@@ -457,7 +457,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
     const down=([x,y,z],k)=>[x-.012*k,mix(y,deep,k),z];
     grid(g,wall.map(p=>[0,.12,1].map(k=>down(p,k))),black,rubber,true);
     grid(g,wall.map(([x,,z])=>[[0,deep,z],[x-.012,deep,z]]),black,rubber);
-    for(const [r,flip] of [[a,true],[b,false]])grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);
+    for(const [r,flip] of (lid.openTail?[[a,true]]:[[a,true],[b,false]]))grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);
    }
    else{sheet(a,b,0,cut+1);hinge(g,first,G);}
   }else grid(g,decks,paint,enamel,false,hi?deckNormals:null);
@@ -485,7 +485,13 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    // Keep reflections straight across the bumper, independent of the denser
    // vertex spacing where the shoulder rolls onto the front or rear face.
    const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):null;
-   grid(g,lines,paint,PAINT,end===rear,frames);
+   if(end===rear&&lid?.openTail){
+    // HGW12 has no centre tailgate. Terminate the lower apron at the bed floor.
+    grid(g,lines.map(row=>row.slice(cut)),paint,PAINT,true);
+    const sill=lines.filter(row=>row[0][1]<lid.open-.001).map(row=>row.slice(0,cut+1));
+    sill.push(cap.slice(0,cut+1).map(([x,,z])=>[x,lid.open,z]));
+    grid(g,sill,paint,PAINT,true);
+   }else grid(g,lines,paint,PAINT,end===rear,frames);
    // At the centreline both halves of a curved bumper have the same tangent.
    for(let j=start*STRIDE;j<g.n*STRIDE;j+=STRIDE)if(g.v[j]===0){
     const l=Math.hypot(g.v[j+4],g.v[j+5]);
@@ -547,9 +553,9 @@ function cabin(ctx){
  // A separately photo-registered outer roof/rim, thin seals and deck connection.
  const touringMargins=key==='elite-hwr93'&&S.cabin.touringMargins;
  const e30Join=key==='elite-hnj60'&&S.cabin.physicalE30Join;
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||precisionWagon)&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93'||key==='elite-jcv06')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
- const frameEnamel=C(.29,.06,.38),gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
+ const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
  const {a,b,c,d,base,roof,door,quarter}=S.cabin,{H}=G;
  const f40=key==='f40',amg=key==='amg',box=key==='quattro',gt=key==='mustang';
@@ -635,10 +641,10 @@ function cabin(ctx){
    };
    // (closed: bodywork behind the roof in place of a rear window)
    if(k===1||S.cabin.closed&&k===2){
-    const color=amg?black:bar?lin(bar.c):cap?lin(cap):shell[0],material=amg?CARBON:bar?seal:cap?C(.40,.10,.45):shell[1];
+    const carbonBack=(key==='elite-jjy48'||key==='elite-hwr91')&&k===2;const color=amg||carbonBack?black:bar?lin(bar.c):cap?lin(cap):shell[0],material=amg||carbonBack?CARBON:bar?seal:cap?C(.40,.10,.45):shell[1];
     // Edition-local real open rectangular roof aperture. Split the shell on exact shared edges;
     // never overlay an opaque roof with a painted fake opening. Existing roofs are unchanged.
-    const hole=k===1&&S.cabin.roofHole;
+    const hole=k===1?S.cabin.roofHole:S.cabin.hatchHole;
     if(hole){const [t0,t1,w]=hole;sheet(0,1,0,t0,color,material,N,Math.max(1,Math.ceil(step*t0)));sheet(w,1,t0,t1,color,material,Math.max(1,Math.ceil(N*(1-w))),Math.max(1,Math.ceil(step*(t1-t0))));sheet(0,1,t1,1,color,material,N,Math.max(1,Math.ceil(step*(1-t1))));}
     else if(k===1&&precisionWagon&&S.cabin.centerCap){
      // Physical panoramic gloss-black centre moulding, not an opaque repaint
@@ -677,7 +683,7 @@ function cabin(ctx){
       // then rubber taper down to the recessed glass. No painted overlay on glass.
       const sections=e30Join?(hero?[[0,.003],[.007,.010],[.013,.004],[.020,-.008],[.028,-windowDepth]]:[[0,.003],[.010,.006],[.028,-windowDepth]]):touringMargins?(hero?[[0,.001],[.005,windowLip],[.011,.002],[.021,-windowDepth]]:[[0,.001],[.008,windowLip*.65],[.021,-windowDepth]]):hero?[[0,.001],[.008,windowLip],[.018,.003],[.032,-windowDepth]]:[[0,.001],[.012,windowLip*.65],[.032,-windowDepth]];
       const band=(path)=>{const rows=path.map(([v,w,dirT,dirU])=>sections.map(([d,h])=>screenLayer(k,v+dirT*d,w+dirU*d,h)));
-       if(hero){strip(rows.map(r=>r.slice(0,3)),black,frameEnamel);strip(rows.map(r=>r.slice(2)),gasketColor,gasketMat);}
+       if(hero){strip(rows.map(r=>r.slice(0,3)),frameColor,frameMaterial);strip(rows.map(r=>r.slice(2)),gasketColor,gasketMat);}
        else strip(rows,gasketColor,gasketMat);};
       band(range(N,u=>[t0,u*margin*oval(k,t0),1,0]));band(range(N,u=>[t1,u*margin*oval(k,t1),-1,0]));
       band(range(step,v=>{const t=mix(t0,t1,v);return [t,margin*oval(k,t),0,-1];}));
@@ -725,18 +731,18 @@ function cabin(ctx){
   if(insetGlazing){
    // The 993 has a separate rolled drip channel at the roof-side join. It
    // catches a narrow highlight, unlike the broad painted roof stamping.
-   const [r0,r1]=precisionWagon&&S.cabin.dripRail?S.cabin.dripRail:[b-.12,3.31];
+   const [r0,r1]=precisionWagon&&S.cabin.dripRail?S.cabin.dripRail:[b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:key==='elite-hwr91'?2.58:(key==='elite-hgw14'||key==='elite-jnf04')?2.98:key==='elite-hgw11'?3.77:key==='elite-hgw12'?2.40:key==='elite-jjy51'?3.75:key==='elite-jnf05'?2.77:S.cabin.dripEnd??3.31];
    const n=hero?27:12,edge=range(n,u=>{const p=top(mix(r0,r1,u));return [p[0]+.004,p[1]+.003,p[2]];});
    // The E30 diecast's roof gutter is painted white, the black rubber is
    // limited to the daylight opening below it. Preserve all other trims.
    const whiteGutter=key==='elite-hnj60'&&S.cabin.dripRailPaint;
-   g.tube(edge,whiteGutter?.0045:.0075,whiteGutter?.0035:.0055,{sides:hero?8:5,c:whiteGutter?ctx.paint:black,m:whiteGutter?ctx.PAINT:frameEnamel,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
+   g.tube(edge,whiteGutter?.0045:.0075,whiteGutter?.0035:.0055,{sides:hero?8:5,c:whiteGutter?ctx.paint:frameColor,m:whiteGutter?ctx.PAINT:frameMaterial,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
   }
   const point=(z,t)=>{
    // Keep the roof seam on the actual rim. Below it, rake the B pillar
    // and sample both rails at the displaced station so the glass follows it.
    if(gt&&t===1)return top(z);
-   const at0=gt?z-.084*t*smooth((.43-Math.abs(z-door))/.342):S.cabin.lean?z+S.cabin.lean*t*smooth((.40-Math.abs(z-door))/.32):z;
+   const at0=(gt?z-.084*t*smooth((.43-Math.abs(z-door))/.342):S.cabin.lean?z+S.cabin.lean*t*smooth((.40-Math.abs(z-door))/.32):z)-(key==='elite-hwr92'?.21*t*smooth((.37-Math.abs(z-3.52))/.30):0);
    let at=precisionWagon&&S.cabin.pillarSlants?at0+t*S.cabin.pillarSlants.reduce((q,[centre,shift,radius])=>q+shift*smooth(1-Math.abs(z-centre)/radius),0):at0;
    if(e30Join&&S.cabin.physicalPillarTaper){
     // Four measured edges per E30 post. Map the actual daylight opening
@@ -758,12 +764,14 @@ function cabin(ctx){
    }
    return [x,y,dz(at)];
   };
-  const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
+  const bw=key==='elite-hnj58'?.081:key==='elite-jcp46'?.065:(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
+  const stations=[...rim.map(p=>p[2]-G.z0),door-bw,door+bw,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
+  if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   const wagonPillars=precisionWagon&&S.cabin.sidePillars;
   if(wagonPillars)for(const [a,b] of wagonPillars)stations.push(a,(a+b)/2,b);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||precisionWagon)&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(precisionWagon||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -789,9 +797,9 @@ function cabin(ctx){
   else flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}
- else if(amg||S.cabin.pillarless)flank(bands[1],glazing,tintMat);
+ else if(amg||S.cabin.pillarless||S.cabin.singlePane&&!insetGlazing)flank(bands[1],glazing,tintMat);
   else{
-   const start=zs.indexOf(door-.032),end=zs.indexOf(door+.032);
+   const start=zs.indexOf(door-bw),end=zs.indexOf(door+bw);
    if(insetGlazing){
     // Each door/quarter glazing is independently inset, with a bevelled
     // black-painted surround, recessed rubber seal and a real side-panel reveal.
@@ -814,7 +822,7 @@ function cabin(ctx){
       grid(g,ring.map(r=>r.slice(1,3)),black,frameEnamel,true);
       grid(g,ring.map(r=>r.slice(2,4)),lin('#53575c'),C(.22,.32,.65),true);
       grid(g,ring.map(r=>r.slice(3)),gasketColor,gasketMat,true);
-     }else if(hero){grid(g,ring.map(r=>r.slice(0,3)),black,frameEnamel,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
+     }else if(hero){grid(g,ring.map(r=>r.slice(0,3)),frameColor,frameMaterial,true);grid(g,ring.map(r=>r.slice(2)),gasketColor,gasketMat,true);}
      else grid(g,ring,gasketColor,gasketMat,true);
     };
     const capPillar=(rows)=>{
@@ -832,10 +840,18 @@ function cabin(ctx){
      for(const [a,b] of wagonPillars){const i=zs.indexOf(a),j=zs.indexOf(b);
       insert(bands[1].slice(at,i+1));capPillar(bands[1].slice(i,j+1));at=j;}
      insert(bands[1].slice(at));
-    }else{
-     insert(bands[1].slice(0,start+1));
-     // Independent B-pillar cap, slightly proud of both seals, bevelled on either edge.
-     capPillar(bands[1].slice(start,end+1));insert(bands[1].slice(end));
+    }else if(S.cabin.singlePane)insert(bands[1]);
+    else{
+    insert(bands[1].slice(0,start+1));
+    // Independent B-pillar cap, slightly proud of both seals, bevelled on either edge.
+    const pillar=bands[1].slice(start,end+1).map((row,i,a)=>row.map(([x,y,z])=>[x+(i===0||i===a.length-1 ? .002:windowLip),y,z]));
+    if(key==='elite-hnj58')flank(pillar,paint,PAINT);else flank(pillar,black,frameEnamel);
+    if(key==='elite-hwr92'){
+     const c0=zs.indexOf(3.52-.055),c1=zs.indexOf(3.52+.055);
+     insert(bands[1].slice(end,c0+1));
+     flank(bands[1].slice(c0,c1+1).map((row,i,a)=>row.map(([x,y,z])=>[x+(i===0||i===a.length-1?.002:windowLip),y,z])),black,frameEnamel);
+     insert(bands[1].slice(c1));
+    }else insert(bands[1].slice(end));
     }
    }else if(wagonPillars){
     let at=0;
@@ -844,7 +860,7 @@ function cabin(ctx){
     flank(bands[1].slice(at),glazing,tintMat);
    }else{
     flank(bands[1].slice(0,start+1),glazing,tintMat);
-    flank(bands[1].slice(start,end+1),S.cabin.chrome?steel:dark,RAIL);
+    flank(bands[1].slice(start,end+1),key==='elite-hnj58'?paint:S.cabin.chrome?steel:dark,key==='elite-hnj58'?PAINT:RAIL);
     flank(bands[1].slice(end),glazing,tintMat);
    }
   }
@@ -901,7 +917,7 @@ function cabin(ctx){
 function interior({g,key,G,S,B,dz,hero,slate}){
  const {a,b,c,d}=S.cabin,box=key==='quattro',rally=key==='22b'||S.rhd,f40=key==='f40';
  const top=G.H-.106-(S.cabin.low||0),seat={f40:2.43,quattro:2.585,'22b':2.48,amg:2.985,mustang:2.91}[key]??S.seat;
- const h=B(seat).yc-.025,dx=box?.343:S.central?.385:.36;
+ const h=B(seat).yc-.025,dx=key==='elite-jcp46'?.17:box?.343:S.central?.385:.36;
  const whole=f40||key==='mustang'||S.trimming?.[2];
  const cloth=C(.78),leather=C(.51,.04),suede=lin(S.trimming?.[0]??(key==='mustang'?(slate?'#cc1824':'#0a78d1'):f40?'#cf161b':rally?'#244795':box?'#514b47':'#292933'));
  const seam=S.trimming?lin(S.trimming[1]):key==='mustang'?lin('#ea1321'):f40?red:rally?lin('#4187c4'):box?lin('#816b52'):lin('#de6129');
@@ -938,7 +954,7 @@ function interior({g,key,G,S,B,dz,hero,slate}){
   if(rally||box)form(dx,c+.15,[[-.064,.193,B(c).yc-.03,B(c).yc+.105],[.06,.243,B(c).yc-.02,B(c).yc+.096]],dark);
  };
  // (central: the driver in the middle, a passenger on either side and further back by that much)
- pair(g,()=>chair(dx,seat+(S.central||0)));
+ if(key==='elite-jcp46')chair(-dx,seat);else pair(g,()=>chair(dx,seat+(S.central||0)));
  if(S.central)chair(0,seat);
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
  const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53);
@@ -1062,7 +1078,15 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
      for(let j=0;j<n;j++)for(const s of [-1,1])ribbon((hero?[.40,.52,.66,.82,1.01]:[.40,.70,1.01]).map(t=>[inner*t,2*p*j+s*p*2.1*(t-.40)/.61]));
      for(let j=0;j<(hero?n:0);j++){const a=2*p*j,b=(u,o)=>[x+q+o,r+(inner*.94+u[0])*Math.cos(a)-u[1]*Math.sin(a),z+(inner*.94+u[0])*Math.sin(a)+u[1]*Math.cos(a)];grid(g,range(6,t=>{const w=t*2*Math.PI;return [b([.0045*Math.cos(w),.0045*Math.sin(w)],-.006),b([.001*Math.cos(w),.001*Math.sin(w)],.004)];}),rim,mat);}
     }
-    for(let j=0;j<(R.lace===2?0:n);j++){
+    if(R.lace===3){
+     // Type 59 piano wires run radially between a fluted drum and a bright outer rim.
+     ring([[inner*.27,q-.025],[inner*.32,q-.005],[inner*.36,q-.006]],rim,mat,hi?24:12);
+     for(let j=0;j<n;j++){
+      const a=j*2*p;
+      ribbon([[inner*.26,a],[inner*.55,a],[inner*1.015,a]]);
+     }
+    }
+    for(let j=0;j<(R.lace===2||R.lace===3?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
       ribbon(close?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);

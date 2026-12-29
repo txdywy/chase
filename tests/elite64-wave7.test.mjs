@@ -10,3 +10,22 @@ test('JJY51 two rear tire bands per side rotate on the same rear axle, not a thi
 test('JJY51 trailer and ramp never enter the racing LODs; detachable deflector and two-deck trailer have real geometry',()=>{for(const l of [-1,0,1,2]){let x=h(buildRoadCar(r,l));for(const physicalConfiguration of ['carrier','carrier-ramp'])assert.equal(h(buildRoadCar({...r,physicalConfiguration},l)),x);}
  const normal=bounds(buildRoadCar(r,3)),bare=bounds(buildRoadCar({...r,physicalConfiguration:'bare'},3)),carrier=buildRoadCar({...r,physicalConfiguration:'carrier'},3),ramp=buildRoadCar({...r,physicalConfiguration:'carrier-ramp'},3),b=bounds(carrier),d=bounds(ramp);
  assert.ok(carrier.v.every(Number.isFinite)&&ramp.v.every(Number.isFinite));assert.ok(carrier.i.length/3<80000&&ramp.i.length/3<80000);assert.ok(bare.maxY<normal.maxY-.07);assert.ok(b.maxY>3&&b.maxZ>normal.maxZ+10);assert.ok(d.maxZ>b.maxZ+1.4);const z0=roadGeometry(r).z0;for(let i=0;i<carrier.v.length;i+=STRIDE)if(carrier.v[i+2]>z0+7)assert.equal(carrier.v[i+16],0);});
+
+test('JJY51 cab seals, straight upper bed rail and lower dually flares',()=>{
+ const {z0}=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod);
+  for(const sign of [-1,1]){
+   let seal=0,rail=0,pod=0;
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+    if(d>2.1&&d<3.6&&y>1.51&&x>.6&&v[i+9]===7&&Math.abs(v[i+10]-.67)<1e-5)seal++;
+    if(d>4.85&&d<5.72){
+     if(y>1.42)rail=Math.max(rail,x);
+     if(y>1.04&&y<1.30)pod=Math.max(pod,x);
+    }
+   }
+   assert.ok(seal>12&&rail>.92&&rail<1.05&&pod>1.21,JSON.stringify({lod,sign,seal,rail,pod}));
+  }
+ }
+});
