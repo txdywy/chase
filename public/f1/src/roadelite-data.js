@@ -177,7 +177,7 @@ ELITE_ART[lb]=[a=>{
   a.fill(K,[z(3.01),.665],[z(3.26),.777],[z(3.57),.657],[z(3.55),.633],[z(3.25),.736]);
  });
 }];
-const rs7='elite-hgw11',rsGrey='#c7c9cb';
+const rs7='elite-hgw11',rsGrey='#b6bbc0';
 ELITE_CARS.push({id:4010,physicalPlainPaint:true,key:rs7,sku:'HGW11',physicalSku:'HGW11',physicalEdition:'elite-2023-HGW11',eliteReleaseYear:2023,series:'Elite 64 限定',name:'奥迪 RS 7 Sportback · Elite 64',short:'Audi RS 7 Sportback',make:'Audi · Elite 64',year:2021,code:'RS7',collection:'HOT WHEELS ELITE 64 / HGW11',engine:'4.0 L V8 双涡轮（模拟估算）',layout:'前置四驱',drive:'AWD',gearbox:'8 速 Tiptronic',gears:8,shift:.12,ps:600,kw:441,nm:800,kg:2140,zero100:3.6,vmax:305,ratios:{gears:[5,3.2,2.14,1.72,1.31,1,.84,.67],final:4.577615},rpm:{power:[6000,6250],torque:[2050,4500]},dims:{length:5.08,width:1.95,height:1.424,wheelbase:2.929,trackF:1.67,trackR:1.66},tyres:{front:'285/30 R22',rear:'285/30 R22',rimF:22,rimR:22},est:{lat:1.06,brake:1.13,down:.05,redline:6800,front:.55,boost:2200,lag:.26,spool:.2,cda:.74},paint:rsGrey,trim:'#171819',wheel:'#282a2c',estimated:true,sources:[['Mattel · HGW11 官方酷灰高光、黑色开放五辐轮、前后独立灯组','https://creations.mattel.com/products/elite-64-series-21-audi-rs-7-sportback-hgw11']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按原版侧面、前尾角度及同批照片重建 C8 Sportback 车顶曲线、酷灰高光、黑轮、独立镜子及灯组；官方无证实开启车门或引擎盖。游戏性能估算。'});
 ELITE_PAINT[rs7]={id:4010,number:'HGW11',finishes:[{name:'酷灰高光 · HGW11 实体原版',ink:rsGrey,paint:rsGrey,coat:[-1,.19,.15,0]},{name:'RS 7 冰银（模拟）',ink:'#9ea3a7',paint:'#9ea3a7',coat:[.28,.26,.16,0]},{name:'RS 7 石墨（模拟）',ink:'#34373c',paint:'#34373c',coat:[.16,.22,.15,0]}]};
 const d90='elite-hgw12',dGreen='#a2c4b5';
