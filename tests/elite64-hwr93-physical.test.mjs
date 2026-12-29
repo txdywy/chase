@@ -61,3 +61,12 @@ test('HWR93 physical roof margin keeps independently calibrated A/D slopes and n
   const y=topAt(d);assert.ok(y>=min&&y<=max,`painted side envelope at ${d}: ${y}`);
  }
 });
+
+test('HWR93 retains narrow window posts and inboard quad exhaust recesses',()=>{
+ for(const [a,b] of G.S.cabin.sidePillars)assert.ok(b-a>.075&&b-a<.135);
+ const tips=V.filter(p=>p[2]-G.z0>4.77&&p[1]>.175&&p[1]<.29&&p[6]<.05);
+ for(const x of [-.334,-.193,.193,.334]){
+  assert.ok(tips.some(p=>Math.abs(p[0]-x)<.004&&Math.abs(p[1]-.233)<.005),'open socket '+x);
+ }
+ assert.ok(!V.some(p=>p[1]>.90&&p[2]-G.z0>4.74),'no floating roundel above the tail');
+});
