@@ -545,10 +545,35 @@ ELITE_ART[rad]=[a=>{
   a.word('62',z(.414),0,.071,G,{turn:Math.PI/2});
  });
 }];
-ELITE_CARS.push({id:4028,key:rx7,sku:'JCP43',physicalSku:'JCP43',physicalEdition:'elite-2026-JCP43',eliteReleaseYear:2026,series:'Elite 64 限定',name:'马自达 RX-7 Liberty Walk · Elite 64',short:'Mazda RX-7 LBWK',make:'Mazda · Elite 64',year:1993,code:'RX7',collection:'HOT WHEELS ELITE 64 / JCP43',engine:'13B 1.3 L 双涡轮转子（改装游戏估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.23,ps:380,kw:279,nm:400,kg:1240,zero100:4.8,vmax:260,rpm:{power:[7350,7500],torque:[4700,5300]},dims:{length:4.62,width:2.12,height:1.31,wheelbase:2.425,trackF:1.71,trackR:1.73},tyres:{front:'255/35 R19',rear:'285/30 R20',rimF:19,rimR:20},est:{lat:1.14,brake:1.10,down:.15,redline:8000,front:.50,boost:3500,lag:.36,spool:.23,cda:.78},paint:rxWhite,trim:'#323437',wheel:'#2c2e31',estimated:true,sources:[['Mattel · JCP43 白色 ADVAN 风格实物、负外倾、黄防滚架及亮红座椅','https://creations.mattel.com/products/hot-wheels-elite-64-mazda-rx-7-liberty-walk-jcp43']],dimensionNote:'实体白红 ADVAN 风格竞赛印花、超宽 LBWK 轮眉和车身套件、真实负外倾、黄色防滚架与鲜红座椅，模型外轮廓及动力估算，无虚构开合。'});
+ELITE_CARS.push({id:4028,key:rx7,studioLength:4.59,studioHeight:1.16,sku:'JCP43',physicalSku:'JCP43',physicalEdition:'elite-2026-JCP43',eliteReleaseYear:2026,series:'Elite 64 限定',name:'马自达 RX-7 Liberty Walk · Elite 64',short:'Mazda RX-7 LBWK',make:'Mazda · Elite 64',year:1993,code:'RX7',collection:'HOT WHEELS ELITE 64 / JCP43',engine:'13B 1.3 L 双涡轮转子（改装游戏估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.23,ps:380,kw:279,nm:400,kg:1240,zero100:4.8,vmax:260,rpm:{power:[7350,7500],torque:[4700,5300]},dims:{length:4.62,width:2.12,height:1.31,wheelbase:2.425,trackF:1.71,trackR:1.73},tyres:{front:'255/35 R19',rear:'285/30 R20',rimF:19,rimR:20},est:{lat:1.14,brake:1.10,down:.15,redline:8000,front:.50,boost:3500,lag:.36,spool:.23,cda:.78},paint:rxWhite,trim:'#323437',wheel:'#2c2e31',estimated:true,sources:[['Mattel · JCP43 白色 ADVAN 风格实物、负外倾、黄防滚架及亮红座椅','https://creations.mattel.com/products/hot-wheels-elite-64-mazda-rx-7-liberty-walk-jcp43']],dimensionNote:'实体白红 ADVAN 风格竞赛印花、超宽 LBWK 轮眉和车身套件、真实负外倾、黄色防滚架与鲜红座椅，模型外轮廓及动力估算，无虚构开合。'});
 ELITE_PAINT[rx7]={id:4028,number:'JCP43',finishes:[{name:'LBWK 白红 ADVAN · JCP43 实体原版',ink:rxWhite,paint:rxWhite,coat:[-1,.13,.16,0],art:1},{name:'RX-7 白净漆（模拟）',ink:rxWhite,paint:rxWhite,coat:[-1,.12,.16,0]},{name:'RX-7 石墨（模拟）',ink:'#37393d',paint:'#37393d',coat:[-1,.14,.22,0]}]};
-ELITE_ART[rx7]=[a=>{const z=d=>d-2.0475,R='#d52a31',K='#1c1e21',W='#f4f3ee',Y='#c89521';a.both(()=>{a.line(R,.058,[z(.02),.46],[z(.64),.58],[z(1.2),.65],[z(1.53),.73]);a.word('41',z(2.04),.54,.28,K,{slant:.20,squash:.80});a.word('LIBERTY WALK',z(2.18),.67,.089,K);a.word('Sunwave',z(2.37),.36,.108,K,{slant:.20});a.word('LB PERFORMANCE',z(2.31),.20,.087,K,{squash:.74});a.word('ADVAN',z(3.22),.74,.088,K,{slant:.11});a.word('LB',z(1.46),.32,.11,K);for(let i=0;i<3;i++){a.fill(R,[z(1.28),.50+i*.057],[z(1.51),.50+i*.057],[z(1.51),.543+i*.057],[z(1.28),.543+i*.057]);a.word('LB',z(1.40),.522+i*.057,.03,W);}a.disc(Y,z(3.91),.48,.024);});
- a.top(()=>{a.line(R,.10,[z(.106),-.83],[z(.19),-.58],[z(.24),0],[z(.19),.58],[z(.106),.83]);a.word('41',z(.83),0,.37,K,{turn:Math.PI/2,slant:.20});});a.tail(()=>{a.word('ADVAN',0,.44,.075,K);});}];
+ELITE_ART[rx7]=[a=>{
+ const z=d=>d-2.1825,R='#e0281c',O='#fc4716',K='#121219',W='#f4f3ee';
+ a.both(()=>{
+  a.line(R,.024,[z(1.16),.705],[z(1.84),.725],[z(2.74),.747],[z(3.45),.791]);
+  a.word('41',z(2.535),.569,.222,K,{turn:.42,squash:.88});
+  a.word('libertywalk',z(1.984),.621,.068,K,{squash:.87});
+  a.word('Slammed',z(1.987),.322,.101,K,{slant:.2,squash:.85});
+  a.word('LB ★ PERFORMANCE',z(2.123),.183,.069,K,{squash:.81});
+  a.word('LB',z(1.449),.32,.151,K,{squash:.77});
+  a.fill(R,[z(1.284),.551],[z(1.592),.551],[z(1.592),.66],[z(1.284),.66]);
+  a.word('MOTUL',z(1.438),.605,.062,W,{squash:.87});
+  a.fill(O,[z(1.31),.499],[z(1.433),.517],[z(1.576),.478],[z(1.418),.459]);
+  a.word('ADVAN',z(4.079),.353,.064,K);
+  a.word('brembo',z(4.047),.198,.05,K);
+ });
+ a.top(()=>{
+  for(const q of [-1,1]){
+   const edge=[[z(.144),0],[z(.142),q*.59],[z(.199),q*.759],[z(.348),q*.855],[z(.683),q*.865],[z(1.252),q*.78],[z(1.61),q*.732],[z(2.61),q*.739],[z(3.51),q*.692]];
+   a.line(O,.094,...edge);
+   a.line(R,.061,...edge.map(([d,x])=>[d+.012,x*.991]));
+   a.line(K,.029,...edge.map(([d,x])=>[d+.04,x*.964]));
+   a.word('FD3S-RX7',z(3.354),q*.883,.071,K,{turn:q>0?Math.PI:0});
+  }
+  a.word('41',z(.844),0,.394,K,{turn:Math.PI/2+.34,squash:1.04});
+ });
+ a.tail(()=>a.word('ADVAN',0,.426,.077,K));
+}];
 
 const hiLux='elite-hwr90',hiWhite='#f4f0e8';
 ELITE_CARS.push({id:4029,key:hiLux,sku:'HWR90',physicalSku:'HWR90',physicalEdition:'elite-2024-HWR90',eliteReleaseYear:2024,series:'Elite 64 限定',name:'丰田 1989 HiLux Stadium Truck #89 · Elite 64',short:'1989 Toyota HiLux Stadium',make:'Toyota · Elite 64',year:1989,code:'H89',collection:'HOT WHEELS ELITE 64 / HWR90',engine:'竞技改装皮卡（游戏估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.27,ps:305,kw:224,nm:420,kg:1420,zero100:6.1,vmax:205,rpm:{power:[5800,6000],torque:[3400,3900]},dims:{length:5.10,width:2.07,height:1.53,wheelbase:2.72,trackF:1.67,trackR:1.70},tyres:{front:'265/60 R16',rear:'285/55 R16',rimF:16,rimR:16},est:{lat:.85,brake:.85,down:.02,redline:6400,front:.51,cda:1.21},paint:hiWhite,trim:'#252528',wheel:'#525555',estimated:true,sources:[['Mattel · HWR90 1989 HiLux #89 白黄红实体赛车，红座椅、真实前轮负外倾','https://creations.mattel.com/products/hot-wheels-e64-79-toyota-hilux-hwr90']],dimensionNote:'真实白黄红 89 号越野竞技实体、黑色货斗盖、红色侧窗安全网及红座椅、仅前轮展示负外倾；性能与模型外轮廓估算，无虚构可开件。'});
