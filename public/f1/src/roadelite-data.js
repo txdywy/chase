@@ -620,7 +620,23 @@ ELITE_PAINT[disc94]={id:4031,number:'HNJ65',finishes:[{name:'HNJ65 黄色探险�
 const taco='elite-hnj64',tacoWhite='#f3f3eb';
 ELITE_CARS.push({id:4032,key:taco,sku:'HNJ64',physicalSku:'HNJ64',physicalEdition:'elite-2024-HNJ64',eliteReleaseYear:2024,series:'Elite 64 限定',name:'2017 丰田 Tacoma Mod Shop #58 · Elite 64',short:'2017 Toyota Tacoma Mod Shop',make:'Toyota · Elite 64',year:2017,code:'T58',collection:'HOT WHEELS ELITE 64 / HNJ64',engine:'3.5 L V6（游戏估算）',layout:'前置四驱',drive:'AWD',gearbox:'6 速自动',gears:6,shift:.29,ps:282,kw:207,nm:360,kg:2300,zero100:8.7,vmax:185,rpm:{power:[5900,6100],torque:[4400,4800]},dims:{length:5.76,width:2.04,height:2.36,wheelbase:3.23,trackF:1.67,trackR:1.69},tyres:{front:'285/70 R17',rear:'285/70 R17',rimF:17,rimR:17},est:{lat:.73,brake:.81,down:0,redline:6500,front:.54,cda:1.44},paint:tacoWhite,trim:'#222427',wheel:'#222427',estimated:true,tall:true,sources:[['Mattel · HNJ64 2017 Tacoma 58 号实体白色探险车与真实可换件','https://creations.mattel.com/products/elite-64-mod-shop-17-toyota-tacoma-hnj64']],dimensionNote:'官方 HNJ64 实体 Kevin Geraldez 个人车 58 号白黑红，黑色 10 辐 Real Riders。默认探险架、灰色侧盒、备胎和红油桶、涉水管，替换基础样式、货斗盖和帐篷皆为同一物理 SKU。外轮廓和性能为游戏估算。'});
 ELITE_PAINT[taco]={id:4032,number:'HNJ64',finishes:[{name:'HNJ64 58 白红探险 · 实体原版',ink:tacoWhite,paint:tacoWhite,coat:[-1,.13,.18,0],art:1,configuration:'overland'},{name:'HNJ64 基础货斗',shortName:'基础货斗',ink:tacoWhite,paint:tacoWhite,coat:[-1,.13,.18,0],art:1,configuration:'base'},{name:'HNJ64 替换货斗盖',shortName:'货斗盖',ink:tacoWhite,paint:tacoWhite,coat:[-1,.13,.18,0],art:1,configuration:'cap'},{name:'HNJ64 露营帐篷组合',shortName:'露营帐篷',ink:tacoWhite,paint:tacoWhite,coat:[-1,.13,.18,0],art:1,configuration:'tent'}]};
-ELITE_ART[taco]=[a=>{const z=d=>d-2.555,K='#1d2024',R='#d02828',W='#f3f2e9';a.both(()=>{a.fill(K,[z(2.38),.49],[z(2.8),.65],[z(3.60),1.13],[z(4.49),1.30],[z(5.29),1.30],[z(5.29),.48],[z(3.88),.50],[z(3.02),.48]);a.fill(R,[z(2.39),.50],[z(2.60),.50],[z(3.81),1.29],[z(3.51),1.29]);a.fill(W,[z(2.18),.50],[z(2.36),.50],[z(3.56),1.28],[z(3.43),1.28]);a.word('58',z(2.09),1.03,.32,K,{slant:.19,squash:.88});a.word('TOYOTA',z(4.78),1.12,.075,W);});}];
+ELITE_ART[taco]=[a=>{
+ const z=d=>d-2.555,K='#15151b',R='#dc161e',W='#fffefb';
+ a.both(()=>{
+  const panel=(color,...pts)=>a.fill(color,...pts.map(([d,y])=>[z(d),y]));
+  panel(K,[2.36,.51],[3.26,.867],[3.13,.869],[3.789,1.285],[4.601,1.343],[5.33,1.33],[5.33,.475],[2.36,.475]);
+  panel(W,[2.37,.516],[3.518,.937],[3.372,.935],[4.205,1.314],[4.833,1.314],[4.26,1.12],[4.658,1.155],[3.59,.895]);
+  panel(R,[2.4,.523],[3.772,1.017],[3.607,.991],[4.338,1.305],[4.713,1.305],[4.032,1.079],[4.468,1.131],[3.568,.932]);
+  panel(W,[2.506,.558],[3.401,.90],[3.365,.911],[3.748,1.037],[3.463,.893]);
+  a.line(K,.012,[z(3.53),.552],[z(3.53),1.313]);
+  a.word('58',z(2.043),.945,.348,K,{slant:.17,squash:.984});
+  panel(W,[1.697,.896],[1.96,.896],[1.96,.978],[1.697,.978]);
+  a.word('TEAM',z(1.832),.936,.054,K,{slant:.17,squash:.92});
+  a.word('HOT WHEELS',z(2.041),.723,.061,R,{slant:.18,squash:.846,turn:-.117});
+  a.line(R,.011,[z(1.834),.673],[z(2.028),.666],[z(2.273),.743]);
+ });
+ a.tail(()=>a.word('TACOMA',0,.843,.081,K,{squash:1.39}));
+}];
 
 const fj45='elite-hwr97',fjBlue='#64b6de';
 ELITE_CARS.push({id:4033,key:fj45,sku:'HWR97',physicalSku:'HWR97',physicalEdition:'elite-2025-HWR97',eliteReleaseYear:2025,series:'Elite 64 限定',name:'1982 丰田 Land Cruiser FJ45 Troopy Mod Shop · Elite 64',short:'1982 Toyota FJ45 Troopy',make:'Toyota · Elite 64',year:1982,code:'F45',collection:'HOT WHEELS ELITE 64 / HWR97',engine:'4.2 L 直六（游戏估算）',layout:'前置四驱',drive:'AWD',gearbox:'4 速手动',gears:4,shift:.36,ps:137,kw:101,nm:285,kg:2110,zero100:15.0,vmax:142,rpm:{power:[3500,3650],torque:[1900,2500]},dims:{length:5.12,width:1.84,height:2.50,wheelbase:2.95,trackF:1.48,trackR:1.49},tyres:{front:'265/70 R17',rear:'265/70 R17',rimF:17,rimR:17},est:{lat:.61,brake:.69,down:0,redline:4000,front:.52,cda:1.45},paint:fjBlue,trim:'#24272a',wheel:'#b0b2b1',estimated:true,tall:true,physicalPlainPaint:true,sources:[['Mattel · HWR97 官方蓝色长轴 FJ45 Troopy，真实车顶探险装备、展开帐篷及替换钢圈','https://creations.mattel.com/products/hot-wheels-elite-64-mod-shop-1982-custom-toyota-land-cruiser-hwr97']],dimensionNote:'实体轻蓝白顶长轴 Troopy，五辐轮和替换钢轮、基础/越野/探险及实际展开橙边车顶帐篷组合，备胎与梯为真实可换件；模型外轮廓按默认组合、动力为游戏估算。'});
