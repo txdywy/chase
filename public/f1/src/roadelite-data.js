@@ -192,11 +192,29 @@ ELITE_ART[c30]=[a=>{let z=d=>d-3.17;const D='#25272a';a.both(()=>{a.word('HOT WH
 const gLB='elite-jnf04',olive='#56653b',gOrig=ELITE_CARS.find(c=>c.id===4009);
 ELITE_CARS.push({...gOrig,id:4013,key:gLB,sku:'JNF04',physicalSku:'JNF04',physicalEdition:'elite-2026-JNF04',eliteReleaseYear:2026,name:'兰博基尼 LBWK Aventador 哑光绿 · Elite 64',short:'LBWK Aventador Matte Green',code:'LBG',collection:'HOT WHEELS ELITE 64 / JNF04',paint:olive,wheel:'#1d2022',sources:[['Mattel · JNF04 哑光绿色实物、碳纤维饰板、三可拆卸组件','https://creations.mattel.com/products/hot-wheels-elite-64-lbwk-lamborghini-aventador-lp-700-4-jnf04']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。JNF04 哑光橄榄绿与碳纹引擎盖、黑轮及白色后肩装饰；独立新实体 SKU，沿用相同铸造工具的精确车身与尾部三件拆卸结构，不与 HGW14 合并或重复计数。'});
 ELITE_PAINT[gLB]={id:4013,number:'JNF04',finishes:[{name:'哑光绿碳纹 · JNF04 实体原版',ink:olive,paint:olive,coat:[-1,.08,.52,.28],art:1},{name:'LBWK 橄榄绿净漆（模拟）',ink:olive,paint:olive,coat:[-1,.09,.50,.27]},{name:'LBWK 墨绿（模拟）',ink:'#374333',paint:'#374333',coat:[-1,.10,.48,.24]}]};
-ELITE_ART[gLB]=[a=>{const z=d=>d-2.43,K='#171d1b',W='#e9e8dc';a.top(()=>{const x=d=>mixHood(d);function mixHood(d){return .47+.10*Math.max(0,Math.min(1,(d-.25)/.82));}
- a.fill(K,[z(.12),-.44],[z(.32),-.52],[z(1.35),-.56],[z(1.57),-.49],[z(1.57),.49],[z(1.35),.56],[z(.32),.52],[z(.12),.44]);
- for(let j=0;j<39;j++){let d=.15+j*.035;for(let i=-15;i<15;i++){let v=i*.035,xx=x(d);if(Math.abs(v)>.92*xx)continue;if((i+j)%2===0)a.fill('#222a27',[z(d),v],[z(d+.028),v],[z(d+.028),v+.017],[z(d),v+.017]);}}
- a.fill(K,[z(2.86),-.43],[z(3.23),-.43],[z(3.23),.43],[z(2.86),.43]);});
- a.both(()=>{a.word('LB WORKS',z(1.98),.355,.065,K,{squash:.88,slant:1});a.fill(W,[z(3.25),.89],[z(3.42),.845],[z(3.61),.56],[z(3.45),.54]);a.fill(W,[z(3.48),.91],[z(3.59),.87],[z(3.78),.64],[z(3.67),.61]);});}];
+ELITE_ART[gLB]=[a=>{
+ const z=d=>d-2.43,K='#101711',W='#f1f0e6',Y='#ebc654';
+ a.both(()=>{
+  // Paired ribbons bend around the intake and stop at the arch.
+  for(const [offset,width] of [[0,.094],[.133,.042]]){
+   const edges=[[3.29,.952],[3.377,.839],[3.396,.781],[3.39,.717],[3.364,.650],[3.31,.561],[3.245,.479],[3.18,.42]];
+   const band=edges.map(([d,y])=>[z(d+offset),y]);
+   a.fill(W,...band,...band.slice().reverse().map(([x,y])=>[x+width,y]));
+  }
+  a.fill('#b83322',[z(.304),.459],[z(.50),.455],[z(.422),.317]);
+  a.word('LB',z(.41),.41,.044,W,{squash:.86});
+  a.word('LIBERTY WALK',z(2.943),.203,.059,W,{slant:1});
+  a.word('Imagine all the people living life in peace',z(2.115),.529,.029,K,{squash:.84});
+  a.fill(W,[z(2.528),.507],[z(2.59),.507],[z(2.59),.553],[z(2.528),.553]);
+  a.disc('#b62d26',z(2.558),.53,.014);
+  for(const d of [3.145,4.213]){
+   a.fill(Y,[z(d-.105),.711],[z(d),.681],[z(d+.105),.711],[z(d),.63]);
+   a.disc(K,z(d),.679,.016);
+  }
+ });
+ a.top(()=>{for(const sign of [-1,1])for(const [o,w] of [[0,.094],[.133,.042]])
+  a.fill(W,[z(3.29+o),sign*1.08],[z(3.29+o+w),sign*1.08],[z(3.2+o+w),sign*.77],[z(3.20+o),sign*.77]);});
+}];
 const rawSL='elite-jnf05',raw='#c6cac6',slOrig=ELITE_CARS.find(c=>c.id===4001);
 ELITE_CARS.push({...slOrig,id:4014,key:rawSL,sku:'JNF05',physicalSku:'JNF05',physicalEdition:'elite-2026-JNF05',eliteReleaseYear:2026,name:'梅赛德斯 300 SL #140 ZAMAC · Elite 64',short:'300 SL 140 Years',code:'140',collection:'HOT WHEELS ELITE 64 / JNF05',paint:raw,trim:'#ad2621',wheel:'#292a2b',sources:[['Mattel · JNF05 官方裸锌合金 140 周年车、红舱及鸥翼门','https://creations.mattel.com/products/hot-wheels-elite-64-mercedes-benz-300-sl-jnf05']],dimensionNote:'实物 140 周年裸 ZAMAC 表面、缎面清漆、红条和红色内饰，黑轮心，真实双鸥翼门同铸造工具重建；不同于 HNG51 417 号灰色原版。'});
 ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周年 · JNF05',ink:raw,paint:raw,coat:[.65,.12,.40,.33],art:1},{name:'缎银净漆（模拟）',ink:raw,paint:raw,coat:[.42,.11,.38,.30]},{name:'深锌灰（模拟）',ink:'#777d7a',paint:'#777d7a',coat:[.35,.09,.38,.29]}]};
