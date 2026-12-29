@@ -447,8 +447,30 @@ ELITE_ART[ae]=[a=>{
 const ferr='elite-jcp47',fRed='#df2228';
 ELITE_CARS.push({id:4023,key:ferr,sku:'JCP47',physicalSku:'JCP47',physicalEdition:'elite-2025-JCP47',eliteReleaseYear:2025,series:'Elite 64 限定',name:'法拉利 330 P4 #3 · Elite 64',short:'Ferrari 330 P4 #3',make:'Ferrari · Elite 64',year:1967,code:'P43',collection:'HOT WHEELS ELITE 64 / JCP47',engine:'4.0 L V12 原型耐力赛车（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.24,ps:450,kw:331,nm:410,kg:790,zero100:4.1,vmax:320,rpm:{power:[7900,8000],torque:[6000,6500]},dims:{length:4.165,width:1.81,height:1.00,wheelbase:2.40,trackF:1.50,trackR:1.47},tyres:{front:'225/60 R15',rear:'265/55 R15',rimF:15,rimR:15},est:{lat:1.15,brake:1.13,down:.10,redline:8400,front:.43},paint:fRed,trim:'#1d1b1b',wheel:'#ba8b32',estimated:true,open:{name:['打开后发动机罩','关闭后发动机罩'],view:3,angle:1.12,shot:{a:2.36,R:8.7,h:4.1,y:.95,z:.47}},sources:[['Mattel · JCP47 官方 Ferrari 原版 16 图、真实后罩向前翻、V12 及备用轮','https://creations.mattel.com/products/hot-wheels-elite-64-1967-ferrari-330-p4-jcp47']],dimensionNote:'Elite 64 原版 Rosso Corsa 3 号，金色五辐及无红线黑胎、透明灯罩、红底盘、黑红内饰，真实后罩前缘铰链，备用轮和 V12 在下方保持固定。动力/尺寸估算。'});
 ELITE_PAINT[ferr]={id:4023,number:'JCP47',finishes:[{name:'Rosso Corsa #3 · JCP47 实体原版',ink:fRed,paint:fRed,coat:[-1,.13,.16,0],art:1},{name:'P4 红净漆（模拟）',ink:fRed,paint:fRed,coat:[-1,.11,.17,0]},{name:'P4 深红（模拟）',ink:'#ab222a',paint:'#ab222a',coat:[-1,.13,.19,0]}]};
-ELITE_ART[ferr]=[a=>{const z=d=>d-2.105,W='#f1eee8',K='#15161a',Y='#e3b936';a.both(()=>{a.disc(W,z(1.98),.46,.265);a.word('3',z(1.98),.46,.29,K,{slant:1,squash:.88});a.disc(W,z(2.72),.77,.073);a.word('P',z(2.72),.77,.084,K);a.fill(Y,[z(1.33),.69],[z(1.43),.68],[z(1.40),.56],[z(1.34),.57]);});
- a.top(()=>{a.disc(W,z(.74),0,.31);a.word('3',z(.74),0,.32,K,{turn:Math.PI/2,slant:1,squash:.88});a.disc(W,z(3.72),0,.27);a.word('3',z(3.72),0,.28,K,{turn:Math.PI/2,slant:1,squash:.88});});}];
+ELITE_ART[ferr]=[a=>{
+ const z=d=>d-2.105,W='#fffdf7',K='#141319';
+ // Angular upper bar and a hooked circular bowl, as on the JCP47 roundels.
+ const three=(x,y,r,turn=0)=>{
+  a.disc(W,x,y,r);
+  const p=(u,v)=>[x+r*(turn?v*turn:u*(a.flipped()?-1:1)),y+r*(turn?u*turn:v)];
+  const curve=(...pts)=>pts.flatMap(q=>p(...q));
+  a.fill(K,p(-.41,.726),p(.446,.726),p(.446,.57),p(.06,.193),
+   curve([.55,.184],[.64,-.48],[.269,-.716]),
+   curve([-.07,-.912],[-.49,-.755],[-.508,-.383]),p(-.272,-.374),
+   curve([-.202,-.77],[.331,-.624],[.246,-.222]),
+   curve([.211,-.04],[.062,.013],[-.17,-.017]),p(-.17,.17),p(.166,.507),p(-.41,.507));
+ };
+ a.both(()=>{
+  three(z(1.914),.397,.292);
+  a.disc(W,z(2.658),.51,.09);a.word('P',z(2.658),.505,.132,K,{squash:.83});
+ });
+ a.top(()=>{
+  three(z(.389),0,.273,1);
+  three(z(3.784),-.522,.269,-1);
+  a.fill('#ffcc18',[z(.233),-.032],[z(.284),-.032],[z(.284),.032],[z(.233),.032]);
+  for(const x of [-.472,.472])a.fill('#229cc5',[z(2.523),x-.025],[z(2.623),x],[z(2.523),x+.025]);
+ });
+}];
 const csl='elite-jcp42',cW='#f3f0e9';
 ELITE_CARS.push({id:4024,key:csl,sku:'JCP42',physicalSku:'JCP42',physicalEdition:'elite-2025-JCP42',eliteReleaseYear:2025,series:'Elite 64 限定',name:'宝马 3.0 CSL Race #25 · Elite 64',short:'BMW 3.0 CSL Race 1975',make:'BMW · Elite 64',year:1975,code:'CSL',collection:'HOT WHEELS ELITE 64 / JCP42',engine:'3.5 L 直六赛车（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:440,kw:324,nm:400,kg:1080,zero100:4.8,vmax:275,rpm:{power:[7900,8100],torque:[6000,6500]},dims:{length:4.85,width:2.03,height:1.42,wheelbase:2.625,trackF:1.63,trackR:1.67},tyres:{front:'265/50 R16',rear:'295/45 R16',rimF:16,rimR:16},est:{lat:1.14,brake:1.15,down:.16,redline:8500,front:.52},paint:cW,trim:'#222225',wheel:'#ba8d42',estimated:true,sources:[['Mattel · JCP42 官方 1975 3.0 CSL 25 号白三色实体赛车','https://creations.mattel.com/products/hot-wheels-elite-64-1975-bmw-30-csl-race-jcp42']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。E9 Batmobile 宽体竞赛车，四圆灯、M 三色环绕、25 号、金色网格轮、车顶小翼与真实高尾翼均固定。原版无证实可开启部件，性能模拟估算。'});
 ELITE_PAINT[csl]={id:4024,number:'JCP42',finishes:[{name:'M 赛车三色 #25 · JCP42',ink:cW,paint:cW,coat:[-1,.13,.17,0],art:1},{name:'CSL 白净漆（模拟）',ink:cW,paint:cW,coat:[-1,.11,.16,0]},{name:'CSL 墨灰（模拟）',ink:'#383c41',paint:'#383c41',coat:[-1,.12,.18,0]}]};

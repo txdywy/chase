@@ -68,6 +68,12 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
+ // JCP47's offset roundel shares a footprint with the stationary frame.
+ // Suppress the print on the inside of the hinged skin and on the chassis.
+ if(uRoad==4023){
+  if(p.z>1.34&&(p.y<.69||n.y<.12))return vec4(0.);
+  if(abs(p.x)>.66&&p.z>-.58&&p.z<.76&&p.x*n.x<0.)return vec4(0.);
+ }
  // HRX26 and HWW86 carry the wordmark on the wing. The deck below
  // shares its plan coordinates but must not receive a second print.
  if((uRoad==921||uRoad==930)&&p.z>1.83&&abs(p.x)<.66&&p.y>.70&&p.y<1.01)return vec4(0.);
@@ -103,6 +109,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
    if(p.z>1.54&&p.y>.83&&p.y<1.225&&abs(p.x)>.50&&a.x>.45){tail=false;side=true;top=false;}
    if(p.z>1.52&&p.y<.70&&(a.z>.38||(p.y>.58&&abs(p.x)<.36&&n.z>.08))){tail=true;top=false;side=false;}
   }
+  if(uRoad==4023&&p.z>1.34&&p.y>.69&&n.y>.12){side=false;tail=false;top=true;}
   if(uRoad==4020){
    // HNJ60: projected side stripes end at the belt; no spill onto roof or
    // backlight. Apply the hood fan only to upper hood, and rear plate to hatch.
@@ -131,6 +138,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2/sy:1.);
  bool side=!tail&&(abs(p.x)>(uRoad==16?.56:uRoad==63?.53:uRoad==65?.54:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<(nftTall?1.19/sy:1.15)&&(uRoad!=47||n.x*p.x>0.);
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
+  if(uRoad==4023&&p.z>1.34&&p.y>.69&&n.y>.12){side=false;tail=false;top=true;}
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y*sy/4.8,.012,.238);
  vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/4.8);

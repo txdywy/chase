@@ -7,3 +7,34 @@ for(const[id,sku]of records){const t=teams.find(t=>t.id===id),r=t.road;
  for(let j=0;j<m.i.length;j+=3){const f=k=>m.v[m.i[j+k]*STRIDE+16];if([0,1,2].some(k=>f(k)>=7)){assert.equal(f(0),10.5);assert.equal(f(1),10.5);assert.equal(f(2),10.5);}}
  if(l===3&&id===4023){assert.ok(moving>1000);assert.ok(spare>100);assert.ok(engine>100);}else assert.equal(moving,0);}});
 }
+
+test('JCP47 has an open rear port with vertical stop lamps and stationary paired exhausts',()=>{
+ const car=teams.find(t=>t.id===4023).road,{z0}=roadGeometry(car),{v,i}=buildRoadCar(car,3);
+ const lamps=new Set(),pipes=new Set();
+ let flange=0;
+ for(let j=0;j<v.length;j+=STRIDE){
+  const [x,y,z]=v.subarray(j,j+3),d=z-z0,flag=v[j+16];
+  if(d<4.01)continue;
+  if(Math.abs(x)<.32&&Math.abs(y-.477)<.001&&flag===10.5)flange++;
+  if(Math.abs(Math.abs(x)-.643)<.01&&v[j+9]===6){
+   assert.equal(flag,10.5);
+   lamps.add(Math.sign(x)*(y>.50?1:2));
+  }
+  if(d>4.14&&Math.abs(Math.abs(x)-.302)<.01&&v[j+6]>.7&&y<.33){
+   assert.equal(flag,0);
+   pipes.add(Math.sign(x)*(y>.24?1:2));
+  }
+ }
+ assert.ok(flange>12);
+ assert.equal(lamps.size,4);
+ assert.equal(pipes.size,4);
+ // Probe the aperture with rear-facing rays, including its centreline.
+ for(let j=0;j<i.length;j+=3){
+  const tri=[i[j],i[j+1],i[j+2]].map(k=>v.subarray(k*STRIDE,k*STRIDE+3));
+  if(tri.every(p=>p[2]-z0<4.01))continue;
+  for(const x of [-.28,.017,.28])for(const y of [.493,.57,.65]){
+   const signs=tri.map(([a,b],k)=>{const [c,d]=tri[(k+1)%3];return (c-a)*(y-b)-(d-b)*(x-a);});
+   assert.ok(!signs.every(s=>s>0)&&!signs.every(s=>s<0),'blocked tail at '+[x,y]);
+  }
+ }
+});
