@@ -492,6 +492,15 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
   if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
+  // JCP44 clear-coated twill. Fade diagonal tows before pixel aliasing.
+  if(uRoad==4027&&uClub){
+   metal=.17;rough=.31;clear=.17;
+#ifndef LITE
+   vec2 cloth=vec2(p.z,abs(p.x)+p.y*.83);
+   float tow=cos(298.*(cloth.x+cloth.y))*.34+cos(561.*(cloth.x-cloth.y))*.11;
+   base*=1.+tow*(1.-smoothstep(.003,.016,px))*(1.-ink.a);
+#endif
+  }
   // HWR93 physical Frozen Portimao: fine metallic flake under a satin clear, not mirror chrome.
   if(uRoad==4021){rough=max(rough,.48);clear=max(clear,.35);metal=.16;coat*=.74;}
   if(uRoad==4013){rough=max(rough,.54);clear=.058;metal=0.;coat*=.45;if(uClub&&p.z<-.65&&n.y>.38&&ink.a>.03){rough=max(rough,.64);clear=.032;coat*=.5;}}
