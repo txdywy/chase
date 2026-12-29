@@ -217,9 +217,26 @@ ELITE_ART[gLB]=[a=>{
 }];
 const rawSL='elite-jnf05',raw='#c6cac6',slOrig=ELITE_CARS.find(c=>c.id===4001);
 ELITE_CARS.push({...slOrig,id:4014,key:rawSL,sku:'JNF05',physicalSku:'JNF05',physicalEdition:'elite-2026-JNF05',eliteReleaseYear:2026,name:'梅赛德斯 300 SL #140 ZAMAC · Elite 64',short:'300 SL 140 Years',code:'140',collection:'HOT WHEELS ELITE 64 / JNF05',paint:raw,trim:'#ad2621',wheel:'#292a2b',sources:[['Mattel · JNF05 官方裸锌合金 140 周年车、红舱及鸥翼门','https://creations.mattel.com/products/hot-wheels-elite-64-mercedes-benz-300-sl-jnf05']],dimensionNote:'实物 140 周年裸 ZAMAC 表面、缎面清漆、红条和红色内饰，黑轮心，真实双鸥翼门同铸造工具重建；不同于 HNG51 417 号灰色原版。'});
-ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周年 · JNF05',ink:raw,paint:raw,coat:[.65,.12,.40,.33],art:1},{name:'缎银净漆（模拟）',ink:raw,paint:raw,coat:[.42,.11,.38,.30]},{name:'深锌灰（模拟）',ink:'#777d7a',paint:'#777d7a',coat:[.35,.09,.38,.29]}]};
-ELITE_ART[rawSL]=[a=>{const z=d=>d-2.04,R='#d3452b',K='#232628',W='#eeeae0';a.top(()=>{for(const s of [-1,1])a.fill(R,[z(.81),s*.44],[z(1.19),s*.42],[z(1.47),s*.50],[z(1.47),s*.67],[z(1.12),s*.69],[z(.82),s*.64]);a.word('140 YEARS',z(3.76),0,.09,K,{turn:Math.PI/2,squash:.85});a.word('OF INNOVATION',z(3.91),0,.055,K,{turn:Math.PI/2,squash:.82});});
- a.both(()=>{a.fill(K,[z(1.71),.51],[z(2.68),.51],[z(2.68),.91],[z(1.71),.91]);a.word('140',z(2.18),.71,.27,W,{squash:.96});a.fill(R,[z(1.18),.155],[z(3.11),.155],[z(3.16),.285],[z(1.23),.285]);a.word('MERCEDES',z(2.22),.225,.073,W,{squash:.88});a.word('BOSCH',z(1.39),.6,.055,K);a.word('DUNLOP',z(2.96),.46,.056,K);});}];
+ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周年 · JNF05',ink:raw,paint:raw,coat:[.76,.17,.356,.28],art:1},{name:'缎银净漆（模拟）',ink:raw,paint:raw,coat:[.42,.11,.38,.30]},{name:'深锌灰（模拟）',ink:'#777d7a',paint:'#777d7a',coat:[.35,.09,.38,.29]}]};
+ELITE_ART[rawSL]=[a=>{
+ const z=d=>d-2.04,R='#ed3922',K='#191819',W='#ede8d9';
+ a.top(()=>{
+  for(const s of [-1,1])for(const [d,w] of [[.826,.214],[1.078,.045]])
+   a.fill(R,[z(d),s*.397],[z(d+w),s*.397],[z(d+w+.061),s*.914],[z(d+.061),s*.914]);
+  a.word('140 YEARS',z(3.78),0,.071,K,{turn:Math.PI/2,squash:.85});
+  a.word('OF INNOVATION',z(3.884),0,.046,K,{turn:Math.PI/2,squash:.82});
+ });
+ a.both(()=>{
+  a.disc(K,z(2.136),.612,.236);
+  a.word('140',z(2.131),.612,.237,W,{squash:.82,slant:1});
+  for(const [d,w] of [[.887,.214],[1.139,.045]])
+   a.fill(R,[z(d),.97],[z(d+w),.97],[z(d+w+.029),.718],[z(d+.029),.718]);
+  a.fill(R,[z(1.15),.198],[z(2.927),.198],[z(2.86),.361],[z(1.224),.361]);
+  a.fill('#128249',[z(1.165),.55],[z(1.258),.55],[z(1.258),.687],[z(1.165),.687]);
+  a.disc(W,z(1.212),.614,.035);
+  a.disc('#248750',z(1.212),.614,.023);
+ });
+}];
 const playGT='elite-jnf07',playBlack='#17171c',playOrig=ELITE_CARS.find(c=>c.id===4004);
 ELITE_CARS.push({...playOrig,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
 ELITE_PAINT[playGT]={id:4015,number:'JNF07',finishes:[{name:'PlayStation 97 · JNF07 实体原版',ink:playBlack,paint:playBlack,coat:[-1,.18,.16,0],art:1},{name:'GT2 亮黑净漆（模拟）',ink:playBlack,paint:playBlack,coat:[-1,.14,.14,0]},{name:'GT2 石墨黑（模拟）',ink:'#33343a',paint:'#33343a',coat:[-1,.15,.16,0]}]};

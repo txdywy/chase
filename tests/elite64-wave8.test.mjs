@@ -38,3 +38,22 @@ test('JNF04 shares HGW14 detachable geometry and has a separate smoked engine co
  };
  assert.deepEqual(modules(4013),modules(4009));
 });
+
+test('JNF05 gullwing glass lifts clear and vermilion rockers face outwards',()=>{
+ const car=teams.find(t=>t.id===4014).road,{z0}=roadGeometry(car);
+ const {v}=buildRoadCar(car,3);
+ for(const sign of [-1,1]){
+  let pane=0,bridge=0,rocker=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+   if(d<1.95||d>2.39)continue;
+   if(x>.54&&y>.93&&y<1.16&&v[i+9]===5&&v[i+16]===9.5)pane++;
+   if(x>.54&&y>.86&&y<.91&&v[i+16]===0&&Math.abs(v[i+10]-.23)<1e-5)bridge++;
+   if(x>.7&&y<.36&&v[i+6]>.7&&v[i+7]<.09){
+    assert.ok(sign*v[i+3]>0);
+    rocker++;
+   }
+  }
+  assert.ok(pane>20&&bridge===0&&rocker>10,JSON.stringify({sign,pane,bridge,rocker}));
+ }
+});
