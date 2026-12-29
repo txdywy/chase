@@ -168,13 +168,56 @@ ELITE_PAINT[rawSL]={id:4014,number:'140',finishes:[{name:'原锌合金 140 周�
 ELITE_ART[rawSL]=[a=>{const z=d=>d-2.04,R='#d3452b',K='#232628',W='#eeeae0';a.top(()=>{for(const s of [-1,1])a.fill(R,[z(.81),s*.44],[z(1.19),s*.42],[z(1.47),s*.50],[z(1.47),s*.67],[z(1.12),s*.69],[z(.82),s*.64]);a.word('140 YEARS',z(3.76),0,.09,K,{turn:Math.PI/2,squash:.85});a.word('OF INNOVATION',z(3.91),0,.055,K,{turn:Math.PI/2,squash:.82});});
  a.both(()=>{a.fill(K,[z(1.71),.51],[z(2.68),.51],[z(2.68),.91],[z(1.71),.91]);a.word('140',z(2.18),.71,.27,W,{squash:.96});a.fill(R,[z(1.18),.155],[z(3.11),.155],[z(3.16),.285],[z(1.23),.285]);a.word('MERCEDES',z(2.22),.225,.073,W,{squash:.88});a.word('BOSCH',z(1.39),.6,.055,K);a.word('DUNLOP',z(2.96),.46,.056,K);});}];
 const playGT='elite-jnf07',playBlack='#17171c',playOrig=ELITE_CARS.find(c=>c.id===4004);
-ELITE_CARS.push({...playOrig,studioLength:undefined,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
+ELITE_CARS.push({...playOrig,studioLength:4.20,id:4015,key:playGT,sku:'JNF07',physicalSku:'JNF07',physicalEdition:'elite-2026-JNF07',eliteReleaseYear:2026,name:'保时捷 911 GT2 EVO 993 PlayStation #97 · Elite 64',short:'911 GT2 EVO PlayStation',code:'P97',collection:'HOT WHEELS ELITE 64 / JNF07',paint:playBlack,wheel:'#b9a16a',sources:[['Mattel · JNF07 官方 PlayStation 97 号车黑色实物、金心银边轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-911-gt2-evo-993-jnf07']],dimensionNote:'同一 GT2 EVO 993 铸造工具独立 2026 实物配色，黑色 PlayStation Motorsport #97 车身、清透灯、金色轮心银轮缘、白色防滚架。原版无开件。'});
 ELITE_PAINT[playGT]={id:4015,number:'JNF07',finishes:[{name:'PlayStation 97 · JNF07 实体原版',ink:playBlack,paint:playBlack,coat:[-1,.18,.16,0],art:1},{name:'GT2 亮黑净漆（模拟）',ink:playBlack,paint:playBlack,coat:[-1,.14,.14,0]},{name:'GT2 石墨黑（模拟）',ink:'#33343a',paint:'#33343a',coat:[-1,.15,.16,0]}]};
-ELITE_ART[playGT]=[a=>{const z=d=>d-2.04,R='#e53729',B='#17a7d7',G='#1fba83',Y='#f2c928',W='#f3f2ea',K='#11131a';
+// JNF07 physical side 06 and official front/rear 02/03; never reuse HWR94 paint.
+ELITE_ART[playGT]=[a=>{
+ const z=d=>d-2.04,R='#e53729',B='#167acc',G='#1fba83',Y='#f2c928',W='#f3f2ea',K='#11131a',cyan='#8ed6db',lime='#e4e988';
  const mark=(x,y,k=1)=>{a.fill(R,[x-.08*k,y-.16*k],[x-.08*k,y+.14*k],[x+.05*k,y+.14*k],[x+.12*k,y+.08*k],[x+.12*k,y-.015*k],[x+.05*k,y-.05*k],[x+.02*k,y+.02*k],[x+.02*k,y-.16*k]);a.fill(Y,[x-.19*k,y-.15*k],[x+.10*k,y-.08*k],[x+.16*k,y-.13*k],[x-.10*k,y-.20*k]);a.fill(G,[x-.10*k,y-.20*k],[x+.16*k,y-.13*k],[x+.21*k,y-.17*k],[x-.05*k,y-.24*k]);a.fill(B,[x-.04*k,y-.24*k],[x+.20*k,y-.18*k],[x+.24*k,y-.22*k],[x+.04*k,y-.29*k]);};
- a.top(()=>{mark(z(.75),.04,1.7);a.word('PlayStation',z(.53),0,.12,W,{turn:Math.PI/2,squash:.93});a.word('MICHELIN',z(.17),0,.090,W,{turn:Math.PI/2});a.word('PlayStation',z(4.02),0,.10,W,{turn:Math.PI/2});});
- a.both(()=>{a.fill(W,[z(1.22),.205],[z(2.72),.205],[z(2.72),.335],[z(1.22),.335]);a.word('MICHELIN',z(1.86),.268,.058,K,{squash:.92});a.fill(W,[z(2.15),.47],[z(2.68),.47],[z(2.68),.80],[z(2.15),.80]);a.word('97',z(2.42),.64,.23,K);a.word('PlayStation',z(1.74),.60,.102,W,{squash:.85});mark(z(3.37),.63,.90);a.word('PORSCHE',z(3.57),.83,.085,W,{squash:.92});});
- a.tail(()=>{a.fill(B,[-.81,.18],[.81,.18],[.81,.27],[-.81,.27]);a.word('PlayStation',0,.36,.10,W);});}];
+ const band=(c,d,e,l,h)=>a.fill(c,[z(d),l],[z(e),l],[z(e),h],[z(d),h]);
+ const panel=(d,x,k=1,ang=0)=>{
+  const pt=(u,v)=>[z(d)+k*(Math.cos(ang)*u+Math.sin(ang)*v),x+k*(-Math.sin(ang)*u+Math.cos(ang)*v)];
+  for(const [c,w,h] of [[W,.195,.215],[K,.187,.206],[W,.177,.196]])a.fill(c,pt(-w,-h),pt(w,-h),pt(w,h),pt(-w,h));
+  a.word('97',...pt(0,0),.27*k,K,{turn:ang,slant:1,squash:.88});
+ };
+ const gt=(x,y,k=1)=>{
+  a.fill(B,[x-.19*k,y+.08*k],[x-.06*k,y+.14*k],[x+.12*k,y+.14*k],[x+.07*k,y+.08*k],[x-.05*k,y+.08*k],[x-.12*k,y+.02*k],[x-.10*k,y-.06*k],[x-.02*k,y-.06*k],[x-.05*k,y-.12*k],[x-.15*k,y-.10*k]);
+  a.fill(R,[x+.03*k,y+.14*k],[x+.20*k,y+.14*k],[x+.17*k,y+.08*k],[x+.10*k,y+.08*k],[x+.04*k,y-.10*k],[x-.02*k,y-.10*k]);
+  a.word('GRAN TURISMO',x,y-.15*k,.043*k,W,{slant:1,squash:.88});
+ };
+ const glyphs=(d,y,k)=>{for(let j=0;j<8;j++){let x=z(d+j*.102*k),r=.038*k;const sym=j%4;if(sym===0)a.line(W,.007*k,[x-r,y-r],[x,y+r],[x+r,y-r],[x-r,y-r]);else if(sym===1)a.line(W,.007*k,...Array.from({length:13},(_,n)=>[x+r*Math.cos(n*Math.PI/6),y+r*Math.sin(n*Math.PI/6)]));else if(sym===2){a.line(W,.007*k,[x-r,y-r],[x+r,y+r]);a.line(W,.007*k,[x+r,y-r],[x-r,y+r]);}else a.line(W,.007*k,[x-r,y-r],[x-r,y+r],[x+r,y+r],[x+r,y-r],[x-r,y-r]);}};
+ a.both(()=>{
+  // Axle-calibrated physical side: number on forward half of door, PlayStation
+  // across aft half, light blue rear and pale lime front rocker sponsor strips.
+  band(lime,1.30,2.08,.14,.27);band(cyan,2.08,2.78,.14,.27);
+  a.word('MICHELIN',z(1.69),.203,.066,K,{squash:.90,slant:1});a.word('BILSTEIN',z(2.41),.203,.064,K,{squash:.90});
+  panel(1.63,.592,.85,0);a.word('PlayStation',z(2.28),.59,.108,W,{squash:.88});
+  gt(z(.91),.829,.76);gt(z(3.80),.465,.70);glyphs(2.76,.886,.84);
+  mark(z(3.90),1.10,.86);
+  // Small Porsche crest on the forward door shoulder, not a generic logo box.
+  const x=z(1.89),y=.77;a.fill('#c9a05c',[x-.036,y+.044],[x+.036,y+.044],[x+.03,y-.018],[x,y-.049],[x-.03,y-.018]);a.line(K,.010,[x-.025,y+.018],[x+.025,y+.018]);a.line(R,.013,[x-.020,y-.007],[x+.020,y-.007]);
+  band(B,3.60,4.28,.09,.25);band(R,-.10,.28,.14,.225);
+ });
+ a.top(()=>{
+  // Red Porsche windscreen sunstrip and central PlayStation bonnet logo.
+  a.fill(R,[z(1.81),0],[z(1.832),-.32],[z(1.875),-.67],[z(2.018),-.67],[z(1.986),-.32],[z(1.957),0],[z(1.986),.32],[z(2.018),.67],[z(1.875),.67],[z(1.832),.32]);
+  a.word('PORSCHE',z(1.885),0,.079,W,{turn:Math.PI/2,squash:1.04});
+  mark(z(.69),.035,1.65);a.word('PlayStation',z(.29),0,.107,W,{turn:Math.PI/2,squash:.96});
+  panel(1.01,-.285,.66,Math.PI/2+.35);
+  gt(z(.98),.55,.62);gt(z(.98),-.55,.62);
+  // The physical rear wing has a pale cyan strip of controller glyphs.
+  band(cyan,3.91,4.08,-.60,.60);for(let j=0;j<8;j++){const x=z(3.995),y=-.47+j*.134,r=.036;const n=j%4;if(n===0)a.line(W,.007,[x-r,y-r],[x+r,y],[x-r,y+r],[x-r,y-r]);else if(n===1)a.line(W,.007,...Array.from({length:13},(_,i)=>[x+r*Math.cos(i*Math.PI/6),y+r*Math.sin(i*Math.PI/6)]));else if(n===2){a.line(W,.007,[x-r,y-r],[x+r,y+r]);a.line(W,.007,[x+r,y-r],[x-r,y+r]);}else a.line(W,.007,[x-r,y-r],[x-r,y+r],[x+r,y+r],[x+r,y-r],[x-r,y-r]);}
+ });
+ a.tail(()=>{
+  a.fill(B,[-.89,.12],[.89,.12],[.89,.255],[-.89,.255]);
+  a.word('911 GT',0,.407,.105,W,{slant:1});a.word('MICHELIN',-.56,.395,.052,W,{slant:1});
+  a.fill(B,[.44,.354],[.71,.354],[.71,.438],[.44,.438]);a.word('BILSTEIN',.575,.397,.042,W);
+  gt(0,.62,.63);
+  // Dedicated unused upper strip maps the front bumper: red chin, white tire sponsor.
+  a.c.save();a.c.translate(2*a.X(0),0);a.c.scale(-1,1);
+  a.word('MICHELIN',0,.935,.070,W,{squash:1.05});a.c.restore();
+ });
+}];
 const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#e12627';
 const dp={series:'Elite 64 限定',make:'Datsun · Elite 64',year:1979,engine:'2.8 L L28 改装直六（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.26,ps:280,kw:206,nm:340,kg:1260,zero100:5.8,vmax:245,rpm:{power:[6400,6500],torque:[3600,4500]},dims:{length:4.52,width:1.92,height:1.27,wheelbase:2.32,trackF:1.55,trackR:1.59},tyres:{front:'245/40 R17',rear:'265/35 R18',rimF:17,rimR:18},est:{lat:1.02,brake:1.05,down:0,redline:7300,front:.53,boost:3000,lag:.40,spool:.25},estimated:true,trim:'#1c1e20',wheel:'#c19d53'};
 ELITE_CARS.push({...dp,id:4016,key:p280,sku:'HNJ59',physicalSku:'HNJ59',dims:{...dp.dims,width:2.05},physicalEdition:'elite-2024-HNJ59',eliteReleaseYear:2024,name:'日产 Pandem Datsun 280ZX 白红蓝 · Elite 64',short:'Pandem 280ZX White',code:'PZ8',collection:'HOT WHEELS ELITE 64 / HNJ59',paint:pWhite,sources:[['Mattel · HNJ59 官方白红蓝实物、金轮白心、深色窗及多角度造型','https://creations.mattel.com/products/hot-wheels-elite-64-pandem-nissan-280zx-hnj59']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。S130 双座宽体，黑色螺栓轮眉、白色车身、红色前盖和尾扰流、蓝色下缘，金色深唇轮。固定实物铸造件，无证实活动件，模拟性能估算。'});

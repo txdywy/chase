@@ -541,7 +541,7 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=key==='elite-hwr94'&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -581,7 +581,7 @@ function cabin(ctx){
   const y=fastback?fastback(z):arc(Y[k],Y[k+1],u0,k===1?crown*.36:box?.007:.014);
   const ht=fastback?.006+(crown-.006)*smooth((z-a)/.75)*smooth((d-z)/1.05):
    k===1?crown*.64:mix(k===0?.006:crown*.64,k===0?crown*.64:.006,t);
-  const rearBow=key==='elite-hwr94'&&k===2&&S.cabin.rearGlassBow?S.cabin.rearGlassBow*Math.sin(Math.PI*unit(t))**2:0;
+  const rearBow=(key==='elite-hwr94'||key==='elite-jnf07')&&k===2&&S.cabin.rearGlassBow?S.cabin.rearGlassBow*Math.sin(Math.PI*unit(t))**2:0;
   const edge=insetGlazing&&k===1?.027:box?.004:amg?.027:.017;
   const w=paneX(z+mix(pull[k],pull[k+1],t),y);
   return [w*u,y+(ht+rearBow)*(1-u*u)+edge*(u*u-u**10),dz(z+mix(pull[k],pull[k+1],t)*u*u)];
@@ -606,7 +606,7 @@ function cabin(ctx){
  // (oval: a backlight with rounded corners, drawn in towards its upper and lower edges)
  // HWR94 top photograph fixes the rear-glass outline in physical half-width
  // stations, separate from the roof rail. Other cars keep their original oval.
- const rearBacklight=key==='elite-hwr94'&&S.cabin.rearBacklight&&table(['half'],S.cabin.rearBacklight,.034);
+ const rearBacklight=(key==='elite-hwr94'||key==='elite-jnf07')&&S.cabin.rearBacklight&&table(['half'],S.cabin.rearBacklight,.034);
  const oval=(k,t)=>{if(k===2&&rearBacklight)return rearBacklight(t).half/((S.cabin.margin?.[1]??.92)*screen(k,t,1)[0]);
   const o=k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;return k===2&&S.cabin.rearTaper?o*mix(S.cabin.rearTaper[0],S.cabin.rearTaper[1],smooth(t)):o;};
  pair(g,()=>{
@@ -701,7 +701,7 @@ function cabin(ctx){
   const stations=[...rim.map(p=>p[2]-G.z0),door-.032,door+.032,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=key==='elite-hwr94'&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
