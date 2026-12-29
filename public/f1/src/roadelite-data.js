@@ -288,16 +288,67 @@ ELITE_ART[playGT]=[a=>{
   a.word('MICHELIN',0,.935,.070,W,{squash:1.05});a.c.restore();
  });
 }];
-const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#e12627';
+const p280='elite-hnj59',pWhite='#f2f1eb',pRed='elite-jnf06',pR='#d4101c';
 const dp={series:'Elite 64 限定',make:'Datsun · Elite 64',year:1979,engine:'2.8 L L28 改装直六（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.26,ps:280,kw:206,nm:340,kg:1260,zero100:5.8,vmax:245,rpm:{power:[6400,6500],torque:[3600,4500]},dims:{length:4.52,width:1.92,height:1.27,wheelbase:2.32,trackF:1.55,trackR:1.59},tyres:{front:'245/40 R17',rear:'265/35 R18',rimF:17,rimR:18},est:{lat:1.02,brake:1.05,down:0,redline:7300,front:.53,boost:3000,lag:.40,spool:.25},estimated:true,trim:'#1c1e20',wheel:'#c19d53'};
 ELITE_CARS.push({...dp,id:4016,key:p280,sku:'HNJ59',physicalSku:'HNJ59',dims:{...dp.dims,width:2.05},physicalEdition:'elite-2024-HNJ59',eliteReleaseYear:2024,name:'日产 Pandem Datsun 280ZX 白红蓝 · Elite 64',short:'Pandem 280ZX White',code:'PZ8',collection:'HOT WHEELS ELITE 64 / HNJ59',paint:pWhite,sources:[['Mattel · HNJ59 官方白红蓝实物、金轮白心、深色窗及多角度造型','https://creations.mattel.com/products/hot-wheels-elite-64-pandem-nissan-280zx-hnj59']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。S130 双座宽体，黑色螺栓轮眉、白色车身、红色前盖和尾扰流、蓝色下缘，金色深唇轮。固定实物铸造件，无证实活动件，模拟性能估算。'});
 ELITE_CARS.push({...dp,id:4017,key:pRed,sku:'JNF06',physicalSku:'JNF06',dims:{...dp.dims,width:2.05},physicalEdition:'elite-2026-JNF06',eliteReleaseYear:2026,name:'日产 Pandem Datsun 280ZX Works 红 · Elite 64',short:'Pandem 280ZX Works Red',code:'PZR',collection:'HOT WHEELS ELITE 64 / JNF06',paint:pR,wheel:'#c5a050',sources:[['Mattel · JNF06 官方红色实物、负外倾金色深唇轮与竞赛贴花','https://creations.mattel.com/products/hot-wheels-elite-64-pandem-datsun-280zx-jnf06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。独立 2026 实体 SKU，亮红 Works 风格白印、黑色轮眉、金色深唇轮与实际负外倾，固定铸造件。与 HNJ59 为同一铸造工具不同实体涂装，不重复计数。'});
 ELITE_PAINT[p280]={id:4016,number:'HNJ59',finishes:[{name:'白红蓝 · HNJ59 实体原版',ink:pWhite,paint:pWhite,coat:[-1,.12,.18,0],art:1},{name:'280ZX 白净漆（模拟）',ink:pWhite,paint:pWhite,coat:[-1,.10,.18,0]},{name:'280ZX 墨蓝（模拟）',ink:'#22374d',paint:'#22374d',coat:[-1,.10,.18,0]}]};
 ELITE_PAINT[pRed]={id:4017,number:'JNF06',finishes:[{name:'Works 曜红 · JNF06 实体原版',ink:pR,paint:pR,coat:[-1,.15,.15,0],art:1},{name:'280ZX 曜红净漆（模拟）',ink:pR,paint:pR,coat:[-1,.12,.15,0]},{name:'280ZX 石墨（模拟）',ink:'#34373a',paint:'#34373a',coat:[-1,.14,.18,0]}]};
-ELITE_ART[p280]=[a=>{const z=d=>d-2.18,R='#e82629',B='#164b8d',K='#20242a',W='#f5f3ee';a.top(()=>{a.fill(R,[z(.02),-.47],[z(.35),-.52],[z(1.51),-.47],[z(1.61),-.38],[z(1.61),.38],[z(1.51),.47],[z(.35),.52],[z(.02),.47]);a.word('HOT WHEELS',z(.68),0,.175,W,{turn:Math.PI/2,squash:.86,slant:1});a.word('NISSAN',z(.20),0,.11,W,{turn:Math.PI/2});a.fill(R,[z(4.12),-.74],[z(4.52),-.74],[z(4.52),.74],[z(4.12),.74]);});
- a.both(()=>{a.fill(B,[z(.08),.30],[z(1.35),.30],[z(1.47),.53],[z(4.4),.53],[z(4.40),.43],[z(3.15),.43],[z(2.2),.40],[z(1.35),.28],[z(.08),.23]);a.fill(R,[z(1.33),.45],[z(1.60),.77],[z(2.85),.82],[z(3.01),.68],[z(2.55),.48],[z(1.53),.47]);a.word('HOT WHEELS',z(2.11),.64,.14,W,{squash:.91,slant:1});a.word('PANDEM',z(2.13),.32,.067,K);a.word('TOYO TIRES',z(3.84),.46,.063,W);a.word('NISSAN',z(3.68),.75,.06,K);});
- a.tail(()=>{a.fill(B,[-.75,.25],[.75,.25],[.75,.36],[-.75,.36]);a.word('NISSAN',0,.67,.084,W);});}];
-ELITE_ART[pRed]=[a=>{const z=d=>d-2.18,W='#f3e8de',K='#202225';a.top(()=>{a.word('NISSAN',z(.42),0,.15,W,{turn:Math.PI/2});});a.both(()=>{a.word('PANDEM',z(1.64),.74,.052,W);a.word('NISSAN',z(3.88),.55,.061,W);a.word('TOYO TIRES',z(.72),.30,.052,W);a.fill(W,[z(1.34),.22],[z(1.55),.22],[z(1.55),.39],[z(1.34),.39]);a.word('2',z(1.44),.307,.12,K);for(let j=0;j<3;j++)a.fill(W,[z(1.70+j*.14),.49],[z(1.80+j*.14),.57],[z(1.83+j*.14),.55],[z(1.73+j*.14),.47]);a.disc(W,z(2.35),.62,.15);a.disc(pR,z(2.35),.62,.143);a.word('NISSAN',z(2.35),.63,.059,W,{squash:.82});for(const [d,y,mark]of [[1.78,.39,'MOTUL'],[2.63,.48,'WORKS'],[3.55,.76,'PANDEM']])a.word(mark,z(d),y,.055,W);});a.tail(()=>{a.word('NISSAN',0,.73,.13,W);});}];
+// S130 side graphics are registered to the axle centres at 1.02 and 3.34 m.
+ELITE_ART[p280]=[a=>{
+ const z=d=>d-2.18,R='#e31822',B='#142e62',K='#171921',W='#fffefa';
+ a.top(()=>{
+  a.fill(R,[z(.03),-.46],[z(.46),-.557],[z(1.69),-.672],[z(1.69),.672],[z(.46),.557],[z(.03),.46]);
+  a.word('NISSAN',z(.22),0,.108,W,{turn:Math.PI/2});
+  a.word('HOT WHEELS',z(.496),0,.131,W,{turn:Math.PI/2,squash:.83,slant:1});
+  a.word('Rocket Bunny Racing',z(.801),0,.059,W,{turn:Math.PI/2,squash:.87,slant:1});
+  for(const sign of [-1,1])a.line(W,.014,[z(.34),sign*.42],[z(.56),sign*.49],[z(.69),sign*.34],[z(.58),sign*.30]);
+  a.fill(R,[z(3.998),-.745],[z(4.52),-.745],[z(4.52),.745],[z(3.998),.745]);
+ });
+ a.both(()=>{
+  for(const [lo,hi] of [[.341,.52],[.547,.58]])a.fill(B,[z(1.08),lo],[z(4.431),lo],[z(4.431),hi],[z(1.08),hi]);
+  a.fill(B,[z(3.71),.22],[z(4.44),.22],[z(4.44),.30],[z(3.71),.30]);
+  // White keyline surrounds the sweeping red door graphic.
+  const ribbon=[[z(1.334),.48],[z(1.62),.821,z(1.97),.795,z(2.34),.592],
+   [z(2.59),.466,z(2.719),.508,z(2.845),.61],[z(2.795),.526],[z(3.114),.536],
+   [z(2.79),.379,z(2.62),.547,z(2.724),.321],[z(2.607),.421,z(2.717),.307,z(2.94),.303],
+   [z(2.507),.138,z(2.292),.309,z(2.08),.424],[z(1.832),.551,z(1.568),.541,z(1.334),.48]];
+  a.line(W,.036,...ribbon);a.fill(R,...ribbon);
+  const label='HOTWHEELS';
+  for(let i=0;i<label.length;i++){
+   const u=a.flipped()?1-i/8:i/8;
+   a.word(label[i],z(1.576+u*.985),.602-.226*u+.021*Math.sin(2*Math.PI*u),.137+.039*Math.sin(Math.PI*u),W,{slant:1,squash:.605});
+  }
+  a.word('WORK',z(1.76),.409,.053,W,{slant:1});
+  a.word('www.tra-kyoto.com',z(2.18),.208,.057,K,{squash:.94});
+  a.word('TOYO TIRES',z(4.042),.445,.059,W,{slant:1});
+  a.word('Rocket Bunny Racing',z(3.989),.67,.042,K,{squash:.9,slant:1});
+ });
+ a.tail(()=>{a.fill(B,[-.85,.22],[.85,.22],[.85,.31],[-.85,.31]);});
+}];
+ELITE_ART[pRed]=[a=>{
+ const z=d=>d-2.18,W='#fff4e8',K='#261921';
+ a.top(()=>a.word('NISSAN',z(.247),0,.119,W,{turn:Math.PI/2}));
+ a.both(()=>{
+  const P=(d,y)=>[z(d),y],line=(...pts)=>a.line(W,.012,...pts);
+  line(P(1.38,.62),P(1.91,.62),[z(2.005),.721,z(2.163),.721,z(2.26),.62],P(2.91,.62),
+   P(2.755,.346),P(2.25,.346),[z(2.168),.245,z(2.018),.245,z(1.918),.346],P(1.53,.346),P(1.38,.62));
+  a.disc(W,z(2.085),.484,.106);a.disc(pR,z(2.085),.484,.094);
+  line(P(2.022,.563),P(1.985,.629),P(2.049,.6),P(2.072,.656),P(2.1,.608),P(2.144,.634),P(2.13,.573));
+  for(const [d,y,r] of [[1.98,.471,.034],[2.202,.491,.025],[2.05,.372,.022],[2.093,.37,.021]]){
+   a.disc(W,z(d),y,r);a.disc(pR,z(d),y,r-.009);
+  }
+  a.disc(W,z(2.019),.515,.009);
+  a.word('HOT WHEELS',z(2.51),.488,.057,W,{squash:.85,slant:1});
+  a.word('Racing',z(1.646),.477,.056,W,{slant:1});
+  a.word('Rocket Bunny Racing',z(1.49),.747,.046,W,{squash:.92});
+  a.word('www.tra-kyoto.com',z(2.453),.145,.046,W);
+  line(P(3.704,.665),P(4.167,.665),P(4.167,.508),P(3.987,.508),P(3.987,.441),P(3.857,.441),P(3.704,.665));
+  a.word('J.C.C.S',z(3.956),.593,.077,W);
+  a.fill(W,P(1.538,.096),P(1.742,.096),P(1.742,.289),P(1.538,.289));
+  a.disc(K,z(1.64),.178,.037);a.line(K,.017,P(1.632,.199),P(1.602,.257),P(1.654,.206),P(1.672,.259));
+ });
+}];
 const safari='elite-hnj58',sOrange='#ef9e16';
 ELITE_CARS.push({id:4018,key:safari,sku:'HNJ58',physicalSku:'HNJ58',physicalEdition:'elite-2024-HNJ58',eliteReleaseYear:2024,series:'Elite 64 限定',name:'保时捷 928 Safari #28 · Elite 64',short:'Porsche 928 Safari',make:'Porsche · Elite 64',year:1978,code:'S28',collection:'HOT WHEELS ELITE 64 / HNJ58',engine:'4.5 L V8 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.28,ps:270,kw:199,nm:360,kg:1550,zero100:6.9,vmax:220,rpm:{power:[5300,5500],torque:[3300,3800]},dims:{length:4.69,width:1.95,height:1.60,wheelbase:2.50,trackF:1.56,trackR:1.59},tyres:{front:'235/60 R17',rear:'235/60 R17',rimF:17,rimR:17},est:{lat:.83,brake:.89,down:0,redline:6300,front:.52,cda:.84},paint:sOrange,trim:'#1b1b1b',wheel:'#c59942',estimated:true,sources:[['Mattel · HNJ58 官方橙色 928 Safari #28、独立六灯及金色越野轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-928-safari-hnj58']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按官方实物重建升高的 928、橙色车壳、白底黑 28 号、四枚上灯和两枚下灯、金色越野五辐及胎块，固定铸件无证实开启机构。驾驶参数估算。'});
 ELITE_PAINT[safari]={id:4018,number:'HNJ58',finishes:[{name:'Safari 橙 28 · HNJ58 实体原版',ink:sOrange,paint:sOrange,coat:[-1,.14,.17,0],art:1},{name:'928 橙净漆（模拟）',ink:sOrange,paint:sOrange,coat:[-1,.13,.18,0]},{name:'928 沙黄（模拟）',ink:'#b69c64',paint:'#b69c64',coat:[-1,.14,.18,0]}]};
