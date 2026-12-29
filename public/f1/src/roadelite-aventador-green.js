@@ -19,7 +19,7 @@ const wheel={...five,count:14,width:.012,lip:.019,dish:.028,tone:'#1d2022',cap:'
 // The three real components move only in the hero mesh; flag 24 is the
 // engine cover, 25 the rear bumper, 26 the rear wing. Fixed engine, chassis,
 // wheel pivots and rear light assemblies never move with these pieces.
-function module(ctx,flag,fn){const {g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){let o=i*STRIDE;g.v[o+13]=0;g.v[o+14]=0;g.v[o+15]=G.z0;g.v[o+16]=flag+.5;}}
+function module(ctx,flag,fn){const {g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){let o=i*STRIDE;g.v[o+13]=flag===24?.67:0;g.v[o+14]=0;g.v[o+15]=G.z0;g.v[o+16]=flag+.5;}}
 const body=tailor(key,{shape,wheel,parts:t=>{
  const {g,ctx,kit,nose,hi,close,far,hero,dz,paint,PAINT,prow,stern,bonnet,side,twin,line,blob,beam,rod,drum,box,grid,range,pick,mouth,ink,satin,seal,grille,chrome,LIGHT,LENS,ruby,C}=t;
  const carbon=[.010,.013,.018],mat=[.025,.028,.030],ice=[.82,.91,.94],white=[.92,.94,.95],silver=[.43,.47,.49];const {recess,lens}=castingTools(kit,ctx);
