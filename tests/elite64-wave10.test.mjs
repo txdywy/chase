@@ -49,3 +49,36 @@ test('HWR93 black roof panel, wraparound red lamp tips and four inboard exhaust 
   assert.equal(pipes.size,4);
  }
 });
+
+test('JCV06 door lettering stays readable on both sides and wing ink faces up',()=>{
+ const doors=[[],[]];
+ let flip=false;
+ ELITE_ART['elite-jcv06'][0]({
+  both:draw=>{draw();flip=true;draw();},flipped:()=>flip,top:()=>{},tail:()=>{},line:()=>{},word:()=>{},
+  fill:(color,...points)=>{
+   if(points.every(([,y])=>y>.46&&y<.65))doors[+flip].push({color,x:points.map(([x])=>flip?-x:x)});
+  }
+ });
+ for(const ink of doors){
+  assert.equal(ink.length,7);
+  assert.ok(Math.max(...ink[0].x)<Math.min(...ink[5].x));
+  assert.notEqual(ink[0].color,ink[5].color);
+ }
+ const car=teams.find(t=>t.id===4022).road;
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod);
+  let white=0,cyan=0,pipe=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const [x,y,z]=v.subarray(i,i+3),[r,g,b]=v.subarray(i+6,i+9);
+   if(z>1.91&&y>1.09&&Math.abs(x)<.5&&b>.5){
+    assert.ok(v[i+4]>.8);
+    if(r>.8)white++;
+    if(r<.1&&g>.3)cyan++;
+   }
+   if(z>2.26&&y<.235&&Math.abs(x)>.43&&Math.abs(x)<.57&&r>.25){
+    assert.ok(x>0);pipe++;
+   }
+  }
+  assert.ok(white>50&&cyan>20&&pipe>10,[white,cyan,pipe].join(','));
+ }
+});

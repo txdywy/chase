@@ -394,9 +394,52 @@ const mt='elite-hwr93',mB='#294eab';
 ELITE_CARS.push({id:4021,key:mt,sku:'HWR93',physicalSku:'HWR93',physicalEdition:'elite-2025-HWR93',eliteReleaseYear:2025,series:'Elite 64 限定',name:'宝马 M3 Touring G81 · Elite 64',short:'BMW M3 Touring G81',make:'BMW · Elite 64',year:2023,code:'M3T',collection:'HOT WHEELS ELITE 64 / HWR93',engine:'3.0 L S58 双涡轮直六（模拟估算）',layout:'前置四驱',drive:'AWD',gearbox:'8 速自动',gears:8,shift:.12,ps:510,kw:375,nm:650,kg:1865,zero100:3.6,vmax:280,ratios:{gears:[5,3.2,2.14,1.72,1.31,1,.84,.67],final:4.912138},rpm:{power:[6150,6250],torque:[2750,5400]},dims:{length:4.87,width:2.07,height:1.446,wheelbase:2.857,trackF:1.63,trackR:1.61},tyres:{front:'275/35 R19',rear:'285/30 R20',rimF:19,rimR:20},est:{lat:1.12,brake:1.14,down:.03,redline:7200,front:.53,boost:2700,lag:.25,spool:.23,cda:.75},paint:mB,trim:'#202224',wheel:'#232426',physicalPlainPaint:true,estimated:true,sources:[['Mattel · HWR93 官方 Frozen Portimao Blue 缎面原版、黑轮、浅灰舱','https://creations.mattel.com/products/hot-wheels-elite64-bmw-m3-touring-hwr93']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。G81 旅行车精确独立双肾格栅、LED、黑色车顶与行李架、黑镜、黑轮及四排气；原版 Frozen Portimao Blue 缎面蓝和浅灰座舱，未证实活动件，模拟性能估算。'});
 ELITE_PAINT[mt]={id:4021,number:'HWR93',finishes:[{name:'Frozen Portimao 缎蓝 · HWR93',ink:mB,paint:mB,coat:[-1,.075,.56,.32]},{name:'M3 深蓝（模拟）',ink:'#27477d',paint:'#27477d',coat:[-1,.12,.34,.15]},{name:'M3 石墨灰（模拟）',ink:'#393d43',paint:'#393d43',coat:[-1,.12,.34,.15]}]};
 const ae='elite-jcv06',aeW='#f0efeb';
-ELITE_CARS.push({id:4022,key:ae,sku:'JCV06',physicalSku:'JCV06',physicalEdition:'elite-2025-JCV06',eliteReleaseYear:2025,series:'Elite 64 限定',name:'丰田 Corolla Levin AE86 Turn14 · Elite 64',short:'AE86 Levin Custom Turn14',make:'Toyota · Elite 64',year:1985,code:'AE8',collection:'HOT WHEELS ELITE 64 / JCV06',engine:'4A-GE 1.6 L 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:230,kw:169,nm:230,kg:1020,zero100:5.6,vmax:220,rpm:{power:[7400,7600],torque:[5200,5800]},dims:{length:4.34,width:1.89,height:1.29,wheelbase:2.40,trackF:1.48,trackR:1.53},tyres:{front:'235/40 R17',rear:'245/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.02,down:.10,redline:8500,front:.52},paint:aeW,trim:'#225a60',wheel:'#ac8744',estimated:true,sources:[['Mattel · JCV06 官方 Turner14 白色原版、负外倾及浅蓝色内饰','https://creations.mattel.com/products/hot-wheels-elite64-toyota-corolla-levin-ae86-custom-jcv06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。Levin 固定矩形大灯区分 Trueno，白色 Turn14 青黑条带、金色深唇轮、真实负外倾及大型固定尾翼、青色座舱浅蓝座椅。原版无证实开启组件，驾驶参数估算。'});
+ELITE_CARS.push({id:4022,key:ae,sku:'JCV06',physicalSku:'JCV06',physicalEdition:'elite-2025-JCV06',eliteReleaseYear:2025,series:'Elite 64 限定',name:'丰田 Corolla Levin AE86 Turn14 · Elite 64',short:'AE86 Levin Custom Turn14',make:'Toyota · Elite 64',year:1985,code:'AE8',collection:'HOT WHEELS ELITE 64 / JCV06',engine:'4A-GE 1.6 L 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:230,kw:169,nm:230,kg:1020,zero100:5.6,vmax:220,rpm:{power:[7400,7600],torque:[5200,5800]},dims:{length:4.34,width:1.89,height:1.29,wheelbase:2.40,trackF:1.48,trackR:1.53},tyres:{front:'235/40 R17',rear:'245/40 R17',rimF:17,rimR:17},est:{lat:1.03,brake:1.02,down:.10,redline:8500,front:.52},paint:aeW,trim:'#225a60',wheel:'#ac8744',estimated:true,sources:[['Mattel · JCV06 官方 Turn14 白色原版、负外倾及浅蓝色内饰','https://creations.mattel.com/products/hot-wheels-elite64-toyota-corolla-levin-ae86-custom-jcv06']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。Levin 固定矩形大灯区分 Trueno，白色 Turn14 青黑条带、金色深唇轮、真实负外倾及大型固定尾翼、青色座舱浅蓝座椅。原版无证实开启组件，驾驶参数估算。'});
 ELITE_PAINT[ae]={id:4022,number:'JCV06',finishes:[{name:'Turn14 白青 · JCV06 实体原版',ink:aeW,paint:aeW,coat:[-1,.12,.17,0],art:1},{name:'Levin 白净漆（模拟）',ink:aeW,paint:aeW,coat:[-1,.11,.18,0]},{name:'Levin 深青（模拟）',ink:'#245d67',paint:'#245d67',coat:[-1,.11,.18,0]}]};
-ELITE_ART[ae]=[a=>{const z=d=>d-2.04,T='#2fb8c3',K='#15171c',W='#f3f2ee',R='#c93035';a.both(()=>{a.fill(T,[z(.55),.77],[z(1.12),.78],[z(1.41),.54],[z(1.31),.47],[z(.94),.67],[z(.61),.60]);a.fill(T,[z(2.92),.96],[z(3.18),.91],[z(3.45),.74],[z(4.12),.70],[z(4.12),.54],[z(3.33),.57]);a.fill(K,[z(3.22),.97],[z(3.39),.90],[z(3.72),.66],[z(3.57),.63]);a.word('TURN',z(a.flipped()?2.38:1.93),.61,.185,K,{squash:.91,slant:1});a.word('14',z(a.flipped()?1.72:2.54),.61,.22,T,{squash:.9,slant:1});a.word('DISTRIBUTION',z(2.26),.47,.054,K,{squash:.92});for(const [x,m]of [[1.51,'MOTUL'],[1.85,'TOYO'],[2.28,'HKS'],[2.65,'FALKEN']])a.word(m,z(x),.253,.047,K);a.fill(R,[z(.19),.18],[z(.53),.18],[z(.53),.23],[z(.19),.23]);});a.top(()=>{a.fill(T,[z(.36),-.70],[z(.70),-.70],[z(1.31),-.30],[z(1.31),-.44]);a.fill(T,[z(.36),.70],[z(.70),.70],[z(1.31),.30],[z(1.31),.44]);a.fill(T,[z(3.70),-.65],[z(4.12),-.65],[z(4.12),.65],[z(3.70),.65]);});a.tail(()=>a.word('TURN14',0,.575,.105,K));}];
+ELITE_ART[ae]=[a=>{
+ const z=d=>d-2.04,T='#04c2db',K='#101117',W='#f4f4f4',R='#dc2333';
+ // The wordmark reads left to right on either door. Only the bands follow the car.
+ const logo=(x,y,w,h,c)=>{
+  const sign=a.flipped()?-1:1;
+  const patch=(color,...pts)=>a.fill(color,...pts.map(([u,v])=>[x+sign*w*((u+.36*v)/6.54-.5),y+h*(v-.5)]));
+  patch(c,[0,1],[1.12,1],[1.12,.77],[0,.77]);
+  patch(c,[.43,.81],[.71,.81],[.71,0],[.43,0]);
+  patch(c,[1.15,1],[1.41,1],[1.41,.32],[1.5,.23],[1.97,.23],[2.04,.32],[2.04,1],[2.30,1],[2.30,.23],[2.07,0],[1.35,0],[1.15,.22]);
+  patch(c,[2.39,1],[3.36,1],[3.55,.82],[3.55,.55],[3.34,.38],[3.61,0],[3.28,0],[3.02,.36],[2.63,.36],[2.63,0],[2.39,0],[2.39,.57],[3.21,.57],[3.29,.65],[3.29,.73],[3.22,.79],[2.39,.79]);
+  patch(c,[3.65,0],[3.65,1],[3.92,1],[4.57,.35],[4.57,1],[4.83,1],[4.83,0],[4.57,0],[3.91,.65],[3.91,0]);
+  patch(T,[4.9,.77],[5.08,1],[5.29,1],[5.29,0],[5.03,0],[5.03,.77]);
+  patch(T,[5.36,.38],[5.92,1],[6.18,1],[5.64,.39],[5.92,.39],[5.92,.56],[6.15,.56],[6.15,.39],[6.24,.39],[6.24,.19],[6.15,.19],[6.15,0],[5.91,0],[5.91,.19],[5.36,.19]);
+  a.word('DISTRIBUTION',x+sign*w*.10,y-h*.85,h*.255,c,{squash:1.31,slant:1});
+ };
+ a.both(()=>{
+  a.fill(T,[z(.19),.80],[z(.82),.846],[z(1.03),.708],[z(.53),.728],[z(.21),.63]);
+  for(const [d,c] of [[1.082,K],[1.18,T],[3.06,T],[3.18,K]])
+   a.fill(c,[z(d),.864],[z(d+.129),.864],[z(d+.24),.659],[z(d+.12),.659]);
+  a.fill(T,[z(3.56),.91],[z(4.3),.91],[z(4.3),.665],[z(3.86),.684]);
+  for(const [d,e]of [[-.12,.519],[3.66,4.4]]){
+   a.fill(K,[z(d),.08],[z(e),.08],[z(e),.433],[z(d),.433]);
+   a.line(R,.021,[z(d),.396],[z(e),.396]);
+  }
+  logo(z(2.117),.554,1.205,.167,K);
+  for(const [d,m]of [[1.664,'ENKEI'],[1.96,'HKS'],[2.24,'GReddy'],[2.57,'YOKOHAMA']])a.word(m,z(d),.247,.038,K,{slant:1,squash:.94});
+  a.word('KW',z(.275),.23,.068,'#cc4690',{slant:1});
+  a.word('SUSPENSIONS',z(.279),.174,.022,W);
+ });
+ a.top(()=>{
+  for(const s of [-1,1]){
+   a.fill(T,[z(.165),s*.615],[z(.38),s*.562],[z(.84),s*.589],[z(1.04),s*.9],[z(.18),s*.91]);
+   for(const [d,c] of [[1.082,K],[1.18,T]])a.fill(c,[z(d),s*.66],[z(d+.125),s*.66],[z(d+.216),s*.9],[z(d+.085),s*.9]);
+  }
+  a.fill(T,[z(3.665),-.86],[z(4.32),-.86],[z(4.32),.86],[z(3.665),.86]);
+  a.word('BRIDE',z(.126),.491,.049,K,{turn:Math.PI/2,slant:1});
+ });
+ a.tail(()=>{
+  a.fill(K,[-.98,.05],[.98,.05],[.98,.408],[-.98,.408]);
+  a.line(R,.021,[-.95,.38],[.95,.38]);
+  a.fill(K,[-.776,.474],[.776,.474],[.776,.687],[-.776,.687]);
+  logo(0,.593,.53,.078,W);
+ });
+}];
 const ferr='elite-jcp47',fRed='#df2228';
 ELITE_CARS.push({id:4023,key:ferr,sku:'JCP47',physicalSku:'JCP47',physicalEdition:'elite-2025-JCP47',eliteReleaseYear:2025,series:'Elite 64 限定',name:'法拉利 330 P4 #3 · Elite 64',short:'Ferrari 330 P4 #3',make:'Ferrari · Elite 64',year:1967,code:'P43',collection:'HOT WHEELS ELITE 64 / JCP47',engine:'4.0 L V12 原型耐力赛车（模拟估算）',layout:'中置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.24,ps:450,kw:331,nm:410,kg:790,zero100:4.1,vmax:320,rpm:{power:[7900,8000],torque:[6000,6500]},dims:{length:4.165,width:1.81,height:1.00,wheelbase:2.40,trackF:1.50,trackR:1.47},tyres:{front:'225/60 R15',rear:'265/55 R15',rimF:15,rimR:15},est:{lat:1.15,brake:1.13,down:.10,redline:8400,front:.43},paint:fRed,trim:'#1d1b1b',wheel:'#ba8b32',estimated:true,open:{name:['打开后发动机罩','关闭后发动机罩'],view:3,angle:1.12,shot:{a:2.36,R:8.7,h:4.1,y:.95,z:.47}},sources:[['Mattel · JCP47 官方 Ferrari 原版 16 图、真实后罩向前翻、V12 及备用轮','https://creations.mattel.com/products/hot-wheels-elite-64-1967-ferrari-330-p4-jcp47']],dimensionNote:'Elite 64 原版 Rosso Corsa 3 号，金色五辐及无红线黑胎、透明灯罩、红底盘、黑红内饰，真实后罩前缘铰链，备用轮和 V12 在下方保持固定。动力/尺寸估算。'});
 ELITE_PAINT[ferr]={id:4023,number:'JCP47',finishes:[{name:'Rosso Corsa #3 · JCP47 实体原版',ink:fRed,paint:fRed,coat:[-1,.13,.16,0],art:1},{name:'P4 红净漆（模拟）',ink:fRed,paint:fRed,coat:[-1,.11,.17,0]},{name:'P4 深红（模拟）',ink:'#ab222a',paint:'#ab222a',coat:[-1,.13,.19,0]}]};
