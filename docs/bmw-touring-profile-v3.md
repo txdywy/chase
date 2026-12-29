@@ -7,3 +7,7 @@ HNJ60 retains the calibrated glass and optics. The white skirt now faces out on 
 HWR93 has narrower independent pillars with seals, door cuts tapering toward the rear wheel, a recessed flank and a rising lower rear return. The diffuser and paired dark pipe interiors sit closer to the centreline. The optical cups, hatch badge and wraparound lamp shape were adjusted. Retain the 273d12d roof constraints. No drivetrain or handling edits.
 
 Run `node --test tests/elite64-hnj60-physical.test.mjs tests/elite64-hwr93-physical.test.mjs` and inspect the gallery with the bonnet open and closed before release. The earlier numeric window-fit estimates refer to earlier revisions.
+
+## G81 front view
+
+Compare HWR93 photo 05 with an almost level long-lens view, aligning the outer edges of the blue bumper. The upper headlamp boundary is shallower, the lower openings follow the grille diagonals, and the narrow central bridge is painted body blue. Each kidney now has a separate dark back, rolled perimeter and individual horizontal blades on a common curved surface. Check both lower outside corners for body paint showing through the backing. The vent recesses are closed behind the slats.

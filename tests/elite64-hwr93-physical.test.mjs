@@ -70,3 +70,21 @@ test('HWR93 retains narrow window posts and inboard quad exhaust recesses',()=>{
  }
  assert.ok(!V.some(p=>p[1]>.90&&p[2]-G.z0>4.74),'no floating roundel above the tail');
 });
+
+test('HWR93 paired grille width, outward normals and blade depth',()=>{
+ for(const lod of [1,2,3]){
+  const points=verts(buildRoadCar(t.road,lod)).filter(v=>v[2]-G.z0<.085&&v[1]>.19&&v[1]<.68);
+  for(const sign of [-1,1]){
+   const face=points.filter(v=>sign*v[0]>0&&sign*v[0]<.37);
+   const back=face.filter(v=>eq(v,[.003,.004,.007]));
+   const slats=face.filter(v=>eq(v,[.006,.007,.010]));
+   assert.ok(back.length>=18&&slats.length>=16);
+   const throat=back.filter(v=>v[1]>.36&&v[1]<.55);
+   assert.ok(Math.min(...throat.map(v=>Math.abs(v[0])))<.02);
+   assert.ok(Math.max(...throat.map(v=>Math.abs(v[0])))>.34);
+   assert.ok(back.every(v=>v[5]<-.95));
+   const depth=v=>v[2]-G.z0-.038*v[0]*v[0];
+   assert.ok(Math.min(...back.map(depth))-Math.min(...slats.map(depth))>.011);
+  }
+ }
+});
