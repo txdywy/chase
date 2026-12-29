@@ -173,6 +173,25 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
   bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25&&uRoad!=30; // (not on an open car)
+  if(uRoad==4021&&coat>1.01){
+   // HWR93's exposed painted scuttle/hatch deck is the actual body mesh.
+   // The former generic cabin mask scattered a wide black stripe outside
+   // the real swept window foot. Match the independently re-fitted outline
+   // and taper the under-glass parcel tray to the actual rear body station.
+   float d=p.z-uCabin.x+1.46;
+   float w=uCabin.z-.025*smoothstep(2.95,3.75,d)-.035*smoothstep(3.63,4.11,d)-.045*smoothstep(4.10,4.52,d);
+   float q=clamp(abs(p.x)/w,0.,1.);
+   inside=abs(p.x)<w&&p.z>uCabin.x+.226*q*q-.012&&p.z<uCabin.y-.040-.105*q*q;
+  }
+  if(uRoad==4020&&coat>1.01){
+   // HNJ60: the photo-fitted screen inserts now stop short of the nominal
+   // cabin feet. Keep the exposed painted front cowl and lower hatch deck
+   // white; mask only the tray underneath the real inset glass perimeter.
+   // Registered opening stations: front a+0.042 before glass recess,
+   // rear d-0.044 before recess; curved screen corners pull 0.034/0.053m.
+   float q=clamp(abs(p.x)/uCabin.z,0.,1.);
+   inside=abs(p.x)<uCabin.z&&p.z>uCabin.x+.055+.034*q*q&&p.z<uCabin.y-.064-.053*q*q;
+  }
   if(inside)return vec3(.006,.008,.012)*(.54+.3*nv);
   coat=1.;seam=step(.2,metal);metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour

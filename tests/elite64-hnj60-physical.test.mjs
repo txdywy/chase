@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from './road100-production-modules.mjs';
 import{STRIDE,lin}from '../public/f1/src/mesh.js?v=5';
 import{K}from '../public/f1/src/car.js?v=7';
@@ -21,12 +22,12 @@ function sidePanes({v,i}){
 }
 test('HNJ60 physical side windows are three separate connected glass meshes in all five LODs',()=>{
  assert.equal(spec.physicalSku,'HNJ60');assert.equal(spec.dims.wheelbase,2.57);assert.equal(spec.dims.length,4.44);
- assert.ok(G.S.front>.70&&G.S.front<.76);assert.equal(spec.studioLength,4.32);assert.equal(G.S.cabin.separateGlazing.inset,.015);
+ assert.ok(G.S.front>.70&&G.S.front<.76);assert.equal(spec.studioLength,4.32);assert.equal(G.S.cabin.separateGlazing.inset,.017);
  for(const l of[-1,0,1,2,3]){
   const p=sidePanes(mesh(l));assert.equal(p.length,3,'three independent panes at LOD '+l);
-  for(const [j,b] of [[0,[1.38,2.23]],[1,[2.26,3.14]],[2,[3.15,3.95]]]){
+  for(const [j,b] of [[0,[1.374,2.318]],[1,[2.350,3.251]],[2,[3.232,3.865]]]){
    assert.ok(Math.abs(p[j].d0-b[0])<.06&&Math.abs(p[j].d1-b[1])<.06,'pane station bounds');
-   assert.ok(p[j].y0>.80&&p[j].y0<.86&&p[j].y1>1.28&&p[j].y1<1.34,'daylight opening height');
+   assert.ok(p[j].y0>.80&&p[j].y0<.86&&p[j].y1>1.24&&p[j].y1<1.29,'daylight opening height');
   }
  }
 });
@@ -44,4 +45,56 @@ test('HNJ60 real sunroof aperture, raised insert, low-profile rim and rigid deta
  assert.ok(rim>G.rF*.80&&rim<G.rF*.88,'diecast low profile polished rim');assert.ok(redTail>20,'independent true red rear optical lenses');
  for(const l of[-1,0,1,2]){const {v}=mesh(l);for(let k=16;k<v.length;k+=STRIDE)assert.notEqual(v[k],24.5,'bonnet cannot move at lower LOD');}
  assert.match(spec.open.name[0],/卸下发动机盖/);
+});
+
+// Independent opening width/taper and painted metal at the hatch below the
+// inset lower gasket. Prevent a regression to the generic full-length strip.
+test('HNJ60 windshield and backlight are individually tapered and their black seals stop at the physical corners',()=>{
+ assert.ok(G.S.cabin.frontBacklight.length>=8&&G.S.cabin.rearBacklight.length>=8);
+ assert.equal(G.S.cabin.dripRailPaint,true);assert.equal(spec.studioHeight,1.54);
+ for(const l of [2,3]){
+  const {v}=mesh(l),paint=lin(spec.paint);
+  for(const dir of [-1,1]){
+   const a=[];for(let k=0;k<v.length;k+=STRIDE){
+    const x=v[k],y=v[k+1],d=v[k+2]-G.z0,n=v[k+5],kind=v[k+9];
+    if(kind===K.GLASS&&n*dir>.38&&y>.80&&(dir<0?d<G.S.cabin.b+.04:d>G.S.cabin.c-.05))a.push([x,y,d]);
+   }
+   const lo=Math.min(...a.map(p=>p[1])),hi=Math.max(...a.map(p=>p[1]));
+   const upper=Math.max(...a.filter(p=>p[1]>hi-.07).map(p=>Math.abs(p[0])));
+   const lower=Math.max(...a.filter(p=>p[1]<lo+.07).map(p=>Math.abs(p[0])));
+   assert.ok(hi>1.31&&hi<1.35);
+   assert.ok(lower>.63&&lower<.68,'physical wide lower aperture');
+   if(dir<0){assert.ok(upper>.53&&upper<.59&&lower-upper>.07,'front taper');assert.ok(lo>.818&&lo<.86,'painted scuttle');}
+   else{
+    assert.ok(upper>.56&&upper<.61&&lower-upper>.04,'rear taper');assert.ok(lo>.862&&lo<.90,'painted hatch lower frame');
+    let corners=0;
+    for(let k=0;k<v.length;k+=STRIDE){
+     const x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+     if(d>3.95&&v[k+5]>.2&&Math.abs(x)>.57&&Math.abs(x)<.75&&y<lo-.015&&y>.815){
+      corners++;assert.equal(v[k+9],K.COLOR);assert.ok(paint.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5),'no gasket tail over white hatch frame');
+     }
+    }
+    assert.ok(corners>4);
+   }
+  }
+ }
+});
+
+// The renderer previously treated actual exposed painted hatch vertices as the
+// hidden parcel shelf. Exercise the exact HNJ60 scoped mask against its real
+// hero geometry, while keeping the generic shader path for all other models.
+test('HNJ60 measured deck-mask fits the inset backlight and leaves exposed hatch paint white',()=>{
+ const shader=readFileSync(new URL('../public/f1/src/roadfinish.js',import.meta.url),'utf8');
+ const section=shader.match(/if\(uRoad==4020&&coat>1\.01\)\{([\s\S]*?)\n  \}/)?.[1];
+ assert.ok(section,'physical HNJ60-only deck mask');
+ const dims=section.match(/p\.z>uCabin\.x\+(\.\d+)\+(\.\d+)\*q\*q&&p\.z<uCabin\.y-(\.\d+)-(\.\d+)\*q\*q/);
+ assert.ok(dims,'measured independent front and rear contact profile');
+ const [,f,fc,r,rc]=dims.map(Number),c=G.S.cabin,w=c.cover||c.base,oldPull=c.inset||.096;
+ const {v}=mesh(3),paint=lin(spec.paint);let exposed=0;
+ for(let k=0;k<v.length;k+=STRIDE){const x=Math.abs(v[k]),y=v[k+1],d=v[k+2]-G.z0,q=x/w;
+  if(x>=w||d<=4.12||y<.79||y>.85||v[k+9]!==K.COLOR||v[k+12]<=1.01||!paint.every((a,j)=>Math.abs(a-v[k+6+j])<1e-5))continue;
+  if(!(d>c.a+oldPull*q*q&&d<c.d-oldPull*q*q))continue;
+  exposed++;assert.ok(!(d>c.a+f+fc*q*q&&d<c.d-r-rc*q*q),'painted hatch vertex no longer classified as tray');
+ }
+ assert.ok(exposed>=20,'real previously misclassified hatch vertices');
 });

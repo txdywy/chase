@@ -49,3 +49,15 @@ test('HWR93 front reflectors and rear silver inserts are separate from actual re
  assert.ok(front.length>100&&red.length>100&&rear.length>80);
  for(const a of [front,red,rear])assert.ok(a.some(v=>v[0]>.35)&&a.some(v=>v[0]<-.35));
 });
+
+test('HWR93 physical roof margin keeps independently calibrated A/D slopes and narrow crown without enlarging glass',()=>{
+ const blue=lin(t.road.paint);
+ const topAt=z=>Math.max(...V.filter(v=>v[0]>.28&&Math.abs(v[2]-G.z0-z)<.05&&v[3]>.35&&eq(v,blue)).map(v=>v[1]));
+ // From axle-registered physical #04 paint-edge calibration. Distinct from
+ // the glass-aperture test; the deliberately low A-pillar and roof central
+ // crown must not regress to the earlier thick sheet-like cabin.
+ for(const [d,min,max] of [[1.7,1.00,1.06],[1.9,1.15,1.21],[2.2,1.32,1.39],
+  [2.5,1.38,1.425],[3.1,1.39,1.425],[3.7,1.38,1.425],[4.1,1.30,1.37],[4.25,1.23,1.31]]) {
+  const y=topAt(d);assert.ok(y>=min&&y<=max,`painted side envelope at ${d}: ${y}`);
+ }
+});
