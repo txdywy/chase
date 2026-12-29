@@ -578,8 +578,36 @@ ELITE_ART[rx7]=[a=>{
 const hiLux='elite-hwr90',hiWhite='#f4f0e8';
 ELITE_CARS.push({id:4029,key:hiLux,sku:'HWR90',physicalSku:'HWR90',physicalEdition:'elite-2024-HWR90',eliteReleaseYear:2024,series:'Elite 64 限定',name:'丰田 1989 HiLux Stadium Truck #89 · Elite 64',short:'1989 Toyota HiLux Stadium',make:'Toyota · Elite 64',year:1989,code:'H89',collection:'HOT WHEELS ELITE 64 / HWR90',engine:'竞技改装皮卡（游戏估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.27,ps:305,kw:224,nm:420,kg:1420,zero100:6.1,vmax:205,rpm:{power:[5800,6000],torque:[3400,3900]},dims:{length:5.10,width:2.07,height:1.53,wheelbase:2.72,trackF:1.67,trackR:1.70},tyres:{front:'265/60 R16',rear:'285/55 R16',rimF:16,rimR:16},est:{lat:.85,brake:.85,down:.02,redline:6400,front:.51,cda:1.21},paint:hiWhite,trim:'#252528',wheel:'#525555',estimated:true,sources:[['Mattel · HWR90 1989 HiLux #89 白黄红实体赛车，红座椅、真实前轮负外倾','https://creations.mattel.com/products/hot-wheels-e64-79-toyota-hilux-hwr90']],dimensionNote:'真实白黄红 89 号越野竞技实体、黑色货斗盖、红色侧窗安全网及红座椅、仅前轮展示负外倾；性能与模型外轮廓估算，无虚构可开件。'});
 ELITE_PAINT[hiLux]={id:4029,number:'HWR90',finishes:[{name:'Stadium #89 白黄红 · HWR90 实体原版',ink:hiWhite,paint:hiWhite,coat:[-1,.12,.16,0],art:1},{name:'HiLux 白净漆（模拟）',ink:hiWhite,paint:hiWhite,coat:[-1,.12,.18,0]},{name:'HiLux 石墨（模拟）',ink:'#393a38',paint:'#393a38',coat:[-1,.13,.20,0]}]};
-ELITE_ART[hiLux]=[a=>{const z=d=>d-2.24,R='#dc2727',Y='#f3c43c',K='#1b1d20',W='#f2f0e7';a.both(()=>{a.fill(R,[z(1.31),.28],[z(3.01),.28],[z(3.18),.56],[z(4.76),.60],[z(4.76),.92],[z(3.38),.92],[z(2.84),.36],[z(1.31),.36]);for(let i=0;i<3;i++)a.fill(Y,[z(2.64+i*.18),.32],[z(2.81+i*.18),.32],[z(3.14+i*.18),.93],[z(2.97+i*.18),.93]);a.word('HOT WHEELS',z(4.02),.76,.19,W,{slant:.17,squash:.74});a.word('TOYOTA',z(2.05),.70,.115,K);a.word('STADIUM',z(2.02),.54,.085,K);a.word('TRD',z(2.55),.45,.085,R);a.word('89',z(2.60),1.22,.26,W,{squash:.87});});
- a.top(()=>{a.fill(Y,[z(.10),-.53],[z(1.42),-.53],[z(1.42),-.18],[z(.10),-.18]);a.fill(R,[z(.10),-.14],[z(1.42),-.14],[z(1.42),.16],[z(.10),.16]);a.fill(Y,[z(.10),.20],[z(1.42),.20],[z(1.42),.51],[z(.10),.51]);a.fill(R,[z(1.93),-.61],[z(2.59),-.61],[z(2.59),.61],[z(1.93),.61]);a.word('89',z(2.26),0,.35,W,{turn:Math.PI/2});});}];
+ELITE_ART[hiLux]=[a=>{
+ const z=d=>d-2.195,R='#e32122',Y='#ffce14',A='#ffac13',K='#161619',W='#fffdf5';
+ // Shape the flame outline in local coordinates so the two imprints
+ // exchange foreground and background across the rear wheel arch.
+ const flame=(d,y,w,h,col,ink)=>{
+  const pt=(u,v)=>[z(d+w*u),y+h*v];
+  a.fill(col,...[[-.51,.46],[-.34,.15],[-.39,.38],[-.17,.18],[-.22,.36],[.02,.30],[.31,.46],[.53,.44],[.475,.29],[.42,.25],[.44,.14],[.35,.16],[.41,.03],[.29,.07],[.36,-.08],[.27,-.095],[.29,-.22],[.15,-.17],[-.07,-.31],[-.27,-.46],[-.417,-.37],[-.494,-.12],[-.39,-.20]].map(([u,v])=>pt(u,v)));
+  a.word('HOT WHEELS',z(d),y,h*.393,ink,{squash:w/(h*4.4),slant:.18,turn:-.107});
+ };
+ a.both(()=>{
+  a.fill(R,[z(1.215),.23],[z(4.76),.23],[z(4.76),.884],[z(3.31),.884],[z(2.865),.365],[z(1.215),.365]);
+  for(const [d,w,c] of [[2.15,.225,Y],[2.411,.222,Y],[2.669,.19,A]])
+   a.fill(c,[z(d),.37],[z(d+w),.37],[z(d+w+.342),.922],[z(d+.342),.922]);
+  flame(1.844,.728,.776,.323,K,W);
+  a.word('BORLA',z(1.695),.543,.069,K,{slant:.18});
+  a.fill('#2081b8',[z(1.514),.394],[z(1.864),.394],[z(1.864),.487],[z(1.514),.487]);
+  a.word('BILSTEIN',z(1.69),.442,.048,W);
+  a.word('sparco',z(2.107),.448,.083,K,{slant:.15});
+  a.word('RIGID',z(2.656),.464,.102,K,{slant:.13});
+  a.word('BFGoodrich',z(.799),.842,.072,K,{slant:.13,squash:1.13});
+  flame(4.052,.766,1.295,.347,W,R);
+ });
+ a.top(()=>{
+  for(const [d,b,col]of [[.368,.592,Y],[.633,.849,A],[.889,1.328,R],[1.981,2.57,R]])
+   a.fill(col,[z(d),-.604],[z(b),-.604],[z(b),.604],[z(d),.604]);
+  a.word('RIGID',z(.206),0,.133,K,{turn:Math.PI/2,slant:.12});
+  for(const q of [-1,1])a.word('BFGoodrich',z(.81),q*.773,.068,K,{turn:q>0?Math.PI:0,slant:.13});
+  a.word('HOT WHEELS',z(2.265),0,.118,W,{turn:Math.PI/2,slant:.18,squash:.945});
+ });
+}];
 
 const gSix='elite-jcp45',gBlack='#191a1c';
 ELITE_CARS.push({id:4030,key:gSix,sku:'JCP45',physicalSku:'JCP45',physicalEdition:'elite-2026-JCP45',eliteReleaseYear:2026,series:'Elite 64 限定',name:'奔驰 G 63 AMG 6×6 · Elite 64',short:'Mercedes G 63 AMG 6×6',make:'Mercedes-Benz · Elite 64',year:2013,code:'G6X',collection:'HOT WHEELS ELITE 64 / JCP45',engine:'5.5 L V8 双涡轮（模拟估算）',layout:'前置 6×6 三轴',drive:'AWD',gearbox:'7 速自动',gears:7,shift:.25,ps:544,kw:400,nm:760,kg:3775,zero100:7.9,vmax:160,rpm:{power:[5300,5500],torque:[2200,4200]},dims:{length:5.98,width:2.18,height:2.20,wheelbase:3.66,trackF:1.79,trackR:1.80},tyres:{front:'315/70 R18',rear:'315/70 R18',rimF:18,rimR:18},est:{lat:.62,brake:.74,down:0,redline:6100,front:.50,boost:2300,lag:.35,spool:.22,cda:2.03},paint:gBlack,trim:'#242427',wheel:'#24272a',estimated:true,tall:true,physicalPlainPaint:true,sources:[['Mattel · JCP45 官方哑光黑 G 63 6×6 三轴，红轮唇及黑红座椅','https://creations.mattel.com/products/hot-wheels-elite-64-mercedes-benz-g-63-amg-6x6-jcp45']],dimensionNote:'官方实体 6×6 三轴，六个独立 Real Rider 车轮、红色轮唇、黑红座椅、真实木纹货斗和黑色防滚架。外轮廓及游戏参数估算，无虚构可动件。'});
