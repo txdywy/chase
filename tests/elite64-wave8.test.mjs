@@ -20,3 +20,21 @@ test('JNF07 actual clear silver projector, distinct amber and reversing lights, 
  assert.ok(G.S.relief(.1,.30,1)<-.05&&G.S.relief(.2,.28,-1)<-.035);
  assert.ok(G.S.cabin.separateGlazing.inset>.01&&G.S.cabin.sideProfile[0][0]>=1.7,'separate physical recess and independently fitted aperture');
 });
+
+test('JNF04 shares HGW14 detachable geometry and has a separate smoked engine cover',()=>{
+ const modules=id=>{
+  const car=teams.find(t=>t.id===id).road,{v}=buildRoadCar(car,3);
+  const pieces=[[],[],[]];
+  let smoked=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const part=v[i+16]-24.5;
+   if(!pieces[part])continue;
+   pieces[part].push(...v.subarray(i,i+3),...v.subarray(i+13,i+16));
+   if(part===0&&v[i+9]===5)smoked++;
+  }
+  assert.ok(pieces.every(p=>p.length>100));
+  assert.equal(smoked>100,id===4013);
+  return pieces;
+ };
+ assert.deepEqual(modules(4013),modules(4009));
+});

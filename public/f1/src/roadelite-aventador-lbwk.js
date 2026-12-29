@@ -7,7 +7,7 @@ import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {fit} from './road100-sport.js?v=1';
 import {STRIDE} from './mesh.js?v=5';
 import {castingTools} from './roadnft-details.js?v=1';
-const key='elite-hgw14',base=donor['nft-hww89'],L=4.78,F=.97,WB=2.92,Z=F+WB;
+const base=donor['nft-hww89'],L=4.78,F=.97,WB=2.92,Z=F+WB;
 const lid={start:3.48,end:4.44,half:d=>mix(.455,.56,smooth((d-3.48)/.70)),open:.48};
 const shape=fit({...base,elitePrecisionLOD:true,length:L,front:F,ownDoors:true,columns:20,fairing:.08,clearance:.018,arches:[[.346,.014,0,1],[.373,.016,0,1]],sill:.106,body:base.body.map(([d,yc,yh,w])=>[d,yc-.016,yh-.012,w+.042+.040*bump(d-F,.40)+.072*bump(d-Z,.43)]),cabin:{...base.cabin,trim:.016,cap:null,paint:null,quarter:2.973,screenInset:[[.025,.956]],glassTint:'#564e57',
  separateGlazing:{inset:.016,lip:.006},
@@ -22,9 +22,30 @@ const wheel={...five,count:14,width:.012,lip:.019,dish:.028,tone:'#191b20',cap:'
 // engine cover, 25 the rear bumper, 26 the rear wing. Fixed engine, chassis,
 // wheel pivots and rear light assemblies never move with these pieces.
 function module(ctx,flag,fn){const {g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){let o=i*STRIDE;g.v[o+13]=flag===24?.67:0;g.v[o+14]=0;g.v[o+15]=G.z0;g.v[o+16]=flag+.5;}}
+export function aventador(key,olive=false){
 const body=tailor(key,{shape,wheel,parts:t=>{
  const {g,ctx,kit,nose,hi,close,far,hero,dz,paint,PAINT,prow,stern,bonnet,side,twin,line,blob,beam,rod,drum,box,grid,range,pick,mouth,ink,satin,seal,grille,chrome,LIGHT,LENS,ruby,C}=t;
  const carbon=[.010,.013,.018],mat=[.025,.028,.030],ice=[.82,.91,.94],white=[.92,.94,.95],silver=[.43,.47,.49];const {recess,lens}=castingTools(kit,ctx);
+ if(olive){
+  // Mirrored carbon bonnet halves follow the swept headlamp edges.
+  const weave=[kit.CARBON[0],.39,.12,.39];
+  grid(g,range(pick(24,14,6,3),u=>{
+   const w=.492+.145*smooth(u/.56)-.042*smooth((u-.82)/.18);
+   return range(pick(16,10,4,2),v=>{
+    const f=2*v-1,d=mix(.159+.095*f*f,1.427-.048*f*f,u);
+    return bonnet(d,w*f,.009);
+   });
+  }),carbon,weave,false);
+  if(hero)twin(()=>{
+   // V-shaped tow highlights over the fine shader weave.
+   for(let j=0;j<30;j++){
+    const d=.176+j*.041;
+    const span=Math.min(.47+.128*smooth((d-.18)/.65),(1.375-d)/.61);
+    if(span<=0)continue;
+    grid(g,range(7,t=>[0,.011].map(h=>bonnet(d+.61*span*t+h,span*t,.011))),[.029,.032,.034],satin,true);
+   }
+  });
+ }
  beam(prow,.95,[[.095,-.016],[.11,.06],[.144,.073],[.176,.04],[.184,-.009]],()=>[0,0,1],[carbon,satin]);
  recess(prow,[[-.422,.134,.150],[-.35,.126,.203],[0,.122,.204],[.35,.126,.203],[.422,.134,.15]],{lip:carbon,mat:satin,r:.010,n:22,depth:.010});
  if(hi){const badge=prow(0,.416,.006);g.lathe(badge,[[.026,0],[.029,.005],[.021,.009],[.001,.010]],{axis:'z',segs:7,c:[.74,.42,.042],m:satin});}
@@ -50,7 +71,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
    }
   }
   rod([[.784,.698,1.59],[.924,.764,1.61],[.966,.821,1.638]],.024,paint,PAINT,7);
-  g.loft([[-.091,.18],[-.04,.79],[.012,1],[.055,.91],[.061,.78]].map(([d,k])=>({x:.979,z:dz(1.632+d),w:.202*k,bot:.835-.055*k,top:.835+.055*k,e:2.6})),{seg:close?14:7,c:paint,m:PAINT});
+  g.loft([[-.091,.18],[-.04,.79],[.012,1],[.055,.91],[.061,.78]].map(([d,k])=>({x:.979,z:dz(1.632+d),w:.202*k,bot:.835-.055*k,top:.835+.055*k,e:2.6})),{seg:close?14:7,c:olive?carbon:paint,m:olive?t.gloss:PAINT});
   blob(stern,[[.31,.533,.583],[.47,.532,.62],[.70,.54,.65],[.86,.59,.64]],ink,grille,.007,{n:hi?18:8,across:4,r0:.018,r1:.018});if(hi)for(let j=0;j<3;j++){const x=.35+j*.16,y=.554+j*.008;line(stern,[[x,y],[x+.07,y+.011],[x+.13,y+.05]],.010,ruby,LIGHT,.014);line(stern,[[x+.07,y+.011],[x+.05,y+.055]],.007,ruby,LIGHT,.014);}
  });
  // Deep fixed twin-turbo engine bay: cast black cam covers, X braces and
@@ -67,7 +88,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
  // Separate louvered cover closes the well, then lifts and sits beside car.
  module(ctx,24,()=>{
   const cover=(d,v,h)=>bonnet(d,(lid.half(d)-.005)*(2*v-1),h);
-  grid(g,range(pick(24,16,9,4),u=>range(pick(14,8,5,3),v=>cover(mix(lid.start+.003,lid.end-.003,u),v,.012))),mat,satin,false);
+  grid(g,range(pick(24,16,9,4),u=>range(pick(14,8,5,3),v=>cover(mix(lid.start+.003,lid.end-.003,u),v,.012))),olive?[.126,.085,.047]:mat,olive?kit.GLASS:satin,false);
   if(close){
    const edge=(u,v)=>cover(mix(lid.start+.003,lid.end-.003,u),v,.012);
    for(const flip of [0,1])for(const end of [0,1]){
@@ -76,7 +97,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
      return [p,[p[0],p[1]-.023,p[2]]];
     }),carbon,satin,flip===end);
    }
-   grid(g,range(16,u=>range(10,v=>{const p=edge(u,v);return [p[0],p[1]-.023,p[2]];})),carbon,satin,true);
+   grid(g,range(16,u=>range(10,v=>{const p=edge(u,v);return [p[0],p[1]-.023,p[2]];})),olive?[.126,.085,.047]:carbon,olive?kit.GLASS:satin,true);
   }
   if(hi)for(let j=0;j<5;j++){
    const d=3.575+j*.158;
@@ -84,7 +105,7 @@ const body=tailor(key,{shape,wheel,parts:t=>{
     range(close?14:4,u=>cover(d+offset-.058*Math.abs(u*2-1),.083+u*.834,h))),carbon,satin,false);
   }
  });
- module(ctx,26,()=>{for(const s of [-1,1]){g.plateX(s*.395,[[dz(4.405),.755],[dz(4.55),1.022],[dz(4.55),1.203],[dz(4.684),1.203],[dz(4.675),1.014],[dz(4.511),.745]],.043,carbon,satin);g.plateX(s*1.015,[[dz(4.43),1.186],[dz(4.44),1.224],[dz(4.80),1.224],[dz(4.79),1.027],[dz(4.73),1.033]],.022,carbon,satin);}g.wing({x0:-1.01,x1:1.01,z:dz(4.418),y:1.178,chord:.39,aoa:.09,th:.105,camber:.008,steps:pick(14,8,5,2),c:carbon,m:satin});});
+ module(ctx,26,()=>{for(const s of [-1,1]){g.plateX(s*.395,[[dz(4.405),.755],[dz(4.55),1.022],[dz(4.55),1.203],[dz(4.684),1.203],[dz(4.675),1.014],[dz(4.511),.745]],.043,carbon,satin);g.plateX(s*1.015,[[dz(4.43),1.186],[dz(4.44),1.224],[dz(4.80),1.224],[dz(4.79),1.027],[dz(4.73),1.033]],.022,carbon,satin);}g.wing({x0:-1.01,x1:1.01,z:dz(4.418),y:1.178,chord:.39,aoa:.09,th:.105,camber:.008,steps:pick(14,8,5,2),c:carbon,m:olive?kit.CARBON:satin});});
  module(ctx,25,()=>{
   // Independently tessellated continuous bumper, not a clipped row of body
   // triangles: the detached blue skin must have a smooth closed top edge.
@@ -97,4 +118,6 @@ const body=tailor(key,{shape,wheel,parts:t=>{
  if(!far){for(const s of [-1,1])drum([s*.545,.158,L+.045],'z',[[.037,-.38],[.037,.029],[.031,.038],[.027,.036],[.026,-.035]],...chrome,pick(18,12,8,6));box(0,.13,2.35,1.6,.035,3.1,carbon,satin);}
  function char(){return [.028,.035,.042];}
 }});
-export const pack={...body,openers:(kit,api)=>({[key]:(ctx,parts)=>{api.carve(ctx,[{pick:([x,y,d],i)=>i<parts.cabin,cut:[[0,0,-1,-4.48],[0,1,0,.53]]}],kit);}})};
+return {...body,openers:(kit,api)=>({[key]:(ctx,parts)=>{api.carve(ctx,[{pick:([x,y,d],i)=>i<parts.cabin,cut:[[0,0,-1,-4.48],[0,1,0,.53]]}],kit);}})};
+}
+export const pack=aventador("elite-hgw14");
