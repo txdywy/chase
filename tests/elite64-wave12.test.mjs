@@ -17,3 +17,21 @@ for(const [id,sku] of wanted){const t=ts.find(t=>t.id===id),r=t.road;
  for(const m of [raised,lower]){assert.ok(m.v.every(Number.isFinite)&&m.i.every(i=>i<m.v.length/STRIDE));for(let j=0;j<m.v.length;j+=STRIDE)if(m.v[j+2]>maxZ(base)+.1)assert.equal(m.v[j+16],0,'trailer static in showroom');}
  });
 }
+
+test('HNJ63 sleeper roof rises behind the bunk port and clears the carrier',()=>{
+ const r=ts.find(t=>t.id===4025).road,{S,WB,z0}=roadGeometry(r);
+ const arch=S.roof.filter(([d])=>d>=2.48&&d<=4.48);
+ assert.ok(arch.length>=6&&arch.every(([,h],i)=>!i||h>arch[i-1][1]));
+ assert.ok(S.cabin.roof/S.cabin.base>.85);
+ const cab=buildRoadCar(r,3);
+ for(const physicalConfiguration of ['carrier','carrier-ramp']){
+  const rig=buildRoadCar({...r,physicalConfiguration},3);
+  const points=m=>{const a=[];for(let i=0;i<m.v.length;i+=STRIDE)if(m.v[i+1]>1.65)a.push(m.v[i+2]-z0);return a;};
+  const rear=Math.max(...points(cab));
+  assert.ok(rear<S.front+WB-.7);
+  const upper=points(rig);
+  assert.equal(upper.filter(d=>d<=rear+.001).length,points(cab).length);
+  const deck=upper.filter(d=>d>rear+.001);
+  assert.ok(deck.length>100&&Math.min(...deck)>rear+.35);
+ }
+});
