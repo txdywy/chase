@@ -25,8 +25,8 @@ test('HNJ60 physical side windows are three separate connected glass meshes in a
  assert.ok(G.S.front>.70&&G.S.front<.76);assert.equal(spec.studioLength,4.32);assert.equal(G.S.cabin.separateGlazing.inset,.022);
  for(const l of[-1,0,1,2,3]){
   const p=sidePanes(mesh(l));assert.equal(p.length,3,'three independent panes at LOD '+l);
-  for(const [j,b] of [[0,[1.415,2.332]],[1,[2.362,3.250]],[2,[3.225,3.910]]]){
-   assert.ok(Math.abs(p[j].d0-b[0])<.06&&Math.abs(p[j].d1-b[1])<.06,'pane station bounds');
+  for(const [j,b] of [[0,[1.374,2.300]],[1,[2.326,3.197]],[2,[3.156,3.910]]]){
+   assert.ok(Math.abs(p[j].d0-b[0])<.018&&Math.abs(p[j].d1-b[1])<.018,'pane station bounds');
    assert.ok(p[j].y0>.80&&p[j].y0<.86&&p[j].y1>1.29&&p[j].y1<1.34,'daylight opening height');
   }
  }
@@ -119,4 +119,89 @@ test('HNJ60 E30 separately modelled B/C metal bevels, gasket returns and bright 
  }
  assert.ok(G.S.cabin.sideProfile.find(r=>r[0]===3.565)[2]>1.30,'upper aft corner follows photographed body-side station');
  assert.equal(G.S.cabin.quarter,3.91,'rounded lower aft tip remains independent of the upper corner');
+});
+
+// Photo 05 is registered to its two wheel centers. Test the actual vertex
+// positions, not merely the parameters: A leans rearward, B is nearly upright,
+// C leans forward and has a visibly wider base than top. Each width follows
+// the independent metal edges of that post, including its glass margin.
+test('HNJ60 individually measured A/B/C post angles, tapered widths and correct slant directions',()=>{
+ const {v}=mesh(3),edge=lin('#777b7e');
+ const parts=[];
+ for(const [a,b] of[[2.20,2.42],[3.0,3.40]]){
+  const pts=[];for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-G.z0,y=v[k+1];if(v[k]>.47&&d>a&&d<b&&edge.every((c,j)=>Math.abs(c-v[k+6+j])<1e-5))pts.push([d,y]);}
+  const lo=pts.filter(p=>p[1]<.89),hi=pts.filter(p=>p[1]>1.28);assert.ok(lo.length>=4&&hi.length>=4);
+  const avg=(a,i)=>a.reduce((s,p)=>s+p[i],0)/a.length;
+  const span=a=>Math.max(...a.map(p=>p[0]))-Math.min(...a.map(p=>p[0]));
+  const shift=avg(hi,0)-avg(lo,0),h=avg(hi,1)-avg(lo,1);
+  parts.push({base:avg(lo,0),top:avg(hi,0),angle:Math.atan2(shift,h)*180/Math.PI,bottomW:span(lo),topW:span(hi)});
+ }
+ const [B,C]=parts;
+ assert.ok(B.angle>3&&B.angle<7&&B.base>2.26&&B.base<2.32&&B.top>2.30&&B.top<2.35,'B slight back rake');
+ assert.ok(C.angle< -15&&C.angle> -20&&C.base>3.24&&C.base<3.29&&C.top>3.10&&C.top<3.14,'C forward rake from physical door foot');
+ assert.ok(C.bottomW>.095&&C.bottomW<.115&&C.topW>.058&&C.topW<.078&&C.bottomW>C.topW*1.45,'C real lower/upper independent width');
+ assert.ok(B.bottomW>.048&&B.bottomW<.065&&B.topW>.038&&B.topW<.055);
+ const a=[];for(let k=0;k<v.length;k+=STRIDE){const d=v[k+2]-G.z0,y=v[k+1];if(v[k]>.47&&y>.83&&y<1.33&&d<1.94&&v[k+9]===K.GLASS&&v[k+3]>.65)a.push([d,y]);}
+ const nearest=(lo,hi)=>a.filter(p=>p[1]>=lo&&p[1]<=hi).sort((p,q)=>p[0]-q[0])[0];
+ const foot=nearest(.835,.90),head=nearest(1.285,1.33);assert.ok(foot&&head);
+ const angle=Math.atan2(head[0]-foot[0],head[1]-foot[1])*180/Math.PI;
+ assert.ok(angle>39&&angle<46,'A sloping white pillar follows original daylight line');
+});
+
+test('HNJ60 four separate genuine front lens domes sit ahead of outward-facing faceted reflector cups',()=>{
+ const {v}=mesh(3),tint=lin('#c7c3b5');
+ for(const center of[-.581,-.374,.374,.581]){
+  const glass=[],cup=[],mount=[];
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=v[k],y=v[k+1],d=v[k+2]-G.z0,r=Math.hypot(x-center,y-.585),n=v[k+5],kind=v[k+9],co=v[k+12],met=v[k+11];
+   if(d>.075||r>.09)continue;
+   const col=v.slice(k+6,k+9);
+   if(kind===K.GLASS&&col.every((c,j)=>Math.abs(c-tint[j])<1e-5))glass.push([x,y,d,n]);
+   if(kind===K.COLOR&&met>.60&&co<.4)cup.push([x,y,d,n]);
+   if(kind===K.COLOR&&co<.4&&col[0]<.02)mount.push([x,y,d,n]);
+  }
+  assert.ok(glass.length>=180&&cup.length>=140&&mount.length>35,'own lens, reflector and black mounting cup');
+  assert.ok(glass.every(p=>p[3]<-.5),'actual outward normals, not response of the glass reverse face');
+  assert.ok(cup.filter(p=>p[3]<-.5).length>cup.length*.9,'outward-facing concave reflector facets');
+  const z=a=>Math.min(...a.map(p=>p[2]));
+  assert.ok(z(cup)-z(glass)>.009&&z(cup)-z(glass)<.030,'visible front lens protrudes beyond metal reflectors');
+ }
+});
+
+test('HNJ60 two real rear glazed red lenses with independently partitioned amber ends, physical optical surface normals and thin mounted return',()=>{
+ const {v}=mesh(3),colors=['#c92010','#f52d13','#f39317','#ffae27'].map(lin);
+ for(const sign of[-1,1]){
+  const cells=colors.map((c,j)=>{const p=[];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-G.z0,kind=v[k+9];
+   if(sign*x>.26&&d>4.13&&y>.48&&y<.70&&c.every((a,i)=>Math.abs(a-v[k+6+i])<1e-5)){assert.equal(kind,j<2?K.LIGHT:K.COLOR);p.push([Math.abs(x),y,d,v[k+5]]);}
+  }return p;});
+  for(const p of cells){assert.ok(p.length>=50,'independently coloured optical layer');assert.ok(p.every(q=>q[3]>.7),'lens face normal points outward');}
+  assert.ok(Math.max(...cells[1].map(p=>p[1]))<Math.min(...cells[0].map(p=>p[1]))+.004,'horizontal red upper/lower moulded division');
+  assert.ok(Math.min(...cells[2].map(p=>p[0]))>Math.max(...cells[0].map(p=>p[0]))-.014,'amber outer chamber');
+  assert.ok(Math.max(...cells[2].map(p=>p[2]))-Math.min(...cells[2].map(p=>p[2]))>.022,'amber lens wraps true swept corner');
+ }
+});
+
+test('HNJ60 rear transparent optical covers are physically separate from the underlying red and amber reflector cells',()=>{
+ for(const l of[2,3]){
+  const {v}=mesh(l);
+  for(const [color,inner] of[['#ed4123',['#c92010','#f52d13']],['#ffb749',['#f39317','#ffae27']]]){
+   const c=lin(color),b=inner.map(lin);
+   for(const sign of[-1,1]){
+    const a=[],inside=[];
+    for(let k=0;k<v.length;k+=STRIDE){
+     const x=sign*v[k],y=v[k+1],d=v[k+2]-G.z0,n=v[k+5];
+     if(x<=.26||d<=4.13||y<=.48||y>=.70)continue;
+     const p=[x,y,d,n];
+     if(v[k+9]===K.GLASS&&c.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5))a.push(p);
+     if(b.some(q=>q.every((x,j)=>Math.abs(x-v[k+6+j])<1e-5)))inside.push(p);
+    }
+    assert.ok(a.length>=50&&inside.length>=50,'actual glass with own front and side surfaces and separate coloured reflector');
+    const matched=a.filter(p=>p[3]>.8).map(p=>{
+     const q=inside.reduce((u,r)=>Math.hypot(p[0]-r[0],p[1]-r[1])<Math.hypot(p[0]-u[0],p[1]-u[1])?r:u,inside[0]);
+     return[p[2]-q[2],Math.hypot(p[0]-q[0],p[1]-q[1])];
+    }).filter(q=>q[1]<.016);
+    assert.ok(matched.length>=12&&matched.filter(q=>q[0]>.003&&q[0]<.025).length>=matched.length*.92,'actual glazing depth before nearby reflector');
+   }
+  }
+ }
 });

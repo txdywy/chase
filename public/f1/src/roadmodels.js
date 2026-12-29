@@ -737,7 +737,17 @@ function cabin(ctx){
    // and sample both rails at the displaced station so the glass follows it.
    if(gt&&t===1)return top(z);
    const at0=gt?z-.084*t*smooth((.43-Math.abs(z-door))/.342):S.cabin.lean?z+S.cabin.lean*t*smooth((.40-Math.abs(z-door))/.32):z;
-   const at=precisionWagon&&S.cabin.pillarSlants?at0+t*S.cabin.pillarSlants.reduce((q,[centre,shift,radius])=>q+shift*smooth(1-Math.abs(z-centre)/radius),0):at0;
+   let at=precisionWagon&&S.cabin.pillarSlants?at0+t*S.cabin.pillarSlants.reduce((q,[centre,shift,radius])=>q+shift*smooth(1-Math.abs(z-centre)/radius),0):at0;
+   if(e30Join&&S.cabin.physicalPillarTaper){
+    // Four measured edges per E30 post. Map the actual daylight opening
+    // height into independently tapered lower/upper edge stations, blend
+    // only the small adjoining pane regions, preserve exterior roof seam.
+    const y=mix(belt(z),top(z)[1],t),f=unit((y-.847)/.472);
+    for(const [a,b,topA,topB,r] of S.cabin.physicalPillarTaper){
+     const u=unit((z-a)/(b-a)),dist=Math.max(a-z,0,z-b),shift=mix(topA-a,topB-b,u);
+     at+=f*shift*smooth(1-dist/r);
+    }
+   }
    if(insetGlazing&&t===1)return top(at); // close the rolled roof seam at the exact stamped rim
    const y=mix(belt(at),top(at)[1],t),px=paneX(at,y),x=e30Join?mix(px,top(at)[0],smooth((t-.82)/.18)):px;
    if(e30Join&&t===0&&at>=3.86){const q=bonnet(at,x),f=smooth((at-3.86)/.26);return [x,mix(y,q[1]-.008,f),mix(dz(at),q[2],f)];}

@@ -515,9 +515,10 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==4021&&vMat.z>.8){tint=mix(tint,vec3(.030,.027,.024),.55);opacity=abs(n.x)>.5?max(opacity,.65):max(opacity,.56);env*=.82;} // smoke glazing with warm ivory interior
   if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
   // HNJ60's actual touring windows are dark smoked inserts, not pale acrylic.
-  if(uRoad==4020){opacity=max(opacity,abs(n.x)>.45?.81:.87);tint=mix(tint,vec3(.020,.019,.018),.52);env*=abs(n.x)>.45?1.16:.93;}
+  if(uRoad==4020){if(p.z< -1.87&&p.y>.49&&p.y<.70){opacity=.28+.46*f;tint=vec3(.020,.019,.016);env*=.72;}else if(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70){opacity=.18+.37*f;tint=vCol*.16;env*=.84;}else{opacity=max(opacity,abs(n.x)>.45?.81:.87);tint=mix(tint,vec3(.020,.019,.018),.52);env*=abs(n.x)>.45?1.16:.93;}}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
+  if(uRoad==4020&&((p.z< -1.87&&p.y>.49&&p.y<.70)||(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70)))rim=0.; // no windshield frit over HNJ60 optical covers
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;} // exact original clear Nomad glazing and US Sand Crab visor
   opacity=mix(opacity,.83,rim);
@@ -566,7 +567,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float prism=bars(p.y*147.,.41,px*118.)*bars(p.x*109.,.61,px*90.);
   // HWW84's clear unlit lenses show the plated reflectors in the studio.
   // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
-  if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base=vCol*(.84+.18*prism);metal=.025;rough=.145;coat=.92;clear=.075;if(!studio)emission=vCol*(.06+uRain*2.8);}
+  else if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
   else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // JHG80 unlit dark-red physical optics
   else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
   emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
@@ -574,7 +576,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Fluted light covers and polished reflectors.
   vec2 uv=abs(n.y)>.65?p.xz:p.xy;
   float prism=bars(uv.x*98.,.55,px*82.)*.56+bars(uv.y*133.,.53,px*107.)*.44;
-  base*=.49+prism*.94;metal=.28;clear=.097;
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base*=.82+.20*prism;metal=.025;rough=.14;clear=.075;}
+  else{base*=.49+prism*.94;metal=.28;clear=.097;}
  }else if(kind==7&&rough>.83){
   if(uRoad==5&&p.z< -2.08&&p.y>.149&&p.y<.726){
    // Regular hexagonal core with a narrow bevel along each stamped edge.

@@ -36,8 +36,8 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
   // The earlier first-round mesh's B/C posts were 20-30px too far forward
   // against both registered axles; the photographed C post also leans toward
   // the front at its top. Trace the corrected upper/lower rails separately.
-  sideProfile:[[1.345,.815,.815],[1.415,.823,.823],[1.505,.828,.922],[1.625,.831,1.061],[1.76,.838,1.236],[1.865,.843,1.301],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.271],[3.68,.847,1.155],[3.76,.849,1.032],[3.84,.849,.909],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
-  sidePillars:[[2.294,2.362],[3.250,3.318]],pillarSlants:[[2.328,.038,.29],[3.284,-.112,.26]],
+  sideProfile:[[1.345,.815,.815],[1.382,.823,.823],[1.465,.828,.917],[1.595,.831,1.058],[1.755,.838,1.235],[1.835,.843,1.302],[1.885,.843,1.316],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.271],[3.68,.847,1.155],[3.76,.849,1.032],[3.84,.849,.909],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
+  sidePillars:[[2.260,2.326],[3.197,3.321]],physicalPillarTaper:[[2.260,2.326,2.300,2.355,.22],[3.197,3.321,3.077,3.155,.34]],
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
@@ -51,19 +51,57 @@ const wheel={...five,count:8,width:.022,taper:[1.18,.85,.92,1.23],visualRatio:.8
 function module(ctx,fn){const{g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=0;g.v[o+14]=0;g.v[o+15]=G.z0;g.v[o+16]=24.5;}}
 export const pack=tailor(key,{shape,wheel,parts:t=>{
  const{ctx,g,dz,hi,hero,close,far,pick,prow,stern,side,bonnet,screen,twin,grid,range,line,crate,beam,joint,trim,rod,drum,blob,disc,box,paint,PAINT,ink,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t,black=[ink,satin],body=[paint,PAINT],tint=t.tint(paint,.56),darkGlass=[.028,.034,.042];
- // The photographed black front panel is slightly inboard of the fenders.
- // Four real circular opaque-dark lamp housings, polished projector edges,
- // smoked outer lens and inner reflectors (not four solid white flat discs).
+ // Actual HNJ60 black mask and four separate halogen/projector cups.
+ // The physical toy has small smoked clear lenses over faceted plated
+ // reflectors, not bright modern rings. All components stand distinctly
+ // off the sculpted grille/white fender and are retained when hood is removed.
+ const cupMat=C(.23,.64,.35),cupDark=lin('#343638'),cupBright=lin('#d2d0c5');
+ const lensMat=[t.kit.GLASS[0],.115,.22,.85],lensColor=lin('#c7c3b5');
+ const lampN=pick(24,18,8,6);
+ const polar=(x,y,r,a,l)=>prow(x+r*Math.cos(a),y+r*Math.sin(a),l);
+ const annulus=(x,y,r1,l1,r2,l2,col,mat,n=lampN,a0=0,a1=2*Math.PI)=>grid(g,range(n,u=>{const a=mix(a0,a1,u);return [polar(x,y,r1,a,l1),polar(x,y,r2,a,l2)];}),col,mat,true);
+ const headlamp=(x,y,r,outer)=>{
+  // Narrow actual black mounting lip and the tapered return of the cup wall.
+  annulus(x,y,r*1.12,.012,r*1.03,.020,ink,satin);
+  annulus(x,y,r*1.03,.020,r*.94,.026,lin('#252528'),gloss);
+  if(close){
+   // Segmented radial inner reflector facets with subdued silver highlights.
+   // Each facet occupies a true annular sector of a concave physical dish.
+   const petals=hero?12:8;
+   for(let i=0;i<petals;i++){
+    const a=2*Math.PI*i/petals,b=2*Math.PI*(i+1)/petals;
+    const f=(outer?.24:.52)+(outer?.46:.40)*(.5+.5*Math.sin(i*2.399+(.65*Number(outer))));
+    const col=cupDark.map((v,j)=>mix(v,cupBright[j],f));
+    annulus(x,y,r*.94,.024,r*.38,.013,col,cupMat,hero?2:3,a,b);
+    if(hero)annulus(x,y,r*.38,.013,r*.10,.010,col.map(v=>v*.55),cupMat,2,a,b);
+   }
+   annulus(x,y,r*.20,.016,r*.001,.022,outer?lin('#a39a81'):lin('#d7d6cb'),cupMat);
+  }else annulus(x,y,r*.94,.024,r*.001,.016,lin('#6b6c67'),cupMat);
+  // Independent outwardly convex smoked lens; display mesh uses transmissive
+  // glazing to reveal the dished reflector, while lower LODs use dark solid lenses.
+  const rings=close?[[.99,.028],[.89,.035],[.56,.041],[.20,.044],[.0006,.045]]:[[.99,.028],[.60,.039],[.0006,.044]];
+  for(let i=1;i<rings.length;i++)annulus(x,y,r*rings[i-1][0],rings[i-1][1],r*rings[i][0],rings[i][1],close?lensColor:lin(outer?'#65625e':'#98988f'),close?lensMat:LENS);
+ };
  twin(()=>{
-  blob(prow,[[.180,.493,.683],[.240,.484,.693],[.56,.478,.693],[.68,.485,.686],[.755,.515,.662]],ink,satin,.010,{n:pick(22,14,10,5),across:3,r0:.012,r1:.022});
-  for(const [x,r]of [[.322,.087],[.586,.091]])disc(prow,x,.590,.015,hi?[[r*1.13,r,.002,[.10,.10,.11],satin],[r,r*.85,.006,[.30,.32,.32],gloss],[r*.85,r*.43,.009,[.047,.052,.056],LENS],[r*.43,.0005,.013,[.26,.27,.28],LENS]]:[[r,.0005,.009,[.12,.13,.14],LENS]]);
-  // Upright kidney grilles: black aperture separated by the white rib and
-  // thin bright cast border. Each slot's relief is physically represented.
-  blob(prow,[[.015,.510,.698],[.038,.497,.705],[.133,.499,.702],[.167,.521,.683]],ink,satin,.019,{n:pick(14,10,7,4),across:3,r0:.014,r1:.012,rim:hi?[.007,...chrome,.011]:null});
-  if(hi)for(let i=0;i<4;i++)line(prow,[[.042+i*.027,.519],[.044+i*.027,.686]],.0036,[.30,.31,.32],gloss,.032);
-  // The bumper lamps are rectangular clear/orange, lower recesses three-part.
-  blob(prow,[[.530,.319,.397],[.607,.318,.403],[.720,.320,.402],[.735,.330,.392]],t.kit.amber,LENS,.012,{n:pick(12,8,6,3),r0:.009,r1:.010});
-  if(hi)blob(prow,[[.62,.224,.286],[.715,.223,.286],[.751,.232,.277]],[.56,.58,.60],LENS,.010,{n:10,r0:.007,r1:.008});
+  blob(prow,[[.164,.485,.688],[.220,.478,.694],[.56,.482,.693],[.69,.487,.686],[.763,.516,.659]],ink,satin,.008,{n:pick(24,15,10,5),across:3,r0:.012,r1:.022});
+  headlamp(.374,.585,.077,false);headlamp(.581,.585,.079,true);
+  // Thin rounded dark openings and silver kidney lips, distinct black vertical
+  // slots and the grille's horizontal louvres between each lamp.
+  blob(prow,[[.013,.511,.697],[.031,.495,.705],[.132,.500,.702],[.170,.520,.683]],ink,satin,.017,{n:pick(14,10,7,4),across:3,r0:.012,r1:.012,rim:hi?[.0055,...chrome,.014]:null});
+  if(close){
+   for(let j=0;j<5;j++)line(prow,[[.034+j*.025,.516],[.037+j*.025,.688]],.0030,[.044,.045,.045],gloss,.031);
+   for(let j=0;j<5;j++){const y=.512+j*.032;
+    line(prow,[[.177,y],[.282,y]],.0036,[.082,.083,.082],gloss,.012);
+    line(prow,[[.465,y],[.486,y]],.0032,[.060,.060,.060],gloss,.012);
+    if(j>0&&j<4)line(prow,[[.668,y],[.727,y]],.0030,[.056,.056,.056],gloss,.012);
+   }
+  }
+  blob(prow,[[.530,.319,.397],[.607,.318,.403],[.720,.320,.402],[.735,.330,.392]],lin('#b76511'),gloss,.007,{n:pick(12,8,6,3),r0:.009,r1:.010});
+  blob(prow,[[.539,.326,.391],[.607,.324,.397],[.713,.326,.395],[.729,.335,.387]],lin('#f5a82c'),LENS,.016,{n:pick(14,10,6,3),r0:.009,r1:.010});
+  if(hi){
+   blob(prow,[[.620,.224,.286],[.715,.223,.286],[.751,.232,.277]],[.21,.22,.21],gloss,.007,{n:10,r0:.007,r1:.008});
+   blob(prow,[[.628,.229,.282],[.715,.228,.281],[.743,.235,.274]],[.68,.69,.66],LENS,.014,{n:12,r0:.008,r1:.010});
+  }
   blob(prow,[[.255,.188,.280],[.353,.175,.285],[.511,.178,.279]],ink,satin,.008,{n:pick(13,10,6,4),r0:.009,r1:.012});
  });
  blob(prow,[[-.23,.177,.286],[-.13,.165,.294],[0,.164,.294],[.13,.165,.294],[.23,.177,.286]],ink,satin,.012,{n:pick(25,16,12,6),r0:.011,r1:.011});
@@ -93,7 +131,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  }
  // Four doors with carefully rounded stamped seams, black recessed handles,
  // body-coloured deep long rocker moulding, wraparound bumper rubber strip.
- for(const [a,b]of [[1.32,2.328],[2.362,3.284]]){
+ for(const [a,b]of [[1.32,2.293],[2.326,3.259]]){
   const cut=b>3?[[a,.829],[a-.023,.71],[a-.012,.244],[a+.03,.184],[b-.285,.184],[b-.267,.31],[b-.223,.445],[b-.163,.586],[b-.072,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.016,.302],[b+.014,.65],[b,.829]];
   joint(side,cut,.0035,tint);
   if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.212,.721,.747],[b-.139,.721,.747]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
@@ -150,15 +188,64 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  for(const k of[-1,1])grid(g,range(sv,v=>range(sn,u=>spoiler(u,v,k))),paint,PAINT,k<0);
  for(const v of[0,1])grid(g,range(sn,u=>[-1,1].map(k=>spoiler(u,v,k))),paint,PAINT,v===1);
  for(const u of[0,1])grid(g,range(sv,v=>[-1,1].map(k=>spoiler(u,v,k))),paint,PAINT,u===0);
- // Distinct hatch metal frame, horizontally segmented amber/red rear lenses,
- // real lamp cup reveal, clean black rub strip and two apron recesses.
+ // Original tail lamps are separate clear coloured castings in shallow
+ // recessed red-brown mounts; the lens wraps slightly around the rear corner.
+ // Upper/lower red compartments and the amber end have real moulded bevels
+ // and a narrow divider. The outer shell has its own thickness, not a black
+ // rectangular picture, and no exaggerated 360-degree black border.
+ const lampLower=x=>.494+.010*smooth((x-.66)/.12);
+ const lampUpper=x=>.665-.020*smooth((x-.67)/.11);
+ const lensAmber=C(.125,.025,.94);
+ const tailColor={high:lin('#c92010'),low:lin('#f52d13'),amber:lin('#f39317'),amberLow:lin('#ffae27')};
+ const cell=(x0,x1,v0,v1,c,mat,end0=false,end1=false)=>{
+  const n=pick(10,9,6,3),nv=pick(4,4,2,1);
+  const row=(u,v,k)=>{const x=mix(x0,x1,u),lo=lampLower(x),hi=lampUpper(x),q=mix(v0,v1,v),gx=unit((x-.304)/(.783-.304));
+   const edge=smooth(gx/.060)*smooth((1-gx)/.060),yy=mix(mix(lo,hi,.5),mix(lo,hi,q),.82+.18*edge);
+   const crown=.0045*Math.sin(Math.PI*q)+.003*Math.sin(Math.PI*gx);
+   return stern(x,yy,k===0?.010:.024+crown*edge);
+  };
+  grid(g,range(n,u=>range(nv,v=>row(u,v,1))),c,mat);
+  if(close){
+   const border=c.map(z=>z*.60);
+   for(const v of [0,1])grid(g,range(n,u=>[row(u,v,0),row(u,v,1)]),border,mat,v===1);
+   for(const u of [0,1])grid(g,range(nv,v=>[row(u,v,0),row(u,v,1)]),border,mat,u===0);
+  }
+ };
+ // A continuous transparent coloured outer cover over the independently
+ // partitioned reflector cells. Rounded corners and the actual moulded
+ // sidewall form a shallow solid prism; the front remains real tinted glass,
+ // not an opaque red-painted shell. Use the same curvature across partitions.
+ const tailCover=(x0,x1,c)=>{
+  const n=hero?10:7,nv=hero?4:3;
+  const at=(u,v,outer)=>{
+   const x=mix(x0,x1,u),gx=unit((x-.299)/(.788-.299)),edge=smooth(gx/.067)*smooth((1-gx)/.067);
+   const lo=lampLower(x)-.002,hi=lampUpper(x)+.002,y=mix(mix(lo,hi,.5),mix(lo,hi,v),.80+.20*edge);
+   const crown=.006*Math.sin(Math.PI*v)+.003*Math.sin(Math.PI*gx);
+   return stern(x,y,outer?.032+crown*edge:.013);
+  };
+  grid(g,range(n,u=>range(nv,v=>at(u,v,true))),c,lensMat);
+  for(const v of [0,1])grid(g,range(n,u=>[at(u,v,false),at(u,v,true)]),c,lensMat,v===1);
+  for(const u of [0,1])grid(g,range(nv,v=>[at(u,v,false),at(u,v,true)]),c,lensMat,u===0);
+ };
  twin(()=>{
-  blob(stern,[[.29,.497,.674],[.40,.485,.677],[.68,.488,.677],[.769,.507,.658]],ink,satin,.015,{n:pick(16,13,9,4),r0:.010,r1:.014});
-  blob(stern,[[.307,.507,.663],[.38,.498,.668],[.62,.498,.667],[.655,.505,.660]],ruby,LIGHT,.027,{n:pick(18,12,9,5),across:4,r0:.012,r1:.009});
-  blob(stern,[[.656,.506,.659],[.720,.507,.659],[.75,.520,.648]],t.kit.amber,LENS,.030,{n:pick(10,8,6,3),across:4,r0:.007,r1:.010});
-  if(hi){line(stern,[[.314,.556],[.65,.556]],.005,[.24,.038,.021],gloss,.036);line(stern,[[.661,.559],[.738,.559]],.004,[.45,.18,.027],gloss,.038);for(const xx of[.39,.50,.61,.693])line(stern,[[xx,.510],[xx,.654]],.004,[.51,.12,.048],gloss,.038);}
+  blob(stern,[[.289,.498,.660],[.318,.491,.667],[.60,.491,.665],[.72,.497,.653],[.786,.513,.641]],lin('#713125'),gloss,.007,{n:pick(19,12,8,4),r0:.012,r1:.013});
+  cell(.304,.483,.508,.990,tailColor.high,LIGHT,true);
+  cell(.486,.652,.508,.990,tailColor.high,LIGHT);
+  cell(.304,.483,.010,.496,tailColor.low,LIGHT,true);
+  cell(.486,.652,.010,.496,tailColor.low,LIGHT);
+  cell(.656,.783,.508,.990,tailColor.amber,lensAmber,false,true);
+  cell(.656,.783,.010,.496,tailColor.amberLow,lensAmber,false,true);
+  if(close){tailCover(.299,.654,lin('#ed4123'));tailCover(.654,.788,lin('#ffb749'));}
+  if(close){
+   // The visible lens divisions are the actual thin moulded transparent ribs,
+   // limited to the physical one horizontal and two vertical compartments.
+   line(stern,[[.312,.575],[.47,.575],[.64,.575],[.768,.575]],.0025,lin('#ed7445'),gloss,.0315);
+   line(stern,[[.484,.502],[.484,.657]],.0022,lin('#b72711'),gloss,.0315);
+   line(stern,[[.654,.503],[.654,.654]],.0026,lin('#e6691d'),gloss,.0315);
+   // Small fine internal prism ribs towards the amber outer corner.
+   if(hero)for(const xx of [.686,.708,.731,.753])line(stern,[[xx,.513],[xx,.567]],.0014,lin('#c06a12'),gloss,.035);
+  }
   blob(stern,[[.43,.145,.238],[.55,.147,.24],[.62,.16,.226]],ink,satin,.008,{n:pick(11,8,6,3),r0:.009,r1:.009});
-  
  });
  // Plate mount and hatch handle are independent surfaces; atlas supplies the
  // exact ON TOUR printed plate and badge, limited to this physical edition.
