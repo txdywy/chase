@@ -547,7 +547,7 @@ function cabin(ctx){
  const glazing=S.cabin.glassTint?lin(S.cabin.glassTint):glass,tintMat=S.cabin.glassTint?[K.GLASS,.12,.95,.85]:GLASS;
  // HWR94's physical glass is a separate recessed insert. Opt in only for the
  // two close display meshes, keeping all earlier castings and racing LODs exact.
- const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -692,7 +692,7 @@ function cabin(ctx){
   if(insetGlazing){
    // The 993 has a separate rolled drip channel at the roof-side join. It
    // catches a narrow highlight, unlike the broad painted roof stamping.
-   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:key==='elite-hwr91'?2.58:(key==='elite-hgw14'||key==='elite-jnf04')?2.98:key==='elite-hgw11'?3.77:key==='elite-hgw12'?2.40:key==='elite-jjy51'?3.75:key==='elite-jnf05'?2.77:3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
+   const n=hero?27:12,edge=range(n,u=>{const p=top(mix(b-.12,key==='elite-hwr92'?4.27:key==='elite-hgw13'?3.06:key==='elite-jjy48'?3.15:key==='elite-jcp46'?2.91:key==='elite-hwr91'?2.58:(key==='elite-hgw14'||key==='elite-jnf04')?2.98:key==='elite-hgw11'?3.77:key==='elite-hgw12'?2.40:key==='elite-jjy51'?3.75:key==='elite-jnf05'?2.77:S.cabin.dripEnd??3.31,u));return [p[0]+.004,p[1]+.003,p[2]];});
    g.tube(edge,.0075,.0055,{sides:hero?8:5,c:frameColor,m:frameMaterial,scale:range(n,u=>.25+.75*smooth(u/.12)*smooth((1-u)/.12))});
   }
   const point=(z,t)=>{
@@ -709,7 +709,7 @@ function cabin(ctx){
   if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
