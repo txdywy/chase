@@ -472,11 +472,46 @@ ELITE_ART[ferr]=[a=>{
  });
 }];
 const csl='elite-jcp42',cW='#f3f0e9';
-ELITE_CARS.push({id:4024,key:csl,sku:'JCP42',physicalSku:'JCP42',physicalEdition:'elite-2025-JCP42',eliteReleaseYear:2025,series:'Elite 64 限定',name:'宝马 3.0 CSL Race #25 · Elite 64',short:'BMW 3.0 CSL Race 1975',make:'BMW · Elite 64',year:1975,code:'CSL',collection:'HOT WHEELS ELITE 64 / JCP42',engine:'3.5 L 直六赛车（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:440,kw:324,nm:400,kg:1080,zero100:4.8,vmax:275,rpm:{power:[7900,8100],torque:[6000,6500]},dims:{length:4.85,width:2.03,height:1.42,wheelbase:2.625,trackF:1.63,trackR:1.67},tyres:{front:'265/50 R16',rear:'295/45 R16',rimF:16,rimR:16},est:{lat:1.14,brake:1.15,down:.16,redline:8500,front:.52},paint:cW,trim:'#222225',wheel:'#ba8d42',estimated:true,sources:[['Mattel · JCP42 官方 1975 3.0 CSL 25 号白三色实体赛车','https://creations.mattel.com/products/hot-wheels-elite-64-1975-bmw-30-csl-race-jcp42']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。E9 Batmobile 宽体竞赛车，四圆灯、M 三色环绕、25 号、金色网格轮、车顶小翼与真实高尾翼均固定。原版无证实可开启部件，性能模拟估算。'});
+ELITE_CARS.push({id:4024,key:csl,studioLength:4.55,sku:'JCP42',physicalSku:'JCP42',physicalEdition:'elite-2025-JCP42',eliteReleaseYear:2025,series:'Elite 64 限定',name:'宝马 3.0 CSL Race #25 · Elite 64',short:'BMW 3.0 CSL Race 1975',make:'BMW · Elite 64',year:1975,code:'CSL',collection:'HOT WHEELS ELITE 64 / JCP42',engine:'3.5 L 直六赛车（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.25,ps:440,kw:324,nm:400,kg:1080,zero100:4.8,vmax:275,rpm:{power:[7900,8100],torque:[6000,6500]},dims:{length:4.85,width:2.03,height:1.42,wheelbase:2.625,trackF:1.63,trackR:1.67},tyres:{front:'265/50 R16',rear:'295/45 R16',rimF:16,rimR:16},est:{lat:1.14,brake:1.15,down:.16,redline:8500,front:.52},paint:cW,trim:'#222225',wheel:'#ba8d42',estimated:true,sources:[['Mattel · JCP42 官方 1975 3.0 CSL 25 号白三色实体赛车','https://creations.mattel.com/products/hot-wheels-elite-64-1975-bmw-30-csl-race-jcp42']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。E9 Batmobile 宽体竞赛车，按实体轴距归一后的展示长约 4.55 m，四圆灯、M 三色环绕、25 号、金色网格轮、车顶小翼与低位尾翼均固定。原版无证实可开启部件，性能模拟估算。'});
 ELITE_PAINT[csl]={id:4024,number:'JCP42',finishes:[{name:'M 赛车三色 #25 · JCP42',ink:cW,paint:cW,coat:[-1,.13,.17,0],art:1},{name:'CSL 白净漆（模拟）',ink:cW,paint:cW,coat:[-1,.11,.16,0]},{name:'CSL 墨灰（模拟）',ink:'#383c41',paint:'#383c41',coat:[-1,.12,.18,0]}]};
-ELITE_ART[csl]=[a=>{const z=d=>d-2.2725,cs=['#1db4e0','#304180','#dc2a31'],K='#1a1b1f';a.both(()=>{for(let i=0;i<3;i++){let h=.34+i*.052;a.fill(cs[i],[z(.08),h+.02],[z(1.3),h+.02],[z(1.72),h],[z(3.2),h],[z(3.56),h+.30],[z(4.5),h+.30],[z(4.58),h+.26],[z(3.64),h+.25],[z(3.27),h-.05],[z(1.68),h-.05],[z(1.3),h-.03],[z(.08),h-.03]);}a.word('25',z(2.35),.65,.25,K,{squash:.92});});
- a.top(()=>{for(let i=0;i<3;i++){let v=.05+i*.10;for(const s of [-1,1])a.fill(cs[i],[z(.12),s*v],[z(1.39),s*v],[z(1.39),s*(v+.065)],[z(.12),s*(v+.065)]);}a.word('25',z(.61),0,.24,K,{turn:Math.PI/2});});
- a.tail(()=>{for(let i=0;i<3;i++)a.fill(cs[i],[-.75,.22+i*.045],[.75,.22+i*.045],[.75,.26+i*.045],[-.75,.26+i*.045]);});}];
+ELITE_ART[csl]=[a=>{
+ const z=d=>d-2.1675,cs=['#08acdf','#223381','#d51e2d'],K='#14141a';
+ // Condensed square-ended numerals on the two doors and the bonnet.
+ const number=(d,y,h,hood=false)=>{
+  const sign=a.flipped()?-1:1;
+  const map=([u,v])=>hood?[z(d+v*h),y+u*h]:[z(d+sign*u*h),y+v*h];
+  for(const path of [
+   [[-.491,.253],[-.491,.437],[-.436,.49],[-.114,.49],[-.056,.432],[-.056,.099],[-.359,-.249],[-.359,-.36],[-.049,-.36],[-.049,-.49],[-.494,-.49],[-.494,-.206],[-.188,.144],[-.188,.36],[-.36,.36],[-.36,.253]],
+   [[.062,.49],[.49,.49],[.49,.36],[.193,.36],[.193,.098],[.436,.098],[.49,.037],[.49,-.433],[.432,-.49],[.111,-.49],[.054,-.433],[.054,-.265],[.185,-.265],[.185,-.36],[.358,-.36],[.358,-.032],[.062,-.032]]
+  ])a.fill(K,...path.map(map));
+ };
+ a.both(()=>{
+  for(let i=0;i<3;i++){
+   const h=.303-i*.051;
+   a.line(cs[i],.053,[z(1.16),h],[z(2.62),h],[z(3.19),h+.016]);
+   const k=i*.048;
+   a.line(cs[i],.039,[z(.077+k),.513],[z(.159+k),.712],[z(.24+k),.76-i*.027],[z(.98),.828-i*.031],[z(1.46),.852-i*.031],[z(2.59),.852-i*.031],[z(3.80),.829-i*.031],[z(4.185-k),.794-i*.029],[z(4.229-k),.713],[z(4.056-k),.255]);
+  }
+  a.line(cs[0],.053,[z(1.477),.864],[z(1.98),1.305],[z(2.808),1.308],[z(3.278),.863]);
+  number(2.032,.552,.298);
+ });
+ a.top(()=>{
+  for(const sign of [-1,1])for(let i=0;i<3;i++){
+   const x=sign*(.607-i*.055),d=.087+i*.076;
+   a.line(cs[i],.061,[z(d),0],[z(d),x*.67],[z(d+.076),x*.87],[z(.43),x],[z(1.568),x]);
+   a.line(cs[i],.048,[z(1.59),sign*(.655-i*.043)],[z(2.175),sign*(.571-i*.043)],[z(2.933),sign*(.578-i*.043)]);
+  }
+  number(.838,0,.327,true);
+ });
+ a.tail(()=>{
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+   const x=side*(.538-i*.067);
+   a.line(cs[i],.068,[x,.133],[x,.592],[x*.91,.68-i*.036],[0,.68-i*.036]);
+   // Upper unused part of this atlas panel maps to the front air dam.
+   a.line(cs[i],.071,[side*(.851-i*.074),.757],[side*(.756-i*.074),1.031-i*.03],[0,1.031-i*.03]);
+  }
+ });
+}];
 
 const cas='elite-hnj63',sc='elite-hwr95',casInk='#1c1d20',scInk='#f0f0ed';
 ELITE_CARS.push({id:4025,key:cas,sku:'HNJ63',physicalSku:'HNJ63',physicalEdition:'elite-2024-HNJ63',eliteReleaseYear:2024,series:'Elite 64 限定',name:'福莱纳 Freightliner Cascadia · Elite 64',short:'Freightliner Cascadia',make:'Freightliner · Elite 64',year:2018,code:'FLC',collection:'HOT WHEELS ELITE 64 / HNJ63',engine:'DD15 14.8 L 涡轮柴油直六（游戏估算）',layout:'前置 6×4，三轴',drive:'RWD',gearbox:'12 速自动',gears:12,shift:.35,ps:512,kw:376,nm:2500,kg:8500,zero100:25,vmax:140,rpm:{power:[1750,1900],torque:[1000,1250]},dims:{length:7.16,width:2.48,height:3.74,wheelbase:4.70,trackF:1.91,trackR:1.89},tyres:{front:'295/75 R22',rear:'295/75 R22',rimF:22,rimR:22},est:{lat:.45,brake:.55,down:0,redline:2200,front:.42,boost:1200,lag:.58,spool:.20,cda:2.38},physicalVectorLivery:true,paint:casInk,trim:'#161719',wheel:'#494745',estimated:true,tall:true,sources:[['Mattel · HNJ63 黑色 Freightliner Cascadia 三轴牵引车及银黑双层两轴运输架实物','https://creations.mattel.com/products/hot-wheels-elite-64-freightliner-cascadia-hnj63']],dimensionNote:'根据实体黑色金属光卧铺牵引车、独立三轴、黑色 Hot Wheels 暗纹、银色两轴拖架与可放装车板重建；尺寸和动力为模型估算，仅牵引车参赛。拖架是同一实物 SKU 的展台配件。'});

@@ -38,3 +38,27 @@ test('JCP47 has an open rear port with vertical stop lamps and stationary paired
   }
  }
 });
+
+test('JCP42 holds the low boot wing, high roof vane and gold lettering on each rotating wheel',()=>{
+ const spec=teams.find(t=>t.id===4024).road,{z0,zf,zr}=roadGeometry(spec);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(spec,lod),letters=new Set();
+  let vane=0,wing=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=v[k],y=v[k+1],d=v[k+2]-z0,flag=v[k+16];
+   if(d>3.9){
+    assert.ok(y<1.10,'wing follows the boot instead of reaching roof height');
+    if(y>.998&&Math.abs(x)<.59)wing++;
+   }
+   if(d>2.82&&d<3.05&&y>1.39&&Math.abs(x)<.58)vane++;
+   if(v[k+6]>.95&&v[k+7]>.62&&v[k+7]<.79&&v[k+8]<.1&&Math.abs(x)>.89){
+    assert.ok(flag===1||flag===2);
+    assert.ok(Math.abs(v[k+15]-(flag===1?zr:zf))<.0001);
+    assert.ok(v[k+3]*Math.sign(x)>.9);
+    letters.add(flag*Math.sign(x));
+   }
+  }
+  assert.ok(wing>30&&vane>30);
+  assert.equal(letters.size,4);
+ }
+});
