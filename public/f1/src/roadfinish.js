@@ -103,6 +103,13 @@ vec4 clubInk(vec3 p,vec3 n,float px){
    if(p.z>1.54&&p.y>.83&&p.y<1.225&&abs(p.x)>.50&&a.x>.45){tail=false;side=true;top=false;}
    if(p.z>1.52&&p.y<.70&&(a.z>.38||(p.y>.58&&abs(p.x)<.36&&n.z>.08))){tail=true;top=false;side=false;}
   }
+  if(uRoad==4020){
+   // HNJ60: projected side stripes end at the belt; no spill onto roof or
+   // backlight. Apply the hood fan only to upper hood, and rear plate to hatch.
+   if(p.z>1.10&&p.y>.855&&p.y<1.50)return vec4(0.);
+   if(p.z>1.12&&abs(p.x)>.66&&p.y>.47&&p.y<.865&&a.x>.13){side=true;top=false;tail=false;}
+   if(p.z>1.91&&abs(p.x)<.22&&p.y>.46&&p.y<.77){tail=true;top=false;side=false;}
+  }
   if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
   if(tail)uv=vec2(.5+p.x/unit,1.25-h);
@@ -160,12 +167,31 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
  bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
- bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal;
+ bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=4021;
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
   bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25&&uRoad!=30; // (not on an open car)
+  if(uRoad==4021&&coat>1.01){
+   // HWR93's exposed painted scuttle/hatch deck is the actual body mesh.
+   // The former generic cabin mask scattered a wide black stripe outside
+   // the real swept window foot. Match the independently re-fitted outline
+   // and taper the under-glass parcel tray to the actual rear body station.
+   float d=p.z-uCabin.x+1.46;
+   float w=uCabin.z-.025*smoothstep(2.95,3.75,d)-.035*smoothstep(3.63,4.11,d)-.045*smoothstep(4.10,4.52,d);
+   float q=clamp(abs(p.x)/w,0.,1.);
+   inside=abs(p.x)<w&&p.z>uCabin.x+.226*q*q-.012&&p.z<uCabin.y-.040-.105*q*q;
+  }
+  if(uRoad==4020&&coat>1.01){
+   // HNJ60: the photo-fitted screen inserts now stop short of the nominal
+   // cabin feet. Keep the exposed painted front cowl and lower hatch deck
+   // white; mask only the tray underneath the real inset glass perimeter.
+   // Registered opening stations: front a+0.042 before glass recess,
+   // rear d-0.044 before recess; curved screen corners pull 0.034/0.053m.
+   float q=clamp(abs(p.x)/uCabin.z,0.,1.);
+   inside=abs(p.x)<uCabin.z&&p.z>uCabin.x+.055+.034*q*q&&p.z<uCabin.y-.064-.053*q*q;
+  }
   if(inside)return vec3(.006,.008,.012)*(.54+.3*nv);
   coat=1.;seam=step(.2,metal);metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour
@@ -448,7 +474,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
   if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
-  if(uRoad==4021){rough=max(rough,.46);clear=.085;metal=.04;coat*=.57;}
+  // HWR93 physical Frozen Portimao: fine metallic flake under a satin clear, not mirror chrome.
+  if(uRoad==4021){rough=max(rough,.48);clear=max(clear,.35);metal=.16;coat*=.74;}
   if(uRoad==4013){rough=max(rough,.54);clear=.058;metal=0.;coat*=.45;if(uClub&&p.z<-.65&&n.y>.38&&ink.a>.03){rough=max(rough,.64);clear=.032;coat*=.5;}}
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
@@ -485,9 +512,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
   if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==207||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if(uRoad==4021&&vMat.z>.8){tint=mix(tint,vec3(.030,.027,.024),.55);opacity=abs(n.x)>.5?max(opacity,.65):max(opacity,.56);env*=.82;} // smoke glazing with warm ivory interior
   if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
+  // HNJ60's actual touring windows are dark smoked inserts, not pale acrylic.
+  if(uRoad==4020){if(p.z< -1.87&&p.y>.49&&p.y<.70){opacity=.28+.46*f;tint=vec3(.020,.019,.016);env*=.72;}else if(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70){opacity=.18+.37*f;tint=vCol*.16;env*=.84;}else{opacity=max(opacity,abs(n.x)>.45?.81:.87);tint=mix(tint,vec3(.020,.019,.018),.52);env*=abs(n.x)>.45?1.16:.93;}}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
+  if(uRoad==4020&&((p.z< -1.87&&p.y>.49&&p.y<.70)||(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70)))rim=0.; // no windshield frit over HNJ60 optical covers
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;} // exact original clear Nomad glazing and US Sand Crab visor
   opacity=mix(opacity,.83,rim);
@@ -536,7 +567,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float prism=bars(p.y*147.,.41,px*118.)*bars(p.x*109.,.61,px*90.);
   // HWW84's clear unlit lenses show the plated reflectors in the studio.
   // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
-  if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base=vCol*(.84+.18*prism);metal=.025;rough=.145;coat=.92;clear=.075;if(!studio)emission=vCol*(.06+uRain*2.8);}
+  else if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
   else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // JHG80 unlit dark-red physical optics
   else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
   emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
@@ -544,7 +576,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Fluted light covers and polished reflectors.
   vec2 uv=abs(n.y)>.65?p.xz:p.xy;
   float prism=bars(uv.x*98.,.55,px*82.)*.56+bars(uv.y*133.,.53,px*107.)*.44;
-  base*=.49+prism*.94;metal=.28;clear=.097;
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base*=.82+.20*prism;metal=.025;rough=.14;clear=.075;}
+  else{base*=.49+prism*.94;metal=.28;clear=.097;}
  }else if(kind==7&&rough>.83){
   if(uRoad==5&&p.z< -2.08&&p.y>.149&&p.y<.726){
    // Regular hexagonal core with a narrow bevel along each stamped edge.
