@@ -349,10 +349,29 @@ ELITE_ART[pRed]=[a=>{
   a.disc(K,z(1.64),.178,.037);a.line(K,.017,P(1.632,.199),P(1.602,.257),P(1.654,.206),P(1.672,.259));
  });
 }];
-const safari='elite-hnj58',sOrange='#ef9e16';
-ELITE_CARS.push({id:4018,key:safari,sku:'HNJ58',physicalSku:'HNJ58',physicalEdition:'elite-2024-HNJ58',eliteReleaseYear:2024,series:'Elite 64 限定',name:'保时捷 928 Safari #28 · Elite 64',short:'Porsche 928 Safari',make:'Porsche · Elite 64',year:1978,code:'S28',collection:'HOT WHEELS ELITE 64 / HNJ58',engine:'4.5 L V8 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.28,ps:270,kw:199,nm:360,kg:1550,zero100:6.9,vmax:220,rpm:{power:[5300,5500],torque:[3300,3800]},dims:{length:4.69,width:1.95,height:1.60,wheelbase:2.50,trackF:1.56,trackR:1.59},tyres:{front:'235/60 R17',rear:'235/60 R17',rimF:17,rimR:17},est:{lat:.83,brake:.89,down:0,redline:6300,front:.52,cda:.84},paint:sOrange,trim:'#1b1b1b',wheel:'#c59942',estimated:true,sources:[['Mattel · HNJ58 官方橙色 928 Safari #28、独立六灯及金色越野轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-928-safari-hnj58']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按官方实物重建升高的 928、橙色车壳、白底黑 28 号、四枚上灯和两枚下灯、金色越野五辐及胎块，固定铸件无证实开启机构。驾驶参数估算。'});
+const safari='elite-hnj58',sOrange='#f68a0e';
+ELITE_CARS.push({id:4018,key:safari,sku:'HNJ58',physicalSku:'HNJ58',physicalEdition:'elite-2024-HNJ58',eliteReleaseYear:2024,series:'Elite 64 限定',name:'保时捷 928 Safari #28 · Elite 64',short:'Porsche 928 Safari',make:'Porsche · Elite 64',year:1978,code:'S28',collection:'HOT WHEELS ELITE 64 / HNJ58',engine:'4.5 L V8 改装（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'5 速手动',gears:5,shift:.28,ps:270,kw:199,nm:360,kg:1550,zero100:6.9,vmax:220,rpm:{power:[5300,5500],torque:[3300,3800]},dims:{length:4.69,width:1.95,height:1.60,wheelbase:2.50,trackF:1.56,trackR:1.59},tyres:{front:'235/60 R17',rear:'235/60 R17',rimF:17,rimR:17},est:{lat:.83,brake:.89,down:0,redline:6300,front:.52,cda:.84},paint:sOrange,trim:'#1b1b1b',wheel:'#c59942',estimated:true,sources:[['Mattel · HNJ58 官方橙色 928 Safari #28、独立六灯及金色越野轮','https://creations.mattel.com/products/hot-wheels-elite-64-porsche-928-safari-hnj58']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按官方实物重建升高的 928、橙色车壳、白底黑 28 号、四枚上灯和两枚下灯、敞开式尾舱、横置备胎、金色越野五辐及胎块，固定铸件无证实开启机构。驾驶参数估算。'});
 ELITE_PAINT[safari]={id:4018,number:'HNJ58',finishes:[{name:'Safari 橙 28 · HNJ58 实体原版',ink:sOrange,paint:sOrange,coat:[-1,.14,.17,0],art:1},{name:'928 橙净漆（模拟）',ink:sOrange,paint:sOrange,coat:[-1,.13,.18,0]},{name:'928 沙黄（模拟）',ink:'#b69c64',paint:'#b69c64',coat:[-1,.14,.18,0]}]};
-ELITE_ART[safari]=[a=>{const z=d=>d-2.19,W='#f0ede4',K='#151719',R='#b72c22',B='#2c87a7';a.both(()=>{a.disc(K,z(2.22),.74,.274);a.disc(W,z(2.22),.74,.261);a.word('28',z(2.22),.755,.275,K,{squash:.91});a.word('PORSCHE',z(2.15),.48,.085,K,{squash:.92});a.word('MICHELIN',z(3.49),.84,.061,W,{squash:.92});a.fill(B,[z(1.20),.69],[z(1.57),.69],[z(1.57),.78],[z(1.20),.78]);a.word('BILSTEIN',z(1.385),.735,.042,W);a.disc(R,z(.69),.74,.103);a.disc(sOrange,z(.69),.74,.083);a.word('SHELL',z(.69),.74,.044,K);});a.tail(()=>{a.word('PORSCHE',0,.765,.095,K,{squash:.9});});}];
+ELITE_ART[safari]=[a=>{
+ const z=d=>d-2.19,W='#faf9f2',K='#17171a',R='#c62e18',B='#1574ba';
+ a.both(()=>{
+  a.disc(K,z(2.286),.759,.254);a.disc(W,z(2.286),.759,.243);
+  a.word('28',z(2.286),.754,.314,K,{squash:.69});
+  a.word('PORSCHE',z(2.236),.435,.082,K,{squash:1.39});
+  for(const [d,e] of [[1.28,1.61],[2.86,3.09]])a.fill(K,[z(d),.388],[z(e),.388],[z(e),.479],[z(d),.479]);
+  a.word('MICHELIN',z(3.454),.912,.053,K,{slant:1});
+  for(const [d,y,r] of [[3.806,.922,.038],[3.803,.96,.026],[3.765,.902,.033]]){
+   a.disc(K,z(d),y,r);a.disc(W,z(d),y,r-.009);
+  }
+  a.fill(B,[z(1.295),.741],[z(1.574),.741],[z(1.574),.836],[z(1.295),.836]);
+  a.word('BILSTEIN',z(1.403),.789,.039,W,{squash:.71});
+  a.disc('#ffdb4a',z(1.535),.789,.036);a.line(K,.012,[z(1.524),.765],[z(1.546),.81]);
+  a.fill(R,[z(.247),.706],[z(.237),.784],[z(.28),.847],[z(.364),.871],[z(.448),.847],[z(.491),.784],[z(.478),.706],[z(.419),.667],[z(.308),.667]);
+  for(let i=-2;i<=2;i++)a.line('#ffd73d',.009,[z(.364+i*.014),.687],[z(.364+i*.049),.83-.018*i*i]);
+  a.word('Shell',z(.364),.622,.061,R);
+ });
+ a.tail(()=>a.word('PORSCHE',0,.76,.078,K,{squash:1.22}));
+}];
 const bg='elite-hnj62',bBlue='#41c0e5';
 ELITE_CARS.push({id:4019,key:bg,sku:'HNJ62',physicalSku:'HNJ62',physicalEdition:'elite-2024-HNJ62',eliteReleaseYear:2024,series:'Elite 64 限定',name:'布加迪 Type 59 · Elite 64',short:'Bugatti Type 59',make:'Bugatti · Elite 64',year:1934,code:'T59',collection:'HOT WHEELS ELITE 64 / HNJ62',engine:'3.3 L 增压直列八缸（模拟估算）',layout:'前置后驱',drive:'RWD',gearbox:'4 速手动',gears:4,shift:.38,ps:250,kw:184,nm:340,kg:750,zero100:5.9,vmax:250,rpm:{power:[5100,5300],torque:[3400,4200]},dims:{length:3.73,width:1.45,height:1.05,wheelbase:2.60,trackF:1.26,trackR:1.27},tyres:{front:'175/85 R19',rear:'175/85 R19',rimF:19,rimR:19},ratios:{gears:[3.00,1.92,1.36,1],final:3.235},est:{lat:.72,brake:.78,down:0,redline:5500,front:.52,boost:1600,lag:.16,spool:.13,cda:.64},paint:bBlue,trim:'#955429',wheel:'#c9cdd1',physicalPlainPaint:true,estimated:true,open:{name:['卸下发动机罩','装回发动机罩'],view:1,angle:2.5,shot:{a:.59,R:10.3,h:4.8,y:.70,z:-.22}},sources:[['Mattel · HNJ62 官方 14 张实物图、真实可卸全长发动机罩及裸露直八','https://creations.mattel.com/products/hot-wheels-elite-64-bugatti-type-59-hnj62']],dimensionNote:'尺寸为本模型含外露涂装套件、轮毂或保险杠的外轮廓估算，并非原厂裸车规格。按 14 张实体照片重建天蓝细长车壳、马蹄散热器、裸露车轴与片弹簧、琴弦轮、棕色赛车座舱及可完整卸下的发动机罩。前置直八保持固定，驾驶性能模拟估算。'});
 ELITE_PAINT[bg]={id:4019,number:'HNJ62',finishes:[{name:'天青 · HNJ62 实体原版',ink:bBlue,paint:bBlue,coat:[-1,.12,.19,0]},{name:'Type 59 法国蓝（模拟）',ink:'#2766a0',paint:'#2766a0',coat:[-1,.12,.19,0]},{name:'Type 59 银灰（模拟）',ink:'#9ba3a7',paint:'#9ba3a7',coat:[-1,.15,.20,0]}]};
