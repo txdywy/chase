@@ -65,3 +65,25 @@ test('HPJ31 open roof basket, four rally spots, two main lamps and exposed tread
   }
  }
 });
+
+test('HPJ33 preserves the descending fastback and separate asymmetric mineral clusters',()=>{
+ const r=cars[2].road,G=roadGeometry(r);
+ for(const level of [2,3]){
+  const {v,i}=buildRoadCar(r,level),zones=new Set();
+  const heights=[2.58,3.22,3.69,4.18].map(d=>({d,h:0}));
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+   if(v[k+16]!==0)continue;
+   if(Math.abs(x)<.40)for(const row of heights)if(Math.abs(d-row.d)<.076)row.h=Math.max(row.h,y);
+   if(!facets[5020].some(c=>c.every((q,n)=>Math.abs(v[k+6+n]-q)<1e-5)))continue;
+   if(d<.4)zones.add('nose');
+   else if(d<1.46&&Math.abs(x)<.65)zones.add(x<0?'left hood':'right hood');
+   else if(y>1.24)zones.add('roof');
+   else if(d>4&&Math.abs(x)<.6)zones.add('lid');
+   else if(Math.abs(x)>.66)zones.add((x<0?'left ':'right ')+(d<2?'fender':d<3?'door':'quarter'));
+  }
+  assert.deepEqual([...zones].sort(),['door','fender'].flatMap(n=>['left '+n,'right '+n])
+   .concat(['nose','left hood','right hood','roof','lid','left quarter']).sort());
+  for(let n=1;n<heights.length;n++)assert.ok(heights[n-1].h-heights[n].h>.038&&heights[n].h>.88,JSON.stringify(heights));
+ }
+});

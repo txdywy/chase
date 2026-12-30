@@ -23,12 +23,16 @@ const entries={
  {face:'tray',d:3.907,x:.16,du:.096,dv:.174,depth:.036,seed:47},
  {face:'side',d:1.343,y:.829,du:.113,dv:.069,depth:.051,seed:71,sign:-1}]},
  [M]:{pack:ford,base:ms,color:'#303335',inner:'#141719',facet:['#15181a','#24292b','#3e4545','#515959','#737b7b'],patches:[
- {face:'top',d:.88,x:-.30,du:.42,dv:.24,depth:.096,seed:19},
- {face:'top',d:1.31,x:.2,du:.20,dv:.17,depth:.074,seed:23},
- {face:'side',d:1.97,y:.70,du:.36,dv:.19,depth:.084,seed:37,sign:1},
- {face:'side',d:2.73,y:.77,du:.25,dv:.17,depth:.079,seed:71,sign:-1},
- {face:'roof',d:2.62,x:.15,du:.19,dv:.13,depth:.063,seed:47},
- {face:'top',d:4.26,x:-.21,du:.26,dv:.22,depth:.076,seed:61}]},
+ {face:'top',d:.155,x:.448,du:.127,dv:.143,depth:.081,seed:12},
+ {face:'top',d:.869,x:.339,du:.291,dv:.18,depth:.087,seed:19},
+ {face:'top',d:1.184,x:-.256,du:.396,dv:.274,depth:.116,seed:23},
+ {face:'side',d:1.526,y:.657,du:.168,dv:.177,depth:.084,seed:37,sign:1},
+ {face:'side',d:2.655,y:.605,du:.204,dv:.151,depth:.077,seed:27,sign:1},
+ {face:'side',d:1.753,y:.643,du:.166,dv:.172,depth:.084,seed:17,sign:-1},
+ {face:'side',d:2.753,y:.677,du:.232,dv:.154,depth:.079,seed:71,sign:-1},
+ {face:'side',d:4.235,y:.79,du:.201,dv:.125,depth:.076,seed:45,sign:-1},
+ {face:'roof',d:2.656,x:.035,du:.149,dv:.313,depth:.079,seed:47},
+ {face:'top',d:4.455,x:-.313,du:.173,dv:.197,depth:.076,seed:61}]},
  [D]:{pack:deora,base:ds,color:'#319d97',inner:'#966433',facet:['#956137','#c17938','#dbac62','#b9894a','#7c553a'],patches:[
  {face:'side',d:2.53,y:.65,du:.35,dv:.18,depth:.082,seed:17,sign:1},
  {face:'side',d:2.04,y:.63,du:.28,dv:.20,depth:.084,seed:41,sign:-1},
@@ -62,7 +66,7 @@ function erode(ctx,kit,e,p){
  // Far LOD uses a dark shallow relief rather than perforating large triangles.
  // Retain the continuous white shell underneath the mineral bed. Move each
  // shared vertex only once, rolling the perimeter into the original panel.
- if((e===entries[P]||e===entries[S])&&close){
+ if(e!==entries[D]&&close){
   for(let k=0;k<g.v.length;k+=STRIDE){
    const x=g.v[k],y=g.v[k+1],d=g.v[k+2]-G.z0,lateral=p.face==='side',v=lateral?y:x;
    if(g.v[k+16]!==0||Math.abs(d-p.d)>p.du*2||Math.abs(v-v0)>p.dv*2)continue;
@@ -87,10 +91,10 @@ function erode(ctx,kit,e,p){
  // Unequal faceted crystal prisms. Each has three rings of faceted vertices
  // and a pitched termination; no flat sprite, texture or floating shard.
  const normal=p.face==='side'?[sign,0,0]:[0,1,0],U=[0,0,1],V=p.face==='side'?[0,1,0]:[1,0,0];
- const count=e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
+ const count=e===entries[M]?(hero?(p.du>.24?17:13):close?5:hi?2:1):e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
  for(let j=0;j<count;j++){
   const a=rand(j,p.seed)*Math.PI*2,r=.54*Math.sqrt(rand(j,p.seed+2)),d=p.d+p.du*r*Math.cos(a),v=v0+p.dv*r*Math.sin(a);
-  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[P]||e===entries[S]&&p.du>.2)&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
+  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[M]&&p.du>.16||e===entries[P]||e===entries[S]&&p.du>.2)&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
   for(const [yy,rr]of[[0,.76],[h*.72,1],[h,.72]])rings.push(Array.from({length:q},(_,i)=>{const t=i*Math.PI*2/q;return add(add(add(base,scale(normal,yy)),scale(tilt,yy/h)),add(scale(du,rr*w*Math.cos(t)),scale(dv,rr*w*Math.sin(t))));}));
   const apex=add(add(base,scale(normal,h+.007)),tilt);
   for(let i=0;i<q;i++){const k=(i+1)%q;for(let z=0;z<2;z++){let c=colors[(i+j+z)%colors.length];triangle(g,rings[z][i],rings[z][k],rings[z+1][k],c,mineral);triangle(g,rings[z][i],rings[z+1][k],rings[z+1][i],c,mineral);}triangle(g,rings[2][i],rings[2][k],apex,colors[(i+j+2)%colors.length],mineral);}
@@ -184,8 +188,89 @@ function silkstone930(ctx,kit){
   if(k===0)for(const v of [-.43,.386])line(s,[[.093,v-.356],[.129,v],[.148,v+.343]],.012,p,m,.018);
  }
 }
-const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated({...base,...white930}):base),...(key===D?{roof:base.roof.map(([d,y])=>[d,y?y-.06:y])}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:{}),
- cabin:{...base.cabin,...(key===S?{base:.704,roof:.556,round:.065}:key===D?{roof:.59,round:.20,crown:.052}:{}),solo:true},trimming:[e.color,e.color,true]};};
+// HPJ33. Continuous roof-to-deck fall, raised quarter over the rear axle
+// and a concave belt below the shoulder of the Bullitt casting.
+const bullBody={
+ elitePrecisionLOD:true,fan:24,columns:18,shoulder:[.071,.059],
+ body:[[0,.757,.788,.797],[.064,.795,.831,.836],[.203,.837,.879,.86],[.444,.864,.921,.882],[.712,.882,.941,.895],[.94,.896,.947,.901],[1.27,.915,.947,.884],[1.54,.927,.943,.863],[1.78,.938,.946,.851],[2.13,.946,.954,.849],[2.52,.95,.966,.851],[2.80,.961,.991,.863],[3.06,.976,1.029,.892],[3.39,.998,1.069,.905],[3.683,1.004,1.081,.912],[3.987,.987,1.06,.905],[4.22,.964,1.026,.899],[4.53,.939,.981,.878],[4.684,.936,.967,.856],[4.76,.925,.951,.837]],
+ nose:[[.16,.156],[.242,.106],[.297,.056],[.355,.039],[.422,.015],[.468,.024],[.532,.074],[.637,.077],[.71,.045],[.77,.022]],tail:[[.171,.136],[.237,.096],[.325,.065],[.409,.028],[.472,.015],[.557,.058],[.68,.081],[.772,.057],[.829,.032],[.923,.018]],
+ sweep:[.103,.087],
+ roof:[[1.715,.946],[1.94,1.127],[2.17,1.31],[2.31,1.382],[2.48,1.405],[2.71,1.409],[2.934,1.385],[3.16,1.333],[3.432,1.245],[3.71,1.128],[3.98,1.004]],
+ bonnet(d,x,{yc,yh,f}){
+  const hood=smooth((d-.088)/.188)*(1-smooth((d-1.445)/.233));
+  return mix(yc,yh,smooth(f))+hood*(.035*bump(x,.22)+.011*bump(Math.abs(x)-.565,.048));
+ },
+ sideWidth(d,y,{w,t}){
+  const door=smooth((d-1.21)/.4)*(1-smooth((d-3.02)/.21));
+  return w-.023*t*t-.046*smooth((.422-y)/.215)-.044*door*bump(y-.581,.189)
+   +.014*bump(y-(.831+.096*smooth((d-2.71)/.54)),.039)+.014*bump(y-.344,.037)*door
+   +.018*(bump(d-.94,.419)+bump(d-3.68,.47))*bump(y-.638,.174);
+ }
+};
+function bullitt(ctx,kit){
+ const {g,dz,side,twin,bonnet,prow,stern,screen,line,blob,hi,close,hero}=ctx,{C,range,grid}=kit;
+ const p=ctx.paint,c=C(.425,.072,.39),deep=p.map(v=>v*.18),edge=p.map(v=>v*.76),polish=C(.31,.128,.50),lip=p.map(v=>v*1.52);
+ const band=(face,w,rows,tone,mat)=>grid(g,range(close?22:hi?10:5,t=>rows.map(([y,h])=>face(w*t,y+.012*smooth((t-.84)/.16),h))),tone,mat,face===prow);
+ twin(()=>{
+  // Hood lip, concave lamp cups and a slightly pinched grille opening.
+  blob(prow,[[0,.498,.729],[.353,.505,.736],[.485,.517,.714],[.54,.562,.687]],deep,c,.012,{n:hi?16:6,across:4,r0:0,r1:.012,rim:hi?[.015,p,polish,.008]:null});
+  const lamp=(profile,tone,mat)=>grid(g,range(hero?32:close?22:hi?12:7,t=>{
+   const a=Math.PI*2*t;
+   return profile.map(([r,l])=>prow(.668+r*Math.cos(a),.619+r*Math.sin(a),l));
+  }),tone,mat,true);
+  lamp([[.132,.004],[.119,.023],[.107,.027],[.10,.014]],p,polish);
+  lamp([[.10,.014],[.095,.015],[.085,.024],[.001,.028]],lip,c);
+  band(prow,.855,[[.373,-.001],[.397,.042],[.43,.049],[.459,.035],[.471,-.003]],p,polish);
+  band(stern,.871,[[.394,-.003],[.415,.033],[.454,.038],[.481,.022],[.499,0]],p,polish);
+  band(stern,.819,[[.535,.007],[.57,.017],[.755,.018],[.791,.007]],edge,c);
+  for(let i=0;i<3;i++){
+   const x=.477+i*.106;
+   blob(stern,[[x-.043,.578,.741],[x,.558,.764],[x+.045,.574,.754]],deep,c,.034,{n:close?8:3,across:2,r0:.009,r1:.006,rim:hi?[.009,lip,polish,.044]:null});
+   if(hi)line(stern,[[x-.013,.58],[x+.01,.741]],.023,lip,polish,.048);
+  }
+  if(!hi)return;
+  line(stern,[[0,.76],[.259,.764],[.612,.774],[.812,.769]],.01,lip,polish,.017);
+  line(side,[[1.691,.902],[1.667,.74],[1.699,.325],[1.788,.277],[2.821,.275],[2.93,.348],[2.969,.683],[2.997,.91]],.006,deep,c,.007);
+  line(side,[[1.356,.232],[1.537,.227],[2.96,.23],[3.267,.241]],.018,p,polish,.006);
+  line(side,[[2.751,.843],[2.837,.851],[2.916,.84]],.015,p,polish,.018);
+  line(bonnet,[[.068,.574],[.302,.599],[.946,.617],[1.491,.579],[1.645,.537]],.006,deep,c,.008);
+  if(close){
+   line(stern,[[.446,.285],[.534,.289],[.582,.316]],.032,deep,c,.012);
+   line(prow,[[.46,.28],[.57,.288],[.61,.31]],.023,edge,c,.016);
+  }
+  // Recessed stamped quarter vent and rolled wheel arch returns.
+  blob(side,[[2.951,.491,.768],[3.061,.47,.793],[3.158,.483,.782]],edge,c,.006,{n:close?10:4,across:3,r0:.016,r1:.028});
+  if(close){
+   for(let j=0;j<6;j++)line(side,[[3.007,.521+j*.044],[3.117,.524+j*.044]],.009,p,polish,.014);
+   for(const d of [.94,3.683])line(side,range(24,u=>[d-.39*Math.cos(Math.PI*u),.337+.394*Math.sin(Math.PI*u)]),.012,p,polish,.007);
+   const glass=(d,y,h)=>{const [x,b,z]=ctx.pane(d,y);return [x+h,b,z];};
+   line(glass,[[1.965,.969],[2.232,1.199],[2.398,1.307],[2.528,1.335],[2.762,1.329],[2.863,1.286],[3.014,1.024],[2.917,1.009],[2.477,.987],[1.965,.969]],.009,deep,c,.009);
+   for(let j=0;j<11;j++){
+    const d=2.984+.036*j;
+    line(glass,[[d,1.046],[d+.041,1.279-j*.011]],.009,edge,polish,.011);
+   }
+   for(let j=0;j<16;j++){
+    const x=.079+j*.028;
+    line(bonnet,[[1.474,x],[1.614,x]],.006,deep,c,.007);
+   }
+   for(let j=0;j<5;j++)line(prow,[[0,.532+j*.04],[.407,.537+j*.04]],.007,edge,c,.018);
+  }
+ });
+ if(!hi)return;
+ blob(bonnet,[[.454,-.124,.124],[.499,-.153,.153],[.741,-.14,.14],[.855,-.108,.108]],p,c,.023,{n:close?15:5,across:5,r0:.019,r1:.031});
+ line(bonnet,[[.476,-.115],[.476,0],[.476,.115]],.016,deep,c,.032);
+ const cap=(a,r,h)=>stern(.064*r*Math.cos(a),.648+.064*r*Math.sin(a),h);
+ grid(g,range(close?24:10,t=>[[1,.023],[.965,.046],[.77,.049],[.69,.04],[.001,.041]].map(([r,h])=>cap(t*2*Math.PI,r,h))),p,polish,false);
+ blob(stern,[[-.162,.233,.351],[.162,.233,.351]],deep,c,.009,{n:9,across:3,r0:.011,r1:.011});
+ if(close)for(const k of [0,2]){
+  const at=(t,x,h)=>{const [a,b,z]=screen(k,t,x);return [a,b+h,z];};
+  const w=k===0?.867:.734;
+  for(const u of [-w,w])line(at,range(18,t=>[mix(.084,.915,t),u]),.009,deep,c,.008);
+  for(const t of [.084,.915])line(at,range(18,u=>[t,mix(-w,w,u)]),.009,deep,c,.008);
+ }
+}
+const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated({...base,...white930}):base),...(key===D?{roof:base.roof.map(([d,y])=>[d,y?y-.06:y])}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:key===M?bullBody:{}),
+ cabin:{...base.cabin,...(key===S?{base:.704,roof:.556,round:.065}:key===M?{b:2.304,c:2.953,d:3.993,base:.744,roof:.604,round:.055,margin:[.919,.758]}:key===D?{roof:.59,round:.20,crown:.052}:{}),solo:true},trimming:[e.color,e.color,true]};};
 const wheel=(key,e)=>({...e.pack.wheels[e.base],count:5,width:key===S?.051:.032,holes:key===S?[.112,.039,1.09]:key===P?[.118,.048,1.07]:undefined,tone:e.color,cap:e.color,wall:undefined,matt:true,polished:false,bright:false,hub:true,...(key===P?{lip:.016,dish:.024}:key===S?{lip:.024,dish:.036}: {})});
 function safari(ctx,kit){
  const {g,dz,twin,hi,close,hero,side,line,bonnet,screen,prow,stern}=ctx,{C,grid,range}=kit;
@@ -269,7 +354,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
  wheels:Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,wheel(k,e)])),
  features:kit=>Object.fromEntries(Object.entries(entries).map(([key,e])=>[key,ctx=>{
   const orig=ctx.spec;
-  if(key!==P&&key!==S){const fn=e.pack.features(kit)[e.base];ctx.spec={...orig,key:e.base};try{fn(ctx);}finally{ctx.spec=orig;}}
+  if(key===D){const fn=e.pack.features(kit)[e.base];ctx.spec={...orig,key:e.base};try{fn(ctx);}finally{ctx.spec=orig;}}
 
   const{g}=ctx,p=ctx.paint,base=lin(e.color),shadow=lin(e.inner).map((q,j)=>Math.max(.02,Math.min(1,q+p[j]-base[j]))),metal=kit.METAL;
   const kept=[];for(let k=0;k<g.i.length;k+=3){let ix=g.i.slice(k,k+3);if(ix.every(j=>g.v[j*STRIDE+16]===3))continue;kept.push(...ix);}g.i=kept;
@@ -280,11 +365,16 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
    if(key===D&&kind!==K.RUBBER){const n=.60*noise(x*23+7,y*23,d*23)+.40*noise(x*63,y*63+5,d*63);fac=.48+.54*n;}
    for(let j=0;j<3;j++)v[k+6+j]=mix(shadow[j],p[j],fac);
    if(key===D&&kind!==K.RUBBER){const q=.64*noise(x*12+5,y*12,d*12+2)+.36*noise(x*41,y*41+13,d*41);const patina=lin('#165a58'),nick=lin('#9b7043');for(let j=0;j<3;j++)v[k+6+j]=mix(mix(patina[j],v[k+6+j],.38+q*.62),nick[j],Math.max(0,q-.87)*1.2);}
+   if(key===M){
+    const factor=kind===K.GLASS?.58:kind===K.DISC?.12:kind===K.RUBBER?.78:flag>0?1.44:1.19;
+    for(let j=0;j<3;j++)v[k+6+j]*=factor;
+   }
    if((key===P||key===S)&&kind===K.DISC)for(let j=0;j<3;j++)v[k+6+j]=shadow[j]*.42;
    if(flag===3){v[k+16]=0;v[k+13]=v[k+14]=v[k+15]=0;}
    if(kind===K.RUBBER){v[k+10]=.78;v[k+11]=0;v[k+12]=.04;continue;}
    if(kind===K.METAL&&(v[k+1]<.28||flag>0&&flag<3)){v[k+10]=.56;v[k+11]=.17;v[k+12]=.16;continue;}
    v[k+9]=K.COLOR;v[k+10]=.57;v[k+11]=.025;v[k+12]=.27;
+   if(key===M){v[k+10]=kind===K.GLASS?.38:.47;v[k+11]=.067;v[k+12]=.39;}
   }
   // Recessed opaque lamp rings and fine body-colored seam show on the
   // physical sculptures. Integrate them into the Porsche's fender surface
@@ -303,27 +393,15 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
     }
    });
   }
-  if((key===M||key===D)&&ctx.close){
+  if(key===M)bullitt(ctx,kit);
+  if(key===D&&ctx.close){
    const{grid,range,C}=kit,mat=C(.58,.025,.20),pale=p.map((v,j)=>Math.min(1,v*1.40+.012)),deep=p.map(v=>v*.32),edge=p.map(v=>v*.68);
    const patch=(surf,x0,x1,y0,y1,c,l=.032)=>grid(g,range(9,u=>range(3,v=>surf(mix(x0,x1,u),mix(y0,y1,v),l))),c,mat,false);
-   if(key===M){
-    // Bullitt's broad recessed grille and divided rear tail housings in
-    // dark gray physical relief. No bright headlamp or plate material.
-    patch(ctx.prow,-.53,.53,.43,.649,deep,.041);
-    for(let j=0;j<5;j++)patch(ctx.prow,-.53,.53,.438+j*.039,.446+j*.039,edge,.045);
-    for(const sign of[-1,1]){
-     const ring=(r,a,z)=>ctx.prow(sign*.65+r*Math.cos(a),.61+r*Math.sin(a),z);
-     grid(g,range(20,t=>[ring(.103,t*Math.PI*2,.041),ring(.088,t*Math.PI*2,.046),ring(.068,t*Math.PI*2,.043)]),pale,mat,false);
-     grid(g,range(20,t=>[ring(.068,t*Math.PI*2,.044),ring(.001,t*Math.PI*2,.044)]),edge,mat,false);
-     for(let j=0;j<3;j++){const x=sign*(.47+j*.09);patch(ctx.stern,x-.032,x+.032,.52,.70,pale,.040);patch(ctx.stern,x-.023,x+.023,.535,.685,edge,.043);}
-    }
-   }else{
     // The Deora II's sculpted vented rear panel and oval lamp openings
     // remain visible under the bronze patina. Match the source casting's
     // four central dark molded recesses rather than a blank pickup tail.
     for(let j=0;j<4;j++){let x=-.48+j*.32;patch(ctx.stern,x-.115,x+.115,.31,.445,deep,.030);patch(ctx.stern,x-.104,x+.104,.319,.337,edge,.034);}
     for(const sign of[-1,1]){patch(ctx.stern,sign*.64-.078,sign*.64+.078,.48,.615,edge,.037);patch(ctx.prow,sign*.63-.10,sign*.63+.10,.41,.485,deep,.035);}
-   }
   }
   // Real gray ZAMAC chassis; no driving cockpit or fictitious lamp glow.
   g.box(0,key===S?.255:.170,ctx.dz(ctx.G.L*.51),Math.min(1.03,orig.dims.width*.57),.026,ctx.G.L*.62,p,metal);
