@@ -66,3 +66,15 @@ test('HWF10 front-facing Mobil banner, rear quarter splash and two-sided door ro
   }
  }
 });
+test('HYH22 front number clears the bumper and the wing has two outside luggage cans',()=>{
+ const c=cars.find(t=>t.id===5024).road,{z0}=roadGeometry(c);
+ for(const l of [2,3]){
+  const vs=rows(buildRoadCar(c,l)),d=v=>v[2]-z0;
+  const number=vs.filter(v=>d(v)<-.08&&tint(v,lin('#edece5')));
+  assert.ok(number.some(v=>v[0]>.05&&v[1]>.49),'upper serif faces viewer left');
+  for(const s of [-1,1]){
+   assert.ok(vs.some(v=>s*v[0]>.90&&v[1]>1.22&&d(v)>4.15&&tint(v,lin('#111315'))));
+   assert.ok(vs.some(v=>s*v[0]>.86&&v[1]>.75&&d(v)>1.43&&d(v)<1.8&&tint(v,lin('#151417'))));
+  }
+ }
+});
