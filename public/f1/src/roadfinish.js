@@ -182,7 +182,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  bool studio=uStudio>.5;
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
- bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
+ bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014||uRoad==4034);
  bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=4021;
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
@@ -492,6 +492,14 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
   if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
+  if(uRoad==4034){
+   // The two camper configurations replace the metallic pickup box
+   // behind the rear screen with a satin black utility body.
+   float boxMask=step(.001,uStripe.r)*smoothstep(uCabin.y-.006,uCabin.y+.006,p.z);
+   base=mix(base,uStripe,boxMask);
+   metal=mix(.49,.09,boxMask);rough=mix(.34,.47,boxMask);
+   clear=mix(.183,.32,boxMask);flake=.32*(1.-boxMask);
+  }
   // JCP44 clear-coated twill. Fade diagonal tows before pixel aliasing.
   if(uRoad==4027&&uClub){
    metal=.17;rough=.31;clear=.17;

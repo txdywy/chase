@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{createHash}from'node:crypto';
-import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';import{ROAD_PAINT}from '../public/f1/src/roadpaint.js?v=53';import{STRIDE}from '../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from '../public/f1/src/garage.js?v=55';import{site}from '../scripts/site.mjs';
+import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';import{ROAD_PAINT}from '../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from '../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from '../public/f1/src/garage.js?v=55';import{site}from '../scripts/site.mjs';
 const defs=[[4032,'HNJ64',['overland','base','cap','tent']],[4033,'HWR97',['overland','base-steel','offroad','tent']],[4034,'HWR96',['overland','base-steel','offroad','tent']]];
 const ts=ROAD_TEAMS.filter(t=>defs.some(([id])=>id===t.id));await loadCars(ts);const hash=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
 for(const[id,sku,configs]of defs){const t=ts.find(t=>t.id===id),r=t.road;
@@ -46,5 +46,20 @@ test('HWR97 keeps the left spare on all presets and deploys an offset tent with 
   assert.ok(spare>20,physicalConfiguration);
   assert.equal(outer>0,physicalConfiguration==='tent');
   assert.equal(feet.size,physicalConfiguration==='tent'?2:0);
+ }
+});
+
+test('HWR96 carries two red and two white side cans only on the sleeper canopy',()=>{
+ const r=ts.find(t=>t.id===4034).road,{z0}=roadGeometry(r);
+ for(const physicalConfiguration of defs[2][2]){
+  const {v}=buildRoadCar({...r,physicalConfiguration},3);
+  const cans=new Set(),red=lin('#d0272b'),white=lin('#eae9e1');
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(Math.abs(x)<.9||y<1.36||y>1.87||d<3.77||d>4.61)continue;
+   if((x>0?red:white).every((c,k)=>Math.abs(c-v[i+6+k])<1e-5))
+    cans.add(Math.sign(x)*(d<4.19?1:2));
+  }
+  assert.equal(cans.size,['overland','tent'].includes(physicalConfiguration)?4:0,physicalConfiguration);
  }
 });
