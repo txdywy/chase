@@ -47,7 +47,7 @@ const norm=v=>{let r=Math.hypot(...v)||1;return v.map(x=>x/r);};
 const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),scale=(a,k)=>a.map(x=>x*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function triangle(g,a,b,c,col,mat){const n=norm(cross(sub(b,a),sub(c,a)));if(n.every(x=>x===0))return;g.tri(g.add(a,n,col,mat),g.add(b,n,col,mat),g.add(c,n,col,mat));}
 function erode(ctx,kit,e,p){
- const {g,G,S,dz,bonnet,side,screen,hero,close,hi,far,paint}=ctx,{grid,range,C}=kit;
+ const {g,G,S:shapeSpec,dz,bonnet,side,screen,hero,close,hi,far,paint}=ctx,{grid,range,C}=kit;
  const skin=ctx.paint,dark=lin(e.inner).map((q,j)=>Math.max(.02,Math.min(1,q+skin[j]-lin(e.color)[j]))),colors=e.facet.map(lin),mat=C(.63,.025,.20),mineral=C(.58,.06,.32),sign=p.sign||1;
  // Two directional fractures cross the hood and door stamps.
  const vein=e===entries[P]?a=>1+.39*bump(Math.sin(a*1.5-.4),.28)+.12*Math.sin(5*a):()=>1;
@@ -56,7 +56,7 @@ function erode(ctx,kit,e,p){
  const at=(d,v,l=0)=>{
   if(p.face==='tray')return[v,1.108+.041*smooth((d-3.87)/.19)+l,dz(d)];
   if(p.face==='side'){const q=side(d,v,l);return[q[0]*sign,q[1],q[2]];}
-  if(p.face==='roof'&&screen){const w=S.cabin.roof||.60,u=unit((d-S.cabin.b)/(S.cabin.c-S.cabin.b)),q=screen(1,u,Math.min(.97,Math.abs(v)/w));return[q[0]*Math.sign(v),q[1]+l,q[2]];}
+  if(p.face==='roof'&&screen){const w=shapeSpec.cabin.roof||.60,u=unit((d-shapeSpec.cabin.b)/(shapeSpec.cabin.c-shapeSpec.cabin.b)),q=screen(1,u,Math.min(.97,Math.abs(v)/w));return[q[0]*Math.sign(v),q[1]+l,q[2]];}
   return bonnet(d,v,l);
  };
  const radial=(d,v)=>{let x=(d-p.d)/p.du,y=(v-v0)/p.dv,a=Math.atan2(y,x);return Math.hypot(x,y)/RR(a);};
@@ -66,7 +66,7 @@ function erode(ctx,kit,e,p){
  // Far LOD uses a dark shallow relief rather than perforating large triangles.
  // Retain the continuous white shell underneath the mineral bed. Move each
  // shared vertex only once, rolling the perimeter into the original panel.
- if(e!==entries[D]&&close){
+ if((e===entries[P]||e===entries[M])&&close){
   for(let k=0;k<g.v.length;k+=STRIDE){
    const x=g.v[k],y=g.v[k+1],d=g.v[k+2]-G.z0,lateral=p.face==='side',v=lateral?y:x;
    if(g.v[k+16]!==0||Math.abs(d-p.d)>p.du*2||Math.abs(v-v0)>p.dv*2)continue;
@@ -94,7 +94,7 @@ function erode(ctx,kit,e,p){
  const count=e===entries[M]?(hero?(p.du>.24?17:13):close?5:hi?2:1):e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
  for(let j=0;j<count;j++){
   const a=rand(j,p.seed)*Math.PI*2,r=.54*Math.sqrt(rand(j,p.seed+2)),d=p.d+p.du*r*Math.cos(a),v=v0+p.dv*r*Math.sin(a);
-  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[M]&&p.du>.16||e===entries[P]||e===entries[S]&&p.du>.2)&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
+  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[M]&&p.du>.16||e===entries[P])&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
   for(const [yy,rr]of[[0,.76],[h*.72,1],[h,.72]])rings.push(Array.from({length:q},(_,i)=>{const t=i*Math.PI*2/q;return add(add(add(base,scale(normal,yy)),scale(tilt,yy/h)),add(scale(du,rr*w*Math.cos(t)),scale(dv,rr*w*Math.sin(t))));}));
   const apex=add(add(base,scale(normal,h+.007)),tilt);
   for(let i=0;i<q;i++){const k=(i+1)%q;for(let z=0;z<2;z++){let c=colors[(i+j+z)%colors.length];triangle(g,rings[z][i],rings[z][k],rings[z+1][k],c,mineral);triangle(g,rings[z][i],rings[z+1][k],rings[z+1][i],c,mineral);}triangle(g,rings[2][i],rings[2][k],apex,colors[(i+j+2)%colors.length],mineral);}
