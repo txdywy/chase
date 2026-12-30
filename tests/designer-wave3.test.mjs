@@ -21,3 +21,14 @@ test('JMG42 has two upright lens bowls and eight curved rear cooling slats',()=>
  }
  assert.equal(slats.size,8);
 });
+
+test('HHG50 light rack carries five lenses and both cab side windows are down',()=>{
+ const r=list.find(t=>t.id===5008).road,{z0}=roadGeometry(r),{v}=buildRoadCar(r,3);
+ const lamps=new Set(),lens=lin('#39444b');
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-z0;
+  if(y>1.94&&d>2.5&&d<2.6&&lens.every((val,j)=>Math.abs(val-v[i+6+j])<1e-5))lamps.add(Math.round(x/.20));
+  if(Math.abs(x)>.63&&y>1.405&&y<1.714&&d>1.975&&d<2.40)assert.notEqual(v[i+9],5);
+ }
+ assert.deepEqual([...lamps].sort((a,b)=>a-b),[-2,-1,0,1,2]);
+});
