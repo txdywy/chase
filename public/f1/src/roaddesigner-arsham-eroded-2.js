@@ -17,11 +17,11 @@ const entries={
  {face:'side',d:2.572,y:.576,du:.267,dv:.133,depth:.089,seed:31,sign:-1},
  {face:'roof',d:2.255,x:.098,du:.164,dv:.219,depth:.080,seed:53}]},
  [S]:{pack:porsche,base:ps,color:'#bfc1bf',inner:'#6f7372',facet:['#747a77','#969b98','#c6cbc6','#a8ada9','#e0e1dc'],patches:[
- {face:'top',d:.78,x:.21,du:.31,dv:.24,depth:.069,seed:27},
- {face:'side',d:1.77,y:.75,du:.24,dv:.16,depth:.069,seed:38,sign:1},
- {face:'side',d:2.20,y:.66,du:.29,dv:.14,depth:.078,seed:62,sign:-1},
- {face:'top',d:3.94,x:.22,du:.19,dv:.16,depth:.060,seed:47},
- {face:'roof',d:2.42,x:-.30,du:.14,dv:.12,depth:.048,seed:71}]},
+ {face:'top',d:.856,x:.112,du:.284,dv:.227,depth:.085,seed:27},
+ {face:'side',d:1.794,y:.607,du:.274,dv:.143,depth:.079,seed:38,sign:1},
+ {face:'side',d:2.198,y:.611,du:.252,dv:.155,depth:.081,seed:62,sign:-1},
+ {face:'tray',d:3.907,x:.16,du:.096,dv:.174,depth:.036,seed:47},
+ {face:'side',d:1.343,y:.829,du:.113,dv:.069,depth:.051,seed:71,sign:-1}]},
  [M]:{pack:ford,base:ms,color:'#303335',inner:'#141719',facet:['#15181a','#24292b','#3e4545','#515959','#737b7b'],patches:[
  {face:'top',d:.88,x:-.30,du:.42,dv:.24,depth:.096,seed:19},
  {face:'top',d:1.31,x:.2,du:.20,dv:.17,depth:.074,seed:23},
@@ -50,6 +50,7 @@ function erode(ctx,kit,e,p){
  const v0=p.face==='side'?p.y:p.x,RR=a=>vein(a)*(1+.14*Math.sin(a*3+p.seed)+.095*Math.cos(a*7+p.seed*.73)+.04*Math.sin(a*11-p.seed*.3)+.035*Math.cos(a*17+p.seed));
  // Roof surface parameterization uses the donor's real curved central roof.
  const at=(d,v,l=0)=>{
+  if(p.face==='tray')return[v,1.108+.041*smooth((d-3.87)/.19)+l,dz(d)];
   if(p.face==='side'){const q=side(d,v,l);return[q[0]*sign,q[1],q[2]];}
   if(p.face==='roof'&&screen){const w=S.cabin.roof||.60,u=unit((d-S.cabin.b)/(S.cabin.c-S.cabin.b)),q=screen(1,u,Math.min(.97,Math.abs(v)/w));return[q[0]*Math.sign(v),q[1]+l,q[2]];}
   return bonnet(d,v,l);
@@ -61,7 +62,7 @@ function erode(ctx,kit,e,p){
  // Far LOD uses a dark shallow relief rather than perforating large triangles.
  // Retain the continuous white shell underneath the mineral bed. Move each
  // shared vertex only once, rolling the perimeter into the original panel.
- if(e===entries[P]&&close){
+ if((e===entries[P]||e===entries[S])&&close){
   for(let k=0;k<g.v.length;k+=STRIDE){
    const x=g.v[k],y=g.v[k+1],d=g.v[k+2]-G.z0,lateral=p.face==='side',v=lateral?y:x;
    if(g.v[k+16]!==0||Math.abs(d-p.d)>p.du*2||Math.abs(v-v0)>p.dv*2)continue;
@@ -89,7 +90,7 @@ function erode(ctx,kit,e,p){
  const count=e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
  for(let j=0;j<count;j++){
   const a=rand(j,p.seed)*Math.PI*2,r=.54*Math.sqrt(rand(j,p.seed+2)),d=p.d+p.du*r*Math.cos(a),v=v0+p.dv*r*Math.sin(a);
-  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=(e===entries[P]&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
+  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[P]||e===entries[S]&&p.du>.2)&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
   for(const [yy,rr]of[[0,.76],[h*.72,1],[h,.72]])rings.push(Array.from({length:q},(_,i)=>{const t=i*Math.PI*2/q;return add(add(add(base,scale(normal,yy)),scale(tilt,yy/h)),add(scale(du,rr*w*Math.cos(t)),scale(dv,rr*w*Math.sin(t))));}));
   const apex=add(add(base,scale(normal,h+.007)),tilt);
   for(let i=0;i<q;i++){const k=(i+1)%q;for(let z=0;z<2;z++){let c=colors[(i+j+z)%colors.length];triangle(g,rings[z][i],rings[z][k],rings[z+1][k],c,mineral);triangle(g,rings[z][i],rings[z+1][k],rings[z+1][i],c,mineral);}triangle(g,rings[2][i],rings[2][k],apex,colors[(i+j+2)%colors.length],mineral);}
@@ -183,33 +184,93 @@ function silkstone930(ctx,kit){
   if(k===0)for(const v of [-.43,.386])line(s,[[.093,v-.356],[.129,v],[.148,v+.343]],.012,p,m,.018);
  }
 }
-const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated(base):base),...(key===D?{roof:base.roof.map(([d,y])=>[d,y?y-.06:y])}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:{}),
- cabin:{...base.cabin,...(key===S?{base:base.cabin.base+.10}:key===D?{roof:.59,round:.20,crown:.052}:{}),solo:true},trimming:[e.color,e.color,true]};};
-const wheel=(key,e)=>({...e.pack.wheels[e.base],count:5,width:key===S?.051:.032,holes:key===S?[.11,.026]:key===P?[.118,.048,1.07]:undefined,tone:e.color,cap:e.color,wall:undefined,matt:true,polished:false,bright:false,hub:true,...(key===P?{lip:.016,dish:.024}: {})});
+const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated({...base,...white930}):base),...(key===D?{roof:base.roof.map(([d,y])=>[d,y?y-.06:y])}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:{}),
+ cabin:{...base.cabin,...(key===S?{base:.704,roof:.556,round:.065}:key===D?{roof:.59,round:.20,crown:.052}:{}),solo:true},trimming:[e.color,e.color,true]};};
+const wheel=(key,e)=>({...e.pack.wheels[e.base],count:5,width:key===S?.051:.032,holes:key===S?[.112,.039,1.09]:key===P?[.118,.048,1.07]:undefined,tone:e.color,cap:e.color,wall:undefined,matt:true,polished:false,bright:false,hub:true,...(key===P?{lip:.016,dish:.024}:key===S?{lip:.024,dish:.036}: {})});
 function safari(ctx,kit){
- const {g,G,dz,hi,close}=ctx,{C,grid,range}=kit,p=ctx.paint,c=C(.54,.045,.28),dark=p.map(v=>v*.65);
- // Four hood-mounted fixed rally spots in addition to the main 930 lamps.
- for(const x of[-.39,-.13,.13,.39]){const d=.38,y=ctx.bonnet(d,x)[1]+.10;
-  g.box(x,y-.05,dz(d+.025),.08,.10,.09,dark,c);
-  const ring=(r,z,a)=>[x+r*Math.cos(a),y+r*Math.sin(a),dz(d)+z];
-  grid(g,range(close?20:7,t=>[ring(.112,.035,t*Math.PI*2),ring(.108,-.06,t*Math.PI*2),ring(.086,-.078,t*Math.PI*2)]),dark,c,false);
-  grid(g,range(close?20:7,t=>[ring(.087,-.079,t*Math.PI*2),ring(.001,-.084,t*Math.PI*2)]),p,c,false);}
- // Gray shell body-color front protective tube and small bumper plates.
- g.tube([[-.70,.43,dz(.05)],[-.58,.36,dz(-.015)],[.58,.36,dz(-.015)],[.70,.43,dz(.05)]],.028,.028,{sides:hi?10:6,c:p,m:c});
- for(const x of[-.38,.38])g.tube([[x,.36,dz(.0)],[x,.60,dz(.029)]],.021,.021,{sides:hi?9:5,c:p,m:c});
- // Small molded roof-mounted rectangular rally storage pod, attached to
- // a pair of low cross bars rather than a floating shape.
- const roof=G.S.roof.reduce((v,row)=>Math.max(v,row[1]),0),hh=roof+.025;
- for(const d of[1.94,2.39])g.box(0,hh-.015,dz(d),1.04,.042,.09,p,c);
- g.loft([{z:dz(1.82),w:.42,bot:hh,top:hh+.085,e:4},{z:dz(1.96),w:.49,bot:hh,top:hh+.104,e:4},{z:dz(2.37),w:.49,bot:hh,top:hh+.104,e:4},{z:dz(2.49),w:.43,bot:hh,top:hh+.085,e:4}],{seg:close?16:8,sub:1,c:p,m:c});
- for(const x of[-.82,.82])g.tube([[x,.33,dz(1.31)],[x,.30,dz(1.55)],[x,.30,dz(2.76)],[x,.40,dz(2.96)]],.022,.022,{sides:hi?9:5,c:p,m:c});
+ const {g,dz,twin,hi,close,hero,side,line,bonnet,screen,prow,stern}=ctx,{C,grid,range}=kit;
+ const p=ctx.paint,c=C(.54,.045,.28),dark=p.map(v=>v*.54),soft=p.map(v=>v*.82);
+ const cast=(x,rows,tone=p)=>g.loft(rows.map(([d,w,bot,top])=>({x,z:dz(d),w,bot,top,e:4})),{seg:hero?24:close?14:hi?9:6,sub:1,c:tone,m:c});
+ const tube=(path,r,tone=p)=>g.tube(path.map(([x,y,d])=>[x,y,dz(d)]),r,r,{sides:close?9:5,c:tone,m:c,up:[0,1,0]});
+ // Six distinct closed lamp cups. Outer units grow out of the raised fenders.
+ const bowl=(x,y,d,r,tilt)=>{
+  const a=Math.cos(tilt),b=Math.sin(tilt),n=hero?28:close?18:hi?10:7;
+  const lathe=(rows,tone)=>grid(g,range(n,t=>{
+   const u=Math.PI*2*t;
+   return rows.map(([w,h])=>[x+r*w*Math.cos(u),y+r*(a*w*Math.sin(u)+b*h),dz(d+r*(b*w*Math.sin(u)-a*h))]);
+  }),tone,c,true);
+  lathe(hi?[[.001,-1.15],[.76,-.91],[1,-.49],[1,.035],[.90,.13],[.81,.115]]:[[.001,-1],[1,-.31],[.9,.13]],p);
+  lathe(hi?[[.81,.115],[.76,.06],[.44,.083],[.001,.097]]:[[.9,.13],[.001,.097]],soft);
+ };
+ cast(0,[[.141,.79,.556,.637],[.214,.88,.575,.704],[.369,.834,.604,.738],[.453,.785,.632,.711]],soft);
+ for(const x of [-.348,-.116,.116,.348])bowl(x,.797,.187+.24*x*x,.111,.087);
+ // The roof basket consists of four feet, a wind deflector, raised side
+ // rails and spaced crossbars. The roof itself is visible through the gaps.
+ cast(0,[[1.732,.98,1.548,1.574],[1.762,1.056,1.493,1.59],[1.83,1.083,1.433,1.555],[1.865,1.054,1.443,1.494]]);
+ for(let i=0;i<4;i++)g.box(0,1.49,dz(1.945+.182*i),1.011,.042,.09,p,c);
+ cast(0,[[2.548,1.022,1.463,1.508],[2.614,1.032,1.468,1.54],[2.639,1.013,1.496,1.539]]);
+ // The sloped support meets the rear deck beneath a shallow upturned rim.
+ cast(0,[[3.197,1.028,.922,1.062],[3.39,1.145,.861,1.09],[3.78,1.192,.785,1.071],[3.957,1.153,.759,.977]]);
+ cast(0,[[3.332,1.104,1.044,1.095],[3.46,1.325,1.024,1.112],[3.87,1.393,1.001,1.101],[4.012,1.371,1.042,1.135],[4.056,1.283,1.081,1.146]]);
+ if(hi)for(let i=0;i<(close?11:5);i++){
+  const d=3.446+i*(close?.043:.105);
+  tube([[-.49,1.111,d],[.49,1.111,d]],.012,soft);
+ }
+ // Skid plates and angled lower braces, front and rear.
+ cast(0,[[.023,1.13,.425,.477],[.086,1.32,.383,.508],[.194,1.26,.265,.448],[.337,1.076,.235,.338]],soft);
+ cast(0,[[4.046,1.116,.30,.48],[4.204,1.185,.324,.538],[4.262,.982,.403,.511]],soft);
+ tube([[-.781,.51,.172],[-.724,.535,.079],[-.48,.554,.017],[0,.553,.006],[.48,.554,.017],[.724,.535,.079],[.781,.51,.172]],.029);
+ grid(g,range(hi?24:10,u=>{
+  const x=1.58*u-.79,bend=smooth((Math.abs(x)-.51)/.28);
+  return [[.418,4.209],[.43,4.283],[.454,4.299],[.474,4.285],[.487,4.209]].map(([y,d])=>[x,y,dz(d-.146*bend)]);
+ }),soft,c,false);
+ twin(()=>{
+  bowl(.624,.741,.197,.127,.415);
+  tube([[.255,.266,.184],[.309,.334,.046],[.394,.538,.012],[.36,.603,.108]],.032);
+  tube([[.184,.253,.246],[.301,.26,.172],[.409,.295,.129]],.022);
+  if(close){
+   tube([[.611,.511,.101],[.775,.514,.177],[.803,.506,.245]],.033);
+   line(stern,[[.411,.368],[.439,.432],[.442,.54]],.028,soft,c,.021);
+  }
+  tube([[.827,.376,1.31],[.853,.336,1.466],[.856,.333,2.718],[.816,.389,2.851]],.033);
+  cast(.496,[[1.776,.047,1.465,1.538],[1.851,.064,1.46,1.539],[2.514,.064,1.461,1.539],[2.625,.047,1.477,1.543]]);
+  for(const d of [1.925,2.438])cast(.438,[[d-.058,.088,1.368,1.498],[d+.054,.088,1.366,1.499]],soft);
+  // Behind each wheel the flap bends backwards towards its free edge.
+  for(const d of (hi?[1.35,2.757,3.639]:[1.35,3.639])){
+   cast(.746,[[d-.021,.221,.323,.443],[d+.013,.247,.212,.447],[d+.058,.241,.105,.299],[d+.083,.226,.102,.135]],soft);
+  }
+  if(!hi)return;
+  const strip=(face,a,b,y,h,l,tone)=>grid(g,range(close?10:4,t=>[face(mix(a,b,t),y,l),face(mix(a,b,t),h,l)]),tone,c,face===prow);
+  strip(prow,.482,.827,.429,.524,.023,p);
+  strip(stern,0,.814,.559,.68,.015,soft);
+  strip(stern,0,.208,.423,.521,.033,dark);
+  line(side,[[1.383,.926],[1.375,.603],[1.442,.405],[2.304,.405],[2.43,.486],[2.468,.94]],.006,dark,c,.009);
+  line(side,[[2.197,.843],[2.283,.848],[2.334,.833]],.017,soft,c,.016);
+  line(bonnet,[[.429,.397],[.91,.432],[1.304,.474]],.006,soft,c,.009);
+  cast(.797,[[1.557,.057,.949,1.028],[1.61,.158,.944,1.044],[1.685,.106,.945,1.037]],soft);
+  tube([[.688,.93,1.68],[.773,.992,1.61]],.022);
+  if(!close)return;
+  const pane=(d,y,l)=>{const [x,h,z]=ctx.pane(d,y);return[x+l,h,z];};
+  line(pane,[[1.61,.96],[1.8,1.194],[1.98,1.331],[2.196,1.354],[2.418,1.322],[2.655,1.251],[2.886,1.082],[2.922,1.023],[2.761,.988],[1.61,.96]],.009,dark,c,.008);
+  line(pane,[[2.441,.966],[2.423,1.146],[2.407,1.33]],.013,soft,c,.013);
+  for(let j=0;j<5;j++){
+   const d=.245+j*.047;
+   line(side,[[d,.408],[d+.03,.518]],.011,soft,c,.009);
+  }
+ });
+ if(close)for(const k of [0,2]){
+  const at=(t,x,l)=>{const [u,y,z]=screen(k,t,x);return[u,y+l,z];};
+  for(const v of [-.866,.866])line(at,range(12,t=>[mix(.08,.9,t),v]),.008,dark,c,.006);
+  for(const t of [.08,.9])line(at,range(16,u=>[t,mix(-.866,.866,u)]),.008,dark,c,.006);
+  if(!k)for(const v of [-.39,.39])line(at,[[.098,v-.37],[.128,v],[.136,v+.362]],.015,soft,c,.013);
+ }
 }
 export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,shape(k,e)])),
  wheels:Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,wheel(k,e)])),
  features:kit=>Object.fromEntries(Object.entries(entries).map(([key,e])=>[key,ctx=>{
   const orig=ctx.spec;
-  if(key!==P){const fn=e.pack.features(kit)[e.base];ctx.spec={...orig,key:e.base};try{fn(ctx);}finally{ctx.spec=orig;}}
-  if(key===S)safari(ctx,kit);
+  if(key!==P&&key!==S){const fn=e.pack.features(kit)[e.base];ctx.spec={...orig,key:e.base};try{fn(ctx);}finally{ctx.spec=orig;}}
+
   const{g}=ctx,p=ctx.paint,base=lin(e.color),shadow=lin(e.inner).map((q,j)=>Math.max(.02,Math.min(1,q+p[j]-base[j]))),metal=kit.METAL;
   const kept=[];for(let k=0;k<g.i.length;k+=3){let ix=g.i.slice(k,k+3);if(ix.every(j=>g.v[j*STRIDE+16]===3))continue;kept.push(...ix);}g.i=kept;
   // Bronze Deora's turquoise verdigris and darker pitting are continuous
@@ -219,7 +280,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
    if(key===D&&kind!==K.RUBBER){const n=.60*noise(x*23+7,y*23,d*23)+.40*noise(x*63,y*63+5,d*63);fac=.48+.54*n;}
    for(let j=0;j<3;j++)v[k+6+j]=mix(shadow[j],p[j],fac);
    if(key===D&&kind!==K.RUBBER){const q=.64*noise(x*12+5,y*12,d*12+2)+.36*noise(x*41,y*41+13,d*41);const patina=lin('#165a58'),nick=lin('#9b7043');for(let j=0;j<3;j++)v[k+6+j]=mix(mix(patina[j],v[k+6+j],.38+q*.62),nick[j],Math.max(0,q-.87)*1.2);}
-   if(key===P&&kind===K.DISC)for(let j=0;j<3;j++)v[k+6+j]=shadow[j]*.42;
+   if((key===P||key===S)&&kind===K.DISC)for(let j=0;j<3;j++)v[k+6+j]=shadow[j]*.42;
    if(flag===3){v[k+16]=0;v[k+13]=v[k+14]=v[k+15]=0;}
    if(kind===K.RUBBER){v[k+10]=.78;v[k+11]=0;v[k+12]=.04;continue;}
    if(kind===K.METAL&&(v[k+1]<.28||flag>0&&flag<3)){v[k+10]=.56;v[k+11]=.17;v[k+12]=.16;continue;}
@@ -229,14 +290,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
   // physical sculptures. Integrate them into the Porsche's fender surface
   // before applying the irregular erosions, so the crystal can cut a ring.
   if(key===P)silkstone930(ctx,kit);
-  if(key===S&&ctx.close){
-   const {grid,range,C}=kit,dim=p.map((v,j)=>mix(shadow[j],v,.55)),bright=p.map(v=>Math.min(1,v*1.08)),m=C(.56,.025,.26);
-   for(const side of[-1,1]){const at=(r,h,t)=>{let q=ctx.bonnet(.255+.103*r/.11*Math.sin(t),side*(.605+r*Math.cos(t)));let raise=.063*Math.max(0,1-(r/.126)**2)**.75;return[q[0],q[1]+h+raise,q[2]];};const n=ctx.close?22:10;
-    grid(g,range(n,u=>[at(.131,.002,u*Math.PI*2),at(.112,.008,u*Math.PI*2),at(.105,.008,u*Math.PI*2)]),p,m,false);
-    grid(g,range(n,u=>[at(.105,.008,u*Math.PI*2),at(.088,.014,u*Math.PI*2)]),dim,m,false);
-    grid(g,range(n,u=>[at(.088,.015,u*Math.PI*2),at(.072,.017,u*Math.PI*2),at(.001,.015,u*Math.PI*2)]),bright,m,false);
-   }
-  }
+  if(key===S)safari(ctx,kit);
   if(key===S&&ctx.hero){
    const{turning,block}=parts26(kit),G=ctx.G,tone=p.map(v=>v*.82);
    for(const k of[0,1])for(const side of[-1,1])turning(ctx,k,side,()=>{
@@ -244,7 +298,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
     for(let i=0;i<N;i++)for(const q of[-1,1]){const a=(i+(q>0?.5:0))*2*Math.PI/N;
      // Axially staggered raised ribs with a small central groove.
      const start=g.n;
-     block(g,(u,v,h)=>{const b=a+u/r,rr=r-.009+h*.35;return[X+q*w*.23+v,Math.max(0,r+rr*Math.cos(b)),z+rr*Math.sin(b)];},.055,w*.42,.014);
+     block(g,(u,v,h)=>{const b=a+u/r,rr=r-.004+h;return[X+q*w*.233+v,Math.max(0,r+rr*Math.cos(b)),z+rr*Math.sin(b)];},w*.44,.078,.011);
      for(let j=start*STRIDE;j<g.v.length;j+=STRIDE){for(let c=0;c<3;c++)g.v[j+6+c]=tone[c];g.v[j+9]=K.RUBBER;g.v[j+10]=.78;g.v[j+11]=0;g.v[j+12]=.04;}
     }
    });
@@ -272,7 +326,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
    }
   }
   // Real gray ZAMAC chassis; no driving cockpit or fictitious lamp glow.
-  g.box(0,key===S?.205:.170,ctx.dz(ctx.G.L*.51),Math.min(1.03,orig.dims.width*.57),.026,ctx.G.L*.62,p,metal);
+  g.box(0,key===S?.255:.170,ctx.dz(ctx.G.L*.51),Math.min(1.03,orig.dims.width*.57),.026,ctx.G.L*.62,p,metal);
   let maxX=0;for(let k=0;k<g.v.length;k+=STRIDE)maxX=Math.max(maxX,Math.abs(g.v[k]));const start=g.n;
   for(const a of e.patches)erode(ctx,kit,e,a);
   for(let k=start*STRIDE;k<g.v.length;k+=STRIDE)g.v[k]=Math.max(-maxX,Math.min(maxX,g.v[k]));
