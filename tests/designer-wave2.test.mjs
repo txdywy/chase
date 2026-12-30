@@ -56,3 +56,17 @@ test('JGL49 lenses follow the hinged wings and paired cam covers stay on the cha
   assert.ok(Math.max(...cams)-Math.min(...cams)>.85);
  }
 });
+
+test('JGV38 has four raised wing crowns and cooling slots on the opening rear lid',()=>{
+ const r=list.find(t=>t.id===5006).road,{z0}=roadGeometry(r),{v}=buildRoadCar(r,3);
+ const wings=new Set(),slots=new Set(),black=lin('#1d2524');
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-z0;
+  if(Math.abs(x)>.70&&y>.79&&y<.84&&Math.min(Math.abs(d-.70),Math.abs(d-3.1))<.115)
+   wings.add((x>0?1:0)+(d>2?2:0));
+  if(Math.abs(x)<.24&&d>3.22&&d<3.41&&Math.floor(v[i+16]+.0001)===7&&black.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))
+   slots.add(Math.round(x/.028));
+ }
+ assert.equal(wings.size,4);
+ assert.equal(slots.size,17);
+});

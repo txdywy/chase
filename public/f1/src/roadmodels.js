@@ -781,7 +781,7 @@ function cabin(ctx){
   if(wagonPillars)for(const [a,b] of wagonPillars)stations.push(a,(a+b)/2,b);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='designer-jgv38')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -803,7 +803,7 @@ function cabin(ctx){
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?(insetGlazing&&!hero?3:5):1,u=>point(z,mix(cuts[j],t,u)))));
   }
-  if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
+  if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48'||key==='designer-jgv38')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
   else flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}
@@ -870,7 +870,7 @@ function cabin(ctx){
     flank(bands[1].slice(at),glazing,tintMat);
    }else{
     if(key!=='designer-htt70')flank(bands[1].slice(0,start+1),glazing,tintMat);
-    flank(bands[1].slice(start,end+1),key==='elite-hnj58'?paint:S.cabin.chrome?steel:dark,key==='elite-hnj58'?PAINT:RAIL);
+    flank(bands[1].slice(start,end+1),(key==='elite-hnj58'||key==='designer-jgv38')?paint:S.cabin.chrome?steel:dark,(key==='elite-hnj58'||key==='designer-jgv38')?PAINT:RAIL);
     flank(bands[1].slice(end),glazing,tintMat);
    }
   }
