@@ -22,7 +22,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  // The near-side cabin aperture and far-side roof silhouette are different
  // outlines in the elevated official side photo. Fit both, not a taller
  // generic greenhouse. A roof bridge remains ahead of the raised insert.
- roof:[[1.36,.815],[1.47,.930],[1.58,1.083],[1.71,1.235],[1.81,1.320],[1.89,1.360],[2.03,1.380],[2.26,1.389],[2.60,1.394],[2.95,1.391],[3.34,1.385],[3.62,1.376],[3.78,1.350],[3.88,1.251],[4.03,1.064],[4.17,.816]],
+ roof:[[1.36,.815],[1.47,.928],[1.58,1.061],[1.71,1.207],[1.81,1.307],[1.89,1.360],[2.03,1.380],[2.26,1.389],[2.60,1.394],[2.95,1.391],[3.34,1.385],[3.62,1.376],[3.78,1.350],[3.88,1.275],[4.03,1.098],[4.17,.816]],
  cabin:{a:1.34,b:CAB_B,c:CAB_C,d:4.18,base:.735,roof:.645,door:2.32,quarter:3.910,drop:.34,flat:true,crown:.026,round:.05,blend:.10,pull:[.034,.037,-.036,-.055],margin:[.935,.94],trim:.009,header:.047,
   // Correct painted A/D pillars and rounded, deep-black optical surrounds;
   // front opening narrows toward the roof and the hatch opening widens toward
@@ -36,13 +36,14 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
   // The earlier first-round mesh's B/C posts were 20-30px too far forward
   // against both registered axles; the photographed C post also leans toward
   // the front at its top. Trace the corrected upper/lower rails separately.
-  sideProfile:[[1.345,.815,.815],[1.382,.823,.823],[1.465,.828,.917],[1.595,.831,1.058],[1.755,.838,1.235],[1.835,.843,1.302],[1.885,.843,1.316],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.271],[3.68,.847,1.155],[3.76,.849,1.032],[3.84,.849,.909],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
+  sideProfile:[[1.345,.815,.815],[1.382,.823,.823],[1.465,.828,.898],[1.595,.831,1.033],[1.755,.838,1.207],[1.835,.843,1.284],[1.885,.843,1.316],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.286],[3.68,.847,1.185],[3.76,.849,1.067],[3.84,.849,.936],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
   sidePillars:[[2.260,2.326],[3.197,3.321]],physicalPillarTaper:[[2.260,2.326,2.300,2.355,.22],[3.197,3.321,3.077,3.155,.34]],
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
- sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.012*bump(y-.454,.057)-.009*bump(y-.345,.075)+.010*bump(y-.677,.041))*middle;
-  return w-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+.026*bump(d-F,.40)*smooth((y-.26)/.24)+.030*bump(d-Z,.43)*smooth((y-.26)/.24)-.004*t+lipOver(axles,d,y,top,.021);},
+ sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.016*bump(y-.454,.044)-.016*bump(y-.345,.065)+.010*bump(y-.677,.041))*middle;
+  const apron=1-smooth((d-.30)/.11)+smooth((d-3.65)/.13);
+  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+.026*bump(d-F,.40)*smooth((y-.26)/.24)+.030*bump(d-Z,.43)*smooth((y-.26)/.24)-.004*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
 // is the display rim proportion of the diecast only; performance tyre metadata
@@ -152,6 +153,9 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   grid(g,range(pick(28,18,10,5),u=>{const d=mix(F+.347,Z-.347,u),f=.55+.45*smooth(u/.14)*smooth((1-u)/.14);return [[.10,.002],[.115,.041*f],[.192,.045*f],[.238,.030*f],[.252,.001]].map(([y,x])=>side(d,y,x));}),paint,PAINT,true);
  });
  joint(side,[[.19,.681],[.86,.682],[1.31,.677],[2.03,.674],[2.70,.675],[3.28,.678],[3.78,.679],[4.12,.685]],.0028,t.tint(paint,.64));
+ // Rubber returns terminate at the wheel openings.
+ joint(side,[[.086,.418],[.20,.417],[.366,.411]],.010,ink);
+ joint(side,[[3.667,.361],[3.86,.362],[4.09,.363],[4.225,.366]],.010,ink);
  // Right-hand square fuel-filler stamped recess, physically bounded.
  if(hi)line(side,[[3.686,.506],[3.686,.621],[3.699,.633],[3.837,.633],[3.849,.621],[3.849,.506],[3.835,.493],[3.699,.493],[3.686,.506]],.004,t.tint(paint,.39),satin,.006);
  // The pop-up glass panel is fixed in the physical casting. A separate
