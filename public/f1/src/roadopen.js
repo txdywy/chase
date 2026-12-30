@@ -430,8 +430,8 @@ export function openers(kit){
  // Gullwings hinged in the roof, over a high sill on its space frame.
  sl300(ctx,parts){
   doors(ctx,parts,{seam:[[1.735,.800],[1.722,.70],[1.735,.600],[1.785,.566],[2.42,.566],[2.505,.590],[2.545,.67],[2.560,.800]],
-   // Carry the wide inner return with the anniversary door so no deck strip spans the opening.
-   ...(ctx.spec.key==='elite-jnf05'?{shelf:.26,innerEdge:.578}:{}),
+   // Carry the wide inner return with the Elite 64 door so no deck strip spans the opening.
+   ...((ctx.spec.key==='elite-jnf05'||ctx.spec.key==='elite-hng51')?{shelf:.26,innerEdge:.578}:{}),
    post:1.790,hinge:[9,.080,1.285,2.37],roof:[2.156,2.593,.078],wide:[.600,.800],
    tub:{w:.60,y0:.270,d0:1.36,d1:2.72,cushion:.20,ty:.17,rug:lin('#5a1a14')}});
  },

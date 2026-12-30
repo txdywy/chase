@@ -27,3 +27,23 @@ test('HGW10 rear door glass extends toward rear arch and both hood vents cross t
   assert.equal(slots.size,2,'bonnet vents at LOD '+lod);
  }
 });
+
+test('HNG51 slider brightwork follows each gullwing and rear quarter surrounds remain fixed',()=>{
+ const r=list.find(t=>t.id===4001).road,{z0}=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod);
+  for(const sign of [-1,1]){
+   let sliding=0,fixed=0;
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+    if(x<.54||v[i+9]!==4||y<.92||y>1.14)continue;
+    if(d>1.94&&d<2.39){
+     assert.equal(Math.floor(v[i+16]),lod===3?9:0,'detached chrome in door aperture');
+     sliding++;
+    }
+    if(d>2.7&&d<2.97){assert.equal(v[i+16],0);fixed++;}
+   }
+   assert.ok(sliding>20&&fixed>6);
+  }
+ }
+});

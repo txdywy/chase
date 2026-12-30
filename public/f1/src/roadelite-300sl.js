@@ -5,18 +5,18 @@ import {donorPack} from './road100-donor.js?v=2';
 import {steelies} from './road100-fine-9.js?v=2';
 import {lin,STRIDE} from './mesh.js?v=5';
 const base=roadPack('sl300');
-const wheel={...steelies,polished:false,bright:false,unpolished:true,tone:'#657078',cap:'#626c73',capRadius:.068,dish:.027,lip:.016,holes:[.123,.010,2.1],caliper:'#2a2c2f'};
+const wheel={...steelies,polished:false,bright:false,unpolished:true,tone:'#535c63',cap:'#475056',capRadius:.068,dish:.027,lip:.016,holes:[.123,.010,2.1],caliper:'#2a2c2f'};
 const after=(ctx,kit,tools)=>{const {g,G,S,close,hero,hi,far,twin,front,bonnet,side,stern,dz,paint,PAINT,blob,pane,rail,line}=ctx,{METAL,CHROME,LENS,steel,range,grid}=kit;
  // The white auxiliary front light covers occupy the edges of the oval grille.
- twin(()=>{const q=front(.372,.497,.028),n=hero?28:hi?16:8;
+ twin(()=>{const q=front(.395,.506,.031),n=hero?28:hi?16:8;
  g.lathe(q,[[.076,-.012],[.082,-.006],[.080,.005],[.071,.008],[.066,.010]],{axis:'z',segs:n,c:steel,m:CHROME});
  g.lathe(q,[[.068,-.012],[.063,-.015],[.040,-.018],[.0005,-.019]],{axis:'z',segs:n,c:[.93,.94,.91],m:kit.C(.25,.03,.45)});});
  // A single grille rail passes behind the raised circular centre.
  if(hi){
-  const p=front(0,.494,.041);
-  g.lathe(p,[[.094,-.012],[.091,-.021],[.080,-.020],[.076,-.008]],{axis:'z',segs:close?36:18,c:steel,m:CHROME});
+  const p=front(0,.501,.041);
+  g.lathe(p,[[.105,-.012],[.102,-.021],[.091,-.020],[.086,-.008]],{axis:'z',segs:close?36:18,c:steel,m:CHROME});
   for(const angle of [0,2*Math.PI/3,-2*Math.PI/3])
-   g.tube([0,.079].map(r=>[r*Math.sin(angle),p[1]+r*Math.cos(angle),p[2]-.016]),.008,.008,{sides:6,c:steel,m:CHROME});
+   g.tube([0,.09].map(r=>[r*Math.sin(angle),p[1]+r*Math.cos(angle),p[2]-.016]),.008,.008,{sides:6,c:steel,m:CHROME});
   line(stern,[[-.34,.477],[0,.473],[.34,.477]],.022,[.012,.014,.017],METAL,.014);
  }
  twin(()=>{
@@ -25,7 +25,15 @@ const after=(ctx,kit,tools)=>{const {g,G,S,close,hero,hi,far,twin,front,bonnet,s
   blob(stern,[[.597,.455,.519],[.646,.457,.521]],[.80,.021,.034],kit.LIGHT,.022,{n:5,r0:.004,r1:.004});
   if(hi)line(stern,[[0,.393],[.38,.396],[.68,.412]],.009,[.015,.018,.02],METAL,.010);
  });
- if(close)twin(()=>{const P=(d,y)=>{const p=pane(d,Math.min(y,rail(d)[1]-.008));return [p[0]+.009,p[1],p[2]]};for(const loop of [[[1.83,.853],[1.91,1.04],[2.11,1.19],[2.49,1.18],[2.58,1.09],[2.59,.855],[1.83,.853]],[[2.72,.855],[2.72,1.102],[2.84,1.116],[3.08,.942],[3.17,.855],[2.72,.855]]])g.tube(loop.map(([d,y])=>P(d,y)),.008,.006,{sides:6,c:steel,m:CHROME});});
+ // Painted outer frame, chrome slider and its small rectangular vent.
+ if(close)twin(()=>{
+  const P=([d,y])=>{const p=pane(d,Math.min(y,rail(d)[1]-.008));return [p[0]+.006,p[1],p[2]]};
+  const border=(path,r)=>g.tube(path.map(P),r,r,{sides:hero?7:5,c:steel,m:CHROME});
+  border([[1.858,.957],[1.918,1.038],[2.058,1.161],[2.125,1.18],[2.436,1.179],[2.508,1.15],[2.519,.962],[2.491,.954],[1.902,.954],[1.858,.957]],.012);
+  border([[2.052,.956],[2.094,1.106],[2.128,1.129],[2.417,1.129],[2.45,1.108],[2.453,.954],[2.052,.956]],.007);
+  border([[2.145,.984],[2.148,1.083],[2.30,1.083],[2.3,.984],[2.145,.984]],.007);
+  border([[2.68,.936],[2.68,1.112],[2.729,1.116],[2.974,.952],[2.952,.934],[2.68,.936]],.010);
+ });
  // HNG51 has a single short oval side outlet immediately behind the right door.
  if(hi){const x=.858,d=2.74,y=.245;g.lathe([x,y,dz(d)],[[.057,-.018],[.057,.030],[.048,.044],[.038,.046],[.037,.017],[.0005,.010]],{axis:'x',segs:close?24:12,c:steel,m:CHROME});}
  // Stepped brightwork follows the three rows of recessed side vents.
@@ -44,7 +52,10 @@ const after=(ctx,kit,tools)=>{const {g,G,S,close,hero,hi,far,twin,front,bonnet,s
  // Fine separate dark chassis and satin sill rivets observed in the official side profile.
  if(close)twin(()=>{for(const d of [1.80,2.01,2.27,2.47,2.92]){const p=side(d,.294,.009);g.lathe(p,[[.013,-.003],[.015,.006],[.0005,.010]],{axis:'x',segs:8,c:steel,m:METAL});}});
 };
-const shape={trimming:['#17191b','#202326'],cabin:{chrome:true,trim:.023,periodSeat:true},fairing:.15};
+const shape={elitePrecisionLOD:true,fan:28,columns:14,
+ roof:[[1.66,1.018],[1.82,1.144],[1.98,1.222],[2.14,1.253],[2.34,0],[2.62,1.25],[2.84,1.208],[3.06,1.11],[3.34,1.005]],
+ trimming:['#17191b','#202326',true],cabin:{chrome:true,trim:.018,periodSeat:true,quarter:3.026,separateGlazing:{inset:.014,lip:.005},
+ sideProfile:[[1.805,.923,.923],[1.91,.92,1.052],[2.05,.919,1.17],[2.134,.918,1.193],[2.428,.919,1.192],[2.49,.92,1.177],[2.555,.92,1.14],[2.655,.921,1.134],[2.74,.922,1.124],[2.981,.928,.968],[3.026,.939,.939]]},fairing:.15};
 // Remove only the donor trim. Body and moving door cuts remain independent.
 const drop=pts=>pts.every(([x,y,d])=>d>3.60&&y<.57)
  ||pts.every(([x,y,d])=>d<.79&&y<.391)
