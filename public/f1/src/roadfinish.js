@@ -92,6 +92,9 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   if(uRoad==1999||uRoad==1998){if(vMat.z>.055&&vMat.z<.075)return vec4(0.);top=a.y>.36&&p.y>.26&&abs(p.x)<max(.75,uCollectorAtlas.z*1.52)&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
   if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
   if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
+  if(uRoad==5001&&abs(p.x)>.924&&p.y>1.21&&p.y<1.64&&p.z>-.68&&p.z<2.54){
+   side=true;top=false;tail=false;
+  }
   // HWR94 uses the unused upper tail strip for the wraparound front apron.
   bool apron=(uRoad==4004||uRoad==4015)&&p.z< -1.53&&p.y<.472;
   if(uRoad==4004){

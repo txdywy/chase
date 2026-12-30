@@ -27,3 +27,21 @@ test('HPH63 has a short quarter window and paired integrated spoiler endplates',
   }
  }
 });
+
+test('HNY48 retains a closed cargo wall, raised hatch and separate five roof ribs',()=>{
+ const r=list.find(t=>t.id===5001).road,{z0}=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),ribs=new Set();
+  let hatch=0,sideGlass=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(y>2.25&&d>2.6&&d<3.3&&Math.abs(x)<.4)hatch++;
+   if(y>2.204&&d>2.02&&d<2.5&&Math.abs(x)<.72)ribs.add(Math.round(x/.31));
+   if(y>1.5&&Math.abs(x)>.9&&v[i+9]===5&&Math.abs(v[i+3])>.65){
+    assert.ok(d<1.92,'unexpected rear glazing');sideGlass++;
+   }
+  }
+  assert.ok(hatch>4&&sideGlass>4);
+  assert.deepEqual([...ribs].sort((a,b)=>a-b),[-2,-1,0,1,2]);
+ }
+});
