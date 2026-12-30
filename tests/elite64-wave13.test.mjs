@@ -30,3 +30,21 @@ test('JCP44 short rear deck, inset glazing and four rotating tire prints',()=>{
   assert.equal(marked.size,4);assert.equal(rims.size,4);
  }
 });
+
+test('JCP43 raised fender vents, inset glazing and low wing with red endplates',()=>{
+ const car=teams.find(t=>t.id===4028).road,{S,z0}=roadGeometry(car);
+ assert.ok(S.cabin.separateGlazing.inset>=.01);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod),vents=[0,0],tips=[0,0];
+  let roof=0,blade=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=v[k],y=v[k+1],d=v[k+2]-z0,s=+(x>0);
+   if(d>1.95&&d<2.7)roof=Math.max(roof,y);
+   if(d>4&&Math.abs(x)<.95)blade=Math.max(blade,y);
+   if(d>4&&Math.abs(x)>1&&y>.88&&v[k+6]>.43&&v[k+7]<.09)tips[s]++;
+   if(d>.76&&d<1.16&&Math.abs(x)>.71&&y>.775&&v[k+6]<.035&&v[k+16]===0)vents[s]++;
+  }
+  assert.ok(vents.every(n=>n>10)&&tips.every(n=>n>=6));
+  assert.ok(blade>1.09&&blade<roof);
+ }
+});
