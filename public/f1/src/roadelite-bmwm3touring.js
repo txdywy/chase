@@ -33,13 +33,14 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
  bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .019*bump(x-(.385+.117*d),.155)*fade-.008*bump(x-(.235+.079*d),.121)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
  sideWidth(d,y,{w,t,top,axles}){const doors=smooth((d-1.29)/.21)*(1-smooth((d-3.40)/.26));return w-.039*unit((y-.69)/.30)**1.55-.050*smooth((.40-y)/.23)
   +.018*bump(d-F,.43)+.027*bump(d-Z,.47)
-  +.017*bump(y-.738,.064)*(bump(d-F,.62)+bump(d-Z,.65))
+  +.014*bump(y-.748,.079)*bump(d-F,.60)
+  +.022*bump(y-(.757+.070*smooth((d-Z)/.59)),.096)*bump(d-Z,.68)
   -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
   -.042*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
   +.014*doors*bump(y-.872,.038)-.005*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.068*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
-const wheels={...five,count:10,lace:1,width:.012,lip:.014,dish:.025,taper:[1.10,.88,.90,1.09],tone:'#383a3e',cap:'#313338',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
+const wheels={...five,count:10,lace:1,width:.013,lip:.012,dish:.018,tone:'#48494c',cap:'#36373b',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  const {g,dz,hi,close,hero,far,prow,stern,side,bonnet,screen,twin,grid,range,line,beam,joint,trim,rod,drum,blob,box,disc,paint,PAINT,ink,coal,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t;
  const black=[ink,satin],body=[paint,PAINT],shadow=t.tint(paint,.56),lens=C(.25,.56,.84),redLens=C(.27,.11,.83),white=[.88,.90,.92],pale=[.50,.54,.58];
@@ -134,6 +135,11 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    const railPath=[.07,.13,.22,.46,.72,.86,.94].map((t,j)=>{const p=screen(1,t,.83);return [p[0],p[1]+(j===0||j===6?.005:.015),p[2]-dz(0)];});
    rod(railPath,.010,...black,close?7:5);
   });
+  // Right quarter only. Register the rounded flap above the rear axle
+  // where the shoulder starts climbing towards the tail lamp (studio 03).
+  if(close)line(side,t.dense([[3.786,.828],[3.790,.909],[3.804,.923],[3.820,.928],
+   [3.999,.928],[4.015,.922],[4.022,.904],[4.022,.827],[4.016,.808],
+   [4.002,.802],[3.804,.802],[3.790,.811],[3.786,.828]],.036),.004,t.shut,satin,.006);
   // Rolled black side sill and upturned bumper return around the rear wheel.
   twin(()=>{
    grid(g,range(close?18:3,u=>{

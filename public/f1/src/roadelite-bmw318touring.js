@@ -43,13 +43,13 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
  sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.021*bump(y-.469,.035)-.011*bump(y-.364,.084)+.013*bump(y-.677,.032))*middle;
   const apron=1-smooth((d-.30)/.11)+smooth((d-3.65)/.13);
-  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+(.034*bump(d-F,.44)+.038*bump(d-Z,.48))
-   *smooth((y-.20)/.20)*(1-.62*smooth((y-.636)/.112))-.004*t+lipOver(axles,d,y,top,.021);},
+  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+(.031*bump(d-F,.47)+.035*bump(d-Z,.51))
+   *smooth((y-.20)/.20)*(1-.72*smooth((y-.622)/.142))-.004*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
 // is the display rim proportion of the diecast only; performance tyre metadata
 // remains the original estimate (the real 1:64 wheel is not a 20" road rim).
-const wheel={...five,count:8,width:.029,taper:[1.20,.90,.96,1.32],visualRatio:.825,tone:'#c7c9c8',cap:'#aeb1b2',capRadius:.051,dish:.022,lip:.019,bright:true,polished:true,hub:true,caliper:'#393a3c'};
+const wheel={...five,count:8,width:.032,taper:[1.31,.94,.86,1.39],visualRatio:.825,tone:'#d2ceca',cap:'#c5c2be',capRadius:.054,dish:.014,lip:.015,bright:true,polished:true,hub:true,caliper:'#393a3c'};
 function module(ctx,fn){const{g,G,hero}=ctx,a=g.n;fn();if(hero)for(let i=a;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=.59;g.v[o+14]=-.053;g.v[o+15]=G.z0;g.v[o+16]=24.5;}}
 export const pack=tailor(key,{shape,wheel,parts:t=>{
  const{ctx,g,dz,hi,hero,close,far,pick,prow,stern,side,bonnet,screen,twin,grid,range,line,crate,beam,joint,trim,rod,drum,blob,disc,box,paint,PAINT,ink,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t,black=[ink,satin],body=[paint,PAINT],tint=t.tint(paint,.56),darkGlass=[.028,.034,.042];
