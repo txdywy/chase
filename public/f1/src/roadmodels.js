@@ -1021,7 +1021,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
   const tandem=G.S.tandemRear;
   const rear=tandem?[-tandem,tandem].map(d=>[G.trackR/2,G.zr+d,G.rR,G.wR,spec.tyres.rimR,1]):[[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]];
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],...rear]){
-   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=(key==='elite-hnj60'||key==='designer-htt70')&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?(G.S.wheelSegments??44):close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
+   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=(key==='elite-hnj60'||key==='designer-htt70'||key==='designer-jgl49')&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?(G.S.wheelSegments??44):close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
