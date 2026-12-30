@@ -34,12 +34,15 @@ const entries={
  {face:'roof',d:2.656,x:.035,du:.149,dv:.313,depth:.079,seed:47},
  {face:'top',d:4.455,x:-.313,du:.173,dv:.197,depth:.076,seed:61}]},
  [D]:{pack:deora,base:ds,color:'#319d97',inner:'#966433',facet:['#956137','#c17938','#dbac62','#b9894a','#7c553a'],patches:[
- {face:'side',d:2.53,y:.65,du:.35,dv:.18,depth:.082,seed:17,sign:1},
- {face:'side',d:2.04,y:.63,du:.28,dv:.20,depth:.084,seed:41,sign:-1},
- {face:'top',d:.57,x:.25,du:.18,dv:.16,depth:.061,seed:43},
- {face:'top',d:3.12,x:-.26,du:.28,dv:.14,depth:.070,seed:51},
- {face:'top',d:4.18,x:.50,du:.20,dv:.17,depth:.074,seed:79},
- {face:'roof',d:1.06,x:.15,du:.15,dv:.17,depth:.052,seed:23}]}
+ {face:'front',d:-.576,y:.541,du:.156,dv:.247,slope:.44,depth:.061,seed:72},
+ {face:'front',d:.715,y:.466,du:.093,dv:.142,slope:.30,depth:.041,seed:65},
+ {face:'side',d:2.44,y:.585,du:.385,dv:.185,slope:-.465,depth:.081,seed:17,sign:1},
+ {face:'side',d:3.125,y:.756,du:.134,dv:.101,slope:.53,depth:.052,seed:87,sign:1},
+ {face:'side',d:1.411,y:.733,du:.285,dv:.089,slope:-.54,depth:.057,seed:41,sign:-1},
+ {face:'side',d:2.708,y:.748,du:.189,dv:.177,slope:.237,depth:.078,seed:51,sign:-1},
+ {face:'side',d:4.262,y:.693,du:.115,dv:.18,depth:.055,seed:68,sign:-1},
+ {face:'top',d:3.943,x:.789,du:.189,dv:.082,depth:.049,seed:79},
+ {face:'roof',d:1.068,x:.053,du:.134,dv:.314,slope:.31,depth:.067,seed:23}]}
 };
 const rand=(a,b=0)=>{let v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v);};
 const noise=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),a=smooth(x-X),b=smooth(y-Y),c=smooth(z-Z),h=(i,j,k)=>rand(i*19.17+j*71.51+k*13.71,97+k*5.83);const plane=k=>mix(mix(h(X,Y,k),h(X+1,Y,k),a),mix(h(X,Y+1,k),h(X+1,Y+1,k),a),b);return mix(plane(Z),plane(Z+1),c);};
@@ -48,34 +51,40 @@ const sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),scale=(a,k
 function triangle(g,a,b,c,col,mat){const n=norm(cross(sub(b,a),sub(c,a)));if(n.every(x=>x===0))return;g.tri(g.add(a,n,col,mat),g.add(b,n,col,mat),g.add(c,n,col,mat));}
 function erode(ctx,kit,e,p){
  const {g,G,S:shapeSpec,dz,bonnet,side,screen,hero,close,hi,far,paint}=ctx,{grid,range,C}=kit;
- const skin=ctx.paint,dark=lin(e.inner).map((q,j)=>Math.max(.02,Math.min(1,q+skin[j]-lin(e.color)[j]))),colors=e.facet.map(lin),mat=C(.63,.025,.20),mineral=C(.58,.06,.32),sign=p.sign||1;
+ const skin=ctx.paint,dark=lin(e.inner).map((q,j)=>Math.max(.02,Math.min(1,q+skin[j]-lin(e.color)[j]))),colors=e.facet.map(lin),mat=C(.63,.025,.20),mineral=e===entries[D]?C(.268,.64,.52):C(.58,.06,.32),sign=p.sign||1;
  // Two directional fractures cross the hood and door stamps.
  const vein=e===entries[P]?a=>1+.39*bump(Math.sin(a*1.5-.4),.28)+.12*Math.sin(5*a):()=>1;
- const v0=p.face==='side'?p.y:p.x,RR=a=>vein(a)*(1+.14*Math.sin(a*3+p.seed)+.095*Math.cos(a*7+p.seed*.73)+.04*Math.sin(a*11-p.seed*.3)+.035*Math.cos(a*17+p.seed));
+ const front=p.face==='front',slope=p.slope||0;
+ const v0=p.face==='side'||front?p.y:p.x,RR=a=>vein(a)*(1+.14*Math.sin(a*3+p.seed)+.095*Math.cos(a*7+p.seed*.73)+.04*Math.sin(a*11-p.seed*.3)+.035*Math.cos(a*17+p.seed));
  // Roof surface parameterization uses the donor's real curved central roof.
  const at=(d,v,l=0)=>{
+  if(front)return ctx.prow(d,v,l);
   if(p.face==='tray')return[v,1.108+.041*smooth((d-3.87)/.19)+l,dz(d)];
   if(p.face==='side'){const q=side(d,v,l);return[q[0]*sign,q[1],q[2]];}
   if(p.face==='roof'&&screen){const w=shapeSpec.cabin.roof||.60,u=unit((d-shapeSpec.cabin.b)/(shapeSpec.cabin.c-shapeSpec.cabin.b)),q=screen(1,u,Math.min(.97,Math.abs(v)/w));return[q[0]*Math.sign(v),q[1]+l,q[2]];}
   return bonnet(d,v,l);
  };
- const radial=(d,v)=>{let x=(d-p.d)/p.du,y=(v-v0)/p.dv,a=Math.atan2(y,x);return Math.hypot(x,y)/RR(a);};
- const radialPoint=(a,r,l)=>at(p.d+p.du*r*RR(a)*Math.cos(a),v0+p.dv*r*RR(a)*Math.sin(a),l);
- // Remove only local shell triangles from the actual physical casting, with a
- // wider hand-shaped rim covering the irregular original tessellation.
- // Far LOD uses a dark shallow relief rather than perforating large triangles.
- // Retain the continuous white shell underneath the mineral bed. Move each
- // shared vertex only once, rolling the perimeter into the original panel.
- if((e===entries[P]||e===entries[M])&&close){
+ const radial=(d,v)=>{let x=(d-p.d)/p.du,y=(v-v0-slope*(d-p.d))/p.dv,a=Math.atan2(y,x);return Math.hypot(x,y)/RR(a);};
+ const radialPoint=(a,r,l)=>at(p.d+p.du*r*RR(a)*Math.cos(a),v0+p.dv*r*RR(a)*Math.sin(a)+slope*p.du*r*RR(a)*Math.cos(a),l);
+ // Keep the original surface under each pocket to avoid cracks at low angles.
+ if(e!==entries[S]&&close){
   for(let k=0;k<g.v.length;k+=STRIDE){
-   const x=g.v[k],y=g.v[k+1],d=g.v[k+2]-G.z0,lateral=p.face==='side',v=lateral?y:x;
-   if(g.v[k+16]!==0||Math.abs(d-p.d)>p.du*2||Math.abs(v-v0)>p.dv*2)continue;
+   const x=g.v[k],y=g.v[k+1],d=front?x:g.v[k+2]-G.z0,lateral=p.face==='side',v=lateral||front?y:x;
+   if(g.v[k+16]!==0||Math.abs(d-p.d)>p.du*2||Math.abs(v-v0-slope*(d-p.d))>p.dv*2)continue;
    const r=radial(d,v);
    if(r>=1.10)continue;
    const surface=at(d,v);
-   if(lateral?Math.abs(x-surface[0])>.08:Math.abs(y-surface[1])>.08)continue;
+   if(front?Math.abs(g.v[k+2]-surface[2])>.085:lateral?Math.abs(x-surface[0])>.08:Math.abs(y-surface[1])>.08)continue;
    const fall=p.depth*1.08*(1-smooth((r-.42)/.68));
-   if(lateral)g.v[k]-=sign*fall;
+   // Fine hardware such as the oval corner lamp crosses the fracture.
+   // Oxidation ends at the same boundary on the hardware and the casting.
+   if(e===entries[D]&&r<.965){
+    const tint=colors[Math.floor(rand(k,p.seed)*colors.length)];
+    for(let channel=0;channel<3;channel++)g.v[k+6+channel]=tint[channel];
+    g.v[k+10]=.376;g.v[k+11]=.50;
+   }
+   if(front)g.v[k+2]+=fall;
+   else if(lateral)g.v[k]-=sign*fall;
    else g.v[k+1]-=fall;
   }
  }else if(close){const kept=[];for(let i=0;i<g.i.length;i+=3){const t=g.i.slice(i,i+3).map(k=>k*STRIDE),q=t.map(k=>[g.v[k],g.v[k+1],g.v[k+2]-G.z0]),m=q.reduce((s,a)=>s.map((x,j)=>x+a[j]/3),[0,0,0]),[x,y,d]=m,v=p.face==='side'?y:x;
@@ -84,17 +93,18 @@ function erode(ctx,kit,e,p){
    if(!outer||p.face==='side'&&Math.sign(x)!==sign){kept.push(...g.i.slice(i,i+3));continue;}
  }g.i=kept;}
  const n=hero?38:close?e.color==='#bfc1bf'?17:20:hi?9:8,depth=close?p.depth:hi?.016:.008,lip=close?.008:.015;
- const colorWall=skin.map((x,j)=>mix(x,dark[j],.65)),floor=dark.map((x,j)=>mix(x,skin[j],.33));
- grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,1.20,lip),radialPoint(a,1.01,lip*.65)];}),skin,mat,false);
- grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,1.01,lip*.65),radialPoint(a,.84,-depth*.35),radialPoint(a,.69,-depth*.78)];}),colorWall,mat,false);
- grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,.69,-depth*.78),radialPoint(a,.46,-depth*.92),radialPoint(a,.002,-depth)];}),floor,mat,false);
+ const bronze=e===entries[D],flip=bronze&&(front||p.face==='side'&&sign>0);
+ const colorWall=bronze?colors[0]:skin.map((x,j)=>mix(x,dark[j],.65)),floor=bronze?colors[4]:dark.map((x,j)=>mix(x,skin[j],.33));
+ grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,bronze?1.11:1.20,bronze?.001:lip),radialPoint(a,1.01,lip*.65)];}),bronze?colors[3]:skin,mat,flip);
+ grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,1.01,lip*.65),radialPoint(a,.84,-depth*.35),radialPoint(a,.69,-depth*.78)];}),colorWall,bronze?mineral:mat,flip);
+ grid(g,range(n,u=>{let a=u*Math.PI*2;return[radialPoint(a,.69,-depth*.78),radialPoint(a,.46,-depth*.92),radialPoint(a,.002,-depth)];}),floor,bronze?mineral:mat,flip);
  // Unequal faceted crystal prisms. Each has three rings of faceted vertices
  // and a pitched termination; no flat sprite, texture or floating shard.
- const normal=p.face==='side'?[sign,0,0]:[0,1,0],U=[0,0,1],V=p.face==='side'?[0,1,0]:[1,0,0];
- const count=e===entries[M]?(hero?(p.du>.24?17:13):close?5:hi?2:1):e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
+ const normal=front?[0,0,-1]:p.face==='side'?[sign,0,0]:[0,1,0],U=front?[1,0,0]:[0,0,1],V=p.face==='side'||front?[0,1,0]:[1,0,0];
+ const count=e===entries[D]?(hero?15:close?5:hi?2:1):e===entries[M]?(hero?(p.du>.24?17:13):close?5:hi?2:1):e===entries[P]?(hero?30:close?8:hi?3:2):hero?20:close?e.color==='#bfc1bf'?5:6:hi&&e.base===ps&&e.color==='#bfc1bf'?1:hi?2:1;
  for(let j=0;j<count;j++){
-  const a=rand(j,p.seed)*Math.PI*2,r=.54*Math.sqrt(rand(j,p.seed+2)),d=p.d+p.du*r*Math.cos(a),v=v0+p.dv*r*Math.sin(a);
-  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[M]&&p.du>.16||e===entries[P])&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=e===entries[P]&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
+  const a=rand(j,p.seed)*Math.PI*2,r=(bronze?.755:.54)*Math.sqrt(rand(j,p.seed+2)),d=p.d+p.du*r*Math.cos(a),v=v0+p.dv*r*Math.sin(a)+slope*(d-p.d);
+  const base=at(d,v,-depth*.88),A=rand(j,p.seed+4)*Math.PI*2,du=add(scale(U,Math.cos(A)),scale(V,Math.sin(A))),dv=add(scale(U,-Math.sin(A)),scale(V,Math.cos(A))),w=((e===entries[D]&&p.dv>.13||e===entries[M]&&p.du>.16||e===entries[P])&&j%4===0?.057:.020)+.040*rand(j,p.seed+6),h=(bronze||e===entries[P])&&close?depth*(.84+.48*rand(j,p.seed+7)):close?Math.min(depth*.90+.012,depth*.74+.026*rand(j,p.seed+7)):.019+.012*rand(j,p.seed+7),tilt=scale(du,(rand(j,p.seed+9)-.5)*w),q=5+(j%2),rings=[];
   for(const [yy,rr]of[[0,.76],[h*.72,1],[h,.72]])rings.push(Array.from({length:q},(_,i)=>{const t=i*Math.PI*2/q;return add(add(add(base,scale(normal,yy)),scale(tilt,yy/h)),add(scale(du,rr*w*Math.cos(t)),scale(dv,rr*w*Math.sin(t))));}));
   const apex=add(add(base,scale(normal,h+.007)),tilt);
   for(let i=0;i<q;i++){const k=(i+1)%q;for(let z=0;z<2;z++){let c=colors[(i+j+z)%colors.length];triangle(g,rings[z][i],rings[z][k],rings[z+1][k],c,mineral);triangle(g,rings[z][i],rings[z+1][k],rings[z+1][i],c,mineral);}triangle(g,rings[2][i],rings[2][k],apex,colors[(i+j+2)%colors.length],mineral);}
@@ -269,8 +279,8 @@ function bullitt(ctx,kit){
   for(const t of [.084,.915])line(at,range(18,u=>[t,mix(-w,w,u)]),.009,deep,c,.008);
  }
 }
-const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated({...base,...white930}):base),...(key===D?{roof:base.roof.map(([d,y])=>[d,y?y-.06:y])}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:key===M?bullBody:{}),
- cabin:{...base.cabin,...(key===S?{base:.704,roof:.556,round:.065}:key===M?{b:2.304,c:2.953,d:3.993,base:.744,roof:.604,round:.055,margin:[.919,.758]}:key===D?{roof:.59,round:.20,crown:.052}:{}),solo:true},trimming:[e.color,e.color,true]};};
+const shape=(key,e)=>{let base=e.pack.shapes[e.base];return{...(key===S?elevated({...base,...white930}):base),...(key===D?{elitePrecisionLOD:true}:{}),eliteCompactLOD:true,thin:true,fan:key===S?16:19,columns:key===S?12:14,...(key===P?white930:key===M?bullBody:{}),
+ cabin:{...base.cabin,...(key===S?{base:.704,roof:.556,round:.065}:key===M?{b:2.304,c:2.953,d:3.993,base:.744,roof:.604,round:.055,margin:[.919,.758]}:key===D?{roof:.619,round:.152,crown:.035}:{}),solo:true},trimming:[e.color,e.color,true]};};
 const wheel=(key,e)=>({...e.pack.wheels[e.base],count:5,width:key===S?.051:.032,holes:key===S?[.112,.039,1.09]:key===P?[.118,.048,1.07]:undefined,tone:e.color,cap:e.color,wall:undefined,matt:true,polished:false,bright:false,hub:true,...(key===P?{lip:.016,dish:.024}:key===S?{lip:.024,dish:.036}: {})});
 function safari(ctx,kit){
  const {g,dz,twin,hi,close,hero,side,line,bonnet,screen,prow,stern}=ctx,{C,grid,range}=kit;
@@ -362,9 +372,17 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
   // vertex pigment on the actual shell, contrasted with copper crystals.
   for(let k=0;k<g.v.length;k+=STRIDE){const v=g.v,flag=v[k+16],kind=v[k+9],x=v[k],y=v[k+1],d=v[k+2]-ctx.G.z0;
    let avg=(v[k+6]+v[k+7]+v[k+8])/3,fac=kind===K.RUBBER?.82:kind===K.GLASS?.72:avg<.04?.68:kind===K.METAL?.92:1;
-   if(key===D&&kind!==K.RUBBER){const n=.60*noise(x*23+7,y*23,d*23)+.40*noise(x*63,y*63+5,d*63);fac=.48+.54*n;}
    for(let j=0;j<3;j++)v[k+6+j]=mix(shadow[j],p[j],fac);
-   if(key===D&&kind!==K.RUBBER){const q=.64*noise(x*12+5,y*12,d*12+2)+.36*noise(x*41,y*41+13,d*41);const patina=lin('#165a58'),nick=lin('#9b7043');for(let j=0;j<3;j++)v[k+6+j]=mix(mix(patina[j],v[k+6+j],.38+q*.62),nick[j],Math.max(0,q-.87)*1.2);}
+   if(key===D){
+    // Broad blue-green blooms, granular oxide and a trace of bare metal.
+    const coarse=noise(x*4+2,y*5,d*4),grain=noise(x*41,y*55,d*43);
+    const q=smooth((coarse*.58+grain*.42-.18)/.625);
+    const factor=kind===K.DISC?.10:kind===K.GLASS?.80:avg<.04&&flag===0?.37:kind===K.RUBBER?.95:1;
+    for(let j=0;j<3;j++){
+     const oxide=mix(p[j]*[.56,.52,.675][j],p[j]*[3.74,1.35,1.47][j],q);
+     v[k+6+j]=mix(oxide,shadow[j],.31*smooth((grain-.76)/.19))*factor;
+    }
+   }
    if(key===M){
     const factor=kind===K.GLASS?.58:kind===K.DISC?.12:kind===K.RUBBER?.78:flag>0?1.44:1.19;
     for(let j=0;j<3;j++)v[k+6+j]*=factor;
@@ -374,6 +392,7 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
    if(kind===K.RUBBER){v[k+10]=.78;v[k+11]=0;v[k+12]=.04;continue;}
    if(kind===K.METAL&&(v[k+1]<.28||flag>0&&flag<3)){v[k+10]=.56;v[k+11]=.17;v[k+12]=.16;continue;}
    v[k+9]=K.COLOR;v[k+10]=.57;v[k+11]=.025;v[k+12]=.27;
+   if(key===D){v[k+10]=.424;v[k+11]=.265;v[k+12]=.408;}
    if(key===M){v[k+10]=kind===K.GLASS?.38:.47;v[k+11]=.067;v[k+12]=.39;}
   }
   // Recessed opaque lamp rings and fine body-colored seam show on the
@@ -394,15 +413,6 @@ export const pack={shapes:Object.fromEntries(Object.entries(entries).map(([k,e])
    });
   }
   if(key===M)bullitt(ctx,kit);
-  if(key===D&&ctx.close){
-   const{grid,range,C}=kit,mat=C(.58,.025,.20),pale=p.map((v,j)=>Math.min(1,v*1.40+.012)),deep=p.map(v=>v*.32),edge=p.map(v=>v*.68);
-   const patch=(surf,x0,x1,y0,y1,c,l=.032)=>grid(g,range(9,u=>range(3,v=>surf(mix(x0,x1,u),mix(y0,y1,v),l))),c,mat,false);
-    // The Deora II's sculpted vented rear panel and oval lamp openings
-    // remain visible under the bronze patina. Match the source casting's
-    // four central dark molded recesses rather than a blank pickup tail.
-    for(let j=0;j<4;j++){let x=-.48+j*.32;patch(ctx.stern,x-.115,x+.115,.31,.445,deep,.030);patch(ctx.stern,x-.104,x+.104,.319,.337,edge,.034);}
-    for(const sign of[-1,1]){patch(ctx.stern,sign*.64-.078,sign*.64+.078,.48,.615,edge,.037);patch(ctx.prow,sign*.63-.10,sign*.63+.10,.41,.485,deep,.035);}
-  }
   // Real gray ZAMAC chassis; no driving cockpit or fictitious lamp glow.
   g.box(0,key===S?.255:.170,ctx.dz(ctx.G.L*.51),Math.min(1.03,orig.dims.width*.57),.026,ctx.G.L*.62,p,metal);
   let maxX=0;for(let k=0;k<g.v.length;k+=STRIDE)maxX=Math.max(maxX,Math.abs(g.v[k]));const start=g.n;
