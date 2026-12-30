@@ -4,3 +4,20 @@ const list=ROAD_TEAMS.filter(t=>t.id>=5003&&t.id<=5006);await loadCars(list);
 test('four independently released Designer SKU, not duplicates or fictional paint',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['HTT70','JGL48','JGL49','JGV38']);const catalog=makeGarageCatalog(ROAD_TEAMS),files=site(),src=files.get('f1/sources.html');for(const t of list){const r=t.road;assert.equal(seriesOf(t),'designer');assert.ok(matchesCatalog(catalog.byId.get(t.id).text,r.physicalSku));assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalSku===r.physicalSku).length,1);assert.equal(src.split('<li id="'+r.key+'">').length,2);assert.ok(src.includes(r.sources[0][1]));assert.equal(r.designerReleaseYear,t.id===5003?2023:t.id===5006?2026:2025);assert.ok(r.open);assert.equal(!!ROAD_PAINT[r.key].finishes[0].art,t.id===5003);assert.equal(!!r.physicalPlainPaint,t.id!==5003);}assert.ok(!/modulepreload[^>]*roaddesigner-(?:gnx|ds23|etype|moma-beetle)\.js/.test(files.get('f1/index.html')));});
 for(const {road:r} of list)test(r.physicalSku+' five exact LODs with true independent opening panel',()=>{let prev=0;for(const l of [-1,0,1,2,3]){const m=buildRoadCar(r,l);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(i=>i<m.v.length/STRIDE));assert.ok(m.i.length>prev);prev=m.i.length;assert.ok(m.i.length/3<(l===3?80000:l===2?32000:12000),r.key+' budget '+l+': '+m.i.length/3);let moving=0;for(let i=0;i<m.v.length;i+=STRIDE){const normal=Math.hypot(m.v[i+3],m.v[i+4],m.v[i+5]);assert.ok(Math.abs(normal-1)<.001);if(Math.floor(m.v[i+16]+.0001)===7)moving++;}if(l===3)assert.ok(moving>100,r.key+' actual hood');else assert.equal(moving,0,r.key+' no opening geometry in race LOD');}});
 test('paint material intended color and real distinct wheel material',()=>{const g=buildRoadCar(list[0].road,3),paint=lin('#d39b91');let count=0;for(let i=0;i<g.v.length;i+=STRIDE){if([1,2].includes(Math.floor(g.v[i+16]))&&paint.every((v,j)=>Math.abs(v-g.v[i+6+j])<1e-5))count++;}assert.ok(count>100,'rose gold spokes');});
+
+test('HTT70 leaves both front windows down and retains the smoked rear quarter panes',()=>{
+ const r=list.find(t=>t.id===5003).road,{z0}=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod);
+  for(const sign of [-1,1]){
+   let rear=0;
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=sign*v[i],d=v[i+2]-z0;
+    if(x<.62||v[i+9]!==5||v[i+3]*sign<.68||v[i+1]<.915)continue;
+    assert.ok(d<2.12||d>2.759,'glass spanning the front opening');
+    if(d>2.83&&d<3.13)rear++;
+   }
+   assert.ok(rear>4,'quarter glass for '+sign+' at '+lod);
+  }
+ }
+});

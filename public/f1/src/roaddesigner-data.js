@@ -174,11 +174,40 @@ DESIGNER_CARS.push({id:5003,key:rtj,code:'RTJ',name:'别克 Regal GNX · Run The
 DESIGNER_PAINT[rtj]={id:5003,number:'RTJ',finishes:[{name:'RTJ × Volcom 黑漆玫瑰金 · HTT70 实体版',ink:rtjBlack,paint:rtjBlack,coat:[-1,.16,.20,0],art:1},{name:'GNX 黑净漆（模拟）',ink:rtjBlack,paint:rtjBlack,coat:[-1,.17,.19,0]},{name:'GNX 暗银（模拟）',ink:'#404045',paint:'#404045',coat:[.12,.24,.15,0]}]};
 DESIGNER_ART[rtj]=[a=>{
  const z=d=>d-2.195,c='#d7c6c6',gold='#cda54d';
- const star=(x,y)=>{for(let j=0;j<13;j++){const q=j*2*Math.PI/13;let r=.135+(j%3)*.029;a.line(c,.012,[x+.12*Math.cos(q),y+.12*Math.sin(q)],[x+r*Math.cos(q),y+r*Math.sin(q)]);}a.word('RTJ',x,y+.05,.08,c,{slant:1});a.word('HW',x,y-.025,.055,c);a.word('VLCM',x,y-.092,.06,c);};
- a.both(()=>{star(z(4.32),.70);a.word('GRAND',z(1.34),.742,.048,c,{slant:1});a.word('NATIONAL',z(1.34),.684,.044,c,{slant:1});});
- // FTJ roof mark's characteristic two opposing hand silhouettes. Deliberate
- // compact independent line art; no reference-image pixels are used.
- a.top(()=>{const o=z(2.67);for(const s of [-1,1]){a.line('#a9a1a6',.016,[o-.35,s*.18],[o-.22,s*.25],[o-.05,s*.26],[o+.09,s*.24],[o+.21,s*.19],[o+.14,s*.15],[o+.02,s*.14],[o-.04,s*.09],[o-.04,s*.045],[o-.11,s*.07],[o-.23,s*.13],[o-.35,s*.18]);for(let j=0;j<3;j++)a.line('#81777e',.010,[o-.20+j*.073,s*.25],[o-.19+j*.073,s*.19]);}});
+ const star=(x,y)=>{
+  for(let j=0;j<17;j++){
+   const q=(.08+j*.058)*Math.PI,r=.117+(j%4)*.036;
+   a.fill(c,[x-.018,y+.04],[x+r*Math.cos(q),y+.038+.74*r*Math.sin(q)],[x+.016,y+.04]);
+  }
+  for(const [text,h,w] of [['RTJ',.021,.084],['HW',-.057,.068],['VLCM',-.125,.063]])
+   a.word(text,x,y+h,w,c,{squash:.78,slant:1});
+ };
+ a.both(()=>{
+  star(z(4.363),.682);
+  a.word('GRAND',z(1.341),.742,.048,c,{slant:1});a.word('NATIONAL',z(1.341),.684,.044,c,{slant:1});
+  a.disc(gold,z(1.191),.704,.039);a.disc('#29151a',z(1.191),.704,.021);
+  a.line('#c62927',.017,[z(1.158),.726],[z(1.141),.761],[z(1.226),.764]);
+  a.word('HOT WHEELS',z(.49),.708,.047,c,{slant:1,squash:.85});
+ });
+ // Silver stipple follows two distinct hand outlines across the roof.
+ a.top(()=>{
+  const p=([x,y])=>[z(2.633+y),-x];
+  let seed=70;
+  const noise=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const outline=pts=>{
+   a.line('#685f69',.008,...pts.map(p));
+   for(let j=1;j<pts.length;j++){
+    const [x,y]=pts[j-1],[dx,dy]=[pts[j][0]-x,pts[j][1]-y],n=Math.ceil(Math.hypot(dx,dy)*130);
+    for(let k=0;k<n;k++){
+     const [u,v]=p([x+dx*k/n+(noise()-.5)*.039,y+dy*k/n+(noise()-.5)*.039]);
+     a.disc(noise()>.6?'#948e99':'#4c454e',u,v,.004+noise()*.004);
+    }
+   }
+  };
+  outline([[-.566,-.074],[-.494,.042],[-.374,.066],[-.214,.243],[-.172,.231],[-.183,.178],[-.258,.064],[-.056,.062],[-.026,.029],[-.032,-.006],[-.168,-.017],[-.221,-.082],[-.298,-.118],[-.566,-.074]]);
+  outline([[.01,-.025],[.088,.108],[.195,.085],[.353,.042],[.527,.03],[.564,-.073],[.424,-.107],[.277,-.1],[.158,-.13],[.041,-.091],[.01,-.025]]);
+  outline([[.065,-.053],[.128,.021],[.194,-.083],[.258,-.06],[.337,-.089],[.39,-.048],[.497,-.075]]);
+ });
  a.tail(()=>{a.word('GRAND',-.52,.73,.045,gold,{slant:1});a.word('NATIONAL',-.52,.68,.045,c,{slant:1});});
 }];
 
