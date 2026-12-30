@@ -37,3 +37,22 @@ test('JGL48 carries a stationary horizontal spare beneath the hood and low paint
  assert.equal(quadrants.size,4);
  assert.ok(skirts.every(n=>n>8),skirts.join('/'));
 });
+
+test('JGL49 lenses follow the hinged wings and paired cam covers stay on the chassis',()=>{
+ const r=list.find(t=>t.id===5005).road,{z0}=roadGeometry(r),{v}=buildRoadCar(r,3);
+ for(const sign of [-1,1]){
+  const lens=[],cams=[];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+   const is=color=>color.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5);
+   if(x>.36&&x<.64&&d<.52&&is(lin('#b6c3c9'))){
+    assert.equal(Math.floor(v[i+16]+.0001),7);
+    lens.push([d,y]);
+   }
+   if(x>.05&&x<.12&&d>.54&&d<1.51&&y>.55&&is(lin('#cacdd2'))&&v[i+16]===0)cams.push(d);
+  }
+  lens.sort((a,b)=>a[0]-b[0]);
+  assert.ok(lens.length>50&&lens.at(-1)[1]-lens[0][1]>.07);
+  assert.ok(Math.max(...cams)-Math.min(...cams)>.85);
+ }
+});
