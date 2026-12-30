@@ -27,7 +27,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
   // Correct painted A/D pillars and rounded, deep-black optical surrounds;
   // front opening narrows toward the roof and the hatch opening widens toward
   // its lower edge, but both retain a distinct thicker header/lower crossbar.
-  separateGlazing:{inset:.022,lip:.010},glassTint:'#15191c',physicalE30Join:true,rearGlassBow:.011,
+  separateGlazing:{inset:.022,lip:.010},glassTint:'#090b0e',physicalE30Join:true,rearGlassBow:.011,
   frontBacklight:[[0,.623],[.045,.652],[.14,.659],[.35,.632],[.58,.592],[.77,.561],[.93,.538],[1,.510]],
   rearBacklight:[[0,.533],[.07,.566],[.16,.583],[.35,.605],[.56,.629],[.75,.649],[.89,.652],[1,.624]],
   screenInset:[[.076,.887],[.045,.886]],frit:.82,sidePaintBelow:true,
@@ -36,7 +36,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
   // The earlier first-round mesh's B/C posts were 20-30px too far forward
   // against both registered axles; the photographed C post also leans toward
   // the front at its top. Trace the corrected upper/lower rails separately.
-  sideProfile:[[1.345,.815,.815],[1.382,.823,.823],[1.465,.828,.898],[1.595,.831,1.033],[1.755,.838,1.207],[1.835,.843,1.284],[1.885,.843,1.316],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.286],[3.68,.847,1.185],[3.76,.849,1.067],[3.84,.849,.936],[3.882,.849,.870],[3.900,.854,.863],[3.910,.860,.860]],
+  sideProfile:[[1.345,.815,.815],[1.382,.823,.823],[1.465,.828,.898],[1.595,.831,1.033],[1.755,.838,1.207],[1.835,.843,1.284],[1.885,.843,1.316],[1.98,.844,1.319],[2.21,.845,1.321],[2.52,.846,1.322],[2.87,.847,1.321],[3.13,.847,1.318],[3.37,.847,1.315],[3.49,.847,1.312],[3.565,.847,1.307],[3.605,.847,1.286],[3.68,.847,1.185],[3.76,.849,1.067],[3.84,.849,.963],[3.882,.854,.911],[3.900,.861,.896],[3.910,.878,.878]],
   sidePillars:[[2.260,2.326],[3.197,3.321]],physicalPillarTaper:[[2.260,2.326,2.300,2.355,.22],[3.197,3.321,3.077,3.155,.34]],
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
@@ -143,7 +143,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // Four doors with carefully rounded stamped seams, black recessed handles,
  // body-coloured deep long rocker moulding, wraparound bumper rubber strip.
  for(const [a,b]of [[1.32,2.293],[2.326,3.235]]){
-  const cut=b>3?[[a,.829],[a-.023,.71],[a-.012,.244],[a+.03,.184],[b-.334,.242],[b-.325,.31],[b-.292,.445],[b-.217,.586],[b-.095,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.016,.302],[b+.014,.65],[b,.829]];
+  const cut=b>3?[[2.253,.183],[2.42,.183],[2.79,.184],[b-.334,.184],[b-.325,.31],[b-.292,.445],[b-.217,.586],[b-.095,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.004,.302],[b+.002,.65],[b,.829]];
   joint(side,cut,.0045,t.tint(paint,.48));
   if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.242,.718,.754],[b-.110,.718,.754]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
  }

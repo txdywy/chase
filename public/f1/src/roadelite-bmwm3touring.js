@@ -19,7 +19,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
    -.012*across(.36,1.05,.085)*win(.74,.88,.045)
    -.025*(1-smooth((x-.72)/.14))*win(.17,.39,.065);
  },
- roof:[[1.46,.953],[1.56,1.040],[1.76,1.182],[1.99,1.335],[2.20,1.390],[2.40,1.403],[2.77,1.404],[3.15,1.410],[3.52,1.410],[3.80,1.398],[4.02,1.359],[4.17,1.310],[4.32,1.214],[4.48,1.074],[4.58,.973],[4.64,.921]],
+ roof:[[1.46,.953],[1.56,1.040],[1.76,1.182],[1.99,1.335],[2.20,1.390],[2.40,1.403],[2.77,1.404],[3.15,1.410],[3.52,1.410],[3.80,1.403],[4.02,1.380],[4.17,1.330],[4.32,1.214],[4.48,1.074],[4.58,.973],[4.64,.921]],
  // Independent B and raked C pillars; full-size projected side-window
  // envelope traced against official #04, then reconciled to the top-view rails.
  cabin:{touringMargins:true,a:1.46,b:2.18,c:4.11,d:4.68,base:.758,roof:.666,door:2.75,quarter:4.337,drop:.160,crown:.043,round:.070,blend:.12,margin:[.945,.925],trim:.023,header:.045,frit:.96,pull:[.193,.149,-.025,-.064],
@@ -27,7 +27,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#383738',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
-  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.278],[3.744,.984,1.268],[3.82,.987,1.258],[3.893,.990,1.244],[4.028,.998,1.218],[4.121,1.006,1.187],[4.213,1.016,1.146],[4.281,1.030,1.108],[4.318,1.043,1.082],[4.337,1.058,1.058]]},
+  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.297],[3.744,.987,1.292],[3.82,.991,1.286],[3.893,.996,1.276],[4.028,1.008,1.251],[4.121,1.018,1.220],[4.213,1.029,1.175],[4.281,1.041,1.112],[4.318,1.054,1.092],[4.337,1.077,1.077]]},
  seat:2.34,trimming:['#655d51','#252527',true],columns:13,
  shoulderAt(d){return [.078+.023*bump(d-F,.54)+.041*bump(d-Z,.57),.066+.012*bump(d-F,.54)+.027*bump(d-Z,.59)];},
  bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .019*bump(x-(.385+.117*d),.155)*fade-.008*bump(x-(.235+.079*d),.121)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
@@ -123,8 +123,8 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
     }
    }
    for(const d of [2.512,3.435]){
-    blob(side,[[d-.096,.792,.818],[d-.058,.779,.833],[d+.053,.781,.833],[d+.097,.799,.818]],shadow,satin,.010,{n:12,across:3,r0:.019,r1:.019});
-    blob(side,[[d-.080,.802,.818],[d-.035,.806,.833],[d+.057,.806,.829],[d+.087,.809,.819]],paint,PAINT,.020,{n:10,across:3,r0:.010,r1:.013});
+    blob(side,[[d-.096,.792,.818],[d-.058,.779,.833],[d+.053,.781,.833],[d+.097,.799,.818]],ink,satin,.017,{n:12,across:3,r0:.019,r1:.019});
+    blob(side,[[d-.080,.808,.818],[d-.035,.815,.833],[d+.057,.815,.829],[d+.087,.811,.819]],t.tint(paint,1.24),PAINT,.034,{n:10,across:3,r0:.010,r1:.013});
    }
    // Small black aero mirrors, attached with necks at the lower A pillars.
    rod([[.775,.957,1.78],[.85,.986,1.742],[.956,1.003,1.710]],.018,...black,7);
@@ -149,7 +149,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  }
  // Actual hatch roof overhang is a thick curved part at the header, not a
  // suspended wing slab. Flush black blade with low raised tips and red third light.
- g.loft([[4.068,1.17,1.312,1.363],[4.145,1.23,1.306,1.374],[4.215,1.25,1.294,1.360],[4.285,1.22,1.283,1.332],[4.325,1.13,1.279,1.309]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.5})),{seg:hero?22:close?14:hi?9:5,sub:1,c:ink,m:gloss});
+ g.loft([[4.068,1.17,1.312,1.382],[4.145,1.23,1.306,1.390],[4.215,1.25,1.294,1.370],[4.285,1.22,1.283,1.332],[4.325,1.13,1.279,1.309]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.5})),{seg:hero?22:close?14:hi?9:5,sub:1,c:ink,m:gloss});
  if(hi){grid(g,range(12,u=>{const x=mix(-.175,.175,u);return [[x,1.316,dz(4.309)],[x,1.333,dz(4.285)]];}),[.8,.022,.014],redLens);if(close)g.loft([[3.72,.049,1.402,1.436],[3.765,.073,1.397,1.469],[3.830,.057,1.393,1.445],[3.86,.036,1.387,1.412]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3})),{seg:12,sub:1,c:ink,m:gloss});}
  // Distinct rear lenses, hatch shutline, actual recessed plate and quad
  // exhaust sockets. The red outer lamp runs around the body's rear quarter.
