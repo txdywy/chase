@@ -9,3 +9,19 @@ if(f===27){moving++;assert.equal(l,3);assert.ok(d>=1.60-1e-4&&d<=4.18&&y>=1.26&&
 if(gold.every((v,k)=>Math.abs(v-get(i,6+k))<1e-5)&&y>1.33&&d>2.9&&d<4.1){fixedCage++;assert.notEqual(f,27);}
 if(f===1||f===2)wheels++;}for(let j=0;j<m.i.length;j+=3){const fs=m.i.slice(j,j+3).map(i=>flag(m.v,i));if(fs.includes(27))assert.ok(fs.every(f=>f===27),'no half-moving quilt triangle');}
 assert.ok(wheels>50);assert.ok(fixedCage>25);if(l===3)assert.ok(moving>5000,'every quilt patch and interior moves');else assert.equal(moving,0);}});
+
+test('JGK31 keeps the right-offset spare, plaid inserts and two outboard rails on the chassis',()=>{
+ const {v}=buildRoadCar(r,3),gold=lin('#b18c49'),plaid=lin('#76736a'),spare=[],seats=new Set(),rails=new Set();
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+  const matches=c=>c.every((val,j)=>Math.abs(v[i+6+j]-val)<1e-5);
+  if(d>4.34&&y>.69)spare.push(x);
+  else if(matches(plaid)&&d<2.5)seats.add(Math.sign(x));
+  else if(matches(gold)&&d>2.6&&d<3&&y>1.78)rails.add(Math.sign(x));
+  else continue;
+  assert.notEqual(flag(v,i/STRIDE),27);
+ }
+ assert.ok(Math.abs((Math.max(...spare)+Math.min(...spare))/2-.211)<.005);
+ assert.deepEqual([...seats].sort(),[-1,1]);
+ assert.deepEqual([...rails].sort(),[-1,1]);
+});
