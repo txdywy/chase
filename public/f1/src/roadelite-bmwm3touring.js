@@ -22,20 +22,20 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
  roof:[[1.46,.953],[1.56,1.040],[1.76,1.182],[1.99,1.335],[2.20,1.390],[2.40,1.403],[2.77,1.404],[3.15,1.410],[3.52,1.410],[3.80,1.398],[4.02,1.359],[4.17,1.310],[4.32,1.214],[4.48,1.074],[4.58,.973],[4.64,.921]],
  // Independent B and raked C pillars; full-size projected side-window
  // envelope traced against official #04, then reconciled to the top-view rails.
- cabin:{touringMargins:true,a:1.46,b:2.18,c:4.11,d:4.68,base:.758,roof:.666,door:2.75,quarter:4.245,drop:.160,crown:.043,round:.070,blend:.12,margin:[.945,.925],trim:.023,header:.045,frit:.96,pull:[.226,.164,-.025,-.064],
+ cabin:{touringMargins:true,a:1.46,b:2.18,c:4.11,d:4.68,base:.758,roof:.666,door:2.75,quarter:4.337,drop:.160,crown:.043,round:.070,blend:.12,margin:[.945,.925],trim:.023,header:.045,frit:.96,pull:[.193,.149,-.025,-.064],
   plan:d=>.025*smooth((d-2.95)/.80)+.035*smooth((d-3.63)/.48)+.045*smooth((d-4.10)/.42),
   separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#665d4b',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
-  sideProfile:[[1.892,.950,.950],[1.922,.951,.982],[2.008,.954,1.073],[2.137,.957,1.174],[2.295,.960,1.253],[2.447,.963,1.285],[2.632,.965,1.294],[2.700,.966,1.296],[2.796,.966,1.299],[3.057,.970,1.296],[3.404,.975,1.291],[3.543,.980,1.285],[3.660,.984,1.278],[3.744,.984,1.268],[3.82,.987,1.258],[3.893,.990,1.244],[4.028,1.005,1.213],[4.083,1.013,1.193],[4.166,1.028,1.154],[4.207,1.044,1.113],[4.229,1.056,1.076],[4.245,1.064,1.064]]},
+  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.278],[3.744,.984,1.268],[3.82,.987,1.258],[3.893,.990,1.244],[4.028,.998,1.218],[4.121,1.006,1.187],[4.213,1.016,1.146],[4.281,1.030,1.108],[4.318,1.043,1.082],[4.337,1.058,1.058]]},
  seat:2.34,trimming:['#b4b1a5','#252527',true],columns:13,
  shoulderAt(d){return [.090+.037*bump(d-F,.54)+.041*bump(d-Z,.57),.077+.022*bump(d-F,.54)+.027*bump(d-Z,.59)];},
  bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .017*bump(x-.47,.18)*fade-.005*bump(x-.29,.12)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
  sideWidth(d,y,{w,t,top,axles}){const doors=smooth((d-1.29)/.21)*(1-smooth((d-3.40)/.26));return w-.039*unit((y-.69)/.30)**1.55-.050*smooth((.40-y)/.23)
-  +.020*bump(d-F,.43)+.024*bump(d-Z,.47)-.035*doors*bump(y-.418,.155)+.018*doors*bump(y-.264,.042)
-  -.024*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
+  +.020*bump(d-F,.43)+.035*bump(d-Z,.47)-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
+  -.042*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
-  +.008*doors*bump(y-.865,.043)-.005*t+lipOver(axles,d,y,top,.021);},
+  +.014*doors*bump(y-.872,.038)-.005*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.068*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
 const wheels={...five,count:10,lace:1,width:.0095,lip:.014,dish:.025,taper:[1.10,.88,.90,1.09],tone:'#242629',cap:'#313338',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
@@ -47,9 +47,9 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  twin(()=>{
   // HWR93 #05, traced as horizontal sections [height, inner x, outer x].
   // Each cheek rolls from the bumper skin over a lip into the grille well.
-  const cut=[[.202,.078,.213],[.210,.049,.244],[.235,.033,.268],[.306,.015,.315],
-   [.386,.013,.353],[.475,.014,.36],[.54,.017,.346],[.614,.021,.316],
-   [.647,.035,.296],[.663,.081,.269],[.666,.115,.235]];
+  const cut=[[.202,.078,.213],[.210,.047,.248],[.235,.032,.277],[.306,.018,.319],
+   [.386,.016,.348],[.475,.016,.352],[.54,.019,.342],[.614,.023,.323],
+   [.647,.036,.310],[.663,.070,.286],[.666,.092,.258]];
   const rows=close?cut:cut.filter((_,j)=>j%2===0);
   const grille=(x,y,l)=>[x,y,dz(.020+.038*x*x-l)];
   const apron=(sections,c,m)=>grid(g,rows.map(([y,a,b])=>sections.map(([u,l])=>grille(mix(a,b,u),y,l))),c,m);
@@ -59,7 +59,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    grid(g,rows.map(([y,a,b])=>rim.map(([dx,l])=>grille(edge?b-dx:a+dx,y,l))),paint,PAINT,!!edge);
   }
   if(hi){
-   if(close)for(const [y,a,b,sgn] of [[.202,.078,.213,-1],[.666,.115,.235,1]]){
+   if(close)for(const [y,a,b,sgn] of [[.202,.078,.213,-1],[.666,.092,.258,1]]){
     grid(g,range(4,v=>{
      const x=mix(a,b,v);
      return [[0,.018],[.004,.031],[.009,.035],[.016,.005]].map(([dy,l])=>grille(x,y+sgn*dy,l));
@@ -82,9 +82,9 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
   if(close)for(const x of [.406,.465,.52])line(prow,[[x-.035,.222],[x,.314]],.009,[.047,.049,.055],gloss,.043);
   blob(prow,[[.802,.218,.428],[.827,.19,.472],[.846,.222,.444]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
-  const lamp=[[.414,.604,.631],[.451,.576,.653],[.526,.566,.681],[.693,.591,.725],[.800,.614,.737],[.877,.658,.733],[.933,.708,.717]];
+  const lamp=[[.414,.604,.631],[.451,.576,.653],[.526,.563,.681],[.693,.576,.725],[.800,.589,.737],[.877,.622,.733],[.933,.708,.717]];
   blob(prow,lamp,ink,satin,.014,{n:hi?24:8,across:4,r0:.012,r1:.015});
-  blob(prow,[[.436,.608,.628],[.48,.59,.653],[.548,.585,.673],[.69,.607,.711],[.796,.628,.72],[.862,.664,.719],[.903,.704,.71]],pale,lens,.023,{n:hi?21:8,across:4,r0:.011,r1:.012});
+  blob(prow,[[.436,.608,.628],[.48,.59,.653],[.548,.585,.673],[.69,.596,.711],[.796,.606,.72],[.862,.640,.719],[.903,.704,.71]],pale,lens,.023,{n:hi?21:8,across:4,r0:.011,r1:.012});
   if(close)for(const [x,y] of [[.545,.629],[.707,.662]]){
    disc(prow,x,y,.024,[[.045,.039,.001,[.11,.11,.115],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.17,.19,.21],lens]],.80);
   }
