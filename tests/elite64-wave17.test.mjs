@@ -30,3 +30,21 @@ test('HNJ64 places its spare opposite the paired cans and keeps tread with all f
   assert.equal(wheels.size,4);
  }
 });
+
+test('HWR97 keeps the left spare on all presets and deploys an offset tent with two ladder feet',()=>{
+ const r=ts.find(t=>t.id===4033).road,{z0}=roadGeometry(r);
+ for(const physicalConfiguration of defs[1][2]){
+  const {v}=buildRoadCar({...r,physicalConfiguration},3);
+  let spare=0,outer=0;const feet=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(d>4.91&&v[i+9]===3&&x<-.1)spare++;
+   if(x>2&&y>2.33)outer++;
+   if(x>2.3&&y<.061){const foot=d<3.46?3.189:3.731;assert.ok(Math.abs(d-foot)<.03);feet.add(foot);}
+   if(x>1.1)assert.equal(v[i+16],0);
+  }
+  assert.ok(spare>20,physicalConfiguration);
+  assert.equal(outer>0,physicalConfiguration==='tent');
+  assert.equal(feet.size,physicalConfiguration==='tent'?2:0);
+ }
+});
