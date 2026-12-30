@@ -92,6 +92,9 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   if(uRoad==1999||uRoad==1998){if(vMat.z>.055&&vMat.z<.075)return vec4(0.);top=a.y>.36&&p.y>.26&&abs(p.x)<max(.75,uCollectorAtlas.z*1.52)&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
   if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
   if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
+  if(uRoad==5002&&p.y<.926&&((p.z< -2.09&&n.z<-.48)||(p.z>1.87&&n.z>.48))){
+   tail=true;side=false;top=false;
+  }
   if(uRoad==5001&&abs(p.x)>.924&&p.y>1.21&&p.y<1.64&&p.z>-.68&&p.z<2.54){
    side=true;top=false;tail=false;
   }
@@ -130,7 +133,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   }
   if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
-  if(tail)uv=vec2(.5+p.x/unit,1.25-h);
+  if(tail)uv=vec2(.5+(p.x+(uRoad==5002?(p.z<0.?1.22:-1.22):0.))/unit,1.25-h);
   // The blade and its vented pedestal share a footprint, but only the blade is lettered.
   if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
   if(uRoad==4015&&p.z>1.54&&p.y>.70&&p.y<1.225&&!tail&&!side)uv=vec2(.5,1.25-.82/unit);
@@ -192,6 +195,7 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
   bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25&&uRoad!=30; // (not on an open car)
+  if(uRoad==5002)inside=inside&&p.z>uCabin.x+.075+inset*2.5;
   if(uRoad==4021&&coat>1.01){
    // HWR93's exposed painted scuttle/hatch deck is the actual body mesh.
    // The former generic cabin mask scattered a wide black stripe outside

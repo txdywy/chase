@@ -45,3 +45,24 @@ test('HNY48 retains a closed cargo wall, raised hatch and separate five roof rib
   assert.deepEqual([...ribs].sort((a,b)=>a-b),[-2,-1,0,1,2]);
  }
 });
+
+test('HJV83 has recessed oval side panes and a pair of solid swept board fins',()=>{
+ const r=list.find(t=>t.id===5002).road,{z0}=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod);
+  for(const sign of [-1,1]){
+   let inner=0,outer=0,glass=0;
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+    if(x>.58&&v[i+9]===5&&sign*v[i+3]>.7&&d>.65&&d<1.18){
+     assert.ok(y>1.02&&y<1.36,'side pane envelope');glass++;
+    }
+    if(d>3.38&&d<3.59&&y>1.08&&Math.abs(x-.31)<.03){
+     if(x<.301)inner++;
+     if(x>.319)outer++;
+    }
+   }
+   assert.ok(glass>5&&inner>1&&outer>1,[sign,lod,glass,inner,outer].join('/'));
+  }
+ }
+});
