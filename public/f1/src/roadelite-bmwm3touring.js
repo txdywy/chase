@@ -8,7 +8,7 @@ const key='elite-hwr93',L=4.80,F=.94,WB=2.857,Z=F+WB;
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thin:false,front:F,length:L,sill:.145,arches:[[.352,.008,0,1],[.365,.01,0,1]],ownDoors:true,shoulder:[.111,.087],fairing:.075,crisp:.010,
  // Physical profile: sloped bonnet, aero-fascia which narrows at the nose,
  // pronounced rear shoulder and inward-curved tail instead of a square wagon.
- body:[[0,.706,.722,.759],[.07,.737,.756,.814],[.18,.769,.801,.871],[.38,.814,.861,.921],[.62,.879,.918,.957],[.94,.925,.951,.980],[1.20,.945,.964,.972],[1.42,.951,.963,.940],[1.68,.956,.956,.919],[2.08,.961,.961,.917],[2.50,.969,.967,.924],[2.94,.980,.978,.946],[3.39,.991,.995,.987],[3.797,.982,.992,1.0],[4.12,.964,.974,.982],[4.35,.944,.950,.960],[4.55,.920,.924,.925],[4.70,.878,.893,.877],[4.80,.822,.851,.829]],
+ body:[[0,.706,.722,.759],[.07,.737,.756,.814],[.18,.754,.779,.863],[.38,.789,.820,.914],[.62,.843,.879,.954],[.94,.892,.919,.978],[1.20,.929,.946,.970],[1.42,.951,.963,.940],[1.68,.956,.956,.919],[2.08,.961,.961,.917],[2.50,.969,.967,.924],[2.94,.980,.978,.946],[3.39,.991,.995,.987],[3.797,.982,.992,1.0],[4.12,.964,.974,.982],[4.35,.944,.950,.960],[4.55,.920,.924,.925],[4.70,.878,.893,.877],[4.80,.822,.851,.829]],
  nose:[[.15,.041],[.20,.014],[.35,.012],[.46,.008],[.57,.011],[.66,.026],[.75,.041]],tail:[[.15,.085],[.207,.064],[.284,.031],[.37,.009],[.486,.006],[.56,.015],[.636,.042],[.71,.048],[.795,.041],[.85,.053]],sweep:[.115,.138],
  relief(x,y,dir){
   const win=(a,b,f)=>smooth((y-a)/f)*(1-smooth((y-b)/f)),across=(a,b,f)=>smooth((x-a)/f)*(1-smooth((x-b)/f));
@@ -24,20 +24,22 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
  // envelope traced against official #04, then reconciled to the top-view rails.
  cabin:{touringMargins:true,a:1.46,b:2.18,c:4.11,d:4.68,base:.758,roof:.666,door:2.75,quarter:4.337,drop:.160,crown:.043,round:.070,blend:.12,margin:[.945,.925],trim:.023,header:.045,frit:.96,pull:[.193,.149,-.025,-.064],
   plan:d=>.025*smooth((d-2.95)/.80)+.035*smooth((d-3.63)/.48)+.045*smooth((d-4.10)/.42),
-  separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#665d4b',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
+  separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#383738',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
   sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.278],[3.744,.984,1.268],[3.82,.987,1.258],[3.893,.990,1.244],[4.028,.998,1.218],[4.121,1.006,1.187],[4.213,1.016,1.146],[4.281,1.030,1.108],[4.318,1.043,1.082],[4.337,1.058,1.058]]},
- seat:2.34,trimming:['#b4b1a5','#252527',true],columns:13,
- shoulderAt(d){return [.090+.037*bump(d-F,.54)+.041*bump(d-Z,.57),.077+.022*bump(d-F,.54)+.027*bump(d-Z,.59)];},
- bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .017*bump(x-.47,.18)*fade-.005*bump(x-.29,.12)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
+ seat:2.34,trimming:['#655d51','#252527',true],columns:13,
+ shoulderAt(d){return [.078+.023*bump(d-F,.54)+.041*bump(d-Z,.57),.066+.012*bump(d-F,.54)+.027*bump(d-Z,.59)];},
+ bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .019*bump(x-(.385+.117*d),.155)*fade-.008*bump(x-(.235+.079*d),.121)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
  sideWidth(d,y,{w,t,top,axles}){const doors=smooth((d-1.29)/.21)*(1-smooth((d-3.40)/.26));return w-.039*unit((y-.69)/.30)**1.55-.050*smooth((.40-y)/.23)
-  +.020*bump(d-F,.43)+.035*bump(d-Z,.47)-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
+  +.018*bump(d-F,.43)+.027*bump(d-Z,.47)
+  +.017*bump(y-.738,.064)*(bump(d-F,.62)+bump(d-Z,.65))
+  -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
   -.042*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
   +.014*doors*bump(y-.872,.038)-.005*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.068*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
-const wheels={...five,count:10,lace:1,width:.0095,lip:.014,dish:.025,taper:[1.10,.88,.90,1.09],tone:'#242629',cap:'#313338',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
+const wheels={...five,count:10,lace:1,width:.012,lip:.014,dish:.025,taper:[1.10,.88,.90,1.09],tone:'#383a3e',cap:'#313338',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  const {g,dz,hi,close,hero,far,prow,stern,side,bonnet,screen,twin,grid,range,line,beam,joint,trim,rod,drum,blob,box,disc,paint,PAINT,ink,coal,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t;
  const black=[ink,satin],body=[paint,PAINT],shadow=t.tint(paint,.56),lens=C(.25,.56,.84),redLens=C(.27,.11,.83),white=[.88,.90,.92],pale=[.50,.54,.58];
@@ -84,13 +86,13 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
   const lamp=[[.414,.604,.631],[.451,.576,.653],[.526,.563,.681],[.693,.576,.725],[.800,.589,.737],[.877,.622,.733],[.933,.708,.717]];
   blob(prow,lamp,ink,satin,.014,{n:hi?24:8,across:4,r0:.012,r1:.015});
-  blob(prow,[[.436,.608,.628],[.48,.59,.653],[.548,.585,.673],[.69,.596,.711],[.796,.606,.72],[.862,.640,.719],[.903,.704,.71]],pale,lens,.023,{n:hi?21:8,across:4,r0:.011,r1:.012});
+  blob(prow,[[.446,.611,.627],[.48,.59,.653],[.548,.586,.668],[.69,.597,.701],[.796,.610,.713],[.862,.646,.710],[.897,.695,.707]],pale,lens,.018,{n:hi?21:8,across:4,r0:.011,r1:.012});
   if(close)for(const [x,y] of [[.545,.629],[.707,.662]]){
-   disc(prow,x,y,.024,[[.045,.039,.001,[.11,.11,.115],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.17,.19,.21],lens]],.80);
+   disc(prow,x,y,.024,[[.054,.040,.001,[.032,.033,.038],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.069,.086,.108],lens]],.80);
   }
   if(hi){
-   line(prow,[[.462,.613],[.496,.595],[.55,.598],[.587,.616],[.6,.662]],.008,white,LENS,.04);
-   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.008,white,LENS,.04);
+   line(prow,[[.462,.613],[.496,.595],[.55,.598],[.587,.616],[.6,.662]],.011,white,LENS,.04);
+   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.011,white,LENS,.04);
    line(prow,[[.774,.641],[.819,.661],[.837,.702]],.005,[.67,.70,.73],lens,.033);
   }
   // Integrated fender relief slopes from wheel arch into the door, black G81
