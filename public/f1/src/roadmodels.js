@@ -553,7 +553,7 @@ function cabin(ctx){
  // A separately photo-registered outer roof/rim, thin seals and deck connection.
  const touringMargins=key==='elite-hwr93'&&S.cabin.touringMargins;
  const e30Join=key==='elite-hnj60'&&S.cabin.physicalE30Join;
- const insetGlazing=(key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93'||key==='elite-jcv06'||key==='elite-jcp42'||key==='elite-jcp44'||key==='elite-jcp43'||key==='elite-jcp45'||key==='elite-hnj65'||key==='elite-hnj64'||key==='elite-hwr97'||key==='elite-hwr96')&&close&&S.cabin.separateGlazing;
+ const insetGlazing=(key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='elite-hnj60'||key==='elite-hwr93'||key==='elite-jcv06'||key==='elite-jcp42'||key==='elite-jcp44'||key==='elite-jcp43'||key==='elite-jcp45'||key==='elite-hnj65'||key==='elite-hnj64'||key==='elite-hwr97'||key==='elite-hwr96')&&close&&S.cabin.separateGlazing;
  const windowDepth=insetGlazing?.inset||0,windowLip=insetGlazing?.lip||0;
  const frameEnamel=C(.29,.06,.38),frameColor=key==='elite-hgw13'?steel:black,frameMaterial=key==='elite-hgw13'?CHROME:frameEnamel,gasketMat=C(.67,.02,.09),gasketColor=[.013,.014,.015];
  const paint=S.cabin.paint?lin(S.cabin.paint):ctx.paint,PAINT=S.cabin.paint?(S.cabin.matt?C(.50,.04,.20):S.cabin.plated?C(.14,.90,.50):C(.2,.02,.85)):ctx.PAINT; // (matt: a covered top; plated: bright metal)
@@ -764,14 +764,14 @@ function cabin(ctx){
    }
    return [x,y,dz(at)];
   };
-  const bw=key==='elite-hnj58'?.081:key==='elite-jcp46'?.065:(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
+  const bw=key==='designer-hph63'?.062:key==='elite-hnj58'?.081:key==='elite-jcp46'?.065:(key==='elite-hwr92'||key==='elite-hgw13')?.018:.032;
   const stations=[...rim.map(p=>p[2]-G.z0),door-bw,door+bw,quarter,quarter-.052,quarter-.14,quarter-.212,first+.115];
   if(key==='elite-hwr92')stations.push(3.52-.055,3.52+.055);
   const wagonPillars=precisionWagon&&S.cabin.sidePillars;
   if(wagonPillars)for(const [a,b] of wagonPillars)stations.push(a,(a+b)/2,b);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(precisionWagon||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(precisionWagon||key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
