@@ -39,3 +39,16 @@ test('Bronco real blue rear hardtop, clear side window and fixed rear fifth whee
   }
  }
 });
+test('HYP66 hood lettering spans both stripe banks and side ribbons climb over both axles',()=>{
+ const c=cars.find(t=>t.id===5022).road,{z0}=roadGeometry(c);
+ const blue=lin('#0657b1'),red=lin('#d4352c');
+ for(const lod of [2,3]){
+  const vs=rows(buildRoadCar(c,lod));
+  for(const s of [-1,1]){
+   assert.ok(vs.some(v=>s*v[0]>.52&&v[1]>1.16&&Math.abs(v[2]-z0-.78)<.25&&tint(v,blue)));
+   const ribbon=vs.filter(v=>s*v[0]>.9&&tint(v,red));
+   for(const axle of [.87,3.53])assert.ok(ribbon.some(v=>Math.abs(v[2]-z0-axle)<.10&&v[1]>1.01));
+   assert.ok(ribbon.some(v=>Math.abs(v[2]-z0-2.2)<.10&&v[1]<.81));
+  }
+ }
+});
