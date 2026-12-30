@@ -9,3 +9,24 @@ for(const[id,sku,configs]of defs){const t=ts.find(t=>t.id===id),r=t.road;
  assert.ok(maxY(meshes[0])>maxY(meshes[1])+.20);if(id===4033)assert.ok(maxY(meshes[3])>maxY(meshes[0])+.65,'actual expanded rooftop tent');else assert.ok(maxY(meshes[3])>=maxY(meshes[0])-.06);}
  });
 }
+
+test('HNJ64 places its spare opposite the paired cans and keeps tread with all four wheels',()=>{
+ const r=ts.find(t=>t.id===4032).road,{z0,zf,zr}=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar({...r,physicalConfiguration:'overland'},lod),cargo=[0,0,0],wheels=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,flag=v[i+16];
+   if(d>5.46&&y>.8){
+    if(x<-.12&&v[i+9]===3)cargo[0]++;
+    if(x>.13&&x<.41&&v[i+6]>.8&&v[i+7]>.8)cargo[1]++;
+    if(x>.42&&v[i+6]>.48&&v[i+7]<.06)cargo[2]++;
+   }
+   if(v[i+9]===3&&(flag===1||flag===2)){
+    assert.ok(Math.abs(v[i+15]-(flag===1?zr:zf))<.0001);
+    wheels.add(Math.sign(x)*flag);
+   }
+  }
+  assert.ok(cargo.every(n=>n>6),JSON.stringify(cargo));
+  assert.equal(wheels.size,4);
+ }
+});
