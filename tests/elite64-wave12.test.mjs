@@ -35,3 +35,18 @@ test('HNJ63 sleeper roof rises behind the bunk port and clears the carrier',()=>
   assert.ok(deck.length>100&&Math.min(...deck)>rear+.35);
  }
 });
+
+test('HWR95 tilts both hooked stripes with the cab and leaves the side fairings on the frame',()=>{
+ const r=ts.find(t=>t.id===4026).road,{z0}=roadGeometry(r);
+ const {v}=buildRoadCar(r,3),stripes=[0,0],skirts=[0,0];
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-z0,tag=v[i+16],s=+(x>0);
+  if(Math.abs(x)>1&&d<2.9&&y>1.2&&v[i+6]>.4&&v[i+7]<.02&&v[i+8]<.03){
+   assert.equal(tag,10.5);stripes[s]++;
+  }
+  if(Math.abs(x)>1.14&&d>3.28&&d<3.91&&y>.85&&y<1.02){
+   assert.equal(tag,0);skirts[s]++;
+  }
+ }
+ assert.ok(stripes.every(n=>n>15)&&skirts.every(n=>n>8),JSON.stringify({stripes,skirts}));
+});
