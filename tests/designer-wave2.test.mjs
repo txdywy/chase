@@ -21,3 +21,19 @@ test('HTT70 leaves both front windows down and retains the smoked rear quarter p
   }
  }
 });
+
+test('JGL48 carries a stationary horizontal spare beneath the hood and low painted rear skirts',()=>{
+ const r=list.find(t=>t.id===5004).road,{z0}=roadGeometry(r),{v}=buildRoadCar(r,3);
+ const tyre=lin('#151519'),paint=lin(r.paint),skirts=[0,0],quadrants=new Set();
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-z0;
+  const matches=c=>c.every((val,j)=>Math.abs(v[i+j+6]-val)<1e-5);
+  if(Math.abs(x)<.30&&y>.46&&y<.615&&Math.hypot(x,d-.606)<.30&&matches(tyre)){
+   assert.equal(v[i+16],0);
+   quadrants.add((x>=0?1:0)+(d>=.606?2:0));
+  }
+  if(Math.abs(x)>.74&&Math.abs(d-3.975)<.22&&y>.31&&y<.405&&matches(paint))skirts[Number(x>0)]++;
+ }
+ assert.equal(quadrants.size,4);
+ assert.ok(skirts.every(n=>n>8),skirts.join('/'));
+});
