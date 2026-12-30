@@ -109,6 +109,14 @@ vec4 clubInk(vec3 p,vec3 n,float px){
    if(p.z>1.54&&p.y>.83&&p.y<1.225&&abs(p.x)>.50&&a.x>.45){tail=false;side=true;top=false;}
    if(p.z>1.52&&p.y<.70&&(a.z>.38||(p.y>.58&&abs(p.x)<.36&&n.z>.08))){tail=true;top=false;side=false;}
   }
+  if(uRoad==4024){
+   if(p.z< -1.83&&p.y<.443&&a.z>.48){apron=true;tail=false;side=false;top=false;}
+   else if(p.z>2.08&&a.z>.56){tail=true;side=false;top=false;}
+   else if(abs(p.x)>.691&&p.y<.903&&a.x>.18){side=true;tail=false;top=false;}
+   if(p.z>1.76&&p.y>.846)return vec4(0.);
+   if(p.z>2.08&&p.y>.712&&a.z>.56)return vec4(0.);
+   if(p.y>.852&&p.z>-.74&&p.z<1.25&&abs(p.x)>.57&&a.x>.38){side=true;top=false;tail=false;}
+  }
   if(uRoad==4023&&p.z>1.34&&p.y>.69&&n.y>.12){side=false;tail=false;top=true;}
   if(uRoad==4020){
    // HNJ60: projected side stripes end at the belt; no spill onto roof or
@@ -123,7 +131,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   // The blade and its vented pedestal share a footprint, but only the blade is lettered.
   if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
   if(uRoad==4015&&p.z>1.54&&p.y>.70&&p.y<1.225&&!tail&&!side)uv=vec2(.5,1.25-.82/unit);
-  if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+.527)/unit);
+  if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+(uRoad==4024?.676:.527))/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
   vec4 d=textureLod(uDecals,uv,min(lod,5.));
