@@ -6,9 +6,9 @@ test('five LODs: four distinct crystal colors and relief, physical pigmented tir
  for(const t of cars){const r=t.road,G=roadGeometry(r);let prev=0;for(const d of[-1,0,1,2,3]){const m=buildRoadCar(r,d);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(i=>Number.isInteger(i)&&i>=0&&i<m.v.length/STRIDE));assert.ok(m.i.length>prev);prev=m.i.length;assert.ok(m.i.length/3<(d===3?67000:d===2?32000:12000),[t.id,d,m.i.length/3]);if(d===2)assert.ok(m.v.length/STRIDE<22000);let f=0,b=0,facetsCount=0,tyres=0,colors=new Set(),metal=0;
  for(let k=0;k<m.v.length;k+=STRIDE){const v=m.v,[x,y,z]=v.slice(k,k+3),dist=z-G.z0,kind=v[k+9],flag=Math.floor(v[k+16]+1e-5);assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<.001);assert.ok(flag<3,'no hidden steering or fictional opening');assert.notEqual(kind,K.GLASS);assert.notEqual(kind,K.LIGHT);if(flag===2)f++;if(flag===1)b++;if(kind===K.METAL)metal++;if(kind===K.RUBBER&&(flag===1||flag===2)&&v.slice(k+6,k+9).every(q=>q>0))tyres++;for(const [j,c]of facets[t.id].entries())if(flag===0&&kind===K.COLOR&&c.every((q,i)=>Math.abs(q-v[k+6+i])<1e-5)){facetsCount++;colors.add(j);}}
  assert.ok(f>100&&b>100&&tyres>100&&metal>0&&facetsCount>70&&colors.size===5,[t.id,d,f,b,tyres,metal,facetsCount,colors.size]);}}});
-test('Safari separate roof pod and high ride height distinct from 930; bronze Deora has continuous patina vertex variation',()=>{
+test('Safari separate roof rack and high ride height distinct from 930; bronze Deora has continuous patina vertex variation',()=>{
  const s=cars[1].road,p=cars[0].road,m=buildRoadCar(s,3),g=roadGeometry(s),pg=roadGeometry(p);
- assert.ok(g.rF>pg.rF+.02&&g.S.body[5][1]>pg.S.body[5][1]+.075);let pod=0,guards=0;for(let k=0;k<m.v.length;k+=STRIDE){const [x,y,z]=m.v.slice(k,k+3);if(m.v[k+16]===0&&y>1.46&&Math.abs(x)<.50&&z-g.z0>1.8&&z-g.z0<2.5)pod++;if(Math.abs(x)>.77&&y<.45&&z-g.z0>1.35&&z-g.z0<2.9)guards++;}assert.ok(pod>20&&guards>30,[pod,guards]);
+ assert.ok(g.rF>pg.rF+.02&&g.S.body[5][1]>pg.S.body[5][1]+.075);let rack=0,guards=0;for(let k=0;k<m.v.length;k+=STRIDE){const [x,y,z]=m.v.slice(k,k+3);if(m.v[k+16]===0&&y>1.46&&Math.abs(x)<.50&&z-g.z0>1.8&&z-g.z0<2.5)rack++;if(Math.abs(x)>.77&&y<.45&&z-g.z0>1.35&&z-g.z0<2.9)guards++;}assert.ok(rack>20&&guards>30,String([rack,guards]));
  const b=buildRoadCar(cars[3].road,3),palette=new Set();for(let k=0;k<b.v.length;k+=STRIDE)if(b.v[k+9]===K.COLOR&&b.v[k+16]===0&&b.v[k+7]>b.v[k+6]*1.3)palette.add(b.v.slice(k+6,k+9).map(v=>v.toFixed(3)).join(','));assert.ok(palette.size>30,palette.size);
 });
 
@@ -31,5 +31,37 @@ test('HPJ27 solid whale-tail base, ribbed tray and asymmetric mineral positions'
   }
   assert.ok(roots>=8&&bars.size===15,String([lod,roots,bars.size,...bars]));
   assert.ok(zones.every(n=>n>60),String(zones));
+ }
+});
+
+test('HPJ31 open roof basket, four rally spots, two main lamps and exposed tread',()=>{
+ const r=cars[1].road,G=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v,i}=buildRoadCar(r,lod),lamps=[-.624,-.348,-.116,.116,.348,.624],centres=new Set();
+  let tread=0;
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+   if(v[k+9]===K.RUBBER&&Math.floor(v[k+16])===2&&Math.hypot(y-G.rF,v[k+2]-G.zf)>G.rF+.004)tread++;
+   if(v[k+16]!==0||d>.234||y<.70||v[k+5]>-.74)continue;
+   const n=lamps.findIndex(a=>Math.abs(a-x)<.006);
+   if(n>=0&&Math.abs(y-(Math.abs(x)>.5?.746:.798))<.005)centres.add(n);
+  }
+  assert.equal(centres.size,6);
+  if(lod===3)assert.ok(tread>100);
+  // Intersect the raised rack with the centre plane. Each sampled gap
+  // must have a clear path from overhead down to the actual car roof.
+  const spans=[];
+  for(let j=0;j<i.length;j+=3){
+   const tri=[i[j],i[j+1],i[j+2]].map(n=>n*STRIDE);
+   if(tri.every(k=>v[k+1]>1.46)&&tri.some(k=>v[k]<0)&&tri.some(k=>v[k]>0)){
+    const z=tri.map(k=>v[k+2]-G.z0);spans.push([Math.min(...z),Math.max(...z)]);
+   }
+  }
+  const hit=d=>spans.some(([a,b])=>d>=a&&d<=b);
+  for(let n=0;n<4;n++){
+   const d=1.945+n*.182;
+   assert.ok(hit(d));
+   if(n<3)assert.ok(!hit(d+.091));
+  }
  }
 });
