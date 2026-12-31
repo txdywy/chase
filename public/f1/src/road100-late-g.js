@@ -1,6 +1,6 @@
 // Exact loose-toy references: three independent body grids, same-tool Riviera,
 // Civic and Miura. Studio-only adjustment matches the real physical play feature.
-import {pack as G} from './road100-mid-g.js?v=3';
+import {pack as G} from './road100-mid-g.js?v=4';
 import {pack as C} from './road100-99-c.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';

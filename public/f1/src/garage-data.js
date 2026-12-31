@@ -14,10 +14,10 @@ import {EMPLOYEE_CARS} from './roademployee-data.js?v=1';
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
-import {NFT_CARS} from './roadnft-registry.js?v=5';
-import {ID_CARS} from './roadid-registry.js?v=5';
-import {HUNDRED_CARS} from './road100-registry.js?v=7';
-import {convCars} from './roadconv-registry.js?v=4';
+import {NFT_CARS} from './roadnft-registry.js?v=6';
+import {ID_CARS} from './roadid-registry.js?v=6';
+import {HUNDRED_CARS} from './road100-registry.js?v=8';
+import {convCars} from './roadconv-registry.js?v=5';
 import {ELITE_CARS} from './roadelite-data.js?v=1';
 export const ROAD_CARS=[
  {
@@ -245,7 +245,7 @@ export const ROAD_CARS=[
   estimated:true,headline:'机械增压 · 约 340 hp',ps:345,kw:254,nm:305,kg:1290,zero100:6.0,vmax:260,rpm:{torque:[7000,7000],power:[8300,8300]},
   ratios:{gears:[3.133,2.045,1.481,1.161,.971,.811],final:4.756},
   // Visible dimensions reflect the diecast side silhouette, with its original real-car wheelbase.
-  dims:{length:4.28,width:1.93,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
+  dims:{length:4.20,width:1.93,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
   tyres:{front:'225/30 R20',rear:'265/30 R20',rimF:20,rimR:20},
   est:{lat:.94,brake:1.0,down:0,redline:8900,front:.49},
   paint:'#ff2a72',trim:'#f1e9ec',wheel:'#dfe3e8',
@@ -840,7 +840,7 @@ export const ROAD_CARS=[
   key:'fox93',code:'R93',name:'福特 Mustang SVT Cobra R（1993）',short:'93 Cobra R',make:'Ford · RLC',year:1993,rlc:'RLC / 1993 FORD MUSTANG COBRA R',
   engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'取消后座的赛道版 · 235 hp / 4600 rpm',ps:238,kw:175,nm:380,kg:1475,zero100:5.9,vmax:225,rpm:{torque:[4000,4000],power:[4600,4600]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'245/45 R17',rear:'245/45 R17',rimF:17,rimR:17},
   est:{lat:.92,brake:.94,down:0,redline:6000,front:.57},
   paint:'#9a958f',trim:'#26282c',wheel:'#c6cace',
@@ -1868,7 +1868,7 @@ export const ROAD_CARS=[
   key:'mustang92',code:'M92',name:'福特 Mustang GT 5.0 掀背（1992）',short:'92 Mustang',make:'Ford · RLC',year:1992,rlc:"RLC / '92 FORD MUSTANG",
   engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'进气鼓包机盖 · 黑色下半身 · 225 hp 5.0 V8',ps:228,kw:168,nm:407,kg:1470,zero100:6.4,vmax:222,rpm:{torque:[3000,3000],power:[4200,4200]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
   est:{lat:.86,brake:.86,down:0,redline:5500,front:.57},
   paint:'#c00a14',trim:'#17181b',wheel:'#d2d6da',
@@ -2908,7 +2908,7 @@ export const ROAD_CARS=[
   key:'goat67',code:'G67',name:'庞蒂亚克 GTO 烈焰涂装（1967）',short:'67 GTO',make:'Pontiac · RLC',year:1967,rlc:"RLC / '67 PONTIAC GTO",
   engine:'6.6 L V8 400',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
   estimated:true,headline:'上下叠灯 · 分体格栅 · 奶油黄火焰',ps:340,kw:250,nm:597,kg:1580,zero100:6.4,vmax:207,rpm:{torque:[3400,3400],power:[5000,5000]},
-  dims:{length:5.040,width:1.910,height:1.372,wheelbase:2.921,trackF:1.500,trackR:1.500},
+  dims:{length:5.070,width:1.930,height:1.368,wheelbase:2.921,trackF:1.500,trackR:1.500},
   tyres:{front:'225/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
   est:{lat:.84,brake:.82,down:0,redline:5600,front:.54},
   paint:'#8c0c1c',trim:'#d9d4c6',wheel:'#d2d6da',
@@ -4091,7 +4091,7 @@ export const ROAD_CARS=[
   key:'svo84',code:'S84',name:'福特 Mustang SVO（1984）',short:'84 Mustang SVO',make:'Ford · 收藏版',year:1984,rlc:"2019 COLLECTOR EDITION / '84 MUSTANG SVO",
   engine:'2.3 L 直列 4 缸涡轮增压',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'偏置机盖进气口 · 双层尾翼 · 中冷涡轮 175 hp',ps:177,kw:130,nm:285,kg:1390,zero100:7.5,vmax:206,rpm:{torque:[3000,3000],power:[4500,4500]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
   est:{lat:.87,brake:.88,down:0,redline:6000,front:.57},
   paint:'#c04c08',trim:'#17181b',wheel:'#d2d6da',

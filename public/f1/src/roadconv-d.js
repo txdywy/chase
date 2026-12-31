@@ -2,7 +2,7 @@
 import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {recoat,alike,sift} from './road100-fine.js?v=1';
-import {studio,redline,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,glazed,several} from './roadconv-kit.js?v=2';
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],mix=(a,b,t)=>a+(b-a)*t,T={turn:-Math.PI/2};
 const smooth=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);},upto=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 // Moves what the base car drew from the row `first` on, wherever where([across, height, distance]) holds.

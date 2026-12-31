@@ -4,8 +4,8 @@
 // Sand Crab: US red, black cabin and clear visor, fixed original rear deck.
 // The Demon: HK green, black chopped roof, blue glass, bare cast V8,
 // no modern collector graphics or whole-body opening.
-import {trifive,bar55} from './roadrlc-tri.js?v=3';
-import {pack as crab} from './road08k.js?v=2';
+import {trifive,bar55} from './roadrlc-tri.js?v=4';
+import {pack as crab} from './road08k.js?v=3';
 import {pack as demon} from './road06f.js?v=2';
 import {parts26} from './road26f.js?v=3';
 import {lin,STRIDE} from './mesh.js?v=5';

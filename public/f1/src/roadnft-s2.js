@@ -3,7 +3,7 @@
 // dimensions for fictional castings are proportional reconstruction, not scans.
 import {castingTools} from './roadnft-details.js?v=1';
 import {SHAPES,WHEELS,clubFeatures,clubTools} from './roadclub.js?v=5';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=6';
 import {parts26} from './road26f.js?v=3';
 const u=x=>Math.max(0,Math.min(1,x)),smooth=x=>u(x)**2*(3-2*u(x)),mix=(a,b,t)=>a+(b-a)*t;
 const cuts=[[0,.05,.10,.17,.25,.34,.43,.52,.61,.70,.79,.88,.95,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -21,8 +21,8 @@ export const shapes={
   shoulderAt(d){const n=smooth(d/.26)*smooth((1.05-d)/.39),r=smooth((d-3.08)/.41)*smooth((4.6-d)/.33);return [.091+.021*n+.022*r,.068+.016*n+.025*r];}},
  'nft-hmy53':{...ICONS.s2000,sidewall:[.031,.019],well:.595,
   sideWidth(d,y,p){
-   const flare=Math.exp(-(((d-.85)/.49)**2))+Math.exp(-(((d-3.25)/.53)**2));
-   return ICONS.s2000.sideWidth(d,y,p)+.026*flare*smooth((y-.22)/.31)-.034*Math.exp(-(((d-2.67)/.16)**2+((y-.44)/.22)**2));
+   const flare=Math.exp(-(((d-.90)/.49)**2))+Math.exp(-(((d-3.30)/.53)**2));
+   return ICONS.s2000.sideWidth(d,y,p)+.026*flare*smooth((y-.22)/.31)-.034*Math.exp(-(((d-2.72)/.16)**2+((y-.44)/.22)**2));
   },
   bonnet(d,x,p){
    const channel=smooth((d-.42)/.21)*smooth((1.29-d)/.31);
@@ -121,20 +121,19 @@ function features(kit){
    if(ctx.close)for(const d of [.683,.719,.755])line(deck,[[-.239,d+.019],[0,d],[.239,d+.019]],.011,ink,satin,.02);
    twin(()=>{
     if(ctx.close){bead(false,chrome,satin,.021);bead(true,chrome,satin,.021);}
-    const lip=[[1.251,.029,.103,.184],[1.386,.106,.103,.214],[2.377,.107,.104,.214],[2.71,.118,.106,.264],[2.805,.067,.113,.284]];
+    const lip=[[1.301,.029,.103,.184],[1.436,.106,.103,.214],[2.427,.107,.104,.214],[2.76,.118,.106,.264],[2.855,.067,.113,.284]];
     solid(.862,lip,paint,PAINT);
-    recess(side,[[2.653,.277,.319],[2.722,.298,.469],[2.79,.36,.588],[2.836,.504,.589]],
+    recess(side,[[2.703,.277,.319],[2.772,.298,.469],[2.84,.36,.588],[2.886,.504,.589]],
      {base:shadow,back:gloss,r:.014,l:.011,depth:.014});
     if(far)return;
-    line(side,[[1.323,.699],[1.684,.71],[2.477,.747],[2.746,.763]],.012,paint,PAINT,.009);
-    recess(side,[[2.46,.688,.733],[2.613,.694,.744]],{base:shadow,n:11,r:.019,l:.007,depth:.009});
-    line(side,[[2.477,.716],[2.598,.724]],.016,chrome,METAL,.021);
+    line(side,[[1.373,.699],[1.734,.71],[2.500,.747],[2.560,.750]],.012,paint,PAINT,.009);
+    if(ctx.close)line(side,[[2.600,.760],[2.765,.760]],.012,chrome,METAL,.021);
     for(const y of [.514,.582,.65]){
-     line(side,[[3.739,y],[3.901,y+.017],[4.025,y+.019]],.032,shadow,gloss,.01);
-     line(side,[[3.739,y+.019],[3.901,y+.036],[4.025,y+.038]],.013,paint,PAINT,.019);
+     line(side,[[3.760,y],[3.901,y+.017],[3.995,y+.019]],.032,shadow,gloss,.01);
+     line(side,[[3.760,y+.019],[3.901,y+.036],[3.995,y+.038]],.013,paint,PAINT,.019);
     }
     line(stern,[[.652,.363],[.768,.371],[.867,.376]],.012,red,LIGHT,.025);
-    solid(.289,[[4.047,.01,.122,.159],[4.184,.022,.104,.215],[4.226,.013,.126,.213]],ink,CARBON);
+    solid(.289,[[3.977,.01,.122,.159],[4.114,.022,.104,.215],[4.156,.013,.126,.213]],ink,CARBON);
    });
   },
   'nft-hmy54'(ctx){

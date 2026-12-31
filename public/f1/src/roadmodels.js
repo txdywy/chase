@@ -5,9 +5,9 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=55';
+import {wheelRadius} from './garage-data.js?v=56';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=5';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=6';
 import {openers} from './roadopen.js?v=15';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
@@ -647,6 +647,8 @@ function cabin(ctx){
  const oval=(k,t)=>{if(k===0&&frontBacklight)return frontBacklight(t).half/((S.cabin.margin?.[0]??.92)*screen(k,t,1)[0]);
   if(k===2&&rearBacklight)return rearBacklight(t).half/((S.cabin.margin?.[1]??.92)*screen(k,t,1)[0]);
   const o=k===2&&S.cabin.oval?1-S.cabin.oval*(1-Math.sqrt(Math.max(0,1-(Math.max(0,Math.abs(2*t-1)-.45)/.55)**2))):1;return k===2&&S.cabin.rearTaper?o*mix(S.cabin.rearTaper[0],S.cabin.rearTaper[1],smooth(t)):o;};
+ // (wrapBack: the station from which the rear window runs round the corner on to the flank; back: where that is on its edge)
+ const back=S.cabin.wrapBack&&unit((S.cabin.wrapBack-c-pull[2])/(d-c+pull[3]-pull[2]));ctx.backWrap=back;
  pair(g,()=>{
   const rim=[];
   for(let k=0;k<3;k++){
@@ -688,7 +690,8 @@ function cabin(ctx){
       sheet(margin,margin+sealWidth,t0,t1,black,seal,1,step);
       if(t0>0)sheet(margin,margin+sealWidth,0,t0,paint,PAINT,1,Math.max(2,Math.ceil(step*t0)));
       if(t1<1)sheet(margin,margin+sealWidth,t1,1,paint,PAINT,1,Math.max(2,Math.ceil(step*(1-t1))));
-     }else sheet(margin,margin+sealWidth,0,1,black,seal,1,step);
+     }else if(back&&k===2){sheet(margin,margin+sealWidth,0,back,black,seal,1,Math.max(2,Math.ceil(step*back)));sheet(margin,margin+sealWidth,back,1,glazing,tintMat,1,Math.max(2,Math.ceil(step*(1-back))));}
+     else sheet(margin,margin+sealWidth,0,1,black,seal,1,step);
     }
     // (pillars: the screen's own dark surround runs right out to its edge)
     // (wrap: the screen runs round the corner, as far as that station)
@@ -698,7 +701,8 @@ function cabin(ctx){
      sheet(margin+sealWidth,1,0,t0,paint,PAINT,n,Math.max(2,Math.ceil(step*t0)));
      sheet(margin+sealWidth,1,t0,t1,paint,PAINT,n,step);
      sheet(margin+sealWidth,1,t1,1,paint,PAINT,n,Math.max(2,Math.ceil(step*(1-t1))));
-    }else if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glazing,tintMat,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+sealWidth,1,0,1,black,seal,1,step);else sheet(margin+sealWidth,1,0,1,paint,PAINT,1,step);
+    }else if(back&&k===2){sheet(margin+sealWidth,1,0,back,paint,PAINT,1,Math.max(2,Math.ceil(step*back)));sheet(margin+sealWidth,1,back,1,glazing,tintMat,close?2:1,Math.max(2,Math.ceil(step*(1-back))));}
+    else if(bar&&k===2);else if(k===0&&S.cabin.wrap)sheet(margin,1,0,1,glazing,tintMat,close?3:1,step);else if(k===0&&S.cabin.pillars)sheet(margin+sealWidth,1,0,1,black,seal,1,step);else sheet(margin+sealWidth,1,0,1,paint,PAINT,1,step);
     if(!far){
      if(insetGlazing){
       // Seal sections are distinct curved geometry: rounded outer black frame,
@@ -793,14 +797,15 @@ function cabin(ctx){
   if(wagonPillars)for(const [a,b] of wagonPillars)stations.push(a,(a+b)/2,b);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='designer-hjp38'||key==='designer-hhb82'||key==='designer-hpj30'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
-  if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
+  // (outline: the same for any car that gives its side glass as [station, lower edge, upper edge] with corners kept sharp)
+  const outline=S.cabin.outline,sideProfile=outline?table(['low','high'],outline,.020):(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='designer-hjp38'||key==='designer-hhb82'||key==='designer-hpj30'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  if(sideProfile)stations.push(...(outline||S.cabin.sideProfile).map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
-  const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
-  if(bar)stations.push(bar.hoop);if(S.cabin.wrap)stations.push(first+.03,S.cabin.wrap-.03,S.cabin.wrap,S.cabin.wrap+.03);
+  const drop=outline?0:S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
+  if(bar)stations.push(bar.hoop);if(back)stations.push(S.cabin.wrapBack);if(S.cabin.wrap)stations.push(first+.03,S.cabin.wrap-.03,S.cabin.wrap,S.cabin.wrap+.03);
   if(amg||f40)stations.push(quarter-.32);
   // taper: the length over which a pointed side window closes (slant: along a straight edge)
-  if(S.cabin.taper)for(const t of [.12,.3,.5,.7,.85,1])stations.push(quarter-S.cabin.taper*t);
+  if(S.cabin.taper&&!outline)for(const t of [.12,.3,.5,.7,.85,1])stations.push(quarter-S.cabin.taper*t);
   if(gt)stations.push(quarter-.013,quarter-.084,first+.197,first+.27,door+.14);
   const zs=[...new Set(stations)].sort((p,q)=>p-q);
   const bands=[[],[],[],[]];
@@ -920,7 +925,8 @@ function cabin(ctx){
    const n=aft.findIndex(z=>z>=bar.hoop-1e-6);
    flank(sail.slice(0,n+1),lin(bar.c),seal);flank(sail.slice(n),glazing,tintMat);
    if(!far)flank(aft.slice(n).map(z=>{const h=Math.max(.02,top(z)[1]-belt(z));return [0,Math.min(1,.022/h)].map(t=>{const p=point(z,t);p[0]+=.003;return p;});}),black,seal);
-  }else flank(sail,paint,PAINT);
+  }else if(back){const n=aft.findIndex(z=>z>=S.cabin.wrapBack-1e-6);flank(sail.slice(0,n+1),paint,PAINT);flank(sail.slice(n),glazing,tintMat);}
+  else flank(sail,paint,PAINT);
   if(key==='mustang'&&close){
    // The small silver fuel cap sits flush in the sloping sail panel.
    const z=3.755,y=belt(z)+.09;

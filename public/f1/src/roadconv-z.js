@@ -1,5 +1,5 @@
 // Convention cars, set z: artwork and trim, from photographs of each car.
-import {studio,redline,branded,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,several} from './roadconv-kit.js?v=2';
 import {rims,bare,wall,raised} from './roadhouse.js?v=1';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
 import {tailor} from './road100-tailor.js?v=1';

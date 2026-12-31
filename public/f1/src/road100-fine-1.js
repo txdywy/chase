@@ -4,7 +4,7 @@
 // meshes, no makers' marks.
 import {pack as merc} from './road06b.js?v=1';
 import {pack as box49} from './road02b.js?v=1';
-import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=3';
+import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=4';
 import {tower10} from './road10b.js?v=2';
 import {alike} from './road100-fine.js?v=1';
 import {donorPack,inside} from './road100-donor.js?v=2';

@@ -1,5 +1,5 @@
 // Convention cars, set n: artwork and trim, from photographs of each car.
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {recoat,alike,sift} from './road100-fine.js?v=1';

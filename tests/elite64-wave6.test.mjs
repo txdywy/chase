@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=54';
-import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=56';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=55';
+import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=57';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';import{site}from '../scripts/site.mjs';
 const ts=ROAD_TEAMS.filter(t=>[4010,4011].includes(t.id));await loadCars(ts);
 for(const [id,sku] of [[4010,'HGW11'],[4011,'HGW12']]){

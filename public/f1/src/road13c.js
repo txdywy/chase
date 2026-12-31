@@ -4,14 +4,12 @@
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
-import {SHAPES25G,openers25g} from './road25g.js?v=1';
+import {SHAPES25G,openers25g} from './road25g.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const BASE=SHAPES25G.fox93;
 
 export const SHAPES13C={
  mustang92:{...BASE,sidewall:[.005,.007],sill:.190,clearance:.020,
-  roof:[[1.52,.985],[1.68,1.090],[1.84,1.188],[1.98,1.258],[2.12,1.296],[2.44,0],[2.90,1.308],[3.12,1.288],[3.40,1.232],[3.68,1.150],[3.92,1.058],[4.08,.985]],
-  cabin:{...BASE.cabin,c:3.080,d:4.100,quarter:3.620,door:2.850},
   trimming:['#17181b','#2a2c31'],
   hem:(d,open)=>Math.max(open,mix(0,.050,smooth((d-3.95)/.40))),floor:d=>mix(.170,.270,smooth((d-3.70)/.40)),
   sideWidth(d,y,s){

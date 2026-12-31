@@ -1,6 +1,6 @@
 // Convention cars, set f: artwork and trim, from photographs of each car.
 // Fourteen liveries of one casting: the '67 pony car that stands high on big and little tyres, its bonnet hinged at the screen.
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {STRIDE,lin} from './mesh.js?v=5';
