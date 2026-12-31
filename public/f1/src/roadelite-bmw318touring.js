@@ -216,7 +216,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  const lensAmber=C(.125,.025,.94);
  const tailColor={high:lin('#c92010'),low:lin('#f52d13'),amber:lin('#f39317'),amberLow:lin('#ffae27')};
  const cell=(x0,x1,v0,v1,c,mat,end0=false,end1=false)=>{
-  const n=pick(10,9,6,3),nv=pick(4,4,2,1);
+  const n=pick(10,9,5,3),nv=pick(4,4,2,1);
   const row=(u,v,k)=>{const x=mix(x0,x1,u),lo=lampLower(x),hi=lampUpper(x),q=mix(v0,v1,v),gx=unit((x-.304)/(.783-.304));
    const edge=smooth(gx/.060)*smooth((1-gx)/.060),yy=mix(mix(lo,hi,.5),mix(lo,hi,q),.82+.18*edge);
    const crown=.0045*Math.sin(Math.PI*q)+.003*Math.sin(Math.PI*gx);
@@ -248,7 +248,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  twin(()=>{
   blob(stern,[[.289,.498,.660],[.318,.491,.667],[.60,.491,.665],[.72,.497,.653],[.786,.513,.641]],lin('#713125'),gloss,.007,{n:pick(22,14,8,4),r0:.012,r1:.013});
   // The ribbed corner return turns away from the rear reflector face.
-  blob(stern,[[.781,.508,.643],[.805,.511,.640],[.858,.524,.631],[.872,.539,.614]],lin('#ed891c'),lensAmber,.022,{n:pick(12,8,5,3),across:4,r0:.004,r1:.008});
+  blob(stern,[[.781,.508,.643],[.805,.511,.640],[.858,.524,.631],[.872,.539,.614]],lin('#ed891c'),lensAmber,.022,{n:12,across:close?4:1,r0:.004,r1:.008});
   cell(.304,.483,.508,.990,tailColor.high,LIGHT,true);
   cell(.486,.652,.508,.990,tailColor.high,LIGHT);
   cell(.304,.483,.010,.496,tailColor.low,LIGHT,true);
