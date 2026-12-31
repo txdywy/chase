@@ -16,3 +16,13 @@ test('HJP38 five valid LODs with real independent moving gullwing doors and bala
  assert.ok(front>100&&rear>100);if(d===3){assert.ok(moving>100);assert.ok(flags.get(1)>100&&flags.get(-1)>100,JSON.stringify([...flags]));assert.ok(brown>100);}else assert.equal(moving,0);
  }
 });
+test('HJP38 retains both green sill plates below the opening doors',()=>{
+ const {v}=buildRoadCar(r,3),green=lin('#196d36'),sides=new Set();
+ for(let i=0;i<v.length;i+=STRIDE){
+  if(!green.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5))continue;
+  assert.equal(v[i+16],0);
+  assert.ok(v[i+1]>.56&&v[i+1]<.59);
+  sides.add(Math.sign(v[i]));
+ }
+ assert.deepEqual([...sides].sort(),[-1,1]);
+});

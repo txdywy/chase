@@ -11,3 +11,39 @@ test('Elite 64 is independently filterable and each edition preserves its own so
  for(const t of list){const c=t.road,entry=catalog.byId.get(t.id);assert.equal(seriesOf(t),'elite');assert.match(entry.label,/Elite 64/);assert.ok(matchesCatalog(entry.text,c.physicalSku));const anchor='<li id="'+c.key+'">';assert.equal(source.split(anchor).length,2);assert.ok(source.includes(c.sources[0][1]));}
  const html=files.get('f1/index.html');assert.ok(!/modulepreload[^>]*roadelite-(?:chaser|300sl)\.js/.test(html));assert.ok(!files.get('f1/src/roadelite-data.js').includes('https://'));
 });
+
+test('HGW10 rear door glass extends toward rear arch and both hood vents cross the centreline',()=>{
+ const r=list.find(t=>t.id===4000).road,{z0}=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),slots=new Set();let quarter=false;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(v[i+9]===5&&x>.55&&v[i+3]>.5&&d>3.25&&d<3.40&&y>1.01)quarter=true;
+   if(Math.abs(x)<.01&&y>.74&&Math.abs(v[i+6]-.012)<1e-5){
+    for(const centre of [.4325,.553])if(Math.abs(d-centre)<.006)slots.add(centre);
+   }
+  }
+  assert.ok(quarter,'aft glazing at LOD '+lod);
+  assert.equal(slots.size,2,'bonnet vents at LOD '+lod);
+ }
+});
+
+test('HNG51 slider brightwork follows each gullwing and rear quarter surrounds remain fixed',()=>{
+ const r=list.find(t=>t.id===4001).road,{z0}=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod);
+  for(const sign of [-1,1]){
+   let sliding=0,fixed=0;
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=sign*v[i],y=v[i+1],d=v[i+2]-z0;
+    if(x<.54||v[i+9]!==4||y<.92||y>1.14)continue;
+    if(d>1.94&&d<2.39){
+     assert.equal(Math.floor(v[i+16]),lod===3?9:0,'detached chrome in door aperture');
+     sliding++;
+    }
+    if(d>2.7&&d<2.97){assert.equal(v[i+16],0);fixed++;}
+   }
+   assert.ok(sliding>20&&fixed>6);
+  }
+ }
+});

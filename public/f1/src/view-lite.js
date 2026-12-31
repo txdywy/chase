@@ -35,12 +35,21 @@ function build(track,meta){
  let mesh;let mnX=Infinity,mnZ=Infinity,mxX=-Infinity,mxZ=-Infinity;
  for(const q of p){mnX=Math.min(mnX,q.x);mxX=Math.max(mxX,q.x);mnZ=Math.min(mnZ,q.z);mxZ=Math.max(mxZ,q.z);}
  ground.quad([mnX-1200,-.19,mnZ-1200],[mxX+1200,-.19,mnZ-1200],[mxX+1200,-.19,mxZ+1200],[mnX-1200,-.19,mxZ+1200],grass);
+ if(meta.mfg>=3)ground.quad([mnX-900,-.145,-18],[mxX+900,-.145,-18],[mxX+900,-.145,-1000],[mnX-900,-.145,-1000],C('#317796'));
+ if(meta.mfg===2)ground.quad([-340,-.14,500],[340,-.14,500],[340,-.14,1320],[-340,-.14,1320],C('#356d79'));
  const paint=[road,shade(road,1.025),shade(road,.985)], trees=[C('#294c45'),C('#356356'),C('#42726a')], stump=C('#72564e'), bands=[C('#ef574b'),C('#f0b870'),C('#9dd7e9')];
  for(let i=0;i<p.length;i++){
   if(i%48===0){mesh=new Mesh();sections.push(mesh);}
   const a=p[i],b=p[(i+1)%p.length];
   strip(mesh,a,b,-a.l,a.r,-b.l,b.r,.018,paint[(i*13)%17<2?1:(i*13)%17>14?2:0]);
   const curve=Math.abs(a.k)>.013;
+  if(meta.mfg){
+   if(i%4<2)strip(mesh,a,b,-.07,.07,-.07,.07,.042,C('#ffbc38'));
+   if(meta.mfg===3&&i/p.length>.302&&i/p.length<.345){
+    strip(mesh,a,b,-12,12,-12,12,6.5,concrete);
+    for(const side of [-1,1]){const v=point(a,side*10,0);mesh.box(v[0],0,v[2],.9,6.6,.9,concrete);}
+   }
+  }
   for(const side of [-1,1]){
    const j=side<0?'l':'r',ax=side*a[j],bx=side*b[j];
    strip(mesh,a,b,ax,ax+side*4,bx,bx+side*4,.012,curve?runoff:shade(grass,1.13));
@@ -57,7 +66,7 @@ function build(track,meta){
     let adjacent=false;
     for(let n=0;n<p.length;n+=7){if(Math.hypot(p[n].x-x,p[n].z-z)<15){adjacent=true;break;}}
     if(!adjacent){
-     if(i%33===0 && meta.id==='Shanghai'){
+     if(i%33===0 && (meta.id==='Shanghai'||meta.mfg===5)){
       mesh.box(x,0,z,13,9+(i%5),10,shade(concrete,.70));mesh.box(x,8,z,13.2,.48,10.2,bands[(i/33)%3]);
      }else{
       mesh.box(x,0,z,.7,3,.7,stump);
@@ -67,7 +76,7 @@ function build(track,meta){
     }
    }
   }
-  if(i<23&&i%4===2){
+  if(!meta.mfg&&i<23&&i%4===2){
    const v=point(a,a.r+17,0);mesh.box(v[0],0,v[2],15,5.2,7,concrete);mesh.box(v[0],5.2,v[2],15.5,.65,7.3,red);
   }
   if(i%32===10){

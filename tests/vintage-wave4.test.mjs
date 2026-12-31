@@ -22,3 +22,15 @@ test('independent five LODs; real rotating redline wheels and cut roof with slid
  }
  const shader=readFileSync(new URL('../public/f1/src/shaders.js',import.meta.url),'utf8');assert.ok(shader.includes('if(id==28.)')&&shader.includes('p.z+=.405*t;p.y-=.142*t'));assert.equal(r.open.view,4);assert.equal(r.open.angle,1);
 });
+test('US 6220 lamp bowls sit outboard on the fenders and use no brake shader',()=>{
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),lamps=[0,0],mouth=[0,0];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,side=Number(x>0);
+   assert.notEqual(v[i+9],K.LIGHT);
+   if(d<.22&&y>.52&&y<.74&&Math.abs(x)>.62&&v[i+6]>.48&&v[i+7]>.48)lamps[side]++;
+   if(d>.65&&d<.73&&y>1.15&&Math.abs(x)<.12&&v[i+6]<.05)mouth[side]++;
+  }
+  assert.ok(lamps.every(n=>n>10)&&mouth.every(n=>n>0));
+ }
+});
