@@ -41,3 +41,17 @@ test('US 6205 has ribbed headlight doors and two separate rear lenses with cast 
   assert.ok(!tail.some(p=>Math.abs(p.x)<.12&&p.has(red)));
  }
 });
+test('US 6215 has four unpainted zinc rings and an inset grille below the painted prow',()=>{
+ const car=list[2].road,ring=lin('#585952'),black=lin('#19191b');
+ for(const lod of [2,3]){
+  const points=castingPoints(car,lod);
+  for(const sign of [-1,1]){
+   for(const x of [.364,.56]){
+    const boss=points.filter(p=>p.d>4.42&&Math.abs(sign*p.x-x)<.075&&p.has(ring));
+    assert.ok(boss.some(p=>p.y>.665)&&boss.some(p=>p.y<.59));
+   }
+  }
+  const grille=points.filter(p=>p.has(black)&&p.d<.3&&p.y>.388&&p.y<.496);
+  assert.ok(grille.length>10&&Math.min(...grille.map(p=>p.d))>Math.min(...points.filter(p=>p.y>.53).map(p=>p.d)));
+ }
+});
