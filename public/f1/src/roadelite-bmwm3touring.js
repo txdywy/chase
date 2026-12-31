@@ -14,7 +14,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   const win=(a,b,f)=>smooth((y-a)/f)*(1-smooth((y-b)/f)),across=(a,b,f)=>smooth((x-a)/f)*(1-smooth((x-b)/f));
   if(dir<0)return -.023*across(.015,.51,.094)*win(.17,.71,.08)
     -.018*across(.41,.92,.095)*win(.20,.40,.080)-.010*across(.85,1.10,.06)*win(.25,.49,.060)
-    -.008*across(.43,1.04,.08)*win(.59,.77,.045);
+    -.017*across(.39,1.04,.08)*win(.535,.725,.039);
   return -.043*(1-smooth((x-.30)/.09))*win(.50,.655,.065)
    -.012*across(.36,1.05,.085)*win(.74,.88,.045)
    -.025*(1-smooth((x-.72)/.14))*win(.17,.39,.065);
@@ -35,10 +35,10 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   +.018*bump(d-F,.43)+.027*bump(d-Z,.47)
   +.014*bump(y-.748,.079)*bump(d-F,.60)
   +.022*bump(y-(.757+.070*smooth((d-Z)/.59)),.096)*bump(d-Z,.68)
-  -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
+  -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.032*doors*bump(y-.434,.162)+.032*doors*bump(y-.272,.052)
   -.042*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
-  +.014*doors*bump(y-.872,.038)-.005*t+lipOver(axles,d,y,top,.021);},
+  +.020*doors*bump(y-(.849+.029*(d-1.6)),.041)-.005*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.068*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
 const wheels={...five,count:10,lace:1,width:.013,lip:.012,dish:.018,tone:'#48494c',cap:'#36373b',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
@@ -85,22 +85,24 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
   if(close)for(const x of [.406,.465,.52])line(prow,[[x-.035,.222],[x,.314]],.009,[.047,.049,.055],gloss,.043);
   blob(prow,[[.798,.235,.411],[.824,.19,.472],[.852,.231,.430]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
-  const lamp=[[.396,.602,.624],[.432,.566,.646],[.510,.550,.671],[.693,.576,.725],[.800,.589,.737],[.877,.622,.733],[.933,.708,.717]];
-  blob(prow,lamp,ink,satin,.014,{n:hi?24:8,across:4,r0:.012,r1:.015});
-  blob(prow,[[.417,.602,.621],[.46,.581,.643],[.528,.571,.662],[.69,.597,.701],[.796,.610,.713],[.862,.646,.710],[.897,.695,.707]],pale,lens,.018,{n:hi?21:8,across:4,r0:.011,r1:.012});
+  // Seat the optics in the recessed fascia. Keep the light guides just
+  // proud of the lens so they follow the bumper in a grazing side view.
+  const lamp=[[.396,.602,.624],[.432,.566,.646],[.510,.550,.671],[.693,.576,.725],[.800,.589,.737],[.925,.621,.727],[1.035,.698,.711]];
+  blob(prow,lamp,ink,satin,.009,{n:hi?24:8,across:4,r0:.012,r1:.015});
+  blob(prow,[[.417,.602,.621],[.46,.581,.643],[.528,.571,.662],[.69,.597,.701],[.796,.610,.713],[.907,.638,.709],[.997,.686,.702]],pale,lens,.013,{n:hi?21:8,across:4,r0:.011,r1:.012});
   if(close)for(const [x,y] of [[.545,.629],[.707,.662]]){
-   disc(prow,x,y,.024,[[.054,.040,.001,[.032,.033,.038],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.069,.086,.108],lens]],.80);
+   disc(prow,x,y,.017,[[.054,.040,.001,[.032,.033,.038],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.069,.086,.108],lens]],.80);
   }
   if(hi){
-   line(prow,[[.438,.606],[.486,.582],[.55,.587],[.587,.616],[.6,.662]],.011,white,LENS,.04);
-   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.011,white,LENS,.04);
-   line(prow,[[.774,.641],[.819,.661],[.837,.702]],.005,[.67,.70,.73],lens,.033);
+   line(prow,[[.438,.606],[.486,.582],[.55,.587],[.587,.616],[.6,.662]],.011,white,LENS,.028);
+   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.011,white,LENS,.028);
+   line(prow,[[.774,.641],[.819,.661],[.837,.702]],.005,[.67,.70,.73],lens,.024);
   }
   // Integrated fender relief slopes from wheel arch into the door, black G81
   // blade gill is short and angled (photo04), not a floating vertical oval.
-  blob(side,[[1.36,.60,.66],[1.39,.582,.704],[1.45,.62,.735],[1.52,.696,.759],[1.56,.746,.764]],shadow,PAINT,.007,{n:hi?12:5,across:3,r0:.013,r1:.014});
-  blob(side,[[1.374,.615,.649],[1.407,.606,.687],[1.457,.644,.718],[1.523,.724,.749]],ink,gloss,.015,{n:hi?10:5,across:3,r0:.010,r1:.012});
-  if(hi)line(side,[[1.43,.664],[1.488,.72]],.003,[.42,.45,.47],gloss,.024);
+  blob(side,[[1.316,.555,.626],[1.352,.533,.706],[1.424,.608,.754],[1.511,.714,.797],[1.556,.773,.806]],shadow,PAINT,.007,{n:hi?12:5,across:3,r0:.013,r1:.014});
+  blob(side,[[1.33,.571,.621],[1.362,.555,.695],[1.43,.626,.742],[1.532,.763,.787]],ink,gloss,.015,{n:hi?10:5,across:3,r0:.010,r1:.012});
+  if(hi)line(side,[[1.368,.642],[1.413,.676],[1.49,.746]],.005,[.42,.45,.47],gloss,.024);
  });
  // Model-specific black chin lip; center is low, the side ends curl upward.
  beam(prow,.863,[[.148,-.005],[.162,.027],[.182,.033],[.197,.009]],x=>[.03*smooth((x-.59)/.27),.008*smooth(x/.87),1],body);
@@ -144,7 +146,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
   twin(()=>{
    grid(g,range(close?18:3,u=>{
     const d=mix(1.307,3.418,u),rise=.034*smooth((u-.87)/.13);
-    return [[.143,0],[.154,.029],[.192,.036],[.218,.012],[.224,0]].map(([h,x])=>side(d,h+rise,x));
+    return [[.143,0],[.154,.045],[.192,.053],[.218,.032],[.224,0]].map(([h,x])=>side(d,h+rise,x));
    }),...black,true);
    if(close)grid(g,range(12,u=>{
     const d=mix(4.183,4.8,u),h=.145+.068*smooth((d-4.16)/.44);
