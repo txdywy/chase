@@ -41,9 +41,9 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
- sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.021*bump(y-.469,.035)-.011*bump(y-.364,.084)+.013*bump(y-.677,.032))*middle;
+ sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.008*bump(y-.466,.024)-.006*bump(y-.325,.092)+.009*bump(y-.677,.026))*middle;
   const apron=1-smooth((d-.30)/.11)+smooth((d-3.65)/.13);
-  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-.047*smooth((.37-y)/.18)+lower+(.031*bump(d-F,.47)+.035*bump(d-Z,.51))
+  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-(.047-.026*middle)*smooth((.37-y)/.18)+lower+(.031*bump(d-F,.47)+.035*bump(d-Z,.51))
    *smooth((y-.20)/.20)*(1-.72*smooth((y-.622)/.142))-.004*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
@@ -151,7 +151,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   if(hi){rod([[.711,.866,1.44],[.811,.922,1.47]],.018,...black,7);g.loft([[1.40,.801,.031,.906,.950],[1.44,.821,.081,.901,.964],[1.52,.817,.082,.899,.960],[1.56,.801,.045,.906,.948]].map(([d,x,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3})),{seg:close?12:8,sub:1,c:paint,m:PAINT});}
   // Deep rocker in the photographed white aero kit. Curved cross section
   // bridges between the wheel arcs; no silver floating or skinny bar.
-  grid(g,range(pick(28,18,10,5),u=>{const d=mix(F+.347,Z-.347,u),f=.55+.45*smooth(u/.14)*smooth((1-u)/.14);return [[.10,.002],[.117,.052*f],[.169,.053*f],[.220,.038*f],[.243,.019*f],[.248,.001]].map(([y,x])=>side(d,y,x));}),paint,PAINT,true);
+  grid(g,range(pick(28,18,10,5),u=>{const d=mix(F+.347,Z-.347,u),f=.81+.19*smooth(u/.08)*smooth((1-u)/.08);return [[.10,.002],[.110,.046*f],[.128,.054*f],[.206,.051*f],[.232,.046*f],[.247,.028*f],[.253,.002]].map(([y,x])=>side(d,y,x));}),paint,PAINT,true);
  });
  joint(side,[[.19,.681],[.86,.682],[1.31,.677],[2.03,.674],[2.70,.675],[3.28,.678],[3.78,.679],[4.12,.685]],.0028,t.tint(paint,.64));
  // Rubber returns terminate at the wheel openings.
@@ -192,10 +192,10 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // lower return connected to the rear header beneath both end haunches.
  const spoiler=(u,v,k)=>{
   const t=2*u-1,e=smooth((Math.abs(t)-.78)/.22);
-  const d=mix(3.575+.025*e,3.942-.040*e-.012*t*t,v);
+  const d=mix(3.575+.025*e,3.985-.033*e-.009*t*t,v);
   const q=d<CAB_C?screen(1,unit((d-CAB_B)/(CAB_C-CAB_B)),t):screen(2,unit((d-CAB_C)/(4.18-CAB_C)),t);
-  const x=mix(q[0],(.684-.014*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.320+.017*e+.012*smooth((v-.83)/.17),smooth(v/.66));
-  const top=Math.max(bottom+.014,mix(q[1]+.006,1.384+.025*e-.010*smooth((v-.91)/.09),smooth(v/.75)));
+  const x=mix(q[0],(.684-.014*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.325+.013*e+.025*smooth((v-.83)/.17),smooth(v/.66));
+  const top=Math.max(bottom+.014,mix(q[1]+.006,1.391+.015*e+.018*smooth((v-.62)/.38),smooth(v/.75)));
   return [x,k<0?bottom:top,dz(d)];
  };
  const sn=pick(22,14,8,4),sv=pick(13,8,5,3);
