@@ -1,7 +1,7 @@
 // HJP38 original 2022 BAPE collaboration: same premium gullwing casting
 // as the 300 SL, with its own silver RR Exotic five-spoke rims, brown
 // interior, light smoke glass, 1993 BAPE plate, and native vector camo atlas.
-import{roadPack}from'./roadmodels.js?v=60';import{donorPack}from'./road100-donor.js?v=2';import{five}from'./road100-trim.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
+import{roadPack}from'./roadmodels.js?v=61';import{donorPack}from'./road100-donor.js?v=2';import{five}from'./road100-trim.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='designer-hjp38',base=roadPack('sl300'),wheel={...five,count:5,visualRatio:.739,width:.034,lip:.019,dish:.019,bright:true,polished:true,hub:true,cap:'#9a9da0',tone:'#d5d7d6',taper:[1.13,.84,.92,1.22],lace:undefined};
 const after=(ctx,kit)=>{const{g,G,hi,close,twin,stern,front,side,bonnet,paint,PAINT,dz,blob,line}=ctx,{METAL,CHROME,steel,range,grid,C}=kit;const black=lin('#161716'),ivory=lin('#e8d07e'),chrome=lin('#d3d6d4'),satin=C(.42,.07,.30);
  // Official black California BAPE vanity plate, with the brand's 19/93 date.
