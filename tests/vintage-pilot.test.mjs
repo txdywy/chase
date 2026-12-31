@@ -16,3 +16,19 @@ test('five finite mesh levels, redline rings, verified hood on studio only, no s
  if(l>0)assert.ok(redline>40);else assert.equal(redline,0);if(l===3){assert.ok(hinge>500&&engine>100);for(let i=0;i<m.i.length;i+=3){const h=j=>m.v[m.i[i+j]*STRIDE+16]===7.5;assert.ok(h(0)===h(1)&&h(1)===h(2));}}else assert.equal(hinge,0);}
 }});
 test('physical US black roof, HK blue screen and authentic open side window cutouts',()=>{const [a,b]=list.map(t=>t.road);const g=roadGeometry(a),h=roadGeometry(b);assert.equal(g.S.cabin.paint,'#111113');assert.equal(h.S.cabin.glassTint,'#5798ad');assert.ok(g.S.cabin.sideOpen&&h.S.cabin.sideOpen);const m=buildRoadCar(b,3),col=lin('#5798ad');let tint=0;for(let i=0;i<m.v.length;i+=STRIDE)if(m.v[i+9]===5&&col.every((x,j)=>Math.abs(x-m.v[i+6+j])<1e-6))tint++;assert.ok(tint>200);});
+test('6208 US has raised rear arches, paired framed tail lamps, round fuel cap and four side outlets',()=>{
+ const car=list[0].road,{S,z0}=roadGeometry(car);
+ assert.ok(S.arches[1][0]>S.arches[0][0]&&S.arches[1][1]>S.arches[0][1]);
+ const zinc=lin('#b2b0a9'),red=lin('#ac302b');
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod),points=[];
+  for(let i=0;i<v.length;i+=STRIDE)points.push([v[i],v[i+1],v[i+2]-z0,...v.slice(i+6,i+9)]);
+  const painted=(p,c)=>c.every((x,k)=>Math.abs(p[k+3]-x)<.001);
+  assert.ok(points.some(p=>p[2]>4.6&&Math.abs(p[0])<.075&&p[1]>.68&&painted(p,zinc)));
+  for(const sign of [-1,1]){
+   const tail=points.filter(p=>p[2]>4.54&&p[0]*sign>.25&&p[1]>.635);
+   assert.ok(tail.some(p=>painted(p,zinc))&&tail.some(p=>painted(p,red)));
+   for(let j=0;j<4;j++)assert.ok(points.some(p=>sign*p[0]>.98&&p[1]<.32&&Math.abs(p[2]-1.496-j*.079)<.031&&painted(p,zinc)));
+  }
+ }
+});
