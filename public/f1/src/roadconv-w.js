@@ -324,7 +324,7 @@ const parts68=(o={})=>draw((ctx,kit,tools)=>{
    g.lathe([p,y,dz(2.150)],L,{axis:'z',segs:close?20:hi?12:7,c,m});if(hi)for(const d of [1.420,2.880])g.lathe([p,y,dz(d)],[[.0530,-.016],[.0580,-.008],[.0580,.008],[.0530,.016]],{axis:'z',segs:close?20:10,c,m});if(hi)g.tube([[p-.12,.330,dz(1.26)],[p-.03,.285,dz(1.31)],[p,y,dz(1.36)]],.030,.030,{sides:close?10:6,c,m});}
   else if(hi)grid(g,range(12,t=>{const d=mix(1.370,2.980,t);return [[.244,.002],[.240,.012],[.222,.014],[.212,.004]].map(([y,l])=>side(d,y,l));}),...chrome);
   // tail: two round lamps a side, slim blades under them, a lid for the filler
-  for(const x of [.400,.580]){lamp(ctx,stern,x,.690,.062,.004,{glass:ruby});}
+  for(const x of [.400,.580]){lamp(ctx,stern,x,.690,.062,.004,{glass:ruby});if(o.marks===false)blob(stern,[[.668,x-.020,x+.020],[.712,x-.020,x+.020]],ruby,LIGHT,.026,{n:close?8:4,across:2,r0:.016,r1:.016});}
   if(o.loop){line(stern,dense([[0,.790],[.730,.790]],.12),.0060,shade,seal,.003);for(const x of [.560])if(hi)g.tube([[x,.450,dz(4.30)],[x,.450,dz(4.56)]],.042,.042,{sides:close?12:6,c:steel,m:CHROME});}
   blade(ctx,stern,[[.210,.500,.560,.020],[.260,.500,.564,.044],[.500,.504,.566,.044],[.700,.508,.566,.038],[.790,.512,.564,.030],[.900,.516,.560,.022],[1.060,.522,.554,.006]],...bar);
   if(hi)line(bonnet,range(close?20:10,t=>[4.080+.078*Math.cos(t*Math.PI),.078*Math.sin(t*Math.PI)]),.0040,shade,seal,.003);

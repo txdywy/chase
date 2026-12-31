@@ -414,7 +414,7 @@ return [
  y:(()=>{
 const U='https://164custom.com/hotwheels/';
 const VW={engine:'1.8 L 风冷水平对置四缸（改装）',headline:'高尾大后轮 · 镀铬底盘和踏板',ps:120,kw:88,nm:160,kg:840,zero100:9.4,vmax:172,rpm:{torque:[3400,3400],power:[5600,5600]},gearbox:'4 速手动',est:{lat:.78,brake:.78,down:0,redline:6000,front:.42},
- dims:{length:4.03,width:1.560,height:1.574,wheelbase:2.510,trackF:1.330,trackR:1.290},tyres:{front:'205/73 R16',rear:'235/78 R17',rimF:16,rimR:17},atlas:{half:2.4,y:1,side:.40,tail:3.36}};
+ dims:{length:3.87,width:1.560,height:1.574,wheelbase:2.510,trackF:1.330,trackR:1.290},tyres:{front:'205/73 R16',rear:'235/78 R17',rimF:16,rimR:17},atlas:{half:2.4,y:1,side:.40,tail:3.36}};
 return [
  {id:3441,key:'cv-j7477',base:'100-b2258-orange',sku:'J7477',name:'大众 VW Bug 甲壳虫 · 第 19 届大会',short:'VW Bug',title:'VW Bug',show:'L05',role:'1',made:3500,colour:'金属红白头黄焰',paint:'#a80f18',finish:'metal',trim:'#1b1c1f',wheel:'#dfe2e6',over:VW,src:U+'vw-bug/J7477/red.html'},
  {id:3442,key:'cv-56265',base:'100-b2258-orange',sku:'56265',name:'大众 VW Bug 甲壳虫 · 第 2 届年会',short:'VW Bug',title:'VW Bug',show:'N02',role:'V',made:4000,colour:'金属紫网格火焰框',paint:'#57187c',finish:'metal',trim:'#c9c4b6',wheel:'#dfe2e6',over:{...VW,tyres:{front:'205/73 R16',rear:'245/76 R17',rimF:16,rimR:17}},src:U+'vw-bug/56265/purple.html'},
@@ -480,5 +480,119 @@ return [
  car(3473,'BLR40','N14','P',0,'电镀粉白挡泥板','#ae2066','plated','38-ford-c-o-e-truck/BLR40/spectraflame-pink.html',{base:'coe38',name:'福特 COE 平板卡车 1938',short:"'38 COE Hauler",title:"'38 Ford C.O.E. Truck",
   over:{open:undefined,est:{lat:.56,brake:.60,down:0,redline:4900,front:.45,cda:2.7},layout:'前置后驱',engine:'7.0 L V8（改装）',headline:'高顶卧铺厢 · 镀铬烟囱 · 斜尾平板',ps:420,kw:309,nm:760,kg:3300,zero100:11,vmax:160,rpm:{torque:[2800,2800],power:[4400,4400]},
    tyres:{front:'235/64 R22',rear:'275/76 R22',rimF:22,rimR:22},dims:{length:6.500,width:2.300,height:2.800,wheelbase:4.180,trackF:1.720,trackR:1.720},atlas:{half:3.45,y:.90,side:.50,tail:5.9}}}),
+ ];})(),
+ i:(()=>{
+const S='https://164custom.com/hotwheels/';
+const car=(id,sku,show,role,made,colour,paint,finish,page,o)=>({id,key:'cv-'+sku.toLowerCase(),sku,show,role,made,colour,paint,finish,wheel:'#d9dcdf',trim:'#1b1c1f',src:S+page,...o});
+const NOVA={length:4.750,width:1.880,height:1.350,wheelbase:2.819,trackF:1.500,trackR:1.490};
+return [
+ car(3481,'HGK66','L22','D',4000,'电镀蓝亮绿宽体','#1a1cb0','plated','custom-1970-chevy-nova/HGK66/blue.html',{base:'nova68',name:'雪佛兰 70 Nova 宽体改装 · 第 36 届晚宴',short:'70 Nova Custom',title:'Custom 1970 Chevy Nova',wheel:'#a8602c',
+  over:{year:1970,headline:'宽体轮拱 · 亮绿裙边 · 高位尾翼',dims:{...NOVA,length:4.930,width:2.030,trackF:1.640,trackR:1.660},tyres:{front:'255/26 R22',rear:'305/28 R22',rimF:22,rimR:22},atlas:{half:2.68,y:1,side:.66,tail:4.46}}}),
+ car(3482,'JKB97','N26','1',6200,'亮红黑顶曲棍条','#d40e14','gloss','chevy-nova/JKB97/red.html',{base:'nova68',name:'雪佛兰 70 Nova SS · 第 26 届年会',short:'70 Nova SS',title:'Chevy Nova',
+  over:{year:1970,headline:'黑色车顶 · 银边曲棍球杆条 · 镀铬五辐',tyres:{front:'215/39 R20',rear:'245/36 R20',rimF:20,rimR:20},atlas:{half:2.68,y:1,side:.62,tail:4.46}}}),
+ car(3483,'G5553','N04','3',2000,'金属暗红黑银条','#5e0d18','flake','68-nova/G5553/metallic-red.html',{base:'nova68',name:'雪佛兰 68 Nova · 第 4 届年会',short:'68 Nova 427',title:"'68 Nova",
+  over:{headline:'黑色中条银白镶边 · 白色腰线 · 大后胎',tyres:{front:'215/70 R16',rear:'305/58 R18',rimF:16,rimR:18},atlas:{half:2.68,y:1,side:.62,tail:4.46}}}),
+ car(3484,'FPN23','L18','2',6000,'电镀粉白身糖棍顶','#cc1f7c','plated','65-mercury-comet-cyclone/FPN23/spectraflame-pink-and-white.html',{base:'cyclone65',name:'水星 65 Comet Cyclone · 第 32 届大会',short:'65 Comet',title:"'65 Mercury Comet Cyclone",trim:'#d61f74',
+  over:{headline:'糖果棍车顶 · 白色车身粉色机盖 · 粉色玻璃',tyres:{front:'215/65 R17',rear:'255/72 R19',rimF:17,rimR:19},ratios:{gears:[2.20,1.64,1.28,1],final:4.89},atlas:{half:2.79,y:.85,side:.62,tail:4.72}}}),
+ car(3485,'DJX37','L15','D',1500,'金属湖蓝银顶赛车','#0f7f9c','flake','68-mercury-cougar/DJX37/teal.html',{base:'cougar68',name:'水星 68 Cougar 赛车 · 第 29 届晚宴',short:'68 Cougar Race',title:"'68 Mercury Cougar",wheel:'#17181b',
+  over:{headline:'银色宽轮拱 · 15 号圆牌 · 黑色轮圈白字胎',dims:{length:4.860,width:2.000,height:1.336,wheelbase:2.819,trackF:1.560,trackR:1.580},tyres:{front:'255/49 R19',rear:'265/53 R19',rimF:19,rimR:19},atlas:{half:2.72,y:1,side:.64,tail:4.60}}}),
+ car(3486,'B9889','L03','5',2500,'金属片红黑顶银焰','#b81410','flake','68-custom-cougar/B9889/metalflake-red.html',{base:'cougar68',name:'水星 68 Custom Cougar · 第 17 届大会',short:'68 Custom Cougar',title:"'68 Custom Cougar",
+  over:{headline:'哑光黑顶 · 银色火焰黑勾边 · 红线胎',tyres:{front:'225/45 R18',rear:'235/45 R18',rimF:18,rimR:18},atlas:{half:2.72,y:1,side:.62,tail:4.60}}}),
+ car(3487,'Y0597','L13','1',1100,'金属片酒红银机盖','#7a0c1e','flake','68-olds-442/Y0597/metalflake-red.html',{base:'olds442',name:'奥兹莫比尔 68 442 · 第 27 届大会',short:'68 Olds 442',title:"'68 Olds 442",
+  over:{year:1968,engine:'6.6 L V8 400',headline:'银色机盖 · 银边轮拱 · 椭圆侧窗',ps:355,kw:261,nm:597,rpm:{torque:[3000,3000],power:[4800,4800]},tyres:{front:'235/46 R19',rear:'285/40 R21',rimF:19,rimR:21},atlas:{half:2.88,y:1,side:.64,tail:4.86}}}),
+ car(3488,'K3822','N06','C',3000,'电镀金黑线慈善车','#c98406','plated','olds-442/K3822/gold.html',{coat:[0,.05,.06,-.001],base:'olds442',name:'奥兹莫比尔 442 · 第 6 届年会慈善',short:'Olds 442 Gold',title:'Olds 442',
+  over:{dims:{length:5.161,width:1.941,height:1.442,wheelbase:2.845,trackF:1.510,trackR:1.500},headline:'电镀金 · 黑色尾翼 · 超大后胎',tyres:{front:'235/62 R16',rear:'325/58 R19',rimF:16,rimR:19},atlas:{half:2.88,y:1,side:.64,tail:4.86}}}),
+ car(3489,'53957','L01','F',0,'金属绿白鼻彩条','#0a5a2c','flake','67-pontiac-gto/53957/green.html',{base:'goat67',name:'庞蒂亚克 67 GTO · 第 15 届收官',short:'67 GTO Green',title:"'67 Pontiac GTO",
+  over:{headline:'白色车顶与车鼻 · 扇贝拉花 · 深盆轮圈',tyres:{front:'225/60 R16',rear:'295/53 R18',rimF:16,rimR:18},atlas:{half:2.82,y:1,side:.62,tail:4.76}}}),
+ car(3490,'J7481','L05','5',2000,'亮黑双红条','#08080a','gloss','69-firebird-ta/J7481/black.html',{base:'bird69',name:'庞蒂亚克 69 Firebird T/A · 第 19 届大会',short:'69 Firebird T/A',title:"'69 Firebird TA",
+  over:{dims:{length:4.850,width:1.877,height:1.370,wheelbase:2.748,trackF:1.524,trackR:1.524},headline:'双红条白边 · 红色内饰 · 红线大后胎',tyres:{front:'225/70 R16',rear:'305/61 R18',rimF:16,rimR:18},atlas:{half:2.72,y:1,side:.62,tail:4.54}}}),
+ car(3491,'H2934','L05','P',0,'电镀粉黑机盖','#c41480','plated','chevy-camaro/H2934/spectraflame-pink.html',{base:'heavychevy',name:'雪佛兰 Camaro · 第 19 届粉红派对',short:'Camaro Party',title:'Chevy Camaro',
+  over:{headline:'裸露 V8 · 黑机盖黑中条 · 05 号圆牌',atlas:{half:2.68,y:1,side:.62,tail:4.50}}}),
+ car(3492,'C1548','L03','D',2000,'电镀湖蓝白线敞篷','#08a4b6','plated','custom-firebird/C1548/spectraflame-blue.html',{coat:[0,.05,.07,-.001],base:'firebird',name:'庞蒂亚克 Custom Firebird · 第 17 届晚宴',short:'Firebird 17th',title:'Custom Firebird',trim:'#e9e2c4',
+  over:{headline:'敞篷 · 米白座舱 · 细白腰线红线胎',atlas:{half:2.69,y:1,side:.62,tail:4.50}}}),
+ ];})(),
+ j:(()=>{
+const at='https://164custom.com/hotwheels/';
+return [
+ {id:3501,key:'cv-hwf34',base:'ford32',sku:'HWF34',name:'福特 32 五窗轿跑 · 第 38 届大会',short:"'32 Ford",title:"'32 Ford",show:'L24',role:'1',made:6200,colour:'金属深紫椭圆门标',paint:'#3d1a43',finish:'metal',trim:'#1a1a1d',wheel:'#d9dcdf',
+  over:{atlas:{half:2.0,y:.80,side:.46,tail:3.25}},src:at+'32-ford/HWF34/metallic-purple.html'},
+ {id:3502,key:'cv-glh78',base:'willys',sku:'GLH78',name:'威利斯 41 Gasser · 第 34 届大会',short:'41 Willys Gasser',title:"'41 Willys Gasser",show:'L20',role:'1',made:6700,colour:'电镀玫红滴血字',paint:'#7f0713',finish:'plated',trim:'#1a1a1d',wheel:'#d2d4d6',
+  over:{engine:'7.0 L 机械增压 HEMI V8（426）',headline:'426 HEMI · 罗茨增压 · 约 650 hp（估算）',tyres:{front:'135/60 R15',rear:'315/55 R20',rimF:15,rimR:20},atlas:{half:2.2,y:.70,side:.40,tail:3.70}},src:at+'41-willys-gasser/GLH78/spectraflame-rose.html'},
+ {id:3503,key:'cv-k3826',base:'coupe36',sku:'K3826',name:'福特 36 三窗轿跑 · 第 20 届派对车',short:'36 Ford Coupe',title:"'36 Ford Coupe",show:'L06',role:'P',made:0,colour:'电镀粉红暗影火焰',paint:'#a80670',finish:'plated',trim:'#1a1a1d',wheel:'#d9dcdf',
+  over:{atlas:{half:2.16,y:.62,side:.235}},src:at+'36-ford-coupe/K3826/spectraflame-pink.html'},
+ {id:3504,key:'cv-85564',base:'coupe40',sku:'85564',name:'福特 40 轿跑 · 第 16 届慈善车',short:'40 Ford Coupe',title:"'40 Ford Coupe",show:'L02',role:'C',made:4000,colour:'亮红珠白银灰扇贝',paint:'#b3121c',finish:'gloss',trim:'#1a1a1d',wheel:'#d9dcdf',
+  over:{dims:{length:4.34,width:1.82,height:1.462,wheelbase:2.845,trackF:1.5,trackR:1.51},tyres:{front:'195/45 R18',rear:'205/47 R19',rimF:18,rimR:19},atlas:{half:2.35,y:.62,side:.15}},src:at+'40-ford-coupe/85564/red-and-pearl.html'},
+ {id:3505,key:'cv-22247',base:'coupe40',sku:'22247',name:"Fat Fendered '40 两门轿车 · 第 12 届大会",short:"Fat Fendered '40",title:"Fat Fendered '40",show:'L98',role:'V',made:0,colour:'深蓝渐变橙红火焰',paint:'#17195e',finish:'pearl',trim:'#1a1a1d',wheel:'#c3231f',
+  over:{dims:{length:4.28,width:1.82,height:1.512,wheelbase:2.845,trackF:1.5,trackR:1.51},tyres:{front:'195/50 R16',rear:'205/55 R16',rimF:16,rimR:16},atlas:{half:2.35,y:.62,side:.15}},src:at+'fat-fendered-40/22247/blue.html'},
+ {id:3506,key:'cv-53961',base:'vicky32',sku:'53961',name:'福特 32 Vicky 热棒 · 第 15 届大会',short:'32 Ford Vicky',title:"Classic '32 Ford Vicky",show:'L01',role:'1',made:4000,colour:'亮黑橙闪电锯齿',paint:'#0d0d0f',finish:'gloss',trim:'#e9e6dd',wheel:'#d9dcdf',
+  over:{tyres:{front:'225/50 R18',rear:'265/55 R18',rimF:18,rimR:18},atlas:{half:2.10,y:.58,side:.30}},src:at+'classic-32-ford-vicky/53961/black.html'},
+ {id:3507,key:'cv-25442',base:'100-ford-23399-lime',sku:'25442',name:'福特 46 敞篷 · 第 13 届大会',short:'46 Ford Convertible',title:"'46 Ford Convertible",show:'L99',role:'2',made:5000,colour:'白紫青柠火焰',paint:'#3c1683',finish:'gloss',trim:'#17171a',wheel:'#d9dcdf',
+  over:{year:1946,dims:{length:4.50,width:1.92,height:1.67,wheelbase:2.896,trackF:1.56,trackR:1.56},tyres:{front:'215/58 R16',rear:'225/58 R16',rimF:16,rimR:16},atlas:{half:2.70,y:.80,side:.50}},src:at+'46-ford-convertible/25442/white-and-purple.html'},
+ {id:3508,key:'cv-k3816',base:'cord',sku:'K3816',name:'Classic Cord 812 · 第 6 届派对车',short:'Classic Cord',title:'Classic Cord',show:'N06',role:'P',made:0,colour:'电镀粉红银尖饰',paint:'#b4087a',finish:'plated',trim:'#1a1a1d',wheel:'#d9dcdf',
+  over:{atlas:{half:2.60,y:.90,side:.50}},src:at+'classic-cord/K3816/spectraflame-pink.html'},
+ {id:3509,key:'cv-25444',base:'buick50',sku:'25444',name:'Hollywoody 别克旅行车 · 第 13 届晚宴',short:'Hollywoody',title:'Hollywoody',show:'L99',role:'D',made:2000,colour:'整车镀铬顶标',paint:'#c9cdd2',finish:'chrome',trim:'#15161a',wheel:'#d9dcdf',
+  over:{headline:'整车电镀 · 镀铬木框造型 · 车尾一块黑色冲浪板',dims:{length:5.5,width:2.02,height:1.54,wheelbase:3.086,trackF:1.56,trackR:1.48},tyres:{front:'215/58 R16',rear:'215/58 R16',rimF:16,rimR:16},atlas:{half:3.12,y:.70,side:.60}},src:at+'hollywoody/25444/chrome.html'},
+ {id:3510,key:'cv-29253',base:'imp70',sku:'29253',name:'Lil Coffin 热棒 · 第 14 届大会',short:'Lil Coffin',title:'Lil Coffin',show:'L00',role:'2',made:0,colour:'金属片洋红白顶标',paint:'#8a0f5e',finish:'flake',trim:'#c9c4d6',wheel:'#d9dcdf',
+  over:{atlas:{half:2.16,y:.70,side:.585}},src:at+'lil-coffin/29253/magenta.html'},
+ {id:3511,key:'cv-y0596',base:'silverado',sku:'Y0596',name:'Backwoods Bomb 露营皮卡 · 第 13 届派对车',short:'Backwoods Bomb',title:'Backwoods Bomb',show:'N13',role:'P',made:0,colour:'电镀粉红暗焰白厢',paint:'#dc4a9c',finish:'plated',trim:'#e6e1d6',wheel:'#d9dcdf',
+  over:{year:1975,layout:'前置后驱',drive:'RWD',headline:'短斗皮卡背罗纹露营厢 · 约 160 hp（估算）',engine:'5.7 L V8 350',ps:162,kw:119,nm:346,kg:2280,zero100:15.2,vmax:142,rpm:{torque:[2400,2400],power:[3800,3800]},est:{lat:.70,brake:.74,down:0,redline:4400,front:.48},
+   dims:{length:5.41,width:1.99,height:1.83,wheelbase:2.985,trackF:1.68,trackR:1.68},tyres:{front:'225/60 R17',rear:'225/60 R17',rimF:17,rimR:17},atlas:{half:2.75,y:.82,side:.68,tail:4.52}},src:at+'backwoods-bomb/Y0596/spectraflame-pink.html'},
+ ];})(),
+ k:(()=>{
+const U='https://164custom.com/hotwheels/',L=n=>' · 第 '+n+' 届大会 RLC 派对',N=n=>' · 第 '+n+' 届年会 RLC 派对';
+const row=(id,sku,base,path,o)=>({id,key:'cv-'+sku.toLowerCase(),base,sku,finish:'plated',trim:'#17181b',wheel:'#d9dcdf',made:0,...o,src:U+path.replace('*',sku)+'.html'});
+return [
+ row(3521,'FCM61','bosshoss','mustang-boss-hoss/*/spectraflame-pink',{name:'福特 Mustang Boss Hoss'+L(31),short:'Boss Hoss',title:'Mustang Boss Hoss',show:'L17',role:'P',colour:'电镀粉白顶白红细线',paint:'#dc2a74',trim:'#ecebe6',
+  over:{headline:'无盖增压 V8 · 白色车顶和内饰 · 红线胎'}}),
+ row(3522,'Y0592','bosshoss','boss-hoss/*/blue',{mesh:'boss302',name:'福特 Boss Hoss（1970）· 第 13 届年会',short:'Boss Hoss',title:'Boss Hoss',show:'N13',role:'3',made:1000,colour:'金属蓝黑顶折线条',paint:'#1450b8',finish:'metal',
+  over:{year:1970,headline:'增压 V8 穿出机盖 · 黑色百叶后窗 · 约 580 hp',dims:{length:4.78,width:1.88,height:1.410,wheelbase:2.743,trackF:1.54,trackR:1.50},tyres:{front:'245/60 R17',rear:'325/60 R19',rimF:17,rimR:19}}}),
+ row(3523,'R8426','tntbird','t-bird-spoiler/*/spectraflame-pink',{name:'福特 T-Bird Spoiler'+L(24),short:'T-Bird Spoiler',title:'T-Bird Spoiler',show:'L10',role:'P',colour:'电镀洋红黑顶 10 号',paint:'#b81488',trim:'#8f9468'}),
+ row(3524,'P2204','mightymav','mighty-maverick/*/spectraflame-pink',{name:'福特 Mighty Maverick'+L(23),short:'Mighty Maverick',title:'Mighty Maverick',show:'L09',role:'P',colour:'电镀桃红双白肩条',paint:'#e0249c',
+  over:{headline:'宽轮眉 · 高尾翼 · 双凸包机盖'}}),
+ row(3525,'L8698','ssexpress','ss-express/*/spectraflame-dark-blue',{mesh:'chevelle69',name:'雪佛兰 SS Express · 第 22 届大会',short:'SS Express',title:'SS Express',show:'L08',role:'H',made:10000,colour:'电镀深蓝红黄火焰 40',paint:'#142a9c',trim:'#c01a14',
+  over:{dims:{length:4.80,width:1.93,height:1.545,wheelbase:2.845,trackF:1.56,trackR:1.56},tyres:{front:'235/60 R17',rear:'275/55 R18',rimF:17,rimR:18},atlas:{half:2.70,y:.88,side:.656,tail:4.56}}}),
+ row(3526,'L2105','pinto','poison-pinto/*/spectraflame-pink',{name:'Poison Pinto'+L(21),short:'Poison Pinto',title:'Poison Pinto',show:'L07',role:'P',colour:'电镀粉同色骷髅焰',paint:'#da5c9e',
+  over:{atlas:{half:2.4,y:.78,side:.50},headline:'封闭旅行车 · 穿盖双化油器 V8 · 红线胎'}}),
+ row(3527,'V0518','lightfire','light-my-firebird/*/spectraflame-pink',{name:'Light My Firebird'+N(11),short:'Light My Firebird',title:'Light My Firebird',show:'N11',role:'P',colour:'电镀兰紫粉银腰条',paint:'#c62c9e',trim:'#e4e4da'}),
+ row(3528,'K3815','bonerod','bone-shaker/*/spectraflame-red',{name:'Bone Shaker 骷髅热棒 · 第 6 届年会',short:'Bone Shaker',title:'Bone Shaker',show:'N06',role:'H',made:3000,colour:'电镀深红暗线焰',paint:'#7e0a10'}),
+ row(3529,'X0572','vision','double-vision/*/spectraflame-pink',{name:'Double Vision 双发动机概念车'+N(12),short:'Double Vision',title:'Double Vision',show:'N12',role:'P',colour:'电镀紫红柠黄座舱',paint:'#8e1470',trim:'#b4b81e'}),
+ row(3530,'X0579','haulflame','haul-of-flame/*/spectraflame-pink',{name:'Haul of Flame 火焰接驳车'+L(26),short:'Haul of Flame',title:'Haul of Flame',show:'L12',role:'P',colour:'白头紫红金边火焰',paint:'#6c0c44',trim:'#c9cbc8'}),
+ row(3531,'BLR46','noodlist','noodlist/*/spectraflame-pink',{name:'Noodlist'+L(28),short:'Noodlist',title:'Noodlist',show:'L14',role:'P',colour:'电镀粉白细双条',paint:'#d0288a',trim:'#e6e4de'}),
+ ];})(),
+ // Both stand on real vehicles: a show truck of 1967 and a delivery van of 1929.
+ l:(()=>{
+
+return [
+ {id:3541,key:'cv-gxj06',base:'deora',sku:'GXJ06',name:'道奇 Deora 概念皮卡 · 第 21 届年会晚宴',short:'Deora Concept',title:'Dodge Deora Concept',show:'N21',role:'D',made:4000,colour:'电镀品红白花海浪',paint:'#a80c78',ink:'#e02ca0',finish:'plated',trim:'#1c1e26',wheel:'#d2d6da',over:{atlas:{half:2.50,y:.90,side:.60}},src:'https://164custom.com/hotwheels/dodge-deora-concept/GXJ06/spectraflame-magenta.html'},
+ {id:3542,key:'cv-p2193',base:'aok',sku:'P2193',name:'A-OK 1929 热棒厢车 · 第 9 届年会晚宴',short:'A-OK 9th',title:'A-OK',show:'N09',role:'D',made:2500,colour:'镀铬车身紫焰红边',paint:'#eef0f2',ink:'#8470d8',finish:'chrome',trim:'#7a54b0',wheel:'#d2d6da',over:{atlas:{half:2.20,y:.62,side:.42,tail:3.30}},src:'https://164custom.com/hotwheels/a-ok/P2193/chrome.html'},
+ ];})(),
+ // Convention cars, set aa: see roadconv-registry.js for what a row holds.
+ aa:(()=>{
+const U='https://164custom.com/hotwheels/',at=(car,sku,colour)=>U+car+'/'+sku+'/'+colour+'.html',L=n=>' · 第 '+n+' 届大会',N=n=>' · 第 '+n+' 届年会';
+return [
+ {id:3561,key:'cv-hwla2025',base:'d510',sku:'HWLA2025',name:'沃尔沃 142 GL 1973'+L(39),short:'73 Volvo 142',title:"'73 Volvo 142 GL (code 3)",show:'L25',role:'C',made:650,colour:'电镀深紫银腰 39 号',paint:'#3e1170',finish:'plated',trim:'#121316',wheel:'#d9dce0',
+  over:{make:'Volvo',year:1973,engine:'2.0 L 直列四缸',layout:'前置后驱',gearbox:'4 速手动',gears:4,shift:.30,headline:'低趴双门砖头 · 39 号 · 慈善车',ps:135,kw:99,nm:176,kg:1190,zero100:10.0,vmax:178,rpm:{torque:[3500,3500],power:[6000,6000]},dims:{length:4.560,width:1.760,height:1.320,wheelbase:2.700,trackF:1.480,trackR:1.480},tyres:{front:'215/35 R19',rear:'215/35 R19',rimF:19,rimR:19},est:{lat:.94,brake:.95,down:0,redline:6500,front:.54},open:undefined},src:at('73-volvo-142-gl-code-3','HWLA2025','purple')},
+ {id:3562,key:'cv-hwf33',base:'d510',sku:'HWF33',name:'Datsun Fairlady 2000'+L(38),short:'Fairlady 2000',title:'Datsun Fairlady 2000',show:'L24',role:'D',made:4000,colour:'金属蓝黑硬顶 55 号',paint:'#1a46cc',finish:'metal',trim:'#121316',wheel:'#c3c6c9',
+  over:{make:'Datsun',year:1967,engine:'2.0 L 直列四缸',headline:'硬顶敞篷跑车 · 宽轮眉 · 前置油冷器',ps:150,kw:110,nm:187,kg:930,zero100:7.9,vmax:205,rpm:{torque:[4800,4800],power:[6000,6000]},dims:{length:3.950,width:1.720,height:1.325,wheelbase:2.540,trackF:1.400,trackR:1.400},tyres:{front:'225/60 R16',rear:'235/60 R16',rimF:16,rimR:16},est:{lat:1.02,brake:1.0,down:0,redline:7000,front:.51,cda:.62},open:undefined},src:at('datsun-fairlady-2000','HWF33','blue')},
+ {id:3563,key:'cv-jkc00',base:'countach',sku:'JKC00',name:'兰博基尼 Diablo SV 1995'+N(26),short:'Diablo SV',title:'Lamborghini Diablo',show:'N26',role:'F',made:4000,colour:'金属银黑飘带黑轮',paint:'#b4b7bb',finish:'metal',trim:'#121316',wheel:'#17181b',
+  over:{make:'Lamborghini',year:1995,engine:'5.7 L V12',headline:'车顶双进气 · 大尾翼 · 510 PS / 7100 rpm',ps:510,kw:375,nm:580,kg:1576,zero100:3.9,vmax:320,rpm:{torque:[5200,5200],power:[7100,7100]},dims:{length:4.470,width:2.040,height:1.150,wheelbase:2.650,trackF:1.540,trackR:1.640},tyres:{front:'235/35 R19',rear:'335/25 R19',rimF:19,rimR:19},est:{lat:1.10,brake:1.10,down:40,downAt:250,redline:7500,front:.41},open:undefined},src:at('lamborghini-diablo-finale-car','JKC00','silver')},
+ {id:3564,key:'cv-hwnat25',base:'camaro70',sku:'HWNAT25',name:'雪佛兰 Monza 1976'+N(25),short:'76 Monza',title:'Chevy Monza (code 3)',show:'N25',role:'C',made:650,colour:'亮黄蓝星白条 25 号',paint:'#e6c800',finish:'gloss',trim:'#121316',wheel:'#17181b',
+  over:{make:'Chevrolet',year:1976,shift:.22,est:{lat:1.28,brake:1.22,down:1.0,redline:7600,front:.50},engine:'5.7 L 赛车 V8',headline:'宽体耐力赛车 · 高翘双翼板 · 约 600 hp',ps:608,kw:447,nm:700,kg:1130,zero100:3.5,vmax:300,rpm:{torque:[5200,5200],power:[6900,6900]},dims:{length:4.720,width:1.920,height:1.330,wheelbase:2.480,trackF:1.560,trackR:1.560},tyres:{front:'265/50 R15',rear:'315/50 R15',rimF:15,rimR:15},open:undefined},src:at('chevy-monza-code-3','HWNAT25','yellow')},
+ {id:3565,key:'cv-gdf71',base:'dmc',sku:'GDF71',name:'德罗宁 DMC-12 1981'+N(19),short:'DMC-12',title:'1981 DeLorean DMC-12',show:'N19',role:'D',made:4000,colour:'拉丝锌合金原色',paint:'#a9aeac',finish:'metal',trim:'#1b1c1f',wheel:'#d9dcdf',
+  over:{headline:'拉丝裸金属 · 鸥翼门 · 密辐轮圈',tyres:{front:'195/60 R15',rear:'235/55 R15',rimF:15,rimR:15}},src:at('1981-delorean-dmc-12','GDF71','zamac')},
+ {id:3566,key:'cv-jkb99',base:'impala',sku:'JKB99',name:"雪佛兰 Impala 1964"+N(26),short:'64 Impala',title:'1964 Chevy Impala',show:'N26',role:'D',made:4200,colour:'电镀青绿象牙顶纹身',paint:'#067b82',finish:'plated',trim:'#ece9a8',wheel:'#d2a030',
+  over:{headline:'满身彩绘的低趴 · 象牙色车顶 · 金色钢丝轮',tyres:{front:'165/60 R15',rear:'165/60 R15',rimF:15,rimR:15},ratios:{gears:[2.20,1.64,1.28,1],final:2.97}},src:at('1964-chevy-impala','JKB99','spectraflame-teal-with-ivory-roof')},
+ {id:3567,key:'cv-gdf78',base:'wrecker',sku:'GDF78',name:"Ramblin' Wrecker 拖车"+L(33),short:"Ramblin' Wrecker",title:"Ramblin' Wrecker",show:'L19',role:'D',made:4000,colour:'镀金红蓝腰线',paint:'#c89640',finish:'plated',trim:'#17181a',wheel:'#d8a838',
+  over:{headline:'镀金车身 · 黑色拖臂可升起 · 五十周年晚宴车',atlas:{half:2.94,y:.7243,side:.56}},src:at('ramblin-wrecker','GDF78','chrome-gold')},
+ {id:3568,key:'cv-h9274',base:'towtruck',sku:'H9274',name:'Tow Truck 拖车'+N(5),short:'Tow Truck',title:'Tow Truck',show:'N05',role:'H',made:3000,colour:'电镀红白背板黑吊臂',paint:'#7a0410',finish:'plated',trim:'#17181a',wheel:'#d9dcdf',
+  over:{headline:'楔形玻璃车头 · 白色工具舱 · 黑色吊臂',dims:{length:4.300,width:1.780,height:2.120,wheelbase:2.320,trackF:1.480,trackR:1.480},est:{lat:.76,brake:.78,down:0,redline:5200,front:.50,cda:2.75},atlas:{half:2.30,y:.70,side:.36}},src:at('tow-truck','H9274','spectraflame-red')},
+ {id:3569,key:'cv-k3372',base:'signtruck',sku:'K3372',name:'Billboard Truck 广告牌车'+L(20),short:'Billboard Truck',title:'Billboard Truck',show:'L06',role:'H',made:2500,colour:'电镀绿黄色广告厢',paint:'#04602e',finish:'plated',trim:'#17181a',wheel:'#d9dcdf',
+  over:{headline:'黄色广告牌车厢 · 厢内灯管 · 蓝窗',est:{lat:.80,brake:.82,down:0,redline:6000,front:.48,cda:2.75},atlas:{half:2.30,y:.44,side:.36}},src:at('billboard-truck','K3372','spectraflame-green')},
+ {id:3570,key:'cv-85562',base:'motorhome',sku:'85562',name:'GMC 六轮房车'+L(16),short:'GMC Motor Home',title:'GMC Motor Home',show:'L02',role:'2',made:4000,colour:'亮黑金黄火焰红底盘',paint:'#0c0d0f',finish:'gloss',trim:'#c42220',wheel:'#d9dcdf',
+  over:{headline:'六轮房车 · 金黄火焰 · 红色底盘和保险杠',est:{lat:.60,brake:.62,down:0,redline:4600,front:.44,cda:2.75},tyres:{front:'245/40 R26',rear:'245/40 R26',rimF:26,rimR:26},atlas:{half:3.62,y:.62,side:.90}},src:at('gmc-motor-home','85562','black')},
+ {id:3571,key:'cv-y0594',base:'rocketoil',sku:'Y0594',name:'Rocket Oil 流线油罐车'+N(13),short:'Rocket Oil',title:'Rocket Oil',show:'N13',role:'D',made:1200,colour:'黑身红翼子板火焰',finish:'gloss',trim:'#25272b',wheel:'#d9dcdf',
+  paint:'#d3201f',ink:'#101116',over:{headline:'六轮流线油罐 · 红色翼子板 · 火焰车厢',est:{lat:.66,brake:.64,down:0,redline:2700,front:.42,cda:2.7}},src:at('rocket-oil','Y0594','black')},
+ {id:3572,key:'cv-l7866',base:'rocketoil',sku:'L7866',name:'Rocket Oil 流线油罐车'+N(7),short:'Rocket Oil',title:'Rocket Oil',show:'N07',role:'D',made:2000,colour:'电镀铜棕黑下身',paint:'#8a3410',finish:'plated',trim:'#25272b',wheel:'#d9dcdf',
+  over:{headline:'六轮流线油罐 · 铜色上身黑色下身',est:{lat:.66,brake:.64,down:0,redline:2700,front:.42,cda:2.7}},from:'164 Custom · 年会总表',src:'https://164custom.com/hot-wheels/hot-wheels-collectors-nationals/2007.html'},
  ];})(),
 };

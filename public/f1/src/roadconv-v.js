@@ -618,7 +618,7 @@ export const TRIM={
  }},
  // The square-cut coupe in metallic green-grey, dark blue panels broken by orange and turquoise lines at forty-five degrees; yellow glass.
  'cv-jcp33':{open:false,shape:{...SETT['cv-jkc03'].shape,length:4.650,trimming:['#1a1b1e','#3a3c40']},wheel:{...SETT['cv-jkc03'].wheel,count:6,width:.0260,lip:.020,dish:.034,tone:'#85745c',cap:'#b9bbbd',capRadius:.022,taper:[.92,.92,1.05,1.25]},
-  drop:bare,after:several(SETT['cv-jkc03'].after,skyline,smoke('#ffe81a',.86)),art(t){
+  drop:bare,after:several(SETT['cv-jkc03'].after,skyline,smoke('#f6de19',.84)),art(t){
   const s=desk(t,{L:4.655,H:1.370,front:.925,wb:2.780}),{flank,plan,fill,line,trace,cut,curve}=s,D='#1b5876',T='#2fb0a6',O='#eda33a',W='#e6eef1',Y='#dcdc3a',G='#5d93a8';
   const path=(c,w,...p)=>trace((m,l)=>{m(...p[0]);for(const q of p.slice(1))l(...q);},{line:c,w,join:'miter'});
   // the foot of the tail is the dark grey of the sills
