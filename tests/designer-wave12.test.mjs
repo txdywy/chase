@@ -11,3 +11,25 @@ test('Safari separate roof pod and high ride height distinct from 930; bronze De
  assert.ok(g.rF>pg.rF+.02&&g.S.body[5][1]>pg.S.body[5][1]+.075);let pod=0,guards=0;for(let k=0;k<m.v.length;k+=STRIDE){const [x,y,z]=m.v.slice(k,k+3);if(m.v[k+16]===0&&y>1.46&&Math.abs(x)<.50&&z-g.z0>1.8&&z-g.z0<2.5)pod++;if(Math.abs(x)>.77&&y<.45&&z-g.z0>1.35&&z-g.z0<2.9)guards++;}assert.ok(pod>20&&guards>30,[pod,guards]);
  const b=buildRoadCar(cars[3].road,3),palette=new Set();for(let k=0;k<b.v.length;k+=STRIDE)if(b.v[k+9]===K.COLOR&&b.v[k+16]===0&&b.v[k+7]>b.v[k+6]*1.3)palette.add(b.v.slice(k+6,k+9).map(v=>v.toFixed(3)).join(','));assert.ok(palette.size>30,palette.size);
 });
+
+test('HPJ27 solid whale-tail base, ribbed tray and asymmetric mineral positions',()=>{
+ const r=cars[0].road,G=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v,i}=buildRoadCar(r,lod),zones=[0,0,0,0],bars=new Set();
+  let roots=0;
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+   if(v[k+16]!==0)continue;
+   if(d>3.58&&d<4.03&&Math.abs(x)>.45&&y>.685&&y<.899)roots++;
+   if(d>3.44&&d<3.98&&Math.abs(x)<.01&&y>.996)bars.add(Math.round((d-3.463)*14/.493));
+   if(!facets[5018].some(c=>c.every((q,n)=>Math.abs(v[k+6+n]-q)<1e-5)))continue;
+   if(d<1.12&&y>.39)zones[0]++;
+   else if(y>1.18&&d>1.9&&d<2.6)zones[1]++;
+   else if(x>.6&&d>1.3&&d<2.04)zones[2]++;
+   else if(x<-.6&&d>2.2&&d<2.93)zones[3]++;
+   assert.ok(d<3.2,'clear engine grille and rear lid');
+  }
+  assert.ok(roots>=8&&bars.size===15,String([lod,roots,bars.size,...bars]));
+  assert.ok(zones.every(n=>n>60),String(zones));
+ }
+});
