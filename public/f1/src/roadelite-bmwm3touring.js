@@ -8,7 +8,7 @@ const key='elite-hwr93',L=4.80,F=.94,WB=2.857,Z=F+WB;
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thin:false,front:F,length:L,sill:.145,arches:[[.352,.008,0,1],[.365,.01,0,1]],ownDoors:true,shoulder:[.111,.087],fairing:.075,crisp:.010,
  // Physical profile: sloped bonnet, aero-fascia which narrows at the nose,
  // pronounced rear shoulder and inward-curved tail instead of a square wagon.
- body:[[0,.706,.722,.759],[.07,.737,.756,.814],[.18,.769,.801,.871],[.38,.814,.861,.921],[.62,.879,.918,.957],[.94,.925,.951,.980],[1.20,.945,.964,.972],[1.42,.951,.963,.940],[1.68,.956,.956,.919],[2.08,.961,.961,.917],[2.50,.969,.967,.924],[2.94,.980,.978,.946],[3.39,.991,.995,.987],[3.797,.982,.992,1.0],[4.12,.964,.974,.982],[4.35,.944,.950,.960],[4.55,.920,.924,.925],[4.70,.878,.893,.877],[4.80,.822,.851,.829]],
+ body:[[0,.706,.722,.759],[.07,.737,.756,.814],[.18,.754,.779,.863],[.38,.789,.820,.914],[.62,.843,.879,.954],[.94,.892,.919,.978],[1.20,.929,.946,.970],[1.42,.951,.963,.940],[1.68,.956,.956,.919],[2.08,.961,.961,.917],[2.50,.969,.967,.924],[2.94,.980,.978,.946],[3.39,.991,.995,.987],[3.797,.982,.992,1.0],[4.12,.964,.974,.982],[4.35,.944,.950,.960],[4.55,.920,.924,.925],[4.70,.878,.893,.877],[4.80,.822,.851,.829]],
  nose:[[.15,.041],[.20,.014],[.35,.012],[.46,.008],[.57,.011],[.66,.026],[.75,.041]],tail:[[.15,.085],[.207,.064],[.284,.031],[.37,.009],[.486,.006],[.56,.015],[.636,.042],[.71,.048],[.795,.041],[.85,.053]],sweep:[.115,.138],
  relief(x,y,dir){
   const win=(a,b,f)=>smooth((y-a)/f)*(1-smooth((y-b)/f)),across=(a,b,f)=>smooth((x-a)/f)*(1-smooth((x-b)/f));
@@ -19,25 +19,28 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
    -.012*across(.36,1.05,.085)*win(.74,.88,.045)
    -.025*(1-smooth((x-.72)/.14))*win(.17,.39,.065);
  },
- roof:[[1.46,.953],[1.56,1.040],[1.76,1.182],[1.99,1.335],[2.20,1.390],[2.40,1.403],[2.77,1.404],[3.15,1.410],[3.52,1.410],[3.80,1.398],[4.02,1.359],[4.17,1.310],[4.32,1.214],[4.48,1.074],[4.58,.973],[4.64,.921]],
+ roof:[[1.46,.953],[1.56,1.040],[1.76,1.182],[1.99,1.335],[2.20,1.390],[2.40,1.403],[2.77,1.404],[3.15,1.410],[3.52,1.410],[3.80,1.403],[4.02,1.380],[4.17,1.330],[4.32,1.214],[4.48,1.074],[4.58,.973],[4.64,.921]],
  // Independent B and raked C pillars; full-size projected side-window
  // envelope traced against official #04, then reconciled to the top-view rails.
  cabin:{touringMargins:true,a:1.46,b:2.18,c:4.11,d:4.68,base:.758,roof:.666,door:2.75,quarter:4.337,drop:.160,crown:.043,round:.070,blend:.12,margin:[.945,.925],trim:.023,header:.045,frit:.96,pull:[.193,.149,-.025,-.064],
   plan:d=>.025*smooth((d-2.95)/.80)+.035*smooth((d-3.63)/.48)+.045*smooth((d-4.10)/.42),
-  separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#665d4b',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
+  separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#383738',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
-  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.278],[3.744,.984,1.268],[3.82,.987,1.258],[3.893,.990,1.244],[4.028,.998,1.218],[4.121,1.006,1.187],[4.213,1.016,1.146],[4.281,1.030,1.108],[4.318,1.043,1.082],[4.337,1.058,1.058]]},
- seat:2.34,trimming:['#b4b1a5','#252527',true],columns:13,
- shoulderAt(d){return [.090+.037*bump(d-F,.54)+.041*bump(d-Z,.57),.077+.022*bump(d-F,.54)+.027*bump(d-Z,.59)];},
- bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .017*bump(x-.47,.18)*fade-.005*bump(x-.29,.12)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
+  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.297],[3.744,.987,1.292],[3.82,.991,1.286],[3.893,.996,1.276],[4.028,1.008,1.251],[4.121,1.018,1.220],[4.213,1.029,1.175],[4.281,1.041,1.112],[4.318,1.054,1.092],[4.337,1.077,1.077]]},
+ seat:2.34,trimming:['#655d51','#252527',true],columns:13,
+ shoulderAt(d){return [.078+.023*bump(d-F,.54)+.041*bump(d-Z,.57),.066+.012*bump(d-F,.54)+.027*bump(d-Z,.59)];},
+ bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .019*bump(x-(.385+.117*d),.155)*fade-.008*bump(x-(.235+.079*d),.121)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
  sideWidth(d,y,{w,t,top,axles}){const doors=smooth((d-1.29)/.21)*(1-smooth((d-3.40)/.26));return w-.039*unit((y-.69)/.30)**1.55-.050*smooth((.40-y)/.23)
-  +.020*bump(d-F,.43)+.035*bump(d-Z,.47)-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
+  +.018*bump(d-F,.43)+.027*bump(d-Z,.47)
+  +.014*bump(y-.748,.079)*bump(d-F,.60)
+  +.022*bump(y-(.757+.070*smooth((d-Z)/.59)),.096)*bump(d-Z,.68)
+  -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.050*doors*bump(y-.418,.155)+.026*doors*bump(y-.264,.042)
   -.042*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
   +.014*doors*bump(y-.872,.038)-.005*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.068*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
-const wheels={...five,count:10,lace:1,width:.0095,lip:.014,dish:.025,taper:[1.10,.88,.90,1.09],tone:'#242629',cap:'#313338',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
+const wheels={...five,count:10,lace:1,width:.013,lip:.012,dish:.018,tone:'#48494c',cap:'#36373b',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  const {g,dz,hi,close,hero,far,prow,stern,side,bonnet,screen,twin,grid,range,line,beam,joint,trim,rod,drum,blob,box,disc,paint,PAINT,ink,coal,clear,LENS,LIGHT,chrome,gloss,satin,ruby,C}=t;
  const black=[ink,satin],body=[paint,PAINT],shadow=t.tint(paint,.56),lens=C(.25,.56,.84),redLens=C(.27,.11,.83),white=[.88,.90,.92],pale=[.50,.54,.58];
@@ -76,21 +79,21 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    }
   }
   // Lower corner openings share the diagonal of the kidney's lower edge.
-  const duct=[[.28,.18,.204],[.367,.18,.316],[.397,.18,.379],[.59,.19,.38],[.651,.219,.338],[.693,.258,.28]];
+  const duct=[[.245,.18,.204],[.337,.18,.316],[.376,.18,.379],[.59,.19,.38],[.651,.219,.338],[.693,.258,.28]];
   blob(prow,duct,paint,PAINT,.012,{n:hi?19:6,across:3,r0:.01,r1:.01,rim:close?[.008,paint,PAINT,.027]:null});
-  blob(prow,[[.301,.202,.217],[.365,.196,.313],[.394,.197,.363],[.576,.202,.364],[.651,.231,.304],[.67,.265,.28]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
+  blob(prow,[[.266,.202,.217],[.350,.196,.313],[.374,.197,.363],[.576,.202,.364],[.651,.231,.304],[.67,.265,.28]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
   if(close)for(const x of [.406,.465,.52])line(prow,[[x-.035,.222],[x,.314]],.009,[.047,.049,.055],gloss,.043);
-  blob(prow,[[.802,.218,.428],[.827,.19,.472],[.846,.222,.444]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
+  blob(prow,[[.798,.235,.411],[.824,.19,.472],[.852,.231,.430]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
-  const lamp=[[.414,.604,.631],[.451,.576,.653],[.526,.563,.681],[.693,.576,.725],[.800,.589,.737],[.877,.622,.733],[.933,.708,.717]];
+  const lamp=[[.396,.602,.624],[.432,.566,.646],[.510,.550,.671],[.693,.576,.725],[.800,.589,.737],[.877,.622,.733],[.933,.708,.717]];
   blob(prow,lamp,ink,satin,.014,{n:hi?24:8,across:4,r0:.012,r1:.015});
-  blob(prow,[[.436,.608,.628],[.48,.59,.653],[.548,.585,.673],[.69,.596,.711],[.796,.606,.72],[.862,.640,.719],[.903,.704,.71]],pale,lens,.023,{n:hi?21:8,across:4,r0:.011,r1:.012});
+  blob(prow,[[.417,.602,.621],[.46,.581,.643],[.528,.571,.662],[.69,.597,.701],[.796,.610,.713],[.862,.646,.710],[.897,.695,.707]],pale,lens,.018,{n:hi?21:8,across:4,r0:.011,r1:.012});
   if(close)for(const [x,y] of [[.545,.629],[.707,.662]]){
-   disc(prow,x,y,.024,[[.045,.039,.001,[.11,.11,.115],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.17,.19,.21],lens]],.80);
+   disc(prow,x,y,.024,[[.054,.040,.001,[.032,.033,.038],gloss],[.039,.034,.009,...chrome],[.034,.001,.004,[.069,.086,.108],lens]],.80);
   }
   if(hi){
-   line(prow,[[.462,.613],[.496,.595],[.55,.598],[.587,.616],[.6,.662]],.008,white,LENS,.04);
-   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.008,white,LENS,.04);
+   line(prow,[[.438,.606],[.486,.582],[.55,.587],[.587,.616],[.6,.662]],.011,white,LENS,.04);
+   line(prow,[[.611,.631],[.64,.609],[.706,.622],[.741,.638],[.75,.693]],.011,white,LENS,.04);
    line(prow,[[.774,.641],[.819,.661],[.837,.702]],.005,[.67,.70,.73],lens,.033);
   }
   // Integrated fender relief slopes from wheel arch into the door, black G81
@@ -121,8 +124,8 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
     }
    }
    for(const d of [2.512,3.435]){
-    blob(side,[[d-.096,.792,.818],[d-.058,.779,.833],[d+.053,.781,.833],[d+.097,.799,.818]],shadow,satin,.010,{n:12,across:3,r0:.019,r1:.019});
-    blob(side,[[d-.080,.802,.818],[d-.035,.806,.833],[d+.057,.806,.829],[d+.087,.809,.819]],paint,PAINT,.020,{n:10,across:3,r0:.010,r1:.013});
+    blob(side,[[d-.096,.792,.818],[d-.058,.779,.833],[d+.053,.781,.833],[d+.097,.799,.818]],ink,satin,.017,{n:12,across:3,r0:.019,r1:.019});
+    blob(side,[[d-.080,.808,.818],[d-.035,.815,.833],[d+.057,.815,.829],[d+.087,.811,.819]],t.tint(paint,1.24),PAINT,.034,{n:10,across:3,r0:.010,r1:.013});
    }
    // Small black aero mirrors, attached with necks at the lower A pillars.
    rod([[.775,.957,1.78],[.85,.986,1.742],[.956,1.003,1.710]],.018,...black,7);
@@ -132,6 +135,11 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    const railPath=[.07,.13,.22,.46,.72,.86,.94].map((t,j)=>{const p=screen(1,t,.83);return [p[0],p[1]+(j===0||j===6?.005:.015),p[2]-dz(0)];});
    rod(railPath,.010,...black,close?7:5);
   });
+  // Right quarter only. Register the rounded flap above the rear axle
+  // where the shoulder starts climbing towards the tail lamp (studio 03).
+  if(close)line(side,t.dense([[3.786,.828],[3.790,.909],[3.804,.923],[3.820,.928],
+   [3.999,.928],[4.015,.922],[4.022,.904],[4.022,.827],[4.016,.808],
+   [4.002,.802],[3.804,.802],[3.790,.811],[3.786,.828]],.036),.004,t.shut,satin,.006);
   // Rolled black side sill and upturned bumper return around the rear wheel.
   twin(()=>{
    grid(g,range(close?18:3,u=>{
@@ -147,7 +155,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  }
  // Actual hatch roof overhang is a thick curved part at the header, not a
  // suspended wing slab. Flush black blade with low raised tips and red third light.
- g.loft([[4.068,1.17,1.312,1.363],[4.145,1.23,1.306,1.374],[4.215,1.25,1.294,1.360],[4.285,1.22,1.283,1.332],[4.325,1.13,1.279,1.309]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.5})),{seg:hero?22:close?14:hi?9:5,sub:1,c:ink,m:gloss});
+ g.loft([[4.068,1.17,1.312,1.382],[4.145,1.23,1.306,1.390],[4.215,1.25,1.294,1.370],[4.285,1.22,1.283,1.332],[4.325,1.13,1.279,1.309]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3.5})),{seg:hero?22:close?14:hi?9:5,sub:1,c:ink,m:gloss});
  if(hi){grid(g,range(12,u=>{const x=mix(-.175,.175,u);return [[x,1.316,dz(4.309)],[x,1.333,dz(4.285)]];}),[.8,.022,.014],redLens);if(close)g.loft([[3.72,.049,1.402,1.436],[3.765,.073,1.397,1.469],[3.830,.057,1.393,1.445],[3.86,.036,1.387,1.412]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:3})),{seg:12,sub:1,c:ink,m:gloss});}
  // Distinct rear lenses, hatch shutline, actual recessed plate and quad
  // exhaust sockets. The red outer lamp runs around the body's rear quarter.
@@ -178,15 +186,15 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
  // Collector edition plates (physical front/rear #05/#10), geometric frame
  // and EU stripe rather than a large fake black rectangle over the grille.
  if(hi){
-  const plate=(f,y)=>{const dir=f===prow?-1:1,d=f(0,y,.042)[2]-dz(0),z=dz(d+dir*.015);
-   box(0,y,d,.56,.134,.021,ink,gloss);
-   box(0,y,d+dir*.013,.514,.106,.007,[.89,.88,.82],C(.46,.01,.16));
-   box(-dir*.235,y,d+dir*.018,.038,.104,.004,[.03,.18,.62],C(.46,.01,.16));
+  const plate=(f,y)=>{const scale=f===prow?.89:1,dir=f===prow?-1:1,d=f(0,y,.042)[2]-dz(0),z=dz(d+dir*.015);
+   box(0,y,d,.56*scale,.134*scale,.021,ink,gloss);
+   box(0,y,d+dir*.013,.514*scale,.106*scale,.007,[.89,.88,.82],C(.46,.01,.16));
+   box(-dir*.235*scale,y,d+dir*.018,.038*scale,.104*scale,.004,[.03,.18,.62],C(.46,.01,.16));
    if(!close)return;
    const glyph={H:[[0,0],[0,1],[0,.5],[1,.5],[1,0],[1,1]],W:[[0,1],[.2,0],[.5,.55],[.8,0],[1,1]],E:[[1,1],[0,1],[0,0],[1,0],[0,0],[0,.5],[.8,.5]],L:[[0,1],[0,0],[1,0]],I:[[.5,1],[.5,0]],T:[[0,1],[1,1],[.5,1],[.5,0]],'6':[[1,.9],[.3,1],[0,.7],[0,.15],[.28,0],[.9,.1],[1,.45],[.25,.55],[0,.45]],'4':[[.82,0],[.82,1],[.05,.38],[1,.38]]};
-   for(const [j,ch] of [...'HWELITE64'].entries()){const pts=glyph[ch].map(([u,v])=>[dir*(-.174+j*.046+u*.027+(v-.5)*.009),y-.030+v*.058,z+dir*.005]);
+   for(const [j,ch] of [...'HWELITE64'].entries()){const pts=glyph[ch].map(([u,v])=>[dir*scale*(-.174+j*.046+u*.027+(v-.5)*.009),y+scale*(v*.058-.030),z+dir*.005]);
     for(let i=1;i<pts.length;i++)g.tube([pts[i-1],pts[i]],.0034,.0034,{sides:4,c:ink,m:satin});}
-  };plate(prow,.421);plate(stern,.600);
+  };plate(prow,.431);plate(stern,.600);
   // Bonnet and hatch roundels are formed by real narrow dark/silver rings.
   disc(prow,0,.69,.016,[[.033,.025,.008,...chrome],[.025,.019,.012,...black],[.019,.001,.015,[.09,.28,.57],lens]]);
   blob(stern,[[-.351,.742,.806],[-.23,.755,.811],[.23,.755,.811],[.351,.742,.806]],ink,gloss,.012,{n:10,across:2,r0:.005,r1:.005});
