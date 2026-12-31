@@ -47,3 +47,19 @@ test('6212 US molded side trim and discontinuous rear stampings',()=>{
   assert.ok(trim.every(n=>n>10)&&bars.every(n=>n>20));
  }
 });
+test('6213 late US has a fixed thumb recess, separate lamp stamps and two fixed inner tubs',()=>{
+ const car=list[1].road,{S,z0}=roadGeometry(car),red=lin('#ac3029'),black=lin('#242426');
+ const height=x=>S.bonnet(4.83,x,{yc:.916,yh:.916,f:x/.84});
+ assert.ok(height(.42)-height(0)>.039);
+ for(const l of [2,3]){
+  const {v}=buildRoadCar(car,l),tubs=[0,0],stamps=[0,0];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,k=Number(x>0),match=c=>c.every((n,j)=>Math.abs(v[i+6+j]-n)<.001);
+   if(d>4.73&&match(red)){assert.ok(Math.abs(x)>.05);stamps[k]++;}
+   if(Math.abs(d-3.77)<.23&&Math.abs(x)>.47&&Math.abs(x)<.74&&y>.8&&y<.88&&match(black)){
+    assert.equal(v[i+16],0);tubs[k]++;
+   }
+  }
+  assert.ok(tubs.every(n=>n>10)&&stamps.every(n=>n>15));
+ }
+});
