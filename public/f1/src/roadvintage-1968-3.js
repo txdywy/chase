@@ -29,23 +29,31 @@ const fshape=fit({...oldShell,front:fFront,length:fL,shoulder:[.069,.052],arches
  },
  hem:(d,o)=>Math.max(.296+.086*(1-smooth(d/.39))+.112*smooth((d-3.97)/.65),o),floor:d=>.286+.113*smooth((d-3.92)/.70)},[.321,.350])(fWB);
 const pFront=.86,pWB=2.91,pRear=pFront+pWB,pL=4.85,B0=2.80,B1=4.72;
-const pshape=fit({...oldShell,front:pFront,length:pL,shoulder:[.068,.052],
- body:[[0,.790,.788,.833],[.09,.836,.831,.856],[.25,.876,.869,.883],[.50,.91,.902,.915],[.86,.937,.929,.932],[1.14,.947,.938,.938],[1.43,.95,.941,.94],[1.73,.95,.94,.94],[2.08,.95,.94,.942],[2.41,.949,.942,.947],[2.78,.953,.946,.951],[3.04,.965,.955,.954],[3.39,.973,.965,.963],[3.77,.979,.971,.972],[4.08,.977,.967,.968],[4.44,.956,.949,.950],[4.72,.921,.917,.919],[4.85,.889,.884,.883]],
- nose:[[.30,.08],[.37,.038],[.52,.008],[.72,.009],[.83,.023]],tail:[[.30,.079],[.43,.033],[.65,.007],[.79,.012],[.87,.018]],sweep:[.025,.025],
- roof:[[1.43,.94],[1.57,1.07],[1.75,1.22],[1.97,1.365],[2.15,1.416],[2.36,1.415],[2.55,1.367],[2.67,1.20],[2.80,.95]],
- cabin:{a:1.43,b:1.99,c:2.52,d:2.80,base:.734,roof:.55,door:2.47,quarter:2.53,sideOpen:true,periodSeat:true,crown:.029,round:.063,blend:.15,margin:[.93,.86],header:.058,trim:.014,low:.046,glassTint:'#6e858b',paint:'#29292c',matt:true,flat:true,screenInset:[[.04,.94],[.08,.91]]},seat:2.24,trimming:['#252529','#1c1c20',true],columns:15,
+const pshape=fit({...oldShell,front:pFront,length:pL,well:d=>.52+.251*smooth((d-3.02)/.35),shoulder:[.073,.057],arches:[[.396,.046,0,1],[.431,.052,0,1]],fairing:.047,
+ body:[[0,.853,.862,.849],[.09,.877,.913,.876],[.25,.904,.934,.895],[.50,.93,.952,.921],[.86,.945,.97,.929],[1.14,.951,.965,.935],[1.43,.967,.967,.94],[1.73,.964,.954,.94],[2.08,.958,.948,.942],[2.41,.956,.947,.947],[2.78,.954,.948,.951],[3.04,.952,.952,.955],[3.39,.956,.956,.964],[3.77,.958,.957,.969],[4.08,.954,.955,.968],[4.44,.946,.951,.954],[4.72,.936,.937,.928],[4.85,.913,.914,.898]],
+ nose:[[.365,.058],[.442,.022],[.517,.012],[.675,.02],[.819,.018]],tail:[[.379,.073],[.451,.041],[.556,.013],[.711,.012],[.813,.022]],sweep:[.038,.039],
+ roof:[[1.47,.989],[1.605,1.135],[1.847,1.332],[1.954,1.405],[2.106,1.428],[2.348,1.426],[2.504,1.393],[2.572,1.322],[2.738,1.001]],
+ cabin:{a:1.43,b:1.954,c:2.503,d:2.774,base:.755,roof:.624,door:2.447,quarter:2.584,drop:.11,sideOpen:true,periodSeat:true,crown:.024,round:.048,blend:.15,margin:[.943,.876],header:.048,trim:.014,low:.046,glassTint:'#6e858b',paint:'#29292c',matt:true,flat:true,screenInset:[[.041,.949],[.065,.924]]},seat:2.24,trimming:['#252529','#1c1c20',true],columns:19,
  lid:{start:B0,end:B1,half:d=>.811-.018*bump(d-4.69,.13),open:.76,c:'#272729',m:[.65,.04,.24]},
- bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.062*bump(x,.20)*smooth((d-.37)/.12)*smooth((1.14-d)/.12);},
- sideWidth(d,y,{w,t,top,axles}){return w-.018-.028*t*t+.020*bump(d-pFront,.43)+.024*bump(d-pRear,.49)+lipOver(axles,d,y,top,.014);},hem:(d,o)=>Math.max(.296,o),floor:()=>.295},[.322,.350])(pWB);
-const wheel={...five,count:5,holes:[.128,.048,1.18],width:.028,lip:.027,dish:.028,bright:true,polished:true,hub:true,taper:[1.18,.88,1,1.22],cap:'#d7dbdc',tone:'#bfc4c4',caliper:'#383738',front:{...five,count:5,holes:[.122,.044,1.18],width:.026,lip:.025,dish:.023,bright:true,polished:true,hub:true,cap:'#d7dbdc',taper:[1.16,.90,1,1.20],tone:'#bfc4c4'}};
+ bonnet(d,x,{yc,yh,f}){
+  // Late US thumb recess is in the casting, below the cover's trailing edge.
+  const notch=.044*smooth((d-4.708)/.066)*smooth((.309-x)/.068);
+  return mix(yc,yh,f*f)+.022*bump(x-.665,.05)*bump(d-.67,.51)-notch;
+ },
+ sideWidth(d,y,{w,t,top,axles}){
+  const ridge=.81+.022*smooth((d-2.22)/1.09);
+  return w-.023-.04*t*t+.019*bump(d-pFront,.46)+.021*bump(d-pRear,.49)+.021*bump(y-ridge,.033)-.013*bump(y-.514,.158)+lipOver(axles,d,y,top,.016);
+ },
+ hem:(d,o)=>Math.max(.296+.069*(1-smooth(d/.32))+.083*smooth((d-4.123)/.727),o),floor:d=>.291+.078*smooth((d-4.1)/.75)},[.322,.350])(pWB);
+const wheel={...five,count:5,bright:true,polished:true,hub:true,cap:'#d7dbdc',tone:'#bfc4c4',caliper:'#383738',front:{...five,count:5,bright:true,polished:true,hub:true,cap:'#d7dbdc',tone:'#bfc4c4'}};
 const redlineWheel={...wheel,holes:null,width:.032,lip:.019,dish:.039,taper:[1.13,1.22,1.54,1.74],
  front:{...wheel.front,holes:null,width:.03,lip:.017,dish:.033,taper:[1.12,1.21,1.53,1.72]}};
 const black=lin('#1c1c1d'),cast=lin('#c2c3c1'),red=lin('#ac3029'),cream=lin('#dcd0b4'),creamDark=lin('#bcb097'),blackRoof=lin('#242426');
-function ring(t,fire){const{ctx,G,hi}=t;if(hi){const{hoop}=parts26(t.kit);for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,fire?[[R-.021,.001],[R-.024,.005],[R-.041,.005],[R-.044,.001]]:[[R-.018,.001],[R-.020,.0035],[R-.033,.0035],[R-.035,.001]],[.61,.016,.023],t.kit.enamel);}}}
+function ring(t){const{ctx,G,hi}=t;if(hi){const{hoop}=parts26(t.kit);for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.021,.001],[R-.024,.005],[R-.041,.005],[R-.044,.001]],[.61,.016,.023],t.kit.enamel);}}}
 function baseDetails(t,length){
  const {ctx,g,G,hi,far,box,rod,drum,C}=t,zinc=C(.3,.63,.37);
  if(!far){box(0,.29,length*.50,1.43,.037,length*.64,cast,t.kit.METAL);if(hi)for(const d of [G.S.front,G.S.front+G.WB])rod([[-.61,.30,d],[.61,.30,d]],.026,cast,zinc,8);}
- ring(t,length===fL);
+ ring(t);
 }
 const fOutline=[[0,.13],[.57,.13],[.645,.24],[.66,1.31],[.61,1.51],[0,1.55]];
 const fPack=tailor(fb,{shape:fshape,wheel:redlineWheel,parts:t=>{
@@ -103,25 +111,37 @@ const fPack=tailor(fb,{shape:fshape,wheel:redlineWheel,parts:t=>{
  rod([[-.34,.82,1.74],[-.34,1.00,1.92]],.015,cream,uphol,8);const i0=g.n,sw=(a,r)=>[-.34+r*Math.cos(a),.997+r*.82*Math.sin(a),dz(1.924-r*.52*Math.sin(a))];g.tube(range(25,u=>sw(u*Math.PI*2,.135)),.014,.014,{sides:7,c:cream,m:uphol});for(let j=0;j<3;j++)g.tube([sw(j*2*Math.PI/3,.02),sw(j*2*Math.PI/3,.123)],.011,.011,{sides:5,c:cream,m:uphol});if(close)for(let i=i0;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=-.34;g.v[o+14]=.997;g.v[o+15]=dz(1.924);g.v[o+16]=3;}}
  baseDetails(t,fL);
 }});
-const pPack=tailor(fl,{shape:pshape,wheel,parts:t=>{
+const pPack=tailor(fl,{shape:pshape,wheel:redlineWheel,parts:t=>{
  const{ctx,g,G,dz,hi,close,hero,prow,stern,side,bonnet,twin,grid,range,line,mouth,beam,joint,rod,disc,blob,box,drum,paint,PAINT,clear,LENS,LIGHT,satin,gloss,ruby,C}=t,zinc=C(.28,.62,.37),metal=[cast,zinc],dark=[black,satin];
  // Single deep rectangular black grille with the cast zinc border, as on
  // the first physical Fleetside. Hood is fixed; visible cast supercharger.
- blob(prow,[[-.765,.589,.792],[-.41,.568,.819],[.41,.568,.819],[.765,.589,.792]],black,satin,.018,{n:hero?24:hi?15:8,r0:.016,r1:.016,rim:[.027,...metal,.040]});
- beam(prow,.83,[[.448,-.005],[.470,.061],[.541,.070],[.57,-.001]],()=>[0,0,1],metal);
- const scoop=bonnet(.77,0,.007);
- box(0,scoop[1]+.034,.78,.27,.062,.60,paint,PAINT);
- for(const x of [-.080,.080])for(let j=0;j<3;j++)drum([x,scoop[1]+.075,.59+j*.16],'y',[[.031,-.014],[.035,.006],[.026,.018],[.002,.018]],paint,PAINT,hi?14:7);
- twin(()=>{if(hi){
-  joint(side,[[1.48,.941],[1.49,.65],[1.54,.40],[2.55,.40],[2.58,.65],[2.58,.945]],.0035,t.tint(paint,.49));
-  line(side,[[.24,.786],[1.14,.809],[2.78,.808],[4.66,.811]],.004,cast,zinc,.007);
-  for(let j=0;j<4;j++){const d=1.72+j*.076;rod([[.72,.326,d],[.82,.293,d+.045],[.875,.293,d+.075]],.025,cast,zinc,8);}
- }});
- // US late-run notch in the body at rear of the black tonneau; tail plate
- // cast in metal with narrow red horizontal insert and chrome bumper.
- blob(stern,[[-.81,.579,.827],[0,.58,.837],[.81,.579,.827]],cast,zinc,.018,{n:hi?19:8,r0:.012,r1:.012});
- blob(stern,[[-.697,.65,.742],[.0,.65,.745],[.697,.65,.742]],red,LIGHT,.025,{n:hi?18:8,r0:.009,r1:.009});
- beam(stern,.82,[[.476,-.004],[.501,.057],[.555,.069],[.585,.004]],()=>[0,0,1],metal);
+ blob(prow,[[-.806,.464,.757],[-.759,.421,.796],[0,.415,.801],[.759,.421,.796],[.806,.464,.757]],cast,zinc,.018,{n:hi?26:9,across:5,r0:.022,r1:.022});
+ blob(prow,[[-.736,.567,.694],[-.692,.528,.741],[0,.516,.74],[.692,.528,.741],[.736,.567,.694]],black,satin,.03,{n:hi?24:8,across:4,r0:.019,r1:.019,rim:hi?[.012,...metal,.044]:null});
+ beam(prow,.802,[[.399,-.005],[.419,.046],[.458,.067],[.499,.05],[.515,.002]],()=>[0,0,1],metal);
+ // Sloped integral plinth with two rows of four hollow intake stacks.
+ g.loft([[.491,.153,.921,.952],[.556,.19,.92,1.011],[.661,.198,.921,1.035],[1.056,.19,.941,1.046],[1.138,.162,.94,.979]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.6})),{seg:hi?18:8,sub:1,c:paint,m:PAINT});
+ for(const x of [-.078,.078])for(let j=0;j<4;j++){
+  const d=.648+j*.117,h=1.033+.003*j;
+  drum([x,h,d],'y',[[.038,-.022],[.035,.043],[.043,.066],[.039,.075],[.026,.075],[.024,.045]],paint,PAINT,hi?14:7);
+  if(hi)drum([x,h,d],'y',[[.026,.052],[.001,.052]],black,satin,12);
+ }
+ if(hi)twin(()=>{
+  for(let j=0;j<4;j++){
+   const d=1.58+j*.076;
+   rod([[.722,.318,d],[.847,.28,d+.044],[.948,.28,d+.072]],.027,cast,zinc,9);
+  }
+ });
+ // The US late-run tail has two short red stamps above a recessed dark band.
+ blob(stern,[[-.823,.484,.769],[-.78,.433,.816],[0,.432,.821],[.78,.433,.816],[.823,.484,.769]],cast,zinc,.021,{n:hi?26:9,across:5,r0:.019,r1:.019});
+ blob(stern,[[-.615,.525,.636],[0,.506,.64],[.615,.525,.636]],lin('#494946'),satin,.035,{n:hi?24:8,across:3,r0:.014,r1:.014});
+ twin(()=>{
+  blob(stern,[[.059,.685,.754],[.099,.674,.76],[.527,.676,.761],[.589,.693,.744]],red,LIGHT,.035,{n:hi?14:6,r0:.009,r1:.009});
+  if(close)for(let j=0;j<17;j++){
+   const x=.016+j*.035;
+   line(stern,[[x,.523],[x,.631]],.004,lin('#686867'),zinc,.043);
+  }
+ });
+ beam(stern,.813,[[.399,-.009],[.421,.057],[.458,.069],[.486,.042],[.498,.004]],()=>[0,0,1],metal);
  const start=g.n,cap=(d,x,l=0)=>[x,.951+.016*bump(d-3.72,1.0)+l,dz(d)],top=C(.52,.025,.18);
  // Real bed lid is an independent rigid plate. Entire black top and thin
  // underside translate together about its documented front hinge.
@@ -130,13 +150,23 @@ const pPack=tailor(fl,{shape:pshape,wheel,parts:t=>{
  grid(g,range(n,u=>range(m,v=>cap(mix(B0+.02,B1-.019,u),rm(v),-.022))),blackRoof,top,false);
  for(const s of [-1,1])grid(g,range(n,u=>[cap(mix(B0+.02,B1-.019,u),s*.82,-.022),cap(mix(B0+.02,B1-.019,u),s*.82,.015)]),blackRoof,satin,s>0);
  for(const d of [B0+.02,B1-.019])grid(g,range(m,v=>[cap(d,rm(v),-.022),cap(d,rm(v),.015)]),blackRoof,satin,d>B0+.04);
- if(hi){const end=B1-.015;rod([[-.09,.939,end],[.09,.939,end]],.012,black,satin,7);}
+
  if(hero)for(let i=start;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=0;g.v[o+14]=.948;g.v[o+15]=dz(B0+.03);g.v[o+16]=10.5;}
  // Actual fixed dark shallow cargo tray and walls under the opening.
  box(0,.735,(B0+B1)*.5,1.55,.036,B1-B0-.08,blackRoof,C(.65,.03,.22));
  for(const s of [-1,1])box(s*.78,.833,(B0+B1)*.5,.047,.20,B1-B0-.075,blackRoof,satin);
  box(0,.83,B0+.06,1.53,.20,.035,blackRoof,satin);box(0,.83,B1-.04,1.53,.20,.04,blackRoof,satin);
- if(hi)for(let j=-5;j<=5;j++)rod([[j*.12,.764,B0+.12],[j*.12,.764,B1-.10]],.007,lin('#3b3b3c'),satin,6);
+ // Static wheel tubs close the opening where the inner wheel arches
+ // cross the shallow tray. Keep them below the moving cover at every angle.
+ for(const sign of [-1,1]){
+  const stations=[[-.319,.751],[-.267,.799],[-.169,.85],[0,.866],[.169,.85],[.267,.799],[.319,.751]];
+  g.loft(stations.map(([d,top])=>({x:sign*.634,z:dz(pRear+d),w:.315,bot:.722,top,e:4.6})),{seg:hi?16:8,sub:1,c:blackRoof,m:top});
+ }
+ if(hi)for(let j=-5;j<=5;j++){
+  const rib=(a,b)=>rod([[j*.12,.764,a],[j*.12,.764,b]],.007,lin('#3b3b3c'),satin,6);
+  if(Math.abs(j)<4)rib(B0+.12,B1-.10);
+  else{rib(B0+.12,pRear-.31);rib(pRear+.31,B1-.10);}
+ }
  baseDetails(t,pL);
 }});
 const openers=(kit,api)=>({[fb]:(ctx,parts)=>{
