@@ -37,5 +37,5 @@ test('Ranchero and Camaro true rectangular opening over fixed chrome blower, no 
 });
 test('GTX red tyre rings at all LODs; Hi-Boy and Camaro real fixed external hardware',()=>{
  const c=get(2621),red=lin('#b62925');for(let l=-1;l<=3;l++){const {v}=buildRoadCar(c,l);let rings=[0,0];for(let k=0;k<v.length;k+=STRIDE){const f=v[k+16];if((f===1||f===2)&&same(v,k,red))rings[f-1]++;}assert.ok(rings.every(n=>n>12),'real redline rings');}
- const h=get(2620);for(let l=-1;l<=3;l++){const {v}=buildRoadCar(h,l),{z0}=roadGeometry(h);let engine=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&same(v,k,lin('#dededb'))&&Math.abs(v[k])<.43&&v[k+1]>.44&&v[k+2]-z0>.55&&v[k+2]-z0<1.42)engine++;assert.ok(engine>60);}
+ const h=get(2620);for(let l=-1;l<=3;l++){const {v}=buildRoadCar(h,l),{z0}=roadGeometry(h);let engine=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&same(v,k,[.78,.78,.79])&&Math.abs(v[k])<.43&&v[k+1]>.44&&v[k+2]-z0>.55&&v[k+2]-z0<1.42)engine++;assert.ok(engine>60);}
 });

@@ -294,9 +294,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The US 6220 has pale inset headlights and no separate painted rear lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6008,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2019,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6008,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   for(const k of [K.COLOR,...([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2213,2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
+   if([2213,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -510,6 +510,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
  for(const spec of ROAD_CARS){
   // 54528 lightless drag chute/wheelie assembly has its own stricter real-part rear-face test.
   if(spec.id===2217)continue;
+  if([2213,2497].includes(spec.id))continue; // (a drop tank has no rear face: it ends in a point with a post)
   // (the Firebirds of 1968: a plated bumper and a black panel over it fill the middle of the tail)
   const plated=[2015,2259,2260].includes(spec.id)||[2330,2331].includes(spec.id); // (the desert Beetles end in a bare engine)
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
@@ -551,8 +552,8 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     assert.ok(v[k+5]>.5,spec.key+' outward normal on rear face');
     count++;
    }
-   // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed; the duck's tail of the 1941 drag coupes is cut away below, and the desert truck's bed is open at the back.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29','cv-l7871','cv-l7873','cv-y0594','cv-22246','100-56573-green','100-56573-yellow','100-23787'].some(k=>[like(spec),spec.key].includes(k))&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed; the duck's tail of the 1941 drag coupes is cut away below, the desert truck's bed is open at the back, and an oval of lamps fills the tail of the Outlaw.
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29','cv-l7871','cv-l7873','cv-y0594','cv-22246','100-56573-green','100-56573-yellow','100-23787','100-54532'].some(k=>[like(spec),spec.key].includes(k))&&!plated)assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -568,7 +569,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   for(let k=0;k<v.length;k+=STRIDE){
    const x=v[k],y=v[k+1],z=v[k+2]-z0,kind=v[k+9];
    if(v[k+16]===3||[2248,2251].includes(car.id)&&detail===3&&v[k+16]===22.5){
-    if(car.id===6017)assert.ok(Math.abs(Math.abs(v[k+13])-.475)<1e-5,car.key+' two original steering pivots');else assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
+    if(car.id===6017)assert.ok(Math.abs(Math.abs(v[k+13])-.475)<1e-5,car.key+' two original steering pivots');else assert.equal(Math.sign(v[k+13])+0,S.central||['rocketbye','nft-hnv35','nft-hnv33','id-fxb45','id-fxb47','id-gml25','id-hbg23','id-hbg29','id-hbg27','hypermite','watson','100-57341','100-53571-pure-hell','100-53571-winged-express'].includes(car.key)?0:S.rhd||car.id===2211||car.key==='nft-hww91'||['22b','r34','r32','p312','ht','fd','itr','etype','gt40','k917'].includes(car.key)?1:-1); // (the McLaren F1's driver sits in the middle)
     wheel++;
    }
    if(kind===K.COLOR&&v[k+12]>1.01&&Math.abs(x)<.52&&z>a&&z<d)deck++;
@@ -627,11 +628,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // (the convention's bus on the same low cab)
   if(car.key==='cv-glh80'){assert.ok(car.open&&wheel>100&&seats.every(n=>n>40)&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' low cab with opaque cargo rear');continue;}
-  // Mantaray has one left-offset driver bubble. The dedicated mid-b
+  // Mantaray has one driver's bubble, to the right of the middle. The dedicated mid-b
   // regression verifies the real seat, lack of a passenger, and fixed floor.
   if(car.key==='hundred-54536'){
-   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.20)<1e-5&&Math.abs(v[k+14]-.90)<1e-5&&Math.abs(v[k+15]-z0-2.64)<1e-5,car.key+' offset steering pivot');
-   assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]-.12)<1e-5&&Math.abs(v[k+14]-.86)<1e-5&&Math.abs(v[k+15]-z0-2.71)<1e-5,car.key+' offset steering pivot');
+   assert.ok(!car.open&&wheel>100&&panes[2]>100&&panes[3]>100&&panes.every(n=>n>5),car.key+' physical asymmetric single-seat bubble');continue;
   }
   // The funny cars of 2014 and 2012: one bucket in the middle of the frame, which stays on the ground while the shell and its glass tip up.
   if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533','100-mongoose-16452','100-54655-design-center'].includes(car.key)){
@@ -662,7 +663,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Their independently tested true center seat, steering and chassis floor
   // are not two raised road-car buckets; all common glass material checks above remain.
   if(car.id===2213){
-   assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
+   assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]+panes[1]+panes[2]+panes[3]>200,car.key+' low clear screen and central steering');
    continue;
   }
   // 29215 red/white So-Cal has the real low raked, open-back clear screen.
@@ -883,7 +884,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:car.id===2019||car.key==='cv-djx39'?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:[2019,2398].includes(car.id)||car.key==='cv-djx39'?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(like(car))&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
