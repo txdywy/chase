@@ -28,3 +28,16 @@ test('US 6211 has broad wheel openings, two recessed grille inserts and a contin
   assert.ok(bridge);
  }
 });
+test('US 6205 has ribbed headlight doors and two separate rear lenses with cast centre plate',()=>{
+ const car=list[1].road,rib=lin('#7c7a70'),red=lin('#b63d2b'),centre=lin('#aeb0a8');
+ for(const lod of [2,3]){
+  const points=castingPoints(car,lod),tail=points.filter(p=>p.d>4.64);
+  for(const sign of [-1,1]){
+   const bars=points.filter(p=>p.d<.1&&sign*p.x>.1&&p.has(rib));
+   assert.ok(bars.length>100&&bars.some(p=>sign*p.x>.75));
+   assert.ok(tail.some(p=>sign*p.x>.72&&p.has(red)));
+  }
+  assert.ok(tail.some(p=>Math.abs(p.x)<.12&&p.has(centre)));
+  assert.ok(!tail.some(p=>Math.abs(p.x)<.12&&p.has(red)));
+ }
+});
