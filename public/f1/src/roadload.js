@@ -1,16 +1,16 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars,roadPack} from './roadmodels.js?v=60';
-import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=53';
+import {addRoadCars,roadPack} from './roadmodels.js?v=61';
+import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=54';
 
 import {NFT_FILES} from './roadnft-registry.js?v=5';
 import {ID_FILES} from './roadid-registry.js?v=5';
 import {HUNDRED_FILES} from './road100-registry.js?v=7';
-import {CONV_FILES} from './roadconv-registry.js?v=3';
+import {CONV_FILES} from './roadconv-registry.js?v=4';
 const FILES=[
  ['elite-hgw10',()=>import('./roadelite-chaser.js?v=1')],
- ['elite-hng51',()=>import('./roadelite-300sl.js?v=1')],
+ ['elite-hng51',()=>import('./roadelite-300sl.js?v=2')],
  ['elite-hgw13',()=>import('./roadelite-mustang.js?v=1')],
  ['elite-hwr92',()=>import('./roadelite-stagea.js?v=1')],
  ['elite-hwr94',()=>import('./roadelite-gt2evo.js?v=1')],
@@ -23,7 +23,7 @@ const FILES=[
  ['elite-hgw12',()=>import('./roadelite-defender90.js?v=1')],
  ['elite-jjy51',()=>import('./roadelite-c30.js?v=1')],
  ['elite-jnf04',()=>import('./roadelite-aventador-green.js?v=1')],
- ['elite-jnf05',()=>import('./roadelite-300sl-anniversary.js?v=1')],
+ ['elite-jnf05',()=>import('./roadelite-300sl-anniversary.js?v=2')],
  ['elite-jnf07',()=>import('./roadelite-gt2evo-playstation.js?v=1')],
  ['elite-hnj59 elite-jnf06',()=>import('./roadelite-pandem280zx.js?v=1')],
  ['elite-hnj58',()=>import('./roadelite-928safari.js?v=1')],
@@ -52,7 +52,7 @@ const FILES=[
  ['designer-hhg50',()=>import('./roaddesigner-northshore.js?v=1')],
  ['designer-jgk31',()=>import('./roaddesigner-nigo.js?v=1')],
  ['designer-jgp26',()=>import('./roaddesigner-futura.js?v=1')],
- ['designer-hjp38',()=>import('./roaddesigner-bape.js?v=1')],
+ ['designer-hjp38',()=>import('./roaddesigner-bape.js?v=2')],
  ['designer-hhb82',()=>import('./roaddesigner-gucci.js?v=1')],
  ['designer-hpj30',()=>import('./roaddesigner-arsham-930a.js?v=1')],
  ['designer-hpj29',()=>import('./roaddesigner-arsham-bonsai.js?v=1')],
@@ -209,7 +209,7 @@ const FILES=[
  ['turbinetime',()=>import('./road15l.js?v=2')],
  ['koolkombi',()=>import('./road15k.js?v=2')],
  ['kafer',()=>import('./road18k.js?v=1')],
- ['power70',()=>import('./road15j.js?v=2')],
+ ['power70',()=>import('./road15j.js?v=3')],
  ['wagon510',()=>import('./road15i.js?v=2')],
  ['svo84',()=>import('./road15h.js?v=2')],
  ['charger70',()=>import('./road14m.js?v=3')],
