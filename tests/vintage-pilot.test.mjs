@@ -32,3 +32,19 @@ test('6208 US has raised rear arches, paired framed tail lamps, round fuel cap a
   }
  }
 });
+test('6206 HK retains cast grille bosses, body-colour tail with six vertical inserts, and a raised fastback deck',()=>{
+ const car=list[1].road,{S,z0}=roadGeometry(car),zinc=lin('#b2b0a9'),tail=lin('#741420');
+ assert.ok(S.cabin.heel>.98&&S.cabin.quarter<3);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod),points=[];
+  for(let i=0;i<v.length;i+=STRIDE)points.push([v[i],v[i+1],v[i+2]-z0,...v.slice(i+6,i+9)]);
+  const painted=(p,c)=>c.every((x,k)=>Math.abs(p[k+3]-x)<.001);
+  for(const sign of [-1,1]){
+   for(const x of [.463,.718])assert.ok(points.some(p=>Math.abs(sign*p[0]-x)<.012&&p[2]<.05&&Math.abs(p[1]-.65)<.025&&painted(p,zinc)));
+   for(const x of [.564,.657,.75]){
+    const lights=points.filter(p=>Math.abs(sign*p[0]-x)<.03&&p[2]>4.41&&painted(p,tail));
+    assert.ok(lights.some(p=>p[1]<.66)&&lights.some(p=>p[1]>.78));
+   }
+  }
+ }
+});
