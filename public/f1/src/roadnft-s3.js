@@ -1,5 +1,6 @@
 // Original hand-built, reference-photo-based geometry for Series 3 redemption toys.
 // Every body has its own station profile, proportions and details; no downloaded meshes.
+import {shape77T,partsT,shaker} from './roadpony70.js?v=1';
 import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -49,13 +50,8 @@ export const shapes={
    return w-.026*t*t+door*(.018*bump(y-.181,.051)-.051*bump(y-.395,.144)+.025*bump(y-crease,.045)-.079*bump(d-2.89,.215)*bump(y-.635,.119));
   }
  }),
- 'nft-hnv36':coupe({length:5.0,front:1.02,fairing:.072,sweep:[.096,.078],shoulder:[.08,.065],flare:[.045,.66,.77],sill:.17,sidewall:[.005,.033],
-  body:[[0,.646,.660,.797],[.12,.720,.728,.866],[.42,.764,.821,.916],[.817,.811,.891,.948],[1.04,.831,.911,.954],[1.412,.866,.884,.928],[1.84,.890,.888,.896],[2.24,.886,.887,.886],[2.64,.885,.903,.893],[3.08,.913,.949,.917],[3.56,.949,.993,.951],[3.874,.951,1.011,.961],[4.21,.921,.973,.942],[4.63,.879,.906,.885],[5.00,.850,.880,.851]],
-  nose:[[.17,.14],[.31,.043],[.49,0],[.58,.00],[.66,.068]],tail:[[.19,.16],[.39,.05],[.56,0],[.76,.006],[.88,.042]],
-  roof:[[1.99,.93],[2.20,1.08],[2.43,1.213],[2.61,1.25],[2.90,1.25],[3.19,1.225],[3.55,1.13],[3.82,1.002],[4.05,.945]],
-  cabin:{a:1.83,b:2.43,c:3.16,d:4.13,base:.714,roof:.548,door:2.99,quarter:3.56,crown:.025,round:.075,pillarless:true,blend:.25,margin:[.948,.869],chrome:true},shoulderAt(d){const f=s(d/.34)*(1-s((d-1.26)/.4)),r=s((d-3.12)/.35)*(1-s((d-4.60)/.40));return [.070+.025*f+.037*r,.054+.029*f+.032*r];},sideWidth(d,y,{w,t}){const mid=s((d-1.5)/.4)*(1-s((d-3.20)/.35));return w-.028*t*t-.032*mid*bump(y-.48,.16)+.010*bump(y-.66,.09);},seat:2.8,trimming:['#d2ae76','#a57849'],
-  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f)+.013*s((d-.2)/.4)*s((1.80-d)/.4)*(1-s((x-.17)/.22));}
- })
+ // the shell of roadpony70.js with the face and tail of 1977, on the big wheels of the casting
+ 'nft-hnv36':{...shape77T,sidewall:[.005,.020],arches:[[.386,-.004,0,1],[.420,-.004,0,1]],trimming:['#d2ae76','#a57849'] }
 };
 export const wheels={
  'nft-hnv32':{twist:.07,count:10,width:.014,lip:.016,dish:.039,polished:true,bright:true,tone:'#e0e0dc',taper:[1.25,.8,.83,1.07],hub:true,caliper:'#ba2921'},
@@ -316,49 +312,14 @@ function features(kit){
   });
  },
  'nft-hnv36'(ctx){
-  const {g,G,dz,prow,stern,bonnet,side,blob,line,twin,paint,PAINT,hi,close,far}=ctx,{rod,box,tip}=shop(ctx);
-  twin(()=>{
-   // The split grille wraps around the headlamp pairs.
-   blob(prow,[[.036,.394,.507],[.138,.388,.619],[.428,.395,.618],[.75,.417,.589],[.817,.451,.588]],black,satin,.015,{n:24,r0:.016,r1:.008,rim:[.014,paint,PAINT,.018]});
-   if(hi)for(let k=0;k<4;k++)line(prow,[[.119,.432+k*.046],[.424,.438+k*.046]],.006,dark,METAL,.023);
-   for(const x of [.512,.676]){
-    blob(prow,[[x-.067,.442,.561],[x+.065,.45,.559]],whiteLamp,LENS,.024,{n:10,r0:.008,r1:.009,rim:[.009,steel,CHROME,.026]});
-    if(close)for(let k=-2;k<=2;k++)line(prow,[[x+k*.023,.455],[x+k*.023,.548]],.003,silver,METAL,.03);
-   }
-   line(prow,[[.022,.349],[.44,.336],[.758,.366],[.848,.382]],.023,paint,PAINT,.016,true);
-   blob(prow,[[.301,.212,.283],[.451,.213,.292],[.634,.22,.275]],black,gloss,.016,{n:10,r0:.018,r1:.024,rim:[.017,paint,PAINT,.015]});
-   if(hi)line(prow,[[.457,.255],[.538,.255]],.014,amber,LIGHT,.021);
-   if(!far){
-    line(side,[[1.923,.862],[1.893,.594],[1.992,.249],[3.027,.248],[3.172,.463],[3.221,.905]],.006,black,satin,.011,true);
-    line(side,[[2.844,.825],[3.026,.836]],.018,dark,satin,.012);
-    line(side,[[2.852,.829],[3.01,.839]],.009,steel,CHROME,.022);
-    blob(side,[[1.609,.626,.823],[1.727,.64,.802],[1.786,.683,.772]],dark,gloss,.012,{n:9,r0:.011,r1:.025,rim:[.012,paint,PAINT,.017]});
-    if(hi)for(let k=0;k<3;k++)line(side,[[1.633,.681+k*.046],[1.739,.688+k*.041]],.008,black,satin,.019);
-    for(const [d,h,r] of [[1.02,.351,.419],[3.86,.402,.465]])
-     line(side,range(close?24:10,t=>[d-r*Math.cos(t*Math.PI),h+r*Math.sin(t*Math.PI)]),.014,paint,PAINT,.01);
-   }
-   blob(stern,[[.121,.545,.77],[.503,.55,.783],[.78,.562,.773]],black,satin,.014,{n:16,r0:.01,r1:.018,rim:[.017,paint,PAINT,.013]});
-   for(let k=0;k<3;k++){
-    const h=.594+k*.067;
-    line(stern,[[.157,h],[.506,h+.007],[.755,h+.008]],.022,red,LIGHT,.021,true);
-   }
-   if(close)for(let k=0;k<5;k++)line(stern,[[.248+k*.105,.567],[.248+k*.105,.752]],.006,dark,satin,.034);
-   line(stern,[[0,.457],[.616,.462],[.85,.504]],.029,paint,PAINT,.014,true);
-   tip(.508,.32,5.025,.046);
-   if(hi){
+  const {g,G,twin,hi,close}=ctx,ink=[lin('#17181c'),C(.42,.1,.35)];
+  partsT({year:77,plate:false,trim:ink,handle:ink,mirror:false,bars:[.20,.21,.22]})(ctx,kit);shaker(ctx,kit,ctx.paint,ctx.PAINT,1.100,.560);
+  if(hi)twin(()=>{
     for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
      const rr=f===2?.2286:.2413,h=w/2+.006;
      g.lathe([x,r,z],[[rr+.006,h-.003],[rr-.003,h+.004],[rr-.021,h+.004],[rr-.031,h-.006]],{segs:close?40:18,c:silver,m:CHROME,e:[x,r,z,f]});
     }
-   }
   });
-  // Shaker rises out of the hood. The kick-up blends into the rear quarters.
-  g.loft([[1.217,.274,.832,.873],[1.302,.457,.824,.944],[1.577,.478,.838,.988],[1.753,.392,.853,.966]].map(([d,w,bot,top])=>({z:dz(d),w,top,bot,e:3.6})),{seg:close?20:8,sub:2,c:paint,m:PAINT});
-  box(0,.931,1.756,.323,.049,.014,black,satin);
-  grid(g,range(close?24:12,t=>{
-   const x=mix(-.862,.862,t),y=.854+.043*(1-Math.abs(x)/.862)-.049*s((Math.abs(x)-.658)/.204);
-   return [[x,y-.028,dz(4.678)],[x,y+.021,dz(4.778)],[x,y+.111,dz(5.014)],[x,y+.1,dz(5.081)],[x,y-.041,dz(4.994)]];
-  }),paint,PAINT);
  }
  };
 }
