@@ -10,17 +10,17 @@ import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 const key='designer-jfl28',L=5.75,F=1.065,WB=3.505,R=F+WB;
 const black=lin('#1a1a1d'),ink=lin('#101013'),gold=lin('#d0a14a'),goldLit=lin('#e6b94f'),muted=lin('#303033'),ghost=lin('#3b3b3e'),grey=lin('#54545a'),ruby=lin('#b53335'),amber=lin('#d8a119');
-const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,sill:.140,clearance:.026,fairing:.082,crisp:.012,shoulder:[.115,.094],sidewall:[.014,.015],arches:[[.456,.014,0,1],[.536,.016,0,1]],
- body:[[0,.303,.488,.610],[.072,.347,.545,.783],[.21,.435,.615,.910],[.45,.530,.729,1.00],[.72,.638,.884,1.04],[1.065,.789,1.035,1.061],[1.38,.764,.989,1.043],[1.69,.729,.914,1.010],[2.02,.755,.905,.963],[2.37,.799,.916,.912],[2.71,.842,.924,.890],[3.06,.817,.925,.892],[3.42,.794,.941,.941],[3.75,.796,.993,1.007],[4.14,.826,1.081,1.063],[4.57,.856,1.146,1.078],[4.91,.834,1.103,1.047],[5.26,.760,.996,1.008],[5.50,.650,.883,.933],[L,.598,.781,.800]],
+const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,columns:15,fan:26,front:F,length:L,ownDoors:true,sill:.140,clearance:.026,fairing:.082,crisp:.012,shoulder:[.115,.094],sidewall:[.014,.015],arches:[[.456,.014,0,1],[.536,.016,0,1]],
+ body:[[0,.303,.488,.610],[.072,.347,.545,.783],[.21,.435,.615,.910],[.45,.530,.729,1.00],[.72,.638,.884,1.04],[1.065,.765,1.009,1.061],[1.285,.767,.995,1.054],[1.47,.755,.964,1.037],[1.69,.744,.931,1.010],[2.02,.755,.905,.963],[2.37,.799,.916,.912],[2.71,.842,.924,.890],[3.06,.817,.925,.892],[3.42,.794,.941,.941],[3.75,.807,1.034,1.007],[4.14,.849,1.123,1.063],[4.57,.856,1.146,1.078],[4.91,.834,1.103,1.047],[5.26,.719,.947,.982],[5.50,.650,.883,.933],[L,.598,.781,.800]],
  nose:[[.13,.096],[.20,.048],[.29,.012],[.39,.009],[.46,.037],[.48,.070]],
  tail:[[.16,.10],[.27,.045],[.39,.025],[.56,.015],[.67,.036],[.78,.047]],
  sweep:[.135,.095],
- roof:[[2.01,.909],[2.14,1.064],[2.37,1.244],[2.58,1.378],[2.81,1.477],[3.02,1.516],[3.24,1.510],[3.42,1.475],[3.59,1.393],[3.77,1.266],[3.99,1.093],[4.15,.968]],pull:.100,
- cabin:{a:2.01,b:2.72,c:3.38,d:4.13,base:.575,roof:.407,door:3.38,quarter:3.38,crown:.027,round:.075,blend:.25,margin:[.85,.65],screenInset:[[.065,.36],[0,1]],closed:true,pillarless:true,header:.365,trim:.016,drop:.13,glassTint:'#927125',low:.23},seat:2.86,trimming:['#242325','#373033',true],eye:.14,
+ roof:[[2.01,.909],[2.14,1.073],[2.31,1.193],[2.49,1.314],[2.69,1.419],[2.86,1.467],[3.02,1.482],[3.24,1.466],[3.42,1.412],[3.59,1.335],[3.77,1.230],[3.99,1.093],[4.15,.968]],pull:.100,
+ cabin:{a:2.01,b:2.72,c:3.38,d:4.13,base:.575,roof:.436,door:3.38,quarter:3.38,crown:.027,round:.054,blend:.25,margin:[.85,.65],screenInset:[[.084,.342],[0,1]],closed:true,pillarless:true,header:.365,trim:.016,drop:.13,glassTint:'#927125',low:.23},seat:2.86,trimming:['#242325','#373033',true],eye:.14,
  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.012*bump(d-1.39,.6)*bump(x-.64,.25)-.030*bump(x-.24,.17)*bump(d-.84,.76);},
- sideWidth(d,y,{w,t,top,axles}){return w-.040*t*t-.062*bump(d-2.72,1.12)*smooth((.48-y)/.25)+lipOver(axles,d,y,top,.024);},
+ sideWidth(d,y,{w,t,top,axles}){return w-.040*t*t-.046*bump(d-2.72,1.12)*smooth((.48-y)/.25)+.015*bump(y-.787,.047)*bump(d-2.4,.92)+lipOver(axles,d,y,top,.024);},
  hem:(d,o)=>Math.max(o,.140+.065*bump(d,.40)+.035*bump(d-L,.33)),floor:()=>.154},[.452,.531])(WB);
-const wheel={...five,count:5,width:.052,lip:.033,dish:.031,twist:0,bright:false,polished:false,unpolished:true,hub:true,taper:[1.17,.86,.97,1.23],tone:'#d8a532',cap:'#ceb35a',caliper:'#262423'};
+const wheel={...five,count:5,width:.034,lip:.016,dish:.021,twist:0,bright:false,polished:false,unpolished:true,hub:true,taper:[1.08,.81,.85,1.21],tone:'#d8a532',cap:'#ceb35a',caliper:'#262423'};
 export const pack=tailor(key,{shape,wheel,parts:t=>{
  const {g,G,hero,hi,close,far,prow,stern,side,bonnet,screen,twin,grid,range,blob,line,rod,drum,disc,paint,PAINT}=t,M=t.kit.METAL,mat=t.C(.55,.035,.22),brass=t.C(.32,.76,.45);
  // The external, purely decorative molded nose surround has a round
@@ -38,22 +38,55 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // trim and rounded dark fender inset (not functional components).
  twin(()=>{
   const p=(x,y,l)=>side(x,y,l);
-  blob(side,[[2.26,.218,.335],[2.52,.196,.331],[2.97,.193,.305],[3.33,.224,.287]],gold,brass,.009,{n:t.pick(18,12,8,4),r0:.012,r1:.012,across:3});
-  disc(p,3.41,.47,.015,[[.198,.165,.003,black,t.satin],[.165,.137,.012,muted,mat],[.137,.006,.019,ink,t.gloss]]);
-  line(side,[[2.29,.23],[2.51,.234],[3.08,.23]],.011,goldLit,brass,.017,true);
-  if(hi){for(let j=0;j<4;j++)line(side,[[3.70,.29+j*.086],[3.91,.33+j*.078]],.019,ink,t.satin,.013,true);disc(p,2.59,.658,.012,[[.034,.028,.003,goldLit,brass],[.028,.0005,.012,gold,brass]]);}
+  const linework=(pts,w,c,h)=>line(side,t.dense(pts,.058),w,c,brass,h,true);
+  linework([[1.802,.205],[2.109,.211],[2.51,.276],[2.866,.293],[3.115,.400]],.028,gold,.021);
+  linework([[2.182,.201],[2.444,.212],[2.746,.240],[2.976,.255],[3.109,.320]],.016,goldLit,.024);
+  if(close){
+   for(const d of [2.221,2.32,2.631,2.688])linework([[d,.181],[d+.022,.298]],.018,muted,.047);
+   linework([[2.685,.25],[2.745,.305],[2.755,.436],[2.865,.493]],.024,goldLit,.037);
+   line(side,t.dense([[1.719,.764],[1.811,.427],[1.998,.340],[2.534,.416],[2.54,.815]],.045),.005,ink,t.seal,.020,true);
+  }
+  disc(p,3.404,.447,.024,[[.268,.238,.002,black,t.satin],[.238,.211,.040,muted,mat],
+   [.211,.185,.046,ink,t.gloss],[.185,.146,.011,black,t.satin],[.146,.001,.039,muted,t.satin]],.903);
+  if(hi){
+   for(let j=0;j<6;j++){
+    const y=.273+j*.076;
+    line(side,[[3.726,y],[3.836,y+.02],[3.965,y+.025]],.022,ink,t.satin,.026,true);
+   }
+   disc(p,2.635,.590,.012,[[.049,.038,.003,goldLit,brass],[.038,.0005,.012,gold,brass]]);
+  }
  });
  // Two individually shaped rear crescent fins: gradually rising to the
  // actual tall scalloped tail and integrated with the rear haunch.
  // Each fin is a complete closed shell, not a flat vertical sticker.
- const frows=[[3.73,.75,.100,.934,1.046],[3.97,.81,.115,.978,1.195],[4.22,.865,.130,1.024,1.366],[4.48,.902,.128,1.072,1.488],[4.75,.924,.116,1.080,1.588],[5.00,.929,.108,1.048,1.648],[5.21,.918,.097,.994,1.680],[5.37,.905,.080,1.010,1.692],[5.48,.890,.071,1.082,1.691],[5.56,.882,.063,1.205,1.677],[5.625,.874,.052,1.324,1.654],[5.68,.862,.041,1.443,1.623],[5.72,.850,.022,1.538,1.585],[5.73,.848,.007,1.563,1.570]];
+ const frows=[[3.59,.746,.095,.919,1.018],[3.86,.788,.118,.972,1.164],
+  [4.12,.843,.129,1.041,1.323],[4.405,.887,.135,1.073,1.462],[4.69,.914,.129,1.096,1.568],
+  [4.96,.925,.124,1.031,1.637],[5.135,.919,.114,.912,1.671],[5.255,.913,.105,.799,1.684],
+  [5.322,.909,.101,.838,1.690],[5.361,.906,.098,.980,1.691],[5.427,.899,.092,1.007,1.689],
+  [5.460,.894,.089,1.132,1.686],[5.524,.889,.082,1.161,1.682],[5.552,.886,.078,1.286,1.679],
+  [5.612,.877,.067,1.317,1.669],[5.637,.873,.061,1.432,1.663],[5.686,.866,.050,1.46,1.653],
+  [5.713,.861,.042,1.555,1.636],[5.729,.858,.016,1.587,1.610]];
  twin(()=>g.loft(frows.map(([d,x,w,bot,top])=>({z:t.dz(d),x,w,bot,top,e:2.6})),{seg:t.pick(26,19,12,7),sub:1,c:paint,m:PAINT}));
  // Native gold panel lies along the actual OUTSIDE of each scalloped fin.
  // The inside remains the original matte black.
  const interp=d=>{let i=1;while(i<frows.length-1&&d>frows[i][0])i++;const a=frows[i-1],b=frows[i],u=(d-a[0])/(b[0]-a[0]);return a.map((x,j)=>mix(x,b[j],u));};
  for(const s of [-1,1]){
-  grid(g,range(t.pick(32,24,13,6),u=>{const d=mix(4.70,5.711,u),[,x,w,lo,hi]=interp(d),v0=.19+.09*bump(d-5.20,.22)+.10*smooth((d-5.53)/.17)+.58*(1-smooth((d-4.70)/.32)),v1=.86-.10*smooth((d-5.57)/.14);
-   return range(t.pick(9,6,4,3),v=>{const q=mix(v0,v1,v),y=mix(lo,hi,q),k=Math.pow(Math.max(0,1-Math.pow(Math.abs(2*q-1),2.6)),1/2.6);return[s*(x+w*k*.5+.009),y,t.dz(d)];});}),gold,brass,s<0);
+  // Register the edge of each pressed flute to the scallop at its end.
+  const panel=(d,q,l)=>{
+   const [,x,w,lo,hi]=interp(d),k=Math.pow(Math.max(0,1-Math.abs(2*q-1)**2.6),1/2.6);
+   return [s*(x+w*k*.5+l),mix(lo,hi,q),t.dz(d)];
+  };
+  const sections=[4.65,4.77,4.89,...frows.slice(5,-1).map(r=>r[0])];
+  const bounds=d=>[.062+.67*(1-smooth((d-4.65)/.515)),.906-.158*(1-smooth((d-4.65)/.27))];
+  grid(g,sections.map(d=>range(t.pick(10,7,4,3),u=>panel(d,mix(...bounds(d),u),.006))),gold,brass,s<0);
+  if(close)for(const [j,end] of [5.36,5.46,5.55,5.636].entries()){
+   grid(g,range(hero?20:10,u=>{
+    const d=mix(5.156-.100*j,end,u),[,,,lo,hi]=interp(d);
+    const q=(mix(1.075+j*.149,1.027+j*.144,u)+.024*Math.sin(Math.PI*u)-lo)/(hi-lo);
+    const z=Math.max(bounds(d)[0]+.035,Math.min(.861,q));
+    return [panel(d,z-.024,.007),panel(d,z,.016),panel(d,z+.020,.008)];
+   }),gold,brass,s<0);
+  }
  }
  // Closed back face, four small fixed red lamps and cosmetic round
  // dark molding. Source photograph confirms no movable tail plate.
@@ -80,7 +113,7 @@ function artwork(t){
    const arch=Math.max(...ctx.axles.map(([a,r])=>Math.abs(d-a)<r+.060?r+(r+.034)*Math.sqrt(Math.max(0,1-((d-a)/(r+.060))**2))+.025:0));
    if(y+.047>up||y-.025<arch||d>2.19&&d<3.46&&y<.49)continue;
    const w=hero?.199:close?.21:.245,h=.037;
-   if((i+j)%2===0)letters(g,(x,y,l)=>p(d+s*x,y,l),'KITH',0,y,w,h,ghost,mat,{lift:.009,pen:.17,gap:1.12,flip:s<0});
+   if((i+j)%2===0)letters(g,(x,y,l)=>p(d-s*x,y,l),'KITH',0,y,w,h,ghost,mat,{lift:.009,pen:.17,gap:1.12,flip:s<0});
    else grid(g,[[p(d-w*.47,y-h*.63,.007),p(d+w*.47,y-h*.63,.007)],[p(d-w*.47,y+h*.63,.007),p(d+w*.47,y+h*.63,.007)]],ink,mat,s<0);
   }
  }
@@ -89,7 +122,7 @@ function artwork(t){
   for(let j=0;j<t.pick(13,10,6,3);j++)for(let i=0;i<t.pick(7,5,3,2);i++){
    const d=mix(.49,1.98,(j+.5)/t.pick(13,10,6,3)),x=mix(-.72,.72,(i+.5)/t.pick(7,5,3,2));
    if(Math.abs(x)>ctx.B(d).w-.15)continue;
-   if((i+j)%2===0)letters(g,top,'KITH',x,d,.15,.047,ghost,mat,{lift:.007,pen:.18,gap:1.14,flip:true});
+   if((i+j)%2===0)letters(g,(a,b,l)=>top(-a,b,l),'KITH',x,d,.15,.047,ghost,mat,{lift:.007,pen:.18,gap:1.14,flip:false});
    else grid(g,[[top(x-.071,d-.025,.006),top(x+.071,d-.025,.006)],[top(x-.071,d+.025,.006),top(x+.071,d+.025,.006)]],ink,mat,true);
   }
  }
