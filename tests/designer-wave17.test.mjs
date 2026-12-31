@@ -47,3 +47,13 @@ test('exact physical set evidence links appear once per component on the Designe
  const {site}=await import('../scripts/site.mjs'),html=site().get('f1/sources.html');
  for(const t of [a,b]){const anchor='<li id="'+t.road.key+'">';assert.equal(html.split(anchor).length,2);const row=html.split(anchor)[1].split('</li>')[0];assert.ok(row.includes('HRG98')&&row.includes('2023')&&row.includes('https://creations.mattel.com/products/hot-wheels-delorean-alpha5-and-dmc-12-hrg98')&&row.includes('hwcgarage.com/en/vehicle/'));}
 });
+test('DMC zinc louver faces stay under the roof crown and remain distinct across the rear glass',()=>{
+ const silver=lin('#bcbdb9');
+ for(const lod of [2,3]){
+  const blades=verts(buildRoadCar(a.road,lod)).filter(p=>color(p,silver)&&p[1]>.89&&Math.abs(p[0])<.001);
+  assert.ok(blades.length>=24);
+  assert.ok(Math.max(...blades.map(p=>p[1]))<1.15);
+  const z=blades.map(p=>p[2]).sort((x,y)=>x-y);
+  assert.equal(z.filter((d,i)=>i>0&&d-z[i-1]>.12).length,6);
+ }
+});

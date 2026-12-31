@@ -16,20 +16,64 @@ import {clubTools} from './roadclub.js?v=5';
 import {rearText,hoodText} from './roaddesigner-rally-trim.js?v=1';
 const old='designer-hrg98-dmc12',neo='designer-hrg98-alpha5';
 const black=lin('#101214'),ink=lin('#202225'),chrome=lin('#c5c8cb'),gray=lin('#95989a'),red=lin('#ae1b26'),led=lin('#e6e9e7'),silver=lin('#bcbdb9');
-const historic=donorPack([{pack:dmc,car:'dmc',shape:{trimming:['#aaa9a3','#767772',true],cabin:{glassTint:null}},wheel:{count:8,width:.035,lip:.032,dish:.023,bright:true,polished:true,hub:true,twist:0,tone:'#d5d5d4',cap:'#dce0e0',taper:[1.13,.83,.99,1.37]},cars:{[old]:{open:false,
+const historic=donorPack([{pack:dmc,car:'dmc',shape:{
+ elitePrecisionLOD:true,columns:14,fan:26,
+ trimming:['#aaa9a3','#767772',true],
+ roof:[[1.36,.875],[1.56,.961],[1.76,1.044],[1.966,1.113],[2.115,1.134],
+  [2.362,1.142],[2.617,1.138],[2.762,1.121],[3.065,1.066],[3.417,1.004],[3.714,.948],[3.96,.908]],
+ cabin:{glassTint:null,low:.056,quarter:3.816,taper:1.068,door:2.561,roof:.599,round:.043,trim:.009},
+ body:[[0,.635,.630,.838],[.046,.660,.652,.865],[.24,.694,.684,.907],
+  [.546,.737,.722,.934],[.92,.784,.764,.946],[1.25,.825,.807,.948],
+  [1.67,.823,.806,.949],[2.36,.825,.809,.949],[2.79,.831,.815,.949],
+  [3.328,.844,.831,.947],[3.72,.865,.851,.939],[4.06,.884,.871,.919],[4.24,.881,.869,.886]],
+ bonnet(d,x,{yc,yh,f}){
+  const fade=smooth((d-.048)/.116)*(1-smooth((d-1.15)/.137));
+  return mix(yc,yh,f*f)-.008*smooth((x-.554)/.024)*fade+.005*bump(x-.531,.033)*fade;
+ }
+},wheel:{count:8,width:.024,lip:.016,dish:.014,bright:true,polished:true,hub:true,twist:0,tone:'#d5d5d4',cap:'#dce0e0',taper:[1.11,.78,.87,1.27]},cars:{[old]:{open:false,
  // Remove the RLC-only red sidewall stripes, raised mirrors and plate tag.
- drop:(p,c)=>alike(c.slice(0,3),[.72,.016,.020])||p.every(([x,y,d])=>x>.785&&y>.81&&d>1.40&&d<1.70)||p.every(([x,y,d])=>x<.19&&y>.647&&y<.757&&d>4.20),
+ drop:(p,c)=>alike(c.slice(0,3),[.72,.016,.020])||
+  // Replace the slats, window trim and lamps of the opening 2012 casting.
+  p.every(([x,y,d])=>d>2.63&&d<4.04&&x<.632&&y>.886)||
+  p.every(([x,y,d])=>d>1.36&&d<2.65&&x>.50&&y>.81)||
+  p.every(([x,y,d])=>d>4.125&&x>.275&&y>.587&&y<.814)||
+  p.every(([x,y,d])=>x>.785&&y>.81&&d>1.40&&d<1.70)||p.every(([x,y,d])=>x<.19&&y>.647&&y<.757&&d>4.20),
  after:(ctx,kit)=>{
   const {g,G,hero,hi,close,prow,stern,side,screen,twin,blob,line,paint,PAINT}=ctx,{C,METAL,LIGHT,LENS,grid,range}=kit,{letters}=clubTools(kit),mat=C(.50,.04,.32);
-  // The delivered casting's rear louvers are the zinc-plated cast surface,
-  // not the dark plastic rear grille of the previous RLC variant.
-  for(let i=0;i<g.v.length;i+=STRIDE){const v=g.v,d=v[i+2]-G.z0;if(d>2.75&&d<3.91&&v[i+1]>.94&&Math.abs(v[i])<.61&&alike(v.slice(i+6,i+9),[.010,.011,.013]))for(let j=0;j<3;j++)v[i+6+j]=lin('#666868')[j];}
-  // Cast rear louvers stay silver on the outer blade faces; darker seams
-  // between them still read as individual louvers in the showroom.
-  for(let j=0;j<(hero?6:close?5:hi?4:3);j++){
-   const u=mix(.13,.85,j/((hero?6:close?5:hi?4:3)-1));
-   grid(g,[0,1].map(v=>range(hi?16:8,s=>{const p=screen(2,u+(v-.5)*.055,mix(-.75,.75,s));return [p[0],p[1]+(v?.023:.041),p[2]];})),silver,C(.56,.48,.13),true);
+  // Six folded zinc blades occupy the full rear aperture. Keep their
+  // trailing edges silver and the short return walls in shadow.
+  const zinc=C(.31,.68,.28),seal=C(.52,.02,.19),n=close?6:hi?4:3;
+  for(let j=0;j<n;j++){
+   const a=.108+j*.84/n,b=a+.787/n;
+   grid(g,range(close?18:8,u=>{
+    const x=mix(-.795,.795,u);
+    return [[a,.006],[a+.012,.013],[b,.020],[b+.006,.014]].map(([d,h])=>{
+     const q=screen(2,d,x);return [q[0],q[1]+h,q[2]];
+    });
+   }),silver,zinc);
+   if(hi)grid(g,range(12,u=>[.004,.019].map(h=>{
+    const q=screen(2,b,mix(-.795,.795,u));return [q[0],q[1]+h,q[2]];
+   })),ink,seal);
   }
+  twin(()=>{
+   const post=(d,y,l)=>{const p=ctx.pane(d,Math.min(y,ctx.rail(d)[1]-.004));return [p[0]+l,p[1],p[2]];};
+   grid(g,range(hi?9:3,u=>{
+    const y=mix(.811,1.103,u),d=2.558-.057*u;
+    return [post(d-.078,y,.014),post(d+.090,y,.014)];
+   }),paint,PAINT,true);
+   if(hi){
+    line(side,[[2.48,.793],[2.481,.814]],.005,ink,seal,.006);
+    line(side,[[1.44,.790],[1.417,.812]],.005,ink,seal,.006);
+    for(const d of [2.534,2.576,2.618])line(post,[[d,.847],[d-.046,1.070]],.006,gray,zinc,.021);
+    line(post,[[1.403,.838],[1.662,.972],[1.927,1.069],[2.092,1.098],[2.419,1.095],[2.481,.823],[1.970,.831],[1.403,.838]],.009,ink,seal,.013);
+    line(post,[[1.755,.837],[1.829,.942],[2.306,.942],[2.337,.839]],.006,ink,seal,.015);
+    line(post,[[2.65,.846],[2.607,1.075],[2.96,1.027],[3.283,.971],[3.66,.896],[3.722,.867],[3.17,.854],[2.65,.846]],.008,ink,seal,.012);
+   }
+   grid(g,range(hi?14:5,u=>{
+    const x=u*.80;
+    return [[.193,.037],[.214,.064],[.238,.062],[.25,.031],[.291,.029]].map(([y,l])=>prow(x,y,l));
+   }),black,seal);
+  });
   // Exact delivered DMC has black bumpers and sill, not a fully silver
   // lower face. Rounded black end panels follow the wedge's actual surface.
   twin(()=>{
@@ -44,11 +88,16 @@ const historic=donorPack([{pack:dmc,car:'dmc',shape:{trimming:['#aaa9a3','#76777
      blob(stern,[[a,lo,up],[b,lo,up]],y===2&&x>1?lin('#d87e16'):y===1&&x===0?led:lin('#ac2524'),y===1&&x===0?LENS:LIGHT,.033,{n:5,r0:.003,r1:.003});
     }
    }
+   if(close){
+    // Shallow inlet ribs under the rubber bumper, plus the zinc headlamp lip.
+    for(const y of [.266,.286])line(prow,range(8,u=>[u*.584,y]),.004,ink,seal,.038);
+    line(prow,range(6,u=>[mix(.480,.781,u),.622]),.005,chrome,zinc,.021);
+   }
    // Orange lower lamp printed to stand on the black bumper.
    blob(prow,[[.56,.423,.467],[.67,.423,.467]],lin('#e07925'),LENS,.021,{n:7,r0:.004,r1:.004});
   });
   if(hi){
-   letters(g,(x,y,l)=>prow(x,y,l),'DMC',0,.583,.168,.035,led,mat,{lift:.024,pen:.18,gap:1.1,flip:false});
+   letters(g,(x,y,l)=>prow(-x,y,l),'DMC',0,.583,.224,.043,led,mat,{lift:.027,pen:.19,gap:1.1,flip:true});
    grid(g,[[stern(-.16,.611,.022),stern(.16,.611,.022)],[stern(-.16,.748,.022),stern(.16,.748,.022)]],chrome,METAL,true);
    letters(g,(x,y,l)=>stern(x,y,l),'DMC',0,.680,.144,.035,black,mat,{lift:.028,pen:.17,gap:1.15,flip:true});
    letters(g,(x,y,l)=>stern(x,y,l),'DELOREAN',-.47,.459,.385,.031,silver,mat,{lift:.018,pen:.16,gap:1.24,flip:true});
