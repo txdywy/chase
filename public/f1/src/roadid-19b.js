@@ -4,6 +4,8 @@ import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {S35,r35} from './roadr35.js?v=1';
 import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=3';
+import {racer69} from './roadvettes.js?v=1';
+const R69=racer69('id-fxb19',id5WheelRecipe(),'#2347d8');
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fairing:.09,crisp:.007,clearance:.045,shoulder:[.13,.07],sill:.15,flare:[.015,.61,.68],sweep:[.15,.12],trimming:['#17191a','#38393b'],floor:d=>.16,hem:(d,o)=>Math.max(o,.15)};
 const body=(length,front,more)=>({...base,length,front,...more});
@@ -42,9 +44,8 @@ export const shapes={
  bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.20)/Math.max(.30,w-.20)));},sideWidth(d,y,{w,t}){return w-.03*t*t-.09*s((d-1.22)/.38)*(1-s((d-2.8)/.45))*Math.exp(-(((y-.39)/.15)**2));}}),
 'id-fxb18':body(4.48,.94,{fan:32,columns:14,shoulder:[.13,.08],body:[[0,.56,.61,.79],[.18,.69,.74,.88],[.35,.733,.824,.934],[.64,.781,.887,.956],[.94,.811,.918,.962],[1.28,.87,.90,.954],[1.62,.90,.90,.929],[2.02,.92,.91,.907],[2.42,.89,.92,.916],[2.94,.91,.94,.95],[3.37,.908,.973,.973],[3.64,.896,.949,.962],[3.93,.88,.917,.939],[4.25,.84,.867,.89],[4.48,.80,.83,.84]],
  nose:[[.15,.14],[.27,.055],[.46,.022],[.61,.04]],tail:[[.17,.12],[.35,.05],[.67,.022],[.83,.07]],cabin:{...open(1.81,2.32,2.79,3.24,.748,.53,1.245),base:.70},seat:2.58,sideWidth:hip}),
-'id-fxb19':body(4.60,.90,{fan:32,columns:14,shoulder:[.16,.096],sill:.14,body:[[0,.42,.47,.74],[.14,.49,.56,.84],[.38,.536,.72,.897],[.663,.577,.839,.923],[.932,.608,.874,.936],[1.29,.65,.81,.896],[1.61,.69,.72,.824],[2.02,.72,.75,.799],[2.48,.76,.81,.841],[2.88,.85,.96,.918],[3.216,.875,.994,.932],[3.55,.882,1.013,.939],[3.81,.86,.96,.928],[4.18,.82,.89,.911],[4.60,.79,.85,.852]],
- nose:[[.14,.11],[.24,.04],[.39,0],[.47,.05]],tail:[[.14,.19],[.31,.075],[.59,.02],[.85,0]],cabin:{...open(1.66,2.14,2.64,3.10,.66,.57,1.19),base:.62},seat:2.33,
- bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.31)/Math.max(.25,w-.31)));},sideWidth:hip}),
+// (the racer of 1969: a body of its own, roadvettes.js)
+'id-fxb19':R69.shapes['id-fxb19'],
 'id-fxb20':body(4.72,.98,{fan:32,columns:14,sill:.095,shoulder:[.12,.085],body:[[0,.23,.29,.81],[.13,.28,.42,.90],[.36,.368,.623,.977],[.582,.432,.765,1.008],[.81,.51,.835,1.015],[.98,.57,.85,1.015],[1.28,.63,.83,.981],[1.57,.66,.73,.911],[2.03,.71,.76,.901],[2.54,.73,.79,.927],[3.08,.75,.85,.978],[3.603,.772,.916,1.016],[3.955,.761,.911,1.014],[4.15,.75,.88,1.0],[4.46,.70,.80,.96],[4.72,.64,.69,.88]],
  nose:[[.10,.107],[.20,.059],[.29,.032]],tail:[[.11,.12],[.27,.06],[.50,.044],[.69,.026]],cabin:cabin(1.31,2.03,2.95,3.72,.66,.55,{closed:true,crown:.023}),roof:[[1.48,.78],[1.78,.91],[2.05,1.056],[2.30,1.09],[2.59,1.10],[2.89,1.06],[3.23,.96],[3.72,.82]],seat:2.23,eye:.22,sideWidth:hip,bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.22)/Math.max(.3,w-.22)));}})
 };
@@ -229,29 +230,7 @@ export function features(kit){
 
  // D-type driver's fairing and tall rear wing.
  g.loft([[2.823,.138,.836,1.089],[2.927,.193,.842,1.145],[3.061,.196,.844,1.122],[3.27,.158,.839,1.031],[3.49,.098,.84,.959],[3.703,.035,.838,.917]].map(([d,w,bot,top])=>({z:dz(d),x:-.34,w,bot,top,e:2})),{seg:hi?16:8,c:paint,m:PAINT});spoiler(ctx,4.31,1.18,1.74);for(const x of [-.868,.868])box(x,1.172,4.31,.016,.091,.214,ink,kit.CARBON);cockpit(ctx,2.71,.85,1.11);hardwareFor(ctx,6);},
-'id-fxb19'(ctx){
- const {box,rod,drum}=shop(ctx),{line,blob,stern,bonnet,side,prow,twin,hi,close}=ctx;
- twin(()=>{
-  blob(prow,[[0,.194,.312],[.356,.197,.329],[.632,.251,.342]],ink,grille,.014,{r0:0,r1:.018});
-  line(prow,[[0,.162],[.46,.18],[.684,.213]],.026,ink,kit.CARBON,.019);
-  blob(bonnet,[[.125,.43,.569],[.219,.447,.765],[.403,.526,.801],[.497,.716,.788]],ink,satin,.012);
-  for(const [x,d] of [[.552,.257],[.696,.327]]){
-   for(const [r,z,c,m] of [[.068,.018,steel,CHROME],[.052,.026,ice,LENS]])
-    kit.grid(ctx.g,kit.range(close?18:hi?10:6,t=>[.001,r].map(k=>bonnet(d+k*1.23*Math.cos(2*Math.PI*t),x+k*Math.sin(2*Math.PI*t),z))),c,m,true);
-  }
-  for(const x of [.517,.715]){
-   for(const [r,h,c,m] of [[.084,.008,steel,CHROME],[.074,.014,ink,satin],[.062,.019,lin('#e41e2b'),LIGHT],[.034,.024,red,LENS]])
-    kit.grid(ctx.g,kit.range(close?20:hi?12:6,t=>[.001,r].map(k=>stern(x+k*Math.cos(2*Math.PI*t),.639+k*Math.sin(2*Math.PI*t),h))),c,m,true);
-  }
-  line(stern,[[.149,.476],[.578,.489],[.792,.524]],.035,steel,CHROME,.018);
-  blob(stern,[[0,.206,.358],[.484,.241,.346],[.733,.295,.361]],ink,satin,.01,{r0:0,r1:.013});
-  rod([[.63,.707,1.68],[.567,1.155,2.066],[.559,1.199,2.134],[.559,1.199,2.575],[.566,1.167,2.674],[.65,.842,3.07]],.046,blue,C(.20,.42,.7),hi?12:5);
-  rod([[.67,.337,1.325],[.826,.221,1.483],[.869,.216,1.736],[.871,.218,2.655],[.903,.235,2.794]],.066,steel,CHROME,hi?12:6);
-  drum([.919,.235,2.794],'x',[[.068,-.048],[.068,.014],[.052,.018],[.051,-.016]],steel,CHROME,hi?14:7);
-  drum([.919,.235,2.794],'x',[[.052,.005],[.001,.005]],ink,satin,hi?14:7);
-  if(hi)for(const d of [1.69,2.572])drum([.87,.218,d],'z',[[.071,-.017],[.073,.017]],gray,CHROME,12);
-  for(const d of [1.384,1.472,1.56])line(side,[[d,.56],[d+.065,.388]],.025,ink,satin,.012);
- });for(const d of [2.13,2.62])box(0,1.20,d,1.14,.064,.075,blue,C(.20,.42,.7));cockpit(ctx,2.51,.73,1.08);hardwareFor(ctx,7);},
+'id-fxb19'(ctx){R69.features(kit)['id-fxb19'](ctx);cockpit(ctx,2.80,.73,1.08);hardwareFor(ctx,7);},
 'id-fxb20'(ctx){
  const {box,rod}=shop(ctx),{g,dz,twin,line,blob,prow,bonnet,side,stern,hi,close}=ctx;
  const lip=C(.22,.36,.72);

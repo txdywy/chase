@@ -985,11 +985,11 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  if(key==='elite-jcp46')chair(-dx,seat);else pair(g,()=>chair(dx,seat+(S.central||0)));
  if(S.central)chair(0,seat);
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
- const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53);
- // (dash: [share of the usual width, set back by], for a narrow cabin behind a bowed screen)
+ const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53)+(S.dash?.[2]||0);
+ // (dash: [share of the usual width, set back by, wheel and dials set back by], for a narrow cabin behind a bowed screen)
  const [wide,back]=S.dash||[1,0];
  form(0,a+back,[[.121,1.22*wide,y-.052,y+.004],[.27,1.29*wide,y-.077,y+.05],[.435,1.21*wide,y-.054,y+.008]],dark);
- form(x,a,[[.243,.24,y-.01,y+.043],[.36,.388,y-.015,y+.102],[.443,.369,y,y+.093]],black);
+ form(x,a+(S.dash?.[2]||0),[[.243,.24,y-.01,y+.043],[.36,.388,y-.015,y+.102],[.443,.369,y,y+.093]],black);
  const stem=g.n;
  const rim=(ang,r)=>[x+r*Math.cos(ang),y+.018+r*Math.sin(ang),dz(z-.24*r*Math.sin(ang))];
  rod(range(hero?36:16,t=>rim(t*Math.PI*2,.133)),.015,black);
