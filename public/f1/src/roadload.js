@@ -68,6 +68,8 @@ const FILES=[
  ['designer-hrg98-dmc12',()=>import('./roaddesigner-delorean.js?v=1')],
  ['designer-hrg98-alpha5',()=>import('./roaddesigner-delorean.js?v=1')],
  ['designer-jfl28',()=>import('./roaddesigner-kith-batmobile.js?v=1')],
+ ['vintage-6400-hk-red',()=>import('./roadvintage-1970-redbaron.js?v=1')],
+ ['vintage-6413-us-lightgreen',()=>import('./roadvintage-1970-seasider.js?v=1')],
  ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=1')],
  ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=1')],
  ['vintage-6404-us-purple vintage-6403-us-red vintage-6401-hk-green',()=>import('./roadvintage-1970-customs.js?v=1')],
