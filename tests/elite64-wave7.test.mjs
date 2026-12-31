@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=54';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=56';import{STRIDE}from'../public/f1/src/mesh.js?v=5';import{site}from'../scripts/site.mjs';import{createHash}from'node:crypto';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{STRIDE}from'../public/f1/src/mesh.js?v=5';import{site}from'../scripts/site.mjs';import{createHash}from'node:crypto';
 const t=ROAD_TEAMS.find(t=>t.id===4012),r=t.road;await loadCars([t]);
 const h=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
 const bounds=m=>{let maxY=-Infinity,maxZ=-Infinity,flagged=0;for(let i=0;i<m.v.length;i+=STRIDE){maxY=Math.max(maxY,m.v[i+1]);maxZ=Math.max(maxZ,m.v[i+2]);if(m.v[i+16]>=7)flagged++;}return{maxY,maxZ,flagged}};
