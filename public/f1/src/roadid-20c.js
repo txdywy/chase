@@ -6,6 +6,7 @@ import {pack as p19d} from './roadid-19d.js?v=1';
 import {pack as p19e} from './roadid-19e.js?v=1';
 import {pack as p19f} from './roadid-19f.js?v=3';
 import {pack as pZ} from './roadnft-s8.js?v=4';
+import {shapeG,partsG} from './roadvwgtr.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {ZID,zid} from './roadjdm.js?v=1';
 import {RS2,rs200} from './roadford.js?v=1';
@@ -17,7 +18,7 @@ const base={ownDoors:true,fan:24,fairing:.085,crisp:.010,clearance:.032,shoulder
 const same=(p,k,more={})=>({...p.shapes[k],...more});
 export const shapes={
  'id-gml25':same(p19e,'id-fxb47',{trimming:['#38393a','#29292a']}),
- 'id-gml27':same(p19d,'id-fxb38',{trimming:['#171b1d','#28467c'],cabin:{...p19d.shapes['id-fxb38'].cabin,paint:'#1a3792',frit:.82}}),
+ 'id-gml27':{...shapeG('#1a3792'),trimming:['#171b1d','#28467c']},
  'id-gml39':same(p19c,'id-fxb21',{trimming:['#1a1a1b','#3d3e3e']}),
  'id-gvy30':same(p19e,'id-fxb43',{trimming:['#e48332','#cc6d27']}),
  'id-gwt05':same(p19f,'id-fxb50',{trimming:['#ac8a30','#e0b24c']}),
@@ -161,20 +162,10 @@ export function features(kit){
    for(const x of [.126,.522])g.loft([[4.146,.128,.186],[4.308,.099,.246],[4.449,.116,.274]].map(([d,bot,top])=>({z:dz(d),x,w:.013,bot,top,e:4})),{seg:6,c:ink,m:CARBON});
   });
  },
- 'id-gml27'(ctx){donor(ctx,fD['id-fxb38'],1,(v,k,G)=>((v[k+1]<.5||v[k+2]<G.z0+.6)&&v[k+9]===7&&v[k+6]>.25&&v[k+7]<.1)?lin('#234aa0'):null);tintGlass(ctx,'#1455d8');
-  const {prow,stern,side,twin,line,blob,g,hi}=ctx;
-  grid(g,range(hi?28:12,t=>[.081,.095].map(r=>prow(r*Math.cos(t*2*Math.PI),.862+r*Math.sin(t*2*Math.PI),.031))),steel,CHROME,true);
-  twin(()=>{
-   line(prow,[[0,.862],[.035,.938]],.014,steel,CHROME,.032);
-   line(prow,[[0,.846],[.034,.792],[.082,.899]],.014,steel,CHROME,.032);
-   blob(side,[[1.37,.189,.2],[1.55,.15,.248],[3.02,.144,.225],[3.18,.16,.29]],ink,CARBON,.018,{r0:0,r1:.01});
-   line(side,[[1.45,.203],[1.56,.226],[3.01,.204],[3.15,.264]],.014,lin('#2866dc'),gloss,.027);
-   if(hi){
-    line(stern,[[0,.84],[.115,.84],[.131,.824]],.024,steel,CHROME,.022);
-    line(stern,[[0,.96],[.56,.96]],.009,steel,METAL,.016);
-    for(let i=0;i<5;i++)line(side,[[3.663+i*.075,.84],[3.703+i*.073,.96]],.006,steel,METAL,.017);
-   }
-  });
+ 'id-gml27'(ctx){partsG({top:'#1a3792',skirt:'#1d4aa8',tail:'#1b48a4'})(ctx,kit);tintGlass(ctx,'#1455d8');
+  // the strokes in the ring on the front
+  const {prow,twin,line}=ctx;twin(()=>{line(prow,[[0,.690],[.038,.772]],.014,steel,CHROME,.018);line(prow,[[0,.672],[.036,.612],[.084,.728]],.014,steel,CHROME,.018);});
+  h(ctx,1);
  },
  'id-gml39'(ctx){donor(ctx,fC['id-fxb21'],2,(v,k,G)=>v[k+1]>1.42&&v[k+2]-G.z0>.78&&v[k+9]===7?lin('#d6d6d3'):null);
   if(ctx.close){
@@ -183,7 +174,7 @@ export function features(kit){
     rod([[.265,1.374,.975],[.322,1.38,.954],[.351,1.326,.937],[.353,1.19,.937],[.395,1.125,1.01]],.018,steel,CHROME,8);
     rod([[.204,1.435,1.33],[.278,1.431,1.385],[.329,1.36,1.389],[.329,1.14,1.389]],.014,gold,METAL,8);
     for(const y of [1.22,1.29])box(.353,y,.937,.045,.023,.046,ink,CARBON);
-    ctx.line(ctx.side,[[1.39,.26],[1.62,.236],[3.04,.236],[3.27,.28]],.016,steel,CHROME,.018);
+    ctx.line(ctx.side,[[1.40,.350],[1.62,.342],[3.00,.342],[3.16,.350]],.016,steel,CHROME,.018);
    });
   }
  },

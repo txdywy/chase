@@ -13,12 +13,12 @@ export const CARS=[
  mk(922,'HRX24','AVL','阿斯顿马丁 Vulcan · NFT','Vulcan','Aston Martin',2015,'#c51c2c','#16171a',[4.81,2.075,1.22,2.74,1.71,1.73],['285/35 R19','345/35 R19',19,19],[831,780,1350,2.9,325,6500,7750,8200,6,.51,1.35,1.32,320],'7.0 L 自然吸气 V12','aston-martin-vulcan/spectraflame-volcano-red-2023-rr10spm','https://en.wikipedia.org/wiki/Aston_Martin_Vulcan'),
  mk(923,'HRX22','MFN','迈凯伦 F1 · NFT','McLaren F1','McLaren',1993,'#67943c','#dfe3e3',[4.287,1.820,1.140,2.718,1.568,1.472],['235/45 R17','315/45 R17',17,17],[627,650,1260,3.4,386,5600,7400,7500,6,.42,1.08,1.08,0],'6.1 L V12','mclaren-f1/spectraflame-silverstone-green-2023-rr10spm','https://en.wikipedia.org/wiki/McLaren_F1',{trim:'#d39942',shift:.26}),
  mk(924,'HRX23','PHR','帕加尼 Huayra Roadster · NFT','Huayra Roadster','Pagani',2017,'#ed9e1c','#242326',[4.605,2.036,1.169,2.98,1.68,1.68],['255/30 R20','355/25 R21',20,21],[764,1000,1280,3.0,350,4000,6200,6800,7,.44,1.2,1.25,110],'6.0 L 双涡轮 V12','17-pagani-huayra-roadster/spectraflame-varennesite-arancione-2023-rr5spm','https://www.pagani.com/huayra-roadster/',{ratios:{gears:[3.19,2.10,1.60,1.29,1.10,.96,.789],final:3.0}}),
- mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#68c6df','#141618',[4.76,1.91,1.75,2.90,1.60,1.65],['235/50 R18','275/45 R18',18,18],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
+ mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#68c6df','#141618',[4.87,1.95,1.75,2.885,1.62,1.56],['215/47 R21','255/33 R24',21,24],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
 ];
 CARS[1].sources.push(['HRX24 实物四视角（FYB45 铸件）','https://www.hwcgarage.com/en/vehicle/aston-martin-vulcan-2023-rouge-hrx24']);
 const Black='#17171b',White='#e9e8e4',Silver='#b9bfc0',Red='#a92a32';
 const coat=[0,.13,.105,0];
-export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,...(i===4?{atlas:{half:2.88,y:.8,side:.61}}:{}),number:'NFT'+c.id,finishes:[
+export const PAINT=Object.fromEntries(CARS.map((c,i)=>[c.key,{id:c.id,...(i===4?{atlas:{half:2.62,y:.72,side:.65,tail:4.08}}:{}),number:'NFT'+c.id,finishes:[
  {name:['NFT 烧橙棋旗','NFT 火山红','NFT 银石绿','NFT 琥珀金','NFT 粉蓝滑板店'][i],ink:c.paint,paint:c.paint,coat:i===1?[.19,.084,.184,.142]:i===2?[.215,.088,.192,.12]:i===3?[.203,.082,.193,.125]:i===4?[.146,.098,.18,.134]:[...coat],art:1},
  {name:['GT3 素橙','Vulcan 素红','F1 素绿','Roadster 素金','Panel 素蓝'][i],ink:c.paint,paint:c.paint,coat:[...coat]},
  {name:['GT3 模拟灰','Vulcan 模拟灰','F1 模拟灰','Roadster 模拟灰','Panel 模拟灰'][i],ink:'#92989c',paint:'#92989c',coat:[0,.13,.13,0]}]}]));
@@ -94,7 +94,9 @@ export const ART={
   });
   tail(()=>word('Huayra',.365,.641,.049,Black,{slant:1}));
  }],
- 'nft-hrx25':[({both,top,tail,fill,line,disc,word})=>{
+ 'nft-hrx25':[a=>{const {both,top,tail}=a;
+  // (drawn for a van whose cargo sides stood further back and higher: the upper board is moved to this one's)
+  const q=([z,y])=>y>1.1?[z-.31,y*.95+.005]:[z,y],fill=(c,...p)=>a.fill(c,...p.map(q)),line=(c,w,...p)=>a.line(c,w,...p.map(q)),word=(t,z,y,...r)=>a.word(t,...q([z,y]),...r),disc=(c,z,y,r)=>a.disc(c,...q([z,y]),r);
   both(()=>{
    const wine='#982633',ink='#191c25',cream='#ffe9bc';
    fill(wine,[-1.07,.826],[1.92,.852],[2.266,.806],[-.828,.379]);
@@ -111,9 +113,9 @@ export const ART={
    word('HOT WHEELS',1.378,1.418,.101,'#80dbec',{slant:1});
    for(let j=0;j<3;j++)line(wine,.016,[1.37,1.232-j*.039],[2.28,1.232-j*.039]);
    // Original shop mascot on a tilted board.
-   line(ink,.046,[1.984,1.032],[2.288,1.073],[2.34,1.113]);
-   for(const x of [2.052,2.243])disc(ink,x,.992+(x-2)*.15,.038);
-   line(ink,.067,[2.064,1.085],[2.19,1.157],[2.237,1.111]);
+   line(ink,.046,[1.984,1.105],[2.288,1.146],[2.34,1.186]);
+   for(const x of [2.052,2.243])disc(ink,x,1.101+(x-2)*.10,.034);
+   line(ink,.067,[2.064,1.125],[2.19,1.177],[2.237,1.151]);
    line(wine,.103,[2.196,1.146],[2.098,1.283]);
    disc(White,2.049,1.407,.203);disc(ink,2.049,1.407,.186);disc(cream,2.046,1.373,.139);
    for(const x of [1.995,2.094])disc(ink,x,1.394,.024);

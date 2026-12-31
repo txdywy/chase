@@ -9,7 +9,7 @@ const LID=1.430,EDGE=d=>mix(.560,.680,unit(d/1.4));
 // o: {year, estate, front, length, up: how much higher the body stands, r: radius of each wheel opening, trimming, seat, wheel, parts, hole;
 // tall: how much deeper the flank is than the car's, for the stocky castings (the roof keeps its own height above it); rake: nose down;
 // nose, top: rows of the flank's front and of the roof in place of the usual ones, glass: where the roof of an estate ends;
-// sedan: a longer roof with a post behind the door; posts: [[foot, head, half its width], ...] of an estate; ribs: false for a smooth roof}
+// grip: how far ahead of the shut line the handle lies; sedan: a longer roof with a post behind the door; posts: [[foot, head, half its width], ...] of an estate; ribs: false for a smooth roof}
 export function trifive(name,o){
  const {year,estate,sedan,front=.75,length=5,up=0,r=[.400,.400],tall=1}=o,V=y=>y*tall+up,U2=V(.996)-.996,more=sedan?.100:0,fins=year===57,s=front-.75,k=(length-3.74-s)/(5-3.74);
  const D=d=>d<.20?d*(1+s/.20):d<3.74?d+s:3.74+s+(d-3.74)*k,I=d=>d<.20+s?d/(1+s/.20):d<3.74+s?d-s:3.74+(d-3.74-s)/k,put=l=>l.map(([d,...h])=>[D(d),...h]),lift=l=>l.map(p=>p.map((v,i)=>i&&i<=2?V(v):v)),raise=l=>l.map(([d,y])=>[d,y+U2]),hi=l=>l.map(([y,q])=>[V(y),q]);
@@ -152,7 +152,7 @@ function work(t,o){
   for(let j=0;j<(close?9:5);j++){const d=D(2.900)+j*(close?.118:.236);if(d>S.cabin.c-.06)break;twin(()=>g.tube(range(close?9:5,v=>R(d,v*.93,.001)),.0100,.0076,{sides:close?5:3,c:c[0],m:c[1]}));}}
  // ---- the flank ----
  const m=D(estate?2.68:2.86);if(hi)joint(side,[[W-.02,belt(W)-.06],[W-.05,Y(.90)],[W-.06,Y(.36)],[W-.03,Y(.306)],[m-.05,Y(.306)],[m-.01,Y(.35)],[m,Y(.70)],[m,belt(m)-.07]]);
- handle(m-.200,Y(.862));under([.50],S.length-.30);mirror(W-.06,.955,Y(1.045));
+ handle(m-(o.grip||.200),Y(.862));under([.50],S.length-.30);mirror(W-.06,.955,Y(1.045));
  if(hi)twin(()=>line(side,[[A+S.arches[0][0]+.06,.302+U*.5],[2.2,.300+U*.5],[Z-S.arches[1][0]-.06,.302+U*.5]],.0110,...chrome,.004));
  o.trim?.(t,{Y,D,trim,sheet,silver,chrome,side,line,blob,joint,belt});
  o.after?.(t,{Y,D,belt});

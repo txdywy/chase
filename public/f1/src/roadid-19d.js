@@ -1,6 +1,7 @@
 // Bespoke physical Hot Wheels id castings FXB30–38. Profiles authored per individual
 // model from loose/boxed comparison photos, all scale conversions and aero estimates independent.
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
+import {shapeG,partsG} from './roadvwgtr.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {mustang6,hook} from './roadponies.js?v=1';
@@ -62,12 +63,7 @@ export const shapes={
  'id-fxb37':M15.shapes.mustang6,
  // FXB38 radically chopped T1 bus with broad lower rounded cab, black roof and
  // separate rocker splitter/cooling side fins. Side window and rear vent layout specific.
- 'id-fxb38':base({front:.78,length:4.55,eye:.18,sill:.14,shoulder:[.087,.068],flare:[.013,.52,.62],
- body:[[0,.91,.91,.79],[.06,.96,.96,.85],[.18,1.01,1.015,.92],[.40,1.04,1.05,.964],[.78,1.05,1.055,.987],[1.09,1.05,1.05,.974],[1.42,1.047,1.048,.954],[1.83,1.044,1.045,.947],[2.23,1.044,1.045,.948],[2.66,1.042,1.048,.96],[3.09,1.043,1.05,.978],[3.51,1.04,1.05,.992],[3.91,1.035,1.045,.980],[4.20,1.033,1.04,.954],[4.45,1.026,1.033,.933],[4.55,1.017,1.02,.913]],
- nose:[[.18,.12],[.3,.05],[.47,0],[.73,.02],[.94,.06]],tail:[[.14,.10],[.29,.029],[.49,0],[.78,.01]],sweep:[.12,.05],
- roof:[[.18,1.03],[.30,1.17],[.47,1.40],[.63,1.52],[.83,1.56],[1.11,1.57],[2.04,1.57],[2.90,1.57],[3.64,1.56],[4.10,1.56],[4.29,1.51],[4.42,1.36],[4.49,1.05]],
- cabin:cabin(.15,.72,4.11,4.50,.86,.80,1.52,2.25,{flat:true,round:.045,trim:.020,chrome:false,paint:'#191a1d',cap:'#191a1d',frit:1.05,closed:true}),seat:.82,
- sideWidth(d,y,{w,t}){return w-.032*t*t+.009*bump(y-.95,.05);},floor:()=>.15}),
+ 'id-fxb38':shapeG('#191a1d'),
 };
 export const wheels=Object.fromEntries(Object.keys(shapes).map(k=>[k,id5WheelRecipe()]));
 export function features(kit){
@@ -231,31 +227,8 @@ export function features(kit){
  },
  'id-fxb37'(ctx){M15.features(kit).mustang6(ctx);id(ctx,'NIGHTBURNERZ','#e1e1df','#c61c28');},
  'id-fxb38'(ctx){
- const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,line,blob}=ctx,{box,rod,lamp}=shop(ctx);
- twin(()=>{
-  // Black pointed V nose section and recessed round chrome lamp buckets.
-  blob(prow,[[-.012,.70,1.04],[.33,.82,1.045],[.58,.93,1.04]],ink,gloss,.014,{n:14,across:4,r0:0,r1:.012});
-  const r=prow(.65,.73,.023);lamp([r[0],r[1],r[2]-dz(0)],[.05,0,-1],.092,{c:ice,m:LENS,out:.018,bucket:.035});
-  line(prow,[[0,.70],[.33,.82],[.58,.93]],.013,chrome,metal,.023);
-  blob(prow,[[0,.208,.36],[.49,.205,.35],[.69,.235,.31]],ink,grille,.022,{n:10,across:3,r0:0,r1:.02});
-  line(prow,[[0,.40],[.58,.40],[.80,.43]],.035,red,gloss,.027);
-  if(hi){
-   line(prow,[[.60,.88],[.71,.88]],.026,amber,LENS,.024);
-   line(side,[[1.66,.86],[1.79,.86]],.019,chrome,metal,.018);
-   line(side,[[2.04,.85],[2.13,.85]],.016,ink,gloss,.018);
-  }
-  box(.64,1.535,4.22,.042,.085,.14,ink,CARBON);
-  sideDoors(ctx,[.83,1.93,3.54],.29,1.02);
-  // Closed windscreen and side cargo windows, low black roof with louver stacks.
-  if(hi)for(let j=0;j<5;j++)line(side,[[3.65+j*.075,.84],[3.69+j*.073,.96]],.013,ink,mat,.014);
-  grid(g,[[[.82,.17,dz(1.26)],[1.0,.16,dz(1.39)]],[[.82,.12,dz(3.22)],[1.0,.10,dz(3.30)]]],red,gloss,true);
-  blob(stern,[[.65,.59,.88],[.74,.59,.885],[.805,.61,.87]],ink,gloss,.017,{n:8,across:3,r0:.025,r1:.025});
-  for(const [y,c] of [[.65,ice],[.73,lin('#ee2221')],[.815,amber]])line(stern,[[.687,y],[.777,y]],.048,c,LIGHT,.032);
-  line(stern,[[.56,.96],[.56,.48],[.51,.45],[0,.45]],.008,grey,mat,.012);
-  blob(stern,[[0,.16,.32],[.44,.16,.33],[.78,.19,.31]],ink,CARBON,.017,{n:10,across:3,r0:0,r1:.02});
-  line(stern,[[0,.36],[.68,.36],[.85,.39]],.031,red,gloss,.025);
-  shop(ctx).tip(.49,.24,4.50,.066);
- });g.wing({x0:-.82,x1:.82,z:dz(4.25),y:1.57,chord:.19,aoa:.05,th:.08,camber:.006,te:.02,steps:hi?4:2,c:ink,m:gloss});id(ctx,'NIGHTBURNERZ','#d9dce0','#c51d26',{face:'#e3e6e6',metal:true});
+  partsG({top:'#191a1d',skirt:'#c01f26',bands:[[-.058,.058,'#c32127'],[-.178,-.062,'#e6b422']]})(ctx,kit);
+  id(ctx,'NIGHTBURNERZ','#d9dce0','#c51d26',{face:'#e3e6e6',metal:true});
  }
  };
 }

@@ -45,8 +45,8 @@ export const daylight=(ctx,pts,{c,m,w=.0095,posts=[],foot})=>{ // (foot: with a 
  if(hi)for(const [p,q] of posts)line(at,[[p,y(low,p)],[q,y(up,q)]],w*.9,c,m,.0070);
 };
 // The hind window: the pane in a painted border with rounded corners and a bright line. t0, t1: where it begins and ends on the slope; u0, u1: its half
-// width there, as a share of the cabin's.
-export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105})=>{
+// width there, as a share of the cabin's; apron: in how many steps the border below it follows the slope.
+export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105,apron=2})=>{
  const {g,far,hi,close,hero,screen,bonnet,dz,twin,kit}=ctx;if(far)return;const [paint,PAINT]=roofed(ctx);
  const n=close?5:3,wide=t=>mix(u0,u1,unit((t-t0)/(t1-t0))),h=(t1-t0)*r*1.5;
  const on=(t,u,l)=>{const p=screen(2,t,u),e=screen(2,Math.min(1,t+.02),u),b=screen(2,Math.max(0,t-.02),u),k=Math.hypot(e[2]-b[2],e[1]-b[1])||1;return [p[0],p[1]+l*(e[2]-b[2])/k,p[2]-l*(e[1]-b[1])/k];};
@@ -59,7 +59,7 @@ export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105})=>{
   kit.grid(g,[...edge.map(([t,u])=>col(t,u))],paint,PAINT,false);
   const u=edge[0][1],v=edge.at(-1)[1];kit.grid(g,range(2,q=>row(t0*q,u)),paint,PAINT,false);
   // (and an apron from its foot down to the boot, which lies lower in the middle)
-  const foot=row(1,v);kit.grid(g,[...range(2,q=>row(mix(t1,1,q),v)),foot.map(([x,y,z])=>{const q=bonnet(z-dz(0)+.050,x);return [q[0],Math.min(y,q[1]+.0015),q[2]];})],paint,PAINT,false);
+  const foot=row(1,v);kit.grid(g,[...range(apron,q=>row(mix(t1,1,q),v)),foot.map(([x,y,z])=>{const q=bonnet(z-dz(0)+.050,x);return [q[0],Math.min(y,q[1]+.0015),q[2]];})],paint,PAINT,false);
   if(hi)g.tube([...range(4,q=>[t0,u*q]).slice(0,-1),...edge,...range(4,q=>[t1,v*(1-q)]).slice(1)].map(([t,x])=>on(t,x,.009)),w,w*.7,{sides:hero?6:4,c,m});
  });
 };

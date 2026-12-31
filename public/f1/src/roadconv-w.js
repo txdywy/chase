@@ -271,7 +271,7 @@ const parts63=draw((ctx,kit)=>{
 // reaches round from behind the hoop down to the wing ====
 const O85=SHAPES12J.irocz,W85=way([0,0],[1.090,1.155],[3.655,3.720],[4.860,4.800]),H85=.070,E85=d=>mix(.690,.720,unit(W85.fi(d)/1.5)),LID85=1.665;
 const SHAPE85={
- front:1.155,length:4.800,sill:.250,trimming:['#17181b','#1d1e22'],arches:[[.402,.018,0,1],[.424,.014,0,1]],
+ front:1.155,length:4.800,sidewall:[.004,.004],sill:.250,trimming:['#17181b','#1d1e22'],arches:[[.402,.018,0,1],[.424,.014,0,1]],
  body:O85.body.map(([d,c,w,h])=>{const e=W85.f(d),u=H85+.024*smooth(e/.5)*(1-smooth((e-1.9)/.8))-.018*smooth((e-3.9)/.6);return [e,c+u,w+u,h];}),
  nose:O85.nose.map(([y,s])=>[y+H85,s]),tail:O85.tail.map(([y,s])=>[y+H85-.012,s]),
  roof:O85.roof.map(([d,y])=>[W85.f(d),y+.072-.020*smooth((d-3.8)/.5)]),
@@ -282,7 +282,7 @@ const SHAPE85={
 };
 const parts85=draw((ctx,kit)=>{
  const {g,hero,close,hi,far,paint,PAINT,side,rail,pane,line,twin,blob}=ctx,{C,LIGHT,LENS,grid}=kit,satin=C(.42,.1,.35),gloss=C(.16,.05,.89),ink=[.010,.011,.013],ruby=[.74,.030,.022];
- carried(ctx,features12j(kit).irocz,{...W85,h:H85,front:1.090,out:(p,c)=>
+ carried(ctx,features12j(kit,{sister:true}).irocz,{...W85,h:H85,front:1.090,out:(p,c)=>
   p.every(([x,y,d])=>x>.40&&y>.945&&d>1.85&&d<4.45)||p.every(([x,y,d])=>x>.76&&y>.80&&d>1.9&&d<2.3)||same(c,[.012,.012,.013])||same(c,[.86,.86,.84])||c[3]===LENS[0]&&p.every(([x,y,d])=>x>.82&&d>4.4)||p.every(([x,y,d])=>x>.80&&y>.535&&y<.62&&(d<.52&&d>.28||d>4.45&&d<4.72))||same(c,ink)&&p.every(([x,y,d])=>y>.50&&y<.55&&(d<.30||d>4.5))||p.every(([x,y,d])=>x>.48&&x<.72&&y<.34&&d>4.3)});
  twin(()=>{
   const P=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1],B=.985,U=1.200,m=close?6:hi?7:2;

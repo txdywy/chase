@@ -213,6 +213,7 @@ const settle=({g,G})=>{for(let k=0;k<g.v.length;k+=STRIDE){const f=Math.abs(g.v[
  if(y>1.140&&Math.abs(g.v[k])>.55&&d>1.75&&d<2.95)g.v[k+2]+=.150*smooth((d-1.80)/.42)*(1-smooth((d-2.42)/.50))*(1-unit((y-1.150)/.55));
  g.v[k+1]-=V.low;if(f)g.v[k+14]-=V.low;}};
 
+export {van as gmcVan};
 export const TRIM={
  // Black, with three bands of red edged in silver along the flank; plate all over behind the sleeper.
  'cv-fcm60':{wheel:FIVE,after:several(convoy({deck:'bright',plateau:'bright',bars:'#0b0b0d',mirror:'black',wing:'bright',panel:'#6f6e6a',line:'#000000'}),redline([0,1],{c:'#7c1a20',at:.50,w:.020})),art(t){

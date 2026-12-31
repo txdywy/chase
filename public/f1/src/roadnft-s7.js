@@ -3,6 +3,7 @@
 // and axle configurations. All cut coordinates in metres (full-size equivalent).
 import {aventador,aventadorShape} from './roadlambo.js?v=1';
 import {castingTools} from './roadnft-details.js?v=1';
+import {vans} from './roadnft-vans.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {porscheParts} from './roadnft-porsche.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -90,14 +91,8 @@ export const shapes={
   },
   hem:(d,o)=>Math.max(o,.102+.402*smooth((d-3.986)/.805)),floor:d=>.09+.402*smooth((d-3.986)/.805)
  }),
- // GMC panel delivery with a long 1964 hood, double headlights, solid
- // cargo bay up to high roof, dropped suspension and black trim.
- 'nft-hxn07':body(.89,4.96,[.055,.042],.18,
- [[0,.89,.88,.86],[.08,.94,.92,.91],[.38,.96,.94,.96],[.89,1.01,.99,.98],[1.27,1.06,1.04,.98],[1.52,1.095,1.09,.98],[1.83,1.12,1.12,.98],[2.34,1.15,1.14,.98],[2.78,1.17,1.16,.98],[3.4,1.18,1.17,.98],[4.05,1.18,1.18,.98],[4.66,1.17,1.17,.96],[4.96,1.15,1.13,.91]],
- [[.18,.045],[.30,.027],[.55,.016],[.84,0],[.88,.025]],[[.21,.09],[.45,.025],[.75,.012],[1.13,.03]],[.07,.05],
- [[1.50,1.22],[1.62,1.43],[1.77,1.63],[1.94,1.78],[2.31,0],[3.3,1.82],[4.46,1.82],[4.72,1.80],[4.81,1.64],[4.88,1.27]],
- {a:1.37,b:1.93,c:4.72,d:4.92,base:.895,roof:.82,door:2.41,quarter:2.50,cap:'#191b1e',trim:.018,chrome:true,flat:true,frame:true,margin:[.93,.73],frit:1.12},
- {seat:2.03,trimming:['#151617','#4c4c4e'],flare:[.018,.60,.70],sideWidth(d,y,{w,t}){return w-.021*t*t;}})
+ // GMC panel delivery of 1964, lowered (roadnft-vans.js).
+ 'nft-hxn07':vans.shapes['nft-hxn07']
 };
 // Re-sculpted with the RLC sectional method: a shared body/deck tangent,
 // separate arch shoulders and a roof rail that tracks the actual casting.
@@ -145,21 +140,6 @@ Object.assign(shapes['nft-hww90'],{
  cabin:{...shapes['nft-hww90'].cabin,crown:.027,round:.032,blend:.14,pull:[.04,.01,-.012,-.025]},
  shoulderAt(d){return [.045+.035*span(d,.24,1.34,.28)+.028*span(d,2.85,4.44,.35),.038+.020*span(d,.30,1.34,.30)];},
  sideWidth(d,y,{w,t,axles}){return w-.018*t*t+.016*gauss(y-1.29,.035)-.019*gauss(y-.83,.10)+archLip(d,y,axles);}
-});
-Object.assign(shapes['nft-hxn07'],{
- front:.83,ownArchTrim:true,
- bonnet(d,x,{yc,yh}){
-  const u=Math.abs(x),hood=span(d,.09,1.26,.19);
-  return mix(yc,yh,Math.min(1,u/.8))+hood*(.031*gauss(u,.43)-.023*gauss(u-.548,.065));
- },
- hem(d,o){
-  const a=Math.min(Math.abs(d-.83),Math.abs(d-3.87));
-  return Math.max(o,.18,.749*span(a,-1,.446,.109));
- },
- roof:[[1.50,1.22],[1.62,1.43],[1.76,1.62],[1.94,1.770],[2.28,1.797],[2.90,1.798],[3.56,1.798],[4.22,1.796],[4.646,1.79],[4.728,1.776],[4.797,1.711],[4.839,1.579],[4.888,1.272]],
- cabin:{...shapes['nft-hxn07'].cabin,cap:undefined,crown:.032,round:.06,blend:.17,pull:[.08,.018,-.015,-.027]},
- shoulderAt(d){return [.047+.026*span(d,.14,1.48,.31),.034+.025*span(d,.21,1.46,.30)];},
- sideWidth(d,y,{w,t,axles}){return w-.025*t*t+.017*gauss(y-1.01,.044)-.012*gauss(y-.91,.059)+archLip(d,y,axles);}
 });
 
 const gold='#c6a15a',black='#191b20';
@@ -434,50 +414,7 @@ function features(kit){
    for(let j=start*17;j<g.n*17;j+=17){g.v[j+13]=x;g.v[j+14]=y;g.v[j+15]=z;g.v[j+16]=3;}
   }
  },
- 'nft-hxn07'(ctx){
-  const {g,G,hi,close,far,paint,PAINT,side,front,rear,bonnet,pane,rail,dz,twin,line,blob}=ctx,{box}=shop(ctx);
-  const wall=(d,y,l=0)=>{if(y<=1.14)return side(d,y,l);const q=pane(d,y);return [q[0]+l,q[1],q[2]];};
-  const seal=tint(paint,.19),n=close?16:hi?9:5;
-  const panel=(f,x,X,y,Y,c,m,l,r=.008)=>blob(f,[[x,y,Y],[X,y,Y]],c,m,l,{n,across:3,r0:r,r1:r});
-  panel(front,-.873,.873,.365,.701,ink,satin,.019,.036);
-  panel(front,-.832,.832,.404,.655,dark,gloss,.024,.027);
-  panel(front,-.399,.399,.415,.638,ink,satin,.029);
-  line(rear,[[0,.291],[0,.681],[0,1.125]],.01,seal,satin,.011);
-  panel(rear,-.518,-.189,.447,.613,ink,satin,.013);
-  twin(()=>{
-   for(const x of [.547,.737])lampFace(ctx,x,.535,.015,.074);
-   for(const y of [.719,.834])line(front,[[0,y],[.526,y],[.857,y]],.016,steel,CHROME,.017,true);
-   panel(front,.491,.813,.76,.811,seal,satin,.013);
-   line(front,[[.515,.79],[.786,.79]],.013,steel,METAL,.022);
-   line(rear,[[.771,.351],[.753,.756],[.735,1.093]],.009,seal,satin,.012);
-   for(const [r,c,m,l] of [[.094,steel,CHROME,.016],[.076,red,LIGHT,.022],[.046,lin('#cb2130'),gloss,.028]])
-    grid(g,range(n,t=>[rear(.818,.974,l),rear(.818+r*Math.cos(t*6.283),.974+r*Math.sin(t*6.283),l)]),c,m);
-   // Two inset rear windows with a shared painted centre post.
-   const hatch=(u,t,l)=>{const [x,y,z]=ctx.screen(2,t,u);return [x,y+l*(1-t),z+l*t];};
-   for(const [u,v] of [[0,.099],[.832,1]])grid(g,range(n,t=>[hatch(u,t,.01),hatch(v,t,.01)]),paint,PAINT);
-   for(const [a,b] of [[0,.355],[.951,1]])grid(g,range(n,t=>range(hi?7:3,u=>hatch(.099+.733*u,mix(a,b,t),.01))),paint,PAINT);
-   line(hatch,[[.107,.945],[.107,.362],[.82,.362],[.82,.945],[.107,.945]],.012,ink,satin,.017,true);
-   if(!far){
-    line(side,[[1.485,1.06],[1.528,.478],[1.552,.252],[2.42,.245],[2.494,.324],[2.494,1.133]],.007,seal,satin,.009,true);
-    panel(side,2.212,2.361,1.011,1.043,steel,CHROME,.014);
-    for(const e of [.83,3.87]){
-     line(side,[[e-.471,.203],[e-.436,.525],[e-.391,.684],[e-.335,.766],[e+.332,.766],[e+.397,.682],[e+.447,.502],[e+.466,.211]],.021,paint,PAINT,.011);
-    }
-    line(side,[[1.322,.205],[2.016,.193],[2.865,.195],[3.384,.201]],.022,steel,CHROME,.013);
-    line(bonnet,[[.122,.468],[.37,.545],[.878,.554],[1.296,.532]],.006,seal,satin,.006,true);
-    for(const y of [.426,.819])line(rear,[[.702,y],[.788,y]],.022,steel,CHROME,.017);
-   }
-   // Covered cargo portion, windowless as on the actual panel truck. The
-   // projection is onto the cabin pane, keeping upper body and belt aligned.
-   grid(g,range(hi?18:8,t=>{const d=mix(2.50,4.76,t),q=rail(d);return range(hi?6:3,v=>wall(d,mix(1.15,q[1]-.018,v),.008));}),paint,PAINT,true);
-   if(hi)for(const [x,z,r,w,f] of [[G.trackF/2,G.zf,G.rF,G.wF,2],[G.trackR/2,G.zr,G.rR,G.wR,1]]){
-     const rr=.2286,h=w/2+.009;g.lathe([x,r,z],[[rr+.017,h],[rr+.011,h+.006],[rr-.005,h+.006],[rr-.011,h-.009]],{segs:close?40:18,c:lin('#f47222'),m:gloss,e:[x,r,z,f]});
-    }
-  });
-  box(0,.277,.062,1.88,.132,.14,ink,satin);
-  box(0,.267,4.883,1.838,.129,.128,ink,satin);
-  if(hi)letters(g,(x,y,l)=>front(-x,y,l),'GMC',0,.534,.451,.103,white,LENS,{lift:.044,pen:.205,flip:true});
- }
+ 'nft-hxn07':vans.features(kit)['nft-hxn07']
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};

@@ -236,6 +236,7 @@ const SCRIPT={font:'italic 700',face:'"Brush Script MT","Segoe Script","Comic Sa
 const BIKES={'cv-gdf79':{tank:'#f2f2ee',saddle:'#141416',tyre:true},'cv-n20-cmn':{}};
 const white=redline([0,1],{c:'#e9edf2',at:.62,w:.014});
 
+export {van as panelVan};
 export const TRIM={
  // Black, with a white roof and white doors, for a highway patrol: a six-pointed star round a route shield on each door and on the roof.
  'cv-gdf79':van({kit:{post:'#f2f1ed'},after:several(white,glazed('#1d2124')),art(t){

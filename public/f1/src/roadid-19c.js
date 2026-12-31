@@ -94,9 +94,9 @@ function features(kit){
   }
   ctx.twin(()=>{
    rod([[.078,1.145,.842],[.067,1.349,.842]],.014,black,mat,6);
-   if(hi)for(let j=0;j<6;j++)box(.278,1.304,.998+j*.058,.027,.219,.018,grey,armor);
-   ctx.line(ctx.side,[[.175,.432],[.339,.44]],.021,amber,LENS,.016);
-   ctx.line(ctx.side,[[4.544,.555],[4.688,.567]],.019,red,LIGHT,.017);
+   if(ctx.close)for(let j=0;j<6;j++)box(.278,1.304,.998+j*.058,.027,.219,.018,grey,armor);
+   
+   ctx.line(ctx.side,[[4.460,.760],[4.580,.766]],.019,red,LIGHT,.017);
   });
   ordinary(ctx,'#33353a','#bc202a','HW RACE TEAM','#e5c659');idbase(ctx);
  },
