@@ -156,7 +156,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
     {const ax=[0,.42,.91],at=turned(z(o),ax),v=g.n,r1=.170;
      spin(g,(r,_,a)=>at(r1+.012*Math.cos(r*2*Math.PI),.012*Math.sin(r*2*Math.PI),a),range(pick(6,5,4,4),t=>[t,0]),pick(28,18,9,6),S.seats.rim?lin(S.seats.rim):ink,gloss);
      if(hi)for(let k=0;k<3;k++){const a=k*2*Math.PI/3+Math.PI/2;g.tube([at(.018,-.012,a),at(r1,0,a)],.008,.008,{sides:5,c:steel,m:METAL,up:[0,1,0]});}
-     for(let i=v;i<g.n;i++){const k=i*17;g.v[k+13]=o[0];g.v[k+14]=o[1];g.v[k+15]=dz(o[2]);g.v[k+16]=3;}
+     for(let i=v;i<g.n;i++){const k=i*17;g.v[k+13]=o[0]+0;g.v[k+14]=o[1];g.v[k+15]=dz(o[2]);g.v[k+16]=3;}
      rod([[o[0],o[1]-.005,o[2]-.015],[o[0],dy-.10,by]],.016,coal,gloss,pick(8,6,4,4));}
     if(hi&&open)rod([[0,floor+.02,q-.62],[.01,floor+.20,q-.60],[-.01,floor+.33,q-.55]],.009,...bright,pick(8,6,4,4));
     if(close&&open)drum([-.01,floor+.345,q-.545],'y',[[.0005,-.022],[.022,-.014],[.027,.002],[.019,.018],[.0005,.024]],[.80,.79,.75],gloss,12);};

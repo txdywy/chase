@@ -98,7 +98,7 @@ const ray=bare('ray',{front:RA,length:4.290,seat:2.980,cabin:[2.420,3.420]},t=>{
  if(!far)helm(t,[.120,.860,2.710],[0,.42,.90],.105,.010);
  // the spine down the tail with its lamps, on the line of the bubble
  {const l=K(pick(12,8,5,3),3.440,4.225),x=.085;face(l.map(d=>[-.052,-.044,-.030,.030,.044,.052].map((o,i)=>{const p=raw(d,find(d,x+o)),h=[-.006,.012,.018,.018,.012,-.006][i];return z([x+o,p[1]+h,d]);})),...P,[0,1,.2]);
-  if(!far){form(x,[[4.195,.096,.560,.668],[4.262,.096,.548,.650]],...bright,{e:7,seg:14});for(const [a,b] of [[-1,1],[1,1],[-1,-1],[1,-1]])if(hi)drum([x+a*.022,.598+b*.023,4.262],'z',[[.0135,-.004],[.0125,.004],[.0005,.005]],kit.tail,kit.TAIL,pick(10,8,5,4));else if(a>0)drum([x,.598+b*.02,4.262],'z',[[.018,-.004],[.0005,.005]],kit.tail,kit.TAIL,5);}}
+  if(!far){form(x,[[4.195,.096,.560,.668],[4.262,.096,.548,.650]],...bright,{e:7,seg:14});for(const [a,b] of [[-1,1],[1,1],[-1,-1],[1,-1]])if(hi)drum([x+a*.022,.598+b*.023,4.262],'z',[[.0135,-.004],[.0125,.004],[.0005,.005]],[.62,.014,.012],kit.LIGHT,pick(10,8,5,4));else if(a>0)drum([x,.598+b*.02,4.262],'z',[[.018,-.004],[.0005,.005]],[.62,.014,.012],kit.LIGHT,5);}}
  // the engine: a plated block on the bay's floor, a manifold, eight throats in two rows
  form(0,[[1.530,.330,.560,.800],[1.545,.360,.540,.815],[1.935,.360,.540,.815],[1.950,.330,.560,.800]],...bright,{e:6,seg:18});
  twin(()=>{slab(t,[.135,.830],-.70,[.110,.060],[1.520,1.960],bright,{seg:12});form(.062,[[1.535,.070,.800,.900],[1.550,.090,.800,.915],[1.930,.090,.800,.915],[1.945,.070,.800,.900]],...bright,{e:5,seg:12});
@@ -171,7 +171,7 @@ const outlaw=bare('outlaw',{front:OA,length:3.880,seat:2.900,cabin:[1.950,3.400]
  // the tail: an oval bumper that rings the lamps
  {const y=.715,d=3.830,n=pick(40,26,12,8),w=.400,h=.082,o=K(n,0,1).map(q=>{const a=q*2*Math.PI,p=v=>Math.sign(v)*Math.abs(v)**.62;return [w*p(Math.cos(a)),y+h*p(Math.sin(a)),d-.035*Math.abs(p(Math.cos(a)))**3];});rod(o,.023,...bright,pick(10,7,5,4));
   form(0,[[3.690,.700,.650,.780],[3.780,.700,.655,.775],[3.790,.660,.670,.760]],...P,{e:5,seg:18});twin(()=>{if(!far)rod([[.300,.560,3.560],[.300,.640,3.780]],.020,...bright,6);
-   for(const [x,r,c,m] of [[.265,.050,kit.tail,kit.TAIL],[.190,.050,kit.tail,kit.TAIL],[.095,.036,[.80,.82,.84],gloss]])if(!far||r===.050){drum([x,y,3.790],'z',[[r,-.01],[r,.014],[r*.8,.020]],...bright,pick(16,10,6,4));drum([x,y,3.808],'z',[[r*.82,.0],[r*.5,.008],[.0005,.010]],c,m,pick(16,10,6,4));}});if(hi)drum([0,y,3.790],'z',[[.040,-.01],[.036,.020],[.0005,.024]],...bright,14);
+   for(const [x,r,c,m] of [[.265,.050,[.62,.014,.012],kit.LIGHT],[.190,.050,[.62,.014,.012],kit.LIGHT],[.095,.036,[.80,.82,.84],gloss]])if(!far||r===.050){drum([x,y,3.790],'z',[[r,-.01],[r,.014],[r*.8,.020]],...bright,pick(16,10,6,4));drum([x,y,3.808],'z',[[r*.82,.0],[r*.5,.008],[.0005,.010]],c,m,pick(16,10,6,4));}});if(hi)drum([0,y,3.790],'z',[[.040,-.01],[.036,.020],[.0005,.024]],...bright,14);
   if(hi)twin(()=>rod([[0,1.185,3.442],[.147,1.185,3.440],[.147,1.036,3.452],[0,1.036,3.454]],.0085,...bright,6));}
  void g;void coal;},{count:3,holes:[.070,.008,1.0],wall:[.004,.098],dish:.030,width:.05,tone:'#dcdedd',front:{count:16,lace:true,wall:[.004,.040],width:.007,lip:.024,twist:0,dish:.008,polished:true,bright:true,cap:'#dbd9d5'}});
 
