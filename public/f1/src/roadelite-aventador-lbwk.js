@@ -1,13 +1,13 @@
 // HGW14 original pearl-blue Elite64 LBWK Aventador. The accurate unwinged
 // Aventador proportions are the starting point, not its NFT paint or trim;
 // new wide arches, body kit, optics and three detachable real toy modules.
-import {shapes as donor} from './roadnft-s7.js?v=1';
+import {aventador64} from './roadnft-s7.js?v=1';
 import {tailor,lipOver} from './road100-tailor.js?v=1';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {fit} from './road100-sport.js?v=1';
 import {STRIDE} from './mesh.js?v=5';
 import {castingTools} from './roadnft-details.js?v=1';
-const base=donor['nft-hww89'],L=4.78,F=.97,WB=2.92,Z=F+WB;
+const base=aventador64,L=4.78,F=.97,WB=2.92,Z=F+WB;
 const lid={start:3.48,end:4.44,half:d=>mix(.455,.56,smooth((d-3.48)/.70)),open:.48};
 const shape=fit({...base,elitePrecisionLOD:true,length:L,front:F,ownDoors:true,columns:20,fairing:.08,clearance:.018,arches:[[.346,.014,0,1],[.373,.016,0,1]],sill:.106,body:base.body.map(([d,yc,yh,w])=>[d,yc-.016,yh-.012,w+.042+.040*bump(d-F,.40)+.072*bump(d-Z,.43)]),cabin:{...base.cabin,trim:.016,cap:null,paint:null,quarter:2.973,screenInset:[[.025,.956]],glassTint:'#564e57',
  separateGlazing:{inset:.016,lip:.006},

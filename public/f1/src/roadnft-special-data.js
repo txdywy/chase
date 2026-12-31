@@ -46,7 +46,7 @@ make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Niss
 }),
 make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lamborghini',2014,'2024 SERIES COMPLETION','#14bada','#20242a',{
  engine:'5.2 L 自然吸气 V10',layout:'中置四驱',gearbox:'7 速双离合',drive:'AWD',gears:7,shift:.08,ps:610,kw:449,nm:560,kg:1422,zero100:3.2,vmax:325,rpm:{torque:[6500,6500],power:[8250,8250]},
- dims:{length:4.459,width:1.924,height:1.165,wheelbase:2.620,trackF:1.668,trackR:1.620},tyres:{front:'245/30 R20',rear:'305/30 R20',rimF:20,rimR:20},
+ dims:{length:4.459,width:1.924,height:1.165,wheelbase:2.620,trackF:1.625,trackR:1.590},tyres:{front:'245/30 R20',rear:'305/30 R20',rimF:20,rimR:20},
  est:{lat:1.13,brake:1.17,down:75,downAt:250,redline:8500,front:.42},sources:[['Lamborghini Huracán LP610-4 press pack','https://preview.thenewsmarket.com/Previews/lamb/DocumentAssets/321602_v2.pdf'],['JDK54 实物照片','https://www.hwcgarage.com/en/vehicle/hw-lamborghini-huracan-lp-lp610-4-2024-bleu-jdk54'],['JDK54 透明展示盒实物','https://hwpriceguide.com/group/nft-garage/series-completion-exclusive/']]
 })
 ];
@@ -203,6 +203,6 @@ export function jdk54({both,top,tail,fill,line,word}){
   line(petrol,.013,[-.784,.15],[.204,.19],[.076,.141],[.62,.22]);
   word('HWVG',-.596,.529,.059,ink,{slant:1});
  });
- tail(()=>word('Lamborghini',0,.584,.041,'#d9dbde',{slant:1,squash:.87}));
+ tail(()=>word('Lamborghini',0,.772,.041,'#d9dbde',{slant:1,squash:.87}));
 }
 export const ART={'nft-hvx88':[hvx88],'nft-jfj03':[jfj03],'nft-jfj04':[jfj04],'nft-hpw90':[hpw90],'nft-hyt31':[hyt31],'nft-jdk54':[jdk54]};

@@ -1,19 +1,13 @@
 // FXB39–47, measured against the actual 2019 id casting photographs. Separate sculpted body tables and components.
 import {clubTools} from './roadclub.js?v=5';
-import {r8Physical} from './roadid-r8-physical.js?v=1';
+import {r8,r8Shape} from './roadr8.js?v=1';
 import {forms26} from './road26.js?v=3';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
 const cuts=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]],base={ownDoors:true,crisp:.008,fairing:.075,clearance:.029,shoulder:[.085,.064],sill:.13,flare:[.014,.58,.7],cuts};
 export const shapes={
  // Audi race casting: compact fastback carbon cockpit, sculpted intake behind the side windows, broad rear wing.
- 'id-fxb39':{...base,front:.89,length:4.58,shoulder:[.116,.084],flare:[.017,.63,.72],
- body:[[0,.48,.55,.78],[.10,.56,.63,.85],[.30,.66,.73,.91],[.61,.75,.84,.965],[.89,.78,.875,.99],[1.22,.80,.87,.982],[1.58,.83,.86,.96],[1.90,.86,.87,.946],[2.25,.87,.87,.925],[2.60,.89,.90,.954],[2.96,.90,.935,.977],[3.54,.91,.971,1.0],[3.92,.90,.959,.981],[4.23,.86,.91,.944],[4.58,.74,.80,.90]],
- nose:[[.10,.05],[.16,.015],[.28,0],[.42,.012],[.53,.035]],tail:[[.13,.10],[.26,.035],[.48,0],[.72,.008],[.83,.026]],sweep:[.13,.115],
- roof:[[1.48,.91],[1.69,1.07],[1.93,1.20],[2.18,1.26],[2.42,1.276],[2.72,1.263],[2.96,1.213],[3.18,1.132],[3.42,1.022],[3.69,.94]],pull:.13,
- cabin:{a:1.37,b:2.05,c:2.89,d:3.86,base:.74,roof:.51,door:2.66,quarter:3.12,crown:.03,round:.085,margin:[.94,.84],taper:.26,plan:z=>.04*s((z-2.65)/.75)},seat:2.3,trimming:['#ab2530','#701d26',true],
- bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)+.021*bump(x-.5,.11)*s(d/.25)*s((1.32-d)/.44);},
- sideWidth(d,y,{w,t,axles}){const waist=s((d-1.18)/.4)*s((3.15-d)/.45);return w-.055*t*t-.09*waist*bump(y-.48,.18)+.016*bump(y-.69,.07);},hem:(d,o)=>Math.max(o,.13,.19*s((d-4.12)/.40)),floor:d=>m(.13,.25,s((d-4.04)/.5))},
+ 'id-fxb39':{...r8Shape,trimming:['#ab2530','#701d26',true]},
  // The 1982 Trans Am screen car: pointed aerodynamic blunt wedge, recessed scanner grille, T-top and long sloping hatch.
  'id-fxb40':{...base,front:1.00,length:4.82,shoulder:[.082,.065],flare:[.011,.61,.68],sill:.16,
  body:[[0,.426,.45,.77],[.11,.48,.51,.84],[.30,.55,.58,.88],[.60,.64,.65,.91],[1.0,.74,.76,.93],[1.32,.775,.79,.92],[1.64,.81,.80,.908],[1.98,.83,.82,.902],[2.35,.85,.84,.90],[2.70,.87,.86,.906],[3.18,.893,.885,.923],[3.565,.91,.905,.935],[3.91,.907,.897,.928],[4.3,.89,.876,.917],[4.62,.858,.856,.888],[4.82,.82,.81,.86]],
@@ -118,22 +112,10 @@ export function features(kit){
  const iface=(ctx,x,y,r)=>{const p=ctx.prow(x,y,.012);shop(ctx).lamp([p[0],p[1],p[2]-ctx.G.z0],[0,0,-1],r,{out:.007});};
  return {
  'id-fxb39'(ctx){
- const {g,front,twin,dz,line,side,stern,prow,hi,close}=ctx;r8Physical(kit,ctx);
- twin(()=>{
-  blade(ctx,front,0,[[.104,.004],[.107,.034],[.123,.044],[.139,.01]],R,redmat,{end:.94});
-  line(stern,[[.405,.667],[.49,.644],[.69,.65],[.81,.68]],.012,lin('#ff4332'),LIGHT,.024);
-  if(hi){
-   line(prow,[[.49,.532],[.53,.497],[.65,.534],[.753,.584]],.013,W,LENS,.029);
-   line(side,[[2.58,.77],[2.69,.774]],.012,silver,METAL,.016);
-   line(side,[[2.80,.36],[2.89,.39],[3.03,.49],[3.05,.71]],.015,D,CARBON,.025);
-   if(close)for(let j=0;j<5;j++){
-    const x=.48+j*.057;
-    line(stern,[[x,.66],[x+.019,.68]],.009,lin('#ff6448'),LIGHT,.025);
-   }
-  }
-  grid(g,[[1.32,.934],[1.54,.96],[2.22,.947],[2.66,.965],[2.98,.981],[3.09,.97]].map(([d,x])=>[[x-.09,.265,dz(d)],[x,.194,dz(d)],[x+.017,.137,dz(d)]]),D,CARBON);
-  grid(g,[[1.32,.934],[1.54,.96],[2.22,.947],[2.66,.965],[2.98,.981],[3.09,.97]].map(([d,x])=>[[x-.08,.16,dz(d)],[x+.03,.145,dz(d)],[x+.03,.12,dz(d)]]),R,redmat);
- });hw(ctx);
+  // (the base of the casting is moulded in clear red: floor, sills and lip)
+  const {g,PAINT}=ctx;r8({lip:'#c02127',sill:'#c02127',blade:false})(kit)(ctx);
+  const col=lin('#991c2b');for(let j=0;j<g.v.length;j+=17)if(g.v[j+16]===0&&g.v[j+9]===PAINT[0]&&g.v[j+4]<-.55&&g.v[j+1]<.215){for(let k=0;k<3;k++)g.v[j+6+k]=col[k];g.v[j+10]=.32;g.v[j+11]=.06;g.v[j+12]=.65;}
+  hw(ctx);
  },
  'id-fxb40'(ctx){const {g,G,front,rear,prow,stern,side,bonnet,twin,dz,line,blob,hi,paint,PAINT}=ctx;const {box,tip}=shop(ctx);
  twin(()=>{

@@ -1,6 +1,7 @@
 // Physical id 2019 final ten. Same-mold Mach Speeder, Bone Shaker and Twin Mill
 // use the existing corrected *casting-specific* station data as a starting point;
 // six other castings have distinct handwritten volume, windshield and fascias.
+import {i8Roadster,i8Shape} from './roadhyper.js?v=1';
 import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=3';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
@@ -13,14 +14,7 @@ export const shapes={
  'id-fxb48':same('nft-hlp63',{hem:(d,o)=>Math.max(o,.085+.045*smooth((.33-d)/.33)),trimming:['#15191c','#30363d']}),
  // i8 roadster: BMW's actual 960/929 mm overhangs, low kidney-nose and scooped rear
  // flying buttresses, no solid roof. Independent seats and roll hoops below.
- 'id-fxb49':{...base,front:.960,length:4.689,shoulder:[.096,.075],sill:.128,flare:[.014,.57,.62],seat:2.31,
-  body:[[0,.55,.58,.80],[.10,.57,.63,.84],[.28,.63,.69,.89],[.51,.69,.75,.93],[.96,.76,.80,.96],[1.32,.78,.80,.961],[1.63,.76,.79,.94],[1.93,.74,.78,.924],[2.26,.73,.76,.918],[2.59,.745,.79,.926],[2.9,.79,.825,.94],[3.20,.84,.875,.958],[3.76,.87,.905,.965],[4.05,.84,.89,.96],[4.38,.77,.83,.93],[4.60,.70,.746,.89],[4.689,.665,.71,.84]],
-  nose:[[.16,.09],[.24,.022],[.33,.008],[.45,.012],[.58,.024],[.68,.04]],tail:[[.18,.18],[.28,.05],[.38,.024],[.55,.013],[.72,.039]],sweep:[.20,.13],
-  cabin:{open:{foot:[1.39,.69],top:[2.04,.56,1.281],bow:.11,plain:true},a:1.39,b:2.04,c:2.75,d:3.42,base:.72,roof:.55,door:2.78,quarter:3.12},
-  lid:{open:.35,start:1.98,end:3.10,half:()=>.62,c:'#1b1b1d',m:[.67,0,.16]},
-  shoulderAt(d){return [.105+.047*bump(d-3.76,.66),.079+.038*bump(d-3.76,.59)];},
-  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.012*bump(x-.47,.13)*smooth((1.30-d)/.35)-.028*bump(x,.30)*bump(d-.66,.46);},
-  sideWidth(d,y,{w,t,axles}){let lip=0;for(const [a,r] of axles)lip=Math.max(lip,.011*bump(Math.hypot(d-a,Math.max(0,y-r))-r-.025,.03));return w-.027*t*t-.073*bump(d-2.25,.66)*bump(y-.39,.22)+.018*bump(y-(.58+.13*smooth((d-2.3)/.9)),.048)+lip;},floor:()=>.14},
+ 'id-fxb49':i8Shape,
  'id-fxb50':same('nft-hlp65',{shoulder:[.054,.047],trimming:['#1a282c','#3e4b50']}),
  // Rip Rod: exposed high offset wheels, low narrow front chassis, chunky upright
  // windscreen on tall closed pod, twin rear outlet pipes.
@@ -133,32 +127,7 @@ export function features(kit){
  };
  return {
  'id-fxb48':wrap('id-fxb48',ctx=>morph(ctx,'nft-hlp63','id-fxb48','machOrange')),
- 'id-fxb49':wrap('id-fxb49',ctx=>{const {g,dz,twin,bonnet,prow,side,stern,blob,line,hi,close,paint,PAINT}=ctx,{box,rod,tip}=shop(ctx);
-  twin(()=>{
-   // Two substantial kidney frames and LED brow with black radiator mesh.
-   blob(prow,[[.035,.49,.635],[.18,.47,.641],[.32,.50,.616]],ink,gloss,.016,{n:close?16:8,across:3,r0:.014,r1:.018,rim:[.01,steel,CHROME,.023]});
-   blob(prow,[[.40,.28,.43],[.62,.28,.48],[.80,.33,.46]],ink,satin,.016,{n:close?14:6,across:3,r0:.012,r1:.018});
-   blob((x,d,l)=>bonnet(d,x,l),[[.45,.16,.36],[.62,.22,.52],[.77,.33,.63]],ink,gloss,.010,{n:close?16:7,across:4,r0:.008,r1:.015});
-   line((x,d,l)=>bonnet(d,x,l),[[.45,.23],[.62,.42],[.76,.56]],.019,ivory,LENS,.020);
-   // The real i8 deck rises into two thin flying-buttress wings alongside
-   // the open cabin, leaving a black negative-air channel underneath.
-   g.loft([[2.58,.065,.77,.89],[2.78,.12,.79,1.02],[2.99,.128,.90,1.09],[3.28,.129,.928,1.063],[3.61,.115,.892,.998],[3.92,.085,.852,.924]].map(([d,w,b,t])=>({z:dz(d),x:.61+.09*smooth((d-2.75)/.6),w,top:t,bot:b,e:2.4})),{seg:close?16:8,sub:1,c:paint,m:PAINT});
-   blob(side,[[2.24,.36,.40],[2.60,.34,.49],[2.85,.44,.62],[3.08,.62,.78]],ink,satin,.013,{n:close?12:6,across:3,r0:.012,r1:.015});
-   line(side,[[1.45,.77],[1.56,.34],[2.56,.30],[2.91,.62]],.007,tint(paint,.25),satin,.008);
-   blob(prow,[[0,.21,.336],[.21,.202,.34],[.36,.24,.32]],ink,satin,.011,{n:9,across:3,r0:0,r1:.012});
-   line((x,d,l)=>bonnet(d,x,l),[[.46,.246],[.51,.325],[.576,.362],[.61,.337],[.646,.441],[.71,.48]],.015,ivory,LENS,.025);
-   rod([[.765,.774,1.65],[.866,.884,1.724],[.917,.91,1.731]],.021,ink,gloss,hi?8:5);
-   g.loft([[1.66,.027,.892,.93],[1.702,.099,.882,.969],[1.764,.115,.892,.961],[1.788,.086,.903,.951]].map(([d,w,bot,top])=>({x:.947,z:dz(d),w,bot,top,e:3})),{seg:hi?10:6,c:ink,m:gloss});
-   line(side,[[1.4,.208],[1.76,.192],[2.25,.203],[2.59,.257],[2.91,.422]],.038,ink,CARBON,.012);
-   blob(stern,[[.065,.54,.662],[.34,.514,.682],[.60,.505,.718],[.82,.58,.67]],ink,gloss,.012,{n:14,across:4,r0:0,r1:.022});
-   line(stern,[[.245,.607],[.438,.667],[.64,.682],[.78,.638],[.675,.573],[.527,.562]],.022,lin('#ff2134'),LIGHT,.029);
-   blob(stern,[[0,.197,.335],[.39,.18,.308],[.59,.197,.425],[.767,.233,.369]],ink,CARBON,.013,{n:12,across:3,r0:0,r1:.024});
-   line(stern,[[.47,.267],[.579,.373],[.705,.351]],.015,steel,METAL,.029);
-  });
-  cockpit(ctx,1.39,2.38,.89);
-  // hood dark vent, tiny badge.
-  blob((x,d,l)=>bonnet(d,x,l),[[-.29,.44,1.02],[.29,.44,1.02]],ink,satin,.009,{n:16,across:4,r0:.014,r1:.014});
- }),
+ 'id-fxb49':wrap('id-fxb49',i8Roadster(kit)),
  'id-fxb50':wrap('id-fxb50',ctx=>{
   morph(ctx,'nft-hlp65','id-fxb50','bone');
   const {g,dz,twin,hi,close,side,stern,line,blob,paint,PAINT}=ctx,{rod,box}=shop(ctx);

@@ -1,9 +1,9 @@
 // Physical id 2021 HBF97–HBG12. Each casting's station table follows distinct
 // loose/side-box photograph silhouettes; motorsport and fantasy parts separate.
+import {chiron,chironShape} from './roadhyper.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {r8Physical} from './roadid-r8-physical.js?v=1';
+import {r8,r8Shape} from './roadr8.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
-import {shapes as r8Shape} from './roadid-19e.js?v=1';
 import {vette20} from './roadvettes.js?v=1';
 const C8=vette20('id-hbg10',id5WheelRecipe());
 const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
@@ -22,7 +22,7 @@ export const shapes={
  bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.028*B(Math.abs(x)-.40,.11)*s(d/.24)*s((1.42-d)/.3);},sideWidth(d,y,{w,t}){return w-.047*t*t-.044*B(y-.41,.15)*s((d-1.43)/.35)*s((3.10-d)/.35);}}),
 // FLC15 exact 2019 FXB39 casting mold; retain identical station geometry, new
 // physical SKU-specific features, silver rear aero, red/orange cockpit.
-'id-hbf98':{...r8Shape['id-fxb39'],trimming:['#e17126','#541922'],cabin:{...r8Shape['id-fxb39'].cabin,round:.085}},
+'id-hbf98':{...r8Shape,trimming:['#e17126','#541922']},
 // Joker Shaker has open wheel front axle, carved character grille, green chrome
 // exhausts & bonnet blower; square closed chopped cab, pickup-like rear box.
 'id-hbf99':base({front:.50,length:4.25,shoulder:[.038,.044],sill:.18,eye:.20,seat:2.26,flare:[0,.48,.60],
@@ -34,13 +34,7 @@ export const shapes={
  floor:d=>m(.18,.38,s((d-1.27)/.40)),hem:(d,o)=>Math.max(.18,o),sideWidth(d,y,{w,t}){return w-.02*t*t;}}),
 // Chiron: unmistakable low horseshoe nose, two-tone side C, broad rear hips,
 // swept rounded canopy tapering into integrated spoiler deck.
-'id-hbg00':base({front:.82,length:4.53,seat:2.02,shoulder:[.145,.086],flare:[.005,.6,.7],sill:.135,
- body:[[0,.44,.46,.69],[.09,.48,.53,.80],[.25,.53,.63,.92],[.51,.59,.75,.991],[.82,.65,.83,1.01],[1.09,.70,.83,.993],[1.39,.73,.79,.965],[1.72,.755,.77,.913],[2.01,.777,.79,.902],[2.30,.80,.81,.936],[2.68,.805,.86,.976],[3.03,.818,.91,1.017],[3.53,.834,.94,1.025],[3.83,.828,.92,1.013],[4.13,.815,.88,.982],[4.39,.805,.84,.926],[4.53,.790,.81,.88]],
- nose:[[.13,.15],[.23,.06],[.34,.009],[.49,0],[.57,.045]],tail:[[.18,.11],[.32,.02],[.55,0],[.72,.01],[.81,.03]],sweep:[.24,.12],
- roof:[[1.37,.83],[1.51,1.00],[1.77,1.13],[2.06,1.19],[2.36,1.205],[2.68,1.191],[2.96,1.15],[3.19,1.08],[3.40,.96],[3.59,.865]],
- cabin:cabin(1.26,2.03,2.98,3.62,.74,.53,2.76,3.10,{round:.09,cap:'#20252a',plan:d=>.10*s((d-2.7)/.8)}),
- bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)+.021*B(x,.29)*s(d/.25)*s((1.2-d)/.42);},
- sideWidth(d,y,{w,t}){return w-.045*t*t-.079*B(y-.48,.18)*s((d-1.32)/.45)*s((3.10-d)/.44);}}),
+'id-hbg00':chironShape,
 // BRZ drift coupe: compact notch, very low nose, narrow trunk wing & pronounced
 // shoulder flares. Black hood and gold glazing coloration in specific art.
 'id-hbg01':base({front:.78,length:4.35,shoulder:[.085,.068],seat:2.0,
@@ -161,30 +155,7 @@ export function features(kit){
   }
   tail(ctx,[[.349,.73],[.60,.78],[.86,.76]],.026);tip(.57,.30,4.59,.049);
  });apron(ctx,-.025,.115,.93,Lime);wing(ctx,4.28,1.27,.99,.31,K,Lime);wheel(ctx,'WORLD RACE','#deddd7','#dbcf3c');},
-'id-hbf98'(ctx){const {g,twin,dz}=ctx;
- r8Physical(kit,ctx,{silverEdition:true});
- const {line,side,stern,prow,bonnet,hi,close}=ctx;
- twin(()=>{
-  g.loft([[1.269,.898,.039,.16,.196],[1.395,.923,.062,.119,.214],[2.68,.929,.065,.12,.205],[2.928,.946,.067,.137,.267],[3.062,.941,.046,.18,.306]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?8:5,sub:1,c:K,m:CARBON});
-  grid(g,[[1.373,.191],[1.71,.187],[2.04,.181],[2.38,.18],[2.681,.178],[2.945,.231]].map(([d,y])=>[side(d,y-.006,.015),side(d,y+.006,.015)]),O,gloss,true);
-  if(hi){
-   for(let i=0;i<3;i++){
-    const d=2.778+.071*i;
-    line(side,[[d,.389],[d+.041,.695]],.012,D,METAL,.023);
-    grid(g,[[.514,.49],[.535,.536]].map(([x,y])=>[-.006,.006].map(dx=>prow(x+.052*i+dx,y+.019*i,.024))),I,LENS,true);
-   }
-   line(stern,[[.423,.626],[.63,.627],[.803,.654]],.012,D,METAL,.018);
-   line(side,[[2.481,.794],[2.637,.798]],.012,D,METAL,.016);
-   for(let i=0;i<4;i++)grid(g,range(4,t=>[-.018,.018].map(offset=>bonnet(3.38+i*.105+.026*t+offset,.083+.284*t,.015))),K,CARBON,true);
-   if(close){
-    for(const y of [.276,.315,.354])grid(g,[[.028,y],[.164,y],[.303,y],[.372,y+.018]].map(([x,h])=>[prow(x,h-.003,.017),prow(x,h+.003,.017)]),D,METAL,true);
-    for(const x of [.438,.54,.646,.751])grid(g,[.647,.68].map(y=>[stern(x-.003,y,.018),stern(x+.003,y,.018)]),D,METAL,true);
-   }
-  }
- });
- twin(()=>grid(g,[[[.87,.16,dz(1.31)],[.97,.15,dz(1.32)]],[[.88,.15,dz(2.91)],[.98,.145,dz(2.92)]]],O,gloss,true));
- apron(ctx,-.025,.115,.90,O);tintscreen(ctx,lin('#8b1631'));wheel(ctx,'WORLD RACE','#bd263b','#c62d35');
-},
+'id-hbf98'(ctx){r8({wing:[lin('#c7c7c1'),kit.METAL]})(kit)(ctx);tintscreen(ctx,lin('#8b1631'));wheel(ctx,'WORLD RACE','#bd263b','#c62d35');},
 'id-hbf99'(ctx){const {g,G,twin,hi,close,dz,paint,PAINT,side,stern,blob,line}=ctx,{box,rod,drum,lamp:light}=shop(ctx);
  // Skull-like Joker-shaped face is a distinct green and white multi-piece cast,
  // with visible eyes, nose and red grin instead of an ordinary radiator.
@@ -213,32 +184,7 @@ export function features(kit){
  });box(0,.84,3.46,1.03,.06,1.28,Green,CHROME);engine(ctx,1.24,.66,.59,.63,Green,CHROME);
  door(ctx,[[1.79,.91],[1.82,.49],[2.69,.49],[2.70,.91]]);
  g.loft([[1.69,.53,1.436,1.477],[1.761,.613,1.429,1.505],[2.152,.625,1.432,1.517],[2.563,.612,1.429,1.502],[2.656,.56,1.431,1.472]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?18:8,c:paint,m:PAINT});tintscreen(ctx,lin('#236b29'),false);wheel(ctx,'BATMAN','#d02640','#eeeeea');},
-'id-hbg00'(ctx){const {g,twin,hi,close,dz,paint,PAINT,prow,stern,side,bonnet,blob,line}=ctx,{box,tip}=shop(ctx);
- // Chiron horseshoe: narrow oval grille with chromed border and four individual
- // light segments in each low horizontal lamp recess.
- blob(prow,[[-.19,.20,.44],[-.14,.16,.50],[0,.145,.542],[.14,.16,.50],[.19,.20,.44]],K,grille,.009,{n:24,across:5,r0:.025,r1:.025,rim:[.018,steel,CHROME,.012]});
- twin(()=>{meshintake(ctx,[[.27,.20,.40],[.52,.19,.42],[.69,.26,.41]],.021);
-  blob(prow,[[.39,.44,.53],[.61,.47,.58],[.77,.47,.57]],K,gloss,.016,{n:14,across:4,r0:.01,r1:.012});for(let j=0;j<4;j++)line(prow,[[.42+j*.077,.493],[.466+j*.077,.508]],.018,I,LENS,.034);
-  blob(side,[[2.71,.31,.63],[2.92,.26,.72],[3.10,.28,.77]],K,grille,.015,{n:14,across:4,r0:.018,r1:.02});
-  if(hi)for(let j=0;j<7;j++){line(side,[[2.76+j*.042,.44],[2.80+j*.042,.62]],.004,D,mat,.023);line(prow,[[.29+j*.056,.245],[.31+j*.056,.38]],.004,D,mat,.028);}
-  // Signature C arc is a narrow raised polished rail on the casting flank.
-  line(side,[[1.45,.70],[1.54,.47],[1.79,.36],[2.15,.30],[2.55,.33],[2.81,.404],[2.946,.516],[3.012,.655],[3.024,.758],[2.99,.851]],.026,steel,CHROME,.022,true);
-  blob(stern,[[0,.362,.582],[.32,.36,.584],[.614,.383,.585],[.812,.465,.609]],K,grille,.007,{n:14,across:4,r0:0,r1:.031});
-  blob(stern,[[0,.155,.355],[.369,.173,.36],[.699,.221,.369]],K,CARBON,.013,{n:11,across:3,r0:0,r1:.026});
-  line(stern,[[0,.73],[.45,.73],[.83,.73]],.020,R,LIGHT,.01);
-  g.loft([[4.386,.128,.172,.285],[4.489,.145,.164,.299],[4.527,.139,.168,.296]].map(([d,w,bot,top])=>({z:dz(d),x:.148,w,bot,top,e:4})),{seg:hi?14:8,c:steel,m:CHROME});
-  box(.148,.233,4.528,.234,.087,.009,K,CARBON);
-  if(hi){
-   shop(ctx).rod([[.826,.738,1.575],[.951,.815,1.516],[.992,.873,1.488]],.019,D,met,7);
-   g.loft([[1.362,1.008,.027,.86,.896],[1.438,1.03,.098,.818,.947],[1.524,1.038,.108,.828,.938],[1.558,1.04,.086,.836,.922]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.4})),{seg:14,c:paint,m:PAINT});
-   box(1.04,.877,1.559,.134,.058,.008,steel,CHROME);
-   line(side,[[2.457,.722],[2.609,.737]],.013,steel,CHROME,.018);
-   for(const x of [.372,.531,.639])line(stern,[[x,.222],[x,.35]],.019,D,METAL,.018);
-   for(const y of [.416,.477,.538])line(stern,[[.07,y],[.556,y+.008],[.714,y+.054]],.007,D,METAL,.011);
-   for(let i=0;i<5;i++)line(bonnet,[[3.682+i*.113,.118],[3.72+i*.111,.487]],.037,K,grille,.012);
-   line(prow,[[.011,.474],[.051,.471]],.025,R,gloss,.015);
-  }
- });apron(ctx,.001,.11,.86);wheel(ctx,'HW TURBO','#dadbd8','#c22835','#daddd9',{metal:true});},
+'id-hbg00'(ctx){chiron(kit)(ctx);wheel(ctx,'HW TURBO','#dadbd8','#c22835','#daddd9',{metal:true});},
 'id-hbg01'(ctx){const {g,twin,hi,dz,paint,prow,stern,side,bonnet,blob,line}=ctx,{tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  twin(()=>{meshintake(ctx,[[-.01,.21,.43],[.33,.21,.46],[.55,.25,.42]],.018);meshintake(ctx,[[.62,.18,.34],[.75,.22,.36],[.80,.24,.31]],.020);
   blob(deck,[[.55,.24,.36],[.70,.39,.52],[.78,.49,.62]],K,gloss,.012,{n:14,across:4,r0:.012,r1:.016});line(deck,[[.58,.29],[.70,.42],[.78,.55]],.018,I,LENS,.025);

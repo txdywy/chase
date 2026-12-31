@@ -24,7 +24,7 @@ const colors=[
 export const CARS=roster.map(([id,key,code,physicalSku,name,group,cat,ref,p1,p2],i)=>{
  const base=old.find(c=>c.key===baseKeys[i]);
  const [paint,wheel]=colors[i];
- const dims=i===8?{length:5.80,width:2.18,height:2.37,wheelbase:3.58,trackF:1.82,trackR:1.82}:base.dims;
+ const dims=i===8?{length:5.80,width:2.18,height:2.37,wheelbase:3.58,trackF:1.82,trackR:1.82}:key==='id-gmk78'?{length:4.47,width:1.94,height:1.215,wheelbase:2.63,trackF:1.64,trackR:1.58}:base.dims;
  const sources=[['实体车型及完整照片',ref],['实体SKU目录',cat],['实体参考照片一',p1],['实体参考照片二',p2]];
  return {...base,id,key,code,sku:physicalSku,physicalSku,physicalEdition:physicalSku,idReleaseYear:2020,name:name+' · id',short:name,make:base.make.replace(/ · Hot Wheels NFT.*/, '')+(base.make.includes('Hot Wheels id')?'':' · Hot Wheels id'),series:'id 限定',collection:'Hot Wheels id 2020 / '+group+' · '+physicalSku,estimated:true,dims,ratios:base.ratios,paint,wheel,sources,
  ...(i===9?{year:2019,engine:'3.5 L 双涡轮增压 V6 混合动力 · 综合输出模拟'}:i===8?{year:2020}:{})};
@@ -58,5 +58,5 @@ export const ART={
  'id-gjp06':[a=>{a.both(()=>{a.fill(K,[-.84,.39],[.83,.39],[.83,.88],[-.84,.87]);for(let j=0;j<8;j++)for(let k=0;k<3;k++)a.disc([R,Y,O][(j+k)%3],-.72+j*.18,.45+k*.10,.027);a.word('BONE',.037,.74,.151,W,{slant:1});a.disc(Y,.32,.50,.104);a.disc(R,.32,.50,.09);a.disc(K,.30,.526,.024);a.disc(K,.35,.526,.024);a.line(K,.017,[.31,.45],[.36,.45]);a.line(Y,.009,[-.7,.397],[.735,.397]);id(a,.58,.62,W);});a.top(()=>{for(let j=0;j<4;j++)a.fill(O,[-1.38+j*.16,-.15],[-1.14+j*.16,.12],[-1.39+j*.16,.21]);});}],
  'id-gjp07':[a=>{a.top(()=>{for(const x of [-.26,.26])a.line(W,.23,[-.55,x],[.59,x],[.97,x],[2.36,x]);});a.both(()=>{for(const [j,c] of [B,R,Y,W].entries())a.line(c,.034,[-2.47,.55+j*.038],[-.15,.55+j*.038],[.55,.56+j*.038]);a.fill(W,[1.18,.36],[1.91,.48],[2.38,.80],[1.22,.86]);a.disc(K,2.04,.70,.115);a.disc(Y,2.04,.70,.103);a.word('MOPAR',2.04,.70,.052,K);a.word('HEMI',-.19,.442,.088,W);a.word('426',.84,.45,.065,W);a.word('R/T',1.12,.57,.065,R);id(a,.242,.428,W);});}],
  'id-gmk73':[a=>{a.both(()=>{a.line(W,.045,[-2.72,.67],[-1.0,.67],[2.77,.67]);a.word('HW TRANSPORT',-2.06,.996,.067,W);id(a,-2.0,.827,W);});}],
- 'id-gmk78':[a=>{a.both(()=>id(a,-.071,.437,'#dfd8ca'));a.tail(()=>a.word('NSX',.51,.55,.061,W,{slant:1}));}]
+ 'id-gmk78':[a=>{a.both(()=>id(a,-.60,.560,'#dfd8ca'));a.tail(()=>a.word('NSX',.56,.640,.055,W,{slant:1}));}]
 };
