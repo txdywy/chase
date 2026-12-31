@@ -2,7 +2,7 @@
 // numbers laid out on those bodies. From photographs of the castings; every line is drawn here, and the makers' emblems are left out.
 import {at} from './road100-ink-data.js?v=1';
 
-export const CARS=['100-daytona-16742','100-22051-green','100-22051-red','hundred-54510','100-viper-16742','100-viper-23400','100-56584-red','100-56584-yellow','100-22320-xkss','100-22320-xj13','100-22320-xkr','100-56576','100-19486-boxster','100-57348','100-53810-series1'].map(key=>({key})).concat({key:'100-19486-550',
+export const CARS=['100-daytona-16742','100-22051-green','100-22051-red','hundred-54510','100-viper-16742','100-viper-23400','100-56584-red','100-56584-yellow','100-19486-boxster','100-57348','100-53810-series1'].map(key=>({key})).concat(['100-22320-xkr','100-56576'].map(key=>({key,dims:{length:4.76,width:1.86,height:1.31,wheelbase:2.62,trackF:1.54,trackR:1.54}})),{key:'100-22320-xkss',dims:{length:4.23,width:1.68,height:1.17,wheelbase:2.30,trackF:1.36,trackR:1.36},tyres:{front:'175/80 R16',rear:'175/80 R16',rimF:16,rimR:16}},{key:'100-22320-xj13',dims:{length:4.42,width:1.80,height:1.10,wheelbase:2.41,trackF:1.46,trackR:1.47}},{key:'100-19486-550',
  // (its whole tail tips up about a pin under the lamps)
  open:{name:['开后舱','关后舱'],view:3,angle:.95,shot:{a:2.481592653589793,R:6.1,h:2.4,y:.62,z:.9,f:[.42,.76],w:3.5}}});
 const SD=at(.850,2.77),SV=at(1.000,2.74),SS=at(.900,2.44),W='#f1f0ea';
