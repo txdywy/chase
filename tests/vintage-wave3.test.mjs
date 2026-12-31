@@ -63,3 +63,16 @@ test('6213 late US has a fixed thumb recess, separate lamp stamps and two fixed 
   assert.ok(tubs.every(n=>n>10)&&stamps.every(n=>n>15));
  }
 });
+test('6219 high front fender tips, joined running boards and full-width cream seat',()=>{
+ const car=list[2].road,{z0}=roadGeometry(car),cream=lin('#e2d4ad'),paint=lin(car.paint);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(car,lod),tips=[0,0],step=[0,0],cushion=[0,0];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,k=Number(x>0),match=c=>c.every((n,j)=>Math.abs(v[i+6+j]-n)<.001);
+   if(Math.abs(x)>.63&&d<.22&&match(paint)&&y>.68)tips[k]++;
+   if(Math.abs(x)>.71&&d>1.31&&d<2.26&&y>.38&&y<.44&&match(paint))step[k]++;
+   if(Math.abs(x)>.37&&d>1.74&&d<2.35&&y>.845&&y<1.03&&match(cream))cushion[k]++;
+  }
+  for(const count of [tips,step,cushion])assert.ok(count.every(n=>n>3),String(count));
+ }
+});
