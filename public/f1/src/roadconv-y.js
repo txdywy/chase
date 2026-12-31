@@ -9,7 +9,7 @@ import {pack as samba} from './road08g.js?v=1';
 import {raised} from './road100-shift.js?v=1';
 import {sift,recoat,alike} from './road100-fine.js?v=1';
 import {bare,rims,steelies,wall} from './roadhouse.js?v=1';
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),upto=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],every=(p,f)=>p.every(f),is=(c,q)=>alike(c.slice(0,3),q),any=(...f)=>(...a)=>f.some(g=>g(...a));
 const seats=(a,b=a)=>({trimming:[a,b,true]});

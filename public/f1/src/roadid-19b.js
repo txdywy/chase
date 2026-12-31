@@ -2,6 +2,7 @@
 import {STRIDE} from './mesh.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
+import {S35,r35} from './roadr35.js?v=1';
 import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=3';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fairing:.09,crisp:.007,clearance:.045,shoulder:[.13,.07],sill:.15,flare:[.015,.61,.68],sweep:[.15,.12],trimming:['#17191a','#38393b'],floor:d=>.16,hem:(d,o)=>Math.max(o,.15)};
@@ -15,9 +16,7 @@ export const shapes={
  nose:[[.115,.07],[.24,.015],[.31,.05]],tail:[[.14,.03],[.25,.025],[.38,.12]],cabin:open(2.79,3.12,3.46,3.75,.46,.39,.88),seat:3.28,eye:.36,
  shoulderAt(d){return [.095+.055*s((d-2.9)/.35),.06+.04*s((d-3)/.35)];},
  bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.12)/Math.max(.15,w-.12)));}}),
-'id-fxb13':body(4.71,.94,{fan:36,columns:15,body:[[0,.66,.68,.79],[.14,.73,.75,.87],[.33,.785,.844,.921],[.63,.838,.914,.943],[.94,.862,.938,.952],[1.32,.90,.91,.936],[1.77,.905,.907,.923],[2.22,.93,.937,.923],[2.76,.95,.971,.945],[3.26,.957,.996,.954],[3.64,.961,1.018,.965],[3.93,.956,1.003,.953],[4.29,.955,.978,.933],[4.71,.92,.94,.87]],
- nose:[[.16,.14],[.25,.025],[.43,0],[.63,.015],[.74,.14]],tail:[[.15,.13],[.4,.03],[.62,.048],[.89,.065]],
- cabin:cabin(1.47,2.12,3.05,4.05,.75,.655,{pillarless:true,margin:[.94,.8],quarter:3.35}),roof:[[1.64,1.03],[1.89,1.18],[2.12,1.30],[2.42,1.35],[2.83,1.345],[3.05,1.305],[3.33,1.23],[3.68,1.07],[4.05,.957]],pull:.12,seat:2.33,sideWidth(d,y,p){return hip(d,y,p)-.023*Math.exp(-(((d-2.21)/.64)**2+((y-.435)/.167)**2));}}),
+'id-fxb13':{...base,...S35},
 'id-fxb14':body(4.98,1.04,{fan:36,columns:15,body:[[0,.57,.58,.80],[.16,.66,.70,.89],[.34,.715,.796,.944],[.69,.763,.874,.975],[1.04,.792,.895,.98],[1.38,.83,.89,.971],[1.83,.87,.921,.959],[2.26,.91,.94,.954],[2.90,.92,.95,.955],[3.48,.95,.98,.969],[3.89,.961,1.006,.984],[4.17,.963,.996,.974],[4.43,.96,.98,.95],[4.77,.94,.97,.93],[4.98,.88,.93,.84]],
  nose:[[.14,.15],[.24,.04],[.46,.013],[.56,.05]],tail:[[.15,.13],[.31,.06],[.63,.024],[.87,.042]],
  cabin:cabin(1.46,2.13,3.33,4.53,.78,.65,{door:2.88,quarter:3.65,crown:.052,margin:[.94,.82]}),roof:[[1.50,.95],[1.78,1.16],[2.03,1.335],[2.36,1.414],[2.65,1.445],[2.99,1.425],[3.33,1.38],[3.70,1.267],[4.12,1.103],[4.39,1.004],[4.53,.968]],pull:.1,seat:2.32,sideWidth:hip}),
@@ -111,42 +110,7 @@ export function features(kit){
   }
  });
  hardwareFor(ctx,0);},
-'id-fxb13'(ctx){
- const {line,blob,prow,bonnet,side,twin,stern,hi,close,hero}=ctx,{tip,box}=shop(ctx);
- const carbon=kit.CARBON,ruby=lin('#ec1632');
- twin(()=>{
-  // Faceted chrome V surrounds the upper grille, above a separate splitter.
-  blob(prow,[[0,.237,.61],[.347,.258,.602],[.51,.433,.585]],ink,grille,.016,{r0:0,r1:.015});
-  line(prow,[[0,.462],[.316,.457],[.371,.48],[.48,.598]],.024,steel,CHROME,.017);
-  line(prow,[[0,.186],[.46,.192],[.779,.227]],.034,ink,carbon,.014);
-  blob(prow,[[.544,.291,.409],[.72,.277,.522],[.788,.343,.545]],ink,satin,.017);
-  line(prow,[[.603,.367],[.716,.396],[.765,.458]],.021,ice,LENS,.031);
-  blob(bonnet,[[.059,.479,.557],[.158,.514,.718],[.339,.652,.807],[.51,.786,.816]],ink,satin,.016);
-  line(bonnet,[[.096,.527],[.193,.635],[.269,.743],[.473,.8]],.019,ice,LENS,.035);
-  if(hi){
-   for(const z of [.185,.254])line(bonnet,[[z,.384+z],[z,.425+z]],.044,steel,LENS,.036);
-   for(let j=0;j<3;j++)line(prow,[[0,.294+j*.048],[.349,.301+j*.047]],.008,gray,satin,.028);
-  }
-  blob(bonnet,[[.602,.325,.421],[.702,.353,.434],[.854,.414,.438]],ink,grille,.012);
-  blob(side,[[1.29,.48,.542],[1.432,.395,.726],[1.529,.581,.747]],ink,satin,.016);
-  line(side,[[1.361,.479],[1.439,.663],[1.536,.734]],.022,steel,CHROME,.031);
-  line(side,[[1.72,.851],[1.677,.618],[1.737,.32],[2.933,.313],[3.035,.577],[3.021,.86]],.008,gray,satin,.011);
-  line(side,[[2.79,.82],[2.94,.83]],.022,steel,CHROME,.015);
-  line(side,[[1.349,.235],[1.65,.186],[2.95,.186],[3.218,.242]],.048,ink,carbon,.021);
-  // Follow the tail curvature so the four LED rings stay seated in the panel.
-  for(const [x,r] of [[.469,.079],[.699,.097]]){
-   const ring=(inner,outer,z,c,m)=>kit.grid(ctx.g,range(hero?32:close?20:hi?14:9,t=>[inner,outer].map(k=>stern(x+k*r*Math.cos(2*Math.PI*t),.718+k*r*Math.sin(2*Math.PI*t),z))),c,m,true);
-   ring(.001,1.09,.007,ink,satin);
-   ring(.64,.96,.012,ruby,LIGHT);
-   ring(.001,.53,.013,red,LENS);
-   if(hi)ring(.001,.19,.016,ice,LENS);
-  }
-  blob(stern,[[0,.17,.389],[.388,.164,.425],[.743,.206,.421],[.838,.315,.386]],ink,carbon,.018,{r0:0,r1:.023});
-  for(const x of [.521,.681])tip(x,.306,4.676,.066);
-  if(hi)for(const x of [.168,.35])box(x,.201,4.558,.019,.148,.269,ink,carbon);
- });
- spoiler(ctx,4.53,1.04,1.56);hardwareFor(ctx,1);
-},
+'id-fxb13'(ctx){r35({plate:null,badge:false})(ctx,kit);hardwareFor(ctx,1);},
 'id-fxb14'(ctx){
  const {line,blob,prow,side,twin,bonnet,stern,hi}=ctx;
  line(prow,[[-.054,.514],[0,.531],[.054,.514]],.012,steel,CHROME,.018);

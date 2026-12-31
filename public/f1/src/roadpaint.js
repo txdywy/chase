@@ -8,11 +8,11 @@ import {EMPLOYEE_CARS,EMPLOYEE_PAINT,EMPLOYEE_ART} from './roademployee-data.js?
 // lacquer reflects, and how much of a satin film lies over it. art: which livery to draw on top.
 // For the plated GT500: paint is the dye over the chrome, stripe the second colour, art 1 the rocker stripe.
 import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
-import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=5';
-import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=5';
-import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=7';
-import {CONV_CARS} from './garage-data.js?v=55';
-import {convPaint} from './roadconv-registry.js?v=4';
+import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=6';
+import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=6';
+import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=8';
+import {CONV_CARS} from './garage-data.js?v=56';
+import {convPaint} from './roadconv-registry.js?v=5';
 import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26} from './roadpaint26.js?v=37';
 import {ELITE_CARS,ELITE_PAINT,ELITE_ART} from './roadelite-data.js?v=1';

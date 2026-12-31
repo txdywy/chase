@@ -1,7 +1,7 @@
 // Convention cars, set e: artwork and trim, from photographs of each car. Eleven panel Drag Buses (roadconv-bus.js).
 // Flames and pin-stripes are outlines measured in the photographs, straightened to distances from the nose and heights on the body;
 // each outline is a string of points, four base-36 digits a point, in steps of 3.5 mm. Emblems and banners are drawn for this game.
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
 import {recoat} from './road100-fine.js?v=1';
 const BUS={front:.73,wb:2.66,rake:-.050,half:2.25,y:.52};

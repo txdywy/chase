@@ -1,6 +1,6 @@
 // Nine individual 2019 id physical castings, calibrated to reference side/three-quarter photographs.
 import {shapes as NFT10} from './roadnft-s10.js?v=3';
-import {SHAPES25G,features25g} from './road25g.js?v=1';
+import {SHAPES25G,features25g} from './road25g.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const clamp=t=>Math.max(0,Math.min(1,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),bump=(v,w)=>Math.exp(-((v/w)**2));
