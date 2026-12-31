@@ -35,3 +35,15 @@ test('Hot Heap exposed zinc engine front and fixed integral rear tray',()=>{
  for(let i=0;i<m.v.length;i+=STRIDE){let [x,y,z]=m.v.slice(i,i+3),d=z-G.z0,flag=m.v[i+16],kind=m.v[i+9];if(d>.45&&d<1.38&&y>.50&&Math.abs(x)<.34&&kind===K.METAL)engine++;if(d>2.70&&d<3.47&&y>.60&&y<.79&&Math.abs(x)<.53&&flag===0){bed++;bins[Math.min(3,Math.floor((d-2.70)/.77*4))]++;}}
  assert.ok(engine>200,engine);assert.ok(bed>350&&bins.every(v=>v>12),'continuous fixed casting under tray '+[bed,bins]);
 });
+test('6212 US molded side trim and discontinuous rear stampings',()=>{
+ const r=list[0].road,{z0}=roadGeometry(r),red=lin('#ac3029'),cream=lin('#dcd0b4');
+ for(const l of [2,3]){
+  const {v}=buildRoadCar(r,l),trim=[0,0],bars=[0,0];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,k=Number(x>0),match=c=>c.every((n,j)=>Math.abs(v[i+6+j]-n)<.001);
+   if(d>1.9&&d<2.68&&Math.abs(x)>.649&&y>.79&&match(cream))trim[k]++;
+   if(d>4.5&&match(red)){assert.ok(Math.abs(x)>.10);bars[k]++;}
+  }
+  assert.ok(trim.every(n=>n>10)&&bars.every(n=>n>20));
+ }
+});
