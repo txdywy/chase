@@ -273,7 +273,8 @@ export function openers(kit){
   pair(g,()=>{
    for(const [p,q,h] of [[d0,f,1],[rear,d1,1],[f,rear,0]])if(q-p>.01)grid(g,range(2,t=>{const d=mix(p,q,t);return [[w,y0,dz(d)],[w,h?belt(d)+.02:sill+.004,dz(d)]];}),black,hide);
    // Sill plate, and the seat's lower half: squab, bolsters and the back down to it.
-   grid(g,range(8,t=>{const d=mix(f+.06,rear-.10,t);return [[w+.004,sill+.008,dz(d)],[side(d,sill+.03)[0]-.055,sill+.008,dz(d)]];}),steel,METAL);
+   grid(g,range(8,t=>{const d=mix(f+.06,rear-.10,t);return [[w+.004,sill+.008,dz(d)],[side(d,sill+.03)[0]-.055,sill+.008,dz(d)]];}),...(S.sillFinish?[lin(S.sillFinish),enamel]:[steel,METAL]));
+   if(S.sillFinish)rod([[w+.031,sill+.013,f+.08],[w+.031,sill+.013,rear-.12]],.006,steel,METAL,5);
    if(!S.central)chair(.36,seat);
   });
   // Dash underside, gauges' cowl support, pedals, gear lever and hand brake.
@@ -430,8 +431,8 @@ export function openers(kit){
  // Gullwings hinged in the roof, over a high sill on its space frame.
  sl300(ctx,parts){
   doors(ctx,parts,{seam:[[1.735,.800],[1.722,.70],[1.735,.600],[1.785,.566],[2.42,.566],[2.505,.590],[2.545,.67],[2.560,.800]],
-   // Carry the wide inner return with the Elite 64 door so no deck strip spans the opening.
-   ...((ctx.spec.key==='elite-jnf05'||ctx.spec.key==='elite-hng51')?{shelf:.26,innerEdge:.578}:{}),
+   // Carry the wide inner return with the gullwing door so no deck strip spans the opening.
+   ...((ctx.spec.key==='elite-jnf05'||ctx.spec.key==='elite-hng51'||ctx.spec.key==='designer-hjp38')?{shelf:.26,innerEdge:.578}:{}),
    post:1.790,hinge:[9,.080,1.285,2.37],roof:[2.156,2.593,.078],wide:[.600,.800],
    tub:{w:.60,y0:.270,d0:1.36,d1:2.72,cushion:.20,ty:.17,rug:lin('#5a1a14')}});
  },
