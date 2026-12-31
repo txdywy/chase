@@ -7,6 +7,8 @@ import {pack as p19e} from './roadid-19e.js?v=1';
 import {pack as p19f} from './roadid-19f.js?v=3';
 import {pack as pZ} from './roadnft-s8.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
+import {ZID,zid} from './roadjdm.js?v=1';
+import {RS2,rs200} from './roadford.js?v=1';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {centenario,centenarioShape} from './roadlambo.js?v=1';
@@ -20,10 +22,8 @@ export const shapes={
  'id-gvy30':same(p19e,'id-fxb43',{trimming:['#e48332','#cc6d27']}),
  'id-gwt05':same(p19f,'id-fxb50',{trimming:['#ac8a30','#e0b24c']}),
  // RS200 short rally car, big round arches with a compact upright cabin, intake and tall rear deck wing.
- 'id-hbf88':{...base,front:.78,length:4.06,eye:.19,shoulder:[.10,.066],sill:.16,body:[[0,.56,.61,.78],[.10,.59,.66,.85],[.35,.67,.75,.90],[.78,.74,.83,.935],[1.10,.77,.83,.91],[1.46,.80,.82,.87],[1.79,.805,.83,.86],[2.26,.82,.84,.87],[2.72,.84,.89,.90],[3.04,.86,.93,.94],[3.33,.87,.93,.93],[3.62,.85,.89,.91],[3.89,.81,.83,.87],[4.06,.77,.80,.84]],nose:[[.16,.09],[.23,.05],[.37,.015],[.50,0],[.62,.024]],tail:[[.17,.07],[.34,.025],[.52,0],[.80,.018]],sweep:[.14,.09],roof:[[1.19,.83],[1.39,.975],[1.60,1.14],[1.79,1.275],[1.97,1.314],[2.20,1.32],[2.45,1.31],[2.67,1.26],[2.95,1.14],[3.21,.98],[3.45,.87]],cabin:{a:1.10,b:1.87,c:2.46,d:3.48,base:.69,roof:.56,door:2.39,quarter:2.72,crown:.026,round:.049,trim:.018,margin:[.91,.80]},seat:2.13,trimming:['#222227','#323133'],
- sideWidth(d,y,{w,t}){return w-.028*t*t-.050*bump(d-2.13,.56)*bump(y-.48,.17)+.012*bump(d-3.33,.38)*bump(y-.75,.1);},
- shoulderAt:d=>[.072+.045*bump(d-.78,.53)+.055*bump(d-3.33,.52),.052+.039*bump(d-.78,.5)+.041*bump(d-3.33,.5)]},
- 'id-hbf89':same(pZ,'nft-jcx87',{front:.79,trimming:['#1b1c20','#393839']}),
+ 'id-hbf88':RS2,
+ 'id-hbf89':{...ZID,trimming:['#1b1c20','#393839',true]},
  // Track Manga: low open silhouette, exposed red two-seat cockpit, raised angular chin spoiler and kick-up tail.
  'id-hbf90':{...base,front:.85,length:4.40,eye:.23,sill:.13,shoulder:[.055,.045],crisp:.007,body:[[0,.42,.48,.84],[.11,.48,.51,.89],[.37,.52,.59,.915],[.85,.60,.68,.93],[1.21,.64,.70,.92],[1.56,.68,.73,.89],[1.88,.70,.77,.875],[2.22,.72,.77,.87],[2.60,.75,.80,.88],[2.92,.78,.84,.89],[3.25,.84,.89,.91],[3.46,.88,.90,.935],[3.77,.87,.89,.926],[4.08,.83,.85,.91],[4.40,.74,.76,.875]],nose:[[.12,.07],[.20,.022],[.35,0],[.47,.015]],tail:[[.13,.11],[.26,.05],[.50,0],[.76,.02]],sweep:[.15,.09],cabin:{open:{foot:[1.56,.58],top:[1.99,.47,1.105],bow:.03,plain:true},a:1.56,b:1.99,c:2.78,d:3.37,base:.61,roof:.52,door:2.78,quarter:3.04},seat:2.37,lid:{open:.35,start:1.92,end:3.12,half:()=>.58,c:'#bd3d2c',m:[.67,0,.16]},trimming:['#d23126','#cc3023'],sideWidth(d,y,{w,t}){return w-.030*t*t-.048*bump(d-2.12,.64)*bump(y-.42,.14);}},
  // Centenario roadster: extremely low faceted nose and massive front splitter; mid-engine wedge, no roof;
@@ -213,51 +213,8 @@ export function features(kit){
    });
   }
  },
- 'id-hbf88'(ctx){const {g,G,paint,PAINT,twin,hi,blob,line,prow,stern,side,bonnet}=ctx,{box,rod,lamp,tip}=shop(ctx);
- twin(()=>{blob(prow,[[.36,.52,.68],[.70,.52,.67],[.80,.54,.66]],ink,satin,.014,{n:hi?12:7});const lampPos=prow(.65,.60,.006);lamp([lampPos[0],lampPos[1],lampPos[2]-ctx.dz(0)],[.04,0,-1],.085,{c:W,m:LENS,out:.006,bucket:.025});blob(prow,[[.11,.30,.45],[.70,.30,.44]],ink,satin,.012,{r0:0,r1:.014});line(side,[[1.14,.81],[1.17,.34],[2.39,.34],[2.54,.77]],.008,ink,satin,.012);rod([[.67,.91,3.45],[.67,1.08,3.62],[.67,1.15,3.70]],.028,ink,satin);line(stern,[[.52,.71],[.79,.71]],.065,red,LIGHT,.018);tip(.54,.34,G.L-.035,.043);});fin(ctx,[[2.14,.11,1.30,1.33],[2.25,.16,1.31,1.36],[2.33,.15,1.30,1.35],[2.43,.10,1.29,1.31]],paint,PAINT);wing(ctx,3.72,1.15,.83,.24);h(ctx,5);tintGlass(ctx,'#e86a16');
-  twin(()=>{
-   const rim=[.012,steel,METAL,.004];
-   blob(stern,[[0,.422,.642],[.455,.42,.64],[.532,.46,.62]],ink,CARBON,.013,{n:9,across:3,r0:0,r1:.02});
-   blob(side,[[2.54,.50,.74],[2.68,.486,.781],[2.96,.57,.766]],ink,satin,.017,{n:9,across:3,r0:.022,r1:.015,rim});
-   line(side,[[1.27,.234],[1.4,.201],[2.39,.198],[2.62,.24]],.042,ink,CARBON,.018);
-   line(prow,[[0,.212],[.54,.213],[.714,.248]],.042,ink,CARBON,.024);
-   if(hi){
-    for(let j=0;j<4;j++){
-     const y=.449+j*.052;
-     line(stern,[[0,y],[.441,y],[.499,y+.009]],.011,steel,METAL,.021);
-     line(prow,[[.138,.321+.035*j],[.62,.32+.035*j]],.009,steel,METAL,.019);
-    }
-    for(const d of [2.67,2.742,2.814])line(side,[[d,.544],[d+.04,.74]],.02,steel,METAL,.027);
-    line(side,[[2.22,.779],[2.359,.779]],.022,ink,satin,.02);
-    line(stern,[[.695,.71],[.776,.71]],.056,lin('#ff952a'),LENS,.026);
-    line(stern,[[.533,.71],[.58,.71]],.043,W,LENS,.025);
-    line(prow,[[.516,.475],[.643,.475]],.029,lin('#ff9c24'),LENS,.026);
-    rod([[.778,.856,1.364],[.918,.909,1.35]],.021,ink,satin,6);
-    g.loft([[1.284,.938,.032,.89,.94],[1.337,.949,.091,.874,.973],[1.391,.95,.094,.879,.969]].map(([d,x,w,bot,top])=>({z:ctx.dz(d),x,w,bot,top,e:3})),{seg:12,c:paint,m:PAINT});
-    box(.95,.924,1.394,.148,.059,.008,steel,CHROME);
-   }
-  });},
- 'id-hbf89'(ctx){const n=ctx.g.n;donor(ctx,fZ['nft-jcx87'],6);
- const {g,twin,hi,close,dz,side,stern,prow,line}=ctx,{rod,box}=shop(ctx);
- if(hi)twin(()=>{
-  rod([[.677,.792,1.03],[.719,.89,1.058],[.764,.932,1.09]],.016,ink,satin,6);
-  g.loft([[1.023,.764,.018,.924,.967],[1.064,.771,.062,.899,.998],[1.134,.776,.068,.899,.999],[1.151,.776,.064,.902,.996]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.45})),{seg:close?14:8,c:ink,m:gloss});
-  box(.776,.948,1.153,.093,.065,.008,steel,CHROME);
-  line(side,[[2.449,.718],[2.595,.719]],.014,steel,CHROME,.033);
-  line(stern,[[0,.665],[.185,.665]],.012,steel,CHROME,.024);
-  line(prow,[[.615,.39],[.741,.379]],.032,lin('#ff9821'),LENS,.03);
-  for(const y of [.267,.309,.351])line(prow,[[0,y],[.433,y],[.542,y-.009]],.008,steel,METAL,.044);
-  if(close)for(const [d,r] of ctx.axles)for(let i=0;i<7;i++){
-   const t=.32+i*.416;
-   const p=side(d-(r+.061)*Math.cos(t),r+(r+.061)*Math.sin(t),.032);
-   box(p[0],p[1],p[2]-dz(0),.012,.015,.015,steel,CHROME);
-  }
- });
- // Physical HBF89 has a body-color raised ducktail bonded to its hatch;
- // connect donor's trim blade to the deck and color it like the yellow casting.
- for(let k=n*STRIDE;k<ctx.g.v.length;k+=STRIDE){const v=ctx.g.v;if(v[k+9]===2&&v[k+2]-ctx.G.z0>3.72){v[k+6]=ctx.paint[0];v[k+7]=ctx.paint[1];v[k+8]=ctx.paint[2];v[k+9]=7;v[k+10]=.22;v[k+11]=.05;v[k+12]=.85;}}
- fin(ctx,[[3.71,.65,.76,.82],[3.84,.73,.77,.92],[3.96,.72,.78,.96],[4.05,.68,.79,.91]],ctx.paint,ctx.PAINT);
- },
+ 'id-hbf88'(ctx){rs200({glass:'#e8731a'})(ctx,kit);tintGlass(ctx,'#e86a16');if(ctx.hi)h(ctx,5);},
+ 'id-hbf89'(ctx){zid(ctx,kit);if(ctx.hi)h(ctx,6);},
  'id-hbf90'(ctx){roadster(ctx,'manga');h(ctx,7);},
  'id-hbf91'(ctx){centenario(kit)(ctx);h(ctx,8);},
  'id-hbg09'(ctx){spyder918(kit)(ctx);h(ctx,9);}
