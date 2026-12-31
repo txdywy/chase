@@ -1,7 +1,7 @@
 // 2003 Preferred Super Street, exact physical color and wheel variants.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as O} from './road100-preferred-o-data.js?v=1';
-import {CARS as G} from './road100-mid-g-data.js?v=1';
+import {CARS as O} from './road100-preferred-o-data.js?v=2';
+import {CARS as G} from './road100-mid-g-data.js?v=2';
 const rows= [
   {
     "id": 2340,

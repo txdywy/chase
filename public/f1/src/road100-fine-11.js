@@ -16,7 +16,7 @@ import {donorPack,inside} from './road100-donor.js?v=2';
 import {mix,smooth,unit,bump,INK,DEEP,seats,redLine,lip,hump,five,onLid} from './road100-trim.js?v=1';
 import {coupeBay} from './road13.js?v=4';
 import {shapeFury,partsFury,bayFury,HINGEF} from './roadfins57.js?v=1';
-import {all,within,strip,dye} from './road100-fine-9.js?v=2';
+import {all,within,strip,dye} from './road100-fine-9.js?v=3';
 import {opened} from './road100-open.js?v=1';
 
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx),SATIN=[.42,.1,.35],any=(...f)=>(p,c,kit)=>f.some(q=>q(p,c,kit));

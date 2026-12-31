@@ -1,6 +1,6 @@
 import {DESIGNER_CARS,DESIGNER_PAINT,DESIGNER_ART} from './roaddesigner-data.js?v=1';
 import {VINTAGE_CARS,VINTAGE_PAINT} from './roadvintage-data.js?v=1';
-import {EMPLOYEE_CARS,EMPLOYEE_PAINT,EMPLOYEE_ART} from './roademployee-data.js?v=1';
+import {EMPLOYEE_CARS,EMPLOYEE_PAINT,EMPLOYEE_ART} from './roademployee-data.js?v=2';
 // The finishes of the 名车车库 road cars: two plain colours and two original liveries each (the GT500
 // has three plated colours). Every name, stripe and board on them is made up for this game.
 // paint: the body colour (sRGB). coat: [flake, pearl, clear-coat roughness, satin], see roadfinish.js:

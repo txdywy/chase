@@ -8,10 +8,15 @@ const poly=(a,S,c,...p)=>a.fill(c,...along(S,p));
 
 // ---- the gasser: a white line from the nose to the tail, the owners' names in green, the car's own name over the rear wheel ----
 const owners=a=>a.both(()=>{const G='#a4bf2f',N='#dfe4e6';
- a.line(N,.016,...along(SW,[[.10,1.020],[1.31,1.052]]));a.line(N,.016,...along(SW,[[1.40,1.056],[2.60,1.062]]));a.line(N,.016,...along(SW,[[2.60,1.062],[3.00,1.050,3.30,1.000,3.52,.930]]));
+ a.line(N,.016,...along(SW,[[.06,1.070],[.50,1.076],[1.31,1.086]]));a.line(N,.016,...along(SW,[[1.40,1.056],[2.60,1.062]]));a.line(N,.016,...along(SW,[[2.60,1.062],[3.00,1.050,3.30,1.000,3.52,.930]]));
  a.word('STONE',SW(1.98),.945,.120,G,{squash:1.0});a.word('WOODS',SW(2.02),.800,.120,G,{squash:1.0});a.word('"COOKIE"',SW(1.99),.665,.100,G,{squash:.96});
  a.word('Fred',SW(1.58),.955,.060,N,{slant:1});a.word('Leonard',SW(1.57),.800,.050,N,{slant:1});a.word('Doug',SW(1.58),.660,.060,N,{slant:1});
  a.word('A/GS',SW(2.46),.905,.075,G,{squash:1.1});a.word('SWINDLER A',SW(3.12),.880,.070,N,{slant:1});});
+
+// ---- the other gasser: candy red, the owner's name in ivory on the door, the cam grinder's in script along the lid ----
+const john=a=>a.both(()=>{const I='#efe6cf';a.word('BIG JOHN',SW(1.840),1.010,.128,I,{squash:.92});a.word('MAZMANIAN',SW(1.830),.885,.084,I,{squash:.96});
+ a.word('B&M',SW(2.560),1.010,.070,I);a.word('HYDRO',SW(2.560),.945,.036,I);a.word('ISKENDERIAN',SW(.930),1.128,.056,I,{slant:1,squash:.90});a.word('ROLLER CAMS',SW(.520),1.130,.026,I,{slant:1});
+ a.line('#e4e6e8',.018,...along(SW,[[.06,1.072],[.50,1.080],[1.31,1.092]]));a.line(I,.010,...along(SW,[[1.42,.450],[2.26,.450]]));});
 
 // ---- the estate of 1948 with flames: white at the nose, then yellow, then red ----
 const hot=a=>{const paint=[[0,W],[.22,W],[.38,'#f3e62c'],[.62,'#ee6a2a'],[1,'#d8242c']],edge='#7d1218';
@@ -37,7 +42,7 @@ const e917=k=>({key:k,open:{name:['掀后车身','合后车身'],view:3,angle:.6
 const sled=k=>({key:k,dims:{length:5.05,width:1.915,height:1.345,wheelbase:2.997,trackF:1.48,trackR:1.44},tyres:t('205/70','205/70')});
 const turbo=k=>({key:k,open:{name:['掀开后机盖','合上后机盖'],view:3,angle:-.92,shot:{a:2.52,R:5.4,h:2.15,y:.8,z:1.42,f:[.42,.76],w:3.3}},dims:{length:4.291,width:1.80,height:1.255,wheelbase:2.272,trackF:1.49,trackR:1.51},tyres:t('205/50','225/50',16)});
 export const CARS=[
- {key:'100-54552',dims:{length:4.04,width:1.74,height:1.765,wheelbase:2.642,trackF:1.34,trackR:1.44},tyres:t('145/70','315/75'),open:{name:['掀起车头','合上车头'],view:2,angle:-1.18,shot:{a:.92,R:7.2,h:2.9,y:.86,z:-.75}}},
+ ...['100-54552','100-29784-mazmanian'].map(key=>({key,atlas:{side:.34},dims:{length:4.04,width:1.74,height:1.765,wheelbase:2.642,trackF:1.34,trackR:1.44},tyres:t('145/70','315/75'),open:{name:['掀起车头','合上车头'],view:2,angle:-1.18,shot:{a:.92,R:7.2,h:2.9,y:.86,z:-.75}}})),
  ...['hundred-54525','100-29687-woody-red','100-29687-woody-blue'].map(w48),...['100-19486-917','100-54539'].map(e917),
  {key:'100-53815-red-baron',dims:{length:3.10,width:1.75,height:1.705,wheelbase:2.30,trackF:1.50,trackR:1.48},tyres:t('205/50','255/55',15,16)},
  {key:'100-53815-twin-mill',dims:{length:4.02,width:1.90,height:1.05,wheelbase:2.80,trackF:1.50,trackR:1.58},tyres:t('205/45','275/50',16)},
@@ -45,6 +50,7 @@ export const CARS=[
 ];
 const none=()=>{};
 export const ART={
+ '100-29784-mazmanian':[john],
  '100-54552':[owners],'hundred-54525':[hot],'100-29687-woody-red':[strips('#c9ccce')],'100-29687-woody-blue':[strips('#c9ccce')],'100-19486-917':[gulf],'100-54539':[swirl],
  '100-53815-red-baron':[none],'100-53815-twin-mill':[none],'100-b2275-magenta':[none],'100-b2275-orange':[none],'100-56575-silver':[none],'100-56575-yellow':[none],
 };

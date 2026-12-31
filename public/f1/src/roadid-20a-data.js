@@ -1,5 +1,5 @@
 // Actual 2020 Chase cards GJP00–07 and boxed GMK73/78, locked by exact physical SKU.
-import {CARS as A} from './roadid-19a-data.js?v=1';
+import {CARS as A} from './roadid-19a-data.js?v=2';
 import {CARS as C} from './roadid-19c-data.js?v=1';
 import {CARS as D} from './roadid-19d-data.js?v=1';
 import {CARS as E} from './roadid-19e-data.js?v=1';

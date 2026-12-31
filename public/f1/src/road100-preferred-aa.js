@@ -4,7 +4,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {pack as MA} from './road100-mid-a.js?v=1';
 import {pack as X} from './road100-preferred-x.js?v=4';
-import {pack as W} from './road100-preferred-w.js?v=3';
+import {pack as W} from './road100-preferred-w.js?v=4';
 import {pack as EF} from './road100-early-f.js?v=1';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.009,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.55,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});
 const baron=P({front:.50,length:3.28,eye:.24,central:true,sill:.18,well:d=>d<1.46?.13:.46,shoulder:[.04,.035],body:[[0,.28,.32,.18],[.11,.30,.33,.22],[.29,.32,.35,.24],[.50,.33,.36,.29],[.78,.36,.39,.30],[1.04,.40,.43,.33],[1.28,.46,.48,.39],[1.48,.57,.62,.51],[1.75,.68,.74,.68],[2.04,.74,.79,.79],[2.32,.75,.80,.84],[2.55,.77,.81,.90],[2.75,.77,.81,.91],[2.98,.72,.77,.83],[3.18,.59,.65,.72],[3.28,.53,.59,.64]],nose:[[.15,.024],[.27,.008],[.42,0],[.58,.013]],tail:[[.16,.08],[.30,.03],[.49,0],[.68,.025]],sweep:[.001,.10],cabin:{...cab(1.66,1.81,2.72,2.72,.51,.40,2.27,2.72),open:{foot:[1.66,.48],top:[1.81,.40,1.02],bow:.025,bare:true,plain:true}},seat:2.20,trimming:['#242426','#292a2a',true],lid:{start:1.70,end:2.74,half:d=>.45,open:.32,c:'#242426',m:[.48,.04,.42]},floor:()=>.18,sideWidth(d,y,{w,t}){return w-.025*t*t;}});

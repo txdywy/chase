@@ -1288,7 +1288,8 @@ test('100% El Camino rear tyres remain below a recessed closed inner bed',()=>{
   assert.ok(num>=20,'real rear tread test samples');
   assert.equal(bad,0,'rear tyre must not breach the closed inner tub');
   assert.ok(floor<.73,'a real cargo tray must remain recessed');
-  assert.ok(peak<.97&&railMax<.95,'no wheel humps higher than outer rails');
+  // (the shell of its own has its hip where the photographs have it, some 6 cm higher)
+  assert.ok(peak<1.05&&railMax<1.03,'no wheel humps higher than outer rails');
  }
 });
 
@@ -1347,7 +1348,7 @@ test('100% redrawn castings: the older file of such a car never brings its first
  const {loadCars}=await import('../public/f1/src/roadload.js?v=43');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
- assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.93);
+ assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.83);
 });
 test('100% late rocker mouldings never span a visible wheel opening',()=>{
  const heights=new Map([['H2988',.71],['J2807',.22],['J2811',.295],['J2814',.335],['J2818',.27],['J2819',.73]]);

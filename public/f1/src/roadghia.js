@@ -3,7 +3,7 @@
 import {uncover} from './roadconv-kit.js?v=2';
 import {tailor,shell} from './road100-tailor.js?v=1';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {paneFrame} from './road100-street.js?v=1';
+import {paneFrame} from './road100-street.js?v=2';
 import {flank,hemOf,wipers,fit} from './road100-sport.js?v=1';
 
 // ==== the coupe: a bluff round nose without a radiator, two small nostrils in it, round lamps in the ends of the wings, a bonnet higher than they are,

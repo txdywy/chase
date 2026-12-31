@@ -5,7 +5,7 @@ import {recoat} from './road100-fine.js?v=1';
 import {SHAPES06C} from './road06c.js?v=3';
 import {SHAPES10L} from './road10l.js?v=4';
 import {SHAPES11} from './road11.js?v=6';
-import {SHAPES12K} from './road12k.js?v=1';
+import {SHAPES12K} from './road12k.js?v=2';
 import {any,bare,crest,reveal,glazed,grooves,inside,lettered,raised,rims,several,steelies,wall,windowFrame} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,TAU=2*Math.PI;
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],W='#f1f1ee',K='#0d0e10',SCRIPT="'Brush Script MT','Segoe Script','Snell Roundhand',cursive,serif";

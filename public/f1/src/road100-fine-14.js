@@ -5,7 +5,7 @@ import {lin} from './mesh.js?v=5';
 import {donorPack} from './road100-donor.js?v=2';
 import {opened} from './road100-open.js?v=1';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {steelies,dye} from './road100-fine-9.js?v=2';
+import {steelies,dye} from './road100-fine-9.js?v=3';
 import {shapeOlds57,partsOlds57,bayOlds57} from './roadfins57.js?v=1';
 import {mix,unit,smooth,bump,five,iron} from './road100-trim.js?v=1';
 

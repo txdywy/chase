@@ -2,7 +2,7 @@
 import {idCoat} from "./roadid-tools.js?v=1";
 import {CARS as D} from "./road100-early-d-data.js?v=1";
 import {CARS as B} from "./road100-early-b-data.js?v=1";
-import {CARS as C} from "./road100-early-c-data.js?v=1";
+import {CARS as C} from "./road100-early-c-data.js?v=2";
 import {CARS as A} from "./road100-99-a-data.js?v=1";
 const releases=[
  {

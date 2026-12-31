@@ -3,7 +3,7 @@
 // photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
-import {sidewall} from './road26b.js?v=2';
+import {sidewall} from './road26b.js?v=3';
 import {coupeBay} from './road13.js?v=4';
 import {SHAPES12E,features12e} from './road12e.js?v=6';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;

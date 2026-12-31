@@ -7,7 +7,7 @@ import {recoat} from './road100-fine.js?v=1';
 import {tailor,shell} from './road100-tailor.js?v=1';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {flank,hemOf,chromeWheel,wipers,fit,seat} from './road100-sport.js?v=1';
-import {inkOf,plank,plate,wingMirror,backFrame,paneFrame,banner,four} from './road100-street.js?v=1';
+import {inkOf,plank,plate,wingMirror,backFrame,paneFrame,banner,four} from './road100-street.js?v=2';
 
 // The lid of a short bonnet, hinged at the screen, over four cylinders set across.
 const hood=(name,pack,{outline,hinge,floor,narrow,ribs,motor})=>({...pack,openers:(kit,api)=>({[name](ctx,parts){api.lid(ctx,parts,{outline,hinge,floor,narrow,depth:.050,lining:[ctx.paint.map(v=>v*.6),ctx.PAINT],ribs});four(kit,api,ctx,motor);}})});

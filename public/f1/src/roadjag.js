@@ -3,7 +3,7 @@
 import {overWing,uncover} from './roadconv-kit.js?v=2';
 import {tailor,shell} from './road100-tailor.js?v=1';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {paneFrame} from './road100-street.js?v=1';
+import {paneFrame} from './road100-street.js?v=2';
 import {flank,hemOf,chromeWheel,wipers,motor,fit,hubs,clam,sills} from './road100-sport.js?v=1';
 
 const black=t=>[[.016,.017,.019],t.satin];

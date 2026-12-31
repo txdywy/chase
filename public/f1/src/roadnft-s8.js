@@ -1,7 +1,7 @@
 // Independent Series 8 casting profiles, reproduced from physical toy photos.
 // Fairlady Z and Camaro share base body form with prior road casts, not their
 // variant paint, moving parts, wheel patterns, or custom branding.
-import {SHAPES26B} from './road26b.js?v=2';
+import {SHAPES26B} from './road26b.js?v=3';
 import {SHAPES24B} from './road24b.js?v=2';
 import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';

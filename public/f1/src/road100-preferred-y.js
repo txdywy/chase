@@ -1,7 +1,7 @@
 // Fuel Altereds, D'Agostino Kustoms and Foose. Three independent new bodies;
 // documented original 53mm / 80mm / 87mm tooling reused only when exact same.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as W} from './road100-preferred-w.js?v=3';
+import {pack as W} from './road100-preferred-w.js?v=4';
 import {pack as EB} from './road100-early-b.js?v=1';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.010,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.58,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});

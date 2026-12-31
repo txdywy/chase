@@ -4,7 +4,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {porscheParts} from './roadnft-porsche.js?v=1';
 import {forms26} from './road26.js?v=3';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
-import {shapes as donor,features as donorFeatures} from './roadid-21b.js?v=1';
+import {shapes as donor,features as donorFeatures} from './roadid-21b.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
 const base={fairing:.07,crisp:.009,clearance:.028,ownDoors:true,shoulder:[.084,.063],sill:.15,flare:[.010,.58,.68],cuts:[[0,.045,.10,.18,.26,.34,.43,.53,.62,.72,.82,.91,1],[0,.09,.19,.32,.48,.64,.81,1]]};
 function form(L,front,body,roof,c,opts={}){

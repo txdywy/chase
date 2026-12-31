@@ -1,6 +1,6 @@
 // Exact GM Performance Parts 2003 colorways, old Nomad tool with sunroof distinguished.
 import {idCoat} from "./roadid-tools.js?v=1";
-import {CARS as Kcars} from "./road100-preferred-k-data.js?v=1";
+import {CARS as Kcars} from "./road100-preferred-k-data.js?v=2";
 const releases=[
  {
   "id": 2300,

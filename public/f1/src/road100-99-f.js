@@ -3,7 +3,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-late-e.js?v=1';
 import {shapes as w,wheels as ww,features as wf,openers as wo} from './road100-99-c.js?v=1';
 import {shapes as b,wheels as bw,features as bf,openers as bo} from './road100-99-b.js?v=1';
-import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-e.js?v=3';
+import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-e.js?v=4';
 const nomad=n['100-m3696-nomad'],c1=e['100-19028-c53'],olds=b['100-20795-442'];
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,r)=>Math.exp(-((x/r)**2));
 // The distinct custom casting is chopped and lowered, not a repaint of the stock wagon.

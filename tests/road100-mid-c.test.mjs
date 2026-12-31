@@ -77,9 +77,10 @@ test('100% ’37 Pro Mod 54528: lightless drag car has real front spear, chute w
    if(kind===K.LIGHT)n.light++;
    const plate=kind===K.COLOR&&[.78,.78,.79].every((a,b)=>Math.abs(v[k+6+b]-a)<1e-5)&&v[k+11]>.9;
    if(plate&&Math.abs(x)<.07&&d<.50&&y>.24&&y<1.00&&v[k+5]<-.6)n.spear++;
-   if(plate&&Math.abs(x)<.48&&d>4.56&&d<4.80&&y>.44&&y<.87)n.chute++;
-   if(kind===K.COLOR&&Math.abs(x)<.33&&d>4.7&&y>.13&&y<.44&&color(k,c.paint))n.bar++;
-   if(kind===K.COLOR&&d>4.55&&d<4.8&&Math.abs(x)<.8&&y>.43&&y<.88&&color(k,'#efeee4')){if(v[k+5]>.5)n.face++;else n.wrongFace++;}
+   // (the casting's tail slants forward under a high deck: the packs sit in its upper edge, a panel in the car's paint closes it, the long bar is black)
+   if(kind===K.COLOR&&Math.abs(x)<.32&&d>4.60&&d<4.90&&y>1.05&&y<1.33&&color(k,'#d8d8d6'))n.chute++;
+   if(kind===K.COLOR&&Math.abs(x)<.24&&d>4.50&&d<5.45&&y>.36&&y<.70&&v[k+6]<.05)n.bar++;
+   if(kind===K.COLOR&&d>4.33&&d<4.72&&Math.abs(x)<.8&&y>.60&&y<1.23&&color(k,c.paint)&&Math.abs(v[k+3])<.2&&v[k+4]<-.2){if(v[k+5]>.5)n.face++;else n.wrongFace++;}
    if(kind===K.RUBBER&&Math.floor(f+1e-4)===1&&Math.abs(x)>.55)n[x>0?'slickR':'slickL']++;
    assert.ok(f<7,'all parts static absent direct hinge evidence');
   }

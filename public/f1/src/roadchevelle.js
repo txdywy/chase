@@ -259,7 +259,7 @@ export const SHAPE66={
  hem:(d,open)=>Math.max(open,d<.46?mix(.280,.190,smooth(d/.40)):d>4.20?mix(.190,.270,smooth((d-4.20)/.60)):.135),floor:d=>d<.46?.250:d>4.2?.260:.125,
 };
 // The two posts that run on from the roof down to the boot: from z0, where they leave it, to z1; thick: how broad their top is.
-const buttress=(ctx,z0,z1,thick=.085)=>{
+export const buttress=(ctx,z0,z1,thick=.085)=>{
  const {g,far,hero,close,hi,bonnet,rail,pane,dz,paint,PAINT,twin,kit}=ctx,m=far?3:hero?16:close?9:6,q=hero?5:hi?3:2;
  const r=rail(z0),top=r[1]+.002,foot=d=>bonnet(d,.74)[1]-.020,last=foot(z1);
  twin(()=>{kit.grid(g,range(m,t=>{const d=mix(z0,z1,t),y=mix(top,last+.024,t**.96)-.012*Math.sin(Math.PI*t),a=foot(d),e=pane(d,y)[0]+.007,k=thick*mix(1.05,.70,t);

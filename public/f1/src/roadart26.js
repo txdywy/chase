@@ -1625,13 +1625,13 @@ export const ART26={
    crest(t,4.05,0,.50,{fire:['#17181a','#8fb4c0'],plate:'#f3efe0',ribbon:'#2a4a9a',check:false,rows:[['16th',.270,.170,'#f3efe0','#17181a'],['ANNUAL',.030,.082,'#f3efe0'],['CONVENTION',-.120,.070,'#17181a'],['2002',-.230,.080,'#17181a']]});});}),
  // White below the crease and on the two panels of the bed cover, a red bird on the door, an invented oil on the bed.
  apache58:[['#f2efe8','#a80c10','#1c3c9c'],['#f2efe8','#1c6c94','#123048'],['#f0ead4','#3c8468','#1c3c30']].map(([W,B,K])=>({fill,top,both,word,sides,tail})=>{const S=d=>d-2.228;
-  both(()=>{fill(W,[S(-.12),.10],[S(-.12),.790],[S(.10),.786],[S(1.40),.762],[S(2.54),.744],[S(4.84),.738],[S(4.84),.10]);
+  both(()=>{fill(W,[S(-.12),.10],[S(-.12),.800],[S(4.84),.800],[S(4.84),.10]);
    const p=(x,y)=>[S(1.905+x*1.22),.575+y*1.22];
    fill(B,...run([p(-.330,.020),p(-.200,.055),p(-.110,.020),p(-.020,.030)]),...run([p(-.020,.030),p(-.110,.130),p(-.190,.180),p(-.300,.205)]),...run([p(-.300,.205),p(-.130,.215),p(.010,.170),p(.085,.052)]),...run([p(.085,.052),p(.140,.092),p(.200,.096),p(.232,.060)]),p(.300,.040),p(.232,.026),...run([p(.232,.026),p(.200,-.050),p(.110,-.090),p(.010,-.070)]),...run([p(.010,-.070),p(-.110,-.040),p(-.200,-.030),p(-.330,-.080)]),p(-.250,-.018));
    fill(W,...run([p(.030,.045),p(-.010,.105),p(-.080,.145),p(-.190,.170)]),...run([p(-.190,.170),p(-.090,.128),p(-.030,.090),p(.006,.038)]));
-   word('Larkoil',S(3.400),.664,.140,K,{});word('ROAD SERVICE',S(3.400),.560,.054,'#1a1a1c',{});});
+   word('Larkoil',S(2.905),.590,.140,K,{squash:.9});word('ROAD SERVICE',S(2.905),.470,.054,'#1a1a1c',{squash:.94});});
   top(()=>sides(s=>fill(W,[S(2.640),s*.206],[S(4.554),s*.206],[S(4.554),s*.864],[S(2.640),s*.864])));
-  tail(()=>{fill(W,[-1.1,.10],[-1.1,.738],[1.1,.738],[1.1,.10]);word('ROADSIDE',0,.654,.130,'#1a1a1c',{});});}),
+  tail(()=>{fill(W,[-1.1,.10],[-1.1,.800],[1.1,.800],[1.1,.10]);word('ROADSIDE',0,.692,.130,'#1a1a1c',{});});}),
  // 1: a big pale number leaning on the flank with invented small plates under it. 2: a flower of long petals round the lamp of the side window.
  hypermite:[t=>{
   // two tall numerals in ice blue, three small names and a plate stacked under them
