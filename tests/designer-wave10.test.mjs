@@ -11,3 +11,21 @@ function top(m,G,x,d){const z=d+G.z0,{v,i}=m;let ymax=-Infinity;for(let k=0;k<i.
 test('actual recessed sculptural geometry: measured points in the casting sink below the original die-cast donor, not flat printed fake cracks',()=>{
  for(const [id,key,d0,x0,dr,xr]of[[5015,'nft-hlp61',.68,-.20,.25,.13],[5016,'nft-hlp62',1.57,-.39,.14,.09]]){const r=cars.find(t=>t.id===id).road,b=donors.find(t=>t.road.key===key).road,rm=buildRoadCar(r,3),bm=buildRoadCar(b,3),rg=roadGeometry(r),bg=roadGeometry(b);let count=0;const gaps=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++){let d=d0+dr*(i-2)/2,x=x0+xr*(j-2)/2,a=top(rm,rg,x,d),v=top(bm,bg,x,d);assert.ok(Number.isFinite(a)&&Number.isFinite(v));let g=v-a;gaps.push(g);if(g>.012)count++;}assert.ok(count>=3,[id,count,gaps]);}
 });
+
+test('HPJ32 has low paired blowers with four curved runners per bank and a raised undertray',()=>{
+ const r=cars.find(t=>t.id===5015).road,G=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod);
+  const ribs=[new Set(),new Set()];
+  for(let k=0;k<v.length;k+=STRIDE){
+   const x=Math.abs(v[k]),y=v[k+1],d=v[k+2]-G.z0;
+   if(v[k+16]!==0)continue;
+   if(d>1.58&&d<1.98&&x>.49&&x<.81){
+    assert.ok(y<.90);
+    if(x>.60&&x<.75&&y>.814)ribs[Number(v[k]>0)].add(Math.round((d-1.606)/.102));
+   }
+  }
+  for(const bank of ribs)assert.deepEqual([...bank].sort(),[0,1,2,3]);
+  assert.ok(G.S.hem(2.6,0)>.18);
+ }
+});
