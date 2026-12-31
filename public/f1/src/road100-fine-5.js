@@ -4,7 +4,7 @@
 import {pack as split63} from './road04.js?v=1';
 import {pack as open65} from './road05d.js?v=1';
 import {pack as solid62} from './road10o.js?v=4';
-import {pack as shark68} from './road22b.js?v=1';
+import {vette82} from './roadvettes.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';
 import {donorPack} from './road100-donor.js?v=2';
@@ -95,6 +95,7 @@ export const pack=donorPack([
  {pack:split63,car:'vette63',shape:{...dark,arches:[[.330,.004,0,1],[.424,-.002,0,1]]},drop:any(plain67,road67),wheel:{...five,front:{...five,width:.020}},after:racer,cars:{
   'hundred-54526':{},'100-53543-prostreet':{after:holes,drop:(p,c,kit)=>c[3]===kit.LIGHT[0]||p.every(([x,y,d])=>d>4.0&&y>.49&&y<.65&&x>.30)}}},
  {pack:roadster,car:'v58',drop:lamps62,wheel:slotted,after:all(fifties,hide('#ece9e1','#cfcbc0')),cars:{'100-56593-magenta':{drop:thin62},'100-56593-yellow':{drop:thin62},'100-85628':{},'100-b2265-black':{drop:thin62},'100-b2265-red':{drop:thin62}}},
- {pack:shark68,car:'vette',drop:any(redLine,(p,c)=>alike(c.slice(0,3),[.66,.020,.016])&&p.every(q=>q[1]<.72),face68,gills68,sill68,sails,slots68),wheel:finned,bay:iron,after:all(face82,post82,lip(4.30,4.575,.62,.050)),cars:{
-  '100-corvette-c3-23401-yellow':shark(dark),'100-19028-c82':shark(dark),'100-54547':shark(pale)}},
+ // (1982: a body of its own, roadvettes.js)
+ {pack:vette82(['#202124','#17181a']),car:'vette82',cars:{'100-corvette-c3-23401-yellow':{open:true},'100-19028-c82':{open:true}}},
+ {pack:vette82(['#f1eee7','#d5d1c6',true]),car:'vette82',cars:{'100-54547':{open:true}}},
 ]);

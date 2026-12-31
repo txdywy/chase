@@ -3,24 +3,23 @@ import {shapes as NFT10} from './roadnft-s10.js?v=3';
 import {SHAPES25G,features25g} from './road25g.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
+import {c7r} from './roadvettes.js?v=1';
+import {gtsr} from './roadviper.js?v=1';
 const clamp=t=>Math.max(0,Math.min(1,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),bump=(v,w)=>Math.exp(-((v/w)**2));
 const cuts=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.5,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 const base={ownDoors:true,fan:24,fairing:.10,crisp:.012,clearance:.034,shoulder:[.085,.065],sill:.13,flare:[.02,.56,.68],cuts};
 const fantasy={...base,eye:.29,valley:true,clearance:.04,flare:[.015,.60,.7],sill:.10,shoulder:[.08,.09],well:.58,trimming:['#14191b','#1d2425']};
+const C7R=c7r('id-fxb04',id5WheelRecipe());
+const GTSR=gtsr('id-fxb05',id5WheelRecipe());
 export const shapes={
  'id-fxb03':{...NFT10['nft-hxn10'],fan:34,columns:15,
   shoulderAt(d){const arch=bump(d-1.02,.51)+bump(d-3.99,.55);return [.062+.045*arch,.046+.037*arch];},
   sideWidth(d,y,p){return NFT10['nft-hxn10'].sideWidth(d,y,p)+.013*bump(d-3.99,.62)*bump(y-.81,.14)-.016*bump(d-2.44,.75)*bump(y-.39,.12);},
   trimming:['#181819','#202327'],cabin:{...NFT10['nft-hxn10'].cabin,chrome:false,frit:.90}},
- // C7.R: long rising front nose, inset lower front splitter, angular rear quarter and race haunches.
- 'id-fxb04':{...base,fan:36,columns:16,front:.91,length:4.63,eye:.20,body:[[0,.400,.46,.88],[.13,.46,.54,.96],[.27,.492,.645,.992],[.42,.522,.725,1.004],[.70,.57,.79,1.015],[1.04,.655,.82,1.018],[1.42,.695,.79,.972],[1.76,.73,.76,.90],[2.13,.75,.77,.875],[2.55,.76,.80,.91],[2.92,.78,.835,.96],[3.23,.80,.88,1],[3.75,.84,.87,1.021],[4.14,.83,.85,.985],[4.43,.79,.81,.95],[4.63,.77,.78,.92]],nose:[[.12,.032],[.20,.009],[.32,0],[.38,.019],[.46,.039]],tail:[[.16,.11],[.34,.035],[.51,0],[.76,.025]],sweep:[.20,.09],roof:[[1.68,.78],[1.91,.92],[2.13,1.06],[2.34,1.175],[2.54,1.24],[2.75,1.236],[2.96,1.183],[3.18,1.07],[3.46,.937],[3.75,.858]],cabin:{a:1.61,b:2.44,c:2.94,d:3.80,base:.70,roof:.53,door:2.83,quarter:3.30,trim:.015,margin:[.93,.78],crown:.024,round:.056,blend:.18,header:.054},seat:2.57,
- shoulderAt:d=>[.08+.06*bump(d-1.04,.65)+.08*bump(d-3.75,.63),.05+.045*bump(d-1.04,.55)+.06*bump(d-3.75,.61)],
- bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f+.022*bump(x-.19,.18)*s((d-.36)/.43)*s((1.63-d)/.36);},
- sideWidth(d,y,{w,t}){return w-.036*t*t-.075*bump(d-2.60,.63)*bump(y-.45,.16)+.018*bump(d-3.75,.45)*bump(y-.78,.09);}},
- // GTS-R: substantially longer bonnet, cab closer to rear axle; nose curved around the black intake.
- 'id-fxb05':{...base,fan:36,columns:16,front:.81,length:4.55,eye:.19,body:[[0,.454,.48,.79],[.12,.48,.56,.89],[.31,.534,.65,.946],[.49,.573,.733,.982],[.76,.64,.79,1.005],[1.04,.69,.81,1.012],[1.45,.72,.79,.96],[1.82,.76,.75,.89],[2.17,.78,.75,.87],[2.53,.78,.79,.88],[2.93,.80,.84,.944],[3.24,.83,.89,.987],[3.49,.83,.927,1.018],[3.68,.835,.92,1.016],[3.87,.83,.875,.997],[4.23,.79,.81,.95],[4.55,.75,.77,.91]],nose:[[.14,.073],[.22,.02],[.31,0],[.43,.018],[.46,.045]],tail:[[.13,.10],[.33,.02],[.50,0],[.71,.02]],sweep:[.22,.13],roof:[[1.90,.81],[2.13,.93],[2.35,1.07],[2.54,1.178],[2.73,1.25],[2.92,1.255],[3.08,1.237],[3.24,1.173],[3.44,1.06],[3.73,.93],[3.94,.845]],cabin:{a:1.85,b:2.73,c:3.18,d:3.97,base:.682,roof:.53,door:2.98,quarter:3.48,crown:.03,round:.078,margin:[.92,.82],trim:.017,blend:.17},seat:2.73,
- shoulderAt:d=>[.075+.075*bump(d-1.04,.58)+.067*bump(d-3.55,.60),.056+.05*bump(d-1.04,.60)+.05*bump(d-3.55,.60)],
- bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f+.046*bump(x,.21)*s((d-.40)/.32)*s((1.95-d)/.35);},sideWidth(d,y,{w,t}){return w-.04*t*t-.09*bump(d-2.25,.58)*bump(y-.53,.17);}},
+ // C7.R: a body of its own (roadvettes.js).
+ 'id-fxb04':C7R.shapes['id-fxb04'],
+ // GTS-R: a body of its own (roadviper.js).
+ 'id-fxb05':GTSR.shapes['id-fxb05'],
  'id-fxb06':{...SHAPES25G.miura,front:.86,fan:36,columns:15,
   // Broad SV quarters roll into the tucked lower door on the short id casting.
   shoulderAt(d){
@@ -174,8 +173,8 @@ function features(kit){
   }
   hw(ctx,0);
  },
- 'id-fxb04'(ctx){coupe(ctx,'c7');hw(ctx,1);},
- 'id-fxb05'(ctx){coupe(ctx,'viper');hw(ctx,2);},
+ 'id-fxb04'(ctx){C7R.features(kit)['id-fxb04'](ctx);hw(ctx,1);},
+ 'id-fxb05'(ctx){GTSR.features(kit)['id-fxb05'](ctx);hw(ctx,2);},
  'id-fxb06'(ctx){
   features25g(kit).miura(ctx);
   const {twin,side,stern,hi,far,line,blob}=ctx;

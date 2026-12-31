@@ -4,6 +4,8 @@ import {clubTools} from './roadclub.js?v=5';
 import {r8Physical} from './roadid-r8-physical.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as r8Shape} from './roadid-19e.js?v=1';
+import {vette20} from './roadvettes.js?v=1';
+const C8=vette20('id-hbg10',id5WheelRecipe());
 const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const cuts=[[0,.04,.09,.15,.22,.30,.39,.48,.57,.66,.75,.84,.92,1],[0,.10,.22,.36,.52,.70,.85,1]];
 const cabin=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.035,round:.075,trim:.018,margin:[.94,.84],pull:[.1,.045,-.025,-.04],...more});
@@ -90,14 +92,8 @@ export const shapes={
  roof:[[3.77,.77],[3.90,.94],[4.05,1.03],[4.19,1.055],[4.36,1.04],[4.48,.94],[4.56,.79]],cabin:cabin(3.72,4.02,4.36,4.57,.54,.43,4.20,4.37,{round:.075,cap:'#d17522',paint:'#dc942f'}),floor:()=>.23,hem:(d,o)=>Math.max(o,.23)}),
 // Corvette C8 road-car mold: mid-engine fastback, long rear fender, deeply inset
 // angular side intake, small swept front and short aero tail.
-'id-hbg10':base({front:.82,length:4.63,seat:2.12,shoulder:[.105,.080],sill:.12,
- body:[[0,.37,.44,.69],[.11,.43,.51,.78],[.29,.53,.63,.875],[.52,.61,.73,.934],[.82,.67,.83,.963],[1.10,.71,.83,.955],[1.41,.75,.80,.918],[1.78,.776,.80,.89],[2.13,.786,.83,.90],[2.49,.80,.87,.924],[2.87,.82,.94,.964],[3.54,.84,.985,.976],[3.88,.848,.958,.968],[4.18,.84,.91,.941],[4.44,.814,.851,.901],[4.63,.785,.81,.87]],
- nose:[[.12,.10],[.22,.04],[.36,0],[.48,.03]],tail:[[.15,.12],[.27,.035],[.55,0],[.78,.03]],sweep:[.20,.12],
- roof:[[1.37,.84],[1.56,1.0],[1.83,1.12],[2.09,1.18],[2.34,1.205],[2.65,1.192],[2.93,1.14],[3.22,1.03],[3.55,.91],[3.74,.855]],
- cabin:cabin(1.29,2.04,2.98,3.75,.69,.50,2.80,3.15,{round:.09,plan:d=>.035*s((d-2.75)/.5)}),
- sideWidth(d,y,{w,t}){return w-.042*t*t-.11*B(y-.43,.20)*s((d-1.45)/.4)*s((3.31-d)/.3);}}),
-// Fiesta rally hatch, abbreviated nose and almost vertical rear, broad wheel
-// arches, slanted front glass/long high roof and short dark tail spoiler.
+// 2020 Corvette: a body of its own (roadvettes.js).
+'id-hbg10':C8.shapes['id-hbg10'],
 'id-hbg12':base({front:.76,length:4.05,seat:1.85,shoulder:[.095,.07],flare:[.018,.56,.74],
  body:[[0,.57,.60,.71],[.10,.64,.69,.78],[.27,.70,.77,.84],[.52,.76,.84,.891],[.76,.82,.89,.915],[1.05,.85,.91,.899],[1.38,.88,.92,.885],[1.71,.90,.94,.882],[2.07,.92,.95,.89],[2.43,.94,.97,.904],[2.81,.95,.98,.914],[3.25,.96,.99,.92],[3.55,.95,.97,.915],[3.82,.93,.948,.881],[4.05,.92,.925,.84]],
  nose:[[.15,.10],[.28,.045],[.49,0],[.62,.03]],tail:[[.19,.10],[.38,.035],[.69,0],[.91,.028]],sweep:[.17,.10],
@@ -418,26 +414,7 @@ export function features(kit){
   lamp(ctx,.48,.55,.12,.073);tail(ctx,[[.53,.56],[.72,.63]],.035);
  });engine(ctx,2.26,.79,.88,2.32,steel,CHROME);g.loft([[1.438,.122,.891,1.015],[1.604,.243,.896,1.112],[3.087,.247,.899,1.112],[3.341,.173,.878,1.004]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.5})),{seg:hi?14:7,c:K,m:gloss});for(let j=0;j<7;j++)box(0,1.10,1.65+j*.24,.48,.042,.055,steel,CHROME);
  box(0,.72,4.64,.62,.16,.45,O,gloss);tintscreen(ctx,lin('#b46d27'),false);wheel(ctx,'HW DAREDEVILS','#dededf','#d9dde2','#d0d4d4',{metal:true});},
-'id-hbg10'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,line,blob}=ctx,{box,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- twin(()=>{meshintake(ctx,[[-.01,.18,.37],[.28,.20,.43],[.42,.22,.41]],.013);meshintake(ctx,[[.52,.18,.37],[.69,.21,.43],[.79,.27,.40]],.016);
-  blob(deck,[[.53,.20,.30],[.67,.35,.49],[.80,.51,.64]],K,gloss,.010,{n:16,across:4,r0:.012,r1:.016});line(deck,[[.52,.29],[.68,.44],[.79,.60]],.019,I,LENS,.024);
-  blob(side,[[2.39,.31,.48],[2.66,.31,.80],[2.88,.37,.91],[3.04,.39,.87]],K,grille,.013,{n:20,across:5,r0:.012,r1:.02});
-  door(ctx,[[1.43,.77],[1.49,.42],[2.10,.31],[2.45,.37],[2.70,.82]]);
-  g.loft([[4.246,.568,.804,.834],[4.33,.59,.806,.893],[4.421,.61,.811,.922],[4.48,.608,.806,.912]].map(([d,x,bot,top])=>({z:dz(d),x,w:.058,bot,top,e:4})),{seg:hi?10:6,c:paint,m:PAINT});
-  g.loft([[1.25,.872,.043,.143,.202],[1.419,.894,.064,.11,.248],[2.548,.931,.066,.107,.233],[2.947,.948,.059,.15,.414],[3.045,.924,.042,.23,.44]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:6,c:K,m:CARBON});
-  blob(stern,[[.343,.614,.738],[.536,.634,.798],[.84,.654,.786]],K,gloss,.013,{n:14,across:3,r0:.016,r1:.021});
-  for(const x of [.388,.613])tail(ctx,[[x,.741],[x+.175,.76],[x+.13,.691],[x+.053,.687],[x,.741]],.022);
-  blob(stern,[[0,.137,.366],[.376,.169,.38],[.789,.183,.451]],K,CARBON,.013,{n:10,across:4,r0:0,r1:.023});
-  line(side,[[2.367,.327],[2.615,.633],[2.818,.819],[3.053,.868]],.024,tint(paint,.56),gloss,.021);
-  if(hi){
-   for(const x of [.137,.266,.391])line(stern,[[x,.178],[x,.328]],.024,D,METAL,.022);
-   for(let i=0;i<4;i++)line(deck,[[.432,3.599+i*.122],[.626,3.659+i*.122]],.031,K,CARBON,.014);
-   line(deck,[[.57,.269],[.699,.381],[.78,.524]],.013,I,LENS,.025);
-   line(side,[[.231,.45],[.397,.472]],.019,O,LENS,.019);
-   line(stern,[[.421,.49],[.701,.539]],.016,D,METAL,.014);
-  }
-  for(const x of [.56,.72])tip(x,.23,4.62,.052);
- });apron(ctx,0,.115,.89);g.wing({x0:-.87,x1:.87,z:dz(4.41),y:.92,chord:.19,aoa:.08,th:.11,camber:.006,te:.03,steps:hi?5:2,c:paint,m:PAINT});aeroMirror(ctx,1.54,.902,1.009,paint);wheel(ctx,'SUPERCARS','#dad9d5','#c32d3a');},
+'id-hbg10'(ctx){C8.features(kit)['id-hbg10'](ctx);wheel(ctx,'SUPERCARS','#dad9d5','#c32d3a');},
 'id-hbg12'(ctx){const {g,G,spec,twin,close,hero,hi,dz,paint,PAINT,side,prow,stern,bonnet,line,blob}=ctx,{box,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  twin(()=>{meshintake(ctx,[[-.01,.23,.56],[.33,.22,.57],[.55,.26,.53]],.017);
   blob(deck,[[.48,.21,.37],[.62,.36,.50],[.76,.48,.65]],K,gloss,.012,{n:16,across:4,r0:.015,r1:.015});line(deck,[[.51,.30],[.65,.44],[.76,.58]],.025,I,LENS,.022);
