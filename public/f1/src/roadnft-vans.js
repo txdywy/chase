@@ -1,9 +1,9 @@
 // Two panel vans of the NFT series on the bodies that the convention cars have for the same castings: the Chevrolet of 1955 (roadconv-g.js) and
 // the lowered GMC of 1964 (roadconv-q.js), each with the wheels, the rings in them and the colours of its own edition.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
-import {pack as panel55} from './road12o.js?v=4';
-import {pack as gmc64} from './road16e.js?v=1';
+import {pack as panel55} from './road12o.js?v=5';
+import {pack as gmc64} from './road16e.js?v=2';
 import {panelVan} from './roadconv-g.js?v=3';
 import {gmcVan} from './roadconv-q.js?v=3';
 import {glazed} from './roadconv-kit.js?v=2';

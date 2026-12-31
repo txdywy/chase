@@ -1,14 +1,14 @@
 // The remaining American custom castings from Mattel's 1969 lineup, based on
 // original US produced loose examples. Actual body tooling, bright zinc
 // engines and simple bearing-type mag redlines; no modern club markings.
-import {pack as amx} from './road14f.js?v=1';
-import {pack as continental} from './road12.js?v=4';
+import {pack as amx} from './road14f.js?v=2';
+import {pack as continental} from './road12.js?v=5';
 import {pack as charger} from './road25d.js?v=4';
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
 const A='vintage-6267-us-green',C='vintage-6266-us-pink',D='vintage-6268-us-blue',P='vintage-6269-us-white';

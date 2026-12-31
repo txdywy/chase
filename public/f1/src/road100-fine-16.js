@@ -1,12 +1,12 @@
 // Corvettes of the 100% series on shells of their own (road100-tailor.js): the roadster of 1953, the SR-2 racer, and the later
 // ones of roadvettes.js. From photographs of the castings; no scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {vette84,vette97,vette98} from './roadvettes.js?v=1';
 import {opened} from './road100-open.js?v=1';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {flank,hemOf,curve,chromeWheel,frame,wipers,motor,fit,hubs,clam} from './road100-sport.js?v=1';
+import {flank,hemOf,curve,chromeWheel,frame,wipers,motor,fit,hubs,clam} from './road100-sport.js?v=2';
 
 const tip=(name,pack,spec)=>({...pack,openers:(kit,api)=>({[name]:clam(kit,api,{...spec,engine:ctx=>{motor(kit,api,ctx,spec.motor);hubs(kit,api,ctx);}})})});
 

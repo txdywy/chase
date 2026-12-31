@@ -2,7 +2,7 @@
 // (wheelbase about .619 of bumper length, rear tire diameter .183, front .148)
 // is reproduced in full-size game metres, not the road car it loosely resembles.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const key='id-2018-employee-rodger-dodger',u=t=>Math.max(0,Math.min(1,t)),sm=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,gauss=(x,w)=>Math.exp(-((x/w)**2));
 export const shapes={[key]:{

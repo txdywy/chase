@@ -4,7 +4,7 @@ import {battista,battistaShape,tesla2,tesla2Shape} from './roadhyper.js?v=1';
 import {pack as av} from './roadnft-s7.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {BRR,broncoR,UMG,unimog} from './roadtruck.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),bump=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;

@@ -1,10 +1,10 @@
 // The Karmann Ghia of the 100% series on a shell of its own: from photographs of the casting and the published dimensions of the car; no scans,
 // no third-party meshes, no maker's marks.
 import {uncover} from './roadconv-kit.js?v=2';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {paneFrame} from './road100-street.js?v=2';
-import {flank,hemOf,wipers,fit} from './road100-sport.js?v=1';
+import {flank,hemOf,wipers,fit} from './road100-sport.js?v=2';
 
 // ==== the coupe: a bluff round nose without a radiator, two small nostrils in it, round lamps in the ends of the wings, a bonnet higher than they are,
 // one arc of a roof over slim posts, hips that start behind the doors, a long tail that falls away round ====

@@ -2,9 +2,9 @@
 // tooling as the red NFT HPM56, but independent physical white finish, bright
 // chrome trim, wire-spoke whitewalls, black interior and non-opening sunroof.
 import {shapes,wheels,features} from './roadnft-s4.js?v=3';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {clubTools} from './roadclub.js?v=5';import {lin,STRIDE} from './mesh.js?v=5';
-import {mix} from './road100-trim.js?v=1';import {parts26} from './road26f.js?v=3';
+import {mix} from './road100-trim.js?v=1';import {parts26} from './road26f.js?v=4';
 const key='designer-hhb82',base='nft-hpm56';
 const oldGold=lin('#f2be4f'),wine=lin('#81142a'),silver=lin('#d7d9db'),edge=lin('#aeb0ae'),black=lin('#222428'),white=lin('#f6f4ed'),ochre=lin('#b4974c'),green=lin('#1c503c'),red=lin('#a81c2a');
 const wheel={count:12,lace:1,width:.008,lip:.019,twist:.04,dish:.015,polished:true,bright:true,hub:true,taper:[1.6,1,1,1.4],caliper:'#252628',tone:'#e2e4e6',cap:'#e6e8ea',wall:undefined,holes:undefined};

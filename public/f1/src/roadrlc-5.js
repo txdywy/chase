@@ -3,13 +3,13 @@
 // between two lamps on stalks. From photographs of the castings and of the cars and from published dimensions; no scans, no third-party
 // meshes, no marks.
 import {facing} from './road21forms.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {donorPack} from './road100-donor.js?v=3';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {plate,hooded,glassline,post,screens,bar,slats,FIVE} from './roadrlc-kit.js?v=2';
 import {recoat,alike} from './road100-fine.js?v=1';
 import {branded,several} from './roadconv-kit.js?v=2';
 import {reform} from './roadreform.js?v=1';
-import {pack as ghia} from './road08l.js?v=1';
+import {pack as ghia} from './road08l.js?v=2';
 import {apache} from './road02.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 

@@ -3,7 +3,7 @@
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapeG,partsG} from './roadvwgtr.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {mustang6,hook} from './roadponies.js?v=1';
 const M15=mustang6('mustang6',id5WheelRecipe(),{face:15,top:-.049,word:'MUSTANG',wing:hook()});
 import {pace,charger15} from './roadsaloons.js?v=1';

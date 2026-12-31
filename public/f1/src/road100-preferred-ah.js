@@ -1,8 +1,8 @@
 import {pack as AB} from './road100-preferred-ab.js?v=4';
-import {pack as F} from './road100-early-f.js?v=1';
-import {pack as M} from './road100-mid-a.js?v=1';
+import {pack as F} from './road100-early-f.js?v=2';
+import {pack as M} from './road100-mid-a.js?v=2';
 import {pack as L} from './road100-late-b.js?v=1';
-import {pack as E} from './road100-99-e.js?v=1';
+import {pack as E} from './road100-99-e.js?v=2';
 const keys=['100-27009-ford','100-27009-merc','100-27009-buick'],donors=['100-20287-magenta','100-17632-merc49','100-20280-pink'];
 const ford=AB.shapes[donors[0]],merc=F.shapes[donors[1]],wood=E.shapes[donors[2]],rt=AB.wheels[donors[0]];
 export const shapes={[keys[0]]:{...ford,trimming:['#f2ede1','#dedbd1',true]},[keys[1]]:{...merc,trimming:['#f2ead8','#e8e5da',true]},[keys[2]]:{...wood,cabin:{...wood.cabin,paint:'#e1bd75',cap:null},trimming:['#70417d','#593461',true]}};

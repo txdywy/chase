@@ -1,15 +1,15 @@
 // Twenty-three pick-ups and vans of the 100% series on the hand-drawn bodies that the garage has for the same vehicles or their nearest relations:
 // the car-based pick-ups of 1959 and 1970, the half-tons of 1958 and 1956, the panel van of 1956. From photographs of the castings; no scans,
 // no third-party meshes, no marks.
-import {pack as wagon59} from './road25f.js?v=1';
+import {pack as wagon59} from './road25f.js?v=2';
 import {apache} from './road02.js?v=2';
 import {camino70,BED as BEDC} from './roadelcamino.js?v=1';
-import {pack as step56} from './road14j.js?v=1';
-import {pack as panel56} from './road03b.js?v=1';
+import {pack as step56} from './road14j.js?v=2';
+import {pack as panel56} from './road03b.js?v=2';
 import {lin} from './mesh.js?v=5';
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {alike,recoat,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {mix,smooth,unit,seats,redLine,five,eight,iron,onLid} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),red=seats('#8f1f26','#6d161c'),SATIN=[.42,.1,.35];

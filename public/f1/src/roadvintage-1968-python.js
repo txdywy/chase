@@ -3,10 +3,10 @@
 // four same medium bearing wheels; the original asymmetric silver base
 // carries the front/rear fascias and the US twin-carb engine, fixed in
 // an actual open hood aperture rather than overlaying an opaque panel.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6216-us-red',F=.94,WB=2.40,Z=F+WB,L=4.22,A=.98,B=1.62;
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.326,clearance:.028,fairing:.057,crisp:.012,shoulder:[.053,.038],sidewall:[.006,.008],arches:[[.353,.013,0,1],[.353,.013,0,1]],well:.49,columns:16,eye:.13,

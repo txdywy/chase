@@ -3,10 +3,10 @@
 // no rare late doorlines, two hood power bulges, opening metal hood.
 // 6213 Custom Fleetside: long low El Camino-inspired body, black vinyl
 // roof, flush black hinged bed tonneau, original notch and zinc tail panel.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const fb='vintage-6212-us-red',fl='vintage-6213-us-blue';
 const oldShell={...shell,eliteCompactLOD:true,ownDoors:true,eye:.095,clearance:.032,sill:.296,fairing:.072,crisp:.012,sidewall:[.007,.008],arches:[[.345,.012,0,1],[.37,.014,0,1]],well:.52};

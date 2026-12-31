@@ -2,7 +2,7 @@
 // low blunt tip, lids over its lamps, a flat short roof on broad hind posts with the hind window flush between them, a side window that runs out to a
 // point at the belt, a hip over the hind wheel, a plain blade on two tall swept fins. Measured off photographs of the castings (side, front, rear)
 // and the published dimensions of the full-size car. No badges.
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {base,blade,backlight,daylight,dense,draw,lips,seams} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

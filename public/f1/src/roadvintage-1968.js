@@ -2,8 +2,8 @@
 // original US Camaro and HK Mustang side/three-quarter photographs. Do not
 // reuse the 2020/2022 RLC replicas: their wheel, fascia, and trim details differ.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const cam='vintage-6208-us-blue-black',mus='vintage-6206-hk-red';
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.max(0,Math.min(1,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),bump=(x,w)=>Math.exp(-((x/w)**2));
 const cuts=[[0,.03,.06,.10,.15,.22,.30,.38,.46,.54,.62,.70,.78,.86,.93,1],[0,.06,.13,.22,.34,.48,.62,.76,.89,1]];

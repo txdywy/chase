@@ -1,9 +1,10 @@
 // Five Series 5 physical castings. Profile stations in full-scale metres, the
 // curves are our original reconstruction from casting photos, not a laser scan.
+import {f1gtr,f1roadShape} from './roadmclaren.js?v=1';
 import {vans} from './roadnft-vans.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {S997,elf} from './roadelfer.js?v=1';
-import {SHAPES24,features24} from './road24.js?v=1';
+import {SHAPES24,features24} from './road24.js?v=2';
 const lerp=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t)),smooth=t=>clamp(t)**2*(3-2*clamp(t));
 const shape=(s)=>({fairing:.10,crisp:.012,clearance:.040,ownDoors:true,fan:28,well:.57,shoulder:[.12,.085],sill:.135,flare:[.016,.56,.72],cuts:[[0,.05,.12,.20,.29,.38,.47,.56,.65,.75,.84,.93,1],[0,.10,.25,.45,.66,.84,1]],...s});
 export const shapes={
@@ -24,20 +25,8 @@ export const shapes={
  sideWidth(d,y,{w,t,axles}){const mid=smooth((d-1.28)/.25)*(1-smooth((d-3.00)/.38)),crease=.014*Math.exp(-(((y-.69)/.044)**2));let arch=0;for(const [a,r] of axles)arch=Math.max(arch,.010*Math.exp(-(((Math.hypot(d-a,Math.max(0,y-r))-(r+.040))/.036)**2)));const cove=.046*Math.exp(-(((d-1.42)/.31)**2))*Math.exp(-(((y-.45)/.21)**2));return w-.052*t**2-cove-.053*Math.exp(-(((d-.29)/.25)**2+((y-.315)/.127)**2))-mid*(.115*Math.exp(-(((y-.43)/.20)**2))+.022*Math.exp(-(((y-.72)/.10)**2)))+crease*(1-.6*mid)+arch;},
  hem:(d,o)=>Math.max(o,.12+.19*smooth((d-4.05)/.25)),floor:d=>.13+.17*smooth((d-3.92)/.44)
  }),
- // The actual F1 road model shares the overall body form; independent
- // geometry entry and wheels/paint, no opening features on this NFT casting.
- 'nft-hrx22':{...SHAPES24.mcf1,
-  body:SHAPES24.mcf1.body.map(([d,y,h,w])=>{
-   const nose=Math.exp(-(((d-.67)/.46)**2)),hip=Math.exp(-(((d-3.59)/.51)**2));
-   return [d,y-.015*nose,h+.025*nose+.022*hip,w+.008*hip];
-  }),
-  bonnet(d,x,v){
-   const channel=Math.exp(-(((Math.abs(x)-.286)/.066)**2+((d-.533)/.305)**2));
-   return SHAPES24.mcf1.bonnet(d,x,v)-.014*channel;
-  },
-  trimming:['#c38c3b','#e7af54',true],cabin:{...SHAPES24.mcf1.cabin,closed:true,trim:.011,margin:[.94,.43]},sideWidth(d,y,v){
-   const waist=Math.exp(-(((y-.435-.095*(d-2.4))/.115)**2+((d-2.52)/.64)**2));
-   return SHAPES24.mcf1.sideWidth(d,y,v)-.032*waist-.017*Math.exp(-(((y-.38)/.13)**2))*smooth((d-1.35)/.3)*(1-smooth((d-2.72)/.35));}},
+ // the F1 of roadmclaren.js, as it left the works for the road
+ 'nft-hrx22':f1roadShape,
  'nft-hrx23':shape({front:.98,length:4.605,sill:.10,shoulder:[.12,.095],flare:[.015,.59,.70],
  body:[[0,.43,.44,.69],[.12,.49,.535,.80],[.36,.56,.692,.93],[.64,.655,.773,1.0],[.88,.728,.828,1.018],[1.18,.769,.822,1.006],[1.51,.785,.795,.959],[1.91,.789,.789,.925],[2.26,.80,.81,.941],[2.65,.826,.867,.982],[2.91,.858,.899,1.005],[3.18,.871,.926,1.016],[3.46,.855,.933,1.018],[3.73,.843,.929,1.018],[3.96,.813,.893,1.006],[4.22,.756,.836,.966],[4.41,.724,.793,.923],[4.53,.714,.786,.908],[4.605,.702,.764,.89]],
  nose:[[.13,.12],[.25,.032],[.4,0],[.44,.015]],tail:[[.19,.23],[.32,.035],[.49,.01],[.62,0],[.71,.01]],sweep:[.16,.095],
@@ -118,42 +107,7 @@ function features(kit){
  });
  g.wing({x0:-.974,x1:.974,z:dz(4.50),y:1.174,chord:.27,aoa:.10,th:.080,camber:.016,te:.03,steps:close?9:hi?4:2,c:black,m:CARBON});
  },
- 'nft-hrx22'(ctx){
-  features24(kit).mcf1(ctx);
-  const {g,side,bonnet,prow,stern,line,blob,hi,close,far,twin,paint,PAINT,dz}=ctx;
-  const glass=lin('#263544'),alloy=lin('#d2d7d1'),shade=tint(paint,.26);
-  const {rod}=shop(ctx);
-  // Round-ended brake scoops and a shallow central chin below the bumper.
-  twin(()=>{
-   blob(prow,[[.251,.177,.264],[.331,.161,.289],[.589,.17,.302],[.733,.19,.284]],black,mat,.014,
-     {n:close?16:7,across:3,r0:.038,r1:.043,rim:[.012,paint,PAINT,.019]});
-   if(hi)for(const x of [.391,.545,.653])line(prow,[[x,.187],[x+.006,.275]],.007,grey,METAL,.02);
-   grid(g,range(close?12:5,t=>{
-    const x=.32*t,z=.034+.065*t*t;
-    return [[x,.16,dz(z+.089)],[x,.147,dz(z)],[x,.129,dz(z+.013)],[x,.132,dz(z+.123)]];
-   }),black,CARBON);
-   if(far)return;
-   for(const [x,e] of [[.56,.285],[.72,.345]]){
-    disc(ctx,bonnet,e,x,.043,glass,gloss,.019);
-    disc(ctx,bonnet,e,x,.029,grey,LENS,.024);
-    if(close)disc(ctx,bonnet,e-.013,x-.009,.011,ice,LENS,.028);
-   }
-   line(side,[[1.374,.21],[1.61,.193],[2.16,.187],[2.74,.198],[3.057,.256],[3.19,.334]],.021,paint,PAINT,.008);
-   line(side,[[2.749,.681],[2.928,.699],[3.076,.696],[3.214,.656],[3.284,.566]],.014,shade,mat,.009);
-   if(hi){
-    for(let j=0;j<6;j++){
-     const e=3.704+j*.031;
-     line(bonnet,[[e,.313],[e,.351],[e+.004,.392]],.021,black,CARBON,.008);
-     line(bonnet,[[e+.009,.313],[e+.009,.351],[e+.013,.392]],.005,grey,METAL,.013);
-    }
-    for(const x of [.548,.708]){
-     line(stern,range(close?24:12,t=>[x+.055*Math.cos(6.283*t),.671+.055*Math.sin(6.283*t)]),.005,alloy,CHROME,.02);
-     disc(ctx,stern,x,.671,.019,x<.6?red:lin('#ef8827'),LIGHT,.026);
-    }
-    for(const x of [.347,.485])rod([[x,.212,4.056],[x,.224,4.215],[x,.256,4.238]],.012,black,CARBON,6);
-   }
-  });
- },
+ 'nft-hrx22'(ctx){f1gtr({road:true})(kit)(ctx);},
  'nft-hrx23'(ctx){const {g,hi,far,paint,PAINT,side,prow,stern,dz,twin,blob,line}=ctx,d=deck(ctx),{box,rod}=shop(ctx);
  const {G,close,hero}=ctx,n=hero?28:close?18:hi?9:5;
  const bronze=lin('#e8742a'),hide=lin('#923d1f'),ruby=lin('#f52824'),seal=tint(paint,.16);

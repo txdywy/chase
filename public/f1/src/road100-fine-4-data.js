@@ -3,7 +3,7 @@
 import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',K='#141518',SILVER='#cfd3d6',R='#d0312b',GOLD='#c9a548';
-const SC=at(.970,2.845),SO=at(.985,2.845),S7=at(.775,2.845),SG=at(.790,2.921),SN=at(.850,2.819),SM=at(.905,2.946),SB=at(.900,2.743),SH=at(1.000,2.746);
+const SC=at(.970,2.845),SO=at(.985,2.845),S7=at(.775,2.845),SG=at(.790,2.921),SN=at(.850,2.819),SM=at(.905,2.946),SB=at(.900,2.743),SH=at(.960,2.746);
 const bar=(a,S,c,d0,d1,y0,y1)=>a.fill(c,[S(d0),y0],[S(d1),y0],[S(d1),y1],[S(d0),y1]);
 const pair=(a,S,c,x,w,...runs)=>a.top(()=>{for(const [u,v] of runs)for(const s of [-1,1])a.fill(c,[S(u),s*x-w/2],[S(v),s*x-w/2],[S(v),s*x+w/2],[S(u),s*x+w/2]);});
 const mid=(a,S,c,x,...runs)=>a.top(()=>{for(const [u,v] of runs)a.fill(c,[S(u),-x],[S(v),-x],[S(v),x],[S(u),x]);});
@@ -70,7 +70,7 @@ const output=a=>a.both(()=>{for(const [y,w] of [[.662,.022],[.622,.010]]){a.line
 
 // ---- the Trans Am: one broad stripe between two fine lines ----
 const ta=(c,name)=>a=>{const runs=[[-.05,1.64],[2.24,3.32],[4.02,5.05]];mid(a,SH,c,.255,...runs);pair(a,SH,c,.292,.014,...runs);
- a.both(()=>a.word('TRANS AM',SH(1.530),.668,.050,name,{slant:1,squash:.96}));a.tail?.(()=>a.word('TRANS AM',0,.800,.052,name,{squash:1}));};
+ a.both(()=>a.word('TRANS AM',SH(1.575),.520,.050,name,{slant:1,squash:.96}));a.tail?.(()=>{a.fill(c,[-.255,.846],[.255,.846],[.255,1.1],[-.255,1.1]);for(const s of [-1,1])a.fill(c,[s*.285,.846],[s*.299,.846],[s*.299,1.1],[s*.285,1.1]);a.word('TRANS AM',0,.800,.050,name,{squash:1});});};
 
 const lift=(angle,view=1,R=7.8)=>({name:['开机盖','关机盖'],view,angle,shot:{a:.66,R,h:3.2,y:.76,z:-1.2}});
 const t15=(f,r)=>({front:f+' R15',rear:r+' R15',rimF:15,rimR:15});
@@ -82,7 +82,7 @@ const tall70=(key,tyres=t15('225/65','245/60'))=>({key,dims:{length:4.86,width:1
 const gto=(key,tyres,open)=>({key,dims:{length:5.02,width:1.98,height:1.378,wheelbase:2.921,trackF:1.55,trackR:1.55},tyres,...(open?{open:lift(.95)}:{})});
 const monte=key=>({key,dims:{length:5.18,width:1.95,height:1.35,wheelbase:2.946,trackF:1.60,trackR:1.58},tyres:{front:'175/70 R13',rear:'175/70 R13',rimF:13,rimR:13}});
 const open68=key=>({key,dims:{length:4.80,width:1.86,height:1.34,wheelbase:2.743,trackF:1.499,trackR:1.524},tyres:t15('205/65','225/65'),open:lift(.95,1,7.4)});
-const am=(key,tyres=t15('225/60','255/60'))=>({key,dims:{length:4.96,width:1.90,height:1.286,wheelbase:2.746,trackF:1.555,trackR:1.525},tyres,open:lift(.95)});
+const am=(key,tyres=t15('225/60','255/60'))=>({key,dims:{length:4.86,width:1.94,height:1.28,wheelbase:2.746,trackF:1.57,trackR:1.57},tyres,open:lift(.95)});
 const shut=({open,...c})=>c;
 const r17=(f,r)=>({front:f+' R17',rear:r+' R17',rimF:17,rimR:17}),r18=(f,r)=>({front:f+' R18',rear:r+' R18',rimF:18,rimR:18});
 

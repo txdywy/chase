@@ -2,11 +2,12 @@
 // XJ13, the XKR, the 550 Spyder, the Boxster, the Series 1. From photographs of the castings; no scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
 import {xkr,xkss,xj13} from './roadjag.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
+import {daytonaShape,daytonaParts} from './roaddaytona.js?v=1';
 import {opened} from './road100-open.js?v=1';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {flank,hemOf,chromeWheel,frame,wipers,motor,fit,hubs,clam,sills,seat} from './road100-sport.js?v=1';
+import {flank,hemOf,chromeWheel,frame,wipers,motor,fit,hubs,clam,sills,seat} from './road100-sport.js?v=2';
 
 import {settle} from './roadmodern.js?v=1';
 import {viperGTS as viper} from './roadviper.js?v=1'; // (the Viper has a body of its own)
@@ -15,38 +16,7 @@ const tip=(name,pack,spec)=>({...pack,openers:(kit,api)=>({[name]:clam(kit,api,{
 const WIRE={...chromeWheel,count:20,width:.0085,twist:.019,lip:.024,dish:.020,capRadius:.034};
 
 // ==== Shelby's Daytona Coupe, 1965: a long nose with lamps behind glass, a round-topped screen, plexiglass over the tail, a cut-off end with a lip ====
-const daytona=(name,wheel,o={})=>tip(name,tailor(name,{wheel,
- shape:fit({...shell,front:.850,length:4.520,shoulderAt(d){const e=1-smooth(d/.40),b=smooth((d-2.9)/.7);return [.190-.050*e-.050*b,.170-.050*e-.050*b];},arches:[[.374,.014,0,1],[.392,.012,0,1]],
-  body:[[0,.420,.420,.620],[.04,.470,.470,.700],[.15,.530,.545,.786],[.40,.604,.672,.866],[.85,.688,.798,.926],[1.20,.744,.812,.928],[1.60,.790,.794,.914],[2.10,.810,.786,.908],[2.60,.826,.800,.914],[3.00,.850,.842,.930],[3.40,.876,.892,.942],[3.75,.898,.922,.936],[4.05,.920,.930,.912],[4.30,.944,.940,.880],[4.44,.956,.950,.856],[4.520,.940,.934,.836]],
-  nose:[[.200,.070],[.270,.026],[.340,.006],[.400,0],[.480,.046],[.560,.120]],tail:[[.260,.180],[.340,.110],[.460,.060],[.640,.030],[.800,.008],[.920,0]],sweep:[.240,.030],
-  roof:[[1.660,.850],[1.800,.956],[1.940,1.066],[2.080,1.160],[2.220,1.222],[2.400,1.256],[2.620,1.262],[2.840,1.244],[3.080,1.200],[3.340,1.136],[3.600,1.064],[3.820,1.004],[3.960,.966]],
-  cabin:{a:1.620,b:2.180,c:2.900,d:4.000,base:.690,roof:.480,door:2.660,quarter:3.200,drop:.082,crown:.060,round:.170,blend:.24,margin:[.930,.860],trim:.010,header:.036,frit:1.020},
-  seat:2.560,trimming:['#1d1e21','#17181a'],columns:14,
-  bonnet(d,x,{yc,yh}){const front=1-smooth((d-1.62)/.25),s=smooth((d-.10)/.45),back=smooth((d-2.9)/.5);return yc+(yh-yc)*mix(smooth((x-.340)/.330),smooth((x-.50)/.25),back)+front*s*(.022*(1-smooth((x-.230)/.110))-.014*bump(x-.420,.080));},
-  sideWidth:flank({c:d=>mix(.500,.560,smooth((d-1)/2)),soft:()=>1.6,roll:.050,add:(d,y)=>.014*bump(d-3.65,.55)-.012*bump(d-2.10,.70),lip:.012}),hem:hemOf(4.520,.206,.220,.300),floor:d=>d<.50?.222:d>3.9?.290:.200},[.324,.336])(2.77),
- parts:t=>{const {ctx,hi,close,far,prow,stern,side,line,blob,twin,mouth,lights,joint,trim,under,silver,ink,satin,gloss,bonnet,range,ruby,LIGHT,chrome,disc,clear,LENS,g,screen,rod,drum,dz,hero,grid,paint,PAINT,GLASS,glass}=t,black=[[.016,.017,.019],satin],plate=[[.70,.71,.72],silver[1]];
-  // ---- a wide mouth low in the nose, lamps under glass in the wings ----
-  mouth(prow,[[-.02,.262,.392],[.260,.264,.390],[.400,.282,.374],[.450,.310,.350]],0,[ink,satin]);if(hi)line(prow,[[0,.330],[.400,.330]],.0075,...plate,.010);
-  twin(()=>{const [Q,s]=seat(t,[[.200,.500,.640],[.230,.480,.690],[.390,.490,.740],[.480,.520,.720],[.520,.560,.680]]);blob(bonnet,Q,...plate,.006,{n:close?16:7,across:close?6:3,r0:.060,r1:.060,rim:hi?[.0070,...silver,.008]:null});if(hi){const x=.610+s,p=bonnet(.335,x);drum([x,p[1]+.002,.335],'y',[[.060,-.01],[.058,.006],[.030,.014],[.0005,.016]],clear,LENS,close?18:10);}});
-  // ---- a scoop hole in the bonnet, louvres beside it ----
-  if(hi){const e=mix;blob((x,d,l)=>bonnet(d,x,l),[[-.200,.700,.760],[-.180,.660,.790],[.180,.660,.790],[.200,.700,.760]],...black,.004,{n:close?14:7,across:close?4:3,r0:.030,r1:.030});void e;
-   twin(()=>{for(let j=0;j<(close?4:2);j++)line(bonnet,[[1.160+j*.072,.330],[1.190+j*.072,.460]],.0130,...black,.004);});}
-  // ---- silver gills behind the front wheel; a pipe under each door ----
-  twin(()=>blob(side,[[1.330,.500,.600],[1.345,.488,.640],[1.480,.500,.650],[1.500,.520,.630]],...plate,.004,{n:close?10:5,across:close?5:3,r0:.020,r1:.020}));if(close)twin(()=>{for(let j=0;j<4;j++)line(side,[[1.352,.520+j*.030],[1.480,.530+j*.030]],.0060,...black,.008);});
-  if(hi)twin(()=>{rod([[.800,.290,1.340],[.890,.262,1.420],[.910,.254,1.560],[.914,.252,2.900]],.034,...chrome,hero?14:close?10:6);drum([.914,.252,2.902],'z',[[.034,-.01],[.027,.004],[.0005,-.02]],...black,12);});
-  // ---- the tail: a tall flat end, two round lamps a side one above the other, a lip along the top, a lid over the middle ----
-  twin(()=>{for(const [y,r] of [[.720,.050],[.590,.050]])disc(stern,.690,y,.004,!hi?[[r,.0005,.012,ruby,LIGHT]]:[[r*1.22,r*1.04,.004,...chrome],[r*1.04,r*.92,.014,...chrome],[r*.92,.0005,.016,ruby,LIGHT]]);
-   grid(g,range(close?14:6,u=>{const x=mix(0,.800,u),p=stern(x,.935,0),k=1-.35*smooth((u-.7)/.3);return [[-.180,.004],[-.060,.040*k],[.030,.074*k],[.046,.070*k],[.046,.050*k],[.002,-.020]].map(([d,h])=>[p[0],bonnet(4.47+Math.min(d,0),x)[1]+h,p[2]+d]);}),paint,PAINT,true);});
-  if(hi)joint(stern,[[0,.830],[.420,.830],[.470,.790],[.470,.420],[.430,.380],[0,.380]],.0044);if(hi)disc(stern,0,.500,.004,[[.034,.0005,.012,...chrome]]);
-  // ---- glass: a post behind the door and a pane after it; the plexiglass frame over the tail ----
-  lights({front:[1.880,2.220],back:[2.860,3.340],belt:.850,post:[[2.660,2.650,.0110]],w:.0095,drop:.034,c:silver,pillar:.0110});
-  if(hi){const q=(v,x)=>{const p=screen(2,v,x);return [p[0],p[1]+.005,p[2]+.003];};twin(()=>g.tube([...range(8,u=>q(.03,u*.92)),...range(9,u=>q(mix(.05,.95,u),.90)),...range(8,u=>q(.965,mix(.90,0,u)))],.0085,.0075,{sides:close?6:4,c:silver[0],m:silver[1]}));}
-  // (a filler on the shoulder, a mirror)
-  if(hi){const p=bonnet(3.500,.70);drum([.700,p[1],3.500],'y',[[.052,-.02],[.052,.012],[.040,.020],[.0005,.022]],...chrome,close?16:8);}
-  joint(side,[[1.780,.800],[1.740,.700],[1.730,.300],[1.760,.250],[2.660,.250],[2.690,.300],[2.700,.810]]);joint(side,[[1.560,.780],[1.560,.260]],.0056);
-  if(close)twin(()=>blob(side,[[2.480,.700,.716],[2.490,.694,.722],[2.580,.696,.724],[2.590,.702,.718]],...silver,.010,{n:8,across:3,r0:.010,r1:.010}));
-  if(far)return;joint(bonnet,[[1.565,0],[1.555,.500],[1.550,.740]],.0056);under([],4.1);wipers(t,...black);void gloss;void trim;void GLASS;void glass;void o;}}),
- {end:1.560,low:.215,keep:sills,pin:[.300,.120],motor:{D:.960,end:1.560,cover:'#26282c',len:.66,rad:.300}});
+const daytona=(name,wheel)=>tip(name,tailor(name,{wheel,shape:daytonaShape,parts:daytonaParts}),{end:1.830,low:.198,keep:(c,t,p)=>t>=p.features&&c[1]<.31&&Math.abs(c[0])>.66&&c[2]>1.30,pin:[.300,.120],motor:{D:1.200,end:1.830,cover:'#26282c',len:.70,rad:.360}});
 
 
 // ==== Porsche 550 Spyder: a small round-backed shell with a low clear screen, a round-ended lid on the nose, wings that stand above the tail ====

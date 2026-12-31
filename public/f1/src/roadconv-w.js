@@ -1,12 +1,12 @@
 // Convention cars, set w: artwork and trim, from photographs of each car. Every photograph was laid over a grid in metres first, so that
 // distances from the nose and heights could be read off it.
 import {studio,redline,branded,several} from './roadconv-kit.js?v=2';
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {shape70,parts70,bay70,shape69,parts69,bay69,SHAPE66,parts66} from './roadchevelle.js?v=2';
-import {bare,rims,glazed} from './roadhouse.js?v=1';
-import {recoat,sift} from './roadhouse.js?v=1';
+import {bare,rims,glazed} from './roadhouse.js?v=2';
+import {recoat,sift} from './roadhouse.js?v=2';
 import {STRIDE,lin} from './mesh.js?v=5';
-import {SHAPES04,features04} from './road04.js?v=1';
+import {SHAPES04,features04} from './road04.js?v=2';
 import {SHAPES12J,features12j} from './road12j.js?v=6';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

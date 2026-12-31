@@ -1,7 +1,7 @@
 // The 2008 P3114 employee car and the 2012 RLC Y4538 use the original hinged
 // Custom Otto casting. Preserve mold stations, wheel details and actual hinge;
 // the employee edition has its own hot-pink stock paint and black roof.
-import {SHAPES12B,WHEELS12B,features12b,openers12b} from './road12b.js?v=5';
+import {SHAPES12B,WHEELS12B,features12b,openers12b} from './road12b.js?v=6';
 const key='employee-2008-p3114';
 export const pack={shapes:{[key]:{...SHAPES12B.otto,cabin:{...SHAPES12B.otto.cabin}}},wheels:{[key]:{...WHEELS12B.otto}},features:kit=>({[key](ctx){const first=ctx.g.n;features12b(kit).otto(ctx);
  // The original employee reference is black roof only, not a separately

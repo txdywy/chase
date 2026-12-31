@@ -1,11 +1,11 @@
 // Convention cars, set n: artwork and trim, from photographs of each car.
 import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
+import {forms26} from './road26.js?v=4';
 import {recoat,alike,sift} from './road100-fine.js?v=1';
 import {nuts,rings,plate} from './roadrlc-kit.js?v=2';
-import {rims,bare} from './roadhouse.js?v=1';
-import {coupeBay} from './road13.js?v=4';
+import {rims,bare} from './roadhouse.js?v=2';
+import {coupeBay} from './road13.js?v=5';
 import {STRIDE,lin} from './mesh.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,WHITE=[.86,.85,.81];
 // (what shows below a closed hind wing of the arch behind it, in the colour of the car)

@@ -2,9 +2,9 @@
 // Its single centrally mounted seat, broad separate fenders, nose-mounted
 // supercharger, cast side pipes and translucent sliding roof are specific
 // to this period miniature (not a stock modern Beetle or a later reissue).
-import{tailor,shell}from'./road100-tailor.js?v=1';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6220-us-copper',L=3.95,F=.72,WB=2.39,Z=F+WB;
 const shape={...shell,eliteCompactLOD:true,ownDoors:true,central:true,front:F,length:L,sill:.315,well:.18,shoulder:[.061,.051],fairing:.065,crisp:.01,sidewall:[.007,.008],clearance:.022,arches:[[.014,-.22,0,1],[.014,-.22,0,1]],eye:.14,

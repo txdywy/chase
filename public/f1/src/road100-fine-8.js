@@ -1,14 +1,14 @@
 // Fourteen Volkswagens of the 100% series on the hand-drawn bodies that the garage has for the same vehicles: the buses with windows all
 // round, the closed vans, the pick-up, the Beetles, the desert Beetle, the coupe. From photographs of the castings; no scans, no
 // third-party meshes; a plain ring stands where the maker's sign is.
-import {pack as samba} from './road08g.js?v=1';
-import {pack as surf} from './road11l.js?v=1';
-import {pack as beetle} from './road24i.js?v=2';
-import {pack as baja} from './road03d.js?v=2';
+import {pack as samba} from './road08g.js?v=2';
+import {pack as surf} from './road11l.js?v=2';
+import {pack as beetle} from './road24i.js?v=3';
+import {pack as baja} from './road03d.js?v=3';
 import {ghia,LID} from './roadghia.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {raised} from './road100-shift.js?v=1';
 import {mix,smooth,seats,redLine,five,eight} from './road100-trim.js?v=1';
 

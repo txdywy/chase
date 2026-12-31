@@ -1,8 +1,8 @@
 // Hatchbacks of today on bodies of their own: the Fiesta of 2012 let on for rallycross, the Fiat 500e, the Civic Type R of 2018. Drawn from
 // measurements of the cars seen square from the side, the front and the rear and from photographs of the castings; no scans, no third-party
 // meshes, no badges.
-import {tailor,shell} from './road100-tailor.js?v=1';
-import {flank,hemOf,wipers,fit} from './road100-sport.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
+import {flank,hemOf,wipers,fit} from './road100-sport.js?v=2';
 import {mix,unit,smooth,bump,bench,paneEdge,post,mirror,handle,cowl,apron,lipLine,rowsTo,skirt,chin,deckWing,settle,straight,roofLip,doors} from './roadmodern.js?v=1';
 
 // ==== Fiesta: a wedge whose waist climbs from the lamps to the tail, a screen that runs on in the line of the lid, big lamps that lie back on the wings, a slit and a

@@ -4,7 +4,7 @@ import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=58';
 import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
 import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
-import {shapes} from '../public/f1/src/road100-early-f.js?v=1';
+import {shapes} from '../public/f1/src/road100-early-f.js?v=2';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2031&&t.id<=2036).sort((a,b)=>a.id-b.id);await loadCars(ts);assert.ok(carsReady(ts));

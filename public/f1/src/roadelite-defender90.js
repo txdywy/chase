@@ -1,10 +1,10 @@
 // Elite 64 HGW12 green-cyan Defender 90 pickup. Photo-derived cabin, exact
 // four-lamp roof rack, open short bed, inclined spare and separate roll cage.
 // No make-believe opening doors or bonnet: Mattel describes fixed detail parts.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit,wipers} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit,wipers} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const key='elite-hgw12',L=3.95,F=.81,WB=2.36,Z=F+WB,BED0=2.52,BED1=L,BW=.50;
 const shape=fit({...shell,elitePrecisionLOD:true,front:F,length:L,sill:.49,clearance:.10,arches:[[.478,.02,0,1],[.478,.02,0,1]],rhd:true,ownDoors:true,fairing:.045,crisp:.015,shoulder:[.085,.065],

@@ -2,11 +2,12 @@
 // Cougar, the New Beetle cup car, the Super Tsunami. From photographs of the castings; no scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
 import {overWing} from './roadconv-kit.js?v=2';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {recoat} from './road100-fine.js?v=1';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {flank,hemOf,chromeWheel,wipers,fit,seat} from './road100-sport.js?v=1';
+import {flank,hemOf,chromeWheel,wipers,fit,seat} from './road100-sport.js?v=2';
+import {cougar99 as cougar} from './roadcougar99.js?v=1';
 import {inkOf,plank,plate,wingMirror,backFrame,paneFrame,banner,four} from './road100-street.js?v=2';
 
 // The lid of a short bonnet, hinged at the screen, over four cylinders set across.
@@ -121,35 +122,6 @@ const celica=wheel=>tailor('celica00',{wheel,
   // ---- the wing: a plank on two uprights, a wide plate at each end ----
   plank(t,{x:.800,at:[3.980,1.270],chord:.330,thick:.040,tilt:.040,c:black});plate(t,[[3.880,1.050],[4.020,1.010],[4.320,1.070],[4.380,1.270],[4.340,1.326],[4.020,1.320],[3.920,1.210]],.810,{th:.014,c:black});plate(t,[[3.880,1.000],[4.090,.985],[4.240,1.260],[4.040,1.270]],.330,{th:.016,c:black});
   if(far)return;joint(bonnet,[[.110,0],[.116,.300],[.200,.400],[.400,.500],[.70,.610],[1.040,.660],[1.100,.600],[1.110,0]],.0050);under([],3.9);wipers(t,...black);void paint;}});
-
-// ==== Mercury Cougar of the strips, 1999: soft creases, cat's eyes, a clear lid over the engine, taller tyres behind, a white wing on a stalk ====
-const cougar=wheel=>tailor('cougar99',{wheel,
- shape:fit({...shell,sidewall:[.004,.040],front:.870,length:4.640,shoulderAt(d){const e=1-smooth(d/.40),b=smooth((d-3.0)/.6);return [.160-.040*e-.020*b,.130-.040*e-.030*b];},arches:[[.372,.010,0,1],[.404,.012,0,1]],
-  body:[[0,.490,.480,.600],[.04,.550,.540,.700],[.16,.628,.624,.796],[.45,.724,.740,.872],[.87,.820,.842,.900],[1.30,.884,.866,.898],[1.80,.918,.880,.884],[2.30,.930,.896,.876],[2.80,.948,.934,.884],[3.20,.968,.982,.900],[3.57,.984,1.002,.906],[3.95,.990,.984,.888],[4.25,.976,.954,.846],[4.50,.944,.914,.798],[4.60,.904,.874,.758],[4.640,.864,.834,.724]],
-  nose:[[.190,.050],[.260,.008],[.340,0],[.430,.012],[.490,.044],[.560,.110]],tail:[[.300,.130],[.370,.040],[.460,0],[.560,.004],[.640,.020],[.780,.026],[.860,.050],[.930,.100]],sweep:[.260,.190],
-  roof:[[1.500,.936],[1.650,1.024],[1.810,1.114],[1.970,1.192],[2.130,1.250],[2.310,1.288],[2.540,1.304],[2.800,1.298],[3.040,1.270],[3.280,1.218],[3.530,1.148],[3.760,1.074],[3.920,1.018]],
-  cabin:{a:1.440,b:2.170,c:2.900,d:3.960,base:.730,roof:.530,door:2.700,quarter:3.120,drop:.076,crown:.046,round:.130,blend:.24,margin:[.930,.840],trim:.012,header:.042,frit:1.020},
-  seat:2.560,trimming:['#232427','#1c1d20'],columns:14,
-  bonnet(d,x,{yc,yh}){const front=1-smooth((d-1.48)/.2),s=smooth((d-.10)/.35),back=smooth((d-3.0)/.5);return yc+(yh-yc)*mix(smooth((x-.360)/.360),smooth((x-.50)/.25),back)+front*s*(.016*bump(x-mix(.36,.56,unit(d/1.3)),.060)-.012*bump(x-mix(.46,.68,unit(d/1.3)),.050));},
-  sideWidth:flank({c:d=>mix(.540,.640,smooth((d-1)/2)),soft:()=>1.2,roll:.046,add:(d,y)=>.020*smooth((.300-y)/.03)*smooth((d-1.28)/.06)*(1-smooth((d-3.12)/.06))-.026*bump(y-.480,.080)*smooth((d-2.0)/.8)*(1-smooth((d-3.05)/.10)),lip:.014}),hem:hemOf(4.640,.206,.190,.330),floor:d=>d<.50?.210:d>4.0?.330:.196},[.317,.353])(2.7),
- parts:t=>{const {ctx,hi,close,far,prow,stern,side,line,blob,twin,lights,joint,under,silver,satin,ink,bonnet,ruby,LIGHT,chrome,disc,clear,LENS,dz,paint,PAINT,drum,g,grid,range,mix,steel,CHROME,rod}=t,black=inkOf(t),lens=[[.70,.72,.74],LENS],white=[[.90,.90,.88],t.kit.enamel];void steel;void CHROME;
-  // ---- a wide mouth under the lip with two bright lamps a side in it ----
-  blob(prow,[[-.500,.330,.370],[-.450,.302,.398],[0,.286,.406],[.450,.302,.398],[.500,.330,.370]],...black,.003,{n:close?20:10,across:close?4:3,r0:.040,r1:.040});twin(()=>{for(const x of [.300,.420])if(hi)disc(prow,x,.348,.006,[[.046,.036,.004,...chrome],[.036,.0005,.012,clear,LENS]]);});
-  if(hi)blob(prow,[[-.240,.450,.468],[-.220,.442,.476],[.220,.442,.476],[.240,.450,.468]],...black,.004,{n:12,across:3,r0:.010,r1:.010});
-  const s=lampAt(t,[[.170,.440,.560],[.190,.430,.660],[.330,.500,.750],[.470,.610,.780],[.540,.700,.765]],lens);if(hi)twin(()=>{for(const [d,x,r] of [[.270,.570+s,.050],[.370,.680+s,.046]]){const p=bonnet(d,x);drum([x,p[1]+.004,d],'y',[[r*1.1,-.01],[r*1.05,.004],[r*.5,.010],[.0005,.011]],clear,LENS,close?18:10);}});
-  // ---- what the clear lid shows: two covers, runners between them, a throttle, on a smoked field in a frame ----
-  {const f=bonnet;blob((x,d,l)=>{const p=f(d,Math.abs(x),l);return [Math.sign(x||1)*p[0],p[1],p[2]];},[[-.330,.700,1.060],[-.290,.600,1.150],[0,.560,1.180],[.290,.600,1.150],[.330,.700,1.060]],[.030,.032,.035],LENS,.004,{n:close?16:8,across:close?6:3,r0:.040,r1:.040,rim:hi?[.0070,[.10,.105,.11],satin,.006]:null});
-   if(hi)twin(()=>{const c=[[.52,.53,.54],satin];blob(bonnet,[[.690,.170,.240],[.710,.160,.254],[1.060,.176,.274],[1.080,.190,.260]],...c,.010,{n:close?10:5,across:close?4:3,r0:.020,r1:.020});for(let j=0;j<(close?5:3);j++)line(bonnet,[[.730+j*(close?.075:.13),0],[.726+j*(close?.075:.13),.090],[.735+j*(close?.075:.13),.180]],.0220,[.62,.63,.64],satin,.012);line(bonnet,[[.630,.030],[.630,.200]],.0200,[.40,.41,.42],satin,.012);});}
-  // ---- the tail: lamps cut by lines, an arched lip, pipes ----
-  twin(()=>{blob(stern,[[.400,.690,.780],[.420,.660,.810],[.640,.670,.810],[.700,.700,.780]],ruby,LIGHT,.006,{n:close?12:6,across:close?6:3,r0:.030,r1:.030,rim:hi?[.0060,...black,.006]:null});blob(side,[[4.330,.730,.800],[4.350,.700,.830],[4.490,.680,.810],[4.520,.700,.780]],ruby,LIGHT,.006,{n:close?10:5,across:close?5:3,r0:.020,r1:.014});if(close)for(const x of [.480,.560])line(stern,[[x,.672],[x+.010,.806]],.0060,...black,.012);});
-  if(hi){blob(stern,[[-.260,.560,.680],[-.236,.544,.700],[.236,.544,.700],[.260,.560,.680]],...black,.003,{n:12,across:3,r0:.020,r1:.020});twin(()=>drum([.400,.330,4.580],'z',[[.0005,-.24],[.042,-.24],[.042,.020],[.034,.024],[.0005,-.02]],...chrome,close?16:8));}joint(stern,[[0,.500],[.700,.520]],.0050);
-  lights({front:[1.680,2.220],back:[2.980,3.420],belt:.958,post:[[2.700,2.620,.0220]],w:.0140,drop:.032,c:black,pillar:.0130});backFrame(t,.915);
-  joint(side,[[1.680,.900],[1.650,.780],[1.650,.330],[1.680,.290],[2.640,.290],[2.700,.360],[2.750,.910]]);joint(side,[[1.260,.316],[3.120,.316]],.0046);
-  if(hi)twin(()=>blob(side,[[2.520,.800,.826],[2.532,.792,.834],[2.640,.794,.836],[2.652,.802,.828]],t.shut,PAINT,.006,{n:8,across:3,r0:.012,r1:.012}));
-  wingMirror(t,1.760,.975,.900);
-  // ---- the wing: a white plank on a pair of legs that spread from the middle of the lid ----
-  plank(t,{x:.760,at:[4.360,1.370],chord:.330,thick:.036,tilt:.044,c:white});plate(t,[[4.180,.950],[4.420,.930],[4.560,1.380],[4.400,1.385]],.150,{th:.018,lean:.060,c:white});
-  if(far)return;joint(bonnet,[[.150,0],[.170,.380],[.330,.460],[.90,.660],[1.360,.720],[1.450,.640],[1.460,0]],.0050);under([],4.2);wipers(t,...black);void rod;void grid;void range;void mix;void g;}});
 
 // ==== Volkswagen New Beetle RSi of the cup, 1999: three arcs, wings that stand out of the doors, a lip on the roof and a wing over the tail ====
 const beetle=(wheel,trim)=>tailor('beetlersi',{wheel,

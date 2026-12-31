@@ -3,10 +3,10 @@
 // orange-red/yellow small-skeg US boards clipped into its clear rear window.
 // US-specific louvered headlamps, cast grille/bumper and full red tail slit,
 // clear glass and small brushed silver bearing wheels on all four corners.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin}from'./mesh.js?v=5';
 const key='vintage-6210-us-purple',F=.93,WB=2.59,Z=F+WB,L=4.56,D0=1.83,D1=4.43;
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.264,clearance:.025,fairing:.065,crisp:.010,shoulder:[.045,.040],sidewall:[.006,.008],arches:[[.325,.012,0,1],[.325,.012,0,1]],well:.45,columns:15,eye:.13,

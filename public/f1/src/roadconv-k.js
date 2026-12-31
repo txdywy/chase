@@ -3,9 +3,9 @@
 import {STRIDE,lin} from './mesh.js?v=5';
 import {studio,redline,branded,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {shape70,parts70,bay70} from './roadchevelle.js?v=2';
-import {bare,rims,inside,any,tinted,RED,glazed,raised,windowFrame} from './roadhouse.js?v=1';
+import {bare,rims,inside,any,tinted,RED,glazed,raised,windowFrame} from './roadhouse.js?v=2';
 import {facing,rounded} from './road21forms.js?v=1';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),TAU=2*Math.PI;
@@ -128,7 +128,7 @@ export const TRIM={
  'cv-p2204':{shape:{...seats('#131416'),cabin:{cap:undefined},bonnet(d,x,{yc,yh,f}){
    // the middle of the lid stands up between two facets that run out towards the cowl
    const on=smooth((d-.105)/.045)*(1-smooth((d-.42)/.86)),w=mix(.400,.500,unit(d/1.2));
-   return yc+(yh-yc)*f*f+.004*(1-smooth((x-.660)/.03))*smooth((d-.04)/.10)*(1-smooth((d-1.41)/.06))+on*.050*(1-smooth((x-w)/.085))+.036*smooth((d-4.12)/.24);}},wheel:bare,
+   return yc+(yh-yc)*f*f+.004*(1-smooth((x-.660)/.03))*smooth((d-.04)/.10)*(1-smooth((d-1.41)/.06))+on*.050*(1-smooth((x-w)/.085))+.022*smooth((d-4.20)/.16);}},wheel:bare,
   drop:any(redlines,wheels(.82,2.616,.352,.39),(p,c)=>alike(c.slice(0,3),[.008,.009,.011])&&p.every(([x,y,d])=>d<1.2&&x<.30||y>1.275),inside([0,.25,.80,1.0,.3,.45]),(p,c,kit)=>c[3]===kit.CHROME[0]&&p.every(([x,y,d])=>y>.86&&d>1.4),inside([.75,1.1,.70,.90,2.3,2.72])),
   after:several(BLADES,redline([0,1],{c:'#a81c20',at:.44,w:.015}),glazed('#0c0c0e',.93),grooved(.16),
    // the wing: a broad thin blade, its front corners cut round

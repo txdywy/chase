@@ -1,11 +1,11 @@
 // 48 mm Red Baron and 80 mm collectible Twin Mill have separate physical profiles.
 // Four verified reuse castings retain the original proven tools and independent paint.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {pack as MA} from './road100-mid-a.js?v=1';
+import {parts26} from './road26f.js?v=4';
+import {pack as MA} from './road100-mid-a.js?v=2';
 import {pack as X} from './road100-preferred-x.js?v=5';
 import {pack as W} from './road100-preferred-w.js?v=4';
-import {pack as EF} from './road100-early-f.js?v=1';
+import {pack as EF} from './road100-early-f.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.009,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.55,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});
 const baron=P({front:.50,length:3.28,eye:.24,central:true,sill:.18,well:d=>d<1.46?.13:.46,shoulder:[.04,.035],body:[[0,.28,.32,.18],[.11,.30,.33,.22],[.29,.32,.35,.24],[.50,.33,.36,.29],[.78,.36,.39,.30],[1.04,.40,.43,.33],[1.28,.46,.48,.39],[1.48,.57,.62,.51],[1.75,.68,.74,.68],[2.04,.74,.79,.79],[2.32,.75,.80,.84],[2.55,.77,.81,.90],[2.75,.77,.81,.91],[2.98,.72,.77,.83],[3.18,.59,.65,.72],[3.28,.53,.59,.64]],nose:[[.15,.024],[.27,.008],[.42,0],[.58,.013]],tail:[[.16,.08],[.30,.03],[.49,0],[.68,.025]],sweep:[.001,.10],cabin:{...cab(1.66,1.81,2.72,2.72,.51,.40,2.27,2.72),open:{foot:[1.66,.48],top:[1.81,.40,1.02],bow:.025,bare:true,plain:true}},seat:2.20,trimming:['#242426','#292a2a',true],lid:{start:1.70,end:2.74,half:d=>.45,open:.32,c:'#242426',m:[.48,.04,.42]},floor:()=>.18,sideWidth(d,y,{w,t}){return w-.025*t*t;}});
 const mill=P({front:.77,length:4.91,eye:.23,sill:.13,well:d=>Math.min(.54,.19+d*.53),shoulder:[.16,.11],body:[[0,.20,.27,.32],[.10,.28,.36,.47],[.28,.37,.45,.61],[.50,.44,.57,.80],[.77,.48,.69,.96],[1.06,.49,.70,.975],[1.34,.49,.63,.91],[1.61,.49,.53,.79],[1.88,.50,.53,.78],[2.16,.54,.63,.86],[2.45,.61,.71,.94],[2.77,.67,.77,.97],[3.09,.70,.80,.98],[3.43,.72,.86,1.0],[3.93,.73,.92,1.0],[4.27,.70,.88,.98],[4.63,.61,.78,.94],[4.91,.50,.66,.84]],nose:[[.11,.11],[.22,.04],[.40,0],[.63,.035]],tail:[[.15,.13],[.32,.045],[.53,0],[.72,.015]],sweep:[.34,.13],roof:[[2.51,.73],[2.72,.90],[2.94,1.04],[3.16,1.12],[3.43,1.13],[3.69,1.10],[3.96,1.02],[4.15,.91],[4.37,.82]],cabin:cab(2.48,3.05,3.91,4.39,.58,.49,3.61,4.10,{round:.085,pillarless:true,slant:true,taper:.49,margin:[.89,.67],chrome:true,cap:null}),seat:3.39,trimming:['#ef7824','#d4d4cd',true],sideWidth(d,y,{w,t}){return w-.049*t*t-.043*B(d-1.85,.55)*B(y-.36,.15);},bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.073*B(d-.76,.54)*B(x-.33,.17);}});

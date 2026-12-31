@@ -1,10 +1,10 @@
 // First-year US Ira Gilford concept cars, separate original castings, not later
 // ID/NFT/Legends tools. Geometry and material transitions reconstructed from
 // original toy side and three-quarter photographs. All fixed features stay fixed.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const TM='vintage-6258-us-aqua',SI='vintage-6261-us-orange';
 const T={F:.78,WB:3.02,L:4.62,C:3.30,R:.80,W:.58,H:.29},S={F:.83,WB:2.92,L:4.55,C:3.08,R:1.10,W:.355,H:.245,X:.475};

@@ -1,8 +1,8 @@
 // The workbench of the coupes and trucks drawn anew for the id, NFT and club series: seams, slats, skirts, mirrors, wings and lamps, the flank
 // of a road coupe, and what a shape of one's own sets aside of its donor's. The same tools as the convention cars' set v works with.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {STRIDE,lin} from './mesh.js?v=5';
 export const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 export const smoke=(col,k)=>(ctx,{GLASS})=>{const {g}=ctx,c=lin(col);for(let i=0;i<g.v.length;i+=STRIDE)if(g.v[i+9]===GLASS[0]){for(let j=0;j<3;j++)g.v[i+6+j]=c[j];g.v[i+11]=k;}};

@@ -2,9 +2,9 @@
 // of the cars seen square from the side, the front and the rear and from photographs of the castings; no scans, no third-party meshes, no badges.
 import {lin,STRIDE} from './mesh.js?v=5';
 import {sheets} from './roadconv-kit.js?v=2';
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {flank,hemOf,curve,chromeWheel,frame,wipers,motor,fit} from './road100-sport.js?v=1';
+import {flank,hemOf,curve,chromeWheel,frame,wipers,motor,fit} from './road100-sport.js?v=2';
 import {opened} from './road100-open.js?v=1';
 
 // ---- what they share ----

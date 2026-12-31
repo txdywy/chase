@@ -1,13 +1,13 @@
 // Fifteen Corvettes of the 100% series on the hand-drawn bodies that the garage has for the same cars or their nearest relations: the coupes of
 // 1967 and the two racers made from them, the open cars of 1958, the glass-backed coupes of 1982. From photographs of the castings; no
 // scans, no third-party meshes, no marks.
-import {pack as split63} from './road04.js?v=1';
-import {pack as open65} from './road05d.js?v=1';
-import {pack as solid62} from './road10o.js?v=4';
+import {pack as split63} from './road04.js?v=2';
+import {pack as open65} from './road05d.js?v=2';
+import {pack as solid62} from './road10o.js?v=5';
 import {vette82} from './roadvettes.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {mix,smooth,bump,DEEP,INK,seats,redLine,lip,hump,five,six,onLid,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];

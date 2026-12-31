@@ -2,7 +2,7 @@
 // leans in the scoop behind the door, three arrows in every lamp. Drawn from the published dimensions and from photographs square on; no scans,
 // no third-party meshes, no badges.
 import {dress,rowsTo,shell,fit,hemOf,curve,mix,unit,smooth,bump,DARK,HOLE} from './roadmid.js?v=1';
-import {lipOver} from './road100-tailor.js?v=1';
+import {lipOver} from './road100-tailor.js?v=2';
 import {opened} from './road100-open.js?v=1';
 
 export const AV={L:4.770,W:2.030,H:1.136,front:1.005,wb:2.780};

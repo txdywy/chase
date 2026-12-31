@@ -2,7 +2,7 @@
 import {STRIDE} from './mesh.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {S35,r35} from './roadr35.js?v=1';
+import {S35,r35} from './roadr35.js?v=2';
 import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=4';
 import {racer69} from './roadvettes.js?v=1';
 import {amggt,project7} from './roadgts.js?v=1';

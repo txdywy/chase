@@ -2,7 +2,7 @@
 // profiles using explicit photo proportions; accessory geometry is separate.
 import {shapeB67,partsB67} from './roadpony69.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
+import {forms26} from './road26.js?v=4';
 import {trifive} from './roadrlc-tri.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shape34,r34} from './roadr34.js?v=1';

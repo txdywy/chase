@@ -171,21 +171,23 @@ export const f1gtrShape=fit({...shell,front:F1.front,length:Lf,sill:.120,fairing
  sideWidth:(d,y,o)=>rollF(d,y,o),hem:hemOf(Lf,.120,.120,.255),floor:d=>d>3.75?mix(.120,.240,smooth((d-3.75)/.4)):.120,
 },[.321,.350])(F1.wb);
 
-// lip: the colour of the splitter
-export const f1gtr=({lip}={})=>dress(t=>{
- const {ctx,hi,close,far,prow,stern,nose,side,line,twin,joint,silver,satin,gloss,bonnet,ruby,LIGHT,chrome,LENS,disc,paint,PAINT,g,range,screen,black,CF,lay,wing,oval,board,bars,back,kit,tint,shut,seal,drum,rod,dz,box}=t,net=[[.050,.052,.058],kit.grille],pit=[[.020,.021,.024],gloss],red=lip?[kit.lin(lip),gloss]:CF;
+// the road car of 1992: the same shell, a hand narrower in the lip, its deck a little lower at the end
+export const f1roadShape={...f1gtrShape,body:f1gtrShape.body.map(([d,y,h,w])=>[d,y,h,w*.968]),arches:[[.356,.012,0,1],[.394,.010,0,1]],central:undefined,cabin:{...f1gtrShape.cabin,solo:false},trimming:['#d39942','#a87530']};
+// lip: the colour of the splitter; road: the road car, with no wing, no gills, amber lamps under the eyes and a smooth roof
+export const f1gtr=({lip,road}={})=>dress(t=>{
+ const {ctx,hi,close,far,prow,stern,nose,side,line,twin,joint,silver,satin,gloss,bonnet,ruby,LIGHT,chrome,LENS,disc,paint,PAINT,g,range,screen,black,CF,lay,wing,oval,board,bars,back,kit,tint,shut,seal,drum,rod,dz,box}=t,net=[[.050,.052,.058],kit.grille],pit=[[.020,.021,.024],gloss],red=road?[paint,PAINT]:lip?[kit.lin(lip),gloss]:CF;
  // ---- a letter box at each side under the nose, a small one between, a thin splitter ----
  twin(()=>{lay(prow,[[.380,.138],[.560,.142],[.735,.158]],[[.372,.292],[.560,.292],[.742,.284]],HOLE,kit.grille,.010,{n:10,across:6,rim:[.0065,...black]});
   bars(prow,[[[.385,.190],[.735,.200]],[[.380,.240],[.740,.244]]],.0050,net,.017);if(close)lay(prow,[[.255,.150],[.292,.150]],[[.255,.292],[.292,.292]],HOLE,satin,.008,{n:2,across:3});
-  board(prow,0,1.10,[[.140,.002],[.130,.050],[.120,.074],[.106,.072],[.110,-.05]],red,.10,far?4:close?22:9);
-  if(close){line(prow,[[0,.322],[.560,.318],[.760,.306]],.0050,shut,seal,.004);lay(prow,[[.390,.346],[.660,.352]],[[.392,.376],[.655,.384]],...pit,.010,{n:6,across:2,rim:[.0045,...black]});line(prow,[[.420,.361],[.620,.367]],.0100,clearGlass,LENS,.018);}
+  board(prow,0,1.10,road?[[.144,.002],[.134,.012],[.124,.016],[.112,.010],[.114,-.05]]:[[.140,.002],[.130,.050],[.120,.074],[.106,.072],[.110,-.05]],red,.10,far?4:close?22:9);
+  if(close){line(prow,[[0,.322],[.560,.318],[.760,.306]],.0050,shut,seal,.004);lay(prow,[[.390,.346],[.660,.352]],[[.392,.376],[.655,.384]],...pit,.010,{n:6,across:2,rim:[.0045,...black]});line(prow,[[.420,.361],[.620,.367]],road?.0130:.0100,road?[.90,.38,.04]:clearGlass,LENS,.018);}
   // the eyes: glass that lies back on the wing over two round lamps
   const W=(u,v,l)=>wing(u,v,l);
   lay(W,[[.262,.440],[.400,.460],[.556,.488]],[[.312,.660],[.420,.790],[.566,.820]],...pit,.010,{n:12,across:9,rim:[.0065,...black]});
   for(const [d,x,r] of [[.420,.555,.062],[.462,.700,.062]])oval(W,d,x,r*1.15,r,.2,.016,close?[[1,.80,.006,...chrome],[.80,.0005,.002,clearGlass,LENS]]:[[1,.0005,.006,clearGlass,LENS]]);
   // gills on the wing
-  if(close)for(const d of [.860,.920,.980,1.040])line(W,[[d,.660],[d+.004,.740],[d,.815]],.0150,HOLE,satin,.005);});
- if(close)lay(prow,[[-.160,.196],[.160,.196]],[[-.160,.284],[.160,.284]],HOLE,kit.grille,.008,{n:5,across:4,rim:[.0055,...black]});
+  if(close&&!road)for(const d of [.860,.920,.980,1.040])line(W,[[d,.660],[d+.004,.740],[d,.815]],.0150,HOLE,satin,.005);});
+ if(close&&!road)lay(prow,[[-.160,.196],[.160,.196]],[[-.160,.284],[.160,.284]],HOLE,kit.grille,.008,{n:5,across:4,rim:[.0055,...black]});
  // ---- the lid: a sunken tray with two nostrils ----
  if(!far){twin(()=>{joint(bonnet,[[.270,0],[.275,.150],[.310,.215],[.760,.310],[.830,.312]],.0050);lay(bonnet,[[.370,.055],[.480,.050],[.600,.120]],[[.360,.170],[.480,.190],[.610,.205]],HOLE,kit.grille,.008,{n:6,across:3,rim:[.0055,...black]});});
   lay(bonnet,[[.640,-.250],[.790,-.285]],[[.640,.250],[.790,.285]],...pit,.006,{n:4,across:6});}
@@ -193,13 +195,14 @@ export const f1gtr=({lip}={})=>dress(t=>{
  joint(side,[[1.300,.735],[1.420,.590],[1.700,.400],[2.010,.260],[2.070,.150]],.0050);joint(side,[[2.070,.200],[2.500,.500],[2.690,.660],[2.710,.740],[2.660,.815]],.0050);
  twin(()=>{lay(side,[[2.800,.196],[2.930,.196],[3.060,.200]],[[2.810,.206],[2.940,.250],[3.070,.286]],HOLE,kit.grille,.008,{n:7,across:4,rim:[.0055,...black]});
   if(close){line(side,[[1.640,.350],[1.720,.386],[2.300,.480],[3.060,.590]],.0055,tint(paint,.55),PAINT,.005);oval(side,2.760,.775,.022,.022,0,.003,[[1,.62,.004,...black],[.62,.0005,.007,tint(paint,.7),PAINT]]);}
-  board(side,1.350,3.300,[[.160,.002],[.150,.014],[.134,.018],[.120,.014],[.124,-.04]],black,.05);});
+  if(hi||!road)board(side,1.350,3.300,[[.160,.002],[.150,.014],[.134,.018],[.120,.014],[.124,-.04]],road?[paint,PAINT]:black,.05);
+  if(road&&hi){line(side,[[1.300,.560],[1.345,.566]],.0140,[.90,.38,.04],LENS,.007);line(side,[[2.480,.792],[2.560,.800]],.0085,...silver,.008);}});
  // ---- glass: a post that leans forward; two panes over the engine with a painted spine between them, the mouth of the snorkel over the screen ----
  t.hips(3.110);t.paneEdge(.0115,black);t.post(2.690,.836,2.450,.034);
  twin(()=>{const f=t.onBack();lay((v,u,l)=>f(u,v,l),[[.060,.370],[.400,.360],[.740,.330]],[[.070,.900],[.400,.880],[.700,.800]],[.045,.048,.054],LENS,.006,{n:12,across:6,rim:[.0065,...black]});
   if(close)for(const v of [.20,.36,.52])g.tube(range(4,q=>f(mix(.40,.86,q),v+.02*q,.011)),.0075,.0060,{sides:4,c:DARK,m:satin});});
- if(!far){g.loft([[1.900,.110,.010],[1.925,.150,.044],[2.050,.164,.052],[2.300,.164,.044],[2.700,.158,.036],[3.200,.150,.026],[3.660,.130,-.030]].map(([d,w,h])=>({z:dz(d),w,bot:roofAt(ctx.S.roof,d)-.05,top:roofAt(ctx.S.roof,d)+.020+h,e:4})),{seg:close?14:8,sub:1,c:paint,m:PAINT});
-  g.loft([[1.912,.120,.020],[1.918,.132,.032]].map(([d,w,h])=>({z:dz(d),w,bot:roofAt(ctx.S.roof,d)+.012,top:roofAt(ctx.S.roof,d)+.016+h,e:5})),{seg:close?12:8,sub:1,c:HOLE,m:satin});}
+ if(!far){g.loft((road?[[1.880,.120,.006],[1.905,.160,.030],[2.020,.170,.034],[2.300,.164,.022],[2.700,.150,.014],[3.200,.140,.010],[3.660,.130,-.034]]:[[1.900,.110,.010],[1.925,.150,.044],[2.050,.164,.052],[2.300,.164,.044],[2.700,.158,.036],[3.200,.150,.026],[3.660,.130,-.030]]).map(([d,w,h])=>({z:dz(d),w,bot:roofAt(ctx.S.roof,d)-.05,top:roofAt(ctx.S.roof,d)+.020+h,e:4})),{seg:close?14:8,sub:1,c:paint,m:PAINT});
+  g.loft((road?[[1.892,.130,.012],[1.898,.142,.022]]:[[1.912,.120,.020],[1.918,.132,.032]]).map(([d,w,h])=>({z:dz(d),w,bot:roofAt(ctx.S.roof,d)+.012,top:roofAt(ctx.S.roof,d)+.016+h,e:5})),{seg:close?12:8,sub:1,c:HOLE,m:satin});}
  // ---- the deck: slots either side of the spine ----
  if(close)twin(()=>{for(const x of [.270,.360])lay(bonnet,[[3.720,x-.022],[3.980,x-.022]],[[3.720,x+.022],[3.980,x+.022]],HOLE,kit.grille,.005,{n:3,across:2});});
  // ---- the tail: a black band under the lip, two round lamps at each end of it, a box of a diffuser with four pipes over it ----
@@ -209,10 +212,11 @@ export const f1gtr=({lip}={})=>dress(t=>{
   lay(stern,[[0,.262],[.480,.262]],[[0,.440],[.470,.440]],...pit,.010,{n:8,across:5,rim:[.0060,...black]});
   if(close)joint(stern,[[.500,.440],[.720,.420],[.790,.560],[.780,.800]],.0045);});
  if(!far){for(const x of [-.140,-.047,.047,.140])drum([x,.362,Lf-.030],'z',[[.0005,-.08],[.034,-.08],[.034,.020],[.028,.024],[.0005,-.04]],...silver,close?14:8);}
- t.tray(.500,3.980,Lf-.060,.150,.022);t.fins([.10,.29,.485],{d0:3.960,d1:Lf-.050,y0:.146,y1:.330,lean:.04});
+ if(!road)t.tray(.500,3.980,Lf-.060,.150,.022);if(!road)t.fins([.10,.29,.485],{d0:3.960,d1:Lf-.050,y0:.146,y1:.330,lean:.04});
  // ---- the wing across the tail, on two plates ----
- t.blade({d:4.140,y:1.052,w:.800,ch:.265,lift:.050,th:.026,c:[paint,PAINT],tips:[[paint,PAINT],-.085,.092,.280]});
- twin(()=>{if(!far)g.plateX(.395,[[4.030,.840],[4.170,.840],[4.200,1.062],[4.090,1.050]].map(([d,y])=>[dz(d),y]),.024,paint,PAINT);});
+ if(road){if(hi)t.board(stern,0,.700,[[.838,.002],[.850,.030],[.858,.050],[.846,.052],[.828,.004]],[paint,PAINT],.30);}
+ else{t.blade({d:4.140,y:1.052,w:.800,ch:.265,lift:.050,th:.026,c:[paint,PAINT],tips:[[paint,PAINT],-.085,.092,.280]});
+ twin(()=>{if(!far)g.plateX(.395,[[4.030,.840],[4.170,.840],[4.200,1.062],[4.090,1.050]].map(([d,y])=>[dz(d),y]),.024,paint,PAINT);});}
  t.mirrorAt([1.460,.925,.806],[1.360,.820,.735],{w:.140,h:.062,r:.022,long:.110,e:3.4});
  if(far)return;t.cowl(.016);t.under([],3.80);t.wipe();void chrome;void rod;void box;void nose;void back;void screen;
 },true);

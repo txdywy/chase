@@ -5,8 +5,8 @@
 // all erosion placements, hardware and material palettes are distinct.
 import{pack as porsche}from'./road100-preferred-g.js?v=5';
 import{pack as ford}from'./road100-preferred-l.js?v=4';
-import{pack as deora}from'./roaddesigner-hpj34-base.js?v=1';
-import{lin,STRIDE}from'./mesh.js?v=5';import{parts26}from'./road26f.js?v=3';import{K}from'./car.js?v=7';
+import{pack as deora}from'./roaddesigner-hpj34-base.js?v=2';
+import{lin,STRIDE}from'./mesh.js?v=5';import{parts26}from'./road26f.js?v=4';import{K}from'./car.js?v=7';
 import{mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 const P='designer-hpj27',S='designer-hpj31',M='designer-hpj33',D='designer-hpj34';
 const ps='100-56575-silver',ms='100-56590-red',ds='designer-hjv83';

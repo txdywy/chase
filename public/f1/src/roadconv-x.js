@@ -2,7 +2,7 @@
 import {STRIDE} from './mesh.js?v=5';
 import {studio,redline,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {bare,rims,wall,lettered,windowFrame,raised} from './roadhouse.js?v=1';
+import {bare,rims,wall,lettered,windowFrame,raised} from './roadhouse.js?v=2';
 import {recoat,sift} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const alike=(a,b)=>b.every((v,j)=>Math.abs(v-a[j])<.0015); // (a may be a colour with its material)
@@ -176,16 +176,15 @@ export const TRIM={
   rear(()=>{});
  }},
  // ---- plated pink, a white roof with its pillars, two white panels on the lid and a white hoop at the tail ----
- 'cv-dhh95':{shape:{cabin:{paint:'#ebe8e2',quarter:3.440,taper:.30,slant:true},
-   sideWidth(d,y,{w,t,top,axles}){let o=0;axles.forEach(([a,r])=>{const q=Math.hypot(d-a,Math.max(0,y-r))-r;o=Math.max(o,.020*smooth((.150-q)/.130)*smooth((top-.010-y)/.09));});const e=mix(.560,.690,smooth((d-2.6)/.9)),u=(d-3.62)/.40,v=(y-.76)/.10;return w-.008-.030*unit((y-e-.02)/.24)**2-.034*smooth((.48-y)/.34)+.012*Math.exp(-u*u-v*v)+o;}},
-  drop:(p,c)=>c[5]===.30&&all(p,.6,1.1,.13,.87,1.82,3.03)||all(p,.6,1.1,.75,.80,2.80,2.96)||p.every(([x,y,d])=>x>.60&&[[.62,.29],[3.77,.36]].some(([a,h])=>Math.hypot(d-a,y-h)>.20&&Math.hypot(d-a,y-h)<.42)),after:several(plate(.712,c=>c.stern(0,.712,.010)[2]+.002,'KY 15'),(ctx,kit)=>{
+ 'cv-dhh95':{shape:{cabin:{paint:'#ebe8e2'}},
+  drop:(p,c)=>c[5]===.30&&all(p,.6,1.1,.13,.90,1.70,3.05)||all(p,.6,1.1,.76,.82,2.77,2.94)||p.every(([x,y,d])=>x>.60&&[[.62,.29],[3.77,.36]].some(([a,h])=>Math.hypot(d-a,y-h)>.20&&Math.hypot(d-a,y-h)<.42)),after:several(plate(.761,c=>c.stern(0,.761,.012)[2]+.002,'KY 15'),(ctx,kit)=>{
    const {g,hero,close,hi,dz,twin,side,paint,PAINT,bonnet}=ctx,{CHROME,steel,grille,grid,range,seal,tint,C}=kit,{drum}=clubTools(kit).shop(ctx),chrome=[steel,CHROME];
-   twin(()=>{for(const y of [.400,.545]){const L=[[1.760,y],[1.985,y+.012],[1.985,y+.100],[1.800,y+.090],[1.760,y]];if(hi){grid(g,[0,1].map(j=>[1.79,1.88,1.975].map(d=>side(d,y+.012+j*.078,.0015))),tint(paint,.40),seal,true);ctx.line(side,L,.0085,paint,PAINT,.013);}}});
+   twin(()=>{for(const y of [.400,.545]){const L=[[1.760,y],[1.985,y+.012],[1.985,y+.100],[1.800,y+.090],[1.760,y]];if(hero){grid(g,[0,1].map(j=>[1.79,1.88,1.975].map(d=>side(d,y+.012+j*.078,.0015))),tint(paint,.40),seal,true);ctx.line(side,L,.0085,paint,PAINT,.013);}}});
    if(hero)ctx.frame=g.i.length;
    // the hat of the blower stands out of the lid at the foot of the glass
-   const y=bonnet(1.55,0)[1],e=close?7:4,F=(rows,c,m)=>g.loft(rows.map(([d,w,b,q])=>({x:0,z:dz(d),w,bot:y+b,top:y+q,e})),{seg:hero?30:close?16:8,sub:1,c,m});
+   const y=bonnet(1.55,0)[1],e=close?7:4,F=(rows,c,m)=>g.loft(rows.map(([d,w,b,q])=>({x:0,z:dz(d),w,bot:y+b,top:y+q,e})),{seg:hero?30:8,sub:1,c,m});
    F([[1.500,.300,-.03,.118],[1.512,.330,-.03,.136],[1.640,.330,-.03,.140],[1.760,.290,-.03,.110],[1.800,.250,-.03,.060]],...chrome);
-   if(hi){F([[1.4985,.270,.020,.110],[1.4990,.004,.05,.06]],[.008,.009,.010],grille);for(const x of [-.09,0,.09])drum([x,y+.066,1.497],'z',[[.032,.004],[.030,-.006],[.0005,-.008]],...chrome,hero?16:9);}
+   if(hi){F([[1.4985,.270,.020,.110],[1.4990,.004,.05,.06]],[.008,.009,.010],grille);for(const x of [-.09,0,.09])drum([x,y+.066,1.497],'z',[[.032,.004],[.030,-.006],[.0005,-.008]],...chrome,hero?16:5);}
   },lettered('LEXINGTON',{h:.050,arc:.62,arcs:[.06],at:.46,axles:[1]}),lettered('KENTUCKY',{h:.050,arc:.56,arcs:[.56],at:.46,axles:[1]}),glass('#0b0c0f')),art(t){
   const k=start(t,{front:.620,wb:3.150,half:2.7048,y:1}),{flank,plan,rear,rect,fill,fit,line}=k,W='#ece9e3',D='#6e0c3c';
   const hoop=(y0,y1)=>{rect(W,4.440,y0,4.650,y1);for(const d of [4.412,4.678])line(W,.008,[d,y0],[d,y1]);for(const d of [4.426,4.664])line(D,.006,[d,y0],[d,y1]);};

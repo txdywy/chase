@@ -1,7 +1,7 @@
 // FXB39–47, measured against the actual 2019 id casting photographs. Separate sculpted body tables and components.
 import {clubTools} from './roadclub.js?v=5';
 import {r8,r8Shape} from './roadr8.js?v=1';
-import {forms26} from './road26.js?v=3';
+import {forms26} from './road26.js?v=4';
 import {ESC,escort} from './roadford.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));

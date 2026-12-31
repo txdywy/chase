@@ -72,7 +72,7 @@ import {CARS as C63,PAINT as P63,ART as A63} from './road100-preferred-ar-data.j
 import {CARS as C64,PAINT as P64,ART as A64} from './road100-preferred-as-data.js?v=1';
 import {CARS as C65,PAINT as P65,ART as A65} from './road100-preferred-at-data.js?v=2';
 import {CARS as F1C,ART as F1A} from './road100-fine-1-data.js?v=3';
-import {CARS as F2C,ART as F2A,COATS as F2P} from './road100-fine-2-data.js?v=1';
+import {CARS as F2C,ART as F2A,COATS as F2P} from './road100-fine-2-data.js?v=2';
 import {CARS as F3C,ART as F3A} from './road100-fine-3-data.js?v=2';
 import {CARS as F4C,ART as F4A} from './road100-fine-4-data.js?v=2';
 import {CARS as F5C,ART as F5A} from './road100-fine-5-data.js?v=2';
@@ -88,7 +88,7 @@ import {CARS as F14C,ART as F14A} from './road100-fine-14-data.js?v=2';
 import {CARS as F15C,ART as F15A} from './road100-fine-15-data.js?v=2';
 import {CARS as F16C,ART as F16A} from './road100-fine-16-data.js?v=2';
 import {CARS as F17C,ART as F17A} from './road100-fine-17-data.js?v=2';
-import {CARS as F18C,ART as F18A} from './road100-fine-18-data.js?v=1';
+import {CARS as F18C,ART as F18A} from './road100-fine-18-data.js?v=2';
 import {CARS as F19C,ART as F19A,COATS as F19P} from './road100-fine-19-data.js?v=2';
 import {CARS as F20C,ART as F20A} from './road100-fine-20-data.js?v=1';
 import {CARS as F21C,ART as F21A} from './road100-fine-21-data.js?v=1';
@@ -99,46 +99,46 @@ import {CARS as C66,PAINT as P66,ART as A66} from './road100-preferred-au-data.j
 import {CARS as C67,PAINT as P67,ART as A67} from './road100-preferred-av-data.js?v=1';
 import {CARS as C68,PAINT as P68,ART as A68} from './road100-preferred-aw-data.js?v=2';
 import {CARS as C69,PAINT as P69,ART as A69} from './road100-preferred-ax-data.js?v=1';
-import {CARS as C70,PAINT as P70,ART as A70} from './road100-preferred-ay-data.js?v=1';
+import {CARS as C70,PAINT as P70,ART as A70} from './road100-preferred-ay-data.js?v=2';
 import {CARS as C71,PAINT as P71,ART as A71} from './road100-preferred-az-data.js?v=2';
 import {CARS as C72,PAINT as P72,ART as A72} from './road100-preferred-ba-data.js?v=2';
 import {CARS as C73,PAINT as P73,ART as A73} from './road100-preferred-bb-data.js?v=1';
 import {CARS as C74,PAINT as P74,ART as A74} from './road100-preferred-bc-data.js?v=2';
 const PACKS=[
  {cars:C0,paint:P0,art:A0,load:()=>import('./road100-early-a.js?v=1')},
- {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=2')},
- {cars:C2,paint:P2,art:A2,load:()=>import('./road100-mid-a.js?v=1')},
+ {cars:C1,paint:P1,art:A1,load:()=>import('./road100-99-a.js?v=3')},
+ {cars:C2,paint:P2,art:A2,load:()=>import('./road100-mid-a.js?v=2')},
  {cars:C3,paint:P3,art:A3,load:()=>import('./road100-late-a.js?v=1')},
- {cars:C7,paint:P7,art:A7,load:()=>import('./road100-early-b.js?v=1')},
- {cars:C5,paint:P5,art:A5,load:()=>import('./road100-99-b.js?v=1')},
+ {cars:C7,paint:P7,art:A7,load:()=>import('./road100-early-b.js?v=2')},
+ {cars:C5,paint:P5,art:A5,load:()=>import('./road100-99-b.js?v=2')},
  {cars:C6,paint:P6,art:A6,load:()=>import('./road100-mid-b.js?v=1')},
  {cars:C4,paint:P4,art:A4,load:()=>import('./road100-late-b.js?v=1')},
  {cars:C8,paint:P8,art:A8,load:()=>import('./road100-early-c.js?v=4')},
- {cars:C9,paint:P9,art:A9,load:()=>import('./road100-99-c.js?v=1')},
- {cars:C10,paint:P10,art:A10,load:()=>import('./road100-mid-c.js?v=1')},
+ {cars:C9,paint:P9,art:A9,load:()=>import('./road100-99-c.js?v=2')},
+ {cars:C10,paint:P10,art:A10,load:()=>import('./road100-mid-c.js?v=2')},
  {cars:C11,paint:P11,art:A11,load:()=>import('./road100-late-c.js?v=1')},
- {cars:C12,paint:P12,art:A12,load:()=>import('./road100-99-d.js?v=1')},
+ {cars:C12,paint:P12,art:A12,load:()=>import('./road100-99-d.js?v=2')},
  {cars:C13,paint:P13,art:A13,load:()=>import('./road100-early-d.js?v=1')},
  {cars:C14,paint:P14,art:A14,load:()=>import('./road100-mid-d.js?v=1')},
  {cars:C15,paint:P15,art:A15,load:()=>import('./road100-late-d.js?v=1')},
- {cars:C16,paint:P16,art:A16,load:()=>import('./road100-mid-e.js?v=1')},
- {cars:C17,paint:P17,art:A17,load:()=>import('./road100-late-e.js?v=1')},
+ {cars:C16,paint:P16,art:A16,load:()=>import('./road100-mid-e.js?v=2')},
+ {cars:C17,paint:P17,art:A17,load:()=>import('./road100-late-e.js?v=2')},
  {cars:C18,paint:P18,art:A18,load:()=>import('./road100-early-e.js?v=4')},
- {cars:C19,paint:P19,art:A19,load:()=>import('./road100-99-e.js?v=1')},
- {cars:C20,paint:P20,art:A20,load:()=>import('./road100-early-f.js?v=1')},
+ {cars:C19,paint:P19,art:A19,load:()=>import('./road100-99-e.js?v=2')},
+ {cars:C20,paint:P20,art:A20,load:()=>import('./road100-early-f.js?v=2')},
  {cars:C21,paint:P21,art:A21,load:()=>import('./road100-99-f.js?v=4')},
- {cars:C22,paint:P22,art:A22,load:()=>import('./road100-mid-f.js?v=2')},
+ {cars:C22,paint:P22,art:A22,load:()=>import('./road100-mid-f.js?v=3')},
  {cars:C23,paint:P23,art:A23,load:()=>import('./road100-late-f.js?v=4')},
  {cars:C24,paint:P24,art:A24,load:()=>import('./road100-mid-g.js?v=5')},
  {cars:C25,paint:P25,art:A25,load:()=>import('./road100-late-g.js?v=6')},
  {cars:C26,paint:P26,art:A26,load:()=>import('./road100-preferred-g.js?v=5')},
- {cars:C27,paint:P27,art:A27,load:()=>import('./road100-preferred-h.js?v=2')},
- {cars:C28,paint:P28,art:A28,load:()=>import('./road100-preferred-i.js?v=1')},
- {cars:C29,paint:P29,art:A29,load:()=>import('./road100-preferred-j.js?v=1')},
+ {cars:C27,paint:P27,art:A27,load:()=>import('./road100-preferred-h.js?v=3')},
+ {cars:C28,paint:P28,art:A28,load:()=>import('./road100-preferred-i.js?v=2')},
+ {cars:C29,paint:P29,art:A29,load:()=>import('./road100-preferred-j.js?v=2')},
  {cars:C30,paint:P30,art:A30,load:()=>import('./road100-preferred-k.js?v=4')},
  {cars:C31,paint:P31,art:A31,load:()=>import('./road100-preferred-l.js?v=4')},
  {cars:C32,paint:P32,art:A32,load:()=>import('./road100-preferred-m.js?v=4')},
- {cars:C33,paint:P33,art:A33,load:()=>import('./road100-preferred-n.js?v=1')},
+ {cars:C33,paint:P33,art:A33,load:()=>import('./road100-preferred-n.js?v=2')},
  {cars:C34,paint:P34,art:A34,load:()=>import('./road100-preferred-o.js?v=5')},
  {cars:C35,paint:P35,art:A35,load:()=>import('./road100-preferred-p.js?v=1')},
  {cars:C36,paint:P36,art:A36,load:()=>import('./road100-preferred-q.js?v=5')},
@@ -146,7 +146,7 @@ const PACKS=[
  {cars:C38,paint:P38,art:A38,load:()=>import('./road100-preferred-s.js?v=4')},
  {cars:C39,paint:P39,art:A39,load:()=>import('./road100-preferred-t.js?v=1')},
  {cars:C40,paint:P40,art:A40,load:()=>import('./road100-preferred-u.js?v=2')},
- {cars:C41,paint:P41,art:A41,load:()=>import('./road100-preferred-v.js?v=3')},
+ {cars:C41,paint:P41,art:A41,load:()=>import('./road100-preferred-v.js?v=4')},
  {cars:C42,paint:P42,art:A42,load:()=>import('./road100-preferred-w.js?v=4')},
  {cars:C43,paint:P43,art:A43,load:()=>import('./road100-preferred-x.js?v=5')},
  {cars:C44,paint:P44,art:A44,load:()=>import('./road100-preferred-y.js?v=4')},
@@ -156,29 +156,29 @@ const PACKS=[
  {cars:C48,paint:P48,art:A48,load:()=>import('./road100-preferred-ac.js?v=5')},
  {cars:C49,paint:P49,art:A49,load:()=>import('./road100-preferred-ad.js?v=1')},
  {cars:C50,paint:P50,art:A50,load:()=>import('./road100-preferred-ae.js?v=4')},
- {cars:C51,paint:P51,art:A51,load:()=>import('./road100-preferred-af.js?v=1')},
+ {cars:C51,paint:P51,art:A51,load:()=>import('./road100-preferred-af.js?v=2')},
  {cars:C52,paint:P52,art:A52,load:()=>import('./road100-preferred-ag.js?v=5')},
  {cars:C53,paint:P53,art:A53,load:()=>import('./road100-preferred-ah.js?v=4')},
- {cars:C54,paint:P54,art:A54,load:()=>import('./road100-preferred-ai.js?v=2')},
- {cars:C55,paint:P55,art:A55,load:()=>import('./road100-preferred-aj.js?v=1')},
+ {cars:C54,paint:P54,art:A54,load:()=>import('./road100-preferred-ai.js?v=3')},
+ {cars:C55,paint:P55,art:A55,load:()=>import('./road100-preferred-aj.js?v=2')},
  {cars:C56,paint:P56,art:A56,load:()=>import('./road100-preferred-ak.js?v=1')},
  {cars:C57,paint:P57,art:A57,load:()=>import('./road100-preferred-al.js?v=4')},
  {cars:C58,paint:P58,art:A58,load:()=>import('./road100-preferred-am.js?v=5')},
  {cars:C59,paint:P59,art:A59,load:()=>import('./road100-preferred-an.js?v=1')},
- {cars:C60,paint:P60,art:A60,load:()=>import('./road100-preferred-ao.js?v=1')},
+ {cars:C60,paint:P60,art:A60,load:()=>import('./road100-preferred-ao.js?v=2')},
  {cars:C61,paint:P61,art:A61,load:()=>import('./road100-preferred-ap.js?v=4')},
  {cars:C62,paint:P62,art:A62,load:()=>import('./road100-preferred-aq.js?v=1')},
  {cars:C63,paint:P63,art:A63,load:()=>import('./road100-preferred-ar.js?v=4')},
  {cars:C64,paint:P64,art:A64,load:()=>import('./road100-preferred-as.js?v=1')},
  {cars:C65,paint:P65,art:A65,load:()=>import('./road100-preferred-at.js?v=4')},
- {cars:C66,paint:P66,art:A66,load:()=>import('./road100-preferred-au.js?v=1')},
- {cars:C67,paint:P67,art:A67,load:()=>import('./road100-preferred-av.js?v=1')},
+ {cars:C66,paint:P66,art:A66,load:()=>import('./road100-preferred-au.js?v=2')},
+ {cars:C67,paint:P67,art:A67,load:()=>import('./road100-preferred-av.js?v=2')},
  {cars:C68,paint:P68,art:A68,load:()=>import('./road100-preferred-aw.js?v=2')},
  {cars:C69,paint:P69,art:A69,load:()=>import('./road100-preferred-ax.js?v=1')},
- {cars:C70,paint:P70,art:A70,load:()=>import('./road100-preferred-ay.js?v=1')},
+ {cars:C70,paint:P70,art:A70,load:()=>import('./road100-preferred-ay.js?v=2')},
  {cars:C71,paint:P71,art:A71,load:()=>import('./road100-preferred-az.js?v=2')},
  {cars:C72,paint:P72,art:A72,load:()=>import('./road100-preferred-ba.js?v=2')},
- {cars:C73,paint:P73,art:A73,load:()=>import('./road100-preferred-bb.js?v=1')},
+ {cars:C73,paint:P73,art:A73,load:()=>import('./road100-preferred-bb.js?v=2')},
  {cars:C74,paint:P74,art:A74,load:()=>import('./road100-preferred-bc.js?v=3')},
 ];
 
@@ -186,7 +186,7 @@ const PACKS=[
 // file with its new mesh, which counts instead of the one above; coats: another paint for the finish of the casting itself.
 const REFINED=[
  {cars:F1C,art:F1A,load:()=>import('./road100-fine-1.js?v=6')},
- {cars:F2C,art:F2A,coats:F2P,load:()=>import('./road100-fine-2.js?v=3')},
+ {cars:F2C,art:F2A,coats:F2P,load:()=>import('./road100-fine-2.js?v=4')},
  {cars:F3C,art:F3A,load:()=>import('./road100-fine-3.js?v=5')},
  {cars:F4C,art:F4A,load:()=>import('./road100-fine-4.js?v=6')},
  {cars:F5C,art:F5A,load:()=>import('./road100-fine-5.js?v=4')},
@@ -205,9 +205,9 @@ const REFINED=[
  {cars:F18C,art:F18A,load:()=>import('./road100-fine-18.js?v=2')},
  {cars:F19C,art:F19A,coats:F19P,load:()=>import('./road100-fine-19.js?v=2')},
  {cars:F20C,art:F20A,load:()=>import('./road100-fine-20.js?v=4')},
- {cars:F21C,art:F21A,load:()=>import('./road100-fine-21.js?v=1')},
- {cars:F22C,art:F22A,load:()=>import('./road100-fine-22.js?v=1')},
- {cars:F23C,art:F23A,load:()=>import('./road100-fine-23.js?v=1')},
+ {cars:F21C,art:F21A,load:()=>import('./road100-fine-21.js?v=2')},
+ {cars:F22C,art:F22A,load:()=>import('./road100-fine-22.js?v=2')},
+ {cars:F23C,art:F23A,load:()=>import('./road100-fine-23.js?v=2')},
  {cars:FPC,art:FPA,load:()=>import('./road100-fine-pony.js?v=1')},
 ];
 

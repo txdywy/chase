@@ -1,5 +1,5 @@
 // The club's Chevrolets of 1955 to 1957 on the shells of roadrlc-tri.js, in the trim, the stance and the wheels of each casting.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {trifive,bar55,line56,wedge57} from './roadrlc-tri.js?v=5';
 import {dye} from './road100-fine-9.js?v=3';
 

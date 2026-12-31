@@ -16,7 +16,7 @@ import {CARS as C21b,PAINT as P21b,ART as A21b} from './roadid-21b-data.js?v=2';
 import {CARS as C21c,PAINT as P21c,ART as A21c} from './roadid-21c-data.js?v=2';
 import {CARS as C22a,PAINT as P22a,ART as A22a} from './roadid-22a-data.js?v=2';
 import {CARS as C22b,PAINT as P22b,ART as A22b} from './roadid-22b-data.js?v=2';
-const PACKS=[{cars:C18,paint:P18,art:A18,load:()=>import('./roadid-18.js?v=1')},
+const PACKS=[{cars:C18,paint:P18,art:A18,load:()=>import('./roadid-18.js?v=2')},
  {cars:C19a,paint:P19a,art:A19a,load:()=>import('./roadid-19a.js?v=5')},
  {cars:C19b,paint:P19b,art:A19b,load:()=>import('./roadid-19b.js?v=4')},
  {cars:C19c,paint:P19c,art:A19c,load:()=>import('./roadid-19c.js?v=3')},

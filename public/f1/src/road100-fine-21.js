@@ -1,6 +1,6 @@
 // The hi-boys of 1932 of the 100% series: a roadster without wings on its rails, a blown engine in the open between the cowl and a grille shell that
 // stands alone. Drawn from curves of their own (road100-prewar.js) after photographs of the castings; no scans, no third-party meshes, no marks.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {prewar} from './road100-prewar.js?v=2';
 import {v8} from './road100-engine.js?v=1';
 import {five,mix} from './road100-trim.js?v=1';

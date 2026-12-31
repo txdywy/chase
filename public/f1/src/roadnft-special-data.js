@@ -41,7 +41,7 @@ make('hpw90',956,"雪佛兰 ’83 Silverado · NFT 奖励",'83 Silverado','Chevr
 }),
 make('hyt31',957,'日产 Skyline H/T 2000GT-R · NFT 奖励','Skyline H/T','Nissan',1973,'2023 SERIES COMPLETION','#218d79','#ffc341',{
  engine:'2.0 L 直列六缸 DOHC',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.28,ps:160,kw:118,nm:177,kg:1145,zero100:8.6,vmax:200,rpm:{torque:[5600,5600],power:[7000,7000]},
- dims:{length:4.460,width:1.695,height:1.380,wheelbase:2.610,trackF:1.395,trackR:1.375},tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
+ dims:{length:4.460,width:1.760,height:1.360,wheelbase:2.610,trackF:1.480,trackR:1.490},tyres:{front:'205/60 R14',rear:'205/60 R14',rimF:14,rimR:14},
  est:{lat:.95,brake:.96,down:0,redline:7500,front:.55},sources:[['日产历史车馆 · Skyline Hardtop 2000GT-R','https://www.nissan-global.com/EN/HERITAGE_COLLECTION/068_skyline_2000gtr.html'],['HYT31 实物绿金配色与金轮','https://www.hwcgarage.com/en/vehicle/nissan-skyline-2000gt-r-2023-vert-hyt31']]
 }),
 make('jdk54',958,'兰博基尼 Huracán LP610-4 · NFT 奖励','Huracán','Lamborghini',2014,'2024 SERIES COMPLETION','#14bada','#20242a',{
@@ -166,15 +166,15 @@ export function hyt31({both,top,tail,fill,line,word}){
   line(gold,.009,[-2.09,.652],[-1.431,.668],[-.868,.655],[-.681,.619],[-.65,.368],[-.596,.338],[.277,.338],[.482,.379],[.806,.437],[.914,.564],[1.086,.697]);
   fill(gold,[-.296,.367],[.152,.367],[.152,.623],[-.296,.623]);
   word('73',-.072,.491,.209,green,{slant:1});
-  word('HWNFTG',-.481,.426,.042,gold,{slant:1});
+  word('HWNFTG',-.440,.426,.042,gold,{slant:1});
   word('Hot Wheels',1.337,.769,.049,gold,{slant:1});
-  word('Skyline',1.986,.626,.048,gold,{slant:1});
+  word('Skyline',1.850,.690,.046,gold,{slant:1});
   fill(gold,[.646,.342],[.946,.355],[.844,.432]);
  });
  top(()=>{
   for(const sign of [-1,1])line(gold,.011,[-2.049,sign*.529],[-1.866,sign*.523],[-1.645,sign*.321],[-.912,sign*.328]);
   fill(gold,[-2.058,-.246],[-1.669,-.246],[-1.669,.246],[-2.058,.246]);
-  word('73',-1.862,0,.265,green,{turn:-Math.PI/2,slant:1});
+  word('73',-1.862,0,.265,green,{turn:Math.PI/2,slant:1});
  });
  tail(()=>{
   fill(dark,[-.185,.493],[.185,.493],[.185,.638],[-.185,.638]);

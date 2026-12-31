@@ -1,5 +1,5 @@
 import {pack as AD} from './road100-preferred-ad.js?v=1';
-import {pack as EF} from './road100-early-f.js?v=1';
+import {pack as EF} from './road100-early-f.js?v=2';
 import {pack as MD} from './road100-mid-d.js?v=1';
 import {pack as LG} from './road100-late-g.js?v=6';
 import {clubTools} from './roadclub.js?v=5';

@@ -3,10 +3,11 @@
 // shell. Their race bodywork and visible parts are independent.
 import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {SHAPES24,features24} from './road24.js?v=1';
-import {SHAPES22B} from './road22b.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES24,features24} from './road24.js?v=2';
+import {SHAPES22B} from './road22b.js?v=2';
+import {parts26} from './road26f.js?v=4';
 import {huayra,huayraShape} from './roadpagani.js?v=1';
+import {SHAPE as SEVILLE,WHEEL as SPOKES,seville} from './roadseville82.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t;
 const fine=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,.97,1],[0,.08,.16,.28,.42,.56,.70,.83,.92,1]];
 const bump=(v,w)=>Math.exp(-((v/w)**2));
@@ -263,4 +264,5 @@ export function features(kit){
  }
  };
 }
-export const pack={shapes,wheels,features,openers:()=>({})};
+// (the saloon of 1982 stands on a shell of its own here; the lists above still hold the older one, which the white edition is built on)
+export const pack={shapes:{...shapes,'nft-hpm56':SEVILLE},wheels:{...wheels,'nft-hpm56':SPOKES},features:kit=>({...features(kit),'nft-hpm56':seville(kit)}),openers:()=>({})};

@@ -1,8 +1,8 @@
 // Gran turismos of today on bodies of their own: the One-77 of 2009, the Vantage GT3 of 2015, the AMG GT of 2016 as the road car and as the
 // GT3, the F-Type Project 7. Drawn from measurements of the cars seen square from the side, the front and the rear and from photographs of
 // the castings; no scans, no third-party meshes, no badges.
-import {tailor,shell} from './road100-tailor.js?v=1';
-import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
+import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=2';
 import {mix,unit,smooth,bump,bench,paneEdge,post,mirror,handle,cowl,apron,lipLine,rowsTo,skirt,chin,deckWing,settle,wingWord,plateWord,cockpit} from './roadmodern.js?v=1';
 
 // ==== One-77: a very long bonnet that rises from a low, drooping nose, a small cabin far back whose glass ends in a kick, broad hips, a tail that

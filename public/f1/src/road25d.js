@@ -3,8 +3,8 @@
 // splitter like a shelf, a bulge in its bonnet and a tall wing. From the maker's photographs and published
 // dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {curve,parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {curve,parts26} from './road26f.js?v=4';
 import {square} from './muscle-lines.js?v=1';
 import {settle,paneEdge,post} from './roadmodern.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;

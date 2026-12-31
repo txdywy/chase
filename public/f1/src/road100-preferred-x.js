@@ -1,7 +1,7 @@
 // Exact 2003 physical releases: re-use only proven same castings. Two new body tools.
 import {clubTools} from './roadclub.js?v=5';
 import {pack as LB} from './road100-late-b.js?v=1';
-import {pack as ME} from './road100-mid-e.js?v=1';
+import {pack as ME} from './road100-mid-e.js?v=2';
 import {pack as LD} from './road100-late-d.js?v=1';
 import {pack as MG} from './road100-mid-g.js?v=5';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.010,clearance:.021,ownDoors:true,fan:29,columns:15,sill:.13,well:.58,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});

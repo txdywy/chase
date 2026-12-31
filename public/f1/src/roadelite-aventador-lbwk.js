@@ -2,9 +2,9 @@
 // Aventador proportions are the starting point, not its NFT paint or trim;
 // new wide arches, body kit, optics and three detachable real toy modules.
 import {aventador64} from './roadnft-s7.js?v=2';
-import {tailor,lipOver} from './road100-tailor.js?v=1';
+import {tailor,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {fit} from './road100-sport.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
 import {castingTools} from './roadnft-details.js?v=1';
 const base=aventador64,L=4.78,F=.97,WB=2.92,Z=F+WB;

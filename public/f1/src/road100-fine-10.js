@@ -1,15 +1,15 @@
 // The 1940s and early fifties of the 100% series on the hand-drawn bodies that the garage has for the same cars: the timbered Buick of
 // 1950, the Ford coupe of 1940, the same Ford with a cloth top or none, the chopped coupe of 1941 with covered hind wheels, and the
 // sedan of 1932 with flames. From photographs of the castings; no scans, no third-party meshes, no marks.
-import {pack as buick} from './road06d.js?v=1';
-import {pack as coupe,FORM04D} from './road04d.js?v=2';
-import {pack as low} from './road12l.js?v=1';
-import {pack as vicky} from './road11f.js?v=1';
+import {pack as buick} from './road06d.js?v=2';
+import {pack as coupe,FORM04D} from './road04d.js?v=3';
+import {pack as low} from './road12l.js?v=2';
+import {pack as vicky} from './road11f.js?v=2';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {facing} from './road21forms.js?v=1';
 import {alike,recoat,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {mix,smooth,unit,seats} from './road100-trim.js?v=1';
 import {all,within,steelies,white,strip,dye,bonnet32,engineBay,wings32} from './road100-fine-9.js?v=3';
 

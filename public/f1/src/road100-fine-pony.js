@@ -1,12 +1,12 @@
 // Three pony cars of the 100% series, redrawn: the white Pontiac of 1970 on the shell of roadpony70.js, the lime Dodge of 1970 and the black
 // fastback of 1967 on the bodies that the garage has for the same cars, each in the trim of the casting. From photographs; no scans, no marks.
-import {pack as fine2} from './road100-fine-2.js?v=3';
+import {pack as fine2} from './road100-fine-2.js?v=4';
 import {donor as dodge70} from './road14l.js?v=4';
 import {shape70T,partsT,bayT,shaker,LIDT} from './roadpony70.js?v=1';
 import {plateWing} from './roadpony69.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {seats,eight,hump,iron,onLid,INK} from './road100-trim.js?v=1';
 const dark=seats('#1c1d1f','#2b2c2f'),minilite={...eight,width:.022,taper:[1.1,.92,.95,1.25],tone:'#d3d0c4',cap:'#d8d6cb',lip:.030,dish:.028};
 const bird={shapes:{bird:shape70T},wheels:{},features:kit=>({bird:ctx=>partsT({year:70,mirror:false})(ctx,kit)}),openers:(kit,api)=>({bird:bayT(kit,api)})};

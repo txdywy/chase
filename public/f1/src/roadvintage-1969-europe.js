@@ -1,10 +1,10 @@
 // Original Hong Kong 1969 European Series. Independent physical cross
 // sections read from original loose toy photographs, not later reissues.
 // Clear blue glazing, plated bearing wheels, original metal-opening bonnets.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const M='vintage-6277-hk-red',B='vintage-6275-hk-red',R='vintage-6276-hk-aqua-black';
 const cast=lin('#b8bab7'),chrome=lin('#cdd0ca'),dark=lin('#242629'),ruby=lin('#b7242a'),amber=lin('#c74a23'),ivory='#e0d3b6',blueGlass='#78b3c7';

@@ -2,7 +2,7 @@
 // dark chrome, tan single-piece cockpit, plain molded metal tail, gold PC6
 // wheels, fixed wide cast hoop, gold 1994 greeting; no simulated moving lid.
 // Physical reference: warmwheels RT_10_Holiday_Viper.jpg, boxed HWPriceGuide.
-import{tailor}from'./road100-tailor.js?v=1';
+import{tailor}from'./road100-tailor.js?v=2';
 import{five,mix}from'./road100-trim.js?v=1';
 import{lin,STRIDE}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';

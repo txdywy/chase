@@ -11,7 +11,7 @@ const mk=(id,sku,code,name,short,make,year,paint,wheel,dim,tyres,perf,engine,src
 export const CARS=[
  mk(921,'HRX26','PGR','保时捷 911 GT3 RS · NFT','911 GT3 RS','Porsche',2011,'#f3742b','#17181b',[4.46,1.852,1.28,2.355,1.49,1.55],['245/35 R19','325/30 R19',19,19],[450,430,1370,4,310,6750,7900,8500,6,.39,1.16,1.2,75],'3.8 L 水平对置六缸','porsche-911-gt3-rs-2011/spectraflame-burnt-orange-2023-rr10sp','https://en.wikipedia.org/wiki/Porsche_911_GT3'),
  mk(922,'HRX24','AVL','阿斯顿马丁 Vulcan · NFT','Vulcan','Aston Martin',2015,'#c51c2c','#16171a',[4.81,2.075,1.22,2.74,1.71,1.73],['285/35 R19','345/35 R19',19,19],[831,780,1350,2.9,325,6500,7750,8200,6,.51,1.35,1.32,320],'7.0 L 自然吸气 V12','aston-martin-vulcan/spectraflame-volcano-red-2023-rr10spm','https://en.wikipedia.org/wiki/Aston_Martin_Vulcan'),
- mk(923,'HRX22','MFN','迈凯伦 F1 · NFT','McLaren F1','McLaren',1993,'#67943c','#dfe3e3',[4.287,1.820,1.140,2.718,1.568,1.472],['235/45 R17','315/45 R17',17,17],[627,650,1260,3.4,386,5600,7400,7500,6,.42,1.08,1.08,0],'6.1 L V12','mclaren-f1/spectraflame-silverstone-green-2023-rr10spm','https://en.wikipedia.org/wiki/McLaren_F1',{trim:'#d39942',shift:.26}),
+ mk(923,'HRX22','MFN','迈凯伦 F1 · NFT','McLaren F1','McLaren',1993,'#67943c','#dfe3e3',[4.315,1.836,1.150,2.720,1.540,1.472],['235/45 R17','315/45 R17',17,17],[627,650,1260,3.4,386,5600,7400,7500,6,.42,1.08,1.08,0],'6.1 L V12','mclaren-f1/spectraflame-silverstone-green-2023-rr10spm','https://en.wikipedia.org/wiki/McLaren_F1',{trim:'#d39942',shift:.26}),
  mk(924,'HRX23','PHR','帕加尼 Huayra Roadster · NFT','Huayra Roadster','Pagani',2017,'#ed9e1c','#242326',[4.605,2.036,1.169,2.98,1.68,1.68],['255/30 R20','355/25 R21',20,21],[764,1000,1280,3.0,350,4000,6200,6800,7,.44,1.2,1.25,110],'6.0 L 双涡轮 V12','17-pagani-huayra-roadster/spectraflame-varennesite-arancione-2023-rr5spm','https://www.pagani.com/huayra-roadster/',{ratios:{gears:[3.19,2.10,1.60,1.29,1.10,.96,.789],final:3.0}}),
  mk(925,'HRX25','CPL','雪佛兰 55 Panel Skate Shop · NFT','55 Chevy Panel','Chevrolet',1955,'#68c6df','#141618',[4.87,1.95,1.75,2.885,1.62,1.56],['215/47 R21','255/33 R24',21,24],[360,520,1710,6.8,205,3600,5400,5800,4,.54,.88,.9,0],'定制 V8（模拟估计）','55-chevy-panel/spectraflame-powder-blue-2023','https://en.wikipedia.org/wiki/Chevrolet_Task_Force',{trim:'#ac232d',shift:.3,est:{lat:.88,brake:.9,down:0,redline:5800,front:.54,cda:1.2}})
 ];
@@ -73,7 +73,7 @@ export const ART={
    line(Silver,.047,[-2.18,s*.105],[-2.038,s*.193],[-1.68,s*.308],[-1.44,s*.41]);
    line(White,.011,[-2.15,s*.098],[-2.028,s*.17],[-1.68,s*.285],[-1.44,s*.387]);
   }});
-  tail(()=>word('McLaren',0,.764,.046,Silver,{slant:1}));
+  tail(()=>word('McLaren',0,.560,.050,Silver,{slant:1}));
  }],
  'nft-hrx23':[({both,top,tail,fill,line,word})=>{
   both(()=>{

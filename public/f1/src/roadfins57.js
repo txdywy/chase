@@ -2,7 +2,7 @@
 // round the corners, a hind window in three pieces and lamps in the round ends of the hind wings; and the Plymouth whose wings grow from behind
 // the door into tall fins that lean outward over a low boot, under a thin wide roof. Drawn with the tools of roadchevelle.js. Measured off a
 // square side view of each and photographs of the castings; no scans, no third-party meshes, no marks.
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {base,blade,daylight,dense,draw,lamp,lips,seams} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

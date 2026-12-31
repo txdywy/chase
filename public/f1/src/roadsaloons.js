@@ -1,8 +1,8 @@
 // Four-door cars of today on bodies of their own: the I-PACE of the eTrophy, the Model S, the Taycan Turbo S, the Charger SRT of 2015 (as a
 // road car and in police dress) and the Cybertruck. Drawn from measurements of the cars seen square from the side, the front and the rear and
 // from photographs of the castings; no scans, no third-party meshes, no badges.
-import {tailor,shell} from './road100-tailor.js?v=1';
-import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
+import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=2';
 import {mix,unit,smooth,bump,bench,paneEdge,post,mirror,handle,cowl,apron,lipLine,rowsTo,skirt,chin,deckWing,settle,roofLip,roofBar,wingPad,tailWord,roofSheet,doors} from './roadmodern.js?v=1';
 
 // ==== I-PACE eTrophy: the cab far forward over a short bonnet with a scoop in it, a tall flank whose waist rises over the hind wheels, an almost upright tail

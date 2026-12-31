@@ -3,16 +3,16 @@
 // the Oldsmobile, as the cars did, and have their own faces and tails here; the Trans Am has a face of its own. From photographs of the
 // castings; no scans, no third-party meshes, no marks.
 import {pack as chevelle69} from './road18j.js?v=4';
-import {pack as goat} from './road09g.js?v=4';
+import {pack as goat} from './road09g.js?v=5';
 import {shapeNova,partsNova,bayNova,louvres,LIDN} from './roadnova70.js?v=1';
-import {pack as monte} from './road10q.js?v=4';
-import {pack as firebird} from './road18f.js?v=2';
-import {pack as hotbird} from './road08f.js?v=3';
+import {pack as monte} from './road10q.js?v=5';
+import {pack as firebird} from './road18f.js?v=3';
+import {shape70T,partsT,bayT,shaker,LIDT} from './roadpony70.js?v=1';
 import {shape70,parts70,bay70,bay71,LOW71} from './roadchevelle.js?v=2';
 import {shapeOlds,partsOlds,shapeBuick,partsBuick,bayA,LIDA,LIFTA} from './roadabody.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {mix,unit,smooth,DEEP,seats,redLine,lip,hump,lamp,five,six,onLid,rings,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];
@@ -69,7 +69,10 @@ const nova={shapes:{nova70:shapeNova},wheels:{},features:kit=>({nova70:ctx=>part
 // ---- lowriders: wire wheels of thirteen inches in small openings ----
 const wires={count:20,width:.0034,lip:.014,twist:0,dish:.012,lace:1,polished:true,bright:true,cap:'#d9dbdc',tone:'#d8dadb',wall:[.030,.018],holes:undefined,taper:undefined,hub:undefined};
 const gold={...wires,cap:'#d5b96a',tone:'#c9a552'};
-const low={arches:[[.318,-.016,0,1],[.318,-.016,0,1]],cuts:FEW};
+// (gold plating on the grille and both bumpers, as on the castings)
+const gilt=(ctx,{steel,CHROME})=>recoat(ctx,0,([x,y,d],c)=>(d<.34||d>4.80)&&y>.29&&y<.83&&alike(c,steel),lin('#d9b45c'),CHROME);
+const low={arches:[[.322,-.004,0,1],[.322,-.016,0,1]],cuts:FEW};
+const blankM=blank(.532,.046,.0735,true);
 const white70=(p,c)=>alike(c.slice(0,3),[.80,.80,.78])&&p.every(q=>q[1]<.70);
 // The body goes up on its springs: wheels, axles and arms stay on the ground, everything else rises with the shell.
 const bounce=(kit,{tools,moving})=>({monte70:c=>{
@@ -95,20 +98,11 @@ const mark=ctx=>{const [a,b]=ctx.frame,{g,G}=ctx;if(ctx.hero)for(let i=a;i<b;i++
  // (from far off the linings of the openings, a few flat pieces there, would cut through the tyre)
  if(!ctx.close)sift(ctx,0,(p,c)=>c[0]<.03&&c[2]<.03&&p.every(([x,y,d])=>x>.55&&x<.93&&y>.34&&y<.72&&(d>.45&&d<1.32||d>3.10&&d<4.20)));};
 const thread=(p,c)=>alike(c.slice(0,3),[.50,.022,.012])&&p.every(([x,y])=>x>.60&&y<.72);
-// ---- 1970, the Trans Am: two openings in the painted nose, one round lamp a side ----
-const nose77=p=>p.every(([x,y,d])=>d<.60&&y<.665),deck77=p=>p.every(([x,y,d])=>d>4.66&&y>.765),slats77=within(.80,1.2,.54,.72,1.46,1.71);
-const faceTA=all(mouth([[.058,.412,.606],[.084,.396,.622],[.420,.402,.612],[.446,.420,.592]],{bars:5,y0:.432,y1:.586,x1:.430,rim:.017,body:true}),
- (ctx,kit)=>{const {twin,prow,blob,side,hi,close,paint,PAINT,line}=ctx,{C,LENS,CHROME,steel}=kit,amber=[.98,.36,.02];
-  if(hi)twin(()=>{blob(prow,[[.200,.326,.366],[.212,.320,.372],[.530,.322,.370],[.545,.328,.364]],DEEP,C(...SATIN),.003,{n:close?10:5,across:3,r0:.010,r1:.010});
-   for(const y of [.500,.535])blob(side,[[.215,y,y+.016],[.225,y-.004,y+.020],[.335,y-.004,y+.020],[.345,y,y+.016]],amber,LENS,.008,{n:5,across:2,r0:.005,r1:.005,rim:[.004,steel,CHROME,.010]});
-   // (a scalloped vent low on the wing)
-   blob(side,[[1.480,.440,.580],[1.494,.432,.590],[1.560,.460,.580],[1.600,.510,.560]],DEEP,C(...SATIN),.004,{n:close?9:5,across:3,r0:.008,r1:.004,rim:[.007,paint,PAINT,.014]});});
-  },lamp(.628,.512,.088,.014),
- // (the split bumper: a bright corner on each side of the tail)
- (ctx,{CHROME,steel})=>{const {twin,stern,line,hi,close}=ctx;if(!hi)return;twin(()=>{line(stern,[[.200,.545],[.300,.520],[.600,.512],[.800,.520]],close?.020:.018,steel,CHROME,.030);});});
-const shakerTA=c=>ctx=>recoat(ctx,0,([x,y,d],q)=>x<.215&&y>.80&&d>1.02&&d<1.575&&alike(q,ctx.paint),lin(c),ctx.PAINT);
-const lipTA=lip(4.60,4.90,.80,.062,.016);
-const bird77=(c,more)=>({open:true,after:all(faceTA,lipTA,shakerTA(c)),...more});
+// ---- 1970, the Trans Am: the shell of roadpony70.js, with the scoop that stands through the lid painted like the stripe it stands on ----
+const bird70={shapes:{bird:shape70T},wheels:{},features:kit=>({bird:ctx=>partsT({year:70})(ctx,kit)}),openers:(kit,api)=>({bird:bayT(kit,api)})};
+// (the lock of the door, a bright button under the handle)
+const lock70=({hi,close,twin,blob,side},{steel,CHROME})=>{if(hi)twin(()=>blob(side,[[2.900,.716,.744],[2.910,.712,.748],[2.926,.712,.748],[2.936,.716,.744]],steel,CHROME,.007,{n:close?6:3,across:2,r0:.008,r1:.008}));};
+const shakes=(c,more)=>{const s=onLid((ctx,kit)=>shaker(ctx,kit,lin(c),ctx.PAINT),[7,0,.880,LIDT]);return {open:true,after:(ctx,kit)=>{s.after(ctx,kit);lock70(ctx,kit);},bay:s.bay,...more};};
 
 const goats={pack:goat,car:'goat67',drop:white67,wheel:five,bay:iron};
 export const pack=donorPack([
@@ -121,8 +115,8 @@ export const pack=donorPack([
  {pack:chevelles,car:'c71',wheel:five,after:brows(.012),bay:iron,cars:{'100-57339':{open:true,shape:dark},'100-29778-chevelle':{open:true,shape:pale}}},
  {...goats,cars:{'hundred-j2811':{open:true,shape:pale},'100-b2276-aqua':{shape:dark,after:rings},'100-b2276-black':{shape:dark,after:rings}}},
  {pack:nova,car:'nova70',wheel:five,after:lattice.after,bay:lattice.bay,cars:{'hundred-m1679':{open:true}}},
- {pack:{...monte,openers:bounce},car:'monte70',shape:low,drop:white70,after:blank(.705,.048,.0058,true),cars:{'100-24053':{wheel:wires,shape:seats('#a9b23c','#8c9340')},
-  '100-20973-monte':{open:true,wheel:gold,shape:{...seats('#dfdfd4','#8eaa92'),cabin:{paint:'#a9542d'}}},'100-26778-monte-purple':{open:true,wheel:gold,shape:seats('#b59668','#9d815f')},'100-26778-monte-yellow':{open:true,wheel:gold,shape:seats('#486e36','#395928')}}},
+ {pack:{...monte,openers:bounce},car:'monte70',shape:low,drop:white70,after:blankM,cars:{'100-24053':{wheel:wires,shape:seats('#a9b23c','#8c9340')},
+  '100-20973-monte':{open:true,wheel:gold,shape:{...seats('#dfdfd4','#8eaa92'),cabin:{paint:'#a9542d'}}},'100-26778-monte-purple':{open:true,wheel:gold,after:all(blankM,gilt),shape:seats('#b59668','#9d815f')},'100-26778-monte-yellow':{open:true,wheel:gold,after:all(blankM,gilt),shape:seats('#486e36','#395928')}}},
  {pack:firebird,car:'firebird',after:all(mark,gills),wheel:five,bay:iron,cars:{'100-firebird-22055-green':{open:true,after:hide('#e2dcbe','#c3ba90')},'100-56579-blue':{open:true,after:hide('#232427','#17181a'),drop:thread},'100-56579-green':{open:true,after:hide('#232427','#17181a'),drop:thread}}},
- {pack:hotbird,car:'hotbird',shape:{cuts:FEW},drop:any(redLine,nose77,deck77,slats77),wheel:five,bay:iron,cars:{'100-29691-firebird':bird77('#eceae2',{shape:pale}),'100-29692-firebird':bird77('#c9a63c',{shape:dark}),'hundred-j2819':bird77('#2f74c4',{shape:pale})}},
+ {pack:bird70,car:'bird',wheel:five,cars:{'100-29691-firebird':shakes('#eceae2',{shape:pale}),'100-29692-firebird':shakes('#c9a63c',{shape:dark}),'hundred-j2819':shakes('#2f74c4',{shape:pale})}},
 ]);

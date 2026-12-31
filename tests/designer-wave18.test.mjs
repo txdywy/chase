@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
-import {pack} from '../public/f1/src/roaddesigner-kith-batmobile.js?v=1';
+import {pack} from '../public/f1/src/roaddesigner-kith-batmobile.js?v=2';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const t=ROAD_TEAMS.find(t=>t.id===5030);assert.ok(t);await loadCars([t]);

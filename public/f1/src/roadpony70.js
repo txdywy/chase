@@ -2,7 +2,7 @@
 // that ends at an upright post, a broad sail behind it, round flanks that swell over each wheel. One shell; the face and the tail are each year's
 // own: 1970 with a beak between two hooded openings and one round lamp outside each, 1977 with a sharp prow and two square lamps in either opening.
 // Measured off side views of the castings and the published dimensions of the full-size cars; the undersides are estimated. No badges.
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {base,blade,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

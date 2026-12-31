@@ -1,8 +1,8 @@
 // The pony cars of today on bodies of their own: the Camaro SS of 2016–2018 and the sixth Mustang, with the face of 2015 and with that of 2018, each as
 // the castings let them on. Drawn from measurements of the cars seen square from the side, the front and the rear and from photographs of the
 // castings; no scans, no third-party meshes, no badges.
-import {tailor,shell} from './road100-tailor.js?v=1';
-import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
+import {flank,hemOf,curve,wipers,fit} from './road100-sport.js?v=2';
 import {mix,unit,smooth,bump,bench,paneEdge,post,mirror,handle,cowl,apron,lipLine,rowsTo,skirt,chin,deckWing,settle,tailWord} from './roadmodern.js?v=1';
 
 // ==== Camaro SS: a brow that hangs over slit eyes and a slot between them, a huge mouth below, a chopped cabin with narrow glass, haunches that swell out over

@@ -1,7 +1,7 @@
 // More cars of the thirties for the 100% series, drawn from curves of their own (road100-prewar.js): the open-engined pick-up of 1932, Barris'
 // kart of a pick-up, the two drag coupes with a duck's tail, and Foose's two dream cars. From photographs of the castings; no scans, no
 // third-party meshes, no marks.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {prewar,flow} from './road100-prewar.js?v=2';
 import {five,six,eight,mix,unit} from './road100-trim.js?v=1';
 import {steelies,white} from './road100-fine-9.js?v=3';

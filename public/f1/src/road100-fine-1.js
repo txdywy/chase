@@ -4,11 +4,11 @@
 // meshes, no makers' marks.
 import {pack as merc} from './road06b.js?v=2';
 import {pack as merc49} from './roadmerc49.js?v=1';
-import {pack as box49} from './road02b.js?v=1';
+import {pack as box49} from './road02b.js?v=2';
 import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=5';
 import {DISC,STEEL} from './roadrlc-kit.js?v=2';
-import {tower10} from './road10b.js?v=2';
-import {donorPack} from './road100-donor.js?v=2';
+import {tower10} from './road10b.js?v=3';
+import {donorPack} from './road100-donor.js?v=3';
 
 const mix=(a,b,t)=>a+(b-a)*t;
 const turbine={count:12,width:.031,lip:.027,twist:0,dish:.014,polished:true,bright:true,hub:true,taper:[1.2,.96,1.08,1.25],tone:'#c9cdcf',cap:'#d6d9da'};

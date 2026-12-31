@@ -1,7 +1,7 @@
 // The coupe of the A-body, a shell for each of its model years 1966, 1969 and 1970: what they share is the way the roof is drawn (a level top
 // with a tight header, a window with an outline of its own, posts that sweep back to a real boot); the nose, the flank and the tail are each
 // year's own. Measured off photographs of the castings laid over a grid in metres, and off side elevations of the full-size cars. No badges.
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {lin} from './mesh.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
@@ -45,13 +45,13 @@ export const daylight=(ctx,pts,{c,m,w=.0095,posts=[],foot})=>{ // (foot: with a 
  if(hi)for(const [p,q] of posts)line(at,[[p,y(low,p)],[q,y(up,q)]],w*.9,c,m,.0070);
 };
 // The hind window: the pane in a painted border with rounded corners and a bright line. t0, t1: where it begins and ends on the slope; u0, u1: its half
-// width there, as a share of the cabin's; apron: in how many steps the border below it follows the slope.
-export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105,apron=2})=>{
+// width there, as a share of the cabin's; apron: in how many steps the border below it follows the slope; rise: how much further it stands off the pane there.
+export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105,apron=2,rise=0})=>{
  const {g,far,hi,close,hero,screen,bonnet,dz,twin,kit}=ctx;if(far)return;const [paint,PAINT]=roofed(ctx);
  const n=close?5:3,wide=t=>mix(u0,u1,unit((t-t0)/(t1-t0))),h=(t1-t0)*r*1.5;
  const on=(t,u,l)=>{const p=screen(2,t,u),e=screen(2,Math.min(1,t+.02),u),b=screen(2,Math.max(0,t-.02),u),k=Math.hypot(e[2]-b[2],e[1]-b[1])||1;return [p[0],p[1]+l*(e[2]-b[2])/k,p[2]-l*(e[1]-b[1])/k];};
  const edge=[...range(n,q=>{const a=q*Math.PI/2;return [t0+h*(1-Math.cos(a)),wide(t0)-r*(1-Math.sin(a))];}),...range(close?5:2,q=>{const t=mix(t0+h,t1-h,q);return [t,wide(t)];}).slice(1,-1),...range(n,q=>{const a=q*Math.PI/2;return [t1-h*(1-Math.sin(a)),wide(t1)-r*(1-Math.cos(a))];})];
- const k=close?3:2,lift=(t,u)=>(.0075+.0045*smooth((t-.80)/.12))*smooth(t/.05)*smooth((1-u)/.05);
+ const k=close?3:2,lift=(t,u)=>(.0075+(.0045+rise)*smooth((t-.80)/.12))*smooth(t/.05)*smooth((1-u)/.05);
  const N=close?5:3,row=(t,u)=>[...range(N,q=>u*q/N).slice(0,-1),...range(k,q=>mix(u,1,q))].map(v=>on(t,v,lift(t,v)));
  twin(()=>{
   // above, beside and below it

@@ -1,7 +1,7 @@
 // The compact coupe of 1970: a plain wedge of a body under a roof that runs down in one long slope to a short boot, a small rounded window behind a
 // broad bright post, one round lamp in each end of a wide grille, slim bumpers. Drawn with the tools of roadchevelle.js, measured off the
 // photograph of the casting and the published dimensions of the full-size car. No badges.
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {base,blade,boxes,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

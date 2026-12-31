@@ -28,8 +28,6 @@ const nomadic=a=>{const paint=[[0,'#f4d62a'],[.40,'#f3b428'],[.70,'#ea7a26'],[1,
 const panel57=a=>a.both(()=>{const C='#d3d8da',E='#56716f',P=[[2.66,.790],[2.86,.880,3.06,.902,3.40,.905],[3.90,.910,4.30,.926,4.72,.950],[4.60,.900,4.62,.880,4.80,.860],[4.72,.820,4.70,.780,4.86,.730],[4.66,.740,4.52,.700,4.50,.600],[4.20,.600,3.90,.690,3.55,.745],[3.20,.790,2.90,.800,2.66,.790]];
  poly(a,S57,C,...P);a.line(E,.016,...along(S57,P));a.word('Hot Wheels',S57(4.02),.836,.098,E,{slant:1,squash:.95});});
 
-// ---- the Fury of 1957: a gold band that widens along the fin ----
-const band=a=>a.both(()=>poly(a,SF,'#c9a85c',[.090,.566],[1.6,.612],[3.0,.642],[4.56,.672],[4.80,1.010],[5.10,1.010],[5.10,.572],[3.0,.572],[1.6,.566],[.090,.552]));
 
 // ---- the racers whose shell tips up: names and numbers in plain letters, no sponsors' marks and no mascots ----
 const SR=at(.620,3.15);
@@ -62,7 +60,7 @@ export const CARS=[
  {key:'100-20282-gold',dims:{length:4.93,width:1.90,height:1.36,wheelbase:2.743,trackF:1.55,trackR:1.56},tyres:t('235/60','275/60')},
  ...['100-b2271-purple','100-b2271-white'].map(i65),...['100-56589-black','100-56589-silver'].map(m65),
  ...['100-24553-custom','100-29697-nomad-black','100-29697-nomad-aqua'].map(n57),
- {key:'100-fury-16452',dims:{length:5.09,width:1.96,height:1.385,wheelbase:2.997,trackF:1.56,trackR:1.56},tyres:t('205/70','275/65',14)},
+ {key:'100-fury-16452',dims:{length:5.09,width:1.98,height:1.414,wheelbase:2.997,trackF:1.56,trackR:1.56},tyres:t('205/70','275/65',14)},
  {key:'100-54663-fury',dims:{length:5.09,width:1.98,height:1.414,wheelbase:2.997,trackF:1.56,trackR:1.52},tyres:t('205/60','255/60')},
  ...[['100-snake-17824',1.94,1.30,1.56],['hundred-54511',1.94,1.30,1.56],['100-54543',1.94,1.30,1.56],['100-54533',1.93,1.36,1.56]].map(([key,width,height,trackF])=>({key,dims:{length:key==='100-54533'?5.05:4.83,width,height,wheelbase:3.15,trackF,trackR:1.44},tyres:t('165/55','400/45')})),
 ];
@@ -70,6 +68,6 @@ const none=()=>{};
 export const ART={
  '100-56583-green':[strobe],'100-56583-yellow':[strobe],'100-85626':[stick('')],'100-b2278-blue':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],'100-b2278-magenta':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],
  '100-20282-gold':[none],'100-b2271-purple':[split],'100-b2271-white':[split],'100-56589-black':[none],'100-56589-silver':[none],
- '100-24553-custom':[panel57],'100-29697-nomad-black':[a=>{nomadic(a);panel57(a);}],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[band],'100-54663-fury':[none],
+ '100-24553-custom':[panel57],'100-29697-nomad-black':[a=>{nomadic(a);panel57(a);}],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[none],'100-54663-fury':[none],
  '100-snake-17824':[snake1],'hundred-54511':[snake2],'100-54543':[goose],'100-54533':[blaze],
 };

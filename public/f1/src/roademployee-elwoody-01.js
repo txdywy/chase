@@ -2,8 +2,8 @@
 // the orange/white 2002 boxed 54509. Period casting photographed from all
 // directions; the employee car has plated gold hood, roof and window frames.
 // On the timbered Buick of road06d.js, the body of the same casting in the 100% series: here the house and the lid are plated.
-import {pack as buick} from './road06d.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as buick} from './road06d.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {alike,recoat} from './road100-fine.js?v=1';
 import {lin} from './mesh.js?v=5';
 const key='employee-2001-54509',GOLD=lin('#c4a557'),LINE=lin('#7c6228');

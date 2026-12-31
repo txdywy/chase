@@ -2,8 +2,8 @@
 // waist, four square lamps, a slatted back window between two sloping sails, doors that hang from a rib down the roof. From
 // photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const FINE=[[0,.05,.12,.22,.32,.40,.46,.51,.57,.66,.77,.88,1],[0,.12,.28,.42,.50,.60,.76,.90,1]];
 const L0=4.240,FOLD=.572;

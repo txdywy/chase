@@ -1,4 +1,4 @@
-import {DESIGNER_CARS} from './roaddesigner-data.js?v=1';
+import {DESIGNER_CARS} from './roaddesigner-data.js?v=2';
 import {VINTAGE_CARS} from './roadvintage-data.js?v=1';
 import {EMPLOYEE_CARS} from './roademployee-data.js?v=2';
 // 名车车库: real road cars, with the published figures they are built and tuned from.
@@ -650,11 +650,11 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1997 Toyota Supra','https://creations.mattel.com/products/rlc-exclusive-1997-toyota-supra-jcp14'],
   ],
  }, {
-  // The first Type R of the line. Mass, width and wheelbase as sold in Japan; length and height are scaled off the casting.
+  // The first Type R of the line. Mass, width and wheelbase as sold in Japan; height is scaled off the casting.
   key:'itr',code:'DC2',name:'本田 Integra Type R',short:'Integra R',make:'Honda · RLC',year:1995,rlc:'RLC / 1995 HONDA INTEGRA TYPE R',
   engine:'1.8 L 高转自吸直列四缸',layout:'前置前驱',gearbox:'5 速手动',drive:'FWD',gears:5,shift:.22,
   estimated:true,headline:'高转自吸直四 · 200 PS / 8000 rpm',ps:200,kw:147,nm:181,kg:1100,zero100:6.9,vmax:230,rpm:{torque:[7500,7500],power:[8000,8000]},
-  dims:{length:4.280,width:1.695,height:1.320,wheelbase:2.570,trackF:1.480,trackR:1.480},
+  dims:{length:4.380,width:1.695,height:1.320,wheelbase:2.570,trackF:1.480,trackR:1.480},
   tyres:{front:'205/45 R16',rear:'205/45 R16',rimF:16,rimR:16},
   est:{lat:1.02,brake:1.05,down:18,redline:8400,front:.62},
   paint:'#0a56dc',trim:'#121316',wheel:'#eceef0',
@@ -917,7 +917,7 @@ export const ROAD_CARS=[
   engine:'6.5 L V8 396',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
   ratios:{gears:[2.20,1.64,1.27,1],final:3.55},
   estimated:true,headline:'白色车顶 · 375 hp / 5600 rpm',ps:380,kw:280,nm:563,kg:1719,zero100:6.9,vmax:220,rpm:{torque:[3600,3600],power:[5600,5600]},
-  dims:{length:4.724,width:1.880,height:1.298,wheelbase:2.745,trackF:1.600,trackR:1.580},
+  dims:{length:4.690,width:1.900,height:1.310,wheelbase:2.745,trackF:1.560,trackR:1.560},
   tyres:{front:'225/45 R17',rear:'275/50 R17',rimF:17,rimR:17},
   est:{lat:.82,brake:.86,down:0,redline:6000,front:.58},
   paint:'#e0186c',trim:'#e6dac4',wheel:'#d2d6da',
@@ -2464,7 +2464,7 @@ export const ROAD_CARS=[
   key:'chargerfc',code:'HFC',name:'道奇 Charger 直线加速翻壳赛车（1969）',short:"'69 Charger Funny Car",make:'道奇 · RLC',year:1969,rlc:"RLC / '69 DODGE CHARGER FUNNY CAR",
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 增压 V8 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1020,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.830,width:1.930,height:1.290,wheelbase:3.150,trackF:1.560,trackR:1.440},
+  dims:{length:5.010,width:1.950,height:1.290,wheelbase:3.150,trackF:1.560,trackR:1.440},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#a87408',trim:'#22252a',wheel:'#d2d6da',
@@ -2783,7 +2783,7 @@ export const ROAD_CARS=[
   key:'monte70',code:'M70',name:'雪佛兰 Monte Carlo（1970）',short:'70 Monte Carlo',make:'Chevrolet · RLC',year:1970,rlc:"COLLECTOR EDITION / '70 MONTE CARLO",
   engine:'7.4 L V8 454',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
   estimated:true,headline:'超长机盖 · 单圆灯方格栅 · 飘带二号涂装',ps:365,kw:268,nm:678,kg:1760,zero100:7.4,vmax:210,rpm:{torque:[3200,3200],power:[4400,4400]},
-  dims:{length:5.180,width:1.940,height:1.345,wheelbase:2.946,trackF:1.530,trackR:1.520},
+  dims:{length:5.230,width:1.940,height:1.345,wheelbase:2.946,trackF:1.530,trackR:1.520},
   tyres:{front:'245/50 R17',rear:'255/50 R17',rimF:17,rimR:17},
   est:{lat:.78,brake:.78,down:0,redline:5400,front:.57},
   paint:'#0c1c70',trim:'#c9c6bc',wheel:'#d2d6da',
@@ -3251,7 +3251,7 @@ export const ROAD_CARS=[
   key:'bird69',code:'T69',name:'庞蒂亚克 Firebird Trans Am 硬顶（1969）',short:'69 Firebird',make:'Pontiac · RLC',year:1969,rlc:"RLC sELECTIONs / '69 PONTIAC FIREBIRD",
   engine:'6.6 L V8 400 Ram Air III',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
   estimated:true,headline:'镀铬尖嘴 · 机盖双进气口 · 车尾横翼',ps:340,kw:250,nm:583,kg:1610,zero100:6.4,vmax:208,rpm:{torque:[3600,3600],power:[5000,5000]},
-  dims:{length:4.850,width:1.877,height:1.265,wheelbase:2.748,trackF:1.524,trackR:1.524},
+  dims:{length:4.825,width:1.890,height:1.290,wheelbase:2.748,trackF:1.540,trackR:1.540},
   tyres:{front:'225/60 R15',rear:'235/60 R15',rimF:15,rimR:15},
   est:{lat:.83,brake:.80,down:0,redline:5500,front:.56},
   paint:'#34106c',trim:'#1b1b1e',wheel:'#d2d6da',
@@ -3575,7 +3575,7 @@ export const ROAD_CARS=[
   key:'barracudafc',code:'BFC',name:'普利茅斯 Barracuda 直线加速翻壳赛车（1970）',short:'Barracuda Funny Car',make:'Plymouth · RLC',year:1970,rlc:'RLC sELECTIONs / PLYMOUTH BARRACUDA FUNNY CAR',
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 增压 V8 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1010,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.830,width:1.940,height:1.300,wheelbase:3.150,trackF:1.560,trackR:1.440},
+  dims:{length:4.820,width:1.945,height:1.300,wheelbase:3.150,trackF:1.560,trackR:1.440},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#3c1090',trim:'#22252a',wheel:'#d2d6da',
@@ -4034,7 +4034,7 @@ export const ROAD_CARS=[
   key:'challfc',code:'CFC',name:'道奇 Challenger 直线加速翻壳赛车（1970）',short:'Challenger Funny Car',make:'Dodge · 收藏版',year:1970,rlc:'2015 COLLECTOR EDITION / DODGE CHALLENGER FUNNY CAR',
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 风挡前三孔进气 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1010,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.870,width:1.980,height:1.300,wheelbase:3.150,trackF:1.580,trackR:1.460},
+  dims:{length:4.840,width:1.965,height:1.300,wheelbase:3.150,trackF:1.580,trackR:1.460},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#26221e',trim:'#22252a',wheel:'#c8ccd0',

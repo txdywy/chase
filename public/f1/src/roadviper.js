@@ -2,9 +2,9 @@
 // side, the front and the rear and from photographs of the castings; no scans, no third-party meshes, no badges.
 import {lin} from './mesh.js?v=5';
 import {sheets,overWing} from './roadconv-kit.js?v=2';
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {hemOf,curve,wipers,motor,fit,hubs,clam} from './road100-sport.js?v=1';
+import {hemOf,curve,wipers,motor,fit,hubs,clam} from './road100-sport.js?v=2';
 
 export const VIPER={L:4.448,W:1.924,H:1.195,front:.880,wb:2.444};
 const L=VIPER.L,A=VIPER.front,Z=A+VIPER.wb;

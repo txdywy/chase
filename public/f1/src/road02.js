@@ -2,7 +2,7 @@
 // that stands proud between the wings, whose round ends hang over the pairs of lamps; a screen that wraps round to an upright post; a tall
 // cab, level on top, with glass round its hind corners; a bed apart from it, lower than the cab's waist, with a long bullet let on to each
 // side that ends in a round lamp. Laid over photographs of the castings; from published dimensions. No scans, no meshes, no marks.
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {glassline,post,screens,bar,slats} from './roadrlc-kit.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 

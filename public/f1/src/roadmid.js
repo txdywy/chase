@@ -1,9 +1,9 @@
 // What the low cars with their engine behind the seats share (roadpagani.js, roadlambo.js, roadmclaren.js, roadhyper.js, roadr8.js): the kit of
 // road100-tailor.js handed to a car that keeps the wheels of its own edition, rows of a flank that run level over the wheels, lines round the
 // glass, mirrors, boards along the sill, a floor with fins. Drawn from measurements of the cars; no scans, no third-party meshes, no badges.
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {flank,hemOf,curve,wipers,frame,fit} from './road100-sport.js?v=1';
+import {flank,hemOf,curve,wipers,frame,fit} from './road100-sport.js?v=2';
 import {sheets,overWing} from './roadconv-kit.js?v=2';
 export {mix,unit,smooth,bump,flank,hemOf,curve,fit,shell,sheets,overWing};
 

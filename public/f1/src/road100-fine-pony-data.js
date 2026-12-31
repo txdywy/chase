@@ -6,7 +6,7 @@ const t15=(f,r)=>({front:f+' R15',rear:r+' R15',rimF:15,rimR:15}),lift=(angle,vi
 export const CARS=[
  {key:'100-53969-firebird',dims:{length:4.86,width:1.94,height:1.28,wheelbase:2.746,trackF:1.57,trackR:1.57},tyres:t15('225/60','245/60'),open:lift(.95)},
  {key:'100-53969-challenger',dims:{length:4.88,width:1.945,height:1.29,wheelbase:2.794,trackF:1.54,trackR:1.56},tyres:t15('225/60','245/60'),open:lift(.95)},
- {key:'100-56291-gt500',dims:{length:4.60,width:1.87,height:1.37,wheelbase:2.743,trackF:1.52,trackR:1.54},tyres:t15('225/60','245/60'),open:lift(-.98,2,7.6)},
+ {key:'100-56291-gt500',dims:{length:4.60,width:1.87,height:1.37,wheelbase:2.743,trackF:1.52,trackR:1.54},tyres:t15('225/60','245/60'),open:lift(.80,2,7.6)},
 ];
 export const ART={
  '100-53969-firebird':[a=>{

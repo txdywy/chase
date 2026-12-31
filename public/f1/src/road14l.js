@@ -2,11 +2,11 @@
 // over the hip, a low roof over a long deck, two flat scoops side by side on the lid, one lamp from side to side at the tail. From photographs of
 // the casting and published dimensions; no scans, third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {coupeBay} from './road13.js?v=4';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {square} from './muscle-lines.js?v=1';
-import {any,bare,glazed,grooves,inside,lettered,mirrors,pipes,redrawn,rims,several,tinted} from './roadhouse.js?v=1';
+import {any,bare,glazed,grooves,inside,lettered,mirrors,pipes,redrawn,rims,several,tinted} from './roadhouse.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const EDGE=d=>mix(.640,.720,unit(d/1.5)),LID=1.560,L0=4.840;

@@ -2,8 +2,8 @@
 // bed, a cage of bright bars for a cab, eight trumpets through the bonnet, its flanks cut high over the wheels. In the form of
 // road11k.js, from photographs of the casting and the drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 // The rear edge of the bonnet, the length; the bed: its two ends, half width and floor; where paint gives way to steel.

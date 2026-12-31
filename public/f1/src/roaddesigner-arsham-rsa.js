@@ -3,7 +3,7 @@
 // and pinstriping, two-tone tan corduroy cockpit, correct 1973 RSA plate.
 // The 930 structure is a related period Porsche base; the rear aero/body
 // details and lamps are not the 1986 whale-tail donor.
-import{pack as porsche}from'./road100-preferred-g.js?v=5';import{parts26}from'./road26f.js?v=3';import{axleEnds,tidy}from'./road100-fine.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin}from'./mesh.js?v=5';import{mix,smooth,bump}from'./road100-trim.js?v=1';
+import{pack as porsche}from'./road100-preferred-g.js?v=5';import{parts26}from'./road26f.js?v=4';import{axleEnds,tidy}from'./road100-fine.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin}from'./mesh.js?v=5';import{mix,smooth,bump}from'./road100-trim.js?v=1';
 const key='designer-jgk64',stock='100-56575-silver',teal=lin('#69b7b2'),black=lin('#141719'),chrome=lin('#c9d1d1'),rib=lin('#7f5b40'),amber=lin('#d58d35'),red=lin('#b43b38'),ivory=lin('#e8e3ce');
 const base=porsche.shapes[stock],shape={...base,
  eliteCompactLOD:true,elitePrecisionLOD:true,thin:true,fan:26,columns:18,

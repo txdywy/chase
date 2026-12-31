@@ -1,8 +1,8 @@
 // JGP26 original factory Futura 3000GT. Low pop-up nose, fixed checker
 // spoiler, sculpted side intakes, blackout glass with a red orbital mark,
 // matching polished lattice wheels and asymmetric paint.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,smooth,bump}from'./road100-trim.js?v=1';
 import{lin}from'./mesh.js?v=5';
 import{clubTools}from'./roadclub.js?v=5';

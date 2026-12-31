@@ -1,7 +1,7 @@
 // The Chevrolets of 1955, 1956 and 1957 on shells of their own: the hardtop and the two-door estate, in one set of measures with the nose,
 // the tail and the bright work of each year. Built with road100-tailor.js. From photographs of the castings and of the cars and from
 // published dimensions; no scans, no third-party meshes, no marks.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
 const LID=1.430,EDGE=d=>mix(.560,.680,unit(d/1.4));

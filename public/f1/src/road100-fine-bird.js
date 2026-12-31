@@ -4,7 +4,7 @@
 import {tidy} from './road100-fine.js?v=1';
 import {shapeBird,partsBird,bayBird} from './roadbird.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t));
 
 export const birdShape={...shapeBird,fan:32,cabin:{...shapeBird.cabin}};
