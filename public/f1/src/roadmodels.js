@@ -781,7 +781,7 @@ function cabin(ctx){
   if(wagonPillars)for(const [a,b] of wagonPillars)stations.push(a,(a+b)/2,b);
   // An edition-specific photographed side-glass envelope, in the same
   // metres as the body stations. Without an opt-in all original cuts remain exact.
-  const sideProfile=(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
+  const sideProfile=(precisionWagon||key==='designer-jgl48'||key==='designer-htt70'||key==='designer-hjv83'||key==='designer-hny48'||key==='designer-hph63'||key==='elite-hng51'||key==='elite-hgw10'||key==='elite-hwr94'||key==='elite-jnf07'||key==='elite-hwr92'||key==='elite-hgw13'||key==='elite-jjy48'||key==='elite-jcp46'||key==='elite-hwr91'||key==='elite-hgw14'||key==='elite-jnf04'||key==='elite-hgw11'||key==='elite-hgw12'||key==='elite-jjy51'||key==='elite-jnf05'||key==='elite-hnj59'||key==='elite-jnf06'||key==='elite-hnj58'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26')&&S.cabin.sideProfile&&table(['low','high'],S.cabin.sideProfile,.045);
   if(sideProfile)stations.push(...S.cabin.sideProfile.map(p=>p[0]).filter(z=>z>=first&&z<=quarter));
   // drop: how far ahead of its rear edge the side window begins to close (a small one: an upright edge)
   const drop=S.cabin.drop;if(drop)stations.push(quarter-drop,quarter-drop*.75,quarter-drop*.5,quarter-drop*.25,quarter-drop*.08);
@@ -803,7 +803,7 @@ function cabin(ctx){
    const cuts=[0,bottom,upper,unit(upper+(S.cabin.trim??.016)/h),1];
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?(insetGlazing&&!hero?3:5):1,u=>point(z,mix(cuts[j],t,u)))));
   }
-  if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
+  if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
   else flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}
@@ -1021,7 +1021,7 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
   const tandem=G.S.tandemRear;
   const rear=tandem?[-tandem,tandem].map(d=>[G.trackR/2,G.zr+d,G.rR,G.wR,spec.tyres.rimR,1]):[[G.trackR/2,G.zr,G.rR,G.wR,spec.tyres.rimR,1]];
   for(const [x,z,r,w,inches,flag] of [[G.trackF/2,G.zf,G.rF,G.wF,spec.tyres.rimF,2],...rear]){
-   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=(key==='elite-hnj60'||key==='designer-htt70'||key==='designer-jgl49'||key==='designer-hhg50')&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?(G.S.wheelSegments??44):close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
+   const R=flag===2&&R0.front||R0,rim=R.tone?lin(R.tone):rim0,h=w/2,rr=(key==='elite-hnj60'||key==='designer-htt70'||key==='designer-jgl49'||key==='designer-hhg50'||key==='designer-jgp26')&&R.visualRatio?r*R.visualRatio:inches*.0127,q=h-(R.dish||0),segs=G.S.elitePrecisionLOD&&close?(hero?44:22):G.S.eliteSixLOD?(hero?(G.S.wheelSegments??44):close?22:hi?11:far?8:10):hero?(gt||R.split?58:64):close?(gt||R.split?40:48):hi?(gt?18:R.split?20:24):far?10:gt?13:16,centre=[x,r,z],e=[...centre,flag];
    const ring=(profile,c,m,n=segs,extra=e)=>g.lathe(centre,profile,{segs:n,c,m,e:extra});
    const t=r-(R.lug||0); // (lug: how deep the bars of a tractor tyre stand, which the car adds itself)
    const tread=far?[[rr,-h],[r,-h+.02],[r,h-.02],[rr,h]]:
@@ -1096,7 +1096,17 @@ function wheels({g,G,key,hero,close,hi,far,slate},spec){
       ribbon([[inner*.26,a],[inner*.55,a],[inner*1.015,a]]);
      }
     }
-    for(let j=0;j<(R.lace===2||R.lace===3?0:n);j++){
+    if(key==='designer-jgp26'){
+     // Alternating long and short polished loops on the Futura wheel.
+     for(let j=0;j<n;j++){
+      const a=2*p*j;
+      for(const s of [-1,1]){
+       ribbon([[inner*.27,a],[inner*.46,a+s*p*.26],[inner*.79,a+s*p*.59],[inner*.92,a+s*p*.42],[inner*.94,a]]);
+       if(close)ribbon([[inner*.67,a+p],[inner*.81,a+p+s*p*.23],[inner*.96,a+p]]);
+      }
+     }
+    }
+    for(let j=0;j<(R.lace===2||R.lace===3||key==='designer-jgp26'?0:n);j++){
      const a=(2*j+1)*p,k=inner;
      for(const s of [-1,1]){
       ribbon(close?[[k*.25,a+s*.10],[k*.31,a+s*.20],[k*.38,a+s*.13],[k*.46,a+s*.022],[k*.55,a+s*.05],[k*.76,a+s*p*.93]]:[[k*.25,a+s*.10],[k*.46,a],[k*.76,a+s*p*.93]]);
