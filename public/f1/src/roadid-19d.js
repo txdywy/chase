@@ -3,6 +3,11 @@
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
+import {mustang6,hook} from './roadponies.js?v=1';
+const M15=mustang6('mustang6',id5WheelRecipe(),{face:15,top:-.049,word:'MUSTANG',wing:hook()});
+import {pace,charger15} from './roadsaloons.js?v=1';
+const CHAR=charger15('charger15',id5WheelRecipe(),{bar:{lens:['#c01c28','#c01c28']}});
+const PACE=pace('pace',id5WheelRecipe());
 const u=x=>Math.max(0,Math.min(1,x)),s=x=>u(x)**2*(3-2*u(x)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
 const cuts=[[0,.04,.09,.15,.22,.30,.39,.48,.57,.66,.75,.84,.92,1],[0,.10,.22,.36,.52,.7,.85,1]];
 const base=o=>({fairing:.085,crisp:.009,clearance:.028,ownDoors:true,fan:28,shoulder:[.10,.07],sill:.12,flare:[0,.5,.6],cuts,...o});
@@ -16,20 +21,10 @@ export const shapes={
  roof:[[1.37,1.01],[1.50,1.18],[1.66,1.36],[1.82,1.50],[2.03,1.54],[2.72,1.53],[3.02,1.47],[3.22,1.33],[3.42,1.14],[3.53,.97]],
  cabin:cabin(1.30,1.84,2.95,3.61,.79,.65,2.38,2.94,{flat:true,round:.05,trim:.024,frit:.92}),seat:2.03,trimming:['#15171a','#242931'],
  bonnet(d,x,{yc,yh}){return m(yc,yh,s((Math.abs(x)-.35)/.51))-.018*bump(x,.3)*s(d/.25)*(1-s((d-1.1)/.25));},sideWidth(d,y,{w,t}){return w-.034*t*t+.011*bump(y-.79,.035);},floor:()=>.21}),
- // FXB31 electric race crossover: short bonnet, long cabin, steep tail, large aero splitter.
- 'id-fxb31':base({fan:32,columns:14,front:.78,length:4.69,eye:.20,sill:.10,shoulder:[.12,.075],
- body:[[0,.62,.64,.77],[.08,.68,.73,.85],[.26,.735,.84,.92],[.406,.768,.921,.978],[.62,.81,.977,1.001],[.839,.843,.996,1.006],[1.06,.885,.948,.992],[1.35,.92,.915,.96],[1.68,.95,.945,.955],[2.10,.972,.972,.956],[2.55,.983,.99,.963],[2.98,.99,1.01,.977],[3.42,.99,1.03,.996],[3.77,.997,1.05,1.004],[4.02,1.008,1.04,1.0],[4.35,1.013,1.025,.979],[4.60,1.00,1.01,.954],[4.69,.979,.98,.91]],
- nose:[[.12,.135],[.22,.045],[.36,.022],[.53,.029],[.62,.032]],tail:[[.16,.09],[.27,.03],[.48,.02],[.72,.042],[.88,.058]],sweep:[.16,.085],
- roof:[[1.12,.99],[1.30,1.17],[1.50,1.33],[1.72,1.43],[1.93,1.48],[2.22,1.50],[2.64,1.49],[3.03,1.455],[3.43,1.40],[3.79,1.32],[4.02,1.19],[4.16,1.03]],
- cabin:cabin(1.05,1.86,3.63,4.17,.80,.65,2.44,3.23,{cap:'#14191d',paint:'#1599b7',round:.065,trim:.017}),seat:2.18,
- bonnet(d,x,{yc,yh}){return m(yc,yh,s((Math.abs(x)-.33)/.44))-.025*bump(Math.abs(x)-.36,.13)*s(d/.25)*(1-s((d-.99)/.25));},sideWidth(d,y,{w,t}){const waist=s((d-1.0)/.34)*(1-s((d-3.37)/.35));return w-.052*t*t-waist*.047*bump(y-.42,.23)+.018*bump(y-.83,.07);}}),
- // FXB32 2015 Charger four-door, blocky horizontal nose, long greenhouse, roof lightbar.
- 'id-fxb32':base({fan:32,columns:14,front:.95,length:5.10,eye:.18,shoulder:[.105,.074],sill:.14,
- body:[[0,.67,.68,.84],[.06,.715,.73,.89],[.21,.765,.79,.93],[.392,.803,.848,.956],[.594,.836,.887,.972],[.796,.859,.915,.977],[.95,.897,.922,.98],[1.23,.915,.93,.965],[1.61,.931,.93,.95],[2.02,.942,.94,.948],[2.55,.945,.947,.954],[3.1,.959,.966,.963],[3.55,.971,.993,.973],[4.01,.985,1.013,.982],[4.36,.981,1.009,.98],[4.69,.966,.982,.965],[4.96,.941,.945,.934],[5.10,.90,.90,.902]],
- nose:[[.15,.08],[.25,.018],[.41,.021],[.59,.029],[.70,.024]],tail:[[.21,.13],[.32,.032],[.5,.021],[.73,.044],[.9,.06]],sweep:[.105,.06],
- roof:[[1.65,1.00],[1.78,1.12],[1.98,1.27],[2.25,1.39],[2.45,1.46],[2.76,1.48],[3.12,1.47],[3.46,1.43],[3.73,1.35],[4.01,1.19],[4.23,1.01]],
- cabin:cabin(1.57,2.41,3.57,4.24,.80,.59,2.75,3.65,{round:.085,trim:.018,paint:'#214990'}),seat:2.44,trimming:['#540d1e','#28272f'],
- bonnet(d,x,{yc,yh}){return m(yc,yh,s((Math.abs(x)-.42)/.39))+.018*bump(x,.30)*s(d/.2)*(1-s((d-1.35)/.2));},sideWidth(d,y,{w,t}){return w-.045*t*t+.012*bump(y-.80,.048)+.020*bump(d-3.95,.37)*bump(y-.78,.17);}}),
+ // (the I-PACE: a body of its own, roadsaloons.js)
+ 'id-fxb31':PACE.shapes.pace,
+ // (the Charger: a body of its own, roadsaloons.js)
+ 'id-fxb32':CHAR.shapes.charger15,
  // FXB33 Hiway Hauler: separate yellow cargo enclosure behind low, forward cab.
  'id-fxb33':base({fan:30,front:.72,length:5.62,eye:.22,shoulder:[.055,.05],sill:.32,
  body:[[0,.90,.90,.93],[.076,.987,.985,1.007],[.20,1.062,1.063,1.033],[.406,1.10,1.106,1.045],[.72,1.12,1.12,1.06],[1.03,1.12,1.12,1.055],[1.36,1.09,1.10,1.04],[1.72,.93,.93,1.04],[2.10,.91,.91,1.045],[2.62,.91,.91,1.047],[3.13,.91,.91,1.05],[3.70,.91,.91,1.05],[4.34,.91,.91,1.06],[4.84,.91,.91,1.06],[5.36,.91,.91,1.04],[5.62,.89,.89,1.02]],
@@ -63,12 +58,8 @@ export const shapes={
  cabin:cabin(1.39,2.02,2.66,3.34,.64,.47,2.68,2.84,{closed:true,pillarless:true,cap:'#af151c',round:.09,margin:[.95,.55],frit:.85,pull:[.18,.095,-.03,-.04]}),seat:2.18,
  bonnet(d,x,{yc,yh}){let w=Math.abs(x);return m(yc,yh,s((w-.23)/.45))-.038*bump(w-.38,.10)*s(d/.14)*(1-s((d-1.18)/.3));},sideWidth(d,y,{w,t}){return w-.06*t*t-.108*bump(y-.42,.17)*s((d-1.36)/.35)*(1-s((d-2.78)/.36));}}),
  // FXB37 S550 custom Mustang: long hood with extractor vents, fastback and raised wing.
- 'id-fxb37':base({front:.86,length:4.79,eye:.17,sill:.12,shoulder:[.125,.078],flare:[.009,.55,.65],
- body:[[0,.65,.67,.79],[.06,.70,.74,.85],[.20,.76,.79,.907],[.42,.82,.86,.944],[.68,.86,.91,.971],[.86,.875,.929,.987],[1.14,.886,.919,.98],[1.49,.901,.901,.955],[1.76,.917,.909,.948],[2.16,.930,.93,.958],[2.59,.944,.945,.972],[2.93,.953,.97,.989],[3.30,.963,.997,1.005],[3.58,.963,1.005,1.01],[3.84,.961,.987,1.004],[4.17,.95,.966,.98],[4.50,.913,.927,.945],[4.69,.886,.898,.914],[4.79,.87,.876,.89]],
- nose:[[.135,.117],[.25,.045],[.42,.006],[.56,0],[.63,.020]],tail:[[.19,.14],[.32,.04],[.51,0],[.71,.012],[.84,.034]],sweep:[.16,.085],
- roof:[[1.75,.97],[1.90,1.08],[2.08,1.23],[2.24,1.313],[2.48,1.35],[2.73,1.34],[3.04,1.293],[3.31,1.22],[3.58,1.117],[3.90,1.00]],
- cabin:cabin(1.66,2.36,3.17,3.98,.75,.57,3.03,3.27,{pillarless:true,margin:[.94,.72],round:.08,trim:.015}),seat:2.60,
- bonnet(d,x,{yc,yh}){return m(yc,yh,s((Math.abs(x)-.38)/.44))+.026*bump(x,.28)*s(d/.21)*(1-s((d-1.43)/.23));},sideWidth(d,y,{w,t}){return w-.045*t*t-.047*bump(y-.42,.16)*s((d-1.27)/.3)*(1-s((d-2.87)/.3))+.014*bump(y-.73,.06);}}),
+// (the Mustang: a body of its own, roadponies.js)
+ 'id-fxb37':M15.shapes.mustang6,
  // FXB38 radically chopped T1 bus with broad lower rounded cab, black roof and
  // separate rocker splitter/cooling side fins. Side window and rear vent layout specific.
  'id-fxb38':base({front:.78,length:4.55,eye:.18,sill:.14,shoulder:[.087,.068],flare:[.013,.52,.62],
@@ -126,52 +117,8 @@ export function features(kit){
  if(hi)box(0,1.57,2.132,.245,.046,.016,ice,LENS);
  id(ctx,'HW METRO','#d6ab27','#f4e5a1',{rear:{rimColor:'#2199c5',band:'#22a1ca'}});
  },
- 'id-fxb31'(ctx){
- const {g,hi,far,twin,dz,paint,PAINT,side,prow,stern,bonnet,line,blob}=ctx,{box,rod}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- blob(prow,[[-.68,.27,.62],[-.37,.25,.6],[0,.25,.60],[.37,.25,.60],[.68,.27,.62]],ink,grille,.016,{n:hi?22:10,across:5,r0:.02,r1:.02,rim:[.009,chrome,CHROME,.012]});
- if(hi)for(let x=-.55;x<=.56;x+=.055)line(prow,[[x,.31],[x,.56]],.004,grey,mat,.024);
- twin(()=>{
-  blob(deck,[[.59,.18,.36],[.73,.26,.48],[.85,.39,.65]],ink,gloss,.009,{n:14,across:4,r0:.012,r1:.014});
-  line(deck,[[.611,.244],[.647,.292],[.744,.376],[.839,.576]],.024,ice,LENS,.027);
-  if(hi)for(const x of [.691,.762])line(deck,[[x,.232+(x-.65)*1.28],[x+.037,.261+(x-.65)*1.28]],.036,chrome,LENS,.026);
-  blob(prow,[[.706,.237,.419],[.764,.211,.54],[.823,.299,.531]],ink,grille,.013);
-  line(prow,[[0,.165],[.47,.163],[.758,.195]],.035,ink,CARBON,.012);
-  line(side,[[1.198,.224],[1.512,.156],[3.058,.159],[3.341,.23]],.05,ink,CARBON,.018);
-  if(hi)for(const d of [2.124,3.136])line(side,[[d,.911],[d+.146,.915]],.018,chrome,CHROME,.015);
-  grid(g,[[[.46,.14,dz(.06)],[.90,.12,dz(.18)]],[[.48,.10,dz(.32)],[.98,.09,dz(.50)]]],ink,CARBON,true);
-  blob(side,[[1.19,.24,.48],[1.43,.27,.60]],ink,gloss,.012,{n:12,across:3,r0:.018,r1:.013});
-  sideDoors(ctx,[1.32,2.51,3.62],.27,.94);
-  blob(stern,[[.258,.783,.87],[.573,.738,.899],[.83,.787,.91]],ink,gloss,.011);
-  line(stern,[[.3,.831],[.477,.84],[.533,.791],[.634,.799],[.687,.851],[.81,.863]],.028,lin('#ff2035'),LIGHT,.023);
-  blob(stern,[[0,.171,.421],[.538,.195,.437],[.788,.258,.522]],ink,CARBON,.01,{r0:0,r1:.019});
-  line(stern,[[.516,.408],[.732,.441]],.018,red,LIGHT,.021);
-  for(const x of [.19,.417,.647])box(x,.221,4.513,.019,.166,.29,ink,CARBON);
-  box(.924,1.556,4.417,.018,.136,.274,ink,CARBON);
- });wing(ctx,.93,4.41,1.55,.24,paint);id(ctx,'MOVING FORWARD','#239ab5','#f3f3ee');
- },
- 'id-fxb32'(ctx){
- const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,bonnet,line,blob}=ctx,{box}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- twin(()=>{
-  blob(prow,[[-.012,.44,.69],[.54,.44,.70],[.73,.48,.69]],ink,grille,.016,{n:hi?18:8,across:4,r0:0,r1:.014});
-  blob(prow,[[.429,.491,.68],[.672,.5,.705],[.833,.544,.688]],ink,gloss,.019);
-  line(prow,[[.485,.643],[.672,.659],[.793,.627],[.753,.558],[.526,.548]],.021,ice,LENS,.032);
-  line(prow,[[0,.558],[.431,.57]],.023,grey,metal,.031);
-  if(hi){
-   line(prow,[[.574,.597],[.642,.602]],.052,chrome,LENS,.035);
-   for(const x of [.264,.382])line(prow,[[x,.257],[x,.678]],.032,ink,mat,.038);
-  }
-  blob(prow,[[.12,.19,.35],[.57,.17,.33],[.79,.22,.34]],ink,grille,.010,{n:hi?14:6,across:3,r0:.025,r1:.015});
-  blob(deck,[[.156,.672,.759],[.218,.631,1.05],[.294,.774,1.087]],ink,gloss,.009,{n:hi?14:6,across:3,r0:.02,r1:.015});
-  sideDoors(ctx,[1.62,2.77,4.20],.28,.90);if(hi){line(side,[[2.42,.87],[2.57,.88]],.012,ink,gloss,.017);line(side,[[3.55,.90],[3.7,.90]],.012,ink,gloss,.017);}
-  blob(stern,[[0,.63,.89],[.53,.64,.89],[.83,.66,.87]],ink,gloss,.010,{n:hi?16:7,across:4,r0:0,r1:.015});
-  line(stern,[[0,.845],[.54,.845],[.746,.836],[.796,.781],[.757,.706],[.52,.69],[0,.69]],.025,lin('#ed1935'),LIGHT,.021);
-  blob(stern,[[0,.169,.389],[.58,.198,.37],[.825,.257,.45]],ink,CARBON,.009,{r0:0,r1:.014});
-  shop(ctx).tip(.599,.272,5.067,.064);
-  line(side,[[1.416,.241],[1.68,.19],[3.298,.195],[3.561,.248]],.034,ink,mat,.017);
-  box(.393,1.467,2.70,.062,.095,.17,ink,mat);
-  if(hi)for(let i=0;i<4;i++)box(.079+i*.117,1.544,2.7,.012,.083,.275,grey,metal);
- });box(0,1.50,2.70,1.08,.06,.29,ink,mat);box(-.245,1.54,2.70,.48,.075,.27,lin('#9b182b'),gloss);box(.245,1.54,2.70,.48,.075,.27,lin('#275dc1'),gloss);g.wing({x0:-.81,x1:.81,z:dz(4.83),y:1.038,chord:.14,aoa:.07,th:.12,camber:.003,te:.03,steps:hi?4:2,c:paint,m:PAINT});id(ctx,'HW METRO','#dc2828','#2e85d8');
- },
+ 'id-fxb31'(ctx){PACE.features(kit).pace(ctx);id(ctx,'MOVING FORWARD','#239ab5','#f3f3ee');},
+ 'id-fxb32'(ctx){CHAR.features(kit).charger15(ctx);id(ctx,'HW METRO','#dc2828','#2e85d8');},
  'id-fxb33'(ctx){
  const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,line,blob}=ctx,{box,rod}=shop(ctx);
  // Cargo container: distinct yellow structural shell with longitudinal ribs and dark cab.
@@ -282,26 +229,7 @@ export function features(kit){
   for(const x of [.22,.48,.69])grid(g,[[[x,.09,dz(4.25)],[x,.24,dz(4.50)]],[[x,.07,dz(4.65)],[x,.25,dz(4.75)]]],ink,CARBON,true);
  });g.wing({x0:-.99,x1:.99,z:dz(4.46),y:1.27,chord:.25,aoa:.08,th:.085,camber:.018,te:.035,steps:close?7:hi?4:2,c:paint,m:PAINT});id(ctx,'NIGHTBURNERZ','#e0dfe0','#c51d26');
  },
- 'id-fxb37'(ctx){
- const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,line,blob,bonnet}=ctx,{box,rod}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- twin(()=>{blob(prow,[[-.01,.41,.67],[.34,.405,.66],[.49,.53,.65]],ink,grille,.020,{n:hi?18:8,across:4,r0:0,r1:.015});
-  blob(prow,[[.49,.55,.64],[.66,.51,.68],[.82,.58,.685]],ink,gloss,.021,{n:10,across:3,r0:.01,r1:.01});
-  line(prow,[[.49,.53],[.61,.52],[.78,.57],[.82,.65]],.019,ice,LENS,.032);
-  line(prow,[[.01,.397],[.33,.40],[.46,.49]],.012,chrome,metal,.025);
-  line(prow,[[.50,.64],[.68,.66],[.82,.64]],.019,ice,LENS,.026);
-  if(hi)for(let k=0;k<3;k++)line(prow,[[.61+k*.045,.557],[.64+k*.045,.638]],.015,ice,LENS,.031);
-  blob(prow,[[0,.16,.32],[.37,.17,.31],[.51,.18,.225]],ink,grille,.018,{n:12,across:3,r0:.02,r1:.019});
-  blob(deck,[[.39,.53,.71],[.47,.67,.85],[.54,.79,1.0]],ink,gloss,.007,{n:14,across:3,r0:.015,r1:.015});
-  if(hi)for(const z of [.66,.78,.90])line(deck,[[.40,z],[.54,z+.014]],.007,grey,mat,.016);
-  line(side,[[1.64,.90],[1.68,.30],[3.09,.30],[3.15,.90]],.008,tint(paint,.21),mat,.012,true);
-  if(hi)line(side,[[2.85,.87],[3.0,.88]],.012,ink,gloss,.018);
-  blob(stern,[[.33,.61,.86],[.81,.62,.86]],ink,gloss,.011,{n:12,across:4,r0:.017,r1:.012});for(const x of [.54,.65,.77])line(stern,[[x-.014,.636],[x+.009,.735],[x-.014,.832]],.036,lin("#ff2923"),LIGHT,.029);
-  blob(stern,[[0,.15,.28],[.46,.145,.32],[.72,.17,.36],[.82,.23,.31]],ink,CARBON,.016,{n:10,across:3,r0:0,r1:.02});
-  for(const x of [.535,.675])shop(ctx).tip(x,.245,4.747,.062);
-  line(side,[[1.35,.17],[1.77,.141],[3.04,.141],[3.33,.22]],.043,ink,CARBON,.017);
-  line(prow,[[.59,.35],[.78,.37]],.024,amber,LENS,.025);
- });wing(ctx,.89,4.49,1.24,.22,paint);id(ctx,'NIGHTBURNERZ','#e1e1df','#c61c28');
- },
+ 'id-fxb37'(ctx){M15.features(kit).mustang6(ctx);id(ctx,'NIGHTBURNERZ','#e1e1df','#c61c28');},
  'id-fxb38'(ctx){
  const {g,twin,hi,far,dz,paint,PAINT,side,prow,stern,line,blob}=ctx,{box,rod,lamp}=shop(ctx);
  twin(()=>{

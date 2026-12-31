@@ -52,9 +52,9 @@ export const CARS=[
       "length": 4.62,
       "width": 2.04,
       "height": 1.34,
-      "wheelbase": 2.7,
-      "trackF": 1.65,
-      "trackR": 1.67
+      "wheelbase": 2.6,
+      "trackF": 1.67,
+      "trackR": 1.69
     },
     "tyres": {
       "front": "280/35 R19",
@@ -1297,12 +1297,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.1,
-      "width": 1.82,
-      "height": 1.47,
-      "wheelbase": 2.49,
-      "trackF": 1.5,
-      "trackR": 1.52
+      "length": 4.09,
+      "width": 1.8,
+      "height": 1.5,
+      "wheelbase": 2.489,
+      "trackF": 1.49,
+      "trackR": 1.488
     },
     "tyres": {
       "front": "235/40 R17",
@@ -1374,7 +1374,7 @@ for(const f of PAINT['id-hbg07'].finishes.slice(0,2))f.coat=[0,0.142,0.081,0];
 for(const f of PAINT['id-hbg10'].finishes.slice(0,2))f.coat=[0,0.155,0.087,0];
 for(const f of PAINT['id-hbg12'].finishes.slice(0,2))f.coat=[0,0.165,0.088,0];
 export const ART={
-'id-hbf97':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{line(L,.050,[-2.15,.43],[-1.32,.37],[.83,.35],[1.74,.48]);line(L,.045,[-1.02,.73],[-.79,.80],[.89,.80],[1.53,.55]);fill(W,[-.87,.32],[.61,.32],[.98,.41],[-.44,.45]);word('VANTAGE GT3',.17,.66,.095,W,{slant:1});word('ASTON MARTIN',.13,.527,.056,L);});top(()=>{for(const x of [-.24,.24])line(L,.085,[-2.25,x],[-1.53,x],[-.70,x*.66]);word('ASTON MARTIN',-1.18,0,.086,W,{turn:Math.PI/2});});tail(()=>word('ASTON MARTIN',0,.66,.057,W));}],
+'id-hbf97':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(L,[1.00,.33],[.96,.47],[.80,.52],[.52,.50],[-.55,.355],[.62,.40],[.74,.33]);line(L,.024,[-.50,.80],[-.76,.80],[-.80,.76],[-.70,.60],[-.62,.44]);word('VANTAGE GT3',.15,.655,.115,W);});top(()=>{fill(L,[-2.05,-.10],[-1.27,-.10],[-1.27,.10],[-2.05,.10]);fill(L,[-1.16,-.10],[1.05,-.10],[1.05,.10],[-1.16,.10]);});tail(()=>word('ASTON MARTIN',0,.74,.050,W));}],
 'id-hbf98':[a=>{const{both,top,tail,fill,line,word}=a;const rings=(x,y,r,col)=>{for(let j=0;j<4;j++)line(col,r*.17,...Array.from({length:25},(_,i)=>[x+(j-1.5)*r*1.8+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12)]));};both(()=>{line(R,.065,[-1.61,.23],[-.53,.23],[1.45,.23]);fill(Y,[-.88,.37],[-.38,.37],[-.38,.70],[-.88,.70]);line(Y,.037,[-.88,.685],[.36,.700]);word('5',-.63,.54,.25,K);rings(-.02,.535,.075,K);word('Audi Sport',.02,.655,.050,K);word('CODY',.0,.415,.045,K);word('SHIN',1.285,.788,.061,K);fill(Y,[.80,.42],[.97,.42],[.97,.58],[.87,.58]);});top(()=>{fill(K,[-2.20,-.23],[-.76,-.26],[-.76,.26],[-2.20,.23]);line(R,.046,[-1.97,-.40],[-.70,-.44]);line(O,.058,[-1.97,.40],[-.70,.44]);fill(Y,[-1.74,-.51],[-1.37,-.62],[-1.19,-.30],[-1.57,-.28]);word('5',-1.46,-.44,.23,K,{turn:Math.PI/2});rings(-1.81,0,.035,W);fill(K,[-.24,-.32],[.52,-.30],[.52,.30],[-.24,.32]);line(R,.047,[-.24,-.33],[.52,-.31]);line(Y,.047,[-.24,.33],[.52,.31]);});tail(()=>rings(0,.800,.036,K));}],
 'id-hbf99':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(W,[-.90,.48],[.75,.48],[.87,.84],[-.72,.91]);word('HA',-.388,.735,.073,K,{slant:1});line(R,.04,[-.82,.47],[.86,.47],[.68,.84]);word('JOKER',.128,.726,.124,P,{slant:1});word('SHAKER',.128,.572,.099,G,{slant:1});});top(()=>{for(let j=0;j<9;j++)word('HA',-.55+j*.18,-.31+(j%3)*.24,.09,K,{slant:1});line(R,.055,[-.40,0],[.50,0]);});tail(()=>word('HAHA',0,.75,.13,G));}],
 'id-hbg00':[a=>{const{both,tail,fill,line,word}=a;both(()=>{fill('#10151c',[-.86,.27],[-.86,.87],[.78,.87],[.785,.80],[.72,.66],[.63,.56],[.50,.46],[.34,.385],[.15,.33],[-.05,.295],[-.30,.275]);});tail(()=>{fill(K,[-.31,.50],[.31,.50],[.31,.66],[-.31,.66]);word('CHIRON',0,.582,.060,W);});}],
