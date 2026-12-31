@@ -52,3 +52,17 @@ test('HYP66 hood lettering spans both stripe banks and side ribbons climb over b
   }
  }
 });
+test('HWF10 front-facing Mobil banner, rear quarter splash and two-sided door roundels',()=>{
+ const c=cars.find(t=>t.id===5023).road,{z0}=roadGeometry(c);
+ for(const l of [2,3]){
+  const vs=rows(buildRoadCar(c,l)),at=(p,a,b)=>p[2]-z0>a&&p[2]-z0<b;
+  const banner=vs.filter(v=>at(v,1.7,2.24)&&v[1]>1.19&&v[1]<1.46);
+  const red=banner.filter(v=>tint(v,lin('#db2d28')));
+  assert.ok(red.length>5&&red.every(v=>v[0]>0),'red O on viewer left');
+  for(const s of [-1,1]){
+   assert.ok(banner.some(v=>s*v[0]>.16&&tint(v,lin('#174f97'))));
+   assert.ok(vs.some(v=>s*v[0]>.5&&at(v,3.23,3.78)&&v[1]>1.028&&tint(v,lin('#42c3ae'))));
+   assert.ok(vs.some(v=>s*v[0]>.80&&at(v,2,2.3)&&v[1]>.84&&tint(v,lin('#edece5'))));
+  }
+ }
+});
