@@ -1,5 +1,6 @@
 // Physical Hot Wheels id 2020: exact old molds keep the individually-authored mechanical
 // surfaces; their new finishes, trim and wheel overlays are separate. New castings are sculpted.
+import {spyder918,spyderShape} from './roadhyper.js?v=1';
 import {pack as p19c} from './roadid-19c.js?v=2';
 import {pack as p19d} from './roadid-19d.js?v=1';
 import {pack as p19e} from './roadid-19e.js?v=1';
@@ -8,6 +9,7 @@ import {pack as pZ} from './roadnft-s8.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {STRIDE,lin} from './mesh.js?v=5';
+import {centenario,centenarioShape} from './roadlambo.js?v=1';
 const clamp=t=>Math.max(0,Math.min(1,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),bump=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fan:24,fairing:.085,crisp:.010,clearance:.032,shoulder:[.08,.06],flare:[.015,.56,.68],sill:.14,cuts:[[0,.045,.105,.17,.24,.32,.40,.49,.58,.67,.76,.84,.91,1],[0,.08,.16,.28,.42,.56,.72,.90,1]]};
 const same=(p,k,more={})=>({...p.shapes[k],...more});
@@ -26,13 +28,9 @@ export const shapes={
  'id-hbf90':{...base,front:.85,length:4.40,eye:.23,sill:.13,shoulder:[.055,.045],crisp:.007,body:[[0,.42,.48,.84],[.11,.48,.51,.89],[.37,.52,.59,.915],[.85,.60,.68,.93],[1.21,.64,.70,.92],[1.56,.68,.73,.89],[1.88,.70,.77,.875],[2.22,.72,.77,.87],[2.60,.75,.80,.88],[2.92,.78,.84,.89],[3.25,.84,.89,.91],[3.46,.88,.90,.935],[3.77,.87,.89,.926],[4.08,.83,.85,.91],[4.40,.74,.76,.875]],nose:[[.12,.07],[.20,.022],[.35,0],[.47,.015]],tail:[[.13,.11],[.26,.05],[.50,0],[.76,.02]],sweep:[.15,.09],cabin:{open:{foot:[1.56,.58],top:[1.99,.47,1.105],bow:.03,plain:true},a:1.56,b:1.99,c:2.78,d:3.37,base:.61,roof:.52,door:2.78,quarter:3.04},seat:2.37,lid:{open:.35,start:1.92,end:3.12,half:()=>.58,c:'#bd3d2c',m:[.67,0,.16]},trimming:['#d23126','#cc3023'],sideWidth(d,y,{w,t}){return w-.030*t*t-.048*bump(d-2.12,.64)*bump(y-.42,.14);}},
  // Centenario roadster: extremely low faceted nose and massive front splitter; mid-engine wedge, no roof;
  // pronounced rear vent ducts and the five vertical rear diffuser fins.
- 'id-hbf91':{...base,front:.94,length:4.93,eye:.18,fairing:.032,crisp:.005,shoulder:[.060,.048],sill:.115,body:[[0,.34,.40,.78],[.12,.40,.48,.93],[.34,.48,.58,.98],[.75,.59,.74,1.02],[1.04,.67,.80,1.03],[1.40,.72,.79,.98],[1.78,.75,.78,.95],[2.17,.77,.80,.92],[2.57,.79,.82,.93],[2.95,.83,.89,.96],[3.26,.88,.96,1.01],[3.57,.91,.97,1.03],[3.88,.91,.98,1.03],[4.27,.87,.92,1.01],[4.58,.83,.87,.98],[4.80,.78,.81,.94],[4.93,.75,.78,.91]],nose:[[.11,.055],[.17,.021],[.29,0],[.39,.04]],tail:[[.12,.16],[.24,.10],[.44,.04],[.64,0],[.78,.01]],sweep:[.28,.12],cabin:{open:{foot:[1.50,.69],top:[2.06,.54,1.12],bow:.09,plain:true},a:1.50,b:2.06,c:2.83,d:3.40,base:.70,roof:.53,door:2.80,quarter:3.1},seat:2.31,lid:{open:.35,start:1.99,end:3.02,half:()=>.62,c:'#1c1d1d',m:[.67,0,.16]},trimming:['#111315','#242527'],
- bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.032*bump(x-.55,.14)*bump(d-.65,.48)-.024*bump(x-.26,.15)*bump(d-.85,.47);},
- sideWidth(d,y,{w,t}){return w-.028*t*t-.138*bump(d-2.74,.63)*bump(y-.40,.19)+.015*bump(d-3.83,.55)*bump(y-.82,.095);}},
+ 'id-hbf91':centenarioShape({trimming:['#111315','#242527']}),
  // Porsche 918, round shoulder caps, central low bonnet, tapered rear desk, two high exhaust outlets.
- 'id-hbg09':{...base,front:.88,length:4.69,eye:.19,shoulder:[.122,.084],sill:.125,body:[[0,.44,.48,.81],[.15,.49,.58,.91],[.37,.54,.69,.96],[.68,.60,.78,.98],[.95,.64,.82,.99],[1.25,.69,.81,.97],[1.60,.74,.78,.92],[1.97,.77,.80,.90],[2.32,.78,.82,.91],[2.68,.81,.86,.94],[3.03,.86,.91,.97],[3.35,.89,.98,.99],[3.68,.90,.96,.99],[3.97,.88,.92,.97],[4.29,.82,.85,.95],[4.53,.77,.80,.90],[4.69,.74,.77,.86]],nose:[[.14,.10],[.23,.042],[.37,.013],[.45,0]],tail:[[.13,.12],[.28,.045],[.48,.013],[.75,0]],sweep:[.15,.13],cabin:{open:{foot:[1.43,.66],top:[2.0,.53,1.158],bow:.11,plain:true},a:1.43,b:2.0,c:2.83,d:3.34,base:.69,roof:.53,door:2.73,quarter:2.91},seat:2.30,lid:{open:.35,start:1.91,end:3.11,half:()=>.62,c:'#16191b',m:[.67,0,.16]},trimming:['#141517','#282a2c'],
- bonnet(d,x,{yc,yh,f}){return mix(yc,yh,s((x-.22)/.57))-.022*bump(x-.46,.15)*bump(d-.78,.49);},
- sideWidth(d,y,{w,t}){return w-.035*t*t-.075*bump(d-2.77,.50)*bump(y-.40,.19)+.017*bump(d-3.63,.52)*bump(y-.86,.11);}},
+ 'id-hbg09':spyderShape,
 };
 export const wheels=Object.fromEntries(Object.keys(shapes).map(k=>[k,id5WheelRecipe()]));
 const configs=[
@@ -261,8 +259,8 @@ export function features(kit){
  fin(ctx,[[3.71,.65,.76,.82],[3.84,.73,.77,.92],[3.96,.72,.78,.96],[4.05,.68,.79,.91]],ctx.paint,ctx.PAINT);
  },
  'id-hbf90'(ctx){roadster(ctx,'manga');h(ctx,7);},
- 'id-hbf91'(ctx){roadster(ctx,'cent');h(ctx,8);},
- 'id-hbg09'(ctx){roadster(ctx,'918');h(ctx,9);}
+ 'id-hbf91'(ctx){centenario(kit)(ctx);h(ctx,8);},
+ 'id-hbg09'(ctx){spyder918(kit)(ctx);h(ctx,9);}
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};

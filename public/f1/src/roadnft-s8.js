@@ -1,6 +1,7 @@
 // Independent Series 8 casting profiles, reproduced from physical toy photos.
 // Fairlady Z and Camaro share base body form with prior road casts, not their
 // variant paint, moving parts, wheel patterns, or custom branding.
+import {mclaren720,mclaren720Shape} from './roadmclaren.js?v=1';
 import {SHAPES26B} from './road26b.js?v=3';
 import {SHAPES24B} from './road24b.js?v=2';
 import {castingTools} from './roadnft-details.js?v=1';
@@ -77,12 +78,7 @@ export const shapes={
  roof:[[1.82,.97],[1.98,1.14],[2.13,1.28],[2.29,1.351],[2.50,1.37],[3.25,1.373],[3.65,1.36],[3.86,1.315],[4.0,1.19],[4.14,.97]],
  cabin:{a:1.82,b:2.30,c:3.74,d:4.14,base:.853,roof:.733,door:3.08,quarter:3.94,round:.025,crown:.025,blend:.16,chrome:true,pillarless:true,margin:[.96,.9],trim:.014},seat:2.7,trimming:['#bfaa89','#6a543c',true],
  sideWidth(d,y,{w,t}){return w-.022*t*t;}}),
- 'nft-hxn08':shape({front:.935,length:4.544,shoulder:[.145,.105],sill:.11,flare:[.012,.60,.70],body:[[0,.384,.408,.68],[.1,.445,.485,.81],[.25,.52,.625,.901],[.50,.602,.726,.952],[.935,.698,.800,.963],[1.22,.751,.781,.944],[1.50,.783,.765,.916],[1.95,.804,.775,.904],[2.38,.806,.800,.918],[2.72,.82,.86,.942],[3.12,.839,.929,.967],[3.605,.833,.944,.966],[4.03,.802,.859,.949],[4.34,.757,.788,.906],[4.544,.71,.735,.863]],
- nose:[[.12,.11],[.23,.045],[.32,.015],[.408,0]],tail:[[.13,.23],[.29,.08],[.45,.02],[.65,0],[.73,.01]],sweep:[.24,.09],
- roof:[[1.19,.825],[1.41,.956],[1.68,1.07],[1.97,1.160],[2.23,1.196],[2.55,1.181],[2.83,1.115],[3.13,1.012],[3.5,.89]],
- cabin:{a:1.13,b:2.02,c:2.55,d:3.50,base:.693,roof:.49,door:2.64,quarter:2.81,crown:.024,round:.14,blend:.22,trim:.011,margin:[.94,.84],pull:[.39,.14,-.02,-.05]},seat:2.12,
- bonnet(d,x,{yc,yh}){return mix(yc,yh,smooth((x-.27)/.56))-.026*Math.exp(-(((x-.54)/.14)**2))*smooth(d/.24)*(1-smooth((d-.9)/.4));},sideWidth(d,y,{w,t}){return w-.039*t*t-.06*Math.exp(-(((y-.46)/.14)**2))*smooth((d-1.30)/.4)*(1-smooth((d-3.05)/.40));}})
-};
+ 'nft-hxn08':mclaren720Shape};
 // Refined cast-specific relief using RLC's continuous sectional tangencies.
 // The existing Fairlady and Camaro use the proven RLC forms, with the NFT
 // shell/tire and real casting stance independently specified.
@@ -108,16 +104,6 @@ Object.assign(shapes['nft-jdj57'],{
  shoulderAt(d){return [.025+.014*span(d,.25,5.08,.30),.020+.010*span(d,.26,5.06,.28)];},
  bonnet(d,x,{yc,yh,w}){const f=clamp(x/w);return yc+(yh-yc)*f*f+.012*bump(x-w+.032,.035)*span(d,.08,5.25,.19)-.006*bump(x-w+.11,.040);},
  sideWidth(d,y,{w,t,axles}){return w-.012*t*t+.013*bump(y-.88,.034)-.021*smooth((.37-y)/.14)+lip(d,y,axles);}
-});
-Object.assign(shapes['nft-hxn08'],{
- front:.97,sidewall:[.032,.028],well:.633,
- hem:(d,o)=>Math.max(o,.11+.122*smooth((d-4.191)/.349)),
- floor:d=>.099+.122*smooth((d-4.191)/.349),
- roof:[[1.19,.825],[1.40,.946],[1.65,1.055],[1.91,1.133],[2.17,1.170],[2.40,1.168],[2.69,1.136],[2.98,1.044],[3.25,.955],[3.50,.89]],
- cabin:{...shapes['nft-hxn08'].cabin,paint:'#14161a',cap:'#111217',base:.744,roof:.548,crown:.032,round:.10,blend:.30,plan:z=>.044*bump(z-1.19,.34)+.030*bump(z-3.40,.35)},
- shoulderAt(d){return [.108+.038*span(d,.14,1.38,.40)+.040*span(d,2.91,4.18,.39),.073+.038*span(d,.19,1.37,.31)];},
- bonnet(d,x,{yc,yh}){return mix(yc,yh,smooth((x-.248)/.458))-.036*bump(x-.479,.115)*span(d,.1,1.14,.26)+.014*bump(x-.36,.066)*span(d,.34,1.256,.27);},
- sideWidth(d,y,{w,t,axles}){return w-.028*t*t+span(d,1.39,3.31,.42)*(-.061*bump(y-.482,.202)+.031*bump(y-.34-.114*(d-1.39),.061)+.026*bump(y-.184,.069))+lip(d,y,axles);}
 });
 const wheel=(count,cap='#b0b0ac',other={})=>({count,width:count>=10?.015:count===6?.029:.037,lip:.023,dish:.038,twist:0,matt:true,cap,caliper:'#282a2d',...other});
 export const wheels={'nft-jcx87':wheel(6,'#f2eee4',{tone:'#292a2e',width:.041,dish:.017,taper:[1.14,.88,.94,.827]}),'nft-jcx83':wheel(6,'#ece9e0',{dish:.016,width:.040,lip:.017,tone:'#f0eee7',unpolished:true,taper:[.85,.96,1.03,.88]}),'nft-jcx84':wheel(5,'#c7c7bc',{tone:'#111214',dish:.041,width:.043,lip:.012,taper:[1.25,.87,.74,1.19]}),'nft-jcx85':{...wheel(5,'#bfc1c3',{dish:.052,lip:.018,holes:[.119,.037,1.08],bright:true}),front:wheel(5,'#c4c5c5',{width:.018,bright:true})},'nft-jdj57':wheel(10,'#27262a',{dish:.036,width:.023,lip:.016,tone:'#111215'}),'nft-hxn08':wheel(10,'#4e5054',{matt:true,twist:.16,width:.014,tone:'#15151a',taper:[1.1,.83,.95,1.25]})};
@@ -459,55 +445,7 @@ function features(kit){
  });
  if(!far)for(const k of [0,1])hoop(ctx,k,[[.209,.003],[.201,.011],[.187,.011],[.182,-.003]],silver,CHROME);
  },
- 'nft-hxn08'(ctx){
-  const {hi,close,far,nose,prow,stern,side,twin,blob,line,paint,PAINT}=ctx;
-  const {solid,deck:d,lens,recess,bead}=castingTools(kit,ctx);
-  const {bar,tip}=shop(ctx),papaya=lin('#ff6017'),smoke=lin('#292c34');
-  // One air dam under the painted bridge. The splitter returns into the
-  // front arch instead of ending at the flat face of the bumper.
-  recess(prow,[[-.776,.137,.226],[-.646,.136,.31],[-.396,.135,.298],[0,.128,.261],
-   [.396,.135,.298],[.646,.136,.31],[.776,.137,.226]],{lip:dark,mat:gloss,n:28,r:.035,l:.01,depth:.014});
-  blob(stern,[[-.861,.26,.376],[-.637,.198,.381],[0,.23,.358],[.637,.198,.381],[.861,.26,.376]],
-   black,CARBON,.017,{n:26,across:6});
-  blob(stern,[[-.841,.544,.627],[-.693,.469,.667],[-.359,.437,.644],[0,.489,.639],
-   [.359,.437,.644],[.693,.469,.667],[.841,.544,.627]],dark,kit.grille,.014,{n:32,across:5});
-  twin(()=>{
-   bead(true,papaya,mat,.022);bead(false,papaya,mat,.022);
-   bar([[0,.072],[.41,.091],[.731,.175],[.847,.266],[.914,.463]],
-    [[.178,.129],[.132,-.007],[.087,-.024],[.081,.141]],black,CARBON);
-   // Teardrop headlight recess with a horizontal bridge and small projector.
-   blob(nose,[[.357,.374,.42],[.454,.359,.48],[.597,.36,.555],[.685,.411,.597],[.774,.537,.609]],
-    black,gloss,.014,{n:29,across:8,r0:.022,r1:.024,rim:[.013,smoke,METAL]});
-   line(nose,[[.401,.401],[.519,.435],[.638,.484],[.733,.549]],.022,smoke,gloss,.03);
-   line(nose,[[.414,.406],[.515,.427],[.631,.472],[.728,.538]],.011,ice,LENS,.037);
-   if(hi){
-    lens(nose,.617,.506,.031,silver,LENS,{ring:smoke,l:.028,aspect:.79});
-    line(d,[[.214,.132],[.342,.346],[.433,.741],[.48,1.172]],.006,dark,mat,.008,true);
-    line(d,[[.503,3.422],[.521,3.784],[.557,4.106]],.016,dark,gloss,.013);
-   }
-   if(!far){
-    seam(ctx,[[1.366,.731],[1.426,.396],[1.533,.184],[2.4,.181],[2.53,.256],[2.648,.778]]);
-    line(side,[[2.385,.733],[2.539,.74]],.014,smoke,gloss,.013);
-    line(side,[[1.532,.16],[2.056,.161],[2.77,.219],[3.206,.264]],.028,paint,PAINT,.012);
-   }
-   // Roof buttresses feed two slim channels on the rear deck.
-   blob(d,[[.491,3.5,3.628],[.546,3.422,3.917],[.619,3.61,3.823]],dark,gloss,.014,{n:14,across:4});
-   recess(stern,[[.413,.549,.572],[.528,.493,.61],[.676,.497,.647],[.817,.565,.63]],
-    {lip:smoke,mat:gloss,r:.023,l:.018,depth:.014,n:16});
-   line(stern,[[.422,.559],[.545,.586],[.691,.615],[.776,.604],[.712,.575]],.017,red,LIGHT,.039);
-   lens(stern,.292,.547,.081,black,mat,{ring:smoke,rim:METAL,l:.023});
-   tip(.292,.545,4.577,.063);
-   for(const x of [.209,.427,.636]){
-    const end=4.526-.085*x;
-    solid(x,[[4.198,.009,.118,.157],[4.309,.019,.095,.234],[end,.012,.169,.258]],black,CARBON);
-   }
-   bar([[.87,4.34],[.72,4.414],[.427,4.462],[0,4.484]],
-    [[.266,.085],[.213,-.028],[.186,.009],[.124,.184]],black,CARBON);
-  });
-  // Stowed active spoiler with a rolled trailing edge.
-  solid(0,[[4.228,1.198,.721,.772],[4.33,1.464,.718,.783],[4.455,1.538,.722,.761],[4.502,1.468,.731,.748]],paint,PAINT,6);
- }
-
+ 'nft-hxn08':ctx=>{const {bead}=castingTools(kit,ctx);ctx.twin(()=>{bead(true,lin('#ff6017'),mat,.022);bead(false,lin('#ff6017'),mat,.022);});mclaren720(kit)(ctx);}
  };
 }
 export const pack={shapes,wheels,features,openers:()=>({})};

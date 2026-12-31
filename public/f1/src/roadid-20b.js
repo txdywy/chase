@@ -6,6 +6,8 @@ import {pack as A} from './roadid-19a.js?v=4';
 import {pack as B} from './roadid-19b.js?v=3';
 import {features as nftDetails} from './roadnft-s1.js?v=3';
 import {pack as F} from './roadid-19f.js?v=3';
+import {huayra,huayraShape} from './roadpagani.js?v=1';
+import {senna,sennaShape} from './roadmclaren.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const standard={ownDoors:true,fairing:.09,crisp:.007,clearance:.035,shoulder:[.12,.075],sill:.14,flare:[.015,.60,.67],sweep:[.13,.12],trimming:['#18191b','#3c3e41'],floor:d=>.15,hem:(d,o)=>Math.max(o,.14)};
 const body=(length,front,opts)=>({...standard,length,front,...opts});
@@ -17,8 +19,8 @@ export const shapes={
  // Broad tuner front, dramatically sculpted front/rear wing arches; tall separate orange splitter.
  'id-gmk85':body(4.75,.92,{sill:.12,shoulder:[.15,.08],body:[[0,.50,.55,.78],[.15,.56,.65,.88],[.42,.64,.74,.97],[.92,.70,.84,1.01],[1.28,.76,.85,.98],[1.60,.79,.80,.91],[2.0,.81,.82,.91],[2.5,.81,.84,.94],[3.0,.84,.90,.99],[3.76,.84,.96,1.01],[4.13,.81,.89,.99],[4.43,.76,.83,.94],[4.75,.73,.77,.86]],nose:[[.14,.09],[.24,.02],[.44,0],[.55,.025]],tail:[[.13,.16],[.29,.055],[.57,.01],[.77,0]],cabin:cabin(1.40,2.10,2.97,3.94,.65,.55,{crown:.028,closed:true}),roof:[[1.59,.91],[1.87,1.06],[2.13,1.15],[2.40,1.18],[2.70,1.17],[2.97,1.12],[3.22,1.03],[3.58,.91],[3.94,.80]],pull:.11,seat:2.22,sideWidth:hip,bonnet:arch}),
  // Senna has tall race wing, narrow teardrop greenhouse, rear haunch inlets, twin front ducts.
- 'id-gmk89':body(4.744,.99,{sill:.105,shoulder:[.12,.075],body:[[0,.29,.32,.79],[.14,.33,.42,.91],[.42,.42,.53,1.01],[.72,.53,.70,1.057],[.99,.60,.78,1.075],[1.32,.66,.74,1.027],[1.62,.69,.70,.94],[2.0,.70,.70,.91],[2.46,.73,.76,.94],[2.97,.75,.82,1.01],[3.66,.77,.91,1.075],[4.12,.73,.87,1.06],[4.48,.70,.78,1.0],[4.744,.62,.65,.89]],nose:[[.105,.11],[.19,.02],[.27,.005],[.32,.06]],tail:[[.11,.15],[.24,.045],[.49,.012],[.65,0]],cabin:cabin(1.37,1.99,2.73,3.72,.61,.43,{paint:'#171b1e',closed:true,crown:.026,quarter:3.07,margin:[.94,.72]}),roof:[[1.49,.79],[1.74,.93],[1.99,1.047],[2.26,1.083],[2.52,1.07],[2.73,1.03],[3.02,.94],[3.38,.84],[3.72,.77]],pull:.13,seat:2.13,eye:.16,sideWidth(d,y,{w,t}){return w-.035*t*t-.165*s((d-1.52)/.39)*(1-s((d-3.14)/.52))*Math.exp(-(((y-.43)/.19)**2));},bonnet:arch}),
- 'id-gmk92':{...B.shapes['id-fxb17'],shoulder:[.153,.109]},
+ 'id-gmk89':sennaShape,
+ 'id-gmk92':huayraShape(['#18191b','#3c3e41']),
  // Box-sided delivery van with hot-rod short nose, raised blue roof light/sign and purple running gear.
  'id-gmk98':body(4.58,.88,{sill:.17,shoulder:[.072,.053],body:[[0,.73,.75,.80],[.16,.78,.81,.91],[.42,.83,.85,.97],[.88,.88,.91,.99],[1.24,.89,.91,.96],[1.60,.94,.96,.94],[2.04,.99,1.0,.93],[2.46,1.0,1.02,.965],[2.93,1.01,1.03,.99],[3.5,1.02,1.04,.99],[4.03,1.03,1.04,.96],[4.35,1.02,1.03,.93],[4.58,.98,1.01,.87]],nose:[[.16,.09],[.30,.03],[.59,0],[.75,.025]],tail:[[.16,.08],[.36,.035],[.76,.005],[1.0,.01]],cabin:cabin(1.35,1.92,4.06,4.50,.84,.74,{flat:true,crown:.022,round:.029,door:2.61,quarter:2.95,trim:.022,margin:[.95,.9],heel:1.12}),roof:[[1.47,1.06],[1.66,1.22],[1.92,1.43],[2.22,1.48],[3.2,1.48],[4.06,1.47],[4.30,1.44],[4.50,1.26]],seat:2.11}),
  // High VW Type 1 greenhouse with separate rounded fenders; exposed rear engine beyond cabin.
@@ -80,36 +82,8 @@ export function features(kit){
   shop(ctx).tip(.365,.326,4.705,.079);
   blob(side,[[1.34,.44,.65],[1.69,.43,.68],[1.80,.47,.62]],ink,grille,.009,{n:12,across:2,r0:.018,r1:.018});line(bonnet,[[.52,.39],[1.34,.42]],.067,ink,satin,.012);});ctx.g.wing({x0:-.915,x1:.915,z:ctx.dz(4.43),y:1.16,chord:.34,aoa:.105,th:.127,camber:.014,te:.025,steps:hi?8:3,c:paint,m:PAINT});cut(ctx,[[1.75,.78],[1.72,.38],[2.90,.38],[3.21,.81]]);
 }),
-'id-gmk89':wrap('id-gmk89',ctx=>{const {g,dz,twin,line,blob,side,bonnet,paint,PAINT,hi}=ctx,{box,rod}=shop(ctx);
- twin(()=>{blob(ctx.prow,[[0,.14,.21],[.52,.17,.25],[.74,.18,.28]],ink,grille,.008,{n:14,across:3,r0:0,r1:.015});blob(bonnet,[[.11,.53,.66],[.34,.62,.77],[.57,.69,.81]],ink,gloss,.008,{n:14,across:3,r0:.03,r1:.02});line(bonnet,[[.14,.58],[.32,.71],[.50,.77]],.017,ice,LENS,.012);});
- tail(ctx,[[.31,.61,.65],[.64,.68,.72],[.90,.62,.66]]);
- // Senna characteristic broad faceted side intake channels sculpted into the low flank.
- twin(()=>{blob(side,[[1.60,.37,.50],[1.98,.37,.60],[2.45,.36,.66],[2.89,.48,.72]],ink,grille,.006,{n:20,across:4,r0:.03,r1:.04});line(side,[[1.60,.54],[2.12,.63],[2.65,.70],[2.97,.77]],.026,paint,PAINT,.012);
- blob(bonnet,[[.26,.44,.63],[.53,.42,.71],[.94,.38,.62],[1.20,.31,.46]],ink,grille,.009,{n:16,across:3,r0:.04,r1:.04});
- line(bonnet,[[.45,.62],[.65,.73],[.95,.66]],.016,ice,LENS,.013);
- g.loft([[1.422,.908,.05,.11,.19],[1.715,.899,.074,.084,.156],[2.52,.94,.079,.083,.178],[3.076,.985,.053,.11,.278]].map(([d,x,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3.6})),{seg:hi?10:5,c:ink,m:kit.CARBON});
-   rod([[.671,.716,1.647],[.835,.801,1.697],[.916,.843,1.729]],.016,ink,satin,6);
-   g.loft([[1.641,.023,.828,.854],[1.714,.103,.815,.895],[1.785,.089,.824,.887]].map(([d,w,bot,top])=>({x:.931,z:dz(d),w,bot,top,e:2.6})),{seg:hi?10:5,c:paint,m:PAINT});
-   blob(ctx.stern,[[0,.133,.524],[.434,.115,.495],[.767,.207,.462],[.862,.301,.411]],ink,grille,.013,{n:14,across:3,r0:0,r1:.02});
-   for(const x of [.184,.382,.601])g.loft([[4.244,.081,.18],[4.513,.074,.242],[4.706,.097,.278]].map(([d,bot,top])=>({x,z:dz(d),w:.011,bot,top,e:4})),{seg:6,c:ink,m:kit.CARBON});
-   g.loft([[4.17,.016,1.102,1.156],[4.324,.018,1.049,1.196],[4.539,.017,1.068,1.232],[4.604,.014,1.111,1.239]].map(([d,w,bot,top])=>({x:.952,z:dz(d),w,bot,top,e:4})),{seg:8,c:paint,m:PAINT});});
- // High rear wing is two distinct support arms and broad rectangular endplates.
- g.wing({x0:-.959,x1:.959,z:dz(4.38),y:1.15,chord:.40,aoa:.124,th:.133,camber:.019,te:.028,steps:hi?9:4,c:paint,m:PAINT});twin(()=>g.loft([[4.10,.047,.685,.89],[4.19,.055,.80,1.04],[4.26,.061,.84,1.112],[4.34,.043,1.04,1.171]].map(([d,w,bot,top])=>({z:dz(d),x:.58,w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT}));box(0,.64,4.66,.96,.13,.11,ink,satin);for(const x of [-.20,.20])shop(ctx).drum([x,.69,4.716],'z',[[.064,0],[.064,.018],[.044,.019],[.044,0]],steel,CHROME,hi?14:6);
- }),
-'id-gmk92':wrap('id-gmk92',ctx=>{
- donor(from19b['id-fxb17'],ctx);
- const {g,dz,twin,hi,line,side,bonnet,paint,PAINT}=ctx,{rod}=shop(ctx);
- twin(()=>{
-  rod([[.755,.727,1.41],[.806,.822,1.346],[.877,.944,1.274],[.925,.981,1.248]],.015,ink,gloss,hi?9:5);
-  g.loft([[1.132,.014,.977,1.009],[1.179,.056,.949,1.046],[1.244,.08,.935,1.056],[1.322,.073,.943,1.043],[1.348,.051,.961,1.022]].map(([d,w,bot,top])=>({z:dz(d),x:.928,w,bot,top,e:2.1})),{seg:hi?12:6,c:paint,m:PAINT});
-  if(hi){
-   rod([[.882,.99,1.347],[.927,.994,1.356],[.974,.99,1.347]],.023,steel,CHROME,7);
-   line(bonnet,[[3.799,.497],[4.165,.525],[4.36,.535],[4.351,.718],[4.207,.767]],.007,gray,satin,.012);
-   line(side,[[2.339,.624],[2.471,.642]],.012,steel,CHROME,.015);
-  }
-  line(side,[[1.338,.194],[1.717,.14],[2.53,.143],[3.041,.202]],.025,ink,kit.CARBON,.012);
- });
-}),
+'id-gmk89':wrap('id-gmk89',senna(kit)),
+'id-gmk92':wrap('id-gmk92',huayra({roadster:true})(kit)),
 'id-gmk98':wrap('id-gmk98',ctx=>{const {g,dz,twin,line,blob,side,paint,PAINT,hi}=ctx,{box,rod,drum}=shop(ctx);
  tintGlass(ctx,'#176895');nose(ctx,[[0,.37,.58],[.56,.37,.57],[.72,.37,.52]],[[.61,.55,.68],[.78,.55,.69],[.89,.57,.69]]);tail(ctx,[[.70,.46,.78],[.82,.46,.76]]);
  // Distinct exposed twin bonnet intakes and the long raised tinted-blue parcel-rack.

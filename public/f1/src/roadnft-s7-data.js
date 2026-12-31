@@ -11,7 +11,7 @@ function car(id,sku,code,name,short,brand,year,spec,dims,tyres,paint,wheel,src){
  est:{lat,brake,down,downAt:250,redline,front,cda},paint,trim:'#141618',wheel,sources:[['NFT Garage Series 7 实物完整目录',list],['实物图、涂装、车轮及款号','https://warmwheels.com/hw/'+src]]};
 }
 export const CARS=[
- car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.92,1.72,1.70],['255/35 R19','335/30 R20',19,20],'#214c9d','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
+ car(932,'HWW89','AVN','兰博基尼 Aventador LP700-4','Aventador','Lamborghini',2011,[700,690,1575,2.9,350,8500,7,'6.5 L 自然吸气 V12','中置四驱','7 速 ISR','AWD',.43,.62,1.17,1.22,125],[4.78,2.03,1.14,2.78,1.70,1.66],['255/35 R19','335/30 R20',19,20],'#214c9d','#c6a15a','lamborghini-aventador-lp-700-4/spectraflame-blu-astraeus-2023-mcrr'),
  car(933,'HWW88','ZNR','帕加尼 Zonda R','Zonda R','Pagani',2009,[750,710,1070,2.8,350,8500,6,'6.0 L AMG 自然吸气 V12','中置后驱','6 速序列式','RWD',.44,.70,1.36,1.42,420],[4.88,2.09,1.14,2.785,1.75,1.76],['265/35 R19','325/35 R20',19,20],'#b21b2e','#17181b','pagani-zonda-r/spectraflame-rosso-dubai-2024'),
  car(934,'HWW92','DWN','日产 Datsun 510 旅行车 招财猫','Datsun Wagon','Datsun',1971,[150,165,1050,8.8,183,7000,5,'1.8 L 改装直列四缸','前置后驱','5 速手动','RWD',.53,.72,.91,.90,0],[4.15,1.64,1.36,2.60,1.35,1.38],['185/50 R15','215/55 R15',15,15],'#36b746','#b47d41','71-datsun-bluebird-510-wagon/spectraflame-green-2024-rre'),
  car(935,'HWW90','PWN','道奇 Power Wagon 70','70 Power Wagon','Dodge',1970,[300,570,2350,9.3,170,5700,4,'426 HEMI 改装 V8','前置四驱','4 速手动','AWD',.53,1.25,.73,.76,0],[4.91,2.0,2.22,3.55,1.62,1.63],['285/75 R16','305/70 R16',16,16],'#18745c','#efeee5','70-dodge-power-wagon/spectraflame-forest-green-2024-orrrprf'),
@@ -75,7 +75,7 @@ export const ART={
    numeral([-.023,.585],[-.202,.585],[-.238,.55],[-.238,.421],[-.214,.396],[-.046,.396],[-.022,.42],[-.022,.50],[-.17,.50],[-.17,.535],[-.023,.535],[-.023,.585]);
    numeral([-.172,.461],[-.086,.461],[-.086,.435],[-.172,.435],[-.172,.461]);
    numeral([.024,.585],[.201,.585],[.231,.56],[.231,.514],[.209,.49],[.231,.472],[.231,.421],[.206,.396],[.024,.396],[.024,.443],[.164,.443],[.164,.47],[.072,.47],[.072,.511],[.164,.511],[.164,.538],[.024,.538],[.024,.585]);
-   hw(word,-.722,.598,.032,foil);word('NFTG',.455,.304,.048,foil,{slant:1});
+   hw(word,-.722,.598,.032,foil);word('NFTG',.060,.330,.048,foil,{slant:1});
   });
   top(()=>badge(fill,-2.219,0));
   tail(()=>word('Lamborghini',0,.584,.046,foil,{slant:1}));

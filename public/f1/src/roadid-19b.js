@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {S35,r35} from './roadr35.js?v=1';
 import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=3';
 import {racer69} from './roadvettes.js?v=1';
+import {huayra,huayraShape} from './roadpagani.js?v=1';
 const R69=racer69('id-fxb19',id5WheelRecipe(),'#2347d8');
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fairing:.09,crisp:.007,clearance:.045,shoulder:[.13,.07],sill:.15,flare:[.015,.61,.68],sweep:[.15,.12],trimming:['#17191a','#38393b'],floor:d=>.16,hem:(d,o)=>Math.max(o,.15)};
@@ -39,9 +40,7 @@ export const shapes={
   return camaro['nft-hlp64'].sideWidth(d,y,p)+.012*Math.exp(-(((d-3.61)/.49)**2+((y-.744)/.102)**2));
  }
 },
-'id-fxb17':body(4.605,.87,{fan:34,columns:14,sill:.10,shoulder:[.14,.10],body:[[0,.29,.45,.76],[.16,.36,.59,.88],[.36,.43,.692,.956],[.63,.54,.79,1.01],[.92,.626,.828,1.018],[1.23,.65,.79,.99],[1.55,.63,.70,.923],[1.93,.67,.72,.91],[2.33,.69,.75,.93],[2.83,.70,.82,.99],[3.35,.74,.89,1.015],[3.68,.761,.935,1.021],[3.961,.77,.915,1.008],[4.25,.77,.86,.983],[4.605,.67,.72,.91]],
- nose:[[.11,.1],[.22,.03],[.36,0],[.45,.09]],tail:[[.14,.22],[.30,.07],[.56,.047],[.72,.023]],cabin:cabin(1.18,1.88,2.69,3.36,.60,.54,{trim:.016,quarter:2.92,closed:true,crown:.022}),roof:[[1.35,.7],[1.62,.92],[1.9,1.065],[2.14,1.15],[2.41,1.16],[2.69,1.10],[2.96,.95],[3.36,.75]],seat:2.15,eye:.2,
- bonnet(d,x,{yc,yh,w}){return mix(yc,yh,s((Math.abs(x)-.20)/Math.max(.30,w-.20)));},sideWidth(d,y,{w,t}){return w-.03*t*t-.09*s((d-1.22)/.38)*(1-s((d-2.8)/.45))*Math.exp(-(((y-.39)/.15)**2));}}),
+'id-fxb17':huayraShape(['#17191a','#38393b']),
 'id-fxb18':body(4.48,.94,{fan:32,columns:14,shoulder:[.13,.08],body:[[0,.56,.61,.79],[.18,.69,.74,.88],[.35,.733,.824,.934],[.64,.781,.887,.956],[.94,.811,.918,.962],[1.28,.87,.90,.954],[1.62,.90,.90,.929],[2.02,.92,.91,.907],[2.42,.89,.92,.916],[2.94,.91,.94,.95],[3.37,.908,.973,.973],[3.64,.896,.949,.962],[3.93,.88,.917,.939],[4.25,.84,.867,.89],[4.48,.80,.83,.84]],
  nose:[[.15,.14],[.27,.055],[.46,.022],[.61,.04]],tail:[[.17,.12],[.35,.05],[.67,.022],[.83,.07]],cabin:{...open(1.81,2.32,2.79,3.24,.748,.53,1.245),base:.70},seat:2.58,sideWidth:hip}),
 // (the racer of 1969: a body of its own, roadvettes.js)
@@ -177,33 +176,7 @@ export function features(kit){
   if(close)for(const x of [.152,.334])line(stern,[[x,.193],[x,.314]],.018,gray,satin,.023);
  });
  hardwareFor(ctx,4);},
-'id-fxb17'(ctx){
- const {box,rod,tip}=shop(ctx),{twin,line,blob,stern,bonnet,side,prow,hi,close}=ctx;
- twin(()=>{
-  blob(prow,[[0,.149,.262],[.313,.165,.28],[.493,.202,.319],[.716,.254,.389]],ink,grille,.012,{r0:0,r1:.01});
-  line(prow,[[0,.136],[.378,.147],[.685,.221]],.027,ink,kit.CARBON,.011);
-  line(prow,[[.361,.179],[.45,.31]],.018,steel,CHROME,.02);
-  blob(bonnet,[[.177,.531,.603],[.303,.544,.756],[.458,.64,.824],[.637,.799,.86]],ink,satin,.012);
-  for(const [d,x,r] of [[.318,.651,.057],[.453,.753,.045]]){
-   const ring=(a,b,l,c,m)=>kit.grid(ctx.g,kit.range(close?20:hi?12:7,t=>[a,b].map(k=>bonnet(d+1.14*k*Math.cos(6.283185*t),x+k*Math.sin(6.283185*t),l))),c,m,true);
-   ring(.001,r,.019,steel,CHROME);ring(.001,.75*r,.024,ice,LENS);
-  }
-  line(bonnet,[[.231,.6],[.346,.748],[.547,.83]],.012,ice,LENS,.025);
-  blob(side,[[1.43,.418,.469],[1.89,.358,.451],[2.39,.327,.548],[2.878,.393,.681],[3.077,.494,.679]],ink,satin,.011);
-  line(side,[[1.39,.45],[1.97,.416],[2.471,.462],[2.828,.579],[3.032,.665]],.018,steel,CHROME,.024);
-  line(side,[[1.52,.641],[1.606,.331],[2.456,.306],[2.684,.611]],.007,gray,satin,.014);
-  blob(bonnet,[[3.612,.329,.464],[3.93,.328,.481],[4.159,.353,.457]],ink,grille,.009);
-  if(hi)for(let j=0;j<5;j++)line(bonnet,[[3.67+j*.093,.344],[3.675+j*.093,.46]],.013,gray,satin,.017);
-  blob(stern,[[0,.212,.452],[.433,.235,.477],[.772,.323,.51]],ink,kit.CARBON,.012,{r0:0,r1:.018});
-  for(const [x,y] of [[.62,.595],[.745,.61],[.689,.707]]){
-   const ring=(r,l,c,m)=>kit.grid(ctx.g,kit.range(close?18:hi?10:6,t=>[.001,r].map(k=>stern(x+k*Math.cos(6.283185*t),y+k*Math.sin(6.283185*t),l))),c,m,true);
-   ring(.055,.009,ink,satin);ring(.042,.016,lin('#f02b2e'),LIGHT);
-  }
-  for(const y of [.548,.666])tip(.063,y,4.606,.056);
-  if(hi)for(const x of [.204,.398,.58])box(x,.213,4.409,.017,.158,.262,ink,kit.CARBON);
- });
- hardwareFor(ctx,5);
-},
+'id-fxb17'(ctx){huayra({roadster:true,carbon:true})(kit)(ctx);hardwareFor(ctx,5);},
 'id-fxb18'(ctx){
  const {box,rod,tip}=shop(ctx),{g,dz,hi,twin,line,blob,bonnet,prow,side,stern,paint,PAINT}=ctx;
  twin(()=>{
