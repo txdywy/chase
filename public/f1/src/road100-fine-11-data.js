@@ -63,12 +63,13 @@ export const CARS=[
  ...['100-b2271-purple','100-b2271-white'].map(i65),...['100-56589-black','100-56589-silver'].map(m65),
  ...['100-24553-custom','100-29697-nomad-black','100-29697-nomad-aqua'].map(n57),
  {key:'100-fury-16452',dims:{length:5.09,width:1.96,height:1.385,wheelbase:2.997,trackF:1.56,trackR:1.56},tyres:t('205/70','275/65',14)},
+ {key:'100-54663-fury',dims:{length:5.09,width:1.98,height:1.414,wheelbase:2.997,trackF:1.56,trackR:1.52},tyres:t('205/60','255/60')},
  ...[['100-snake-17824',1.94,1.30,1.56],['hundred-54511',1.94,1.30,1.56],['100-54543',1.94,1.30,1.56],['100-54533',1.93,1.36,1.56]].map(([key,width,height,trackF])=>({key,dims:{length:key==='100-54533'?5.05:4.83,width,height,wheelbase:3.15,trackF,trackR:1.44},tyres:t('165/55','400/45')})),
 ];
 const none=()=>{};
 export const ART={
  '100-56583-green':[strobe],'100-56583-yellow':[strobe],'100-85626':[stick('')],'100-b2278-blue':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],'100-b2278-magenta':[a=>{stick('CUDA',2.95)(a);gills(K)(a);}],
  '100-20282-gold':[none],'100-b2271-purple':[split],'100-b2271-white':[split],'100-56589-black':[none],'100-56589-silver':[none],
- '100-24553-custom':[panel57],'100-29697-nomad-black':[a=>{nomadic(a);panel57(a);}],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[band],
+ '100-24553-custom':[panel57],'100-29697-nomad-black':[a=>{nomadic(a);panel57(a);}],'100-29697-nomad-aqua':[panel57],'100-fury-16452':[band],'100-54663-fury':[none],
  '100-snake-17824':[snake1],'hundred-54511':[snake2],'100-54543':[goose],'100-54533':[blaze],
 };

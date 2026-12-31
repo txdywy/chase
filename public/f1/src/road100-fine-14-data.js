@@ -3,11 +3,12 @@
 // and sponsors' emblems are left out or stand as plain words.
 import {at,along,flames} from './road100-ink-data.js?v=1';
 
-const SO=at(.930,3.180),W='#f2f1ec',K='#121315';
+// (the stock car's artwork was laid out on a body a little longer between the axles)
+const SO=d=>(d-2.520)*.9745,S5=at(.830,3.099),W='#f2f1ec',K='#121315';
 const poly=(a,S,c,...p)=>a.fill(c,...along(S,p)),rule=(a,S,c,w,...p)=>a.line(c,w,...along(S,p));
 
 export const CARS=[
- {key:'100-olds-20283-blue-white'},{key:'100-57343'},{key:'100-54659-oldsmobile'},
+ ...['100-olds-20283-blue-white','100-57343','100-54659-oldsmobile'].map(key=>({key,dims:{length:5.31,width:1.96,height:1.482,wheelbase:3.099,trackF:1.55,trackR:1.53},tyres:{front:'215/70 R15',rear:'225/70 R15',rimF:15,rimR:15}})),
  {key:'hundred-54518',dims:{length:5.66,width:2.03,height:1.50,wheelbase:3.30,trackF:1.56,trackR:1.56}},...['100-20977-eldorado','100-26792-black','100-26792-green'].map(key=>({key,dims:{length:5.66,width:2.03,height:1.50,wheelbase:3.30,trackF:1.56,trackR:1.56}})),
  ...['100-eldorado-16452','100-53692-eldorado','100-29786-eldorado'].map(key=>({key,dims:{length:5.63,width:2.02,height:1.46,wheelbase:3.21,trackF:1.56,trackR:1.56}})),
  ...['100-b2270-copper','100-b2270-magenta'].map(key=>({key,dims:{length:5.73,width:1.99,height:1.41,wheelbase:3.20,trackF:1.56,trackR:1.56}})),
@@ -16,7 +17,8 @@ export const CARS=[
 ];
 // ---- Oldsmobile: black letters edged in white; flames over a yellow nose; a yellow roof and quarter above the spear ----
 const number=(a,S,n,d,y,h,c,o,turn)=>{for(const [u,v] of [[-1,0],[1,0],[0,1],[0,-1],[-.7,.7],[.7,-.7],[.7,.7],[-.7,-.7],[1.7,-1]])a.word(n,S(d)+u*h*.045,y+v*h*.045,h,o,{squash:1.05,...turn});a.word(n,S(d),y,h,c,{squash:1.05,...turn});};
-const over=[[2.980,1.50],[2.980,.960],[3.120,.925],[3.200,.888],[3.560,.575],[3.700,.560],[4.500,.600],[5.300,.655],[5.420,1.50]];
+// (above the spear, and the roof with its posts)
+const over=[[2.905,1.60],[2.905,.960],[2.950,.945],[3.310,.668],[3.440,.646],[4.300,.640],[5.150,.652],[5.300,.652],[5.300,1.60]];
 // ---- the Ranchero: long licks from the front wing to the tail, a pale lower half behind them on the copper one ----
 const SR=at(.890,2.850),lick=(paint,edge)=>a=>a.both(()=>flames(a,SR,{from:-.10,lo:.590,hi:.740,root:[1.10,.90,1.30],paint,edge,w:.012,rows:[[.580,.044,3.30,.500],[.670,.040,4.60,.640],[.745,.034,3.90,.860]]}));
 const SE=at(1.000,3.210),SG=at(.970,3.150);
@@ -31,7 +33,7 @@ export const ART={
    poly(a,SO,'#d9a83a',[3.900,.730],[4.880,.750],[4.880,.850],[3.900,.830]);a.word('MUEBLEQUIPO',SO(4.390),.790,.082,'#8f1a1c',{squash:.80});a.word('MOCKETT',SO(3.560),.420,.050,W);
    a.word('La Carrera Panamericana',SO(2.560),1.372,.060,W,{slant:1,squash:.8});});
   a.top(()=>{a.sides(s=>{const y=v=>v*s;a.fill('#f6e21e',[SO(-.05),0],[SO(-.05),y(1.0)],[SO(.42),y(1.0)],[SO(.42),0]);for(let j=0;j<6;j++){const x=.060+j*.150;a.fill('#f59a1c',[SO(.36),y(x-.075)],[SO(.70),y(x-.060),SO(.94),y(x-.010),SO(1.36-.10*(j%2)),y(x)],[SO(.94),y(x+.020),SO(.70),y(x+.050),SO(.36),y(x+.075)]);}});a.disc('#2f55a8',SO(4.62),0,.260);});}],
- '100-54659-oldsmobile':[a=>{const Y='#f2df1c';a.both(()=>{poly(a,SO,Y,...over);poly(a,SO,Y,[1.90,1.330],[3.10,1.330],[3.10,1.60],[1.90,1.60]);});a.top(()=>a.fill(Y,[SO(1.88),1.02],[SO(5.45),1.02],[SO(5.45),-1.02],[SO(1.88),-1.02]));}],
+ '100-54659-oldsmobile':[a=>{const Y='#f2df1c';a.both(()=>{poly(a,S5,Y,...over);poly(a,S5,Y,[1.74,1.345],[3.10,1.345],[3.10,1.60],[1.74,1.60]);});a.top(()=>a.fill(Y,[S5(1.86),1.02],[S5(5.35),1.02],[S5(5.35),-1.02],[S5(1.86),-1.02]));}],
  '100-29786-eldorado':[a=>{a.both(()=>{flames(a,SE,{from:-.05,lo:.300,hi:.930,root:[1.02,1.30,1.16],paint:[[0,'#a7d84a'],[1,'#6fbf45']],edge:'#7a45a8',w:.016,rows:[[.460,.062,2.60,.420],[.590,.060,3.80,.540],[.715,.056,3.10,.720],[.830,.050,4.40,.850]]});});
   a.top(()=>a.sides(s=>{const y=v=>v*s;a.fill('#a7d84a',[SE(-.05),0],[SE(-.05),y(1)],[SE(.30),y(1)],[SE(.30),0]);for(let j=0;j<4;j++){const x=.110+j*.210,e=1.30-.22*(j%2);a.fill('#a7d84a',[SE(.26),y(x-.105)],[SE(.60),y(x-.080),SE(.90),y(x-.012),SE(e),y(x)],[SE(.90),y(x+.026),SE(.60),y(x+.070),SE(.26),y(x+.105)]);a.line('#7a45a8',.016,[SE(.30),y(x-.100)],[SE(.60),y(x-.080),SE(.90),y(x-.012),SE(e),y(x)],[SE(.90),y(x+.026),SE(.60),y(x+.070),SE(.30),y(x+.100)]);}}));}],
  '100-m3684':[a=>{const S='#d9d9d5';a.both(()=>{poly(a,SR,S,[2.72,.30],[2.80,.560],[3.02,.680],[3.30,.690],[3.60,.660],[4.20,.560],[4.60,.560],[5.10,.640],[5.10,.20],[2.72,.20]);});lick(S,'#efeeea')(a);a.top(()=>a.fill('#eeece6',[SR(1.86),.70],[SR(2.74),.70],[SR(2.74),-.70],[SR(1.86),-.70]));a.both(()=>poly(a,SR,'#eeece6',[1.90,1.345],[2.72,1.345],[2.72,1.60],[1.90,1.60]));}],

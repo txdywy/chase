@@ -3,17 +3,17 @@
 // the Oldsmobile, as the cars did, and have their own faces and tails here; the Trans Am has a face of its own. From photographs of the
 // castings; no scans, no third-party meshes, no marks.
 import {pack as chevelle69} from './road18j.js?v=3';
-import {donor as olds} from './road11.js?v=6';
 import {pack as goat} from './road09g.js?v=4';
-import {donor as nova} from './road06c.js?v=3';
+import {shapeNova,partsNova,bayNova,louvres,LIDN} from './roadnova70.js?v=1';
 import {pack as monte} from './road10q.js?v=4';
 import {pack as firebird} from './road18f.js?v=2';
 import {pack as hotbird} from './road08f.js?v=3';
-import {coupeBay} from './road13.js?v=4';
+import {shape70,parts70,bay70,bay71,LOW71} from './roadchevelle.js?v=1';
+import {shapeOlds,partsOlds,shapeBuick,partsBuick,bayA,LIDA,LIFTA} from './roadabody.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
 import {donorPack} from './road100-donor.js?v=2';
-import {mix,unit,smooth,DEEP,seats,redLine,lip,hump,lamp,five,six,onLid,foil,rings,iron} from './road100-trim.js?v=1';
+import {mix,unit,smooth,DEEP,seats,redLine,lip,hump,lamp,five,six,onLid,rings,iron} from './road100-trim.js?v=1';
 
 const dark=seats('#1c1d1f','#2b2c2f'),pale=seats('#e9e6dd','#d6d2c8'),SATIN=[.42,.1,.35];
 const all=(...f)=>(...a)=>{for(const g of f)g(...a);},any=(...f)=>(...a)=>f.some(g=>g(...a));
@@ -45,22 +45,26 @@ const wing=({d0=4.70,d1=4.93,x1=.74,h=.105,up=.030,ink,top}={})=>(ctx,{range,gri
 const vents69=(p,c)=>within(.09,.33,.84,1.05,1.17,1.43)(p);
 // (the dark panel at the tail closes where the plate stood)
 const blank=(y,h,l,own)=>(ctx,{C,tint})=>{const {blob,stern,close,hi,twin}=ctx;if(hi)twin(()=>blob(stern,[[-.02,y-h,y+h],[.150,y-h,y+h],[.170,y-h*.9,y+h*.9]],own?tint(ctx.paint,.14):[.010,.011,.013],C(...SATIN),l,{n:close?8:4,across:3,r0:0,r1:.002}));};
-// ---- the shell of the Oldsmobile ----
-const mouths=within(.08,.42,.70,1,.09,.42),grilles=within(0,.493,.525,.745,-.2,.42),panels=within(.470,.86,.525,.745,-.2,.45),stern71=p=>p.every(([x,y,d])=>d>4.85&&y>.41&&y<.765);
-const scoops=hump(.370,1.420,.150,.070,{x:.178,k:.92}),high=onLid(scoops,[7,0,.898,1.600]);
-// A calm lid with one long raised middle, for the cars that are no Oldsmobile.
-const calm={bonnet:(d,x,{yc,yh,f})=>{const lie=1-smooth((d-1.55)/.09),w=mix(.330,.400,unit(d/1.5));return yc+(yh-yc)*f*f+lie*.022*(1-smooth((x-w)/.050))*smooth((d-.16)/.40);}};
-const face69=(ctx,kit)=>{bumper(.440,.560)(ctx,kit);for(const x of [.600,.720])tail([[x,.500,.700],[x+.010,.490,.712],[x+.066,.490,.712],[x+.078,.500,.700]],.036)(ctx,kit);};
-const face70=all(mouth([[-.02,.556,.722],[.800,.556,.722],[.832,.568,.710]],{bars:5,y0:.580,y1:.700,x1:.440}),lamp(.548,.640,.070,.012),lamp(.722,.640,.070,.012),bumper(.440,.610),tail([[.420,.485,.560],[.434,.478,.568],[.744,.478,.568],[.762,.486,.558]],.040,{plain:true}));
-const face71=all(mouth([[-.02,.562,.716],[.500,.562,.716],[.532,.574,.704]],{bars:6,y0:.580,y1:.700,x1:.505}),(ctx,kit)=>{const {blob,prow,twin,close,hi,paint,PAINT}=ctx;twin(()=>blob(prow,[[.566,.552,.724],[.580,.544,.732],[.806,.546,.726],[.830,.560,.708]],paint,PAINT,.012,{n:close?8:4,across:3,r0:.014,r1:.016,rim:!hi?null:[.008,kit.steel,kit.CHROME,.018]}));},lamp(.700,.638,.078,.020),
- bumper(.440,.610),(ctx,kit)=>{const {twin,stern,close,hero,hi,far}=ctx,{range,grid,LIGHT,CHROME,steel}=kit,n=close?(hero?22:14):hi?9:5;twin(()=>{for(const x of [.490,.660])for(const [a,b,l,c,m] of far?[[.0005,.056,.044,[.74,.03,.022],LIGHT]]:[[.052,.064,.042,steel,CHROME],[.0005,.054,.046,[.74,.03,.022],LIGHT]])grid(ctx.g,range(n,t=>[a,b].map(k=>stern(x+k*Math.cos(t*2*Math.PI),.526+k*Math.sin(t*2*Math.PI),l))),c,m,true);});});
-// (the Buick: one wide grille of thin level bars, a long lamp let into each half of the bumper)
-const faceGS=all(lamp(.572,.638,.068,.010),lamp(.736,.636,.068,.010),mouth([[-.02,.552,.722],[.452,.552,.722],[.480,.562,.712]],{bars:8,y0:.568,y1:.708,x1:.470,c:[.52,.53,.55]}),bumper(.430,.600),tail([[.300,.474,.556],[.314,.467,.563],[.750,.467,.563],[.770,.476,.554]],.040,{plain:true}));
-
+// ---- 1969, the Oldsmobile, and 1971, the Buick: the shells of roadabody.js ----
+const HA=[7,0,.870+LIFTA,LIDA],abody={shapes:{olds:shapeOlds,buick:shapeBuick},wheels:{},features:kit=>({olds:ctx=>partsOlds()(ctx,kit),buick:ctx=>partsBuick()(ctx,kit)}),openers:(kit,api)=>({olds:bayA(kit,api),buick:bayA(kit,api)})};
+// A block that stands on the lid, open ahead on both sides of a slot down its front half; behind the slot it closes and runs out to a point.
+const block=(ctx,{range,grid,grille,pair})=>{const {g,paint,PAINT,bonnet,dz,hi,close,far}=ctx,D0=.470,D1=.880,D2=1.120,D3=1.360,H=.066,on=(d,x,l)=>[x,bonnet(d,x)[1]+l,dz(d)],n=close?6:hi?3:2;
+ const sec=(d,x0,x1,k)=>[[x0,0],[x0+.006,k*.86],[x0+.018,k],[mix(x0,x1,.5),k*1.03],[x1-.022,k],[x1-.006,k*.80],[x1+.004,-.004]].map(([x,l])=>on(d,Math.max(0,x),l));
+ pair(g,()=>{grid(g,range(n,t=>sec(mix(D0,D1,t),.082,.318,H)),paint,PAINT,false);
+  grid(g,[...range(n,t=>[mix(D1,D2,t),1,1]),...range(n,t=>[mix(D2,D3,t),1-t*.93,1-.85*smooth(t)]).slice(1)].map(([d,w,k])=>sec(d,0,.318*w,H*k).map((p,i)=>i<3?on(d,i*.02*w,H*k*1.02):p)),paint,PAINT,false);
+  if(!far)grid(g,[sec(D0,.082,.318,H),sec(D0+.002,.096,.302,H*.78),sec(D0+.050,.100,.298,H*.60)],[.006,.007,.008],grille,true);
+  if(!far)grid(g,[0,1].map(v=>range(3,u=>on(D1+.001,.082*u,H*v*.98))),paint,PAINT,true);});};
+const slotted=onLid(block,HA),pair=onLid(hump(.800,1.220,.082,.040,{x:.160,k:.80}),HA);
+// ---- 1970 and 1971, Chevelle: the shell of roadchevelle.js, tall on its wheels as '70, down on them and with its own face and tail as '71 ----
+const chevelles={shapes:{c70:shape70(),c71:shape70(.085,LOW71)},wheels:{},features:kit=>({c70:ctx=>parts70({bright:true})(ctx,kit),c71:ctx=>parts70({h:LOW71,year:71,bright:true})(ctx,kit)}),openers:(kit,api)=>({c70:bay70(kit,api),c71:bay71(kit,api)})};
+// a band of bright metal round each opening: [axle, height of its middle, radius], and along the sill at y
+const brows=(r,y,w=.0110,c='#d7d8d2')=>(ctx,{range,CHROME})=>{const {line,side,twin,hi,close,G,S}=ctx,A=S.front,Z=A+G.WB;if(!hi)return;
+ twin(()=>{for(const [d,h,R] of [[A,G.rF+S.arches[0][1],S.arches[0][0]+r],[Z,G.rR+S.arches[1][1],S.arches[1][0]+r]]){const e=Math.asin(Math.min(1,Math.max(-1,(h-S.hem(d,0)-.02)/R)));line(side,range(close?20:12,t=>{const a=Math.PI+e-(Math.PI+2*e)*t;return [d+R*Math.cos(a),h+R*Math.sin(a)];}),w,lin(c),CHROME,.009);}
+  if(y)line(side,range(close?5:3,t=>[mix(A+.440,Z-.440,t),y]),w,lin(c),CHROME,.004);});};
 // ---- 1966 and 1967 ----
 const white67=(p,c)=>alike(c.slice(0,3),[.84,.83,.79])&&p.every(q=>q[1]<.72);
-// ---- the plain one of 1970 ----
-const plain70=any(redLine,within(0,.40,.80,1.2,.50,1.36),p=>p.every(([x,y,d])=>x>.85&&y>.5&&y<.8&&d>1.15&&d<1.62));
+// ---- the plain one of 1970 (roadnova70.js) ----
+const nova={shapes:{nova70:shapeNova},wheels:{},features:kit=>({nova70:ctx=>partsNova(ctx,kit)}),openers:(kit,api)=>({nova70:bayNova(kit,api)})},lattice=onLid(louvres,[7,0,.900,LIDN]);
 
 // ---- lowriders: wire wheels of thirteen inches in small openings ----
 const wires={count:20,width:.0034,lip:.014,twist:0,dish:.012,lace:1,polished:true,bright:true,cap:'#d9dbdc',tone:'#d8dadb',wall:[.030,.018],holes:undefined,taper:undefined,hub:undefined};
@@ -106,18 +110,17 @@ const shakerTA=c=>ctx=>recoat(ctx,0,([x,y,d],q)=>x<.215&&y>.80&&d>1.02&&d<1.575&
 const lipTA=lip(4.60,4.90,.80,.062,.016);
 const bird77=(c,more)=>({open:true,after:all(faceTA,lipTA,shakerTA(c)),...more});
 
-const own=(face,cars)=>({pack:olds,car:'olds442',shape:{plain:true,cuts:FEW,...calm},drop:any(redLine,mouths,stern71,grilles,panels),wheel:five,after:face,bay:iron,cars});
 const goats={pack:goat,car:'goat67',drop:white67,wheel:five,bay:iron};
 export const pack=donorPack([
  {pack:chevelle69,car:'chevelle69',shape:dark,drop:any(redLine,vents69),wheel:five,bay:iron,after:all(blank(.668,.056,.0062),sill(.262)),cars:{'100-26797':{open:true},'100-54541':{open:true,shape:{cabin:{paint:'#17181a',matt:true}}},'hundred-m1678':{open:true,shape:seats('#ece4d2','#c8611f')}}},
- // (the one with a slot in its lid, and the two whose lid carries a pair of tall scoops; each with its blade)
- {pack:olds,car:'olds442',shape:{plain:true,...dark,cuts:FEW},drop:any(redLine,mouths,stern71),wheel:six,bay:high.bay,cars:{
-  '100-24559':{open:true,after:all(face69,high.after,wing({ink:lin('#141517')}),foil(false))},'100-26266-olds':{open:true,after:all(face69,sill(.268),high.after,wing())},'100-20795-442':{open:true,after:all(face69,sill(.268),high.after,wing())}}},
- own(faceGS,{'100-54529':{open:true,shape:dark,after:all(wing({h:.085,up:0,top:lin('#17181a')}),foil(false))},'100-29778-gsx':{open:true,shape:dark,after:all(wing({h:.085,up:0,ink:lin('#17181a')}),foil(false))}}),
- own(face70,{'100-b2277-green':{shape:dark,after:foil(false)},'100-b2277-red':{shape:dark,after:foil(false)}}),
- own(face71,{'100-57339':{open:true,shape:dark},'100-29778-chevelle':{open:true,shape:pale}}),
+ // (the two specials carry a blade in the body's colour, the black one a black blade)
+ {pack:abody,car:'olds',shape:dark,wheel:six,bay:slotted.bay,cars:{
+  '100-24559':{open:true,after:all(slotted.after,wing({d0:4.620,d1:4.840,x1:.77,h:.120,ink:lin('#141517')}),brows(.012,.262,.0110,'#cfd2d4'))},'100-26266-olds':{open:true,after:all(slotted.after,wing({d0:4.620,d1:4.840,x1:.77,h:.120}))},'100-20795-442':{open:true,after:all(slotted.after,wing({d0:4.620,d1:4.840,x1:.77,h:.120}))}}},
+ {pack:abody,car:'buick',shape:dark,wheel:five,bay:pair.bay,cars:{'100-54529':{open:true,after:all(pair.after,wing({d0:4.640,d1:4.900,x1:.80,h:.095,up:-.045,top:lin('#17181a')}),brows(.012))},'100-29778-gsx':{open:true,after:all(pair.after,wing({d0:4.640,d1:4.900,x1:.80,h:.095,up:-.045,ink:lin('#17181a')}),brows(.012))}}},
+ {pack:chevelles,car:'c70',wheel:five,after:brows(.012,.350),cars:{'100-b2277-green':{shape:dark},'100-b2277-red':{shape:dark}}},
+ {pack:chevelles,car:'c71',wheel:five,after:brows(.012),bay:iron,cars:{'100-57339':{open:true,shape:dark},'100-29778-chevelle':{open:true,shape:pale}}},
  {...goats,cars:{'hundred-j2811':{open:true,shape:pale},'100-b2276-aqua':{shape:dark,after:rings},'100-b2276-black':{shape:dark,after:rings}}},
- {pack:nova,car:'nova68',shape:dark,after:sill(.256,true),drop:plain70,wheel:five,bay:iron,cars:{'hundred-m1679':{open:true}}},
+ {pack:nova,car:'nova70',wheel:five,after:lattice.after,bay:lattice.bay,cars:{'hundred-m1679':{open:true}}},
  {pack:{...monte,openers:bounce},car:'monte70',shape:low,drop:white70,after:blank(.705,.048,.0058,true),cars:{'100-24053':{wheel:wires,shape:seats('#a9b23c','#8c9340')},
   '100-20973-monte':{open:true,wheel:gold,shape:{...seats('#dfdfd4','#8eaa92'),cabin:{paint:'#a9542d'}}},'100-26778-monte-purple':{open:true,wheel:gold,shape:seats('#b59668','#9d815f')},'100-26778-monte-yellow':{open:true,wheel:gold,shape:seats('#486e36','#395928')}}},
  {pack:firebird,car:'firebird',after:all(mark,gills),wheel:five,bay:iron,cars:{'100-firebird-22055-green':{open:true,after:hide('#e2dcbe','#c3ba90')},'100-56579-blue':{open:true,after:hide('#232427','#17181a'),drop:thread},'100-56579-green':{open:true,after:hide('#232427','#17181a'),drop:thread}}},

@@ -250,7 +250,7 @@ const FILES=[
  ['sled49',()=>import('./road07d.js?v=1')],
  ['camino68',()=>import('./road07c.js?v=2')],
  ['gt350',()=>import('./road07b.js?v=2')],
- ['superbird',()=>import('./road07.js?v=3')],
+ ['superbird longnose',()=>import('./road07.js?v=3')],
  ['runner70',()=>import('./road07.js?v=3')],
  ['whip2',()=>import('./road08r.js?v=2')],
  ['amazoom',()=>import('./road08q.js?v=2')],
