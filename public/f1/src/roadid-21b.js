@@ -5,6 +5,8 @@ import {r8Physical} from './roadid-r8-physical.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as r8Shape} from './roadid-19e.js?v=1';
 import {vette20} from './roadvettes.js?v=1';
+import {shape34,r34} from './roadr34.js?v=1';
+import {BRZ,brz} from './roadjdm.js?v=1';
 const C8=vette20('id-hbg10',id5WheelRecipe());
 const s=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const cuts=[[0,.04,.09,.15,.22,.30,.39,.48,.57,.66,.75,.84,.92,1],[0,.10,.22,.36,.52,.70,.85,1]];
@@ -43,12 +45,7 @@ export const shapes={
  sideWidth(d,y,{w,t}){return w-.045*t*t-.079*B(y-.48,.18)*s((d-1.32)/.45)*s((3.10-d)/.44);}}),
 // BRZ drift coupe: compact notch, very low nose, narrow trunk wing & pronounced
 // shoulder flares. Black hood and gold glazing coloration in specific art.
-'id-hbg01':base({front:.78,length:4.35,shoulder:[.085,.068],seat:2.0,
- body:[[0,.46,.51,.72],[.09,.54,.59,.78],[.24,.60,.68,.85],[.50,.67,.77,.901],[.78,.74,.82,.925],[1.08,.79,.82,.914],[1.40,.82,.827,.90],[1.74,.84,.84,.882],[2.09,.853,.86,.883],[2.44,.87,.88,.90],[2.76,.88,.92,.93],[3.35,.91,.96,.94],[3.72,.90,.93,.935],[4.08,.88,.89,.91],[4.35,.861,.865,.857]],
- nose:[[.13,.10],[.26,.03],[.46,0],[.59,.02]],tail:[[.15,.105],[.32,.04],[.62,0],[.84,.04]],sweep:[.16,.08],
- roof:[[1.36,.92],[1.54,1.09],[1.79,1.22],[2.06,1.29],[2.32,1.31],[2.62,1.26],[2.87,1.17],[3.07,1.06],[3.29,.936]],
- cabin:cabin(1.29,2.00,2.84,3.32,.65,.50,2.62,2.96,{round:.08}),trimming:['#252428','#343037'],
- bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)-.014*B(x,.22)*s(d/.14)*s((1.22-d)/.24);}}),
+'id-hbg01':BRZ,
 // Sting Rod II: raised rear, low angular heavy nose, rear wing/rocket pod,
 // pronounced off-road rear arches and large wheel sweep.
 'id-hbg02':base({front:.68,length:4.18,shoulder:[.13,.09],sill:.27,seat:2.08,flare:[.012,.63,.69],
@@ -77,13 +74,8 @@ export const shapes={
  nose:[[.15,.14],[.24,.05],[.42,0],[.57,.025]],tail:[[.17,.095],[.35,.04],[.69,0],[.86,.025]],sweep:[.16,.10],
  roof:[[1.25,.89],[1.43,1.03],[1.67,1.19],[1.94,1.27],[2.19,1.29],[2.52,1.28],[2.82,1.24],[3.10,1.15],[3.38,1.03],[3.64,.95]],
  cabin:cabin(1.18,1.92,2.80,3.67,.68,.51,2.59,3.03,{round:.065,trimming:['#64346e','#24272b']})}),
-// R0922 mainline BNR34 casting, not the donor RLC mold: block front, longer
-// substantial passenger notch and square tail volume.
-'id-hbg07':base({front:.89,length:4.60,seat:2.18,shoulder:[.068,.052],sill:.135,
- body:[[0,.62,.63,.79],[.09,.66,.68,.84],[.24,.73,.73,.879],[.54,.78,.80,.917],[.89,.83,.84,.925],[1.18,.85,.86,.918],[1.50,.89,.87,.896],[1.85,.90,.90,.89],[2.22,.907,.91,.89],[2.60,.918,.93,.91],[2.97,.934,.95,.926],[3.555,.95,.975,.933],[3.85,.953,.967,.926],[4.15,.94,.95,.906],[4.41,.915,.926,.88],[4.60,.90,.90,.85]],
- nose:[[.16,.085],[.30,.03],[.49,0],[.64,.015]],tail:[[.17,.11],[.38,.04],[.68,0],[.88,.025]],sweep:[.11,.075],
- roof:[[1.48,.96],[1.65,1.08],[1.87,1.22],[2.09,1.32],[2.34,1.35],[2.62,1.34],[2.93,1.29],[3.23,1.19],[3.51,1.07],[3.74,.96]],
- cabin:cabin(1.40,2.05,3.13,3.75,.697,.57,2.92,3.38,{flat:true,round:.05,trim:.020}),bonnet(d,x,{yc,yh,f}){return m(yc,yh,f*f)+.018*B(x,.26)*s(d/.2)*s((1.3-d)/.3);}}),
+// The BNR34 casting: the square coupe of roadr34.js, dark lid with its slots.
+'id-hbg07':shape34({lid:'#0e1014',trimming:['#1b1d21','#3a3d44']}),
 // X-Steam: longitudinal uncovered machinery, steel ladder chassis and
 // tiny stern cockpit; no invented tall passenger greenhouse.
 'id-hbg08':base({front:.75,length:5.30,seat:4.04,eye:.33,shoulder:[.07,.045],sill:.23,flare:[.0,.65,.72],
@@ -239,29 +231,7 @@ export function features(kit){
    line(prow,[[.011,.474],[.051,.471]],.025,R,gloss,.015);
   }
  });apron(ctx,.001,.11,.86);wheel(ctx,'HW TURBO','#dadbd8','#c22835','#daddd9',{metal:true});},
-'id-hbg01'(ctx){const {g,twin,hi,dz,paint,prow,stern,side,bonnet,blob,line}=ctx,{tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- twin(()=>{meshintake(ctx,[[-.01,.21,.43],[.33,.21,.46],[.55,.25,.42]],.018);meshintake(ctx,[[.62,.18,.34],[.75,.22,.36],[.80,.24,.31]],.020);
-  blob(deck,[[.55,.24,.36],[.70,.39,.52],[.78,.49,.62]],K,gloss,.012,{n:14,across:4,r0:.012,r1:.016});line(deck,[[.58,.29],[.70,.42],[.78,.55]],.018,I,LENS,.025);
-  door(ctx,[[1.38,.82],[1.37,.60],[1.52,.28],[2.61,.28],[2.78,.47],[2.80,.86]]);
-  blob(stern,[[.408,.666,.799],[.602,.666,.832],[.804,.714,.826]],K,gloss,.013,{n:11,across:3,r0:.018,r1:.024});
-  tail(ctx,[[.444,.743],[.535,.798],[.763,.794],[.734,.726],[.553,.709]],.024);
-  blob(stern,[[0,.154,.394],[.391,.162,.383],[.69,.19,.421],[.812,.28,.39]],K,CARBON,.014,{n:11,across:4,r0:0,r1:.024});
-  g.loft([[1.164,.83,.03,.171,.221],[1.33,.861,.062,.113,.249],[2.65,.876,.058,.121,.221],[2.964,.898,.067,.131,.307],[3.035,.906,.035,.184,.338]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?10:5,sub:1,c:K,m:CARBON});
-  if(hi){
-   const {box,rod}=shop(ctx);
-   rod([[.776,.842,1.53],[.907,.936,1.492],[.94,.957,1.481]],.019,K,mat,7);
-   g.loft([[1.396,.946,.036,.947,.987],[1.46,.964,.094,.905,1.031],[1.539,.973,.102,.919,1.021],[1.564,.975,.086,.927,1.014]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:2.6})),{seg:14,c:paint,m:ctx.PAINT});
-   box(.976,.968,1.567,.132,.061,.007,steel,CHROME);
-   line(stern,[[.554,.754],[.691,.762]],.021,I,LENS,.028);
-   for(const x of [.16,.285,.427])line(stern,[[x,.18],[x,.324]],.025,D,METAL,.021);
-   line(side,[[1.201,.743],[1.289,.71],[1.47,.71]],.024,K,gloss,.016);
-   line(side,[[2.523,.809],[2.671,.814]],.017,steel,CHROME,.015);
-   line(deck,[[.574,.332],[.673,.46],[.739,.565]],.013,I,LENS,.026);
-   for(const y of [.261,.309,.357])line(prow,[[0,y],[.307,y],[.475,y+.006]],.008,D,METAL,.021);
-   rod([[.516,.88,3.961],[.518,1.139,3.987],[.539,1.246,4.076]],.016,D,METAL,6);
-  }
-  tip(.58,.26,4.34,.041);
- });apron(ctx,-.015,.12,.83);wing(ctx,4.03,1.27,.85,.22,steel);tintscreen(ctx,lin('#b58b17'));wheel(ctx,'SPEED GRAPHICS','#bc9929','#d9bf26');},
+'id-hbg01'(ctx){brz()(ctx,kit);tintscreen(ctx,lin('#c79a12'));if(ctx.hi)wheel(ctx,'SPEED GRAPHICS','#bc9929','#d9bf26');},
 'id-hbg02'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,rod,drum}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
  // Toy's non-functional sculpted rear aero tubes are visual only: paired rounded
  // casting ridges above rear platform, no weapon mechanisms.
@@ -353,37 +323,7 @@ export function features(kit){
   }
   tip(.56,.30,4.32,.049);
  });apron(ctx,.0,.13,.83);wing(ctx,4.02,1.28,.91,.29,K);aeroMirror(ctx,1.449,.914,.986,paint);tintscreen(ctx,lin('#a135ad'));wheel(ctx,'HW TURBO','#8a37bd','#b075cd','#7c3caf',{metal:true});},
-'id-hbg07'(ctx){const {g,twin,hi,dz,paint,PAINT,side,prow,stern,bonnet,blob,line}=ctx,{box,drum,tip}=shop(ctx),deck=(x,d,l)=>bonnet(d,x,l);
- // Squared R34 grille & bumper apertures, rear four circular lenses and low
- // race spoiler. Real casting's face is not the RLC opening hood mold.
- twin(()=>{meshintake(ctx,[[-.01,.24,.43],[.39,.25,.46],[.68,.28,.45]],.014);meshintake(ctx,[[-.01,.51,.61],[.27,.53,.61],[.40,.55,.61]],.014);
-  blob(prow,[[.43,.54,.66],[.63,.55,.68],[.77,.56,.66]],K,gloss,.014,{n:16,across:4,r0:.011,r1:.012});line(prow,[[.45,.61],[.64,.62],[.77,.60]],.031,I,LENS,.024);
-  if(hi)for(let j=0;j<3;j++)line(prow,[[.12,.30+j*.042],[.62,.31+j*.042]],.006,D,mat,.025);
-  door(ctx,[[1.52,.87],[1.53,.31],[2.85,.31],[3.02,.53],[3.09,.89]]);
-  g.loft([[1.31,.839,.046,.191,.25],[1.432,.876,.066,.111,.262],[2.84,.896,.065,.117,.241],[3.093,.901,.072,.137,.327],[3.169,.879,.044,.198,.343]].map(([d,x,w,bot,top])=>({z:dz(d),x,w,bot,top,e:4})),{seg:hi?12:6,c:paint,m:PAINT});
-  blob(stern,[[0,.179,.388],[.451,.18,.386],[.75,.241,.399]],K,CARBON,.011,{n:10,across:3,r0:0,r1:.025});
-  line(side,[[1.437,.192],[2.85,.185],[3.104,.261]],.013,D,METAL,.023);
-  if(hi){
-   line(side,[[2.727,.828],[2.867,.831]],.017,D,gloss,.018);
-   line(side,[[.346,.506],[.475,.511]],.021,lin('#f59622'),LENS,.019);
-   line(prow,[[.573,.468],[.729,.466]],.025,lin('#f59a28'),LENS,.022);
-   line(stern,[[.467,.502],[.669,.504]],.036,I,LENS,.017);
-   for(const x of [.497,.608,.701]){
-    const p=prow(x,.609,.017);
-    drum([x,p[1],p[2]-dz(0)],'z',[[.043,0],[.036,-.009],[.029,-.009],[.001,-.01]],steel,CHROME,12);
-   }
-   for(const x of [.164,.331])line(stern,[[x,.218],[x,.352]],.021,D,METAL,.017);
-   line(deck,[[.442,.175],[.475,.792],[.635,1.354]],.007,D,mat,.011);
-  }
-  for(const [x,r] of [[.49,.085],[.72,.097]]){const p=ctx.stern(x,.72,.022);const at=[p[0],p[1],p[2]-dz(0)];
-   drum(at,'z',[[r*1.09,-.018],[r*1.05,.001],[r*.92,.005]],D,gloss,hi?22:10);
-   drum(at,'z',[[r*.93,.004],[r*.83,.011],[r*.58,.011],[r*.47,.007]],R,LIGHT,hi?22:10);
-   drum(at,'z',[[r*.49,.007],[.001,.009]],lin('#7e0b16'),gloss,hi?16:8);}
- });apron(ctx,0,.125,.84);wing(ctx,4.25,1.30,.85,.24,K);aeroMirror(ctx,1.626,.951,.989,paint);
- tip(.57,.253,4.574,.082,steel,CHROME);
- line(prow,[[-.066,.559],[.066,.559]],.018,steel,METAL,.018);
- line(prow,[[0,.542],[.038,.542]],.019,R,LIGHT,.021);
- wheel(ctx,'SPEED GRAPHICS','#c9ccca','#ca2736','#a4a7aa',{metal:true});},
+'id-hbg07'(ctx){r34({})(ctx,kit);if(ctx.hi)wheel(ctx,'SPEED GRAPHICS','#c9ccca','#ca2736','#a4a7aa',{metal:true});},
 'id-hbg08'(ctx){const {g,twin,hi,close,dz,paint,PAINT,side,prow,stern,line,blob}=ctx,{box,rod,drum}=shop(ctx);
  // Chrome rail hot rod has fully visible side truss and longitudinal
  // engine cylinder bank in several independently sculpted machine assemblies.

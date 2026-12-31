@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {parts26} from './road26f.js?v=3';
 import {STRIDE,lin} from './mesh.js?v=5';
+import {BRR,broncoR,UMG,unimog} from './roadtruck.js?v=1';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),bump=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;
 const base={ownDoors:true,fan:24,fairing:.075,crisp:.010,clearance:.032,shoulder:[.08,.066],flare:[.016,.57,.68],sill:.14,cuts:[[0,.04,.095,.16,.23,.32,.40,.49,.58,.67,.76,.84,.91,1],[0,.08,.16,.28,.42,.56,.72,.90,1]]};
 const truck={...base,fairing:.043,crisp:.007,clearance:.045,sill:.43,flare:[.012,.45,.62],sidewall:[.007,.007],shoulder:[.045,.035],well:.65};
@@ -13,14 +14,8 @@ export const shapes={
  // four distinct flat squared fenders and a comb of rear engine vents.
  'id-hbg30':{...truck,front:.73,length:4.28,eye:.28,sill:.30,fairing:.025,crisp:.004,shoulder:[.030,.026],body:[[0,.49,.53,.73],[.11,.58,.70,.90],[.32,.72,.83,.97],[.54,.78,.89,1.00],[.73,.80,.91,1.01],[1.05,.81,.91,.98],[1.32,.79,.82,.86],[1.60,.76,.78,.75],[1.87,.74,.77,.75],[2.16,.74,.77,.76],[2.45,.77,.80,.79],[2.71,.84,.87,.91],[2.97,.89,.94,.99],[3.40,.89,.94,1.01],[3.67,.83,.89,.99],[4.02,.75,.81,.94],[4.28,.68,.72,.83]],nose:[[.27,.060],[.45,.024],[.63,0],[.72,.03]],tail:[[.28,.09],[.46,.025],[.70,0]],sweep:[.08,.08],
  cabin:{open:{foot:[1.35,.45],top:[1.59,.42,1.27],bow:.02,plain:true},a:1.35,b:1.59,c:2.59,d:2.79,base:.50,roof:.46,door:2.36,quarter:2.50},seat:2.10,lid:{open:.42,start:1.45,end:2.74,half:()=>.55,c:'#62251d',m:[.65,0,.12]},trimming:['#b82920','#c44329'],sideWidth(d,y,{w,t}){return w-.02*t*t-.11*bump(d-2.13,.60)*bump(y-.55,.20);},floor:()=>.31,hem:(d,o)=>Math.max(o,.30)},
- // Unimog 1300L: cab over front axle, short pointed bonnet, low cargo bed with
- // tall molded sides and two huge spare tyres standing abreast at the back.
- 'id-hbg31':{...truck,front:.82,length:4.44,eye:.25,sill:.70,fairing:.025,crisp:.005,shoulder:[.026,.022],body:[[0,1.00,1.02,.80],[.10,1.08,1.12,.91],[.32,1.16,1.19,1.00],[.55,1.21,1.23,1.045],[.82,1.23,1.24,1.06],[1.03,1.24,1.24,1.04],[1.32,1.24,1.24,1.02],[1.65,1.23,1.24,1.01],[1.95,1.20,1.21,1.02],[2.15,1.10,1.13,1.03],[2.48,1.04,1.06,1.04],[2.80,1.03,1.06,1.05],[3.15,1.01,1.05,1.06],[3.37,1.02,1.04,1.06],[3.69,1.02,1.04,1.02],[4.10,1.00,1.02,.97],[4.44,.97,.99,.90]],nose:[[.44,.09],[.62,.04],[.86,.005],[1.10,0]],tail:[[.43,.08],[.64,.015],[.98,0]],sweep:[.075,.04],
- roof:[[.44,1.22],[.47,1.57],[.50,1.86],[.57,2.07],[.65,2.12],[1.08,2.13],[1.47,2.13],[1.79,2.11],[1.99,2.08],[2.08,1.84],[2.17,1.22]],cabin:{a:.42,b:.65,c:1.96,d:2.18,base:.89,roof:.84,door:1.47,quarter:1.90,flat:true,pillars:true,closed:true,margin:[.95,.84],round:.015,crown:.024,trim:.018,header:.12},seat:1.10,trimming:['#181a1c','#27292b'],lid:{open:.40,start:2.26,end:4.27,half:()=>.77,c:'#8a713e',m:[.70,.08,.25]},sideWidth(d,y,{w,t}){return w-.014*t*t;},floor:()=>.72,hem:(d,o)=>Math.max(o,.70)},
- // Bronco R race prototype: squared five-panel body, long high shell and short
- // angled hood, high clearance, exposed blue race cage and recovery bumper.
- 'id-hbg32':{...truck,front:.78,length:4.47,eye:.19,sill:.49,fairing:.029,crisp:.006,shoulder:[.032,.026],body:[[0,.88,.91,.83],[.10,.94,.98,.94],[.28,1.03,1.08,1.015],[.52,1.11,1.17,1.05],[.78,1.14,1.19,1.055],[1.05,1.17,1.20,1.05],[1.38,1.17,1.19,1.02],[1.78,1.17,1.18,.985],[2.20,1.18,1.18,.985],[2.64,1.19,1.21,1.00],[3.04,1.20,1.24,1.035],[3.48,1.19,1.24,1.055],[3.78,1.16,1.20,1.03],[4.10,1.13,1.17,.99],[4.47,1.08,1.12,.93]],nose:[[.36,.09],[.52,.04],[.76,.004],[.94,0]],tail:[[.38,.10],[.62,.04],[1.08,0]],sweep:[.09,.06],
- roof:[[1.13,1.20],[1.24,1.41],[1.40,1.63],[1.56,1.77],[1.72,1.815],[2.11,1.83],[2.51,1.83],[3.04,1.83],[3.58,1.825],[3.90,1.81],[4.15,1.77],[4.32,1.58],[4.42,1.14]],cabin:{a:1.06,b:1.65,c:4.05,d:4.44,base:.86,roof:.82,door:2.46,quarter:2.67,flat:true,pillars:true,closed:true,margin:[.94,.86],round:.018,crown:.022,trim:.015,header:.07},seat:1.98,trimming:['#1a1e20','#23313f'],sideWidth(d,y,{w,t}){return w-.022*t*t-.032*bump(d-2.16,.6)*bump(y-.70,.24);},floor:()=>.49,hem:(d,o)=>Math.max(o,.49)},
+ 'id-hbg31':UMG,
+ 'id-hbg32':BRR,
  'id-hbg33':{...av.shapes['nft-hww89'],trimming:['#141518','#202226'],cabin:{...av.shapes['nft-hww89'].cabin,frit:.88}},
  // Second-generation Roadster (2017 concept): much longer glasshouse than the
  // original Lotus-derived model, continuous glass roof, short rear deck.
@@ -110,58 +105,8 @@ export function features(kit){
   if(hi)clubTools(kit).letters(g,(u,v,l)=>roof(-u,2.054+v,l),'94',0,0,.419,.316,ink,satin,{pen:.22,lift:.007});
   // Distinct wing-shaped roof plate, broad centre with lifted front/back edges.
   fin(ctx,[[1.44,1.24,1.40,1.47],[1.64,1.33,1.39,1.45],[1.90,1.35,1.42,1.475],[2.31,1.35,1.40,1.486],[2.61,1.32,1.41,1.50],[2.75,1.21,1.43,1.52]],paint,PAINT);seats(ctx,2.10,1.02,r);wheelsAndBase(ctx,0);},
- 'id-hbg31'(ctx){const {g,G,paint,PAINT,hi,close,dz,twin,blob,line,prow,stern,side}=ctx,{box,rod,drum,lamp}=shop(ctx);
-  // tall rectangular truck grille and headlamps in lower metal bumper; red molded tow winch
-  twin(()=>{blob(prow,[[0,.83,1.11],[.27,.83,1.11],[.49,.85,1.10]],ink,satin,.016,{n:hi?15:7,r0:0,r1:.015});for(let j=0;j<4;j++)line(prow,[[.025,.86+j*.054],[.46,.86+j*.054]],.009,silver,METAL,.028);const p=prow(.72,.72,.02);lamp([p[0],p[1],p[2]-G.z0],[0,0,-1],.090,{c:white,m:LENS,out:.012});rod([[.90,.63,.41],[.99,.69,.83],[.98,.66,1.10]],.045,ink,satin);line(side,[[.56,1.26],[.58,.78],[1.61,.78],[1.65,1.26]],.010,ink,satin,.012);box(.85,.54,2.35,.19,.16,1.82,r,gloss);box(.64,.62,2.30,.25,.26,1.65,ink,satin);for(const [axle,rr] of ctx.axles){const arc=range(hi?18:8,t=>{const a=Math.PI*t;return [axle+(rr+.047)*Math.cos(a),rr+(rr+.047)*Math.sin(a)];});line(side,arc,.054,ink,satin,.025);}
-   // cargo bed side panels rise with tapering upper edge instead of a sedan tail.
-   fin(ctx,[[2.12,.04,1.10,1.50,.88],[2.44,.05,1.05,1.46,.92],[3.08,.05,1.03,1.35,.95],[3.63,.05,1.02,1.20,.94],[4.18,.05,1.00,1.11,.87]],paint,PAINT);
-   line(stern,[[.50,.81],[.77,.81]],.041,red,LIGHT,.015);
-   // independent upright spare tyres in bed, visible knobbly tread, not animated axle flags.
-   drum([.45,1.42,3.57],'x',[[.16,-.15],[.34,-.15],[.39,-.11],[.41,-.06],[.41,.07],[.36,.14],[.16,.15]],ink,RUBBER,hi?24:10);
-   for(let j=0;j<(hi?16:8);j++){const a=j*6.283/(hi?16:8);box(.45,1.42+.40*Math.cos(a),3.57+.40*Math.sin(a),.31,.045,.055,ink,RUBBER);}
-   drum([.45,1.42,3.57],'x',[[.17,.151],[.15,.166],[.035,.166],[.001,.17]],ink,satin,hi?18:8);
-  });
-  fin(ctx,[[-.054,1.34,.622,.791],[-.018,1.688,.603,.806],[.096,1.798,.591,.799],[.218,1.732,.623,.769]],r,gloss);
-  if(close){
-   twin(()=>{
-    box(.697,.711,-.031,.269,.151,.069,ink,satin);
-    box(.697,.714,-.068,.178,.092,.008,white,LENS);
-    rod([[.808,1.251,.72],[1.025,1.369,.79],[1.053,1.498,.792]],.019,ink,METAL,7);
-    box(1.054,1.536,.802,.109,.228,.078,ink,satin);
-    box(1.054,1.538,.844,.085,.194,.008,silver,CHROME);
-    line(side,[[1.444,1.087],[1.571,1.087]],.024,ink,satin,.017);
-    for(let i=0;i<4;i++)box(.951,.537,1.749+i*.398,.012,.104,.044,steel,METAL);
-    drum([.616,1.42,3.57],'x',[[.131,.001],[.112,.015],[.049,.015],[.001,.023]],steel,METAL,14);
-    rod([[.71,1.106,3.138],[.718,1.563,3.308],[.709,1.672,3.591],[.701,1.071,4.127]],.019,r,gloss,7);
-    blob(stern,[[.433,.735,.881],[.827,.744,.887]],ink,satin,.009,{n:7,across:2,r0:.02,r1:.02});
-    line(stern,[[0,.705],[.723,.706]],.024,steel,METAL,.014);
-   });
-   for(let i=-4;i<=4;i++)drum([i*.047,.83,.045],'x',[[.079,-.013],[.083,0],[.079,.013]],ink,METAL,10);
-  }
-  box(0,.78,.045,.60,.15,.12,r,gloss);drum([0,.83,.045],'x',[[.102,-.28],[.103,-.23],[.076,-.21],[.075,.21],[.103,.23],[.102,.28]],silver,METAL,hi?18:8);tintGlass(ctx,'#a11914');wheelsAndBase(ctx,1);},
- 'id-hbg32'(ctx){const {g,G,paint,PAINT,hi,close,dz,twin,blob,line,prow,stern,side}=ctx,{box,rod}=shop(ctx);
-  twin(()=>{blob(prow,[[0,.77,.99],[.52,.77,.99],[.82,.80,.98]],ink,satin,.014,{r0:0,r1:.015});line(prow,[[.441,.865],[.74,.865]],.029,white,LENS,.026);
-   const lamp=prow(.669,.865,.018);
-   shop(ctx).drum([lamp[0],lamp[1],lamp[2]-dz(0)],'z',[[.101,0],[.088,-.009],[.069,-.009],[.068,-.006]],white,LENS,hi?18:9);
-   for(let j=0;j<2;j++)line(prow,[[.012,.793+j*.142],[.517,.793+j*.142]],.008,steel,METAL,.022);
-   blob(stern,[[.439,.936,1.084],[.806,.941,1.079]],ink,satin,.012,{n:8,across:2,r0:.026,r1:.029});
-   blob(stern,[[0,.689,.936],[.436,.702,.924],[.759,.779,.899]],ink,kit.grille,.012,{n:9,across:3,r0:0,r1:.024});
-   if(hi){
-    rod([[.323,.527,.004],[.508,.554,.049],[.851,.672,.169],[.921,.693,.342]],.033,blue,gloss,7);
-    line(side,[[2.373,1.064],[2.519,1.064]],.021,ink,satin,.021);
-    line(stern,[[.478,.981],[.714,.985]],.019,r,LIGHT,.02);
-    for(const x of [.142,.307,.472])line(stern,[[x,.745],[x,.882]],.014,steel,METAL,.017);
-   }box(.86,.43,2.20,.22,.15,1.68,ink,satin);for(const [axle,rr] of ctx.axles){const arc=range(hi?20:8,t=>{const a=Math.PI*t;return [axle+(rr+.042)*Math.cos(a),rr+(rr+.042)*Math.sin(a)];});line(side,arc,.039,ink,satin,.024);}
-   line(side,[[1.52,1.14],[1.54,.70],[2.56,.70],[2.67,1.15]],.013,ink,satin,.014);line(stern,[[.43,1.03],[.74,1.03]],.04,red,LIGHT,.025);
-   // Exposed blue protection/recovery cage exactly as molded plastic in HBG32.
-   rod([[.70,.80,3.84],[.86,.71,4.25],[.78,.56,4.43],[.39,.55,4.43]],.048,blue,gloss);
-   rod([[.69,1.19,1.60],[.69,1.72,1.86],[.69,1.75,3.90],[.69,1.0,4.17]],.044,blue,gloss);
-   rod([[.69,1.11,1.62],[.69,1.68,2.05]],.042,blue,gloss);
-  });
-  fin(ctx,[[-.004,.869,.468,.609],[.064,1.465,.419,.628],[.203,1.67,.429,.623],[.375,1.615,.493,.591]],ink,satin);
-  fin(ctx,[[G.L-.206,1.433,.51,.632],[G.L-.073,1.633,.488,.647],[G.L+.039,1.213,.518,.609]],blue,gloss);
-  if(close)clubTools(kit).letters(g,(u,v,l)=>prow(-u,v,l),'BRONCO',0,.863,.786,.087,white,satin,{lift:.031,pen:.21});
-  wheelsAndBase(ctx,2);},
+ 'id-hbg31'(ctx){unimog(ctx,kit);if(ctx.hi)wheelsAndBase(ctx,1);},
+ 'id-hbg32'(ctx){broncoR(ctx,kit);if(ctx.hi)wheelsAndBase(ctx,2);},
  'id-hbg33'(ctx){fa['nft-hww89'](ctx);
   const {twin,line,side,nose,close,paint,PAINT}=ctx,{rod,box}=shop(ctx);
   twin(()=>{
