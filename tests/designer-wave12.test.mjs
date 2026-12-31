@@ -87,3 +87,24 @@ test('HPJ33 preserves the descending fastback and separate asymmetric mineral cl
   for(let n=1;n<heights.length;n++)assert.ok(heights[n-1].h-heights[n].h>.038&&heights[n].h>.88,JSON.stringify(heights));
  }
 });
+
+test('HPJ34 open rear hoop, two inset boards, paired skegs and copper on both sides of the nose',()=>{
+ const r=cars[3].road,G=roadGeometry(r);
+ for(const lod of [2,3]){
+  const {v,i}=buildRoadCar(r,lod),fins=new Set(),nose=new Set(),boards=new Set();
+  let arch=0,engine=0;
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-G.z0;
+   if(v[k+16]!==0)continue;
+   if(d>3.72&&d<3.89&&Math.abs(x)<.25&&y>1.09)arch++;
+   if(d>3.97&&d<4.17&&Math.abs(x)<.51&&y>.92&&y<1.03)engine++;
+   if(d>3.21&&d<3.47&&y>1.012&&Math.abs(x)<.47)fins.add(Math.round(x/.1));
+   if(d>2.1&&d<2.95&&Math.abs(x)<.57&&y>.866&&y<.92)boards.add(Math.sign(x));
+   if(d<.36&&v[k+11]>.6&&v[k+6]>v[k+7]*1.5)nose.add(Math.sign(x));
+  }
+  assert.ok(arch>3&&engine>25,String([arch,engine]));
+  assert.deepEqual([...boards].sort(),[-1,1]);
+  assert.deepEqual([...fins].sort((a,b)=>a-b),[-4,-2,2,4]);
+  assert.deepEqual([...nose].sort(),[-1,1]);
+ }
+});
