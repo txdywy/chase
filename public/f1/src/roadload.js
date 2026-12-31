@@ -209,7 +209,7 @@ const FILES=[
  ['turbinetime',()=>import('./road15l.js?v=2')],
  ['koolkombi',()=>import('./road15k.js?v=2')],
  ['kafer',()=>import('./road18k.js?v=1')],
- ['power70',()=>import('./road15j.js?v=2')],
+ ['power70',()=>import('./road15j.js?v=3')],
  ['wagon510',()=>import('./road15i.js?v=2')],
  ['svo84',()=>import('./road15h.js?v=2')],
  ['charger70',()=>import('./road14m.js?v=3')],

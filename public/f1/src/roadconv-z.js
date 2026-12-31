@@ -1,7 +1,7 @@
 // Convention cars, set z: artwork and trim, from photographs of each car.
 import {studio,redline,branded,several} from './roadconv-kit.js?v=1';
 import {rims,bare,wall,raised} from './roadhouse.js?v=1';
-import {alike,recoat,sift} from './road100-fine.js?v=1';
+import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
 import {tailor} from './road100-tailor.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
@@ -489,7 +489,7 @@ const defArt=t=>{
 
 // ---- the first of the small off-roaders, 1967, lifted over balloon tyres: fire along blue flanks, a black hard top ----
 const B6={front:.610,wb:2.337,half:2.4,y:.520};
-const b67Shape={lid:undefined,well:undefined,front:.610,length:3.650,crown:-.010,fairing:.06,crisp:.010,ownDoors:true,thin:true,eye:.20,shoulder:[.045,.040],sill:.956,flare:[0,.5,.6],sidewall:[0,0],
+const b67Shape={shallow:true,lid:undefined,well:undefined,front:.610,length:3.650,crown:-.010,fairing:.06,crisp:.010,ownDoors:true,thin:true,eye:.20,shoulder:[.045,.040],sill:.956,flare:[0,.5,.6],sidewall:[0,0],
  arches:[[.503,.252,.163,.925],[.503,.252,.085,.896]],
  body:[[0,1.588,1.562,.768],[.04,1.608,1.586,.784],[.20,1.628,1.612,.796],[.70,1.650,1.636,.800],[1.14,1.668,1.654,.800],[1.30,1.672,1.658,.800],[3.50,1.672,1.658,.798],[3.650,1.664,1.648,.786]],
  nose:[[1.060,.018],[1.100,.004],[1.200,0],[1.500,0],[1.562,.012]],tail:[[.960,.012],[1.000,0],[1.600,0],[1.648,.006]],sweep:[.030,.018],
@@ -827,13 +827,13 @@ export const TRIM={
  'cv-blr40':{open:false,shape:{length:6.40},wheel:bare,drop:()=>false,after:several(hauler,rims('redline'),redline()),art:haulArt},
  'cv-glh77':{open:false,shape:d21Shape,wheel:bare,drop:none,after:several(drawn(hard),rims('street',{cap:'#d9dbde'})),art:hardArt},
  'cv-gdf77':{open:false,shape:c62Shape,wheel:{...bare,wall:undefined},drop:none,after:several(drawn(surf),rims('street',{cap:'#d9dbde'}),branded('STREET',[1],{h:.034,arc:.42})),art:surfArt},
- 'cv-gxj13':{open:false,shape:defShape,wheel:{bright:false,cap:undefined,taper:undefined,enamel:true,count:5,lip:.030,holes:[.150,.0170,1.7],dish:.055,polished:false,unpolished:true,hub:false,tone:'#f6cb14',caliper:undefined},drop:none,after:several(drawn(defender),dish([[.16,-.055],[.14,-.030],[.0005,-.028]],'#e9bd10',[.4,.05,.45]),knobs({n:20,w:.090,l:.068,h:.026})),art:defArt},
- 'cv-dhc07':{open:false,shape:b67Shape,wheel:bare,drop:none,after:several(drawn(early),rims('street',{cap:'#d9dbde'}),(ctx,kit,tools)=>{if(!ctx.close)return;for(const k of [0,1]){const rim=24*.0127;tools.branded(ctx,k,'MUDDER',rim+.125,.066,.50,-.75);tools.branded(ctx,k,'KENTUCKY',rim+.125,.066,.62,2.15);}},knobs({n:22,w:.110,l:.075,h:.020})),art:earlyArt},
+ 'cv-gxj13':{open:false,shape:defShape,wheel:{bright:false,cap:undefined,taper:undefined,enamel:true,count:5,lip:.030,holes:[.150,.0170,1.7],dish:.055,polished:false,unpolished:true,hub:false,tone:'#f6cb14',caliper:undefined},drop:none,after:several(drawn(defender),dish([[.16,-.055],[.14,-.030],[.0005,-.028]],'#e9bd10',[.4,.05,.45]),knobs({n:16,w:.090,l:.084,h:.026})),art:defArt},
+ 'cv-dhc07':{open:false,shape:b67Shape,wheel:bare,drop:none,after:several(drawn(early),rims('street',{cap:'#d9dbde'}),(ctx,kit,tools)=>{if(!ctx.close)return;for(const k of [0,1]){const rim=24*.0127;tools.branded(ctx,k,'MUDDER',rim+.125,.066,.50,-.75);tools.branded(ctx,k,'KENTUCKY',rim+.125,.066,.62,2.15);}},knobs({n:20,w:.110,l:.080,h:.020})),art:earlyArt},
  'cv-hwnat24':{open:false,shape:b85Shape,wheel:{enamel:true,count:8,lip:.030,holes:[.158,.0210,1.0],dish:.060,polished:false,unpolished:true,hub:false,tone:'#e2b010',caliper:undefined},drop:none,after:several(drawn(full),dish([[.17,-.060],[.15,-.040],[.075,-.036],[.070,-.020],[.0005,-.018]],'#e0ae0e',[.4,.05,.45]),dish([[.070,-.019],[.0005,-.014]],'#c9ccd0',[.3,1,0]),knobs({n:22,w:.095,l:.066,h:.028})),art:fullArt},
  'cv-jkb98':{open:false,shape:tacShape,wheel:{matt:true,unpolished:true,count:7,width:.0230,lip:.040,twist:0,dish:.050,hub:false,polished:false,tone:'#0d0e10',taper:[1.0,.85,.95,1.6],holes:undefined,caliper:undefined},drop:none,
   after:several(drawn(tacoma),dish([[1.10,-.004],[1.095,.010],[1.07,.014],[.92,.014],[.90,.006],[.895,-.010]],'#b9bcbf',[.28,.85,.3]),studs(18,1.0,.0155,.0085,'#131416'),dish([[.10,-.040],[.085,-.020],[.0005,-.018]],'#c9ccd0',[.3,1,0]),knobs({n:20,w:.095,l:.072,h:.022})),art:tacArt},
  'cv-hwnat26':{open:false,shape:toyShape,wheel:{matt:true,count:5,lip:.022,holes:[.172,.0270,2.0],dish:.030,polished:false,unpolished:true,hub:true,tone:'#a4a5a6',caliper:undefined},drop:none,after:several(drawn(toyota),dish([[.11,-.004],[.085,.012],[.0005,.014]],'#b08a3c',[.3,1,0]),knobs({n:20,w:.105,l:.066,h:.034})),art:toyArt},
- 'cv-djx39':{shape:{crown:-.063,clearance:.055,trimming:['#e4e3e0','#cfcfd2',true],cabin:{paint:'#e9e8e6',low:.40}},wheel:{...bare,count:5,width:.010,dish:.085},drop:bajaDrop,after:several(baja,dish([[1.02,.002],[1.0,.009],[.965,.010],[.94,.002],[.88,-.030],[.70,-.052],[.42,-.058],[.36,-.050],[.33,-.030],[.24,-.026],[.0005,-.024]]),dish([[.20,-.0255],[.0005,-.022]],'#9a9ca0',[.3,1,0]),redline([0,1],{at:.075,w:.013}),knobs({n:13,w:.115,l:.120,h:.020}),raised(.045).after),bay:(ctx,...a)=>{raised(.045).bay(ctx,...a);const {g}=ctx,k=[];for(let i=0;i<g.i.length;i+=3){const q=[0,1,2].map(j=>g.i[i+j]*STRIDE);if(!q.every(o=>g.v[o+16]>4&&g.v[o+1]>1.30))k.push(...g.i.slice(i,i+3));}g.i=k;},art:bajaArt},
+ 'cv-djx39':{shape:{crown:-.063,clearance:.055,trimming:['#e4e3e0','#cfcfd2',true],cabin:{paint:'#e9e8e6',low:.40}},wheel:{...bare,count:5,width:.010,dish:.085},drop:bajaDrop,after:several(baja,dish([[1.02,.002],[1.0,.009],[.965,.010],[.94,.002],[.88,-.030],[.70,-.052],[.42,-.058],[.36,-.050],[.33,-.030],[.24,-.026],[.0005,-.024]]),dish([[.20,-.0255],[.0005,-.022]],'#9a9ca0',[.3,1,0]),redline([0,1],{at:.075,w:.013}),knobs({n:13,w:.115,l:.120,h:.020}),raised(.045).after,ctx=>tidy(ctx,0)),bay:(ctx,...a)=>{raised(.045).bay(ctx,...a);const {g}=ctx,k=[];for(let i=0;i<g.i.length;i+=3){const q=[0,1,2].map(j=>g.i[i+j]*STRIDE);if(!q.every(o=>g.v[o+16]>4&&g.v[o+1]>1.30))k.push(...g.i.slice(i,i+3));}g.i=k;},art:bajaArt},
  'cv-dmj05':{wheel:{count:5,width:.0460,lip:.034,dish:.030,taper:[.95,.85,.90,1.25],polished:true,bright:true,hub:true,cap:'#d9dcdf',tone:'#e2e5e8'},drop:longDrop,after:lone,art:loneArt},
  'cv-jkc05':{wheel:{count:5,width:.0150,split:.120,lip:.022,polished:true,bright:true,hub:true,tone:'#d9dcdf',dish:.030,taper:undefined},art:typhoon},
  'cv-k3820':{wheel:bare,shape:{trimming:['#1b1c1f','#2c2e33']},after:several(rims('street',{cap:'#d4d6d8'}),wall('#e6e3d8',.885,.022)),art:flashsider},

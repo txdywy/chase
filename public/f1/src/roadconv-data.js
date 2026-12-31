@@ -438,7 +438,7 @@ return [
  {id:3452,key:'cv-c5773',base:'supervan',sku:'C5773',name:'七十年代厢车 70s Van · 第 17 届大会',short:'70s Van',title:'70s Van',show:'L03',role:'P',made:0,colour:'黑底双层橙红焰',paint:'#0a0a0d',finish:'gloss',trim:'#141518',wheel:'#a4a8ae',
   over:{atlas:{half:2.4,y:.58,side:.70},headline:'车顶长筋和进气口 · 镀铬侧踏板 · 红线轮胎'},src:U+'70s-van/C5773/black.html'},
  {id:3453,key:'cv-l8695',base:'supervan',sku:'L8695',name:'Super Van 超级厢车 · 第 8 届年会',short:'Super Van',title:'Super Van',show:'N08',role:'H',made:10000,colour:'白顶黑身橙黄折带',paint:'#0a0a0c',finish:'gloss',trim:'#141518',wheel:'#dfe2e6',
-  over:{atlas:{half:2.4,y:.58,side:.70},headline:'高身大轮 · 车顶长筋和进气口 · 镀铬侧踏板',tyres:{front:'245/45 R20',rear:'245/45 R20',rimF:20,rimR:20}},src:U+'super-van/L8695/black-and-white.html'},
+  over:{atlas:{half:2.4,y:.58,side:.70},headline:'高身大轮 · 车顶长筋和进气口 · 镀铬侧踏板',dims:{length:4.44,width:2.09,height:1.99,wheelbase:2.79,trackF:1.68,trackR:1.68},tyres:{front:'245/45 R20',rear:'245/45 R20',rimF:20,rimR:20}},src:U+'super-van/L8695/black-and-white.html'},
  {id:3454,key:'cv-gdf72',base:'dodgevan',sku:'GDF72',name:"道奇 '66 A100 厢车 · 第 19 届年会",short:"'66 Dodge A100",title:"'66 Dodge A100",show:'N19',role:'3',made:4000,colour:'金属浅绿路牌红线',paint:'#959e38',finish:'metal',trim:'#2a2a22',wheel:'#dfe2e6',
   over:{headline:'平头厢车 · 五孔镀铬轮 · 右侧对开门',atlas:{half:2.4,y:.58,side:.60}},src:U+'66-dodge-a100/GDF72/metallic-light-green.html'},
  ];})(),
