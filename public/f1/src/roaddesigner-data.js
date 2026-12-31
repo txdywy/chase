@@ -381,24 +381,41 @@ DESIGNER_CARS.push({id:5013,key:ar930,code:'AR3',name:'1986 Porsche 930A · Dani
 DESIGNER_PAINT[ar930]={id:5013,number:'HPJ30',finishes:[{name:'Arsham 930A 原版 · HPJ30',ink:arWhite,paint:arWhite,coat:[-1,.19,.12,0],art:1},{name:'HPJ30 珍珠白净漆（模拟）',ink:arWhite,paint:arWhite,coat:[.08,.17,.15,0]},{name:'HPJ30 石墨（模拟）',ink:'#39383b',paint:'#39383b',coat:[.10,.20,.17,0]}]};
 DESIGNER_ART[ar930]=[a=>{
  const z=d=>d-2.071,m='#65c9b5',b='#badce2',gray='#9b9e9b',olive='#565c42',purple='#484254',k='#26272a',w='#f5f1e9';
- const wave=[[.20,.64],[.45,.68],[.78,.63],[1.05,.58],[1.40,.55],[1.85,.54],[2.31,.55],[2.70,.62],[3.10,.69],[3.40,.63],[3.80,.51],[4.19,.47]];
+ // Parallel sweeps over the front shoulder, door and rear haunch.
+ const wave=[[.18,.635],[.54,.703,.85,.764,1.18,.705],[1.54,.636,1.72,.64,2.24,.639],[2.67,.633,2.75,.793,3.15,.797],[3.46,.807,3.75,.609,4.18,.586]];
+ const colors=[[m,0,.038],[gray,-.039,.032],[w,-.07,.03],[b,-.108,.046],[olive,-.155,.044],[purple,-.202,.051]];
+ const panel=(x,y,rx,ry)=>{
+  for(const [c,inset] of [[k,0],[w,.013]]){
+   const dx=rx-inset,dy=ry-inset;
+   a.fill(c,[z(x-dx),y-dy],[z(x+dx),y-dy],[z(x+dx),y+dy],[z(x-dx),y+dy]);
+  }
+ };
  a.both(()=>{
-  for(const [c,o,t]of [[m,0,.042],[gray,-.048,.036],[w,-.087,.031],[b,-.12,.048],[olive,-.172,.044],[purple,-.22,.042]])a.line(c,t,...wave.map(([d,y])=>[z(d),y+o]));
-  // Physical sample's racing number squares intentionally have no number.
-  a.fill(k,[z(1.66),.35],[z(2.19),.35],[z(2.19),.80],[z(1.66),.80]);
-  a.fill(w,[z(1.678),.367],[z(2.172),.367],[z(2.172),.782],[z(1.678),.782]);
-  a.word('ARSHAM STUDIO',z(1.94),.31,.070,k,{squash:.91});a.word('ARSHAM',z(1.94),.87,.084,k,{slant:1});
-  a.word('SAFARI',z(1.05),.78,.054,k,{slant:1});a.word('STANDARD',z(1.45),.84,.043,k);a.word('ISSUE',z(1.45),.79,.043,k);
-  a.word('ARSHAM',z(2.38),.83,.04,m);a.disc(k,z(2.66),.82,.054);a.disc(w,z(2.66),.82,.023);
+  for(const [c,o,t]of colors)a.line(c,t,...wave.map(row=>row.map((v,i)=>i%2?v+o:z(v))));
+  panel(1.959,.548,.268,.217);
+  a.word('arsham studio',z(1.96),.297,.08,k,{squash:.9});
+  a.word('ARSHAM STUDIO',z(1.96),.803,.052,k,{slant:1,squash:.88});
+  a.word('Safari',z(1.191),.78,.057,k,{slant:1});a.word('STANDARD',z(1.47),.815,.036,k);a.word('ISSUE',z(1.47),.774,.036,k);
+  a.word('ARSHAM',z(2.429),.81,.041,k);a.disc(k,z(2.717),.797,.055);a.disc(w,z(2.717),.797,.026);
+  a.line(k,.013,[z(1.696),.772],[z(2.225),.772]);
  });
  a.top(()=>{
-  for(const [c,x,t]of [[m,-.09,.033],[gray,-.055,.030],[b,-.018,.031]])a.line(c,t,[z(.14),x],[z(1.25),x]);
-  a.word('ARSHAM',z(.55),0,.09,k,{turn:Math.PI/2});a.word('STUDIO',z(.77),0,.086,k,{turn:Math.PI/2});
-  a.line(k,.009,[z(.88),-.29],[z(1.19),-.29],[z(1.19),.29],[z(.88),.29],[z(.88),-.29]);
-  for(const [d,c]of [[2.02,m],[2.41,k]]){a.fill(c,[z(d-.13),-.40],[z(d+.12),-.40],[z(d+.12),-.25],[z(d-.03),-.12],[z(d+.12),.05],[z(d+.12),.24],[z(d-.13),.24],[z(d-.13),.11],[z(d-.01),-.03],[z(d-.13),-.2]);}
-  a.word('ARSHAM STUDIO',z(2.21),-.52,.075,k,{turn:0});a.word('ARSHAM STUDIO',z(2.21),.52,.075,k,{turn:Math.PI});
-  for(const [c,x,t]of [[m,-.12,.042],[gray,-.075,.034],[b,-.03,.035]])a.line(c,t,[z(3.43),x],[z(4.17),x]);
-  a.word('ARSHAM',z(3.99),.30,.063,k,{turn:Math.PI/2});
+  for(const [c,o,t] of colors)a.line(c,t*.71,[z(.025),-.237+o*.73],[z(1.367),-.237+o*.73]);
+  a.word('arsham',z(.493),.052,.091,k,{turn:Math.PI/2});
+  a.word('studio',z(.591),.052,.089,k,{turn:Math.PI/2});
+  panel(.852,.055,.178,.214);
+  for(const x of [-.63,.63])a.word('SHAPETECTURE',z(.868),x,.046,k,{turn:x<0?0:Math.PI});
+  a.word('STANDARD ISSUE',z(1.163),.05,.036,k,{turn:Math.PI/2});
+  for(const [d,c]of [[2.12,m],[2.409,k]]){
+   if(c===m)panel(d,0,.135,.402);
+   for(let j=0;j<4;j++){
+    const x=-.36+j*.18;
+    const slope=j%2?-.061:.061;
+    a.fill(c===m&&j%2?gray:c,[z(d-slope-.047),x],[z(d+slope-.047),x+.18],[z(d+slope+.047),x+.18],[z(d-slope+.047),x]);
+   }
+  }
+  a.word('arsham studio',z(2.264),-.49,.064,k,{squash:.9});
+  a.word('arsham studio',z(2.264),.49,.064,k,{turn:Math.PI,squash:.9});
  });
  a.tail(()=>{a.word('PORSCHE',0,.50,.064,k);});
 }];
