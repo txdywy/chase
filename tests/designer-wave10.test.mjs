@@ -29,3 +29,21 @@ test('HPJ32 has low paired blowers with four curved runners per bank and a raise
   assert.ok(G.S.hem(2.6,0)>.18);
  }
 });
+
+test('HPJ28 has four rounded outlets per side, raised blower and a continuous rolled tail',()=>{
+ const r=cars.find(t=>t.id===5016).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),pipes=[new Set(),new Set()];
+  let scoop=0,roof=0,tail=0;
+  for(let k=0;k<v.length;k+=STRIDE){
+   if(v[k+16]!==0)continue;
+   const x=Math.abs(v[k]),y=v[k+1],d=v[k+2]-G.z0;
+   if(d>4.4){tail++;assert.ok(y>.25,'bumper below the undertray');}
+   if(d>.62&&d<1.19&&x<.20&&y>1.417)scoop++;
+   if(d>2.51&&d<2.96&&x<.53&&y>1.30)roof++;
+   if(x>.989&&y<.24&&d>1.3&&d<1.86)pipes[Number(v[k]>0)].add(Math.round((d-1.374)/.132));
+  }
+  for(const side of pipes)assert.deepEqual([...side].sort(),[0,1,2,3]);
+  assert.ok(scoop>=4&&roof>5&&tail>10,[lod,scoop,roof,tail].join(' '));
+ }
+});
