@@ -24,6 +24,7 @@ export function skinOf(S){
 //  axles [front, rear]; ends [nose, tail]; top, belt, wide, power, foot: the body's curves; lean: how the nose leans back
 //  wing {crest, mid, out: curves; arch [[d, y, r], [d, y, r]]; low [front, board, rear]; art: they carry the artwork of the flanks; pieces [[d0, d1], ...]; flat [d0, d1] the board; colour; ribs}
 //  screen {foot, head, y, half [foot, head], frame, glass, split}
+//  (screen.none: a cockpit without one)
 //  hard {kh, screen [d0, d1], hole, side [[d0, d1, w0, w1, v0, v1, r], ...], back [d0, d1, hole d0, d1, half width in k]} for a roof in one piece with the body
 //  well [d0, d1, k, r] and soft {top, belt, wide, power: curves; from, to; colour; door [d0, d1, v0, v1, r]; back} for an open car and its cover
 //  fixed: the wings and lamps stay when the nose tips
@@ -155,7 +156,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
     {const ax=[0,.42,.91],at=turned(z(o),ax),v=g.n,r1=.170;
      spin(g,(r,_,a)=>at(r1+.012*Math.cos(r*2*Math.PI),.012*Math.sin(r*2*Math.PI),a),range(pick(6,5,4,4),t=>[t,0]),pick(28,18,9,6),S.seats.rim?lin(S.seats.rim):ink,gloss);
      if(hi)for(let k=0;k<3;k++){const a=k*2*Math.PI/3+Math.PI/2;g.tube([at(.018,-.012,a),at(r1,0,a)],.008,.008,{sides:5,c:steel,m:METAL,up:[0,1,0]});}
-     for(let i=v;i<g.n;i++){const k=i*17;g.v[k+13]=o[0];g.v[k+14]=o[1];g.v[k+15]=dz(o[2]);g.v[k+16]=3;}
+     for(let i=v;i<g.n;i++){const k=i*17;g.v[k+13]=o[0]+0;g.v[k+14]=o[1];g.v[k+15]=dz(o[2]);g.v[k+16]=3;}
      rod([[o[0],o[1]-.005,o[2]-.015],[o[0],dy-.10,by]],.016,coal,gloss,pick(8,6,4,4));}
     if(hi&&open)rod([[0,floor+.02,q-.62],[.01,floor+.20,q-.60],[-.01,floor+.33,q-.55]],.009,...bright,pick(8,6,4,4));
     if(close&&open)drum([-.01,floor+.345,q-.545],'y',[[.0005,-.022],[.022,-.014],[.027,.002],[.019,.018],[.0005,.024]],[.80,.79,.75],gloss,12);};
@@ -239,7 +240,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
    const tool={ctx,kit,rod,drum,form,face,z,flat,hood,flank,on,wing,pick,K,P,N,bright,chrome,ink,coal,satin,gloss,hide,plain,spin,turned,lin,s,TOP,BELT,WIDE,step};
    const clip=()=>{ahead();front();slats();if(!S.fixed){lamps();if(W.pieces.length>1&&S.opens==='front')wings(W.pieces[0]);}S.nose?.(tool);if(S.opens==='lid'){mark.a=g.n;lid();S.cap?.(tool);}};
    if(W.pieces.length)wells();motor();if(W.pieces.length===1)wings(W.pieces[0]);else for(const q of S.opens==='front'&&!S.fixed?W.pieces.slice(1):W.pieces)wings(q);if(S.fixed)lamps();boards();frameRails();
-   behind();arches();cab();if(open)pane();ends();joints();S.more?.(tool);
+   behind();arches();cab();if(open&&!scr.none)pane();ends();joints();S.more?.(tool);
    if(S.opens==='roof'){clip();mark.a=g.n;cover();}else{if(S.soft)cover();bulkhead();mark.a=g.n;clip();}
    // (what moves is marked in the place of its pivot, since vertices may still be left out before the opener comes to them)
    if(hero&&S.opens)for(let i=mark.a;i<g.n;i++)g.v[i*17+13]=MOVES;

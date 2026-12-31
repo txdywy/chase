@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
-import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=55';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=54';
+import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=56';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';import{site}from '../scripts/site.mjs';
 const wanted=[[4025,'HNJ63'],[4026,'HWR95']],ts=ROAD_TEAMS.filter(t=>wanted.some(([id])=>id===t.id));await loadCars(ts);
 const hash=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
@@ -17,3 +17,36 @@ for(const [id,sku] of wanted){const t=ts.find(t=>t.id===id),r=t.road;
  for(const m of [raised,lower]){assert.ok(m.v.every(Number.isFinite)&&m.i.every(i=>i<m.v.length/STRIDE));for(let j=0;j<m.v.length;j+=STRIDE)if(m.v[j+2]>maxZ(base)+.1)assert.equal(m.v[j+16],0,'trailer static in showroom');}
  });
 }
+
+test('HNJ63 sleeper roof rises behind the bunk port and clears the carrier',()=>{
+ const r=ts.find(t=>t.id===4025).road,{S,WB,z0}=roadGeometry(r);
+ const arch=S.roof.filter(([d])=>d>=2.48&&d<=4.48);
+ assert.ok(arch.length>=6&&arch.every(([,h],i)=>!i||h>arch[i-1][1]));
+ assert.ok(S.cabin.roof/S.cabin.base>.85);
+ const cab=buildRoadCar(r,3);
+ for(const physicalConfiguration of ['carrier','carrier-ramp']){
+  const rig=buildRoadCar({...r,physicalConfiguration},3);
+  const points=m=>{const a=[];for(let i=0;i<m.v.length;i+=STRIDE)if(m.v[i+1]>1.65)a.push(m.v[i+2]-z0);return a;};
+  const rear=Math.max(...points(cab));
+  assert.ok(rear<S.front+WB-.7);
+  const upper=points(rig);
+  assert.equal(upper.filter(d=>d<=rear+.001).length,points(cab).length);
+  const deck=upper.filter(d=>d>rear+.001);
+  assert.ok(deck.length>100&&Math.min(...deck)>rear+.35);
+ }
+});
+
+test('HWR95 tilts both hooked stripes with the cab and leaves the side fairings on the frame',()=>{
+ const r=ts.find(t=>t.id===4026).road,{z0}=roadGeometry(r);
+ const {v}=buildRoadCar(r,3),stripes=[0,0],skirts=[0,0];
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-z0,tag=v[i+16],s=+(x>0);
+  if(Math.abs(x)>1&&d<2.9&&y>1.2&&v[i+6]>.4&&v[i+7]<.02&&v[i+8]<.03){
+   assert.equal(tag,10.5);stripes[s]++;
+  }
+  if(Math.abs(x)>1.14&&d>3.28&&d<3.91&&y>.85&&y<1.02){
+   assert.equal(tag,0);skirts[s]++;
+  }
+ }
+ assert.ok(stripes.every(n=>n>15)&&skirts.every(n=>n>8),JSON.stringify({stripes,skirts}));
+});

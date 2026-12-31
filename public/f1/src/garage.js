@@ -1,9 +1,9 @@
 // 名车车库 in the garage screen: the road cars in the car list, the "同场名车" picker that puts
 // them on the F1 grid, their spec line, and the comparison shown after the flag.
-import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=55';
+import {ROAD_TEAMS,roadTeam} from './roadcar.js?v=56';
 import {stamp} from './sim.js?v=10';
-import {releaseYear} from './garage-data.js?v=54';
-import {ROAD_PAINT} from './roadpaint.js?v=53';
+import {releaseYear} from './garage-data.js?v=55';
+import {ROAD_PAINT} from './roadpaint.js?v=54';
 export {ROAD_TEAMS,roadTeam};
 const KEY='chase-formula26-guests-v1',FEW=5,PAGE=24;
 const SERIES_LABELS={f1:'F1 · 2026 车队',road:'名车车库',own:'本站原创',id:'风火轮 id',nft:'风火轮 NFT',rlc:'风火轮 RLC',conv:'风火轮 展会',hundred:'风火轮 100%',elite:'Hot Wheels Elite 64',designer:'Hot Wheels Designer 联名',vintage:'Hot Wheels Vintage 经典红线',employee:'Hot Wheels 员工限定'};
@@ -102,7 +102,7 @@ export function fillGarage(select,{query,series,status,catalog=CATALOG}={}){
  const group=(label,items)=>{const g=document.createElement('optgroup');g.label=label;g.append(...items);return g;};
  function sync(){
   const current=select.value,q=query?.value||'',f=series?.value||'all',groups=[],match=new Set();
-  const acceptF1=f1.filter(x=>accepts(x,f,q));
+  const acceptF1=select.dataset.roadOnly==='true'?[]:f1.filter(x=>accepts(x,f,q));
   if(acceptF1.length){acceptF1.forEach(e=>match.add(String(e.id)));groups.push(group(SERIES_LABELS.f1,acceptF1.map(x=>makeOption(x.id,x.label))));}
   for(const g of catalog.headings){const matches=g.items.filter(e=>accepts(e,f,q));if(!matches.length)continue;
    matches.forEach(e=>match.add(String(e.t.id)));groups.push(group(g.label,matches.map(({t,optionLabel})=>makeOption(t.id,optionLabel))));

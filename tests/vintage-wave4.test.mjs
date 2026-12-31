@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=55';import {site} from '../scripts/site.mjs';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=54';import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=56';import {site} from '../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===6008);await loadCars([t]);const r=t.road,G=roadGeometry(r),flag=(m,i)=>Math.floor(m.v[i*STRIDE+16]+.00001);
 test('6220 original US copper Custom Volkswagen, not another color of a reissue',()=>{
  assert.equal(r.physicalSku,'6220');assert.equal(r.vintageReleaseYear,1968);assert.equal(seriesOf(t),'vintage');assert.equal(r.physicalAdjustment,'sliding-sunroof');assert.ok(r.physicalEdition.includes('-us-copper-'));assert.ok(r.physicalPlainPaint);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,'6220'));
@@ -21,4 +21,16 @@ test('independent five LODs; real rotating redline wheels and cut roof with slid
  assert.ok(front>100&&rear>100&&glass>20);if(detail>=1){assert.ok(ring>30);assert.ok(fixedMotor>100);}if(detail===3)assert.ok(moving>200);else assert.equal(moving,0);
  }
  const shader=readFileSync(new URL('../public/f1/src/shaders.js',import.meta.url),'utf8');assert.ok(shader.includes('if(id==28.)')&&shader.includes('p.z+=.405*t;p.y-=.142*t'));assert.equal(r.open.view,4);assert.equal(r.open.angle,1);
+});
+test('US 6220 lamp bowls sit outboard on the fenders and use no brake shader',()=>{
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),lamps=[0,0],mouth=[0,0];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,side=Number(x>0);
+   assert.notEqual(v[i+9],K.LIGHT);
+   if(d<.22&&y>.52&&y<.74&&Math.abs(x)>.62&&v[i+6]>.48&&v[i+7]>.48)lamps[side]++;
+   if(d>.65&&d<.73&&y>1.15&&Math.abs(x)<.12&&v[i+6]<.05)mouth[side]++;
+  }
+  assert.ok(lamps.every(n=>n>10)&&mouth.every(n=>n>0));
+ }
 });
