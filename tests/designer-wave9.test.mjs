@@ -11,3 +11,26 @@ test('all five HPJ29 LODs at physical bounds with fixed clear windshield, genuin
  assert.ok(f>100&&b>100&&glass>30&&shelf>25&&seats.every(n=>n>30)&&patina.size>12,[d,f,b,glass,seats,shelf,patina.size]);if(d>=2)assert.ok(steer>80);
  }
 });
+
+test('HPJ29 recessed hubs rotate around all four axle pins and wire guards stay on the wings',()=>{
+ for(const lod of [2,3]){
+  const {v}=buildRoadCar(r,lod),hubs=new Set(),guards=new Set(),dark=lin('#424844');
+  for(let i=0;i<v.length;i+=STRIDE){
+   if(!dark.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,flag=v[i+16];
+   if(flag===1||flag===2){
+    const rear=flag===1;
+    assert.ok(Math.abs(v[i+13]-Math.sign(x)*(rear?G.trackR:G.trackF)/2)<1e-5);
+    assert.ok(Math.abs(v[i+14]-(rear?G.rR:G.rF))<1e-5);
+    assert.ok(Math.abs(v[i+15]-(rear?G.zr:G.zf))<1e-5);
+    hubs.add(flag*Math.sign(x));
+   }
+   if(d<.26&&Math.abs(x)>.455&&Math.abs(x)<.625&&y>.503&&y<.635){
+    assert.equal(flag,0);
+    guards.add(Math.sign(x));
+   }
+  }
+  assert.equal(hubs.size,4);
+  assert.equal(guards.size,2);
+ }
+});
