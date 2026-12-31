@@ -3,8 +3,8 @@ import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {range,facing} from './road21forms.js?v=1';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
-import {TRIM as FOUR} from './roadconv-d.js?v=1';
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {TRIM as FOUR} from './roadconv-d.js?v=2';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 
 const BARE='#c9cfd5';
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t));

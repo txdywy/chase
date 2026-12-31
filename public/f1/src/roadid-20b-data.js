@@ -42,7 +42,7 @@ export const CARS=[
       "length": 4.71,
       "width": 1.91,
       "height": 1.36,
-      "wheelbase": 2.91,
+      "wheelbase": 2.78,
       "trackF": 1.59,
       "trackR": 1.6
     },

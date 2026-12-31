@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=54';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';
 import{EMPLOYEE_ART}from'../public/f1/src/roademployee-data.js?v=1';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=56';import{site}from'../scripts/site.mjs';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[7011,7012,7013,7014,7015].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const samples=(m,p)=>[...new Set(m.i)].filter(i=>p(m.v,i*STRIDE));
 const color=(v,k,c)=>c.every((p,j)=>Math.abs(v[k+6+j]-p)<1e-4);

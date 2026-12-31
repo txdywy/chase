@@ -1,6 +1,6 @@
 // The club's Chevrolets of 1955 to 1957 on the shells of roadrlc-tri.js, in the trim, the stance and the wheels of each casting.
 import {donorPack} from './road100-donor.js?v=2';
-import {trifive,bar55,line56,wedge57} from './roadrlc-tri.js?v=3';
+import {trifive,bar55,line56,wedge57} from './roadrlc-tri.js?v=4';
 import {dye} from './road100-fine-9.js?v=2';
 
 const FIVE={polished:true,count:5,width:.0340,lip:.034,twist:0,dish:.030,taper:[1.0,.92,.95,1.30],caliper:'#1c1d20',cap:'#e0e3e6'};
@@ -27,9 +27,9 @@ const n57=trifive('n57',{year:57,ribs:false,estate:true,r:[.394,.396],wheel:{...
  trimming:['#e4ded2','#8a8478'],trim:wedge57});
 export const pack=donorPack([
  // (the white of the nose and of the tail goes round their corners)
- {pack:c57,car:'c57',cars:{chevy57:{open:true,after:both(whiteNose(.16),plate('FINS 57',.717),(ctx,kit,{branded})=>{if(ctx.close)for(const a of [.6,3.74])branded(ctx,1,'SPEEDWAY',ctx.G.rR-.075,.044,.62,a);})}}},
+ {pack:c57,car:'c57',cars:{chevy57:{open:true,after:both(whiteNose(.40),plate('FINS 57',.826),(ctx,kit,{branded})=>{if(ctx.close)for(const a of [.6,3.74])branded(ctx,1,'SPEEDWAY',ctx.G.rR-.075,.044,.62,a);})}}},
  {pack:c56,car:'c56',cars:{chevy56:{open:true,after:both(dye('#f2f1ee',(x,y,d)=>d>4.86),rings(.030,.014,RED),plate('RIVER 56',.715))}}},
- {pack:c55,car:'c55',cars:{chevy55:{open:true,after:plate('BEL 55',.761)}}},
+ {pack:c55,car:'c55',cars:{chevy55:{open:true,after:plate('BEL 55',.834)}}},
  {pack:n55,car:'n55',cars:{nomad:{open:true,after:both(rings(.018,.090,[.84,.83,.79]),plate('ROAM 55',.665))}}},
  {pack:n56,car:'n56',cars:{nomad56:{open:true,after:both(rings(.030,.014,RED),plate('ROAM 56',.665))}}},
  {pack:n57,car:'n57',cars:{nomad57:{open:true,after:both(rings(.026,.010,PALE),rings(.046,.034,PALE),plate('NOMO 57',.665))}}},

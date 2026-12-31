@@ -1,6 +1,6 @@
 // Convention cars, set p: artwork and trim, from photographs of each car. Thirteen pony cars and two-seaters of one maker's V8s.
 // Every emblem, flame and running horse is drawn for this game; the words on them are set in plain type.
-import {studio,redline,branded,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,several} from './roadconv-kit.js?v=2';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {recoat,alike} from './road100-fine.js?v=1';
 import {rims,windowFrame,raised,inside,any,lettered,wall} from './roadhouse.js?v=1';

@@ -5,7 +5,7 @@ import {pack as D} from './road100-early-d.js?v=1';
 import {pack as N} from './road100-preferred-n.js?v=1';
 import {pack as NB} from './road100-99-b.js?v=1';
 import {pack as NC} from './road100-99-c.js?v=1';
-import {pack as X} from './road100-preferred-x.js?v=3';
+import {pack as X} from './road100-preferred-x.js?v=4';
 import {pack as ME} from './road100-mid-e.js?v=1';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2)),s=t=>Math.max(0,Math.min(1,t));
 const cam={...D.shapes['100-24060'],front:.91,length:4.60,sill:.14,eye:.17,shoulder:[.099,.078],arches:[[.36,.003,0,1],[.36,.003,0,1]],

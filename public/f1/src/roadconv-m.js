@@ -1,6 +1,6 @@
 // Convention cars, set m: artwork and trim, from photographs of each car: beetles with an engine in the bonnet, buses with windows, pick-ups with a wing.
 import {STRIDE} from './mesh.js?v=5';
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {bare,rims} from './roadhouse.js?v=1';
 import {alike,recoat,sift} from './road100-fine.js?v=1';

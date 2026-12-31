@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=54';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=56';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===6011);await loadCars([t]);const r=t.road,G=roadGeometry(r);
 test('documented original green US 6214 independent of later RLC; real paper livery and tail hinge',()=>{
  assert.equal(r.physicalSku,'6214');assert.equal(r.vintageReleaseYear,1968);assert.equal(seriesOf(t),'vintage');assert.equal(r.open.view,3);assert.ok(r.physicalVectorLivery&&G.S.rhd&&r.physicalEdition.includes('early-opening-hatch'));

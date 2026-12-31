@@ -1,5 +1,5 @@
 // Convention cars, set l: artwork and trim, from photographs of each car. Emblems and lettering of brands and people are left out.
-import {studio,redline,several} from './roadconv-kit.js?v=1';
+import {studio,redline,several} from './roadconv-kit.js?v=2';
 import {recoat,alike} from './road100-fine.js?v=1';
 const WHITE='#f6f4f4',VIOLET='#7a54b0',RED='#b8303c',PEARL='#e9e6e0',BLUE=[.022,.034,.200];
 // Small beach drawings: a blossom of n petals, a leaf, a wave that curls over.

@@ -1,6 +1,6 @@
 // Convention cars, set x: Chargers, Barracudas and their kin. Artwork, trim and shape from photographs of each car; words and emblems are this game's own.
 import {STRIDE} from './mesh.js?v=5';
-import {studio,redline,several} from './roadconv-kit.js?v=1';
+import {studio,redline,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {bare,rims,wall,lettered,windowFrame,raised} from './roadhouse.js?v=1';
 import {recoat,sift} from './road100-fine.js?v=1';

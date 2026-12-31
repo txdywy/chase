@@ -6,7 +6,7 @@ import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {along,blownV8} from './road22d.js?v=1';
 import {facing,rounded} from './road21forms.js?v=1';
-import {glazed} from './roadconv-kit.js?v=1';
+import {glazed} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 
 // Down the middle: the bonnet, and the back from the roof to the hem. Half the width of the body behind the bonnet,

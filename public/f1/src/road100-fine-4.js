@@ -2,9 +2,9 @@
 // same cars or their nearest relations, each in the trim of the casting. The Chevelles of 1970 and 1971 and the Buicks share the shell of
 // the Oldsmobile, as the cars did, and have their own faces and tails here; the Trans Am has a face of its own. From photographs of the
 // castings; no scans, no third-party meshes, no marks.
-import {pack as chevelle69} from './road18j.js?v=2';
+import {pack as chevelle69} from './road18j.js?v=3';
 import {donor as olds} from './road11.js?v=6';
-import {pack as goat} from './road09g.js?v=3';
+import {pack as goat} from './road09g.js?v=4';
 import {donor as nova} from './road06c.js?v=3';
 import {pack as monte} from './road10q.js?v=4';
 import {pack as firebird} from './road18f.js?v=2';
@@ -42,7 +42,7 @@ const wing=({d0=4.70,d1=4.93,x1=.74,h=.105,up=.030,ink,top}={})=>(ctx,{range,gri
 };
 
 // ---- 1969, Chevelle: no vents in the lid ----
-const vents69=(p,c)=>within(.09,.33,.86,1.05,1.23,1.50)(p);
+const vents69=(p,c)=>within(.09,.33,.84,1.05,1.17,1.43)(p);
 // (the dark panel at the tail closes where the plate stood)
 const blank=(y,h,l,own)=>(ctx,{C,tint})=>{const {blob,stern,close,hi,twin}=ctx;if(hi)twin(()=>blob(stern,[[-.02,y-h,y+h],[.150,y-h,y+h],[.170,y-h*.9,y+h*.9]],own?tint(ctx.paint,.14):[.010,.011,.013],C(...SATIN),l,{n:close?8:4,across:3,r0:0,r1:.002}));};
 // ---- the shell of the Oldsmobile ----
@@ -109,7 +109,7 @@ const bird77=(c,more)=>({open:true,after:all(faceTA,lipTA,shakerTA(c)),...more})
 const own=(face,cars)=>({pack:olds,car:'olds442',shape:{plain:true,cuts:FEW,...calm},drop:any(redLine,mouths,stern71,grilles,panels),wheel:five,after:face,bay:iron,cars});
 const goats={pack:goat,car:'goat67',drop:white67,wheel:five,bay:iron};
 export const pack=donorPack([
- {pack:chevelle69,car:'chevelle69',shape:dark,drop:any(redLine,vents69),wheel:five,bay:iron,after:all(blank(.672,.056,.0062),sill(.262)),cars:{'100-26797':{open:true},'100-54541':{open:true,shape:{cabin:{paint:'#17181a',matt:true}}},'hundred-m1678':{open:true,shape:seats('#ece4d2','#c8611f')}}},
+ {pack:chevelle69,car:'chevelle69',shape:dark,drop:any(redLine,vents69),wheel:five,bay:iron,after:all(blank(.668,.056,.0062),sill(.262)),cars:{'100-26797':{open:true},'100-54541':{open:true,shape:{cabin:{paint:'#17181a',matt:true}}},'hundred-m1678':{open:true,shape:seats('#ece4d2','#c8611f')}}},
  // (the one with a slot in its lid, and the two whose lid carries a pair of tall scoops; each with its blade)
  {pack:olds,car:'olds442',shape:{plain:true,...dark,cuts:FEW},drop:any(redLine,mouths,stern71),wheel:six,bay:high.bay,cars:{
   '100-24559':{open:true,after:all(face69,high.after,wing({ink:lin('#141517')}),foil(false))},'100-26266-olds':{open:true,after:all(face69,sill(.268),high.after,wing())},'100-20795-442':{open:true,after:all(face69,sill(.268),high.after,wing())}}},

@@ -1,9 +1,9 @@
 // Convention cars, set o: the Chevrolets of 1955 to 1957, their estate and the Heavy Chevy, in the paint of the shows. Artwork and trim from
 // photographs of each car: every flame is traced from its own side view (points in the picture, carried over to the car by `photo`).
 // Emblems are drawn for this game, lettering is in plain type; no scans, no third-party meshes, no marks.
-import {studio} from './roadconv-kit.js?v=1';
+import {studio} from './roadconv-kit.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
-import {trifive} from './roadrlc-tri.js?v=3';
+import {trifive} from './roadrlc-tri.js?v=4';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
 import {bare,rims,wall,glazed,crest,reveal,lettered,inside} from './roadhouse.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
@@ -23,7 +23,9 @@ const none=['#17181b','#1f2023'];
 const plated=(kit,m)=>alike(m,kit.CHROME);
 // Everything plated round the side glass, or on the corners of the tail, in the colour of the body: these castings have no bright work there.
 const frameless=(c,lo=1.10)=>(ctx,kit,t,first)=>recoat(ctx,first,([x,y,d],q,m)=>plated(kit,m)&&y>lo&&x>.40&&d>1.40,c?kit.lin(c):ctx.paint,ctx.PAINT);
-const podless=(ctx,kit,t,first)=>recoat(ctx,first,([x,y,d],q,m)=>plated(kit,m)&&d>4.6&&x>.64&&y>.797,ctx.paint,ctx.PAINT);
+const podless=(ctx,kit,t,first)=>recoat(ctx,first,([x,y,d],q,m)=>plated(kit,m)&&d>4.6&&x>.64&&y>.865,ctx.paint,ctx.PAINT);
+// The inner sides of the fins take none of the print of the flank (the figure in their material tells the shader so).
+const cleanFins=({g,G,PAINT})=>{const v=g.v;for(let o=0;o<v.length;o+=STRIDE)if(v[o+9]===PAINT[0]&&v[o+11]===PAINT[2]&&v[o+12]>1.005&&v[o+2]-G.z0>3.75&&Math.abs(v[o])>.55&&Math.abs(v[o])<.86)v[o+11]=.065;};
 // The glass of the lamps in a plain colour.
 const lamps=c=>(ctx,kit,t,first)=>recoat(ctx,first,([x,y,d],q,m)=>d<.30&&x>.62&&y>.70&&alike(m,kit.LENS),kit.lin(c),kit.C(.18,.05,.8));
 const noMirror=p=>p.every(([x,y,d])=>x>.83&&y>.93&&d>1.2&&d<2.2),noPipes=p=>p.every(([x,y,d])=>x>.40&&x<.70&&y<.40&&d>3.9);
@@ -34,7 +36,7 @@ const smoothGate=p=>plain(p)||p.every(([x,y,d])=>x<.475&&y>.66&&y<1.005&&d>4.80)
 const sidePipe=(d0,d1,y=.36,r=.036,x=.905)=>(ctx,kit)=>{const {steel,CHROME}=kit,{twin,close,hi}=ctx,{rod}=clubTools(kit).shop(ctx);twin(()=>rod([[x-.16,y+.06,d0-.10],[x-.05,y+.02,d0-.03],[x,y,d0+.06],[x,y,d1-.10],[x-.02,y-.01,d1],[x-.08,y-.05,d1+.06]],r,steel,CHROME,close?12:hi?8:5));};
 
 // The hardtop of 1957 as the casting of 1977 has it: a deep flank on big wheels, a low roof.
-const LOW=[[1.560,1.066],[1.640,1.185],[1.720,1.290],[1.800,1.366],[1.920,1.412],[2.120,1.434],[2.500,1.448],[2.850,1.446],[3.080,1.432],[3.230,1.398],[3.350,1.318],[3.450,1.205],[3.550,1.075]],CAB={b:1.830,c:3.200,d:3.610,quarter:3.290};
+const LOW=[[1.560,1.066],[1.640,1.185],[1.720,1.290],[1.800,1.366],[1.920,1.412],[2.120,1.434],[2.500,1.448],[2.850,1.446],[3.080,1.432],[3.230,1.398],[3.350,1.318],[3.450,1.205],[3.550,1.075]],CAB={b:1.830,c:3.200,d:3.610,quarter:3.300};
 const own57=trifive('own57',{year:57,up:.115,tall:1.22,rake:-.020,r:[.465,.525],top:LOW,wheel:{},trimming:none,plain:true});
 const big57=trifive('big57',{year:57,up:.115,tall:1.22,rake:-.020,r:[.470,.532],top:LOW,wheel:{},trimming:none,plain:true});
 // The plain sedan of the same year: a post behind the door, a level spear with a slash that leans back, plated tips on the fins.
@@ -117,7 +119,7 @@ const art2=t=>{const S=studio(t,{front:.75,wb:2.921,half:2.62,y:.74}),{flank,pla
   const g=S.blend(2.8,.95,4.9,.85,'#c41826','#a30c1a','#7d0812');fill(g,[2.815,.744],[3.30,.738],[4.00,.752],[5.4,.776],[5.4,1.6],[3.75,1.6],[3.60,1.085],[3.02,1.07]);
   fit(S,'TEN YEARS',2.080,.955,.052,.56,N,null,0,{slant:1,face:"Georgia,'Times New Roman',serif"});
   fit(S,'10',2.070,.610,.420,.680,'#c3c7ca','#c3c7ca',.026,{slant:1});fit(S,'10',2.070,.610,.420,.680,N,null,0,{slant:1});
-  const w={face:"'Arial Black',Impact,Arial,sans-serif"};fit(S,'RACING GRAPHICS',3.925,.868,.105,1.56,'#0e0e10','#0e0e10',.020,w);fit(S,'RACING GRAPHICS',3.925,.872,.105,1.56,W,null,0,w);
+  const w={face:"'Arial Black',Impact,Arial,sans-serif"};fit(S,'RACING GRAPHICS',3.880,.856,.100,1.48,'#0e0e10','#0e0e10',.020,w);fit(S,'RACING GRAPHICS',3.880,.860,.100,1.48,W,null,0,w);
  });
  plan(()=>{
   fill(R,[3.62,-1.3],[5.4,-1.3],[5.4,1.3],[3.62,1.3]);
@@ -125,10 +127,10 @@ const art2=t=>{const S=studio(t,{front:.75,wb:2.921,half:2.62,y:.74}),{flank,pla
   for(const s of [-1,1]){const o={slant:1,turn:s>0?0:Math.PI};S.cut('10',2.32,s*.265,.300,'#c3c7ca','#c3c7ca',.024,o);S.cut('10',2.32,s*.265,.300,N,null,0,o);}
   strokes(S,[...[-.5,-.25,0,.25,.5].map(x=>[[2.62,x-.05],[2.80,x+.05],[3.02,x-.04],[3.25,x+.02]]),...[-.36,-.12,.12,.36].map(x=>[[.66,x],[.86,x+.06],[1.10,x-.05],[1.36,x+.03]])],[.030,'rgba(60,62,68,.55)']);
   for(const s of [-1,1])S.cut('10 YRS',1.02,s*.385,.070,W,null,0,{turn:s>0?0:Math.PI});skull(.30,0,.062);
-  skull(4.72,0,.078);
+  skull(4.62,0,.078);
   disc('#c9ccd0',4.28,0,.190);disc('#0e0e10',4.28,0,.176);disc(W,4.28,0,.132);fit(S,'21ST',4.24,0,.085,.20,N,'#0e0e10',.008,{...T,slant:1});fit(S,'2007',4.34,0,.052,.17,'#0e0e10',null,0,T);trace(curve([[4.12,-.20],[4.08,.02],[4.02,.20],[4.12,.16],[4.10,.27],[4.20,.17],[4.17,.02]],true),{fill:N,line:W,w:.008});
  });
- rear(()=>fill(R,[-1.3,.60],[1.3,.60],[1.3,2.2],[-1.3,2.2]));};
+ rear(()=>fill(R,[-1.3,.50],[1.3,.50],[1.3,2.2],[-1.3,2.2]));};
 
 // ---- white, a dark roof, orange fire in black lines, 2004 ----
 const P3=photo([[8,5],[305,3.671],[1030,.75],[1235,0]],[[440,160],[1235,192],1.333],[[450,386],[890,402],.332]);
@@ -375,11 +377,11 @@ const dish=(ctx,kit,{turning})=>{if(ctx.far)return;const {g,G,spec,hero,close,hi
 const street=rims('street'),light=rims('street',{light:true}),rims56=(ctx,...a)=>rims('street',{cap:'#7a4a40',phase:.3})({...ctx,hero:false},...a);
 export const TRIM={
  'cv-l8741':{...rebuilt(big57,'big57',{shape:{cabin:CAB},cut:plain,after:several(street,podless,frameless('#ebe9e6',1.30),sidePipe(1.36,3.24,.350,.030,.890))}),art:art1},
- 'cv-l7874':{...rebuilt(own150,'own150',{shape:{trimming:['#5c0c14','#1a1a1d']},wheel:{count:0,holes:undefined},cut:p=>plain(p)||p.every(([x,y,d])=>x<.22&&y>.60&&y<.95&&d>4.80),
+ 'cv-l7874':{...rebuilt(own150,'own150',{shape:{trimming:['#5c0c14','#1a1a1d']},wheel:{count:0,holes:undefined},cut:p=>plain(p)||p.every(([x,y,d])=>x<.27&&y>.60&&y<.95&&d>4.70),
   after:several(steel,glazed('#8c0a18',.82),lettered('TEN YEARS',{h:.040,arc:.56,near:true}),lamps('#d01820'))}),art:art2},
- 'cv-g5551':{...rebuilt(own57,'own57',{shape:{cabin:CAB,trimming:['#6e5a12','#5a4a10']},cut:plain,after:several(dish,wall('#eef1f4',.74,.150),podless,frameless(null,1.30),glazed('#7c6608',.82),sidePipe(1.36,3.24))}),art:art3},
- 'cv-b9608':{...rebuilt(own57,'own57',{shape:{cabin:CAB,trimming:['#6e5a12','#5a4a10']},closed:true,cut:plain,after:several(dish,wall('#eef0f0',.815,.052),podless,frameless('#f4f2ee',1.30),glazed('#7c6608',.82),sidePipe(1.36,3.24),trumpets)}),art:art4},
- 'cv-k3829':{...rebuilt(own55,'own55',{cut:p=>plain(p)||inside([.88,1.0,.80,.90,2.62,2.84])(p)&&p.every(q=>q[1]<.893),after:several(dish,wall('#eceae4',.77,.170),glazed('#0a0b0d',.86),frameless(null,1.03))}),art:art5},
+ 'cv-g5551':{...rebuilt(own57,'own57',{shape:{cabin:CAB,trimming:['#6e5a12','#5a4a10']},cut:plain,after:several(cleanFins,dish,wall('#eef1f4',.74,.150),podless,frameless(null,1.30),glazed('#7c6608',.82),sidePipe(1.36,3.24))}),art:art3},
+ 'cv-b9608':{...rebuilt(own57,'own57',{shape:{cabin:CAB,columns:11,cuts:[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.18,.34,.54,.76,1]],trimming:['#6e5a12','#5a4a10']},closed:true,cut:plain,after:several(cleanFins,dish,wall('#eef0f0',.815,.052),podless,frameless('#f4f2ee',1.30),glazed('#7c6608',.82),sidePipe(1.36,3.24),trumpets)}),art:art4},
+ 'cv-k3829':{...rebuilt(own55,'own55',{shape:{columns:12},cut:p=>plain(p)||inside([.88,1.0,.836,.90,2.62,2.84])(p)&&p.every(q=>q[1]<.893),after:several(dish,wall('#eceae4',.77,.170),glazed('#0a0b0d',.86),frameless(null,1.03))}),art:art5},
  'cv-r8428':{...rebuilt(own56,'own56',{cut:plain,after:several(rims56,wall('#8c4a3c',.700,.085))}),art:art6},
  'cv-blr42':{...rebuilt(wagon14,'wagon14',{shape:{arches:[[.440,-.010,0,1],[.500,-.085,0,1]]},cut:plain,after:several(street,glazed('#15171c',.86),brightPosts,nomadPipes)}),art:art7},
  'cv-22245':{...rebuilt(wagon,'wagon',{shape:{arches:[[.450,0,0,1],[.545,-.105,0,1]]},cut:smoothGate,after:several(dish,wall('#a8332e',.86,.040),frameless('#e6e3dd',1.03),nomadPipes)}),art:art8},

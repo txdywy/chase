@@ -1,5 +1,5 @@
 // Convention cars, set h: six '55 gassers and five Dairy Deliveries, each in the paint of its own show, from photographs of each car.
-import {studio,redline,glazed} from './roadconv-kit.js?v=1';
+import {studio,redline,glazed} from './roadconv-kit.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
 import {facing,rounded} from './road21forms.js?v=1';
 import {clubTools} from './roadclub.js?v=5';

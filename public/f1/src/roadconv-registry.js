@@ -4,13 +4,13 @@
 // Row: id, key, base (the car whose figures it takes), mesh (whose mesh, if another), name, short, title (its name on the card), show
 // (L Los Angeles, N Nationals, and the year), role, sku, made, colour (the finish as the garage calls it), paint, finish (what the paint
 // is), ink, trim, wheel, over (figures of its own), src.
-import {ROWS} from './roadconv-data.js?v=4';
-const LOAD={a:()=>import('./roadconv-a.js?v=2'),b:()=>import('./roadconv-b.js?v=2'),c:()=>import('./roadconv-c.js?v=2'),d:()=>import('./roadconv-d.js?v=1'),
- e:()=>import('./roadconv-e.js?v=1'),f:()=>import('./roadconv-f.js?v=1'),g:()=>import('./roadconv-g.js?v=1'),h:()=>import('./roadconv-h.js?v=1'),
- m:()=>import('./roadconv-m.js?v=1'),n:()=>import('./roadconv-n.js?v=1'),o:()=>import('./roadconv-o.js?v=1'),p:()=>import('./roadconv-p.js?v=1'),
- q:()=>import('./roadconv-q.js?v=1'),r:()=>import('./roadconv-r.js?v=1'),s:()=>import('./roadconv-s.js?v=1'),t:()=>import('./roadconv-t.js?v=1'),u:()=>import('./roadconv-u.js?v=1'),
- v:()=>import('./roadconv-v.js?v=1'),w:()=>import('./roadconv-w.js?v=1'),x:()=>import('./roadconv-x.js?v=1'),y:()=>import('./roadconv-y.js?v=1'),z:()=>import('./roadconv-z.js?v=1'),
- i:()=>import('./roadconv-i.js?v=1'),j:()=>import('./roadconv-j.js?v=1'),k:()=>import('./roadconv-k.js?v=1'),l:()=>import('./roadconv-l.js?v=1'),aa:()=>import('./roadconv-aa.js?v=1')};
+import {ROWS} from './roadconv-data.js?v=5';
+const LOAD={a:()=>import('./roadconv-a.js?v=3'),b:()=>import('./roadconv-b.js?v=3'),c:()=>import('./roadconv-c.js?v=3'),d:()=>import('./roadconv-d.js?v=2'),
+ e:()=>import('./roadconv-e.js?v=2'),f:()=>import('./roadconv-f.js?v=2'),g:()=>import('./roadconv-g.js?v=2'),h:()=>import('./roadconv-h.js?v=2'),
+ m:()=>import('./roadconv-m.js?v=2'),n:()=>import('./roadconv-n.js?v=2'),o:()=>import('./roadconv-o.js?v=2'),p:()=>import('./roadconv-p.js?v=2'),
+ q:()=>import('./roadconv-q.js?v=2'),r:()=>import('./roadconv-r.js?v=2'),s:()=>import('./roadconv-s.js?v=2'),t:()=>import('./roadconv-t.js?v=2'),u:()=>import('./roadconv-u.js?v=2'),
+ v:()=>import('./roadconv-v.js?v=2'),w:()=>import('./roadconv-w.js?v=2'),x:()=>import('./roadconv-x.js?v=2'),y:()=>import('./roadconv-y.js?v=2'),z:()=>import('./roadconv-z.js?v=2'),
+ i:()=>import('./roadconv-i.js?v=2'),j:()=>import('./roadconv-j.js?v=2'),k:()=>import('./roadconv-k.js?v=2'),l:()=>import('./roadconv-l.js?v=2'),aa:()=>import('./roadconv-aa.js?v=2')};
 export const CONV_FILES=Object.entries(ROWS).map(([k,rows])=>[rows,LOAD[k]]);
 
 // [flake, pearl, clear-coat roughness, satin] of a finish, see roadfinish.js (a satin just below nothing lets the artwork show bare plating): enamels are solid, the others lie over plate.

@@ -115,7 +115,7 @@ export const CARS=[
       "length": 4.71,
       "width": 1.91,
       "height": 1.36,
-      "wheelbase": 2.91,
+      "wheelbase": 2.78,
       "trackF": 1.59,
       "trackR": 1.6
     },
@@ -703,7 +703,7 @@ const stripe=(a,z1,z2,x,w,c)=>a.line(c,w,[z1,x],[z2,x]);
 function flame(a,z,y,s=1,c=red,t=yellow){const p=(x,v)=>[z+s*x,y+s*v];a.fill(c,p(-.54,.06),p(-.32,.08),p(-.41,.145),p(-.09,.10),p(.23,.145),p(.43,.08),p(.46,-.04),p(.29,-.10),p(-.12,-.115));a.word('HOT WHEELS',z,y,.071*s,t,{slant:1,squash:.88});}
 export const ART={
 'id-fxb12':[a=>{a.top(()=>{for(const r of [.24,.43,.64,.82]){const z=-1.37-r;a.line(red,.016,[z,-r*.66],[z+.062,-r*.33],[z,0],[z+.062,r*.33],[z,r*.66]);}for(const x of [-.55,-.275,0,.275,.55])a.line(red,.017,[-2.20,x],[-1.37,0]);});a.both(()=>{flame(a,.5,.33,.45,red,white)})}],
-'id-fxb13':[a=>{a.both(()=>{a.line(ink,.055,[-1.07,.25],[1.31,.25]);flame(a,.851,.396,.31,ink,silver);});a.tail(()=>{a.word('GT',.279,.63,.043,ink);a.word('R',.279,.58,.059,red);a.word('NISSAN',0,.81,.035,silver);})}],
+'id-fxb13':[a=>{a.both(()=>{a.line(ink,.055,[-1.07,.25],[1.31,.25]);flame(a,.851,.396,.31,ink,silver);});a.tail(()=>{a.word('GT',.300,.748,.043,ink);a.word('R',.300,.698,.059,red);a.word('NISSAN',0,.81,.035,silver);})}],
 'id-fxb14':[a=>{a.both(()=>{a.line(silver,.092,[-.96,.312],[.21,.315],[1.071,.335]);a.line(white,.014,[-.96,.262],[.21,.265],[1.071,.285]);a.word('TESLA',.14,.32,.066,ink,{squash:1.05});});a.top(()=>{a.fill(ink,[-.78,-.56],[1.48,-.52],[1.48,.52],[-.78,.56]);});a.tail(()=>a.word('TESLA',0,.69,.044,silver))}],
 'id-fxb15':[a=>{a.top(()=>{for(const [x,w] of [[-.066,.075],[.017,.035]])stripe(a,-2.12,2.15,x,w,yellow);});a.both(()=>{a.fill(yellow,[-1.03,.224],[-1.02,.344],[.847,.364],[1.032,.431],[.962,.252]);a.line(silver,.013,[-1.02,.212],[.967,.24]);});a.tail(()=>a.word('AMG',.492,.786,.042,silver))}],
 'id-fxb16':[a=>{a.top(()=>{for(const x of [-.165,.165]){stripe(a,-2.2,-.65,x,.23,ink);stripe(a,1.43,2.26,x,.23,ink);for(const k of [-1,1]){stripe(a,-2.2,-.65,x+k*.134,.016,silver);stripe(a,1.43,2.26,x+k*.134,.016,silver);}}});a.both(()=>{a.word('CAMARO',-.824,.593,.053,silver);a.line(ink,.06,[-1.2,.23],[1.35,.24]);});a.tail(()=>a.word('SS',.578,.635,.048,silver))}],
