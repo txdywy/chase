@@ -3,7 +3,7 @@
 // an upright hind window set back between them. Laid over photographs of the casting; from published dimensions. No scans, no marks.
 import {coupeBay} from './road13.js?v=4';
 import {lin} from './mesh.js?v=5';
-import {dense,blade,lamp,seams,mirror,draw,daylight,backlight,windscreen,base,boxes,lips} from './roadchevelle.js?v=1';
+import {dense,blade,lamp,seams,mirror,draw,daylight,backlight,windscreen,base,boxes,lips} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 export const L=5.120,LID=1.500,EDGE=d=>mix(.640,.700,unit(d/1.45)),BED=[3.120,4.930,.705,.540];

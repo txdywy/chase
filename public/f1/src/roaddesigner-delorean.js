@@ -4,7 +4,7 @@
 // delivered casting's actual front / side / rear views, with the slender
 // LEDs, black roof, molded diffuser and ten grey spokes. No fake hinges,
 // no real-world production claims for the electric concept car.
-import {pack as dmc} from './road12m.js?v=1';
+import {pack as dmc} from './road12m.js?v=2';
 import {donorPack} from './road100-donor.js?v=2';
 import {alike} from './road100-fine.js?v=1';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';

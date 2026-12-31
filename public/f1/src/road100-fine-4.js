@@ -2,13 +2,13 @@
 // same cars or their nearest relations, each in the trim of the casting. The Chevelles of 1970 and 1971 and the Buicks share the shell of
 // the Oldsmobile, as the cars did, and have their own faces and tails here; the Trans Am has a face of its own. From photographs of the
 // castings; no scans, no third-party meshes, no marks.
-import {pack as chevelle69} from './road18j.js?v=3';
+import {pack as chevelle69} from './road18j.js?v=4';
 import {pack as goat} from './road09g.js?v=4';
 import {shapeNova,partsNova,bayNova,louvres,LIDN} from './roadnova70.js?v=1';
 import {pack as monte} from './road10q.js?v=4';
 import {pack as firebird} from './road18f.js?v=2';
 import {pack as hotbird} from './road08f.js?v=3';
-import {shape70,parts70,bay70,bay71,LOW71} from './roadchevelle.js?v=1';
+import {shape70,parts70,bay70,bay71,LOW71} from './roadchevelle.js?v=2';
 import {shapeOlds,partsOlds,shapeBuick,partsBuick,bayA,LIDA,LIFTA} from './roadabody.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift} from './road100-fine.js?v=1';

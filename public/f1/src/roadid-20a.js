@@ -2,12 +2,12 @@
 // geometry is reused without prior ID5 overlay; actual eight Mainline wheel
 // styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
 import {nsx,nsxShape} from './roadhyper.js?v=1';
-import {pack as A} from './roadid-19a.js?v=4';
-import {pack as PC} from './roadid-19c.js?v=2';
-import {pack as D} from './roadid-19d.js?v=1';
-import {pack as E} from './roadid-19e.js?v=1';
-import {pack as F} from './roadid-19f.js?v=3';
-import {pack as N} from './roadnft-s3.js?v=1';
+import {pack as A} from './roadid-19a.js?v=5';
+import {pack as PC} from './roadid-19c.js?v=3';
+import {pack as D} from './roadid-19d.js?v=2';
+import {pack as E} from './roadid-19e.js?v=2';
+import {pack as F} from './roadid-19f.js?v=4';
+import {pack as N} from './roadnft-s3.js?v=2';
 import {ESC,escort} from './roadford.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';

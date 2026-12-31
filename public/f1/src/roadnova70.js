@@ -2,7 +2,7 @@
 // broad bright post, one round lamp in each end of a wide grille, slim bumpers. Drawn with the tools of roadchevelle.js, measured off the
 // photograph of the casting and the published dimensions of the full-size car. No badges.
 import {coupeBay} from './road13.js?v=4';
-import {base,blade,boxes,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=1';
+import {base,blade,boxes,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const EDGED=[[0,-.2],[.04,.62],[.40,.84],[.50,.98],[.62,1],[.90,.92],[.97,.60],[1,-.2]];

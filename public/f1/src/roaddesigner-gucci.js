@@ -1,7 +1,7 @@
 // HHB82, 2021 Gucci 100 collaboration. Same documented '82 Cadillac Seville
 // tooling as the red NFT HPM56, but independent physical white finish, bright
 // chrome trim, wire-spoke whitewalls, black interior and non-opening sunroof.
-import {shapes,wheels,features} from './roadnft-s4.js?v=2';
+import {shapes,wheels,features} from './roadnft-s4.js?v=3';
 import {donorPack} from './road100-donor.js?v=2';
 import {clubTools} from './roadclub.js?v=5';import {lin,STRIDE} from './mesh.js?v=5';
 import {mix} from './road100-trim.js?v=1';import {parts26} from './road26f.js?v=3';

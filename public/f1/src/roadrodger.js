@@ -2,7 +2,7 @@
 // front edge over a loop of plate with two lamps in each end, a small side window with a rounded rear end before a broad sail with five louvres,
 // hips that rise higher than the lid, a turned-up tail over a panel of plate, and a body that rides high between large hind wheels. Measured off a
 // square side view and two three-quarter views of the casting. No badges.
-import {base,blade,backlight,boxes,daylight,draw,lamp,lips,seams,windscreen} from './roadchevelle.js?v=1';
+import {base,blade,backlight,boxes,daylight,draw,lamp,lips,seams,windscreen} from './roadchevelle.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));

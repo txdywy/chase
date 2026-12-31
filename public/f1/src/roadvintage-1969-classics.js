@@ -2,7 +2,7 @@
 // shared period cross sections only; original colors, five-spoke redlines,
 // exposed engines, fixed bodies, rear-hinged rumble seat and trim are distinct.
 // Official collector photos and variations are documented in each SKU record.
-import{pack as vic}from'./road11f.js?v=1';import{pack as woody}from'./road12h.js?v=1';import{pack as coupe}from'./road11g.js?v=2';import{pack as bird}from'./roadrlc-2.js?v=1';
+import{pack as vic}from'./road11f.js?v=1';import{pack as woody}from'./road12h.js?v=1';import{pack as coupe}from'./road11g.js?v=2';import{pack as bird}from'./roadrlc-2.js?v=2';
 import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{parts26}from'./road26f.js?v=3';import{mix}from'./road100-trim.js?v=1';
 const V='vintage-6250-us-bronze',W='vintage-6251-us-brown',B='vintage-6252-us-purple',C='vintage-6253-us-blue';
 const entries={[V]:{pack:vic,key:'vicky32'},[W]:{pack:woody,key:'woody31'},[B]:{pack:bird,key:'bird57'},[C]:{pack:coupe,key:'coupe36'}};

@@ -4,7 +4,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {porscheParts} from './roadnft-porsche.js?v=1';
 import {SHAPES26D} from './road26d.js?v=2';
 import {parts26} from './road26f.js?v=3';
-import {shape69,parts69} from './roadchevelle.js?v=1';
+import {shape69,parts69} from './roadchevelle.js?v=2';
 import {SHAPES13D,features13d} from './road13d.js?v=2';
 const clamp=t=>Math.min(1,Math.max(0,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),m=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const fine=[[0,.04,.10,.16,.22,.30,.40,.50,.60,.70,.8,.89,.95,1],[0,.10,.23,.38,.55,.73,1]];

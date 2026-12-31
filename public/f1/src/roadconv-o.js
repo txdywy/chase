@@ -3,7 +3,7 @@
 // Emblems are drawn for this game, lettering is in plain type; no scans, no third-party meshes, no marks.
 import {studio} from './roadconv-kit.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
-import {trifive} from './roadrlc-tri.js?v=4';
+import {trifive} from './roadrlc-tri.js?v=5';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
 import {bare,rims,wall,glazed,crest,reveal,lettered,inside} from './roadhouse.js?v=1';
 import {clubTools} from './roadclub.js?v=5';

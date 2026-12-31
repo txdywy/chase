@@ -3,7 +3,7 @@ import {STRIDE} from './mesh.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {S35,r35} from './roadr35.js?v=1';
-import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=3';
+import {shapes as camaro,features as camaroDetails} from './roadnft-s1.js?v=4';
 import {racer69} from './roadvettes.js?v=1';
 import {amggt,project7} from './roadgts.js?v=1';
 import {camaro18} from './roadponies.js?v=1';
@@ -105,7 +105,6 @@ export function features(kit){
  hardwareFor(ctx,0);},
 'id-fxb13'(ctx){r35({plate:null,badge:false})(ctx,kit);hardwareFor(ctx,1);},
 'id-fxb14'(ctx){MODS.features(kit).models(ctx);hardwareFor(ctx,2);},
-},
 'id-fxb15'(ctx){GTC.features(kit).amggt(ctx);hardwareFor(ctx,3);},
 'id-fxb16'(ctx){CAM.features(kit).camaro18(ctx);hardwareFor(ctx,4);},
 'id-fxb17'(ctx){huayra({roadster:true,carbon:true})(kit)(ctx);hardwareFor(ctx,5);},

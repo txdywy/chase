@@ -1,7 +1,7 @@
 // 2022 physical ID editions: five individually sculpted castings and the exact
 // unwinged Aventador LP700-4 body family. No digital-only vehicle or donor paint.
 import {battista,battistaShape,tesla2,tesla2Shape} from './roadhyper.js?v=1';
-import {pack as av} from './roadnft-s7.js?v=1';
+import {pack as av} from './roadnft-s7.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {parts26} from './road26f.js?v=3';

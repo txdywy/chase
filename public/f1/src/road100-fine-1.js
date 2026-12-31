@@ -5,7 +5,7 @@
 import {pack as merc} from './road06b.js?v=2';
 import {pack as merc49} from './roadmerc49.js?v=1';
 import {pack as box49} from './road02b.js?v=1';
-import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=4';
+import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=5';
 import {DISC,STEEL} from './roadrlc-kit.js?v=2';
 import {tower10} from './road10b.js?v=2';
 import {donorPack} from './road100-donor.js?v=2';

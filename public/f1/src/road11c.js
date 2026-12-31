@@ -3,7 +3,7 @@
 // photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
-import {shape70,parts70,bay70} from './roadchevelle.js?v=1';
+import {shape70,parts70,bay70} from './roadchevelle.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t;
 // (the shell of roadchevelle.js) HAT: where the throttle box stands
 const HAT=.900;

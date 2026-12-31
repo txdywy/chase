@@ -4,8 +4,8 @@ import {donorPack} from './road100-donor.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {pack as panel55} from './road12o.js?v=4';
 import {pack as gmc64} from './road16e.js?v=1';
-import {panelVan} from './roadconv-g.js?v=2';
-import {gmcVan} from './roadconv-q.js?v=2';
+import {panelVan} from './roadconv-g.js?v=3';
+import {gmcVan} from './roadconv-q.js?v=3';
 import {glazed} from './roadconv-kit.js?v=2';
 // a bright or coloured ring at the edge of each rim: [colour, material, half its width]
 const rims=(c,m,w=.011)=>(ctx,kit)=>{

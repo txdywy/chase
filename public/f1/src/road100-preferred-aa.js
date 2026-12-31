@@ -3,7 +3,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
 import {pack as MA} from './road100-mid-a.js?v=1';
-import {pack as X} from './road100-preferred-x.js?v=4';
+import {pack as X} from './road100-preferred-x.js?v=5';
 import {pack as W} from './road100-preferred-w.js?v=4';
 import {pack as EF} from './road100-early-f.js?v=1';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.009,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.55,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});

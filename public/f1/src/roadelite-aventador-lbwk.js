@@ -1,7 +1,7 @@
 // HGW14 original pearl-blue Elite64 LBWK Aventador. The accurate unwinged
 // Aventador proportions are the starting point, not its NFT paint or trim;
 // new wide arches, body kit, optics and three detachable real toy modules.
-import {aventador64} from './roadnft-s7.js?v=1';
+import {aventador64} from './roadnft-s7.js?v=2';
 import {tailor,lipOver} from './road100-tailor.js?v=1';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
 import {fit} from './road100-sport.js?v=1';

@@ -3,7 +3,7 @@
 // photographs of the casting and published dimensions; no scans, third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
 import {parts26} from './road26f.js?v=3';
-import {shape69,parts69,bay69} from './roadchevelle.js?v=1';
+import {shape69,parts69,bay69} from './roadchevelle.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t;
 // (the shell of roadchevelle.js, a little higher on its wheels than the low casting of 2009)
 const UP=.045;

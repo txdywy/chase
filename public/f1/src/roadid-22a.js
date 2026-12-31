@@ -1,8 +1,8 @@
 // Case C physical 2022 boxed id. Each distinctive shape follows exact toy
 // photographs; one repeated tooling (DeLorean, Taycan) retains its audited mold.
 import {f1gtr,f1gtrShape} from './roadmclaren.js?v=1';
-import {pack as E} from './roadid-19e.js?v=1';
-import {pack as Y} from './roadid-21a.js?v=5';
+import {pack as E} from './roadid-19e.js?v=2';
+import {pack as Y} from './roadid-21a.js?v=6';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';

@@ -3,7 +3,7 @@
 // engines and simple bearing-type mag redlines; no modern club markings.
 import {pack as amx} from './road14f.js?v=1';
 import {pack as continental} from './road12.js?v=4';
-import {pack as charger} from './road25d.js?v=3';
+import {pack as charger} from './road25d.js?v=4';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
 import {fit} from './road100-sport.js?v=1';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';

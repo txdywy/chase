@@ -1,6 +1,6 @@
 // HNG51 graphite-grey Elite 64 300 SL #417: separate physical edition of the gullwing.
 // Official Mattel photos show the painted hub steelies, auxiliary covered lamps and side pipe.
-import {roadPack} from './roadmodels.js?v=62';
+import {roadPack} from './roadmodels.js?v=63';
 import {donorPack} from './road100-donor.js?v=2';
 import {steelies} from './road100-fine-9.js?v=3';
 import {lin,STRIDE} from './mesh.js?v=5';

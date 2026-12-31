@@ -2,7 +2,7 @@
 // Both have the long roof that runs down to a short boot, a hip over the hind wheel and a side window that closes in a round tip high on the post;
 // nose, flank and tail are each car's own. Measured off photographs of the castings and off side elevations of the full-size cars. No badges.
 import {coupeBay} from './road13.js?v=4';
-import {base,blade,boxes,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=1';
+import {base,blade,boxes,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const EDGED=[[0,-.2],[.04,.62],[.40,.84],[.50,.98],[.62,1],[.90,.92],[.97,.60],[1,-.2]];

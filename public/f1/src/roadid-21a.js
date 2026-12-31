@@ -1,12 +1,12 @@
 // Edition-oriented 2021 Hot Wheels id pack (GTD61–GTD68, HBF92–96).
 // Same-mold donors are reused only where physically verified; 4 other castings
 // have their own silhouette/cabin/bumper geometry. No third-party models/scans.
-import {CARS} from './roadid-21a-data.js?v=1';
-import {pack as b19} from './roadid-19b.js?v=3';
-import {pack as c19} from './roadid-19c.js?v=2';
-import {pack as d19} from './roadid-19d.js?v=1';
-import {pack as c20} from './roadid-20b.js?v=5';
-import {pack as nf1} from './roadnft-s1.js?v=3';
+import {CARS} from './roadid-21a-data.js?v=2';
+import {pack as b19} from './roadid-19b.js?v=4';
+import {pack as c19} from './roadid-19c.js?v=3';
+import {pack as d19} from './roadid-19d.js?v=2';
+import {pack as c20} from './roadid-20b.js?v=6';
+import {pack as nf1} from './roadnft-s1.js?v=4';
 import {partsC69} from './roadpony69.js?v=1';
 import {huayra,huayraShape} from './roadpagani.js?v=1';
 import {clubTools} from './roadclub.js?v=5';

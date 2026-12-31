@@ -4,7 +4,7 @@
 // opening, a wide mouth of squares with a round lamp in each end, three upright gills and lamps in three parts; the Pontiac a beak between
 // two openings in one loop of plate with two lamps in each, vent panes, and slits for lamps. Measured off square side views of the castings;
 // what those do not show follows the published dimensions of the full-size cars. No badges.
-import {base,blade,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=1';
+import {base,blade,backlight,daylight,dense,draw,lamp,lips,mirror,seams,windscreen} from './roadchevelle.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const range=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const EDGED=[[0,-.2],[.04,.62],[.40,.84],[.50,.98],[.62,1],[.90,.92],[.97,.60],[1,-.2]];

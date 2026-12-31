@@ -3,7 +3,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {pack as LB} from './road100-late-b.js?v=1';
 import {pack as ME} from './road100-mid-e.js?v=1';
 import {pack as LD} from './road100-late-d.js?v=1';
-import {pack as MG} from './road100-mid-g.js?v=4';
+import {pack as MG} from './road100-mid-g.js?v=5';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.010,clearance:.021,ownDoors:true,fan:29,columns:15,sill:.13,well:.58,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});
 const series=P({front:.91,length:4.29,eye:.19,sill:.12,shoulder:[.15,.10],body:[[0,.35,.44,.71],[.08,.45,.52,.84],[.27,.53,.62,.94],[.55,.57,.71,.97],[.91,.61,.74,.98],[1.29,.65,.71,.94],[1.59,.67,.69,.90],[1.88,.68,.69,.87],[2.15,.69,.70,.88],[2.45,.70,.74,.91],[2.77,.70,.79,.96],[3.10,.72,.82,.98],[3.35,.71,.83,.98],[3.65,.67,.79,.97],[3.98,.61,.73,.90],[4.29,.52,.65,.80]],nose:[[.15,.11],[.27,.035],[.46,0],[.65,.03]],tail:[[.16,.09],[.30,.033],[.49,0],[.68,.026]],sweep:[.17,.14],cabin:{...cab(1.52,1.89,2.85,2.85,.66,.56,2.56,2.85),open:{foot:[1.52,.66],top:[1.89,.55,1.18],bow:.08,bare:true,plain:true}},seat:2.30,trimming:['#202123','#363739',true],lid:{start:1.69,end:2.85,half:d=>.62*Math.sqrt(Math.max(.1,1-(Math.max(0,d-2.68)/.17)**2)),open:.32,c:'#242527',m:[.48,.03,.42]},sideWidth(d,y,{w,t}){return w-.052*t*t-.065*B(d-2.05,.56)*B(y-.40,.16);},bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.052*B(d-.88,.49)*B(x,.27);}});

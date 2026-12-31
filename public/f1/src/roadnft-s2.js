@@ -3,7 +3,7 @@
 // dimensions for fictional castings are proportional reconstruction, not scans.
 import {castingTools} from './roadnft-details.js?v=1';
 import {SHAPES,WHEELS,clubFeatures,clubTools} from './roadclub.js?v=5';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=6';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=7';
 import {parts26} from './road26f.js?v=3';
 import {vette20} from './roadvettes.js?v=1';
 const C8R=vette20('nft-hmy51',null,{race:true});

@@ -2,7 +2,7 @@
 // use the existing corrected *casting-specific* station data as a starting point;
 // six other castings have distinct handwritten volume, windshield and fascias.
 import {i8Roadster,i8Shape} from './roadhyper.js?v=1';
-import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=3';
+import {shapes as nfShapes,features as nfFeatures} from './roadnft-s1.js?v=4';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';

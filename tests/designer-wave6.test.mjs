@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
 import{DESIGNER_ART}from'../public/f1/src/roaddesigner-data.js?v=1';
-import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
+import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===5011);await loadCars([t]);const r=t.road;
 test('HJP38 is a distinct official BAPE release with native camo and true opening doors',()=>{
  assert.equal(seriesOf(t),'designer');assert.equal(r.physicalSku,'HJP38');assert.equal(r.designerReleaseYear,2022);assert.ok(r.open);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===r.physicalEdition).length,1);

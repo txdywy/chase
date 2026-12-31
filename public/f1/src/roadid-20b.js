@@ -2,10 +2,10 @@
 import {idHardware,id5WheelRecipe} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
-import {pack as A} from './roadid-19a.js?v=4';
-import {pack as B} from './roadid-19b.js?v=3';
-import {features as nftDetails} from './roadnft-s1.js?v=3';
-import {pack as F} from './roadid-19f.js?v=3';
+import {pack as A} from './roadid-19a.js?v=5';
+import {pack as B} from './roadid-19b.js?v=4';
+import {features as nftDetails} from './roadnft-s1.js?v=4';
+import {pack as F} from './roadid-19f.js?v=4';
 import {shapeC69,partsC69} from './roadpony69.js?v=1';
 import {mustang6,race} from './roadponies.js?v=1';
 const M18=mustang6('mustang6',id5WheelRecipe(),{face:18,top:-.089,wide:.036,split:.110,wing:race()});

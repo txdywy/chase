@@ -3,7 +3,7 @@
 // same metal tool; this is not the low stock 1957 RLC or a later gasser retool.
 // The hardtop of 1957 on the shell of roadrlc-tri.js (its fins, the wedge let into the hind wing, hooded lamps, a wide mouth in a loop of plate),
 // here with red glass, a hole in the lid and the plated engine that stands in it.
-import {trifive,wedge57} from './roadrlc-tri.js?v=4';
+import {trifive,wedge57} from './roadrlc-tri.js?v=5';
 import {donorPack} from './road100-donor.js?v=2';
 import {five} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
