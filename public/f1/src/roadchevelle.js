@@ -10,28 +10,28 @@ const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46
 // ---- parts ----
 // What the roof and its posts are painted with: the colour of the body, or that of a covered top.
 const roofed=({S,paint,PAINT,kit:{C}})=>S.cabin.paint?[lin(S.cabin.paint),S.cabin.matt?C(.50,.04,.20):C(.2,.02,.85)]:[paint,PAINT];
-const dense=(p,gap=.06)=>p.flatMap((q,i)=>i?range(Math.max(1,Math.ceil(Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])/gap)),t=>p[i-1].map((v,k)=>mix(v,q[k],t))).slice(1):[q]);
+export const dense=(p,gap=.06)=>p.flatMap((q,i)=>i?range(Math.max(1,Math.ceil(Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])/gap)),t=>p[i-1].map((v,k)=>mix(v,q[k],t))).slice(1):[q]);
 // A bumper blade across an end of the car and round its corners: rows [across, foot, head, how far it stands out].
 const SOFT=[[0,-.2],[.03,.5],[.16,.92],[.40,1],[.62,.94],[.86,.70],[.97,.35],[1,-.2]],EDGED=[[0,-.2],[.04,.62],[.40,.84],[.50,.98],[.62,1],[.90,.92],[.97,.60],[1,-.2]];
-const blade=(ctx,face,rows,c,m,sec=SOFT)=>{
+export const blade=(ctx,face,rows,c,m,sec=SOFT)=>{
  const {g}=ctx,s=ctx.hi?sec:[[0,0],[.3,1],[1,0]],p=ctx.hi?dense(rows,ctx.close?.11:.2):rows.filter((_,i)=>i%2===0||i===rows.length-1);
  ctx.kit.grid(g,p.map(([x,a,b,h])=>s.map(([t,l])=>face(x,mix(a,b,t),h*l))),c,m,face===ctx.prow);
 };
 // A round lamp in a plated ring; l: how far it stands out.
-const lamp=(ctx,face,x,y,r,l,{ring=1.14,glass=[.84,.86,.88]}={})=>{
+export const lamp=(ctx,face,x,y,r,l,{ring=1.14,glass=[.84,.86,.88]}={})=>{
  const {g,hero,close,hi,kit}=ctx,{LENS,CHROME,steel,grid}=kit,n=close?hero?20:14:hi?10:6;
  const lay=(r0,r1,a,b,c,m)=>grid(g,range(n,t=>[[r0,a],[r1,b]].map(([k,q])=>face(x+r*k*Math.cos(t*2*Math.PI),y+r*k*Math.sin(t*2*Math.PI),l+q))),c,m,face!==ctx.prow);
  if(hi)lay(ring,.92,0,.012,steel,CHROME);lay(hi?.92:ring,.45,.008,.017,glass,LENS);lay(.45,.0005,.017,.020,glass,LENS);
 };
-const seams=(ctx,pts,face,w=.0050)=>ctx.line(face,ctx.hi?dense(pts,ctx.close?.10:.2):pts,w,ctx.kit.tint(ctx.paint,.14),ctx.kit.seal,.004);
-const mirror=(ctx,d,x,y,s=1)=>{const {g,close,dz,kit}=ctx,c=kit.steel,m=kit.CHROME;g.tube([[x-.10*s,y-.055*s,dz(d+.03)],[x-.02*s,y-.02*s,dz(d+.01)],[x,y,dz(d)]],.010,.010,{sides:close?6:4,c,m});
+export const seams=(ctx,pts,face,w=.0050)=>ctx.line(face,ctx.hi?dense(pts,ctx.close?.10:.2):pts,w,ctx.kit.tint(ctx.paint,.14),ctx.kit.seal,.004);
+export const mirror=(ctx,d,x,y,s=1)=>{const {g,close,dz,kit}=ctx,c=kit.steel,m=kit.CHROME;g.tube([[x-.10*s,y-.055*s,dz(d+.03)],[x-.02*s,y-.02*s,dz(d+.01)],[x,y,dz(d)]],.010,.010,{sides:close?6:4,c,m});
  g.loft([[-.055,.30],[-.036,.78],[.012,1],[.024,.96]].map(([v,k])=>({z:dz(d+v),x:x+.010,w:.125*s*k,top:y+.044*s*k,bot:y-.044*s*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c,m});};
-const draw=fn=>(ctx,kit,tools)=>{ctx.kit=kit;ctx.tools=tools;fn(ctx,kit,tools);};
+export const draw=fn=>(ctx,kit,tools)=>{ctx.kit=kit;ctx.tools=tools;fn(ctx,kit,tools);};
 // An outline with rounded corners: points [x, y, radius].
 const rounded=(pts,n=4)=>pts.flatMap(([x,y,r=0],i)=>{if(!r)return [[x,y]];const to=([a,b])=>{const l=Math.hypot(a-x,b-y),k=Math.min(.48,r/l);return [mix(x,a,k),mix(y,b,k)];},p=to(pts[(i+pts.length-1)%pts.length]),q=to(pts[(i+1)%pts.length]);return range(n,t=>[mix(mix(p[0],x,t),mix(x,q[0],t),t),mix(mix(p[1],y,t),mix(y,q[1],t),t)]);});
 // The window of the side: everything of the pane outside its outline is painted, a line runs round it. pts: [distance, height, radius], from the
 // foot of the front post up and round to the back and along the belt. The posts between the panes: [[foot, head], ..].
-const daylight=(ctx,pts,{c,m,w=.0095,posts=[]})=>{
+export const daylight=(ctx,pts,{c,m,w=.0095,posts=[]})=>{
  const {g,hi,close,far,bonnet,rail,pane,line,kit}=ctx,[paint,PAINT]=roofed(ctx),o=rounded(pts,close?4:hi?3:1),at=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.003));return [q[0]+l,q[1],q[2]];};
  const a=o.reduce((p,q,i)=>q[0]<o[p][0]?i:p,0),z=o.reduce((p,q,i)=>q[0]>o[p][0]?i:p,0),run=(i,j)=>{const r=[];for(let k=i;;k=(k+1)%o.length){r.push(o[k]);if(k===j)break;}return r;},up=run(a,z),low=run(z,a).reverse();
  const y=(l,d)=>{let k=1;while(k<l.length-1&&d>l[k][0])k++;const [p,q]=l[k-1],[u,v]=l[k];return mix(q,v,unit((d-p)/Math.max(1e-6,u-p)));},belt=d=>bonnet(d,.76)[1]-.012;
@@ -46,7 +46,7 @@ const daylight=(ctx,pts,{c,m,w=.0095,posts=[]})=>{
 };
 // The hind window: the pane in a painted border with rounded corners and a bright line. t0, t1: where it begins and ends on the slope; u0, u1: its half
 // width there, as a share of the cabin's.
-const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105})=>{
+export const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105})=>{
  const {g,far,hi,close,hero,screen,bonnet,dz,twin,kit}=ctx;if(far)return;const [paint,PAINT]=roofed(ctx);
  const n=close?5:3,wide=t=>mix(u0,u1,unit((t-t0)/(t1-t0))),h=(t1-t0)*r*1.5;
  const on=(t,u,l)=>{const p=screen(2,t,u),e=screen(2,Math.min(1,t+.02),u),b=screen(2,Math.max(0,t-.02),u),k=Math.hypot(e[2]-b[2],e[1]-b[1])||1;return [p[0],p[1]+l*(e[2]-b[2])/k,p[2]-l*(e[1]-b[1])/k];};
@@ -63,12 +63,12 @@ const backlight=(ctx,{t0=.07,t1=.90,u0=.80,u1=.84,r=.10,c,m,w=.0105})=>{
   if(hi)g.tube([...range(4,q=>[t0,u*q]).slice(0,-1),...edge,...range(4,q=>[t1,v*(1-q)]).slice(1)].map(([t,x])=>on(t,x,.009)),w,w*.7,{sides:hero?6:4,c,m});
  });
 };
-const windscreen=(ctx,c,m,w=.0095)=>{const {g,hero,close,screen}=ctx;if(close)g.tube([...range(8,t=>{const p=screen(0,mix(.02,.97,t),.945);return [p[0]+.002,p[1]+.006,p[2]];}),...range(8,t=>{const p=screen(0,.985,mix(.93,0,t));return [p[0],p[1]+.006,p[2]];})],w,w*.7,{sides:hero?6:4,c,m});};
-const base={thin:true,crisp:.010,clearance:.044,ownDoors:true,relief:undefined,columns:16,dish:undefined,flare:[0,.5,.6],sidewall:[.004,.004],trimming:['#1c1d20','#111214'],cuts:FINE};
+export const windscreen=(ctx,c,m,w=.0095)=>{const {g,hero,close,screen}=ctx;if(close)g.tube([...range(8,t=>{const p=screen(0,mix(.02,.97,t),.945);return [p[0]+.002,p[1]+.006,p[2]];}),...range(8,t=>{const p=screen(0,.985,mix(.93,0,t));return [p[0],p[1]+.006,p[2]];})],w,w*.7,{sides:hero?6:4,c,m});};
+export const base={thin:true,crisp:.010,clearance:.044,ownDoors:true,relief:undefined,columns:16,dish:undefined,flare:[0,.5,.6],sidewall:[.004,.004],trimming:['#1c1d20','#111214'],cuts:FINE};
 // boxes that stand out of a face or lie back in it: [from, to, foot, head, how far, softness across, softness up]
-const boxes=(...l)=>(a,y)=>l.reduce((s,[a0,a1,y0,y1,q,ra=.04,ry=.022])=>s+q*(a0<=0?1:smooth((a-a0)/ra))*smooth((a1-a)/ra)*smooth((y-y0)/ry)*smooth((y1-y)/ry),0);
+export const boxes=(...l)=>(a,y)=>l.reduce((s,[a0,a1,y0,y1,q,ra=.04,ry=.022])=>s+q*(a0<=0?1:smooth((a-a0)/ra))*smooth((a1-a)/ra)*smooth((y-y0)/ry)*smooth((y1-y)/ry),0);
 // lips that stand out over the wheels: [amount, how wide, how far above the hub the opening's own centre lies]
-const lips=(axles,d,y,top,k,w,lift=0,grow=0)=>{let o=0;axles.forEach(([a,r])=>{const q=Math.hypot(d-a,Math.max(0,y-r-lift))-r-grow;o=Math.max(o,k*smooth((w-q)/(w*.9))*smooth((top-y)/.10));});return o;};
+export const lips=(axles,d,y,top,k,w,lift=0,grow=0)=>{let o=0;axles.forEach(([a,r])=>{const q=Math.hypot(d-a,Math.max(0,y-r-lift))-r-grow;o=Math.max(o,k*smooth((w-q)/(w*.9))*smooth((top-y)/.10));});return o;};
 
 // ==== 1970 ====
 // Square flanks with a swelling over each wheel, a blunt nose that stands upright under the edge of the lid, a grille parted by a bar between two
@@ -234,7 +234,7 @@ export const SHAPE66={
  hem:(d,open)=>Math.max(open,d<.46?mix(.280,.190,smooth(d/.40)):d>4.20?mix(.190,.270,smooth((d-4.20)/.60)):.135),floor:d=>d<.46?.250:d>4.2?.260:.125,
 };
 // The two posts that run on from the roof down to the boot: from z0, where they leave it, to z1; thick: how broad their top is.
-const buttress=(ctx,z0,z1,thick=.085)=>{
+export const buttress=(ctx,z0,z1,thick=.085)=>{
  const {g,far,hero,close,hi,bonnet,rail,pane,dz,paint,PAINT,twin,kit}=ctx,m=far?3:hero?16:close?9:6,q=hero?5:hi?3:2;
  const r=rail(z0),top=r[1]+.002,foot=d=>bonnet(d,.74)[1]-.020,last=foot(z1);
  twin(()=>{kit.grid(g,range(m,t=>{const d=mix(z0,z1,t),y=mix(top,last+.024,t**.96)-.012*Math.sin(Math.PI*t),a=foot(d),e=pane(d,y)[0]+.007,k=thick*mix(1.05,.70,t);
