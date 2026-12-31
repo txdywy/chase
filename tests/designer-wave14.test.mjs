@@ -17,3 +17,14 @@ test('all five LODs with true moving hood geometry, painted hood graphic vertice
  assert.ok(v.some(x=>x[16]===0&&isColor(x,lin('#cf2838'))),'fixed side/roof art remains stationary');
  const G=roadGeometry(c.road);assert.ok(painted.every(x=>Math.abs(x[15]-(G.z0+1.72))<.01),'hinge pivot fixed across all moving vertices');
 });
+test('HXD50 red sidewall rings turn with each axle and the rear lamp carries a fixed dark surround',()=>{
+ const G=roadGeometry(c.road),red=lin('#cf2838'),black=lin('#231b22');
+ for(const lod of [2,3]){
+  const v=rows(buildRoadCar(c.road,lod));
+  for(const s of [-1,1])for(const axle of [1,2]){
+   const ring=v.filter(p=>p[0]*s>.81&&Math.floor(p[16])===axle&&isColor(p,red));
+   assert.ok(ring.length>=48,'each sidewall has its own rotating redline');
+  }
+  assert.ok(v.some(p=>p[16]===0&&p[2]-G.z0>5.1&&p[1]>.74&&isColor(p,black)));
+ }
+});
