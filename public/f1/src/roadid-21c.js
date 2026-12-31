@@ -5,6 +5,8 @@ import {porscheParts} from './roadnft-porsche.js?v=1';
 import {forms26} from './road26.js?v=3';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {shapes as donor,features as donorFeatures} from './roadid-21b.js?v=2';
+import {cyber} from './roadsaloons.js?v=1';
+const CYB=cyber('cyber',{...id5WheelRecipe(),knob:true});
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
 const base={fairing:.07,crisp:.009,clearance:.028,ownDoors:true,shoulder:[.084,.063],sill:.15,flare:[.010,.58,.68],cuts:[[0,.045,.10,.18,.26,.34,.43,.53,.62,.72,.82,.91,1],[0,.09,.19,.32,.48,.64,.81,1]]};
 function form(L,front,body,roof,c,opts={}){
@@ -34,8 +36,8 @@ export const shapes={
 'id-hbg19':form(5.02,1.03,[[0,.78,.85,.89],[.04,.83,.89,.95],[.10,.87,.92,.98],[.20,.91,.96,.99],[.28,.93,.95,.96],[.36,.94,.94,.94],[.44,.94,.94,.94],[.53,.94,.94,.943],[.63,.95,.96,.95],[.73,.96,1.00,.976],[.83,.95,1.04,.98],[.92,.92,1.06,.965],[1,.87,.99,.91]],[[.32,.97],[.37,1.22],[.41,1.41],[.46,1.465],[.53,1.48],[.60,1.46],[.66,1.41],[.72,1.22],[.77,.99]],[.30,.43,.65,.78,.78,.65,.50],{cabin:{flat:true,chrome:true,round:.04},trimming:['#c7c7c5','#8b8b88'],shoulder:[.05,.043],sweep:[.07,.07],sill:.23}),
 // Golden Throne toilet hot rod: cabin and prominent bowl modeled separately.
 'id-hbg20':form(4.60,.50,[[0,.93,.93,.54],[.04,.97,.97,.63],[.10,1.03,1.06,.68],[.17,1.09,1.08,.78],[.24,1.16,1.15,.82],[.31,1.24,1.23,.85],[.38,1.24,1.24,.86],[.46,1.24,1.25,.87],[.52,1.20,1.20,.88],[.60,1.18,1.24,.92],[.72,1.23,1.28,1.0],[.83,1.28,1.32,.98],[.94,1.22,1.28,.97],[1,1.16,1.22,.89]],[[.31,1.30],[.35,1.60],[.38,1.83],[.41,1.90],[.46,1.91],[.51,1.88],[.55,1.27]],[.30,.39,.48,.56,.60,.63,.43],{sill:.27,shoulder:[.055,.045],flare:[.02,.54,.72],cabin:{flat:true,closed:true,round:.026},trimming:['#382d1e','#423019']}),
-// Cybertruck: the distinct geometric polygon profile of the prototype toy.
-'id-hbg21':form(5.66,.97,[[0,1.04,1.055,.88],[.025,1.075,1.09,.95],[.07,1.14,1.15,.96],[.17,1.27,1.28,.97],[.25,1.34,1.34,.97],[.32,1.38,1.38,.98],[.42,1.39,1.39,.98],[.53,1.38,1.38,.98],[.64,1.34,1.34,.98],[.74,1.31,1.31,.98],[.84,1.28,1.28,.98],[1,1.19,1.19,.96]],[[.20,1.28],[.28,1.53],[.34,1.71],[.40,1.84],[.43,1.83],[.57,1.73],[.69,1.61],[.80,1.50],[.95,1.37]],[.18,.40,.43,.95,.90,.85,.48],{sill:.40,shoulder:[.020,.016],crisp:.001,fairing:.035,sweep:[.025,.02],pull:.015,flare:[0,.60,.6],cabin:{flat:true,round:.006,closed:true,margin:[.92,.94],crown:.005,plan:d=>0},trimming:['#151619','#333333'],sideWidth(d,y,{w}){return w-.012;},lid:{start:3.89,end:5.51,half:()=>.79,c:'#1e2022',m:[.72,0,.2]}}),
+// (the Cybertruck: a body of its own, roadsaloons.js)
+'id-hbg21':CYB.shapes.cyber,
 // Power 24GT: broad nose, steep high return wing, small glasshouse.
 'id-hbg22':sport(4.64,.93,[[0,.50,.58,.88],[.05,.57,.68,.95],[.13,.67,.76,.99],[.20,.76,.86,1.0],[.26,.78,.84,.98],[.34,.79,.81,.94],[.44,.80,.79,.92],[.52,.81,.81,.92],[.62,.81,.85,.94],[.73,.82,.91,1],[.83,.83,.94,.995],[.92,.81,.89,.97],[1,.75,.80,.90]],[[.31,.83],[.39,1.04],[.46,1.17],[.52,1.24],[.59,1.24],[.66,1.19],[.72,1.05],[.81,.88]],[.31,.47,.63,.82,.71,.52,.53],{cabin:{round:.09,closed:true},trimming:['#a62930','#c32a32'],lid:{start:.22,end:1.40,half:()=>.57,c:'#3c3f45',m:[.25,.05,.4]}}),
 // Streamlined steam locomotive hot rod: longitudinal boiler on low side chassis.
@@ -283,24 +285,7 @@ export function features(kit){
  box(0,1.70,3.05,.97,.17,.35,paint,PAINT);g.loft([[1.513,.582,1.847,1.89],[1.578,.704,1.838,1.914],[1.977,.731,1.842,1.938],[2.375,.712,1.837,1.922],[2.461,.601,1.84,1.898]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?18:8,c:paint,m:PAINT});
  if(hi)for(const x of [-.318,.318])shop(ctx).drum([x,1.763,3.063],'x',[[.058,-.109],[.062,.079],[.041,.104],[.001,.105]],steel,chrome,12);
  hw(ctx);},
-'id-hbg21'(ctx){const {g,G,prow,stern,twin,line,blob,hi,side,dz}=ctx,{box,rod}=shop(ctx);
- twin(()=>{for(const surface of [prow,stern])grid(g,range(17,t=>[surface(t*.914,.431,.01),surface(t*.948,.507,.018),surface(t*.949,.61,.015)]),K,satin,true);
-  grid(g,range(15,t=>[prow(t*.88,.944,.019),prow(t*.88,.998,.019)]),W,LENS,true);
-  grid(g,range(17,t=>[stern(t*.921,1.038,.011),stern(t*.921,1.136,.011)]),K,gloss,true);
-  grid(g,range(17,t=>[stern(t*.91,1.077,.017),stern(t*.91,1.115,.017)]),R,LIGHT,true);
-  line(stern,[[0,.659],[.798,.659],[.849,.714],[.849,1.031]],.011,K,satin,.008);
-  line(side,[[1.54,.476],[3.99,.476]],.081,K,satin,.024);
-  if(hi)for(const d of [2.476,3.502])line(side,[[d,1.198],[d+.189,1.198]],.021,D,METAL,.009);
-  seam(ctx,[[1.15,1.29],[1.17,.63],[2.76,.63],[2.79,1.39]]);seam(ctx,[[2.83,1.39],[2.83,.63],[3.78,.63],[3.82,1.34]]);for(const d of [.97,4.52]){
-   const arch=[[-.674,.474],[-.386,1.013],[.366,1.013],[.673,.474]];
-   grid(g,arch.map(([u,y])=>[side(d+u*.88,y-.057,.116),side(d+u,y+.032,.097)]),K,satin,true);
-   grid(g,arch.map(([u,y])=>[side(d+u,y+.032,.097),side(d+u,y+.032,.002)]),D,METAL,true);
-  }});
- for(const end of [0,G.L]){
-  const sign=end?-1:1;
-  g.loft([[-.009,.954,.451,.599],[.012,1.018,.423,.622],[.198,1.007,.412,.61],[.312,.905,.459,.584]].map(([u,w,bot,top])=>({z:dz(end+sign*u),w,bot,top,e:8})).sort((a,b)=>a.z-b.z),{seg:12,c:K,m:satin});
- }
- hw(ctx);},
+'id-hbg21'(ctx){CYB.features(kit).cyber(ctx);hw(ctx);},
 'id-hbg22'(ctx){const {g,G,prow,stern,twin,line,blob,hi,paint,PAINT}=ctx,{box}=shop(ctx);const deck=(x,d,l)=>ctx.bonnet(d,x,l);
  twin(()=>{
   blob(prow,[[0,.214,.428],[.435,.221,.451],[.732,.288,.405]],K,grille,.011,{n:14,across:4,r0:0,r1:.018});

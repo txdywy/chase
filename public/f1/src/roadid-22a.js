@@ -274,16 +274,7 @@ export function features(kit){
   idp7Faces(kit,ctx,{spoke:'#d9dedb',band:'#d4ab51'});
  },
  'id-hbg28'(ctx){old(ctx,yy,'id-gtd65');
-  const {g,twin,hi,close,stern,side,prow,line,blob}=ctx;
-  twin(()=>{
-   blob(stern,[[0,.318,.498],[.291,.328,.493],[.374,.365,.473]],dark,satin,.009,{n:10,across:3,r0:0,r1:.021});
-   line(stern,[[.524,.381],[.68,.398],[.788,.448]],.018,red,LIGHT,.015);
-   line(side,[[1.366,.227],[2.232,.203],[3.363,.22],[3.641,.304]],.022,dark,CARBON,.022);
-   if(hi){
-    line(prow,[[.524,.18],[.727,.198],[.808,.287]],.018,steel,METAL,.021);
-    for(const d of [2.645,3.596])line(side,[[d,.866],[d+.091,.866]],.008,steel,METAL,.018);
-   }
-  });
+  const {g,close}=ctx;
   if(close)letters(g,(u,v,l)=>{const p=ctx.screen(0,.782+v,Math.abs(u));return [-Math.sign(u)*Math.abs(p[0]),p[1]+l,p[2]-l];},'PORSCHE',0,0,.818,.108,white,gloss,{lift:.012,pen:.18,flip:false});
   hw.wheelFaces(ctx,{face:'#d2d6d4',rimColor:'#d7dad9',band:'#b92e35',bandSegments:10,series:'MOVING FORWARD'});}
  };

@@ -359,13 +359,15 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
  // (arches: [radius, lift of its centre above the hub, first and last share of the half circle] per axle)
  const arches=axles.map(([a,r],k)=>[a,...(S.arches?.[k]?[S.arches[k][0],r+S.arches[k][1],S.arches[k][2],S.arches[k][3]]:[r+clearance,r,0,1])]);
+ // (unsweep: where on the straight body a point of a wheel opening lies that the sweep of a short end carries to its place)
+ const un=S.unsweep||(d=>d);
  for(const [a,R,r,t0,t1] of arches){
   for(let j=rows.length-1;j>=0;j--)if(Math.abs(rows[j][0]-a)<R+.027)rows.splice(j,1);
   for(const s of [-1,1]){
-   rows.push([a+s*(R+.022),S.sill]);
-   if(!far&&a+s*(R+.106)<L-.006)rows.push([a+s*(R+.106),S.sill]);
+   rows.push([un(a+s*(R+.022),S.sill),S.sill]);
+   if(!far&&a+s*(R+.106)<L-.006)rows.push([un(a+s*(R+.106),S.sill),S.sill]);
   }
-  rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
+  rows.push(...range(n,q=>{const t=mix(t0,t1,q);const y=r+R*Math.sin(t*Math.PI);return [un(a-R*Math.cos(t*Math.PI),y),y];}));
  }
  if(S.mid)rows.push(...range(close?7:3,t=>[mix(S.front+.055,S.mid-.055,t),S.sill]));
  const spacing=hero?(hood||S.fan?.060:.047):close?.086:.22;
@@ -499,7 +501,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    const start=g.n;
    // Keep reflections straight across the bumper, independent of the denser
    // vertex spacing where the shoulder rolls onto the front or rear face.
-   const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):null;
+   // (weld: the outermost column is lit as the flank beside it, so that no hard line stands on a round corner)
+   const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):S.weld&&hi?lines.map(row=>row.map((p,i)=>i===row.length-1?sideFrame(d,p[1]):null)):null;
    if(end===rear&&lid?.openTail){
     // HGW12 has no centre tailgate. Terminate the lower apron at the bed floor.
     grid(g,lines.map(row=>row.slice(cut)),paint,PAINT,true);
@@ -518,7 +521,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    const path=range(n,q=>{
     const t=mix(t0,t1,q),u=-Math.cos(t*Math.PI),v=Math.sin(t*Math.PI);
     const lip=key==='mustang'?[[0,0],[.012,.009],[.031,.003]]:[[0,0],[.009,.01],[.027,.003]];
-    return lip.map(([dr,dx])=>side(a+u*(R+dr),r+v*(R+dr),dx));
+    return lip.map(([dr,dx])=>side(un(a+u*(R+dr),r+v*(R+dr)),r+v*(R+dr),dx));
    });
    grid(g,path,paint,PAINT);
   }
@@ -824,6 +827,8 @@ function cabin(ctx){
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?(insetGlazing&&!hero?3:5):1,u=>point(z,mix(cuts[j],t,u)))));
   }
   if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26'||key==='designer-hhb82'||key==='designer-hpj30')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
+  // (waist: that strip in the body's colour, for a side window whose foot climbs away from the belt)
+  else if(S.cabin.waist)flank(bands[0],paint,PAINT);
   else flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}

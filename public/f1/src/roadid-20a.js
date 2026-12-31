@@ -15,7 +15,7 @@ const trim=(p,k,c1,c2)=>clone(p,k,{trimming:[c1,c2,true]});
 const wrap=(p,k)=>({...p.shapes[k],cabin:{...p.shapes[k].cabin}});
 export const shapes={
  'id-gjp00':trim(A,'id-fxb09','#253d77','#1a2753'),
- 'id-gjp01':{...trim(A,'id-fxb07','#ece7d8','#b6b1a7'),shoulderAt(d){const [w,h]=A.shapes['id-fxb07'].shoulderAt(d);return [w*1.09,h*1.07];}},
+ 'id-gjp01':trim(A,'id-fxb07','#ece7d8','#b6b1a7'),
  'id-gjp02':{...trim(D,'id-fxb30','#1b1917','#393229'),shoulder:[.089,.061]},
  'id-gjp03':trim(PC,'id-fxb25','#b22525','#861c1a'),
  'id-gjp04':{...trim(D,'id-fxb34','#b39135','#5084b2'),shoulder:[.12,.081]},
@@ -96,17 +96,6 @@ function features(kit){
   });newWheels(ctx,{tire:'#235bb2',rim:'#d2b32b'});
  },
  'id-gjp01'(ctx){same(ctx,1,a,'id-fxb07');
-  const {g,dz,twin,hi,bonnet,side,line,blob,paint,PAINT}=ctx,{rod}=shop(ctx);
-  twin(()=>{
-   rod([[.745,.773,1.82],[.844,.872,1.877],[.953,.916,1.913]],.019,blk,gloss,hi?8:5);
-   g.loft([[1.827,.028,.911,.942],[1.873,.099,.89,.985],[1.954,.116,.902,.98],[1.99,.088,.915,.969]].map(([d,w,bot,top])=>({x:.95,z:dz(d),w,bot,top,e:2.6})),{seg:hi?12:6,c:paint,m:PAINT});
-   if(hi){
-    rod([[.87,.937,1.987],[.953,.942,1.998],[1.024,.946,1.987]],.018,silver,METAL,6);
-    for(let i=0;i<3;i++)line(bonnet,[[.921+i*.093,.374],[.963+i*.093,.464],[1.02+i*.093,.519]],.016,blk,satin,.012);
-    line(side,[[1.425,.443],[1.502,.564],[1.734,.69]],.012,steel,METAL,.026);
-   }
-   line(side,[[1.397,.201],[1.702,.169],[2.53,.17],[3.057,.24]],.028,blk,gloss,.012);
-  });
   if(ctx.hi||ctx.far)newWheels(ctx,{rim:'#d9dcdf'});},
  'id-gjp02'(ctx){const start=same(ctx,2,d,'id-fxb30'),g=ctx.g,cyan=lin('#27a5b6');
   for(let k=start*STRIDE;k<g.v.length;k+=STRIDE)if(match(g,k,cyan)||(g.v[k+9]===4 && g.v[k+1]<.50))rgb(g,k,yellow);

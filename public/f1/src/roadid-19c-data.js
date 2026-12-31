@@ -704,18 +704,18 @@ export const CARS=[
   },
   "ratios": null,
   "dims": {
-   "length": 3.57,
-   "width": 1.72,
-   "height": 1.57,
-   "wheelbase": 2.15,
-   "trackF": 1.43,
-   "trackR": 1.43
+   "length": 3.546,
+   "width": 1.66,
+   "height": 1.48,
+   "wheelbase": 2.3,
+   "trackF": 1.38,
+   "trackR": 1.38
   },
   "tyres": {
-   "front": "195/45 R18",
-   "rear": "195/45 R18",
-   "rimF": 18,
-   "rimR": 18
+   "front": "195/45 R17",
+   "rear": "195/45 R17",
+   "rimF": 17,
+   "rimR": 17
   },
   "est": {
    "lat": 0.84,
