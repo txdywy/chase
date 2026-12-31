@@ -57,3 +57,16 @@ test('DMC zinc louver faces stay under the roof crown and remain distinct across
   assert.equal(z.filter((d,i)=>i>0&&d-z[i-1]>.12).length,6);
  }
 });
+test('Alpha5 front strip rises gently and twin rear channels retain independent folded rims',()=>{
+ for(const lod of [2,3]){
+  const v=verts(buildRoadCar(b.road,lod));
+  for(const sign of [-1,1]){
+   const strip=v.filter(p=>p[0]*sign>.25&&p[0]*sign<.79&&p[2]<-1.85&&color(p,lin('#e6e9e7')));
+   assert.ok(strip.length>20);
+   const ys=strip.map(p=>p[1]);
+   assert.ok(Math.max(...ys)-Math.min(...ys)<.09);
+   const rim=v.filter(p=>p[0]*sign>.06&&p[2]>2&&color(p,lin('#4a4b4e')));
+   assert.ok(rim.some(p=>p[1]>.34)&&rim.some(p=>p[1]<.16));
+  }
+ }
+});
