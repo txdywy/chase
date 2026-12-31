@@ -30,7 +30,7 @@ export const ghia=trim=>tailor('ghia',{wheel:{...five,front:undefined},shape:fit
   twin(()=>{grid(g,range(hero?22:close?12:hi?7:3,u=>{const x=1.08*u,k=smooth((1.11-u)/.16);return [[.262,.004],[.246,.022*k],[.196,.050*k],[.148,.058*k],[.138,.044*k],[.150,-.02]].map(([v,l])=>prow(x,v,l));}),...silver);
    grid(g,range(close?14:hi?7:3,u=>{const d=mix(1.170,2.810,u),k=smooth(u/.05+.3)*smooth((1-u)/.05+.3);return [[.214,.003],[.204,.030*k],[.170,.040*k],[.146,.034*k],[.150,-.05]].map(([v,l])=>side(d,v,l));}),...silver);});
   // ---- a fine bright line from the lamp to the tail ----
-  if(hi)twin(()=>line(side,range(close?26:12,u=>{const d=mix(.36,3.86,u);return [d,.622+.034*smooth((d-2.2)/.9)];}),.0055,...chrome,.004));
+  if(hi)twin(()=>line(side,range(close?26:12,u=>{const d=mix(.36,3.86,u);return [d,.646+.020*smooth((d-2.2)/.9)];}),.0055,...chrome,.004));
   // ---- bright round the glass: the screen, the door's pane, the little one behind it that closes in a curve, the wrapped one at the back ----
   {paneFrame(t,.0085,chrome);if(hi)twin(()=>{
     g.tube([...range(8,u=>screen(0,mix(.02,.97,u),.945)),...range(8,u=>screen(0,.985,mix(.93,0,u)))].map(p=>[p[0]+.002,p[1]+.006,p[2]]),.0095,.0080,{sides:close?6:4,c:chrome[0],m:chrome[1]});

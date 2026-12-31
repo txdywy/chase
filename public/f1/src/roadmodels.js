@@ -386,6 +386,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  };
  const sideFrame=(d,y)=>normalAt(side,d,y,-1,key==='quattro'?.006:S.fold?.007:d<.4||L-d<.4?.054:.022);
  const archSamples=S.eliteCompactLOD&&!hi&&!far?1:hero?(gt?10:12):close?(gt?7:8):hi?(gt?3:4):far?1:2;
+ // (an end face that reaches lower than the flank beside it: its foot rises to the hem round the corner, or the corner hangs as a loose splinter)
+ const hang=[S.nose,S.tail].map((face,k)=>{const y=gt||!face?0:S.hem?S.hem(k?L-.05:.05,S.sill):S.sill;return face&&face[0][0]<y-.012?y:0;}),raise=(k,y,u)=>y<hang[k]?mix(y,hang[k]-(hang[k]-y)*.04,smooth((u-.70)/.30)):y,feet=[];
  for(const [d,opening] of rows){
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
@@ -435,9 +437,10 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   // (rows between the bumper ridges, so the flat faces follow the drawn profile that the trim is laid on)
   if(end&&close&&key==='quattro')end=end.flatMap((p,i)=>i&&p[0]-end[i-1][0]>.05?range(Math.ceil((p[0]-end[i-1][0])/.045),t=>[mix(end[i-1][0],p[0],t)]).slice(1):[p]);
   const heights=end?[y1,...end.map(p=>p[0]).filter(y=>y<y1-.012).reverse()]:far?[y1,(y0+y1)/2,y0]:levels;
-  const flank=heights.map(y=>side(d,y));
+  const k=d===0?0:1;if(end)feet[k]=[...heights].reverse();
+  const flank=heights.map(y=>side(d,end?raise(k,y,1):y));
   flanks.push(flank);
-  if(hi)sideNormals.push(heights.map(y=>sideFrame(d,y)));
+  if(hi)sideNormals.push(flank.map(p=>sideFrame(d,p[1])));
   const edge=flank.at(-1),well=(typeof S.well==='function'?S.well(d):S.well)||.53,inner=skin(well,y0,d),base=S.floor?S.floor(d):S.sill-.009;
   edges.push([edge,skin(edge[0]-.021,y0+.004,d)]);
   inside.push([edges.at(-1)[1],inner,skin(well,base,d)]); // (well: how far in the wheel wells reach)
@@ -487,9 +490,9 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   grid(g,edges,tint(paint,.47),PAINT);grid(g,inside,black,key==='mustang'?rubber:grille);grid(g,floor,black,grille);
   // The end panels share the outermost row of the deck. Interior rows track bumper ridges.
   for(const [k,end] of [[0,front],[rows.length-1,rear]]){
-   const cap=decks[k],d=rows[k][0],base=flanks[k].map(p=>p[1]).reverse();
+   const cap=decks[k],d=rows[k][0],e=k?1:0,base=feet[e]||flanks[k].map(p=>p[1]).reverse();
    // (dish: the deck's edge dips below the shoulders there, and the panel's upper rows with it)
-   const lines=base.map((y,j)=>cap.map(([x,crest])=>end(x*sideWidth(d,y)/cap.at(-1)[0],S.dish&&k?Math.min(y,crest-.002*(base.length-j)):y)));
+   const lines=base.map((y,j)=>cap.map(([x,crest])=>{const u=x/cap.at(-1)[0],h=raise(e,y,u);return end(u*sideWidth(d,h),S.dish&&k?Math.min(h,crest-.002*(base.length-j)):h);}));
    // Round the shoulders into the face without stretching a single triangle across the corner.
    if(S.cuts&&close){const low=lines.at(-1);lines.push(...[.4,.75].map(t=>cap.map(([x,y],i)=>end(x,mix(low[i][1],y,t)))));}
    lines.push(cap);

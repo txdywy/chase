@@ -143,7 +143,7 @@ for(const [z,r] of [[G.zf,G.rF],[G.zr,G.rR]]){
 const [x,y]=q.reduce((a,j)=>[a[0]+v[j+2]/3,a[1]+v[j+1]/3],[0,0]);
 if(Math.hypot(x-z,y-r)<r-.012){bad++;if(off.length<4)off.push([x-G.z0,y,metal?'metal':'seam']);}
 }}
-if(c.id>=2059)assert.ok(candidates>=8,c.key+' retained side trim');console.log('TRIM',c.id,l,candidates,bad,JSON.stringify(off));assert.equal(bad,0,c.key+' '+l+' wheel feature intrusion');
+if(c.id>=2059&&c.id!==2061)/* (the 442, redrawn from photographs, has no bright sill) */assert.ok(candidates>=8,c.key+' retained side trim');console.log('TRIM',c.id,l,candidates,bad,JSON.stringify(off));assert.equal(bad,0,c.key+' '+l+' wheel feature intrusion');
 }
 }});
 test('99b XJ13 fixed sculpted cockpit canopy remains within the original body envelope on all LODs',()=>{
