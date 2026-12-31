@@ -44,7 +44,7 @@ const estate=({board,roof,room='#d8cfbe'})=>(ctx,kit)=>{
 const lifting={...timbered,openers:()=>({woody40(){}})};
 
 // ==== the short-tailed racer ====
-const ORANGE=[1,.19,.018],chin=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,ctx.paint,ctx.PAINT),red=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,lin('#e8582a'),ctx.PAINT);
+const ORANGE=[1,.19,.018],red=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,lin('#e8582a'),ctx.PAINT);
 
 // ==== the lead sled: no whitewalls, a bright strip along the sill, a scallop of a guard ahead of the hind wheel ====
 const fence=(ctx,kit)=>{const {side,line,twin,hi,close}=ctx;if(!hi)return;twin(()=>{line(side,kit.range(close?12:6,t=>[mix(1.200,3.150,t),.236]),.0170,kit.steel,kit.CHROME,.006);
@@ -63,7 +63,8 @@ const cab=(a,b)=>seats(a,b);
 export const pack=donorPack([
  {pack:gasser,car:'willys',cars:{'100-54552':{open:true,wheel:{front:{...gasser.wheels.willys.front,...chromed}},shape:{cabin:{paint:undefined}},after:onecolour}}},
  {pack:lifting,car:'woody40',wheel:five,cars:{'hundred-54525':{open:true,after:all(estate({board:'#7a2f3a',room:'#a8341f'}),black([.93,.92,.88]))},'100-29687-woody-red':{open:true,after:all(estate({}),black([.93,.92,.88]))},'100-29687-woody-blue':{open:true,after:all(estate({}),black([.93,.92,.88]))}}},
- {pack:racer,car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-19486-917':{open:true,after:red},'100-54539':{open:true,after:chin}}},
+ {pack:racer,car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-19486-917':{open:true,after:red},}},
+ {pack:{...racer,features:kit=>{const own=racer.features(kit);return {...own,k917:ctx=>own.k917(ctx,{band:false})};}},car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-54539':{open:true}}},
  {pack:baron,car:'redbaron',cars:{'100-53815-red-baron':{after:black([.72,.016,.020])}}},
  {pack:mill,car:'twinmill',cars:{'100-53815-twin-mill':{}}},
  {pack:sled,car:'purple',wheel:{...five,wall:undefined},after:fence,cars:{'100-b2275-magenta':{shape:cab('#e6e3da','#cfcac0')},'100-b2275-orange':{shape:cab('#e6e3da','#cfcac0')}}},
