@@ -91,6 +91,9 @@ import {CARS as F17C,ART as F17A} from './road100-fine-17-data.js?v=1';
 import {CARS as F18C,ART as F18A} from './road100-fine-18-data.js?v=1';
 import {CARS as F19C,ART as F19A,COATS as F19P} from './road100-fine-19-data.js?v=1';
 import {CARS as F20C,ART as F20A} from './road100-fine-20-data.js?v=1';
+import {CARS as F21C,ART as F21A} from './road100-fine-21-data.js?v=1';
+import {CARS as F22C,ART as F22A} from './road100-fine-22-data.js?v=1';
+import {CARS as F23C,ART as F23A} from './road100-fine-23-data.js?v=1';
 import {CARS as C66,PAINT as P66,ART as A66} from './road100-preferred-au-data.js?v=1';
 import {CARS as C67,PAINT as P67,ART as A67} from './road100-preferred-av-data.js?v=1';
 import {CARS as C68,PAINT as P68,ART as A68} from './road100-preferred-aw-data.js?v=1';
@@ -201,6 +204,9 @@ const REFINED=[
  {cars:F18C,art:F18A,load:()=>import('./road100-fine-18.js?v=1')},
  {cars:F19C,art:F19A,coats:F19P,load:()=>import('./road100-fine-19.js?v=1')},
  {cars:F20C,art:F20A,load:()=>import('./road100-fine-20.js?v=2')},
+ {cars:F21C,art:F21A,load:()=>import('./road100-fine-21.js?v=1')},
+ {cars:F22C,art:F22A,load:()=>import('./road100-fine-22.js?v=1')},
+ {cars:F23C,art:F23A,load:()=>import('./road100-fine-23.js?v=1')},
 ];
 
 // (roadfinish.js paints parts of some of these cars by their number, in the measures of the older mesh; the redrawn ones carry all in their artwork)

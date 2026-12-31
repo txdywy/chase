@@ -24,6 +24,7 @@ export function skinOf(S){
 //  axles [front, rear]; ends [nose, tail]; top, belt, wide, power, foot: the body's curves; lean: how the nose leans back
 //  wing {crest, mid, out: curves; arch [[d, y, r], [d, y, r]]; low [front, board, rear]; art: they carry the artwork of the flanks; pieces [[d0, d1], ...]; flat [d0, d1] the board; colour; ribs}
 //  screen {foot, head, y, half [foot, head], frame, glass, split}
+//  (screen.none: a cockpit without one)
 //  hard {kh, screen [d0, d1], hole, side [[d0, d1, w0, w1, v0, v1, r], ...], back [d0, d1, hole d0, d1, half width in k]} for a roof in one piece with the body
 //  well [d0, d1, k, r] and soft {top, belt, wide, power: curves; from, to; colour; door [d0, d1, v0, v1, r]; back} for an open car and its cover
 //  fixed: the wings and lamps stay when the nose tips
@@ -239,7 +240,7 @@ export function prewar(name,S,{shape={},wheel={}}={}){
    const tool={ctx,kit,rod,drum,form,face,z,flat,hood,flank,on,wing,pick,K,P,N,bright,chrome,ink,coal,satin,gloss,hide,plain,spin,turned,lin,s,TOP,BELT,WIDE,step};
    const clip=()=>{ahead();front();slats();if(!S.fixed){lamps();if(W.pieces.length>1&&S.opens==='front')wings(W.pieces[0]);}S.nose?.(tool);if(S.opens==='lid'){mark.a=g.n;lid();S.cap?.(tool);}};
    if(W.pieces.length)wells();motor();if(W.pieces.length===1)wings(W.pieces[0]);else for(const q of S.opens==='front'&&!S.fixed?W.pieces.slice(1):W.pieces)wings(q);if(S.fixed)lamps();boards();frameRails();
-   behind();arches();cab();if(open)pane();ends();joints();S.more?.(tool);
+   behind();arches();cab();if(open&&!scr.none)pane();ends();joints();S.more?.(tool);
    if(S.opens==='roof'){clip();mark.a=g.n;cover();}else{if(S.soft)cover();bulkhead();mark.a=g.n;clip();}
    // (what moves is marked in the place of its pivot, since vertices may still be left out before the opener comes to them)
    if(hero&&S.opens)for(let i=mark.a;i<g.n;i++)g.v[i*17+13]=MOVES;

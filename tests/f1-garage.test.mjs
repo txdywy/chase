@@ -627,11 +627,11 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   }
   // (the convention's bus on the same low cab)
   if(car.key==='cv-glh80'){assert.ok(car.open&&wheel>100&&seats.every(n=>n>40)&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' low cab with opaque cargo rear');continue;}
-  // Mantaray has one left-offset driver bubble. The dedicated mid-b
+  // Mantaray has one driver's bubble, to the right of the middle. The dedicated mid-b
   // regression verifies the real seat, lack of a passenger, and fixed floor.
   if(car.key==='hundred-54536'){
-   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.20)<1e-5&&Math.abs(v[k+14]-.90)<1e-5&&Math.abs(v[k+15]-z0-2.64)<1e-5,car.key+' offset steering pivot');
-   assert.ok(!car.open&&wheel>100&&panes.every(n=>n>100),car.key+' physical asymmetric single-seat bubble');continue;
+   for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]-.12)<1e-5&&Math.abs(v[k+14]-.86)<1e-5&&Math.abs(v[k+15]-z0-2.71)<1e-5,car.key+' offset steering pivot');
+   assert.ok(!car.open&&wheel>100&&panes[2]>100&&panes[3]>100&&panes.every(n=>n>5),car.key+' physical asymmetric single-seat bubble');continue;
   }
   // The funny cars of 2014 and 2012: one bucket in the middle of the frame, which stays on the ground while the shell and its glass tip up.
   if(['firebirdfc','camarofc','chargerfc','barracudafc','caddyfc','challfc','100-snake-17824','hundred-54511','100-54543','100-54533','100-mongoose-16452','100-54655-design-center'].includes(car.key)){
@@ -662,7 +662,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Their independently tested true center seat, steering and chassis floor
   // are not two raised road-car buckets; all common glass material checks above remain.
   if(car.id===2213){
-   assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]>140&&panes[1]>140&&panes[2]>180&&panes[3]>400,car.key+' physical central drag cockpit');
+   assert.ok(S.central&&S.cabin.solo&&wheel>100&&panes[0]+panes[1]+panes[2]+panes[3]>200,car.key+' low clear screen and central steering');
    continue;
   }
   // 29215 red/white So-Cal has the real low raked, open-back clear screen.

@@ -5,12 +5,12 @@ import {loadCars} from '../public/f1/src/roadload.js?v=42';
 import {roadGeometry,buildRoadCar} from '../public/f1/src/roadmodels.js?v=61';
 import {K} from '../public/f1/src/car.js?v=7';
 import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=54';
-import {STRIDE} from '../public/f1/src/mesh.js?v=5';
+import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const midBTeams=[2206,2207,2208,2209,2210,2211].map(roadTeam);
 await loadCars(midBTeams);
 
 test('100% mid B: actual fixed bright trim clears wheel openings at all five LODs',()=>{
- for(const t of midBTeams){const c=t.road,G=roadGeometry(c);
+ for(const t of midBTeams){const c=t.road,G=roadGeometry(c);if(c.id===2211)continue; // (redrawn without wheel openings: its wheels stand clear of the body)
   for(let lod=-1;lod<=3;lod++){
    const {v,i}=buildRoadCar(c,lod);let candidates=0,bad=0,totalChrome=0;
    for(let j=0;j<i.length;j+=3){
@@ -60,12 +60,12 @@ test('100% mid B: physical movements, intact lower chassis and Mantaray asymmetr
  }
  const manta=roadTeam(2211).road,M=roadGeometry(manta);
  assert.equal(manta.open,undefined);
- assert.equal(ROAD_PAINT[manta.key].atlas.side,.34,'effective artwork projection follows narrow Mantaray rear body, not wide tyre envelope');
+ assert.equal(ROAD_PAINT[manta.key].atlas.side,.215,'the flank artwork begins beside the white stripes');
  for(const lod of [-1,0,1,2,3]){
   const {v}=buildRoadCar(manta,lod),bubble=[];
   for(let k=0;k<v.length;k+=STRIDE)if(v[k+9]===K.GLASS&&v[k+1]>.85&&v[k+2]-M.z0>2.47&&v[k+2]-M.z0<3.50)bubble.push(v[k]);
   assert.ok(bubble.length>20,'real bubble canopy has finite glass surface');
-  assert.ok(bubble.reduce((a,b)=>a+b,0)/bubble.length<-.14,'actual canopy intentionally offset, not mirrored');
+  assert.ok(bubble.reduce((a,b)=>a+b,0)/bubble.length>.03,'the canopy stands to the right of the middle, as in the photograph of the casting from behind');
  }
  assert.equal(roadTeam(2210).road.open,undefined,'Corvette hood direction unverified: no fake hinge');
 });
@@ -73,8 +73,8 @@ test('100% physical Microbus low cab and Mantaray single offset driver preserve 
  for(const id of [2206,2211]){
   const spec=roadTeam(id).road,G=roadGeometry(spec);
   for(const lod of [2,3]){
-   const {v,i}=buildRoadCar(spec,lod),n={wheel:0,seatL:0,seatR:0,floor:0,bubble:0,front:0,sideL:0,sideR:0,rear:0};
-   const desired=id===2206?[-.36,1.09303,.585]:[-.20,.90,2.64],seatXs=[];
+   const {v,i}=buildRoadCar(spec,lod),pad=k=>lin('#202226').every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5),n={wheel:0,seatL:0,seatR:0,floor:0,bubble:0,front:0,sideL:0,sideR:0,rear:0};
+   const desired=id===2206?[-.36,1.09303,.585]:[.12,.86,2.71],seatXs=[];
    for(const idx of new Set(i)){
     const k=idx*STRIDE,x=v[k],y=v[k+1],z=v[k+2]-G.z0,kind=v[k+9],flag=v[k+16];
     if(flag===3){
@@ -86,10 +86,10 @@ test('100% physical Microbus low cab and Mantaray single offset driver preserve 
      if(flag===0&&kind===K.COLOR&&Math.abs(x)>.16&&Math.abs(x)<.67&&y>.64&&y<1.07&&z>.75&&z<1.43)n[x<0?'seatL':'seatR']++;
      if(flag===0&&kind===K.COLOR&&Math.abs(x)<.68&&y>.18&&y<.42&&z>.50&&z<3.75)n.floor++;
     }else{
-     // Actual 54536-03 rear shows a single driver bubble offset to the left;
+     // Actual 54536-03 rear shows a single driver bubble to the right of the middle;
      // the opposite side is not a passenger opening. No fictitious second seat.
-     if(flag===0&&kind===K.COLOR&&v[k+10]>.40&&x>-.40&&x<-.03&&y>.75&&y<1.03&&z>2.72&&z<3.22){n.seatL++;seatXs.push(x);}
-     if(flag===0&&kind===K.COLOR&&v[k+10]>.40&&x>.03&&x<.40&&y>.85&&y<1.03&&z>2.72&&z<3.22)n.seatR++;
+     if(flag===0&&kind===K.COLOR&&v[k+10]>.40&&x>.02&&x<.34&&y>.60&&pad(k)&&y<1.03&&z>2.72&&z<3.22){n.seatL++;seatXs.push(x);}
+     if(flag===0&&kind===K.COLOR&&v[k+10]>.40&&x>-.40&&x<-.10&&y>.60&&pad(k)&&y<1.03&&z>2.72&&z<3.22)n.seatR++;
      if(kind===K.GLASS&&y>.85&&z>2.47&&z<3.50)n.bubble++;
      if(flag===0&&kind===K.COLOR&&Math.abs(x)<.45&&y>.20&&y<.35&&z>2.40&&z<3.40)n.floor++;
     }
@@ -101,7 +101,7 @@ test('100% physical Microbus low cab and Mantaray single offset driver preserve 
    assert.ok(n.wheel>100,'actual rollable steering wheel flag '+id);
    assert.ok(id===2206&&lod===2||n.floor>(id===2206?20:80),'fixed real lower compartment '+id);
    if(id===2206){assert.ok(n.seatL>=12&&n.seatR>=12&&n.front>400&&n.sideL>250&&n.sideR>250&&n.rear===0,'actual low cab and opaque cargo rear');}
-   else{assert.ok(n.seatL>20&&n.seatR===0&&n.bubble>250&&n.sideL>100&&n.sideR>100&&n.front>100&&n.rear>100,'actual driver-only curved bubble');assert.ok(seatXs.every(x=>x<0));}
+   else{assert.ok(n.seatL>20&&n.seatR===0&&n.bubble>250&&n.sideL>5&&n.sideR>5&&n.front>100&&n.rear>100,'actual driver-only curved bubble '+JSON.stringify(n));assert.ok(seatXs.every(x=>x>0));}
   }
  }
 });

@@ -162,7 +162,7 @@ export function features(kit,{boardColor='#6c2031'}={}){
   // Exact physical oval chrome lip rather than the RLC-specific oil cooler.
   const mouth=range(hi?22:10,t=>{const a=t*2*Math.PI;return front(.304*Math.cos(a),.414+.091*Math.sin(a),.022);});
   const s=front(0,.414,.014);grid(g,range(hi?22:10,t=>{const a=t*2*Math.PI;return [s,front(.295*Math.cos(a),.414+.085*Math.sin(a),.013)];}),black,grille,true);
-  g.tube(mouth,.014,.014,{sides:hi?9:6,c:chrome,m:CHROME,up:[0,0,1]});
+  g.tube(mouth,.019,.019,{sides:hi?9:6,c:chrome,m:CHROME,up:[0,0,1]});
   twin(()=>{
    faceLamp(ctx,ctx.nose,.58,.58,.083);
    faceLamp(ctx,front,.60,.40,.030,amber);
@@ -171,12 +171,14 @@ export function features(kit,{boardColor='#6c2031'}={}){
    drum([X,.225,2.37],'z',[[.031,.001],[.001,.002]],black,grille,hi?16:8);
    if(hi){rod([[.68,.35,1.15],[.77,.32,1.21],[.78,.23,1.27]],.035,white,C(.4,0,.5),8);rod([[.68,.31,1.19],[.77,.29,1.24],[.78,.23,1.33]],.025,white,C(.4,0,.5),7);}
    // Upright bumper guards and two small rear red lamps.
-   for(const [x,y,d,sign] of [[.41,.38,-.012,-1],[.43,.38,3.88,1]])rod([[x,y-.10,d+sign*.025],[x,y+.04,d+sign*.06],[x,y+.105,d+sign*.012]],.018,chrome,CHROME,hi?9:6);
+   for(const [at,x,y0,y1,l] of [[front,.335,.300,.535,.050],[stern,.350,.225,.445,.078]])g.tube(range(hi?9:3,t=>at(x,mix(y0,y1,t),.012+(l-.012)*Math.sin(Math.PI*t)**.5)),.020,.020,{sides:hi?10:6,c:chrome,m:CHROME,up:[1,0,0]});
    ctx.blob(stern,[[.55,.46,.57],[.62,.46,.57]],red,LIGHT,.020,{n:hi?9:5,across:3,r0:.012,r1:.012,rim:[.006,chrome,CHROME,.004]});
-   if(!far){ctx.line(side,[[1.68,.805],[1.72,.52],[1.88,.40],[2.16,.38],[2.38,.51],[2.46,.80]],.005,tint(paint,.23),seal,.006,true);ctx.line(side,[[1.20,.56],[1.28,.64]],.01,chrome,METAL,.009);}
+   if(!far){ctx.line(side,[[1.685,.805],[1.690,.66],[1.705,.52],[1.735,.44],[1.790,.395],[1.880,.375],[2.080,.375],[2.200,.392],[2.300,.440],[2.380,.520],[2.430,.640],[2.460,.800]],.005,tint(paint,.23),seal,.006,true);if(hi)for(let j=0;j<5;j++)ctx.line(side,[[1.185+j*.036,.520],[1.215+j*.036,.640]],.0075,black,seal,.004);}
   });
   // Rear horizontal doubled chrome bumper and nose guards on real body.
-  for(const y of [.27,.35])g.tube(range(hi?20:9,t=>stern((2*t-1)*.49,y,.035)),.012,.012,{sides:hi?8:5,c:chrome,m:CHROME,up:[0,1,0]});
+  g.tube(range(hi?44:14,t=>{const a=t*2*Math.PI,x=Math.cos(a);return stern(.52*x,.320+.050*Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.8,.062-.022*x*x);}),.014,.014,{sides:hi?8:5,c:chrome,m:CHROME,up:[0,0,1]});
+  // (the plate's holder over the hind bumper, with its lamp)
+  if(!far){const q=(x,y,l)=>stern(x,y,l);g.tube([[-.13,.450],[.13,.450],[.13,.565],[-.13,.565],[-.13,.450]].map(([x,y])=>q(x,y,.020)),.009,.009,{sides:hi?7:5,c:chrome,m:CHROME,up:[0,0,1]});grid(g,range(4,t=>[.450,.565].map(y=>q(mix(-.13,.13,t),y,.017))),black,mat);if(hi)g.tube(range(4,t=>q(mix(-.040,.040,t),.585,.030)),.017,.017,{sides:8,c:chrome,m:CHROME,up:[0,1,0]});}
   if(screen){twin(()=>{g.tube(range(hi?20:8,t=>screen(0,1,t)),.012,.012,{sides:hi?8:5,c:chrome,m:CHROME,up:[0,1,0]});g.tube(range(hi?8:4,t=>screen(0,t,1)),.012,.012,{sides:hi?8:5,c:chrome,m:CHROME,up:[1,0,0]});});}
   const cx=-.30,rad=.155;rod([[cx-rad,.86,2.69],[cx-rad,1.078,2.71],...range(hi?12:6,t=>{let a=Math.PI*(1-t);return [cx+rad*Math.cos(a),1.078+.153*Math.sin(a),2.72];}).slice(1,-1),[cx+rad,1.078,2.71],[cx+rad,.86,2.69]],.021,chrome,CHROME,hi?10:6);
   rod([[cx+.02,1.20,2.72],[cx+.04,.91,2.98]],.015,chrome,CHROME,hi?8:5);
