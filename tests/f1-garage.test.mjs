@@ -61,7 +61,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042,6046].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -293,9 +293,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The 1934 Bugatti Type 59 HNJ62 physical edition has no road headlamps or tail lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   for(const k of [K.COLOR,...([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
    if([2019,2495,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
-   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   if([2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,4019,5015,5016,5018,5019,5020,5021,6004,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -519,6 +519,12 @@ test('shadow offset points out of the painted rear bumper at every detail level'
    // shell or a separate rounded bumper rather than flat original paint.
    // Inspect the real referenced exterior faces instead of passing an
    // empty paint-color selection or treating inner return normals as outer.
+   // Original 6400 Red Baron ends in its exposed fixed plated axle and
+   // engine casting, not a fictitious conventional painted rear bumper.
+   if(spec.id===6046){
+    const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<.30&&v[k+2]-z0>2.64&&v[k+1]>.15&&v[k+1]<.80&&v[k+16]===0&&[K.COLOR,K.METAL].includes(v[k+9])&&v[k+11]>.70&&v[k+5]>.35&&Math.abs(v[k+4])<.90);
+    assert.ok(rear.length>15,spec.key+' actual plated outward rear chassis '+lod);continue;
+   }
    if([5014,5015,5020,5021,6028].includes(spec.id)){
     const samples=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<=.01&&v[k+2]>=z0+L-.16&&v[k+1]>=.265&&v[k+1]<=top&&Math.abs(v[k+4])<=.9);
     if(spec.id===5014){
@@ -832,6 +838,16 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(v[k+9]===K.GLASS&&v[k+16]===0&&v[k+6]>v[k+8]*3&&v[k+11]>.8)yellow++;
    }
    assert.ok(wheel>60&&molded.every(n=>n>100)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0&&yellow>100,car.key+' genuine gold interior and yellow glazing '+[wheel,molded,panes,yellow]);continue;
+  }
+  // Original 1970 Seasider is an open-side pickup cabin. Validate its
+  // correctly molded low seats and two real glazed end panes; rear boat
+  // remains independent rather than replacing the rear windshield.
+  if(car.id===6047){
+   const fabric=lin('#252529'),molded=[0,0];
+   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],dd=v[k+2]-z0;
+    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.60)molded[+(x>0)]++;
+   }
+   assert.ok(S.cabin.sideOpen&&S.cabin.periodSeat&&wheel>60&&deck>100&&molded.every(n=>n>60)&&panes[0]===0&&panes[1]===0&&panes[2]>100&&panes[3]>100,car.key+' actual low original open-side cabin '+[wheel,deck,molded,panes]);continue;
   }
   // Original 1969 US customs and HK European sedans use low molded
   // period seats. Preserve their distinct paired cushions and backrests,
