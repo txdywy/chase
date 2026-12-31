@@ -1,8 +1,8 @@
 // 1970 original Grand Prix castings with real rear hinges, molded cockpits,
 // exact physical paint and decals independent of later reissues.
 import test from 'node:test';import assert from 'node:assert/strict';
-import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';
-import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=54';
+import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=56';import{site}from'../scripts/site.mjs';
 const ids=[6041,6042],cars=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const flag=(v,k)=>Math.floor(v[k+16]+1e-5),color=(v,k,c)=>c.every((n,j)=>Math.abs(v[k+6+j]-n)<1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE));
 test('exact two original 1970 physical editions and source anchors, not JDK37 Heritage or modern RLC reissues',()=>{assert.deepEqual(cars.map(t=>t.road.physicalSku),['6417','6416']);for(const t of cars){const c=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(c.vintageReleaseYear,1970);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===c.physicalEdition).length,1);assert.equal(site().get('f1/sources.html').split('<li id="'+c.key+'">').length,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,c.physicalSku));assert.ok(c.physicalVectorLivery&&c.open&&c.open.angle>0&&!ROAD_PAINT[c.key].finishes[0].art);}});
