@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import * as nodeModule from 'node:module';
-import {site,withoutLinks} from '../scripts/site.mjs';
+import {site,withoutLinks,withoutPages,withoutNotes} from '../scripts/site.mjs';
 import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=56';
 import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=56';
 import {roadDecals} from '../public/f1/src/roadpaint.js?v=54';
@@ -37,6 +37,8 @@ test('the artwork of the RLC cars comes with the first of them, not with the pag
 test('the published car lists leave the evidence links to the sources page',()=>{
  const files=site();
  assert.equal(withoutLinks(`a:['x','https://a.b/c'],b:"http://d/e",c:'https'`),`a:['x',''],b:"",c:'https'`);
+ assert.equal(withoutPages(`{src:at('a','b','c')},{src:U+'d/e.html',k:1},car('f/g.html',2)`),`{src:''},{src:'',k:1},car('',2)`);
+ assert.equal(withoutNotes(`a=1; // kept\n // gone\n// Copyright kept\nb='//';\n`),`a=1; // kept\n// Copyright kept\nb='//';\n`);
  for(const f of readdirSync(new URL('../public/f1/src/',import.meta.url)))if(/^(garage-data|road100-[\w-]+-data)\.js$/.test(f)){
   const out=files.get('f1/src/'+f);assert.doesNotMatch(out,/(["'])https?:\/\/(?:(?!\1)[^`\n])*\1/,f);
   assert.equal(out.match(/\bkey\b/g)?.length,readFileSync(new URL('../public/f1/src/'+f,import.meta.url),'utf8').match(/\bkey\b/g)?.length,f);

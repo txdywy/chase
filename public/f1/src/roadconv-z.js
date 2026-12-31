@@ -373,9 +373,9 @@ const tacoma=t=>{
   if(close)line(P,dense([[2.655,1.498],[2.655,T(2.66)],[3.200,T(3.2)],[3.262,1.850],[3.280,1.660],[3.225,1.515],[3.120,1.494],[2.655,1.496]],.10),.0140,black,gloss,.006);
   if(close)rod([[.600,1.500,1.80],[.660,1.62,1.92]],.004,black,satin,4);
  });
- mirrorOn(t,[1.020,1.520,1.625],[.190,.090],paint,C(.24,.45,.90),[[.86,1.44,1.60],[.94,1.47,1.615]]);
+ if(!far)mirrorOn(t,[1.020,1.520,1.625],[.190,.090],paint,C(.24,.45,.90),[[.86,1.44,1.60],[.94,1.47,1.615]]);
  // ---- the black outlet on the bonnet, the glass panel and ribs of the roof, the fin ----
- blob((x,d,l)=>bonnet(d,x,l),[[.205,.700,1.080],[-.205,.700,1.080]],black,gloss,.016,{n:pick(12,8,4,3),across:4,r0:.020,r1:.020,rim:hi?[.008,black,gloss,.012]:null});
+ blob((x,d,l)=>bonnet(d,x,l),[[-.205,.700,1.080],[.205,.700,1.080]],black,gloss,.016,{n:pick(12,8,4,3),across:4,r0:.020,r1:.020,rim:hi?[.008,black,gloss,.012]:null});
  if(close)for(let j=0;j<(close?6:3);j++){const d=.750+j*(close?.055:.11);grid(g,range(close?6:3,u=>[[-.018,.018],[.004,.030],[.016,.018]].map(([k,l])=>bonnet(d+k,mix(-.170,.170,u),l))),soot,satin,true);}
  {const R=(v,u,l)=>{const q=screen(1,v,Math.abs(u));return [Math.sign(u||1)*q[0],q[1]+l,q[2]];};
   if(!far){grid(g,range(4,v=>range(8,u=>R(mix(.045,.350,v),mix(-.62,.62,u),.006))),[.035,.038,.042],t.kit.GLASS?gloss:gloss);const e=[[.040,-.64],[.040,.64],[.355,.64],[.355,-.64],[.040,-.64]];g.tube(dense(e,.12).map(([v,u])=>R(v,u,.008)),.008,.006,{sides:4,c:soot,m:satin,up:[0,1,0]});}

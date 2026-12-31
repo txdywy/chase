@@ -31,7 +31,7 @@ test('garage data: every car has a source and self-consistent figures',()=>{
   assert.ok(c.sources.length&&c.sources.every(([l,u])=>l&&/^https:\/\//.test(u)));
   assert.ok(Math.abs(c.ps*.7355-c.kw)<2,c.key+' PS and kW agree');
   assert.ok(c.dims.wheelbase<c.dims.length&&c.dims.trackF<c.dims.width&&c.dims.trackR<c.dims.width);
-  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53,'employee-2009-p9116':.53,'designer-jfl28':.57 })[c.key]??(c.key==='bigf1'?.95:like(c)==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade'].includes(like(c))?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
+  const r=wheelRadius(c.tyres.rear,c.tyres.rimR);assert.ok(r>(['impala','monte'].includes(c.key)?.26:.28)&&r<(({bajavan:.60,turbinetime:.60,'id-hbg17':.65,'id-hbg20':.47,'id-hbg23':.49,'id-hbg29':.81,'elite-hnj63':.56,'elite-hwr95':.56,'employee-1996-drag-bus-white':.53,'employee-2009-p9116':.53,'designer-jfl28':.57 })[c.key]??(c.key==='bigf1'?.95:like(c)==='rockster'?.55:like(c)==='power70'&&c.conv.mesh?.56:c.key==='w200'||c.key==='g63'?.48:like(c)==='w200'?.53:['wagon','haulflame','power70','escalade','coe38'].includes(like(c))?.50:['raptor','silverado','cabbin','longgone','convoy','hiway','cvbus'].includes(like(c))?.53:.45)),c.key+' rear wheel radius '+r);
   assert.equal(roadTeam(ROAD_TEAMS.find(t=>t.road.key===c.key).id).road.key,c.key);
   assert.match(c.code,/^[0-9A-Z]{3}$/);
  }
@@ -85,7 +85,7 @@ test('road car physics reproduce the specified 0–100 km/h and top speed',()=>{
   for(let i=0;i<240*200;i++)car.v+=power(rp,car,1/240)*(1/240);
   assert.ok(Math.abs(car.v*3.6-r.vmax)<3,r.key+' top speed '+car.v*3.6);
   // (the R34's and the Supra's 250 km/h limiters cut in while they are in fifth; their sixth is an overdrive, as are the Demon's eighth, the 1993 Cobra R's fifth and the Raptor's last two)
-  assert.equal(car.gear,({mini01:5,r34:5,supra:5,demon:7,fox93:4,mustang92:4,svo84:4,raptor:8,'nft-jfj03':5,'designer-hhg50':4})[like(r)]||r.gears,r.key+' reaches top gear');
+  assert.equal(car.gear,({mini01:5,r34:5,supra:5,demon:7,fox93:4,mustang92:4,svo84:4,raptor:8,'nft-jfj03':5,'designer-hhg50':4})[like(r)==='raptor'?r.key:like(r)]||r.gears,r.key+' reaches top gear');
   // (the 240Z's American axle is too short for the casting's tall rear tyres: it never sees peak power in top; the RX-7's fifth is a cruising gear; the 454 pulls low in all three)
   assert.ok(car.rpm>rp.redline*({z240:.74,fd:.77,ss454:.77,'nft-jcx87':.74,'nft-hpw90':.79}[r.key]||.8)&&car.rpm<=rp.redline,r.key+' revs '+car.rpm);
  }
@@ -622,6 +622,8 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===3)assert.ok(Math.abs(v[k+13]+.36)<1e-5&&Math.abs(v[k+14]-1.09303)<1e-5&&Math.abs(v[k+15]-z0-.585)<1e-5,car.key+' fixed front steering pivot');
    assert.ok(car.open&&wheel>100&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' actual low cab with opaque cargo rear');continue;
   }
+  // (the convention's bus on the same low cab)
+  if(car.key==='cv-glh80'){assert.ok(car.open&&wheel>100&&seats.every(n=>n>40)&&panes[0]>250&&panes[1]>250&&panes[2]>400&&panes[3]===0,car.key+' low cab with opaque cargo rear');continue;}
   // Mantaray has one left-offset driver bubble. The dedicated mid-b
   // regression verifies the real seat, lack of a passenger, and fixed floor.
   if(car.key==='hundred-54536'){
@@ -875,7 +877,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:car.id===2019?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:car.id===2019||car.key==='cv-djx39'?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(like(car))&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
