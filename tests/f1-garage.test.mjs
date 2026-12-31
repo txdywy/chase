@@ -1154,7 +1154,7 @@ test('NFT fourth pass retains physical wheel and shoulder proportions',()=>{
  const p=of(920);assert.ok((p.S.cabin.d-p.S.cabin.a)/p.L>.35,'Silverado actual extended cabin');
  const w=of(926);near(w.WB/w.L,.566,.025,'HWW85 axle span/L');near(w.H/w.L,.46,.025,'HWW85 roof/L');
  const a=of(929),crest=Math.max(...a.S.body.filter(([d])=>d>a.L*.65&&d<a.L*.87).map(row=>row[2]));near((a.H-crest)/a.L,.06,.022,'HWW84 rear haunch vs roof');
- const k=of(931);near(k.H/k.L,.25,.025,'HXN06 low canopy');
+ const k=of(931);near(k.H/k.L,.221,.025,'HXN06 low canopy'); // (on the body of the garage's 917 K, in its published .94 m)
  const r=of(948);near(2*r.rR/r.L,.22,.025,'HXN09 oversized tyre/L');
 });
 
@@ -1443,7 +1443,7 @@ test('convention cars: a show, a role and a finish of their own, under one headi
  // (two cars of one show may share a number, and a few were never given one)
  const seen=new Set();for(const c of own){const e=c.sku+'|'+c.name;assert.ok(!seen.has(e),c.key+' told apart from the other '+c.sku);seen.add(e);}
  for(const c of own){
-  assert.ok(c.sku?new RegExp('^cv-'+c.sku.toLowerCase()+'[a-z]?$').test(c.key):/^cv-[a-z0-9-]+$/.test(c.key),c.key);assert.ok(c.id>3000&&c.id<4000);assert.ok(ROAD_CARS.some(b=>b.key===c.conv.mesh)||c.conv.mesh==='cvbus');
+  assert.ok(c.sku?new RegExp('^cv-'+c.sku.toLowerCase()+'[a-z]?$').test(c.key):/^cv-[a-z0-9-]+$/.test(c.key),c.key);assert.ok(c.id>3000&&c.id<4000);assert.ok(ROAD_CARS.some(b=>b.key===c.conv.mesh)||['cvbus','longnose'].includes(c.conv.mesh)); // (shells of their own: the bus, the long nose of the '69 Daytona)
   const moved=lod=>{const {v}=buildRoadCar(c,lod);let n=0;for(let k=16;k<v.length;k+=STRIDE)if(v[k]>6)n++;return n;};
   if(c.open)assert.ok(moved(3)>50,c.key+' opens');else assert.equal(moved(3),0,c.key);
   assert.equal(moved(1),0,c.key+' is shut on the track');
