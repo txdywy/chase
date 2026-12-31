@@ -342,7 +342,7 @@ function compact(g){
 // A continuous deck and two independent wheel wells. Each arch is cut out of the side panel
 // only. The rolled lip turns inwards to meet a dark liner, with a flat floor between the tyres.
 function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,axles},shoulderAt,skin,sideWidth){
- const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid};
+ const {L}=G,gt=key==='mustang',hood=hero&&S.hood,lid=S.lid&&{...S.lid},frontLid=S.frontLid&&{...S.frontLid};
  const amg=key==='amg';
  const n=S.eliteCompactLOD&&!hi&&!far?7:S.fan<5?S.fan:hero?S.fan||(gt?32:amg?34:38):close?(S.thin?13:gt||amg?22:24):hi?(S.thin?8:amg?13:14):far?6:10;
  // (thin: fewer of them on the road, where a car has much else to show; fan: rows round each wheel opening, for a car whose panels are drawn twice; none to speak of under wings of its own; columns: fewer across a deck that lies under shells of its own)
@@ -354,6 +354,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  // crease: {half(d), share of the columns inside it}: a fold in the deck that runs askew, with a column of its own.
  const cut=lid?Math.max(1,Math.round(cols*.78)):S.crease?Math.max(1,Math.round(cols*S.crease.share)):13,half=lid?lid.half:S.crease?.half;
  if(lid)rows.push([lid.start,S.sill],[lid.end,S.sill]);
+ if(frontLid)rows.push([frontLid.start,S.sill],[frontLid.end,S.sill]);
  if(hood)rows.push([hood.start,S.sill],[hood.end,S.sill]);
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
  // (arches: [radius, lift of its centre above the hub, first and last share of the half circle] per axle)
@@ -374,6 +375,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   for(let j=rows.length-1;j>0;j--)if(rows[j][0]-rows[j-1][0]<1e-4)rows.splice(j,1);
   // (a cockpit that reaches in between the rear arches ends at the nearest of their rows)
   for(const k of ['start','end'])lid[k]=rows.reduce((b,[d])=>Math.abs(d-lid[k])<Math.abs(b-lid[k])?d:b,rows[0][0]);
+  if(frontLid)for(const k of ['start','end'])frontLid[k]=rows.reduce((b,[d])=>Math.abs(d-frontLid[k])<Math.abs(b-frontLid[k])?d:b,rows[0][0]);
  }
  if(hi)for(let d=spacing;d<L;d+=spacing)if(rows.every(([z])=>Math.abs(d-z)>spacing*.31)&&arches.every(([a,R])=>Math.abs(d-a)>(S.arches?R+.03:R-clearance+.09)))rows.push([d,S.sill]);
  rows.sort((a,b)=>a[0]-b[0]);
@@ -388,7 +390,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
   // Snap a column to the bonnet shut line, leaving matching edges on both panels.
-  const xAt=t=>half?(t*cols<=cut?half(d)*t*cols/cut:mix(half(d),w-rx,(t*cols-cut)/(cols-cut))):!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
+  const halfHere=frontLid&&d>=frontLid.start&&d<=frontLid.end?frontLid.half:half;
+  const xAt=t=>halfHere?(t*cols<=cut?halfHere(d)*t*cols/cut:mix(halfHere(d),w-rx,(t*cols-cut)/(cols-cut))):!hood?(w-rx)*t:t*cols<=cut?hood.half*t*cols/cut:mix(hood.half,w-rx,(t*cols-cut)/(cols-cut));
   const deck=range(cols,t=>bonnet(d,xAt(t)));
   const normals=hi?range(cols,t=>normalAt(bonnet,d,xAt(t))):[];
   for(let j=1;j<=archSamples;j++){
@@ -442,7 +445,16 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  }
  pair(g,()=>{
   const enamel=close?C(PAINT[1],PAINT[2],1.02):PAINT;
-  if(hood||lid){
+  if(frontLid&&lid&&frontLid.open&&lid.open){
+   // Two independent original casting apertures: front engine bay and
+   // rear cargo tray. Preserve real edge stations and leave painted
+   // center panels only between them, rather than painting fake holes.
+   const sheet=(l,r,from)=>{if(r<=l)return;const part=m=>m.slice(l,r+1).map(row=>row.slice(from));grid(g,part(decks),paint,enamel,false,hi?part(deckNormals):null);};
+   const holes=[frontLid,lid].map(p=>({...p,a:rows.findIndex(r=>r[0]===p.start),b:rows.findIndex(r=>r[0]===p.end)})).sort((a,b)=>a.a-b.a);
+   let prev=0;
+   for(const h of holes){sheet(prev,h.a,0);sheet(h.a,h.b,cut);const wall=decks.slice(h.a,h.b+1).map(r=>r[cut]),down=([x,y,z],k)=>[x-.012*k,mix(y,h.open,k),z];grid(g,wall.map(p=>[0,.12,1].map(k=>down(p,k))),black,rubber,true);grid(g,wall.map(([x,,z])=>[[0,h.open,z],[x-.012,h.open,z]]),black,rubber);for(const [r,flip] of [[h.a,true],[h.b,false]])grid(g,[1,0].map(k=>decks[r].slice(0,cut+1).map(p=>down(p,k))),black,rubber,flip);prev=h.b;}
+   sheet(prev,rows.length-1,0);
+  }else if(hood||lid){
    const {start,end}=hood||lid,a=rows.findIndex(r=>r[0]===start),b=rows.findIndex(r=>r[0]===end);
    const sheet=(l,r,from,to,c=paint,m=enamel)=>{
     const part=m=>m.slice(l,r+1).map(row=>row.slice(from,to));
