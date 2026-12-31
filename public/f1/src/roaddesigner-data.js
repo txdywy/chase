@@ -349,20 +349,29 @@ DESIGNER_PAINT[gucci]={id:5012,number:'HHB82',finishes:[{name:'Gucci 100 原版�
 DESIGNER_ART[gucci]=[a=>{
  const z=d=>d-2.42,beige='#c9b993',gold='#8f7752',dark='#6c5a3e',chrome='#9ea0a0',red='#a91e2b',green='#20563e',ivory='#f8f3e7';
  const g=(x,y,r,c)=>{for(const dir of[-1,1]){const pts=Array.from({length:17},(_,i)=>{const q=dir>0?(-.35+i*5.25/16):(Math.PI-.35+i*5.25/16);return[x+dir*r*.48+r*.53*Math.cos(q),y+r*.65*Math.sin(q)]});a.line(c,r*.15,...pts);a.line(c,r*.15,[x+dir*r*.45,y],[x+dir*r*.05,y],[x+dir*r*.05,y-r*.25]);}};
- // Rear half wraps down the C-pillars; its printed fabric has a small repeating
- // diagonal interlocking GG pattern. Front roof remains body white.
+ // Staggered rows follow the fabric between the sunroof and rear glass.
+ const textile=(lo,hi,y0,y1)=>{
+  a.fill(beige,[z(lo(y0)),y0],[z(hi(y0)),y0],[z(hi(y1)),y1],[z(lo(y1)),y1]);
+  const step=.086,pitch=.053;
+  for(let j=0;y0+.028+j*pitch<y1-.012;j++){
+   const y=y0+.028+j*pitch;
+   for(let d=lo(y)+.037+(j%2)*step*.5;d<hi(y)-.028;d+=step){
+    g(z(d),y,.029,dark);
+    if(y+pitch<y1-.01)for(const s of [-1,1])a.line(gold,.005,[z(d+s*.013),y+.018],[z(d+s*.029),y+.035]);
+   }
+  }
+ };
  a.top(()=>{
-  a.fill(beige,[z(2.82),-.73],[z(3.99),-.73],[z(3.99),.73],[z(2.82),.73]);
-  for(let d=2.87;d<3.96;d+=.076)for(let i=-8;i<=8;i++){const x=i*.077+((Math.round(d*100)%2)?.024:0);if(Math.abs(x)<.70)g(z(d),x,.038,dark);}
-  for(const x of[-.46,.46]){a.line(chrome,.061,[z(4.19),x],[z(5.08),x*.93]);}
-  g(z(4.69),0,.073,'#a17928');a.word('GUCCI',z(4.79),-.47,.063,'#a17928',{turn:Math.PI/2});a.word('SEVILLE',z(4.79),.48,.063,'#a17928',{turn:Math.PI/2,slant:1});
+  textile(()=>3.125,()=>3.966,-.751,.751);
+  for(const d of [3.119,3.98])a.line(chrome,.015,[z(d),-.742],[z(d),.742]);
+  for(const x of[-.423,.423])a.line(chrome,.039,[z(4.17),x],[z(5.098),x*.974]);
+  g(z(4.96),0,.068,'#a17928');a.word('GUCCI',z(4.91),-.61,.051,'#a17928',{turn:Math.PI/2});a.word('SEVILLE',z(4.91),.61,.049,'#a17928',{turn:Math.PI/2,slant:1});
  });
  a.both(()=>{
-  a.fill(beige,[z(3.17),1.405],[z(3.48),1.405],[z(3.90),1.00],[z(3.42),1.00]);
-  for(let j=0;j<6;j++){const y=1.04+j*.061,d0=3.41-(3.41-3.18)*j/5,d1=3.90-(3.90-3.49)*j/5;for(let d=d0+.035;d<d1-.025;d+=.074)g(z(d),y,.035,dark);}
-  g(z(3.70),1.18,.053,'#aa8627');a.word('SEVILLE',z(.44),.799,.045,'#b49447',{slant:1});
-  for(const [c,y,w]of[[green,.351,.015],[red,.376,.015]])a.line(c,w,[z(.12),y],[z(5.10),y]);
-  a.line(chrome,.015,[z(.23),.61],[z(3.87),.61],[z(4.85),.55]);
+  textile(y=>3.742-.72*(y-.986),y=>4.13-1.14*(y-.986),.986,1.405);
+  g(z(3.786),1.174,.045,'#aa8627');a.word('SEVILLE',z(.362),.695,.044,'#b49447',{slant:1});
+  for(const [c,y,w]of[[green,.347,.013],[red,.367,.018]])a.line(c,w,[z(.12),y],[z(5.10),y]);
+  a.line(chrome,.015,[z(1.28),.61],[z(3.57),.61]);
  });
  a.tail(()=>{a.word('GUCCI',-.57,.63,.063,'#a17928');a.word('SEVILLE',.56,.63,.053,'#a17928',{slant:1});g(0,.64,.058,'#a17928');});
 }];

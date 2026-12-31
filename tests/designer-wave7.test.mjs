@@ -15,3 +15,19 @@ test('HHB82 five LODs: tinted separate glass panel, chrome wire wheels and gold-
  assert.ok(f>100&&b>100&&glass>30&&roof>20,[d,glass,roof]);if(d>=1)assert.ok(white>80&&ring>40,[d,white,ring]);
  }
 });
+
+test('HHB82 rear quarter lights remain glazed and textile starts behind the sunroof',()=>{
+ const {v}=buildRoadCar(r,3),sides=new Set(),sun=lin('#171c20');
+ let aft=-Infinity,start=Infinity;
+ for(let i=0;i<v.length;i+=STRIDE){
+  if(v[i+9]!==K.GLASS)continue;
+  const x=v[i],y=v[i+1],z=v[i+2];
+  if(Math.abs(x)>.68&&y>1.03&&y<1.31&&z-G.z0>3.49&&z-G.z0<3.72)sides.add(Math.sign(x));
+  if(y>1.37&&sun.every((c,j)=>Math.abs(c-v[i+j+6])<1e-5))aft=Math.max(aft,z);
+ }
+ const noop=()=>{};
+ DESIGNER_ART[r.key][0]({top:fn=>fn(),both:noop,tail:noop,line:noop,word:noop,
+  fill:(_, ...pts)=>{start=Math.min(start,...pts.map(p=>p[0]));}});
+ assert.deepEqual([...sides].sort(),[-1,1]);
+ assert.ok(Number.isFinite(start-aft)&&start-aft>.08&&start-aft<.23);
+});
