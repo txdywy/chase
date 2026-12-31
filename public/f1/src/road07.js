@@ -5,6 +5,7 @@ import {clubTools} from './roadclub.js?v=5';
 import {forms26} from './road26.js?v=3';
 import {parts26} from './road26f.js?v=3';
 import {coupeBay} from './road13.js?v=4';
+import {shapeBird,partsBird,bayBird} from './roadbird.js?v=1';
 import {square} from './muscle-lines.js?v=1';
 import {any,bare,glazed,grooves,inside,mirrors,pipes,redrawn,rims,several,tinted,wall} from './roadhouse.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
@@ -40,7 +41,7 @@ export const SHAPES07={
   },
   hem:(d,open)=>Math.max(open,d<.50?mix(.290,.206,smooth(d/.48)):d>4.44?mix(.206,.340,smooth((d-4.44)/.66)):.196),
  }),{nose:[.800,.796,.930],face:[[0,.95,.480,.700,-.036]]}),
- superbird:shell(Q,{
+ longnose:shell(Q,{
   shoulderAt(d){const e=1-smooth(d/.95),b=1-smooth((L0+Q-d)/.40);return [.115+.030*e-.055*b,.080+.010*e-.040*b];},
   body:[[0,.520,.486,.600],[.05,.552,.512,.640],[.20,.606,.560,.716],[.50,.688,.640,.812],[.85,.772,.724,.886],[1.20,.832,.794,.930],[1.60,.862,.832,.948],...aft.map(([d,...r])=>[d+Q,...r])],
   nose:[[.290,.200],[.330,.120],[.380,.050],[.430,.014],[.470,0],[.520,.018]],sweep:[.200,.170],
@@ -50,17 +51,21 @@ export const SHAPES07={
   },
   hem:(d,open)=>Math.max(open,d<.80?mix(.330,.206,smooth(d/.78)):d>4.44+Q?mix(.206,.340,smooth((d-4.44-Q)/.66)):.196),
  }),
+ // (the winged car itself; the older drawing of the long nose above is what the convention's winged Dodge is made from)
+ superbird:shapeBird,
 };
 export const WHEELS07={
  // deep wells: what is bright in them is turned on in the features
  runner70:{count:5,width:.0300,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,cap:'#d9dcdf'},
  superbird:{count:5,width:.0060,lip:.022,twist:0,caliper:'#1c1d20',dish:.016,polished:false,hub:true,cap:'#c8b48c'},
+ longnose:{count:5,width:.0060,lip:.022,twist:0,caliper:'#1c1d20',dish:.016,polished:false,hub:true,cap:'#c8b48c'},
 };
 
 export function features07(kit){
  const {C,LIGHT,LENS,CHROME,METAL,steel,enamel,grille,seal,range,tint,grid}=kit;
  const {shop}=clubTools(kit),{dense}=forms26(kit),{hoop,tag,branded}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],coal=[.022,.023,.026],chrome=[steel,CHROME],amber=[.98,.36,.02],clear=[.80,.83,.86],ruby=[.74,.030,.022];
+ const bird=partsBird({chin:true,scoop:true,mark:true,sill:chrome,lids:[[.020,.021,.024],satin]});
  const desk=ctx=>{
   const {g,hero,close,hi}=ctx,disc=(f,x,y,l,rings)=>{const n=close?(hero?24:18):hi?10:6;for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+k*Math.cos(t*2*Math.PI),y+k*Math.sin(t*2*Math.PI),l+q))),c,m);};
   // A plated band round an opening whose edge is a line of [x, y, half width of the band].
@@ -130,7 +135,7 @@ export function features07(kit){
    hoop(ctx,k,[[.232,-.004],[.229,.010],[.214,.012],[.204,.002]],...chrome,hero?30:close?20:10);hoop(ctx,k,[[.062,.004],[.056,.026],[.030,.034],[.0005,.036]],...chrome,hero?24:close?16:8);}
   if(hero)tag(ctx,.356,stern(0,.356,.012)[2],1,'RUN 70',[.012,.012,.013],[.86,.86,.84],.240,.074);
  },
- superbird(ctx){
+ longnose(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,dz,line,twin,blob,prow,stern}=ctx,shut=tint(paint,.14),A=S.front,P=[paint,PAINT];
   twin(()=>{
    // ---- nose: a slot low in the tip, a chin behind it, the lids of the lamps and the seam where the nose is let on ----
@@ -172,6 +177,16 @@ export function features07(kit){
    hoop(ctx,k,[[.046,.004],[.042,.022],[.024,.028],[.0005,.029]],[.74,.66,.50],METAL,hero?20:close?14:8);}
   if(hero)tag(ctx,.356,stern(0,.356,.012)[2],1,'SBD 70',[.012,.012,.013],[.86,.86,.84],.240,.074);
  },
+ superbird(ctx){
+  const {G,hero,close,hi,stern}=ctx;
+  bird(ctx,kit);under(ctx);
+  // white strokes round the tyre, a dark wheel of many fine ribs with a red line at its rim, a pale cap
+  if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;if(close)for(const a of [0,Math.PI])branded(ctx,k,'RACER',R-.046,.034,.44,a);
+   hoop(ctx,k,[[.238,.002],[.236,.012],[.228,.012],[.226,.002]],[.80,.030,.028],enamel,hero?30:close?20:10);
+   hoop(ctx,k,[[.226,.004],[.190,.004],[.120,-.004],[.060,.004]],ink,satin,hero?30:close?20:10);
+   hoop(ctx,k,[[.046,.004],[.042,.022],[.024,.028],[.0005,.029]],[.74,.66,.50],METAL,hero?20:close?14:8);}
+  if(hero)tag(ctx,.356,stern(0,.356,.012)[2],1,'SBD 70',[.012,.012,.013],[.86,.86,.84],.240,.074);
+ },
  };
 }
 
@@ -179,7 +194,8 @@ export function openers07(kit,api){
  return {
  // The long lids turn up at the cowl, over painted bays; the pointed nose stays where it is.
  runner70:coupeBay(kit,api,{LID,EDGE,half:.650,high:.876,lip:9,D:.060,Y:-.058,start:.106,shelf:-.050}),
- superbird:coupeBay(kit,api,{LID:LID+Q,EDGE:d=>EDGE(d-Q),half:.650,high:.876,lip:9,D:.660,Y:-.060,start:.886,shelf:-.070,nose:.780}),
+ longnose:coupeBay(kit,api,{LID:LID+Q,EDGE:d=>EDGE(d-Q),half:.650,high:.876,lip:9,D:.660,Y:-.060,start:.886,shelf:-.070,nose:.780}),
+ superbird:bayBird(kit,api),
  };
 }
 
@@ -193,5 +209,4 @@ const fine=redrawn(donor,'runner70',{
  wheel:bare,drop:any(mirrors(1.76,2.02),pipes(4.4),tinted([.80,.030,.028]),inside([.60,1.1,.54,.61,.13,.31]),inside([.60,1.1,.55,.605,4.84,5.01]),inside([.60,1.1,.69,.775,3.13,3.37]),(p,c)=>c[3]===4&&p.every(([x,y,d])=>x>.55&&y>.885&&d>1.80&&d<3.75||x>.70&&y>.05&&y<.60&&(Math.abs(d-.95)<.25||Math.abs(d-3.896)<.25)),(p,c)=>c[3]===7&&Math.abs(c[4]-.42)<.001&&p.every(([x,y,d])=>x>.45&&y>.90&&d>2.86&&d<3.04)),
  after:several(rims('redline'),wall('#dc2a22',.765,.110),glazed('#0a0c10',.95),grooves(.42)),
 });
-// (the car with the long nose stays as it is)
 export const pack={shapes:{...SHAPES07,...fine.shapes},wheels:{...WHEELS07,...fine.wheels},features:kit=>({...features07(kit),...fine.features(kit)}),openers:(...a)=>({...openers07(...a),...fine.openers(...a)})};

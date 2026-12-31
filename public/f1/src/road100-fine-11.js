@@ -15,6 +15,7 @@ import {alike,recoat,slotted} from './road100-fine.js?v=1';
 import {donorPack,inside} from './road100-donor.js?v=2';
 import {mix,smooth,unit,bump,INK,DEEP,seats,redLine,lip,hump,five,onLid} from './road100-trim.js?v=1';
 import {coupeBay} from './road13.js?v=4';
+import {shapeFury,partsFury,bayFury,HINGEF} from './roadfins57.js?v=1';
 import {all,within,strip,dye} from './road100-fine-9.js?v=2';
 import {opened} from './road100-open.js?v=1';
 
@@ -87,6 +88,8 @@ const bar77={after:(ctx,kit)=>{if(!ctx.hero)oneBar(ctx,kit);},bay:oneBar};
 const LESS=[[0,.05,.12,.22,.34,.47,.60,.73,.86,1],[0,.09,.21,.37,.55,.73,.88,1]];
 // (the Fury's bonnet opens, not its doors)
 const LID57=1.400,H57=[7,0,.930,LID57],lidded={...finned,openers:(kit,api)=>({fury58:coupeBay(kit,api,{LID:LID57,EDGE:d=>mix(.640,.730,unit(d/1.3)),half:.600,high:.930,lip:9,D:.010,Y:-.005,start:.070})})};
+// (the red one on the shell of roadfins57.js)
+const fury57={shapes:{fury57:shapeFury},wheels:{},features:kit=>({fury57:ctx=>partsFury(ctx,kit)}),openers:(kit,api)=>({fury57:bayFury(kit,api)})};
 // (the castings carry no tail lamps: the panels are plain)
 const blind=(ctx,kit)=>recoat(ctx,0,(p,c,m)=>m[0]===kit.LIGHT[0],lin('#1b1c1f'),kit.C(...SATIN));
 
@@ -107,5 +110,6 @@ export const pack=donorPack([
  {pack:ragtop65,car:'mustang65',wheel:slotted,after:sill65,cars:{'100-56589-black':{open:true},'100-56589-silver':{open:true}}},
  {pack:wagon57,car:'wagon57',cars:{'100-24553-custom':{shape:cream},'100-29697-nomad-black':{shape:dark},'100-29697-nomad-aqua':{shape:cream}}},
  {pack:lidded,car:'fury58',shape:{cabin:{paint:undefined},cuts:LESS,columns:12,...seats('#cdb48a','#e4d8bd')},drop:redLine,cars:{'100-fury-16452':{open:true,...onLid(injector(1.02),H57)}}},
+ {pack:fury57,car:'fury57',shape:{cabin:{paint:'#f3f0ea'}},wheel:{...slotted,tone:'#d9dbda',cap:'#dfe0de'},cars:{'100-54663-fury':{open:true,...onLid(injector(.830,.130),HINGEF)}}},
 ]);
 void unit;void within;void strip;void dye;

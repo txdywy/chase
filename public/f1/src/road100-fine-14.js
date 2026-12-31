@@ -1,4 +1,4 @@
-// Finned cars of 1957 of the 100% series on shells of their own (road100-tailor.js): the Oldsmobile stock car, the Eldorado with its soft
+// Finned cars of 1957 of the 100% series on shells of their own (road100-tailor.js; roadfins57.js): the Oldsmobile stock car, the Eldorado with its soft
 // top, the Seville and the Brougham, the Fairlane Sunliner with covered hind wheels, the Ranchero dragster. From photographs of the
 // castings; no scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
@@ -6,49 +6,15 @@ import {donorPack} from './road100-donor.js?v=2';
 import {opened} from './road100-open.js?v=1';
 import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
 import {steelies,dye} from './road100-fine-9.js?v=2';
+import {shapeOlds57,partsOlds57,bayOlds57} from './roadfins57.js?v=1';
 import {mix,unit,smooth,bump,five,iron} from './road100-trim.js?v=1';
 
 const along=(pts,d)=>{if(d<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++)if(d<=pts[i][0])return mix(pts[i-1][1],pts[i][1],unit((d-pts[i-1][0])/(pts[i][0]-pts[i-1][0])));return pts.at(-1)[1];};
 const chromeWheel={polished:true,hub:true,lip:.024,twist:0,caliper:'#1c1d20',cap:'#e0e3e6'};
 
-// ==== Oldsmobile, 1957: brows over the lamps, an oval of plate round the mouth, a three-piece backlight, a spear that drops from the waist ====
-const EO=d=>mix(.560,.690,unit(d/1.4)),LO=1.480,ZO=4.110;
-const SPEAR=[[3.080,.930],[3.190,.890],[3.560,.575],[3.700,.560],[4.500,.600],[5.250,.650]];
-const olds={...shell,front:.930,length:5.280,shoulderAt(d){const e=1-smooth(d/.30),b=smooth((d-3.5)/.9);return [.110-.040*e-.060*b,.085-.030*e-.045*b];},
- body:[[0,.880,.880,.850],[.05,.892,.900,.878],[.20,.920,.925,.912],[.50,.948,.955,.934],[1.00,.972,.985,.948],[1.50,.992,1.004,.952],[2.10,1.000,1.006,.950],[2.80,1.000,1.004,.948],[3.40,1.004,1.000,.956],[3.90,1.016,.988,.960],[4.30,1.032,.964,.952],[4.70,1.050,.932,.934],[5.05,1.064,.898,.912],[5.280,1.066,.872,.896]],
- nose:[[.270,.150],[.340,.090],[.430,.050],[.560,.040],[.700,.030],[.790,.012],[.850,0],[.890,.012]],tail:[[.290,.190],[.380,.110],[.480,.060],[.600,.040],[.760,.024],[.900,.006],[.990,0],[1.066,.012]],sweep:[.090,.050],
- roof:[[1.560,1.054],[1.680,1.170],[1.800,1.290],[1.900,1.372],[2.040,1.418],[2.260,1.440],[2.560,1.450],[2.860,1.446],[3.160,1.432],[3.420,1.386],[3.640,1.302],[3.820,1.196],[3.980,1.084],[4.070,1.020]],
- cabin:{a:1.500,b:1.920,c:3.330,d:4.090,base:.790,roof:.610,door:3.080,quarter:3.560,drop:.120,crown:.040,round:.130,blend:.24,margin:[.930,.900],trim:.012,header:.060,frit:1.020},
- seat:2.55,trimming:['#17181a','#26272a'],columns:14,
- bonnet(d,x,{yc,yh,f}){const lie=1-smooth((d-LO+.02)/.12),k=smooth((d-3.6)/.8);return yc+(yh-yc)*mix(f*f,smooth((x-.560)/.260),k)+lie*smooth((d-.05)/.2)*(.018*(1-smooth((x-.500)/.090))-.014*bump(x-.690,.060));},
- sideWidth(d,y,{w,t,top,axles}){const c=mix(.800,.740,smooth((d-1.2)/1.6))+.130*smooth((d-3.4)/1.2),hip=.012*smooth((d-3.0)/.5)*smooth((c-.02-y)/.14);
-  return w-.014-.026*unit((y-c)/.20)**1.7*(1-.7*smooth((d-3.6)/.8))-.012*smooth((c-y)/.06)*(1-smooth((c-.18-y)/.16))+hip-.060*smooth((.46-y)/.22)-.006*t+lipOver(axles,d,y,top);},
- hem:(d,open)=>Math.max(open,d<.50?mix(.360,.280,smooth(d/.45)):d>4.50?mix(.290,.400,smooth((d-4.50)/.70)):.270),floor:d=>d<.50?.350:d>4.6?.390:.262};
-const oldsParts=(o={})=>t=>{const {ctx,hi,close,hero,prow,stern,side,line,blob,twin,mouth,crate,beam,eye,red,lights,joint,trim,sheet,mirror,under,handle,pick,chrome,silver,bright,clear,LENS,bonnet,range,shut,disc,rod,ink,satin,screen,grid,g}=t;
- mouth(prow,[[-.02,.430,.720],[.520,.432,.718],[.690,.450,.700],[.770,.500,.660]],0);
- crate(prow,.740,.452,.700,4,7,{l:.014,w:.0060,taper:u=>1-.10*Math.abs(2*u-1)**3,c:chrome});
- // (the ring of plate: over the mouth, round its ends and into the bumper)
- beam(prow,.900,[[.700,-.004],[.706,.030],[.728,.046],[.754,.034],[.764,-.004]],u=>[-.150*smooth((u-.62)/.26)**1.6,0,1]);
- beam(prow,.960,[[.290,-.004],[.296,.050],[.330,.092],[.390,.106],[.440,.086],[.462,.040],[.466,-.004]],u=>[.040*smooth((u-.58)/.34),-.020*smooth((u-.80)/.16),mix(1,1.34,smooth((u-.58)/.34))]);
- if(hi)twin(()=>blob(prow,[[.760,.505,.600],[.785,.490,.622],[.850,.490,.622],[.874,.505,.600]],...chrome,.024,{n:close?10:5,across:close?5:3,r0:.030,r1:.030,rim:null}));
- eye(.742,.788,.088,.012,.060);
- // (a stub of a rocket on each wing, and the V of the bonnet's lip)
- if(hi)twin(()=>g.loft([[.050,.10],[.090,.8],[.160,1],[.260,.7],[.350,.08]].map(([d,k])=>({x:.760,z:ctx.dz(d),w:.046*k,top:bonnet(d,.760)[1]+.004+.034*k,bot:bonnet(d,.760)[1]-.012,e:2.2})),{seg:close?12:6,sub:close?2:1,c:chrome[0],m:chrome[1]}));
- if(hi)trimV(t);
- beam(stern,.955,[[.440,-.004],[.446,.048],[.476,.078],[.526,.086],[.570,.072],[.596,.040],[.600,-.004]],u=>[.026*smooth((u-.55)/.35),.010*smooth((u-.6)/.2)*(1-smooth((u-.88)/.07)),mix(1,1.10,smooth((u-.6)/.3))]);
- red(.760,.800,.052,.008,1.35);if(hi)disc(stern,.760,.530,.090,[[.040,.030,.004,...chrome],[.030,.0005,.008,...chrome]]);
- lights({front:[1.700,1.940],back:[3.180,3.640],belt:1.028,post:[[3.060,3.000,.0095],[2.080,2.060,.0085]],w:.0105,drop:.034,c:silver});
- // (the two bars that part the backlight)
- if(hi)twin(()=>line((k,u,l)=>{const p=screen(2,u,k);return [p[0],p[1]+l,p[2]];},[[.52,.02],[.60,.98]],.0140,ctx.paint,ctx.PAINT,.004));
- trim(SPEAR,.040,silver,.007);if(hi)for(const o of [-.014,.014])trim(SPEAR.map(([d,y])=>[d+o*.6,y+o]),.0040,[ink,satin],.0125);
- joint(side,[[1.780,1.000],[1.740,.900],[1.730,.340],[1.755,.304],[2.990,.304],[3.030,.345],[3.060,.700],[3.060,.930]]);
- if(!ctx.far){joint(bonnet,[[.085,0],[.085,EO(.1)-.03],[.140,EO(.14)],[.60,EO(.60)],[LO-.03,EO(LO)],[LO,.640],[LO+.004,0]],.0060);joint(bonnet,[[4.150,0],[4.150,.500],[4.210,.560],[5.080,.500],[5.140,.430],[5.150,0]],.0044);
-  handle(2.870,.905,silver);under();if(o.mirror)mirror(1.86);}
-};
-const trimV=({line,bonnet,chrome,close})=>line(bonnet,close?[[.150,0],[.105,.150],[.075,.300]]:[[.150,0],[.075,.300]],.0100,...chrome,.010,true);
+// ==== Oldsmobile, 1957: the shell of roadfins57.js ====
 const OLDS={...steelies,holes:[.108,.012,1.9],lip:.022,capRadius:.070};
-const stock=tailor('stock57',{shape:olds,wheel:OLDS,parts:oldsParts(),lid:{LID:LO,EDGE:EO,half:.560,high:.985,lip:9,D:.010,Y:-.010,start:.105,shelf:-.020}});
-
+const stock={shapes:{stock57:shapeOlds57},wheels:{stock57:OLDS},features:kit=>({stock57:ctx=>partsOlds57(ctx,kit)}),openers:(kit,api)=>({stock57:bayOlds57(kit,api)})};
 
 // ==== Cadillac, 1957: bullets on the bumper, a skirt of bright metal behind the hind wheels, blades of fins well inside the tail ====
 const EC=d=>mix(.600,.680,unit(d/1.5)),LC=1.560,ZC=4.300;
@@ -263,7 +229,7 @@ const drag=tailor('drag57',{tip:{pin:[.330,5.040],back:BACK},
   if(hi)joint(side,[[2.480,.900],[2.460,.300],[2.500,.260],[3.400,.260],[3.440,.300],[3.440,.900]],.0040);void n;void trim;void silver;void eye;void bullet;void kit;}});
 
 export const pack=donorPack([
- {pack:stock,car:'stock57',cars:{'100-olds-20283-blue-white':{open:true,wheel:{tone:'#f7f6f1',cap:'#f7f6f1',polished:false,bright:false}},'100-57343':{},'100-54659-oldsmobile':{open:true,after:dye('#f2df1c',(x,y,d)=>d>5.17&&y>.60)}}},
+ {pack:stock,car:'stock57',cars:{'100-olds-20283-blue-white':{open:true,wheel:{tone:'#f7f6f1',cap:'#f7f6f1',polished:false,bright:false}},'100-57343':{},'100-54659-oldsmobile':{open:true,after:dye('#f2df1c',(x,y,d)=>d>5.10&&y>.62)}}},
  {pack:cloth('#d3cda4',['#a8262c','#d9cfb4','#7a1a1e']),car:'eldo57',cars:{'hundred-54518':{open:true}}},
  {pack:cloth('#eceae4',['#efe9dc','#b3262c']),car:'eldo57',cars:{'100-20977-eldorado':{open:true}}},{pack:cloth('#eceae4',['#7d1b22','#4d1014']),car:'eldo57',cars:{'100-26792-black':{open:true}}},{pack:cloth('#1c1d20',['#e6ebe8','#4f7f86']),car:'eldo57',cars:{'100-26792-green':{open:true}}},
  {pack:seville(['#efe9dc','#e3dccb']),car:'seville57',cars:{'100-eldorado-16452':{},'100-53692-eldorado':{},'100-29786-eldorado':{}}},

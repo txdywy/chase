@@ -82,7 +82,7 @@ export const CARS=[
  {...shut(charger('100-29703-chi-town')),dims:{length:5.24,width:2.009,height:1.36,wheelbase:2.921,trackF:1.60,trackR:1.54},tyres:{front:'165/65 R15',rear:'345/60 R15',rimF:15,rimR:15}},
  challenger('100-54535'),challenger('100-57344'),{...challenger('hundred-m1683',true),open:{...lift(.95),view:1}},
  gtx69('100-22856-gtx'),gtx69('100-26798-gtx-black'),gtx69('100-26798-gtx-green'),gtx69('100-26798-gtx-orange'),shut(gtx69('100-m3686')),
- {key:'hundred-m1681',dims:{length:5.66,width:1.938,height:1.57,wheelbase:2.946,trackF:1.545,trackR:1.545},tyres:{front:'225/60 R15',rear:'235/60 R15',rimF:15,rimR:15}},
+ {key:'hundred-m1681',dims:{length:5.59,width:1.938,height:1.57,wheelbase:2.946,trackF:1.545,trackR:1.545},tyres:{front:'225/60 R15',rear:'235/60 R15',rimF:15,rimR:15}},
  torino('hundred-54516'),torino('100-29778-torino'),
  wedge('100-26804'),wedge('100-26266-wedge'),wedge('100-22330-wedge'),
  amx('100-26789'),amx('100-56580'),amx('100-22856-amx'),
