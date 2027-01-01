@@ -1,5 +1,5 @@
 import {DESIGNER_CARS,DESIGNER_PAINT,DESIGNER_ART} from './roaddesigner-data.js?v=2';
-import {VINTAGE_CARS,VINTAGE_PAINT} from './roadvintage-data.js?v=2';
+import {VINTAGE_CARS,VINTAGE_PAINT} from './roadvintage-data.js?v=3';
 import {EMPLOYEE_CARS,EMPLOYEE_PAINT,EMPLOYEE_ART} from './roademployee-data.js?v=3';
 // The finishes of the 名车车库 road cars: two plain colours and two original liveries each (the GT500
 // has three plated colours). Every name, stripe and board on them is made up for this game.
@@ -11,7 +11,7 @@ import {NFT_PAINT,venenoArt} from './roadnft-data.js?v=1';
 import {NFT_PAINT as PACK_PAINT,NFT_ART} from './roadnft-registry.js?v=7';
 import {ID_CARS,ID_PAINT,ID_ART} from './roadid-registry.js?v=7';
 import {HUNDRED_CARS,HUNDRED_PAINT,HUNDRED_ART} from './road100-registry.js?v=9';
-import {CONV_CARS} from './garage-data.js?v=58';
+import {CONV_CARS} from './garage-data.js?v=59';
 import {convPaint} from './roadconv-registry.js?v=7';
 import {valkyrie} from './roadmural.js?v=3';
 import {FINISH26,PAINT26} from './roadpaint26.js?v=37';

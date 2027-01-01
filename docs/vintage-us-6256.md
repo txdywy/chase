@@ -1,5 +1,7 @@
 # Chaparral 2G 6256, US antifreeze
 
-The [Online Redline Guide](https://onlineredlineguide.com/69/69_chaparral_2g/69_chaparral_2g.html) documents the included 66 sticker sheet, white plastic wing, clear US windscreen and black cockpit. This edition displays the wing and applied side numbers.
+The skin follows photographs of the casting: tall fenders, a lip round the foot of the nose, a low clear screen, and one tail cover with a fairing behind the driver alone, a sunk grating, two deep pockets and the sockets of the white wing. The wing and the paper numbers travel with the cover.
 
-The wing skins and end caps use the same chord stations. The side numerals follow the hatch curvature with open counters and flat ink. Both number papers, the two upright sockets, the wing and the nine raised louvres share the rear hinge. The exact letterforms, foil camber and vent depths are visual estimates.
+The depth of the pockets, the engine below its trumpets and the floor are estimates.
+
+Among the sources: [Online Redline Guide](https://onlineredlineguide.com/69/69_chaparral_2g/69_chaparral_2g.html).

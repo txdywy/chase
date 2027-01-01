@@ -3,7 +3,7 @@
 // its foot, over a cast engine. Paper numbers and the sill strip as on the originals; no badges. What no photograph shows is an estimate.
 import {lin} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {arch,body,bump,curve,mix,oval,pack as cars,range,shape,smooth,unit} from './roadvintage-skin.js?v=1';
+import {arch,body,bump,curve,mix,oval,pack as cars,range,shape,smooth,unit} from './roadvintage-skin.js?v=2';
 const paper=[lin('#ece8d7'),[K.COLOR,.52,.03,.22]],cream=[lin('#ece8d7'),[K.COLOR,.52,.04,.22]],RED=lin('#c8402c'),metal=lin('#c8c8c2');
 
 // ==== Porsche 917 ====

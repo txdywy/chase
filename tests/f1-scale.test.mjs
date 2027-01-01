@@ -7,8 +7,8 @@ import {chromium} from 'playwright';
 import {makeHundredRegistry} from '../public/f1/src/road100-registry.js?v=9';
 import {HUNDRED_CARS,HUNDRED_FILES} from '../public/f1/src/road100-registry.js?v=9';
 import {TEAMS} from '../public/f1/src/sim.js?v=10';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=59';
-import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=57';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {ROAD_PAINT,savedPaintChoices} from '../public/f1/src/roadpaint.js?v=58';
 test('paint preferences are sparse and legacy selections survive',()=>{
  const old=Object.fromEntries(Object.keys(ROAD_PAINT).map(k=>[k,0]));
  Object.assign(old,{f40:true,quattro:2,'not-a-car':1,'22b':999});

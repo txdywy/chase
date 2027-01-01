@@ -4,7 +4,7 @@
 // edge. Heights are estimates: no photograph shows it square from the side.
 import {lin} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {arch,body,bump,curve,mix,oval,pack as cars,range,shape,smooth,unit} from './roadvintage-skin.js?v=1';
+import {arch,body,bump,curve,mix,oval,pack as cars,range,shape,smooth,unit} from './roadvintage-skin.js?v=2';
 const L=3.72,LONG=3.95,F=1.08,R=3.41,PIN=[10,0,.822,2.975],LID=[2.975,3.72];
 const cream=[lin('#e1d8b8'),[K.COLOR,.53,.04,.22]],blue=[lin('#1a679f'),[K.COLOR,.30,.04,.50]],RED=[lin('#e44b21'),[K.COLOR,.38,.03,.50]],zinc=[lin('#c8c9c3'),[K.COLOR,.36,.72,.28]];
 const mid=curve([[0,.418],[.10,.456],[.25,.508],[.50,.588],[.80,.668],[F,.722],[1.25,.746],[1.6,.760],[2.6,.785],[2.95,.818],[3.4,.836],[L,.826]]);

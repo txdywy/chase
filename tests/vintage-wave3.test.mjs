@@ -1,7 +1,7 @@
 // (the bodies redrawn since are checked in vintage-redline.test.mjs)
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=57';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=59';import {site} from '../scripts/site.mjs';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=60';import {site} from '../scripts/site.mjs';
 const list=ROAD_TEAMS.filter(t=>t.id>=6005&&t.id<=6007);await loadCars(list);
 const flag=(m,i)=>Math.floor(m.v[i*STRIDE+16]+.00001);
 test('three original 1968 USA physical castings, verified SKU and independent vintage classification',()=>{
