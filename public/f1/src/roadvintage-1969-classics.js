@@ -22,7 +22,7 @@ function original(ctx,kit,key){
    // molded structural rails are body color, not modern printed oak.
    let light=woodColors.findIndex(p=>p.every((q,j)=>Math.abs(q-c[j])<1e-5)),f=[.96,1.04,.81,.54][light];for(let j=0;j<3;j++)v[i+6+j]=Math.min(1,paint[j]*f);v[i+10]=.35;v[i+11]=.08;v[i+12]=.68;
   }
-  if(flag===0&&kind===K.COLOR&&((key===V&&y>1.625&&d>1.57&&d<3.15&&Math.abs(x)<.49)||(key===C&&y>1.565&&d>1.5&&d<2.46&&Math.abs(x)<.53))){for(let j=0;j<3;j++)v[i+6+j]=roof[j];v[i+10]=.63;v[i+11]=.03;v[i+12]=.14;}
+  if(flag===0&&kind===K.COLOR&&key===C&&y>1.565&&d>1.5&&d<2.46&&Math.abs(x)<.53){for(let j=0;j<3;j++)v[i+6+j]=roof[j];v[i+10]=.63;v[i+11]=.03;v[i+12]=.14;}
   if(key===C&&flag===0&&d<3.85&&y>.56&&y<.97&&Math.abs(x)>.47&&kind===K.COLOR&&c.every(q=>q<.05)){
    // Blue original painted wings; modern 2011 black/fade fenders are not
    // the original body-color redline casting.
@@ -31,7 +31,7 @@ function original(ctx,kit,key){
  }
  // Originals have no modern CLUB/VIC/OAK collector display tags.
  // Restrict removal to the known physical rear plate plane and area.
- const tags=key===V?[3.405,.65,.75,.15]:key===W?[3.935,.755,.865,.145]:key===C?[3.920,.590,.690,.145]:key===B&&ctx.stern?[ctx.stern(0,.605,.014)[2]-G.z0-.004,.56,.65,.143]:null;
+ const tags=key===W?[3.935,.755,.865,.145]:key===C?[3.920,.590,.690,.145]:key===B&&ctx.stern?[ctx.stern(0,.605,.014)[2]-G.z0-.004,.56,.65,.143]:null;
  if(tags){const [d,y0,y1,x]=tags,kept=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(k=>{const o=k*STRIDE;return g.v[o+16]===0&&g.v[o+2]-G.z0>d&&g.v[o+1]>y0&&g.v[o+1]<y1&&Math.abs(g.v[o])<x;}))continue;kept.push(...q);}g.i=kept;}
  if(key===B){
   // Original 1969 casting has smooth sides without the modern 2012
@@ -54,7 +54,7 @@ function original(ctx,kit,key){
  if(key===C&&hi){const{hoop}=parts26(kit);for(const k of[0,1]){const r=k?G.rR:G.rF;hoop(ctx,k,[[r-.016,.001],[r-.018,.005],[r-.033,.005],[r-.035,.001]],red,kit.enamel);}}
 }
 export const pack={shapes,wheels:Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,wheel(e)])),
- features:kit=>Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,c=>{e.pack.features(kit)[e.key](c);original(c,kit,k)}])),
+ features:kit=>Object.fromEntries(Object.entries(entries).map(([k,e])=>[k,c=>{e.pack.features(kit)[e.key](c,k===V?V:undefined);original(c,kit,k)}])),
  openers:(kit,api)=>({
   [B]:(ctx,parts)=>{const{g,G}=ctx,start=g.n;entries[B].pack.openers(kit,api).bird57(ctx,parts);
    // The 1969 original has a single unpainted die-cast V8 engine piece;
