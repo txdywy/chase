@@ -3,8 +3,8 @@
 // windshield and exposed engine. Mod Quad: four transverse zinc V8s around a
 // single opening cockpit canopy. All contours derived independently from the
 // physical toy photographs (Online Redline Guide in the source ledger).
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
