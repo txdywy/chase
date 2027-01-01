@@ -28,3 +28,29 @@ Single cars: the Camaro has its black roof, the Cougar, Mark III and Charger a r
 Depths that no photograph shows, and all figures for driving, are estimates. No photograph, scan or maker's mark is in the repository.
 
 `tests/vintage-redline.test.mjs` checks all of this.
+
+## Seventeen more, redrawn from photographs (January 2027)
+
+Twelve cars of 1970 and five of 1969. Most of them have a body of their own now, measured against square-on or three-quarter photographs of the castings; the wheel and the red line are those of `roadvintage-redline.js`.
+
+| Toy | Casting | Opens |
+|---|---|---|
+| 6269 | Custom Police Cruiser | nothing |
+| 6274 | Volkswagen Beach Bomb, side loader | nothing |
+| 6275 | Mercedes-Benz 280 SL | bonnet, hinged at the nose |
+| 6276 | Rolls-Royce Silver Shadow | bonnet |
+| 6277 | Maserati Mistral | bonnet, hinged at the nose |
+| 6400 | Red Baron | nothing |
+| 6401 | The Demon | nothing |
+| 6402 | Paddy Wagon | the top lifts off |
+| 6403 | Sand Crab | nothing |
+| 6404 | Classic Nomad | bonnet |
+| 6405 | Nitty Gritty Kitty | nothing |
+| 6413 | Seasider | the boat lifts off |
+| 6416 | Porsche 917 | tail |
+| 6417 | Ferrari 312P | tail |
+| 6420 | Carabo | scissor doors |
+| 6421 | Jack Rabbit Special | engine lid |
+| 6422 | Swingin' Wing | the engine slides out |
+
+Estimated, because no photograph found shows it: the tail of the Police Cruiser; all heights of the Jack Rabbit Special (no square side view); the back wall of the Paddy Wagon's top; what lies under the 280 SL's bonnet; the overall height of the Silver Shadow; undersides and deep interiors throughout. The sources are linked from each car's list.

@@ -35,7 +35,7 @@ const SCRIPT={font:'italic 700',face:'"Brush Script MT","Segoe Script","Comic Sa
 
 // ---- Rocket Oil: four parts of one skin, told apart by the shade the base car gives them: shell, belt round its foot, hull, wings ----
 const OIL={front:.720,wb:4.197,half:4.0768,y:.6485};
-const parted=({shell,belt,hull,wing,ridge})=>(ctx,kit)=>{
+export const parted=({shell,belt,hull,wing,ridge})=>(ctx,kit)=>{
  const p=ctx.paint,own=[[1,shell],[.94,belt],[.86,hull],[.78,wing]].map(([k,c])=>[kit.tint(p,k),c&&lin(c)]),crest=ridge&&lin(ridge);
  each(ctx,(x,y,d,up,k,v)=>{if(v[k+9]!==ctx.PAINT[0]||v[k+10]!==ctx.PAINT[1])return;const c=[v[k+6],v[k+7],v[k+8]];for(const [i,[q,to]] of own.entries())if(alike(c,q)){if(to)dye(v,k,to);if(i===3&&crest&&d<2.9&&up>.42)dye(v,k,crest);return;}});
  // no white wall (the red line comes after)
