@@ -1,8 +1,8 @@
 // JGL49 MoMA Jaguar E-Type Roadster 1963. Exact opalescent dark blue,
 // silver wire wheels, open top and forward pivoting integral bonnet.
 // Independently modeled from official detailed closed and open photographs.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,clam,motor,hubs,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,clam,motor,hubs,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin,STRIDE}from'./mesh.js?v=5';

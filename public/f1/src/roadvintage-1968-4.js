@@ -1,10 +1,10 @@
 // Original 6207 US blue T-Bird: long body sections of its own, black landau
 // roof, bearing wheels, molded ivory cockpit and true cast bonnet bay. The
 // Eldorado that is listed with it has its own file.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import {pack as eldorado} from './roadvintage-1968-eldorado.js?v=1';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const tb='vintage-6207-us-blue',Tf=.91,Twb=2.99,Tr=Tf+Twb,Tl=5.15;

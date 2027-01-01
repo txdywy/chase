@@ -1,22 +1,16 @@
 // Hand-built meshes based on the four physical Series 10 redemption castings.
 // Independent SKU keys; no reused RLC paint or opening parts.
+import {rs2,rs2Shape} from './roadaudi.js?v=1';
 import {castingTools} from './roadnft-details.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {SHAPES25D} from './road25d.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {SHAPES25D} from './road25d.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const u=x=>Math.max(0,Math.min(1,x)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2));
 const common={ownDoors:true,fan:25,fairing:.11,crisp:.012,clearance:.032,shoulder:[.07,.065],sill:.15,flare:[.014,.60,.72],cuts:[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]]};
 export const shapes={
- 'nft-jgl67':{...common,front:.94,length:4.49,shoulder:[.045,.037],sill:.16,flare:[.019,.55,.72],
-  body:[[0,.685,.693,.786],[.11,.746,.754,.826],[.37,.802,.813,.855],[.94,.866,.882,.868],[1.36,.908,.910,.862],[1.75,.935,.930,.853],[2.25,.946,.94,.855],[2.72,.953,.95,.859],[3.16,.967,.971,.869],[3.55,.975,.986,.872],[4.00,.983,.979,.865],[4.37,.983,.977,.839],[4.49,.979,.977,.825]],
-  nose:[[.16,.03],[.24,.006],[.42,.004],[.51,.038],[.68,.065]],tail:[[.16,.18],[.33,.05],[.52,.01],[.72,.02],[.96,.015]],sweep:[.10,.035],
-  roof:[[1.49,1.01],[1.64,1.13],[1.78,1.242],[1.93,1.36],[2.08,1.397],[2.32,1.407],[2.70,1.405],[3.10,1.398],[3.44,1.393],[3.80,1.38],[4.08,1.365],[4.22,1.345],[4.36,1.28],[4.48,1.08]],
-  cabin:{a:1.42,b:2.02,c:4.12,d:4.49,base:.755,roof:.656,door:2.67,quarter:4.12,drop:.12,crown:.023,round:.033,blend:.11,margin:[.94,.91],flat:true,pull:[.10,.045,-.015,-.025],frit:.96},seat:2.32,trimming:['#1a1b1f','#36383a'],
-  shoulderAt(d){const f=s(d/.22),r=s((4.49-d)/.22);return [.043+.018*Math.min(f,r),.035+.014*Math.min(f,r)];},
-  bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f*f)+.009*bump(x-.45,.085)*s(d/.20)*s((1.35-d)/.22);},
-  sideWidth(d,y,{w,t,axles}){const arch=Math.max(...axles.map(([a,r])=>.018*bump(Math.hypot((d-a)/1.06,Math.max(0,y-r))-r-.032,.025)));const waist=s((d-1.25)/.3)*s((3.12-d)/.4);return w-.030*t*t+.012*bump(y-.68,.06)+arch-.012*waist*bump(y-.52,.13);},floor:d=>mix(.16,.21,s((d-4.13)/.33))
- },
+ // the Avant of roadaudi.js
+ 'nft-jgl67':rs2Shape,
  'nft-jhg80':{...common,front:.88,length:4.67,shoulder:[.065,.056],flare:[.017,.64,.74],sidewall:[.037,.041],well:.602,
   body:[[0,.675,.692,.779],[.12,.712,.747,.835],[.34,.756,.801,.87],[.88,.813,.845,.897],[1.33,.851,.863,.891],[1.72,.883,.885,.879],[2.12,.891,.902,.876],[2.58,.902,.919,.879],[3.03,.924,.951,.896],[3.60,.951,.978,.901],[4.06,.947,.967,.886],[4.43,.901,.915,.852],[4.67,.869,.882,.820]],
   nose:[[.14,.051],[.19,.007],[.33,.011],[.39,.05],[.51,0],[.63,.035]],tail:[[.16,.12],[.33,.04],[.48,.009],[.64,0],[.86,.025]],sweep:[.13,.07],
@@ -58,76 +52,7 @@ function features(kit){
  const door=(ctx,pts)=>{if(!ctx.far)ctx.line(ctx.side,pts,.0048,black,satin,.011,true);};
  const mirror=(ctx,d,y,x=.87)=>{const {g,dz,twin,paint,PAINT,hi,far}=ctx,{rod}=shop(ctx);if(far)return;twin(()=>{rod([[x-.17,y-.05,d-.02],[x-.02,y+.015,d+.03]],.014,black,satin);g.loft([[-.065,.4],[-.03,.88],[.02,1],[.08,.56]].map(([v,k])=>({z:dz(d+v),x:x+.035,w:.11*k,top:y+.048*k,bot:y-.030*k,e:3})),{seg:hi?12:6,sub:1,c:paint,m:PAINT});});};
  return {
- 'nft-jgl67'(ctx){
-  const {g,G,dz,twin,paint,PAINT,prow,stern,side,bonnet,blob,line,hi,far,pane,rail}=ctx,{tip}=shop(ctx);
-  const {box,rod}=shop(ctx),{hoop}=parts26(kit),ruby=lin('#921019'),seal=lin('#250b10'),alloy=C(.19,.64,.71);
-  const band=(face,w,lo,h,c,m,l)=>blob(face,[[-w,lo+.006,h-.006],[0,lo,h],[w,lo+.006,h-.006]],c,m,l,{n:hi?18:7,across:3,r0:.012,r1:.012});
-  band(prow,.381,.491,.686,silver,alloy,.014);
-  band(prow,.366,.503,.675,black,satin,.02);
-  band(prow,.36,.219,.344,dark,satin,.014);
-  if(!far)for(let j=0;j<6;j++){
-   const y=.517+j*.028;
-   line(prow,[[-.351,y],[0,y],[.351,y]],.007,dark,METAL,.027);
-   if(j<4)line(prow,[[-.349,y-.282],[0,y-.282],[.349,y-.282]],.009,black,satin,.023);
-  }
-  // The RS2 reflector spans the hatch. The license recess sits in the bumper below it.
-  band(stern,.806,.616,.846,seal,satin,.011);
-  band(stern,.79,.634,.83,ruby,LIGHT,.016);
-  band(stern,.276,.32,.504,seal,satin,.015);
-  band(stern,.256,.336,.489,black,satin,.021);
-  band(stern,.234,.353,.473,lin('#6f2225'),gloss,.026);
-  for(const face of [prow,stern])line(face,[[-.793,.473],[0,.467],[.793,.473]],.021,black,satin,.019);
-  twin(()=>{
-   grid(g,range(hi?6:2,t=>[3.237+.155*t,3.302+.155*t].map(d=>{
-    const y=mix(.971,rail(d)[1]-.036,t),q=pane(d,y);
-    return [q[0]+.008,q[1],q[2]];
-   })),black,satin);
-   blob(prow,[[.388,.5,.667],[.642,.499,.672],[.781,.513,.65]],dark,satin,.016,{r0:.009,r1:.014});
-   blob(prow,[[.403,.519,.655],[.648,.517,.657],[.765,.53,.641]],silver,LENS,.021,{r0:.01,r1:.01});
-   if(hi){
-    for(const x of [.487,.621]){
-     const p=prow(x,.582,.027);
-     g.lathe(p,[[.061,0],[.057,-.007],[.044,-.007],[.036,0]],{axis:'z',segs:16,c:white,m:LENS});
-    }
-    for(let j=0;j<4;j++)line(prow,[[.701+j*.014,.531],[.701+j*.014,.642]],.005,white,LENS,.029);
-   }
-   blob(prow,[[.43,.229,.314],[.66,.234,.321],[.729,.26,.317]],black,satin,.016,{r0:.018,r1:.011});
-   blob(prow,[[.477,.36,.438],[.685,.365,.438],[.754,.377,.434]],white,LENS,.017,{r0:.01,r1:.01,rim:[.008,dark,satin,.003]});
-   blob(prow,[[.688,.371,.431],[.748,.38,.43]],amber,LENS,.022,{r0:.003,r1:.005});
-   line(side,[[1.318,.247],[2.404,.245],[3.166,.248]],.033,black,satin,.013);
-   line(side,[[.224,.464],[.538,.47]],.018,black,satin,.013);
-   line(side,[[3.966,.47],[4.409,.466]],.018,black,satin,.013);
-   door(ctx,[[1.505,.912],[1.482,.537],[1.546,.267],[2.602,.267],[2.654,.942]]);
-   door(ctx,[[2.602,.267],[3.083,.267],[3.119,.534],[3.27,.761],[3.243,.95]]);
-   if(!far)for(const d of [2.365,3.012]){
-    line(side,[[d,.812],[d+.144,.815]],.047,seal,satin,.012);
-    line(side,[[d+.008,.822],[d+.14,.824]],.031,paint,PAINT,.02);
-   }
-   blob(stern,[[.443,.638,.825],[.692,.639,.823],[.8,.649,.816]],red,LIGHT,.022,{r0:.007,r1:.012});
-   line(stern,[[.438,.641],[.438,.828]],.01,seal,satin,.029);
-   line(stern,[[.462,.714],[.798,.715]],.03,seal,satin,.029);
-   line(stern,[[.485,.714],[.61,.715]],.024,white,LENS,.034);
-   if(hi){
-    grid(g,range(7,t=>[.645,.701,.73,.817].map(y=>side(4.302+t*.162,y,.006))),red,LIGHT);
-    grid(g,range(7,t=>[.703,.727].map(y=>side(4.302+t*.162,y,.009))),seal,satin);
-    line(stern,[[.446,.855],[.449,.948],[.593,.973]],.007,seal,satin,.012);
-   }
-  });
-  if(!far)for(let i=0;i<4;i++){
-   for(const [face,y,r,l] of [[prow,.594,.043,.036],[stern,.91,.037,.025]]){
-    const x=(i-1.5)*r*1.51;
-    g.lathe(face(x,y,l),[[r,0],[r,.006],[r-.008,.006],[r-.008,0]],{axis:'z',segs:hi?20:10,c:white,m:alloy});
-   }
-  }
-  for(const x of [-.582,-.477])tip(x,.261,G.L+.023,.046);
-  mirror(ctx,1.64,.98,.86);
-  g.loft([[4.043,1.285,1.324,1.371],[4.173,1.356,1.315,1.373],[4.346,1.324,1.323,1.356],[4.402,1.297,1.328,1.342]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:5})),{seg:hi?22:8,sub:1,c:paint,m:PAINT});
-  if(!far){
-   box(0,1.327,4.376,.382,.016,.03,red,LIGHT);
-   twin(()=>rod([[.572,1.356,2.069],[.575,1.419,2.215],[.575,1.434,2.45],[.575,1.419,3.594],[.575,1.397,3.832],[.575,1.333,3.987]],.019,paint,PAINT,8));
-   for(const k of [0,1])hoop(ctx,k,[[.222,.001],[.217,.007],[.206,.007],[.202,-.003]],white,alloy);
-  }
- },
+ 'nft-jgl67'(ctx){rs2(kit)(ctx);if(ctx.far)return;const {hoop}=parts26(kit);for(const k of [0,1])hoop(ctx,k,[[.222,.001],[.217,.007],[.206,.007],[.202,-.003]],white,C(.19,.64,.71));},
  'nft-jhg80'(ctx){
   const {g,G,dz,twin,paint,PAINT,prow,stern,side,blob,line,hi,far}=ctx;
   const {bar}=shop(ctx),{deck,lens,solid,recess,bead}=castingTools(kit,ctx);

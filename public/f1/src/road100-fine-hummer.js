@@ -3,7 +3,7 @@
 // From photographs of the 26796 and 56577 castings (both sides, front, rear, underside). No scans or third-party meshes.
 import {tidy} from './road100-fine.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const lerp=(p,x)=>{let k=1;while(k<p.length-1&&p[k][0]<x)k++;const [a,u]=p[k-1],[b,v]=p[k];return mix(u,v,unit((x-a)/(b-a)));};
 const L=4.600,A=.618,WB=3.300,R=.505,BELT=1.262,EAVE=1.880,COWL=1.360;

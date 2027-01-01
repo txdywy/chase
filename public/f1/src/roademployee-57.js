@@ -1,10 +1,10 @@
 // The employees' gift of 1989: the '57 Chevy of 1977 with its engine through the bonnet, in white (D1) and plated (D2).
 // Redrawn from photographs of both cars on the garage's own hardtop of 1957: the body of the casting stands on basic wheels with black
 // walls, its pillars are painted, its glass is red, and two rows of four short stacks stand on a finned block in the cut of the bonnet.
-import {donorPack} from './road100-donor.js?v=2';
-import {trifive} from './roadrlc-tri.js?v=4';
+import {donorPack} from './road100-donor.js?v=3';
+import {trifive} from './roadrlc-tri.js?v=5';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
-import {bare,glazed} from './roadhouse.js?v=1';
+import {bare,glazed} from './roadhouse.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
 const LOW=[[1.560,1.066],[1.640,1.185],[1.720,1.290],[1.800,1.366],[1.920,1.412],[2.120,1.434],[2.500,1.448],[2.850,1.446],[3.080,1.432],[3.230,1.398],[3.350,1.318],[3.450,1.205],[3.550,1.075]];

@@ -5,7 +5,7 @@
 import {lin} from './mesh.js?v=5';
 import {alike,sift,tidy} from './road100-fine.js?v=1';
 import {five} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 
 const LINES=[[.66,.020,.016],[.72,.016,.020],[.70,.016,.018],[.62,.02,.02],[.64,.020,.018]];
 // (the line in the tyre of a donor, whatever its red: a narrow ring on the wall)

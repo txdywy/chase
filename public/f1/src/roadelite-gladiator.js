@@ -2,12 +2,12 @@
 // pickup, gold off-road wheels, black expedition sleeper canopy, roof
 // accessories, separate swing spare and two physical wheel sets.
 // Model the physical grouped kit presets, not additional car identities.
-import {tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import {fit}from'./road100-sport.js?v=1';
+import {tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import {fit}from'./road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import {overlandKit}from'./roadelite-overland-kit.js?v=1';
 import {clubTools}from'./roadclub.js?v=5';
-import {parts26}from'./road26f.js?v=3';
+import {parts26}from'./road26f.js?v=4';
 import {lin,STRIDE}from'./mesh.js?v=5';
 const key='elite-hwr96',L=5.54,F=.79,WB=3.48,Z=F+WB,B0=3.78,B1=5.40;
 const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,sill:.555,clearance:.04,shoulder:[.053,.047],arches:[[.470,.013,0,1],[.470,.014,0,1]],fairing:.045,crisp:.013,well:.63,

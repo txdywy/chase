@@ -1,7 +1,7 @@
 // HGW11 physical Elite 64 RS 7 Sportback. Distinct C8 fastback,
  // not a generic Audi hatch. Six official toy views calibrate wheel-to-panel ratios.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit,wipers} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit,wipers} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 const key='elite-hgw11',L=5.0,F=.94,WB=2.929,R=F+WB;
 const shape=fit({...shell,elitePrecisionLOD:true,front:F,length:L,sill:.153,arches:[[.370,.008,0,1],[.369,.010,0,1]],ownDoors:true,shoulder:[.115,.094],fairing:.078,crisp:.012,

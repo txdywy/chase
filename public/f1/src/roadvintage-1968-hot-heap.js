@@ -3,9 +3,9 @@
 // rectangular windshield, exposed riveted zinc V8 and black radiator,
 // full fenders/running boards, unequal bearing redline wheels are modeled
 // as independent sculpted surfaces, not the later RLC Hot Heap.
-import{tailor,shell}from'./road100-tailor.js?v=1';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6219-us-gold',L=3.64,F=.54,WB=2.40,Z=F+WB;
 const shape={...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.32,well:.21,shoulder:[.052,.039],fairing:.075,crisp:.012,sidewall:[.007,.008],arches:[[.013,-.22,0,1],[.013,-.22,0,1]],clearance:.01,

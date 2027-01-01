@@ -1,7 +1,7 @@
 // Puts castings of the 100% series on hand-drawn bodies that the garage already has, in the trim of the casting: each entry names the
 // file and the car it starts from, what of that car to leave out, what to add, and the shape and wheels that differ. The licence
 // plates of the donors always go; the ends of the steel axles show in the wheels, as they do on the models.
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {axleEnds,sift,tidy} from './road100-fine.js?v=1';
 
 // All corners of a triangle inside [x0, x1, y0, y1, d0, d1]: across, height, distance from the nose.

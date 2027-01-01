@@ -1,11 +1,11 @@
 // HJV83 Sean Wotherspoon x adidas Color Shifters Deora II.
 // Closely referenced compact plastic iteration; no claimed lift tray or
 // exposed RLC engine hoop. Two surfboards fixed on a shallow molded deck.
-import {SHAPES05B} from './road05b.js?v=2';
-import {tailor,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {SHAPES05B} from './road05b.js?v=3';
+import {tailor,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const key='designer-hjv83',L=4.44,F=.93,WB=2.84,Z=F+WB,base=SHAPES05B.deora2;
 const shape=fit({...base,elitePrecisionLOD:true,fan:28,front:F,length:L,ownDoors:true,arches:[[.371,.012,0,1],[.371,.012,0,1]],trimming:['#291d4c','#160e30'],cabin:{...base.cabin,margin:[.89,.88],frit:.96,quarter:1.321,drop:.091,trim:.009,base:.784,roof:.636,round:.12,

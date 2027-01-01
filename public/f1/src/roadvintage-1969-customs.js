@@ -2,11 +2,11 @@
 // bearing-type mag redlines, no modern club markings. The three custom coupes
 // that are listed with it have their own file.
 import {pack as coupes} from './roadvintage-1969-coupes.js?v=1';
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
 const P='vintage-6269-us-white';

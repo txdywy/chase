@@ -2,9 +2,9 @@
 // The earlier independently reconstructed P4 shell supplies body stations;
 // this physical variant modifies the authentic gold rims, clear lights,
 // rear clamshell hinge (forward pivot), red base and spare tyre.
-import{pack as base}from'./road25.js?v=1';
+import{pack as base}from'./road25.js?v=2';
 import{clubTools}from'./roadclub.js?v=5';
-import{donorPack}from'./road100-donor.js?v=2';
+import{donorPack}from'./road100-donor.js?v=3';
 import{STRIDE}from'./mesh.js?v=5';
 const key='elite-jcp47',wheel={...base.wheels.p4,tone:'#ba8b32',cap:'#c7a04b',polished:false,bright:false,unpolished:true,count:5,width:.028,lip:.02,dish:.038,taper:[1.12,.86,1.01,1.27],capRadius:.045};
 const shape={

@@ -1,20 +1,20 @@
 // Gassers, timbered estates, endurance racers and show rods of the 100% series on the hand-drawn bodies that the garage has for the same
 // cars: the Willys of 1941, the Ford estate, the short-tailed racer of 1970, the Red Baron, Twin Mill, the chopped Mercury with covered
 // hind wheels and the turbocharged coupe of the seventies. From photographs of the castings; no scans, no third-party meshes, no marks.
-import {pack as gasser} from './road22d.js?v=1';
-import {pack as timbered,FORM03C} from './road03c.js?v=2';
-import {pack as racer} from './road13d.js?v=1';
-import {pack as baron} from './road09h.js?v=1';
-import {pack as mill} from './road02e.js?v=1';
-import {pack as sled} from './road08p.js?v=2';
-import {pack as flatsix} from './road26b.js?v=2';
+import {pack as gasser} from './road22d.js?v=2';
+import {pack as timbered,FORM03C} from './road03c.js?v=3';
+import {pack as racer} from './road13d.js?v=2';
+import {pack as baron} from './road09h.js?v=2';
+import {pack as mill} from './road02e.js?v=2';
+import {pack as sled} from './road08p.js?v=3';
+import {pack as flatsix} from './road26b.js?v=3';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {facing} from './road21forms.js?v=1';
-import {alike,recoat} from './road100-fine.js?v=1';
-import {donorPack,inside} from './road100-donor.js?v=2';
+import {alike,recoat,sift} from './road100-fine.js?v=1';
+import {donorPack,inside} from './road100-donor.js?v=3';
 import {mix,INK,seats,five,redLine} from './road100-trim.js?v=1';
-import {all,strip,white} from './road100-fine-9.js?v=2';
+import {all,strip,white} from './road100-fine-9.js?v=3';
 
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx),SATIN=[.42,.1,.35],any=(...f)=>(p,c,kit)=>f.some(q=>q(p,c,kit));
 
@@ -44,7 +44,7 @@ const estate=({board,roof,room='#d8cfbe'})=>(ctx,kit)=>{
 const lifting={...timbered,openers:()=>({woody40(){}})};
 
 // ==== the short-tailed racer ====
-const ORANGE=[1,.19,.018],chin=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,ctx.paint,ctx.PAINT),red=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,lin('#e8582a'),ctx.PAINT);
+const ORANGE=[1,.19,.018],red=(ctx,kit)=>recoat(ctx,0,(p,c)=>alike(c,ORANGE)&&p[1]<.30,lin('#e8582a'),ctx.PAINT);
 
 // ==== the lead sled: no whitewalls, a bright strip along the sill, a scallop of a guard ahead of the hind wheel ====
 const fence=(ctx,kit)=>{const {side,line,twin,hi,close}=ctx;if(!hi)return;twin(()=>{line(side,kit.range(close?12:6,t=>[mix(1.200,3.150,t),.236]),.0170,kit.steel,kit.CHROME,.006);
@@ -53,17 +53,30 @@ const fence=(ctx,kit)=>{const {side,line,twin,hi,close}=ctx;if(!hi)return;twin((
 // ==== the turbocharged coupe: the open car's hoop and its lift-out panel are gone ====
 const hoops=(p,c)=>p.every(([x,y,d])=>y>.865&&d>1.36&&d<2.86&&x>.02)&&!(c[3]===5)&&c[0]<.03&&c[1]<.03||p.every(([y])=>false);
 
-// ==== the gasser: one colour all over, plated wheels ====
+// ==== the gasser: one colour all over, plated wheels; a low ribbed blower that just clears the lid in place of the tall scoop ====
+const snorkel=p=>p.every(([x,y,d])=>x<.40&&y>1.285&&d>.40&&d<1.330);
+const lowBlower=(ctx,{CHROME,METAL,steel,C})=>{const {g,dz,hero,close,hi,far}=ctx,y=1.250;
+ g.loft([[.830,.250,.080],[.842,.290,.094],[1.150,.290,.100],[1.166,.250,.084]].map(([d,w,h])=>({x:0,z:dz(d),w,bot:y-.10,top:y+h,e:5})),{seg:far?6:hero?22:close?14:6,sub:1,c:steel,m:CHROME});if(!hi)return;
+ for(let j=0;j<(close?7:2);j++)g.box((j-(close?3:.5))*(close?.038:.12),y+.101,dz(.996),close?.016:.034,.018,.270,steel,CHROME);
+ if(close)g.box(0,y+.045,dz(.826),.190,.050,.010,[.008,.009,.010],C(.42,.1,.35));void METAL;};
+
 const chromed={tone:'#d3d5d6',cap:'#dfe1e2'},onecolour=(ctx,kit)=>{recoat(ctx,0,(p,c)=>alike(c,[.86,.85,.82]),ctx.paint,ctx.PAINT);
  // (fewer of the rails under the floor on the road)
- if(ctx.hi&&!ctx.close)strip(p=>p.every(([x,y,d])=>x<.42&&y<.40&&d>1.42&&d<2.55))(ctx,kit);};
+ if(ctx.hi&&!ctx.close)strip(p=>p.every(([x,y,d])=>x<.42&&y<.42&&d>1.30&&d<2.90))(ctx,kit);};
+// (a bright strip from the nose along the waist to the hind wing, white class letters and a number on the blind quarter of the roof)
+const sided=(ctx,kit)=>{const {CHROME,steel,C}=kit,{g,hi,close,far,pane,twin,line,side}=ctx;if(far)return;const {letters}=clubTools(kit),white=lin('#f1ecdf'),m=C(.30,.04,.62);
+ twin(()=>line(side,close?[[1.380,1.128],[1.90,1.122],[2.40,1.112],[2.90,1.090]]:[[1.380,1.128],[2.90,1.090]],.0150,steel,CHROME,.012));void hi;if(!close)return;
+ for(const s of [-1,1]){const at=(x,y,l)=>{const p=pane(2.590-s*x,y);return [s*(p[0]+.020+l),p[1],p[2]];};letters(g,at,'36',.020,1.345,.200,.150,white,m,{pen:.17,lift:.002});if(close){letters(g,at,'AG',-.165,1.392,.070,.052,white,m,{pen:.16,lift:.002});letters(g,at,'S',-.165,1.310,.066,.040,white,m,{pen:.16,lift:.002});}}};
+// (no words on its tyres)
+const plainTyres=ctx=>{if(ctx.close)sift(ctx,0,(p,c)=>c[0]>.4&&c[1]>.4&&p.every(([x,y,d])=>{const r=Math.hypot(y-ctx.G.rR,d-ctx.S.front-ctx.G.WB);return Math.abs(x)>.55&&r>.27&&r<ctx.G.rR+.01;}));};
 // (black walls where the donor's tyres have white or red ones)
 const black=c=>(ctx,kit)=>recoat(ctx,0,(p,q)=>alike(q,c),[.030,.031,.033],kit.C(.72,.02,.04));
 const cab=(a,b)=>seats(a,b);
 export const pack=donorPack([
- {pack:gasser,car:'willys',cars:{'100-54552':{open:true,wheel:{front:{...gasser.wheels.willys.front,...chromed}},shape:{cabin:{paint:undefined}},after:onecolour}}},
+ {pack:gasser,car:'willys',drop:snorkel,after:lowBlower,cars:{'100-29784-mazmanian':{open:true,wheel:{holes:[.087,.014,1],dish:.031,front:{...gasser.wheels.willys.front,...chromed,holes:[.066,.012,1],dish:.011}},shape:{cabin:{paint:undefined}},after:all(onecolour,plainTyres,sided)},'100-54552':{open:true,wheel:{front:{...gasser.wheels.willys.front,...chromed}},shape:{cabin:{paint:undefined}},after:onecolour}}},
  {pack:lifting,car:'woody40',wheel:five,cars:{'hundred-54525':{open:true,after:all(estate({board:'#7a2f3a',room:'#a8341f'}),black([.93,.92,.88]))},'100-29687-woody-red':{open:true,after:all(estate({}),black([.93,.92,.88]))},'100-29687-woody-blue':{open:true,after:all(estate({}),black([.93,.92,.88]))}}},
- {pack:racer,car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-19486-917':{open:true,after:red},'100-54539':{open:true,after:chin}}},
+ {pack:racer,car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-19486-917':{open:true,after:red},}},
+ {pack:{...racer,features:kit=>{const own=racer.features(kit);return {...own,k917:ctx=>own.k917(ctx,{band:false})};}},car:'k917',wheel:{cap:'#c8cacb'},cars:{'100-54539':{open:true}}},
  {pack:baron,car:'redbaron',cars:{'100-53815-red-baron':{after:black([.72,.016,.020])}}},
  {pack:mill,car:'twinmill',cars:{'100-53815-twin-mill':{}}},
  {pack:sled,car:'purple',wheel:{...five,wall:undefined},after:fence,cars:{'100-b2275-magenta':{shape:cab('#e6e3da','#cfcac0')},'100-b2275-orange':{shape:cab('#e6e3da','#cfcac0')}}},

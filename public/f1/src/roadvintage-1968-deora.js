@@ -1,6 +1,6 @@
 // The Deora of 1968 (roadvintage-redline.js says how it is made).
-import {pack as deora} from './road15f.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as deora} from './road15f.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {original} from './roadvintage-redline.js?v=1';
 import {alike} from './road100-fine.js?v=1';
 // (the colours of the later boards, and the height where their fins begin)

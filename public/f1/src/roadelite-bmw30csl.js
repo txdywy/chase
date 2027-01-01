@@ -1,7 +1,7 @@
 // JCP42 Elite 64 1975 BMW 3.0 CSL Race, the physical #25 Batmobile
 // white M-striped widebody with connected rear wing, gold BBS-style wheel.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin,STRIDE}from'./mesh.js?v=5';

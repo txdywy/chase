@@ -1,7 +1,7 @@
 // The Ford J-Car of 1968 (roadvintage-redline.js says how it is made), with its paper stickers: a black one in a white disc on the nose and
 // behind each door, a black band between white edges along the sill.
-import {pack as jcar} from './road10h.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as jcar} from './road10h.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
 import {original,plain,onto,move,paper,black} from './roadvintage-redline.js?v=1';
 const CUT=2.53,mix=(a,b,t)=>a+(b-a)*t;

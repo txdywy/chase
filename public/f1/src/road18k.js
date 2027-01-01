@@ -2,9 +2,9 @@
 // wedge behind each front wheel and a long pod behind each rear one, a low blade across the tail between two square plates, throats standing
 // beside the engine lid. From photographs of the casting; no scans, third-party meshes or badges, and the marks on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {BUG,SHAPES24I,openers24i} from './road24i.js?v=2';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {BUG,SHAPES24I,openers24i} from './road24i.js?v=3';
 const {along,skinAt,BACK,CORE,LID,HATCH}=BUG;
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // Where the bonnet ends, ahead of the screen.

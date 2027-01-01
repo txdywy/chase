@@ -1,8 +1,8 @@
 // The Custom Barracuda, the Custom Cougar and the Custom Corvette of 1968 (roadvintage-redline.js says how they are made).
-import {pack as barracuda} from './road18g.js?v=1';
-import {pack as cougar} from './road18c.js?v=1';
-import {pack as corvette} from './road22b.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as barracuda} from './road18g.js?v=2';
+import {pack as cougar} from './road18c.js?v=2';
+import {pack as corvette} from './road22b.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {original} from './roadvintage-redline.js?v=1';
 export const pack=donorPack([
  original({pack:barracuda,car:'barracuda',key:'vintage-6211-us-lightblue',bits:[[.70,1.1,.79,.85,2.60,2.84],[.72,1.1,.86,1.10,1.70,1.92],[.70,1.1,.70,.90,3.92,4.12],[0,.60,0,.345,1.60,3.45]]}),

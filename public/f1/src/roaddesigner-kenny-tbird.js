@@ -1,10 +1,10 @@
 // The Custom T-Bird that Kenny Scharf painted for the collectors' shop in 2025, HXD50: redrawn from its photographs on the garage's own body of
 // this casting. The roof is the body's colour, the side windows are open, seats and wheel are white, and the frame of the screen and the lip over
 // the mouth are red. The creatures on the sides, the roof, the bonnet and the boot are painted with the car's other artwork (roaddesigner-data.js).
-import {donorPack,inside} from './road100-donor.js?v=2';
-import {pack as house} from './road18b.js?v=2';
+import {donorPack,inside} from './road100-donor.js?v=3';
+import {pack as house} from './road18b.js?v=3';
 import {recoat,alike} from './road100-fine.js?v=1';
-import {bare,rims} from './roadhouse.js?v=1';
+import {bare,rims} from './roadhouse.js?v=2';
 const BLACK='#121214',RED='#c8202c';
 const after=(ctx,kit,t,first)=>{
  const {lin,C}=kit,cover=lin(BLACK),red=lin(RED),coat=C(.20,.05,.75);

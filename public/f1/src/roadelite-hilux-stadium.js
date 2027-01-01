@@ -2,8 +2,8 @@
 // physical die-cast with driver window net, front negative camber and black
 // closed bed tonneau. This is not the tall road-going Hilux.
 // Photo-derived short single cab, broad flares and low prerunner stance.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';

@@ -1,12 +1,14 @@
 // 2020 chase card physical mold matches. Existing 2019 exact-casting body
 // geometry is reused without prior ID5 overlay; actual eight Mainline wheel
 // styles are distinct. Two boxed 2020 items use the genuine ID5 hardware.
-import {pack as A} from './roadid-19a.js?v=4';
-import {pack as PC} from './roadid-19c.js?v=2';
-import {pack as D} from './roadid-19d.js?v=1';
-import {pack as E} from './roadid-19e.js?v=1';
-import {pack as F} from './roadid-19f.js?v=3';
-import {pack as N} from './roadnft-s3.js?v=1';
+import {nsx,nsxShape} from './roadhyper.js?v=1';
+import {pack as A} from './roadid-19a.js?v=5';
+import {pack as PC} from './roadid-19c.js?v=3';
+import {pack as D} from './roadid-19d.js?v=2';
+import {pack as E} from './roadid-19e.js?v=2';
+import {pack as F} from './roadid-19f.js?v=4';
+import {pack as N} from './roadnft-s3.js?v=2';
+import {ESC,escort} from './roadford.js?v=1';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
@@ -15,11 +17,11 @@ const trim=(p,k,c1,c2)=>clone(p,k,{trimming:[c1,c2,true]});
 const wrap=(p,k)=>({...p.shapes[k],cabin:{...p.shapes[k].cabin}});
 export const shapes={
  'id-gjp00':trim(A,'id-fxb09','#253d77','#1a2753'),
- 'id-gjp01':{...trim(A,'id-fxb07','#ece7d8','#b6b1a7'),shoulderAt(d){const [w,h]=A.shapes['id-fxb07'].shoulderAt(d);return [w*1.09,h*1.07];}},
+ 'id-gjp01':trim(A,'id-fxb07','#ece7d8','#b6b1a7'),
  'id-gjp02':{...trim(D,'id-fxb30','#1b1917','#393229'),shoulder:[.089,.061]},
  'id-gjp03':trim(PC,'id-fxb25','#b22525','#861c1a'),
  'id-gjp04':{...trim(D,'id-fxb34','#b39135','#5084b2'),shoulder:[.12,.081]},
- 'id-gjp05':{...trim(E,'id-fxb41','#202224','#111317'),shoulder:[.092,.077],flare:[.014,.52,.70]},
+ 'id-gjp05':{...ESC,trimming:['#202224','#111317']},
  'id-gjp06':trim(F,'id-fxb50','#75a39d','#a1c1c4'),
  'id-gjp07':{...trim(A,'id-fxb03','#c4c7cc','#878d95'),shoulderAt(d){const [w,h]=A.shapes['id-fxb03'].shoulderAt(d);return [w*1.129,h*1.12];}},
  // GMK73 has a uniquely low cab-over with a separate long polished
@@ -28,8 +30,7 @@ export const shapes={
   body:[[0,.94,.96,.94],[.13,1.04,1.07,1.02],[.40,1.10,1.11,1.075],[.74,1.13,1.13,1.084],[1.02,1.13,1.12,1.084],[1.39,1.10,1.10,1.08],[1.67,1.03,1.00,1.06],[1.92,.93,.92,1.04],[2.33,.92,.92,1.06],[2.84,.92,.92,1.069],[3.32,.92,.92,1.069],[3.86,.92,.92,1.070],[4.32,.92,.92,1.069],[4.81,.92,.92,1.073],[5.31,.91,.91,1.066],[5.80,.87,.87,1.04]],
   roof:[[.08,1.10],[.16,1.48],[.22,1.89],[.35,2.10],[.45,2.14],[1.29,2.14],[1.46,2.13],[1.56,1.96],[1.7,1.16]],
   cabin:{a:.08,b:.35,c:1.45,d:1.72,base:.98,roof:.92,door:.96,quarter:1.3,flat:true,round:.025,trim:.026,closed:true,header:.084,margin:[.9,.77]},floor:()=>.31},
- 'id-gmk78':{...wrap(N,'nft-hnv34'),shoulder:[.119,.097],flare:[.015,.61,.725]}
-};
+ 'id-gmk78':nsxShape};
 const wheel=(count,width,extras={})=>({count,width,lip:.022,twist:0,dish:.022,unpolished:true,...extras});
 export const wheels={
  // Mainline wheel face geometries: not ID5 and no fake sidewall text.
@@ -96,17 +97,6 @@ function features(kit){
   });newWheels(ctx,{tire:'#235bb2',rim:'#d2b32b'});
  },
  'id-gjp01'(ctx){same(ctx,1,a,'id-fxb07');
-  const {g,dz,twin,hi,bonnet,side,line,blob,paint,PAINT}=ctx,{rod}=shop(ctx);
-  twin(()=>{
-   rod([[.745,.773,1.82],[.844,.872,1.877],[.953,.916,1.913]],.019,blk,gloss,hi?8:5);
-   g.loft([[1.827,.028,.911,.942],[1.873,.099,.89,.985],[1.954,.116,.902,.98],[1.99,.088,.915,.969]].map(([d,w,bot,top])=>({x:.95,z:dz(d),w,bot,top,e:2.6})),{seg:hi?12:6,c:paint,m:PAINT});
-   if(hi){
-    rod([[.87,.937,1.987],[.953,.942,1.998],[1.024,.946,1.987]],.018,silver,METAL,6);
-    for(let i=0;i<3;i++)line(bonnet,[[.921+i*.093,.374],[.963+i*.093,.464],[1.02+i*.093,.519]],.016,blk,satin,.012);
-    line(side,[[1.425,.443],[1.502,.564],[1.734,.69]],.012,steel,METAL,.026);
-   }
-   line(side,[[1.397,.201],[1.702,.169],[2.53,.17],[3.057,.24]],.028,blk,gloss,.012);
-  });
   if(ctx.hi||ctx.far)newWheels(ctx,{rim:'#d9dcdf'});},
  'id-gjp02'(ctx){const start=same(ctx,2,d,'id-fxb30'),g=ctx.g,cyan=lin('#27a5b6');
   for(let k=start*STRIDE;k<g.v.length;k+=STRIDE)if(match(g,k,cyan)||(g.v[k+9]===4 && g.v[k+1]<.50))rgb(g,k,yellow);
@@ -148,19 +138,7 @@ function features(kit){
   });
   glass(ctx,lin('#60829c'));newWheels(ctx,{rim:'#cfaa45'});
  },
- 'id-gjp05'(ctx){same(ctx,5,e,'id-fxb41');
-  const {rod,box}=shop(ctx);
-  ctx.twin(()=>{
-   rod([[.098,.341,.017],[.302,.35,.029],[.411,.365,.058]],.014,steel,CHROME,6);
-   for(const x of [.11,.316])box(x,.362,.036,.039,.072,.034,blk,satin);
-   ctx.line(ctx.side,[[1.048,.718],[1.29,.732],[1.49,.743]],.009,steel,METAL,.014);
-   ctx.line(ctx.stern,[[0,.492],[.358,.494],[.51,.524]],.013,steel,CHROME,.014);
-   if(ctx.hi){
-    ctx.line(ctx.bonnet,[[.284,.462],[.34,.466]],.027,steel,CHROME,.018);
-    rod([[.21,.85,1.241],[.339,.859,1.197],[.505,.863,1.182]],.009,blk,satin,5);
-   }
-  });
-  newWheels(ctx,{rim:'#e2e4e3'});},
+ 'id-gjp05'(ctx){escort({pod:'#7d7f82',plate:'RS1600'})(ctx,kit);newWheels(ctx,{rim:'#e2e4e3'});},
  'id-gjp06'(ctx){same(ctx,6,f,'id-fxb50');
   const {rod}=shop(ctx);
   if(ctx.close)ctx.twin(()=>{
@@ -222,17 +200,7 @@ function features(kit){
   HW.wheelFaces(ctx,{face:'#17191c',rimColor:'#dadee0',band:'#c2262a',bandSegments:10,series:'SPEED RIGS'});
  },
  'id-gmk78'(ctx){
-  n['nft-hnv34'](cloneCtx(ctx,'nft-hnv34'));
-  const {g,twin,dz,close,hi,side,line,paint,PAINT}=ctx,{rod}=shop(ctx);
-  twin(()=>{
-   rod([[.765,.769,1.592],[.878,.852,1.686],[.96,.89,1.739]],.017,blk,gloss,close?8:4);
-   g.loft([[1.659,.027,.887,.916],[1.712,.095,.868,.958],[1.781,.105,.874,.95],[1.809,.078,.89,.935]].map(([d,w,bot,top])=>({x:.96,z:dz(d),w,bot,top,e:2.7})),{seg:close?12:5,c:paint,m:PAINT});
-   if(close){
-    rod([[.889,.907,1.808],[.957,.917,1.818],[1.03,.919,1.807]],.019,steel,METAL,6);
-    line(side,[[2.625,.461],[2.779,.663],[3.065,.775]],.011,blk,gloss,.018);
-    line(side,[[1.447,.198],[1.819,.164],[2.573,.165],[3.086,.211]],.024,blk,satin,.012);
-   }
-  });
+  nsx(kit)(ctx);
   // The detailed NSX casting donor now uses more body triangles. Keep the
   // full actual studio wheel faces; only the middle race LOD uses the
   // ordinary 20-segment ID5 rim overlay instead of the 30-segment version.

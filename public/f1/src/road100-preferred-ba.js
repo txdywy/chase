@@ -1,7 +1,7 @@
-import {pack as LG} from './road100-fine-13.js?v=2';
-import {pack as EF} from './road100-early-f.js?v=1';
+import {pack as LG} from './road100-fine-13.js?v=3';
+import {pack as EF} from './road100-early-f.js?v=2';
 import {pack as EA} from './road100-early-a.js?v=1';
-import {pack as MA} from './road100-mid-a.js?v=1';
+import {pack as MA} from './road100-mid-a.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 const k=['100-29214-chevy','100-29217-merc51','100-29361-vern-luce','100-29784-coonrod'],d=['100-54551','100-17632-merc51','100-vern-luce-15798','hundred-54514'],P=[LG,EF,EA,MA];
 export const shapes=Object.fromEntries(k.map((key,i)=>{const s=P[i].shapes[d[i]];return[key,{...s,trimming:i===1?['#f0eee4','#f5eee6',true]:['#202123','#29282b',true],...(i===2||i===3?{cabin:{...s.cabin,paint:null,cap:null}}:{})}];}));

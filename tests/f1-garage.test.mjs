@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=56';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=57';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=57';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=58';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=62';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=55';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=57';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=56';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=58';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=43';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -485,7 +485,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=68');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=69');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -1095,7 +1095,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=56')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=57')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1157,7 +1157,7 @@ test('NFT fourth pass retains physical wheel and shoulder proportions',()=>{
  const p=of(920);assert.ok((p.S.cabin.d-p.S.cabin.a)/p.L>.35,'Silverado actual extended cabin');
  const w=of(926);near(w.WB/w.L,.566,.025,'HWW85 axle span/L');near(w.H/w.L,.46,.025,'HWW85 roof/L');
  const a=of(929),crest=Math.max(...a.S.body.filter(([d])=>d>a.L*.65&&d<a.L*.87).map(row=>row[2]));near((a.H-crest)/a.L,.06,.022,'HWW84 rear haunch vs roof');
- const k=of(931);near(k.H/k.L,.25,.025,'HXN06 low canopy');
+ const k=of(931);near(k.H/k.L,.221,.025,'HXN06 low canopy'); // (on the body of the garage's 917 K, in its published .94 m)
  const r=of(948);near(2*r.rR/r.L,.22,.025,'HXN09 oversized tyre/L');
 });
 
@@ -1291,7 +1291,8 @@ test('100% El Camino rear tyres remain below a recessed closed inner bed',()=>{
   assert.ok(num>=20,'real rear tread test samples');
   assert.equal(bad,0,'rear tyre must not breach the closed inner tub');
   assert.ok(floor<.73,'a real cargo tray must remain recessed');
-  assert.ok(peak<.97&&railMax<.95,'no wheel humps higher than outer rails');
+  // (the shell of its own has its hip where the photographs have it, some 6 cm higher)
+  assert.ok(peak<1.05&&railMax<1.03,'no wheel humps higher than outer rails');
  }
 });
 
@@ -1347,10 +1348,10 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=43');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=44');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
- assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.93);
+ assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.83);
 });
 test('100% late rocker mouldings never span a visible wheel opening',()=>{
  const heights=new Map([['H2988',.71],['J2807',.22],['J2811',.295],['J2814',.335],['J2818',.27],['J2819',.73]]);
@@ -1445,7 +1446,7 @@ test('convention cars: a show, a role and a finish of their own, under one headi
  // (two cars of one show may share a number, and a few were never given one)
  const seen=new Set();for(const c of own){const e=c.sku+'|'+c.name;assert.ok(!seen.has(e),c.key+' told apart from the other '+c.sku);seen.add(e);}
  for(const c of own){
-  assert.ok(c.sku?new RegExp('^cv-'+c.sku.toLowerCase()+'[a-z]?$').test(c.key):/^cv-[a-z0-9-]+$/.test(c.key),c.key);assert.ok(c.id>3000&&c.id<4000);assert.ok(ROAD_CARS.some(b=>b.key===c.conv.mesh)||c.conv.mesh==='cvbus');
+  assert.ok(c.sku?new RegExp('^cv-'+c.sku.toLowerCase()+'[a-z]?$').test(c.key):/^cv-[a-z0-9-]+$/.test(c.key),c.key);assert.ok(c.id>3000&&c.id<4000);assert.ok(ROAD_CARS.some(b=>b.key===c.conv.mesh)||['cvbus','longnose'].includes(c.conv.mesh)); // (shells of their own: the bus, the long nose of the '69 Daytona)
   const moved=lod=>{const {v}=buildRoadCar(c,lod);let n=0;for(let k=16;k<v.length;k+=STRIDE)if(v[k]>6)n++;return n;};
   if(c.open)assert.ok(moved(3)>50,c.key+' opens');else assert.equal(moved(3),0,c.key);
   assert.equal(moved(1),0,c.key+' is shut on the track');

@@ -4,11 +4,11 @@
 // delivered casting's actual front / side / rear views, with the slender
 // LEDs, black roof, molded diffuser and ten grey spokes. No fake hinges,
 // no real-world production claims for the electric concept car.
-import {pack as dmc} from './road12m.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as dmc} from './road12m.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {alike} from './road100-fine.js?v=1';
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
@@ -21,7 +21,8 @@ const historic=donorPack([{pack:dmc,car:'dmc',shape:{
  trimming:['#aaa9a3','#767772',true],
  roof:[[1.36,.875],[1.56,.961],[1.76,1.044],[1.966,1.113],[2.115,1.134],
   [2.362,1.142],[2.617,1.138],[2.762,1.121],[3.065,1.066],[3.417,1.004],[3.714,.948],[3.96,.908]],
- cabin:{glassTint:null,low:.056,quarter:3.816,taper:1.068,door:2.561,roof:.599,round:.043,trim:.009},
+ marks:null,pull:.080,nose:[[.200,.110],[.270,.040],[.330,.008],[.420,0],[.520,.004],[.536,.034],[.610,.050]],tail:[[.250,.100],[.330,.024],[.350,.004],[.520,0],[.545,.022],[.700,.026],[.860,.030]],
+ cabin:{a:1.260,b:1.960,c:2.640,d:4.040,crown:.018,blend:.20,margin:[.940,.760],header:.050,pillarless:undefined,outline:undefined,glassTint:null,low:.056,quarter:3.816,taper:1.068,door:2.561,roof:.599,round:.043,trim:.009},
  body:[[0,.635,.630,.838],[.046,.660,.652,.865],[.24,.694,.684,.907],
   [.546,.737,.722,.934],[.92,.784,.764,.946],[1.25,.825,.807,.948],
   [1.67,.823,.806,.949],[2.36,.825,.809,.949],[2.79,.831,.815,.949],

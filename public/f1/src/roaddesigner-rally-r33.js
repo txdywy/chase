@@ -1,9 +1,9 @@
 // HYH22 2024 physical Ultimate Challenge winning R33 Rally Resilience.
 // Tall safari ride, broadened arches, candy red, four front rally lights,
 // integrated spoiler and fixed 5th wheel. Independent tooling, not BCNR33 NFT.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {parts26} from './road26f.js?v=3';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {parts26} from './road26f.js?v=4';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {rgb,ink,cast,white,stripe,sideText,spare} from './roaddesigner-rally-trim.js?v=1';
 const key='designer-hyh22',L=4.67,F=.89,WB=2.72;
