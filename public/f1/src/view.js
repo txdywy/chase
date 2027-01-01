@@ -9,8 +9,8 @@ import {buildCar,livery,DIM} from './car.js?v=7';
 import {buildCircuit} from './circuit.js?v=9';
 import {prepare} from './build.js?v=6';
 import {Geo,lin} from './mesh.js?v=5';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=53';
-import {buildRoadCar,clearView,roadEye,roadGeometry} from './roadmodels.js?v=60';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=56';
+import {buildRoadCar,clearView,roadEye,roadGeometry} from './roadmodels.js?v=63';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=41';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
@@ -129,6 +129,7 @@ export function nftStudioFit(road,inspection){
  const focusWing=road?.id>=2291&&road?.id<=2293;
  // These long-tail Porsches extend farther behind the rear axle than
  // ahead of the front one. Centre the whole casting when orbiting.
+ if(road?.id===4002&&inspection>0)return {back:inspection===3?1.12:1.10,aim:0,shift:.18}; // HGW13 physical rear wing overhang
  if((road?.id===930||road?.id===936)&&inspection<=2){
   return {back:road.id===930?1.075:1.052,aim:-.1,shift:road.id===930?.15:.104};
  }
@@ -554,7 +555,7 @@ export function makeView(canvas,root,opts={}){
    if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(quality>1?8:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
    gl.activeTexture(gl.TEXTURE0);
   }
-  const E=ENV[m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
+  const E=ENV[m.environment||m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
   env={
    sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
    sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),

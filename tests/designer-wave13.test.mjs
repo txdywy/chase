@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
 const ids=[5022,5023,5024],cars=ROAD_TEAMS.filter(t=>ids.includes(t.id));
 await loadCars(cars);
 const rows=m=>Array.from({length:m.v.length/STRIDE},(_,i)=>m.v.slice(i*STRIDE,(i+1)*STRIDE));
@@ -36,6 +36,45 @@ test('Bronco real blue rear hardtop, clear side window and fixed rear fifth whee
   if(id===5024){
    for(const x of [-.58,-.19,.19,.58])assert.ok(vs.some(v=>Math.abs(v[0]-x)<.035&&d(v)>.18&&d(v)<.32&&v[1]>.78&&v[16]===0),c.key+' hood light '+x);
    assert.ok(vs.some(v=>Math.abs(v[0])>.65&&v[1]>1.22&&d(v)>4.1&&d(v)<4.5&&v[16]===0),c.key+' fixed wing');
+  }
+ }
+});
+test('HYP66 hood lettering spans both stripe banks and side ribbons climb over both axles',()=>{
+ const c=cars.find(t=>t.id===5022).road,{z0}=roadGeometry(c);
+ const blue=lin('#0657b1'),red=lin('#d4352c');
+ for(const lod of [2,3]){
+  const vs=rows(buildRoadCar(c,lod));
+  for(const s of [-1,1]){
+   assert.ok(vs.some(v=>s*v[0]>.52&&v[1]>1.16&&Math.abs(v[2]-z0-.78)<.25&&tint(v,blue)));
+   const ribbon=vs.filter(v=>s*v[0]>.9&&tint(v,red));
+   for(const axle of [.87,3.53])assert.ok(ribbon.some(v=>Math.abs(v[2]-z0-axle)<.10&&v[1]>1.01));
+   assert.ok(ribbon.some(v=>Math.abs(v[2]-z0-2.2)<.10&&v[1]<.81));
+  }
+ }
+});
+test('HWF10 front-facing Mobil banner, rear quarter splash and two-sided door roundels',()=>{
+ const c=cars.find(t=>t.id===5023).road,{z0}=roadGeometry(c);
+ for(const l of [2,3]){
+  const vs=rows(buildRoadCar(c,l)),at=(p,a,b)=>p[2]-z0>a&&p[2]-z0<b;
+  const banner=vs.filter(v=>at(v,1.7,2.24)&&v[1]>1.19&&v[1]<1.46);
+  const red=banner.filter(v=>tint(v,lin('#db2d28')));
+  assert.ok(red.length>5&&red.every(v=>v[0]>0),'red O on viewer left');
+  for(const s of [-1,1]){
+   assert.ok(banner.some(v=>s*v[0]>.16&&tint(v,lin('#174f97'))));
+   assert.ok(vs.some(v=>s*v[0]>.5&&at(v,3.23,3.78)&&v[1]>1.028&&tint(v,lin('#42c3ae'))));
+   assert.ok(vs.some(v=>s*v[0]>.80&&at(v,2,2.3)&&v[1]>.84&&tint(v,lin('#edece5'))));
+  }
+ }
+});
+test('HYH22 front number clears the bumper and the wing has two outside luggage cans',()=>{
+ const c=cars.find(t=>t.id===5024).road,{z0}=roadGeometry(c);
+ for(const l of [2,3]){
+  const vs=rows(buildRoadCar(c,l)),d=v=>v[2]-z0;
+  const number=vs.filter(v=>d(v)<-.08&&tint(v,lin('#edece5')));
+  assert.ok(number.some(v=>v[0]>.05&&v[1]>.49),'upper serif faces viewer left');
+  for(const s of [-1,1]){
+   assert.ok(vs.some(v=>s*v[0]>.90&&v[1]>1.22&&d(v)>4.15&&tint(v,lin('#111315'))));
+   assert.ok(vs.some(v=>s*v[0]>.86&&v[1]>.75&&d(v)>1.43&&d(v)<1.8&&tint(v,lin('#151417'))));
   }
  }
 });

@@ -1,6 +1,6 @@
-import {pack as A} from './road100-99-a.js?v=2';
-import {gt350Feature} from './road100-fine-gt350.js?v=2';
-import {pack as M} from './road100-mid-e.js?v=1';
+import {pack as A} from './road100-99-a.js?v=3';
+import {gt350Feature} from './road100-fine-gt350.js?v=3';
+import {pack as M} from './road100-mid-e.js?v=2';
 const keys=['100-29362-gt500','100-29362-gt350'],donor=['100-54537','100-19902-gt350'],packs=[M,A];
 export const shapes=Object.fromEntries(keys.map((k,i)=>[k,{...packs[i].shapes[donor[i]],trimming:['#202125','#2d2e30',true]}]));
 export const wheels=Object.fromEntries(keys.map((k,i)=>[k,i?A.wheels[donor[i]]:{...packs[i].wheels[donor[i]],tone:'#d9d9d7',cap:'#d7d7d4',bright:true,polished:true}]));

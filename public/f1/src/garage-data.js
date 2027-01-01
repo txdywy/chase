@@ -1,6 +1,6 @@
-import {DESIGNER_CARS} from './roaddesigner-data.js?v=1';
+import {DESIGNER_CARS} from './roaddesigner-data.js?v=2';
 import {VINTAGE_CARS} from './roadvintage-data.js?v=1';
-import {EMPLOYEE_CARS} from './roademployee-data.js?v=1';
+import {EMPLOYEE_CARS} from './roademployee-data.js?v=2';
 // 名车车库: real road cars, with the published figures they are built and tuned from.
 // Except for the track special marked estimated, figures outside `est` come from
 // the listed sources (manufacturer, a period magazine or a
@@ -14,10 +14,10 @@ import {EMPLOYEE_CARS} from './roademployee-data.js?v=1';
 // open: what opens in the studio, as on the casting: the button's two names, the angle it is seen from
 // (1 front, 2 side, 3 tail), how far it turns (radians, see roadopen.js) and the camera (view.js).
 import {VENENO} from './roadnft-data.js?v=1';
-import {NFT_CARS} from './roadnft-registry.js?v=5';
-import {ID_CARS} from './roadid-registry.js?v=5';
-import {HUNDRED_CARS} from './road100-registry.js?v=7';
-import {convCars} from './roadconv-registry.js?v=3';
+import {NFT_CARS} from './roadnft-registry.js?v=7';
+import {ID_CARS} from './roadid-registry.js?v=7';
+import {HUNDRED_CARS} from './road100-registry.js?v=9';
+import {convCars} from './roadconv-registry.js?v=6';
 import {ELITE_CARS} from './roadelite-data.js?v=1';
 export const ROAD_CARS=[
  {
@@ -245,7 +245,7 @@ export const ROAD_CARS=[
   estimated:true,headline:'机械增压 · 约 340 hp',ps:345,kw:254,nm:305,kg:1290,zero100:6.0,vmax:260,rpm:{torque:[7000,7000],power:[8300,8300]},
   ratios:{gears:[3.133,2.045,1.481,1.161,.971,.811],final:4.756},
   // Visible dimensions reflect the diecast side silhouette, with its original real-car wheelbase.
-  dims:{length:4.28,width:1.93,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
+  dims:{length:4.20,width:1.93,height:1.23,wheelbase:2.4,trackF:1.555,trackR:1.545},
   tyres:{front:'225/30 R20',rear:'265/30 R20',rimF:20,rimR:20},
   est:{lat:.94,brake:1.0,down:0,redline:8900,front:.49},
   paint:'#ff2a72',trim:'#f1e9ec',wheel:'#dfe3e8',
@@ -650,11 +650,11 @@ export const ROAD_CARS=[
    ['Mattel · RLC 1997 Toyota Supra','https://creations.mattel.com/products/rlc-exclusive-1997-toyota-supra-jcp14'],
   ],
  }, {
-  // The first Type R of the line. Mass, width and wheelbase as sold in Japan; length and height are scaled off the casting.
+  // The first Type R of the line. Mass, width and wheelbase as sold in Japan; height is scaled off the casting.
   key:'itr',code:'DC2',name:'本田 Integra Type R',short:'Integra R',make:'Honda · RLC',year:1995,rlc:'RLC / 1995 HONDA INTEGRA TYPE R',
   engine:'1.8 L 高转自吸直列四缸',layout:'前置前驱',gearbox:'5 速手动',drive:'FWD',gears:5,shift:.22,
   estimated:true,headline:'高转自吸直四 · 200 PS / 8000 rpm',ps:200,kw:147,nm:181,kg:1100,zero100:6.9,vmax:230,rpm:{torque:[7500,7500],power:[8000,8000]},
-  dims:{length:4.280,width:1.695,height:1.320,wheelbase:2.570,trackF:1.480,trackR:1.480},
+  dims:{length:4.380,width:1.695,height:1.320,wheelbase:2.570,trackF:1.480,trackR:1.480},
   tyres:{front:'205/45 R16',rear:'205/45 R16',rimF:16,rimR:16},
   est:{lat:1.02,brake:1.05,down:18,redline:8400,front:.62},
   paint:'#0a56dc',trim:'#121316',wheel:'#eceef0',
@@ -840,7 +840,7 @@ export const ROAD_CARS=[
   key:'fox93',code:'R93',name:'福特 Mustang SVT Cobra R（1993）',short:'93 Cobra R',make:'Ford · RLC',year:1993,rlc:'RLC / 1993 FORD MUSTANG COBRA R',
   engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'取消后座的赛道版 · 235 hp / 4600 rpm',ps:238,kw:175,nm:380,kg:1475,zero100:5.9,vmax:225,rpm:{torque:[4000,4000],power:[4600,4600]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'245/45 R17',rear:'245/45 R17',rimF:17,rimR:17},
   est:{lat:.92,brake:.94,down:0,redline:6000,front:.57},
   paint:'#9a958f',trim:'#26282c',wheel:'#c6cace',
@@ -917,7 +917,7 @@ export const ROAD_CARS=[
   engine:'6.5 L V8 396',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.32,
   ratios:{gears:[2.20,1.64,1.27,1],final:3.55},
   estimated:true,headline:'白色车顶 · 375 hp / 5600 rpm',ps:380,kw:280,nm:563,kg:1719,zero100:6.9,vmax:220,rpm:{torque:[3600,3600],power:[5600,5600]},
-  dims:{length:4.724,width:1.880,height:1.298,wheelbase:2.745,trackF:1.600,trackR:1.580},
+  dims:{length:4.690,width:1.900,height:1.310,wheelbase:2.745,trackF:1.560,trackR:1.560},
   tyres:{front:'225/45 R17',rear:'275/50 R17',rimF:17,rimR:17},
   est:{lat:.82,brake:.86,down:0,redline:6000,front:.58},
   paint:'#e0186c',trim:'#e6dac4',wheel:'#d2d6da',
@@ -1868,7 +1868,7 @@ export const ROAD_CARS=[
   key:'mustang92',code:'M92',name:'福特 Mustang GT 5.0 掀背（1992）',short:'92 Mustang',make:'Ford · RLC',year:1992,rlc:"RLC / '92 FORD MUSTANG",
   engine:'4.9 L V8 302',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'进气鼓包机盖 · 黑色下半身 · 225 hp 5.0 V8',ps:228,kw:168,nm:407,kg:1470,zero100:6.4,vmax:222,rpm:{torque:[3000,3000],power:[4200,4200]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
   est:{lat:.86,brake:.86,down:0,redline:5500,front:.57},
   paint:'#c00a14',trim:'#17181b',wheel:'#d2d6da',
@@ -2380,7 +2380,7 @@ export const ROAD_CARS=[
   key:'ssexpress',code:'SSX',name:'雪佛兰 Chevelle SS Express（1970）',short:'SS Express',make:'Chevrolet · RLC',year:1970,rlc:'RLC / CHEVELLE SS EXPRESS',
   engine:'7.4 L 机械增压 V8',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.26,
   estimated:true,headline:'增压器穿出机盖 · 银色窗框和轮眉',ps:456,kw:335,nm:720,kg:1730,zero100:5.6,vmax:226,rpm:{torque:[3600,3600],power:[5200,5200]},
-  dims:{length:5.009,width:1.915,height:1.334,wheelbase:2.845,trackF:1.510,trackR:1.490},
+  dims:{length:4.860,width:1.960,height:1.542,wheelbase:2.845,trackF:1.540,trackR:1.520},
   tyres:{front:'235/60 R15',rear:'275/60 R15',rimF:15,rimR:15},
   est:{lat:.82,brake:.80,down:0,redline:5800,front:.57},
   paint:'#7c0a14',trim:'#17181b',wheel:'#d2d6da',
@@ -2464,7 +2464,7 @@ export const ROAD_CARS=[
   key:'chargerfc',code:'HFC',name:'道奇 Charger 直线加速翻壳赛车（1969）',short:"'69 Charger Funny Car",make:'道奇 · RLC',year:1969,rlc:"RLC / '69 DODGE CHARGER FUNNY CAR",
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 增压 V8 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1020,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.830,width:1.930,height:1.290,wheelbase:3.150,trackF:1.560,trackR:1.440},
+  dims:{length:5.010,width:1.950,height:1.290,wheelbase:3.150,trackF:1.560,trackR:1.440},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#a87408',trim:'#22252a',wheel:'#d2d6da',
@@ -2783,7 +2783,7 @@ export const ROAD_CARS=[
   key:'monte70',code:'M70',name:'雪佛兰 Monte Carlo（1970）',short:'70 Monte Carlo',make:'Chevrolet · RLC',year:1970,rlc:"COLLECTOR EDITION / '70 MONTE CARLO",
   engine:'7.4 L V8 454',layout:'前置后驱',gearbox:'3 速自动',drive:'RWD',gears:3,shift:.36,
   estimated:true,headline:'超长机盖 · 单圆灯方格栅 · 飘带二号涂装',ps:365,kw:268,nm:678,kg:1760,zero100:7.4,vmax:210,rpm:{torque:[3200,3200],power:[4400,4400]},
-  dims:{length:5.180,width:1.940,height:1.345,wheelbase:2.946,trackF:1.530,trackR:1.520},
+  dims:{length:5.230,width:1.940,height:1.345,wheelbase:2.946,trackF:1.530,trackR:1.520},
   tyres:{front:'245/50 R17',rear:'255/50 R17',rimF:17,rimR:17},
   est:{lat:.78,brake:.78,down:0,redline:5400,front:.57},
   paint:'#0c1c70',trim:'#c9c6bc',wheel:'#d2d6da',
@@ -2908,7 +2908,7 @@ export const ROAD_CARS=[
   key:'goat67',code:'G67',name:'庞蒂亚克 GTO 烈焰涂装（1967）',short:'67 GTO',make:'Pontiac · RLC',year:1967,rlc:"RLC / '67 PONTIAC GTO",
   engine:'6.6 L V8 400',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
   estimated:true,headline:'上下叠灯 · 分体格栅 · 奶油黄火焰',ps:340,kw:250,nm:597,kg:1580,zero100:6.4,vmax:207,rpm:{torque:[3400,3400],power:[5000,5000]},
-  dims:{length:5.040,width:1.910,height:1.372,wheelbase:2.921,trackF:1.500,trackR:1.500},
+  dims:{length:5.070,width:1.930,height:1.368,wheelbase:2.921,trackF:1.500,trackR:1.500},
   tyres:{front:'225/60 R15',rear:'265/60 R15',rimF:15,rimR:15},
   est:{lat:.84,brake:.82,down:0,redline:5600,front:.54},
   paint:'#8c0c1c',trim:'#d9d4c6',wheel:'#d2d6da',
@@ -3251,7 +3251,7 @@ export const ROAD_CARS=[
   key:'bird69',code:'T69',name:'庞蒂亚克 Firebird Trans Am 硬顶（1969）',short:'69 Firebird',make:'Pontiac · RLC',year:1969,rlc:"RLC sELECTIONs / '69 PONTIAC FIREBIRD",
   engine:'6.6 L V8 400 Ram Air III',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.30,
   estimated:true,headline:'镀铬尖嘴 · 机盖双进气口 · 车尾横翼',ps:340,kw:250,nm:583,kg:1610,zero100:6.4,vmax:208,rpm:{torque:[3600,3600],power:[5000,5000]},
-  dims:{length:4.850,width:1.877,height:1.265,wheelbase:2.748,trackF:1.524,trackR:1.524},
+  dims:{length:4.825,width:1.890,height:1.290,wheelbase:2.748,trackF:1.540,trackR:1.540},
   tyres:{front:'225/60 R15',rear:'235/60 R15',rimF:15,rimR:15},
   est:{lat:.83,brake:.80,down:0,redline:5500,front:.56},
   paint:'#34106c',trim:'#1b1b1e',wheel:'#d2d6da',
@@ -3405,7 +3405,7 @@ export const ROAD_CARS=[
   key:'superbird',code:'BRD',name:'普利茅斯 Superbird 尖鼻高翼版（1970）',short:'70 Superbird',make:'Plymouth · RLC',year:1970,rlc:"RLC REAL RIDERS / '70 PLYMOUTH SUPERBIRD",
   engine:'7.2 L V8 440',layout:'前置后驱',gearbox:'4 速手动',drive:'RWD',gears:4,shift:.28,
   estimated:true,headline:'尖鼻 · 双立柱高尾翼 · 黑色车顶',ps:380,kw:280,nm:651,kg:1744,zero100:6.0,vmax:222,rpm:{torque:[3600,3600],power:[4700,4700]},
-  dims:{length:5.613,width:1.938,height:1.560,wheelbase:2.946,trackF:1.545,trackR:1.545},
+  dims:{length:5.580,width:1.950,height:1.560,wheelbase:2.946,trackF:1.545,trackR:1.545},
   tyres:{front:'225/60 R15',rear:'235/60 R15',rimF:15,rimR:15},
   est:{lat:.82,brake:.78,down:0,redline:5500,front:.57},
   paint:'#5c5404',trim:'#1b1b1e',wheel:'#1a1b1d',
@@ -3575,7 +3575,7 @@ export const ROAD_CARS=[
   key:'barracudafc',code:'BFC',name:'普利茅斯 Barracuda 直线加速翻壳赛车（1970）',short:'Barracuda Funny Car',make:'Plymouth · RLC',year:1970,rlc:'RLC sELECTIONs / PLYMOUTH BARRACUDA FUNNY CAR',
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 增压 V8 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1010,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.830,width:1.940,height:1.300,wheelbase:3.150,trackF:1.560,trackR:1.440},
+  dims:{length:4.820,width:1.945,height:1.300,wheelbase:3.150,trackF:1.560,trackR:1.440},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#3c1090',trim:'#22252a',wheel:'#d2d6da',
@@ -4034,7 +4034,7 @@ export const ROAD_CARS=[
   key:'challfc',code:'CFC',name:'道奇 Challenger 直线加速翻壳赛车（1970）',short:'Challenger Funny Car',make:'Dodge · 收藏版',year:1970,rlc:'2015 COLLECTOR EDITION / DODGE CHALLENGER FUNNY CAR',
   engine:'7.0 L 机械增压 HEMI V8',layout:'前中置后驱',gearbox:'3 速',drive:'RWD',gears:3,shift:.12,
   estimated:true,headline:'整个车壳后铰翻起 · 风挡前三孔进气 · 约 1200 hp',ps:1217,kw:895,nm:1390,kg:1010,zero100:2.9,vmax:320,rpm:{torque:[4600,4600],power:[6800,6800]},
-  dims:{length:4.870,width:1.980,height:1.300,wheelbase:3.150,trackF:1.580,trackR:1.460},
+  dims:{length:4.840,width:1.965,height:1.300,wheelbase:3.150,trackF:1.580,trackR:1.460},
   tyres:{front:'165/55 R15',rear:'400/45 R15',rimF:15,rimR:15},
   est:{lat:1.10,brake:.95,down:.3,redline:7600,front:.44},
   paint:'#26221e',trim:'#22252a',wheel:'#c8ccd0',
@@ -4091,7 +4091,7 @@ export const ROAD_CARS=[
   key:'svo84',code:'S84',name:'福特 Mustang SVO（1984）',short:'84 Mustang SVO',make:'Ford · 收藏版',year:1984,rlc:"2019 COLLECTOR EDITION / '84 MUSTANG SVO",
   engine:'2.3 L 直列 4 缸涡轮增压',layout:'前置后驱',gearbox:'5 速手动',drive:'RWD',gears:5,shift:.32,
   estimated:true,headline:'偏置机盖进气口 · 双层尾翼 · 中冷涡轮 175 hp',ps:177,kw:130,nm:285,kg:1390,zero100:7.5,vmax:206,rpm:{torque:[3000,3000],power:[4500,4500]},
-  dims:{length:4.562,width:1.755,height:1.323,wheelbase:2.553,trackF:1.468,trackR:1.448},
+  dims:{length:4.562,width:1.755,height:1.340,wheelbase:2.553,trackF:1.468,trackR:1.448},
   tyres:{front:'225/45 R17',rear:'255/45 R17',rimF:17,rimR:17},
   est:{lat:.87,brake:.88,down:0,redline:6000,front:.57},
   paint:'#c04c08',trim:'#17181b',wheel:'#d2d6da',

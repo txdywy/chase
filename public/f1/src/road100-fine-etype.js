@@ -1,7 +1,7 @@
 // The E-Type of the 100% castings: the hand-drawn body of the 1964 coupe (road25b.js) in the trim of this older tool:
 // white lamp covers, one amber lamp a side under them, red lamps in the tail, broad plated window frames, no mirrors.
 // From photographs of the 22320 and 56578 castings (three-quarter view, both sides, opened front). No scans or third-party meshes.
-import {SHAPES25B,WHEELS25B,features25b,openers25b} from './road25b.js?v=1';
+import {SHAPES25B,WHEELS25B,features25b,openers25b} from './road25b.js?v=2';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
 const base=SHAPES25B.etype;
 

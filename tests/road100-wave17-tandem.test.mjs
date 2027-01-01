@@ -3,7 +3,7 @@
 // vehicles have no tandem flag and retain the existing mesh path.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {STRIDE} from '../public/f1/src/mesh.js?v=4';
+import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>[2490,2502].includes(t.id));await loadCars(teams);
 test('each physical 38 Ford COE has six rotating wheels with three axle centers in every detail level',()=>{
  for(const {road:c} of teams){const G=roadGeometry(c);assert.equal(G.S.tandemRear,.54);

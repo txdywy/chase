@@ -1,7 +1,7 @@
 // What the sports cars of the 100% series share (road100-fine-16.js and on): rolled flanks, round tail lamps, moulded aeroscreen frames,
 // a nose or a tail that tips up over the engine, and the engine under it. No scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
-import {lipOver} from './road100-tailor.js?v=1';
+import {lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth} from './road100-trim.js?v=1';
 
 // A flank: c(d): the height where it is widest; soft(d): how much of its roll inwards above that stays; add(d, y): what stands out of it; edge(d): how sharp the

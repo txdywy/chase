@@ -52,9 +52,9 @@ export const CARS=[
       "length": 4.62,
       "width": 2.04,
       "height": 1.34,
-      "wheelbase": 2.7,
-      "trackF": 1.65,
-      "trackR": 1.67
+      "wheelbase": 2.6,
+      "trackF": 1.67,
+      "trackR": 1.69
     },
     "tyres": {
       "front": "280/35 R19",
@@ -153,12 +153,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.58,
-      "width": 2.02,
-      "height": 1.35,
+      "length": 4.52,
+      "width": 1.99,
+      "height": 1.28,
       "wheelbase": 2.65,
-      "trackF": 1.65,
-      "trackR": 1.66
+      "trackF": 1.63,
+      "trackR": 1.57
     },
     "tyres": {
       "front": "275/35 R18",
@@ -361,12 +361,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.53,
-      "width": 2.04,
-      "height": 1.22,
-      "wheelbase": 2.71,
-      "trackF": 1.63,
-      "trackR": 1.69
+      "length": 4.544,
+      "width": 2.038,
+      "height": 1.212,
+      "wheelbase": 2.711,
+      "trackF": 1.7,
+      "trackR": 1.645
     },
     "tyres": {
       "front": "285/30 R20",
@@ -465,12 +465,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.35,
-      "width": 1.86,
-      "height": 1.36,
-      "wheelbase": 2.57,
-      "trackF": 1.53,
-      "trackR": 1.54
+      "length": 4.30,
+      "width": 1.93,
+      "height": 1.45,
+      "wheelbase": 2.55,
+      "trackF": 1.54,
+      "trackR": 1.55
     },
     "tyres": {
       "front": "245/35 R18",
@@ -984,12 +984,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.63,
-      "width": 1.86,
-      "height": 1.36,
-      "wheelbase": 2.665,
-      "trackF": 1.53,
-      "trackR": 1.55
+      "length": 4.6,
+      "width": 1.785,
+      "height": 1.34,
+      "wheelbase": 2.76,
+      "trackF": 1.48,
+      "trackR": 1.49
     },
     "tyres": {
       "front": "245/40 R18",
@@ -1195,7 +1195,7 @@ export const CARS=[
     "dims": {
       "length": 4.63,
       "width": 1.94,
-      "height": 1.23,
+      "height": 1.24,
       "wheelbase": 2.72,
       "trackF": 1.58,
       "trackR": 1.63
@@ -1297,12 +1297,12 @@ export const CARS=[
       "final": 3.5
     },
     "dims": {
-      "length": 4.1,
-      "width": 1.82,
-      "height": 1.47,
-      "wheelbase": 2.49,
-      "trackF": 1.5,
-      "trackR": 1.52
+      "length": 4.09,
+      "width": 1.8,
+      "height": 1.5,
+      "wheelbase": 2.489,
+      "trackF": 1.49,
+      "trackR": 1.488
     },
     "tyres": {
       "front": "235/40 R17",
@@ -1374,17 +1374,32 @@ for(const f of PAINT['id-hbg07'].finishes.slice(0,2))f.coat=[0,0.142,0.081,0];
 for(const f of PAINT['id-hbg10'].finishes.slice(0,2))f.coat=[0,0.155,0.087,0];
 for(const f of PAINT['id-hbg12'].finishes.slice(0,2))f.coat=[0,0.165,0.088,0];
 export const ART={
-'id-hbf97':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{line(L,.050,[-2.15,.43],[-1.32,.37],[.83,.35],[1.74,.48]);line(L,.045,[-1.02,.73],[-.79,.80],[.89,.80],[1.53,.55]);fill(W,[-.87,.32],[.61,.32],[.98,.41],[-.44,.45]);word('VANTAGE GT3',.17,.66,.095,W,{slant:1});word('ASTON MARTIN',.13,.527,.056,L);});top(()=>{for(const x of [-.24,.24])line(L,.085,[-2.25,x],[-1.53,x],[-.70,x*.66]);word('ASTON MARTIN',-1.18,0,.086,W,{turn:Math.PI/2});});tail(()=>word('ASTON MARTIN',0,.66,.057,W));}],
-'id-hbf98':[a=>{const{both,top,tail,fill,line,word}=a;const rings=(x,y,r,col)=>{for(let j=0;j<4;j++)line(col,r*.17,...Array.from({length:25},(_,i)=>[x+(j-1.5)*r*1.8+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12)]));};both(()=>{line(R,.065,[-1.61,.23],[-.53,.23],[1.45,.23]);line(Y,.037,[-.74,.72],[.59,.74]);fill(Y,[-.78,.39],[-.32,.39],[-.32,.74],[-.78,.74]);word('5',-.55,.57,.25,K);rings(.03,.559,.081,K);word('Audi Sport',.056,.688,.058,K);word('CODY',.07,.43,.045,K);word('SHIN',1.285,.788,.061,K);line(Y,.06,[.81,.43],[1.47,.38]);});top(()=>{fill(K,[-2.20,-.23],[-.76,-.26],[-.76,.26],[-2.20,.23]);line(R,.046,[-1.97,-.40],[-.70,-.44]);line(O,.058,[-1.97,.40],[-.70,.44]);fill(Y,[-1.74,-.51],[-1.37,-.62],[-1.19,-.30],[-1.57,-.28]);word('5',-1.46,-.44,.23,K,{turn:Math.PI/2});rings(-1.81,0,.035,W);fill(K,[-.24,-.32],[.52,-.30],[.52,.30],[-.24,.32]);line(R,.047,[-.24,-.33],[.52,-.31]);line(Y,.047,[-.24,.33],[.52,.31]);});tail(()=>rings(0,.661,.039,K));}],
+'id-hbf97':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(L,[1.00,.33],[.96,.47],[.80,.52],[.52,.50],[-.55,.355],[.62,.40],[.74,.33]);line(L,.024,[-.50,.80],[-.76,.80],[-.80,.76],[-.70,.60],[-.62,.44]);word('VANTAGE GT3',.15,.655,.115,W);});top(()=>{fill(L,[-2.05,-.10],[-1.27,-.10],[-1.27,.10],[-2.05,.10]);fill(L,[-1.16,-.10],[1.05,-.10],[1.05,.10],[-1.16,.10]);});tail(()=>word('ASTON MARTIN',0,.74,.050,W));}],
+'id-hbf98':[a=>{const{both,top,tail,fill,line,word}=a;const rings=(x,y,r,col)=>{for(let j=0;j<4;j++)line(col,r*.17,...Array.from({length:25},(_,i)=>[x+(j-1.5)*r*1.8+r*Math.cos(i*Math.PI/12),y+r*Math.sin(i*Math.PI/12)]));};both(()=>{line(R,.065,[-1.61,.23],[-.53,.23],[1.45,.23]);fill(Y,[-.88,.37],[-.38,.37],[-.38,.70],[-.88,.70]);line(Y,.037,[-.88,.685],[.36,.700]);word('5',-.63,.54,.25,K);rings(-.02,.535,.075,K);word('Audi Sport',.02,.655,.050,K);word('CODY',.0,.415,.045,K);word('SHIN',1.285,.788,.061,K);fill(Y,[.80,.42],[.97,.42],[.97,.58],[.87,.58]);});top(()=>{fill(K,[-2.20,-.23],[-.76,-.26],[-.76,.26],[-2.20,.23]);line(R,.046,[-1.97,-.40],[-.70,-.44]);line(O,.058,[-1.97,.40],[-.70,.44]);fill(Y,[-1.74,-.51],[-1.37,-.62],[-1.19,-.30],[-1.57,-.28]);word('5',-1.46,-.44,.23,K,{turn:Math.PI/2});rings(-1.81,0,.035,W);fill(K,[-.24,-.32],[.52,-.30],[.52,.30],[-.24,.32]);line(R,.047,[-.24,-.33],[.52,-.31]);line(Y,.047,[-.24,.33],[.52,.31]);});tail(()=>rings(0,.800,.036,K));}],
 'id-hbf99':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(W,[-.90,.48],[.75,.48],[.87,.84],[-.72,.91]);word('HA',-.388,.735,.073,K,{slant:1});line(R,.04,[-.82,.47],[.86,.47],[.68,.84]);word('JOKER',.128,.726,.124,P,{slant:1});word('SHAKER',.128,.572,.099,G,{slant:1});});top(()=>{for(let j=0;j<9;j++)word('HA',-.55+j*.18,-.31+(j%3)*.24,.09,K,{slant:1});line(R,.055,[-.40,0],[.50,0]);});tail(()=>word('HAHA',0,.75,.13,G));}],
-'id-hbg00':[a=>{const{both,tail,fill,line,word}=a;both(()=>{fill('#10151c',[-.88,.25],[-.62,.66],[.16,.81],[.95,.60],[1.14,.34],[.49,.23]);line('#15191e',.12,[-2.19,.23],[2.21,.23]);});tail(()=>{fill(K,[-.30,.55],[.30,.55],[.30,.76],[-.30,.76]);word('CHIRON',0,.649,.071,W);});}],
-'id-hbg01':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(K,[-1.92,.31],[-.55,.64],[1.42,.83],[1.83,.5],[.2,.33]);line(P,.13,[-1.54,.36],[-.34,.43],[1.55,.76]);line(Y,.052,[-1.42,.53],[-.23,.75],[1.49,.39]);word('GReddy',.324,.595,.188,K,{slant:1});word('GReddy',.324,.605,.169,W,{slant:1});word('HOT WHEELS id',.35,.399,.061,W);});top(()=>{fill(K,[-2.16,-.59],[-.73,-.54],[-.61,.54],[-2.16,.59]);line(P,.12,[-2.04,-.43],[-.68,-.42]);word('GReddy',-1.35,0,.165,W,{turn:Math.PI/2});});tail(()=>word('GReddy',0,.76,.095,P));}],
+'id-hbg00':[a=>{const{both,tail,fill,line,word}=a;both(()=>{fill('#10151c',[-.86,.27],[-.86,.87],[.78,.87],[.785,.80],[.72,.66],[.63,.56],[.50,.46],[.34,.385],[.15,.33],[-.05,.295],[-.30,.275]);});tail(()=>{fill(K,[-.31,.50],[.31,.50],[.31,.66],[-.31,.66]);word('CHIRON',0,.582,.060,W);});}],
+'id-hbg01':[a=>{const{both,top,tail,fill,line,word}=a,V='#2c2170',C='#a9702e',at=(x,y)=>[x-2.025,y];
+ // dark strips that lean and run back from the door, violet and copper slivers among them; the car goes over to black towards the sill
+ both(()=>{const strip=(c,x,y,l,h)=>fill(c,at(x,y),at(x+l,y+l*.42),at(x+l,y+l*.42+h),at(x,y+h));
+  fill(K,at(1.12,.12),at(3.10,.12),at(3.02,.62),at(2.72,.90),at(2.30,.86),at(1.70,.62),at(1.20,.56));
+  for(const [c,x,y,l,h] of [[K,1.18,.56,.50,.10],[V,1.40,.52,.62,.08],[K,1.62,.74,.42,.09],[C,1.76,.62,.70,.035],[V,1.90,.44,.90,.07],[C,2.10,.36,.90,.035],[K,2.36,.78,.46,.10],[V,2.44,.60,.52,.10],[C,2.60,.74,.50,.05],[K,2.70,.62,.60,.10],[V,3.00,.76,.46,.07],[C,3.10,.86,.40,.05],[K,3.22,.80,.40,.08],[C,3.56,.66,.42,.07],[V,3.64,.60,.40,.06],[K,3.70,.52,.36,.08],[C,1.60,.26,1.20,.022],[V,1.50,.16,1.30,.06]])strip(c,x,y,l,h);
+  fill(K,at(.24,.50),at(.40,.60),at(.30,.62),at(.14,.54));
+  const g=(c,dx,dy)=>word('GReddy',-.02+dx,.690+dy,.215,c,{slant:1});for(const [dx,dy] of [[-.014,0],[.014,0],[0,.014],[0,-.014],[.010,.010],[-.010,-.010]])g(W,dx,dy);g(K,0,0);
+  word('HOT WHEELS id',-.02,.480,.056,W);line(C,.010,at(1.44,.40),at(2.60,.40));});
+ top(()=>{for(const s of [-1,1])for(let j=0;j<4;j++)fill([K,V,K,C][j],[-1.86,s*(.06+j*.13)],[-.84,s*(.10+j*.14)],[-.84,s*(.10+j*.14+(j===3?.03:.09))],[-1.78,s*(.06+j*.13+.05)]);fill(K,[-1.62,-.30],[-.84,-.34],[-.84,.34],[-1.62,.30]);word('GReddy',-1.02,0,.120,W,{turn:Math.PI/2});});tail(()=>word('GReddy',0,.885,.075,'#5a4aa8'));}],
 'id-hbg02':[a=>{const{both,top,tail,fill,line,word}=a;const camo=['#4e4d4b','#92908f','#383a40','#c4c4c4'];both(()=>{for(let j=0;j<19;j++)for(let k=0;k<4;k++)if((j*7+k*3)%11<7){let x=-2.0+j*.22,y=.40+k*.13;fill(camo[(j+k*3)%4],[x,y],[x+.28,y],[x+.28,y+.12],[x+.10,y+.12],[x+.10,y+.19],[x,y+.19]);}line(R,.06,[-2.0,.89],[-.95,1.00],[1.63,1.08]);fill(K,[-.351,.638],[.821,.638],[.918,.811],[-.251,.811]);word('HOT WHEELS id',.28,.724,.094,W,{slant:1});});top(()=>{for(let j=0;j<10;j++)for(let k=0;k<5;k++)if((j+k*3)%4<2){let z=-1.98+j*.12,x=-.47+k*.20;fill(camo[(j+k)%4],[z,x],[z+.16,x],[z+.16,x+.20],[z,x+.20]);}line(R,.085,[-1.94,0],[-.72,0]);});tail(()=>word('HW DAREDEVILS',0,.98,.07,W));}],
 'id-hbg03':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{bolt(a,-2.27,.28,4.1,.64,O);bolt(a,-2.12,.35,3.93,.58,R);bolt(a,-1.95,.48,3.68,.44,Y);word('HIGH VOLTAGE',.183,.611,.142,K,{slant:1});word('HIGH VOLTAGE',.18,.62,.126,W,{slant:1});word('RACING',.856,.471,.077,W,{slant:1});});top(()=>{bolt(a,-2.38,-.44,1.88,.84,Y);line(O,.08,[-2.33,.48],[-.75,.45]);line(R,.07,[-2.33,-.48],[-.75,-.45]);});tail(()=>word('HIGH VOLTAGE',0,.77,.061,Y));}],
 'id-hbg04':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(K,[-2.22,.37],[-1.28,.44],[-.55,.75],[.30,.69],[1.89,1.10],[2.43,1.15],[1.24,.28],[-.65,.25]);line('#607a8d',.027,[-2.31,.51],[-1.20,.83],[.26,.69],[2.26,1.10]);});top(()=>{fill(K,[-2.45,-.14],[-1.88,-.36],[-.90,-.22],[-.90,.22],[-1.88,.36],[-2.45,.14]);});tail(()=>word('BATMAN',0,.9,.077,'#879bac'));}],
 'id-hbg06':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{bolt(a,-1.97,.33,3.67,.64,K);bolt(a,-1.75,.40,3.55,.52,P);bolt(a,-1.42,.43,3.25,.45,B);fill(W,[-.55,.38],[-.14,.38],[-.14,.69],[-.55,.69]);word('89',-.34,.53,.19,K);word('TURBO',.255,.712,.147,K,{slant:1});word('TURBO',.255,.723,.131,'#cf8cf5',{slant:1});word('MILLER SUSPENSION',.267,.459,.052,W);});top(()=>{bolt(a,-2.16,-.48,1.57,.91,P);line(B,.065,[-2.15,.45],[-.63,.42]);});tail(()=>word('MILLER SUSPENSION',0,.79,.055,K));}],
-'id-hbg07':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{for(let j=0;j<6;j++){let x=-1.99+j*.63;fill([P,B,R][j%3],[x,.38],[x+.37,.67],[x+.61,.70],[x+.20,.34]);}fill('#15191c',[-.68,.42],[.86,.42],[.86,.84],[-.68,.84]);word('HKS',-.205,.669,.227,W);word('SUPER OIL',-.205,.493,.082,W);fill(W,[.25,.459],[.635,.459],[.635,.816],[.25,.816]);word('87',.442,.64,.201,K);word('HOT WHEELS id',1.38,.82,.055,W);});top(()=>{for(const x of [-.42,.42])line(P,.13,[-2.17,x],[-.70,x]);for(const x of [-.513,.513])line(B,.022,[-2.17,x],[-.70,x]);word('HKS',-1.28,0,.30,W,{turn:Math.PI/2});});tail(()=>word('SKYLINE',0,.72,.081,S));}],
+'id-hbg07':[a=>{const{both,top,tail,fill,line,word}=a,M='#8fd3c6',V='#6a53b4',Q='#c2313c',at=(x,y)=>[x-2.235,y];
+ // torn brush strokes that lean back, mint and violet by turns, thin red scratches along them
+ const torn=(c,x,y,l,h,w)=>fill(c,...[[0,0],[.16,.10],[.12,.16],[.34,.34],[.28,.40],[.55,.62],[.50,.68],[.82,.92],[1,1]].map(([u,v])=>at(x+l*u,y+h*v)),...[[1,1],[.90,.80],[.96,.74],[.66,.48],[.70,.42],[.40,.20],[.42,.12],[.14,0]].map(([u,v])=>at(x+w+l*u,y+h*v)));
+ both(()=>{for(const [c,x,y,l,h,w] of [[M,.10,.30,.36,.46,.13],[V,.52,.62,.24,.22,.12],[M,1.24,.30,.50,.52,.22],[V,1.52,.18,.62,.74,.24],[M,2.55,.16,.60,.60,.26],[V,2.95,.20,.62,.74,.24],[V,3.86,.66,.36,.30,.22],[M,4.02,.30,.44,.60,.18],[V,4.36,.24,.22,.50,.10]])torn(c,x,y,l,h,w);
+  for(const [x,y] of [[1.10,.34],[2.44,.24],[4.12,.36]])line(Q,.012,at(x,y),at(x+.44,y+.40));
+  fill('#15191c',at(1.62,.44),at(2.34,.44),at(2.34,.80),at(1.62,.80));word('HKS',-.255,.665,.205,W);word('SUPER OIL',-.255,.385,.082,W);fill(W,at(1.24,.44),at(1.58,.44),at(1.58,.80),at(1.24,.80));word('87',-.825,.625,.200,K);word('HOT WHEELS id',1.56,.835,.060,W);});
+ top(()=>{for(const [c,x,y,l] of [[M,-2.02,-.62,.42],[V,-1.62,-.30,.36],[M,-1.30,.30,.42],[V,-1.98,.22,.36],[V,-1.12,-.66,.34],[M,.02,-.52,.60],[V,.34,.02,.52]])fill(c,[x,y],[x+l*.4,y+.10],[x+l*.3,y+.16],[x+l,y+.42],[x+l*.72,y+.40],[x+l*.62,y+.30],[x+l*.12,y+.14]);
+  word('HKS',-1.02,0,.17,W,{turn:Math.PI/2});fill(W,[-.10,-.20],[.24,-.20],[.24,.20],[-.10,.20]);word('87',.07,0,.27,K,{turn:Math.PI/2});});tail(()=>word('SKYLINE',0,.72,.060,S));}],
 'id-hbg08':[a=>{const{both,top,tail,fill,line,word,disc}=a;both(()=>{line(O,.11,[-2.58,.35],[2.54,.35]);flame(a,-2.27,.38,3.93,.34,R);for(let j=0;j<7;j++){const x=-1.6+j*.47,y=.58;line(K,.026,[x,y-.07],[x+.15,y+.095],[x+.29,y-.07]);line(W,.026,[x,y+.095],[x+.15,y-.07],[x+.29,y+.095]);}fill(K,[-.49,.443],[.34,.443],[.34,.577],[-.49,.577]);word('DARE DEVILS',.019,.512,.072,W,{slant:1});word('13',1.5,.46,.16,O);word('FEARLESS',-1.18,.42,.069,K);});top(()=>{line(R,.075,[-2.4,-.45],[-1.85,-.45]);line(R,.075,[-2.4,.45],[-1.85,.45]);});tail(()=>word('13',0,.558,.104,K));}],
-'id-hbg10':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{fill(K,[.19,.29],[.72,.52],[.85,.84],[.42,.77],[.29,.59],[.07,.43]);line(K,.072,[-2.13,.20],[1.93,.20]);});top(()=>{line(K,.08,[1.02,-.52],[1.96,-.50]);line(K,.08,[1.02,.52],[1.96,.50]);});tail(()=>{fill(K,[-.38,.42],[.37,.42],[.37,.60],[-.38,.60]);word('HWHEELS',0,.51,.073,W);});}],
+'id-hbg10':[a=>{const{both,top,tail,fill,line,word}=a;tail(()=>{fill(K,[-.19,.585],[.19,.585],[.19,.703],[-.19,.703]);word('HWHEELS',0,.643,.052,W);});void both;void top;void line;}],
 'id-hbg12':[a=>{const{both,top,tail,fill,line,word}=a;both(()=>{for(let j=0;j<5;j++){const z=-1.87+j*.78;bolt(a,z,.37,.95,.47,[P,B,'#176b95'][j%3]);}line(B,.055,[-1.97,.76],[-.64,.89],[1.76,.93]);word('TIME ATTACK',.014,.638,.164,K,{slant:1});word('TIME ATTACK',.014,.65,.149,W,{slant:1});word('HOT WHEELS id',.29,.422,.061,W);});top(()=>{for(const x of [-.41,.41])line(P,.11,[-1.98,x],[-.70,x]);word('TIME ATTACK',-1.03,0,.12,W,{turn:Math.PI/2});});tail(()=>word('TIME ATTACK',0,.89,.085,W));}]
 };

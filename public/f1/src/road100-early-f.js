@@ -2,8 +2,8 @@
 // cast sections for Ala Kart and Elvis Dream Cadillac; exact donor tools only.
 import {clubTools} from './roadclub.js?v=5';
 import {shapes as l,wheels as lw,features as lf} from './road100-late-b.js?v=1';
-import {shapes as m,wheels as mw,features as mf} from './road100-mid-a.js?v=1';
-import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-99-d.js?v=1';
+import {shapes as m,wheels as mw,features as mf} from './road100-mid-a.js?v=2';
+import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-99-d.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,r)=>Math.exp(-((x/r)**2));
 const P=o=>({fairing:.065,crisp:.011,clearance:.024,ownDoors:true,fan:27,columns:14,shoulder:[.12,.09],sill:.17,flare:[0,.54,.65],cuts:[[0,.04,.09,.16,.23,.31,.40,.50,.60,.70,.80,.90,.96,1],[0,.12,.25,.42,.58,.74,.9,1]],...o});
 const ala=P({front:.64,length:3.93,eye:.22,sill:.18,well:d=>Math.min(.46,.16+.43*s(d/.82)),arches:[[.35,.015,0,1],[.38,.012,0,1]],body:[

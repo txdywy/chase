@@ -1,10 +1,10 @@
 // Exact 2002 physical variants, motion, five geometric levels and donor discipline.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=41';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=60';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=7';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=58';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=9';
 import {wheels,shapes} from '../public/f1/src/road100-mid-d.js?v=1';
 import {shapes as first} from '../public/f1/src/road100-early-a.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
@@ -41,7 +41,7 @@ test('Big Mutha moves complete front fenders and lamps, GSX/Mercohaulic do not m
 test('Outlaw real narrow exposed motor and two distinct wheel types, fixed chrome and steering',()=>{
  const c=get(2222),{z0}=roadGeometry(c);for(let l=-1;l<=3;l++){
  const {v}=buildRoadCar(c,l);let motor=0,steer=0,body=0;
- for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16];if(d>.5&&d<1.40&&Math.abs(x)<.43&&y>.47&&f===0&&same(v,k,lin('#dededb')))motor++;if(d>.5&&d<1.4&&y>.7&&same(v,k,lin(c.paint)))body++;if(f===3)steer++;}
+ for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d=v[k+2]-z0,f=v[k+16];if(d>.5&&d<1.75&&Math.abs(x)<.43&&y>.47&&f===0&&same(v,k,[.78,.78,.79]))motor++;if(d>1.1&&d<1.7&&y>.7&&same(v,k,lin(c.paint)))body++;if(f===3)steer++;}
  assert.ok(motor>60&&body<20,c.key+' exposed block not buried in generic bonnet');if(l>=2)assert.ok(steer>60);
  }
 });

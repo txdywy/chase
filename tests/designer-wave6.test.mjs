@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';
-import{DESIGNER_ART}from'../public/f1/src/roaddesigner-data.js?v=1';
-import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
+import{DESIGNER_ART}from'../public/f1/src/roaddesigner-data.js?v=2';
+import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===5011);await loadCars([t]);const r=t.road;
 test('HJP38 is a distinct official BAPE release with native camo and true opening doors',()=>{
  assert.equal(seriesOf(t),'designer');assert.equal(r.physicalSku,'HJP38');assert.equal(r.designerReleaseYear,2022);assert.ok(r.open);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===r.physicalEdition).length,1);
@@ -15,4 +15,14 @@ test('HJP38 five valid LODs with real independent moving gullwing doors and bala
  for(let k=0;k<i.length;k+=3){let f=[i[k],i[k+1],i[k+2]].map(q=>v[q*STRIDE+16]);if(f.every(a=>a>=7)){assert.ok(f.every(a=>a===f[0]));moving++;}}
  assert.ok(front>100&&rear>100);if(d===3){assert.ok(moving>100);assert.ok(flags.get(1)>100&&flags.get(-1)>100,JSON.stringify([...flags]));assert.ok(brown>100);}else assert.equal(moving,0);
  }
+});
+test('HJP38 retains both green sill plates below the opening doors',()=>{
+ const {v}=buildRoadCar(r,3),green=lin('#196d36'),sides=new Set();
+ for(let i=0;i<v.length;i+=STRIDE){
+  if(!green.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5))continue;
+  assert.equal(v[i+16],0);
+  assert.ok(v[i+1]>.56&&v[i+1]<.59);
+  sides.add(Math.sign(v[i]));
+ }
+ assert.deepEqual([...sides].sort(),[-1,1]);
 });

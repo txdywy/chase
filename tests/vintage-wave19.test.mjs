@@ -1,9 +1,9 @@
 // Original 1970 US / HK castings. No later RLC mould/finish is counted again.
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const ids=[6043,6044,6045],cars=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE));
 const color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5),flag=(v,k)=>Math.floor(v[k+16]+1e-5);await loadCars(cars);
 test('three separate 1970 physical editions; original casting IDs rather than RLC or convention variants',()=>{

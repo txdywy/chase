@@ -2,7 +2,7 @@
 // production sample, blue translucent windows, open rear metal shell and
 // zinc base with four square cut-outs. Section measurements traced from
 // Online Redline Guide's top, frontal, rear and open physical photographs.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin}from'./mesh.js?v=5';
 const key='vintage-6254-hk-brg',F=.86,WB=2.52,Z=F+WB,L=4.41,E=2.66,cast=lin('#c4c8c3'),black=lin('#161c1b');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,length:L,sill:.238,clearance:.025,fairing:.07,crisp:.025,shoulder:[.10,.07],sidewall:[.007,.018],arches:[[.329,.012,0,1],[.350,.014,0,1]],well:d=>Math.min(.49,.22+.66*d),columns:22,eye:.24,
  body:[[0,.404,.469,.64],[.08,.421,.526,.77],[.20,.475,.593,.866],[.36,.534,.665,.930],[.59,.583,.742,.970],[.86,.611,.798,.977],[1.07,.635,.766,.963],[1.28,.674,.723,.938],[1.47,.709,.727,.923],[1.58,.743,.742,.927],[1.78,.765,.766,.932],[1.99,.802,.810,.942],[2.22,.814,.820,.957],[2.43,.816,.837,.973],[2.66,.829,.855,.988],[2.83,.817,.890,.994],[3.10,.810,.909,.996],[3.38,.807,.922,.997],[3.60,.802,.922,.997],[3.83,.790,.916,.995],[4.08,.781,.895,.989],[4.28,.761,.858,.960],[4.41,.750,.823,.941]],

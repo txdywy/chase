@@ -2,9 +2,9 @@
 // road26.js: four peaks over the wheels, a drawn-in waist, a small upright window between two sails.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {bigBlock} from './road22.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {bigBlock} from './road22.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 // Half the width of the lid, and of the dome along its middle.
@@ -128,4 +128,6 @@ export function openers22b(kit,{lid,tools,moving,each}){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES22B,wheels:WHEELS22B,features:features22b,openers:openers22b};
+// (the garage's own car has been redrawn in road22s.js; under the name sting68 the convention car made from this first mesh still takes it)
+const both=o=>({...o,sting68:o.vette});
+export const pack={shapes:both(SHAPES22B),wheels:both(WHEELS22B),features:kit=>both(features22b(kit)),openers:(kit,api)=>both(openers22b(kit,api))};

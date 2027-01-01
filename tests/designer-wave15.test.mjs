@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
 import {lin,STRIDE} from '../public/f1/src/mesh.js?v=5';
 import {K} from '../public/f1/src/car.js?v=7';
 const t=ROAD_TEAMS.find(t=>t.id===5026);assert.ok(t);const c=t.road;await loadCars([t]);
@@ -26,4 +26,15 @@ test('actual two different Naruto poses, blue-white waves on both quarters, cyan
  assert.ok(!v.some(x=>x[0]>.6&&color(x,green)),'not a mirrored left-side pose');
  assert.ok(v.some(x=>x[9]===K.GLASS&&x[8]>(x[6]+.10)),'genuine light-blue glazing');
  assert.ok(v.some(x=>Math.floor(x[16]+.0001)===1&&x[6]>x[8]&&x[6]>.12),'bronze wheel geometry');
+});
+test('JNN04 wing spans the supports on both sides at every LOD',()=>{
+ const G=roadGeometry(c),ink=lin('#101319');
+ for(const lod of [-1,0,1,2,3]){
+  const v=rows(buildRoadCar(c,lod)).filter(p=>p[2]-G.z0>3.89&&color(p,ink));
+  for(const s of [-1,1]){
+   assert.ok(v.some(p=>p[0]*s>.625&&p[1]>.93),'blade extends beyond post');
+   const post=v.filter(p=>Math.abs(p[0]*s-.555)<.075);
+   assert.ok(post.some(p=>p[1]<.8)&&post.some(p=>p[1]>.917),'post reaches deck and blade');
+  }
+ }
 });

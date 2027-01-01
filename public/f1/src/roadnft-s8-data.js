@@ -8,12 +8,12 @@ const mk=(id,sku,code,name,short,make,year,paint,wheel,dim,tyres,perf,engine,src
  sources:[['实物 NFT Garage Series 8 '+sku+'（照片与移印）','https://warmwheels.com/hw/'+src],['实物系列目录','https://catalog.hwcollectorsnews.com/SeriesDefinitions/Details/1887'],['真实车型资料（模拟参考）',real]],...extra};
 };
 export const CARS=[
- mk(938,'JCX87','FZN','日产 Fairlady Z · NFT','Fairlady Z','Nissan',1971,'#d21850','#35363a',[4.135,1.72,1.285,2.38,1.46,1.41],['205/55 R15','255/50 R17',15,17],[153,198,1068,8.4,201,4400,5600,7000,4,.50,.96,.98,0],'2.4 L 直列六缸','nissan-fairlady-z/spectraflame-pink-2024','https://zhome.com/History/240Spec.htm',{ratios:{gears:[3.549,2.197,1.42,1],final:3.364}}),
- mk(939,'JCX83','AQN','奥迪 Sport quattro · NFT','Sport quattro','Audi',1984,'#334c83','#f0eee7',[4.20,1.82,1.46,2.35,1.53,1.53],['225/35 R22','225/35 R22',22,22],[306,350,1298,4.9,250,3700,6700,7400,5,.59,1.03,1.04,0],'2.1 L 涡轮直列五缸','84-audi-sport-quattro/spectraflame-steel-blue-2024-wrr6spm','https://en.wikipedia.org/wiki/Audi_Quattro',{drive:'AWD',layout:'前置四驱',est:{lat:1.03,brake:1.04,down:0,redline:7400,front:.59,lag:.42,boost:3200,spool:.65}}),
- mk(940,'JCX84','C9N','雪佛兰 69 Camaro SS · NFT','69 Camaro','Chevrolet',1969,'#424449','#17181b',[4.724,1.88,1.298,2.745,1.60,1.58],['225/45 R17','275/50 R17',17,17],[380,563,1719,6.9,220,3600,5600,6000,4,.58,.82,.86,0],'6.5 L V8 396','69-camaro/spectraflame-black-2024-hot','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)',{ratios:{gears:[2.20,1.64,1.27,1],final:3.55}}),
- mk(941,'JCX85','CFN','普利茅斯 72 Cuda Funny Car · NFT','Cuda FC','Plymouth',1972,'#3f9d25','#b8bdc0',[4.82,1.94,1.16,3.17,1.40,1.52],['185/60 R15','355/55 R15',15,15],[900,1050,1250,3.4,260,4200,6500,7000,3,.49,.83,.9,80],'机械增压 HEMI V8（赛道化模拟估计）','72-plymouth-cuda-fc/spectraflame-green-2024-hot','https://en.wikipedia.org/wiki/Funny_Car',{layout:'前置后驱',shift:.20,est:{lat:.83,brake:.9,down:80,downAt:250,redline:7000,front:.49,cda:1.4}}),
+ mk(938,'JCX87','FZN','日产 Fairlady Z · NFT','Fairlady Z','Nissan',1971,'#d21850','#35363a',[4.17,1.76,1.24,2.305,1.49,1.48],['205/55 R15','255/50 R17',15,17],[153,198,1068,8.4,201,4400,5600,7000,4,.50,.96,.98,0],'2.4 L 直列六缸','nissan-fairlady-z/spectraflame-pink-2024','https://zhome.com/History/240Spec.htm',{ratios:{gears:[3.549,2.197,1.42,1],final:3.364}}),
+ mk(939,'JCX83','AQN','奥迪 Sport quattro · NFT','Sport quattro','Audi',1984,'#334c83','#f0eee7',[4.215,1.810,1.410,2.350,1.550,1.550],['245/45 R18','245/45 R18',18,18],[306,350,1298,4.9,250,3700,6700,7400,5,.59,1.03,1.04,0],'2.1 L 涡轮直列五缸','84-audi-sport-quattro/spectraflame-steel-blue-2024-wrr6spm','https://en.wikipedia.org/wiki/Audi_Quattro',{drive:'AWD',layout:'前置四驱',est:{lat:1.03,brake:1.04,down:0,redline:7400,front:.59,lag:.42,boost:3200,spool:.65}}),
+ mk(940,'JCX84','C9N','雪佛兰 69 Camaro SS · NFT','69 Camaro','Chevrolet',1969,'#424449','#17181b',[4.690,1.90,1.310,2.745,1.56,1.56],['225/45 R17','275/50 R17',17,17],[380,563,1719,6.9,220,3600,5600,6000,4,.58,.82,.86,0],'6.5 L V8 396','69-camaro/spectraflame-black-2024-hot','https://en.wikipedia.org/wiki/Chevrolet_Camaro_(first_generation)',{ratios:{gears:[2.20,1.64,1.27,1],final:3.55}}),
+ mk(941,'JCX85','CFN','普利茅斯 72 Cuda Funny Car · NFT','Cuda FC','Plymouth',1972,'#3f9d25','#b8bdc0',[4.84,1.95,1.26,3.17,1.40,1.52],['185/60 R15','355/55 R15',15,15],[900,1050,1250,3.4,260,4200,6500,7000,3,.49,.83,.9,80],'机械增压 HEMI V8（赛道化模拟估计）','72-plymouth-cuda-fc/spectraflame-green-2024-hot','https://en.wikipedia.org/wiki/Funny_Car',{layout:'前置后驱',shift:.20,est:{lat:.83,brake:.9,down:80,downAt:250,redline:7000,front:.49,cda:1.4}}),
  mk(942,'JDJ57','L6N','林肯 64 Continental · NFT','64 Continental','Lincoln',1964,'#ce8738','#244236',[5.39,2.03,1.37,3.35,1.66,1.66],['205/65 R15','225/60 R15',15,15],[324,631,2280,11.0,190,2000,4100,4700,3,.55,.68,.70,0],'7.0 L V8 430','64-lincoln-continental-2007/spectraflame-gold-2024','https://en.wikipedia.org/wiki/Lincoln_Continental',{shift:.36,est:{lat:.68,brake:.70,down:0,redline:4700,front:.55,cda:1.25}}),
- mk(943,'HXN08','M7N','迈凯伦 720S · NFT ZAMAC','720S','McLaren',2018,'#babec3','#242528',[4.544,1.93,1.196,2.89,1.66,1.63],['245/35 R19','305/30 R20',19,20],[720,770,1419,2.9,341,5500,7500,8200,7,.42,1.20,1.25,60],'4.0 L 双涡轮 V8','mclaren-720s/zamac-2024','https://en.wikipedia.org/wiki/McLaren_720S',{shift:.08,ratios:{gears:[3.51,2.40,1.87,1.53,1.29,1.13,.953],final:3.0}})
+ mk(943,'HXN08','M7N','迈凯伦 720S · NFT ZAMAC','720S','McLaren',2018,'#babec3','#242528',[4.545,1.93,1.196,2.70,1.66,1.60],['245/35 R19','305/30 R20',19,20],[720,770,1419,2.9,341,5500,7500,8200,7,.42,1.20,1.25,60],'4.0 L 双涡轮 V8','mclaren-720s/zamac-2024','https://en.wikipedia.org/wiki/McLaren_720S',{shift:.08,ratios:{gears:[3.51,2.40,1.87,1.53,1.29,1.13,.953],final:3.0}})
 ];
 CARS[0].sources.push(['实物多视角','https://www.hwcgarage.com/en/vehicle/nissan-fairlady-z-2024-rose-jcx87']);
 CARS[5].sources.push(['实物多视角','https://www.hwcgarage.com/en/vehicle/mclaren-720s-2024-non-peint-zamac-hxn08']);
@@ -48,31 +48,31 @@ export const ART={
    fill('#751331',[-1.87,0],[-1.67,-.101],[-.644,-.074],[-.644,.074],[-1.67,.101]);
    fill('#23232b',[-1.85,0],[-1.66,-.082],[-.703,-.055],[-.703,.055],[-1.66,.082]);
   });
-  tail(()=>word('FAIRLADY Z',0,.674,.043,white));
+  tail(()=>word('FAIRLADY Z',0,.742,.040,white));
  }],
  'nft-jcx83':[({both,top,tail,disc,line,word})=>{
  both(()=>{
   for(let i=0;i<4;i++)line(white,.018,...Array.from({length:33},(_,j)=>[-.236+i*.147+.098*Math.cos(j*Math.PI/16),.519+.098*Math.sin(j*Math.PI/16)]));
-  word('quattro',1.304,.939,.053,white,{slant:1});
+  word('quattro',1.500,.842,.053,white,{slant:1});
   line('#1e3356',.008,[-.54,.338],[.544,.338]);
  });
- tail(()=>{word('quattro',.548,.847,.044,white);word('Audi',-.534,.849,.047,white);});
+ tail(()=>{word('quattro',.548,.862,.042,white);word('Audi',-.534,.864,.045,white);});
  }],
  'nft-jcx84':[({both,top,tail,fill,line,word})=>{
  both(()=>{
   const smoke='#77787d';
-  line(smoke,.008,[-1.99,.686],[-1.43,.728],[-.714,.707],[.642,.701],[1.232,.776],[2.172,.762]);
+  line(smoke,.008,[-1.99,.712],[-1.37,.712],[-.40,.690],[.20,.672],[.75,.746],[1.15,.778],[2.172,.778]);
   line(silver,.009,[-.938,.254],[.855,.261]);
   word('Camaro',-.883,.74,.041,silver,{slant:1});word('SS',-.781,.701,.029,silver);
-  word('396',-1.947,.546,.033,silver);word('HWNFTG',1.153,.84,.035,silver,{slant:1});
+  word('396',-1.947,.612,.033,silver);word('HWNFTG',1.153,.84,.035,silver,{slant:1});
  });
  top(()=>{for(const x of [-1,1])line('#5d5d64',.012,[-2.075,x*.262],[-1.568,x*.318],[-.873,x*.327]);});
  tail(()=>{word('SS',0,.677,.083,silver,{slant:1});word('HW NFT',0,.379,.041,ink);});
  }],
  'nft-jcx85':[({both,top,tail,fill,line,word})=>{
  both(()=>{
-  const edge=[[.447,.672],[.769,.723,.904,.939,1.385,.962],[2.189,.927],[2.62,.827]];
-  fill('#212326',[.447,.356],...edge,[2.62,.528],[1.816,.511],[1.13,.401]);
+  const edge=[[.447,.650],[.720,.735,.930,.872,1.420,.905],[2.189,.900],[2.62,.850]];
+  fill('#212326',[.447,.240],...edge,[2.62,.430],[1.816,.330],[1.13,.200]);
   line('#122113',.012,...edge);
   for(let i=0;i<8;i++){
    const z=.196+i*.033;
@@ -84,8 +84,10 @@ export const ART={
   fill(ink,[-2.268,-.473],[-.767,-.512],[-.767,.512],[-2.268,.473]);
   for(const x of [-.428,.428])line(silver,.011,[-2.213,x],[-.839,x]);
   line('#494c50',.025,[-2.193,0],[-1.178,0]);
+  fill(ink,[-.06,-.40],[.95,-.38],[.95,.38],[-.06,.40]);
+  for(const x of [-.34,.34])line(silver,.011,[-.05,x],[.94,x*.96]);
  });
- tail(()=>word('cuda',-.315,.64,.05,silver,{slant:1}));
+ tail(()=>word('cuda',-.315,.708,.05,silver,{slant:1}));
  }],
  'nft-jdj57':[({both,top,tail,fill,line,word})=>{
  both(()=>{
