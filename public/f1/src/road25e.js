@@ -3,8 +3,8 @@
 // drops as its bonnet lifts. From the maker's photographs and published dimensions; no scans,
 // third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -21,8 +21,9 @@ export const SHAPES25E={
   nose:[[.173,.030],[.200,.010],[.260,.002],[.360,0],[.490,.004],[.520,.014],[.534,.080],[.580,.088],[.820,.094],[.880,.112]],
   tail:[[.254,.034],[.300,.008],[.360,0],[.490,.002],[.523,.012],[.533,.084],[.553,.0865],[.620,.088],[.700,.089],[.800,.090],[.900,.100],[.945,.112]],
   sweep:[.090,.045],
-  roof:[[1.24,1.128],[1.40,1.256],[1.53,1.356],[1.62,1.414],[1.73,1.448],[2.00,1.476],[2.5,0],[3.30,1.492],[3.62,1.486],[3.78,1.466],[3.87,1.412],[4.04,1.190],[4.14,1.050]],pull:.044,
-  cabin:{a:1.110,b:1.650,c:3.780,d:4.205,base:.748,roof:.640,door:2.385,quarter:4.030,taper:.215,slant:true,crown:.030,round:.055,blend:.20,margin:[.920,.900],trim:.016,header:.060,pillarless:true,frit:.990},
+  roof:[[1.24,1.156],[1.36,1.272],[1.48,1.384],[1.55,1.436],[1.64,1.464],[1.80,1.478],[2.10,1.486],[2.5,0],[3.30,1.492],[3.55,1.487],[3.68,1.468],[3.78,1.398],[3.96,1.196],[4.12,1.024]],pull:.036,
+  cabin:{a:1.110,b:1.585,c:3.725,d:4.240,base:.748,roof:.632,door:2.300,quarter:4.022,crown:.030,round:.055,blend:.16,margin:[.915,.885],trim:.014,pillarless:true,waist:true,frit:.990,
+   outline:[[1.300,1.002,1.007],[1.420,1.002,1.130],[1.560,1.002,1.282],[1.655,1.002,1.386],[1.685,1.002,1.412],[1.725,1.002,1.424],[2.200,1.003,1.432],[2.900,1.004,1.434],[3.590,1.005,1.434],[3.632,1.005,1.418],[3.720,1.006,1.328],[3.860,1.007,1.180],[3.980,1.009,1.052],[4.015,1.012,1.016]]},
   seat:2.14,trimming:['#1a1b1e','#3a3d42'],cuts:FINE,
   bonnet(d,x,{yc,yh,t,f}){
    const lid=smooth((d-.13)/.05)*(1-smooth((d-1.03)/.05)),e=x-mix(.625,.690,unit((d-.1)/1.0));
@@ -125,7 +126,7 @@ export function features25e(kit){
    // Where the cladding is parted for the door.
    for(const d of [1.240,2.352])line(side,[[d,.326],[d,.526]],.0050,deep,seal,.0215);
    // The broad painted post between the two side windows.
-   {const n=close?8:3,post=k=>range(n,t=>{const y=mix(.955,1.462,t),d=mix(k<0?2.290:2.505,k<0?2.300:2.492,t),p=pane(d,y);return [p[0]+.0060,y,p[2]];});
+   {const n=close?8:3,post=k=>range(n,t=>{const y=mix(.985,1.446,t),d=mix(k<0?2.226:2.530,k<0?2.186:2.392,t),p=pane(d,y);return [p[0]+.0060,y,p[2]];});
     grid(g,[...range(close?4:1,u=>u)].map(u=>{const a=post(-1),b=post(1);return a.map((p,i)=>p.map((v,k)=>mix(v,b[i][k],u)));}),paint,PAINT,true);
     if(hi)for(const [k,o] of [[-1,-.008],[1,.008]])grid(g,[0,1].map(u=>post(k).map(([x,y,z])=>[x-u*.006,y,z+u*o])),ink,seal,k>0);}
    // Mirror on the door.

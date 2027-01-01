@@ -3,7 +3,7 @@
 import {STRIDE} from './mesh.js?v=5';
 import {recoat,alike,sift} from './road100-fine.js?v=1';
 import {range,facing,rounded} from './road21forms.js?v=1';
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
 const along=(l,d)=>{if(d<=l[0][0])return l[0][1];for(let i=1;i<l.length;i++)if(d<=l[i][0]){const t=(d-l[i-1][0])/(l[i][0]-l[i-1][0]);return mix(l[i-1][1],l[i][1],t);}return l.at(-1)[1];};

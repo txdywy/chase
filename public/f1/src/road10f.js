@@ -2,8 +2,8 @@
 // its roof round a dished scoop, swept lines on its quarters, squared brows over the wheels. In the form of road12p.js, from
 // photographs of the casting and the drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const FINE=[[0,.03,.07,.12,.18,.25,.33,.41,.50,.59,.68,.77,.85,.93,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 const L0=4.385,BELT=1.030,GATE=[.690,.480,1.680];

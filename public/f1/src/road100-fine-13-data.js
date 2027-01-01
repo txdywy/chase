@@ -35,14 +35,14 @@ const pittman=a=>{const G='#b98a2a';a.top(()=>a.fill(K,...[[1.62,.34],[1.66,.38]
   a.fill(K,...along(SW,[[1.46,1.020],[1.78,1.000],[2.10,1.020],[2.08,.860],[1.78,.885],[1.48,.860]]));a.word('K.S.PITTMAN',SW(1.78),.948,.098,Y,{squash:.74});
   a.word('S & S',SW(1.78),.750,.082,K,{squash:1.1});a.word('RACING TEAM',SW(1.78),.672,.046,K,{squash:.9});a.word('FALLS CHURCH, VIRGINIA',SW(1.78),.600,.034,K,{squash:.8});});};
 const d34={length:4.24,width:1.80,height:1.48,wheelbase:2.845,trackF:1.44,trackR:1.46};
-const d37={length:4.26,width:1.90,height:1.375,wheelbase:2.800,trackF:1.56,trackR:1.58},d33={length:3.62,width:1.79,height:1.68,wheelbase:2.540,trackF:1.30,trackR:1.44};
+const d37={length:4.26,width:1.90,height:1.375,wheelbase:2.800,trackF:1.56,trackR:1.58},d33={length:3.62,width:1.79,height:1.80,wheelbase:2.540,trackF:1.30,trackR:1.44};
 // (their bonnets are narrow: the artwork of the flanks reaches further in than on other cars)
 const atlas={side:.20},tall={side:.20,half:3.3,y:.93};
 const dD={length:3.63,width:1.76,height:1.395,wheelbase:2.690,trackF:1.40,trackR:1.42},dP={length:3.86,width:1.76,height:1.470,wheelbase:2.790,trackF:1.52,trackR:1.50},dV={length:3.52,width:1.50,height:1.658,wheelbase:2.286,trackF:1.24,trackR:1.24},dX={length:4.80,width:1.92,height:1.425,wheelbase:2.896,trackF:1.56,trackR:1.56};
 export const CARS=[
  {key:'100-57345',atlas,dims:dD},{key:'100-53825-0032',atlas,dims:dD},{key:'100-b2255-magenta',atlas,dims:dP},{key:'100-b2255-white',atlas,dims:dP},{key:'100-56570',atlas:tall,dims:dV},{key:'100-85625',atlas:tall,dims:dV},
  {key:'100-ford-23399-lime',atlas,dims:dX},{key:'100-19033-f47',atlas,dims:dX},{key:'hundred-j2815',atlas,dims:d34},
- {key:'100-smoothster-15329',atlas,dims:d37},{key:'100-54530',atlas,dims:d37},{key:'100-29718-smoothster',atlas,dims:d37},{key:'100-54551',atlas,dims:{length:4.25,width:1.83,height:1.62,wheelbase:2.857,trackF:1.44,trackR:1.46}},{key:'hundred-54514',atlas,dims:d33},{key:'100-29719-willys',atlas,dims:d33},
+ {key:'100-smoothster-15329',atlas,dims:d37},{key:'100-54530',atlas,dims:d37},{key:'100-29718-smoothster',atlas,dims:d37},{key:'100-54551',atlas,dims:{length:4.25,width:1.83,height:1.62,wheelbase:2.857,trackF:1.44,trackR:1.46}},{key:'hundred-54514',atlas,dims:d33},{key:'100-29719-willys',atlas,dims:d33},{key:'100-29784-coonrod',atlas,dims:d33},
  {key:'100-19033-f34',atlas,dims:d34},{key:'100-26787',atlas,dims:d34},{key:'100-56569-orange',atlas,dims:d34},{key:'100-56569-blue',atlas,dims:d34},
 ];
 // ---- the smooth roadster: thin licks on the doors ----
@@ -63,7 +63,15 @@ const sweet=a=>a.both(()=>{const s=.036,X=SV;for(let i=0;1.02+i*s<3.42;i++)for(l
  a.word('2',X(2.16),.610,.105,W,{squash:1});a.word('A/G',X(2.16),.505,.070,W,{squash:.9});});
 // ---- 1947: a long wedge of white and yellow along the waist; a silver one on the violet car ----
 const wedge=(c0,c1,c2)=>a=>a.both(()=>{poly(a,SX,c0,[1.10,.905],[2.00,.960],[3.90,.950],[3.30,.880],[3.16,.800],[2.96,.885],[2.00,.930]);poly(a,SX,c1,[1.90,.940],[3.72,.930],[3.46,.850],[3.30,.880],[2.60,.915]);rule(a,SX,c2,.007,[1.10,.905],[2.00,.944],[2.60,.915],[3.30,.880],[3.46,.850],[3.72,.930]);});
+// ---- the other gasser of 1933: gold, a white panel on the roof, the owner's name in shaded letters on the door, small black words behind it ----
+const portland=a=>{const G='#d9a021',D='#1d1a12',word=(t,d,y,h,q)=>{for(const [u,v] of [[-.010,-.010],[-.006,.006],[.006,-.008],[.008,.006]])a.word(t,SW(d)+u,y+v,h,D,{squash:q});a.word(t,SW(d),y,h,'#8d7c4a',{squash:q});};void G;
+ a.both(()=>{word('JACK',1.680,.985,.110,.90);word('COONROD',1.690,.865,.118,.86);a.word('PORTLAND',SW(1.700),.745,.040,D);a.word('ORE.',SW(1.710),.695,.036,D);
+  a.word('B&M',SW(2.255),1.030,.105,D,{squash:.95});a.word('automotive',SW(2.560),1.030,.052,D,{slant:1,squash:.84});a.word('CROWER CAMS',SW(2.400),.905,.062,D,{slant:1,squash:.90});a.word('RACE CARS BY',SW(2.400),.820,.036,D);a.word('CHUCK FINDERS',SW(2.390),.730,.052,D,{squash:.92});
+  a.word('RACING ENGINES',SW(.810),1.050,.044,D,{squash:.88,slant:1});
+  const c=(...p)=>a.line(D,.008,...along(SW,p));c([1.44,.720],[1.44,.660,1.50,.630,1.52,.610],[1.60,.660,1.70,.610,1.84,.610]);c([1.52,.610],[1.60,.560,1.72,.590,1.80,.560]);});
+ a.top(()=>a.fill(W,[SW(1.60),-.370],[SW(1.62),-.390],[SW(2.23),-.390],[SW(2.25),-.370],[SW(2.25),.370],[SW(2.23),.390],[SW(1.62),.390],[SW(1.60),.370]));};
 export const ART={
+ '100-29784-coonrod':[portland],
  '100-57345':[thin('#a3161c','#ef8a2c')],'100-53825-0032':[thin('#26282c','#3a3d42')],'100-b2255-magenta':[sunset('#5b2a8c','#c6b8e0')],'100-b2255-white':[sunset('#3c3f96','#b9c2e6')],
  '100-56570':[flamed],'100-85625':[sweet],'100-ford-23399-lime':[wedge('#f0f2ea','#d6cf2a','#1f6a4a')],'100-19033-f47':[wedge('#b9b4cf','#8f86b8','#4d3a7c')],
  'hundred-j2815':[a=>a.both(()=>{const I='#dcc9a2';poly(a,S34,I,[.42,.800],[1.10,.975],[2.00,1.040],[2.90,.985],[3.40,.780],[3.10,.700],[2.70,.560],[2.20,.480],[1.60,.500],[1.10,.600],[.70,.700]);rule(a,S34,'#216b7c',.018,[.42,.812],[1.10,.988],[2.00,1.054],[2.90,.998],[3.40,.794]);})],

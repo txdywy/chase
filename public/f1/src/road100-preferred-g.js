@@ -1,7 +1,7 @@
 // Exact 1999 collector 930 body and five verified same-tool physical variants.
 // Geometry follows loose-model evidence, not digital-card illustrations or the RLC 930's custom kit.
-import {pack as J} from './road100-99-b.js?v=1';
-import {pack as F} from './road100-early-c.js?v=3';
+import {pack as J} from './road100-99-b.js?v=2';
+import {pack as F} from './road100-early-c.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {STRIDE} from './mesh.js?v=5';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
@@ -31,6 +31,7 @@ export function features(kit){
  const pFeatures=c=>{const {g,G,S,hi,hero,far,close,paint,PAINT,twin,bonnet,side,prow,stern,dz}=c,{lamp,box,rod:pipe}=shop(c);
   // The loose physical castings show smoke-grey, not blue, glazing. Use
   // the existing per-edition tint opt-in and leave other car windows alone.
+  const arsham=c.key==='designer-hpj30';
   const tintGlass=lin('#4a4c4e');
   for(let o=0;o<g.v.length;o+=STRIDE)if(g.v[o+9]===kit.GLASS[0]){
    for(let j=0;j<3;j++)g.v[o+6+j]=tintGlass[j];
@@ -44,14 +45,16 @@ export function features(kit){
    // tangent bezel visibly interrupts the shoulder.
    const n=hero?36:close?23:hi?14:8;
    const lens=(r,h,a)=>bonnet(.207+.80*r*Math.sin(a),.610+r*Math.cos(a),h);
+   if(!arsham){
    spin(g,lens,[[.102,-.002],[.096,.005],[.091,.007],[.086,.007]],n,paint,PAINT);
    spin(g,lens,[[.086,.006],[.081,.012],[.073,.011]],n,silver,METAL);
    spin(g,lens,[[.073,.011],[.055,.017],[.001,.021]],n,c.key===P[1]?white:silver,LENS);
+   }
    panel(c,prow,.48,.73,.36,.415,amber,LENS,.020);panel(c,prow,.42,.47,.35,.427,black,grille,.023);
    rod(c,side,[[1.43,.79],[1.42,.34],[2.38,.32],[2.46,.80]],.0045,tint(paint,.26),seal,.011);
    rod(c,side,[[2.23,.735],[2.37,.735]],.011,black,mat,.016);
    // Real black rising stoneguards ahead of the rear wheel and thin rocker.
-   grid(g,range(hi?19:7,t=>{const d=mix(1.33,2.77,t),q=s((d-2.43)/.34);return [side(d,.23,.012),side(d,.275+.24*q,.013)];}),black,mat,true);
+   if(!arsham)grid(g,range(hi?19:7,t=>{const d=mix(1.33,2.77,t),q=s((d-2.43)/.34);return [side(d,.23,.012),side(d,.275+.24*q,.013)];}),black,mat,true);
    if(!far){
     const m=[.82,.94,1.61];pipe([[.69,.855,1.65],[.75,.91,1.62],[.79,.94,1.61]],.018,paint,PAINT,hi?8:5);
     g.loft([[-.07,.10],[-.035,.16],[.04,.15]].map(([d,w])=>({x:m[0],z:dz(m[2]+d),w,bot:.898,top:.980,e:3.3})),{seg:hi?14:8,sub:1,c:paint,m:PAINT});
@@ -75,7 +78,7 @@ export function features(kit){
    }
    // Molded horizontal lines are evident in both loose rear views.
    // Trace the actual curved rear pane, not a floating planar texture.
-   for(let j=0;j<(hero?9:6);j++){
+   for(let j=0;j<(arsham?0:hero?9:6);j++){
     const t=.20+j*(hero?.071:.113);
     g.tube(range(hero?18:9,q=>{const p=c.screen(2,t,mix(-.73,.73,q));return [p[0],p[1]+.0035,p[2]+.004];}),.0025,.0025,{sides:5,c:lin('#697070'),m:mat,up:[0,1,0]});
    }
@@ -83,21 +86,25 @@ export function features(kit){
   // Rear whale-tail is a single sculpted engine lid with black rubber perimeter.
   // The complete separate spoiler range moves with the documented rear hinge.
   c.tail=[g.i.length];
-  const W=.585,w=t=>mix(.45,W,s((t-.02)/.24))-.025*s((t-.83)/.17);
-  const tail=(t,x,l=0)=>{const X=x*w(t),d=mix(3.26,4.16,t)-.07*x*x*s(t);return [X,mix(.811,.970,s(t))+.033*x*x-.023*Math.sin(Math.PI*t)+l,dz(d)];};
-  const n=hero?20:close?17:hi?10:7,m=hero?17:close?14:hi?8:6;
+  const W=arsham?.684:.585,w=t=>mix(.45,W,s((t-.02)/.24))-.025*s((t-.83)/.17);
+  const tail=(t,x,l=0)=>{const X=x*w(t),d=mix(3.26,4.16,t)-.07*x*x*s(t);return [X,mix(.811,arsham?.898:.970,s(t))+.033*x*x-.023*Math.sin(Math.PI*t)+l,dz(d)];};
+  const n=hero?20:close?17:hi&&!arsham?10:7,m=hero?17:close?14:hi&&!arsham?8:6;
   // A short cast root joins the forward spoiler to the rear deck. The root
   // is part of the same moving engine lid range.
   grid(g,range(n,t=>range(m,z=>{const q=mix(-1,1,z),a=tail(t*.26,q,-.054);const d=a[2]-G.z0,base=bonnet(d,a[0])[1]-.015;return [a[0],mix(base,a[1],t),a[2]];})),paint,PAINT,true);
-  grid(g,range(n,t=>range(m,z=>tail(t,z*2-1))),paint,PAINT,true);
+  grid(g,range(n,t=>range(m,z=>tail(t,z*2-1))),arsham?black:paint,arsham?mat:PAINT,true);
   grid(g,range(n,t=>range(m,z=>tail(t,z*2-1,-.055))),black,mat,true);
   for(const q of [-1,1])grid(g,range(n,t=>[tail(t,q),tail(t,q,-.055)]),black,mat,true);
   grid(g,range(m,t=>[tail(1,t*2-1),tail(1,t*2-1,-.055)]),black,mat,true);
   // Black inset cooling grille with densely spaced slats, and a solid rubber rim.
   grid(g,range(close?15:hi?9:6,t=>range(close?15:hi?8:5,z=>tail(mix(.23,.86,t),mix(-.78,.78,z),.010))),deep,grille,true);
   if(hi)for(let j=0;j<(close?13:6);j++){const t=.245+j*(close?.046:.098);g.tube(range(10,z=>tail(t,mix(-.76,.76,z),.019)),.006,.006,{sides:5,c:black,m:mat,up:[0,1,0]});}
-  for(const q of [-1,1])g.tube(range(hi?24:8,t=>tail(t,q,.008)),.020,.020,{sides:hi?8:5,c:black,m:mat,up:[0,1,0]});
-  for(const t of [0,1])g.tube(range(hi?17:9,z=>tail(t,z*2-1,.014)),.022,.022,{sides:hi?8:5,c:black,m:mat,up:[0,1,0]});
+  for(const q of [-1,1])g.tube(range(hi&&(!arsham||close)?24:8,t=>tail(t,q,.008)),.020,.020,{sides:hi?8:5,c:black,m:mat,up:[0,1,0]});
+  for(const t of [0,1])g.tube(range(hi&&(!arsham||close)?17:9,z=>tail(t,z*2-1,.014)),.022,.022,{sides:hi?8:5,c:black,m:mat,up:[0,1,0]});
+  if(arsham){
+   for(const q of [-1,1])g.tube(range(hi?18:6,t=>tail(t,q*.81,.014)),.009,.009,{sides:5,c:white,m:mat});
+   g.tube(range(hi?16:6,u=>tail(.885,mix(-.81,.81,u),.014)),.009,.009,{sides:5,c:white,m:mat});
+  }
   c.tail.push(g.i.length);
   if(!far){rod(c,bonnet,[[1.34,-.56],[1.34,.56]],.0033,tint(paint,.39),seal,.010);rod(c,bonnet,[[3.22,-.57],[3.22,.57]],.0045,tint(paint,.35),seal,.012);twin(()=>rod(c,bonnet,[[3.22,.56],[3.62,.59],[4.13,.54]],.0045,tint(paint,.35),seal,.011));}
   pipe([[-.49,.22,3.95],[-.49,.22,4.22]],.028,silver,CHROME,hi?10:6);

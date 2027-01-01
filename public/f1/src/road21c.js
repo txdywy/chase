@@ -2,7 +2,7 @@
 // tub on long springs over live axles, a tube cage, a windscreen that folds forward onto the bonnet. From the
 // maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,bent} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A height read off the side view: [distance from the grille, height] corners joined by straight lines.

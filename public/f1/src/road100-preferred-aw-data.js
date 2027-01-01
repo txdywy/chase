@@ -1,5 +1,5 @@
 // 2001 Bruce Meyer Gallery set: two proven shared castings, distinct physical paints.
-import {CARS as LATEST} from './road100-fine-9-data.js?v=1';import {CARS as MD} from './road100-mid-d-data.js?v=1';import {CARS as MC} from './road100-mid-c-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+import {CARS as LATEST} from './road100-fine-9-data.js?v=2';import {CARS as MD} from './road100-mid-d-data.js?v=1';import {CARS as MC} from './road100-mid-c-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
 const G='https://www.hwcgarage.com/en/vehicle/',H='https://hwcollectorsnews.com/',S='https://southtexasdiecast.com/hwguide/images/hwset/29215.jpg';
 const rows=[
 [2494,'100-29215-lakes','1934 Ford Lakes Coupe Pierson Brothers #2D','#bd2329','#202123',63,MD.find(c=>c.id===2219),'34-ford-lakes-coupe-2001-blanc-29215','pierson-brothers-34-ford-3-window-coupe-63mm-2001/'],

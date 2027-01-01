@@ -2,7 +2,7 @@
 // a very long square box with ribbed bright skirts, a drawn-out wing over two rear axles, a chimney behind each door. The doors in its tail open
 // as in road12u.js. From photographs of the casting; no scans, third-party meshes or badges, and the haulier named on it is invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded,holed,bent} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

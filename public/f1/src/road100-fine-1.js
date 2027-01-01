@@ -2,17 +2,19 @@
 // the long Mercurys of 1951 and 1949, the Ford of 1949, the Chevrolets of 1955, 1956 and 1957 with their estates. Each in the trim of the
 // casting: its wheels, side windows, bright strips and what stands on its bonnet. From photographs of the castings; no scans, no third-party
 // meshes, no makers' marks.
-import {pack as merc} from './road06b.js?v=1';
-import {pack as box49} from './road02b.js?v=1';
-import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=3';
-import {tower10} from './road10b.js?v=2';
-import {alike} from './road100-fine.js?v=1';
-import {donorPack,inside} from './road100-donor.js?v=2';
+import {pack as merc} from './road06b.js?v=2';
+import {pack as merc49} from './roadmerc49.js?v=1';
+import {pack as box49} from './road02b.js?v=2';
+import {trifive,bar55,wedge57} from './roadrlc-tri.js?v=5';
+import {DISC,STEEL} from './roadrlc-kit.js?v=2';
+import {tower10} from './road10b.js?v=3';
+import {donorPack} from './road100-donor.js?v=3';
 
 const mix=(a,b,t)=>a+(b-a)*t;
 const turbine={count:12,width:.031,lip:.027,twist:0,dish:.014,polished:true,bright:true,hub:true,taper:[1.2,.96,1.08,1.25],tone:'#c9cdcf',cap:'#d6d9da'};
+// (painted steel wheels with a plain cap, a broad whitewall)
+const RED={...STEEL,bright:false,polished:false,unpolished:true,tone:'#c12328',cap:'#c12328',wall:[.008,.092]};
 const seats=(a,b=a)=>({trimming:[a,b,true]});
-const plated=(kit,c)=>alike(c.slice(3),kit.CHROME);
 
 // ---- the parts that several castings share ----
 // A plated blower through the bonnet: a low box with two mouths ahead, ribbed on top.
@@ -23,23 +25,6 @@ const blower=(d,w=.150,rise=.105)=>(ctx,{CHROME,METAL,lin,C})=>{
  for(const s of [-1,1])g.box(s*w*.46,y+rise*.56,dz(d-.196),w*.72,rise*.52,.014,[.010,.011,.013],satin);
  if(close)for(let j=0;j<7;j++)g.box(0,y+rise+.001,dz(d-.115+j*.040),w*1.80,.009,.012,steel,METAL);
 };
-// A post in the body's colour that parts the long side window in two, with a fine bright edge either side.
-const post=(d0,d1,lean,foot,edges=true)=>(ctx,{range,grid,CHROME,steel})=>{
- const {g,paint,PAINT,pane,rail,twin,line,far,hi,close}=ctx,N=close?8:hi?5:3;
- const P=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];},T=d=>rail(d)[1]-.040;
- twin(()=>{grid(g,range(N,t=>[0,.02,.35,.65,.98,1].map((u,j)=>{const d=mix(d0,d1,u)-lean*t;return P(d,mix(foot-.03,T(d),t),j%5?.016:.004);})),paint,PAINT,false);
-  if(!far&&edges)for(const d of [d0,d1])line(P,range(N,t=>[d-lean*t,mix(foot,T(d-lean),t)]),.0075,steel,CHROME,.016);});
-};
-
-// ---- 1949: no leaf on the flank; two windows a side, three bright teeth ahead of the covered wheel, a pipe along the sill ----
-const plainMerc=(p,c,kit)=>plated(kit,c)&&(p.every(([x,y,d])=>x>.80&&y>.262&&y<.72&&d>1.14&&d<3.61)||inside([.90,2,1.0,1.2,1.5,1.8])(p));
-const custom49=(ctx,kit)=>{
- post(2.800,3.030,.045,1.000)(ctx,kit);
- const {CHROME,steel}=kit,{hi,close,far,blob,side,twin,dz,g}=ctx;
- twin(()=>{const x=side(2.4,.24,0)[0];g.tube([[x-.10,.225,dz(1.34)],[x-.02,.205,dz(1.44)],[x-.01,.200,dz(1.60)],[x-.01,.200,dz(3.10)],[x,.206,dz(3.30)],[x+.035,.212,dz(3.44)]],.026,.026,{sides:close?12:hi?6:4,c:steel,m:CHROME});
-  if(hi)for(const [d,y] of [[3.300,.545],[3.360,.465],[3.420,.385]])blob((u,v,l)=>side(u+(v-y)*.5,v,l),[[d-.045,y-.008,y+.008],[d-.030,y-.018,y+.018],[d+.030,y-.018,y+.018],[d+.045,y-.008,y+.008]],steel,CHROME,.022,{n:close?8:4,across:3,r0:.010,r1:.010});});
-};
-
 // ---- the Chevrolets of 1955 to 1957, on the shells of roadrlc-tri.js ----
 const cowl=(ctx,{C})=>{ // a scoop in the car's own colour, open ahead
  const {g,paint,PAINT,hero,close,hi,far,bonnet,dz}=ctx,at=d=>bonnet(d,0)[1];
@@ -67,10 +52,10 @@ const lidHole={lid:{start:.698,end:1.102,half:()=>.156,open:.62}};
 const MILL={hole:[.700,1.060],half:.150,K:.70,up:.790,mid:.875,well:false};
 export const pack=donorPack([
  {pack:merc,car:'merc51',shape:seats('#efe6cf','#d8c9a4'),cars:{
-  '100-17632-merc51':{shape:seats('#f1ead4','#2a6d50')},'hundred-j2816':{}}},
- {pack:merc,car:'merc51',drop:plainMerc,after:custom49,cars:{
+  '100-17632-merc51':{shape:seats('#f1ead4','#2a6d50')},'hundred-j2816':{},'100-54662-merc51':{shape:seats('#1c1d1f','#26272a')},'100-29217-merc51':{shape:seats('#efeee6','#d8d5ca'),wheel:{...DISC,ribs:[.86,.60],wall:[.007,.085]}}}},
+ {pack:merc49,car:'merc49',cars:{
   '100-mercury-14641':{shape:seats('#e8ded1','#3a2c58')},'100-17632-merc49':{shape:seats('#eee1c9','#b42b2a')},'100-57347':{shape:seats('#202125','#2d2e30')},
-  '100-27009-merc':{shape:seats('#f2ead8','#e2d9c2')},'hundred-j0409':{shape:seats('#f5e5cb','#e7d0ae')}}},
+  '100-27009-merc':{shape:seats('#f2ead8','#e2d9c2')},'hundred-j0409':{shape:top('#d9c39a','#f5e5cb','#e7d0ae')},'100-29217-merc49':{shape:seats('#a4242b','#7e1b22'),wheel:RED}}},
  {pack:box49,car:'shoebox',shape:seats('#eae6da','#c7c5be'),wheel:{wall:undefined,lip:.034,dish:.040},after:(ctx,kit)=>{if(ctx.hero)tower10(kit)(ctx,MILL);},cars:{'100-56568-black':{},'100-56568-mint':{}}},
  {pack:s57,car:'s57',cars:{'hundred-54521':{open:true,shape:top('#17181a','#b8a541','#2c2926')},'100-54651-chevy150':{open:true,shape:top('#1f9eae','#e8e6dc','#329eb2')}}},
  {pack:s56,car:'s56',shape:lidHole,after:(ctx,kit)=>{if(!ctx.hero)blower(.900)(ctx,kit);},bay:(ctx,kit)=>blower(.900)(ctx,kit),cars:{

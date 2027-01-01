@@ -2,7 +2,7 @@
 import {idCoat} from './roadid-tools.js?v=1';
 import {CARS as D} from './road100-early-d-data.js?v=1';
 import {CARS as N} from './road100-preferred-n-data.js?v=1';
-import {CARS as X} from './road100-preferred-x-data.js?v=1';
+import {CARS as X} from './road100-preferred-x-data.js?v=2';
 import {CARS as ME} from './road100-mid-e-data.js?v=1';
 const rows=[
   {

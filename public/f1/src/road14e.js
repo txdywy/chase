@@ -2,7 +2,7 @@
 // rear axles behind skirts. The whole shell tips forward, as on the casting, over a silver tank, a hose reel and pumps.
 // From photographs of the casting; no scans, third-party meshes or badges, and the oil firm named on it is invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,bent,facing,rounded,holed} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

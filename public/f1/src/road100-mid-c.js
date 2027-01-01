@@ -2,7 +2,7 @@
 // 54511 uses the documented same-tool 17824 shell stations/drag chassis;
 // all decals, chute paint, edition IDs are original to 54511.
 import {clubTools} from './roadclub.js?v=5';
-import {blownV8} from './road22d.js?v=1';
+import {blownV8} from './road22d.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const P=o=>({fairing:.049,crisp:.009,ownDoors:true,clearance:.026,fan:26,columns:14,shoulder:[.095,.075],sill:.17,flare:[0,.5,.6],cuts:[[0,.04,.08,.15,.23,.32,.42,.52,.62,.72,.82,.90,.96,1],[0,.12,.26,.40,.56,.72,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.04,round:.07,trim:.016,margin:[.92,.77],blend:.22,chrome:true,pull:[.10,.05,-.03,-.05],...more});
