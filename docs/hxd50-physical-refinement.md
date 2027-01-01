@@ -1,7 +1,7 @@
 # HXD50 · Custom T-Bird
 
-The [Mattel gallery](https://creations.mattel.com/products/hot-wheels-x-kenny-scharf-vehicle-hxd50) supplies the side, open bonnet, rear and overhead references. The edition overrides roof, sill, floor, bonnet and door sections locally. The underlying 6207 casting and its hinge remain shared.
+The car stands on the garage's own body of this casting (`road18b.js`), with its opening bonnet and full engine bay. From the [Mattel gallery](https://creations.mattel.com/products/hot-wheels-x-kenny-scharf-vehicle-hxd50): a roof in the colour of the body, open side windows, white seats, red round the screen and over the mouth, five blades and a red line on each wheel.
 
-The two red arms leave a blue gap over the waist. The hood face, front fender loops and small stars are freehand geometric approximations. The wheel rings use the same animation flags as the tyres. The roof and overhang proportions are estimates.
+The creatures on the sides, roof, bonnet and boot are drawn by hand in `roaddesigner-data.js` after the side and overhead photographs; no photograph is used as a texture. Shades and small strokes are approximations.
 
-Run `node --test tests/designer-wave14.test.mjs` to check moving paint, hinge position, rotating redlines and rear trim.
+Run `node --test tests/designer-wave14.test.mjs`.

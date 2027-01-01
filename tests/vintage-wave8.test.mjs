@@ -22,3 +22,29 @@ for(const t of ts.slice(0,1))test(t.road.physicalSku+' five LODs: original US cl
  assert.ok(roofN>10,'only original matte black cap');
  }
 });
+
+test('US Python retains eight inlet throats and four stacked recessed outlets at every detail level',()=>{
+ const r=ts.find(t=>t.id===6013).road,{z0}=roadGeometry(r),ink=lin('#161a1a');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),ports=new Set(),pipes=new Set(),depths=Array.from({length:4},()=>[]);
+  for(let i=0;i<v.length;i+=STRIDE){
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<.00001))continue;
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(Math.abs(y-1.149)<.0001&&v[i+4]>.8){
+    for(const cx of [-.037,.037])for(const cz of [1.133,1.207,1.353,1.427])
+     if(Math.hypot(x-cx,d-cz)<.002)ports.add(cx+','+cz);
+   }
+   // The outer lip and recessed floor both follow the tilted base panel.
+   if(d>4.1&&x>.53&&x<.59){
+    const j=Math.round((y-.446)/.066);
+    if(j>=0&&j<4)depths[j].push(d);
+   }
+   if(d>4.1&&Math.abs(x-.56)<.002&&v[i+5]>.7){
+    for(let j=0;j<4;j++)if(Math.abs(y-.452-j*.066)<.014)pipes.add(j);
+   }
+  }
+  assert.equal(ports.size,8,'inlets LOD '+lod);
+  assert.equal(pipes.size,4,'exhaust LOD '+lod);
+  for(const group of depths)assert.ok(Math.max(...group)-Math.min(...group)>.010,'recess LOD '+lod);
+ }
+});
