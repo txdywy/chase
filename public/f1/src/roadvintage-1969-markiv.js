@@ -21,25 +21,45 @@ const base=tailor(key,{shape,wheel,parts:t=>{
   line(bonnet,[[2.78,.62],[2.78,.78],[3.0,.78],[3.0,.62],[2.78,.62]],.005,shut,satin,.012);
  });
  // Central cooling opening is a depressed cast dish framed by the sloping nose.
- grid(g,range(pick(18,12,7,5),u=>range(11,v=>bonnet(mix(.79,1.20,u),mix(-.30,.30,v),.006))),t.tint(paint,.67),satin,true);
- for(const d of [.77,1.22])line(bonnet,[[d,-.30],[d,.30]],.011,paint,PAINT,.013);twin(()=>line(bonnet,[[.78,.30],[1.22,.30]],.009,paint,PAINT,.010));
+ // Roll the perimeter into the actual recessed surface, including the four corners.
+ const mouth=(u,v,h)=>bonnet(.995+.216*u,(.306-.027*u-.028*u**8)*v,h);
+ grid(g,range(pick(24,16,10,6),u=>range(15,v=>mouth(2*u-1,2*v-1,.006))),t.tint(paint,.67),satin,false);
+ for(const sign of[-1,1]){
+  const run=range(pick(24,15,9,5),u=>2*u-1);
+  grid(g,run.map(u=>[[.94,.006],[.99,.012],[1.025,.011],[1.083,-.004]].map(([k,h])=>mouth(u,k*sign,h))),paint,PAINT,sign<0);
+  grid(g,run.map(v=>[[.94,.006],[.99,.012],[1.025,.011],[1.083,-.004]].map(([k,h])=>mouth(k*sign,v,h))),paint,PAINT,sign>0);
+ }
  // Production US roof left/right has a low molded scoop; body-colour
  // rectangular tail hatch panel and recessed short rear vents.
  if(hi){
   const y=1.085;g.loft([[2.21,.050,y-.038,y+.017],[2.27,.076,y-.035,y+.039],[2.41,.075,y-.032,y+.038],[2.48,.044,y-.030,y+.008]].map(([d,w,bot,top])=>({x:.29,z:dz(d),w,bot,top,e:3.6})),{seg:14,sub:1,c:paint,m:PAINT});
   for(const x of[-.18,.02])for(let j=0;j<4;j++)rod([[x-.035,1.096,2.24+j*.047],[x+.035,1.096,2.24+j*.047]],.005,shut,satin,6);
-  twin(()=>{line(bonnet,[[2.81,.38],[3.65,.38],[3.68,.04]],.005,shut,satin,.009);for(let j=0;j<6;j++)line(bonnet,[[3.76+j*.041,.03],[3.76+j*.041,.33]],.004,shut,satin,.010);});
+  twin(()=>{
+   line(bonnet,[[2.81,.38],[3.65,.38],[3.68,.04]],.005,shut,satin,.009);
+   // Rounded ends and a painted upper return on each hinged deck slot.
+   for(let j=0;j<6;j++){
+    const d=3.76+j*.041;
+    const slot=(u,k,h)=>bonnet(d+k*(.009-.007*u**12),.18+.15*u,h);
+    const run=range(pick(18,12,8,5),u=>2*u-1);
+    grid(g,run.map(u=>[slot(u,-1,.011),slot(u,1,.011)]),shut,satin,true);
+    grid(g,run.map(u=>[slot(u,1,.011),slot(u,1.36,.014),slot(u,2,-.002)]),paint,PAINT,true);
+   }
+  });
  }
  // Original broad cast tail with body-coloured lamp circles and twin shallow
  // metal exhaust tips; original zinc lower body not modern trim.
- twin(()=>{if(hi)t.disc(stern,.54,.50,.006,[[.065,.058,.002,paint,PAINT],[.058,.051,.004,shut,satin],[.051,.001,.004,paint,PAINT]],.84);drumPlaceholder(t,.34,L);});
+ twin(()=>{if(hi)t.disc(stern,.54,.50,.006,[[.065,.058,.002,paint,PAINT],[.058,.051,.004,shut,satin],[.051,.001,.004,paint,PAINT]],.84);exhaust(t,.34);});
  box(0,.25,2.20,1.45,.037,3.80,cast,m);
  if(hi){const{hoop}=parts26(t.kit);for(let k of[0,1]){let r=k?G.rR:G.rF;hoop(t.ctx,k,[[r-.016,.001],[r-.018,.0035],[r-.032,.0035],[r-.034,.001]],[.61,.016,.023],t.kit.enamel);}}
 }});
-function drumPlaceholder(t,x,L){const{drum,satin}=t;const m=t.kit.METAL;drum([x,.30,L-.04],'z',[[.032,-.026],[.050,.008],[.038,.023],[.026,.023],[.001,.017]],cast,m,t.hi?14:8);}
+function exhaust(t,x){
+ const tip=[x,.304,L-.035],n=t.pick(28,18,12,8);
+ t.drum(tip,'z',[[.042,-.045],[.049,.012],[.047,.038],[.042,.044],[.032,.044],[.029,.040]],cast,t.kit.METAL,n);
+ t.drum(tip,'z',[[.029,.040],[.028,.027],[.001,.025]],black,t.satin,n);
+}
 export const pack={...base,openers:(kit,api)=>({[key]:(ctx,parts)=>{
  const{S}=ctx,r=ctx.G.rR;api.carve(ctx,[{pick:([x,y,d],i)=>i<parts.cabin&&Math.abs(x)<.76&&y<S.floor(d)+.017&&d>E-.02&&d<L-.14},
- {pick:(c,i)=>(i<parts.cabin||i>=parts.features)&&!(i>=parts.features&&(c[1]<.276||Math.abs(c[0])<.72&&(c[1]<.34&&c[2]<E+.55||Math.hypot(c[1]-r,c[2]-Z)<.15&&Math.abs(c[0])<.70))),cut:[[0,0,-1,-E],[0,-1,0,-.246]],hinge:[7,0,.34,L-.12],back:(row,i)=>i<parts.cabin&&row[9]===kit.PAINTED&&row[12]>.84&&ctx.paint.every((c,j)=>Math.abs(row[6+j]-c)<1e-5)?[.014,cast,kit.METAL]:null}],kit);
+ {pick:(c,i)=>(i<parts.cabin||i>=parts.features)&&!(i>=parts.features&&(c[1]<.276||c[2]>L-.10&&Math.abs(Math.abs(c[0])-.34)<.055&&c[1]<.36||Math.abs(c[0])<.72&&(c[1]<.34&&c[2]<E+.55||Math.hypot(c[1]-r,c[2]-Z)<.15&&Math.abs(c[0])<.70))),cut:[[0,0,-1,-E],[0,-1,0,-.246]],hinge:[7,0,.34,L-.12],back:(row,i)=>i<parts.cabin&&row[9]===kit.PAINTED&&row[12]>.84&&ctx.paint.every((c,j)=>Math.abs(row[6+j]-c)<1e-5)?[.014,cast,kit.METAL]:null}],kit);
  const{g,G,dz}=ctx,{box,rod,drum,form}=api.tools(ctx),{grid,range}=kit,m=kit.METAL;
  box(0,.285,3.52,1.35,.045,1.53,cast,m);box(0,.452,E+.025,1.22,.35,.075,cast,m);box(0,.46,3.18,.52,.23,.81,cast,m);
  kit.pair(g,()=>{form(.24,[[2.81,.10,.49,.65],[2.95,.17,.50,.72],[3.43,.16,.48,.70],[3.58,.10,.48,.64]],cast,m,{seg:18,e:3.3});for(let j=0;j<4;j++)drum([.18,.713,2.98+j*.12],'y',[[.022,-.02],[.032,-.02],[.033,.025],[.02,.025],[.015,.010]],cast,m,16);rod([[.33,.56,2.94],[.44,.48,3.18],[.45,.40,4.07]],.034,cast,m,10);

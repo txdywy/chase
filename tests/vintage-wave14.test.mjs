@@ -12,3 +12,16 @@ test('6257 five LODs: static clear glazing, black RHD cockpit, genuine rear lid,
  assert.ok(a>100&&b>100&&glass>30);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>100&&steer>100,[moving,motor,steer]);else assert.equal(moving,0);
  }
 });
+test('6257 rounded cooling dish faces up, six slots per bank follow the lid and two outlets stay fixed',()=>{
+ const {v}=buildRoadCar(r,3),slots=[new Set(),new Set()],tips=[0,0];let dish=0;
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-G.z0,f=Math.floor(v[i+16]+1e-5),bank=Number(x>0);
+  if(d>.81&&d<1.18&&Math.abs(x)<.22&&y>.48&&v[i+9]===K.COLOR&&v[i+4]>.75)dish++;
+  if(d>3.74&&d<3.99&&Math.abs(x)<.34&&y>.71&&f===7&&v[i+4]>.55){
+   const j=Math.round((d-3.76)/.041);
+   if(Math.abs(d-3.76-.041*j-.009)<.001)slots[bank].add(j);
+  }
+  if(d>4.39&&[.042,.049,.047,.032,.029,.028].some(a=>Math.abs(Math.hypot(Math.abs(x)-.34,y-.304)-a)<1e-5)){assert.equal(f,0);tips[bank]++;}
+ }
+ assert.ok(dish>40,dish);assert.deepEqual(slots.map(s=>s.size),[6,6]);assert.ok(tips.every(n=>n>=224),tips);
+});
