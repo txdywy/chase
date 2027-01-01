@@ -156,6 +156,18 @@ void main(){
   else if(id<5.5){float a=(aExt.w-id)*(id<4.5?uAnim.y:uAnim.z);p=rotX(p,a);n=rotX(n,a);}
   else if(id<6.5)p*=1.-uAnim.w;
 #if defined(STREET)||defined(DEPTH)
+  // Original 1970 Heavyweights: gate hinged at the bottom of a tipping
+  // dump bed (compound parent-and-child hinge), and inclined rotating drum.
+  // Dedicated unused IDs, no change to any existing model's motion.
+  else if(id==39.){float a=.5*uAnim.y,b=.37*uAnim.y;vec3 h=vec3(0.,.055,.190);p=rotX(rotX(p-h,b)+h,a);n=rotX(n,a+b);}
+  else if(id==40.){float a=uAnim.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));p=rotX(p,.20);n=rotX(n,.20);p.xy=r*p.xy;n.xy=r*n.xy;p=rotX(p,-.20);n=rotX(n,-.20);}
+  // The two original 1970 detachable Heavyweights trailers: their
+  // back wheels retain the wheel subflags, both axles/panels share the
+  // same rear-axle pivot and separation animation. First clear the cab,
+  // then settle the nose of the disconnected body down, no hovering.
+  else if(id==41.||id==42.){float t=clamp(uAnim.y/2.5,0.,1.),sl=smoothstep(.10,.70,t),pitch=smoothstep(.66,1.,t);
+   if(id==41.){float sub=aExt.w-id;if(sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;p=rotX(p,uWheel.y);n=rotX(n,uWheel.y);}
+   p=rotX(p,-.176*pitch);n=rotX(n,-.176*pitch);p.z+=2.30*sl;p.y+=.32*sin(3.14159265*t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
