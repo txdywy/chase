@@ -35,3 +35,21 @@ test('US Police Cruiser factory vector markings and genuine red beacon, HK side-
  assert.equal(sample(m,(v,k)=>v[k+2]-g.z0>4.0&&Math.abs(v[k])<.40&&([.98,.28,.018].every((n,j)=>Math.abs(n-v[k+6+j])<1e-4)||[.96,.67,.022].every((n,j)=>Math.abs(n-v[k+6+j])<1e-4))).length,0);
  }
 });
+test('6266 seven upright grille ribs face forward, spare pressing faces aft, paired orange lamps stay fixed',()=>{
+ const r=cars.find(t=>t.id===6032).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),ribs=new Set(),lamps=new Set();let crown=0,hood=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,f=Math.floor(v[i+16]+1e-5);
+   if(d<-.065&&Math.abs(v[i+6]-.61)<1e-5&&Math.abs(x/.067-Math.round(x/.067))<1e-4){
+    assert.equal(f,0);if(v[i+5]<-.90)ribs.add(Math.round(x/.067));
+   }
+   if(d>5.25&&Math.abs(x)>.79&&v[i+9]===K.LIGHT&&Math.abs(v[i+7]-.176)<1e-5){
+    assert.equal(f,0);lamps.add(Math.sign(x));
+   }
+   if(d>5.35&&y>.545&&y<.83&&Math.abs(x)<.19&&v[i+5]>.7&&f===0)crown++;
+   if(f>=6&&d>.25&&d<1.50&&y>.79)hood++;
+  }
+  assert.equal(ribs.size,7);assert.equal(lamps.size,2);assert.ok(crown>10);if(lod===3)assert.ok(hood>30);
+ }
+});
