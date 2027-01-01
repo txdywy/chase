@@ -19,3 +19,22 @@ test('US Porsche: actual tapered rear glass moves, clear fixed windshield and lo
  for(const s of[-1,1])assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k]*s>.12&&Math.abs(v[k+2]-G.z0-G.S.seat)<.45&&color(v,k,lin('#ece8d7'))).length>120);
  assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k+2]-G.z0>2.5&&v[k+2]-G.z0<3.8&&v[k+1]>.48&&color(v,k,lin('#c8c8c2'))).length>300);
 });
+test('HK 6417 twelve intake bores stay fixed and the six tapered tail lenses follow the gloss panel',()=>{
+ const r=cars[0].road,{z0}=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const m=buildRoadCar(r,lod),bores=new Set(),lamps=new Set(),moving=lod===3?7:0;
+  for(const j of new Set(m.i)){
+   const k=j*STRIDE,v=m.v,x=v[k],d=v[k+2]-z0;
+   if(color(v,k,[.088,.090,.085])&&v[k+1]>.97){
+    assert.equal(flag(v,k),0);
+    bores.add(Math.sign(x)*(1+Math.round((d-2.425)/.106)));
+   }
+   if(color(v,k,lin('#d3482c'))&&v[k+5]>.6){
+    assert.equal(flag(v,k),moving);
+    lamps.add(Math.sign(x)*(1+Math.round((Math.abs(x)-.43)/.175)));
+   }
+  }
+  assert.equal(bores.size,12);assert.equal(lamps.size,6);
+  assert.ok(sample(m,(v,k)=>color(v,k,lin('#131415'))&&flag(v,k)===moving&&v[k+10]<.3).length>0);
+ }
+});
