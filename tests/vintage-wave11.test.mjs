@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===6019),r=t.road;await loadCars([t]);const G=roadGeometry(r);
 test('1969 Show n Go catalog: all four original Gilford concepts as distinct physical castings, Torero truthful opening bonnet',()=>{const a=ROAD_TEAMS.filter(t=>t.road.vintageReleaseYear===1969&&t.road.collection.startsWith('SHOW N GO'));assert.deepEqual(a.map(t=>+t.road.physicalSku).sort(),[6258,6259,6260,6261]);assert.equal(new Set(a.map(t=>t.road.physicalEdition)).size,4);assert.equal(r.physicalSku,'6260');assert.ok(r.physicalPlainPaint&&r.physicalEdition.includes('cream-bearing'));assert.equal(seriesOf(t),'vintage');assert.equal(r.open.view,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,'6260'));assert.equal(site().get('f1/sources.html').split('<li id="'+r.key+'">').length,2);assert.ok(ROAD_PAINT[r.key].finishes[0].name.includes('原始实体'));});
 test('6260 five LODs: genuinely openable rectangular hood, fixed shallow cast Hemi, clear static windshield, stable original redlines',()=>{
@@ -23,4 +23,27 @@ test('6260 closed bonnet actually clears every fixed engine casting surface',()=
   if(Number.isFinite(surface)){covered++;if(y>surface-.002)high++;}
  }
  assert.ok(covered>250,'projected actual fixed cast engine against actual lid');assert.equal(high,0,'no silver engine can protrude into the painted closed lid');
+});
+
+test('6260 outward wrap glass and paired banks of four side and three rear pressed vents',()=>{
+ const shade=lin(r.paint).map(c=>c*.36);
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),sides=[new Set(),new Set()],rear=[new Set(),new Set()];
+  let n=0,up=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,k=Number(x>0);
+   if(v[i+9]===K.GLASS&&y>.99){n++;up+=v[i+4];}
+   if(!shade.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5))continue;
+   assert.equal(Math.floor(v[i+16]+1e-5),0);
+   if(d<2&&v[i+3]*Math.sign(x)>.5)
+    sides[k].add(Math.round((d-1.373-.039*(y-.339)/.275)/.094));
+   if(d>3.7&&v[i+4]>.5)
+    rear[k].add(Math.round((d-3.765-.056*(Math.abs(x)-.116)/.348)/.103));
+  }
+  assert.ok(n>10&&up/n>.75,'upper glass '+lod);
+  if(lod>=1)for(const k of [0,1]){
+   assert.equal(sides[k].size,4);
+   assert.equal(rear[k].size,3);
+  }
+ }
 });

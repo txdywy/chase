@@ -4,7 +4,7 @@
 // drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const along=l=>d=>{let i=0;while(i<l.length-2&&l[i+1][0]<d)i++;const [a,b]=[l[i],l[i+1]];return mix(a[1],b[1],unit((d-a[0])/(b[0]-a[0])));};
 

@@ -2,7 +2,7 @@
 // hand-drawn cross sections, but period five-spoke redlines, original clear
 // glass and light molded seats, no modern mirrors/lights/plate, true rear
 // clamshell over three vertical zinc turbines and US green body extension.
-import{SHAPES09K,WHEELS09K,features09k}from'./road09k.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
+import{SHAPES09K,WHEELS09K,features09k}from'./road09k.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
 const key='vintage-6424-us-applegreen',base=SHAPES09K.tribaby;
 const S={...base,eliteCompactLOD:true,cabin:{...base.cabin,glassTint:null,periodSeat:true},trimming:['#e5ddc1','#cfc5a9',true]};
 const W={...WHEELS09K.tribaby,count:5,width:.041,lip:.026,dish:.027,bright:true,polished:true,hub:true,taper:[.62,.95,1.42,2],cap:'#d7d8d0',tone:'#c5c6c1'};

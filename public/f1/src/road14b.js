@@ -2,9 +2,9 @@
 // of its grille, a hoop on the bumper, a cream band along each flank and a braced cradle over the rear axle in its bed. In
 // the form of road18.js, whose engine bay it shares. From photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {SHAPES18,openers18} from './road18.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {SHAPES18,openers18} from './road18.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2)),T0=SHAPES18.texas;
 // The rear edge of the bonnet; the bed: its two ends, half width and floor. How much higher than the donor's its engine sits;

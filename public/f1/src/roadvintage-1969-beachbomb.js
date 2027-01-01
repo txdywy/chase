@@ -1,212 +1,169 @@
-// 1969 original Hong Kong Volkswagen Beach Bomb 6274, normal side-loading
-// production casting, NOT the rare rear-loader prototype or 2002/2003 retools.
-// Large blue transparent moon roof, side and rear glass, two molded side boards.
-import {lin,STRIDE} from './mesh.js?v=5';
-import {K} from './car.js?v=7';
-import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {range,undress,facing,rounded} from './road21forms.js?v=1';
-const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
-const along=(rows,v)=>{for(let k=1;k<rows.length;k++)if(v<=rows[k][0]){const [a,p]=rows[k-1],[b,q]=rows[k];return mix(p,q,unit((v-a)/(b-a)));}return rows[rows.length-1][1];};
+// Volkswagen Beach Bomb, the original side loader of 1969 (Hong Kong, 6274), on a body of its own: a low narrow bus with a broad box along each
+// side, a board stuck down through each box so that its tip comes out again behind the front wheel, a roof that is one long pane of blue plastic,
+// open windows in the doors of the cab and blue ones behind them, and a tail cut out over a plated engine. Nothing opens. Measured on photographs of
+// the production casting; no scans, no marks.
+import {lin} from './mesh.js?v=5';
+import {pressed} from './roadvintage-redline.js?v=1';
+import {plate,soft,rib,redlines} from './roadvintage-1970-kit.js?v=1';
+import {tools,range,mix,unit,flow,shared} from './roadvintage-1970-tools.js?v=1';
+const key='vintage-6274-hk-purple';
 
-// Distances run back from the bumper. The axles, the foot of the skin, the shelf, the eave, the step where the box begins, half the box.
-const AXLE=.790,REAR=3.190,FOOT=.370,SHELF=1.083,EAVE=1.640,STEP=1.330,BOX=.900;
-// The skin by height: where its nose and its tail stand, half its width; then the roof, drawn in from the eave [how far, height].
-const NOSE=[[.37,.072],[.48,.040],[.62,.022],[.80,.020],[.96,.030],[1.08,.052],[1.15,.078],[1.30,.158],[1.45,.246],[1.58,.324],[1.64,.350]];
-const TAIL=[[.37,3.966],[.50,3.990],[.80,4.000],[1.08,3.984],[1.30,3.940],[1.50,3.872],[1.64,3.806]];
-const WIDE=[[.37,.762],[.50,.790],[.72,.806],[.98,.800],[1.08,.780],[1.20,.760],[1.40,.722],[1.64,.672]];
-const CAP=[[0,1.640],[.014,1.682],[.044,1.726],[.096,1.768],[.142,1.788],[.332,1.830],[.480,1.844],[.672,1.850]];
-// Openings: the cab's window [front, rear, foot, top], the light in the roof [front, rear, half], the tail that lifts [half, foot, top] and its glass.
-const CABIN=[.500,1.170,1.190,1.550],SKY=[.91,3.40,.530],GATE=[.610,.500,1.585],PANE=[.500,1.190,1.500],screenFoot=1.170,screenTop=1.585,WINDOWS=[[1.39,2.17,1.195,1.530],[2.23,3.08,1.195,1.530],[3.14,3.72,1.195,1.530]];
-const R1=.110,R0=y=>mix(.350,.250,unit((y-1.08)/.50));
-const lead=y=>Math.max(.430,along(NOSE,y)+R0(y)),lean=(d,y)=>d>=CABIN[1]?d:CABIN[1]-(CABIN[1]-d)*(CABIN[1]-lead(y))/(CABIN[1]-.430);
-const flank=(d,y)=>along(WIDE,y);
-// One half of an outline at a height: at(stretch, share): 0 the nose, 1 its corner, 2 the flank, 3 the corner behind, 4 the tail.
-const plan=(y,inset=0)=>{const w=along(WIDE,y)-inset,a=along(NOSE,y)+inset*.80,b=along(TAIL,y)-inset*.55,p=Math.min(R0(y),w*.98),q=Math.min(R1+.05,w*.98);
- return (k,t)=>k===0?[t*(w-p),a]:k===1?[w-p+p*Math.sin(t*Math.PI/2),a+p*(1-Math.cos(t*Math.PI/2))]:k===2?[w,t<=0?a+p:t>=1?b-q:t]:k===3?[w-q+q*Math.cos(t*Math.PI/2),b-q+q*Math.sin(t*Math.PI/2)]:[(1-t)*(w-q),b];};
+// Distances run back from the front bumper. The axles, the foot of the skin between the wheels, the belt of the cab, the top of the box, the eave; where the box
+// begins and ends, half its width; the rear edge of the door.
+const AXLE=.790,REAR=3.190,SILL=.305,BELT=1.120,BOX=1.205,EAVE=1.552,STEP=1.430,END=3.945,WIDE=.875,POST=1.300,N0=.190;
+// By height: where the nose and the tail stand on the middle line, how far the corners lie behind (ahead of) it, half the width of the bus.
+const NOSE=flow([[.30,.076],[.485,.064],[.62,.057],[.85,.060],[1.00,.076],[1.07,.096],[1.105,.124],[1.120,.160],[1.150,.205],[1.190,.243],[1.40,.366],[1.56,.462]]),
+ BACK=flow([[1.10,3.880],[1.21,3.862],[1.40,3.800],[1.56,3.735]]),EDGE=flow([[.30,.135],[.80,.128],[1.07,.112],[1.12,.100],[1.19,.090],[1.40,.072],[1.56,.058]]),
+ HALF=flow([[.30,.730],[.50,.742],[.80,.748],[1.05,.742],[BELT,.730]]),UPPER=flow([[BELT,.712],[1.19,.700],[1.40,.668],[1.56,.640]]),half=y=>y<=BELT?HALF(y):UPPER(y);
+// The wheel openings, [distance, height]: neither is round, and the front one runs out under the door.
+const FRONT=[[.262,.470],[.285,.505],[.340,.590],[.390,.665],[.450,.727],[.510,.770],[.570,.797],[.650,.816],[.740,.824],[.830,.819],[.900,.805],[.970,.780],[1.030,.746],[1.085,.700],[1.135,.625],[1.180,.540],[1.220,.450],[1.255,.370],[1.275,SILL]],
+ AFT=[[2.645,SILL],[2.690,.410],[2.740,.512],[2.795,.600],[2.855,.685],[2.920,.750],[2.990,.798],[3.060,.826],[3.140,.838],[3.220,.832],[3.300,.808],[3.370,.772],[3.430,.730],[3.480,.682],[3.525,.615],[3.555,.545],[3.575,.475]];
+// Openings: the door's window, the two behind it, the light in the roof [front, rear, half].
+const DOOR=[[.288,1.190,.05],[POST-.018,1.190,.04],[POST-.018,1.530,.04],[.288,1.530,.05]],MIDDLE=[[1.400,1.190,.05],[2.352,1.190,.05],[2.352,1.532,.05],[1.400,1.532,.05]],HIND=[[2.478,1.190,.05],[3.395,1.190,.10],[3.365,1.532,.13],[2.478,1.532,.05]],SKY=[.610,3.455,.450];
 
-export const SHAPES07G={
- 'vintage-6274-hk-purple':{
-  // (the skin of the shared body is dropped again in features07g: every panel of this one is its own)
-  front:AXLE,length:4.000,crown:0,fairing:.10,crisp:.010,ownDoors:true,thin:true,fan:8,columns:3,eye:.24,
-  shoulder:[.040,.035],sill:.300,flare:[0,.5,.6],sidewall:[0,0],
-  arches:[[.05,.2,0,1],[.05,.2,0,1]],
-  body:[[0,1.100,1.090,.740],[.60,1.110,1.100,.780],[2.80,1.110,1.100,.780],[4.000,1.100,1.090,.760]],
-  nose:[[.40,.01],[.80,0],[1.10,.004]],tail:[[.40,.01],[.75,0],[1.00,.004]],sweep:[.010,.010],
-  cabin:{open:{foot:[.200,.60],top:[.400,.58,1.560],bow:0,bare:true},a:.200,b:.400,c:1.560,d:1.700,base:.700,roof:.620,door:1.20,quarter:1.60,frit:.5},
-  seat:1.080,trimming:['#343b3a','#333a39'],cuts:[[0,.5,1],[0,1]],
-  hem:(d,open)=>Math.max(open,FOOT),floor:()=>.330,
- },
-};
-export const WHEELS07G={
- // five short plated spokes deep in a broad plated lip
- 'vintage-6274-hk-purple':{count:5,width:.030,lip:.035,twist:0,caliper:'#1c1d20',dish:.040,polished:true,bright:true,hub:true,taper:[.95,1.05,1.25,1.60],cap:'#c6c6c5'},
-};
+const packShape=shared(4.000,AXLE,{
+ // (the skin of the shared body is dropped again: every panel of this one is its own)
+ eye:.24,sill:.300,body:[[0,1.000,.990,.740],[.60,1.010,1.000,.780],[2.80,1.010,1.000,.780],[4.000,1.000,.990,.760]],nose:[[.40,.01],[.80,0],[1.00,.004]],tail:[[.40,.01],[.75,0],[.95,.004]],
+ cabin:{open:{foot:[.200,.60],top:[.400,.58,1.46],bow:0,bare:true},a:.200,b:.400,c:1.560,d:1.700,base:.700,roof:.620,door:1.20,quarter:1.60,frit:.5},
+ seat:1.080,trimming:['#343b3a','#333a39'],hem:(d,open)=>Math.max(open,SILL),floor:()=>.300});
 
-export function features07g(kit){
- const {C,GLASS,glass,LIGHT,LENS,CHROME,METAL,steel,enamel,tint,grid}=kit;
- const {shop,spin,turned}=clubTools(kit),{hoop}=parts26(kit);
- const blueGlass=lin('#3b84a3'),blueMat=[K.GLASS,.12,.94,.85];
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.50,.03,.12),cloth=C(.70,.02,.10),chrome=[steel,CHROME],deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],grey=[.12,.14,.13],cream=[.17,.19,.16],ruby=[.74,.030,.022],amber=[.95,.34,.02],clear=[.82,.84,.86],alloy=[[.42,.43,.45],METAL];
- return {
- 'vintage-6274-hk-purple'(ctx){
-  const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,box,drum}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],shut=tint(paint,.14);
-  undress(g);
-  const F=[0,0,-1],O=[1,0,0],N=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d,K=(n,a,b)=>range(n,t=>mix(a,b,t));
-  const form=(x,rows,c,m,{e=5,seg=14}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?Math.min(seg,10):hi?8:6,sub:1,c,m});
-  const flat=(l,n)=>[...new Set(l.map(v=>+v.toFixed(4)))].sort((a,b)=>a-b).filter((v,i,q)=>!i||v-q[i-1]>n);
-  const over=q=>[...q.slice(1).reverse().map(([x,d])=>[-x,d]),...q],corner=pick(9,6,3,2);
-  const arch=(c,r)=>d=>{const q=(r+.046)**2-(d-c)**2;return q>0?Math.max(FOOT,r+Math.sqrt(q)):FOOT;},footF=arch(AXLE,G.rF),footR=arch(REAR,G.rR),AF=G.rF+.046,AB=G.rR+.046;
+function features(kit){
+ const {C,LIGHT,CHROME,grid,tint}=kit;
+ return {[key](ctx){
+  const {g,hero,close,hi,paint,PAINT,dz,twin}=ctx,t=tools(ctx,kit),{pick,K,z,face,form,slab,rod,drum,steer}=t,P=[paint,PAINT],shut=[tint(paint,.40),C(PAINT[1],.30,PAINT[3])],kg={g,grid,range};
+  const zinc=[lin('#aeb1b0'),C(.30,.82,.34)],bright=[lin('#d3d6d6'),CHROME],deep=[[.005,.006,.007],C(.60,.02,.08)],dark=[lin('#2c3231'),C(.46,.04,.26)],floor=[lin('#232827'),C(.60,.03,.12)];
+  const blue=[lin('#3b84a3'),[kit.GLASS[0],.10,.94,.88]],ribbed=[lin('#2f7f9f'),[kit.GLASS[0],.12,.80,.88]],orange=[[.98,.28,.018],kit.enamel],yellow=[[.96,.67,.022],kit.enamel],ruby=[lin('#a31d22'),LIGHT];
+  const n=pick(5,3,2,0),len=pick(.13,.20,.45,9),R=(a,b,c,d,r)=>soft([[a,c],[b,c],[b,d],[a,d]],r,n);
 
-  // ==== the sides ====
-  const n0=pick(16,10,5,2),df=flat([.430,CABIN[0],CABIN[1],STEP,...K(n0,AXLE-AF,AXLE+AF).filter(d=>d>.43)],.012),db=flat([STEP,...K(n0,REAR-AB,REAR+AB),...K(pick(6,3,1,1),1.40,2.80),...K(pick(4,2,1,1),3.62,4.000-R1)],.012);
-  {let k=0;df.forEach((d,i)=>{if(Math.abs(d-CABIN[0])<Math.abs(df[k]-CABIN[0]))k=i;});df[k]=CABIN[0];k=0;df.forEach((d,i)=>{if(Math.abs(d-CABIN[1])<Math.abs(df[k]-CABIN[1]))k=i;});df[k]=CABIN[1];}
-  const skin=(s,ds,ys,at,foot,skip=()=>false)=>{for(let j=1;j<ys.length;j++){const [y0,y1]=[ys[j-1],ys[j]],m=(y0+y1)/2;let run=[];
-   const end=()=>{if(run.length>1)face([y0,y1].map(y=>run.map(d=>at(s,d,Math.max(y,Math.min(foot(d),y1))))),...P,[s,0,0]);run=[];};
-   for(let i=1;i<ds.length;i++){const q=(ds[i-1]+ds[i])/2;if(skip(q,m)||Math.min(foot(ds[i-1]),foot(ds[i]))>=y1&&foot(q)>=y1){end();continue;}if(!run.length)run=[ds[i-1]];run.push(ds[i]);}end();}};
-  const wall=(s,d,y,l=0)=>z([s*(flank(d,y)+l),y,lean(d,y)]);
-  // (the box: a plain side, rounded over at the top into its shelf, and round the corner behind)
-  const boxed=y=>BOX-.010*(1-unit((y-FOOT)/.10))-(y>1.045?.022*(1-Math.sqrt(Math.max(0,1-((y-1.045)/.038)**2))):0);
-  const yl=pick([FOOT,.45,.54,.64,.75,.86,.97,1.045,1.066,1.079,SHELF],[FOOT,.50,.64,.80,.95,1.045,1.070,SHELF],[FOOT,.55,.80,1.045,SHELF],[FOOT,.72,SHELF]);
-  const low=flat([FOOT,.44,.52,.62,.72,.85,.98,1.06,SHELF,...CABIN.slice(2),...WINDOWS.flatMap(w=>w.slice(2)),screenFoot,screenTop,EAVE,...(hi?[1.27,1.35,1.45]:[])],.001);
-  for(const s of [1,-1]){
-   skin(s,df,low,(s,d,y)=>wall(s,d,y),footF,(d,y)=>d>CABIN[0]&&d<CABIN[1]&&y>CABIN[2]&&y<CABIN[3]);
-   const upper=(s,d,y,l=0)=>z([s*(flank(d,y)+l),y,Math.min(d,along(TAIL,y)-R1-.022)]);
-   skin(s,flat([STEP,...WINDOWS.flatMap(w=>w.slice(0,2)),...K(pick(15,9,4,2),1.37,3.76)],.001),low.filter(y=>y>=SHELF-.001),upper,()=>0,(d,y)=>WINDOWS.some(([a,b,c,e])=>d>a&&d<b&&y>c&&y<e));
-   for(const [a,b,c,e] of WINDOWS){
-    face(K(pick(5,3,2,1),c,e).map(y=>K(pick(8,5,3,1),a,b).map(d=>upper(s,d,y,-.009))),blueGlass,blueMat,[s,0,0]);
-    if(hi){const L=rounded([a+.005,b-.005,c+.005,e-.005],.034,pick(4,3,2,1));g.tube([...L,L[0]].map(([d,y])=>upper(s,d,y,.003)),.011,.010,{sides:5,c:paint,m:PAINT,up:[1,0,0]});}
-   }
-   skin(s,db,yl,(s,d,y)=>z([s*boxed(y),y,d]),footR);
-   // the step's face, the shelf
-   face([0,1].map(k=>yl.map(y=>z([s*(k?boxed(y):.70),y,STEP]))),...P,F);
-   face([...K(pick(8,5,2,1),STEP,3.87),3.92,3.955,3.980].map(d=>[.500,boxed(SHELF)-Math.max(0,d-3.87)**2*4].map(x=>z([s*x,SHELF-(d>3.96?.004:0),d]))),...P,U);
-   // the cab's window, in a dark seal
-   const [a,b,c,e]=CABIN;face(K(pick(5,3,2,1),c,e).map(y=>[a,(a+b)/2,b].map(d=>wall(s,d,y,-.008))),blueGlass,blueMat,[s,0,0]);
-   if(hi){const L=rounded([a+.004,b-.004,c+.004,e-.004],.050,pick(5,3,2,1));g.tube([...L,L[0]].map(([d,y])=>wall(s,d,y,.001)),.0130,.0130,{sides:pick(6,5,3,3),c:ink,m:satin,up:[1,0,0]});
-    if(close)rod(K(4,c,e).map(y=>[s*(flank(0,y)+.002),y,lean(.700,y)]),.0070,...chrome,5);}
-  }
-  // ==== the nose under the glass and over it ====
-  const nose=(lo,top,n)=>face(K(n,lo,top).map(y=>{const f=plan(y);return over([...range(pick(6,4,2,1),t=>f(0,t)),...range(corner,t=>f(1,t)).slice(1),[flank(0,y)-.001,lead(y)+.010]]).map(([x,d])=>z([x,y,d]));}),...P,F);
-  nose(FOOT,screenFoot,pick(12,8,4,2));nose(screenTop,EAVE,1);
-  // ==== the glass of the screen, wrapped, its seal, a wiper each side ====
-  const lies=(y,l)=>{const f=plan(y);return [...range(pick(6,4,2,1),t=>f(0,t)),...range(corner,t=>f(1,t)).slice(1)].map(([x,d])=>[x+l*unit(x/.6),d-l*(1-unit((d-.4)/.3))]);};
-  face(K(pick(8,5,3,1),screenFoot,screenTop).map(y=>over(lies(y,-.006)).map(([x,d])=>z([x,y,d]))),blueGlass,blueMat,F);
-  if(hi)twin(()=>{for(const y of [screenFoot,screenTop])rod(lies(y,.003).map(([x,d])=>[x,y,d]),.0130,ink,satin,pick(6,5,3,3));
-   rod(K(pick(6,4,2,1),screenFoot,screenTop).map(y=>{const l=lies(y,.0),[x,d]=l[l.length-1];return [x,y,d+.004];}),.020,...P,pick(7,5,3,3));
-   if(close)rod(K(5,screenFoot+.02,1.40).map((y,i)=>[mix(.16,.44,i/5),y,along(NOSE,y)-.012]),.0055,ink,satin,5);});
-  // ==== the roof: rolled over the eave, open for the light in it ====
-  {const n=pick(10,6,3,1),mid=[...K(n,.86,SKY[0]),...K(pick(4,3,1,1),SKY[0],SKY[1]).slice(1),...K(pick(6,4,2,1),SKY[1],3.36).slice(1)],i0=pick(6,4,2,1)+corner+1+n,i1=i0+pick(4,3,1,1);
-   const rows=hi?CAP:[CAP[0],CAP[2],CAP[4],CAP[7]],half=([q,y])=>{const f=plan(EAVE,q),w=f(2,.5)[0];return [...range(pick(6,4,2,1),t=>f(0,t)),...range(corner,t=>f(1,t)).slice(1),[w,f(2,0)[1]+.001],...mid.map(d=>[w,d]).slice(1),[w,f(2,1)[1]-.001],...range(corner,t=>f(3,t)).slice(1),...range(pick(4,3,2,1),t=>f(4,t)).slice(1)].map(([x,d])=>[x,y,d]);};
-   const m=rows.findIndex(r=>r[0]===.142),L=rows.map(half),mir=q=>q.map(([x,y,d])=>[-x,y,d]);
-   face(L.slice(0,m+1).map(q=>[...q,...mir(q).reverse().slice(1)].map(z)),...P,U);
-   face(L.slice(m).map(q=>[...mir(q.slice(0,i0+1)).reverse().slice(0,-1),...q.slice(0,i0+1)].map(z)),...P,U);
-   face(L.slice(m).map(q=>{const r=q.slice(i1);return [...r,...mir(r).reverse().slice(1)].map(z);}),...P,U);
-   const top=x=>along(CAP,.672-Math.abs(x)),[a,b,w]=SKY;
-   
-   face([a,b].map(d=>K(pick(12,8,4,2),-w,w).map(x=>z([x,top(x)+.002,d]))),blueGlass,blueMat,U);
-   // Original large roof glazing includes molded transverse ribs near the ends.
-   if(hi)for(const e of [a,b-.33])for(let j=0;j<6;j++){const d=e+j*.048;g.tube(K(12,-w+.028,w-.028).map(x=>z([x,top(x)+.004,d])),.008,.006,{sides:5,c:blueGlass,m:blueMat,up:[0,1,0]});}
-   const rim=rounded([-w,w,a,b],.017,pick(5,4,3,2));
-   face([0,1].map(k=>[...rim,rim[0]].map(([x,d])=>z([x,top(x)-k*.024,d]))),paint,PAINT,[0,1,0]);
-   if(hi)g.tube([...rim,rim[0]].map(([x,d])=>z([x,top(x)+.002,d])),.008,.006,{sides:5,c:paint,m:PAINT,up:[0,1,0]});
+  // ==== the surfaces: the flank (distance, height), the face and the back of the bus (share of the way to its corner, height) ====
+  const lead=y=>NOSE(y)+EDGE(y),last=y=>BACK(y)-.115,lean=(d,y)=>d<POST?POST-(POST-d)*(POST-lead(y))/(POST-N0):d>3.30?3.30+(d-3.30)*(last(y)-3.30)/.45:d;
+  const wall=(d,y,l=0)=>[half(y)+l,y,dz(lean(d,y))],cab=(d,y,l=0)=>[UPPER(Math.max(BELT,y))+l,y,dz(lean(d,y))],box=(d,y,l=0)=>[WIDE-.008*unit((.40-y)/.10)+l,y,dz(d)];
+  const round=(s,e)=>1-Math.max(0,1-s**e)**(1/e),bow=(y,a,l,wide=half)=>{const s=Math.sin(Math.min(1,Math.abs(a))*Math.PI/2),q=unit((s-.80)/.2);return [Math.sign(a)*(wide(y)*s+l*q),y,dz(NOSE(y)+EDGE(y)*round(s,2.5)-l*(1-.8*q))];};
+  const low=(a,y,l=0)=>bow(y,a,l,HALF),high=(a,y,l=0)=>bow(y,a,l,UPPER),hind=(a,y,l=0)=>{const s=Math.sin(Math.min(1,Math.abs(a))*Math.PI/2),q=unit((s-.80)/.2);return [Math.sign(a)*(UPPER(y)*s+l*q),y,dz(BACK(y)-.115*round(s,3.4)+l*(1-.8*q))];};
+  const stern=(x,y,l=0)=>[x,y,dz(END+.008*unit((1.05-y)/.5)+l)];
+  // (a point of the face by its distance from the middle line)
+  const prow=(x,y,l=0)=>low(Math.asin(Math.min(1,Math.abs(x)/HALF(y)))/(Math.PI/2)*(Math.sign(x)||1),y,l);
+  const O=[1,0,0],out=()=>O,press=tint(paint,.72);
+  // (heights at which two sheets meet, the same on both)
+  const LOW=[...pick([.478,.54,.62,.72,.82,.92,1.00,1.045,1.075,1.095,1.108],[.478,.60,.76,.92,1.00,1.06,1.095],[.478,.70,.95,1.07],[.478,1.05]),BELT],UP=K(pick(8,4,2,1),BOX-.02,EAVE),AHEAD=K(pick(8,4,2,1),BELT,EAVE);
 
-  }
-  // ==== the tail round the part that lifts ====
-  const tail=(w,r,y,x)=>{const b=along(TAIL,y),e=w-r;return x<=e?b:b-r+Math.sqrt(Math.max(0,r*r-(x-e)**2));};
-  const back=(y0,y1,w,r,n,x0)=>{const X=K(corner,0,Math.PI/2).map(t=>q=>q-r+r*Math.sin(t));for(const s of [1,-1])face(K(n,y0,y1).map(y=>{const q=w(y);return [x0,...X.map(f=>f(q)),q].map((x,i,l)=>z([s*x,y,i===l.length-1?along(TAIL,y)-r-.012:tail(q,r,y,x)]));}),...P,B);};
-  const [gw,g0,g1]=GATE,wu=y=>flank(0,y);
-  back(FOOT,g0,boxed,R1,1,0);back(g0,SHELF,boxed,R1,pick(6,4,2,1),gw);back(SHELF,g1,wu,R1+.05-.05,pick(5,3,2,1),gw-.14);back(g1,EAVE,wu,R1,1,0);
-  twin(()=>{face(K(pick(7,4,2,1),SHELF,EAVE).map(y=>[wu(y)-.012,wu(y)].map((x,i)=>z([x,y,along(TAIL,y)-R1-(i?.055:.0)]))),...P,O);});
-
-  // ==== nose, sides and tail in detail ====
-  const prow=(x,y,l)=>{const f=plan(y),e=flank(0,y)-R0(y),p=x<=e?[x,along(NOSE,y)]:f(1,Math.asin(Math.min(1,(x-e)/R0(y)))/(Math.PI/2)),k=unit((x-e)/R0(y));return z([x+l*k*.6,y,p[1]-l*(1-.5*k)]);};
-  const stern=(x,y,l)=>z([x,y,tail(y<SHELF?boxed(y):wu(y),R1,y,x)+l]);
-  const patch=(f,[u0,u1,v0,v1],r,l,c,m,n,rim)=>{const k=pick(5,3,2,1),L=rounded([u0,u1,v0,v1],r,k),mid=[(u0+u1)/2,(v0+v1)/2];face([L,L.map(([u,v])=>[mix(u,mid[0],.5),mix(v,mid[1],.5)]),L.map(()=>mid)].map((q,i)=>[...q,q[0]].map(([u,v])=>f(u,v,l+(i?.004:0)))),c,m,n);
-   if(rim&&hi)g.tube([...L,L[0]].map(([u,v])=>f(u,v,l)),rim,rim,{sides:pick(6,5,3,3),c:steel,m:CHROME,up:[0,0,1]});};
+  // ==== the cab's flank under its belt, the ledge over it, the glasshouse in one piece from the nose to the tail ====
+  const F=hi?FRONT:FRONT.filter((_,i)=>i%4===0||i===FRONT.length-1),A=hi?AFT:AFT.filter((_,i)=>i%4===0||i===AFT.length-1);
   twin(()=>{
-   // round lamps in bright rings, turn lamps low in the corners, a rising row of slots under the glass, a line pressed round the face
-   patch(prow,[.475,.635,.674,.834],.079,.012,clear,LENS,F,.014);if(close){const L=rounded([.480,.600,.680,.800],.059,5);g.tube([...L,L[0]].map(([u,v])=>prow(u,v,.018)),.004,.004,{sides:4,c:[.66,.68,.70],m:METAL,up:[0,0,1]});}
-   patch(prow,[.500,.690,.485,.545],.015,.012,amber,LENS,F,.007);
-   if(hi)for(let j=0;j<pick(9,9,5,1);j++){const x=.030+j*(close?.050:.090),y=1.080-.055*(1-(x/.52)**2);g.tube([prow(x,y-.030,.003),prow(x,y+.022,.003)],.0100,.0060,{sides:pick(6,4,3,3),c:deep,m:satin,up:[1,0,0]});}
-   if(hi)g.tube(K(pick(12,8,4,2),.0,.70).map(x=>prow(x,mix(.905,1.085,smooth(x/.70)),.002)),.0055,.0055,{sides:pick(5,4,3,3),...{c:paint,m:PAINT},up:[0,1,0]});
-   // bumpers that wrap the corners; the one behind is narrow
-   for(const [f,n,w] of [[prow,F,.765],[stern,B,.885]]){const sec=hi?[[-.055,0],[-.050,.034],[-.022,.050],[.022,.050],[.050,.034],[.055,0]]:[[-.055,0],[0,.05],[.055,0]];face(K(pick(14,9,5,2),0,w).map(x=>sec.map(([v,l])=>{const p=f(x,.430+v,l+.006);return p;})),...chrome,n);}
-   // tall lamps in the corners of the box, over them nothing but paint; a handle for the tail
-   patch(stern,[.735,.825,.675,.845],.045,.008,ruby,LIGHT,B,.009);
-   // the cab's door: its lines, a sunk handle, a mirror
-   const line=(L,w=.0045)=>g.tube(L.map(([d,y])=>wall(1,d,y,.0015)),w,w*.7,{sides:4,c:shut,m:satin,up:[1,0,0]});
-   if(hi){line([[1.250,1.600],[1.250,1.080],[1.250,.700],[1.215,.560],[1.175,.470]].filter(([d,y])=>y>footF(d)));line([[.470,1.130],[.452,.900],[.452,.700]]);
-    form(flank(0,1.0)+.006,[[1.080,.012,.985,1.005],[1.090,.022,.978,1.012],[1.180,.022,.978,1.012],[1.190,.012,.985,1.005]],...chrome,{e:4,seg:8});}
-   // the crease along the belt, round to the step
-   if(hi)g.tube(K(8,.46,STEP).map(d=>wall(1,d,1.080,.001)),.0060,.0060,{sides:pick(5,4,3,3),c:paint,m:PAINT,up:[0,1,0]});
-   // Early side-loading cast body. Rim of molded pocket, no later box lock.
-   if(hi){g.tube(K(12,STEP+.025,3.82).map(d=>z([boxed(SHELF)-.007,SHELF-.004,d])),.011,.008,{sides:5,c:paint,m:PAINT,up:[0,1,0]});const panel=rounded([1.68,2.40,.45,.83],.045,4);g.tube([...panel,panel[0]].map(([d,y])=>z([boxed(y)+.002,y,d])),.009,.006,{sides:5,c:paint,m:PAINT,up:[1,0,0]});}
-   for(const [c,r,f] of [[AXLE,G.rF,footF],[REAR,G.rR,footR]])if(hi)g.tube(K(pick(24,14,7,4),c-r+.001,c+r-.001).map(d=>c===AXLE?wall(1,d,f(d),.002):z([boxed(f(d))+.002,f(d),d])),.012,.012,{sides:pick(7,5,3,3),c:paint,m:PAINT,up:[1,0,0]});
-   // ---- a board on its edge on the shelf: long, pointed, its tail lifted past the body, a fin on the outside ----
-   {const p=.18,e1=[0,Math.sin(p),Math.cos(p)],e2=[-.15,.988,-.13],e3=[.988,.15,-.03],o=[.824,1.08,2.06],T=2.15;
-    const half=s=>.225*Math.pow(Math.max(0,s),.62)*Math.pow(Math.max(0,1-Math.max(0,(s-.55)/.45)**2.6),.5)*1.02,rise=s=>.030*(1-s)**2*0+.018*s*s,at=(s,u,w)=>z([0,1,2].map(j=>o[j]+e1[j]*s*T+e2[j]*u+e3[j]*w));
-    const S=hero?[0,.015,.04,.08,.14,.22,.32,.44,.56,.68,.78,.86,.92,.96,.985,1]:close?[0,.03,.10,.22,.40,.60,.78,.90,.97,1]:hi?[0,.08,.30,.65,.90,1]:[0,.35,.85,1],n=pick(16,12,8,4);
-    const low=s=>half(s)*(1-.30*(1-s));
-    face(S.map(s=>K(n,0,2*Math.PI).map(t=>{const u=Math.cos(t),w=Math.sin(t);return at(s,(u<0?low(s):half(s))*Math.sign(u)*Math.abs(u)**.8,.024*Math.sign(w)*Math.abs(w)**.7*Math.min(1,.15+4*Math.min(s,1-s))+rise(s));})),[.98,.28,.018],enamel,O);
-    }
-
+   plate(ctx,{at:(d,y,l)=>wall(d,Math.min(y,BELT),l),out,outline:[...LOW.slice().reverse().map(y=>[N0,y]),[N0+.03,.462],...F,[STEP,SILL],[STEP,BELT]],c:P[0],m:P[1],len});
+   face([HALF(BELT),UPPER(BELT)].map(x=>K(pick(8,5,2,1),N0,STEP).map(d=>[x,BELT,dz(lean(d,BELT))])),...P,[0,1,0]);
+   plate(ctx,{at:cab,out,outline:[[3.75,BELT],...UP.map(y=>[3.75,y]),...AHEAD.slice().reverse().map(y=>[N0,y])],holes:[DOOR,MIDDLE,HIND].map(q=>soft(q,0,n)),c:P[0],m:P[1],deep:hi?.030:0,len,glass:[...blue,.022],pane:i=>i>0});
+   // the edges of the openings, drawn up round every window
+   if(hi)for(const q of [DOOR,MIDDLE,HIND]){const L=soft(q,0,n);rib(kg,cab,[...L,L[0]],.013,.009,...P,false,3);}
+   // ---- the box: its side, its rounded front, its flat top, the corner behind ----
+   const TOP=BOX-.022,TAIL=END-.030;
+   plate(ctx,{at:box,out,outline:[[STEP+.020,SILL],...A,[TAIL,.470],[TAIL,TOP],[STEP+.020,TOP],[STEP+.020,.888],[1.482,.888],[1.482,.424],[STEP+.020,.424]],c:P[0],m:P[1],len:len*1.2});
+   for(const ys of [[SILL,.424],[.888,1.05,TOP,BOX]]){const turn=[[.735,STEP-.040],[.825,STEP-.030],[.852,STEP-.018],[.869,STEP],[WIDE,STEP+.020]];
+   face((hi?turn:[turn[0],turn[2],turn[4]]).map(([x,d])=>ys.map(y=>[x-(y===BOX?.016*unit((x-.8)/.07):0),y,dz(d+(y===BOX?.014:0))])),...P,[.3,0,-1]);}
+   face([[WIDE,TOP],[WIDE-.006,BOX-.008],[WIDE-.022,BOX],[.66,BOX]].map(([x,y])=>[STEP-.020,STEP+.020,...K(pick(8,5,2,1),1.6,TAIL),END-.012].map((d,i)=>[x-(i?0:.020),y,dz(d)])),...P,[.3,1,0]);
+   face([0,.35,.7,1].map(a=>[.462,TOP,BOX].map((y,i)=>[WIDE-.030+.030*Math.cos(a*Math.PI/2)-(i>1?.018:0),y,dz(TAIL+.030*Math.sin(a*Math.PI/2)+.006*a*(y<1?1:0))])),...P,[1,0,1]);
+   if(hi)rib(kg,(d,x,l)=>[x,BOX+l,dz(d)],[[STEP+.02,WIDE-.024],...K(6,1.6,3.8).map(d=>[d,WIDE-.024]),[END-.03,WIDE-.030]],.010,.007,...P,true,3);
+   // the opening in the front of the box that the tip of the board comes out of; the slot in its top that the board goes down through
+   face([.420,.892].map(y=>[.735,.870].map(x=>[x,y,dz(1.486)])),...deep,[0,0,-1]);face([.420,.892].map(y=>[STEP-.045,1.486].map(d=>[.744,y,dz(d)])),...deep,O);for(const [y,s] of [[.888,-1],[.424,1]])face([STEP-.02,1.486].map(d=>[.735,.868].map(x=>[x,y,dz(d)])),...P,[0,s,0]);
+   face([[2.34,.702,.722],[2.42,.694,.790],[2.70,.690,.800],[2.95,.690,.800]].map(([d,a,b])=>[a,b].map(x=>[x,BOX+.003,dz(d)])),...deep,[0,1,0]);
+   // ---- lines of the casting: the door with its corner over the wheel, the gutter of the belt, the hatch in the box, the slot of the handle ----
+   if(hi){const fine=(f,L,w=.0085,h=.007)=>rib(kg,f,L,w,h,...P,false,close?4:2);
+    fine(wall,[[1.318,BELT-.006],[1.318,.915],[1.305,.886],[1.27,.876],[1.02,.880],[.80,.884],[.62,.876],[.50,.846],[.400,.780],[.320,.680],[.262,.570],[.232,.490]]);
+    fine(wall,[[N0+.030,BELT-.030],...K(5,.4,STEP-.04).map(d=>[d,BELT-.030])],.0070,.005);
+    fine(cab,[[1.318,BELT+.004],[1.318,EAVE-.004]],.0080);fine(cab,[[1.372,BELT+.004],[1.372,EAVE-.004]],.0080);
+    // (the corner where the face meets the flank stands out as a fine ridge)
+    fine(wall,K(8,.480,BELT-.008).map(y=>[N0+.006,y]),.0100,.006);
+    const H=R(1.600,2.345,.437,.872,.075);fine(box,[...H,H[0]],.0100,.007);const q=R(1.580,2.365,.417,.892,.090);if(close)fine(box,[...q,q[0]],.0050,-.002);
+    const S=R(1.155,1.275,.962,1.018,.027);fine(wall,[...S,S[0]],.0090,.008);face([.975,1.005].map(y=>[1.17,1.26].map(d=>wall(d,y,.0015))),press,PAINT,O);
+    const lip=(L,f)=>rib(kg,f,L.slice(0,-1),.014,.010,...P,false,3);lip(F,wall);lip(A.slice().reverse(),box);}
+   // dark behind the wheels
+   for(const [L,f,c] of [[F,wall,AXLE],[A,box,REAR]]){const m=L.length>>1;face([.41,.90].map(y=>[Math.max(.20,c-.58),c+.50].map(d=>z([.535,y,d]))),...deep,O);
+    for(const q of [L.slice(0,m+1),L.slice(m)])face([0,1].map(i=>q.map(([d,y])=>{const p=f(d,y,-.012);return i?[.535,y+.004,p[2]]:[p[0],y+.004,p[2]];})),...deep,[0,-1,q===L?0:(q[0][0]<c?1:-1)*.5]);}
   });
-  // Only two side boards. Opposite side is the original yellow plastic.
-  for(let i=0;i<g.v.length;i+=STRIDE)if(g.v[i]<-.60&&[.98,.28,.018].every((v,j)=>Math.abs(v-g.v[i+6+j])<1e-5)){g.v[i+6]=.96;g.v[i+7]=.67;g.v[i+8]=.022;}
-  // underneath: a pan, axles, pipes
-  face([.22,2.0,3.86].map(d=>[-1,0,1].map(s=>z([s*.70,.350,d]))),ink,satin,D);for(const [d,r] of [[AXLE,G.rF],[REAR,G.rR]])rod([[-.72,r,d],[.72,r,d]],.036,coal,gloss,pick(12,8,5,4));
-  if(hi)twin(()=>rod([[.30,.300,3.30],[.34,.290,3.90],[.34,.290,4.015]],.030,...chrome,pick(10,7,5,4)));
 
-  // ==== inside ====
-  const FL=.560,Y1=1.602;
-  if(hi){
-   face([.30,STEP].map(d=>[-1,0,1].map(s=>z([s*.740,FL,d]))),ink,cloth,U);
-   // boxes over the front wheels hide in the footwell; the cab's sides, the ceiling round the light, the bay's walls
-   for(const s of [1,-1]){const T=K(pick(6,4,2,1),.44,STEP);face([0,1].map(k=>T.map(d=>z([s*(flank(0,1.0)-.030),k?CABIN[2]-.01:Math.max(FL,footF(d)+.03),d]))),grey,hide,[-s,0,0]);
-    face([SHELF-.02,1.34,Y1].map(y=>[STEP-.10,2.2,along(TAIL,y)-.17].map(d=>z([s*(flank(0,y)-.030),y,d]))),cream,hide,[-s,0,0]);
-    face([.420,SHELF].map(y=>[2.55,3.2,3.88].map(d=>z([s*.640,y,d]))),coal,satin,[-s,0,0]);
-    face([SKY[2],.655].map(x=>[.62,2.0,3.70].map(d=>z([s*x,Y1+(x<.5?.16:.0),d]))),cream,cloth,D);}
-   for(const [a,b] of [[.62,SKY[0]],[SKY[1],3.70]])face([a,b].map(d=>[-SKY[2],0,SKY[2]].map(x=>z([x,Y1+.16,d]))),cream,cloth,D);
-   // the bay: a floor of plate, a wall ahead of it, over it a deck of slats for the load, open under the light
-   face([2.55,3.94].map(d=>[-.640,.640].map(x=>z([x,.420,d]))),coal,satin,U);face([.420,SHELF].map(y=>[-.640,.640].map(x=>z([x,y,2.55]))),grey,satin,B);
-   const DK=1.030;face([1.46,2.6,3.74].map(d=>[-1,0,1].map(s=>z([s*.735,DK,d]))),[.20,.085,.028],C(.34,.05,.50),U);face([DK-.030,DK].map(y=>[-.640,.640].map(x=>z([x,y,3.74]))),...chrome,B);face([1.46,3.74].map(d=>[-1,1].map(s=>z([s*.64,DK-.030,d]))),ink,satin,D);
-   if(close)for(let j=0;j<8;j++)box(-.63+j*.18,DK+.002,2.60,.010,.006,2.26,...alloy);
-   // the flat six: case, a big fan in a plated ring, a shroud, three trumpets to each side, finned barrels, a belt, pipes
-   box(0,.560,3.300,.300,.240,.560,...alloy);form(0,[[3.120,.60,.660,.820],[3.150,.68,.650,.850],[3.480,.68,.650,.850],[3.510,.60,.660,.820]],...P,{e:5,seg:18});
-   drum([0,.760,3.560],'z',[[.0005,.012],[.036,.014],[.040,.030],[.048,.030],[.050,.004],[.150,-.006],[.152,.034],[.176,.040],[.184,.020],[.184,-.060]],...chrome,pick(32,20,10,6));
-   if(close)for(let j=0;j<11;j++){const a=j*2*Math.PI/11;rod([[.045*Math.cos(a),.760+.045*Math.sin(a),3.578],[.150*Math.cos(a+.32),.760+.150*Math.sin(a+.32),3.572]],.0085,...alloy,4);}
-   drum([0,.500,3.620],'z',[[.0005,.012],[.060,.010],[.078,.012],[.080,-.010],[.060,-.020]],...chrome,pick(24,16,8,6));rod([[-.080,.500,3.614],[-.176,.760,3.590],[-.124,.884,3.590],[0,.936,3.590],[.124,.884,3.590],[.176,.760,3.590],[.080,.500,3.614],[0,.424,3.614],[-.080,.500,3.614]],.0070,ink,satin,pick(6,5,3,3));
-   twin(()=>{for(let j=0;j<3;j++){const d=3.140+j*.175;drum([.330,.880,d],'y',[[.030,-.06],[.028,0],[.034,.05],[.052,.085],[.056,.088],[.050,.082],[.028,.03],[.0005,.01]],...chrome,pick(18,12,7,5));
-     if(close)for(let q=0;q<6;q++)drum([.270+q*.030,.540,d],'x',[[.0005,-.005],[.070,-.005],[.074,0],[.070,.005],[.0005,.005]],...alloy,hero?16:10);}
-    form(.480,[[3.060,.060,.480,.600],[3.080,.090,.460,.620],[3.560,.090,.460,.620],[3.580,.060,.480,.600]],...chrome,{e:5,seg:14});rod([[.470,.450,3.10],[.500,.425,3.30],[.470,.425,3.62],[.360,.430,3.80]],.028,...chrome,pick(9,7,4,3));});
-   // the cab: a dash with a dial, a bench in two halves, a wheel nearly flat
-   form(0,[[.330,1.02,.98,1.130],[.390,1.22,.94,1.160],[.620,1.38,.94,1.150],[.650,1.32,.97,1.110]],...P,{e:6,seg:20});if(close)for(const x of [-.36,-.20])drum([x,1.075,.655],'z',[[.0005,.006],[.056,.006],[.062,.014],[.068,0]],...chrome,hero?20:12);
-  }
-  twin(()=>{form(.360,[[.900,.46,FL+.10,FL+.300],[.930,.54,FL+.08,FL+.340],[1.200,.54,FL+.08,FL+.320],[1.230,.50,FL+.10,FL+.300]],grey,hide,{e:6,seg:16});form(.360,[[1.170,.44,FL+.24,1.290],[1.200,.52,FL+.22,1.325],[1.270,.52,FL+.22,1.325],[1.300,.44,FL+.24,1.290]],grey,hide,{e:6,seg:16});if(close)for(const x of [.22,.36,.50])rod([[x,FL+.40,1.166],[x,1.20,1.168]],.006,[.42,.43,.45],hide,4);});
-  {const o=[-.360,1.130,.760],ax=[0,.80,.60],to=turned(z(o),ax),v=g.n,r0=.185;
-   spin(g,(r,_,a)=>to(r0+.012*Math.cos(r*2*Math.PI),.012*Math.sin(r*2*Math.PI),a),range(pick(6,5,4,3),t=>[t,0]),pick(28,18,10,6),ink,gloss);
-   if(hi)for(let j=0;j<3;j++){const a=j*2*Math.PI/3+Math.PI/2;g.tube([to(.012,-.010,a),to(r0,0,a)],.010,.007,{sides:5,c:steel,m:METAL,up:[0,1,0]});}
-   for(let i=v;i<g.n;i++){const j=i*17;g.v[j+13]=o[0];g.v[j+14]=o[1];g.v[j+15]=dz(o[2]);g.v[j+16]=3;}
-   rod([[o[0],1.110,.745],[o[0],.80,.52]],.022,ink,satin,pick(8,6,4,4));}
-  // wheels: a red line on the tyre
-  for(const k of [0,1]){const R=k?G.rR:G.rF;if(hi)hoop(ctx,k,[[R-.031,.0010],[R-.033,.005],[R-.049,.005],[R-.051,.0010]],[.72,.016,.020],enamel,pick(28,18,10,6));else{const x=(k?G.trackR:G.trackF)/2,z=k?G.zr:G.zf,h=(k?G.wR:G.wF)/2,flag=k?1:2;twin(()=>g.lathe([x,R,z],[[R-.031,h+.006],[R-.051,h+.006]],{segs:pick(28,18,12,8),c:[.72,.016,.020],m:enamel,e:[x,R,z,flag]}));}}
+  // ==== the face: the sheet under the glass, rolled over at its top; the frame of the screen, whose foot dips on either side of a tongue ====
+  const U=K(pick(26,16,8,4),-1,1);
+  face(LOW.map(y=>U.map(a=>low(a,y))),...P,[0,0,-1]);
+  {const H=[[.090,1.200],[.120,1.170],[.17,1.150],[.27,1.139],[.40,1.136],[.52,1.145],[.64,1.172],[.725,1.212],[.752,1.27],[.742,1.40],[.722,1.485],[.690,1.514],[.62,1.524],[.35,1.528]],q=(hi?H:[H[1],H[4],H[7],H[11]]),L=[...q,...q.slice().reverse().map(([a,y])=>[-a,y])];
+   plate(ctx,{at:high,out:()=>[0,.3,-1],outline:[...U.map(a=>[a,BELT]),...AHEAD.slice(1,-1).map(y=>[1,y]),...U.slice().reverse().map(a=>[a,EAVE]),...AHEAD.slice(1,-1).reverse().map(y=>[-1,y])],holes:[L],c:P[0],m:P[1],deep:hi?.030:0,len:pick(.10,.16,.4,9),glass:[...blue,.022]});
+   face([BELT,BELT].map((y,i)=>U.map(a=>i?high(a,y):low(a,y))),...P,[0,1,-.2]);
+   if(hi)rib(kg,high,[...L,L[0]],.011,.008,...P,true,3);}
+  // ==== the tail over the box: its window, its corners ====
+  {const H=hi?soft([[.580,1.245,.05],[.566,1.488,.07],[-.566,1.488,.07],[-.580,1.245,.05]],0,n):[[.58,1.245],[.566,1.488],[-.566,1.488],[-.58,1.245]];
+   plate(ctx,{at:hind,out:()=>[0,.3,1],outline:[...U.map(a=>[a,UP[0]]),...UP.slice(1,-1).map(y=>[1,y]),...U.slice().reverse().map(a=>[a,EAVE]),...UP.slice(1,-1).reverse().map(y=>[-1,y])],holes:[H],c:P[0],m:P[1],deep:hi?.030:0,len:pick(.10,.16,.4,9),glass:[...blue,.022]});
+   if(hi)rib(kg,hind,[...H,H[0]],.012,.009,...P,false,3);}
+  // ==== the roof: a gutter, a broad roll, and in the flat of it one long pane with ribs at both ends ====
+  {const top=(x,d)=>1.601+.012*(1-(x/.6)**2)-.010*unit((d-2.9)/.8)-.006*unit((.9-d)/.4),e=pick(8,5,3,1),m=pick(12,7,3,1);
+   // (the edge of the roof, once round: points and which way is in)
+   const rim=[...U.map(a=>{const p=high(a,EAVE);return [p[0],p[2]-dz(0)];}),...K(m,lead(EAVE)+.02,last(EAVE)-.02).map(d=>[UPPER(EAVE),d]),...U.slice().reverse().map(a=>{const p=hind(a,EAVE);return [p[0],p[2]-dz(0)];}),...K(m,last(EAVE)-.02,lead(EAVE)+.02).map(d=>[-UPPER(EAVE),d])];
+   const M=(lead(EAVE)+last(EAVE))/2,W=.085,into=rim.map(([x,d])=>[-x*W/UPPER(EAVE),-(d-M)*W*1.15/(last(EAVE)-M+.08)]);
+   face(range(e,q=>{const w=q*Math.PI/2;return [...rim,rim[0]].map((p,i)=>{const o=into[i%rim.length],k=-.06+1.06*(1-Math.cos(w)),x=p[0]+o[0]*k,d=p[1]+o[1]*k;return z([x,mix(EAVE-.004,top(x,d),Math.sin(w)**1.1),d]);});}),...P,[0,1,0]);
+   const inner=rim.map((p,i)=>[p[0]+into[i][0],p[1]+into[i][1]]),at=(d,x,l)=>[x,top(x,d)+l,dz(d)],hole=soft([[SKY[0],-SKY[2]],[SKY[1],-SKY[2]],[SKY[1],SKY[2]],[SKY[0],SKY[2]]],.11,hi?n+1:1);
+   plate(ctx,{at,out:()=>[0,1,0],outline:inner.map(([x,d])=>[d,x]),holes:[hole],c:P[0],m:P[1],deep:hi?.030:0,len:pick(.20,.30,.7,9),glass:[...blue,.014]});
+   if(hi){rib(kg,at,[...hole,hole[0]],.014,.007,...P,false,3);const k=pick(15,15,9,0);for(const [a,b] of [[SKY[0]+.035,1.010],[2.640,3.345]]){face([a,b].map(d=>[-.415,.415].map(x=>at(d,x,-.011))),...ribbed,[0,1,0]);for(let j=0;j<k;j++){const x=mix(-.400,.400,j/(k-1));rib(kg,(d,x,l)=>at(d,x,l-.011),[[a,x],[b,x]],.0085,.010,...ribbed,false,2);}}}
+   // the gutter
+   if(hi)g.tube([...rim,rim[0]].map(([x,d],i)=>{const o=into[i%rim.length];return z([x-o[0]*.05,EAVE,d-o[1]*.05]);}),.0105,.0085,{sides:pick(6,4,3,3),c:P[0],m:P[1],up:[0,1,0]});}
 
-  // ==== the part of the tail that lifts: a skin round its window, a lining, the seal, a lamp, a handle ====
-  const mark=g.n;
-  {const m=.006,[w,p0,p1]=PANE,xs=flat([...K(pick(8,4,1,1),0,w),gw-m],.001),yy=flat([...K(pick(18,8,3,1),g0+m,p0),...K(pick(7,4,2,1),p0,p1),g1-m],.001),lid=(x,y,l)=>z([x*(y>SHELF?mix(1,(wu(y)-.150)/gw,smooth((y-SHELF)/.10)):1),y,along(TAIL,y)+l]);
-   const X=[...xs.slice(1).reverse().map(x=>-x),...xs],leaf=(l,c,mat,n)=>{for(let j=1;j<yy.length;j++){const q=(yy[j-1]+yy[j])/2,cut=q>p0&&q<p1;for(const L of cut?[X.filter(x=>x<=-w+1e-6),X.filter(x=>x>=w-1e-6)]:[X])face([yy[j-1],yy[j]].map(y=>L.map(x=>lid(x,y,l))),c,mat,n);}};
-   leaf(.001,...P,B);if(hi)leaf(-.036,cream,hide,F);
-   face(K(pick(5,3,2,1),p0,p1).map(y=>K(pick(7,4,2,1),-w,w).map(x=>lid(x,y,-.009))),blueGlass,blueMat,B);
-   if(hi){const ring=(R,l,r,c,mat)=>g.tube([...R,R[0]].map(([x,y])=>lid(x,y,l)),r,r,{sides:pick(6,5,3,3),c,m:mat,up:[0,0,1]});ring(rounded([-w+.004,w-.004,p0+.004,p1-.004],.050,pick(5,3,2,1)),.001,.0130,ink,satin);
-    const E=rounded([-gw+m,gw-m,g0+m,g1-m],.030,pick(3,2,1,1));ring(E,-.010,.0110,shut,satin);face([0,1].map(k=>[...E,E[0]].map(([x,y])=>lid(x,y,-k*.036))),shut,satin,U);
-    // slots for the engine's air, a plate of the garage's own, a handle, two hinges
-    for(const s of [1,-1])for(let j=0;j<pick(9,7,3,1);j++){const x=s*(.20+j*(close?.040:.12));g.tube([lid(x,.900,.003),lid(x,1.010,.003)],.0090,.0050,{sides:4,c:deep,m:satin,up:[1,0,0]});}
-    
-    form(0,[[along(TAIL,.76)+.002,.15,.745,.775],[along(TAIL,.76)+.022,.17,.740,.780],[along(TAIL,.76)+.030,.14,.750,.770]],...chrome,{e:4,seg:12});}}
-  ctx.frame=[mark,g.n];
- },
- };
+  // ==== the tail of the box: one flat plate, cut out over the engine; lamps and a lid only pressed into it ====
+  {const c=.435,y1=.775,L=hi?[[-WIDE+.03,.463],[-c-.015,.463],...soft([[-c,y1-.05],[-c+.015,y1]],.02,n),[0,y1],...soft([[c-.015,y1],[c,y1-.05]],.02,n),[c+.015,.463],[WIDE-.03,.463],[WIDE-.03,BOX-.002],[0,BOX-.002],[-WIDE+.03,BOX-.002]]:[[-WIDE+.03,.463],[-c,.463],[-c,y1],[0,y1],[c,y1],[c,.463],[WIDE-.03,.463],[WIDE-.03,BOX],[0,BOX],[-WIDE+.03,BOX]];
+   plate(ctx,{at:stern,out:()=>[0,0,1],outline:L,c:P[0],m:P[1],len:len*1.5});
+   face([END+.002,3.735].map(d=>[-.86,-.66,0,.66,.86].map(x=>z([x,BOX-.0005,d]))),...P,[0,1,0]);
+   if(hi){const ring=(x0,x1,y0,y1,r,w=.011)=>{const Q=R(x0,x1,y0,y1,r);rib(kg,stern,[...Q,Q[0]],w,.010,...P,false,3);return Q;};
+    rib(kg,stern,[[-.85,BOX-.040],[.85,BOX-.040]],.010,.006,...P,true,3);ring(-.425,.425,.785,.915,.016);
+    twin(()=>{ring(.672,.800,.560,1.010,.062,.013);ring(.452,.585,.752,.850,.045);ring(.462,.585,.545,.718,.045);
+     for(const [x0,x1,y0,y1] of [[.690,.782,.590,.980],[.476,.562,.775,.827],[.484,.564,.570,.694]])face([y0,y1].map(y=>[x0,x1].map(x=>stern(x,y,.0015))),press,PAINT,[0,0,1]);});}
+   // (a red spark in the corner lamps, so that the brake lights of the game have a place)
+   twin(()=>face([.598,.620].map(y=>[.720,.752].map(x=>stern(x,y,.003))),...ruby,[0,0,1]));
+   face([.34,.79].map(y=>[-.52,.52].map(x=>z([x,y,3.74]))),...deep,[0,0,1]);face([3.74,END-.01].map(d=>[-.45,.45].map(x=>z([x,.782,d]))),...deep,[0,-1,0]);
+   twin(()=>face([.40,.78].map(y=>[3.74,END-.005].map(d=>z([.455,y,d]))),...deep,[-1,0,0]));}
+  // ---- the engine, cast in one with the floor: a round case with ribs, a pot on either side, two flared pipes, half a bumper on each side ----
+  form(0,[[3.72,.34,.34,.66],[3.90,.36,.35,.69],[3.955,.30,.38,.66],[3.975,.20,.42,.62]],...bright,{e:3,seg:22});
+  if(hi){for(const x of [-.105,-.050,0,.050,.105])form(x,[[3.90,.026,.37,.72],[3.985,.026,.38,.70],[3.998,.018,.44,.64]],...bright,{e:5,seg:10});drum([0,.440,3.985],'z',[[.0005,.020],[.060,.016],[.078,.004],[.080,-.05]],...bright,pick(18,12,7,5));
+   twin(()=>{form(.255,[[3.74,.12,.44,.60],[3.93,.13,.43,.61],[3.955,.09,.46,.58]],...bright,{e:4,seg:16});form(.345,[[3.80,.05,.46,.57],[3.92,.05,.46,.57]],...zinc,{e:4,seg:10});
+    for(const y of [.475,.515,.555])form(.255,[[3.80,.15,y-.008,y+.008],[3.95,.15,y-.008,y+.008]],...zinc,{e:6,seg:8});
+    drum([.262,.395,3.98],'z',[[.0005,.020],[.030,.022],[.033,.085],[.050,.088],[.054,.080],[.036,.010],[.032,-.20]],...bright,pick(20,12,7,5));});}
+  twin(()=>{const sec=hi?[[-.085,0],[-.078,.040],[-.050,.056],[.050,.056],[.078,.040],[.085,0]]:[[-.085,0],[0,.056],[.085,0]];
+   face((hi?[.452,.462,.480,.640,.770,.795,.806]:[.46,.80]).map((x,i,l)=>sec.map(([v,q])=>{const k=i===0||i===l.length-1?.25:i===1||i===l.length-2?.72:1;return z([x,.400+v*mix(.72,1,k),END+.030+q*k]);})),...bright,[0,0,1]);slab([.46,.80,.325,.470,3.78,END+.034],...bright,.02);});
+
+  // ==== what is on the face: round lamps in rings and a row of slots, all in the paint; the plated bumper that folds round the corners ====
+  twin(()=>{const q=(r,l,c,y)=>range(pick(24,16,10,6),a=>prow(.512+r*Math.cos(a*2*Math.PI),.705+r*Math.sin(a*2*Math.PI),l));
+   face([[.099,.001],[.096,.014],[.084,.016],[.078,.004]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);face([[.078,.004],[.066,.014],[.040,.022],[.0005,.025]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);
+   if(hi){const k=pick(8,8,5,0);for(let j=0;j<k;j++){const x=(j+.5)*.325/k,y=.985+.018*(1-(x/.33)**2);rib(kg,(u,v,l)=>prow(u,v,l),[[x,y-.036],[x,y+.036]],.0105,.011,...P,true,3);if(close)face([y-.034,y+.034].map(v=>[x+.0105,x+.030].map(u=>prow(u,v,.0015))),...shut,[0,0,-1]);}
+    rib(kg,prow,K(pick(12,8,4,2),0,.66).map(x=>[x,1.062+.004*Math.cos(x*3)]),.0075,.005,...P,false,3);}});
+  {const S=hi?[[.492,-.006],[.486,.050],[.470,.062],[.388,.062],[.366,.050],[.356,-.006]]:[[.492,-.006],[.424,.062],[.356,-.006]],wide=.765,path=[...K(pick(18,11,5,3),0,1).map(a=>{const s=Math.sin(a*Math.PI/2);return [wide*s,NOSE(.45)+.125*round(s,3),s];})];
+   twin(()=>{face(path.map(([x,d,s])=>S.map(([y,l])=>{const q=unit((s-.84)/.16);return z([x+(l>0?l*q*.35:-.02*q),y,d-l*(1-q)]);})),...bright,[0,0,-1]);
+    face(K(pick(4,3,1,1),0,1).map(a=>S.map(([y,l])=>z([wide+mix(l>0?l*.35:-.02,-.02,a**6),mix(y,.424,.10*a**6),NOSE(.45)+.125+a*.165]))),...bright,[1,0,0]);
+for(const [y,n] of [[.486,1],[.358,-1]])face([0,1].map(k=>path.map(([x,d])=>z([Math.max(0,x-.012*(1-k)),y,k?.345:d+.006]))),...zinc,[0,n,0]);});}
+
+  // ==== underneath: the bright floor, its shoulders between the wheels, the weight hung under it ====
+  slab([-.50,.50,.300,.405,.34,3.80],...zinc,.012);slab([-.80,.80,.285,.330,1.42,2.62],...zinc,.012);form(0,[[1.560,1.18,.110,.30],[1.590,1.26,.096,.30],[2.370,1.26,.096,.30],[2.400,1.18,.110,.30]],...zinc,{e:12,seg:18});
+  for(const d of [AXLE,REAR])rod([[-.72,.345,d],[.72,.345,d]],.030,...zinc,pick(10,8,5,4));
+
+  // ==== inside, one dark moulding: a dash, a bench in front, a wall behind it, a low bench and a floor behind, as they show through the roof ====
+  const FL=.800;face([.26,STEP+.02].map(d=>[-1,0,1].map(s=>z([s*.700,FL,d]))),...floor,[0,1,0]);face([STEP-.02,2.55,3.80].map(d=>[-1,0,1].map(s=>z([s*.680,.93,d]))),...floor,[0,1,0]);
+  twin(()=>{face([FL,1.185].map(y=>[.34,STEP].map(d=>z([.690,y,d]))),...dark,[-1,0,0]);face([.93,1.190].map(y=>[STEP,2.6,3.76].map(d=>z([.685,y,d]))),...dark,[-1,0,0]);});
+  face([.90,1.215].map(y=>[-.67,.67].map(x=>z([x,y,3.74]))),...dark,[0,0,-1]);
+  form(0,[[.300,1.06,.98,1.120],[.350,1.22,.94,1.135],[.500,1.30,.94,1.130],[.540,1.28,.97,1.100]],...dark,{e:6,seg:18});
+  form(0,[[.930,1.24,FL,FL+.17],[.965,1.32,FL,FL+.215],[1.170,1.32,FL,FL+.190],[1.190,1.28,FL,FL+.17]],...dark,{e:7,seg:16});form(0,[[1.155,1.24,FL,1.330],[1.190,1.32,FL,1.372],[1.255,1.32,FL,1.372],[1.290,1.26,FL,1.330]],...dark,{e:8,seg:16});
+  slab([-.66,.66,.93,1.020,1.52,2.00],...dark,.02);slab([-.66,.66,.93,1.215,2.00,2.13],...dark,.02);slab([-.34,.34,.93,1.030,2.50,3.70],...dark,.02);
+  if(close)for(const x of [-.33,0,.33])g.tube([[x,FL+.222,.98],[x,FL+.206,1.14]].map(z),.006,.004,{sides:4,c:floor[0],m:floor[1],up:[0,1,0]});
+  steer([-.340,1.145,.680],[0,.80,.60],.150,...dark,{thick:.012});
+
+  // ==== the boards: one long blade each, from its tip behind the front wheel up through the box to its round tail; grooves where it leaves the box, a raked fin outside ====
+  const T0=[.805,.520,1.120],T1=[.752,1.395,3.985],S=Math.hypot(...T1.map((v,i)=>v-T0[i])),e1=T1.map((v,i)=>(v-T0[i])/S),e2=(()=>{const a=[-.14,.96,0],k=a.reduce((s,v,i)=>s+v*e1[i],0),q=a.map((v,i)=>v-k*e1[i]),l=Math.hypot(...q);return q.map(v=>v/l);})(),e3=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]].map(v=>-v),o3=e3[0]<0?e3.map(v=>-v):e3;
+  const blade=flow([[0,.004],[.006,.036],[.022,.078],[.055,.120],[.118,.168],[.25,.225],[.45,.262],[.65,.268],[.78,.245],[.87,.205],[.925,.165],[.965,.115],[.988,.066],[1,.004]]),thick=flow([[0,.008],[.03,.034],[.12,.056],[.3,.050],[.5,.046],[.9,.036],[1,.012]]);
+  const at=(s,u,h)=>z([0,1,2].map(j=>T0[j]+e1[j]*s*S+e2[j]*u+o3[j]*h));
+  const surf=c=>{const Q=hero?[0,.006,.014,.026,.045,.075,.118,.16,.25,.36,.48,.60,.70,.78,.84,.88,.915,.945,.965,.982,.993,1]:close?[0,.01,.03,.07,.13,.3,.5,.7,.82,.90,.95,.98,1]:hi?[0,.03,.12,.5,.8,.93,1]:[0,.12,.7,1];
+    const sec=hi?range(pick(20,14,8,4),a=>{const w=a*2*Math.PI,s=Math.sin(w);return [-Math.cos(w),(s>0?1:.62)*Math.sign(s)*Math.abs(s)**.72];}):[[-1,0],[0,1],[1,0],[0,-.6],[-1,0]];
+    face(Q.map(s=>sec.map(([u,h])=>at(s,u*blade(s),h*thick(s)))),...c,O);
+    if(close)for(let j=0;j<9;j++){const s=.030+j*.0095,w=blade(s);g.tube(range(8,q=>{const u=mix(-.90,.90,q);return at(s,u*w,thick(s)*Math.sqrt(1-u*u)**.72+.001);}),.0045,.0040,{sides:4,c:c[0].map(v=>v*.62),m:c[1],up:[1,0,0]});}
+    // the fin: a plate along the middle of the outer face, its back edge cut straight
+    const E=[[.690,.030],[.735,.052],[.800,.098],[.860,.140],[.915,.172],[.948,.178],[.962,.150],[.958,.095],[.975,.030]],w=.017;
+    for(const k of [1,-1])face([E.map(([s])=>at(s,k*w*1.5,.018)),E.map(([s,h])=>at(s,k*w,h*.94)),E.map(([s,h])=>at(s,0,h+.004))],...c,e2.map(v=>v*k));};
+  // (orange on the right, yellow on the left, as on the purple car of the photograph)
+  surf(orange);{const a=g.n,b=g.i.length;surf(yellow);for(let i=a;i<g.n;i++){g.v[i*17]*=-1;g.v[i*17+3]*=-1;}for(let i=b;i<g.i.length;i+=3)[g.i[i+1],g.i[i+2]]=[g.i[i+2],g.i[i+1]];}
+
+  redlines(ctx,kit,[1,1],[.72,.016,.020]);ctx.frame=[0,0];
+ }};
 }
-
-export const pack={shapes:SHAPES07G,wheels:WHEELS07G,features:features07g,openers:()=>({})};
+export const pack={shapes:{[key]:packShape},wheels:{[key]:{...pressed}},features,openers:()=>({})};

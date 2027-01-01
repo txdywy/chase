@@ -1,5 +1,5 @@
 // 1999 Lowrider Magazine 3-car set and two 2000 Cool Collectibles, independent documented tools.
-import {CARS as LG} from './road100-late-g-data.js?v=1';
+import {CARS as LG} from './road100-late-g-data.js?v=2';
 import {CARS as ED} from './road100-early-d-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';
 const H='https://www.hwcgarage.com/en/vehicle/',M='https://hwcollectorsnews.com/70-monte-carlo-83mm-1999/';

@@ -6,7 +6,7 @@
 import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
 import{fit}from'./road100-sport.js?v=1';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
 import{facing}from'./road21forms.js?v=1';
@@ -72,7 +72,7 @@ const p=tailor(PB,{shape:peep,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,p
  for(const x of[-.245,.245]){g.loft([[1.74,.25,.325,.43],[1.86,.40,.325,.49],[2.12,.40,.325,.51],[2.30,.30,.335,.56]].map(([d,w,bot,top])=>({x,z:dz(d),w,bot,top,e:4.1})),{seg:pick(16,10,7,5),sub:1,c:ink,m:mat});g.loft([[2.18,.35,.45,.71],[2.26,.35,.46,.755],[2.35,.31,.47,.73]].map(([d,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3.5})),{seg:pick(16,10,7,5),sub:1,c:ink,m:mat});if(hi)for(let j=0;j<4;j++)box(x,.518,1.88+j*.076,.29,.012,.034,dark,mat);}
  const f=(u,v)=>{const q=mix(-1,1,v);return[q*mix(.478,.53,u),mix(.71,.942,u)-.024*q*q,dz(mix(P0-.06,1.65,u)+.06*q*q)];};
  face(range(pick(16,10,6,3),u=>range(pick(26,16,9,5),v=>f(u,v))),glass,glz,[0,0,-1]);
- for(const s of[-1,1]){const at=(u,v)=>[s*mix(.48,.54,u),mix(.709,.945-.118*v,u),dz(mix(P0,1.65+.97*v,u))];face(range(pick(16,10,6,3),u=>range(pick(18,12,7,4),v=>at(u,v))),glass,glz,[s,0,0]);g.tube(range(pick(24,16,8,4),v=>at(1,v)),.006,.006,{sides:hi?6:4,c:dark,m:mat});}
+ for(const s of[-1,1]){const at=(u,v)=>{const a=f(u,s>0?1:0),e=Math.sin(Math.PI*v);return[s*mix(Math.abs(a[0]),mix(.49,.53,u),v)+s*.012*e*u,mix(a[1],mix(.735,.812,u),v)+.025*e*u,mix(a[2],dz(P1-.10),v)];};face(range(pick(16,10,6,3),u=>range(pick(18,12,7,4),v=>at(u,v))),glass,glz,[s,0,0]);g.tube(range(pick(24,16,8,4),v=>at(1,v)),.006,.006,{sides:hi?6:4,c:dark,m:mat});}
  twin(()=>{face(range(pick(30,18,10,5),u=>{const d=mix(P0-.06,P1+.075,u),a=.51-.018*bump(d-P0,.20);return range(pick(8,6,4,3),v=>bonnet(d,mix(a,.69,v),.009));}),paint,PAINT,[1,1,0]);});
  face(range(pick(30,18,10,5),u=>{const x=mix(-.59,.59,u);return[[x,bonnet(P1-.035,x)[1]+.013,dz(P1-.035)],bonnet(P1+.088,x,.011)];}),paint,PAINT,[0,1,0]);
  steering(t,-.245,1.66,.81);
@@ -85,7 +85,12 @@ const p=tailor(PB,{shape:peep,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,p
  if(hi){for(let j=0;j<4;j++)box(0,1.047,3.06+j*.067,.35,.018,.031,chrome,M);for(let j=0;j<3;j++)box(0,.975,2.96+j*.04,.26,.026,.017,dark,C(.47,.36,.15));}
  twin(()=>{const x=.26;for(let j=0;j<4;j++){const d=3.03+j*.088;drum([x,.977,d],'y',[[.071,-.020],[.074,.023],[.060,.046],[.010,.048]],cast,M,pick(14,10,7,5));}
  rod([[.28,.94,3.20],[.38,.965,3.48],[.41,1.027,3.76],[.41,1.052,4.09]],.091,cast,M,pick(22,14,9,5));if(hi)drum([.41,1.052,4.09],'z',[[.084,-.018],[.085,.010],[.058,.013],[.054,-.025]],cast,M,pick(16,10,7,5));
- for(let j=0;j<3;j++)t.line(side,[[2.78+j*.10,.66],[2.82+j*.10,.806]],.010,cast,M,.012);});
+ // Original side intake is a single blue cast panel: parallel molded
+ // ribs and four recessed slots, not three silver applied decals.
+ for(let j=0;j<4;j++){const d=2.79+j*.092;t.line(side,[[d,.659],[d+.018,.797]],.025,paint.map(v=>v*.48),mat,.010);}
+ for(let j=0;j<5;j++){const d=2.746+j*.092;t.line(side,[[d,.648],[d+.018,.807]],.014,paint,PAINT,.018);}
+ t.line(side,[[2.746,.648],[3.114,.648]],.012,paint,PAINT,.015);
+ t.line(side,[[2.764,.807],[3.132,.807]],.012,paint,PAINT,.015);});
  face(range(pick(36,20,12,5),u=>{const x=mix(-.75,.75,u);return[stern(x,.398,.008),stern(x,.466,.016),stern(x,.493,.008)];}),cast,M,[0,0,1]);
  face(range(pick(28,18,10,5),u=>{const x=mix(-.74,.74,u);return[stern(x,.594,.013),stern(x,.624,.014)];}),red,mat,[0,0,1]);
  rings(t);
@@ -121,16 +126,16 @@ const m=tailor(MQ,{shape:mod,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,pi
  // outer edge without adding any floating overlapping black panel.
  twin(()=>face(range(pick(32,20,12,6),u=>{const d=mix(M0-.04,M1+.04,u),w=.555+.012*Math.sin(Math.PI*u);return range(pick(6,4,3,2),v=>bonnet(d,mix(w,.65,v),.008));}),paint,PAINT,[1,1,0]));
  const h=.748,hingeX=.548,openStart=g.n;
- const top=(u,v,l=0)=>{const d=mix(M0+.14,M1-.13,u),q=mix(-1,1,v),curve=Math.sin(Math.PI*u**1.20)**.60,w=mix(.22,.456,smooth(u/.73))+.024*curve-.035*smooth((u-.91)/.09),y=mix(.758,.805,u)+(.277*curve)*Math.pow(Math.max(0,1-q*q),.49);return[q*w,y+l,dz(d)];};
- const outer=(u,s)=>{const d=mix(M0-.024,M1+.027,u),w=.54+.021*Math.sin(Math.PI*u)-.022*bump(u,.09)-.022*bump(u-1,.09),y=bonnet(d,w)[1]+.020;return[s*w,y,dz(d)];};
+ const top=(u,v,l=0)=>{const d=mix(M0+.14,M1-.17,u),q=mix(-1,1,v),curve=Math.sin(Math.PI*u**1.20)**.60,w=mix(.22,.432,smooth(u/.73))+.026*curve-.035*smooth((u-.91)/.09),y=mix(.758,.805,u)+(.271*curve)*Math.pow(Math.max(0,1-q*q),.44);return[q*w,y+l,dz(d)];};
+ const outer=(u,s)=>{const d=mix(M0-.024,M1+.027,u),w=.553+.021*Math.sin(Math.PI*u)-.022*bump(u,.09)-.022*bump(u-1,.09),y=bonnet(d,w)[1]+.020;return[s*w,y,dz(d)];};
  face(range(pick(36,24,14,7),u=>range(pick(26,17,9,5),v=>top(u,v))),glass,glz,[0,1,0]);
  for(const s of[-1,1]){face(range(pick(32,20,12,6),u=>{const a=outer(u,s),b=top(u,s>0?1:0,.007);return[a,[mix(a[0],b[0],.4),mix(a[1],b[1],.4)+.008,mix(a[2],b[2],.4)],b];}),paint,PAINT,[s,1,0]);g.tube(range(pick(32,20,12,6),u=>top(u,s>0?1:0,.006)),.010,.010,{sides:hi?7:4,c:paint,m:PAINT});
- face(range(pick(32,20,12,6),u=>{const a=outer(u,s);return[a,[a[0],a[1]-.045,a[2]]];}),paint,PAINT,[s,0,0]);}
+ face(range(pick(32,20,12,6),u=>{const a=outer(u,s);return[a,[a[0],a[1]-.066,a[2]]];}),paint,PAINT,[s,0,0]);}
  for(const u of[0,1]){face(range(pick(26,18,10,5),v=>{const a=outer(u,1),b=outer(u,-1),q=mix(-1,1,v);return[[mix(b[0],a[0],v),mix(b[1],a[1],v),a[2]],top(u,v,.007)];}),paint,PAINT,[0,1,0]);g.tube(range(pick(26,16,10,5),v=>top(u,v,.006)),.010,.010,{sides:hi?7:4,c:paint,m:PAINT});}
  mark(ctx,openStart,9.5,[hingeX,h,2.03]);if(hi)rod([[hingeX,h,1.54],[hingeX,h,2.56]],.016,paint,PAINT,pick(10,7,5,4));
  // Molded four nose/rear grooves plus period red/orange cast tail inserts.
  twin(()=>{for(let j=0;j<2;j++)t.line(bonnet,[[.14,.54+j*.087],[.61,.58+j*.087]],.010,paint.map(c=>c*.48),mat,.007);t.line(side,[[1.28,.55],[1.58,.49],[2.40,.51],[2.68,.61]],.007,paint.map(c=>c*.52),mat,.008);
- face(range(pick(14,10,6,3),u=>{const x=mix(.62,.74,u);return[stern(x,.43,.010),stern(x,.60-.04*u,.015)];}),red,mat,[0,0,1]);});
+ face(range(pick(14,10,6,3),u=>[stern(mix(.60,.76,u),.43,.010),stern(mix(.645,.705,u),.61,.015)]),red,mat,[0,0,1]);});
  rings(t);
 }});
 export const pack={shapes:{...p.shapes,...m.shapes},wheels:{...p.wheels,...m.wheels},features:kit=>({...p.features(kit),...m.features(kit)}),openers:()=>({[PB]:()=>{},[MQ]:()=>{}})};

@@ -2,7 +2,7 @@
 import {CARS as L} from './road100-late-d-data.js?v=1';
 import {CARS as J} from './road100-preferred-j-data.js?v=1';
 import {CARS as D} from './road100-99-d-data.js?v=1';
-import {CARS as F} from './road100-99-f-data.js?v=1';
+import {CARS as F} from './road100-99-f-data.js?v=2';
 import {idCoat} from './roadid-tools.js?v=1';
 const H='https://www.hwcgarage.com/en/vehicle/';
 const rows=[

@@ -1,12 +1,12 @@
 // 2000–2001 physical Cool Collectibles: exact independent physical editions.
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=41';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=60';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=7';
-import {wheels as newWheels} from '../public/f1/src/road100-99-d.js?v=1';
-import {wheels as oldWheels} from '../public/f1/src/road100-early-b.js?v=1';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=46';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=65';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=9';
+import {wheels as newWheels} from '../public/f1/src/road100-99-d.js?v=2';
+import {wheels as oldWheels} from '../public/f1/src/road100-early-b.js?v=2';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2068&&t.id<=2073),get=id=>teams.find(t=>t.id===id).road;
 await loadCars(teams);assert.ok(carsReady(teams));

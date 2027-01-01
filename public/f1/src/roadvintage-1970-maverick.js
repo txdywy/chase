@@ -2,17 +2,19 @@
 // wide painted white roof stripe, original body-color power bulge,
 // blacked-out nose, orange printed tail marks, integral black wing,
 // zinc side pipes and a real front-hinged hood over molded cast engine.
-import{SHAPES12N,WHEELS12N,features12n}from'./road12n.js?v=5';import{coupeBay}from'./road13.js?v=4';import{parts26}from'./road26f.js?v=3';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{SHAPES12N,WHEELS12N,features12n}from'./road12n.js?v=6';import{coupeBay}from'./road13.js?v=5';import{parts26}from'./road26f.js?v=4';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const key='vintage-6414-us-lightgreen',base=SHAPES12N.mightymav,{cap:_cap,...C0}=base.cabin;
 const S={...base,eliteCompactLOD:true,cabin:{...C0,periodSeat:true,sideOpen:true,glassTint:null},trimming:['#17181b','#24262b',true]};
 const W={...WHEELS12N.mightymav,count:5,width:.040,lip:.028,dish:.027,bright:true,polished:true,hub:true,taper:[.62,.95,1.44,2],tone:'#c5c7c0',cap:'#d7d8d1'};
 const white=lin('#f2efe4'),charcoal=lin('#1a1c1b'),orange=lin('#d4662c'),cast=lin('#c7c9c2'),clear=lin('#b6b9b2');
-function tidy(ctx,kit){const{g,G,hero,paint,PAINT}=ctx,keep=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,d=g.v[k+2]-G.z0,x=Math.abs(g.v[k]),y=g.v[k+1],f=Math.floor(g.v[k+16]+1e-5),a=g.v.slice(k+6,k+9);return (f===0&&((x>.79&&d>1.60&&d<1.83&&y>.834)||(x<.137&&d>4.415&&y>.606&&y<.701)||(x>.78&&d>1.19&&d<3.02&&y>.145&&y<.245)))||((f===1||f===2)&&[.82,.82,.80].every((c,h)=>Math.abs(c-a[h])<1e-5));}))continue;keep.push(...q);}g.i=keep;
+function tidy(ctx,kit){const{g,G,hero,paint,PAINT}=ctx,keep=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,d=g.v[k+2]-G.z0,x=Math.abs(g.v[k]),y=g.v[k+1],f=Math.floor(g.v[k+16]+1e-5),a=g.v.slice(k+6,k+9);return (f===0&&((x>.79&&d>1.60&&d<1.83&&y>.834)||(x<.137&&d>4.30&&y>.605&&y<.705&&([[.012,.012,.013],[.86,.86,.84]].some(c=>c.every((v,j)=>Math.abs(v-a[j])<1e-5))))||(x>.78&&d>1.19&&d<3.02&&y>.145&&y<.245)))||((f===1||f===2)&&[.82,.82,.80].every((c,h)=>Math.abs(c-a[h])<1e-5));}))continue;keep.push(...q);}g.i=keep;
  const map=new Map(),verts=[],ix=[];for(const j of g.i){let n=map.get(j);if(n===undefined){n=verts.length/STRIDE;map.set(j,n);for(let k=0;k<STRIDE;k++)verts.push(g.v[j*STRIDE+k]);}ix.push(n);}g.v=verts;g.i=ix;g.n=verts.length/STRIDE;
  for(let k=0;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-G.z0,x=Math.abs(g.v[k]),y=g.v[k+1],f=Math.floor(g.v[k+16]+1e-5),a=g.v.slice(k+6,k+9);if(g.v[k+9]===K.GLASS){for(let j=0;j<3;j++)g.v[k+6+j]=clear[j];g.v[k+11]=.48;}
   if(g.v[k+9]===K.LIGHT||g.v[k+9]===K.LENS){const c=d<.25?charcoal:orange;for(let j=0;j<3;j++)g.v[k+6+j]=c[j];g.v[k+9]=K.COLOR;g.v[k+10]=.47;g.v[k+11]=.02;g.v[k+12]=.22;}
+  // Offset the original painted marks and trim over the plated panel.
+  if(f===0&&d>4.27&&x>.34&&x<.77&&y>.588&&y<.738&&g.v[k+5]>.36&&(g.v[k+9]===K.COLOR||g.v[k+9]===K.METAL)&&![cast,paint].some(c=>c.every((q,j)=>Math.abs(q-g.v[k+6+j])<1e-5))){for(let j=0;j<3;j++)g.v[k+j]+=g.v[k+3+j]*.018;}
   // US original headlights are blacked out; keep the surrounding zinc.
-  if(f===0&&d<.08&&Math.hypot(x-.655,y-.595)<.082&&g.v[k+9]===K.METAL){for(let j=0;j<3;j++)g.v[k+6+j]=charcoal[j];g.v[k+9]=K.COLOR;g.v[k+10]=.58;g.v[k+11]=.03;g.v[k+12]=.16;}
+  if(f===0&&d<.22&&Math.hypot(x-.668,y-.604)<.100&&g.v[k+9]===K.METAL){for(let j=0;j<3;j++)g.v[k+6+j]=charcoal[j];g.v[k+9]=K.COLOR;g.v[k+10]=.58;g.v[k+11]=.03;g.v[k+12]=.16;}
   // The original power bulge is body colored, not a separate black RLC
   // hood treatment. Its tiny black intake mouth remains dark.
   if((f===0||f===7)&&d>.34&&d<1.10&&y>.75&&x<.255&&[.008,.009,.011].every((q,j)=>Math.abs(a[j]-q)<1e-5)&&!(d<.374&&g.v[k+5]<-.40)){for(let j=0;j<3;j++)g.v[k+6+j]=paint[j];for(let j=0;j<4;j++)g.v[k+9+j]=PAINT[j];}
@@ -23,7 +25,14 @@ function tidy(ctx,kit){const{g,G,hero,paint,PAINT}=ctx,keep=[];for(let i=0;i<g.i
  }
 }
 function features(kit){const donor=features12n(kit).mightymav,{C,grid,range}=kit,mat=C(.51,.03,.24);return{[key]:ctx=>{
- const{g,G,hero,close,hi,screen,dz}=ctx;donor(ctx);
+ const{g,G,hero,close,hi,screen,dz,stern,blob,twin}=ctx;donor(ctx);
+ // US 6414: the original plated tail panel spans the entire rear, with
+ // narrow orange outer markings on top of it, not the modern painted
+ // fascia and fictional registration plate of the 2012 release.
+ twin(()=>blob(stern,[[0,.535,.778],[.65,.535,.778],[.765,.546,.765],[.80,.581,.730]],cast,kit.CHROME,.018,{n:hero?32:close?18:9,across:hero?7:4,r0:0,r1:.020,rim:hi?[.005,cast,kit.CHROME,.020]:null}));
+ // Small cast lock detail in the original central tail panel.
+ blob(stern,[[-.029,.626,.682],[-.021,.621,.687],[.021,.621,.687],[.029,.626,.682]],lin('#51564e'),kit.C(.37,.48,.21),.026,{n:10,across:3,r0:.012,r1:.012});
+
  // Original US wide painted white racing stripe on the body-color roof.
  for(const s of[-1,1])grid(g,range(hero?34:close?19:hi?10:5,u=>[0,.285].map(w=>{const p=screen(1,u,w);return[s*p[0],p[1]+.009,p[2]];})),white,mat,s<0);
  if(!hero)tidy(ctx,kit);

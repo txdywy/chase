@@ -2,7 +2,7 @@
 // castings). Independently measured Plymouth shells, sticker-sheet graphics,
 // cap redlines, cast zinc motor/base and the original black hinged body prop.
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{square}from'./muscle-lines.js?v=1';
 import{STRIDE,lin}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
@@ -42,6 +42,17 @@ function chassis(ctx,kit){const{g,G,S,hero,close,hi,far,dz}=ctx,{box,rod,drum}=c
  box(0,.365,2.91,.64,.10,.80,ink,mat);box(0,.423,2.86,.33,.15,.42,ink,mat);box(0,.659,3.08,.31,.42,.10,ink,mat);
  pair(g,()=>{rod([[.34,.35,2.48],[.34,.75,2.49],[.24,1.04,2.66],[.18,1.07,3.07],[.30,.75,3.28],[.35,.37,3.69]],.031,ink,mat,n);rod([[.34,.38,2.49],[.34,.76,3.27]],.025,ink,mat,n);rod([[.24,1.04,2.66],[0,1.06,2.66]],.026,ink,mat,n);rod([[.34,.74,2.48],[0,.74,2.48]],.020,ink,mat,n);});
  if(close){const start=g.n;drum([0,.676,K0],'z',[[.10,-.025],[.13,-.015],[.13,.005],[.10,.015]],ink,mat,hero?28:20);for(let i=start;i<g.n;i++){const k=i*STRIDE;g.v[k+13]=0;g.v[k+14]=.676;g.v[k+15]=dz(K0);g.v[k+16]=3;}rod([[0,.59,K0+.18],[0,.67,K0]],.025,ink,mat,n);}
+ // Physical 1970 black molded front insert surrounds two rectangular
+ // voids over the zinc base. Individual ribs and the center spine let
+ // the underlying cast chassis show through rather than a solid modern plate.
+ // It remains fixed when both the shell and original X-braced prop move.
+ if(hi){
+  box(0,.350,.205,.59,.046,.15,ink,mat);
+  pair(g,()=>{box(.355,.350,.565,.14,.046,.70,ink,mat);box(.197,.350,.890,.35,.050,.14,ink,mat);});
+  box(0,.350,.552,.19,.048,.69,ink,mat);
+  box(0,.350,.575,.77,.038,.10,ink,mat);
+  if(close){box(0,.376,.205,.45,.012,.07,ink,mat);for(const x of[-.355,.355])rod([[x,.377,.30],[x,.378,.82]],.012,ink,mat,6);}
+ }else box(0,.344,.55,.66,.04,.70,ink,mat);
  // Front pivot bracket and cross-pin remain stationary with base.
  box(0,.317,P.d,.74,.085,.19,ink,mat);rod([[-.405,P.y,P.d],[.405,P.y,P.d]],.026,ink,mat,n);
  const start=g.n,at=(x,d,y=0)=>[x,P.y+y,P.d+d];for(const s of[-1,1])rod([at(s*.35,0),at(s*.35,P.span)],.029,ink,mat,n);
@@ -53,7 +64,23 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
  return Object.fromEntries([SNAKE,GOOSE].map(key=>[key,ctx=>{const{g,G,S,hero,hi,close,paint,PAINT,bonnet,side,screen,prow,stern,dz,line,twin,blob}=ctx,{box,rod}=shop(ctx),isSnake=key===SNAKE,pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
  // Original molded front and rear fascia. No modern headlight lenses,
  // chrome bumper or parachute, and no later sponsors.
- twin(()=>{blob(prow,[[.012,.44,.631],[.60,.44,.631],[.73,.452,.615]],paint.map(v=>v*.64),shade,.004,{n:pick(16,10,6,3),across:3,r0:.011,r1:.018});if(hi)for(let j=0;j<3;j++)line(prow,[[.040,.475+j*.045],[.61,.475+j*.045]],.007,paint.map(v=>v*.37),mat,.014);
+ twin(()=>{
+ // Two distinct molded faces, matching the Barracuda and Duster casts.
+ // The original silver/gray headlamp markings are painted recesses,
+ // not emitting road lights or modern clear lenses.
+ const lamp=lin('#a4a69a'),shadow=paint.map(v=>v*.43),bodyShade=paint.map(v=>v*.62);
+ if(isSnake){
+  blob(prow,[[.015,.459,.637],[.46,.459,.637],[.557,.473,.62]],bodyShade,shade,.013,{n:pick(22,12,8,4),across:4,r0:.003,r1:.02});
+  if(hi)for(let j=0;j<2;j++)line(prow,[[.031,.502+j*.067],[.52,.502+j*.067]],.008,shadow,mat,.022);
+  blob(prow,[[.548,.459,.644],[.599,.444,.661],[.687,.449,.658],[.729,.473,.634]],shadow,mat,.016,{n:pick(22,14,8,6),across:4,r0:.045,r1:.043});
+  blob(prow,[[.574,.475,.625],[.622,.462,.642],[.675,.475,.629],[.707,.504,.605]],lamp,mat,.026,{n:pick(22,14,8,6),across:4,r0:.040,r1:.036});
+ }else{
+  blob(prow,[[.018,.446,.651],[.54,.446,.651],[.725,.458,.638]],bodyShade,shade,.014,{n:pick(22,12,8,4),across:4,r0:.004,r1:.015});
+  blob(prow,[[.035,.478,.616],[.466,.478,.616],[.512,.488,.608]],shadow,mat,.024,{n:pick(18,10,7,4),across:3,r0:.005,r1:.012});
+  if(hi)line(prow,[[.052,.547],[.495,.547]],.009,paint.map(v=>v*.70),mat,.031);
+  blob(prow,[[.546,.474,.621],[.704,.474,.621]],shadow,mat,.025,{n:pick(18,12,8,6),across:3,r0:.010,r1:.010});
+  blob(prow,[[.574,.492,.606],[.660,.488,.610],[.689,.509,.585]],lamp,mat,.036,{n:pick(18,12,8,6),across:4,r0:.033,r1:.03});
+ }
  const y=isSnake?.57:.54;blob(stern,[[.040,y-.071,y+.06],[.64,y-.071,y+.06],[.73,y-.05,y+.045]],paint.map(v=>v*.65),shade,.008,{n:pick(14,10,6,3),across:3,r0:.012,r1:.022});
  if(hi)for(const q of isSnake?[.24,.50]:[.19,.47])blob(stern,[[q-.08,y-.035,y+.032],[q+.08,y-.035,y+.032]],paint.map(v=>v*.37),mat,.013,{n:6,across:2,r0:.005,r1:.004});});
  if(hi){line(bonnet,[[.11,0],[.11,.64],[.30,.72],[S.cabin.a-.10,.71],[S.cabin.a-.055,.60]],.005,paint.map(v=>v*.48),mat,.007);twin(()=>line(side,[[1.73,.74],[1.74,.435],[2.85,.435],[2.91,.74]],.004,paint.map(v=>v*.62),mat,.004));}

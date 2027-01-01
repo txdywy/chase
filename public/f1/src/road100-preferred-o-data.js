@@ -1,6 +1,6 @@
 // Six exact Japanese Sweet Rods physical magazine editions. No digital cards.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as I} from './road100-preferred-i-data.js?v=1';import {CARS as H} from './road100-preferred-h-data.js?v=1';import {CARS as K} from './road100-preferred-k-data.js?v=1';import {CARS as M} from './road100-preferred-m-data.js?v=1';
+import {CARS as I} from './road100-preferred-i-data.js?v=1';import {CARS as H} from './road100-preferred-h-data.js?v=1';import {CARS as K} from './road100-preferred-k-data.js?v=2';import {CARS as M} from './road100-preferred-m-data.js?v=2';
 const rows=[
  {
   "id": 2316,

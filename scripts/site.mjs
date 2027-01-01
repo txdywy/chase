@@ -51,10 +51,15 @@ import {EMPLOYEE_CARS} from '../public/f1/src/roademployee-data.js?v=1';
 function employeeSources(){return '<h2 id="employee">Hot Wheels 员工限定实体资料</h2><ul>'+EMPLOYEE_CARS.map(c=>'<li id="'+escapeHtml(c.key)+'">'+escapeHtml(c.name)+' · '+escapeHtml(c.physicalSku||c.employeeCode||"未公布编号")+' · '+escapeHtml(String(c.employeeReleaseYear))+'：'+c.sources.map(([label,url])=>'<a href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>').join(' · ')+'</li>').join('')+'</ul>';}
 const LISTS=/\/(garage-data|road(100|nft|conv|elite|designer|vintage|employee)-[\w-]*data)\.js$/;
 export const withoutLinks=text=>text.replace(/(["'])https?:\/\/(?:(?!\1)[^`\\\n])*\1/g,'$1$1');
+// (the convention cars put their addresses together from the casting, the number and the colour: those parts go too)
+export const withoutPages=text=>text.replace(/\bsrc:(?:at\((?:'[^'\n]*'|"[^"\n]*"|,)*\)|(?:[A-Z]+|at)\+(["'])(?:(?!\1)[^\n])*\1)(?=[,}])/g,"src:''").replace(/(["'])[\w./%-]+\.html\1/g,'$1$1');
+// Lines that hold nothing but a note are for whoever reads the source: they stay in the repository (an eighth less to fetch before the garage opens).
+export const withoutNotes=text=>text.replace(/^[ \t]*\/\/(?!.*(?:licen[cs]e|copyright)).*\n/gim,'');
 export function site(){
  const text=new Map(),done=new Map(),open=new Set();
  for(const f of APPS.flatMap(list))if(/\.(js|css|html)$/.test(f))text.set(f,readFileSync(join(pub,f),'utf8'));
- for(const [f,t] of text)if(LISTS.test(f))text.set(f,withoutLinks(t));
+ for(const [f,t] of text)if(LISTS.test(f))text.set(f,/roadconv-data/.test(f)?withoutPages(withoutLinks(t)):withoutLinks(t));
+ for(const [f,t] of text)if(f.endsWith('.js'))text.set(f,withoutNotes(t));
  const target=(from,spec)=>spec.startsWith('/')?spec.slice(1):posix.join(posix.dirname(from),spec);
  const deps=new Map();
  function stamp(f){

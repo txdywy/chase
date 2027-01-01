@@ -1,4 +1,4 @@
-import {pack as MC} from './road100-mid-c.js?v=1';
+import {pack as MC} from './road100-mid-c.js?v=2';
 const k='100-29214-pro-mod',d='hundred-54528',s=MC.shapes[d];
 export const shapes={[k]:{...s,cabin:{...s.cabin,paint:'#eee7dc',cap:'#eee7dc',own:true},trimming:['#202123','#28292a']}};
 export const wheels={[k]:MC.wheels[d]};
