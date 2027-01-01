@@ -1,5 +1,7 @@
 # Brabham Repco F1 6264
 
-The [1969 casting guide](https://onlineredlineguide.com/69/69_brabham_repco_f1/69_brabham_repco_f1.html), [green cars](https://onlineredlineguide.com/69/69_brabham_repco_f1/GEBrabham.jpg), [engine view](https://onlineredlineguide.com/69/69_brabham_repco_f1/redBrabham.jpg) and [decal sheet](https://onlineredlineguide.com/69/69_brabham_repco_f1/69_brabham_decal.jpg) inform the profile and markings. The existing metallic green and dark seat are retained. The enamel car is a shape reference only.
+The round nose over a bare plate, the blue tub round the shoulders of the cockpit, the plated tray with its shield and eight stacks, and the two megaphones side by side in the middle were measured through cameras fitted to five photographs.
 
-The rounded nose carries the white stripe and a sloped numeral. The optional number placements, print scale, exact curvature of the exhausts and inlet heights are visual estimates. Both exhausts remain separate behind the eight raised inlet bells. The smaller factory marking appears only on the right flank.
+All heights, the underside, the interior, the gearbox's details and the exact place of the numbers are estimates.
+
+Among the sources: [1969 casting guide](https://onlineredlineguide.com/69/69_brabham_repco_f1/69_brabham_repco_f1.html), [green cars](https://onlineredlineguide.com/69/69_brabham_repco_f1/GEBrabham.jpg), [engine view](https://onlineredlineguide.com/69/69_brabham_repco_f1/redBrabham.jpg), [decal sheet](https://onlineredlineguide.com/69/69_brabham_repco_f1/69_brabham_decal.jpg).

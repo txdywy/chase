@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=58';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=59';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=59';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=60';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=64';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=57';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=59';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=65';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=58';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=60';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=45';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=46';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -296,9 +296,9 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The US 6220 and 6218 have plain painted rear bodies without separate road lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021,6046].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2213,2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   for(const k of [K.COLOR,...([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021,6046].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2213,2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
    if([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021,6046].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
-   if([2213,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
+   if([2213,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6028,6029,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
   }
@@ -485,7 +485,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=70');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=71');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -808,13 +808,15 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   if([6022,6023].includes(car.id)){
    const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(d0-S.seat)<.46&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.04)tall[+(x>0)]++;}}
+   // (the door windows of the Lola lie back with the cabin, at 50 degrees: its panes behind the pillar are counted by where they are)
+   if(car.id===6023){panes[0]=panes[1]=0;for(let k=0;k<i.length;k+=3){const t=i[k]*STRIDE;if(v[t+9]===K.GLASS&&v[t+2]-z0>2&&Math.abs(v[t+3])>.5)panes[+(v[t+3]>0)]++;}}
    assert.ok(S.rhd&&S.cabin.periodSeat&&S.cabin.closed&&car.open&&wheel>100&&deck>60&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' period molded RHD seats '+[wheel,deck,molded,tall,panes]);continue;
   }
   // HK 1969 Grand Prix cars: real one-seat open cockpit, short blue wrap screen.
-  // A Shelby is left-offset, the three others are centered. No extra passenger
+  // The Shelby's is on the right (photographs of its rear, top and right flank), the three others are centered. No extra passenger
   // bucket to satisfy a generic two-seat road car heuristic.
   if([6024,6025,6026,6027].includes(car.id)){
-   const tint=lin('#4b92b8'),fabric=lin(S.trimming[0]),cx=car.id===6027?-.235:0;let seat=0,other=0,window=0;
+   const tint=lin('#4b92b8'),fabric=lin(S.trimming[0]),cx=car.id===6027?.312:0;let seat=0,other=0,window=0;
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],d0=v[k+2]-z0,flag=v[k+16];
     if(flag===3)assert.ok(Math.abs(v[k+13]-cx)<1e-5,car.key+' physical driver pivot');
     if(v[k+9]===K.GLASS){assert.equal(flag,0);assert.ok(tint.every((t,j)=>Math.abs(v[k+6+j]-t)<1e-5));window++;}
@@ -1099,7 +1101,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=58')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=59')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1352,7 +1354,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=45');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=46');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
  assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.83);

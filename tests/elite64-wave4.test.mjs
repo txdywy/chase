@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=57';
-import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=59';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
+import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=60';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {site} from '../scripts/site.mjs';
 const list=ROAD_TEAMS.filter(t=>[4006,4007].includes(t.id));await loadCars(list);
 test('JJY48 and JCP46 exact physical identity, separate Elite category and source anchor',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['JJY48','JCP46']);assert.deepEqual(list.map(t=>t.road.eliteReleaseYear),[2026,2025]);const catalog=makeGarageCatalog(ROAD_TEAMS),files=site();for(const t of list){assert.equal(seriesOf(t),'elite');assert.ok(t.road.estimated);assert.equal(t.road.open,undefined);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalSku===t.road.physicalSku).length,1);assert.ok(matchesCatalog(catalog.byId.get(t.id).text,t.road.physicalSku));assert.equal(files.get('f1/sources.html').split('<li id="'+t.road.key+'">').length,2);assert.ok(files.get('f1/sources.html').includes(t.road.sources[0][1]));assert.equal(ROAD_PAINT[t.road.key].finishes[0].art,1);assert.equal(ROAD_PAINT[t.road.key].finishes.length,3);}assert.ok(!/modulepreload[^>]*roadelite-(?:amgone|963)\.js/.test(files.get('f1/index.html')));});

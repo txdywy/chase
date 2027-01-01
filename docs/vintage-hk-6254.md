@@ -1,5 +1,7 @@
 # 1969 Lola GT70 6254, Hong Kong
 
-The [Redline Guide comparison](https://onlineredlineguide.com/69/69_lola_gt_70/69_lola_gt_70.html) shows the HK body, front and rear, base and optional sticker sheet. This sample keeps the existing undecorated green enamel finish, blue glazing and cast lamp relief. The separate yellow number 10 sheet is not applied.
+The cameras of the photographs were fitted to one another. Round front wings carry cast lamp rings over a sunk outlet behind a lip. Behind a gap, the tail has two flat decks either side of a trough with sixteen ribs, and turns about a pin at its foot over a cast V8 with eight trumpets. Nothing on it is painted but the body; the optional stickers are left off.
 
-The new arch crest widens over the rear axle and tapers back toward the tail. The inlet rolls into the nose and the oval lamp rims follow the fenders. Ten deck ribs are attached to the moving shell. Eight stationary inlet bells have dark interior walls. The exact cross sections, rib pitch and intake dimensions are visual estimates.
+The overall height and the depth of the engine are estimates.
+
+Among the sources: [Redline Guide comparison](https://onlineredlineguide.com/69/69_lola_gt_70/69_lola_gt_70.html).

@@ -76,11 +76,13 @@ const split=(M,f,{tag,part,from='',where})=>{
 // The whole body. def: {length, crest(d), top(d, x), flank(d, y), belt(d), hem(d), lean(x, y, end) ...}:
 //  crest: where the top hands over to the round of the shoulder; flank: half the width at a height; belt: where the flank is upright;
 //  warp(d, x, y): how far a point of the straight body is carried back (the bow of the nose, the rake of the tail);
-//  rows, cols, creases {d: [...], top: [...] (shares of the crest), side: [...] (shares of the way from belt to hem)}.
+//  sides(pick): the rows from belt to hem; rows, cols, creases {d: [...], top: [...] (shares of the crest), side: [...] (shares of the way from belt to hem)}.
 export function body(def){
  const {length:L,crest,top,flank,belt,hem,warp=()=>0,full=[.58,.58],fold,share=.5}=def;
  // (fold: how far out a fold of the top runs; share: the part of the columns inside it)
- const across=(d,v)=>fold?v<share?v/share*fold(d):mix(fold(d),crest(d),(v-share)/(1-share)):v*crest(d),shareOf=(d,x)=>{if(!fold)return x/crest(d);const q=fold(d);return x<q?x/q*share:share+(x-q)/(crest(d)-q)*(1-share);};
+ // (cols: further folds of the top, [share of the columns, how far out it runs] from the middle to the crest)
+ const {cols}=def,place=(d,v)=>{let i=1;while(i<cols.length-1&&v>cols[i][0])i++;const [a,b]=[cols[i-1],cols[i]];return mix(a[1](d),b[1](d),(v-a[0])/(b[0]-a[0]));},find=(d,x)=>{let i=1;while(i<cols.length-1&&x>cols[i][1](d))i++;const [a,b]=[cols[i-1],cols[i]],p=a[1](d),q=b[1](d);return mix(a[0],b[0],unit((x-p)/(q-p||1)));};
+ const across=(d,v)=>cols?place(d,v):fold?v<share?v/share*fold(d):mix(fold(d),crest(d),(v-share)/(1-share)):v*crest(d),shareOf=(d,x)=>{if(cols)return find(d,x);if(!fold)return x/crest(d);const q=fold(d);return x<q?x/q*share:share+(x-q)/(crest(d)-q)*(1-share);};
  const at=(d,v)=>{
   let x,y;if(v<=1){x=across(d,v);y=top(d,x,fold?v>share||v===share&&0:0,v);}
   else if(v<2){const t=v-1,a=crest(d),y0=top(d,a),m=(y0-top(d,a-.004))/.004,y3=Math.min(belt(d),y0-.004),x3=flank(d,y3),s=(flank(d,y3+.004)-flank(d,y3-.004))/.008,w=x3-a,h=y0-y3,k=full[0],q=full[1];
@@ -106,7 +108,7 @@ export function works(ctx,kit,B){
  const P=[paint,PAINT];
  // regions: [{tag, f(p, q), from, where(p, q), at: [[c, m], depth, wall, deep(p), shift(p)], least}] in the order in which they are cut
  const skin=(regions,{part,hinge,ends=[1,1]}={})=>{
-  const A=B.creases||{},L=B.length,nd=B.rows?.(pick)||pick(104,50,22,13,8),nt=pick(30,14,6,4,3),nr=pick(10,5,3,2,1),ns=pick(9,6,3,2,1);
+  const A=B.creases||{},L=B.length,nd=B.rows?.(pick)||pick(104,50,22,13,8),nt=pick(30,14,6,4,3),nr=pick(10,5,3,2,1),ns=B.sides?.(pick)||pick(9,6,3,2,1);
   const cu=uniq(A.d||[]),cv=uniq([...(A.top||[]),...(A.round||[]),...(A.side||[]).map(q=>2+q)]);
   const near=(list,step)=>q=>list.every(c=>Math.abs(c-q)>step*.34||c===q);
   const us=uniq([0,...cu,...range(nd,t=>t*L).filter(near(cu,L/nd)),L]),vs=uniq([0,...cv,...range(nt,t=>t).filter(near(cv,1/nt)),...range(nr,t=>1+t).filter(near(cv,1/nr)),...range(ns,t=>2+t).filter(near(cv,1/ns)),3]);
@@ -152,7 +154,7 @@ export function works(ctx,kit,B){
   const rows=q.map((p,i)=>{const a=q[Math.max(0,i-1)],b=q[Math.min(q.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=(a[1]-b[1])/l*w,y=(b[0]-a[0])/l*w;return (h>0?[[-1,.0005],[0,h],[1,.0005]]:[[-1,.0025],[1,.0025]]).map(([s,o])=>z(f(p[0]+s*x,p[1]+s*y,o)));});
   const s=z(f(...q[0],.0)),t=z(f(...q[0],.1));face(rows,c,m,t.map((v,i)=>v-s[i]));};
  // Letters on the skin: at(x, y, l) in metres from their middle, x to the right as they are read
- const text=(at,s,w,h,c=ink,o={})=>{const a=at(0,0,0),b=at(.01,0,0),d=at(0,.01,0),e=at(0,0,.01),q=[0,1,2].map(k=>[b[k]-a[k],d[k]-a[k],e[k]-a[k]]),[x,y,n]=[0,1,2].map(j=>q.map(r=>r[j])),det=(x[1]*y[2]-x[2]*y[1])*n[0]+(x[2]*y[0]-x[0]*y[2])*n[1]+(x[0]*y[1]-x[1]*y[0])*n[2];letters(g,(u,v,l)=>z(at(u,v,l)),s,0,0,w,h,...c,{pen:.20,gap:1.25,lift:.004,flip:det<0,...o});};
+ const text=(at,s,w,h,c=ink,o={})=>{const a=at(0,0,0),b=at(.01,0,0),d=at(0,.01,0),e=at(0,0,.01),q=[0,1,2].map(k=>[b[k]-a[k],d[k]-a[k],e[k]-a[k]]),[x,y,n]=[0,1,2].map(j=>q.map(r=>r[j])),det=(x[1]*y[2]-x[2]*y[1])*n[0]+(x[2]*y[0]-x[0]*y[2])*n[1]+(x[0]*y[1]-x[1]*y[0])*n[2];letters(g,(u,v,l)=>z(at(u,v,l)),s,0,0,w,h,...c,{pen:.20,gap:1.25,lift:.004,flip:det>0,...o});};
  // The steering wheel: it turns about its own middle (part 3).
  const wheel=([x,y,d],r,[c,m],{lean=.45,tube=.011}={})=>{if(!close)return;const j=g.n,n=hero?24:18,p=(a,q)=>[x+q*Math.cos(a),y+q*Math.sin(a)*Math.cos(lean),dz(d+q*Math.sin(a)*Math.sin(lean))];g.tube(range(n,t=>p(t*2*Math.PI,r)),tube,tube,{sides:5,c,m});for(const a of [.3,2.84,4.71])g.tube([p(a,0),p(a,r)],tube*.8,tube*.6,{sides:4,c,m});for(let i=j;i<g.n;i++){const o=i*STRIDE;g.v[o+13]=x;g.v[o+14]=y;g.v[o+15]=dz(d);g.v[o+16]=3;}};
  // What fn draws turns (or slides) with the part that opens; only the studio mesh moves.

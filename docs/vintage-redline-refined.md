@@ -54,3 +54,23 @@ Twelve cars of 1970 and five of 1969. Most of them have a body of their own now,
 | 6422 | Swingin' Wing | the engine slides out |
 
 Estimated, because no photograph found shows it: the tail of the Police Cruiser; all heights of the Jack Rabbit Special (no square side view); the back wall of the Paddy Wagon's top; what lies under the 280 SL's bonnet; the overall height of the Silver Shadow; undersides and deep interiors throughout. The sources are linked from each car's list.
+
+## The last eleven of 1969 (January 2027)
+
+Each has a body of its own, measured through cameras fitted to photographs of the casting. `roadvintage-skin.js` holds the smooth skins, `roadvintage-1969-motor.js` the bare V8 of the Vicky and the Woody, `roadvintage-1969-monoposto.js` what the four single-seaters share.
+
+| Toy | Casting | Opens |
+|---|---|---|
+| 6250 | Classic '32 Ford Vicky | nothing |
+| 6251 | Classic '31 Ford Woody | nothing |
+| 6252 | Classic '57 T-Bird | bonnet, hinged at the nose |
+| 6253 | Classic '36 Ford Coupe | rumble seat |
+| 6254 | Lola GT70 | tail |
+| 6256 | Chaparral 2G | tail, with the wing |
+| 6257 | Ford Mark IV | tail |
+| 6262 | Lotus Turbine | nothing |
+| 6263 | Indy Eagle | nothing |
+| 6264 | Brabham Repco F1 | nothing |
+| 6265 | Shelby Turbine | nothing |
+
+What is estimated for each stands in its own page, `vintage-us-62xx.md` or `vintage-hk-62xx.md`. The cockpit of the Shelby is on the right, as the photographs show; it was drawn on the left before.
