@@ -1,5 +1,5 @@
 // 29697 Custom Nomad (not the independent 75mm Stock Nomad). Original boxed photos + HCN.
-import {CARS as N} from './road100-99-f-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+import {CARS as N} from './road100-99-f-data.js?v=2';import {idCoat} from './roadid-tools.js?v=1';
 const H='https://hwcollectorsnews.com/1957-chevy-nomad-custom-78mm-2000/',G='https://www.hwcgarage.com/en/vehicle/',S='https://southtexasdiecast.com/hwguide/images/hwbox/';
 const donor=N.find(c=>c.id===2081),rows=[[2461,'100-29697-nomad-black','1957 Chevrolet Custom Nomad Black Flames','#16171a','#242426','1957-chevy-nomad-custom-2001-noir-29697','29697.jpg','enamel'],[2462,'100-29697-nomad-aqua','1957 Chevrolet Custom Nomad Spectraflame Aqua','#148ba1','#eeede4','1957-chevy-nomad-custom-2001-bleu-29697','29697a.jpg','spectraflame']];
 export const CARS=rows.map(([id,key,name,paint,trim,g,p],i)=>({...donor,id,key,sku:'29697',physicalSku:'29697',physicalEdition:'2001-'+key.slice(4),hundredReleaseYear:2001,series:'100% 限定',name:name+' · 100%',short:name,code:'AL'+(i+1),collection:'HOT WHEELS 100% / 2001 Cool Collectibles / 29697',estimated:true,paint,trim,wheel:'#d7d7d5',castingLengthMm:78,open:undefined,sources:[['实体版本',G+g],['独立78mm Custom工具',H],['同款实体装盒照片',S+p],['实体目录','https://southtexasdiecast.com/hwguide/hwbox.html']]}));

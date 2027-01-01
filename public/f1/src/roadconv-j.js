@@ -1,15 +1,15 @@
 // Convention cars, set j: artwork and trim, from photographs of each car. Words and emblems are this game's own; places on the
 // cars were read off the enlarged photographs, in metres from the nose.
 import {STRIDE,lin} from './mesh.js?v=5';
-import {pack as p36} from './road11g.js?v=2';
-import {pack as pD} from './road06f.js?v=2';
-import {pack as p47} from './road100-fine-13.js?v=2';
-import {pack as p37} from './road10k.js?v=1';
-import {pack as pV} from './road11f.js?v=1';
-import {pack as p40,FORM04D as F40} from './road04d.js?v=2';
+import {pack as p36} from './road11g.js?v=3';
+import {pack as pD} from './road06f.js?v=3';
+import {pack as p47} from './road100-fine-13.js?v=3';
+import {pack as p37} from './road10k.js?v=2';
+import {pack as pV} from './road11f.js?v=2';
+import {pack as p40,FORM04D as F40} from './road04d.js?v=3';
 import {studio,redline,several} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {bare,rims,steelies,wall} from './roadhouse.js?v=1';
+import {bare,rims,steelies,wall} from './roadhouse.js?v=2';
 import {arcs} from './roadrlc-kit.js?v=2';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;

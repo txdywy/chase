@@ -3,8 +3,8 @@
 // fascia, wheelbase and decals. The common two-deck, two-axle cast transporter
 // is a real studio attachment with SKU-specific black or scarlet framework.
 // No trailers in racing LODs; no car images or external meshes.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit,wipers} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit,wipers} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {lin} from './mesh.js?v=5';

@@ -3,7 +3,7 @@ import {idCoat} from './roadid-tools.js?v=1';
 import {CARS as LB} from './road100-late-b-data.js?v=1';
 import {CARS as ME} from './road100-mid-e-data.js?v=1';
 import {CARS as LD} from './road100-late-d-data.js?v=1';
-import {CARS as MG} from './road100-mid-g-data.js?v=1';
+import {CARS as MG} from './road100-mid-g-data.js?v=2';
 const rows=[
   {
     "id": 2390,

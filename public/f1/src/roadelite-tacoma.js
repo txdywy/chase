@@ -1,12 +1,12 @@
 // HNJ64 2017 Toyota Tacoma Mod Shop, the Hot Wheels designer's own real
 // white Double Cab with #58 graphics, black overland bed rack and gray boxes.
 // Default expedition, native base, canopy, and tent configs are one physical SKU.
-import {tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import {fit}from'./road100-sport.js?v=1';
+import {tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import {fit}from'./road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import {overlandKit}from'./roadelite-overland-kit.js?v=1';
 import {clubTools}from'./roadclub.js?v=5';
-import {parts26}from'./road26f.js?v=3';
+import {parts26}from'./road26f.js?v=4';
 import {lin,STRIDE}from'./mesh.js?v=5';
 const key='elite-hnj64',L=5.30,F=.94,WB=3.23,Z=F+WB,BED0=3.57,BED1=5.17;
 const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,sill:.512,clearance:.03,arches:[[.450,.021,0,1],[.45,.022,0,1]],fairing:.05,crisp:.013,shoulder:[.091,.073],well:.62,

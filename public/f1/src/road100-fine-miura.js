@@ -1,8 +1,8 @@
 // The Lamborghini of the 100% castings: the hand-drawn body of the 1971 car (road25g.js) in the trim of this older
 // tool, which has a black sill and grille panel, one red lamp a side, plated wheels, and only its tail to open.
 // From photographs of the 19901 and 54554 castings (both sides, rear, opened tail). No scans or third-party meshes.
-import {SHAPES25G,WHEELS25G,features25g,openers25g} from './road25g.js?v=2';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES25G,WHEELS25G,features25g,openers25g} from './road25g.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {alike,axleEnds,recoat,sift,tidy} from './road100-fine.js?v=1';
 
 export const miuraShape={...SHAPES25G.miura,trimming:['#1b1c20','#1b1c20']};

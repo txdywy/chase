@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=55';import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=57';import {site} from '../scripts/site.mjs';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';import {STRIDE} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=58';import {site} from '../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===6008);await loadCars([t]);const r=t.road,G=roadGeometry(r),flag=(m,i)=>Math.floor(m.v[i*STRIDE+16]+.00001);
 test('6220 original US copper Custom Volkswagen, not another color of a reissue',()=>{
  assert.equal(r.physicalSku,'6220');assert.equal(r.vintageReleaseYear,1968);assert.equal(seriesOf(t),'vintage');assert.equal(r.physicalAdjustment,'sliding-sunroof');assert.ok(r.physicalEdition.includes('-us-copper-'));assert.ok(r.physicalPlainPaint);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,'6220'));

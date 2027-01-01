@@ -1,15 +1,16 @@
 // Twenty-six pony cars of the 100% series on the hand-drawn bodies that the garage has for the same cars: the Camaros of 1969 (one racer,
 // four for the strip) and of 1968, the Mustangs of 1967 and 1970, the Cougar of 1968. Each in the trim of the casting: its stance, wheels
 // and lamps, its scoops and what stands on its bonnet. From photographs of the castings; no scans, no third-party meshes, no makers' marks.
-import {pack as coupe69} from './road24b.js?v=2';
-import {pack as pony67} from './road22.js?v=1';
-import {pack as fast67} from './road20.js?v=1';
-import {pack as cat68} from './road10l.js?v=4';
+import {pack as coupe69} from './road24b.js?v=3';
+import {pack as pony67} from './road22.js?v=2';
+import {pack as fast67} from './road20.js?v=2';
+import {pack as cat68} from './road10l.js?v=5';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat} from './road100-fine.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {donorPack,inside} from './road100-donor.js?v=2';
-import {mix,smooth,bump,INK,DEEP,seats,redLine,iron,lip,post,pod,flank,pillar,lamp,hump} from './road100-trim.js?v=1';
+import {shapeM70,partsM70,bayM70,scoop70,LID70M} from './roadstang70.js?v=1';
+import {donorPack,inside} from './road100-donor.js?v=3';
+import {mix,smooth,bump,INK,DEEP,seats,redLine,iron,lip,post,pod,flank,pillar,lamp,hump,onLid} from './road100-trim.js?v=1';
 
 const five={count:5,width:.036,lip:.027,twist:0,dish:.026,polished:true,bright:true,hub:true,taper:[1.30,.90,.86,1.16],tone:'#c9cccd',cap:'#dcdedd'};
 const slots={count:5,width:.046,lip:.036,twist:0,dish:.022,polished:true,bright:true,hub:true,taper:[.70,.86,1.04,1.34],tone:'#d6d8d7',cap:'#c9cac8'};
@@ -94,17 +95,9 @@ const louvres=(ctx,{range,CHROME,steel,tint,seal})=>{ // nine ribs in the rear p
   for(const y of [.660,.745])blob(side,[[2.810,y-.028,y+.028],[2.830,y-.034,y+.034],[2.930,y-.034,y+.034],[2.945,y-.028,y+.028]],[.60,.61,.62],CHROME,.012,{n:6,across:3,r0:.010,r1:.010,rim:[.005,steel,CHROME,.010]});});
 };
 
-// ---- 1970: a slim flank and arches flush with it, the lamps, the wing and the scoop of the big-engined car ----
-const slim70=(d,y,{w,t,top,axles})=>{
- let o=0;axles.forEach(([a,r])=>{const q=Math.hypot(d-a,Math.max(0,y-r))-r;o=Math.max(o,.014*smooth((.075-q)/.060)*smooth((top-.010-y)/.09));});
- const c=y-.640,hollow=.020*smooth((d-3.05)/.10)*(1-smooth((d-3.30)/.30))*bump(y-.735,.085);
- return w-.012+(c>0?.012*Math.exp(-c/.08):.012*bump(c,.12))-.046*t**2.4-hollow+o;
-};
-const shape70={arches:[[.372,.012,0,1],[.384,.012,0,1]],sideWidth:slim70,cabin:{chrome:true}};
-const pins=(p)=>p.every(([x,y,d])=>x>.38&&x<.48&&d>.28&&d<.38&&y>.70),plaque=(p,c)=>alike(c.slice(0,3),[.86,.87,.88])&&p.every(([x,y,d])=>x<.23&&y>.575&&y<.715&&d>4.55);
-const straps=(p,c)=>alike(c.slice(0,3),[.40,.41,.42])&&p.every(q=>q[1]>.90),clips=(p,c,kit)=>c[3]===kit.CHROME[0]&&p.every(([x,y,d])=>y>.92&&(d<2.25&&d>1.55||d>2.6));
-const back70=(p,c,kit)=>pins(p)||plaque(p,c)||straps(p,c)||clips(p,c,kit);
-const scoop70=hump(.700,1.270,.225,.066,{c:INK,m:[.42,.1,.35],k:.92}),scooped={after:(ctx,kit)=>{if(!ctx.hero)scoop70(ctx,kit);},bay:(ctx,kit,{moving})=>moving(ctx,[7,0,.905,1.468],()=>scoop70(ctx,kit))},trim70=post(3.010,3.040,.030,.905);
+// (the fastback of 1970 on the shell of roadstang70.js; its scoop rises with the lid)
+const pony70={shapes:{m70:shapeM70},wheels:{},features:kit=>({m70:ctx=>partsM70()(ctx,kit)}),openers:(kit,api)=>({m70:bayM70(kit,api)})},
+ scooped=onLid(scoop70(INK,[.42,.1,.35]),[7,0,.896,LID70M]);
 
 // ---- the cat of 1968: a fabric roof, two small scoops, a lip that sweeps up from the deck, black pipes behind the front wheel ----
 const scoop68=(p)=>p.every(([x,y,d])=>x<.36&&d>.60&&d<1.36&&y>.905),line68=(p,c,kit)=>c[3]===kit.CHROME[0]&&p.every(([x,y,d])=>x>.80&&d>.12&&d<4.62&&(y<.45||Math.abs(Math.hypot(d-.860,y-.318)-.392)<.035||Math.abs(Math.hypot(d-3.679,y-.318)-.396)<.035||d>1.34&&d<1.57&&y>.54&&y<.67));
@@ -130,7 +123,7 @@ export const pack=donorPack([
   '100-54537':{open:true,shape:seats('#1c1d1f','#2b2c2f')},'100-57352':{open:true,shape:seats('#1c1d1f','#2b2c2f')},'100-29362-gt500':{open:true,shape:seats('#1c1d1f','#2b2c2f')},'hundred-j2814':{open:true,shape:seats('#1c1d1f','#2b2c2f')}}},
  {pack:fast67,car:'mustang67',shape:level67,drop:(p,c)=>under67(p,c),wheel:{...slots,front:undefined},after:louvres,cars:{
   '100-56590-red':{open:true,shape:seats('#1c1d1f','#2b2c2f')},'100-56590-silver':{open:true,shape:seats('#1c1d1f','#2b2c2f')}}},
- {pack:coupe69,car:'boss302',shape:shape70,drop:back70,wheel:{...five},after:(ctx,kit)=>{trim70(ctx,kit);ctx.twin(()=>ctx.blob(ctx.stern,[[-.02,.556,.734],[.250,.556,.734]],[.007,.0075,.009],kit.C(.42,.1,.35),.004,{n:4,across:3,r0:0,r1:0}));},cars:{
+ {pack:pony70,car:'m70',wheel:{...five},cars:{
   '100-24887':{open:true,shape:seats('#e6e5dc','#d0cfc6'),wheel:{tone:'#d9ad4e',cap:'#e2bb62'},...scooped},
   '100-m3689':{open:true,shape:seats('#1c1d1f','#2b2c2f'),...scooped},
   '100-m3264-boss':{open:true,shape:seats('#1c1d1f','#2b2c2f'),...scooped},

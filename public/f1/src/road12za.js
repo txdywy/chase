@@ -2,7 +2,7 @@
 // ahead of a tall cab, five curved bars across the mouth, a V8 under the bed. The bed tips up about its back edge.
 // From photographs of the casting and of full-size trucks, and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.

@@ -1,8 +1,8 @@
 // HGW13 Elite 64 modified 1969 Mustang. Blue widened GT casting; the whole
 // upper nose lifts off the toy, leaving the low splitter and wheel assemblies.
-import {SHAPES13B} from './road13b.js?v=2';
-import {tailor,lipOver} from './road100-tailor.js?v=1';
-import {fit,motor,wipers} from './road100-sport.js?v=1';
+import {SHAPES13B} from './road13b.js?v=3';
+import {tailor,lipOver} from './road100-tailor.js?v=2';
+import {fit,motor,wipers} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 // Axle-registered from official side 02: front wheel x1114/rear x393,
 // nominal 2.743m wheelbase; the image is not a calibrated scan. Use the short

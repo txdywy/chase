@@ -5,9 +5,9 @@
 // Road paint uses the plain colour material (kind 7), so none of the F1 livery shading applies.
 import {Geo,lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {wheelRadius} from './garage-data.js?v=56';
+import {wheelRadius} from './garage-data.js?v=57';
 import {SHAPES,WHEELS,clubFeatures} from './roadclub.js?v=5';
-import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=6';
+import {ICONS,ICON_WHEELS,iconFeatures} from './roadicons.js?v=7';
 import {openers} from './roadopen.js?v=15';
 
 const C=(r,mt=0,cc=0)=>[K.COLOR,r,mt,cc];
@@ -359,13 +359,15 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  const clearance=S.clearance??(key==='quattro'?.044:gt?.019:.032);
  // (arches: [radius, lift of its centre above the hub, first and last share of the half circle] per axle)
  const arches=axles.map(([a,r],k)=>[a,...(S.arches?.[k]?[S.arches[k][0],r+S.arches[k][1],S.arches[k][2],S.arches[k][3]]:[r+clearance,r,0,1])]);
+ // (unsweep: where on the straight body a point of a wheel opening lies that the sweep of a short end carries to its place)
+ const un=S.unsweep||(d=>d);
  for(const [a,R,r,t0,t1] of arches){
   for(let j=rows.length-1;j>=0;j--)if(Math.abs(rows[j][0]-a)<R+.027)rows.splice(j,1);
   for(const s of [-1,1]){
-   rows.push([a+s*(R+.022),S.sill]);
-   if(!far&&a+s*(R+.106)<L-.006)rows.push([a+s*(R+.106),S.sill]);
+   rows.push([un(a+s*(R+.022),S.sill),S.sill]);
+   if(!far&&a+s*(R+.106)<L-.006)rows.push([un(a+s*(R+.106),S.sill),S.sill]);
   }
-  rows.push(...range(n,q=>{const t=mix(t0,t1,q);return [a-R*Math.cos(t*Math.PI),r+R*Math.sin(t*Math.PI)];}));
+  rows.push(...range(n,q=>{const t=mix(t0,t1,q);const y=r+R*Math.sin(t*Math.PI);return [un(a-R*Math.cos(t*Math.PI),y),y];}));
  }
  if(S.mid)rows.push(...range(close?7:3,t=>[mix(S.front+.055,S.mid-.055,t),S.sill]));
  const spacing=hero?(hood||S.fan?.060:.047):close?.086:.22;
@@ -386,6 +388,8 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
  };
  const sideFrame=(d,y)=>normalAt(side,d,y,-1,key==='quattro'?.006:S.fold?.007:d<.4||L-d<.4?.054:.022);
  const archSamples=S.eliteCompactLOD&&!hi&&!far?1:hero?(gt?10:12):close?(gt?7:8):hi?(gt?3:4):far?1:2;
+ // (an end face that reaches lower than the flank beside it: its foot rises to the hem round the corner, or the corner hangs as a loose splinter)
+ const hang=[S.nose,S.tail].map((face,k)=>{const y=gt||!face?0:S.hem?S.hem(k?L-.05:.05,S.sill):S.sill;return face&&face[0][0]<y-.012?y:0;}),raise=(k,y,u)=>y<hang[k]?mix(y,hang[k]-(hang[k]-y)*.04,smooth((u-.70)/.30)):y,feet=[];
  for(const [d,opening] of rows){
   const y0=gt?opening+.06*smooth((d-4.19)/.48)+.044*smooth((d-4.165)/.192)*smooth((L-d)/.32):S.hem?S.hem(d,opening):opening;
   const {w,yh}=B(d),[rx,ry]=shoulderAt(d),y1=yh-ry;
@@ -435,9 +439,10 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   // (rows between the bumper ridges, so the flat faces follow the drawn profile that the trim is laid on)
   if(end&&close&&key==='quattro')end=end.flatMap((p,i)=>i&&p[0]-end[i-1][0]>.05?range(Math.ceil((p[0]-end[i-1][0])/.045),t=>[mix(end[i-1][0],p[0],t)]).slice(1):[p]);
   const heights=end?[y1,...end.map(p=>p[0]).filter(y=>y<y1-.012).reverse()]:far?[y1,(y0+y1)/2,y0]:levels;
-  const flank=heights.map(y=>side(d,y));
+  const k=d===0?0:1;if(end)feet[k]=[...heights].reverse();
+  const flank=heights.map(y=>side(d,end?raise(k,y,1):y));
   flanks.push(flank);
-  if(hi)sideNormals.push(heights.map(y=>sideFrame(d,y)));
+  if(hi)sideNormals.push(flank.map(p=>sideFrame(d,p[1])));
   const edge=flank.at(-1),well=(typeof S.well==='function'?S.well(d):S.well)||.53,inner=skin(well,y0,d),base=S.floor?S.floor(d):S.sill-.009;
   edges.push([edge,skin(edge[0]-.021,y0+.004,d)]);
   inside.push([edges.at(-1)[1],inner,skin(well,base,d)]); // (well: how far in the wheel wells reach)
@@ -487,16 +492,17 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
   grid(g,edges,tint(paint,.47),PAINT);grid(g,inside,black,key==='mustang'?rubber:grille);grid(g,floor,black,grille);
   // The end panels share the outermost row of the deck. Interior rows track bumper ridges.
   for(const [k,end] of [[0,front],[rows.length-1,rear]]){
-   const cap=decks[k],d=rows[k][0],base=flanks[k].map(p=>p[1]).reverse();
+   const cap=decks[k],d=rows[k][0],e=k?1:0,base=feet[e]||flanks[k].map(p=>p[1]).reverse();
    // (dish: the deck's edge dips below the shoulders there, and the panel's upper rows with it)
-   const lines=base.map((y,j)=>cap.map(([x,crest])=>end(x*sideWidth(d,y)/cap.at(-1)[0],S.dish&&k?Math.min(y,crest-.002*(base.length-j)):y)));
+   const lines=base.map((y,j)=>cap.map(([x,crest])=>{const u=x/cap.at(-1)[0],h=raise(e,y,u);return end(u*sideWidth(d,h),S.dish&&k?Math.min(h,crest-.002*(base.length-j)):h);}));
    // Round the shoulders into the face without stretching a single triangle across the corner.
    if(S.cuts&&close){const low=lines.at(-1);lines.push(...[.4,.75].map(t=>cap.map(([x,y],i)=>end(x,mix(low[i][1],y,t)))));}
    lines.push(cap);
    const start=g.n;
    // Keep reflections straight across the bumper, independent of the denser
    // vertex spacing where the shoulder rolls onto the front or rear face.
-   const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):null;
+   // (weld: the outermost column is lit as the flank beside it, so that no hard line stands on a round corner)
+   const frames=gt&&hi?lines.map(row=>row.map(([x,y])=>normalAt(end,x,y,end===rear?1:-1,.022))):S.weld&&hi?lines.map(row=>row.map((p,i)=>i===row.length-1?sideFrame(d,p[1]):null)):null;
    if(end===rear&&lid?.openTail){
     // HGW12 has no centre tailgate. Terminate the lower apron at the bed floor.
     grid(g,lines.map(row=>row.slice(cut)),paint,PAINT,true);
@@ -515,7 +521,7 @@ function body({g,G,S,key,hero,close,hi,far,paint,PAINT,front,rear,B,bonnet,side,
    const path=range(n,q=>{
     const t=mix(t0,t1,q),u=-Math.cos(t*Math.PI),v=Math.sin(t*Math.PI);
     const lip=key==='mustang'?[[0,0],[.012,.009],[.031,.003]]:[[0,0],[.009,.01],[.027,.003]];
-    return lip.map(([dr,dx])=>side(a+u*(R+dr),r+v*(R+dr),dx));
+    return lip.map(([dr,dx])=>side(un(a+u*(R+dr),r+v*(R+dr)),r+v*(R+dr),dx));
    });
    grid(g,path,paint,PAINT);
   }
@@ -821,6 +827,8 @@ function cabin(ctx){
    cuts.slice(1).forEach((t,j)=>bands[j].push(range(close&&j===1?(insetGlazing&&!hero?3:5):1,u=>point(z,mix(cuts[j],t,u)))));
   }
   if((precisionWagon||key==='designer-hny48'||key==='designer-hjv83'||key==='designer-htt70'||key==='designer-jgl48'||key==='designer-jgv38'||key==='designer-jmg42'||key==='designer-hhg50'||key==='designer-jgp26'||key==='designer-hhb82'||key==='designer-hpj30')&&S.cabin.sidePaintBelow)flank(bands[0],paint,PAINT);
+  // (waist: that strip in the body's colour, for a side window whose foot climbs away from the belt)
+  else if(S.cabin.waist)flank(bands[0],paint,PAINT);
   else flank(bands[0],rail,RAIL);
   // Smooth reflections over each pane, with a separate satin-black B pillar.
   if(S.cabin.sideOpen){/* original redline casting open side glazing */}
@@ -985,11 +993,11 @@ function interior({g,key,G,S,B,dz,hero,slate}){
  if(key==='elite-jcp46')chair(-dx,seat);else pair(g,()=>chair(dx,seat+(S.central||0)));
  if(S.central)chair(0,seat);
  // Padded dash, instrument binnacle and steering wheel. The 22B is right-hand drive.
- const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53);
- // (dash: [share of the usual width, set back by], for a narrow cabin behind a bowed screen)
+ const y=B(a+.21).yc,x=S.central?0:rally?dx:-dx,z=a+(S.central?.70:.53)+(S.dash?.[2]||0);
+ // (dash: [share of the usual width, set back by, wheel and dials set back by], for a narrow cabin behind a bowed screen)
  const [wide,back]=S.dash||[1,0];
  form(0,a+back,[[.121,1.22*wide,y-.052,y+.004],[.27,1.29*wide,y-.077,y+.05],[.435,1.21*wide,y-.054,y+.008]],dark);
- form(x,a,[[.243,.24,y-.01,y+.043],[.36,.388,y-.015,y+.102],[.443,.369,y,y+.093]],black);
+ form(x,a+(S.dash?.[2]||0),[[.243,.24,y-.01,y+.043],[.36,.388,y-.015,y+.102],[.443,.369,y,y+.093]],black);
  const stem=g.n;
  const rim=(ang,r)=>[x+r*Math.cos(ang),y+.018+r*Math.sin(ang),dz(z-.24*r*Math.sin(ang))];
  rod(range(hero?36:16,t=>rim(t*Math.PI*2,.133)),.015,black);

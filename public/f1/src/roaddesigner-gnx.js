@@ -2,8 +2,8 @@
 // Official black ZAMAC, rose-gold ten-spoke VUM Real Riders, medium-smoke
 // glass, personalized plates, roof and rear-quarter graphics. Independently
 // reconstructed GJR71-generation physical edition, not a duplicate RLC car.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {lin} from './mesh.js?v=5';

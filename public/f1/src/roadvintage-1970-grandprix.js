@@ -2,7 +2,7 @@
 // Ferrari 312P #60, and 6416 US magenta Porsche 917 #18, not modern retools.
 // Original rear-hinged cast panels, period cap wheels, molded seats,
 // specific physical castings and native painted roundels. No source images.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const fer='vintage-6417-hk-purple',por='vintage-6416-us-magenta';
 const cast=lin('#c8c8c2'),black=lin('#1b1d1e'),ink=lin('#101214'),offwhite=lin('#ece9d8'),red=lin('#b42a26'),blueGlass=lin('#4b8ab2'),gold=lin('#e0c447');
 // The upper skin clears the actual tread and high inner arch liner.

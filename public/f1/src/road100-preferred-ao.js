@@ -1,7 +1,7 @@
 import {pack as LA} from './road100-late-a.js?v=1';
 import {pack as AD} from './road100-preferred-ad.js?v=1';
 import {pack as MD} from './road100-mid-d.js?v=1';
-import {pack as MA} from './road100-mid-a.js?v=1';
+import {pack as MA} from './road100-mid-a.js?v=2';
 import {clubTools} from './roadclub.js?v=5';import {STRIDE} from './mesh.js?v=5';
 const k=['100-29691-firebird','100-29692-firebird','100-29707-hearse-black','100-29707-hearse-white','100-29718-smoothster','100-29719-willys'];
 const d=['hundred-j2819','hundred-j2819','100-20977-hearse','100-20977-hearse','100-54530','hundred-54514'],packs=[LA,LA,AD,AD,MD,MA];

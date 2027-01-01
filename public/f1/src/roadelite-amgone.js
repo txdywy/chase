@@ -1,9 +1,9 @@
 // JJY48 Elite 64 metallic silver AMG ONE: independently measured silhouette
 // from Mattel's side, top and front/rear photos. Fixed carbon fin, central
 // triple exhaust, deep fascia, turquoise sill and brake calipers.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {fit} from './road100-sport.js?v=2';
 const L=4.76,F=.99,WB=2.72,Z=F+WB,key='elite-jjy48';
 const shape=fit({...shell,elitePrecisionLOD:true,thin:false,front:F,length:L,fairing:.087,crisp:.009,clearance:.024,ownDoors:true,valley:true,eye:.22,shoulder:[.12,.09],sill:.132,flare:[0,.5,.6],arches:[[.366,.012,0,1],[.378,.014,0,1]],
  body:[[0,.416,.435,.78],[.055,.438,.472,.865],[.15,.469,.529,.932],[.26,.489,.580,.976],[.44,.495,.635,.989],[.68,.523,.713,.996],[.90,.553,.775,.997],[.99,.568,.792,1.001],[1.18,.598,.791,.988],[1.43,.653,.750,.936],[1.60,.727,.755,.885],[1.82,.751,.761,.877],[2.09,.76,.765,.888],[2.36,.76,.758,.900],[2.62,.747,.790,.946],[2.87,.752,.849,.976],[3.12,.757,.867,.990],[3.39,.759,.873,1.018],[3.71,.755,.858,1.019],[4.00,.71,.812,1.009],[4.24,.677,.755,.984],[4.52,.646,.714,.967],[4.68,.662,.700,.935],[4.76,.675,.710,.905]],

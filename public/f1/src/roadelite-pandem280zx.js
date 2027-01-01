@@ -2,8 +2,8 @@
 // S130 two-seat fastback photographed in white/blue/red and works red. Lowered
 // geometry, wide black bolt-on fender crowns, offset deep-dish wheels.
 // Independent from the previous generation S30 240Z and other Z castings.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import{lin}from'./mesh.js?v=5';

@@ -2,8 +2,8 @@
 // Separate body stations and wheel fitment from the exact die-cast photos.
 // The white FD has the documented red seats, yellow cage, negative camber,
 // sculpted aero and fixed wing; Radford is the short low black/gold hill climb car.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin,STRIDE}from'./mesh.js?v=5';

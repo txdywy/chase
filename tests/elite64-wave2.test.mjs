@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=55';import {STRIDE} from '../public/f1/src/mesh.js?v=5';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const list=ROAD_TEAMS.filter(t=>[4002,4003].includes(t.id));await loadCars(list);
 test('two distinct official Elite 64 models; alternate Stagea config is one SKU',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['HGW13','HWR92']);assert.equal(ROAD_TEAMS.filter(t=>t.road.physicalSku==='HWR92').length,1);assert.equal(ROAD_PAINT['elite-hwr92'].finishes.filter(f=>f.configuration==='r34').length,1);for(let t of list)assert.equal(t.road.physicalAdjustment,'removable-front-clip');});
 test('physical removable upper front panels, no invented hinge, wheels and frame remain fixed',()=>{for(const {road} of list)for(let lod of [-1,0,1,2,3]){const {v,i}=buildRoadCar(road,lod);assert.ok(v.every(Number.isFinite));assert.equal(v.length%STRIDE,0);assert.equal(i.length%3,0);assert.ok(i.length/3<(lod===3?80000:lod===2?32000:12000));let clip=0;for(let j=0;j<i.length;j+=3){let f=[i[j],i[j+1],i[j+2]].map(k=>v[k*STRIDE+16]);if(f.some(x=>x===23.5)){assert.ok(f.every(x=>x===23.5));clip++;}}if(lod===3)assert.ok(clip>500);else assert.equal(clip,0);}});

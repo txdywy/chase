@@ -1,8 +1,8 @@
 // The Shelby of the 100% castings: the hand-drawn body of the 1965 car (road07b.js) in the trim of this older tool:
 // an open black mouth, two bright pins and a scoop on the bonnet, a plain hollow in the flank, no plate, pipes or mirrors.
 // From photographs of the 19902, 29362 and 54661 castings (both sides, front, opened bonnet). No scans or third-party meshes.
-import {SHAPES07B,WHEELS07B,features07b,openers07b} from './road07b.js?v=2';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES07B,WHEELS07B,features07b,openers07b} from './road07b.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {alike,axleEnds,recoat,sift,tidy} from './road100-fine.js?v=1';
 
 export const gt350Shape=(trim='#1b1b1e')=>({...SHAPES07B.gt350,trimming:[trim,trim,true]});
