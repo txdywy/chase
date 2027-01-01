@@ -19,3 +19,23 @@ test('6207 wide Landau roof, silver wings and narrow continuous rear lens',()=>{
   assert.ok(wings.every(n=>n>3)&&tail.every(n=>n>10));
  }
 });
+
+test('6218 squared wheel openings, paired bonnet pads and unlit cast rear',()=>{
+ const r=ts.find(t=>t.id===6010).road,{S,z0}=roadGeometry(r);
+ for(const [a,peak] of [[.96,.820],[4.01,.880]]){
+  assert.ok(Math.abs(S.hem(a,0)-peak)<.002);
+  for(const sign of [-1,1]){
+   assert.ok(S.hem(a+sign*.27,0)>peak-.04);
+   assert.ok(S.hem(a+sign*.43,0)<peak-.12);
+  }
+ }
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),pads=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   assert.notEqual(v[i+9],K.LIGHT);
+   const d=v[i+2]-z0,x=Math.abs(v[i]);
+   if(d>.63&&d<1.45&&x>.17&&x<.43&&v[i+1]>1.02)pads.add(Math.sign(v[i]));
+  }
+  if(lod>=2)assert.equal(pads.size,2);
+ }
+});
