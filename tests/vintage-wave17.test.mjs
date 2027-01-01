@@ -27,3 +27,20 @@ test('6250 continuous black roof inset has a shared bronze boundary and four dis
   assert.equal(bells.size,4);assert.ok([...roof].filter(k=>rim.has(k)).length>12);
  }
 });
+test('6251 smooth black canopy, eight side header mouths, two rear megaphones and fixed gate',()=>{
+ const r=cars.find(t=>t.id===6029).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),tips=new Set(),pipes=new Set();let roof=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   assert.notEqual(Math.floor(v[i+16]+1e-5),7);
+   if(y>1.9&&d>1.45&&d<1.50&&Math.abs(v[i+6]-.009)<1e-5)roof++;
+   if(Math.abs(d-4.039)<1e-5&&Math.abs(Math.hypot(Math.abs(x)-.352,y-.49)-.073)<1e-5)tips.add(Math.sign(x));
+   if(Math.abs(v[i+6]-.004)<1e-5&&Math.abs(x)>.70&&y<.30){
+    const j=Math.round((d-.943)/.13);
+    if(j>=0&&j<4&&Math.hypot(Math.abs(x)-.756,y-.25,d-.943-j*.13)<.04)pipes.add(j+(x<0?4:0));
+   }
+  }
+  assert.ok(roof>4);assert.equal(tips.size,2);assert.equal(pipes.size,8);
+ }
+});

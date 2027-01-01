@@ -52,8 +52,10 @@ export function features12h(kit){
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.50,.03,.10),matt=C(.52,.03,.10),plated=C(.13,.92,.50),brushed=C(.30,.80,.35),timber=C(.40,.12,.25),deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026];
  const oak=[.225,.124,.044],pale=[.290,.166,.064],panel=[.172,.090,.030],grain=[.120,.060,.018],cream=[.66,.58,.36],shade=[.42,.36,.21],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],dull=[[.52,.53,.55],brushed];
  return {
- woody31(ctx){
-  const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),P=[paint,PAINT],WOOD=[oak,timber],RIB=[pale,timber],PAD=[panel,timber],TOPS=[[.016,.010,.007],matt],face=facing(g,grid);
+ woody31(ctx,edition){
+  const early=edition==="vintage-6251-us-brown";
+  const upholstery=early?[.687,.597,.371]:cream;
+  const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum}=shop(ctx),P=[paint,PAINT],WOOD=early?P:[oak,timber],RIB=early?P:[pale,timber],PAD=early?[tint(paint,.89),PAINT]:[panel,timber],TOPS=early?[[.009,.010,.011],C(.59,.025,.12)]:[[.016,.010,.007],matt],face=facing(g,grid);
   undress(g);
   const F=[0,0,-1],O=[1,0,0],I=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d,K=(n,a,b)=>range(n,t=>mix(a,b,t));
   const form=(x,rows,c,m,{e=4,seg=16,sub=hero?2:1}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?10:hi?6:5,sub,c,m});
@@ -144,6 +146,20 @@ export function features12h(kit){
    for(const [y,w] of [[1.152,.015],[SILL+.022,.019]])for(const [a,b] of spans(y,FRONT+.02,BACK-.01))rib([a,y],[b,y],w);
    for(const d of [FRONT+.022,POST[0]-.024,POST[0]+.024,POST[1]-.024,POST[1]+.024,BACK-.022]){const y=Math.max(SILL+.012,wingTop(d)+.004);if(y<BELT-.03)rib([d,y],[d,BELT-.02],.019);}
    if(hi)for(const d of POST)bead(lay,K(6,Math.max(SILL,wingTop(d)+.004),BELT).map(y=>[d,y]),.0045,.0015,deep,satin,O);
+   if(early){
+    // The early casting has shallow panel relief clipped by the rear arch.
+    for(const [a,b] of [[FRONT+.054,POST[0]-.054],[POST[0]+.054,POST[1]-.054],[POST[1]+.054,BACK-.054]]){
+     const run=K(pick(32,18,9,5),a,b);
+     face(run.map(d=>{
+      const y=Math.max(SILL+.052,wingTop(d)+.023);
+      const edge=smooth(Math.min(d-a,b-d)/.043);
+      return [[y,.001],[y+.016,.009],[1.113,.009],[1.129,.001]].map(([h,l])=>flank(d,h,.001+l*edge));
+     }),...PAD,O);
+     if(hi)for(const y of [.892,1.006])for(const [l,r] of spans(y,a,b)){
+      if(r-l>.045)bead(lay,K(9,l+.018,r-.018).map(d=>[d,y]),.005,.013,...RIB,O);
+     }
+    }
+   }else{
    // pads: three rows of blocks in each bay, trimmed where the wing covers them
    const Y=[SILL+.050,.878,1.002,1.128];
    for(const [a,b,n] of [[FRONT+.050,POST[0]-.052,4],[POST[0]+.052,POST[1]-.052,4],[POST[1]+.052,BACK-.050,6]])for(let i=0;i<n;i++)for(let j=0;j<3;j++){
@@ -152,8 +168,13 @@ export function features12h(kit){
     if(!hi){face([y0,y1].map(y=>[p,q].map(d=>flank(d,y,.006))),...PAD,O);continue;}
     face([o.map(([d,y])=>flank(d,y,.0008)),m.map(([d,y])=>flank(d,y,.0085))],...RIB,O);face([m[0],m[3]].map((e,k)=>[e,m[k?2:1]].map(([d,y])=>flank(d,y,.0085))),...PAD,O);
     if(hero)for(let k=0;k<2;k++){const y=mix(y0,y1,.34+k*.34+.05*Math.sin(i*5+j*3+k));face([-.0012,.0012].map(e=>K(4,m[0][0]+.006,m[1][0]-.006).map(d=>flank(d,y+e+.004*Math.sin(d*23+i+j),.0092))),grain,timber,O);}}
+   }
    // windows
-   const at=(d,y,l)=>flank(d,y,l),frames=[[FRONT+.010,POST[0],[1.565,2.180,1.330,1.812]],[POST[0],POST[1],[2.290,2.878,1.330,1.812]],[POST[1],BACK,[2.985,3.822,1.330,1.812]]];
+   const at=(d,y,l)=>flank(d,y,l),frames=early?[
+    [FRONT+.010,POST[0],[1.557,2.189,1.316,1.824]],
+    [POST[0],POST[1],[2.281,2.884,1.316,1.824]],
+    [POST[1],BACK,[2.976,3.848,1.316,1.824]]
+   ]:[[FRONT+.010,POST[0],[1.565,2.180,1.330,1.812]],[POST[0],POST[1],[2.290,2.878,1.330,1.812]],[POST[1],BACK,[2.985,3.822,1.330,1.812]]];
    for(const [a,b,h] of frames){
     if(hi){const w=window(at,[a,b,BELT,EAVE],h,.026);face(w.panel,...WOOD,O);face([w.grow(.026,.0008),w.grow(.021,.010),w.grow(.005,.010),w.grow(0,.001),w.grow(0,-.010)].filter((_,j)=>close||j!==2),...RIB,O);}
     else face([BELT,EAVE].map(y=>[a,b].map(d=>flank(d,y))),...WOOD,O);
@@ -188,9 +209,9 @@ export function features12h(kit){
    face([1.24,1.40,1.65,EAVE].map(y=>[sx(w(y),y,0),flank(FRONT+.012,y)]),...P,O);
    if(close){const a=sx(.12,1.420,.012),b=sx(.36,1.560,.012);rod([a,b].map(([x,y,q])=>[x,y,q-dz(0)]),.0045,ink,satin,5);}
    // roof: painted over the screen, dark behind, a painted gutter along each side
-   const ks=K(pick(18,11,6,3),0,1),SPLIT=1.640,R0=1.420,R1=BACK+.026;
+   const ks=K(pick(18,11,6,3),0,1),SPLIT=early?1.498:1.640,R0=1.420,R1=BACK+.026;
    face([ks.map(k=>{const p=roof(R0,k);return z([p[0]*.985,p[1]-.030,p[2]+.012]);}),ks.map(k=>{const p=roof(R0,k);return z([p[0]*.995,p[1]-.012,p[2]-.002]);}),...K(pick(8,5,2,1),R0+.006,SPLIT).map(d=>ks.map(k=>z(roof(d,k))))],...P,[0,1,-.3]);
-   face([...K(pick(12,8,4,2),SPLIT,R1).map(d=>ks.map(k=>z(roof(d,k,.0025)))),ks.map(k=>{const p=roof(R1,k);return z([p[0]*.995,p[1]-.030,p[2]+.010]);})],...TOPS,U);
+   face([...K(pick(12,8,4,2),SPLIT,R1).map(d=>ks.map(k=>z(roof(d,k,early?0:.0025)))),ks.map(k=>{const p=roof(R1,k);return z([p[0]*.995,p[1]-.030,p[2]+.010]);})],...TOPS,U);
    if(close)bead((q,d,l)=>z(roof(d,q,l+.002)),K(20,0,.985).map(k=>[k,SPLIT]),.008,.006,...P,U);
    {const L=K(pick(14,9,4,2),R0+.004,R1),sec=(hi?[[-.004,.012],[.010,.010],[.016,-.002],[.016,-.030],[.008,-.040],[-.014,-.040]]:[[0,.010],[.014,-.034]]);face(sec.map(([o,y])=>L.map(d=>z([SPAN(d)+o,EAVE+y,d]))),...P,O);}
    if(hi)face(K(pick(8,5,3,2),R0+.03,R1-.01).map(d=>ks.map(k=>{const p=roof(d,k);return z([p[0]*.975,p[1]-.032,p[2]]);})),shade,hide,D);
@@ -199,7 +220,13 @@ export function features12h(kit){
    face([[SILL,BACK+.006],[SILL-.030,BACK+.022],[.665,BACK+.024],[.630,BACK+.012],[.612,BACK-.020],[.608,BACK-.080]].map(([y,d])=>K(pick(8,5,3,1),0,.684).map(x=>z([x,y,d-.012*(x/.68)**2]))),...P,[0,-.1,1]);
    {const o=[.600,.905,4.020];limb([[.600,.690,BACK-.02,.011],[.600,.740,3.985,.011],[.600,.860,4.010,.013]],...bright,pick(9,6,4,4));
     drum(o,'z',hi?[[.0005,-.045],[.030,-.040],[.052,-.012],[.058,.020],[.058,.040],[.048,.046]]:[[.03,-.04],[.058,.030]],...bright,pick(26,16,9,6));drum(o,'z',[[.050,.036],[.034,.054],[.0005,.060]],scarlet,LIGHT,pick(24,14,8,6));}
-   if(hi)limb([[.300,.330,1.30,.024],[.330,.320,2.40,.024],[.300,.470,2.90,.024],[.300,.520,3.98,.024]],...dull,pick(10,7,5,4));
+   if(early){
+    // Rear megaphones are separate from the four open side headers per bank.
+    const end=[.352,.49,4.023],n=pick(32,20,10,7);
+    if(hi)limb([[.32,.326,1.31,.026],[.32,.315,2.42,.026],[.352,.436,2.99,.031],[.352,.49,3.53,.038]],...dull,9);
+    drum(end,'z',[[.038,-.50],[.045,-.32],[.082,-.065],[.091,-.018],[.089,.012],[.073,.016]],...bright,n);
+    drum(end,'z',[[.073,.016],[.069,-.012],[.047,-.147],[.001,-.152]],deep,satin,n);
+   }else if(hi)limb([[.300,.330,1.30,.024],[.330,.320,2.40,.024],[.300,.470,2.90,.024],[.300,.520,3.98,.024]],...dull,pick(10,7,5,4));
   });
 
   // ==== the engine: a plated V8 with a tall finned box of throats; four pipes sweep out under each wing ====
@@ -211,6 +238,13 @@ export function features12h(kit){
     slab(-.085,.090,-.110,.030,D0+.02,D1-.01,...dull);slab(-.072,.080,.030,.088,D0+.03,D1-.02,...bright);
     if(close)for(let j=0;j<6;j++)slab(-.060+j*.022,-.052+j*.022,.088,.104,D0+.045,D1-.035,...bright);
     for(let j=0;j<4;j++){const d=D0+.085+j*.130;
+     if(early){
+      const tip=z([.756,.250,d+.298]),t=turned(tip,[.73,-.48,.47]),n=pick(22,14,8,5);
+      limb([[.25,.735,d,.034],[.354,.686,d+.032,.032],[.546,.409,d+.161,.032],[.756,.250,d+.298,.035]],...bright,pick(16,10,6,4),pick(4,2,1,1));
+      spin(g,t,[[.035,-.018],[.039,.003],[.037,.013],[.028,.014]],n,...bright);
+      spin(g,t,[[.028,.014],[.025,-.008],[.001,-.035]],n,deep,satin);
+      continue;
+     }
      limb([[.250,.735,d,.025],[.320,.715,d+.02,.027],[.420,.610,d+.07,.027],[.560,.410,d+.17,.027],[.690,.250,d+.28,.027],[.730,.212,d+.325,.027]],...bright,pick(14,8,6,4),pick(4,2,1,1));
      if(hi){const t=turned(z([.730,.212,d+.325]),[.62,-.50,.60]);spin(g,t,[[.027,-.01],[.031,.004],[.025,.008],[.0005,-.010]],pick(16,10,6,4),...bright);}
      if(hero)limb([[.215,.905,d,.0065],[.200,.945,d+.01,.0065],[.140,.930,d+.03,.0065],[.090,.900,1.090,.0065]],scarlet,rubber,5,3);}
@@ -241,8 +275,8 @@ export function features12h(kit){
   face([[.600,1.300],[.600,2.480],[SILL+.010,2.482],[SILL+.010,3.905]].map(([y,d])=>[-1,0,1].map(s=>z([s*(d>2.4&&d<3.6?.480:sideX(d,SILL)-.030),y,d]))),shade,hide,U);face([2.482,3.905].map(d=>[-.670,.670].map(x=>z([x,SILL+.002,d]))),ink,satin,D);
   if(hi){
    for(const [s,w] of [[2.165,1.180],[2.830,1.180],[3.480,.940]]){
-    const f=s<2.4?.600:SILL+.01;form(0,[[s-.500,w-.06,f,.900],[s-.470,w,f,.945],[s-.060,w,f,.925],[s,w-.04,f,.920]],cream,hide,{e:9,seg:22});
-    form(0,[[s-.020,w-.10,.860,1.555],[s+.010,w-.02,.850,1.600],[s+.090,w-.02,.850,1.605],[s+.125,w-.10,.870,1.570]],cream,hide,{e:9,seg:22});
+    const f=s<2.4?.600:SILL+.01;form(0,[[s-.500,w-.06,f,.900],[s-.470,w,f,.945],[s-.060,w,f,.925],[s,w-.04,f,.920]],upholstery,hide,{e:9,seg:22});
+    form(0,[[s-.020,w-.10,.860,1.555],[s+.010,w-.02,.850,1.600],[s+.090,w-.02,.850,1.605],[s+.125,w-.10,.870,1.570]],upholstery,hide,{e:9,seg:22});
     if(close)for(const [n,k] of [[pick(9,5,1,1),0]])for(let j=0;j<=n;j++){const x=mix(-w*.42,w*.42,j/n);limb([[x,.950,s-.440,.007],[x,.942,s-.10,.007]],shade,hide,5,1);limb([[x,.985,s-.022,.007],[x,1.540,s-.016,.007]],shade,hide,5,1);}
    }
    face([[1.10,1.330],[1.300,1.500],[1.318,1.560],[1.300,1.600],[1.150,1.610],[1.120,1.570]].map(([y,d])=>[-.60,0,.60].map(x=>z([x,y,d]))),...P,[0,.5,1]);
@@ -264,17 +298,24 @@ export function features12h(kit){
    face(K(8,0,h[1]+.01).map(x=>K(4,h[2]-.01,h[3]+.01).map(y=>back(x,y,hi?-.016:.008))),glass,GLASS,B);
    const lay=(x,y,l)=>back(x,y,l+.002),rib=(a,b,w=.019,q=.011)=>bead(lay,K(4,0,1).map(t=>[mix(a[0],b[0],t),mix(a[1],b[1],t)]),w,q,...RIB,B);
    rib([0,BELT-.006],[X,BELT-.006],.024,.018);rib([0,1.152],[X,1.152],.015);rib([0,y0+.020],[X,y0+.020]);rib([X-.021,y0],[X-.021,y1-.01]);
+   if(early){
+    for(let j=0;j<3;j++){
+     const y=.786+j*.117;
+     face([0,.49,.527,.541].map(x=>[[0,.001],[.012,.009],[.095,.009],[.108,.001]].map(([dy,h])=>lay(x,y+dy,x>.53?.001:h))),...PAD,B);
+    }
+   }else{
    const Y=[SILL+.050,.878,1.002,1.128];for(let i=0;i<4;i++)for(let j=0;j<3;j++){const gap=.010,a=.004+i*.138+gap,b=a+.138-gap*2,c=Y[j]+gap,d=Y[j+1]-gap,s=.012,o=[[a,c],[b,c],[b,d],[a,d],[a,c]],m=o.map(([x,y])=>[x+Math.sign((a+b)/2-x)*s,y+Math.sign((c+d)/2-y)*s]);
     if(!hi){face([c,d].map(y=>[a,b].map(x=>lay(x,y,.006))),...PAD,B);continue;}
     face([o.map(([x,y])=>lay(x,y,.0008)),m.map(([x,y])=>lay(x,y,.0085))],...RIB,B);face([m[0],m[3]].map((e,k)=>[e,m[k?2:1]].map(([x,y])=>lay(x,y,.0085))),...PAD,B);
     if(hero)for(let k=0;k<2;k++){const y=mix(c,d,.34+k*.34+.05*Math.sin(i*5+j*3+k));face([-.0012,.0012].map(e=>K(4,m[0][0]+.006,m[1][0]-.006).map(x=>lay(x,y+e+.004*Math.sin(x*23+i+j),.0092))),grain,timber,B);}}
+   }
    if(hi){// its inner skin and its edge
     face([y0,BELT+.02].map(y=>S.map(x=>back(x,y,-.034))),shade,hide,F);face([hole(0,-.028),hole(.055,-.034)],shade,hide,F);
     face([0,-.036].map(l=>[y0,BELT,y1].map(y=>back(X,y,l+.002))),...WOOD,O);for(const [y,q] of [[y0,D],[y1,U]])face([0,-.036].map(l=>S.map(x=>back(x,y,l+.002))),...WOOD,q);
     // hinges at the top
-    drum([.400,PIN[0]+.004,BACK+.020],'x',[[.0005,-.050],[.012,-.048],[.012,.048],[.0005,.050]],...bright,pick(12,8,5,4));bead(lay,[[.400,1.850],[.400,1.818]],.020,.006,...bright,B);}
+    if(!early){drum([.400,PIN[0]+.004,BACK+.020],'x',[[.0005,-.050],[.012,-.048],[.012,.048],[.0005,.050]],...bright,pick(12,8,5,4));bead(lay,[[.400,1.850],[.400,1.818]],.020,.006,...bright,B);}}
   });
-  if(hi){rod([[-.090,1.206,BACK+.030],[-.080,1.206,BACK+.060],[.080,1.206,BACK+.060],[.090,1.206,BACK+.030]],.0095,...bright,pick(9,6,4,4));
+  if(hi&&!early){rod([[-.090,1.206,BACK+.030],[-.080,1.206,BACK+.060],[.080,1.206,BACK+.060],[.090,1.206,BACK+.030]],.0095,...bright,pick(9,6,4,4));
    const card=(u,v,l)=>back(u,.812+v,.018+l);face([-.044,.044].map(v=>[-.120,.120].map(u=>card(u,v,.002))),[.012,.014,.016],enamel,B);
    if(close)letters(g,card,'OAK 31',0,0,.180,.048,[.80,.70,.42],enamel,{lift:.004,pen:.20,gap:1.35});}
   ctx.frame=[mark,g.n];
