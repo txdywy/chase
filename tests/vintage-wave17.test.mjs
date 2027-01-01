@@ -44,3 +44,23 @@ test('6251 smooth black canopy, eight side header mouths, two rear megaphones an
   assert.ok(roof>4);assert.equal(tips.size,2);assert.equal(pipes.size,8);
  }
 });
+test('6252 driver fairing is asymmetric, tail paint is orange-red, cast fog lamps and V8 stay fixed',()=>{
+ const r=cars.find(t=>t.id===6030).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),tail=new Set(),fog=new Set();let left=0,right=0,engine=0,hood=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,k=v[i+9],flag=Math.floor(v[i+16]+1e-5);
+   if(d>2.62&&d<2.99&&y>.977&&Math.abs(x)<.55){
+    assert.equal(flag,0);if(x<0)left++;else right++;
+   }
+   if(d>4.3&&k===K.LIGHT&&Math.abs(v[i+7]-.071)<1e-5)tail.add(Math.sign(x));
+   if(d<.15&&Math.abs(Math.abs(x)-.313)<.07&&Math.abs(y-.574)<.069&&k===K.METAL&&Math.abs(v[i+6]-.59)<1e-5){
+    assert.equal(flag,0);fog.add(Math.sign(x));
+   }
+   if(d>.4&&d<1.21&&Math.abs(x)<.38&&y>.4&&k===K.METAL&&flag===0)engine++;
+   if(flag===7&&d>.58&&d<1.27&&y>.86)hood++;
+  }
+  assert.ok(left>5&&right===0);assert.equal(tail.size,2);assert.equal(fog.size,2);
+  if(lod===3)assert.ok(hood>30&&engine>100);
+ }
+});

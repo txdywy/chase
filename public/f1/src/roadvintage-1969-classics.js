@@ -2,7 +2,7 @@
 // shared period cross sections only; original colors, five-spoke redlines,
 // exposed engines, fixed bodies, rear-hinged rumble seat and trim are distinct.
 // Official collector photos and variations are documented in each SKU record.
-import{pack as vic}from'./road11f.js?v=2';import{pack as woody}from'./road12h.js?v=2';import{pack as coupe}from'./road11g.js?v=3';import{pack as bird}from'./roadrlc-2.js?v=2';
+import{pack as vic}from'./road11f.js?v=2';import{pack as woody}from'./road12h.js?v=2';import{pack as coupe}from'./road11g.js?v=3';import{classicBird as bird}from'./roadrlc-2.js?v=2';
 import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{parts26}from'./road26f.js?v=4';import{mix}from'./road100-trim.js?v=1';
 const V='vintage-6250-us-bronze',W='vintage-6251-us-brown',B='vintage-6252-us-purple',C='vintage-6253-us-blue';
 const entries={[V]:{pack:vic,key:'vicky32'},[W]:{pack:woody,key:'woody31'},[B]:{pack:bird,key:'bird57'},[C]:{pack:coupe,key:'coupe36'}};
@@ -24,13 +24,8 @@ function original(ctx,kit,key){
  }
  // Originals have no modern CLUB/VIC/OAK collector display tags.
  // Restrict removal to the known physical rear plate plane and area.
- const tags=key===C?[3.920,.590,.690,.145]:key===B&&ctx.stern?[ctx.stern(0,.605,.014)[2]-G.z0-.004,.56,.65,.143]:null;
+ const tags=key===C?[3.920,.590,.690,.145]:null;
  if(tags){const [d,y0,y1,x]=tags,kept=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(k=>{const o=k*STRIDE;return g.v[o+16]===0&&g.v[o+2]-G.z0>d&&g.v[o+1]>y0&&g.v[o+1]<y1&&Math.abs(g.v[o])<x;}))continue;kept.push(...q);}g.i=kept;}
- if(key===B){
-  // Original 1969 casting has smooth sides without the modern 2012
-  // retool's external mirror stalks and triple vent ornaments.
-  const keep=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(k=>{const o=k*STRIDE,d=g.v[o+2]-G.z0,x=Math.abs(g.v[o]),y=g.v[o+1];return g.v[o+16]===0&&((x>.77&&d>1.47&&d<1.62&&y>.91)||(x>.64&&d>1.11&&d<1.39&&y>.53&&y<.73&&g.v[o+6]<.085&&g.v[o+8]<.085));}))continue;keep.push(...q);}g.i=keep;
- }
  // Stock original 6253 rumble seat had a rear hinge and a molded seat,
  // not the later collector trunk's spare wheel and luggage.
  if(key===C&&hi){
