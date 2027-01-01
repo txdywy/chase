@@ -1,36 +1,73 @@
-// The 1996 employee white VW Drag Bus and the 1998 employee green Dairy
-// Delivery use the same ORIGINAL physical casting families as their earlier
-// collector siblings, never the modern RLC retool. Only the casting geometry
-// is reused: period wheels, finish, Santa decoration, gold lettering and
-// body-lift behavior are independently specified for these employee releases.
-import{SHAPES as busShapes,WHEELS as busWheels,features as busFeatures}from'./roadconv-bus.js?v=1';
-import{SHAPES12T,WHEELS12T,features12t}from'./road12t.js?v=1';
-import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
-import{lin}from'./mesh.js?v=5';
-const bus='employee-1996-drag-bus-white',dairy='employee-1998-00026';
-const busShape={...busShapes.cvbus,eliteCompactLOD:true,cabin:{...busShapes.cvbus.cabin,low:.52,glassTint:'#686e72'},trimming:['#303030','#333335'],cap:lin('#f1f1e8'),shelf:lin('#f1f1e8')};
-const dairyShape={...SHAPES12T.milkvan,eliteCompactLOD:true,cabin:{...SHAPES12T.milkvan.cabin,low:.21,glassTint:'#6e7574'},trimming:['#201f1d','#32302e']};
-const busWheel={...busWheels.cvbus,count:10,width:.020,lip:.039,dish:.064,tone:'#cbceca',bright:true,cap:'#ced2ce',holes:[.205,.019,1.0],front:{...busWheels.cvbus.front,bright:true,tone:'#d4d9d6',count:5}};
-const dairyWheel={...WHEELS12T.milkvan,count:5,width:.042,lip:.027,dish:.023,tone:'#c69a32',cap:'#dcae36',polished:false,bright:false,unpolished:true,hub:true};
-const white=lin('#f1f1e8'),black=lin('#1d1d20'),steel=lin('#c4c7c5');
-export const pack={shapes:{[bus]:busShape,[dairy]:dairyShape},wheels:{[bus]:busWheel,[dairy]:dairyWheel},
- features:kit=>{
- const drawBus=busFeatures(kit).cvbus,drawDairy=features12t(kit).milkvan;
- return {[bus]:ctx=>{ctx.employeeBusOpening=ctx.hero;drawBus(ctx);if(ctx.hi){const{prow,line}=ctx;const logoStart=ctx.g.i.length;const p=(x,y,l)=>prow(x,y,l+.030);for(const path of [[[-.038,.880],[0,.831],[.038,.880]],[[-.056,.835],[-.026,.789],[0,.827],[.026,.789],[.056,.835]]])line(p,path,.006,steel,kit.METAL,0);if(ctx.employeeBusRanges){ctx.employeeBusRanges.push(logoStart,ctx.g.i.length);ctx.tail=ctx.employeeBusRanges;}}if(ctx.close){const{G}=ctx,{hoop}=parts26(kit);for(const k of [0,1]){let r=k?G.rR:G.rF;hoop(ctx,k,[[r-.025,.003],[r-.027,.006],[r-.036,.006],[r-.038,.003]],[.65,.030,.030],kit.enamel);}}},[dairy]:ctx=>{ctx.employeeDairyOriginal=true;drawDairy(ctx);if(ctx.close){const{box}=clubTools(kit).shop(ctx);box(0,1.245,2.10,1.33,.55,.055,black,kit.C(.74,.015,.18));}}};
- },
- openers:(kit,api)=>({[bus]:(ctx,parts)=>{
- const{g,G,S,dz,paint,PAINT}=ctx,{carve,tools,above,lacquer}=api,{box,rod,pipe,form,drum}=tools(ctx),{C,CHROME,METAL,pair,tint}=kit,hinge=[7,0,.42,.02],end=G.L,ax=S.front+G.WB,m=C(.38,.05,.31);
- if(!Array.isArray(ctx.tail)||ctx.tail.length!==6)throw Error('1996 Drag Bus shell ranges missing');
- // This original casting's complete white funny-car shell is a real
- // forward-tilting hinged die-cast piece. Its wheels, floor, rollcage and
- // chromed engine remain fixed on the original grey-metal chassis.
- carve(ctx,[{pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<.73&&y>1.02,cut:above([[.76,.10],[-.76,.10],[.76,end-.10],[-.76,end-.10]]),rest:hinge},{pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<.66&&Math.abs(y-S.floor(d))<.038&&d>.02&&d<end-.02},{pick:(p,t)=>t<parts.interior,hinge,back:r=>lacquer(r)?[.012,tint(paint,.65),C(.55)]:null},{pick:([x,y,d],t)=>{const [start,sideEnd,pillarEnd,capStart,logoStart,logoEnd]=ctx.tail||[];return t>=start&&t<sideEnd&&!(y<.43&&d>1.54&&d<2.99)&&!(d>4.03&&y<.42)||t>=sideEnd&&t<pillarEnd||t>=capStart&&t<logoEnd;},hinge}],kit);
- pair(g,()=>{rod([[.35,.26,.22],[.35,.26,2.4],[.39,.39,ax-.16],[.39,.39,end-.13]],.037,steel,METAL,10);box(.25,.33,1.63,.48,.045,2.10,steel,METAL);rod([[.54,G.rF,S.front],[.35,.30,1.08]],.032,black,m,8);rod([[.53,G.rR,ax],[.34,.34,ax-.46]],.034,black,m,8);
- // Period original chrome flat four/blower cast: separate opposing covers
- // and curved exhausts attached to the fixed rear chassis.
- for(let j=0;j<2;j++)pipe([[.26,.76,2.72+j*.28],[.48,.73,2.79+j*.28],[.46,.55,3.15+j*.19],[.27,.56,end-.16]],.040,steel,CHROME,10);
- box(.24,.70,3.03,.28,.23,.64,steel,CHROME);for(let j=0;j<5;j++)rod([[.21,.84,2.76+j*.104],[.35,.84,2.76+j*.104]],.010,steel,CHROME,7);});
- box(0,.55,3.03,.45,.29,.68,steel,METAL);box(0,.92,3.03,.38,.21,.55,steel,CHROME);for(let j=0;j<7;j++)rod([[-.17,1.04,2.80+j*.068],[.17,1.04,2.8+j*.068]],.009,black,METAL,7);box(0,1.08,3.05,.20,.105,.28,steel,CHROME);
- rod([[-.48,.35,1.57],[-.52,1.25,1.57],[-.46,1.30,1.56],[.46,1.30,1.56],[.52,1.25,1.57],[.48,.35,1.57]],.023,steel,CHROME,10);box(0,.46,1.96,.39,.105,.95,black,m);box(0,.63,.99,1.07,.48,.61,black,m);for(const x of [-.35,.35]){rod([[x,.39,1.12],[x,.90,1.12],[x,1.12,1.32]],.032,steel,METAL,9);rod([[x,.39,.59],[x,.92,.59],[x,1.06,.40]],.025,steel,METAL,9);}
- }})};
+// Two employee castings of the nineties: the white Drag Bus of 1996 and the green Dairy Delivery of 1998, redrawn from photographs of both in
+// their blisters on the garage's own bodies of the same castings. What the later employee cars of the same two castings share with them is here too.
+import {pack as busPack} from './roadconv-bus.js?v=3';
+import {pack as dairyPack} from './road12t.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
+import {bare,rims,glazed,several} from './roadhouse.js?v=2';
+import {dairy} from './roadconv-h.js?v=2';
+import {STRIDE,lin} from './mesh.js?v=5';
+const mix=(a,b,t)=>a+(b-a)*t;
+
+// ---- the flip-top bus ----
+const AX=[.730,3.390];
+// The employee buses stand almost level, with a taller opening over the front wheel than over the hind one.
+const ARCH=[[.365,.700],[.560,.540]],FOOT=d=>d<.42?mix(.345,.300,d/.42):d>3.93?mix(.300,.345,(d-3.93)/.15):d>1.10&&d<2.83?.205:.300;
+const hem=arch=>d=>{const foot=FOOT(d);let y=foot;AX.forEach((a,k)=>{const [w,top]=arch[k],u=Math.abs(d-a)/w;if(u<1)y=Math.max(y,foot+(top-foot)*(1-u**7)**(1/3.2));});return y;};
+export const busShape=(front=ARCH[0])=>({rake:-.026,hem:hem([front,ARCH[1]]),arches:[[front[0],-.01,0,1],[ARCH[1][0],-.33,0,1]],fan:24,columns:12,fence:3.20,vents:[.700,1.060,8,3.560,3.900]});
+// (the ranges of the shell are told to the opener below; the studio's own mesh alone is cut)
+export const flipBus={...busPack,features:kit=>{const draw=busPack.features(kit).cvbus;return {cvbus:ctx=>{ctx.employeeBusOpening=ctx.hero;draw(ctx);if(ctx.employeeBusRanges)ctx.tail=ctx.employeeBusRanges;}};}};
+// The whole shell tips forward off its chassis about a pin under the nose; the frame, the seats, the engine with its blower and the wheels stay.
+export const tipUp=(kit,api)=>(ctx,parts)=>{
+ const {g,G}=ctx,{carve,tools,lacquer}=api,{box,rod,pipe}=tools(ctx),{C,CHROME,METAL,pair,tint,steel}=kit,hinge=[7,0,.40,.02],ax=AX[1],black=lin('#1d1d20'),iron=lin('#8d9194'),m=C(.38,.05,.31),end=G.L;
+ const helm=[0,0,0];let turns=0;for(let o=0;o<g.v.length;o+=STRIDE)if(g.v[o+16]>2.9&&g.v[o+16]<3.1){turns++;for(let j=0;j<3;j++)helm[j]+=g.v[o+j];}helm.forEach((q,j)=>helm[j]=q/turns); // (the steering wheel stays too, on a column of its own)
+ const [from,sides,posts,cap]=ctx.tail,I=g.i.slice(),V=g.v;
+ const under=(t,y)=>[0,1,2].every(k=>{const o=I[t+k]*STRIDE;return V[o+4]<-.72&&Math.abs(V[o])<.80;})&&y<.60; // (the closed floor of the garage's body, and what lines its wheel wells)
+ carve(ctx,[
+  {pick:([,y],t)=>t<parts.cabin&&under(t,y)},
+  {pick:(c,t)=>t<parts.cabin,hinge,back:r=>lacquer(r)?[.012,tint(ctx.paint,.55),C(.55)]:null},
+  {pick:([x,y,d],t)=>t<parts.interior||t<from&&y>.72&&d<.95,hinge}, // (the glass, and the dash that hangs under it)
+  {pick:([x,y,d],t,kind)=>t>=from&&t<posts&&!(kind===CHROME[0]&&y<.30&&Math.abs(x)<.84&&d>1.6&&d<3)&&!(kind===METAL[0]&&y<.345&&d>3.7)||t>=cap&&!(y<.28&&d>2.9&&d<2.96),hinge},
+ ],kit);
+ pair(g,()=>{
+  rod([[.34,.25,.30],[.34,.25,2.45],[.37,.36,ax-.20],[.37,.36,end-.20]],.036,iron,METAL,10);
+  rod([[.56,G.rF,AX[0]],[.32,.28,1.10]],.028,black,m,8);rod([[.53,G.rR,ax],[.34,.32,ax-.50]],.032,black,m,8);
+  for(let j=0;j<2;j++)pipe([[.26,.72,2.74+j*.28],[.46,.69,2.80+j*.28],[.44,.52,3.06+j*.19],[.27,.50,end-.30]],.036,steel,CHROME,10);
+  box(.25,.66,3.02,.26,.20,.58,iron,METAL);for(let j=0;j<7;j++)box(.385,.66,2.79+j*.077,.02,.20,.026,iron,METAL);
+  rod([[.40,.30,.24],[.40,.62,.30],[.30,.74,.34]],.020,iron,METAL,8);
+ });
+ rod([[helm[0],.30,helm[2]-G.z0-.34],[helm[0],helm[1]-.02,helm[2]-G.z0-.02]],.020,black,m,10);rod([[helm[0],.30,helm[2]-G.z0-.34],[.34,.26,helm[2]-G.z0-.34]],.020,black,m,8);
+ rod([[-.40,.40,.10],[.40,.40,.10]],.026,steel,CHROME,10); // the pin
+ box(0,.52,3.02,.44,.28,.66,iron,METAL);box(0,.86,3.02,.34,.20,.50,steel,CHROME);for(let j=0;j<7;j++)box(0,.97,2.82+j*.067,.30,.022,.020,steel,CHROME);box(0,1.03,3.02,.24,.10,.26,steel,CHROME);
+ rod([[-.50,.30,1.95],[-.52,1.14,1.90],[-.44,1.24,1.88],[.44,1.24,1.88],[.52,1.14,1.90],[.50,.30,1.95]],.022,steel,CHROME,10);
+};
+// A deep black dish with ten bright studs round it inside a polished lip: the hind wheel of 1996.
+const studded=(ctx,kit,{turning})=>{
+ if(ctx.far)return;const {g,G,spec,hero,close,hi}=ctx,{CHROME,METAL,enamel}=kit,R=spec.tyres.rimR*.0127,O=[G.trackR/2+G.wR/2,G.rR,G.zr],c=lin('#dfe2e6'),k=lin('#17181b'),n=hero?48:close?28:hi?16:10;
+ ctx.twin(()=>{let v,e;turning(ctx,1,1,()=>{
+  g.lathe(O,[[1.02,.002],[1.0,.0085],[.955,.0095],[.93,.004],[.90,-.014],[.87,-.020]].map(([q,o])=>[q*R,o]),{segs:n,c,m:CHROME});
+  g.lathe(O,[[.87,-.020],[.83,-.060],[.60,-.070],[.30,-.060],[.26,-.046],[.0005,-.046]].map(([q,o])=>[q*R,o]),{segs:n,c:k,m:enamel});
+  g.lathe(O,[[.15,-.046],[.14,-.030],[.10,-.024],[.0005,-.024]].map(([q,o])=>[q*R,o]),{segs:hero?20:10,c:lin('#9a9da1'),m:METAL});v=g.n;
+  if(hi)for(let j=0;j<10;j++){const a=j*Math.PI/5,p=[O[0],O[1]+.70*R*Math.cos(a),O[2]+.70*R*Math.sin(a)];g.lathe(p,[[.024,-.068],[.022,-.054],[.014,-.048],[.0005,-.047]],{segs:hero?10:6,c,m:CHROME});}e=g.n;
+ });for(let i=v;i<e;i++)g.v[i*STRIDE+16]+=.1;}); // (the studs give way to the blur of a turning wheel)
+};
+// White rubber on the tread and the wall one sees, as on the cars of 2009; the wall that faces the car stays black.
+export const whiteTyres=({g},{tyre,RUBBER,C})=>{
+ const v=g.v,w=lin('#efeae4'),m=C(.62,.03,.10),is=o=>v[o+16]>.5&&v[o+16]<2.5&&v[o+9]===RUBBER[0]&&tyre.every((q,j)=>Math.abs(q-v[o+6+j])<1e-4),inner=[9,9,9],made=new Map();
+ for(let o=0;o<v.length;o+=STRIDE)if(is(o)){const k=Math.floor(v[o+16]);inner[k]=Math.min(inner[k],Math.abs(v[o]));}
+ const turn=i=>{if(!made.has(i)){const o=i*STRIDE,q=v.slice(o,o+STRIDE);q.splice(6,7,...w,...m);made.set(i,g.n);v.push(...q);g.n=v.length/STRIDE;}return made.get(i);};
+ for(let t=0;t<g.i.length;t+=3){const q=[0,1,2].map(j=>g.i[t+j]*STRIDE);if(q.every(is)&&q.some(o=>Math.abs(v[o])>inner[Math.floor(v[o+16])]+.021))for(let j=0;j<3;j++)g.i[t+j]=turn(g.i[t+j]);}
+};
+
+const B='employee-1996-drag-bus-white',D='employee-1998-00026',white=lin('#f1f1e8');
+const buses=donorPack([{pack:flipBus,car:'cvbus',shape:busShape(),cars:{[B]:{shape:{cap:white,shelf:white,trimming:['#1f5a35','#2b2c30']},wheel:{...bare,front:{...bare}},
+ after:several(rims('street',{axles:[0],cap:'#8a8d91'}),studded,glazed('#3c4244',.80))}}}]);
+
+// ---- the milk van, in the body of its convention siblings ----
+export const vanShape={trimming:['#1b1c1e','#26282b']};
+const van=dairy({glass:'#101312',dark:true,shape:vanShape});
+const gold=rims('street',{c:'#c9992e',cap:'#3a3c3f'});
+const vans=donorPack([{pack:dairyPack,car:'milkvan',shape:van.shape,drop:van.drop,cars:{[D]:{wheel:{...bare,tone:'#c69a32'},after:several(van.after,gold)}}}]);
+
+export const join=(...packs)=>({shapes:Object.assign({},...packs.map(p=>p.shapes)),wheels:Object.assign({},...packs.map(p=>p.wheels)),features:kit=>Object.assign({},...packs.map(p=>p.features(kit))),openers:(kit,api)=>Object.assign({},...packs.map(p=>p.openers(kit,api)))});
+const both=join(buses,vans);
+export const pack={...both,openers:(kit,api)=>({[B]:tipUp(kit,api)})};

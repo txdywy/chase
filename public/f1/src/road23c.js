@@ -2,8 +2,8 @@
 // 2023 Red Line Club releases, in the form of road26.js.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // The bay between the wings: where it begins and ends, half its width.
 const BAY=[.060,1.270],bay=d=>.585+.045*smooth((d-.1)/.9);

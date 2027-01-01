@@ -2,8 +2,8 @@
 // releases. Every panel is its own (road21forms.js). From photographs of the casting and published dimensions; no
 // scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {bigBlock} from './road22.js?v=1';
+import {parts26} from './road26f.js?v=4';
+import {bigBlock} from './road22.js?v=2';
 import {range,undress,bent,facing} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const table=rows=>d=>{let k=1;while(k<rows.length-1&&d>rows[k][0])k++;const [a,p]=rows[k-1],[b,q]=rows[k];return mix(p,q,unit((d-a)/(b-a)));};

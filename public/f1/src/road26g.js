@@ -1,9 +1,10 @@
 // Two of the 2026 Red Line Club's larger-scale castings, in the form of road26.js: a tubbed muscle coupe
 // under a white vinyl roof, and the all-wheel-drive supercar of 1987 on gold lattice wheels. From the
 // maker's photographs; no scans, third-party meshes or badges.
+import {backlight,daylight,windscreen} from './roadchevelle.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {curve,parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {curve,parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
@@ -25,8 +26,8 @@ export const SHAPES26G={
   nose:[[.250,.125],[.34,.088],[.44,.066],[.55,.036],[.625,.008],[.648,0]],
   tail:[[.350,.085],[.42,.060],[.60,.030],[.66,.006],[.70,0],[.766,.004]],
   sweep:[.060,.040],
-  roof:[[1.54,.958],[1.67,1.078],[1.80,1.180],[1.93,1.226],[2.12,1.250],[2.52,1.262],[2.94,1.250],[3.14,1.216],[3.36,1.142],[3.56,1.062],[3.72,1.008]],pull:.070,
-  cabin:{a:1.430,b:1.875,c:3.120,d:3.850,base:.745,roof:.590,door:2.610,quarter:3.215,taper:.40,crown:.030,round:.070,blend:.24,margin:[.930,.715],trim:.024,header:.060,chrome:true,frit:.900,lean:-.05,paint:'#efeeea'},
+  roof:[[1.54,.966],[1.67,1.094],[1.79,1.196],[1.89,1.236],[2.08,1.254],[2.50,1.264],[2.92,1.257],[3.12,1.230],[3.34,1.158],[3.56,1.070],[3.72,1.010]],pull:.070,
+  cabin:{a:1.430,b:1.875,c:3.120,d:3.850,base:.745,roof:.590,door:2.610,quarter:3.215,taper:.40,crown:.030,round:.070,blend:.24,margin:[.930,.840],trim:.012,header:.052,pillarless:true,frit:.900,lean:-.05,paint:'#efeeea'},
   seat:2.44,trimming:['#17181b','#b0141c',true],cuts:[[0,.04,.10,.17,.25,.34,.43,.52,.61,.70,.79,.89,1],[0,.10,.22,.38,.55,.70,.86,1]],
   shoulderAt(d){const e=1-smooth(d/.22),k=smooth((d-2.7)/.5);return [.090+.030*k-.030*e,.070+.030*k-.030*e];},
   bonnet(d,x,{yc,yh,t,f}){return yc+(yh-yc)*f*f+wedge(d)*(1-smooth((Math.abs(x)-wedgeHalf(d))/.050))+.005*bump(Math.abs(x)-.60,.035)*smooth((d-.12)/.2)*(1-smooth((d-1.2)/.2));},
@@ -78,23 +79,23 @@ export function features26g(kit){
  return {
  nova(ctx){
   const {g,G,S,hero,close,hi,far,paint,PAINT,front,rear,bonnet,side,dz,band,patch,line,twin,blob,prow,stern,screen}=ctx,{rod,drum,box,lamp,tip}=shop(ctx);
-  const shut=tint(paint,.15),soft=tint(paint,.45);
+  ctx.kit=kit;const shut=tint(paint,.15),soft=tint(paint,.45);
   if(close)for(const s of [-1,1])letters(g,(d,y,l)=>{const p=side(s>0?1.215-d:1.215+d,.655+y,l);return [s*p[0],p[1],p[2]];},'350',0,0,.110,.034,bright,CHROME,{lift:.006,pen:.24});
   twin(()=>{
    // One black grille from wing to wing with the lamps inside it.
-   blob(front,[[-.02,.470,.624],[.80,.470,.624],[.852,.484,.612]],deep,grille,.004,{n:18,across:4,r0:0,r1:.030,rim:[.008,steel,CHROME,.008]});
-   if(hi)for(let j=0;j<(close?7:3);j++){const y=.492+j*(close?.0185:.045);band(front,0,.592,y,y+.0055,grey,satin,.013,close?8:3);}
-   if(close)for(let j=0;j<9;j++)band(front,.052+j*.060,.057+j*.060,.480,.616,dark,satin,.011,1);
+   blob(front,[[-.02,.470,.624],[.80,.470,.624],[.852,.484,.612]],deep,grille,.004,{n:18,across:4,r0:0,r1:.030,rim:[.012,steel,CHROME,.010]});
+   if(hi)for(let j=0;j<(hero?7:close?5:3);j++){const y=.488+j*(hero?.0195:close?.028:.048);band(front,0,.605,y,y+.0070,[.30,.31,.33],METAL,.015,hero?8:4);}
+   if(hero)for(let j=0;j<10;j++)band(front,.040+j*.060,.046+j*.060,.478,.618,[.22,.23,.25],METAL,.013,1);
    {const p=front(.705,.547,0),o=[.705,.547,p[2]-dz(0)];
-    if(hi)spin(g,turned([.705,.547,p[2]-.004],[.03,.05,-1]),[[.094,.002],[.094,.010],[.084,.012]],close?28:12,ink,satin);
-    const at=lamp(o,[.03,.05,-1],.074,{out:.012,bucket:.04});if(close)spin(g,at,[[.030,.004],[.024,.012],[.0005,.016]],16,bright,CHROME);}
+    if(hi)spin(g,turned([.705,.547,p[2]-.004],[.03,.05,-1]),[[.096,.002],[.096,.014],[.080,.016]],close?28:12,steel,CHROME);
+    const at=lamp(o,[.03,.05,-1],.074,{out:.012,bucket:.04});if(hero)spin(g,at,[[.030,.004],[.024,.012],[.0005,.016]],16,bright,CHROME);}
    if(hi)box(0,.547,front(0,.547,.016)[2]-dz(0),.150,.058,.010,steel,CHROME);
    // Bumper: one deep casting under the nose, with slots, a shallow pan for the plate and amber lamps.
    const face=[[.248,-.02],[.252,.040],[.270,.056],[.345,.062],[.415,.070],[.430,.056],[.434,-.02]];
    blade(ctx,prow,0,far?[[.250,0],[.34,.062],[.432,0]]:face,cast,CAST,{end:1.07,tuck:.036});
    if(!far){
-    blob(front,[[.250,.330,.384],[.480,.330,.384]],deep,grille,.071,{n:12,across:3,r0:.020,r1:.020,rim:[.005,cast,CAST,.072]});
-    blob(front,[[.620,.290,.392],[.755,.292,.392]],indicator,LENS,.069,{n:8,across:3,r0:.008,r1:.008,rim:[.005,dark,seal,.071]});
+    blob(prow,[[.245,.322,.392],[.485,.322,.392]],deep,grille,.076,{n:hero?12:6,across:hero?4:2,r0:.018,r1:.018,rim:[.006,steel,CHROME,.078]});
+    blob(prow,[[.620,.296,.392],[.735,.298,.392]],[.95,.30,.02],LENS,.074,{n:hero?8:5,across:hero?3:2,r0:.008,r1:.008,rim:[.005,dark,seal,.071]});
     if(hi)line(front,[[0,.385],[.205,.385],[.220,.300],[0,.300]],.0036,dark,seal,.074);
    }
    if(far)return;
@@ -106,6 +107,9 @@ export function features26g(kit){
    patch(side,[[2.440,.762,.772],[2.455,.748,.782],[2.590,.748,.782],[2.612,.756,.776]],steel,CHROME,.016,3,3);
    if(hi){blob(side,[[2.468,.718,.750],[2.560,.718,.750]],shut,PAINT,.002,{n:6,across:2,r0:.02,r1:.02});drum([side(2.600,.735,.004)[0],.735,2.600],'x',[[.017,-.004],[.017,.006],[.0005,.007]],steel,CHROME,10);}
    for(const [a,b,c] of [[.125,.280,indicator],[4.250,4.405,red]])blob(side,[[a,.590,.622],[b,.590,.622]],c,LENS,.006,{n:8,across:2,r0:.006,r1:.006,rim:[.004,steel,CHROME,.006]});
+   // The side glass: an upright pane behind the bright post that closes in a slant, a bright line round both.
+   daylight(ctx,[[1.600,.846],[1.880,1.166,.03],[2.060,1.184],[2.700,1.186],[2.830,1.170,.035],[3.190,.912,.018],[3.000,.886,.06],[2.700,.862],[2.200,.850]],{c:steel,m:CHROME,w:.0135});
+   {const {rail,pane}=ctx,at=(d,y,l)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+l,q[1],q[2]];};line(at,[[2.655,.866],[2.640,1.02],[2.622,1.180]],.0440,steel,CHROME,.0074,true);if(hero){line(at,[[2.690,.872],[2.674,1.02],[2.656,1.176]],.0036,ink,satin,.0088,true);line(at,[[1.830,.852],[1.905,1.010],[1.965,1.165]],.0080,steel,CHROME,.0074,true);}}
    // Bright drip moulding, and the seams of the vinyl.
    if(close)for(const x of [.30])grid(g,range(12,t=>[-1,1].map(q=>{const p=screen(1,mix(.03,.97,t),(x+q*.004)/S.cabin.roof);return [p[0],p[1]+.0035,p[2]];})),[.60,.60,.58],satin);
    mirrorOf(ctx,[.905,.915,1.620],.135,.048,steel,CHROME,[.800,.845,1.640],2.6);
@@ -123,6 +127,7 @@ export function features26g(kit){
    // Rear apron below it, twin pipes in the middle.
    tip(.100,.262,4.440,.048);
   });
+  windscreen(ctx,steel,CHROME,.0110);backlight(ctx,{t0:.10,t1:.90,u0:.82,u1:.84,r:.08,c:steel,m:CHROME});
   if(!far){
    tag(ctx,.500,rear(0,.50,.082)[2],1,'REDLINE',[.030,.075,.22],[.86,.70,.10],.300,.150);
    if(hi)drum([0,.735,rear(0,.735,.0)[2]-dz(0)],'z',[[.018,-.01],[.018,.010],[.0005,.012]],steel,CHROME,12);
