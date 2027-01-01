@@ -16,5 +16,5 @@ const after=(ctx,kit,t,first)=>{
  if(ctx.hi)ctx.twin(()=>ctx.line(ctx.prow,[[0,.548],[.700,.548],[.790,.566],[.836,.612],[.846,.700],[.836,.790]],.012,red,coat,.030));
 };
 export const pack=donorPack([{pack:house,car:'tbird',cars:{'designer-hxd50':{open:true,
- shape:{cabin:{paint:BLACK,matt:false,sideOpen:true},cuts:[[0,.03,.08,.14,.22,.32,.43,.55,.68,.82,1],[0,.09,.20,.36,.55,.76,1]],trimming:['#f1f0e8','#e3e3dc',true]},
+ shape:{cabin:{paint:BLACK,matt:false,sideOpen:true,periodSeat:true},cuts:[[0,.03,.08,.14,.22,.32,.43,.55,.68,.82,1],[0,.09,.20,.36,.55,.76,1]],trimming:['#f1f0e8','#e3e3dc',true]},
  wheel:{...bare},drop:inside([.84,1.10,.95,1.12,1.90,2.12]),after:(...a)=>{after(...a);rims('redline',{light:true,c:'#d8dadc',cap:'#9a9ea2'})(...a);}}}}]);

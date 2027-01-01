@@ -10,7 +10,7 @@ import {redline} from './roadconv-kit.js?v=2';
 const TOP='#f1ede0';
 const shape={...SLED,trimming:['#e5dfcf','#cfc8b6',true],
  roof:[[1.420,1.050],[1.520,1.138],[1.620,1.214],[1.740,1.276],[1.900,1.312],[2.150,1.330],[2.500,1.332],[2.800,1.322],[3.050,1.296],[3.230,1.246],[3.380,1.160],[3.500,1.060],[3.590,.965]],
- cabin:{...SLED.cabin,c:3.060,d:3.560,quarter:2.900,drop:.10,margin:[.900,.560],paint:TOP,cap:TOP}};
+ cabin:{...SLED.cabin,c:3.060,d:3.560,quarter:2.900,drop:.10,margin:[.900,.560],periodSeat:true,paint:TOP,cap:TOP}};
 // The canvas has a small window behind, in canvas below it; the lip over the mouth and the rings of the lamps are white with the nose.
 const dress=(ctx,kit,t,first)=>{const canvas=kit.lin(TOP),frost=kit.lin('#f2efdf'),dull=kit.C(.55,.03,.25);
  recoat(ctx,first,([x,y,d],q)=>y>.955&&d>3.02&&d<3.72&&alike(q,ctx.paint),canvas,dull);
