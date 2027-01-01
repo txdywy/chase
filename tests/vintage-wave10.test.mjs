@@ -15,3 +15,27 @@ test('6259 five LODs: real hinged rear shell, fixed cast turbine and travel stop
  assert.ok(a>100&&b>100&&glass>30&&paintedTail>10);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>100&&stop>12&&steer>35,[moving,motor,stop,steer]);else assert.equal(moving,0);
  }
 });
+
+test('6259 fixed clear screen, ten hinged louvres and stationary turbine outlets',()=>{
+ const shadow=lin(r.paint).map(a=>a*.32),grey=lin('#6d7270');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),vents=new Set(),pipes=new Set();
+  let up=0,n=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,part=Math.floor(v[i+16]+1e-5);
+   const has=c=>c.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5);
+   if(v[i+9]===K.GLASS&&y>.93){up+=v[i+4];n++;assert.equal(part,0);}
+   if(d>3.24&&d<3.73&&y>.8&&has(shadow)){
+    assert.equal(part,lod===3?7:0);
+    vents.add(Math.round((d-3.27)/.047));
+   }
+   if(d>4.18&&Math.abs(y-.38)<.045&&has(grey)){
+    assert.equal(part,0);
+    pipes.add(Math.sign(x));
+   }
+  }
+  assert.ok(n>10&&up/n>.75,'outward clear glazing '+lod);
+  if(lod>=1)assert.equal(vents.size,10);
+  if(lod===3)assert.equal(pipes.size,2);
+ }
+});
