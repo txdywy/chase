@@ -14,7 +14,7 @@ const profiles={
  [E]:{front:.65,wb:2.51,len:3.67,top:.90,cut:[1.29,2.42],cx:0,half:.237,bot:.34,seat:'#e6dfc9',
  // Eagle: rounded flat eagle beak, long narrow fuselage and separate shiny
  // engine between the rear wheels, swept back pipes with transverse brace.
- rows:[[0,.315,.333,.14],[.07,.345,.359,.25],[.18,.39,.39,.355],[.34,.425,.42,.36],[.52,.46,.443,.337],[.65,.483,.457,.32],[.85,.505,.477,.31],[1.07,.555,.51,.34],[1.29,.606,.55,.37],[1.48,.629,.58,.392],[1.70,.64,.60,.398],[1.96,.65,.62,.406],[2.20,.64,.61,.412],[2.42,.633,.599,.408],[2.58,.597,.57,.402],[2.75,.54,.51,.39],[2.96,.513,.49,.36],[3.16,.485,.45,.31],[3.38,.43,.41,.23],[3.57,.38,.37,.17],[3.67,.35,.335,.12]]},
+ rows:[[0,.281,.305,.084],[.05,.313,.344,.178],[.115,.364,.383,.258],[.22,.425,.407,.324],[.335,.448,.422,.348],[.445,.463,.437,.341],[.52,.47,.443,.337],[.65,.483,.457,.32],[.85,.505,.477,.31],[1.07,.555,.51,.34],[1.29,.606,.55,.37],[1.48,.629,.58,.392],[1.70,.64,.60,.398],[1.96,.65,.62,.406],[2.20,.64,.61,.412],[2.42,.633,.599,.408],[2.58,.597,.57,.402],[2.75,.54,.51,.39],[2.96,.513,.49,.36],[3.16,.485,.45,.31],[3.38,.43,.41,.23],[3.57,.38,.37,.17],[3.67,.35,.335,.12]]},
  [B]:{front:.63,wb:2.54,len:3.60,top:.965,cut:[1.31,2.43],cx:0,half:.25,bot:.34,seat:'#1d2420',
  // Repco: tall round cigar flanks, bulbous nose, cockpit at middle, abrupt
  // narrowing behind headrest for the tall vertical injection stack array.
@@ -33,7 +33,8 @@ function shape(k,p){const [a,b]=p.cut,wing=k===S;const width=d=>{let i=p.rows.fi
  roof:[[a,.64],[a+.13,p.top],[b-.07,p.top],[b,.64]],
  cabin:{a,b:a+.13,c:b-.12,d:b,base:wing?.47:.31,roof:.23,door:b-.12,quarter:b-.06,solo:true,open:{foot:[a,p.half],top:[a+.14,p.half,p.top],bow:.07,bare:true,opaqueCowl:true},crown:.016,round:.035},seat:a+.76,trimming:[p.seat,p.seat],
  lid:{start:a,end:b,half:d=>Math.min(Math.max(.025,width(d)-.058),p.half-(wing?.08:.045)*bump(d-a,.17)-.035*bump(d-b,.15)),open:p.bot,c:p.seat,m:[.57,.03,.23]},
- bonnet(d,x,{yc,yh,f,t}){let n=k===L?bump(d-.96,.53)*(.041*bump(x-(.094+.093*d),.059)-.025*bump(x,.15)):k===S?.066*bump(d-1.05,.7)*bump(x-.16,.12):0;return mix(yc,yh,k===L?f**6:f*f)+n*(1-t);},
+ bonnet(d,x,{yc,yh,f,t}){if(k===E)return mix(yc,yh,f*f)+(.032*bump(x,.089)*bump(d-.203,.32)+.025*bump(x-.24,.072)*bump(d-.40,.32))*(1-t);
+  let n=k===L?bump(d-.96,.53)*(.041*bump(x-(.094+.093*d),.059)-.025*bump(x,.15)):k===S?.066*bump(d-1.05,.7)*bump(x-.16,.12):0;return mix(yc,yh,k===L?f**6:f*f)+n*(1-t);},
  sideWidth(d,y,{w,t}){return w-.012-.015*t*t;},hem:(d,o)=>Math.max(.218,o),floor:()=>.22
  };
 }
@@ -62,12 +63,12 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
  grid(g,range(pick(10,7,4,3),u=>range(pick(24,16,10,7),v=>wind(u,v))),blue,GLASS,false);
  for(const s of[-1,1]){
   const p0=wind(0,s<0?0:1),p1=wind(1,s<0?0:1);
-  if(k===L){
+  if(k===L||k===E){
    // The top rail starts further aft than the sill. Both must meet the wrap exactly.
    const sweep=range(pick(20,14,8,5),u=>{
-    const end=dz(a+.81),x=cx+s*W*(1+.035*Math.sin(Math.PI*u));
-    return [[mix(p0[0],x,u),mix(p0[1],.654,u),mix(p0[2],end,u)],
-     [mix(p1[0],x,u),mix(p1[1],.659,u*u),mix(p1[2],end,u)]];
+    const end=dz(a+(k===E?.875:.81)),x=cx+s*W*(1+.035*Math.sin(Math.PI*u));
+    return [[mix(p0[0],x,u),mix(p0[1],k===E?.623:.654,u),mix(p0[2],end,u)],
+     [mix(p1[0],x,u),mix(p1[1],k===E?.632:.659,u*u),mix(p1[2],end,u)]];
    });
    grid(g,sweep,blue,GLASS,s>0);
    if(hi)g.tube(sweep.map(row=>row[0]),.006,.006,{sides:5,c:paint,m:PAINT});
@@ -121,14 +122,34 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
   }
   if(k===S){if(hi){const c=paint;g.loft([[.32,.032,.377,.415],[.68,.065,.445,.502],[.90,.04,.54,.585],[1.15,.035,.58,.62]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.8})),{seg:12,sub:1,c,m:PAINT});}}
  }else{
-  const front=b+.03,end=k===B?3.95:3.96,base=.55,top=k===B?.82:.72;
+  if(k===E){
+   // The white molded bucket projects above the rear cockpit lip.
+   const mould=(rows,color,mat)=>g.loft(rows.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.1})),{seg:pick(28,18,12,8),sub:1,c:color,m:mat});
+   mould([[2.144,.238,.57,.689],[2.235,.348,.56,.752],[2.30,.367,.56,.786],[2.38,.334,.58,.780],[2.447,.276,.60,.695]],seatColor,hide);
+   mould([[2.428,.26,.53,.648],[2.52,.466,.484,.70],[2.96,.468,.43,.698],[3.195,.399,.416,.676],[3.38,.32,.39,.63],[3.525,.128,.344,.51]],chrome,CHROME);
+   twin(()=>{
+    const n=pick(24,16,10,7);
+    for(let j=0;j<4;j++){
+     const d=2.548+j*.145,center=[.132,.700,d];
+     drum(center,'y',[[.058,-.069],[.048,.012],[.058,.059],[.056,.07],[.041,.07]],chrome,CHROME,n);
+     drum(center,'y',[[.041,.07],[.036,.058],[.028,.024],[.001,.021]],black,satin,n);
+     if(hi)rod([[.181,.653,d],[.232,.629,d+.023],[.25,.566,d+.075],[.212,.549,3.146]],.023,chrome,CHROME,9);
+    }
+    rod([[.218,.543,3.064],[.207,.604,3.18],[.181,.684,3.30],[.165,.732,3.56],[.165,.753,3.79],[.165,.753,3.912]],.052,chrome,CHROME,n);
+    const end=[.165,.753,3.91];
+    drum(end,'z',[[.052,-.018],[.061,.024],[.059,.049],[.045,.052]],chrome,CHROME,n);
+    drum(end,'z',[[.045,.052],[.041,.044],[.034,.014],[.001,.01]],black,satin,n);
+   });
+   mould([[3.719,.31,.741,.754],[3.749,.326,.732,.768],[3.842,.329,.737,.775],[3.868,.31,.746,.763]],chrome,CHROME);
+  }else{
+  const front=b+.03,end=3.95,base=.55,top=.82;
   // fixed chrome plastic engine block and twin hollow tailpipes. On the
   // Eagle the tailpipes are physically joined by a transverse bridge.
   g.loft([[front,.18,.40,base],[front+.09,.23,.41,top-.08],[3.13,.23,.41,top-.07],[3.37,.175,.38,.61],[3.52,.10,.32,.48]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:3.2})),{seg:pick(18,12,8,5),sub:1,c:chrome,m:CHROME});
-  twin(()=>{box(.173,top-.08,2.87,.14,.08,.59,chrome,CHROME);for(let j=0;j<4;j++){const d=2.57+j*.125,x=k===B?.152:.135;drum([x,top,d],'y',[[.037,-.085],[.042,-.012],[.043,.018],[.03,.018],[.018,.004]],chrome,CHROME,hi?15:8);}
-   let x=k===B?.225:.270,y=k===B?.89:.72;rod([[x,top-.17,3.05],[x+.025,top-.09,3.28],[x+.028,y-.08,3.61],[x+.030,y,end-.016]],.044,chrome,CHROME,hi?12:7);drum([x+.03,y,end-.022],'z',[[.044,-.04],[.044,.012],[.034,.013],[.024,-.018],[.001,-.020]],chrome,CHROME,hi?14:7);
+  twin(()=>{box(.173,top-.08,2.87,.14,.08,.59,chrome,CHROME);for(let j=0;j<4;j++){const d=2.57+j*.125,x=.152;drum([x,top,d],'y',[[.037,-.085],[.042,-.012],[.043,.018],[.03,.018],[.018,.004]],chrome,CHROME,hi?15:8);}
+   let x=.225,y=.89;rod([[x,top-.17,3.05],[x+.025,top-.09,3.28],[x+.028,y-.08,3.61],[x+.030,y,end-.016]],.044,chrome,CHROME,hi?12:7);drum([x+.03,y,end-.022],'z',[[.044,-.04],[.044,.012],[.034,.013],[.024,-.018],[.001,-.020]],chrome,CHROME,hi?14:7);
   });
-  if(k===E)rod([[-.31,.69,3.83],[.31,.69,3.83]],.027,chrome,CHROME,hi?10:5);
+  }
  }
  // Tiny native period decals, not video-game sponsorship textures.
  const {letters}=clubTools(t.kit);
@@ -146,7 +167,19 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
   grid(g,[[-.31,-.026,-.026],[-.215,-.045,.016],[-.13,-.048,.005],[-.05,-.050,-.050]].map(([x,lo,up])=>[ink(x,lo,.008),ink(x,up,.008)]),paper,satin,false);
   letters(g,(x,y,l)=>ink(x+.21*y,y,l),'HOT WHEELS',.039,.006,.445,.084,red,satin,{lift:.013,pen:.16});
  }
- if(k===E){mark(top,.99,0,.245,.185,'48');}
+ if(k===E){
+  // Nose paper is read with the tip pointing down. Follow the crown all the way across.
+  const label=(x,y,h)=>bonnet(.955+y,-x,h);
+  grid(g,range(pick(19,13,9,5),u=>range(9,v=>label((2*u-1)*.168,(2*v-1)*(.121-.014*(2*u-1)**12),.009))),paper,satin,false);
+  const stroke=(a,b,c,d)=>grid(g,range(5,u=>[label(mix(a,c,u),b,.015),label(mix(a,c,u),d,.015)]),black,satin,false);
+  stroke(-.066,-.089,-.038,.089);
+  stroke(-.137,-.046,-.015,-.018);
+  grid(g,range(8,u=>[label(-.137+.072*u,-.018+.107*u,.015),label(-.105+.069*u,-.018+.107*u,.015)]),black,satin,true);
+  for(const sign of [-1,1])grid(g,range(pick(32,24,16,10),u=>{
+   const q=u*2*Math.PI;
+   return [1,.53].map(k=>label(.074+k*(.062-.004*sign)*Math.cos(q),sign*.041+k*.051*Math.sin(q),.015));
+  }),black,satin,false);
+ }
  if(k===B){
    grid(g,range(12,u=>range(5,v=>top(mix(.15,1.23,u),mix(-.085,.085,v),.009))),paper,satin,true);badge(top,.73,0,.117,'1');
    for(const sign of[-1,1])badge(flank(sign,1.80),1.80,.44,.114,'1');

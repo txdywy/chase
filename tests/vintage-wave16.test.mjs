@@ -43,3 +43,25 @@ test('6262 wrap meets both side panes, silver intake rises behind seat and print
   assert.equal(edges.size,4);assert.ok([...edges.values()].every(n=>n>=2));assert.ok(cap>3,String(cap));assert.ok(print>=40,String(print));
  }
 });
+test('6263 nose reads 48 from the front, eight inlet wells and two exhausts share the chrome bridge',()=>{
+ const r=cars.find(c=>c.id===6025).road,G=roadGeometry(r),ink=lin('#182020'),silver=lin('#e0e1de');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),wells=new Set(),tips=new Set();let four=0,eight=0,bridge=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(silver.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5)&&d>3.73&&d<3.86&&Math.abs(x)<.11&&y>.73)bridge++;
+   if(!ink.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5))continue;
+   if(d>.84&&d<1.07&&Math.abs(x)<.16&&y>.48){
+    assert.ok(v[i+4]>.8);
+    if(x>0&&Math.abs(d-.866)<.001)four++;
+    if(x<0&&Math.abs(d-.996)<.001)eight++;
+   }
+   if(Math.abs(y-.77)<1e-5){
+    const j=Math.round((d-2.548)/.145);
+    if(j>=0&&j<4&&Math.abs(Math.hypot(Math.abs(x)-.132,d-2.548-.145*j)-.041)<1e-5)wells.add(j+(x<0?4:0));
+   }
+   if(Math.abs(d-3.962)<1e-5&&Math.abs(Math.hypot(Math.abs(x)-.165,y-.753)-.045)<1e-5)tips.add(Math.sign(x));
+  }
+  assert.ok(four>=4&&eight>=4);assert.equal(wells.size,8);assert.equal(tips.size,2);assert.ok(bridge>=2);
+ }
+});
