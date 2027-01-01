@@ -12,3 +12,30 @@ test('6255 five LODs: original body-color raised lamps, fixed glass and brown co
  assert.ok(a>100&&b>100&&glass>30&&seats>80);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>100&&steer>100,[moving,motor,steer]);else assert.equal(moving,0);
  }
 });
+
+test('6255 continuous forward-facing screen, fixed fender vents, hinged slats and eight intake wells',()=>{
+ const clear=lin('#9ca19c'),shade=lin(r.paint).map(a=>a*.31),well=lin('#646662');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),front=[new Set(),new Set()],rear=new Set(),ports=new Set();
+  const normals=[[],[],[]];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],d=v[i+2]-G.z0,part=Math.floor(v[i+16]+1e-5),side=Number(x>0);
+   const has=c=>c.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5);
+   if(has(clear)&&v[i+9]===K.GLASS){
+    if(Math.abs(x)<.25)normals[0].push(-v[i+5]);
+    if(d>2.09)normals[1+side].push(Math.sign(x)*v[i+3]);
+   }
+   if(has(shade)){
+    if(d<1.5){front[side].add(Math.round((d-1.30)/.049));assert.equal(part,0);}
+    if(d>2.8){rear.add(Math.round((d-2.91)/.032));assert.equal(part,lod===3?7:0);}
+   }
+   if(has(well)){
+    assert.equal(part,0);
+    ports.add(side*4+Math.round((d-2.99)/.117));
+   }
+  }
+  for(const group of normals)assert.ok(group.length&&group.reduce((a,b)=>a+b)/group.length>.65,'screen '+lod);
+  if(lod>=1)assert.deepEqual([...front.map(a=>a.size),rear.size],[4,4,12]);
+  if(lod===3)assert.equal(ports.size,8);
+ }
+});
