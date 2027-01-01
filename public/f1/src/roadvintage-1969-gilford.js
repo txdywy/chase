@@ -19,11 +19,13 @@ const siShape=fit({...common,front:S.F,length:S.L,shoulder:[.074,.058],arches:[[
  nose:[[.249,.060],[.34,.018],[.43,.008],[.51,.016]],tail:[[.25,.09],[.40,.032],[.56,.008],[.61,.019]],sweep:[.05,.08],
  relief:(a,y,dir)=>dir<0?-.38*(1-smooth((a-.085)/.29)):0,
  cabin:cockpit(S),seat:S.C,
- bonnet(d,x,{yc,yh,f,t}){const nose=1-smooth((d-.76)/.66);return mix(yc,yh,f*f)+.071*bump(x-.46,.37)*nose-.078*bump(x,.17)*nose+.012*bump(x-.48,.25)*bump(d-3.4,1.05);},
- sideWidth(d,y,{w,t,top,axles}){return Math.min(.969,w-.027*t*t+lipOver(axles,d,y,top,.01));},
+ bonnet(d,x,{yc,yh,f,t}){const nose=1-smooth((d-.76)/.66);return mix(yc,yh,f*f)+.085*bump(x-.46,.319)*nose-.084*bump(x,.174)*nose
+   +.021*bump(x-.48,.25)*bump(d-3.4,1.05)+.028*bump(x-.71,.115)*bump(d-3.78,.47);},
+ sideWidth(d,y,{w,t,top,axles}){return Math.min(.969,w-.035*t*t-.024*bump(y-.529,.093)*bump(d-2.09,.87)
+   +.016*bump(y-(.538+.187*smooth((d-1.9)/1.8)),.062)+lipOver(axles,d,y,top,.014));},
  hem:(d,o)=>Math.max(.251+.053*bump(d,.3)+.030*bump(d-S.L,.24),o),floor:()=>.25},[.317,.356])(S.WB);
 function motor(t,d,x,scale=1){
- const{g,dz,hero,hi,pick,rod,drum,box,satin,chrome}=t,m=t.kit.METAL,base=t.bonnet(d,Math.abs(x))[1];
+ const{g,dz,hero,hi,pick,range,rod,drum,box,satin,chrome}=t,m=t.kit.METAL,base=t.bonnet(d,Math.abs(x))[1];
  // Raised chrome plastic supercharger block with beveled ends and ribbed casting.
  const w=.22*scale,l=.35*scale,h=base+.13;
  box(x,base-.008,d,w*2.15,.13,l*1.73,zinc,m);
@@ -31,20 +33,34 @@ function motor(t,d,x,scale=1){
  if(hi)for(const a of [-1,1])for(let j=0;j<5;j++){let z=d-l*.72+j*l*.35;rod([[x+a*w*.84,h-.13,z],[x+a*w*1.15,h-.10,z+.025],[x+a*w*1.04,h-.022,z+.06]],.014*scale,chromed,m,hero?9:6);}
  g.loft([[d-l*.62,.11,h,h+.077],[d-l*.47,.146,h-.014,h+.11],[d+l*.53,.147,h-.014,h+.105],[d+l*.70,.11,h,h+.077]].map(([z,w0,bot,top])=>({x,z:dz(z),w:w0*scale,top,bot,e:3.8})),{seg:pick(18,12,7,5),sub:1,c:chromed,m});
  // Cut-out dual raised intake openings, drive pulley and cast manifolds.
- for(const a of[-1,1]){box(x+a*.061*scale,h+.112,d-l*.25,.09*scale,.019,.19*scale,black,satin);
+ for(const a of[-1,1]){
+  const cx=x+a*.061*scale,cz=d-l*.25;
+  // Raised lips stand proud of the chrome blower. The inner well remains dark.
+  const rings=range(pick(24,16,10,6),u=>{
+   const q=u*2*Math.PI,round=v=>Math.sign(v)*Math.abs(v)**.51;
+   return [[.055,.104],[.052,.144],[.043,.149],[.037,.144],[.034,.116],[0,.116]].map(([r,y])=>
+    [cx+scale*r*round(Math.cos(q)),h+y,dz(cz+scale*1.81*r*round(Math.sin(q)))]);
+  });
+  t.grid(g,rings.map(row=>row.slice(0,4)),chromed,m,true);
+  t.grid(g,rings.map(row=>row.slice(3)),black,satin,true);
  if(hi)rod([[x+a*.139*scale,h+.078,d-l*.48],[x+a*.139*scale,h+.079,d+l*.49]],.008,chromed,m,7);}
  drum([x,h-.05,d-l-.012],'z',[[.001,.005],[.078*scale,.008],[.08*scale,-.024],[.066*scale,-.038],[.001,-.038]],zinc,m,pick(18,12,8,6));
 }
 function pod(t,D,x,c){
- const{g,dz,grid,range,pick,bonnet,rod,box,paint,PAINT,C,hi,close}=t,glassmat=[5,.09,.25,.87],interior=C(.57,.03,.27),N=pick(40,28,16,12),M=pick(18,12,8,6),D0=D.C;
+ const{g,dz,grid,range,pick,bonnet,rod,box,paint,PAINT,C,hi,close}=t,glassmat=[5,.09,.25,.87],interior=C(.57,.03,.27),N=pick(52,32,18,12),M=pick(22,14,8,6),D0=D.C;
  const p=(v,q,l=0)=>{const r=Math.cos(v*Math.PI/2),a=x+D.W*r*Math.sin(q),d=D0+D.R*r*Math.cos(q),b=bonnet(d,Math.abs(a));return [a,b[1]+D.H*Math.sin(v*Math.PI/2)+l,dz(d)];};
  // Clear fixed moulded wraparound windshield. The roof is an independent
  // solid casting occupying only the aft half, leaving the transparent sweep.
- grid(g,range(M,v=>range(N,u=>p(v,u*2*Math.PI))),clear,glassmat,false);
+ grid(g,range(M,v=>range(N,u=>p(v,u*2*Math.PI))),clear,glassmat,true);
  const roof=(v,q)=>p(v,q,.018);
- // Original two clear ribbed canopy mouldings with short painted rear cowls.
- grid(g,range(M,v=>range(pick(18,12,8,6),u=>roof(v,mix(-.78,.78,u)))),paint,PAINT,true);
- if(hi)for(let j=0;j<7;j++){const d=D.C+.16+j*.083,coef=Math.sqrt(Math.max(0,1-((d-D.C)/D.R)**2));const path=range(pick(20,13,8,6),u=>{let a=mix(-1.1,1.1,u),xx=x+D.W*coef*Math.sin(a);return[xx,bonnet(d,Math.abs(xx))[1]+D.H*coef*Math.cos(a)+.007,dz(d)];});g.tube(path,.005,.004,{sides:5,c:lin('#a7aeaa'),m:glassmat});}
+  // Original two clear ribbed canopy mouldings with short painted rear cowls.
+  const edge=v=>.79-.08*smooth(v);
+  grid(g,range(M,v=>range(pick(22,14,8,6),u=>roof(v,(2*u-1)*edge(v)))),paint,PAINT,true);
+  for(const sign of [-1,1])grid(g,range(M,v=>{
+   const q=sign*edge(v);
+   return [p(v,q,-.005),p(v,q,.018)];
+  }),paint,PAINT,sign<0);
+  if(hi)for(let j=0;j<7;j++){const d=D.C+.16+j*.083,coef=Math.sqrt(Math.max(0,1-((d-D.C)/D.R)**2));const path=range(pick(20,13,8,6),u=>{let a=mix(-1.1,1.1,u),xx=x+D.W*coef*Math.sin(a);return[xx,bonnet(d,Math.abs(xx))[1]+D.H*coef*Math.cos(a)+.007,dz(d)];});g.tube(path,.005,.004,{sides:5,c:lin('#a7aeaa'),m:glassmat});}
  grid(g,range(N,u=>{const q=u*2*Math.PI;return [1,1.065,1.12].map((k,i)=>{const a=x+k*D.W*Math.sin(q),d=D0+k*D.R*Math.cos(q);return[a,bonnet(d,Math.abs(a))[1]+[.009,.021,.003][i],dz(d)];});}),paint,PAINT,true);
  // Molded seat and instrument shelf inside the transparent volume. No
  // unsupported opening canopy or mechanical hinge is invented.
@@ -57,27 +73,39 @@ function pod(t,D,x,c){
 }
 function details(t){const{g,G,dz,hero,close,hi,far,twin,grid,range,pick,bonnet,side,prow,stern,rod,drum,box,blob,line,paint,PAINT,satin,seal,LIGHT,LENS,C}=t,m=t.kit.METAL;
  motor(t,1.36,0,1.08);for(const x of[-S.X,S.X])pod(t,S,x,brown);
- // Chrome paired pipes between the two original canopy pods, attached to
- // the blown engine and running down the central casting, not a dark gap.
- grid(g,range(pick(35,22,13,7),u=>{const d=mix(1.78,4.15,u),w=.209-.034*bump(d-3.05,.76);return range(7,v=>{const x=mix(-w,w,v);return [x,bonnet(d,Math.abs(x))[1]+.018+.010*(1-Math.abs(x/w)),dz(d)];});}),paint,PAINT,true);
- for(const a of[-1,1]){const x=a*.047;g.tube(range(pick(35,22,13,7),u=>{let d=mix(1.73,4.15,u);return [x,bonnet(d,Math.abs(x))[1]+.047+.034*bump(d-2.03,.34),dz(d)];}),.034,.029,{sides:pick(10,8,6,5),c:chromed,m});}
- twin(()=>grid(g,range(pick(18,12,8,5),u=>range(5,v=>prow(mix(.24,.70,u),mix(.284,.369,v),.012))),zinc,m,true));
- // Rectangular original cast headlights are body-coloured on this later
- // orange sample, not modern transparent LED pods.
- twin(()=>{
-  const corners=[[.17,.35],[.17,.63],[.52,.63],[.56,.35],[.17,.35]];
-  line(bonnet,corners,.008,t.tint(paint,.55),seal,.011);
-  grid(g,range(pick(10,7,5,4),u=>range(5,v=>bonnet(mix(.20,.49,u),mix(.37,.60,v),.010))),paint,PAINT,true);
-  // Zinc alloy lower body follows the actual wheel cutouts. It must not
-  // bridge across the black tyres or paint the complete upper shell silver.
-  const base=lin('#aeb1ac'),A=S.F,Z=S.F+S.WB;
-  const low=d=>{let o=.255;for(const [ax,r]of [[A,G.rF],[Z,G.rR]]){const h=r+.025;if(Math.abs(d-ax)<h)o=Math.max(o,r+Math.sqrt(h*h-(d-ax)**2)+.012);}return o;};
-  for(const [a,b]of [[.12,A-(G.rF+.035)],[A+G.rF+.035,Z-G.rR-.035],[Z+G.rR+.035,S.L-.04]])if(b>a){
-   grid(g,range(pick(36,18,10,5),u=>{const d=mix(a,b,u),y=low(d),top=Math.max(y+.001,t.ctx.B(d).yh-.19);return[0,.5,1].map(v=>side(d,mix(y,Math.min(top,.47),v),.007));}),base,m,false);}
-  blob(stern,[[.40,.47,.54],[.58,.47,.55],[.65,.48,.54]],red,LIGHT,.013,{n:9,r0:.005,r1:.005});
-  if(hi){for(let j=0;j<4;j++)rod([[.13,.70+j*.011,1.55+j*.02],[.16,.68,1.78+j*.02]],.009,chromed,m,7);}
- });
- box(0,.258,2.28,1.48,.039,3.74,zinc,m);
+  // Chrome paired pipes between the two original canopy pods, attached to
+  // the blown engine and running down the central casting, not a dark gap.
+  grid(g,range(pick(35,22,13,7),u=>{const d=mix(1.78,4.15,u),w=.209-.034*bump(d-3.05,.76);return range(7,v=>{const x=mix(-w,w,v);return [x,bonnet(d,Math.abs(x))[1]+.018+.010*(1-Math.abs(x/w)),dz(d)];});}),paint,PAINT);
+  for(const a of [-1,1]){
+   const pipe=d=>{
+    const x=a*(.047+.025*smooth((d-3.84)/.33));
+    return [x,bonnet(d,Math.abs(x))[1]+.063+.034*bump(d-2.03,.34),dz(d)];
+   };
+   const n=pick(14,10,6,5),end=4.164;
+   g.tube(range(pick(41,24,14,7),u=>pipe(mix(1.73,end,u))),.034,.034,{sides:n,c:chromed,m});
+   const [x,y]=pipe(end);
+   t.drum([x,y,end],'z',[[.034,-.023],[.041,-.008],[.041,.016],[.027,.019]],chromed,m,n);
+   t.drum([x,y,end],'z',[[.027,.019],[.023,.006],[.001,.006]],black,satin,n);
+  }
+  twin(()=>grid(g,range(pick(18,12,8,5),u=>range(5,v=>prow(mix(.24,.70,u),mix(.284,.369,v),.012))),zinc,m,true));
+  // Rectangular original cast headlights are body-coloured on this later
+  // orange sample, not modern transparent LED pods.
+  twin(()=>{
+   const corners=[[.174,.371],[.174,.592],[.192,.621],[.485,.625],[.521,.602],[.542,.368],[.516,.347],[.192,.347],[.174,.371]];
+   line(bonnet,t.dense(corners,.034),.005,t.tint(paint,.55),seal,.011);
+   grid(g,range(pick(10,7,5,4),u=>range(5,v=>bonnet(mix(.20,.49,u),mix(.37,.60,v),.010))),paint,PAINT,true);
+   // Zinc alloy lower body follows the actual wheel cutouts. It must not
+   // bridge across the black tyres or paint the complete upper shell silver.
+   const base=lin('#aeb1ac'),A=S.F,Z=S.F+S.WB;
+   const low=d=>{let o=.255;for(const [ax,r]of [[A,G.rF],[Z,G.rR]]){const h=r+.025;if(Math.abs(d-ax)<h)o=Math.max(o,r+Math.sqrt(h*h-(d-ax)**2)+.012);}return o;};
+   for(const [a,b]of [[.12,A-(G.rF+.035)],[A+G.rF+.035,Z-G.rR-.035],[Z+G.rR+.035,S.L-.04]])if(b>a){
+    grid(g,range(pick(36,18,10,5),u=>{const d=mix(a,b,u),y=low(d),top=Math.max(y+.001,t.ctx.B(d).yh-.19);const limit=Math.min(top,.448+.033*bump(d-2.96,.53));
+     return [[0,.002],[.085,.013],[.82,.015],[.955,.011],[1,.002]].map(([v,h])=>side(d,mix(y,limit,v),h));
+    }),base,m,true);}
+   blob(stern,[[.40,.47,.54],[.58,.47,.55],[.65,.48,.54]],red,LIGHT,.013,{n:9,r0:.005,r1:.005});
+   if(hi){for(let j=0;j<4;j++)rod([[.13,.70+j*.011,1.55+j*.02],[.16,.68,1.78+j*.02]],.009,chromed,m,7);}
+  });
+  box(0,.258,2.28,1.48,.039,3.74,zinc,m);
  if(hi){const{hoop}=parts26(t.kit);for(const k of[0,1]){let R=k?G.rR:G.rF;hoop(t.ctx,k,[[R-.016,.001],[R-.018,.0035],[R-.032,.0035],[R-.034,.001]],[.61,.016,.023],t.kit.enamel);}}
 }
 const tp=twinmill,sp=tailor(SI,{shape:siShape,wheel,parts:details});

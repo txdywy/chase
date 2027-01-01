@@ -20,3 +20,22 @@ for(const t of ts.slice(1))test(t.road.physicalSku+' five LODs: original separat
   assert.ok(center>(lod<1?50:200),'one central blower');
  }
 });
+
+test('6261 two outward clear windscreens, zinc rocker faces and recessed central pipes',()=>{
+ const r=ts.find(t=>t.id===6017).road,{z0}=roadGeometry(r),base=lin('#aeb1ac'),ink=lin('#151918');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),pods=[[],[]],sills=[[],[]],tips=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,k=Number(x>0);
+   const has=c=>c.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5);
+   if(v[i+9]===K.GLASS&&d<3.06&&y>.83)pods[k].push(v[i+4]);
+   if(d>1.3&&d<3.2&&has(base))sills[k].push(v[i+3]*Math.sign(x));
+   if(d>4.16&&Math.abs(x)<.11&&v[i+5]>.7&&has(ink))tips.add(k);
+  }
+  for(const samples of [...pods,...sills]){
+   assert.ok(samples.length>=5);
+   assert.ok(samples.reduce((a,b)=>a+b)/samples.length>.65,'outward surface '+lod);
+  }
+  assert.equal(tips.size,2);
+ }
+});
