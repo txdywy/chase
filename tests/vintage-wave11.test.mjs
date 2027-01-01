@@ -24,3 +24,26 @@ test('6260 closed bonnet actually clears every fixed engine casting surface',()=
  }
  assert.ok(covered>250,'projected actual fixed cast engine against actual lid');assert.equal(high,0,'no silver engine can protrude into the painted closed lid');
 });
+
+test('6260 outward wrap glass and paired banks of four side and three rear pressed vents',()=>{
+ const shade=lin(r.paint).map(c=>c*.36);
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),sides=[new Set(),new Set()],rear=[new Set(),new Set()];
+  let n=0,up=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,k=Number(x>0);
+   if(v[i+9]===K.GLASS&&y>.99){n++;up+=v[i+4];}
+   if(!shade.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5))continue;
+   assert.equal(Math.floor(v[i+16]+1e-5),0);
+   if(d<2&&v[i+3]*Math.sign(x)>.5)
+    sides[k].add(Math.round((d-1.373-.039*(y-.339)/.275)/.094));
+   if(d>3.7&&v[i+4]>.5)
+    rear[k].add(Math.round((d-3.765-.056*(Math.abs(x)-.116)/.348)/.103));
+  }
+  assert.ok(n>10&&up/n>.75,'upper glass '+lod);
+  if(lod>=1)for(const k of [0,1]){
+   assert.equal(sides[k].size,4);
+   assert.equal(rear[k].size,3);
+  }
+ }
+});
