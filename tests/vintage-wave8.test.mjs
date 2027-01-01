@@ -21,3 +21,74 @@ for(const t of ts)test(t.road.physicalSku+' five LODs: original US clear static 
  if(t.id===6013)assert.ok(roofN>10,'only original matte black cap');
  }
 });
+
+test('US Python retains eight inlet throats and four stacked recessed outlets at every detail level',()=>{
+ const r=ts.find(t=>t.id===6013).road,{z0}=roadGeometry(r),ink=lin('#161a1a');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),ports=new Set(),pipes=new Set(),depths=Array.from({length:4},()=>[]);
+  for(let i=0;i<v.length;i+=STRIDE){
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<.00001))continue;
+   const x=v[i],y=v[i+1],d=v[i+2]-z0;
+   if(Math.abs(y-1.149)<.0001&&v[i+4]>.8){
+    for(const cx of [-.037,.037])for(const cz of [1.133,1.207,1.353,1.427])
+     if(Math.hypot(x-cx,d-cz)<.002)ports.add(cx+','+cz);
+   }
+   // The outer lip and recessed floor both follow the tilted base panel.
+   if(d>4.1&&x>.53&&x<.59){
+    const j=Math.round((y-.446)/.066);
+    if(j>=0&&j<4)depths[j].push(d);
+   }
+   if(d>4.1&&Math.abs(x-.56)<.002&&v[i+5]>.7){
+    for(let j=0;j<4;j++)if(Math.abs(y-.452-j*.066)<.014)pipes.add(j);
+   }
+  }
+  assert.equal(ports.size,8,'inlets LOD '+lod);
+  assert.equal(pipes.size,4,'exhaust LOD '+lod);
+  for(const group of depths)assert.ok(Math.max(...group)-Math.min(...group)>.010,'recess LOD '+lod);
+ }
+});
+
+// Trace a vertical ray through the actual triangles. Counting dark vertices
+// alone cannot detect an opaque metal cap across a recessed intake.
+function highestAt(mesh,x,z){
+ const {v,i}=mesh;
+ let top=-Infinity,hit;
+ for(let n=0;n<i.length;n+=3){
+  const a=i[n]*STRIDE,b=i[n+1]*STRIDE,c=i[n+2]*STRIDE;
+  const dx=x-v[a],dz=z-v[a+2],bx=v[b]-v[a],bz=v[b+2]-v[a+2],cx=v[c]-v[a],cz=v[c+2]-v[a+2],det=bx*cz-bz*cx;
+  if(Math.abs(det)<1e-10)continue;
+  const u=(dx*cz-dz*cx)/det,w=(bx*dz-bz*dx)/det;
+  if(u<0||w<0||u+w>1)continue;
+  const y=v[a+1]*(1-u-w)+v[b+1]*u+v[c+1]*w;
+  if(y>top){top=y;hit={y,kind:v[a+9],rgb:v.slice(a+6,a+9)};}
+ }
+ return hit;
+}
+for(const [id,centre] of [[6014,.99],[6015,1.36]])test(id+' both intake mouths open through the silver collars',()=>{
+ const r=ts.find(t=>t.id===id).road,{z0}=roadGeometry(r),ink=lin('#181c1b');
+ for(const lod of [-1,0,1,2,3]){
+  const mesh=buildRoadCar(r,lod);
+  for(const d of [centre-.099,centre+.099]){
+   const throat=highestAt(mesh,.013,z0+d),lip=highestAt(mesh,.062,z0+d);
+   assert.ok(ink.every((a,j)=>Math.abs(a-throat.rgb[j])<1e-5));
+   assert.equal(lip.kind,K.METAL);
+   assert.ok(lip.y-throat.y>.035);
+  }
+ }
+});
+
+test('6209 fixed arch has opposing painted faces and glazing on both sides',()=>{
+ const r=ts.find(t=>t.id===6015).road,{z0}=roadGeometry(r),paint=lin(r.paint);
+ for(const lod of [-1,0,1,2,3]){
+  const mesh=buildRoadCar(r,lod),{v}=mesh;
+  let top,under;
+  for(let i=0;i<v.length;i+=STRIDE){
+   if(Math.abs(v[i])>.001||Math.abs(v[i+2]-z0-3.08)>.001||v[i+1]<1.25)continue;
+   if(!paint.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(v[i+4]>.85)top=v[i+1];
+   if(v[i+4]<-.85)under=v[i+1];
+  }
+  assert.ok(top-under>.04&&top-under<.05,'arch crown thickness at '+lod);
+  for(const d of [2.83,3.27])assert.equal(highestAt(mesh,.017,z0+d).kind,K.GLASS);
+ }
+});
