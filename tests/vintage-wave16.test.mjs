@@ -26,3 +26,81 @@ test('Shelby 6265 is not two cockpits: raised right turbine deck is solid across
  for(const d of [1.5,1.9,2.3,2.6])for(const x of [.065,.15,.25,.35,.43,.46])assert.ok(top(x,d)>.60,[x,d,top(x,d)]);
  assert.ok(top(.25,2.1)-top(-.235,2.1)>.13,'offset cockpit aperture is open, turbine deck is solid');
 });
+test('6262 wrap meets both side panes, silver intake rises behind seat and print is right only',()=>{
+ const r=cars.find(c=>c.id===6024).road,G=roadGeometry(r),silver=lin('#e0e1de'),paper=lin('#f3ece3');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),edges=new Map();let cap=0,print=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(v[i+9]===K.GLASS&&Math.abs(x)>.23&&(Math.abs(d-1.625)<1e-5||Math.abs(d-1.876)<1e-5)){
+    const key=[x,y,v[i+2]].join(',');edges.set(key,(edges.get(key)||0)+1);
+   }
+   if(d>2.64&&d<3.05&&y>.76&&Math.abs(x)>.13&&silver.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))cap++;
+   if(d>1.6&&d<2.36&&paper.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5)){
+    assert.ok(x>.44);assert.ok(v[i+3]>.85);print++;
+   }
+  }
+  assert.equal(edges.size,4);assert.ok([...edges.values()].every(n=>n>=2));assert.ok(cap>3,String(cap));assert.ok(print>=40,String(print));
+ }
+});
+test('6263 nose reads 48 from the front, eight inlet wells and two exhausts share the chrome bridge',()=>{
+ const r=cars.find(c=>c.id===6025).road,G=roadGeometry(r),ink=lin('#182020'),silver=lin('#e0e1de');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),wells=new Set(),tips=new Set();let four=0,eight=0,bridge=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(silver.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5)&&d>3.73&&d<3.86&&Math.abs(x)<.11&&y>.73)bridge++;
+   if(!ink.every((c,j)=>Math.abs(v[i+6+j]-c)<1e-5))continue;
+   if(d>.84&&d<1.07&&Math.abs(x)<.16&&y>.48){
+    assert.ok(v[i+4]>.8);
+    if(x>0&&Math.abs(d-.866)<.001)four++;
+    if(x<0&&Math.abs(d-.996)<.001)eight++;
+   }
+   if(Math.abs(y-.77)<1e-5){
+    const j=Math.round((d-2.548)/.145);
+    if(j>=0&&j<4&&Math.abs(Math.hypot(Math.abs(x)-.132,d-2.548-.145*j)-.041)<1e-5)wells.add(j+(x<0?4:0));
+   }
+   if(Math.abs(d-3.962)<1e-5&&Math.abs(Math.hypot(Math.abs(x)-.165,y-.753)-.045)<1e-5)tips.add(Math.sign(x));
+  }
+  assert.ok(four>=4&&eight>=4);assert.equal(wells.size,8);assert.equal(tips.size,2);assert.ok(bridge>=2);
+ }
+});
+test('6264 three outward number ones, eight raised inlets and two separate low exhaust mouths',()=>{
+ const r=cars.find(c=>c.id===6026).road,G=roadGeometry(r),ink=lin('#182020');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),inlets=new Set(),tips=new Set();let nose=0,left=0,right=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(Math.abs(x)<.08&&y>.52&&d>.63&&d<.84){assert.ok(v[i+4]>.8);nose++;}
+   if(Math.abs(x)>.40&&d>1.62&&d<1.84&&y>.34&&y<.55){
+    assert.ok(Math.sign(x)*v[i+3]>.8);if(x<0)left++;else right++;
+   }
+   if(Math.abs(y-.874)<1e-5){
+    const j=Math.round((d-2.538)/.144);
+    if(j>=0&&j<4&&Math.abs(Math.hypot(Math.abs(x)-.147,d-2.538-.144*j)-.045)<1e-5)inlets.add(j+(x<0?4:0));
+   }
+   if(Math.abs(d-3.946)<1e-5&&Math.abs(Math.hypot(Math.abs(x)-.175,y-.695)-.045)<1e-5)tips.add(Math.sign(x));
+  }
+  assert.ok(Math.min(nose,left,right)>=24);assert.equal(inlets.size,8);assert.equal(tips.size,2);
+ }
+});
+test('6265 silver grille has seven ribs, side and rear numerals face out and the blue screen meets both returns',()=>{
+ const r=cars.find(c=>c.id===6027).road,G=roadGeometry(r),ink=lin('#a62528'),silver=lin('#e0e1de');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),ribs=new Set(),edges=new Map();let sides=[0,0],rear=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(v[i+9]===K.GLASS&&(Math.abs(d-1.625)<1e-5||Math.abs(d-1.876)<1e-5)&&Math.abs(x+.235)>.19){
+    const key=[x,y,v[i+2]].join(',');edges.set(key,(edges.get(key)||0)+1);
+   }
+   if(silver.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5)&&y>.842&&x>.13&&d>2.74&&d<2.96)
+    ribs.add(Math.round((d-2.85)/(.106*.282)));
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(Math.abs(x)>.56){assert.ok(Math.sign(x)*v[i+3]>.7);sides[+(x>0)]++;}
+   if(x<0&&d>2.97&&d<3.24&&y>.6){assert.ok(v[i+4]>.7);rear++;}
+  }
+  assert.equal(edges.size,4);assert.ok([...edges.values()].every(n=>n>=2));
+  assert.equal(ribs.size,7);assert.ok(Math.min(...sides,rear)>40);
+ }
+});
