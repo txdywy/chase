@@ -19,3 +19,23 @@ for(const t of ts)test(t.road.physicalSku+' five LODs: original separate chrome 
   if(t.id===6016)assert.ok(left>(lod<1?60:150)&&right>(lod<1?60:150)&&center<30,'two offset blowers');else assert.ok(center>(lod<1?50:200),'one central blower');
  }
 });
+
+test('6258 outward canopy, four intake wells and two orange upper tail bars',()=>{
+ const r=ts.find(t=>t.id===6016).road,{z0}=roadGeometry(r),ink=lin('#151918'),orange=lin('#c14522');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),ports=new Set(),bars=new Set();
+  let normals=0,count=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-z0,has=c=>c.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5);
+   if(v[i+9]===K.GLASS&&y>.96){normals+=v[i+4];count++;}
+   if(d>1.30&&d<1.52&&y>.75&&has(ink)&&v[i+4]>.55)ports.add(Math.sign(x)*(Math.abs(x)>.62?2:1));
+   if(d>4.43&&has(orange)){
+    assert.ok(y>.429&&y<.58);
+    bars.add(Math.sign(x));
+   }
+  }
+  assert.ok(count>10&&normals/count>.80,'clear upper surface LOD '+lod);
+  assert.equal(ports.size,4);
+  assert.equal(bars.size,2);
+ }
+});
