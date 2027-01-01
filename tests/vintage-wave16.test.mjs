@@ -85,3 +85,22 @@ test('6264 three outward number ones, eight raised inlets and two separate low e
   assert.ok(Math.min(nose,left,right)>=24);assert.equal(inlets.size,8);assert.equal(tips.size,2);
  }
 });
+test('6265 silver grille has seven ribs, side and rear numerals face out and the blue screen meets both returns',()=>{
+ const r=cars.find(c=>c.id===6027).road,G=roadGeometry(r),ink=lin('#a62528'),silver=lin('#e0e1de');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),ribs=new Set(),edges=new Map();let sides=[0,0],rear=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(v[i+9]===K.GLASS&&(Math.abs(d-1.625)<1e-5||Math.abs(d-1.876)<1e-5)&&Math.abs(x+.235)>.19){
+    const key=[x,y,v[i+2]].join(',');edges.set(key,(edges.get(key)||0)+1);
+   }
+   if(silver.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5)&&y>.842&&x>.13&&d>2.74&&d<2.96)
+    ribs.add(Math.round((d-2.85)/(.106*.282)));
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(Math.abs(x)>.56){assert.ok(Math.sign(x)*v[i+3]>.7);sides[+(x>0)]++;}
+   if(x<0&&d>2.97&&d<3.24&&y>.6){assert.ok(v[i+4]>.7);rear++;}
+  }
+  assert.equal(edges.size,4);assert.ok([...edges.values()].every(n=>n>=2));
+  assert.equal(ribs.size,7);assert.ok(Math.min(...sides,rear)>40);
+ }
+});

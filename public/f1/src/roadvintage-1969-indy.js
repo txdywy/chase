@@ -23,7 +23,7 @@ const profiles={
  // Shelby's left cockpit and right turbine pod occupy a very broad,
  // narrow-nose asymmetric casting. Separate painted pod covers its half
  // of the cut-out, leaving the actual offset cockpit open.
- rows:[[0,.295,.306,.11],[.10,.33,.337,.19],[.28,.38,.371,.25],[.46,.43,.413,.31],[.64,.49,.453,.365],[.77,.54,.48,.405],[.97,.604,.528,.48],[1.17,.65,.56,.54],[1.39,.684,.59,.595],[1.61,.72,.61,.624],[1.89,.737,.635,.638],[2.15,.75,.65,.64],[2.38,.755,.668,.645],[2.66,.761,.689,.64],[2.88,.764,.70,.62],[3.07,.75,.699,.60],[3.25,.733,.674,.56],[3.49,.698,.63,.51],[3.70,.65,.59,.43],[3.89,.62,.56,.38]]}
+ rows:[[0,.266,.275,.144],[.073,.292,.296,.193],[.16,.315,.315,.236],[.28,.347,.339,.267],[.46,.401,.378,.315],[.64,.461,.422,.365],[.77,.515,.46,.411],[.97,.604,.528,.48],[1.17,.65,.56,.54],[1.39,.684,.59,.595],[1.61,.72,.61,.624],[1.89,.737,.635,.638],[2.15,.75,.65,.64],[2.38,.755,.668,.645],[2.66,.761,.689,.64],[2.88,.764,.70,.62],[3.07,.75,.699,.60],[3.25,.733,.674,.56],[3.49,.698,.63,.51],[3.70,.65,.59,.43],[3.89,.62,.56,.38]]}
 };
 // The shell cross-sections above are independent. Shared tooling is only the
 // original redline hubs, zinc linkage and a one-seat blue windshield system.
@@ -34,7 +34,7 @@ function shape(k,p){const [a,b]=p.cut,wing=k===S;const width=d=>{let i=p.rows.fi
  cabin:{a,b:a+.13,c:b-.12,d:b,base:wing?.47:.31,roof:.23,door:b-.12,quarter:b-.06,solo:true,open:{foot:[a,p.half],top:[a+.14,p.half,p.top],bow:.07,bare:true,opaqueCowl:true},crown:.016,round:.035},seat:a+.76,trimming:[p.seat,p.seat],
  lid:{start:a,end:b,half:d=>Math.min(Math.max(.025,width(d)-.058),p.half-(wing?.08:.045)*bump(d-a,.17)-.035*bump(d-b,.15)),open:p.bot,c:p.seat,m:[.57,.03,.23]},
  bonnet(d,x,{yc,yh,f,t}){if(k===E)return mix(yc,yh,f*f)+(.032*bump(x,.089)*bump(d-.203,.32)+.025*bump(x-.24,.072)*bump(d-.40,.32))*(1-t);
-  let n=k===L?bump(d-.96,.53)*(.041*bump(x-(.094+.093*d),.059)-.025*bump(x,.15)):k===S?.066*bump(d-1.05,.7)*bump(x-.16,.12):0;return mix(yc,yh,k===L?f**6:f*f)+n*(1-t);},
+  let n=k===L?bump(d-.96,.53)*(.041*bump(x-(.094+.093*d),.059)-.025*bump(x,.15)):k===S?bump(d-.91,.72)*(.045*bump(x,.048)-.017*bump(x-.09,.051)+.036*bump(x-.235,.092)):0;return mix(yc,yh,k===L?f**6:f*f)+n*(1-t);},
  sideWidth(d,y,{w,t}){if(k===B)return w-.012-.06*t*t-.028*bump(d-2.78,.32)*bump(y-.49,.25);return w-.012-.015*t*t;},hem:(d,o)=>Math.max(.218,o),floor:()=>.22
  };
 }
@@ -63,18 +63,14 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
  grid(g,range(pick(10,7,4,3),u=>range(pick(24,16,10,7),v=>wind(u,v))),blue,GLASS,false);
  for(const s of[-1,1]){
   const p0=wind(0,s<0?0:1),p1=wind(1,s<0?0:1);
-  if(k===L||k===E||k===B){
-   // The top rail starts further aft than the sill. Both must meet the wrap exactly.
-   const sweep=range(pick(20,14,8,5),u=>{
-    const end=dz(a+(k===E?.875:.81)),x=cx+s*W*(1+.035*Math.sin(Math.PI*u));
-    return [[mix(p0[0],x,u),mix(p0[1],k===B?.646:k===E?.623:.654,u),mix(p0[2],end,u)],
-     [mix(p1[0],x,u),mix(p1[1],k===B?.653:k===E?.632:.659,u*u),mix(p1[2],end,u)]];
-   });
-   grid(g,sweep,blue,GLASS,s>0);
-   if(hi)g.tube(sweep.map(row=>row[0]),.006,.006,{sides:5,c:paint,m:PAINT});
-   continue;
-  }
-  grid(g,range(pick(15,10,5,3),u=>{const d=mix(p0[2]-G.z0,a+.70,u),x=mix(p0[0],cx+s*W*.98,u);return [[x,mix(Y,Y-.018,u),dz(d)],[x,mix(p1[1],Y+.006,u),dz(d+.08*(1-u))]];}),blue,GLASS,s>0);
+  // The top rail starts further aft than the sill. Both must meet the wrap exactly.
+  const sweep=range(pick(20,14,8,5),u=>{
+   const end=dz(a+(k===E?.875:k===S?.91:.81)),x=cx+s*W*(1+.035*Math.sin(Math.PI*u));
+   return [[mix(p0[0],x,u),mix(p0[1],k===S?.691:k===B?.646:k===E?.623:.654,u),mix(p0[2],end,u)],
+    [mix(p1[0],x,u),mix(p1[1],k===S?.706:k===B?.653:k===E?.632:.659,u*u),mix(p1[2],end,u)]];
+  });
+  grid(g,sweep,blue,GLASS,s>0);
+  if(hi)g.tube(sweep.map(row=>row[0]),.006,.006,{sides:5,c:paint,m:PAINT});
  }
  if(hi)g.tube(range(18,v=>wind(0,v)),.006,.006,{sides:4,c:paint,m:PAINT});
  // Tiny steering wheel and its real pivot. No animation on the collectible
@@ -93,7 +89,10 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
    grid(g,range(pick(26,18,10,6),u=>{const q=pod(u,1),d=mix(a,b,u);return[q,bonnet(d,p.half+.022,.004)];}),paint,PAINT,false);
    for(const u of[0,1])grid(g,range(13,v=>{const q=pod(u,v),d=mix(a,b,u);return[q,bonnet(d,q[0],.004)];}),paint,PAINT,u>0);
 
-   if(hi)line(bonnet,[[.36,.05],[.90,.25],[1.25,.40]],.008,t.tint(paint,.55),satin,.008);
+   if(hi)twin(()=>{
+    const seam=range(pick(28,18,12,7),u=>[.265+1.06*u,.048+.327*smooth(u)]);
+    line(bonnet,seam,.004,t.tint(paint,.57),satin,.007);
+   });
   }
   if(k===L){
    // Silver-painted scoop on a flared casting behind the cockpit.
@@ -116,11 +115,17 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
     });
    }
   }else{
-   const at=2.79,xx=.24,y=.775;
-   drum([xx,y,at],'y',[[.10,-.028],[.123,-.008],[.112,.015],[.09,.024],[.001,.024]],chrome,CHROME,hi?22:10);
-   if(hi)for(let i=-3;i<=3;i++)rod([[xx-.073,y+.024,at+i*.022],[xx+.073,y+.024,at+i*.022]],.004,zinc,METAL,6);
+   // Cast silver intake with a rolled shoulder and a slatted crown.
+   const cowl=[[2.662,.176,.734,.775],[2.694,.26,.718,.817],[2.752,.277,.710,.838],
+    [2.948,.274,.704,.838],[3.016,.241,.69,.807],[3.087,.156,.683,.75]];
+   g.loft(cowl.map(([d,w,bot,top])=>({x:.236,z:dz(d),w,bot,top,e:3.8})),{seg:pick(28,18,12,8),sub:1,c:chrome,m:METAL});
+   if(hi){
+    const face=(u,v,h)=>[.236+.102*u,.839-.006*u**4+h,dz(2.85+.106*v)];
+    grid(g,range(11,u=>range(7,v=>face(2*u-1,2*v-1,0))),t.tint(zinc,.24),satin,true);
+    for(let i=-3;i<=3;i++)grid(g,range(pick(15,9,6,4),u=>
+     [[-.103,0],[-.046,.009],[.053,.009],[.094,.001]].map(([v,h])=>face(2*u-1,i*.282+v,h))),chrome,METAL,true);
+   }
   }
-  if(k===S){if(hi){const c=paint;g.loft([[.32,.032,.377,.415],[.68,.065,.445,.502],[.90,.04,.54,.585],[1.15,.035,.58,.62]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:2.8})),{seg:12,sub:1,c,m:PAINT});}}
  }else{
   if(k===E){
    // The white molded bucket projects above the rear cockpit lip.
@@ -166,7 +171,6 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
  const {letters}=clubTools(t.kit);
  const flank=(sign,center)=>(d,y,l)=>{let q=side(center-sign*(d-center),y,l);return[q[0]*sign,q[1],q[2]];};
  const top=(d,x,l)=>{const q=bonnet(d,x,l);if(k===S&&d>=a&&d<=b&&x>=-.003&&x<=p.half){const u=(d-a)/(b-a),v=(x+.003)/(p.half+.003);q[1]+=.019+.05*Math.sin(Math.PI*v)*Math.sin(Math.PI*u);}return q;};
- const mark=(f,d,y,w,h,txt)=>{grid(g,range(pick(18,12,8,5),u=>range(5,v=>f(d+(u-.5)*w,y+(v-.5)*h,.01))),paper,satin,true);letters(g,f,txt,d,y,w*.81,h*.63,red,satin,{lift:.022,pen:.15});};
  if(k===L||k===B){
   // One thin printed layer conforming to the right flank, without a tubular rim.
   const center=k===B?2.369:1.97,f=flank(1,center);
@@ -210,7 +214,31 @@ function fittings(k,p,t){const{ctx,g,G,dz,hi,close,hero,far,twin,grid,range,pick
    one((x,y,h)=>f(1.727+x,.444+y,h),.136);
   }
  }
- if(k===S){mark(top,3.11,-.245,.22,.18,'69');mark(top,1.86,.245,.55,.13,'SHELBY');for(const sign of[-1,1])mark(flank(sign,2.12),2.12,.48,.18,.15,'69');}
+ if(k===S){
+  // Nose-facing rear number and port/starboard frames each read from outside.
+  const raceNumber=(f,w,h)=>{
+   grid(g,range(pick(16,11,8,5),u=>range(7,v=>f((u-.5)*w,(v-.5)*h*(1-.12*(2*u-1)**12),.009))),paper,satin,false);
+   for(const sign of [-1,1]){
+    const point=(x,y)=>f(sign*w*(.208-x),sign*h*(.145-y),.015);
+    grid(g,range(pick(26,18,12,8),u=>{
+     const q=2*Math.PI*u;
+     return [1,.47].map(r=>point(.173*r*Math.cos(q),.23*r*Math.sin(q)));
+    }),red,satin,false);
+    grid(g,range(pick(16,11,8,5),u=>{
+     const q=Math.PI*(1-.74*u);
+     return [[.173,.535],[.081,.408]].map(([rx,ry])=>point(rx*Math.cos(q),ry*Math.sin(q)));
+    }),red,satin,true);
+   }
+  };
+  raceNumber((x,y,h)=>top(3.107+y,-.228-x,h),.305,.232);
+  for(const sign of [-1,1]){
+   const view=flank(sign,2.12);
+   raceNumber((x,y,h)=>view(2.12+x,.462+y,h),.283,.202);
+  }
+  const panel=(x,y,h)=>top(1.934-x,.235-y,h);
+  grid(g,range(pick(28,18,12,6),u=>range(7,v=>panel((u-.5)*.768,(v-.5)*.183,.005))),paper,satin,false);
+  letters(g,panel,'SHELBY',0,0,.674,.117,red,satin,{lift:.012,pen:.17});
+ }
  if(hi){const{hoop}=parts26(t.kit);for(let i of[0,1]){const r=i?G.rR:G.rF;hoop(ctx,i,[[r-.017,.001],[r-.019,.0035],[r-.033,.0035],[r-.035,.001]],[.61,.016,.023],t.kit.enamel);}}
 }
 const packs=Object.entries(profiles).map(([k,p])=>tailor(k,{shape:shape(k,p),wheel,parts:t=>fittings(k,p,t)}));
