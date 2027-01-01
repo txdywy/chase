@@ -71,3 +71,25 @@ test('US 6267 has six fixed casting ribs and a continuous orange tail panel acro
   assert.equal(ribs.size,3+6*4+3);assert.equal(tail.size,3);
  }
 });
+test('6268 power bulge belongs to the moving lid while the black grille and orange lamp faces stay fixed',()=>{
+ const r=cars.find(t=>t.id===6034).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),bars=new Set(),lamps=new Set();
+  let crown=0,edge=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,f=Math.floor(v[i+16]+1e-5);
+   if(d<.15&&color(v,i,[.019,.021,.026])&&v[i+5]<-.5){
+    assert.equal(f,0);bars.add(Math.sign(x));
+   }
+   if(d>5&&color(v,i,[.93,.153,.013])&&v[i+5]>.5){
+    assert.equal(f,0);lamps.add(Math.sign(x));
+   }
+   if(d>.72&&d<1.16&&v[i+4]>.5&&f>=6){
+    if(Math.abs(x)<.19)crown=Math.max(crown,y);
+    if(Math.abs(x)>.49)edge=Math.max(edge,y);
+   }
+  }
+  assert.equal(bars.size,2);assert.equal(lamps.size,2);
+  if(lod===3)assert.ok(edge>.8&&crown>edge+.08,[edge,crown]);
+ }
+});
