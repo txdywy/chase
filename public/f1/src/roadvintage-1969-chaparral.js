@@ -10,9 +10,9 @@ const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,le
  lid:{start:C-R*.72,end:C+R*.75,half:d=>W*.86*Math.sqrt(Math.max(0,1-((d-C)/(R*.90))**2)),open:.30,c:'#202220',m:[.58,.03,.20]},
  nose:[[.24,.055],[.31,.018],[.42,.006],[.49,.014]],tail:[[.25,.043],[.37,.012],[.58,.004],[.79,.011]],sweep:[.098,.029],
  shoulderAt:d=>[.055+.080*bump(d-.72,.51)+.041*bump(d-3.07,.56),.048+.083*bump(d-.72,.49)+.038*bump(d-3.07,.53)],
- bonnet(d,x,{yc,yh,f,t}){return mix(yc,yh,f*f)+.028*bump(x-.64,.17)*bump(d-.69,.46)*(1-t)-.025*bump(d-.55,.29)*bump(x,.28)*(1-t)+.018*bump(d-2.89,.51)*(1-t);},
- sideWidth(d,y,{w,t,top,axles}){return Math.min(.951,w-.027*t*t+lipOver(axles,d,y,top,.009));},hem:(d,o)=>Math.max(.245+.030*bump(d,.22)+.044*bump(d-L,.36),o),floor:()=>.247},[.323,.364])(WB);
-const wheel={...five,count:5,width:.027,holes:undefined,lip:.026,dish:.029,bright:true,polished:true,hub:true,taper:[1.18,.88,1,1.22],cap:'#d7dbdc',tone:'#bfc4c4',caliper:'#383738'};
+ bonnet(d,x,{yc,yh,f,t}){return mix(yc,yh,f*f)+.042*bump(x-.641,.152)*bump(d-.69,.46)*(1-t)-.025*bump(d-.55,.29)*bump(x,.28)*(1-t)+.018*bump(d-2.89,.51)*(1-t)+.019*bump(x-.69,.126)*bump(d-Z,.53);},
+ sideWidth(d,y,{w,t,top,axles}){return Math.min(.951,w-.033*t*t-.024*bump(d-1.72,.63)*bump(y-.44,.127)+lipOver(axles,d,y,top,.009));},hem:(d,o)=>Math.max(.245+.030*bump(d,.22)+.044*bump(d-L,.36),o),floor:()=>.247},[.323,.364])(WB);
+const wheel={...five,count:5,width:.031,holes:undefined,lip:.019,dish:.034,bright:true,polished:true,hub:true,taper:[1.13,1.26,1.57,1.74],cap:'#d7dbdc',tone:'#bfc4c4',caliper:'#383738'};
 const base=tailor(key,{shape,wheel,parts:t=>{
  const{g,G,dz,hi,close,hero,far,twin,grid,range,pick,bonnet,side,prow,stern,rod,drum,box,blob,line,paint,PAINT,satin,C:mat}=t,m=t.kit.METAL,plastic=mat(.42,.02,.36),glass=[5,.09,.25,.87],hide=mat(.57,.03,.27),shut=t.tint(paint,.50);
  // Raised bulbous front fenders and curved lower chin; lamps are shallow
@@ -21,9 +21,15 @@ const base=tailor(key,{shape,wheel,parts:t=>{
  t.beam(prow,.66,[[.248,.003],[.272,.023],[.31,.028],[.335,.005]],u=>[.013*u,.009*(1-u),1],[paint,PAINT]);
  // Actual transparent wrap windscreen: higher at the front, tapers at the
  // side edges. Molded black seats sit below the glass in an open pocket.
- const P=(u,v)=>{const q=mix(-1.57,1.57,u),x=W*Math.sin(q)*mix(1,.94,v),d=C-R*Math.cos(q)+.085*v*(.65+.35*Math.cos(q));return[x,bonnet(d,Math.abs(x))[1]+.010+v*(.026+.135*Math.cos(q)**2),dz(d)];};
- grid(g,range(pick(36,24,16,9),u=>range(pick(11,8,5,3),v=>P(u,v))),clear,glass,false);
- for(const sign of[-1,1]){const at=(u,v)=>{const x=sign*mix(W,W*.94,u),d=C+.34*u+.055*v*(1-u);return[x,bonnet(d,Math.abs(x))[1]+.012+v*mix(.026,.009,u),dz(d)];};grid(g,range(pick(12,9,6,4),u=>range(pick(6,4,3,2),v=>at(u,v))),clear,glass,sign<0);}
+ const arc=pick(50,32,18,10),end=pick(11,7,4,3);
+ const stroke=[...range(end,u=>u-2),...range(arc,u=>2*u-1).slice(1),...range(end,u=>1+u).slice(1)];
+ const P=(u,v)=>{
+  const q=Math.max(-1,Math.min(1,u))*Math.PI/2,k=Math.max(0,Math.abs(u)-1);
+  const x=W*Math.sin(q)*(1-.06*v*(1-k)-.06*k);
+  const d=C-R*Math.cos(q)+.34*k+.085*v*(.65+.35*Math.cos(q))*(1-k);
+  return [x,bonnet(d,Math.abs(x))[1]+.010+v*(.026+.135*Math.cos(q)**2-.017*k),dz(d)];
+ };
+ grid(g,stroke.map(u=>range(pick(12,8,5,3),v=>P(u,v))),clear,glass,true);
  grid(g,range(pick(44,30,18,12),u=>{const q=u*Math.PI*2,si=Math.sin(q),co=Math.cos(q),outer=Math.min(.69/(W*Math.max(.001,Math.abs(si))),.60/(R*Math.max(.001,Math.abs(co))));return range(pick(11,7,5,3),i=>{const a=mix(.93,outer,i),x=W*a*si,d=Math.min(E-.011,C+R*a*co);return[x,bonnet(d,x)[1]+.010+.007*(1-i),dz(d)];});}),paint,PAINT,true);
  box(0,.37,C,.91,.05,.80,black,hide);for(const x of[-.25,.25]){
   g.loft([[C-.26,.16,.41,.50],[C-.12,.20,.41,.52],[C+.08,.18,.42,.53],[C+.14,.15,.43,.51]].map(([d,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3.4})),{seg:pick(16,11,8,5),sub:1,c:black,m:hide});
@@ -39,15 +45,38 @@ const base=tailor(key,{shape,wheel,parts:t=>{
  }
  // Spanwise cambered molded plastic wing, rounded short tips, no oversized
  // modern carbon/endplates. It remains mechanically attached to the posts.
- grid(g,range(pick(34,22,13,7),u=>{const x=mix(-.87,.87,u),k=.72+.28*Math.pow(Math.max(0,1-Math.abs(x/.87)**8),.5);return range(pick(14,9,6,4),v=>{const q=mix(-1,1,v);return[x,Y+.036*k*Math.sqrt(Math.max(0,1-q*q))+.027*q,dz(wingD+.26*k*q)];});}),wing,plastic,true);
- grid(g,range(pick(34,22,13,7),u=>{const x=mix(-.87,.87,u),k=.72+.28*Math.pow(Math.max(0,1-Math.abs(x/.87)**8),.5);return range(pick(14,9,6,4),v=>{const q=mix(-1,1,v);return[x,Y-.026*k*Math.sqrt(Math.max(0,1-q*q))+.027*q,dz(wingD+.26*k*q)];});}),wing,plastic,false);
- for(const x of[-.87,.87])grid(g,range(pick(13,9,6,4),u=>{const q=mix(-1,1,u),d=wingD+.26*.72*q;return [[x,Y-.018*Math.sqrt(Math.max(0,1-q*q))+.027*q,dz(d)],[x,Y+.026*Math.sqrt(Math.max(0,1-q*q))+.027*q,dz(d)]]}),wing,plastic,x>0);
+ const span=pick(42,26,14,8),chord=pick(18,12,7,5);
+ const foil=(u,v,upper)=>{
+  const f=-Math.cos(Math.PI*u),q=-Math.cos(Math.PI*v);
+  const k=.72+.28*Math.sqrt(Math.max(0,1-f**8));
+  const section=k*Math.sin(Math.PI*v)*(1-.24*q);
+  return [.87*f,Y+.027*q+(upper?.036:-.026)*section,dz(wingD+.26*k*q)];
+ };
+ for(const upper of [false,true])grid(g,range(span,u=>range(chord,v=>foil(u,v,upper))),wing,plastic,upper);
+ for(const u of [0,1])grid(g,range(chord,v=>[foil(u,v,false),foil(u,v,true)]),wing,plastic,u===1);
  // Real applied paper 66 sticker on each hatch side, not simulated body paint.
  for(const sign of[-1,1]){const center=2.50,f=(d,y,l)=>{const p=side(center-sign*(d-center),y,l);return[p[0]*sign,p[1],p[2]];},r=.145,cy=.627;
-  grid(g,range(pick(28,18,12,8),u=>{const a=u*Math.PI*2;return [1,.62,.24,.001].map(k=>f(center+r*k*Math.cos(a),cy+r*k*Math.sin(a),.012));}),paper,satin,true);
-  for(const offset of[-.046,.046]){const dx=center+offset;const a=(x,y)=>f(dx+x,cy+y,.024);const top=[[.020,.068],[.005,.073],[-.014,.062],[-.029,.038],[-.034,.008],[-.027,-.039]].map(([x,y])=>a(x,y));const loop=range(pick(24,18,11,7),u=>{const q=mix(Math.PI*1.05,Math.PI*3.04,u);return a(.031*Math.cos(q),-.029+.041*Math.sin(q));});g.tube([...top,...loop],.0052,.0052,{sides:5,c:black,m:satin});}
+  grid(g,range(pick(28,18,12,8),u=>{const a=u*Math.PI*2;return [1,.62,.24,.001].map(k=>f(center+r*k*Math.cos(a),cy+r*k*Math.sin(a),.012));}),paper,satin,false);
+  // Printed numerals share the paper curvature. Leave the counter open.
+  for(const offset of [-.047,.047]){
+   const ink=(x,y)=>f(center+offset+x,cy+y,.015);
+   grid(g,range(pick(30,20,13,9),u=>{
+    const q=u*Math.PI*2;
+    return [[.041,.047],[.019,.024]].map(([w,h])=>ink(w*Math.cos(q),-.031+h*Math.sin(q)));
+   }),black,satin,false);
+   grid(g,[[.032,.054,.014,.045],[.022,.070,.009,.054],[.004,.079,.001,.058],
+    [-.017,.073,-.008,.053],[-.032,.057,-.015,.041],[-.040,.031,-.019,.020],
+    [-.042,.001,-.019,.002],[-.041,-.030,-.019,-.030]].map(([a,b,c,d])=>[ink(a,b),ink(c,d)]),black,satin,false);
+  }
  }
- if(hi){twin(()=>line(side,[[E,.35],[E,.78]],.005,shut,satin,.009));for(let j=0;j<9;j++)line(bonnet,[[2.38+j*.035,-.23],[2.38+j*.035,.23]],.006,shut,satin,.010);}
+ if(hi){twin(()=>line(side,[[E,.35],[E,.78]],.005,shut,satin,.009));for(let j=0;j<9;j++){
+  const rib=range(pick(14,8,4,3),u=>{
+   const k=.25+.75*smooth(u/.14)*smooth((1-u)/.14);
+   return [[-.014,.003],[-.005,.004],[.002,.018],[.007,.018],[.015,.002]].map(([a,h])=>bonnet(2.38+j*.035+k*a,.46*u-.23,k*h));
+  });
+  grid(g,rib.map(row=>row.slice(0,3)),shut,satin,true);
+  grid(g,rib.map(row=>row.slice(2)),paint,PAINT,true);
+ }}
  // US zinc base and body-colored shallow cast rear lamp outline; no light lenses.
  box(0,.248,2.02,1.37,.035,3.42,cast,m);twin(()=>{line(stern,[[.45,.54],[.68,.54]],.008,paint,PAINT,.008);line(stern,[[.41,.25],[.41,.43],[.84,.43],[.84,.25]],.005,shut,satin,.009);});
  if(hi){const{hoop}=parts26(t.kit);for(let k of[0,1]){let r=k?G.rR:G.rF;hoop(t.ctx,k,[[r-.016,.001],[r-.018,.0035],[r-.032,.0035],[r-.034,.001]],[.61,.016,.023],t.kit.enamel);}}

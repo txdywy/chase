@@ -15,3 +15,28 @@ test('6256 five LODs: genuine wing/posts and 66 side papers move with opening sh
  assert.ok(a>100&&b>100&&glass>30&&wing>50&&post>20&&p1>10&&p2>10&&sticker>50,[a,b,glass,wing,post,p1,p2,sticker]);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>100&&steer>100,[moving,motor,steer]);else assert.equal(moving,0);
  }
 });
+
+test('6256 printed sixes face outward and wing tips share the foil boundary',()=>{
+ const ink=lin('#222622'),paper=lin('#f4f0e5'),wing=lin('#e9e5d8');
+ for(const lod of [-1,0,1,2,3]){
+  const {v}=buildRoadCar(r,lod),digits=new Set(),edges=[new Map(),new Map()];
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0,side=Number(x>0);
+   const has=c=>c.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5);
+   if(Math.abs(x)>.72&&Math.abs(d-2.50)<.16&&Math.abs(y-.627)<.15&&(has(ink)||has(paper))){
+    assert.ok(Math.sign(x)*v[i+3]>.85,'paper normal '+lod);
+    assert.equal(Math.floor(v[i+16]+1e-5),lod===3?7:0);
+    if(has(ink))digits.add(2*side+Number(d>2.50));
+   }
+   if(has(wing)&&Math.abs(Math.abs(x)-.87)<1e-5&&y>1.48){
+    const key=y.toFixed(5)+'/'+d.toFixed(5),edge=edges[side];
+    edge.set(key,(edge.get(key)||0)+1);
+   }
+  }
+  assert.equal(digits.size,4);
+  for(const edge of edges){
+   assert.ok(edge.size>=10);
+   assert.ok([...edge.values()].every(n=>n>=2),'unmatched wing edge '+lod);
+  }
+ }
+});
