@@ -64,15 +64,31 @@ function highestAt(mesh,x,z){
  }
  return hit;
 }
-test('6217 both intake mouths open through the silver collars',()=>{
- const r=ts.find(t=>t.id===6014).road,{z0}=roadGeometry(r),ink=lin('#181c1b');
+for(const [id,centre] of [[6014,.99],[6015,1.36]])test(id+' both intake mouths open through the silver collars',()=>{
+ const r=ts.find(t=>t.id===id).road,{z0}=roadGeometry(r),ink=lin('#181c1b');
  for(const lod of [-1,0,1,2,3]){
   const mesh=buildRoadCar(r,lod);
-  for(const d of [.891,1.089]){
+  for(const d of [centre-.099,centre+.099]){
    const throat=highestAt(mesh,.013,z0+d),lip=highestAt(mesh,.062,z0+d);
    assert.ok(ink.every((a,j)=>Math.abs(a-throat.rgb[j])<1e-5));
    assert.equal(lip.kind,K.METAL);
    assert.ok(lip.y-throat.y>.035);
   }
+ }
+});
+
+test('6209 fixed arch has opposing painted faces and glazing on both sides',()=>{
+ const r=ts.find(t=>t.id===6015).road,{z0}=roadGeometry(r),paint=lin(r.paint);
+ for(const lod of [-1,0,1,2,3]){
+  const mesh=buildRoadCar(r,lod),{v}=mesh;
+  let top,under;
+  for(let i=0;i<v.length;i+=STRIDE){
+   if(Math.abs(v[i])>.001||Math.abs(v[i+2]-z0-3.08)>.001||v[i+1]<1.25)continue;
+   if(!paint.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(v[i+4]>.85)top=v[i+1];
+   if(v[i+4]<-.85)under=v[i+1];
+  }
+  assert.ok(top-under>.04&&top-under<.05,'arch crown thickness at '+lod);
+  for(const d of [2.83,3.27])assert.equal(highestAt(mesh,.017,z0+d).kind,K.GLASS);
  }
 });
