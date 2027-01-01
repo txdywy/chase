@@ -19,3 +19,17 @@ test('J-Car 5 LODs: true rear clam shell, unpainted static engine, RHD, separate
  if(lod>=0)assert.ok(sticker>100);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>200&&movingSticker>120&&steer>100,[moving,motor,movingSticker,steer]);else assert.equal(moving,0);
  }
 });
+
+test('6214 seven pressed vents on each hatch flank follow the early hinge',()=>{
+ const {v}=buildRoadCar(r,3),slots=[new Set(),new Set()];
+ const throat=lin(r.paint).map(c=>c*.22);
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],d=v[i+2]-G.z0;
+  if(d<3.66||d>3.95||Math.abs(x)<.567||Math.abs(x)>.706||v[i+1]<.69)continue;
+  if(!throat.every((a,j)=>Math.abs(a-v[i+6+j])<1e-5))continue;
+  assert.equal(Math.floor(v[i+16]+1e-5),7);
+  assert.ok(v[i+4]>0,'slot faces away from the hatch');
+  slots[Number(x>0)].add(Math.round((d-3.691)/.039));
+ }
+ for(const bank of slots)assert.deepEqual([...bank].sort(),[0,1,2,3,4,5,6]);
+});
