@@ -20,3 +20,19 @@ test('both genuine scissor doors with their open window frames lift about origin
   const area=[0,0];for(let i=0;i<m.i.length;i+=3){const j=[0,1,2].map(q=>m.i[i+q]);if(!j.every(q=>on.has(q)))continue;const [a,b,c]=j.map(q=>m.v.slice(q*STRIDE,q*STRIDE+3)),u=b.map((q,w)=>q-a[w]),w=c.map((q,w)=>q-a[w]);area[+(a[0]+b[0]+c[0]>0)]+=.5*Math.hypot(u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]);}
   assert.ok(x.length>200&&area.every(q=>q>n*.45)&&area[0]+area[1]>n,[x.length,area]);assert.ok(x.every(j=>flag(m.v,j*STRIDE)===0));}
 });
+test('6420 both pin collars and inner door returns travel with the scissor frames',()=>{
+ const m=buildRoadCar(c,3);
+ for(const s of [-1,1]){
+  const points=sample(m,(v,k)=>flag(v,k)===7&&s*v[k]>0);
+  const pins=points.filter(j=>{
+   const k=j*STRIDE,v=m.v;
+   return Math.abs(s*v[k]-.631)<.046&&Math.abs(Math.hypot(v[k+1]-.62,v[k+2]-G.z0-1.22)-.035)<.002;
+  });
+  assert.ok(pins.length>=24);
+  const returns=points.filter(j=>{
+   const k=j*STRIDE,v=m.v,d=v[k+2]-G.z0;
+   return d>1.55&&d<2.35&&v[k+1]>.60&&v[k+1]<.82&&v[k+3]*s<-.6;
+  });
+  assert.ok(returns.length>30);
+ }
+});
