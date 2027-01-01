@@ -71,8 +71,18 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   // the corner runs round to the edge of the wing
   if(hi)grid(g,range(pick(8,5,3,1),v=>{const y=mix(foot,.835,v);return [R(.778,y,.006),side(.012,y,.006),side(.030,y,.004)];}),...bare,false);
   // the lamp: an upright shield with a round head, domed, ribbed lengthways
-  const lx=.652,rx=.088,y0=.560,y1=.872,n=pick(14,9,6,3),m=pick(14,10,6,4),shield=(a,q)=>{const s=Math.sin(a),c=Math.cos(a),up=s>0,ry=up?.120:.190,yc=.752;return [lx+rx*c*q*(up?1:1+.05*s),yc+Math.sign(s)*Math.abs(s)**(up?.92:.62)*ry*q];};void y0;void y1;void n;
-  if(!far)grid(g,[[1.10,.004],[1.04,.024],[.96,.034],[.78,.040],[.42,.046],[.001,.048]].filter((_,i)=>close||i!==2&&i!==4).map(([q,l])=>range(m*2,u=>{const [x,y]=shield(u*2*Math.PI,q);return R(x,y,l);})),...zinc,true);
+  const lx=.652,rx=.088,m=pick(28,18,9,4);
+  if(!far){
+   // Work from the outside of the bezel to the centre, so the cast
+   // highlights face forward. Keep the flutes inside the rolled lip.
+   const profile=hi?[[1.10,.004],[1.065,.021],[1.01,.031],[.96,.033],[.922,.025],[.867,.024],[.815,.034],[.70,.041],[.52,.046],[.32,.049],[.15,.050],[.001,.0505]]:[[1.1,.004],[1,.032],[.83,.026],[.56,.044],[.001,.05]];
+   grid(g,profile.map(([q,l])=>range(2*m,u=>{
+    const a=u*2*Math.PI,s=Math.sin(a),c=Math.cos(a),up=s>0;
+    const x=rx*c*q*(up?1:1+.05*s),y=Math.sign(s)*Math.abs(s)**(up?.92:.62)*(up?.120:.190)*q;
+    const flute=close?.0016*Math.cos(8*Math.PI*x/rx)*(1-smooth((q-.60)/.22)):0;
+    return R(lx+x,.752+y,l+flute);
+   })),...zinc,false);
+  }
   // the grille: a dark mouth with three cast bands in it, the middle one split by a groove, and a lip under it
   grid(g,range(pick(8,5,3,2),u=>[.592,.700,.798].map(y=>R(.492*u,y,-.046))),...dark,true);
   const band=(a,b,l,x1=.492,c=bare)=>grid(g,range(pick(10,6,4,2),u=>{const x=x1*u;return [[a,-.046],[a+.006,l],[b-.006,l],[b,-.046]].map(([y,o])=>R(x,y,o));}),...c,true);
@@ -82,10 +92,10 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   // the bumper: a round bar with a ledge above it, its ends carried back along the wings and tapered
   const M=pick(22,14,8,4),E=[[.556,.004],[.552,.040],[.535,.052],[.528,.078],[.495,.090],[.455,.080],[.428,.048],[.424,.004]],N=pick(8,5,3,2);
   grid(g,[...range(M,u=>{const x=.768*u,dy=-.030*unit(x/.8)**2;return (hi?E:E.filter((_,i)=>i%2===0||i===7)).map(([y,l])=>{const p=R(x,Math.max(y,.50),l);return [x+.012*unit((x-.70)/.1)*(l>.03?1:0),y+dy,p[2]];});}),
-   ...range(N,u=>{const d=mix(.050,.320,u),k=Math.sqrt(Math.max(.02,1-u**2.2));return (hi?E:E.filter((_,i)=>i%2===0||i===7)).map(([y,l])=>{const p=side(d,.56,.004+l*.42*k);return [p[0],mix(.492,y,mix(.35,1,k))-.030+.012*u,p[2]];});})],...zinc,true);});
+   ...range(N,u=>{const d=mix(.050,.320,u),k=Math.sqrt(Math.max(.02,1-u**2.2));return (hi?E:E.filter((_,i)=>i%2===0||i===7)).map(([y,l])=>{const p=side(d,.56,.004+l*.42*k);return [p[0],mix(.492,y,mix(.35,1,k))-.030+.012*u,p[2]];});})],...zinc,false);});
  // (the badge: the star in its ring, before the bands)
- {const c=(u,v,l)=>R(u,.698+v,l+.014),n=pick(26,18,10,6);if(!far)grid(g,[[.094,-.055],[.094,.004],[.086,.012],[.074,.012],[.068,-.004],[.001,-.002]].map(([r,l])=>range(n,u=>c(r*Math.cos(u*2*Math.PI),r*Math.sin(u*2*Math.PI),l))),...bare,true);
-  if(hi)for(let k=0;k<3;k++){const a=Math.PI/2+k*2*Math.PI/3;grid(g,range(3,u=>[[-1,-.003],[0,.013],[1,-.003]].map(([v,o])=>{const q=.074*u,w=.013*mix(1,.30,u);return c(q*Math.cos(a)-v*w*Math.sin(a),q*Math.sin(a)+v*w*Math.cos(a),o);})),...bare,false);}}
+ {const c=(u,v,l)=>R(u,.698+v,l+.014),n=pick(26,18,10,6);if(!far)grid(g,[[.094,-.055],[.094,.004],[.086,.012],[.074,.012],[.068,-.004],[.001,-.002]].map(([r,l])=>range(n,u=>c(r*Math.cos(u*2*Math.PI),r*Math.sin(u*2*Math.PI),l))),...bare,false);
+  if(hi)for(let k=0;k<3;k++){const a=Math.PI/2+k*2*Math.PI/3;grid(g,range(3,u=>[[-1,-.003],[0,.013],[1,-.003]].map(([v,o])=>{const q=.074*u,w=.013*mix(1,.30,u);return c(q*Math.cos(a)-v*w*Math.sin(a),q*Math.sin(a)+v*w*Math.cos(a),o);})),...bare,true);}}
  // ---- the hard top ----
  house(t,{X,foot:FOOT,head:HEAD,front,back,panes:[[[1.868,.985,.015],[2.618,.985,.012],[2.560,1.312,.012],[2.015,1.312,.030]],[[2.636,.985,.012],[2.965,.985,.030],[2.900,1.110,.05],[2.750,1.275,.10],[2.580,1.312,.03]]],glazed:i=>i===1,
   screen:[[0,1.322],[.505,1.318,.030],[.655,.965,.045],[0,.952]],rear:[[0,1.300],[.425,1.296,.030],[.515,.965,.030],[0,.958]],top:roofY,r:.062,glass:[blue,[K.GLASS,.08,.95,.85]],deep:.030});
@@ -97,12 +107,12 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   twin(()=>{line((d,y,l)=>[X(d,y)+l,y,dz(d)],[[2.628,.98],[2.570,1.310]],.010,lin('#1f5f96'),plastic,-.008);});}
  // ---- the tail: a cast panel with a lamp at either end over a bumper in two halves ----
  twin(()=>{const S=(x,y,l)=>stern(x,y,l);
-  grid(g,range(pick(12,7,4,2),u=>[[.648,-.012],[.652,.012],[.640,.018],[.525,.018],[.510,.004]].map(([y,l])=>S(.748*u,y,l))),...bare,false);
+  grid(g,range(pick(12,7,4,2),u=>[[.648,-.012],[.652,.012],[.640,.018],[.525,.018],[.510,.004]].map(([y,l])=>S(.748*u,y,l))),...bare,true);
   if(hi)grid(g,range(pick(4,3,2,1),v=>{const y=mix(.525,.645,v);return [S(.748,y,.018),side(L-.004,y,.018),side(L-.055,y,.010),side(L-.058,y,-.004)];}),...bare,true);
   plate(ctx,{at:(x,y,l)=>S(x,y,.021+l),out:()=>[0,0,1],outline:soft([[.428,.534],[.742,.534],[.742,.642],[.428,.642]],.010,hi?2:0),c:ruby,m:LIGHT,deep:0,len:.16});
   if(hi)for(const y of [.570,.606])line(S,[[.434,y],[.748,y]],.0035,tint(ruby,.45),LIGHT,.022,true);
   const M=pick(20,13,7,4),E=[[.530,.006],[.526,.085],[.508,.110],[.455,.110],[.425,.085],[.405,.010]],N=pick(7,5,3,2);
-  grid(g,[...range(M,u=>{const x=.735*u,k=mix(.50,1,smooth((x-.235)/.07)),dip=.018*(1-smooth((x-.235)/.07));return E.map(([y,l],i)=>S(x,y-(i<3?dip:0),l*k+.010));}),...range(N,u=>{const d=mix(L-.02,L-.20,u),k=Math.sqrt(Math.max(.03,1-u**2.2));return E.map(([y,l])=>{const p=side(d,.52,-.012+l*.16*k);return [p[0],mix(.470,y,mix(.5,1,k)),p[2]];});})],...zinc,false);
+  grid(g,[...range(M,u=>{const x=.735*u,k=mix(.50,1,smooth((x-.235)/.07)),dip=.018*(1-smooth((x-.235)/.07));return E.map(([y,l],i)=>S(x,y-(i<3?dip:0),l*k+.010));}),...range(N,u=>{const d=mix(L-.02,L-.20,u),k=Math.sqrt(Math.max(.03,1-u**2.2));return E.map(([y,l])=>{const p=side(d,.52,-.012+l*.16*k);return [p[0],mix(.470,y,mix(.5,1,k)),p[2]];});})],...zinc,true);
   // (the cast floor shows under the wing behind the wheel)
   grid(g,range(3,u=>{const d=mix(3.60,L-.03,u);return [[side(d,.50,-.010)[0],.500,dz(d)],[.770,.425,dz(d)],[.700,.405,dz(d)]];}),...zinc,true);});
  if(close)star((u,v,l)=>bonnet(3.775-v*.9,u,l+.001),.050,tint(paint,1.3),PAINT,.006,.007);
