@@ -57,6 +57,7 @@ export function features14f(kit){
  const beam=(ctx,f,a,b,n,sec,c,m,shape=(u,s)=>s)=>grid(ctx.g,range(n,t=>{const u=mix(a,b,t);return sec.map(s=>{const [y,l]=shape(u,s);return f(u,y,l);});}),c,m,(sec[0][0]<sec.at(-1)[0])!==(f===ctx.rear||f===ctx.stern));
  return {
  customamx(ctx){
+  const us=ctx.S.amx6267;
   const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,pane,rail,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
   const shut=tint(paint,.14),n=hero?21:close?14:hi?12:4,A=S.front,Z=A+G.WB,pearl=[.82,.85,.88];
   const disc=(f,x,y,r,l,rings)=>{const n=close?(hero?28:18):hi?10:6;for(const [r0,r1,q,c,m] of rings)grid(g,range(n,t=>[r0,r1].map(k=>f(x+r*k*Math.cos(t*2*Math.PI),y+r*k*Math.sin(t*2*Math.PI),l+q))),c,m);};
@@ -68,6 +69,21 @@ export function features14f(kit){
   twin(()=>{
    // Face: one bright frame from corner to corner, a dark grille of fine bars right across it, a round lamp in a square
    // bright box at each end.
+   if(us){
+    // 6267 cast face. Roll each horizontal rib into the recessed zinc web.
+    const rows=hi?6:3,span=hero?15:close?10:6;
+    grid(g,range(span,t=>{
+     const x=.594*t,lip=.028*smooth((t-.90)/.1),section=[[.531,.013],[.545,.037],[.556,.035]];
+     for(let j=0;j<rows;j++){
+      const y=.56+.17*j/rows;
+      section.push([y,.016],[y+.105/rows,.016],[y+.135/rows,.032],[y+.16/rows,.032]);
+     }
+     section.push([.735,.036],[.747,.034],[.752,.010]);
+     return section.map(([y,l])=>prow(x,y,l+lip*.25));
+    }),[.39,.405,.418],METAL,true);
+    blob(prow,[[.588,.532,.751],[.791,.532,.751],[.831,.548,.735]],...chrome,.018,{n:span,across:4,r0:0,r1:.022});
+    disc(prow,.703,.644,.086,.024,[[.89,1.09,.005,[.19,.20,.21],METAL],[.76,.91,.014,...chrome],[.42,.78,.018,steel,METAL],[.0005,.43,.022,...chrome]]);
+   }else{
    blob(prow,[[-.02,.530,.752],[.790,.530,.752],[.834,.544,.738]],...chrome,.008,{n:hero?24:close?15:hi?9:5,across:close?5:3,r0:0,r1:.030});
    blob(prow,[[-.02,.556,.734],[.560,.556,.734],[.588,.564,.726]],deep,satin,.016,{n:hero?20:close?13:hi?8:4,across:close?5:3,r0:0,r1:.014,rim:far?null:[.008,...chrome,.026]});
    if(hi)for(let j=1;j<(hero?10:6);j++){const y=mix(.556,.734,j/(hero?10:6)),mid=hero?j===5:j===3;line(prow,[[0,y],[.300,y],[.582,y]],mid?.0055:close?.0030:.006,...(mid?chrome:[[.14,.145,.15],METAL]),.024);}
@@ -75,15 +91,30 @@ export function features14f(kit){
    blob(prow,[[.606,.552,.740],[.622,.548,.744],[.790,.548,.744],[.806,.552,.740]],deep,satin,.012,{n:hero?14:close?10:5,across:close?6:3,r0:.006,r1:.006,rim:far?null:[.011,...chrome,.034]});
    if(far)disc(prow,.706,.646,.074,.038,[[.0005,1,0,pearl,LENS]]);
    else{disc(prow,.706,.646,.080,.032,[[.92,1.06,.004,deep,satin],[.80,.98,.012,...chrome],[.46,.84,.012,pearl,LENS],[.0005,.48,.020,[.90,.92,.95],LENS]]);}
+   }
    // Bumper: a plated blade under the grille, its ends turned up beside the lamps; a round lamp let into each.
    beam(ctx,prow,0,1.120,n,(far?[[.532,.010],[.470,.060],[.372,-.02]]:[[.536,-.010],[.533,.030],[.520,.056],[.488,.066],[.440,.058],[.400,.034],[.384,-.03]]),...chrome,(u,[y,l])=>{const k=smooth((u-.80)/.16);return [y+(y>.50?.040*k*(1-smooth((u-1.02)/.09)):0),l>0?l*mix(1,.42,smooth((u-.84)/.26))*(.25+.75*smooth((1.13-u)/.05)):l];});
-   if(!far)disc(prow,.655,.458,.040,.058,[[.86,1.10,.006,...chrome],[.0005,.90,.010,[.90,.52,.16],LENS]]);
+   if(!far&&!us)disc(prow,.655,.458,.040,.058,[[.86,1.10,.006,...chrome],[.0005,.90,.010,[.90,.52,.16],LENS]]);
    grid(g,(far?[.400,.345]:[.396,.376,.350,.334]).map((y,k)=>range(close?8:5,t=>{const p=prow(mix(0,.800,t),.420,.006);return [p[0],y,p[2]+(far?.02:[.0,.004,.020,.050][k])];})),...(far?chrome:[ink,satin]),true);
    // Tail: a bright panel from corner to corner, a ribbed lamp in each end of it, a dark plain field between.
+   if(us){
+    // One tampo pass over a raised transverse land with rolled ends.
+    grid(g,range(n,t=>{
+     const x=.803*t,k=smooth((x-.749)/.054);
+     return [[.604,.003],[.622,.016],[.77,.016],[.795,.004]].map(([y,l])=>stern(x,y+( .70-y)*.24*k,l));
+    }),...chrome);
+    const strip=range(n,t=>{
+     const x=.785*t,k=smooth((x-.736)/.049);
+     return [[.631,.019],[.64,.024],[.749,.024],[.763,.019]].map(([y,l])=>stern(x,y+(.697-y)*.23*k,l));
+    });
+    grid(g,strip.map(row=>row.slice(1,3)),[.94,.132,.012],enamel);
+    for(const i of [0,2])grid(g,strip.map(row=>row.slice(i,i+2)),[.94,.132,.012],LIGHT);
+   }else{
    blob(stern,[[-.02,.600,.808],[.770,.600,.808],[.816,.616,.794]],...chrome,.006,{n:hero?18:close?12:hi?10:5,across:close?4:hi?3:2,r0:0,r1:.024});
    blob(stern,[[-.02,.628,.782],[.360,.628,.782]],[.050,.052,.056],satin,.014,{n:hero?12:close?8:4,across:close?4:2,r0:0,r1:.006});
    blob(stern,[[.392,.628,.782],[.750,.628,.782],[.788,.640,.772]],[.62,.026,.018],LIGHT,.018,{n:hero?16:close?11:hi?8:4,across:close?5:2,r0:.010,r1:.016,rim:far?null:[.008,...chrome,.022]});
    if(hi)for(const x of close?[.460,.530,.600,.670,.740]:[.51,.64])grid(g,[.632,.778].map(y=>[-.004,.004].map(k=>stern(x+k,y,.0225))),...chrome);
+   }
    beam(ctx,stern,0,1.040,n,(far?[[.596,.004],[.510,.060],[.400,-.02]]:[[.600,-.01],[.596,.034],[.580,.056],[.540,.064],[.476,.050],[.424,.026],[.402,-.03]]),...chrome,(u,[y,l])=>[y+.030*smooth((u-.72)/.20),l>0?l*mix(1,.55,smooth((u-.86)/.14))*(.25+.75*smooth((1.05-u)/.05)):l]);
    if(far)return;
    // ---- bonnet: its shut line, the slots in the two swellings, cowl ----
@@ -95,21 +126,21 @@ export function features14f(kit){
    grid(g,range(close?6:3,q=>range(close?8:4,u=>{const p=screen(2,Math.min(.985,mix(.925,1.05,q)),u*.985);return q>.99?bonnet(p[2]-dz(0)+.050,p[0],.0015):[p[0],p[1]+.005,p[2]+.003];})),paint,PAINT);
    if(hi){const w=.0080;g.tube([...range(6,t=>{const p=screen(0,mix(0,.97,t),.975);return [p[0]+.002,p[1]+.006,p[2]];}),...range(6,t=>{const p=screen(0,.985,mix(.955,0,t));return [p[0],p[1]+.006,p[2]];})],w,w*.8,{sides:hero?6:4,c:steel,m:CHROME});}
    // The rear window lies sunk between two sails that run on from the roof to the tail; painted deck below the glass.
-   const E=.560,V=t=>mix(.800,.850,t/E),glassed=(t,u,l)=>{const p=screen(2,t,u);return [p[0],p[1]+l,p[2]+l*.5];},sail=t=>.0070+.030*smooth(t/.14)*(1-smooth((t-.78)/.22));
+   const E=us?.708:.560,V=t=>mix(.800,.850,t/E),glassed=(t,u,l)=>{const p=screen(2,t,u);return [p[0],p[1]+l,p[2]+l*.5];},sail=t=>.0070+.030*smooth(t/.14)*(1-smooth((t-.78)/.22));
    grid(g,range(close?14:4,q=>{const t=mix(0,.985,q),v=V(Math.min(t,E))+.10*smooth((t-E)/.4);return [[0,.004],[.10,.70],[.24,1],[.60,1],[.86,.62],[1,.10]].map(([k,h])=>glassed(t,mix(v,.995,k),.0055+h*sail(t)));}),paint,PAINT);
    grid(g,range(close?6:2,q=>[0,.4,.8,1].map(k=>{const t=mix(E,.985,q);return glassed(t,k*(V(E)+.10*smooth((t-E)/.4)+.005),.0060);})),paint,PAINT);
    grid(g,range(2,q=>[0,.5,1].map(k=>{const t=mix(0,.055,q);return glassed(t,k*(V(t)+.01),.0065);})),paint,PAINT);
    if(hi)g.tube([...range(4,u=>glassed(E,u*V(E),.005)),...range(8,q=>{const t=mix(E,.060,q);return glassed(t,V(t),.005);}).slice(1),...range(4,u=>glassed(.058,V(.05)*(1-u),.005)).slice(1)],.0080,.0055,{sides:hero?6:4,c:steel,m:CHROME});
    // ---- flank: door, handle, filler on the wing, the boot ----
    if(hi)line(side,dense(SEAM14F,close?.14:.18),.0050,shut,seal,.003);
-   blob(side,[[2.500,.822,.842],[2.525,.818,.846],[2.640,.818,.846],[2.660,.824,.840]],...chrome,.014,{n:10,across:3,r0:.010,r1:.008});
+   if(!us)blob(side,[[2.500,.822,.842],[2.525,.818,.846],[2.640,.818,.846],[2.660,.824,.840]],...chrome,.014,{n:10,across:3,r0:.010,r1:.008});
    if(hi)line(bonnet,dense([[4.215,0],[4.215,.560],[4.250,.610],[4.440,.620]],.14),.0050,shut,seal,.003);
-   if(hi){rod([[.830,.905,1.670],[.905,.948,1.660]],.009,...chrome);g.loft([[-.045,.30],[-.030,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(1.655+v),x:.920,w:.120*k,top:.964+.042*k,bot:.964-.042*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
+   if(!us&&hi){rod([[.830,.905,1.670],[.905,.948,1.660]],.009,...chrome);g.loft([[-.045,.30],[-.030,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(1.655+v),x:.920,w:.120*k,top:.964+.042*k,bot:.964-.042*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
    // The post between the door's glass and the small window behind it; the plated chassis shows under the flank.
    if(hi)line(pane,range(6,t=>[mix(2.590,2.640,t),mix(.955,1.205,t)]),.0100,ink,seal,.007);
    box(.780,.290,2.110,.130,.050,1.640,...chrome);
    // a round plate on the foot of each sail
-   if(close)disc(side,3.265,.892,.044,.003,[[.88,1,.004,...chrome],[.0005,.90,.002,ink,enamel],[.0005,.42,.005,...chrome]]);
+   if(!us&&close)disc(side,3.265,.892,.044,.003,[[.88,1,.004,...chrome],[.0005,.90,.002,ink,enamel],[.0005,.42,.005,...chrome]]);
    if(hi){box(.670,.392,4.160,.280,.030,.520,...chrome);}
   });
   if(!far){
