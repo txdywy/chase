@@ -7,3 +7,23 @@ test('five LODs: finite native meshes, actual wheel rotation, redline sidewall g
  for(let k=0;k<m.v.length;k+=STRIDE){const v=m.v,flag=Math.floor(v[k+16]+1e-5),kind=v[k+9];assert.ok(Math.abs(Math.hypot(v[k+3],v[k+4],v[k+5])-1)<.001);if(flag===2)f++;if(flag===1)b++;if((flag===1||flag===2)&&v[k+6]>.42&&v[k+7]<.06&&v[k+8]<.07)red++;if(kind===K.GLASS)glass++;if(flag===7){hinge++;if(t.id===6031)assert.ok(Math.abs(v[k+15]-G.z0-3.615)<1e-5,'actual reverse rear hinge');}}
  assert.ok(f>100&&b>100&&glass>20,[t.id,d,f,b,glass]);if(d>=1)assert.ok(red>20,[t.id,d,red]);if(d===3)assert.equal(hinge>0,t.id>=6030);else assert.equal(hinge,0);
  }}});
+test('6250 continuous black roof inset has a shared bronze boundary and four distinct blower mouths',()=>{
+ const r=cars.find(t=>t.id===6028).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),rim=new Set(),roof=new Set(),bells=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(y>1.59&&v[i+9]===K.COLOR){
+    const key=[x,y,v[i+2]].join(',');
+    if(Math.abs(v[i+6]-.009)<1e-6&&Math.abs(v[i+7]-.01)<1e-6){
+     assert.ok(d>1.60&&d<3.25);roof.add(key);
+    }else if(v[i+6]>.08)rim.add(key);
+   }
+   if(Math.abs(y-1.235)<1e-5){
+    const centre=d<.6?.534:.666;
+    if(Math.abs(Math.hypot(Math.abs(x)-.055,d-centre)-.039)<1e-5)bells.add(centre*Math.sign(x));
+   }
+  }
+  assert.equal(bells.size,4);assert.ok([...roof].filter(k=>rim.has(k)).length>12);
+ }
+});
