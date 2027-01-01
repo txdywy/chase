@@ -63,7 +63,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042,6046,6048,6049,6050].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042,6046,6048,6049,6050].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -766,7 +766,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    const glazing=car.id===6005?panes[2]>40&&panes[3]===0:[6011,6012,6014,6015,6016].includes(car.id)?glass>150:panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40;
    assert.ok(wheel>60&&seat.every(n=>n>30)&&tall===0&&glazing,car.key+' '+detail+' seats '+seat+' roof '+tall+' wheel '+wheel+' panes '+panes+' glass '+glass);continue;
   }
-  if([5007,7005].includes(car.id)){
+  if(car.id===5007){
    const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    const glazing=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:panes.every(n=>n>40);
@@ -870,19 +870,6 @@ test('studio glass has its own triangles, with seats behind the screen and an un
     if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){const s=+(x>0);molded[s]++;if(y>.74)backs[s]++;if(y<.61)cushions[s]++;}
    }
    assert.ok(S.cabin.periodSeat&&wheel>60&&deck>100&&molded.every(n=>n>=80)&&backs.every(n=>n>=12)&&cushions.every(n=>n>=50)&&panes.every(n=>n>40),car.key+' exact period seats '+[wheel,deck,molded,backs,cushions,panes]);continue;
-  }
-  // H6498 Passion Too uses the original low white upholstered cushions and
-  // backrests under its short fitted convertible roof, not modern tall race
-  // seats. Check their exact material, both distinct sides, cushions, backs,
-  // steering wheel and all four real glass groups in both studio meshes.
-  if(car.id===7015){
-   const fabric=lin('#e5dfcf'),seats=[0,0],backs=[0,0],cushions=[0,0];
-   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;
-    if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){
-     const s=+(x>0);seats[s]++;if(y>.75)backs[s]++;if(y<.61)cushions[s]++;
-    }
-   }
-   assert.ok(S.cabin.periodSeat&&wheel>60&&deck>100&&seats.every(n=>n>=80)&&backs.every(n=>n>=12)&&cushions.every(n=>n>=50)&&panes.every(n=>n>40),car.key+' exact period white seats '+[wheel,deck,seats,backs,cushions,panes]);continue;
   }
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.

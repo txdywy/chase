@@ -492,3 +492,5 @@ export const TRIM={
  'cv-21423':{open:true,shape:{trimming:['#5a2f8a','#3a1f5c'],cabin:{oval:.60}},wheel:{...bare,wall:undefined},drop:dragged,after:several(tails({metal:'#caa24a',plate:'NO 12'}),hemmed(3.90,.110),rims('slots',{light:true,cap:'#8c9094'}),rings(.016,.118,WHITE),glazed('#17181b',false)),art:hotrod},
  'cv-20650':{open:true,shape:{trimming:['#1b1b1e','#141416'],cabin:{oval:.60}},wheel:{...LACE},drop:dragged,after:several(ctx=>recoat(ctx,0,([x,y,d],c)=>d<1.86&&alike(c,ctx.paint),lin('#c91f24'),ctx.PAINT),tails({plate:'FINALE'}),hemmed(3.90,.110),glazed('#22282a',false)),art:finale},
 };
+// (two gifts to the employees stand on the same body)
+export {PP,SLED,gone,hemmed,sled};
