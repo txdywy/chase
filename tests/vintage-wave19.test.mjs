@@ -33,3 +33,21 @@ test('US Sand Crab black moulded cockpit and clear canopy; HK Demon black roof, 
  for(const lod of[-1,0,1,2,3]){const dc=buildRoadCar(d.road,lod);assert.equal(sample(dc,(v,k)=>v[k+9]===K.LIGHT).length,0);assert.ok(sample(dc,(v,k)=>v[k+9]===K.GLASS&&v[k+11]>.8&&color(v,k,lin('#4387a9'))).length>10);}
  const dc=buildRoadCar(d.road,3),D=roadGeometry(d.road);assert.ok(sample(dc,(v,k)=>v[k+1]>1.222&&color(v,k,lin('#191b1b'))).length>300);assert.ok(sample(dc,(v,k)=>v[k+2]-D.z0>1.55&&v[k+2]-D.z0<3.88&&v[k+1]>.35&&v[k+1]<1.24&&color(v,k,lin('#f0eedb'))).length>1000);
 });
+test('6404 has four fixed outward lamp crowns and seven rolled gate ribs',()=>{
+ const r=cars[0].road,{z0}=roadGeometry(r),cast=lin('#c7c8c5');
+ for(const lod of [1,2,3]){
+  const {v,i}=buildRoadCar(r,lod),lights=new Set(),ribs=new Set();
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],y=v[k+1],d=v[k+2]-z0;
+   if(d<.2&&Math.abs(Math.abs(x)-.752)<.025&&Math.min(Math.abs(y-.832),Math.abs(y-.607))<.025&&v[k+5]<-.85&&cast.every((n,a)=>Math.abs(n-v[k+6+a])<1e-5)){
+    assert.equal(v[k+16],0);
+    lights.add(Math.sign(x)*(y>.72?1:2));
+   }
+   if(d>4.80&&y>.66&&y<.87&&Math.abs(x)<.56&&v[k+5]>.75){
+    const index=Math.round(x/.1765);
+    if(Math.abs(x-index*.1765)<.002)ribs.add(index||0);
+   }
+  }
+  assert.equal(lights.size,4);assert.equal(ribs.size,7);
+ }
+});
