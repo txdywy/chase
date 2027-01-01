@@ -86,3 +86,18 @@ test('JCV06 door lettering stays readable on both sides and wing ink faces up',(
   assert.ok(white>50&&cyan>20&&pipe>10,[white,cyan,pipe].join(','));
  }
 });
+
+test('Touring rear lamp returns reach both flanks at race and display detail',()=>{
+ for(const id of [4020,4021]){
+  const car=teams.find(t=>t.id===id).road,{z0}=roadGeometry(car);
+  for(const lod of [1,2,3]){
+   const {v}=buildRoadCar(car,lod),sides=new Set();
+   for(let i=0;i<v.length;i+=STRIDE){
+    const x=Math.abs(v[i]),y=v[i+1],d=v[i+2]-z0,r=v[i+6],g=v[i+7],b=v[i+8];
+    if(id===4020 ? x>.78&&d>4.15&&y>.50&&y<.65&&r>.8&&g>.2&&g<.3&&b<.02 :
+      x>.91&&d>4.21&&d<4.43&&y>.76&&y<.87&&r>4*g&&r>4*b)sides.add(Math.sign(v[i]));
+   }
+   assert.equal(sides.size,2,car.key+' rear corner optics LOD '+lod);
+  }
+ }
+});
