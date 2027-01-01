@@ -1,10 +1,10 @@
 // Originals 6207 US blue T-Bird and 6218 US red Eldorado. Independent
 // long body sections, black landau roofs, unique hidden headlight masks,
 // original bearing wheels, molded ivory cockpits and true cast bonnet bays.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const tb='vintage-6207-us-blue',el='vintage-6218-us-red',Tf=.91,Twb=2.99,Tr=Tf+Twb,Tl=5.15,Ef=.96,Ewb=3.05,Er=Ef+Ewb,El=5.37;
 const shared={...shell,eliteCompactLOD:true,ownDoors:true,eye:.10,clearance:.032,sill:.355,fairing:.068,crisp:.012,sidewall:[.008,.009],arches:[[.345,.016,0,1],[.371,.016,0,1]],well:.53,columns:15};

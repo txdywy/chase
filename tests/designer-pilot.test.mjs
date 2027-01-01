@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=55';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=57';import {site} from '../scripts/site.mjs';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
+import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=58';import {site} from '../scripts/site.mjs';
 const list=ROAD_TEAMS.filter(t=>t.road.series==='Designer 联名'&&t.id>=5000&&t.id<=5002);await loadCars(list);
 test('three physically evidenced independent designer models, one SKU for both Deora II colors',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['HPH63','HNY48','HJV83']);assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_TEAMS.length);assert.equal(ROAD_TEAMS.filter(t=>t.road.physicalSku==='HJV83').length,1);const deora=ROAD_PAINT['designer-hjv83'];assert.ok(deora.finishes[0].art===1&&deora.finishes[1].art===2);for(let t of list){assert.ok(t.road.sources.every(s=>s[1].includes('creations.mattel.com')));assert.equal(t.road.open,undefined);}});
 test('designer garage filtering and unique source anchors; lazy packs not part of start',()=>{const c=makeGarageCatalog(ROAD_TEAMS),files=site(),html=files.get('f1/index.html'),sources=files.get('f1/sources.html');for(let t of list){assert.equal(seriesOf(t),'designer');assert.ok(matchesCatalog(c.byId.get(t.id).text,t.road.physicalSku));assert.equal(sources.split('<li id="'+t.road.key+'">').length,2);assert.ok(sources.includes(t.road.sources[0][1]));}assert.ok(!/modulepreload[^>]*roaddesigner-(?:circle|lovevan|deora)\.js/.test(html));assert.ok(!files.get('f1/src/roaddesigner-data.js').includes('https://'));});

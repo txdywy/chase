@@ -2,8 +2,8 @@
 // fluorescent orange prow stripe, black bonnet louvers and glossy black base.
 // Clear glazing and both genuine forward scissor doors move only in hero LOD.
 // Source physical photos noted in 6420 catalog. No modern RLC components.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';
-import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';
+import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const key='vintage-6420-us-lightgreen',L=4.17,F=.86,WB=2.35,Z=F+WB;
 const black=lin('#151718'),louver=lin('#252827'),orange=lin('#ff8d22'),red=[.72,.016,.020];

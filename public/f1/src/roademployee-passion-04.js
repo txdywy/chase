@@ -1,11 +1,11 @@
 // 2004 Employee Holiday Passion Too (H6498), original 1949 Mercury convertible casting.
 // White fitted top, deep red Spectraflame body, green/white icy gradient and Neo redline five-spoke wheels.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,smooth,bump}from'./road100-trim.js?v=1';
 import{lin,STRIDE}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 const key='employee-2004-h6498',L=5.04,F=.915,WB=2.91,Z=F+WB;
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.19,well:.56,shoulder:[.13,.105],fairing:.092,crisp:.011,clearance:.025,arches:[[.355,.016,0,1],[.355,.012,0,1]],sidewall:[.002,.002],eye:.12,
  body:[[0,.55,.552,.68],[.09,.62,.62,.77],[.22,.72,.72,.86],[.44,.81,.804,.924],[.68,.855,.84,.976],[.915,.869,.847,.986],[1.19,.872,.845,.980],[1.45,.868,.839,.958],[1.72,.857,.833,.95],[2.04,.853,.833,.947],[2.35,.852,.837,.944],[2.65,.854,.840,.948],[2.98,.857,.843,.96],[3.29,.857,.846,.975],[3.61,.856,.845,.990],[3.825,.851,.835,.985],[4.11,.825,.810,.961],[4.36,.78,.768,.922],[4.60,.719,.709,.861],[4.84,.63,.621,.778],[5.04,.553,.548,.685]],

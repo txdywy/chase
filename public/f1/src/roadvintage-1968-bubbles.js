@@ -3,10 +3,10 @@
 // but their proportions, shell, cabin openings, rocker trim and cockpit
 // controls are different. These are the original fixed-dome castings,
 // not subsequent collector reissues with opening domes.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const band='vintage-6217-us-red',sil='vintage-6209-us-rose',BD={F:.68,WB:2.35,L:3.65,C:2.12,R:.66,W:.585,H:.48,E:.99},SD={F:.89,WB:2.43,L:4.18,C:2.72,R:.78,W:.63,H:.50,E:1.36};
 const domeWidth=(D,d)=>D.W*Math.sqrt(Math.max(0,1-((d-D.C)/D.R)**2));

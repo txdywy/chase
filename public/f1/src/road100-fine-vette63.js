@@ -1,8 +1,8 @@
 // The split-window coupe of the 100% castings: the hand-drawn body of the 1963 car (road04.js) in the trim of this
 // racing pair: black tyres, plated five-slot wheels, no plate and no mirrors.
 // From photographs of the two B2267 castings (both sides, three-quarter view). No scans or third-party meshes.
-import {SHAPES04,features04} from './road04.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES04,features04} from './road04.js?v=2';
+import {parts26} from './road26f.js?v=4';
 import {alike,axleEnds,recoat,sift,slotted,tidy} from './road100-fine.js?v=1';
 
 export const vette63Shape={...SHAPES04.vette63,trimming:['#1d1f22','#1d1f22',true]};

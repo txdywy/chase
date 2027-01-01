@@ -3,10 +3,10 @@
 // collector siblings, never the modern RLC retool. Only the casting geometry
 // is reused: period wheels, finish, Santa decoration, gold lettering and
 // body-lift behavior are independently specified for these employee releases.
-import{SHAPES as busShapes,WHEELS as busWheels,features as busFeatures}from'./roadconv-bus.js?v=1';
-import{SHAPES12T,WHEELS12T,features12t}from'./road12t.js?v=1';
+import{SHAPES as busShapes,WHEELS as busWheels,features as busFeatures}from'./roadconv-bus.js?v=2';
+import{SHAPES12T,WHEELS12T,features12t}from'./road12t.js?v=2';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin}from'./mesh.js?v=5';
 const bus='employee-1996-drag-bus-white',dairy='employee-1998-00026';
 const busShape={...busShapes.cvbus,eliteCompactLOD:true,cabin:{...busShapes.cvbus.cabin,low:.52,glassTint:'#686e72'},trimming:['#303030','#333335'],cap:lin('#f1f1e8'),shelf:lin('#f1f1e8')};

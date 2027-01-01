@@ -3,8 +3,8 @@
 // Related period castings provide cross sections; the original wheel sets,
 // body finish, artwork, tinted glazing and genuine movable mechanisms below
 // are individual to each source SKU.
-import{pack as rocket}from'./road14e.js?v=1';import{pack as ford}from'./road03b.js?v=1';
-import{pack as coupe}from'./road04d.js?v=2';import{pack as holiday}from'./roademployee-holiday-96-98.js?v=1';
+import{pack as rocket}from'./road14e.js?v=2';import{pack as ford}from'./road03b.js?v=2';
+import{pack as coupe}from'./road04d.js?v=3';import{pack as holiday}from'./roademployee-holiday-96-98.js?v=2';
 import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{mix}from'./road100-trim.js?v=1';
 const R='employee-2000-00003',D='employee-2010-w1326',B='employee-2009-p9116',F='employee-1997-fat-fendered-40-white',T='employee-1999-00002';
 const bus='employee-1996-drag-bus-white',dairy='employee-1998-00026';

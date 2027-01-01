@@ -1,10 +1,10 @@
 // Elite 64 HNJ58 Porsche 928 Safari #28. Real elevated 928 front engine
 // fastback with orange paint, gold rally wheels, six separate auxiliary lamps.
 // Original fixed display casting; no unverified pop-up or hood articulation.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 const key='elite-hnj58',L=4.48,F=.94,WB=2.50,Z=F+WB;
 const hatchHole=[.096,.908,.761];
 const shape=fit({...shell,elitePrecisionLOD:true,fan:27,front:F,length:L,sill:.36,arches:[[.391,.012,0,1],[.391,.012,0,1]],ownDoors:true,shoulder:[.13,.078],fairing:.11,crisp:.012,

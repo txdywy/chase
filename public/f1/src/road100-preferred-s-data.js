@@ -1,6 +1,6 @@
 // 2003 50th Anniversary of the Corvette, eight reference-specific physical editions.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as O} from './road100-preferred-o-data.js?v=1';
+import {CARS as O} from './road100-preferred-o-data.js?v=2';
 const rows=[
   {
     "id": 2349,

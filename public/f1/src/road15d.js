@@ -2,9 +2,9 @@
 // wedge of a nose with its lamps under clear covers, wings swollen to the width of the tyres, a red roof and a blade
 // across the tail. From photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {SHAPES22B,openers22b} from './road22b.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {SHAPES22B,openers22b} from './road22b.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2)),V=SHAPES22B.vette,L0=4.620;
 // Half the width of the lid (as in road22b.js, whose lid and engine bay are used again), and of the dome along it.
@@ -114,4 +114,6 @@ export function openers15d(kit,tools){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES15D,wheels:WHEELS15D,features:features15d,openers:openers15d};
+// (the garage's own car has been redrawn in road15s.js; under the name wide76 the convention car made from this first mesh still takes it)
+const both=o=>({...o,wide76:o.greenwood});
+export const pack={shapes:both(SHAPES15D),wheels:both(WHEELS15D),features:kit=>both(features15d(kit)),openers:(kit,api)=>both(openers15d(kit,api))};

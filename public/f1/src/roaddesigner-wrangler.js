@@ -2,10 +2,10 @@
 // Source physical product dimensions/proportions. Full third generation
 // squared nose, long rear blue fiberglass shell, fixed rear spare, silver
 // bullbar and zinc bumpers. No later Bronco tooling or invented movement.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {rgb,ink,cast,white,sideText,spare,recoatCabin} from './roaddesigner-rally-trim.js?v=1';
 const key='designer-hyp66',L=4.53,F=.87,WB=2.66;
 const blue=rgb('#076fb8'),lighter=rgb('#159ed3'),yellow=rgb('#f4bd39'),orange=rgb('#eb7f26'),red=rgb('#d4352c');

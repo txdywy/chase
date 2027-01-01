@@ -33,3 +33,6 @@ export function four(kit,api,ctx,{D,rad=.24,end,cover='#a3252a',y0}){
  pipe([[.10,y-.09,D+.22],[.36,y-.08,D+.20],[.44,y-.10,D+.02]],.034,...chrome,12);drum([.44,y-.10,D-.10],'z',[[.0005,-.09],[.046,-.09],[.062,.04],[.036,.05]],lin('#2350b0'),enamel,16);
  drum([.36,top-.06,wall],'y',[[.0005,-.08],[.040,-.08],[.040,.02],[.028,.03],[.028,.05],[.0005,.052]],[.80,.80,.76],enamel,14);drum([-.36,top-.06,wall],'z',[[.0005,-.06],[.080,-.045],[.084,0],[.080,.03]],ink,satin,18);
 }
+// A line along the edge of the side glass, from the shape's own outline of it
+export const paneFrame=(t,w,c=inkOf(t),l=.006)=>{const {pane,rail,line,twin,hi,close,S,range}=t;if(!hi)return;const P=(d,y,k)=>{const q=pane(d,Math.min(y,rail(d)[1]-.004));return [q[0]+k,q[1],q[2]];},o=S.cabin.outline,ring=[...o.map(([d,a])=>[d,a]),...[...o].reverse().map(([d,,b])=>[d,b]),[o[0][0],o[0][1]]];
+ const pts=ring.flatMap((p,i)=>i?range(Math.max(1,Math.ceil(Math.hypot(p[0]-ring[i-1][0],p[1]-ring[i-1][1])/(close?.05:.16))),u=>ring[i-1].map((v,k)=>mix(v,p[k],u))).slice(1):[p]).map(([d,y])=>[d,Math.min(y,rail(d)[1]-.004)]).filter((p,i,q)=>!i||Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1])>.002);twin(()=>line(P,pts,w,...c,l));};

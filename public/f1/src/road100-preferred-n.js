@@ -1,7 +1,7 @@
 // 1959 and 1970 El Camino, Apache same physical castings; independent 1956 Ford Panel shell.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as B} from './road100-99-b.js?v=1';
-import {pack as C} from './road100-99-c.js?v=1';
+import {pack as B} from './road100-99-b.js?v=2';
+import {pack as C} from './road100-99-c.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t,cl=t=>Math.max(0,Math.min(1,t)),s=t=>cl(t)**2*(3-2*cl(t)),b=(x,w)=>Math.exp(-((x/w)**2));
 const d59=B.shapes['100-21694-el59'],d70=B.shapes['100-21694-el70'],ap=C.shapes['100-26790'];
 const el59={...d59,cabin:{...d59.cabin,cap:'#f5f2ea',paint:'#f5f2ea',own:true},lid:{...d59.lid,c:'#f5f2ea'},bonnet(d,x,o){const fade=s((d-3.12)/.11)*s((5.27-d)/.12)*s((.85-x)/.09);return mix(d59.bonnet(d,x,o),.92+.022*s((d-3.19)/1.98),fade);},trimming:['#252628','#292a2c',true]};

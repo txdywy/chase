@@ -3,7 +3,7 @@
 import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',K='#141518',SILVER='#cfd3d6',R='#d0312b',Y='#f2cf2a';
-const S67=at(.800,2.500),S58=at(.660,2.591),S82=at(.985,2.489);
+const S67=at(.800,2.500),S58=at(.660,2.591),S82=at(1.010,2.489);
 const bar=(a,S,c,d0,d1,y0,y1)=>a.fill(c,[S(d0),y0],[S(d1),y0],[S(d1),y1],[S(d0),y1]);
 
 // ---- 1967: a stripe that begins in a point on the nose, broad on the wedge, 427 beside it ----
@@ -32,14 +32,14 @@ const cove=extra=>a=>{a.both(()=>{const p=along(S58,[[1.165,.690],[1.20,.722,1.3
 const checks=a=>a.top(()=>{for(const [u,v] of [[.10,1.44],[2.98,4.36]]){const n=Math.round((v-u)/.046);for(let j=0;j<n;j++)for(let k=0;k<3;k++){const d=u+j*.046,x=-.069+k*.046;a.fill((j+k)%2?K:W,[S58(d),x],[S58(d+.047),x],[S58(d+.047),x+.047],[S58(d),x+.047]);}}});
 
 // ---- 1982 ----
-const cross=(c,name)=>a=>{a.both(()=>{bar(a,S82,K,-.05,4.70,.12,.300);a.word('cross fire injection',S82(1.50),.648,.042,c,{squash:.94});});a.top(()=>{a.disc(K,S82(.215),0,.040);a.fill(R,[S82(.200),-.034],[S82(.230),-.034],[S82(.230),-.004],[S82(.200),-.004]);});if(name)a.tail?.(()=>a.word('corvette',0,.700,.070,c,{squash:1}));};
+const cross=(c,name)=>a=>{a.both(()=>{bar(a,S82,K,1.20,3.32,.12,.290);a.word('cross fire injection',S82(1.570),.660,.042,c,{squash:.94});});a.top(()=>{a.disc(K,S82(.215),0,.040);a.fill(R,[S82(.200),-.034],[S82(.230),-.034],[S82(.230),-.004],[S82(.200),-.004]);});if(name)a.tail?.(()=>a.word('corvette',0,.700,.070,c,{squash:1}));};
 
 const t18={front:'235/50 R18',rear:'255/50 R18',rimF:18,rimR:18},t15=(f,r)=>({front:f+' R15',rear:r+' R15',rimF:15,rimR:15});
 const nose=(angle,R=7.6)=>({name:['开机盖','关机盖'],view:2,angle,shot:{a:-1.05,R,h:3.1,y:.72,z:-.9}});
 const coupe=key=>({key,dims:{length:4.50,width:1.80,height:1.252,wheelbase:2.500,trackF:1.46,trackR:1.48},tyres:t18,open:nose(-.95)});
 const racer=key=>({key,dims:{length:4.47,width:1.86,height:1.252,wheelbase:2.500,trackF:1.48,trackR:1.50},tyres:t15('185/55','315/55')});
 const open58=key=>({key,dims:{length:4.40,width:1.80,height:1.215,wheelbase:2.591,trackF:1.46,trackR:1.46},tyres:t15('205/65','225/65')});
-const glass=key=>({key,dims:{length:4.636,width:1.753,height:1.214,wheelbase:2.489,trackF:1.491,trackR:1.509},tyres:t15('225/65','245/65'),open:nose(-.95)});
+const glass=key=>({key,dims:{length:4.700,width:1.753,height:1.219,wheelbase:2.489,trackF:1.491,trackR:1.509},tyres:t15('255/60','255/60'),open:nose(-.95)});
 export const CARS=[...['100-20440-c67','100-53543-stock','100-20284-black','100-20284-white','hundred-j2818'].map(coupe),...['hundred-54526','100-53543-prostreet'].map(racer),
  ...['100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red'].map(open58),...['100-corvette-c3-23401-yellow','100-19028-c82','100-54547'].map(glass)];
 export const ART={

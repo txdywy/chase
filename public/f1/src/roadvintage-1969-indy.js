@@ -2,8 +2,8 @@
 // Original factory plastic chrome engines/axles and blue windscreens, not a
 // full-size modern F1 shell. Reference: each original physical SKU's own
 // photos, including the period applied water-slide racing numbers.
-import{tailor,shell}from'./road100-tailor.js?v=1';
-import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
+import{tailor,shell}from'./road100-tailor.js?v=2';
+import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
 const zinc=lin('#bfc5c6'),chrome=lin('#e0e1de'),black=lin('#182020'),blue=lin('#4b92b8'),ivory=lin('#e9e7d9'),paper=lin('#f3ece3'),red=lin('#a62528');
 const L='vintage-6262-hk-rose',E='vintage-6263-hk-aqua',B='vintage-6264-hk-green',S='vintage-6265-hk-green';
 const profiles={

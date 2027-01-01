@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===6012);await loadCars([t]);const r=t.road,G=roadGeometry(r);
 test('original 1968 US purple Deora, red and yellow factory surfboards; no fabricated hinge',()=>{
  assert.equal(r.physicalSku,'6210');assert.equal(r.vintageReleaseYear,1968);assert.equal(seriesOf(t),'vintage');assert.ok(!r.open&&r.physicalPlainPaint&&G.S.cabin.periodSeat&&r.physicalEdition.includes('original-us-boards'));assert.equal(r.tyres.front,r.tyres.rear);

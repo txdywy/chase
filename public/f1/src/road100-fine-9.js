@@ -1,14 +1,14 @@
 // Seventeen hot rods of the 100% series on the hand-drawn bodies that the garage has for the same Fords: the coupes of 1932 without a
 // bonnet, the sedan of 1932 under a closed one, the five-window coupes of 1934, the three-window coupes of 1934 on wings, and bare on
 // open wheels, two of them long and low for the dry lakes. From photographs of the castings; no scans, no third-party meshes, no marks.
-import {pack as deuce} from './road22e.js?v=1';
-import {pack as blown} from './road04c.js?v=1';
-import {pack as three,FORM04B} from './road04b.js?v=2';
-import {pack as vicky} from './road11f.js?v=1';
+import {pack as deuce} from './road22e.js?v=2';
+import {pack as blown} from './road04c.js?v=2';
+import {pack as three,FORM04B} from './road04b.js?v=3';
+import {pack as vicky} from './road11f.js?v=2';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {stretched} from './road100-shift.js?v=1';
 import {mix,smooth,unit,seats} from './road100-trim.js?v=1';
 
@@ -138,6 +138,12 @@ const chop=k=>ctx=>{const {g,G}=ctx;for(let i=0;i<g.v.length;i+=17){const d=g.v[
 // The bright pipe that runs along below the bonnet of the lakes cars.
 const lakes=(ctx,kit)=>{const {twin,close,hero,far,dz}=ctx,{CHROME,steel}=kit,{rod}=shop(ctx,kit);if(far)return;void dz;
  twin(()=>{for(const o of [0,.055])rod([[.330,.430-o,.98],[.420,.400-o,1.06],[.480,.370-o,1.24],[.550,.345-o*.8,1.60],[.590,.335-o*.6,1.86]],.024,steel,CHROME,close?(hero?10:7):4);rod([[.585,.318,1.84],[.600,.314,1.98]],.036,steel,CHROME,close?(hero?12:8):5);});};
+// The coupe that a real street rod lent its shape to: the roof cut low, two small lamps close to the shell in buckets of the car's own paint.
+const luceLamps=c=>(ctx,kit)=>{const {twin,close,hero,hi,far}=ctx,{CHROME,steel,LENS,PAINT:_}=kit,{drum,rod}=shop(ctx,kit),n=close?(hero?26:16):hi?9:6,o=[.330,.690,.120],tone=c?lin(c):ctx.paint;void _;
+ twin(()=>{drum(o,'z',far?[[.082,-.06],[.0005,-.075]]:[[.0005,.115],[.040,.100],[.070,.062],[.082,.010],[.084,-.040],[.080,-.052]],tone,ctx.PAINT,n);if(far)return;drum(o,'z',[[.080,-.050],[.076,-.060],[.070,-.054]],steel,CHROME,n);drum(o,'z',[[.070,-.054],[.040,-.066],[.0005,-.070]],[.82,.80,.66],LENS,n);if(hi)rod([[.150,.640,.27],[.300,.675,.18]],.026,tone,ctx.PAINT,6);});};
+// (and the shell drawn out ahead of the axle, its foot well forward of its head)
+const laid=ctx=>{const {g,G}=ctx,v=g.v;for(let k=0;k<v.length;k+=17){const f=v[k+16],d=v[k+2]-G.z0;if(f&&f!==3||d>.80||Math.abs(v[k])>.56)continue;v[k+2]-=unit((.80-d)/.55)*(.130+.130*unit((.94-v[k+1])/.55));}};
+const oldLamps=p=>p.every(([x,y,d])=>d<.47&&d>-.05&&x>.16&&y>.70&&y<1.02)&&p.some(([x,,d])=>x>.300);
 const LONG=.345,to=d=>d+LONG*unit((d-.62)/.86);
 const longPack={...three,shapes:{window34:{...three.shapes.window34,length:3.970+LONG,body:three.shapes.window34.body.map(([d,...r])=>[to(d),...r]),cabin:{...three.shapes.window34.cabin,open:{...three.shapes.window34.cabin.open,foot:[1.560+LONG,1.10],top:[1.580+LONG,1.12,1.50]},a:1.5+LONG,b:1.76+LONG,c:2.7+LONG,d:3+LONG,door:2.2+LONG,quarter:2.5+LONG},seat:2.22+LONG}},
  // (it lays its whole body itself: what it has laid is carried back from the bonnet on)
@@ -167,7 +173,11 @@ export const pack=donorPack([
  {pack:blown,car:'blown34',shape:dark,wheel:five34(),drop:(p,c)=>alike(c.slice(0,3),[.95,.94,.90]),after:slots(1.72,2.30,5,.20),cars:{'hundred-54512':{after:dye('#141518',(x,y,d,n)=>d>.38&&(y>1.055||y>.86&&n>.45))},'100-53820-blown-ford':{}}},
  {pack:three,car:'window34',shape:dark,wheel:{...slotted34()},after:all(strip(tag34),boards,block,cast),cars:{'100-56572-blue':{},'100-56572-grey':{}}},
  {pack:three,car:'window34',after:all(strip(any(bare,block34,tag34)),sides(false),lower(SINK),legs),cars:{
-  '100-vern-luce-15798':{shape:tan,wheel:{...rally,holes:[.105,.013],width:.03,front:undefined}},'100-54545':{shape:dark,wheel:star,after:dye('#141518',(x,y,d,n)=>d>.45&&(y>1.10||n>.50&&d<3.72))},'100-54652-vernluce':{shape:dark,wheel:{...star,front:thin},after:dye('#e8dc22',(x,y,d)=>d<.56&&y>.31)}}},
+  '100-54545':{shape:dark,wheel:star,after:dye('#141518',(x,y,d,n)=>d>.45&&(y>1.10||n>.50&&d<3.72))},}},
+ {pack:three,car:'window34',after:all(strip(any(bare,block34,tag34,oldLamps)),sides(false),chop(.70),lower(SINK),laid,legs),cars:{
+  '100-vern-luce-15798':{shape:tan,wheel:{...rally,holes:[.105,.013],width:.03,front:undefined},after:luceLamps()},
+  '100-29361-vern-luce':{shape:dark,wheel:{...star,front:thin},after:all(dye('#efd91c',(x,y,d)=>d<.70&&y>.20),luceLamps('#efd91c'))},
+  '100-54652-vernluce':{shape:dark,wheel:{...star,front:thin},after:all(dye('#e8dc22',(x,y,d)=>d<.66&&y>.20),luceLamps('#e8dc22'))}}},
  {pack:longPack,car:'window34',shape:dark,after:all(strip(short(any(bare,block34,tag34))),longer(sides(true)),chop(.62),lower(SINK),legs,lakes),cars:{'100-54523':{after:dye('#f0d62a',(x,y,d)=>d<.56&&y>.31),wheel:{...steelies,holes:undefined,width:.075,taper:[1,1,1,1],tone:'#c4262b'}},'100-57338':{wheel:star}}},
 ]);
 function five34(){return {count:5,width:.033,lip:.030,twist:0,dish:.040,polished:true,bright:true,hub:true,taper:[1.1,.95,.95,1.35],tone:'#d3d5d6',cap:'#dcdedf',front:{count:5,width:.030,lip:.024,twist:0,dish:.012,polished:true,bright:true,hub:true,taper:[1.1,.95,.95,1.35],tone:'#d3d5d6',cap:'#dcdedf'}};}

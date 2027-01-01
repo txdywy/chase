@@ -3,11 +3,11 @@
 // Chevrolet Custom Corvette. Source: original US photographs in Online
 // Redline Guide; independently reconstructed surfaces and cast details.
 // Original bearing redline wheels and bright, simplified die-cast V8 bays.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin}from'./mesh.js?v=5';
 const bar='vintage-6211-us-lightblue',cou='vintage-6205-us-green',vet='vintage-6215-us-blue';
 const oldShell={...shell,eliteCompactLOD:true,ownDoors:true,eye:.10,clearance:.032,sill:.30,fairing:.072,crisp:.013,sidewall:[.007,.008],arches:[[.345,.015,0,1],[.371,.015,0,1]],well:.53};

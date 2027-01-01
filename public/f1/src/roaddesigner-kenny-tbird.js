@@ -4,8 +4,8 @@
 // with edition-specific teal ZAMAC, white cabin, redline mag wheels and
 // independently drawn Karbombz-inspired surface artwork. The artwork is
 // a hand-modeled approximation, not a photograph, not a baked texture.
-import {pack as original} from './roaddesigner-kenny-tooling.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as original} from './roaddesigner-kenny-tooling.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {mix,smooth,bump} from './road100-trim.js?v=1';
 const key='designer-hxd50',donor='vintage-6207-us-blue';

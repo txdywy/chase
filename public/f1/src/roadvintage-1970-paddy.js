@@ -1,11 +1,11 @@
 // Original 1970 Paddy Wagon: dark-blue Tom Daniel casting, gold POLICE
 // lettering, original dark plastic snap-off body top, exposed zinc V8,
 // two rear benches, rear steps and redline bearing wheels. Independent mesh.
-import{tailor,shell}from'./road100-tailor.js?v=1';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{five,mix,smooth}from'./road100-trim.js?v=1';
 import{undress,facing,rounded}from'./road21forms.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6402-us-darkblue',L=3.76,F=.58,WB=2.43,Z=F+WB;
 const shape={...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.31,shoulder:[.04,.04],arches:[[.01,-.23,0,1],[.01,-.23,0,1]],body:[[0,.61,.60,.31],[.65,.82,.79,.40],[1.47,.92,.90,.54],[2.22,.95,.93,.60],[3.40,1.02,.98,.66],[L,.90,.89,.58]],nose:[[.31,.024],[.42,.012],[.58,.012]],tail:[[.31,.024],[.45,.013],[.85,.014]],sweep:[.02,.02],cabin:{a:1.45,b:1.58,c:3.4,d:3.6,base:.63,roof:.61,open:{foot:[1.52,.52],top:[1.57,.52,1.41],bare:true,opaqueCowl:true}},seat:1.85,trimming:['#53392c','#4c3224'],floor:()=>.30,hem:(d,o)=>Math.max(o,.31)};

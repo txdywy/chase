@@ -1,7 +1,7 @@
 // First-year American 6255 McLaren M6A, orange enamel body, brown molded
 // cockpit and original integral raised lamp shapes. Not the HK casting or
 // the later M6GT tool. Original rear metal shell opens on real casting hinge.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6255-us-orange-enamel',F=.88,WB=2.60,Z=F+WB,L=4.35,E=2.65,C=2.015,R=.61,W=.62;
 const cast=lin('#c3c6c3'),brown=lin('#392a24'),brown2=lin('#534238'),black=lin('#242724'),clear=lin('#9ca19c');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,length:L,sill:.248,clearance:.026,fairing:.055,crisp:.015,shoulder:[.075,.051],sidewall:[.006,.009],arches:[[.337,.011,0,1],[.371,.013,0,1]],well:.48,columns:18,eye:.25,

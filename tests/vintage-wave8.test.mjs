@@ -1,6 +1,6 @@
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const ts=ROAD_TEAMS.filter(t=>[6013,6014,6015].includes(t.id));await loadCars(ts);
 test('Original Sixteen roster complete in the Vintage source, with sixteen distinct physical SKUs, not modern reissues',()=>{
  const list=ROAD_TEAMS.filter(t=>t.road.vintageReleaseYear===1968&&t.road.collection.startsWith('ORIGINAL SIXTEEN'));assert.equal(list.length,16);assert.deepEqual(list.map(t=>+t.road.physicalSku).sort((a,b)=>a-b),Array.from({length:16},(_,i)=>6205+i));assert.equal(new Set(list.map(t=>t.road.physicalEdition)).size,16);

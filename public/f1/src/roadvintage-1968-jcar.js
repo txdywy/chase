@@ -3,10 +3,10 @@
 // white period number 1 stickers and black/white Ford rocker stripes.
 // The rear engine hatch is genuinely hinged at the tail, exposing the
 // unpainted casting, not a recreated 2010 RLC version.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin}from'./mesh.js?v=5';
 const key='vintage-6214-us-green',F=.89,WB=2.41,Z=F+WB,L=4.17,E=2.43;
