@@ -9,7 +9,7 @@ import{STRIDE,lin}from'./mesh.js?v=5';
 const key='elite-hnj60',L=4.30,F=.735,WB=2.57,Z=F+WB,H0=.13,H1=1.37;
 const CAB_B=1.89,CAB_C=3.79,SUN_D0=1.985,SUN_D1=2.45,SUN_W=.668;
 const hw=d=>Math.min(mix(.47,.688,smooth((d-H0)/.25)),mix(.48,.688,smooth((H1-d)/.18)));
-const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,columns:13,front:F,length:L,sill:.10,arches:[[.332,.008,0,1],[.332,.008,0,1]],ownDoors:true,shoulder:[.068,.065],fairing:.047,crisp:.013,well:.52,studioCamber:.018,
+const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,columns:17,front:F,length:L,sill:.10,arches:[[.332,.008,0,1],[.332,.008,0,1]],ownDoors:true,shoulder:[.068,.065],fairing:.047,crisp:.013,well:.52,studioCamber:.018,
  // In the reference side image the axle centres are at x≈962 and 310 px.
  // Overall overhangs ≈.72/.96m after normalising to WB; body side crease is
  // above the wheels and low skirts; use shallow hood and rear hatch shoulder.
@@ -41,10 +41,10 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  },seat:1.99,trimming:['#222326','#303033'],
  lid:{open:.43,start:H0,end:H1,half:hw,c:'#141518',m:[.62,.04,.3]},
  bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*smooth(f)+.010*bump(x-.52,.11)*smooth((d-.06)/.3)*(1-smooth((d-1.24)/.14));},
- sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.008*bump(y-.466,.024)-.006*bump(y-.325,.092)+.009*bump(y-.677,.026))*middle;
+ sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.008*bump(y-.466,.024)-.006*bump(y-.325,.092)+.013*bump(y-.677,.030)-.012*bump(y-.593,.079))*middle;
   const apron=1-smooth((d-.30)/.11)+smooth((d-3.65)/.13);
-  return w+apron*(.016*bump(y-.30,.070))-.022*unit((y-.64)/.22)**1.5-(.047-.026*middle)*smooth((.37-y)/.18)+lower+(.031*bump(d-F,.47)+.035*bump(d-Z,.51))
-   *smooth((y-.20)/.20)*(1-.72*smooth((y-.622)/.142))-.004*t+lipOver(axles,d,y,top,.021);},
+  return w+apron*(.016*bump(y-.30,.070))-.033*unit((y-.665)/.19)**1.6-(.047-.026*middle)*smooth((.37-y)/.18)+lower+(.040*bump(d-F,.455)+.046*bump(d-Z,.49))
+   *smooth((y-.20)/.20)*(1-.89*smooth((y-.625)/.105))-.004*t+lipOver(axles,d,y,top,.021);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
 // is the display rim proportion of the diecast only; performance tyre metadata
@@ -110,7 +110,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  if(hi){for(const x of [-.172,-.11,-.047,.047,.11,.172])line(prow,[[x,.184],[x,.274]],.006,[.20,.21,.22],satin,.019);line(prow,[[-.218,.231],[.218,.231]],.006,[.19,.2,.21],satin,.018);}
  // prow/stern are true corner-wrap maps: let the impact strip run onto
  // the flank as one continuous swept part instead of disconnected line decals.
- beam(prow,.798,[[.403,-.003],[.409,.008],[.425,.012],[.434,-.003]],()=>[0,0,1],black);
+
  beam(prow,.803,[[.104,-.004],[.121,.036],[.142,.056],[.193,.048],[.209,-.004]],()=>[0,0,1],body);
  // Real separate hood, paint and underside share the exact opening. Remains
  // rigid when lifted sideways; the lamp mask and fenders never move with it.
@@ -144,8 +144,8 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // body-coloured deep long rocker moulding, wraparound bumper rubber strip.
  for(const [a,b]of [[1.32,2.293],[2.326,3.235]]){
   const cut=b>3?[[2.253,.183],[2.42,.183],[2.79,.184],[b-.334,.184],[b-.325,.31],[b-.292,.445],[b-.217,.586],[b-.095,.684],[b,.748],[b,.829]]:[[a,.829],[a-.023,.712],[a-.012,.245],[a+.032,.183],[b-.04,.183],[b+.004,.302],[b+.002,.65],[b,.829]];
-  joint(side,cut,.0045,t.tint(paint,.48));
-  if(hi)twin(()=>{blob(side,[[b-.235,.714,.753],[b-.218,.709,.758],[b-.125,.709,.758],[b-.115,.714,.753]],paint,PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.242,.718,.754],[b-.110,.718,.754]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
+  joint(side,cut,.005,t.tint(paint,.32));
+  if(hi)twin(()=>{blob(side,[[b-.246,.708,.757],[b-.219,.700,.763],[b-.120,.700,.763],[b-.102,.708,.757]],t.tint(paint,.55),PAINT,.006,{n:8,r0:.006,r1:.007});blob(side,[[b-.242,.718,.754],[b-.110,.718,.754]],ink,satin,.016,{n:7,r0:.005,r1:.005});});
  }
  twin(()=>{
   if(hi){rod([[.711,.866,1.44],[.811,.922,1.47]],.018,...black,7);g.loft([[1.40,.801,.031,.906,.950],[1.44,.821,.081,.901,.964],[1.52,.817,.082,.899,.960],[1.56,.801,.045,.906,.948]].map(([d,x,w,bot,top])=>({x,z:dz(d),w,bot,top,e:3})),{seg:close?12:8,sub:1,c:paint,m:PAINT});}
@@ -155,8 +155,12 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  });
  joint(side,[[.19,.681],[.86,.682],[1.31,.677],[2.03,.674],[2.70,.675],[3.28,.678],[3.78,.679],[4.12,.685]],.0028,t.tint(paint,.64));
  // Rubber returns terminate at the wheel openings.
- joint(side,[[.086,.418],[.20,.417],[.366,.411]],.010,ink);
- joint(side,[[3.667,.361],[3.86,.362],[4.09,.363],[4.225,.366]],.010,ink);
+ for(const [face,end,h,lift] of [[prow,1.095,.418,.014],[stern,1.365,.361,.022]]){
+  // Sample the corner separately so the strip stays proud of the bumper.
+  const section=[[h-.016,-.002],[h-.010,lift*.8],[h+.009,lift],[h+.016,-.002]];
+  beam(face,.735,section,undefined,black);
+  beam(face,end,section,x=>[0,0,1-.40*smooth((x-end+.032)/.032)],black,.735);
+ }
  // Right-hand square fuel-filler stamped recess, physically bounded.
  if(hi)line(side,[[3.686,.506],[3.686,.621],[3.699,.633],[3.837,.633],[3.849,.621],[3.849,.506],[3.835,.493],[3.699,.493],[3.686,.506]],.004,t.tint(paint,.39),satin,.006);
  // The pop-up glass panel is fixed in the physical casting. A separate
@@ -192,10 +196,10 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // lower return connected to the rear header beneath both end haunches.
  const spoiler=(u,v,k)=>{
   const t=2*u-1,e=smooth((Math.abs(t)-.78)/.22);
-  const d=mix(3.575+.025*e,3.985-.033*e-.009*t*t,v);
+  const d=mix(3.64+.018*e,4.007-.024*e-.009*t*t,v);
   const q=d<CAB_C?screen(1,unit((d-CAB_B)/(CAB_C-CAB_B)),t):screen(2,unit((d-CAB_C)/(4.18-CAB_C)),t);
-  const x=mix(q[0],(.684-.014*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.325+.013*e+.025*smooth((v-.83)/.17),smooth(v/.66));
-  const top=Math.max(bottom+.014,mix(q[1]+.006,1.391+.015*e+.018*smooth((v-.62)/.38),smooth(v/.75)));
+  const x=mix(q[0],(.684-.014*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.332+.009*e+.047*v*v,smooth(v/.66));
+  const top=Math.max(bottom+.014,mix(q[1]+.006,1.382+.008*e+.048*v*v,smooth(v/.54)));
   return [x,k<0?bottom:top,dz(d)];
  };
  const sn=pick(22,14,8,4),sv=pick(13,8,5,3);
@@ -212,7 +216,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  const lensAmber=C(.125,.025,.94);
  const tailColor={high:lin('#c92010'),low:lin('#f52d13'),amber:lin('#f39317'),amberLow:lin('#ffae27')};
  const cell=(x0,x1,v0,v1,c,mat,end0=false,end1=false)=>{
-  const n=pick(10,9,6,3),nv=pick(4,4,2,1);
+  const n=pick(10,9,5,3),nv=pick(4,4,2,1);
   const row=(u,v,k)=>{const x=mix(x0,x1,u),lo=lampLower(x),hi=lampUpper(x),q=mix(v0,v1,v),gx=unit((x-.304)/(.783-.304));
    const edge=smooth(gx/.060)*smooth((1-gx)/.060),yy=mix(mix(lo,hi,.5),mix(lo,hi,q),.82+.18*edge);
    const crown=.0045*Math.sin(Math.PI*q)+.003*Math.sin(Math.PI*gx);
@@ -242,7 +246,9 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   for(const u of [0,1])grid(g,range(nv,v=>[at(u,v,false),at(u,v,true)]),c,lensMat,u===0);
  };
  twin(()=>{
-  blob(stern,[[.289,.498,.660],[.318,.491,.667],[.60,.491,.665],[.72,.497,.653],[.786,.513,.641]],lin('#713125'),gloss,.007,{n:pick(19,12,8,4),r0:.012,r1:.013});
+  blob(stern,[[.289,.498,.660],[.318,.491,.667],[.60,.491,.665],[.72,.497,.653],[.786,.513,.641]],lin('#713125'),gloss,.007,{n:pick(22,14,8,4),r0:.012,r1:.013});
+  // The ribbed corner return turns away from the rear reflector face.
+  blob(stern,[[.781,.508,.643],[.805,.511,.640],[.858,.524,.631],[.872,.539,.614]],lin('#ed891c'),lensAmber,.022,{n:12,across:close?4:1,r0:.004,r1:.008});
   cell(.304,.483,.508,.990,tailColor.high,LIGHT,true);
   cell(.486,.652,.508,.990,tailColor.high,LIGHT);
   cell(.304,.483,.010,.496,tailColor.low,LIGHT,true);
@@ -266,7 +272,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  blob(stern,[[-.184,.482,.635],[-.145,.473,.643],[.145,.473,.643],[.184,.482,.635]],ink,satin,.014,{n:pick(17,11,7,4),r0:.010,r1:.010});
  blob(stern,[[-.149,.502,.617],[.149,.502,.617]],paint,PAINT,.030,{n:pick(12,10,6,3),r0:.007,r1:.007});
  if(hi)blob(stern,[[-.08,.659,.686],[.08,.659,.686]],ink,satin,.013,{n:8,r0:.005,r1:.005});
- beam(stern,.796,[[.348,-.005],[.353,.017],[.369,.022],[.375,-.003]],()=>[0,0,1],black);
+
  // The lower bumper lip sits BELOW the two recessed vents, so it must
  // not cover them with a second full-width overlay. One exposed exhaust is
  // visible at the rear left in physical view 07, not a mirrored dual system.
