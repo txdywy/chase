@@ -26,3 +26,20 @@ test('Shelby 6265 is not two cockpits: raised right turbine deck is solid across
  for(const d of [1.5,1.9,2.3,2.6])for(const x of [.065,.15,.25,.35,.43,.46])assert.ok(top(x,d)>.60,[x,d,top(x,d)]);
  assert.ok(top(.25,2.1)-top(-.235,2.1)>.13,'offset cockpit aperture is open, turbine deck is solid');
 });
+test('6262 wrap meets both side panes, silver intake rises behind seat and print is right only',()=>{
+ const r=cars.find(c=>c.id===6024).road,G=roadGeometry(r),silver=lin('#e0e1de'),paper=lin('#f3ece3');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),edges=new Map();let cap=0,print=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(v[i+9]===K.GLASS&&Math.abs(x)>.23&&(Math.abs(d-1.625)<1e-5||Math.abs(d-1.876)<1e-5)){
+    const key=[x,y,v[i+2]].join(',');edges.set(key,(edges.get(key)||0)+1);
+   }
+   if(d>2.64&&d<3.05&&y>.76&&Math.abs(x)>.13&&silver.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))cap++;
+   if(d>1.6&&d<2.36&&paper.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5)){
+    assert.ok(x>.44);assert.ok(v[i+3]>.85);print++;
+   }
+  }
+  assert.equal(edges.size,4);assert.ok([...edges.values()].every(n=>n>=2));assert.ok(cap>3,String(cap));assert.ok(print>=40,String(print));
+ }
+});
