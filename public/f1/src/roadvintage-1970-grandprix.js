@@ -48,11 +48,22 @@ const P=(()=>{
   // the numbers, and the black lines and letters of the sill
   if(hi){text((x,y,l)=>over(.47+y,-x,l),'18',.150,.135,ink,{pen:.24});for(const s of [-1,1])text((x,y,l)=>beside(1.79-s*x,.575+y,l,s),'18',.180,.170,ink,{pen:.24});}
   for(const s of [-1,1]){const at=(d,y,l)=>{const x=.925+l;return z([s*x,y,d]);},n=[s,0,0];
-   face([[1.47,2.60],[1.47,2.50]].map(([a,b],i)=>range(4,u=>at(mix(a,b,u),i?.238:.346,0))),...ink,n);
-   const bar=(y0,y1,a,b)=>face([y0,y1].map(y=>range(3,u=>at(mix(a,b,u),y,.003))),...paper,n);
-   if(hi){bar(.326,.334,1.485,2.575);bar(.250,.260,1.485,2.505);bar(.272,.315,1.485,2.545);face([.284,.302].map(y=>range(2,u=>at(mix(1.485,1.80,u),y,.006))),...ink,n);face([.284,.302].map(y=>range(2,u=>at(mix(2.20,2.54,u),y,.006))),...ink,n);
-    text((x,y,l)=>{const d=2.0-s*x;return [s*(.934+l),.2935+y,d];},'PORSCHE',.385,.046,ink,{pen:.17,gap:1.32,lift:.002});}
-   else bar(.260,.320,1.485,2.54);}
+   // Tile a single print plane so the thin rules never overlap the black field.
+   const row=(y0,y1,breaks,colors)=>{
+    const end=y=>mix(2.50,2.60,(y-.238)/.108);
+    for(let j=0;j<colors.length;j++)face([y0,y1].map(y=>
+     [breaks[j]??1.47,breaks[j+1]??end(y)].map(d=>at(d,y,.003))),...colors[j],n);
+   };
+   const stripe=(y0,y1,b)=>row(y0,y1,[null,1.485,b,null],[ink,paper,ink]);
+   const field=(y0,y1)=>row(y0,y1,[null,null],[ink]);
+   if(hi){
+    field(.238,.243);stripe(.243,.259,2.501);field(.259,.270);
+    stripe(.270,.286,2.525);
+    row(.286,.301,[null,1.80,2.20,null],[ink,paper,ink]);
+    stripe(.301,.317,2.545);field(.317,.328);stripe(.328,.342,2.575);field(.342,.346);
+    text((x,y,l)=>[s*(.928+l),.2935+y,2.0-s*x],'PORSCHE',.378,.040,ink,{pen:.17,gap:1.32,lift:.004});
+   }else{field(.238,.260);stripe(.260,.320,2.515);field(.320,.346);}
+  }
   // ridges and grooves of the casting
   const line=(f,pts)=>twin(()=>ridge(f,pts,.0085,.0050)),O=(d,x,l)=>over(d,x,l),S=(d,y,l)=>beside(d,y,l);
   if(hi){
@@ -71,7 +82,9 @@ const P=(()=>{
    form(.535,[[4.06,.52,.730,.766],[4.12,.54,.728,.786],[4.20,.52,.734,.780],[4.288,.50,.744,.768]],t.paint,PAINT,{e:7,seg:14});
    if(hi)for(const x of [.42,.64])form(x,[[4.17,.055,.76,.794],[4.255,.050,.75,.782]],t.paint,PAINT,{e:6,seg:8});
    form(.760,[[4.080,.165,.578,.638],[4.132,.155,.583,.633]],RED,t.kit.LIGHT,{e:5,seg:12});
-   drum([.235,.450,4.04],'z',[[.066,-.10],[.066,.055],[.056,.062],[.0005,.062]],t.paint,PAINT,pick(18,12,8,6));});
+   const pipe=[.235,.450,4.04],seg=pick(24,16,9,6);
+   drum(pipe,'z',[[.066,-.10],[.066,.052],[.063,.059],[.058,.062],[.051,.061],[.048,.056]],t.paint,PAINT,seg);
+   drum(pipe,'z',[[.048,.056],[.045,.039],[.0005,.038]],...deep,seg);});
    form(0,[[3.96,.66,.395,.545],[4.065,.64,.400,.540]],t.paint,PAINT,{e:8,seg:14});form(0,[[4.05,.34,.43,.52],[4.072,.32,.44,.51]],...black,{e:8,seg:10});});
   // the plate underneath, its outriggers, the megaphones that end ahead of the rear wheels
   pan([[.10,.60,.262],[.45,.64,.245],[.50,.50,.235],[1.42,.50,.225],[1.47,.915,.226],[2.62,.915,.226],[2.72,.50,.225],[3.9,.50,.240],[3.98,.46,.285]],dull,.030);
@@ -86,9 +99,24 @@ const P=(()=>{
   // (sill and inner wings that stay when the tail is up)
   twin(()=>{form(.845,[[2.315,.14,.310,.400],[2.72,.14,.310,.400],[2.90,.14,.310,.36]],t.paint,PAINT,{e:8,seg:10});face([[.28,2.96],[.52,3.01],[.66,3.14],[.70,3.42],[.62,3.66],[.40,3.78],[.28,3.80]].map(([y,d])=>[z([.655,.27,d]),z([.655,y,d])]),...ink,[1,0,0]);});
   form(0,[[2.34,.94,.25,.52],[2.80,.94,.25,.52],[2.92,.80,.25,.46]],...grey,{e:8,seg:14});form(0,[[2.36,.70,.50,.645],[3.20,.66,.50,.645],[3.30,.42,.46,.60]],...grey,{e:7,seg:14});
-  if(hi){drum([0,.645,2.80],'y',[[.205,-.02],[.205,.050],[.185,.060],[.165,.030],[.060,.030],[.055,.070],[.0005,.074]],...grey,pick(30,18,10));
-   if(close)for(let j=0;j<8;j++){const a=j*Math.PI/4;rod([[.06*Math.cos(a),.690,2.80+.06*Math.sin(a)],[.175*Math.cos(a+.3),.690,2.80+.175*Math.sin(a+.3)]],.010,...grey,4);}
-   twin(()=>{for(let j=0;j<6;j++){const d=2.44+j*.145;drum([.290,.640,d],'y',[[.036,-.02],[.036,.055],[.044,.085],[.034,.085],[.030,.060],[.0005,.055]],...grey,pick(12,8,6));}for(let j=0;j<(close?6:3);j++)box(.345,.575,2.44+j*(close?.145:.29),.05,.09,.07,...grey);rod([[.40,.47,2.40],[.40,.47,3.20],[.34,.42,3.60]],.040,...grey,pick(10,8,5));});}
+  if(hi){
+   const hub=[0,.645,2.80],seg=pick(36,24,12),shadow=[[.087,.092,.088],t.C(.49,.58,.19)];
+   drum(hub,'y',[[.205,-.02],[.205,.047],[.201,.056],[.191,.060],[.180,.057],[.174,.044],[.170,.014]],...grey,seg);
+   drum(hub,'y',[[.170,.014],[.053,.014]],...shadow,seg);
+   drum(hub,'y',[[.060,.010],[.059,.053],[.052,.066],[.038,.071],[.0005,.072]],...grey,seg);
+   // Eight curved vanes with a raised leading edge, all fixed to the block.
+   for(let j=0;j<8;j++)face(range(pick(9,6,3),u=>{
+    const r=mix(.055,.174,u);
+    return [[-.12,.016],[-.09,.050],[.04,.045],[.19,.019]].map(([offset,l])=>{
+     const a=j*Math.PI/4+.36*u*u+offset;
+     return z([r*Math.cos(a),.645+l,2.80+r*Math.sin(a)]);
+    });
+   }),...grey,[0,1,0]);
+   twin(()=>{for(let j=0;j<6;j++){
+    const p=[.290,.640,2.44+j*.145],m=pick(18,12,7);
+    drum(p,'y',[[.038,-.02],[.032,.042],[.036,.063],[.045,.079],[.044,.085],[.038,.087],[.032,.084]],...grey,m);
+    drum(p,'y',[[.032,.084],[.024,.062],[.021,.040],[.0005,.038]],...shadow,m);
+   }for(let j=0;j<(close?6:3);j++)box(.345,.575,2.44+j*(close?.145:.29),.05,.09,.07,...grey);rod([[.40,.47,2.40],[.40,.47,3.20],[.34,.42,3.60]],.040,...grey,pick(10,8,5));});}
   form(0,[[3.28,.34,.27,.52],[3.55,.36,.27,.50],[3.84,.26,.29,.44]],...grey,{e:4,seg:14});
  };
  return {B,draw,shape:{front:F,length:L,rhd:true,sill:.245,seat:1.95,trimming:['#ece8d7','#cac7ba',true],eye:.24,low:.2,
