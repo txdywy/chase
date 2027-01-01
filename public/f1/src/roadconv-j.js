@@ -211,6 +211,8 @@ const dyedRims=(col)=>(ctx)=>{const c=lin(col);recoat(ctx,0,([x,y,d],q)=>[1,.42]
 // two plain bars, one round either end
 const bumpers40=(ctx,{CHROME,steel,grid,range})=>{const {g,dz,twin,hero,close,hi,far}=ctx;if(far)return;const n=hero?18:close?10:hi?6:4;
  for(const [d0,y,x1,q,s] of [[-.075,.300,.800,.150,1],[4.202,.300,.770,.200,-1]])twin(()=>{grid(g,range(n,t=>{const x=x1*t,d=d0+s*q*t**3.2;return (hi?[[-.050,.040],[-.046,.006],[-.020,-.004],[.020,-.004],[.046,.006],[.050,.040]]:[[-.050,.020],[0,-.004],[.050,.020]]).map(([v,o])=>[x,y+v,dz(d+s*o)]);}),steel,CHROME,s>0);if(hi)g.tube([[.34,y,dz(d0+s*.06)],[.36,y,dz(d0+s*.22)]],.018,.018,{sides:6,c:steel,m:CHROME});});};
+// (the body alone, for the employee car of 1997)
+export const sedan40Body=several(hung(p40,'coupe40'),dark40,bent(sedan40),bumpers40);
 const fat40={wheel:{...bare},shape:{cabin:{glassTint:'#3c1a1c'}},
  after:several(hung(p40,'coupe40'),dark40,bent(sedan40),bumpers40,steelies(),dyedRims('#b3101a')),
  art(t){const s=start(t,{front:.520,wb:2.845,half:2.35,y:.62}),{flank,plan,rear,rect,cut,c}=s,N='#17195e',S='#2f8fd2',Y='#f2dc3a',f=l=>l.map(([p,w])=>[p,w]);

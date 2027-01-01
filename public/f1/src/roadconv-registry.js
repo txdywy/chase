@@ -10,7 +10,7 @@ const LOAD={a:()=>import('./roadconv-a.js?v=3'),b:()=>import('./roadconv-b.js?v=
  m:()=>import('./roadconv-m.js?v=3'),n:()=>import('./roadconv-n.js?v=3'),o:()=>import('./roadconv-o.js?v=3'),p:()=>import('./roadconv-p.js?v=3'),
  q:()=>import('./roadconv-q.js?v=3'),r:()=>import('./roadconv-r.js?v=2'),s:()=>import('./roadconv-s.js?v=3'),t:()=>import('./roadconv-t.js?v=3'),u:()=>import('./roadconv-u.js?v=3'),
  v:()=>import('./roadconv-v.js?v=3'),w:()=>import('./roadconv-w.js?v=3'),x:()=>import('./roadconv-x.js?v=3'),y:()=>import('./roadconv-y.js?v=3'),z:()=>import('./roadconv-z.js?v=3'),
- i:()=>import('./roadconv-i.js?v=3'),j:()=>import('./roadconv-j.js?v=3'),k:()=>import('./roadconv-k.js?v=3'),l:()=>import('./roadconv-l.js?v=2'),aa:()=>import('./roadconv-aa.js?v=3')};
+ i:()=>import('./roadconv-i.js?v=3'),j:()=>import('./roadconv-j.js?v=4'),k:()=>import('./roadconv-k.js?v=3'),l:()=>import('./roadconv-l.js?v=2'),aa:()=>import('./roadconv-aa.js?v=4')};
 export const CONV_FILES=Object.entries(ROWS).map(([k,rows])=>[rows,LOAD[k]]);
 
 // [flake, pearl, clear-coat roughness, satin] of a finish, see roadfinish.js (a satin just below nothing lets the artwork show bare plating): enamels are solid, the others lie over plate.

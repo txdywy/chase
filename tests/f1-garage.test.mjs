@@ -4,16 +4,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TRACKS,TEAMS,clamp,readCSV,modelTrack,makeRace,step as step0,standings,runOut,requestPit,pitOpen,roadProfile,pose,lineAt} from '../public/f1/src/sim.js?v=10';
-import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=57';
-import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=58';
+import {ROAD_CARS,wheelRadius} from '../public/f1/src/garage-data.js?v=58';
+import {ROAD_TEAMS,roadTeam,sprint,power,torqueAt} from '../public/f1/src/roadcar.js?v=59';
 import {roadDrive} from '../public/f1/src/sim.js?v=10';
-import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
-import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=56';
-import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=58';
+import {buildRoadCar,roadEye,roadGeometry} from '../public/f1/src/roadmodels.js?v=64';
+import {ROAD_PAINT,finishOf} from '../public/f1/src/roadpaint.js?v=57';
+import {compare,guestPicker,guests,makeGarageCatalog,rivalCars,matchesCatalog,seriesOf} from '../public/f1/src/garage.js?v=59';
 import {gridOrder} from '../public/f1/src/racecontrol.js?v=6';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=45';
 // The player car as the tests' autopilot: with no input the steering assist keeps its full
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
@@ -296,8 +296,8 @@ test('road car meshes: valid, real length/width/height/wheelbase, symmetric, whe
    // The US 6220 and 6218 have plain painted rear bodies without separate road lamps.
    // The original US 6215 Corvette has unpainted zinc cast tail lamps, not red luminous lenses.
    // Pro Mod 54528, Top Fuel Firebird 54533 and exact Go-Mad/Mongoose 54507/54543 physical shells (and 53543 Hard Knocks with nine dark rear holes) have no painted conventional tail lamps.
-   for(const k of [K.COLOR,...([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2213,2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
-   if([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
+   for(const k of [K.COLOR,...([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021,6046].includes(c.id)?[]:[K.GLASS]),K.RUBBER,K.METAL,...([2213,2217,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058].includes(c.id)?[]:[K.LIGHT])])assert.ok(kinds.has(k),c.key+' material '+k);
+   if([2019,2398,2495,3471,5015,5016,5018,5019,5020,5021,6046].includes(c.id))assert.ok(!kinds.has(K.GLASS),'documented bare or opaque castings have no glass');
    if([2213,2226,2230,2235,2244,2384,2397,2398,2467,2493,2495,2496,2497,4019,5015,5016,5018,5019,5020,5021,6004,6008,6010,6020,6021,6022,6023,6024,6025,6026,6027,6040,6045,6046,6047,6048,6049,6050,6051,6052,6053,6054,6055,6056,6057,6058].includes(c.id))assert.ok(!kinds.has(K.LIGHT),c.key+' no fictitious road lamps');
    assert.ok(![K.PAINT,K.ACCENT,K.POD,K.REAR,K.FRONT,K.COVER,K.HELMET,K.SCREEN].some(k=>kinds.has(k)),'no F1 livery materials');
    const eye=roadEye(c);assert.ok(eye[1]>.8&&eye[1]<c.dims.height+.1&&eye[2]>lo[2]&&eye[2]<hi[2]);
@@ -485,7 +485,7 @@ test('garage: visible exhaust rims and open centres on the chase-facing bumper',
  }
 });
 test('WebGL1 garage uses the same body and wheel positions, without the speed blur layer',async()=>{
- const {roadShape}=await import('../public/f1/src/view-lite.js?v=69');
+ const {roadShape}=await import('../public/f1/src/view-lite.js?v=70');
  for(const spec of ROAD_CARS){
   const a=roadShape(spec),{v,i}=buildRoadCar(spec,0);
   let n=0;
@@ -516,7 +516,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
   // (the Firebirds of 1968: a plated bumper and a black panel over it fill the middle of the tail)
   const plated=[2015,2259,2260].includes(spec.id)||[2330,2331].includes(spec.id); // (the desert Beetles end in a bare engine)
   // (on a car with a low tail the deck, which faces up, starts below .68 m; one on stilts has its tail above that)
-  const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01);
+  const {L,z0,S}=roadGeometry(spec),paint=lin(spec.paint),top=spec.id===6036?.80:Math.min(Math.max(.68,S.sill+.30),S.body.at(-1)[1]-.01); // (the tail of the Beach Bomb of 1969 is cut out over its engine: its lower edge is at .775)
   for(const lod of [3,2,1,0,-1]){
    const {v,i}=buildRoadCar(spec,lod);
    // Actual physical editions can end in bare zinc, a sculptural double
@@ -529,7 +529,7 @@ test('shadow offset points out of the painted rear bumper at every detail level'
    // The original Light My Firebird rear ends in a full zinc cast panel,
    // not an invented painted bumper. Verify actual referenced outward faces.
    if(spec.id===6057){const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>v[k+16]===0&&v[k+2]-z0>L-.13&&Math.abs(v[k])<.55&&v[k+1]>.35&&v[k+1]<.8&&v[k+9]===K.METAL);assert.ok(rear.length>=35&&rear.filter(k=>v[k+5]>.45).length>=20,spec.key+' outward zinc rear panel '+lod);continue;}
-   if(spec.id===6048){const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<.48&&v[k+2]-z0>3.65&&v[k+1]>.15&&v[k+1]<.42&&v[k+16]===0&&paint.every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5));assert.ok(rear.length>=40&&rear.filter(k=>v[k+5]>.48).length>=8,spec.key+' outward real open rear step '+lod);continue;}
+   if(spec.id===6048){const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<.48&&v[k+2]-z0>3.44&&v[k+1]>.44&&v[k+1]<.62&&v[k+16]===0&&paint.every((q,j)=>Math.abs(v[k+6+j]-q)<1e-5));assert.ok(rear.length>=40&&rear.filter(k=>v[k+5]>.48).length>=8,spec.key+' outward real open rear step '+lod);continue;}
    if(spec.id===6046){
     const rear=[...new Set(i)].map(j=>j*STRIDE).filter(k=>Math.abs(v[k])<.30&&v[k+2]-z0>2.64&&v[k+1]>.15&&v[k+1]<.80&&v[k+16]===0&&[K.COLOR,K.METAL].includes(v[k+9])&&v[k+11]>.70&&v[k+5]>.35&&Math.abs(v[k+4])<.90);
     assert.ok(rear.length>15,spec.key+' actual plated outward rear chassis '+lod);continue;
@@ -898,7 +898,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // The real Bone Shaker has open side windows, a separate chopped roof and
   // only a front windscreen. Validate the real cockpit, not fictitious glass.
   const bone=['100-54548','100-53540-bizarro','nft-hlp65','id-fxb50','id-fxb42','id-fxb18','id-fxb19','id-gjp06','id-gwt05','id-hbf90','id-hbf91','id-hbg09','id-hbg30'].includes(car.key);
-  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:[2019,2398].includes(car.id)||car.key==='cv-djx39'?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
+  const paneOK=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:[2019,2398,6046].includes(car.id)||car.key==='cv-djx39'?panes.every(n=>n===0):bone?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]===0:panes.every((n,j)=>n>40||(S.cabin.open||S.cabin.closed)&&j===3||S.cabin.open?.bare&&j<2||['cv-h9267','cv-jkc04','vette65','bugopen','id-fxb49','merc','bird57','vintage-6252-us-purple','eldo59','sled49','100-56593-magenta','100-56593-yellow','100-85628','100-b2265-black','100-b2265-red','100-27835-cad59-drop','100-b2278-blue','100-b2278-magenta','100-56589-black','100-56589-silver','100-19028-c53','100-22053-blue','100-22053-yellow','100-b2264-blue','100-b2264-red','100-corvette-c5-22056-silver','100-20440-c98','100-19486-boxster','100-57348','100-53810-series1'].includes(car.key)&&j<2); // (the open Corvettes of 1953 and 1998, the SR-2, the Boxster and the Series 1 have a screen and no vents; the open Barracudas and Mustangs, the chopped Mercury, the finned convertible of 1959, the 1957 two-seater and the open Corvettes of 1958 have a low screen and no quarter lights)
   assert.ok((wheel>60||['fleetline','rockster','impala','monte','c10','wagon','thunder','oxbow'].includes(like(car))&&detail===3)&&(deck>100||S.cabin.open)&&seatOK&&paneOK,car.key+' wheel '+wheel+' seats '+seats+' centre '+centralSeat+' panes '+panes);
  }
 });
@@ -1106,7 +1106,7 @@ test('Hot Wheels id creature body construction follows the physical casting',()=
 // The library grows by hundreds of physical editions. Loading its metadata
 // must not calibrate any parked vehicle, and selected physics is memoized.
 test('garage metadata leaves unselected road physics lazy and selected physics identical',async()=>{
- const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=57')]);
+ const [{ROAD_TEAMS:teams,roadTeam:find,physics:compute},{ROAD_CARS:specs}]=await Promise.all([import('../public/f1/src/roadcar.js?lazy-test'),import('../public/f1/src/garage-data.js?v=58')]);
  assert.ok(teams.every(t=>typeof Object.getOwnPropertyDescriptor(t.road,'phys').get==='function'));
  for(const t of [teams[0],teams.at(-1)]){
   assert.equal(find(t.id),t);const p=t.road.phys;assert.equal(p,t.road.phys);
@@ -1359,7 +1359,7 @@ test('100% El Camino cargo tray occludes fixed arch liners from actual showroom 
 // All six Kalifornia Kustoms rocker mouldings are on sheet metal, not
 // across a wheel opening. Test the actual chrome ribbon triangles at each LOD.
 test('100% redrawn castings: the older file of such a car never brings its first mesh back',async()=>{
- const {loadCars}=await import('../public/f1/src/roadload.js?v=44');
+ const {loadCars}=await import('../public/f1/src/roadload.js?v=45');
  // 2009 shares its first file with 2012, which has been redrawn: it is asked for last
  const car=roadTeam(2012).road,before=buildRoadCar(car,0).v.length;await loadCars([roadTeam(2012)]);await loadCars([roadTeam(2009)]);
  assert.equal(buildRoadCar(car,0).v.length,before);assert.equal(roadGeometry(car).S.front,.83);
