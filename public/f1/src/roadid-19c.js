@@ -1,10 +1,12 @@
 // Original sectional recreations of nine distinct physical 2019 id castings.
 // The Batmobile family uses independently sculpted decks/pods/fins, not one
 // body recolored five times. No scans, mesh downloads or embedded photos.
-import {CARS} from './roadid-19c-data.js?v=1';
+import {CARS} from './roadid-19c-data.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 import {id5WheelRecipe,idHardware} from './roadid-tools.js?v=1';
-import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=3';
+import {shapes as oldRod,features as rodFeatures} from './roadnft-s1.js?v=4';
+import {cinquecento} from './roadhatches.js?v=1';
+const CIN=cinquecento('cinquecento',id5WheelRecipe());
 const u=t=>Math.max(0,Math.min(1,t)),smooth=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(x,w)=>Math.exp(-((x/w)**2)),span=(d,a,b,r)=>smooth((d-a)/r)*smooth((b-d)/r);
 const cuts=[[0,.035,.075,.13,.20,.29,.39,.50,.61,.72,.82,.90,.96,1],[0,.07,.15,.26,.38,.51,.64,.77,.89,1]];
 function form(id,{f,rows,roof,cab,tail,nose,sill=.15,shoulder=[.058,.042],extra={}}){
@@ -45,7 +47,8 @@ export const shapes={
  'id-fxb28':form(1225,{f:.26,sill:.12,rows:[[0,.25,.30,.52],[.03,.29,.34,.76],[.12,.34,.44,.92],[.19,.40,.53,.95],[.26,.45,.60,.97],[.36,.49,.60,.91],[.46,.53,.62,.78],[.56,.56,.63,.77],[.65,.58,.69,.88],[.74,.62,.78,.97],[.84,.65,.82,.98],[.94,.64,.76,.98],[1,.56,.64,.93]],roof:[[.43,.67],[.49,.84],[.56,.93],[.61,.94],[.67,.87],[.72,.75]],cab:[.40,.54,.63,.75,.54,.37,.58,.66],nose:[[.07,.06],[.16,.02],[.23,.02],[.27,.042]],tail:[[.11,.10],[.30,.02],[.50,.026],[.62,.051]],extra:{eye:.42,shoulder:[.092,.064],bonnet(d,x,{yc,yh,f}){return yc+(yh-yc)*f*f-.022*bump(x-.47,.16)*span(d,.16,1.56,.3);},sideWidth(d,y,{w,t}){return w-.043*t*t-.047*span(d,2.0,3.45,.33)*bump(y-.40,.12);}}}),
  // Fiat 500e short rounded city car, tall roof with large glass doors, lean
  // bumper with chrome mesh low down and circular headlamp pockets.
- 'id-fxb29':form(1226,{f:.19,sill:.14,rows:[[0,.46,.44,.70],[.039,.51,.503,.801],[.087,.55,.537,.871],[.133,.566,.562,.922],[.19,.59,.58,.96],[.29,.62,.61,.95],[.39,.64,.63,.94],[.50,.64,.64,.94],[.62,.64,.65,.96],[.74,.63,.66,.97],[.85,.60,.63,.97],[.94,.55,.59,.93],[1,.52,.56,.84]],roof:[[.29,.68],[.37,.86],[.46,.96],[.56,.97],[.64,.96],[.72,.91],[.80,.80],[.87,.65]],cab:[.27,.44,.69,.89,.78,.62,.63,.78],nose:[[.10,.075],[.22,.02],[.38,.022],[.46,.058]],tail:[[.12,.08],[.30,.02],[.45,.022],[.52,.041]],extra:{eye:.20,shoulder:[.075,.06],sideWidth(d,y,{w,t}){return w-.027*t*t-.017*bump(y-.60,.15)*span(d,.88,2.42,.24);}}})
+ // (the 500e: a body of its own, roadhatches.js)
+ 'id-fxb29':CIN.shapes.cinquecento,
 };
 
 
@@ -91,9 +94,9 @@ function features(kit){
   }
   ctx.twin(()=>{
    rod([[.078,1.145,.842],[.067,1.349,.842]],.014,black,mat,6);
-   if(hi)for(let j=0;j<6;j++)box(.278,1.304,.998+j*.058,.027,.219,.018,grey,armor);
-   ctx.line(ctx.side,[[.175,.432],[.339,.44]],.021,amber,LENS,.016);
-   ctx.line(ctx.side,[[4.544,.555],[4.688,.567]],.019,red,LIGHT,.017);
+   if(ctx.close)for(let j=0;j<6;j++)box(.278,1.304,.998+j*.058,.027,.219,.018,grey,armor);
+   
+   ctx.line(ctx.side,[[4.460,.760],[4.580,.766]],.019,red,LIGHT,.017);
   });
   ordinary(ctx,'#33353a','#bc202a','HW RACE TEAM','#e5c659');idbase(ctx);
  },
@@ -336,28 +339,7 @@ function features(kit){
   for(let i=0;i<6;i++){const a=i*Math.PI/3;rod([[.08*Math.cos(a),.42+.08*Math.sin(a),.189],[.14*Math.cos(a+.4),.42+.14*Math.sin(a+.4),.193]],.019,gold,chrome);}
   ordinary(ctx,'#33353a','#bdab73','BATMAN','#e5d4ad');idbase(ctx);
  },
- 'id-fxb29'(ctx){
-  const {g,hi,far,paint,PAINT,front,rear,side,bonnet,dz,twin,line}=ctx,{box,rod,lamp}=shop(ctx);
-  slit(ctx,ctx.prow,[[-.588,.235,.323],[-.44,.201,.361],[0,.192,.38],[.44,.201,.361],[.588,.235,.323]],dark,mat,.009);
-  if(hi)for(let i=0;i<5;i++)line(ctx.prow,[[-.49,.241+i*.022],[0,.218+i*.032],[.49,.241+i*.022]],.008,silver,chrome,.017);
-  twin(()=>{
-   for(const [x,y,r] of [[.537,.725,.106],[.519,.511,.053]]){
-    const band=(a,b,z,c,m)=>grid(g,range(ctx.close?26:hi?15:8,t=>[a,b].map(k=>ctx.prow(x+k*r*Math.cos(2*Math.PI*t),y+k*r*Math.sin(2*Math.PI*t),z))),c,m,true);
-    band(.001,1.12,.009,black,mat);
-    band(.805,1.04,.016,silver,chrome);
-    band(.001,.82,.019,ice,LENS);
-    if(hi)band(.22,.51,.024,grey,LENS);
-   }
-   slit(ctx,ctx.stern,[[.454,.527,.818],[.551,.511,.86],[.658,.545,.829]],dark,mat,.011);
-   line(ctx.stern,[[.485,.57],[.481,.778],[.537,.823],[.619,.79],[.628,.595],[.584,.552],[.485,.57]],.029,red,LIGHT,.021);
-   line(ctx.stern,[[.508,.639],[.598,.641]],.024,ice,LENS,.022);
-   line(ctx.stern,[[0,.623],[.295,.635]],.023,silver,chrome,.017);
-   line(ctx.stern,[[.391,.292],[.638,.31]],.029,red,LIGHT,.017);
-   line(front,[[.052,.61],[.292,.642]],.018,silver,chrome,.022);
-   line(side,[[.961,.238],[1.37,.212],[2.347,.246]],.019,silver,METAL,.019);
-   if(!far){line(side,[[.96,.90],[1.00,.29],[2.33,.29],[2.39,.97]],.007,tint(paint,.25),mat,.010);line(side,[[2.16,.91],[2.29,.91]],.015,silver,METAL,.012);rod([[.521,.929,.968],[.706,1.001,.982],[.806,1.068,.971]],.024,dark,mat);loft(ctx,[[.909,.799,.043,1.058,1.114],[.951,.806,.085,1.031,1.132],[1.032,.805,.071,1.045,1.122]],paint,PAINT);}
-  });
-  boxBand(ctx,front,0,.111,.607,.069,red,gloss,.026);
+ 'id-fxb29'(ctx){CIN.features(kit).cinquecento(ctx);
   wheel(ctx,{face:'#e4e1d8',metal:true,band:'#c7c9ca',series:'HW METRO',print:'#eeefe9'});idbase(ctx);
  }
  };

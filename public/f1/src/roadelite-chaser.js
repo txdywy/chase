@@ -1,9 +1,9 @@
 // Elite 64 HGW10 Toyota Chaser, independent photo-calibrated pilot. Original parametric geometry.
 // Official reference: https://creations.mattel.com/products/hwc-elite-64-series-1996-toyota-chaser-jzx100-hgw10
 // Toy-to-world dimensions estimated from side views 03/04, with OEM wheelbase 2.730 m.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit,hemOf,wipers} from './road100-sport.js?v=1';
+import {fit,hemOf,wipers} from './road100-sport.js?v=2';
 const L=4.650,F=.850,WB=2.730,REAR=F+WB,blue='#466db6';
 const shape=fit({...shell,front:F,length:L,studioCamber:.0349,rhd:true,fairing:.095,crisp:.010,sill:.145,shoulder:[.100,.076],arches:[[.345,.013,0,1],[.350,.014,0,1]],
  body:[[0,.670,.686,.845],[.055,.715,.728,.873],[.16,.752,.772,.900],[.36,.790,.803,.918],[.60,.825,.840,.932],[.85,.852,.870,.936],[1.10,.886,.895,.926],[1.34,.929,.926,.913],[1.65,.943,.945,.908],[2.18,.948,.949,.907],[2.78,.952,.950,.909],[3.20,.950,.954,.915],[3.58,.941,.954,.934],[3.89,.943,.946,.934],[4.20,.927,.927,.918],[4.46,.902,.909,.891],[4.65,.860,.884,.854]],

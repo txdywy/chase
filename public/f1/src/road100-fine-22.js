@@ -1,6 +1,6 @@
 // The fuel altereds of the 100% series: two stubby Italian coupes without a roof and a bucket of 1923 under a wing, each behind a bare frame that
 // carries a blown engine. Drawn from curves of their own (road100-prewar.js) after photographs of the castings; no scans, no third-party meshes, no marks.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {prewar} from './road100-prewar.js?v=2';
 import {v8,coil} from './road100-engine.js?v=1';
 import {five,mix} from './road100-trim.js?v=1';

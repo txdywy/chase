@@ -1,7 +1,7 @@
 import {CARS as NB} from './road100-99-b-data.js?v=1';
 import {CARS as ND} from './road100-99-d-data.js?v=1';
 import {CARS as ME} from './road100-mid-e-data.js?v=1';
-import {CARS as NF} from './road100-99-f-data.js?v=1';
+import {CARS as NF} from './road100-99-f-data.js?v=2';
 import {CARS as EB} from './road100-early-b-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';
 const H='https://hwcollectorsnews.com/',I='https://images.hwcollectorsnews.com/images/Variation/wm/',S='https://southtexasdiecast.com/hwguide/';

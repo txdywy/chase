@@ -1,6 +1,6 @@
 // Three show and record cars of the 100% series, each like nothing else: the tank of an aeroplane's wing on four thin wheels, Jeffries' ray with its
 // glass bubble, and Roth's Outlaw. Drawn from photographs of the castings; no scans, no third-party meshes, no makers' marks.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {bare,steers} from './road100-bare.js?v=1';
 import {v8,slab,coil} from './road100-engine.js?v=1';
 import {mix,unit,smooth} from './road100-trim.js?v=1';

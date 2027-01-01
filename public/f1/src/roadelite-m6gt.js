@@ -1,8 +1,8 @@
 // 2025 Elite64 HWG05 McLaren M6GT, orange physical blister issue. The reference
 // rear shell actually lifts off the engine, retaining the rear wheels/chassis.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {fit} from './road100-sport.js?v=2';
 const L=4.21,F=.865,WB=2.42,Z=F+WB,E=2.78,key='elite-hwg05';
 const shape=fit({...shell,thin:false,front:F,length:L,fairing:.085,crisp:.010,clearance:.025,ownDoors:true,valley:true,eye:.27,shoulder:[.110,.096],sill:.178,flare:[0,.5,.6],arches:[[.344,.010,0,1],[.366,.012,0,1]],
  body:[[0,.253,.285,.564],[.045,.292,.330,.641],[.14,.323,.422,.722],[.28,.363,.529,.806],[.45,.411,.635,.860],[.66,.456,.716,.896],[.865,.501,.749,.915],[1.12,.535,.732,.911],[1.35,.610,.702,.884],[1.57,.710,.694,.843],[1.88,.732,.702,.834],[2.23,.745,.738,.836],[2.55,.742,.752,.851],[2.78,.752,.769,.875],[3.02,.750,.785,.909],[3.285,.752,.800,.925],[3.55,.753,.796,.916],[3.79,.735,.762,.895],[4.01,.699,.728,.864],[4.21,.668,.690,.818]],

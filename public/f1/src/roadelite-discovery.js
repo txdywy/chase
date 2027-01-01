@@ -1,8 +1,8 @@
 // HNJ65 1994 Land Rover Discovery, Mod Shop physical yellow and tan cabin.
 // Actual boxy four-door Series 1 body, black bonnet panel, raised rear roof,
 // independent yellow steels or silver alloy set, removable roof accessories.
-import {tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import {fit}from'./road100-sport.js?v=1';
+import {tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import {fit}from'./road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import {overlandKit}from'./roadelite-overland-kit.js?v=1';
 import {clubTools}from'./roadclub.js?v=5';

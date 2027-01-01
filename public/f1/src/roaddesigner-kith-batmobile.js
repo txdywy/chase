@@ -3,8 +3,8 @@
 // diecast geometry only: no functional equipment or invented opening parts.
 // Actual enlarged rear wheels, scalloped gold fins, amber fixed glazing,
 // all-over dark KITH monogram and gold bat emblems, native vector meshes.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';

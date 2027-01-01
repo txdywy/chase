@@ -3,7 +3,7 @@
 // over a black tube frame and a blown eight. In the form of road09e.js, from photographs of the casting and the drawing on its card;
 // no scans, third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.

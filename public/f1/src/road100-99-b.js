@@ -2,7 +2,7 @@
 // Body stations trace actual loose model proportions: see evidence notes.
 import {CARS} from './road100-99-b-data.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {etypeShape,etypeWheel,etypeFeature,etypeOpener} from './road100-fine-etype.js?v=1';
+import {etypeShape,etypeWheel,etypeFeature,etypeOpener} from './road100-fine-etype.js?v=2';
 const clamp=t=>Math.min(1,Math.max(0,t)),s=t=>clamp(t)**2*(3-2*clamp(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const fine=[[0,.025,.05,.08,.12,.17,.24,.32,.40,.48,.56,.64,.72,.79,.85,.91,.96,1],[0,.07,.14,.22,.32,.43,.55,.68,.82,1]];
 function form(id,{front,rows,roof,cab,sill,shoulder,nose,tail,sweep,extra={}}){

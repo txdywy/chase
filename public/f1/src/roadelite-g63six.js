@@ -2,10 +2,10 @@
 // matte black, red rim lips, chrome front and rear bars, black/red seats,
 // separate short pickup tray and a real tandem pair of rear axles.
 // Body and deck stations independently fitted against the physical photos.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {lin} from './mesh.js?v=5';
 const key='elite-jcp45',L=5.81,F=.84,WB=3.66,ZN=F+WB,T=.58,B0=3.32;

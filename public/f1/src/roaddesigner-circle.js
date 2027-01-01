@@ -1,10 +1,10 @@
 // HPH63 Paul George Circle Tracker (Nike/Mattel), an independently reconstructed
 // fantasy stock-car casting. Official 6-view product reference, dimensions
 // and simulated performance estimated from the toy and a stock-car envelope.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const key='designer-hph63',L=4.74,F=.84,WB=2.80,Z=F+WB;
 const shape=fit({...shell,elitePrecisionLOD:true,fan:28,front:F,length:L,sill:.16,ownDoors:true,clearance:.022,fairing:.10,crisp:.013,shoulder:[.15,.11],arches:[[.383,.018,0,1],[.393,.018,0,1]],

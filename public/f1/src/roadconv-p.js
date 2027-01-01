@@ -3,7 +3,7 @@
 import {studio,redline,branded,several} from './roadconv-kit.js?v=2';
 import {STRIDE,lin} from './mesh.js?v=5';
 import {recoat,alike} from './road100-fine.js?v=1';
-import {rims,windowFrame,raised,inside,any,lettered,wall} from './roadhouse.js?v=1';
+import {rims,windowFrame,raised,inside,any,lettered,wall} from './roadhouse.js?v=2';
 import {pod,flank as flankOf} from './road100-trim.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),TAU=2*Math.PI;
 const W='#f5f4f0',K='#101114',CH='#c9cfd5',BR="'Brush Script MT','Segoe Script','Snell Roundhand',cursive,serif",SL="'Rockwell','Roboto Slab',Georgia,'Times New Roman',serif";

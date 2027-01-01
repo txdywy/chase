@@ -40,7 +40,7 @@ export const CARS=[
   },
   "ratios": null,
   "dims": {
-   "length": 4.92,
+   "length": 4.8,
    "width": 2.0,
    "height": 1.65,
    "wheelbase": 3.02,
@@ -704,18 +704,18 @@ export const CARS=[
   },
   "ratios": null,
   "dims": {
-   "length": 3.57,
-   "width": 1.72,
-   "height": 1.57,
-   "wheelbase": 2.15,
-   "trackF": 1.43,
-   "trackR": 1.43
+   "length": 3.546,
+   "width": 1.66,
+   "height": 1.48,
+   "wheelbase": 2.3,
+   "trackF": 1.38,
+   "trackR": 1.38
   },
   "tyres": {
-   "front": "195/45 R18",
-   "rear": "195/45 R18",
-   "rimF": 18,
-   "rimR": 18
+   "front": "195/45 R17",
+   "rear": "195/45 R17",
+   "rimF": 17,
+   "rimR": 17
   },
   "est": {
    "lat": 0.84,
@@ -773,7 +773,7 @@ function flame({fill,word},z,y,w=1,h=.23,typeScale=.16){
 function bat({fill,disc},z,y,k=.16,oval=true){if(oval)disc(G,z,y,k*1.15);fill(B,...[[-1,.26],[-.45,.42],[-.24,.08],[-.12,.20],[-.08,.46],[.08,.46],[.12,.20],[.24,.08],[.45,.42],[1,.26],[.62,-.22],[.34,-.03],[0,-.49],[-.34,-.03],[-.62,-.22]].map(([x,v])=>[z+k*x,y+k*v]));}
 const id=(a,z,y,h=.08,c=W)=>a.word('id',z,y,h,c);
 export const ART={
- 'id-fxb21':[a=>{stripe(a,2.38,B,0,.31);stripe(a,2.38,G,0,.18);a.both(()=>{flame(a,.082,.628,1.456,.373,.085);a.word('TAYLOR',-.961,.864,.052,B);a.word('RACE TEAM',1.13,.868,.062,G);id(a,1.68,.66);});}],
+ 'id-fxb21':[a=>{stripe(a,2.38,B,0,.31);stripe(a,2.38,G,0,.18);a.both(()=>{flame(a,.082,.628,1.456,.373,.085);a.word('TAYLOR',-.961,.864,.052,B);a.word('RACE TEAM',1.00,.955,.056,G);id(a,1.68,.66);});}],
  'id-fxb22':[a=>{stripe(a,2.43,B,0,.54);stripe(a,2.43,G,.12,.05);a.top(()=>a.word('25',.11,0,.31,W,{turn:Math.PI/2}));a.both(()=>{a.fill(G,[-1.062,.31],[1.11,.477],[1.014,.306],[-1.06,.234]);flame(a,.191,.61,1.16,.332,.096);a.word('25',-.694,.571,.235,W,{slant:1});id(a,1.40,.49);});}],
  'id-fxb23':[a=>{for(const q of [-.32,.32])stripe(a,2.06,W,q,.07);a.both(()=>{a.fill('#737da2',[-.938,.334],[-.54,.48],[.38,.49],[.05,.65],[.961,.738],[.713,.33]);a.word('19',-.568,.593,.212,W,{slant:1});flame(a,.181,.626,.89,.274,.112);id(a,.716,.43);});a.top(()=>a.word('19',-.75,0,.20,W,{turn:Math.PI/2}));}],
  'id-fxb24':[a=>{a.both(()=>{a.line(S,.058,[-1.65,.36],[-.67,.52],[.08,.61],[1.43,.80]);a.line(G,.035,[-.57,.47],[.88,.43],[1.31,.62]);id(a,.70,.54,.12,G);});}],

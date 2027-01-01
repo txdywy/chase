@@ -2,8 +2,8 @@
 // tipped up from behind over the same frame as road11i.js. From photographs of the casting and the drawings on its card; no scans, third-party
 // meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {chassis} from './road14g.js?v=2';
+import {parts26} from './road26f.js?v=4';
+import {chassis} from './road14g.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 

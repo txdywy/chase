@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';import{ELITE_ART}from'../public/f1/src/roadelite-data.js?v=1';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{STRIDE}from'../public/f1/src/mesh.js?v=5';import{site}from'../scripts/site.mjs';import{createHash}from'node:crypto';
+import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';import{ELITE_ART}from'../public/f1/src/roadelite-data.js?v=1';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{STRIDE}from'../public/f1/src/mesh.js?v=5';import{site}from'../scripts/site.mjs';import{createHash}from'node:crypto';
 const records=[[4013,'JNF04',4009],[4014,'JNF05',4001],[4015,'JNF07',4004]];const teams=ROAD_TEAMS.filter(t=>records.some(a=>a[0]===t.id||a[2]===t.id));await loadCars(teams);
 const hash=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
 for(const [id,sku,orig]of records){const t=teams.find(t=>t.id===id),o=teams.find(t=>t.id===orig);

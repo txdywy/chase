@@ -1,7 +1,7 @@
 // Convention cars, set g: nine '55 Chevy Panels, from photographs of each car and of the bare casting, seen from every side.
 import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
+import {forms26} from './road26.js?v=4';
 import {recoat,alike} from './road100-fine.js?v=1';
 import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
@@ -236,6 +236,7 @@ const SCRIPT={font:'italic 700',face:'"Brush Script MT","Segoe Script","Comic Sa
 const BIKES={'cv-gdf79':{tank:'#f2f2ee',saddle:'#141416',tyre:true},'cv-n20-cmn':{}};
 const white=redline([0,1],{c:'#e9edf2',at:.62,w:.014});
 
+export {van as panelVan};
 export const TRIM={
  // Black, with a white roof and white doors, for a highway patrol: a six-pointed star round a route shield on each door and on the roof.
  'cv-gdf79':van({kit:{post:'#f2f1ed'},after:several(white,glazed('#1d2124')),art(t){

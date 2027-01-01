@@ -1,9 +1,9 @@
 // JNF05 raw ZAMAC 140 anniversary physical variation: red cockpit and matte black hubs.
 // The door seam crosses the roundel on the 140th anniversary casting.
 // Official Mattel photos show the painted hub steelies, auxiliary covered lamps and side pipe.
-import {roadPack} from './roadmodels.js?v=62';
-import {donorPack} from './road100-donor.js?v=2';
-import {steelies} from './road100-fine-9.js?v=2';
+import {roadPack} from './roadmodels.js?v=63';
+import {donorPack} from './road100-donor.js?v=3';
+import {steelies} from './road100-fine-9.js?v=3';
 import {lin,STRIDE} from './mesh.js?v=5';
 const base=roadPack('sl300');
 const wheel={...steelies,polished:false,bright:false,unpolished:true,tone:'#292a2b',cap:'#292a2b',capRadius:.048,dish:.027,lip:.016,holes:[.123,.010,2.1],caliper:'#2a2c2f'};
