@@ -1,5 +1,7 @@
 # Shelby Turbine 6265
 
-The [production guide](https://onlineredlineguide.com/69/69_shelby_turbine/69_shelby_turbine.html) and [light blue casting](https://onlineredlineguide.com/69/69_shelby_turbine/69_shelby_turbine_light_blue.jpg) informed the lowered nose and silver intake. The [1969 catalogue](https://nchwa.com/1969.html) lists the Shelby and 69 decals. This sample retains the existing green finish, blue glass and dark offset seat. Exact grille rib count, decal scale, lettering and placements are visual estimates.
+Photographs of green, chrome and copper cars show the cockpit on the right of the car and the raised turbine deck on the left, with three gills and a plain silver disc on it. The two fields in front and behind are sunk, a head fairing stands behind the cockpit, and the lower half of the hull is bare zinc. The name and the numbers are paper.
 
-Check the left seat aperture and solid turbine deck from above, the glass returns from either flank and the silver slats from the rear quarter. The two side numbers and the rear deck number have separate outward-facing print frames.
+All heights, the underside and the interior are estimates.
+
+Among the sources: [production guide](https://onlineredlineguide.com/69/69_shelby_turbine/69_shelby_turbine.html), [light blue casting](https://onlineredlineguide.com/69/69_shelby_turbine/69_shelby_turbine_light_blue.jpg), [1969 catalogue](https://nchwa.com/1969.html).

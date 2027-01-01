@@ -4,7 +4,7 @@
 // bare cast base below the waist. What no photograph shows is an estimate.
 import {lin} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {arch,body,bump,curve,mix,pack as cars,poly,range,smooth,unit} from './roadvintage-skin.js?v=1';
+import {arch,body,bump,curve,mix,pack as cars,poly,range,smooth,unit} from './roadvintage-skin.js?v=2';
 const L=4.25,F=.988,R=3.557,SLIDE=[29,0,0,0];
 const zinc=[lin('#c1c3be'),[K.COLOR,.38,.72,.26]],ivory=[lin('#f0ece0'),[K.COLOR,.52,.03,.22]],white=[lin('#efeee4'),[K.COLOR,.36,.03,.50]],orange=[lin('#da772b'),[K.COLOR,.5,.03,.3]];
 const mid=curve([[0,.585],[.12,.612],[.5,.690],[1.0,.768],[1.4,.815],[1.8,.858],[2.2,.900],[2.6,.930],[2.9,.945],[3.4,.968],[3.75,.985],[4.05,.975],[L,.940]]);

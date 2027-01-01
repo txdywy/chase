@@ -1,3 +1,7 @@
 # Ford Mark IV 6257
 
-The [Redline Guide casting comparison](https://onlineredlineguide.com/69/69_ford_mk_iv/69_ford_mk_iv.html) distinguishes the US and Hong Kong variants. This pass retains the lime US body, clear glass and black interior. The scoop perimeter rolls into the existing dish. Twelve tapered vent impressions ride on the hinged rear shell. The two metal outlets stay with the chassis throughout opening. Lip radii, relief depth and dark exhaust interiors are visual estimates.
+Cab, bonnet and nose are one piece, with an outlet sunk behind a lip. The rear cover turns at the tail; its tunnel carries a long hatch and, on the left alone, three groups of slits. Photographs of the tail show a plain panel without pipes, so none are drawn.
+
+The tail panel's detail, the engine below its trumpets and the floor are estimates.
+
+Among the sources: [Redline Guide casting comparison](https://onlineredlineguide.com/69/69_ford_mk_iv/69_ford_mk_iv.html).

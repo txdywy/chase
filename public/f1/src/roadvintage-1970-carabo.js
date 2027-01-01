@@ -4,7 +4,7 @@
 // shows is an estimate.
 import {lin} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
-import {arch,body,mix,pack as cars,poly,range,shape,smooth,unit} from './roadvintage-skin.js?v=1';
+import {arch,body,mix,pack as cars,poly,range,shape,smooth,unit} from './roadvintage-skin.js?v=2';
 const L=4.16,F=.955,R=3.393,PIN=[7,0,.62,1.22];
 const black=[lin('#151718'),[K.COLOR,.20,.04,.86]],flatBlack=[lin('#252827'),[K.COLOR,.62,.03,.12]],orange=[lin('#ff8d22'),[K.COLOR,.38,.03,.30]],hide=[lin('#1d1f1f'),[K.COLOR,.50,.04,.20]];
 // Heights of the middle, of the edge where the flat top turns down (that of the roof, then of the slats), of the shoulder; and how far out they run.
