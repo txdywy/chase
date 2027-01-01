@@ -2,10 +2,10 @@
 // road18b.js and the open car of road18f.js, without their bonnets, over the blown eight of road17.js. From
 // photographs of the castings and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {bay17} from './road17.js?v=1';
-import {SHAPES18B,WHEELS18B,SEAM18B,features18b} from './road18b.js?v=2';
-import {SHAPES18F,WHEELS18F,features18f} from './road18f.js?v=2';
+import {parts26} from './road26f.js?v=4';
+import {bay17} from './road17.js?v=2';
+import {SHAPES18B,WHEELS18B,SEAM18B,features18b} from './road18b.js?v=3';
+import {SHAPES18F,WHEELS18F,features18f} from './road18f.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const T=SHAPES18B.tbird,TBAY=[.105,1.500],thalf=d=>.640+.020*smooth((d-.1)/1.0);
 

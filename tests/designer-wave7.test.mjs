@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';
-import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{DESIGNER_ART}from'../public/f1/src/roaddesigner-data.js?v=1';import{K}from'../public/f1/src/car.js?v=7';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';import{DESIGNER_ART}from'../public/f1/src/roaddesigner-data.js?v=2';import{K}from'../public/f1/src/car.js?v=7';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';import{site}from'../scripts/site.mjs';
 const t=ROAD_TEAMS.find(t=>t.id===5012),r=t.road;await loadCars([t]);const G=roadGeometry(r);
 test('2021 HHB82 Gucci 100 is a separate limited original SKU from the NFT Seville; white, native monogram and real fixed glass sunroof',()=>{
  assert.equal(seriesOf(t),'designer');assert.equal(r.physicalSku,'HHB82');assert.equal(r.designerReleaseYear,2021);assert.equal(r.open,undefined);assert.equal(ROAD_TEAMS.filter(t=>t.road.physicalEdition===r.physicalEdition).length,1);
@@ -14,4 +14,20 @@ test('HHB82 five LODs: tinted separate glass panel, chrome wire wheels and gold-
  }
  assert.ok(f>100&&b>100&&glass>30&&roof>20,[d,glass,roof]);if(d>=1)assert.ok(white>80&&ring>40,[d,white,ring]);
  }
+});
+
+test('HHB82 rear quarter lights remain glazed and textile starts behind the sunroof',()=>{
+ const {v}=buildRoadCar(r,3),sides=new Set(),sun=lin('#171c20');
+ let aft=-Infinity,start=Infinity;
+ for(let i=0;i<v.length;i+=STRIDE){
+  if(v[i+9]!==K.GLASS)continue;
+  const x=v[i],y=v[i+1],z=v[i+2];
+  if(Math.abs(x)>.68&&y>1.03&&y<1.31&&z-G.z0>3.49&&z-G.z0<3.72)sides.add(Math.sign(x));
+  if(y>1.37&&sun.every((c,j)=>Math.abs(c-v[i+j+6])<1e-5))aft=Math.max(aft,z);
+ }
+ const noop=()=>{};
+ DESIGNER_ART[r.key][0]({top:fn=>fn(),both:noop,tail:noop,line:noop,word:noop,
+  fill:(_, ...pts)=>{start=Math.min(start,...pts.map(p=>p[0]));}});
+ assert.deepEqual([...sides].sort(),[-1,1]);
+ assert.ok(Number.isFinite(start-aft)&&start-aft>.08&&start-aft<.23);
 });

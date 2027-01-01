@@ -3,7 +3,7 @@
 import {at,along,flames,lid} from './road100-ink-data.js?v=1';
 
 const W='#f1f0ea',K='#141518',SILVER='#cfd3d6';
-const S69=at(.866,2.745),S68=at(.790,2.746),S67=at(.790,2.743),S70=at(.985,2.743),SC=at(.860,2.819);
+const S69=at(.866,2.745),S68=at(.790,2.746),S67=at(.790,2.743),S70=at(.940,2.743),SC=at(.860,2.819);
 // Two stripes over the car, their middles x either side of the centre: from and to in distances from the nose.
 const pair=(a,S,c,x,w,...runs)=>a.top(()=>{for(const [u,v] of runs)for(const s of [-1,1])a.fill(c,[S(u),s*x-w/2],[S(v),s*x-w/2],[S(v),s*x+w/2],[S(u),s*x+w/2]);});
 const bar=(a,S,c,d0,d1,y0,y1)=>a.fill(c,[S(d0),y0],[S(d1),y0],[S(d1),y1],[S(d0),y1]);
@@ -41,7 +41,7 @@ const fast=a=>{a.top(()=>{for(const [u,v] of [[-.05,1.40],[1.90,3.25],[3.95,4.55
   a.word('MUSTANG',S67(1.60),.560,.044,K);for(const [c,o] of [['#2f5fae',0],[W,.022],['#cf3230',.044]])bar(a,S67,c,1.815+o,1.837+o,.515,.605);});};
 
 // ---- 1970 ----
-const boss=(n,c)=>a=>a.both(()=>{a.word('BOSS',S70(1.80),.590,.078,c,{squash:1.10});a.word(n,S70(1.80),.510,.078,c,{squash:1.20});});
+const boss=(n,c)=>a=>a.both(()=>{a.word('BOSS',S70(1.570),.578,.062,c,{squash:1.10});a.word(n,S70(1.570),.512,.062,c,{squash:1.20});});
 const slash=(a,c=K)=>a.both(()=>{a.fill(c,...along(S70,[[1.700,.560],[1.860,.560],[1.800,.300],[3.02,.300],[3.02,.262],[1.560,.262]]));a.line(c,.010,...along(S70,[[1.86,.335],[3.02,.335]]));for(const y of [.281])a.line(c,.038,...along(S70,[[4.12,y+.06],[4.70,y+.09]]));});
 const hood=(a,x,c=K)=>a.top(()=>a.fill(c,[S70(-.05),-x*.94],[S70(1.47),-x],[S70(1.47),x],[S70(-.05),x*.94]));
 
@@ -76,11 +76,11 @@ export const ART={
  '100-56592-lime':[trail],'100-56592-magenta':[trail],
  '100-54537':[shelby(W)],'100-57352':[shelby(W)],'100-29362-gt500':[shelby(W)],'hundred-j2814':[shelby('#1f3aa0')],
  '100-56590-red':[fast],'100-56590-silver':[fast],
- '100-24887':[boss('429','#dfe6ea')],'100-29695-boss429':[boss('429',W)],'100-m3689':[boss('429',W)],'100-m3264-boss':[boss('429','#2b2e33')],
- '100-29696-boss302':[a=>{hood(a,.655);slash(a);a.both(()=>{a.word('BOSS',S70(1.80),.665,.060,K,{squash:1.15});a.word('302',S70(1.80),.596,.060,K,{squash:1.20});});a.top(()=>a.fill(K,[S70(4.10),-.60],[S70(4.72),-.60],[S70(4.72),.60],[S70(4.10),.60]));}],
- 'hundred-h2988':[a=>{hood(a,.420);a.both(()=>{bar(a,S70,'#3a3d3f',1.42,3.02,.205,.330);for(let j=0;j<5;j++)a.line('#9aa09b',.006,[S70(1.42),.222+j*.024],[S70(3.02),.222+j*.024]);bar(a,S70,K,1.44,1.78,.212,.322);a.word('mach 1',S70(1.61),.266,.078,'#d9dcda',{squash:.95});a.word('Mustang',S70(1.74),.405,.060,K,{slant:1});});}],
+ '100-24887':[boss('429','#dfe6ea')],'100-29695-boss429':[boss('429',W)],'100-m3689':[a=>{a.both(()=>{bar(a,S70,K,-.1,5,.05,.345);bar(a,S70,K,-.1,5,.366,.377);});boss('429','#d6d8da')(a);}],'100-m3264-boss':[boss('429','#2b2e33')],
+ '100-29696-boss302':[a=>{hood(a,.655);slash(a);a.both(()=>{a.word('BOSS',S70(1.63),.665,.056,K,{squash:1.15});a.word('302',S70(1.63),.601,.056,K,{squash:1.20});});a.top(()=>a.fill(K,[S70(4.10),-.60],[S70(4.72),-.60],[S70(4.72),.60],[S70(4.10),.60]));}],
+ 'hundred-h2988':[a=>{a.top(()=>{const e=[[-.05,.566],[.30,.600],[.80,.628],[1.30,.655],[1.560,.665],[1.594,.640]];a.fill(K,...e.map(([d,x])=>[S70(d),-x]),...e.map(([d,x])=>[S70(d),x]).reverse());});a.both(()=>{bar(a,S70,'#3a3d3f',1.42,3.02,.205,.330);for(let j=0;j<5;j++)a.line('#9aa09b',.006,[S70(1.42),.222+j*.024],[S70(3.02),.222+j*.024]);bar(a,S70,K,1.44,1.78,.212,.322);a.word('mach 1',S70(1.61),.266,.078,'#d9dcda',{squash:.95});a.word('Mustang',S70(1.60),.395,.058,K,{slant:1});});}],
  '100-53800-mustang':[a=>{a.top(()=>{a.fill(K,[S70(-.05),-.105],[S70(1.47),-.105],[S70(1.47),.105],[S70(-.05),.105]);a.disc(K,S70(.70),-.39,.170);a.disc(W,S70(.70),-.39,.158);a.word('15',S70(.70),-.39,.200,K,{turn:Math.PI});});
-  slash(a);a.both(()=>{a.disc(K,S70(2.42),.590,.205);a.disc(W,S70(2.42),.590,.192);a.word('15',S70(2.42),.590,.240,K);a.word('BOSS',S70(1.79),.655,.052,K,{squash:1.1});a.word('302',S70(1.79),.594,.052,K,{squash:1.1});
+  slash(a);a.both(()=>{a.disc(K,S70(2.42),.590,.205);a.disc(W,S70(2.42),.590,.192);a.word('15',S70(2.42),.590,.240,K);a.word('BOSS',S70(1.62),.655,.052,K,{squash:1.1});a.word('302',S70(1.62),.594,.052,K,{squash:1.1});
    for(const [d,y,w,c,k] of [[1.32,.705,.15,W,'#c8322a'],[1.50,.715,.13,'#e9c228',K],[1.66,.735,.14,W,'#c8322a'],[2.05,.780,.17,W,'#c8322a']]){bar(a,S70,k,d-w/2,d+w/2,y-.030,y+.030);bar(a,S70,c,d-w/2+.012,d+w/2-.012,y-.018,y+.018);}
    a.disc('#2e7d45',S70(.62),.560,.060);a.disc(W,S70(.62),.560,.030);a.disc(K,S70(1.20),.690,.030);});}],
  ...Object.fromEntries(['100-56581-orange','100-56581-red','100-85627'].map(k=>[k,[a=>a.both(()=>{a.word('Cougar',SC(4.33),.775,.068,k==='100-85627'?K:SILVER,{slant:1,squash:.9});a.disc(k==='100-85627'?K:'#c8322a',SC(3.56),1.060,.020);

@@ -166,3 +166,12 @@ select{width:100%;min-height:44px;background:#222f3d;border:1px solid var(--bord
 .guest-list:empty{display:none}.guest-pagination{display:flex;align-items:center;justify-content:space-between;flex-basis:100%;gap:6px}
 .guest-pagination button{min-height:36px;min-width:44px}.guest-page{font-variant-numeric:tabular-nums;text-align:center;color:var(--muted);font-size:.64rem}
 .guests .guest{overflow-wrap:anywhere;max-width:100%}.guest i{flex:none}
+
+#championship{margin:0 0 6px;display:grid;grid-template-columns:1fr 1fr}
+#mfg-tab[aria-pressed=true]{background:#ff6138;color:#160f0c}
+.track-grid.mfg{grid-template-columns:repeat(5,minmax(0,1fr))}
+.track-grid .track[hidden]{display:none}
+.track-grid.mfg .track{font-size:clamp(10px,1.6vw,12px)}
+.track-grid.mfg .track[aria-pressed=true]{color:#ffb393;border-color:#ff6138;background:#392622}
+#mfg-note{font-size:12px;line-height:1.45;color:#d1dae3;margin-top:7px}
+#mfg-note strong{color:#ffae8f}

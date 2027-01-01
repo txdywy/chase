@@ -1,5 +1,5 @@
 // 1998 physical Corvette Showcase I/II and Street Rodder 2-car sets.
-import {CARS as Early} from './road100-early-c-data.js?v=1';
+import {CARS as Early} from './road100-early-c-data.js?v=2';
 import {CARS as Late} from './road100-late-a-data.js?v=1';
 import {CARS as Older} from './road100-99-d-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';
