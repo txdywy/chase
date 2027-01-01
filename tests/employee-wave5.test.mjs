@@ -30,6 +30,6 @@ test('Elwoody bonnet has real isolated gold hinge, Viper has gold PC6 material, 
  assert.ok(samples(elm,(v,k)=>v[k+16]>=7&&v[k+16]<8&&color(v,k,gold)&&Math.abs(v[k+15]-G.z0-1.67)<1e-4).length>500);
  for(let q=0;q<elm.i.length;q+=3){const tags=elm.i.slice(q,q+3).map(j=>elm.v[j*STRIDE+16]);if(tags.some(x=>x>=7&&x<8))assert.ok(tags.every(x=>x>=7&&x<8));}
  const viper=buildRoadCar(cars[3].road,3);assert.ok(samples(viper,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,lin('#c5a13c'))).length>1500);assert.ok(samples(viper,(v,k)=>v[k+16]===0&&v[k+9]===K.COLOR&&v[k+12]>.99).length>10000);
- const passion=buildRoadCar(cars[4].road,3);assert.ok(samples(passion,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,[.62,.016,.029])).length>250);
- assert.ok(samples(passion,(v,k)=>v[k+16]===0&&v[k+1]>.98&&color(v,k,lin('#eeeadd'))).length>100);
+ const passion=buildRoadCar(cars[4].road,3);assert.ok(samples(passion,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,lin('#c8242a'))).length>250);
+ assert.ok(samples(passion,(v,k)=>v[k+16]===0&&v[k+1]>.98&&color(v,k,lin('#f1ede0'))).length>100);
 });

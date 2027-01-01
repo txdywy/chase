@@ -18,6 +18,8 @@ import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
 // authority (g.pilot; in the game it fades after a second without a hand on the wheel).
 const step=(g,i,dt)=>{if(g.pilot===null)g.pilot=true;return step0(g,i,dt);};
 // A convention car is measured by the allowances of the car whose body it has.
+// The first-year Redlines on redrawn bodies (vintage-redline.test.mjs).
+const REDRAWN=new Set([6000,6001,6002,6003,6004,6005,6006,6010,6011,6012,6014,6015,6016,6032,6033,6034]);
 const like=c=>c.series==='展会限定'?c.conv.mesh:c.key;
 const load=i=>modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[i].id+'.csv',import.meta.url),'utf8')),TRACKS[i]);
 const monza=load(0),spa=load(3);
@@ -61,7 +63,7 @@ test('road car finishes: every garage button has a colour, a recipe and a name, 
   const {finishes}=ROAD_PAINT[c.key];
   assert.ok(c.series==='展会限定'?finishes.length===1:finishes.length>=3&&finishes.length<=4,c.key+' fits the four buttons'); // (a convention car has the one finish it was made in)
   // (some castings are known by their artwork, so there the livery comes first)
-  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5025,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042,6046,6048,6049,6050].includes(c.id),c.key+" vector tampo eligibility");
+  assert.equal(!!c.physicalVectorLivery,[4025,4026,5014,5022,5023,5024,5026,5027,5030,6011,6021,6024,6025,6026,6027,6035,6041,6042,6046,6048,6049,6050].includes(c.id),c.key+" vector tampo eligibility");
   assert.equal(!!finishes[0].art,!c.physicalPlainPaint&&!c.physicalVectorLivery&&(c.id>=901||['wagoneer','kingkuda','heavychevy','cabbin','tntbird','lightfire','torino','goat64','champ63','gmc64','gt293','longgone','convoy','dairy','fury58','elcamino','airflow','greenwood','haulflame','dodge330','silverado','maxitaxi','rocketoil','customamx','firebirdfc','galaxie','mustang69','mustang92','k917','dragbug','passion','mark3','otto','vision','dumper','maverick','hornet','merc','gtx71','irocz','cyclone65','mightymav','panel55','dodgevan','mobster','dragtruck','milkvan','hiway','hiway','mini01','towncar','busted','coe50','camarofc','bigf1','olds442','dart68','ssexpress','gtowagon','chevy57','vicky32','coupe36','olds67','chargerfc','showoff','wrecker','surfpickup','bajabruiser','ttotaller','ambulance','noodlist','goat73','rodger','pinto','turbine','icet','supervan','mixer','jcar','larger','buick57','cougar68','chevy56','vette62','superbee','monte70','gangster','vwfast','gremlin','falcon64','nomad','dbldemon','scoolbus','funnymoney','goat67','redbaron','sugarcad','pitcrew','tribaby','duster','camino80','bonerod','camaro70','decovan','eldo59','coe38','weevil','nitty','openfire','chief','towtruck','racetruck','ramptruck','vendtruck','signtruck','goat69','hotbird','samba','mustang65','bird69','torino70','sandcrab','ghia','whipcream','nomad56','flashsider','purple','amazoom','whip2','runner70','superbird','gt350','camino68','sled49','byefocal','motorhome','beachtoo','coach63','woody37','merc51','nova68','buick50','barracudafc','imp70','bugopen','sofine51','deora2','deliv34','vette65','charger67','vette63','window34','blown34','coupe40','bajavan','packard','charger71','panel56','woody40','bajabug','swoop','hypermite','apache58','shoebox','eviltwin','surfcrate','twinmill','muttmobile','tbucket','watson','wagoneer','blazer70','truck56','caddyfc','challfc','chevelle69','challenger70','charger70','svo84','wagon510','power70','kafer','koolkombi','turbinetime','deville63','nomad57','chevy55','londoncab','aok','goldenarrow','sentinel','patriot','s2000','golf','z240','s1','k720','j2000','cobra','javelin','bronco','p312','nova','f499','p4','itr','e46','gt40','cobrar','ss454','sr5','brookwood','tradesman','jesko','boss302','impala','monte','c10','w200','kawabug','s964','mangusta','snova','camaro67','vette','bosshoss','willys','ford32','delivery','hauler','eldorado','raptor','mustang67','texas','veneno-nft'].includes(c.key)),c.key+' factory artwork matches the physical edition');
   assert.ok(finishes.some(f=>f.art)||c.physicalPlainPaint||c.physicalVectorLivery,c.key+' has original artwork or documented plain factory paint');
   for(const f of finishes){
@@ -553,7 +555,8 @@ test('shadow offset points out of the painted rear bumper at every detail level'
     count++;
    }
    // 2 Jet Z ends in its open jet-tank/engine assembly, not a conventional painted bumper; a turbine and a black grille fill the tail of the TV car; the recovery truck's hook and the hauler's ramp hang behind their beds, the two tractors and the box lorry end in a bar of another colour and the tipper and the mixer in a frame of their own colour; the bubble car's deck ends high above a cast panel, the hot rod's well ahead of its back tyre, the Victoria's ahead of the bar across its; the Mountain Goat carries its tank there; the tail of the ice wagon is a cast pan; the van and the pickup of 1929 end in a gate that opens and in a bed; the duck's tail of the 1941 drag coupes is cut away below, the desert truck's bed is open at the back, and an oval of lamps fills the tail of the Outlaw.
-   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29','cv-l7871','cv-l7873','cv-y0594','cv-22246','100-56573-green','100-56573-yellow','100-23787','100-54532'].some(k=>[like(spec),spec.key].includes(k))&&!plated)assert.ok(count>0,spec.key+' bumper samples');
+   // (and the first Redlines among them, 6005, 6014 and 6015, end like the later cars of their casting)
+   if(!['nft-hnv33','tvbat','steampunk','cabbin','longgone','convoy','silhouette','cheetah','firebird','lightfire','dumper','hiway','towncar','bandit','hotheap','vicky32','100-54517','100-b2253-blue','100-b2253-red','hundred-54525','100-29687-woody-red','100-29687-woody-blue','dbldemon','scoolbus','funnymoney','redbaron','100-53815-red-baron','ttotaller','goat73','icet','mixer','chevy56','whipcream','whip2','woody37','woody40','bajabug','swoop','hypermite','surfcrate','twinmill','turbinetime','aok','pickup29','cv-l7871','cv-l7873','cv-y0594','cv-22246','100-56573-green','100-56573-yellow','100-23787','100-54532'].some(k=>[like(spec),spec.key].includes(k))&&!plated&&![6005,6014,6015].includes(spec.id))assert.ok(count>0,spec.key+' bumper samples');
   }
  }
 });
@@ -755,16 +758,19 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Low period two-piece molded seats are documented on the MoMA 911
   // and the 1968 original Redlines (rather than high modern racing buckets).
   // Check the actual upholstered meshes, steering, glass and roof clearance.
-  if([5007,6002,6003,6004,6012,7005].includes(car.id)){
+  // (the redrawn ones sit in the cabins of their donors: a seat or a half of the bench on each side, the wheel or the stick, and glass in
+  // front and behind only; the Deora has its side windows, the open Firebird has a flat screen, the J-Car no rear window and a lining as black as its seats, the three with domes are all glass)
+  if(REDRAWN.has(car.id)){
+   const ivory='#e6dcc2',fabric={6005:lin(ivory),6011:[.010,.011,.012],6012:lin(ivory),6014:[.70,.68,.60],6015:[.62,.62,.57],6016:lin(ivory)}[car.id]||lin(S.trimming[0]),seat=[0,0];let tall=0,glass=0;
+   for(let k=0;k<v.length;k+=STRIDE){const x=Math.abs(v[k]),y=v[k+1],dd=v[k+2]-z0;if(v[k+9]===K.GLASS){glass++;assert.ok(v[k+16]<6);}if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&x>.12&&x<.66&&dd>a&&dd<d+.10){seat[+(v[k]>0)]++;if(y>H-.045&&car.id!==6011)tall++;}}
+   const glazing=car.id===6005?panes[2]>40&&panes[3]===0:[6011,6012,6014,6015,6016].includes(car.id)?glass>150:panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40;
+   assert.ok(wheel>60&&seat.every(n=>n>30)&&tall===0&&glazing,car.key+' '+detail+' seats '+seat+' roof '+tall+' wheel '+wheel+' panes '+panes+' glass '+glass);continue;
+  }
+  if([5007,5025,7005].includes(car.id)){
    const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    const glazing=S.cabin.sideOpen?panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40:panes.every(n=>n>40);
    assert.ok(S.cabin.periodSeat&&wheel>100&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&glazing,car.key+' period seats '+molded+' roof '+tall+' panes '+panes);continue;
-  }
-  // Original US Ford J-Car's low black molded RHD bucket seats and opaque rear shell.
-  if(car.id===6011){
-   const fabric=lin(S.trimming[0]),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.44&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
-   assert.ok(S.rhd&&S.cabin.periodSeat&&S.cabin.closed&&wheel>100&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]>40&&panes[1]>40&&panes[2]>40&&panes[3]===0,car.key+' molded RHD seats '+[molded,tall,panes]);continue;
   }
   // 6261 Splittin' Image has two fully independent original cockpits.
   if(car.id===6017){
@@ -816,21 +822,14 @@ test('studio glass has its own triangles, with seats behind the screen and an un
    }
    assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>60&&window>80&&seat>60&&other===0,car.key+' exact single seat and blue wrap glass '+[wheel,window,seat,other]);continue;
   }
-  // The original 1968 fixed bubble domes: two molded cream seats, opaque-free
-  // curved glass and either a period control stick or an actual steering wheel.
-  if([6014,6015].includes(car.id)){
-   const fabric=lin('#e0d2ac'),molded=[0,0];let glassCount=0,glassMove=0;
-   for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+9]===K.GLASS){glassCount++;if(v[k+16]>=6)glassMove++;}if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.48&&Math.abs(x)>.12&&Math.abs(x)<.62&&y>.43)molded[+(x>0)]++;}
-   assert.ok(S.cabin.solo&&S.cabin.open.opaqueCowl&&!car.open&&wheel>(car.id===6014?30:60)&&molded.every(n=>n>60)&&glassCount>150&&glassMove===0,car.key+' fixed dome '+[wheel,molded,glassCount,glassMove]);continue;
-  }
   // US Python's exact cream molded buckets with small headrests and clear rear glazing.
   if(car.id===6013){
    const fabric=lin('#e0d4b5'),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.47&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    assert.ok(S.cabin.solo&&wheel>60&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes.every(n=>n>40),car.key+' molded seats '+[wheel,deck,molded,tall,panes]);continue;
   }
-  // The original US 6207 and 6218 have molded ivory two-part seats
+  // The original US 6207 has molded ivory two-part seats
   // and a matching wheel, with no fictitious glass in the open sides.
-  if([6009,6010].includes(car.id)){
+  if(car.id===6009){
    const fabric=lin('#e1d2b0'),molded=[0,0],tall=[0,0];for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-6)&&Math.abs(dd-S.seat)<.46&&Math.abs(x)>.12&&Math.abs(x)<.62){molded[+(x>0)]++;if(y>cabinTop-.045)tall[+(x>0)]++;}}
    assert.ok(S.cabin.solo&&wheel>60&&deck>100&&molded.every(n=>n>60)&&tall.every(n=>n===0)&&panes[0]===0&&panes[1]===0&&panes[2]>40&&panes[3]>40,car.key+' molded cream seats '+[wheel,deck,molded,tall,panes]);continue;
   }
@@ -865,7 +864,7 @@ test('studio glass has its own triangles, with seats behind the screen and an un
   // Original 1969 US customs and HK European sedans use low molded
   // period seats. Preserve their distinct paired cushions and backrests,
   // exact chosen material, actual steering wheel and full glasshouse.
-  if([6032,6033,6034,6035,6037,6038,6039].includes(car.id)){
+  if([6035,6037,6038,6039].includes(car.id)){
    const fabric=lin(S.trimming[0]),molded=[0,0],backs=[0,0],cushions=[0,0];
    for(let k=0;k<v.length;k+=STRIDE){const x=v[k],y=v[k+1],dd=v[k+2]-z0;
     if(v[k+16]===0&&v[k+9]===K.COLOR&&fabric.every((q,j)=>Math.abs(q-v[k+6+j])<1e-5)&&Math.abs(dd-S.seat)<.45&&Math.abs(x)>.12&&Math.abs(x)<.65&&y>.40){const s=+(x>0);molded[s]++;if(y>.74)backs[s]++;if(y<.61)cushions[s]++;}
