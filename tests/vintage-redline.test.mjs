@@ -63,3 +63,9 @@ test('Twin Mill has its two engines side by side and nothing between them',()=>{
  const p=points(car(6016),3).filter(p=>p.f===0&&p.d>1.4&&p.d<1.9&&p.y>.62);
  const side=s=>p.filter(q=>q.x*s>.15).length;assert.ok(side(1)>1000&&side(-1)>1000&&p.length-side(1)-side(-1)<120,[side(-1),side(1),p.length]);
 });
+test('no cast grey shows on the nose ahead of the engine',()=>{
+ // (a few fittings of the radiator are there)
+ for(const [id,end] of [[6004,.42],[6006,.60]]){
+  const grey=points(car(id),3).filter(q=>q.f===0&&q.d>.26&&q.d<end&&Math.abs(q.x)<.45&&q.y>.64&&Math.abs(q.c[1]-q.c[2])<1e-6&&Math.abs(q.c[0]/q.c[1]-.97)<1e-4&&q.c[1]>.4);
+  assert.ok(grey.length<80,[id,grey.length]);}
+});

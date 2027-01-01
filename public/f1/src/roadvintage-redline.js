@@ -48,7 +48,9 @@ export const clear='#9fb0ad',ivory=['#dccfae','#bfb08c',true];
 const cold=(ctx,{C})=>{const {g,G,S}=ctx,m=C(.34,.72,.30),p=Math.hypot(...ctx.paint)||1;
  for(let k=0;k<g.v.length;k+=17){const d=g.v[k+2]-G.z0,y=g.v[k+1],x=Math.abs(g.v[k]),c=g.v.slice(k+6,k+9),n=Math.hypot(...c);
   if(x>.60||y<.34||y>1.02||(S.engine==='rear'?d<2.62||d>3.95:d<.24||d>1.56)||g.v[k+16]!==0)continue;
-  if(n<.0001||(g.v[k+9]!==7||x>.46)&&c.reduce((a,v,j)=>a+v*ctx.paint[j],0)/(n*p)>.9985)continue;
+  // (the skin over the bay and its inner wings keep their paint)
+  const skin=g.v[k+9]!==7||x>.46||!ctx.bonnet||y>ctx.bonnet(d,x)[1]-.045;
+  if(n<.0001||skin&&c.reduce((a,v,j)=>a+v*ctx.paint[j],0)/(n*p)>.9985)continue;
   const hi=Math.max(...c),lo=Math.min(...c),grey=hi>.12&&lo>hi*.86;if(!grey){const t=.42+.16*Math.min(1,hi);for(let j=0;j<3;j++)g.v[k+6+j]=t*[.97,1,1][j];for(let j=0;j<4;j++)g.v[k+9+j]=m[j];}}};
 const OWN='#fe02fd',own=lin(OWN),ROW=17,MOVES=.625;
 // The donors whose lid is a run of vertices (ctx.frame): those are marked here, because sorting out the fittings moves them about.
