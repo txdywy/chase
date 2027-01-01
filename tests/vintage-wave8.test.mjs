@@ -47,3 +47,32 @@ test('US Python retains eight inlet throats and four stacked recessed outlets at
   for(const group of depths)assert.ok(Math.max(...group)-Math.min(...group)>.010,'recess LOD '+lod);
  }
 });
+
+// Trace a vertical ray through the actual triangles. Counting dark vertices
+// alone cannot detect an opaque metal cap across a recessed intake.
+function highestAt(mesh,x,z){
+ const {v,i}=mesh;
+ let top=-Infinity,hit;
+ for(let n=0;n<i.length;n+=3){
+  const a=i[n]*STRIDE,b=i[n+1]*STRIDE,c=i[n+2]*STRIDE;
+  const dx=x-v[a],dz=z-v[a+2],bx=v[b]-v[a],bz=v[b+2]-v[a+2],cx=v[c]-v[a],cz=v[c+2]-v[a+2],det=bx*cz-bz*cx;
+  if(Math.abs(det)<1e-10)continue;
+  const u=(dx*cz-dz*cx)/det,w=(bx*dz-bz*dx)/det;
+  if(u<0||w<0||u+w>1)continue;
+  const y=v[a+1]*(1-u-w)+v[b+1]*u+v[c+1]*w;
+  if(y>top){top=y;hit={y,kind:v[a+9],rgb:v.slice(a+6,a+9)};}
+ }
+ return hit;
+}
+test('6217 both intake mouths open through the silver collars',()=>{
+ const r=ts.find(t=>t.id===6014).road,{z0}=roadGeometry(r),ink=lin('#181c1b');
+ for(const lod of [-1,0,1,2,3]){
+  const mesh=buildRoadCar(r,lod);
+  for(const d of [.891,1.089]){
+   const throat=highestAt(mesh,.013,z0+d),lip=highestAt(mesh,.062,z0+d);
+   assert.ok(ink.every((a,j)=>Math.abs(a-throat.rgb[j])<1e-5));
+   assert.equal(lip.kind,K.METAL);
+   assert.ok(lip.y-throat.y>.035);
+  }
+ }
+});
