@@ -3,8 +3,8 @@
 // low three-intake nose, black molded spoiler, copper modern five-spokes,
 // clear cyan windows, frozen gold and edition-specific two-sided original
 // artwork re-drawn as surface-conforming vector geometry from physical photos.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';

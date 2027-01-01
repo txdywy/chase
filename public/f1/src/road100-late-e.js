@@ -3,7 +3,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-d.js?v=1';
 import {shapes as l,wheels as lw,features as lf,openers as lo} from './road100-late-d.js?v=1';
-import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-99-d.js?v=1';
+import {shapes as n,wheels as nw,features as nf,openers as no} from './road100-99-d.js?v=2';
 const B=(x,w)=>Math.exp(-((x/w)**2)),mix=(a,b,t)=>a+(b-a)*t;
 const P=o=>({fairing:.061,crisp:.010,clearance:.028,ownDoors:true,fan:25,columns:15,shoulder:[.095,.080],sill:.15,well:.58,flare:[0,.55,.65],cuts:[[0,.035,.085,.15,.24,.34,.45,.55,.65,.75,.85,.93,1],[0,.12,.25,.40,.55,.70,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,extra={})=>({a,b,c,d,base,roof,door,quarter,crown:.035,round:.055,trim:.016,margin:[.91,.80],blend:.20,chrome:true,pull:[.13,.05,-.04,-.07],...extra});

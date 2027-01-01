@@ -1,10 +1,10 @@
 // JCP46 Elite 64 Porsche 963, official red/white/black physical casting.
 // A separate prototype shape: low nose, wide independent fenders, narrow
 // central cockpit, vertical dorsal blade, broad rear tunnel and wing.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {fit} from './road100-sport.js?v=2';
+import {parts26} from './road26f.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 const L=5.10,F=.91,WB=3.148,Z=F+WB,key='elite-jcp46';
 const shape=fit({...shell,thin:false,front:F,length:L,fairing:.056,crisp:.007,clearance:.017,ownDoors:true,valley:true,eye:.32,shoulder:[.13,.08],sill:.115,flare:[0,.5,.75],arches:[[.373,.012,0,1],[.378,.012,0,1]],

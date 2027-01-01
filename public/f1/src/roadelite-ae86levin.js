@@ -1,8 +1,8 @@
 // JCV06 Elite 64 Toyota Corolla Levin AE86 Custom, Turn14 competition
 // white-teal livery, cast lowered cambered suspension and large GT wing.
 // Levin has fixed rectangular lamps (not the Trueno pop-up nose).
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='elite-jcv06',L=4.27,F=.84,WB=2.40,Z=F+WB;

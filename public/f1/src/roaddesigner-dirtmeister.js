@@ -1,10 +1,10 @@
 // HWF10 1987 Porsche 944 Dirtmeister. Source: Mattel's documented
 // 2024 release and delivered loose review. Independently shaped lifted
 // safari wagon, not the lowered NFT 944 Turbo or ordinary 944 donor.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {fit} from './road100-sport.js?v=1';
+import {parts26} from './road26f.js?v=4';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {rgb,ink,cast,white,stripe,canopyStripe,sideText,rearText,lamp,spare,hazard} from './roaddesigner-rally-trim.js?v=1';
 const key='designer-hwf10',L=4.31,F=.88,WB=2.40;

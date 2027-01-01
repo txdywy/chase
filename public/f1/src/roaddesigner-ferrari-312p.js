@@ -2,8 +2,8 @@
 // model or any original 1970 redline. Same verified physical retool family,
 // edition-specific red seats, chrome-plated chassis, deep-dish redline
 // five-spokes and authentic #25 in native vectors, with real rear clamshell.
-import {pack as original} from './road26f.js?v=3';
-import {donorPack} from './road100-donor.js?v=2';
+import {pack as original} from './road26f.js?v=4';
+import {donorPack} from './road100-donor.js?v=3';
 import {mix,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {lin} from './mesh.js?v=5';

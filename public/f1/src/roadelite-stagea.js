@@ -2,8 +2,8 @@
 // silver wheels are the default physical kit configuration, without roof box.
 // The separate R34 front module and black wheels are not a second physical SKU.
 import {clubTools} from './roadclub.js?v=5';
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit,motor,wipers} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit,motor,wipers} from './road100-sport.js?v=2';
 import {five,mix,smooth,unit,bump} from './road100-trim.js?v=1';
 const key='elite-hwr92',L=4.800,F=.915,WB=2.720,Z=F+WB;
 const shape=fit({...shell,front:F,length:L,sill:.145,arches:[[.339,.015,0,1],[.339,.015,0,1]],rhd:true,ownDoors:true,clearance:.03,fairing:.09,crisp:.010,shoulder:[.11,.09],

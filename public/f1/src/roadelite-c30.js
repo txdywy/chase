@@ -2,10 +2,10 @@
 // Mattel's physical release has one truck, two rear tyres each side of one rear
 // axle, removable deflector and a separate three-axle two-deck carrier.
 // The trailer is a studio-only attachment configuration, never a racing car.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit,wipers} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit,wipers} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {lin} from './mesh.js?v=5';
 const key='elite-jjy51',L=6.44,F=1.07,WB=4.20,Z=F+WB,BED0=3.87,BED1=6.3,BW=.80;

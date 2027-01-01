@@ -1,7 +1,7 @@
 // Original US 1969 lime 6257 Ford Mark IV, specifically the later Grand Prix
 // casting (not the 1968 Ford J-Car). The original clear glazing, molded black
 // interior, rounded nose and recessed body details are independently shaped.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin}from'./mesh.js?v=5';
 const key='vintage-6257-us-lime',F=.95,WB=2.54,Z=F+WB,L=4.48,E=2.61,cast=lin('#c2c6c2'),black=lin('#222623');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,length:L,sill:.246,clearance:.023,fairing:.062,crisp:.014,shoulder:[.09,.065],sidewall:[.005,.008],arches:[[.343,.013,0,1],[.345,.012,0,1]],well:d=>Math.min(.48,.24+.65*d),columns:18,eye:.245,
  body:[[0,.351,.397,.58],[.09,.392,.461,.70],[.21,.448,.525,.786],[.40,.525,.588,.859],[.65,.597,.695,.924],[.83,.652,.746,.950],[.95,.692,.781,.957],[1.14,.701,.766,.951],[1.34,.713,.732,.931],[1.53,.737,.725,.911],[1.73,.757,.753,.901],[1.96,.782,.783,.909],[2.18,.808,.813,.917],[2.38,.852,.833,.929],[2.61,1.012,.844,.944],[2.80,.998,.858,.952],[3.04,.973,.868,.961],[3.28,.946,.901,.967],[3.49,.925,.919,.967],[3.72,.891,.907,.955],[3.92,.851,.876,.928],[4.15,.803,.808,.88],[4.34,.747,.753,.806],[4.48,.697,.710,.735]],

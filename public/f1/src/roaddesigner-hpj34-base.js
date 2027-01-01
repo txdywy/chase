@@ -1,8 +1,8 @@
 // HPJ34 sculpture substrate. Its erosion coordinates and bronze hardware depend on
 // the original deck and cab sections, independent of the HJV83 production tooling.
-import {SHAPES05B} from './road05b.js?v=2';
-import {tailor,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {SHAPES05B} from './road05b.js?v=3';
+import {tailor,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
 const key='designer-hjv83',L=4.44,F=.93,WB=2.84,Z=F+WB,base=SHAPES05B.deora2;
 const shape=fit({...base,front:F,length:L,ownDoors:true,arches:[[.371,.012,0,1],[.371,.012,0,1]],trimming:['#291d4c','#160e30'],cabin:{...base.cabin,margin:[.98,.88],frit:.91,quarter:1.47,drop:.085,trim:.010,base:.775,roof:.62,round:.15},

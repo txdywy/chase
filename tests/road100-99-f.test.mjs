@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=57';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=43';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=62';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=55';
-import {shapes} from '../public/f1/src/road100-99-f.js?v=3';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=58';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
+import {shapes} from '../public/f1/src/road100-99-f.js?v=4';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {K} from '../public/f1/src/car.js?v=7';
 const teams=ROAD_TEAMS.filter(t=>[2080,2081,2082,2083,2084,2085,2629].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(teams);assert.ok(carsReady(teams));const c=id=>teams.find(t=>t.id===id).road;
 test('six exact physical releases; cowl, nose and static mechanisms independently documented',()=>{

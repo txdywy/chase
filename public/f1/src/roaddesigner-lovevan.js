@@ -1,10 +1,10 @@
 // HNY48 Cey Adams 70's Van: independent physical tooling with a closed cargo
 // shell, forward sloping windshield, rear ladder of paint panels, gray chassis,
 // roof ridges, and actual pink-ringed silver five-slot wheels. No fake opens.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,unit,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const key='designer-hny48',L=5.17,F=.88,WB=3.36,Z=F+WB;
 const shape=fit({...shell,elitePrecisionLOD:true,fan:26,front:F,length:L,sill:.185,ownDoors:true,clearance:.030,arches:[[.410,.020,0,1],[.477,.018,0,1]],shoulder:[.090,.105],fairing:.092,crisp:.012,

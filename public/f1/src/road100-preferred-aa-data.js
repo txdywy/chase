@@ -1,8 +1,8 @@
 // Original 2002 AMBR/Route66/Psychedelic Relics physical editions, not digital castings.
 import {idCoat} from './roadid-tools.js?v=1';
 import {CARS as MA} from './road100-mid-a-data.js?v=1';
-import {CARS as X} from './road100-preferred-x-data.js?v=1';
-import {CARS as W,ART as WA} from './road100-preferred-w-data.js?v=1';
+import {CARS as X} from './road100-preferred-x-data.js?v=2';
+import {CARS as W,ART as WA} from './road100-preferred-w-data.js?v=2';
 import {CARS as EF,ART as EFA} from './road100-early-f-data.js?v=1';
 const rows=[
   {

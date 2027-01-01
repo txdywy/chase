@@ -1,8 +1,8 @@
 // JGV38 MoMA x Hot Wheels 1959 Volkswagen Type 1 Sedan. Mignonette
 // green steel body, whitewall tyre and matching painted wheels/chrome caps,
 // softly rounded divided fenders, small rear lamps and actual rear engine lid.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin}from'./mesh.js?v=5';

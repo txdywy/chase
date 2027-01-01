@@ -1,6 +1,6 @@
 // Candidate wave7 exact physical editions. Independent paint references retained.
-import {CARS as Late} from './road100-late-f-data.js?v=1';
-import {CARS as C2} from './road100-early-e-data.js?v=1';
+import {CARS as Late} from './road100-late-f-data.js?v=2';
+import {CARS as C2} from './road100-early-e-data.js?v=2';
 import {CARS as C3} from './road100-mid-b-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';
 const donors=[...Late,...C2,...C3];

@@ -1,9 +1,9 @@
 // HWR91 physical Elite 64 Aston Martin Valkyrie. Black carbon centre tub,
 // sculpted teal front/rear wing sections, separate splitter and winglets,
 // original two hinged gull-wing doors over actual seats and footwell.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {fit} from './road100-sport.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
 const key='elite-hwr91',L=4.501,F=.845,WB=2.77,Z=F+WB;
 const shape=fit({...shell,elitePrecisionLOD:true,thin:false,front:F,length:L,fairing:.07,crisp:.008,clearance:.022,ownDoors:true,valley:true,eye:.31,shoulder:[.10,.08],sill:.12,flare:[0,.5,.6],arches:[[.350,.011,0,1],[.373,.012,0,1]],

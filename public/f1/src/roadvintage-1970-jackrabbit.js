@@ -1,7 +1,7 @@
 // Original 1970 Jack Rabbit Special 6421: US white enamel / blue stripe,
 // light molded interior, early clear angular windscreen, white roll hoop,
 // real rear engine hatch and original painted red twin tail marks.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
 const key='vintage-6421-us-white-blue',L=3.95,F=.83,WB=2.32,Z=F+WB,A=1.38,B=2.75,E0=2.99,E1=3.82;
 const S=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.23,clearance:.024,fairing:.063,crisp:.012,shoulder:[.078,.055],sidewall:[.006,.008],columns:18,well:d=>.48+.145*bump(d-F,.48)+.14*bump(d-Z,.47),arches:[[.295,.01,0,1],[.325,.015,0,1]],
  body:[[0,.354,.415,.62],[.065,.395,.453,.715],[.18,.442,.491,.805],[.36,.515,.578,.882],[.58,.603,.665,.935],[.83,.685,.742,.948],[1.05,.707,.757,.947],[1.21,.727,.749,.938],[1.38,.752,.745,.925],[1.63,.762,.740,.905],[1.90,.763,.744,.906],[2.15,.772,.756,.912],[2.42,.790,.764,.931],[2.65,.795,.774,.942],[2.85,.828,.806,.952],[3.15,.849,.850,.962],[3.36,.846,.858,.951],[3.57,.803,.831,.925],[3.77,.744,.790,.876],[3.95,.712,.767,.829]],

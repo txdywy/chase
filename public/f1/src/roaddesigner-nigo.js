@@ -2,10 +2,10 @@
 // Actual physical 1:64 model with short two-door 1990s G profile, two-tone
 // olive / grey paint, black squared wheel arches, gold exposed cargo cage,
 // tartan bucket seats and independently removable quilted hardtop.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='designer-jgk31',L=4.18,F=.79,WB=2.40,Z=F+WB,E=4.15,A=1.36,ct=1.58;
