@@ -65,3 +65,23 @@ test('6263 nose reads 48 from the front, eight inlet wells and two exhausts shar
   assert.ok(four>=4&&eight>=4);assert.equal(wells.size,8);assert.equal(tips.size,2);assert.ok(bridge>=2);
  }
 });
+test('6264 three outward number ones, eight raised inlets and two separate low exhaust mouths',()=>{
+ const r=cars.find(c=>c.id===6026).road,G=roadGeometry(r),ink=lin('#182020');
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),inlets=new Set(),tips=new Set();let nose=0,left=0,right=0;
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(!ink.every((c,j)=>Math.abs(c-v[i+6+j])<1e-5))continue;
+   if(Math.abs(x)<.08&&y>.52&&d>.63&&d<.84){assert.ok(v[i+4]>.8);nose++;}
+   if(Math.abs(x)>.40&&d>1.62&&d<1.84&&y>.34&&y<.55){
+    assert.ok(Math.sign(x)*v[i+3]>.8);if(x<0)left++;else right++;
+   }
+   if(Math.abs(y-.874)<1e-5){
+    const j=Math.round((d-2.538)/.144);
+    if(j>=0&&j<4&&Math.abs(Math.hypot(Math.abs(x)-.147,d-2.538-.144*j)-.045)<1e-5)inlets.add(j+(x<0?4:0));
+   }
+   if(Math.abs(d-3.946)<1e-5&&Math.abs(Math.hypot(Math.abs(x)-.175,y-.695)-.045)<1e-5)tips.add(Math.sign(x));
+  }
+  assert.ok(Math.min(nose,left,right)>=24);assert.equal(inlets.size,8);assert.equal(tips.size,2);
+ }
+});
