@@ -53,3 +53,21 @@ test('6266 seven upright grille ribs face forward, spare pressing faces aft, pai
   assert.equal(ribs.size,7);assert.equal(lamps.size,2);assert.ok(crown>10);if(lod===3)assert.ok(hood>30);
  }
 });
+test('US 6267 has six fixed casting ribs and a continuous orange tail panel across the centre',()=>{
+ const r=cars.find(t=>t.id===6033).road,G=roadGeometry(r);
+ for(const lod of [1,2,3]){
+  const {v}=buildRoadCar(r,lod),ribs=new Set(),tail=new Set();
+  for(let i=0;i<v.length;i+=STRIDE){
+   const x=v[i],y=v[i+1],d=v[i+2]-G.z0;
+   if(d<.15&&Math.abs(v[i+6]-.39)<1e-5&&Math.abs(v[i+7]-.405)<1e-5){
+    if(x===0&&v[i+5]<0)ribs.add(y);
+    assert.equal(v[i+16],0);
+   }
+   if(d>4.3&&v[i+5]>.65&&Math.abs(v[i+7]-.132)<1e-5){
+    assert.equal(v[i+16],0);
+    if(Math.abs(x)<.001||Math.abs(x)>.73)tail.add(Math.sign(x)||0);
+   }
+  }
+  assert.equal(ribs.size,3+6*4+3);assert.equal(tail.size,3);
+ }
+});
