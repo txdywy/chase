@@ -22,17 +22,18 @@ const bandShape=fit({...common,columns:18,rhd:true,front:BD.F,length:BD.L,should
    +.021*bump(y-(.569+.158*smooth((d-1.95)/.87)),.067)
    +.021*bump(d-BD.F,.39)+.018*bump(d-3.03,.41)+lipOver(axles,d,y,top,.016));},
  hem:(d,o)=>Math.max(byStations([[0,.41],[.18,.48],[.44,.57],[.68,.64],[.93,.57],[1.12,.43],[1.36,.27],[1.65,.235],[2.30,.235],[2.47,.29],[2.65,.49],[2.86,.67],[3.03,.70],[3.23,.69],[3.44,.64],[3.65,.57]],d),o),floor:()=>.250},[.306,.340])(BD.WB);
-const silShape=fit({...common,front:SD.F,length:SD.L,sill:.238,shoulder:[.064,.053],arches:[[.343,.012,0,1],[.375,.013,0,1]],
+const silShape=fit({...common,columns:18,front:SD.F,length:SD.L,sill:.238,shoulder:[.064,.053],arches:[[.343,.012,0,1],[.375,.013,0,1]],
  body:[[0,.420,.454,.34],[.09,.463,.495,.48],[.24,.518,.555,.63],[.43,.596,.643,.751],[.64,.661,.726,.839],[.89,.713,.773,.875],[1.12,.751,.781,.894],[1.36,.783,.790,.902],[1.60,.815,.812,.907],[1.85,.838,.837,.911],[2.10,.849,.848,.923],[2.40,.867,.869,.934],[2.72,.878,.882,.944],[3.00,.889,.895,.951],[3.32,.902,.915,.947],[3.58,.901,.927,.935],[3.84,.879,.912,.913],[4.04,.819,.851,.821],[4.18,.741,.779,.696]],
  nose:[[.26,.10],[.36,.038],[.46,.012],[.57,.024]],tail:[[.29,.12],[.40,.073],[.60,.021],[.73,.015]],sweep:[.14,.10],
  cabin:cockpit(SD),seat:2.68,trimming:['#e0d2ac','#cab991',true],lid:{start:SD.C-SD.R,end:SD.C+SD.R,half:d=>domeWidth(SD,d),open:.30,c:'#202220',m:[.58,.03,.2]},
- bonnet(d,x,{yc,yh,f,t}){const ridge=.048*bump(x-.58,.115)*bump(d-.82,.65)*(1-t);return mix(yc,yh,f*f)+ridge-.019*bump(x,.32)*bump(d-SD.E,.36)*(1-t);},
- sideWidth(d,y,{w,t,top,axles}){return Math.min(.961,w-.021*t*t-.048*bump(d-2.38,.60)*bump(y-.48,.21)+lipOver(axles,d,y,top,.010));},hem:(d,o)=>Math.max(byStations([[0,.38],[.25,.35],[.60,.43],[.89,.63],[1.12,.57],[1.28,.35],[1.58,.255],[2.85,.255],[3.07,.38],[3.32,.65],[3.5,.69],[3.73,.65],[3.95,.54],[4.18,.49]],d),o),floor:()=>.254},[.315,.342])(SD.WB);
+ bonnet(d,x,{yc,yh,f,t}){const ridge=(.062*bump(x-.58,.115)*bump(d-.82,.65)+.029*bump(x-.746,.092)*bump(d-3.51,.49))*(1-t);return mix(yc,yh,f*f)+ridge-.019*bump(x,.32)*bump(d-SD.E,.36)*(1-t);},
+ sideWidth(d,y,{w,t,top,axles}){return Math.min(.961,w-.035*t*t-.065*bump(d-2.24,.79)*bump(y-.49,.18)
+   +.018*bump(y-(.622+.156*smooth((d-1.05)/2.30)),.063)+lipOver(axles,d,y,top,.015));},hem:(d,o)=>Math.max(byStations([[0,.38],[.25,.35],[.60,.43],[.89,.63],[1.12,.57],[1.28,.35],[1.58,.255],[2.85,.255],[3.07,.38],[3.32,.65],[3.5,.69],[3.73,.65],[3.95,.54],[4.18,.49]],d),o),floor:()=>.254},[.315,.342])(SD.WB);
 const wheel={...five,count:5,width:.029,holes:undefined,lip:.027,dish:.027,bright:true,polished:true,hub:true,taper:[1.18,.88,1,1.22],cap:'#d7dbdc',tone:'#bfc4c4',caliper:'#383738'};
 const cast=lin('#c2c5c0'),black=lin('#181c1b'),cream=lin('#e0d2ac'),ruby=lin('#b32e25'),gold=lin('#c7bd95'),glass=lin('#747c79');
 function bubble(t,D,isSil){
  const{g,G,dz,hi,close,hero,far,twin,grid,range,pick,bonnet,side,rod,drum,box,paint,PAINT,satin,C}=t,zinc=t.kit.METAL,hide=C(.57,.03,.31);
- const N=isSil?pick(42,28,18,12):pick(64,36,20,12),M=isSil?pick(19,12,8,6):pick(26,16,9,6),at=(v,q,l=0)=>{
+ const N=pick(64,36,20,12),M=pick(26,16,9,6),at=(v,q,l=0)=>{
   let rho=Math.cos(v*Math.PI/2),x=D.W*rho*Math.cos(q),d=D.C+D.R*rho*Math.sin(q);
   return[x,bonnet(d,x)[1]+D.H*Math.sin(v*Math.PI/2)+l,dz(d)];};
  // Genuinely transparent continuous plastic dome with a concave tub underneath.
@@ -52,8 +53,18 @@ function bubble(t,D,isSil){
  if(isSil){
   // The original painted rollover arch divides the front and small rear
   // clear dome; it is a solid fixed cast arch. No fabricated hinge.
-  const D0=D.C+.36;
-  grid(g,range(pick(28,20,12,8),u=>{let q=mix(-Math.PI/2,Math.PI/2,u);return range(5,v=>{const d=D0+mix(-.071,.071,v),allow=Math.sqrt(Math.max(0,1-((d-D.C)/D.R)**2)),x=D.W*allow*Math.sin(q);return[x,bonnet(d,x)[1]+D.H*allow*Math.cos(q)+.025,dz(d)];});}),paint,PAINT,true);
+  const D0=D.C+.36,steps=pick(46,30,16,10);
+  const arch=(u,v,h)=>{
+   const q=mix(-Math.PI/2,Math.PI/2,u),foot=Math.sin(q)**6;
+   const d=D0+v*(.068+.019*foot),allow=Math.sqrt(1-((d-D.C)/D.R)**2);
+   const x=(D.W*allow+h)*Math.sin(q);
+   return [x,bonnet(d,x)[1]+(D.H*allow+h)*Math.cos(q)-.005*foot,dz(d)];
+  };
+  // The flared feet enter the deck. The rolled edges close below the glass.
+  const profile=[[-1,-.012],[-1,.015],[-.92,.026],[-.74,.031],[0,.034],[.74,.031],[.92,.026],[1,.015],[1,-.012]];
+  grid(g,range(steps,u=>profile.map(([v,h])=>arch(u,v,h))),paint,PAINT,true);
+  grid(g,range(steps,u=>[-1,0,1].map(v=>arch(u,v,-.012))),paint,PAINT);
+
  }
  // Molded two-seat period insert seen through the clear glazing.
  box(0,.36,D.C,1.08,.07,1.16,cream,hide);box(0,.67,D.C-.30,.72,.12,.19,cream,hide);
@@ -85,16 +96,12 @@ function motor(t,D){
  twin(()=>{g.loft([[e-.22,.065,y+.07,y+.26],[e-.15,.095,y+.07,y+.29],[e+.16,.092,y+.07,y+.29],[e+.22,.065,y+.07,y+.25]].map(([d,w,bot,top])=>({z:dz(d),x:.235,w,top,bot,e:3.4})),{seg:hi?13:7,sub:1,c:cast,m:zinc});
  if(hi)for(let j=0;j<4;j++){let d=e-.15+j*.10;drum([.235,y+.293,d],'y',[[.018,-.005],[.025,.008],[.018,.014],[.001,.014]],gold,zinc,12);}});
  for(const d of [e-.099,e+.099]){
- if(D===BD){
   // Leave the throat unobstructed below the silver bell mouth.
   const n=pick(24,18,12,8),p=[0,y+.30,d];
   drum(p,'y',[[.002,-.064],[.077,-.061],[.083,-.012],[.078,.019],[.069,.038]],gold,zinc,n);
   drum(p,'y',[[.069,.038],[.078,.045],[.077,.054],[.062,.059],[.051,.054]],cast,zinc,n);
   drum(p,'y',[[.051,.054],[.045,.038],[.042,.012],[.001,.012]],black,satin,n);
-  continue;
  }
- drum([0,y+.30,d],'y',[[.002,-.065],[.077,-.063],[.079,.014],[.066,.044],[.001,.044]],gold,zinc,hi?18:9);
- drum([0,y+.344,d],'y',[[.067,-.003],[.055,.009],[.045,.01]],cast,zinc,hi?15:8);drum([0,y+.35,d],'y',[[.045,-.002],[.040,-.012],[.001,-.012]],black,satin,hi?14:8);}
 }
 function details(D,isSil){return t=>{
  const{g,G,ctx,dz,hi,close,far,twin,grid,range,pick,bonnet,side,prow,stern,rod,drum,box,blob,beam,line,paint,PAINT,satin,LENS,LIGHT,C}=t,zinc=t.kit.METAL,metal=[cast,zinc],shut=t.tint(paint,.47);
@@ -124,12 +131,12 @@ function details(D,isSil){return t=>{
   if(hi)line(prow,[[-.26,.342],[.26,.342]],.013,shut,satin,.008);
   blob(stern,[[-.50,.557,.685],[0,.551,.702],[.50,.557,.685]],cast,zinc,.013,{n:hi?14:7,r0:.01,r1:.01});
   blob(stern,[[-.47,.592,.652],[0,.589,.655],[.47,.592,.652]],ruby,LIGHT,.022,{n:hi?15:8,r0:.009,r1:.009});
-  twin(()=>{grid(g,range(pick(22,16,9,6),u=>[.345,.454].map(y=>side(mix(1.30,2.96,u),y,.015))),black,satin,true);grid(g,range(pick(21,15,8,5),u=>[.364,.436].map(y=>side(mix(1.42,2.85,u),y,.022))),cast,zinc,true);
+  twin(()=>{grid(g,range(pick(22,16,9,6),u=>[[.337,.002],[.352,.016],[.446,.016],[.462,.002]].map(([y,h])=>side(mix(1.30,2.96,u),y,h))),black,satin,true);grid(g,range(pick(21,15,8,5),u=>[[.361,.018],[.371,.032],[.423,.032],[.436,.018]].map(([y,h])=>side(mix(1.385,2.89,u),y,h))),cast,zinc,true);
    if(hi)line(bonnet,[[.16,.34],[.63,.62],[1.04,.68]],.007,shut,satin,.006);});
  }
  if(!far)box(0,.248,D.L*.52,1.15,.043,D.L-.80,cast,zinc);
  motor(t,D);bubble(t,D,isSil);
  if(hi){const{hoop}=parts26(t.kit);for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.017,.001],[R-.019,.0035],[R-.032,.0035],[R-.034,.001]],[.61,.016,.023],t.kit.enamel);}}
 };}
-const builds=[tailor(band,{shape:bandShape,wheel:{...wheel,width:.033,lip:.019,dish:.035,taper:[1.13,1.26,1.57,1.74]},parts:details(BD,false)}),tailor(sil,{shape:silShape,wheel,parts:details(SD,true)})];
+const builds=[tailor(band,{shape:bandShape,wheel:{...wheel,width:.033,lip:.019,dish:.035,taper:[1.13,1.26,1.57,1.74]},parts:details(BD,false)}),tailor(sil,{shape:silShape,wheel:{...wheel,width:.032,lip:.019,dish:.036,taper:[1.13,1.26,1.57,1.74]},parts:details(SD,true)})];
 export const pack={shapes:Object.assign({},...builds.map(p=>p.shapes)),wheels:Object.assign({},...builds.map(p=>p.wheels)),features:kit=>Object.assign({},...builds.map(p=>p.features(kit))),openers:()=>({})};
