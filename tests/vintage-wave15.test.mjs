@@ -12,3 +12,23 @@ test('6254 five LODs: static blue glazing, black RHD cockpit, genuine rear lid, 
  assert.ok(a>100&&b>100&&glass>30);if(lod>=1)assert.ok(ring>30);if(lod===3)assert.ok(moving>1000&&motor>100&&steer>100,[moving,motor,steer]);else assert.equal(moving,0);
  }
 });
+test('6254 front dish faces up, ten enamel ribs travel with the lid and eight inlet bells stay on the base',()=>{
+ const {v}=buildRoadCar(r,3),ribs=new Set(),bells=new Set();let dish=0;
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-G.z0,f=Math.floor(v[i+16]+1e-5);
+  if(Math.abs(x)<.255&&d>.75&&d<1.11&&y>.48&&v[i+4]>.8&&v[i+9]===K.COLOR) dish++;
+  if(Math.abs(x)<.18&&d>2.89&&d<3.25&&y>.81&&v[i+4]>.55){
+   const j=Math.round((d-2.916)/.033);
+   if(j>=0&&j<10&&Math.abs(d-2.916-.033*j)<.001){
+    assert.equal(f,7);ribs.add(j);
+   }
+  }
+  if(Math.abs(y-.755)<1e-5&&v[i+9]===K.METAL){
+   const j=Math.round((d-2.96)/.12);
+   if(j>=0&&j<4&&Math.abs(Math.hypot(Math.abs(x)-.18,d-2.96-.12*j)-.034)<1e-5){
+    assert.equal(f,0);bells.add(j+(x<0?4:0));
+   }
+  }
+ }
+ assert.ok(dish>80,dish);assert.equal(ribs.size,10);assert.equal(bells.size,8);
+});

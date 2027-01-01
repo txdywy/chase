@@ -10,7 +10,11 @@ const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,le
  cabin:{a:1.37,b:1.98,c:2.49,d:2.64,base:.693,roof:.47,door:2.43,quarter:2.50,drop:.13,crown:.037,round:.11,blend:.25,margin:[.92,.85],header:.090,trim:.016,low:.13,flat:true,closed:true,periodSeat:true,glassTint:'#51758e',screenInset:[[.045,.95],[.18,.87]],pull:[.19,.06,-.02,-.026],wrap:1.96},seat:2.11,trimming:['#1b201f','#292c2c'],
  nose:[[.238,.045],[.34,.012],[.45,.006],[.51,.020]],tail:[[.238,.075],[.37,.019],[.62,.001],[.76,.014]],sweep:[.115,.038],
  shoulderAt:d=>[.105+.084*bump(d-F,.58)+.025*bump(d-Z,.75),.068+.075*bump(d-F,.63)+.046*bump(d-Z,.79)],
- bonnet(d,x,{yc,yh,f,t}){if(d>=E){let rise=.043*smooth((x-.52)/.12)*smooth((d-E)/.16);return mix(yc,yh,Math.max(f**7,smooth((x-.50)/.15)))+rise*(1-t);}
+ bonnet(d,x,{yc,yh,f,t}){if(d>=E){
+  const arch=bump(d-Z,.83),rail=.52+.043*arch-.048*smooth((d-3.88)/.50);
+  const crown=(.030+.015*arch)*smooth((x-rail)/.17)*smooth((d-E)/.23);
+  const trough=.018*bump(x-rail,.071)*smooth((d-E)/.18)*smooth((L-d)/.19);
+  return mix(yc,yh,Math.max(f**7,smooth((x-rail)/.20)))+(crown-trough)*(1-t);}
  const dish=.067*bump(d-.94,.25)*Math.pow(Math.max(0,1-(x/.335)**8),.7)*smooth((d-.68)/.13)*smooth((1.22-d)/.12);
  return mix(yc,yh,f*f)-dish*(1-t)+.035*bump(x-.68,.15)*bump(d-.74,.66)*(1-t);},
  sideWidth(d,y,{w,t,top,axles}){return Math.min(.998,w-.025*t*t-.010*bump(d-1.65,.59)*bump(y-.43,.15)+lipOver(axles,d,y,top,.010));},hem:(d,o)=>Math.max(.238+.044*bump(d,.38)+.04*bump(d-L,.30),o),floor:()=>.241},[.304,.347])(WB);
@@ -18,17 +22,40 @@ const wheel={...five,count:5,width:.028,holes:undefined,lip:.025,dish:.036,brigh
 const base=tailor(key,{shape,wheel,parts:t=>{
  const{g,G,dz,hi,close,far,twin,grid,range,pick,bonnet,side,prow,stern,rod,box,blob,line,paint,PAINT,satin}=t,m=t.kit.METAL,shut=t.tint(paint,.53);
  // Original unpainted oval cast lamp recesses visible from both top and front.
- twin(()=>{if(hi){line(bonnet,[[.18,.39],[.20,.56],[.32,.69],[.55,.77],[.77,.71],[.84,.59],[.64,.47],[.37,.40],[.18,.39]],.007,shut,satin,.011);
+ twin(()=>{if(hi){
+  // Cast oval follows the curved fender. The narrow lip rolls back into the paint.
+  const ring=range(pick(56,36,24,16),u=>{
+   const q=2*Math.PI*u,c=Math.cos(q),z=Math.sin(q);
+   return [[.91,.002],[.96,.009],[1,.016],[1.05,.010],[1.09,-.003]].map(([k,h])=>
+    bonnet(.503+.312*k*c,.565+k*(.095*c+(.129+.015*c)*z),h));
+  });
+  grid(g,ring.map(row=>row.slice(0,2)),shut,satin,true);
+  grid(g,ring.map(row=>row.slice(1)),paint,PAINT,true);
  line(side,[[1.39,.33],[1.45,.655],[2.53,.733],[2.53,.32]],.005,shut,satin,.009);line(side,[[E,.31],[E,.82]],.005,shut,satin,.010);}
  });
  // The original central bonnet inlet depression; a painted lip, not chrome.
- grid(g,range(pick(18,12,7,5),u=>range(11,v=>bonnet(mix(.74,1.11,u),mix(-.34,.34,v),.006))),t.tint(paint,.69),satin,true);
- for(const d of [.73,1.13])line(bonnet,[[d,-.34],[d,.34]],.008,paint,PAINT,.013);
- twin(()=>line(bonnet,[[.74,.34],[1.13,.34]],.008,paint,PAINT,.010));
- // Raised rear fenders with crisp inclined outer rails; square vent aft of cabin.
- if(hi){twin(()=>{line(bonnet,[[2.70,.50],[2.80,.79],[4.26,.92]],.009,shut,satin,.012);line(bonnet,[[2.69,.50],[4.28,.50]],.005,shut,satin,.010);});
- grid(g,range(13,u=>range(9,v=>bonnet(mix(2.89,3.25,u),mix(-.22,.22,v),.007))),t.tint(paint,.52),satin,true);
- for(let j=0;j<10;j++){let d=2.91+j*.033;line(bonnet,[[d,-.21],[d,.21]],.006,paint,PAINT,.014);}
+ const rim=(u,v,h)=>bonnet(.932+.201*u,(.336-.026*u**8)*v,h);
+ const along=range(pick(24,16,10,6),u=>2*u-1);
+ grid(g,along.map(u=>range(13,v=>rim(u,2*v-1,.006))),t.tint(paint,.69),satin,false);
+ for(const sign of [-1,1]){
+  const bead=[[.94,.006],[.985,.014],[1.025,.013],[1.07,-.003]];
+  grid(g,along.map(u=>bead.map(([k,h])=>rim(u,k*sign,h))),paint,PAINT,sign<0);
+  grid(g,along.map(v=>bead.map(([k,h])=>rim(k*sign,v,h))),paint,PAINT,sign>0);
+ }
+ if(hi){
+  twin(()=>{
+   const stations=range(pick(36,24,16,10),u=>2.70+1.58*u);
+   line(bonnet,stations.map(d=>[d,.52+.043*bump(d-Z,.83)-.048*smooth((d-3.88)/.50)]),.004,shut,satin,.009);
+  });
+  // Each rib has a low leading edge, a broad enamel face and a short return.
+  grid(g,range(13,u=>range(9,v=>bonnet(mix(2.89,3.25,u),mix(-.22,.22,v),.008))),t.tint(paint,.42),satin,false);
+  for(let j=0;j<10;j++){
+   const d=2.91+j*.033;
+   grid(g,range(pick(16,10,6,4),u=>{
+    const a=2*u-1,h=.013*(1-a**8);
+    return [[-.012,0],[-.007,.42],[.006,1],[.010,.92],[.011,0]].map(([z,k])=>bonnet(d+z,.213*a,.008+h*k));
+   }),paint,PAINT,true);
+  }
  }
  // Nearly vertical untouched painted tail with very shallow outlines, and zinc floor.
  if(hi)twin(()=>{line(stern,[[.48,.53],[.73,.53],[.73,.60],[.48,.60],[.48,.53]],.004,shut,satin,.006);});
@@ -42,7 +69,11 @@ export const pack={...base,openers:(kit,api)=>({[key]:(ctx,parts)=>{
  {pick:(c,i)=>(i<parts.cabin||i>=parts.features)&&!(i>=parts.features&&(c[1]<.268||Math.abs(c[0])<.72&&(c[1]<.34&&c[2]<E+.55||Math.hypot(c[1]-r,c[2]-Z)<.15&&Math.abs(c[0])<.70))),cut:[[0,0,-1,-E],[0,-1,0,-.238]],hinge:[7,0,.34,L-.12],back:(row,i)=>i<parts.cabin&&row[9]===kit.PAINTED&&row[12]>.84&&ctx.paint.every((c,j)=>Math.abs(row[6+j]-c)<1e-5)?[.014,cast,kit.METAL]:null}],kit);
  const{g,G,dz}=ctx,{box,rod,drum,form}=api.tools(ctx),{grid,range}=kit,m=kit.METAL;
  box(0,.27,3.49,1.35,.045,1.62,cast,m);box(0,.451,E+.025,1.21,.35,.075,cast,m);box(0,.46,3.13,.51,.25,.82,cast,m);
- kit.pair(g,()=>{form(.238,[[2.79,.10,.49,.66],[2.90,.17,.50,.73],[3.40,.16,.48,.72],[3.56,.10,.48,.64]],cast,m,{seg:18,e:3.3});for(let j=0;j<4;j++)drum([.18,.720,2.96+j*.12],'y',[[.025,-.02],[.034,-.02],[.035,.025],[.023,.025],[.016,.01]],cast,m,16);rod([[.34,.58,2.93],[.44,.50,3.18],[.45,.39,4.08]],.031,cast,m,10);
+ kit.pair(g,()=>{form(.238,[[2.79,.10,.49,.66],[2.90,.17,.50,.73],[3.40,.16,.48,.72],[3.56,.10,.48,.64]],cast,m,{seg:18,e:3.3});for(let j=0;j<4;j++){
+  const seat=[.18,.720,2.96+j*.12];
+  drum(seat,'y',[[.033,-.035],[.031,.005],[.043,.028],[.042,.034],[.034,.035]],cast,m,24);
+  drum(seat,'y',[[.034,.035],[.028,.026],[.021,.005],[.001,.003]],black,m,24);
+ }rod([[.34,.58,2.93],[.44,.50,3.18],[.45,.39,4.08]],.031,cast,m,10);
  const R=G.rR+.024;grid(g,range(19,u=>{let q=mix(-Math.PI/2,Math.PI/2,u),d=Z+R*Math.sin(q),y=G.rR+R*Math.cos(q);return[[.43,y,dz(d)],[.62,y,dz(d)]]}),cast,m,true);});
  form(0,[[3.50,.17,.35,.55],[3.73,.22,.34,.63],[3.97,.20,.34,.57],[4.12,.13,.34,.49]],cast,m,{seg:18,e:3.5});rod([[-.70,.34,L-.12],[.70,.34,L-.12]],.032,cast,m,10);
  }})};
