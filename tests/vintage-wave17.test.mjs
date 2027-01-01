@@ -64,3 +64,26 @@ test('6252 driver fairing is asymmetric, tail paint is orange-red, cast fog lamp
   if(lod===3)assert.ok(hood>30&&engine>100);
  }
 });
+test('6253 folded back clears the fixed bench through the full rear hinge travel, without a spare wheel',()=>{
+ const r=cars.find(t=>t.id===6031).road,G=roadGeometry(r),{v}=buildRoadCar(r,3);
+ let cushion=0,back=0,top=0,roof=0;
+ for(let i=0;i<v.length;i+=STRIDE){
+  const x=v[i],y=v[i+1],d=v[i+2]-G.z0,flag=Math.floor(v[i+16]+1e-5);
+  if(y>1.49&&d>1.52&&d<2.19&&Math.abs(v[i+6]-.009)<1e-5)roof++;
+  if(d<2.8||d>3.63||Math.abs(x)>.44)continue;
+  assert.notEqual(v[i+9],K.RUBBER);
+  if(Math.abs(v[i+6]-.30)>1e-5||Math.abs(v[i+7]-.13)>1e-5)continue;
+  if(flag===0){cushion++;assert.ok(y<.82);continue;}
+  assert.equal(flag,7);back++;
+  const h=v[i+14],pivot=v[i+15]-G.z0;
+  assert.ok(Math.abs(h-.899)<1e-5);
+  for(let step=0;step<=16;step++){
+   const angle=r.open.angle*step/16;
+   const raised=h+(y-h)*Math.cos(angle)-(d-pivot)*Math.sin(angle);
+   const depth=pivot+(y-h)*Math.sin(angle)+(d-pivot)*Math.cos(angle);
+   if(depth<3.39)assert.ok(raised>.82);
+   if(step===16)top=Math.max(top,raised);
+  }
+ }
+ assert.ok(cushion>50&&back>100&&roof>60&&top>1.53);
+});
