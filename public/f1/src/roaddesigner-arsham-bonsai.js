@@ -3,8 +3,8 @@
 // separate steel deep-dish discs and exact fixed clear windscreen.
 // Independent body sections follow the official Mattel front/rear/side/top
 // toy photographs; no public 3D mesh or photograph texture is baked in.
-import{parts26}from'./road26f.js?v=3';
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
+import{parts26}from'./road26f.js?v=4';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='designer-hpj29',F=.81,WB=2.10,Z=F+WB,L=3.87,C=2.02,R=.65,W=.625;
 const zinc=lin('#a5a7a0'),rim=lin('#b6b4ab'),dark=lin('#424844'),ink=lin('#151a1f'),silver=lin('#c5c6bf'),red=lin('#a53c38'),amber=lin('#b67a4e'),navy=lin('#1b3660'),denim=lin('#416b9c'),blue=lin('#6184b2'),ivory=lin('#d5e0da');
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,thin:true,columns:18,fan:22,front:F,length:L,ownDoors:true,sill:.255,clearance:.020,fairing:.065,crisp:.012,shoulder:[.095,.068],sidewall:[.008,.009],arches:[[.322,.008,0,1],[.333,.009,0,1]],well:.49,eye:.245,

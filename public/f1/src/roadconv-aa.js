@@ -2,14 +2,14 @@
 // 2000, Diablo SV, Monza) are drawn here anew from measurements of the castings; no badges, logos or sponsors, plain words in their place.
 import {studio,redline,branded,glazed,several,sheets,overWing,uncover} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
-import {pack as oilPack} from './road14e.js?v=1';
-import {pack as homePack} from './road07f.js?v=2';
-import {pack as towPack} from './road08c.js?v=1';
-import {pack as wreckPack} from './road11k.js?v=1';
-import {pack as signPack} from './road08d.js?v=2';
+import {pack as oilPack} from './road14e.js?v=2';
+import {pack as homePack} from './road07f.js?v=3';
+import {pack as towPack} from './road08c.js?v=2';
+import {pack as wreckPack} from './road11k.js?v=2';
+import {pack as signPack} from './road08d.js?v=3';
 import {STRIDE,lin} from './mesh.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],bare=()=>true;

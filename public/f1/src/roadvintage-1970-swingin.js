@@ -2,7 +2,7 @@
 // individual transparent long pods over white seats, forked ridged nose,
 // fixed white overhead toy wing and a real separate cast motor that slides
 // straight out of the rear (not a fictitious opening bonnet).
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
 const key='vintage-6422-us-lightgreen',L=4.03,F=.86,WB=2.45,Z=F+WB,C0=2.06,CR=.83,CW=.262,CS=.36,M0=2.96,M1=3.98;
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.235,clearance:.025,fairing:.060,crisp:.013,shoulder:[.075,.054],sidewall:[.006,.009],columns:19,eye:.24,well:d=>.47+.17*bump(d-F,.52)+.15*bump(d-Z,.47),arches:[[.302,.011,0,1],[.342,.013,0,1]],
  body:[[0,.323,.401,.665],[.07,.361,.449,.742],[.20,.399,.482,.819],[.43,.455,.549,.899],[.65,.511,.616,.946],[.86,.577,.672,.956],[1.10,.606,.684,.946],[1.36,.621,.671,.914],[1.63,.635,.662,.881],[1.88,.642,.664,.885],[2.14,.650,.671,.902],[2.42,.651,.687,.918],[2.68,.675,.708,.932],[2.96,.720,.753,.951],[3.20,.759,.782,.974],[3.38,.769,.797,.976],[3.57,.752,.790,.966],[3.77,.712,.766,.915],[3.96,.670,.745,.869],[4.03,.655,.741,.857]],

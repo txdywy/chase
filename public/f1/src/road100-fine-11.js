@@ -1,21 +1,21 @@
 // Muscle cars, drag racers and customs of the 100% series on the hand-drawn bodies that the garage has for the same cars or their nearest
 // relations: the Barracudas of 1970, closed and open, four racers whose whole shell tips up, King Kuda, the Impala of 1965, the open Mustang of the same year, the custom Nomads
 // and the Fury of 1957. From photographs of the castings; no scans, no third-party meshes, no marks.
-import {donor as pony70} from './road14l.js?v=3';
-import {pack as fish67} from './road18g.js?v=1';
-import {pack as low64} from './road24d.js?v=1';
-import {pack as pony65} from './road08h.js?v=2';
-import {trifive} from './roadrlc-tri.js?v=4';
-import {pack as finned} from './road15.js?v=1';
-import {pack as tipper} from './road06e.js?v=2';
-import {pack as tipper77} from './road14g.js?v=2';
+import {donor as pony70} from './road14l.js?v=4';
+import {pack as fish67} from './road18g.js?v=2';
+import {pack as low64} from './road24d.js?v=2';
+import {pack as pony65} from './road08h.js?v=3';
+import {trifive} from './roadrlc-tri.js?v=5';
+import {pack as tipper} from './road06e.js?v=3';
+import {pack as tipper77} from './road14g.js?v=3';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
 import {alike,recoat,slotted} from './road100-fine.js?v=1';
-import {donorPack,inside} from './road100-donor.js?v=2';
+import {donorPack,inside} from './road100-donor.js?v=3';
 import {mix,smooth,unit,bump,INK,DEEP,seats,redLine,lip,hump,five,onLid} from './road100-trim.js?v=1';
-import {coupeBay} from './road13.js?v=4';
-import {all,within,strip,dye} from './road100-fine-9.js?v=2';
+import {coupeBay} from './road13.js?v=5';
+import {shapeFury,partsFury,bayFury,HINGEF} from './roadfins57.js?v=1';
+import {all,within,strip,dye} from './road100-fine-9.js?v=3';
 import {opened} from './road100-open.js?v=1';
 
 const shop=(ctx,kit)=>clubTools(kit).shop(ctx),SATIN=[.42,.1,.35],any=(...f)=>(p,c,kit)=>f.some(q=>q(p,c,kit));
@@ -66,7 +66,7 @@ const injector=(d,h=.150)=>(ctx,kit)=>{const {g,bonnet,dz,hero,close,hi,far}=ctx
 
 // ==== the racers: what is added to the shell tips up with it, and black tyres carry no line ====
 // (where the donor's plate was cut out of the dark panel)
-const patch=(ctx,kit)=>{if(ctx.hi)ctx.twin(()=>ctx.blob(ctx.stern,[[-.02,.654,.768],[.170,.654,.768],[.190,.660,.762]],INK,kit.C(...SATIN),.006,{n:4,across:2,r0:0,r1:.004}));};
+const patch=(ctx,kit)=>{if(ctx.hi)ctx.twin(()=>ctx.blob(ctx.stern,[[-.02,.696,.796],[.170,.696,.796],[.190,.702,.790]],INK,kit.C(...SATIN),.008,{n:4,across:2,r0:0,r1:.004}));};
 const whole=ctx=>{ctx.frame=ctx.g.i.length;};
 const thinLine=(p,c)=>alike(c.slice(0,3),[.70,.018,.022])||alike(c.slice(0,3),[.62,.62,.60]);
 // the long nose of the Top Fuel car wears no white band; its own painted fin goes for a black blade between two riveted plates
@@ -86,7 +86,9 @@ const bar77={after:(ctx,kit)=>{if(!ctx.hero)oneBar(ctx,kit);},bay:oneBar};
 
 const LESS=[[0,.05,.12,.22,.34,.47,.60,.73,.86,1],[0,.09,.21,.37,.55,.73,.88,1]];
 // (the Fury's bonnet opens, not its doors)
-const LID57=1.400,H57=[7,0,.930,LID57],lidded={...finned,openers:(kit,api)=>({fury58:coupeBay(kit,api,{LID:LID57,EDGE:d=>mix(.640,.730,unit(d/1.3)),half:.600,high:.930,lip:9,D:.010,Y:-.005,start:.070})})};
+// (the red one on the shell of roadfins57.js)
+const gilded=(ctx,{C,CHROME,steel})=>{const G=lin('#a9864a'),m=C(.34,.55,.35);recoat(ctx,0,([x,y,d],c)=>alike(c,[.80,.81,.83])&&(y<.790||d>4.690)&&y>.50&&x>.80,G,m);recoat(ctx,0,([x,y,d],c)=>d<.16&&x<.55&&y>.569&&y<.700&&alike(c,steel),G,CHROME);};
+const fury57={shapes:{fury57:shapeFury},wheels:{},features:kit=>({fury57:ctx=>partsFury(ctx,kit)}),openers:(kit,api)=>({fury57:bayFury(kit,api)})};
 // (the castings carry no tail lamps: the panels are plain)
 const blind=(ctx,kit)=>recoat(ctx,0,(p,c,m)=>m[0]===kit.LIGHT[0],lin('#1b1c1f'),kit.C(...SATIN));
 
@@ -106,6 +108,8 @@ export const pack=donorPack([
   drop:any(wheels64,under64),after:silver64,cars:{'100-b2271-purple':{shape:seats('#e8e4da','#cfcabd')},'100-b2271-white':{shape:dark}}},
  {pack:ragtop65,car:'mustang65',wheel:slotted,after:sill65,cars:{'100-56589-black':{open:true},'100-56589-silver':{open:true}}},
  {pack:wagon57,car:'wagon57',cars:{'100-24553-custom':{shape:cream},'100-29697-nomad-black':{shape:dark},'100-29697-nomad-aqua':{shape:cream}}},
- {pack:lidded,car:'fury58',shape:{cabin:{paint:undefined},cuts:LESS,columns:12,...seats('#cdb48a','#e4d8bd')},drop:redLine,cars:{'100-fury-16452':{open:true,...onLid(injector(1.02),H57)}}},
+ {pack:fury57,car:'fury57',shape:{cabin:{paint:'#f3f0ea'}},wheel:{...slotted,tone:'#d9dbda',cap:'#dfe0de'},cars:{'100-54663-fury':{open:true,...onLid(injector(.830,.130),HINGEF)}}},
+ // (the dark one: gold between the bright lines of its moulding and on the ends of its fins, gold bars in its grille)
+ {pack:fury57,car:'fury57',shape:{...seats('#cdb48a','#e4d8bd'),arches:[[.362,-.075,.03,.97],[.398,-.036,.02,.98]]},wheel:{...slotted,tone:'#d9dbda',cap:'#dfe0de'},after:gilded,cars:{'100-fury-16452':{open:true,...onLid(injector(.830,.130),HINGEF)}}},
 ]);
 void unit;void within;void strip;void dye;

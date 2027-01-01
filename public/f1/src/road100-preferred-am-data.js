@@ -1,5 +1,5 @@
 // 29786 Rock 'N' Road physical four-car set. Yellow-mask Ford variant shown in exact boxed reference.
-import {CARS as AE} from './road100-preferred-ae-data.js?v=1';import {CARS as AG} from './road100-preferred-ag-data.js?v=1';import {CARS as B} from './road100-early-b-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+import {CARS as AE} from './road100-preferred-ae-data.js?v=2';import {CARS as AG} from './road100-preferred-ag-data.js?v=2';import {CARS as B} from './road100-early-b-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
 const H='https://hwcollectorsnews.com/',G='https://www.hwcgarage.com/en/vehicle/';
 const rows=[
 [2451,'100-29786-hiboy','1932 Ford Hi-Boy Roadster Rock N Road','#e5ce70','#19191a',53,AE.find(c=>c.id===2425),'32-ford-roadster-2001-beige-29786','32-ford-hi-boy-roadster-53mm-1999/'],

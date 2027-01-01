@@ -1,5 +1,5 @@
 // Photo-calibrated physical 2001 editions, distinct tooling variants.
-import {CARS as REFINED} from './road100-fine-13-data.js?v=1';import {CARS as LG} from './road100-late-g-data.js?v=1';
+import {CARS as REFINED} from './road100-fine-13-data.js?v=2';import {CARS as LG} from './road100-late-g-data.js?v=2';
 import {CARS as EF} from './road100-early-f-data.js?v=1';
 import {CARS as EA} from './road100-early-a-data.js?v=1';
 import {CARS as MA} from './road100-mid-a-data.js?v=1';

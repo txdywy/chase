@@ -2,11 +2,11 @@
 // lifted short cab, open bed with independent white surfboard and Kanaka
 // Maoli-inspired flag, roof driving lamps, chunky black silver-lip wheels.
 // The surfboard and flag are modeled as separate visible fixed accessories.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin}from'./mesh.js?v=5';
 const key='designer-hhg50',L=4.58,F=.87,WB=2.63,Z=F+WB,B0=2.69,B1=4.45;
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:26,front:F,length:L,ownDoors:true,sill:.58,clearance:.032,arches:[[.477,.018,0,1],[.488,.018,0,1]],fairing:.063,crisp:.012,shoulder:[.058,.04],well:.61,

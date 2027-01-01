@@ -1,14 +1,14 @@
 // Twelve Cadillacs of the 100% series on the hand-drawn bodies that the garage has for the same cars: the coupes and the open car of 1959,
 // the long estate with wooden sides made from it, the coupe and the long coach of 1963. From photographs of the castings; no scans, no
 // third-party meshes, no marks.
-import {pack as open59} from './road09q.js?v=2';
-import {pack as deville63} from './road07i.js?v=1';
-import {pack as coach63} from './road07h.js?v=1';
+import {pack as open59} from './road09q.js?v=3';
+import {pack as deville63} from './road07i.js?v=2';
+import {pack as coach63} from './road07h.js?v=2';
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
-import {coupeBay} from './road13.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {alike,recoat} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {stretched} from './road100-shift.js?v=1';
 import {mix,smooth,unit,seats,redLine,iron} from './road100-trim.js?v=1';
 
@@ -45,28 +45,44 @@ const S9=open59.shapes.eldo59,length59=S9.length+GROW;
 const long59={...S9,length:length59,cuts:FEW,columns:14,fan:20,lid:undefined,
  body:S9.body.map(([d,...r])=>[F(d),...r]),shoulderAt:d=>S9.shoulderAt(I(d)),
  bonnet:(d,...r)=>S9.bonnet(I(d),...r),sideWidth:(d,...r)=>S9.sideWidth(I(d),...r),hem:(d,o)=>S9.hem(I(d),o),floor:d=>S9.floor(I(d)),
- roof:[[1.520,1.010],[1.660,1.115],[1.820,1.228],[1.970,1.325],[2.090,1.378],[2.500,1.412],[3.400,1.424],[4.400,1.420],[5.050,1.404],[5.260,1.374],[5.400,1.300],[5.540,1.170],[5.660,1.030],[5.710,.970]],
- cabin:{a:1.470,b:2.040,c:5.220,d:5.740,base:.790,roof:.690,door:2.960,quarter:5.050,drop:.070,crown:.034,round:.090,blend:.18,margin:[.945,.900],trim:.010,header:.055,pillarless:true,frit:.970}};
+ roof:[[1.500,1.000],[1.600,1.066],[1.700,1.141],[1.800,1.217],[1.900,1.282],[2.000,1.322],[2.160,1.354],[2.500,1.383],[3.200,1.415],[4.200,1.425],[4.800,1.417],[5.140,1.392],[5.300,1.352],[5.400,1.282],[5.520,1.149],[5.640,1.025],[5.700,.960]],
+ cabin:{a:1.430,b:1.930,c:5.290,d:5.720,base:.800,roof:.700,door:2.900,quarter:5.050,drop:.070,crown:.110,round:.150,blend:.22,margin:[.935,.930],wrap:2.050,wrapBack:5.090,trim:.010,header:.050,pillarless:true,frit:.960,pull:[.290,.150,-.250,-.060]}};
 const LID59=1.370,EDGE59=d=>mix(.660,.715,unit((d-.10)/1.2));
 const estate={shapes:{eldo59:long59},wheels:open59.wheels,features:kit=>({eldo59:stretched(open59.features(kit).eldo59,GROW,F)}),
  openers:(kit,api)=>({eldo59:coupeBay(kit,api,{LID:LID59,EDGE:EDGE59,half:.640,high:.936,lip:9,D:.020,Y:.005,start:.122,shelf:-.050})})};
 const WOOD=lin('#e6cb95');
-const boards=(ctx,kit)=>{
- const {range,C,enamel,steel,CHROME}=kit,{g,dz,hero,close,hi,twin,side}=ctx,oak=C(.40,.03,.30),B=.990;
- twin(()=>{const {T,band}=onGlass(ctx,.040),run=(a,b,n)=>range(n,t=>{const d=mix(a,b,t);return [d,T(d)];}),w=hi?.020:.028;
-  // the frame of the glass and its posts, in pale wood
-  band([[1.780,B],[1.880,1.150],[1.990,T(1.99)-.030],[2.110,T(2.11)-.004],...run(2.22,5.02,close?10:4),[5.080,B],[4.200,B],[3.000,B],[1.780,B]],w,WOOD,oak,.008);
-  for(const [d,k] of [[2.240,.6],[3.060,1.3],[4.020,1.3]])band([[d,B],[d-.02,T(d)]],w*k,WOOD,oak,.010);
-  if(!hi)return;
-  kit.grid(g,range(close?10:5,t=>{const d=mix(2.13,5.20,t);return [.735,.750].map((x,i)=>{const r=ctx.rail(d);return [r[0]+(i?.004:-.004),r[1]+(i?-.006:.006),dz(d)];});}),steel,CHROME);
-  ctx.line(side,[[4.110,.940],[4.096,.860],[4.096,.392],[4.060,.340]],.0050,ctx.paint.map(v=>v*.14),kit.seal,.004);
+// (the seam of the open car's door, behind which the second pair of doors begins here)
+const oldDoor=(p,c,kit)=>alike(c.slice(3),kit.seal)&&p.every(([x,y,d])=>x>.88&&y>.24&&y<.95&&d>2.96&&d<3.86);
+const house=(ctx,kit)=>{
+ const {range,C,steel,CHROME}=kit,{g,dz,hero,close,hi,far,twin,side,screen}=ctx,oak=C(.40,.03,.30),B=.985;
+ twin(()=>{const {P,T,band}=onGlass(ctx,.052),run=(a,b,n)=>range(n,t=>{const d=mix(a,b,t);return [d,T(d)];}),w=hi?.0170:.024;
+  // three windows a side, each in a frame of pale wood: two upright, the last drawn out to a point behind
+  for(const [a,b] of [[2.130,2.830],[2.950,3.870]])band([[a,B],[a,T(a)-.02],[a+.02,T(a+.02)],...run(a+.06,b-.05,hero?6:close?3:2),[b-.02,T(b-.02)],[b,T(b)-.02],[b,B+.02],[b-.02,B],[(a+b)/2,B],[a,B]],w,WOOD,oak,.009);
+  band([[3.980,B],[3.980,T(3.98)-.02],[4.000,T(4)],...run(4.05,4.760,hero?6:close?3:2),[4.880,T(4.88)-.014],[4.975,T(4.97)-.070],[4.930,1.150],[4.870,B+.05],[4.840,B+.02],[4.500,B-.004],[3.980,B]],w,WOOD,oak,.009);
+  // (the car's own paint between the frames, and over the corner where the glass of the screen stops)
+  if(!far)for(const [a,b] of [[2.848,2.932],[3.888,3.962]])kit.grid(g,range(hero?5:2,t=>[a,b].map(d=>P(d,mix(B-.03,T(d)+.030,t),.0075))),ctx.paint,ctx.PAINT,false);
+  // the bright post of the screen, upright with a kick at its foot; the slanted one of the tail, that the glass runs on past
+  const tube=(L,r)=>g.tube(L.map(([d,y])=>P(d,y,.010)),r,r*.6,{sides:close?6:4,c:steel,m:CHROME,up:[1,0,0]});
+  tube([[1.930,.950],[1.950,1.010],[2.020,1.090],[2.045,1.180],[2.050,T(2.05)+.030]],.020);
+  tube([[4.880,.960],[4.930,1.070],[4.985,1.190],[5.030,T(5.03)-.020],[5.046,T(5.04)+.030]],.022);
+  if(!close)return;
+  g.tube(range(hero?8:4,t=>{const p=screen(0,mix(.02,1,t),.965);return [p[0],p[1]+.005,p[2]];}),.012,.008,{sides:4,c:steel,m:CHROME});
+  if(hero)g.tube(range(8,t=>{const p=screen(2,mix(.02,1,t),.965);return [p[0],p[1]+.005,p[2]];}),.012,.008,{sides:4,c:steel,m:CHROME});
+  for(const d of [2.894,3.917])ctx.line(side,[[d,.940],[d,.392],[d-.030,.310]],.0050,ctx.paint.map(v=>v*.14),kit.seal,.004);
  });
+};
+const boards=(ctx,kit)=>{
+ const {C,enamel}=kit,{g,dz,hero,close,hi}=ctx;
  for(const [x,y,c,s] of [[-.215,1.045,'#bd3433','#f3e9dc'],[.205,1.105,'#45293b','#e9e2ee']]){
-  const L=[[3.55,.16],[3.62,.60],[3.90,.90],[4.60,1],[5.40,.92],[5.86,.64],[6.02,.36],[6.075,.08]],up=d=>.05*smooth((d-5.3)/.8);
-  g.loft(L.map(([d,k])=>({x,z:dz(d),w:.400*k,bot:y+up(d)-.026*Math.sqrt(k),top:y+up(d)+.026*Math.sqrt(k),e:2.6})),{seg:hero?18:close?7:hi?6:5,sub:hero?2:1,c:lin(c),m:C(.12,.05,.95)});
+  const L=[[3.55,.16],[3.62,.60],[3.90,.90],[4.60,1],[5.40,.92],[5.86,.64],[6.02,.36],[6.075,.08]].filter((_,i)=>hero||i%2===0||i===7),up=d=>.05*smooth((d-5.3)/.8);
+  g.loft(L.map(([d,k])=>({x,z:dz(d),w:.400*k,bot:y+up(d)-.026*Math.sqrt(k),top:y+up(d)+.026*Math.sqrt(k),e:2.6})),{seg:hero?18:close?7:6,sub:hero?2:1,c:lin(c),m:C(.12,.05,.95)});
   if(hero)g.loft(L.slice(1,-1).map(([d,k])=>({x,z:dz(d),w:.026,bot:y+up(d),top:y+up(d)+.026*Math.sqrt(k)+.003,e:3})),{seg:6,sub:1,c:lin(s),m:enamel});
  }
 };
+
+// (black tyres and a plated tow hitch, for the one that pulls a trailer)
+const tyre=(p,c)=>alike(c.slice(0,3),[.80,.80,.77])&&p.every(([,y])=>y<.72);
+const hitch=(ctx,{CHROME,steel})=>{const {g,dz,hi,close}=ctx;if(!hi)return;g.tube([[0,.31,dz(5.76)],[0,.31,dz(6.02)],[0,.33,dz(6.07)]],.032,.022,{sides:close?8:5,c:steel,m:CHROME});g.lathe([0,.345,dz(6.07)],[[.0005,.075],[.030,.060],[.036,.036],[.028,.012],[.020,0],[.020,-.02]],{segs:close?14:7,c:steel,m:CHROME});};
 
 // ---- 1963, the coach: curtains, dancers and the bar of bone go; plated posts, a plated S on the quarter, ribs under it ----
 const IVORY=[.78,.76,.70],BONE=[.82,.80,.73];
@@ -97,8 +113,8 @@ export const pack=donorPack([
  {pack:open59,car:'eldo59',wheel:{count:18},shape:shape59,drop:inside59(1.475,4.265),bay:iron,cars:{
   '100-27835-cad59-hardtop':{open:true,shape:red,after:glass59},'100-29699-cad-black':{open:true,shape:red,after:glass59},'100-29699-cad-purple':{open:true,shape:grey,after:all(glass59,sill59)},'100-m3687':{open:true,shape:white,after:all(glass59,sill59)}}},
  {pack:open59,car:'eldo59',wheel:{count:18},shape:{trimming:['#ebe7dd','#ebe7dd',true],cuts:FEW},drop:any(ink([.80,.36,.38]),redLine),after:paleCockpit,bay:iron,cars:{'100-27835-cad59-drop':{open:true}}},
- {pack:estate,car:'eldo59',wheel:{count:18},drop:inside59(1.475,4.70),after:boards,bay:iron,cars:{'100-24560':{open:true,shape:seats('#d9b27c','#b98f58')},'100-20977-woodie':{open:true,shape:seats('#e2e0cf','#c9c6b2')}}},
- {pack:deville63,car:'deville63',bay:iron,wheel:{taper:[.62,.80,1.06,1.40]},cars:{'100-27835-cad63':{open:true,shape:seats('#3d2f63','#2b2148')}}},
+ {pack:estate,car:'eldo59',wheel:{count:16},drop:any(inside59(1.475,4.70),oldDoor),after:house,bay:iron,cars:{'100-29216-eldorado-woody':{open:true,shape:seats('#24262b','#1c1d21'),drop:tyre,after:hitch},'100-24560':{open:true,shape:seats('#d9b27c','#b98f58'),after:boards},'100-20977-woodie':{open:true,shape:seats('#e2e0cf','#c9c6b2'),after:boards}}},
+ {pack:deville63,car:'deville63',bay:iron,wheel:{taper:[.62,.80,1.06,1.40]},cars:{'100-54665-cad63':{open:true,shape:seats('#eeeae3','#dedad5')},'100-27835-cad63':{open:true,shape:seats('#3d2f63','#2b2148')}}},
  {pack:coach63,car:'coach63',shape:{cuts:FEW,columns:8,fan:18},drop:any(curtains,ink([.80,.79,.75])),bay:iron,wheel:wire63,after:walls,cars:{
   '100-20977-hearse':{shape:grey,after:quarter63({plain:true})},
   '100-29707-hearse-black':{open:true,shape:white,after:quarter63({glass:'#3a983d',lamps:'#e2c33a',words:['PHANTOM','COACHES']})},

@@ -1,5 +1,5 @@
 // Exact 100% physical editions, four distinct castings and two same-tool variants.
-import {CARS as G,ART as GA} from './road100-mid-g-data.js?v=1';
+import {CARS as G,ART as GA} from './road100-mid-g-data.js?v=2';
 import {CARS as C} from './road100-99-c-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';
 const rows=[

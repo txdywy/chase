@@ -1,6 +1,6 @@
 // Actual 2000/2001 collector castings, independent stock paints and motion.
-import {shapes as old,wheels as oldWheels,features as oldFeatures,openers as oldOpeners} from './road100-early-b.js?v=1';
-import {SHAPES26D} from './road26d.js?v=2';
+import {shapes as old,wheels as oldWheels,features as oldFeatures,openers as oldOpeners} from './road100-early-b.js?v=2';
+import {SHAPES26D} from './road26d.js?v=3';
 import {clubTools} from './roadclub.js?v=5';
 const key='100-viper-23400',donor='100-viper-16742',cobra='100-cobra-54656';
 const S=old[donor],R=SHAPES26D.cobra;

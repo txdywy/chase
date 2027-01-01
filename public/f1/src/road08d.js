@@ -2,9 +2,9 @@
 // hoarding with lamps in it. From photographs of the club's castings and the drawings on their cards; no scans, third-party meshes
 // or badges, and the words on them are made up.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {features11o} from './road11o.js?v=2';
-import {WHEELS08C,yard08,lorry} from './road08c.js?v=1';
+import {parts26} from './road26f.js?v=4';
+import {features11o} from './road11o.js?v=3';
+import {WHEELS08C,yard08,lorry} from './road08c.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),mix=(a,b,t)=>a+(b-a)*t;
 // A box: its floor, its top, the half width at each, how far back its front and its tail stand at a height, and the opening in its
 // side [fractions of its length, heights].

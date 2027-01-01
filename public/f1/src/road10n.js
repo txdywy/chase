@@ -4,7 +4,7 @@
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
 import {glazed} from './roadconv-kit.js?v=2';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.
 const flow=l=>d=>{

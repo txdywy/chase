@@ -2,11 +2,11 @@
 // The other five are exact known reused collector tools, with edition-only materials.
 import {clubTools} from './roadclub.js?v=5';
 import {pack as D} from './road100-early-d.js?v=1';
-import {pack as N} from './road100-preferred-n.js?v=1';
-import {pack as NB} from './road100-99-b.js?v=1';
-import {pack as NC} from './road100-99-c.js?v=1';
-import {pack as X} from './road100-preferred-x.js?v=4';
-import {pack as ME} from './road100-mid-e.js?v=1';
+import {pack as N} from './road100-preferred-n.js?v=2';
+import {pack as NB} from './road100-99-b.js?v=2';
+import {pack as NC} from './road100-99-c.js?v=2';
+import {pack as X} from './road100-preferred-x.js?v=5';
+import {pack as ME} from './road100-mid-e.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2)),s=t=>Math.max(0,Math.min(1,t));
 const cam={...D.shapes['100-24060'],front:.91,length:4.60,sill:.14,eye:.17,shoulder:[.099,.078],arches:[[.36,.003,0,1],[.36,.003,0,1]],
 body:[[0,.59,.68,.70],[.09,.68,.77,.84],[.30,.76,.85,.89],[.63,.80,.91,.93],[.91,.83,.94,.941],[1.20,.84,.93,.925],[1.55,.84,.91,.902],[1.85,.84,.90,.883],[2.18,.84,.89,.887],[2.50,.84,.91,.91],[2.87,.84,.94,.93],[3.22,.83,.96,.941],[3.65,.82,.97,.943],[3.98,.79,.94,.924],[4.30,.74,.90,.884],[4.60,.67,.80,.81]],

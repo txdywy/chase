@@ -1,7 +1,7 @@
 // 1969 original US Torero: curved Charger III-inspired roof and unusually
 // thin front hood with a genuinely moving rectangular cast panel. No modern
 // LED lamps or aftermarket body package. Original green factory finish.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6260-us-green',F=.89,WB=2.73,Z=F+WB,L=4.48,C=2.92,R=.83,W=.57,H=.30,head=1.63;
 const cast=lin('#c2c5c2'),cream=lin('#e0d1b1'),black=lin('#242822'),red=lin('#da501e'),clear=lin('#a2a8a1');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.247,clearance:.025,fairing:.064,crisp:.013,shoulder:[.08,.057],sidewall:[.004,.008],arches:[[.339,.011,0,1],[.371,.013,0,1]],well:d=>Math.min(.48,.19+.62*d),columns:18,eye:.23,

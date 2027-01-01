@@ -1,9 +1,9 @@
 // HNJ62 Elite 64 Bugatti Type 59. Physical toy from Mattel's 14 photographs:
 // cyan tubular single-seater, exposed axles and leaf springs, horseshoe grille,
 // piano-wire wheels, warm amber cockpit, removable entire louvred engine cover.
-import{tailor,shell}from'./road100-tailor.js?v=1';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin,STRIDE}from'./mesh.js?v=5';
 const key='elite-hnj62',L=3.73,F=.52,WB=2.60,Z=F+WB,HOOD0=.29,HOOD1=2.015;

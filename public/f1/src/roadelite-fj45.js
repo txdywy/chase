@@ -2,12 +2,12 @@
 // Original light blue long utility wagon, white roof, five-star Real Riders,
 // optional rack, jack, recovery board, rear swing spare and real A-frame roof tent.
 // Base, offroad, tent and expedition arrangements are one physical toy SKU.
-import {tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import {fit}from'./road100-sport.js?v=1';
+import {tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import {fit}from'./road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import {overlandKit}from'./roadelite-overland-kit.js?v=1';
 import {clubTools}from'./roadclub.js?v=5';
-import {parts26}from'./road26f.js?v=3';
+import {parts26}from'./road26f.js?v=4';
 import {lin,STRIDE}from'./mesh.js?v=5';
 const key='elite-hwr97',L=4.78,F=.82,WB=2.95,Z=F+WB;
 const shape=fit({...shell,eliteCompactLOD:true,front:F,length:L,ownDoors:true,sill:.51,arches:[[.453,.016,0,1],[.453,.016,0,1]],shoulder:[.061,.052],clearance:.027,fairing:.04,crisp:.01,well:.59,

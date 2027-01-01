@@ -2,8 +2,8 @@
 // dimensions copied onto a generic estate. Mattel physical views 01-07 were
 // registered to both axles; body stations, cabin envelope, glazing partitions,
 // wheels and removable hood are independently constrained. Measured estimates.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{STRIDE,lin}from'./mesh.js?v=5';
 const key='elite-hnj60',L=4.30,F=.735,WB=2.57,Z=F+WB,H0=.13,H1=1.37;

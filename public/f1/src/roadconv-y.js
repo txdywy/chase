@@ -1,14 +1,14 @@
 // Convention cars, set y: Volkswagens and vans of fourteen shows; artwork and trim, from photographs of each car. Flames and scallops are
 // laid out along outlines measured on those photographs, in millimetres from the nose and from the ground; lettering is set in plain type.
 import {STRIDE,lin} from './mesh.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
-import {BUG,pack as beetle} from './road24i.js?v=2';
-import {pack as samba} from './road08g.js?v=1';
+import {BUG,pack as beetle} from './road24i.js?v=3';
+import {pack as samba} from './road08g.js?v=2';
 import {raised} from './road100-shift.js?v=1';
 import {sift,recoat,alike} from './road100-fine.js?v=1';
-import {bare,rims,steelies,wall} from './roadhouse.js?v=1';
+import {bare,rims,steelies,wall} from './roadhouse.js?v=2';
 import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2)),upto=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n));
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],every=(p,f)=>p.every(f),is=(c,q)=>alike(c.slice(0,3),q),any=(...f)=>(...a)=>f.some(g=>g(...a));

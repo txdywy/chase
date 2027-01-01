@@ -1,10 +1,10 @@
 // The last of the 100% series: a station wagon behind four engines, a dream car with a silver bridge over its cockpit, and the truck of a
 // desert race. Drawn from curves of their own (road100-prewar.js) after photographs of the castings; no scans, no third-party meshes, no marks.
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {prewar,flow} from './road100-prewar.js?v=2';
-import {pack as fifties} from './road100-fine-15.js?v=4';
+import {pack as fifties} from './road100-fine-15.js?v=5';
 import {five,eight,mix,unit,smooth} from './road100-trim.js?v=1';
-import {steelies,white} from './road100-fine-9.js?v=2';
+import {steelies,white} from './road100-fine-9.js?v=3';
 
 const none={crest:[[0,.5],[6,.5]],mid:[[0,.6],[6,.6]],out:[[0,.7],[6,.7]],low:[.4,.4,.4],arch:[],pieces:[],flat:[9,0]};
 
