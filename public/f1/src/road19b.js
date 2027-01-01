@@ -2,9 +2,9 @@
 // tyres, white wings, a blown V8 through its bonnet and a scoop with three mouths on top. From photographs of the
 // casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {along,blownV8} from './road22d.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {along,blownV8} from './road22d.js?v=2';
 import {facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

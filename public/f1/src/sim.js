@@ -415,13 +415,13 @@ function model(c,t){
  c.rp=c.team.road.phys;c.ers=0;c.fuel=c.fuel0=0;c.compound='M';c.stints='';c.wear=0;c.temp=1;c.tg=1;c.rpm=c.rp.redline*.13;
 }
 // Race options: mode 'race'|'trial', assist (braking assist), steerAssist, equal (same spec),
-// laps (race), difficulty (AI), grid (1 = pole ... 8 = last), seed (lights and AI randomness),
+// laps (race), difficulty (AI), grid (1 = pole ... 8 or 15 = last), seed (lights and AI randomness),
 // tyre (the player's compound: 'S' | 'M' | 'H').
 // wear: tyre wear multiplier for every car (racecontrol.js scales it to the race length; g.wearK).
 // guests: road cars from the 名车车库 (roadcar.js) that take the places of F1 rivals (never the player's own car).
 export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,equal=false,laps=2,difficulty='medium',grid=8,seed=1,tyre='M',wear=1,guests=[]}={}){
  if(!track.limit){frame(track);layout(track);profile(track);}
- const race=mode==='race',slots=8,me=race?clamp(Math.round(grid)||slots,1,slots)-1:0;
+ const race=mode==='race',slots=track.meta?.mfg?15:8,me=race?clamp(Math.round(grid)||slots,1,slots)-1:0;
  const g=car(team,0,0,equal);
  Object.assign(g,{track,mode,assist,steerAssist,equal,difficulty:DIFFICULTY[difficulty]?difficulty:'medium',laps:race?clamp(Math.round(laps)||2,1,20):1,
   t:0,lapAt:0,split:[],place:1,penalty:0,limits:0,flag:null,lim:null,limit:false,done:false,started:race,hold:1,lane:0,sideLane:0,assistSteer:0,brakeZone:0,
@@ -431,20 +431,21 @@ export function makeRace(track,team,{mode='race',assist=true,steerAssist=true,eq
  const d=DIFFICULTY[g.difficulty];
  if(race){
   const slot=GRID(me);g.s=slot.s;g.x=slot.x;
-  // Seven rivals drawn from the other ten teams, lined up by a short "qualifying": quicker
+  // Standard rivals drawn from the other ten teams, lined up by a short "qualifying": quicker
   // car and driver further forward, with a little luck. The player takes the chosen box.
-  // Road-car guests take the last places of the seven; a road car qualifies by its own ideal lap.
-  const pool=TEAMS.filter(x=>x.id!==team.id);
+  // MFG fills all fourteen rival slots with road cars; a road car qualifies by its own ideal lap.
+  const pool=track.meta?.mfg?[]:TEAMS.filter(x=>x.id!==team.id);
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(rand(g)*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const extra=guests.filter((x,i)=>x&&x.road&&x.id!==team.id&&guests.findIndex(y=>y&&y.id===x.id)===i).slice(0,7);
-  const field=pool.slice(0,7-extra.length).concat(extra).map(o=>{const a=car(o,0,0,equal);a.deg*=wear;a.skill=equal||o.road?EQUAL.skill:o.skill;a.pace=d.pace*a.skill;
+  const extra=guests.filter((x,i)=>x&&x.road&&x.id!==team.id&&guests.findIndex(y=>y&&y.id===x.id)===i).slice(0,slots-1);
+  if(track.meta?.mfg&&(!team.road||extra.length!==14))throw Error('MFG requires a road car and 14 distinct road rivals');
+  const field=pool.slice(0,slots-1-extra.length).concat(extra).map(o=>{const a=car(o,0,0,equal);a.deg*=wear;a.skill=equal||o.road?EQUAL.skill:o.skill;a.pace=d.pace*a.skill;
    a.q=o.road?a.pace*track.ideal/profileOf(track,o).ideal+rand(g)*.012:a.pace*Math.sqrt(a.perf.grip)*(1+(a.perf.power-1)*.3)+rand(g)*.012;return a;})
    .sort((a,b)=>b.q-a.q);
   let k=0;
   for(const a of field){
    if(k===me)k++;const pos=GRID(k++);a.s=a.gridS=pos.s;a.x=a.gridX=pos.x;a.n=g.players.length+1;
    a.react=d.react*(1.5-a.skill*.5)+rand(g)*.12;
-   kit(a,track,START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);model(a,track);a.plan=planFor(g,a);
+   kit(a,track,a.team.road?'M':START_TYRES[g.laps<=2?0:g.laps<=3?1:2][a.n-1],g.laps,.72);model(a,track);a.plan=planFor(g,a);
    Object.assign(a,{noise:0,noiseLap:0,lane:pos.x-lineAt(track,pos.s).x,offT:0,pass:0,side:0,target:null,err:0,zone:0,defend:0,defended:false,squeezed:false,back:0,ai:true});
    g.players.push(a);
   }

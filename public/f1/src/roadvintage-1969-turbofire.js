@@ -1,7 +1,7 @@
 // Original US 1969 production 6259, with hinged rear engine lid and molded
 // travel stop. Sources distinguish it from unpainted prototypes and later
 // Muky reproductions. All detailing is native geometry, no third-party mesh.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6259-us-gold',F=.82,WB=2.81,Z=F+WB,L=4.35,E=3.075,C=2.37,R=.66,W=.57,H=.235;
 const cast=lin('#c5c7c3'),grey=lin('#6d7270'),black=lin('#1c1d19'),cream=lin('#e0d1aa'),orange=lin('#df4a19');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.249,clearance:.024,fairing:.067,crisp:.013,shoulder:[.081,.064],sidewall:[.004,.008],arches:[[.343,.012,0,1],[.373,.012,0,1]],well:d=>Math.min(.49,.25+.60*d),columns:18,eye:.24,

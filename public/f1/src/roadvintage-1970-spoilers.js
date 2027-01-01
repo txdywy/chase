@@ -3,7 +3,7 @@
 // roundels/stripes, dark/clear-blue original glazing, fixed bodies, cast
 // exposed blown V8 and redline wheels. Reconstruct original details over
 // the proven same-casting-family cross sections; never change RLC models.
-import{SHAPES16,WHEELS16,features16}from'./road16.js?v=1';import{SHAPES17,WHEELS17,features17}from'./road17.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{SHAPES16,WHEELS16,features16}from'./road16.js?v=2';import{SHAPES17,WHEELS17,features17}from'./road17.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const TNT='vintage-6407-hk-copper-5',HCV='vintage-6408-hk-aqua-7',tb=SHAPES16.tntbird,hc=SHAPES17.heavychevy;
 const common={eliteCompactLOD:true};
 const shapes={[TNT]:{...tb,...common,cabin:{...tb.cabin,sideOpen:true,periodSeat:true,glassTint:'#83afb9',paint:'#161719',matt:true},trimming:['#e0d8b8','#c7bd9e',true]},[HCV]:{...hc,...common,cabin:{...hc.cabin,sideOpen:true,periodSeat:true,glassTint:'#83afb9'},trimming:['#232829','#161b1b',true]}};

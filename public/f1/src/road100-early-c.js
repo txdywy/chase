@@ -2,7 +2,7 @@
 // Distinct nose, roof, fender, opening hood geometry derived from actual toy references.
 // Station coordinates in game metres, front = d0. No OEM mesh assets or runtime image requests.
 import {clubTools} from './roadclub.js?v=5';
-import {birdShape,birdWheel,birdFeature,birdOpener} from './road100-fine-bird.js?v=3';
+import {birdShape,birdWheel,birdFeature,birdOpener} from './road100-fine-bird.js?v=4';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,B=(v,w)=>Math.exp(-((v/w)**2));
 const P=o=>({fairing:.059,crisp:.009,ownDoors:true,clearance:.038,fan:26,columns:15,shoulder:[.10,.075],sill:.15,flare:[0,.55,.65],well:.53,cuts:[[0,.035,.08,.14,.23,.32,.42,.52,.62,.72,.82,.90,.96,1],[0,.12,.25,.40,.55,.70,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.034,round:.073,trim:.016,margin:[.92,.76],blend:.22,chrome:true,pull:[.11,.045,-.035,-.055],...more});

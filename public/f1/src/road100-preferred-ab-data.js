@@ -1,6 +1,6 @@
 // 1999 physical Cool Collectibles. Same casting, distinct documented paint and wheels.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as E} from './road100-early-e-data.js?v=1';
+import {CARS as E} from './road100-early-e-data.js?v=2';
 import {CARS as F} from './road100-early-f-data.js?v=1';
 const corvette='https://hwcollectorsnews.com/67-corvette-stingray-69mm-1998/', ford='https://southtexasdiecast.com/hwguide/32fordcoupe.html';
 const rows=[

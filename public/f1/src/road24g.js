@@ -2,8 +2,8 @@
 // separate black wings, lamps standing on them, a tall cab, a bed with flared rails and a winch on the nose.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const FINE=[[0,.06,.13,.21,.30,.40,.50,.60,.70,.80,.90,1],[0,.14,.32,.52,.72,.88,1]];
 // The bonnet: its two ends. The bed: its two ends, half width and floor. The joint between the halves of the truck.

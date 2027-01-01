@@ -1,8 +1,8 @@
 // The GT40 of the 100% castings: the hand-drawn body of the 1966 car (road25c.js) in the trim of this road-racer tool:
 // a smooth tail without snorkels, painted corners, plated five-slot wheels, a mirror at the foot of each screen post.
 // From photographs of the two B2272 castings (both sides, three-quarter view). No scans or third-party meshes.
-import {SHAPES25C,features25c} from './road25c.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES25C,features25c} from './road25c.js?v=2';
+import {parts26} from './road26f.js?v=4';
 import {alike,axleEnds,recoat,sift,slotted,tidy} from './road100-fine.js?v=1';
 
 export const gt40Shape={...SHAPES25C.gt40,rhd:false,trimming:['#eeeae3','#dcd8d0',true]};

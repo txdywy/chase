@@ -1,5 +1,5 @@
 // 2001 six physical collector finishes, with photo-supported colors and tooling.
-import {CARS as EA} from './road100-early-a-data.js?v=1';import {CARS as MC} from './road100-mid-c-data.js?v=1';import {CARS as NF} from './road100-99-f-data.js?v=1';import {CARS as EC} from './road100-early-c-data.js?v=1';import {CARS as NA} from './road100-99-a-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+import {CARS as EA} from './road100-early-a-data.js?v=1';import {CARS as MC} from './road100-mid-c-data.js?v=1';import {CARS as NF} from './road100-99-f-data.js?v=2';import {CARS as EC} from './road100-early-c-data.js?v=2';import {CARS as NA} from './road100-99-a-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
 const H='https://hwcollectorsnews.com/',G='https://www.hwcgarage.com/en/vehicle/',S='https://southtexasdiecast.com/hwguide/',I=H+'wp-content/uploads/';
 const f=EA.find(c=>c.id===2004);
 const rows=[

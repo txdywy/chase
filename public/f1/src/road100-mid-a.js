@@ -3,7 +3,7 @@
 // Front/rear fenders, radiator, exposed engine, woody tail, and Daytona/Willys clamshells
 // are built as separate surfaces. Each part uses the existing adaptive mesh kit.
 import {clubTools} from './roadclub.js?v=5';
-import {blownV8} from './road22d.js?v=1';
+import {blownV8} from './road22d.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,Bu=(x,w)=>Math.exp(-((x/w)**2));
 const P=o=>({fairing:.048,crisp:.008,clearance:.018,ownDoors:true,fan:28,columns:14,shoulder:[.085,.06],sill:.16,flare:[0,.5,.6],cuts:[[0,.05,.10,.16,.23,.31,.4,.49,.58,.67,.76,.85,.93,1],[0,.12,.24,.4,.56,.72,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.035,round:.055,trim:.014,margin:[.95,.75],blend:.22,pull:[.055,.035,-.03,-.04],...more});

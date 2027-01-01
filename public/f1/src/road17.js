@@ -2,10 +2,10 @@
 // bonnet over a blown eight, big tyres behind, a lip across the tail. From photographs of the castings and published
 // dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {SHAPES22} from './road22.js?v=1';
-import {SHAPES18G,SEAM18G,features18g} from './road18g.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {SHAPES22} from './road22.js?v=2';
+import {SHAPES18G,SEAM18G,features18g} from './road18g.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // The bay between the wings: where it begins and ends, half its width.
 const KBAY=[.100,1.360],khalf=d=>.600+.030*smooth((d-.1)/1.0),HBAY=[.110,1.440],hhalf=d=>.600+.060*smooth((d-.1)/1.0);

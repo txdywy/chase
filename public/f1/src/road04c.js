@@ -2,9 +2,9 @@
 // away over eight pipes, the scoop of a blower standing through it, no wings, tall whitewalls. The doors open, as on the model. In the form of
 // road22e.js. From photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {blownV8,along} from './road22d.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {blownV8,along} from './road22d.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const SEAM=[[1.480,1.040],[1.480,.430],[1.496,.402],[2.134,.402],[2.150,.430],[2.150,1.040]],HEAD=1.352;
 // Down the middle: the cowl and the deck; half the width of the body.

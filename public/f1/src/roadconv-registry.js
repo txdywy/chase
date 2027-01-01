@@ -4,18 +4,20 @@
 // Row: id, key, base (the car whose figures it takes), mesh (whose mesh, if another), name, short, title (its name on the card), show
 // (L Los Angeles, N Nationals, and the year), role, sku, made, colour (the finish as the garage calls it), paint, finish (what the paint
 // is), ink, trim, wheel, over (figures of its own), src.
-import {ROWS} from './roadconv-data.js?v=3';
-const LOAD={a:()=>import('./roadconv-a.js?v=2'),b:()=>import('./roadconv-b.js?v=2'),c:()=>import('./roadconv-c.js?v=2'),d:()=>import('./roadconv-d.js?v=1'),
- e:()=>import('./roadconv-e.js?v=1'),f:()=>import('./roadconv-f.js?v=1'),g:()=>import('./roadconv-g.js?v=1'),h:()=>import('./roadconv-h.js?v=1'),
- m:()=>import('./roadconv-m.js?v=1'),n:()=>import('./roadconv-n.js?v=1'),o:()=>import('./roadconv-o.js?v=1'),p:()=>import('./roadconv-p.js?v=1'),
- q:()=>import('./roadconv-q.js?v=1'),r:()=>import('./roadconv-r.js?v=1'),s:()=>import('./roadconv-s.js?v=1'),t:()=>import('./roadconv-t.js?v=1'),u:()=>import('./roadconv-u.js?v=1')};
+import {ROWS} from './roadconv-data.js?v=6';
+const LOAD={a:()=>import('./roadconv-a.js?v=3'),b:()=>import('./roadconv-b.js?v=3'),c:()=>import('./roadconv-c.js?v=4'),d:()=>import('./roadconv-d.js?v=2'),
+ e:()=>import('./roadconv-e.js?v=2'),f:()=>import('./roadconv-f.js?v=3'),g:()=>import('./roadconv-g.js?v=3'),h:()=>import('./roadconv-h.js?v=2'),
+ m:()=>import('./roadconv-m.js?v=3'),n:()=>import('./roadconv-n.js?v=3'),o:()=>import('./roadconv-o.js?v=3'),p:()=>import('./roadconv-p.js?v=3'),
+ q:()=>import('./roadconv-q.js?v=3'),r:()=>import('./roadconv-r.js?v=2'),s:()=>import('./roadconv-s.js?v=3'),t:()=>import('./roadconv-t.js?v=3'),u:()=>import('./roadconv-u.js?v=3'),
+ v:()=>import('./roadconv-v.js?v=3'),w:()=>import('./roadconv-w.js?v=3'),x:()=>import('./roadconv-x.js?v=3'),y:()=>import('./roadconv-y.js?v=3'),z:()=>import('./roadconv-z.js?v=3'),
+ i:()=>import('./roadconv-i.js?v=3'),j:()=>import('./roadconv-j.js?v=3'),k:()=>import('./roadconv-k.js?v=3'),l:()=>import('./roadconv-l.js?v=2'),aa:()=>import('./roadconv-aa.js?v=3')};
 export const CONV_FILES=Object.entries(ROWS).map(([k,rows])=>[rows,LOAD[k]]);
 
 // [flake, pearl, clear-coat roughness, satin] of a finish, see roadfinish.js (a satin just below nothing lets the artwork show bare plating): enamels are solid, the others lie over plate.
 const COAT={plated:[0,.24,.15,-.001],flake:[.72,.5,.10,-.001],metal:[.45,.3,.10,-.001],pearl:[.20,.6,.10,-.001],gloss:[-1,.10,.09,-.001],satin:[-1,.05,.30,1],chrome:[0,.05,.09,-.001],zamac:[0,.05,.26,-.001]};
 const ROLE={1:'大会 1 号车',2:'大会 2 号车',3:'大会 3 号车',4:'大会 4 号车',5:'大会 5 号车',D:'晚宴车',F:'收官车',C:'慈善车',P:'RLC 派对车',H:'官网同场发售',V:'大会车',B:'袋装车',G:'注册礼',S:'双车套装',M:'名人堂车'};
 // Cars that the garage had before this series and that are these very castings: key, show, role, number on the card, how many were made.
-const HOUSE=`delivery N22 P HGK65 0|fleetside L22 P HGK70 0|ht N26 P JKC01 0|fd L26 P JKC06 0|turbinetime N15 D DHC08 1500|wagon510 L15 1 DJX34 0|koolkombi L15 2 DJX35 0|power70 L15 3 DJX36 0|challenger70 N14 3 BLR38 2000
+const HOUSE=`eldorado L21 P GXJ14 0|charger N25 P JCP32 0|delivery N22 P HGK65 0|fleetside L22 P HGK70 0|ht N26 P JKC01 0|fd L26 P JKC06 0|turbinetime N15 D DHC08 1500|wagon510 L15 1 DJX34 0|koolkombi L15 2 DJX35 0|power70 L15 3 DJX36 0|challenger70 N14 3 BLR38 2000
 charger70 L14 D BLR44 1500|busted L12 1 X0578 2000|hiway L12 4 X0577 1100|camarofc L12 C X0576 1500|chevy57 N11 3 V0510 2000|coupe36 N11 4 V0513 1200|olds442 L11 P V0525 0
 rocketbye N10 P R8424 0|superbee N10 C R8431 2000|weevil N09 P P2201 0|nitty N09 H P2200 7000|camaro70 L09 2 P2196 3000|coe38 L09 H P2202 7000|flashsider N08 4 L8733 3000
 whipcream N08 D L8721 0|whip2 N08 D L8721 0|sandcrab N08 P L8697 0|ghia N08 C L8734 3000|signtruck N08 H L8696 3000|purple L08 4 L8740 3000|torino70 L08 5 L8736 2000

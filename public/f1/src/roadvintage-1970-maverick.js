@@ -2,7 +2,7 @@
 // wide painted white roof stripe, original body-color power bulge,
 // blacked-out nose, orange printed tail marks, integral black wing,
 // zinc side pipes and a real front-hinged hood over molded cast engine.
-import{SHAPES12N,WHEELS12N,features12n}from'./road12n.js?v=5';import{coupeBay}from'./road13.js?v=4';import{parts26}from'./road26f.js?v=3';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{SHAPES12N,WHEELS12N,features12n}from'./road12n.js?v=6';import{coupeBay}from'./road13.js?v=5';import{parts26}from'./road26f.js?v=4';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const key='vintage-6414-us-lightgreen',base=SHAPES12N.mightymav,{cap:_cap,...C0}=base.cabin;
 const S={...base,eliteCompactLOD:true,cabin:{...C0,periodSeat:true,sideOpen:true,glassTint:null},trimming:['#17181b','#24262b',true]};
 const W={...WHEELS12N.mightymav,count:5,width:.040,lip:.028,dish:.027,bright:true,polished:true,hub:true,taper:[.62,.95,1.44,2],tone:'#c5c7c0',cap:'#d7d8d1'};

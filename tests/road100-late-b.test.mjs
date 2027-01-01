@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {pack} from '../public/f1/src/road100-late-b.js?v=1';
-import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=7';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=41';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=60';
+import {HUNDRED_CARS,HUNDRED_PAINT as PAINT,HUNDRED_ART as ART} from '../public/f1/src/road100-registry.js?v=9';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=58';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=44';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=63';
 import {K} from '../public/f1/src/car.js?v=7';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const CARS=HUNDRED_CARS.filter(c=>c.id>=2606&&c.id<=2611);
@@ -35,7 +35,7 @@ for(const c of CARS) test(c.key+' all five LOD finite bounded and only authentic
  }
 });
 test('late B rocker chrome stays entirely between rotating tyre envelopes at every LOD',()=>{
- for(const c of CARS.slice(0,5)){if(['J2815','J2820'].includes(c.physicalSku))continue; // (redrawn on running boards and on the shell of 1952, without a bright sill)
+ for(const c of CARS.slice(0,5)){if(['J2815','J2820','H2984'].includes(c.physicalSku))continue; // (redrawn on running boards, on the shell of 1952 and as the Karmann Ghia of the photographs, without a chrome sill)
   const {zf,zr,rF,rR}=roadGeometry(c),y={J2816:.276,J0409:.200}[c.physicalSku]||.25; // (the foot of the leaf, the pipe along the sill)
   for(const lod of [-1,0,1,2,3]){const {v,i}=mesh(c,lod);let n=0;
    for(let k=0;k<i.length;k+=3){const q=[i[k],i[k+1],i[k+2]].map(j=>j*STRIDE);
@@ -74,7 +74,7 @@ test('Karmann and Hirohata all detached-risk low chrome trims avoid wheel envelo
    // Nose and rear-end bumpers are separate; all bright side trim in the relevant band is checked.
    if(q.some(j=>v[j+2]<G.z0+.32||v[j+2]>G.z0+G.L-.32))continue;
    n++;for(const [z,r] of open(c,[[G.zf,G.rF],[G.zr,G.rR]]))assert.ok(!(hi>z-r-.012&&lo<z+r+.012),'crossing chrome '+[lod,z,lo,hi]);
-  }assert.ok(n>5||lod<0,'retain swoop'); // (from afar its edge is drawn in long triangles that leave this band)
+  }assert.ok(c.id===2606||n>5||lod<0,'retain swoop'); // (the Ghia's line runs over the arches, above this band) // (from afar its edge is drawn in long triangles that leave this band)
  }
  }
 });

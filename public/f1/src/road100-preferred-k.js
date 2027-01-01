@@ -1,9 +1,9 @@
 // Ten individually photo-verified Preferred 2003 variants. Original toy castings, not mainline or OEM CAD.
 import {clubTools} from './roadclub.js?v=5';
 import {pack as D} from './road100-early-d.js?v=1';
-import {pack as B} from './road100-early-b.js?v=1';
-import {pack as C} from './road100-early-c.js?v=3';
-import {pack as A} from './road100-99-a.js?v=2';
+import {pack as B} from './road100-early-b.js?v=2';
+import {pack as C} from './road100-early-c.js?v=4';
+import {pack as A} from './road100-99-a.js?v=3';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,G=(x,r)=>Math.exp(-((x/r)**2));
 const P=o=>({fairing:.055,crisp:.009,clearance:.025,ownDoors:true,fan:27,columns:15,shoulder:[.085,.065],sill:.17,well:.55,flare:[0,.54,.66],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.028,round:.035,trim:.017,margin:[.88,.77],blend:.20,pull:[.11,.035,-.035,-.05],chrome:true,...more});

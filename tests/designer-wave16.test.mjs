@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const a=ROAD_TEAMS.find(t=>t.id===135),b=ROAD_TEAMS.find(t=>t.id===5027);
 assert.ok(a&&b);await loadCars([a,b]);
@@ -43,4 +43,15 @@ test('both JDK37 components have exactly one generated Designer evidence anchor'
   const row=html.split(anchor)[1].split('</li>')[0];
   assert.ok(row.includes('JDK37')&&row.includes('2025')&&row.includes('https://creations.mattel.com/products/hot-wheels-x-ferrari-heritage-set-jdk37'));
  }
+});
+test('Heritage 312 P roundels clear both sill edges and the bright transaxle stays with the chassis',()=>{
+ const v=rows(buildRoadCar(b.road,3)),white=lin('#f3f0e4'),metal=lin('#c9c9c3');
+ for(const s of [-1,1]){
+  const patch=v.filter(p=>s*p[0]>.92&&color(p,white)&&flag(p,0));
+  assert.ok(patch.some(p=>p[1]<.26&&s*p[0]>.965));
+  assert.ok(patch.some(p=>p[1]>.62));
+ }
+ const tail=v.filter(p=>flag(p,7)&&color(p,white));
+ assert.ok(tail.every(p=>Math.abs(p[14]-.70)<.001));
+ assert.ok(v.some(p=>color(p,metal)&&flag(p,0)&&Math.abs(p[0])<.08&&p[1]>.14&&p[1]<.24&&p[2]>1.5));
 });

@@ -2,9 +2,9 @@
 // #1 roundels and two white racing stripes factory-applied. The later
 // same-casting donor is used for cross-sections only; original fixed
 // door, wheel faces, original blue plastic and period decoration are local.
-import{SHAPES09T,WHEELS09T,features09t}from'./road09t.js?v=2';
+import{SHAPES09T,WHEELS09T,features09t}from'./road09t.js?v=3';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
 const key='vintage-6405-hk-copper-1',base=SHAPES09T.nitty;

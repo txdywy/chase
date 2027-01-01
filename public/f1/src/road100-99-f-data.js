@@ -1,6 +1,6 @@
 // Six exact physical 2000 editions; shared factory SKU still distinct castings.
 import {CARS as Late} from './road100-late-e-data.js?v=1';
-import {CARS as C1} from './road100-early-e-data.js?v=1';
+import {CARS as C1} from './road100-early-e-data.js?v=2';
 import {CARS as Early} from './road100-99-b-data.js?v=1';
 import {CARS as Mid} from './road100-99-c-data.js?v=1';
 import {idCoat} from './roadid-tools.js?v=1';

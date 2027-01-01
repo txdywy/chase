@@ -2,7 +2,7 @@
 // bed, original exposed intake stacks, four bright side pipes, capped
 // redline wheels, white-deck / orange-hull snap-in boat. The actual
 // detachable plastic boat is the only moving assembly in studio mode.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const key='vintage-6413-us-lightgreen',L=4.84,F=.86,WB=2.91,Z=F+WB,B0=2.78,B1=4.70;
 const black=lin('#212325'),cast=lin('#c5c7c4'),white=lin('#f5eee1'),orange=lin('#e56415'),tail=lin('#a72d25'),red=[.72,.016,.020];
 const S=fit({...shell,eliteCompactLOD:true,ownDoors:true,eye:.10,clearance:.033,sill:.294,fairing:.073,crisp:.013,sidewall:[.007,.008],arches:[[.345,.012,0,1],[.357,.014,0,1]],well:.52,front:F,length:L,shoulder:[.068,.052],columns:15,

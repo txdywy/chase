@@ -1,7 +1,7 @@
 // Seven independent Preferred 100% physical releases; model years are not release years.
 // HWC/Mattel assortment 2003 and HCN 2002 are cross-indexed, not duplicated.
 import {CARS as J} from './road100-99-b-data.js?v=1';
-import {CARS as F} from './road100-early-c-data.js?v=1';
+import {CARS as F} from './road100-early-c-data.js?v=2';
 import {idCoat} from './roadid-tools.js?v=1';
 const rows=[
   {

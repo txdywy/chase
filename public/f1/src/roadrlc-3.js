@@ -2,11 +2,11 @@
 // a hardtop, one as an estate with a house of wood. From photographs of the castings and of the cars and from published dimensions; no
 // scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
-import {donorPack} from './road100-donor.js?v=2';
-import {tailor,shell} from './road100-tailor.js?v=1';
-import {flank,hemOf,curve} from './road100-sport.js?v=1';
-import {tower10} from './road10b.js?v=2';
-import {coupeBay} from './road13.js?v=4';
+import {donorPack} from './road100-donor.js?v=3';
+import {tailor,shell} from './road100-tailor.js?v=2';
+import {flank,hemOf,curve} from './road100-sport.js?v=2';
+import {tower10} from './road10b.js?v=3';
+import {coupeBay} from './road13.js?v=5';
 import {TEN,STEEL,DISC,nuts,bullet,arcs,both,rings,plate,hooded,glassline,post,screens,bar,slats} from './roadrlc-kit.js?v=2';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
