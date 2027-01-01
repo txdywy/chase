@@ -1,225 +1,146 @@
-// Original 1970 HK Red Baron 6400: sharp pointed helmet, cap wheels,
-// red body, black interior and black cross sticker, fixed original shell.
-// Based on the same historical casting geometry, with its distinct 1970 details.
-import {clubTools} from './roadclub.js?v=5';
-import {range,undress,facing,rounded,holed} from './road21forms.js?v=1';
-import {parts26} from './road26f.js?v=4';
-const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
-// A smooth curve through [d, value] points.
-const flow=l=>d=>{let i=0;while(i<l.length-2&&l[i+1][0]<d)i++;const s=j=>j<=0?(l[1][1]-l[0][1])/(l[1][0]-l[0][0]):j>=l.length-1?(l[j][1]-l[j-1][1])/(l[j][0]-l[j-1][0]):(l[j+1][1]-l[j-1][1])/(l[j+1][0]-l[j-1][0]);
- const [a,b]=[l[i],l[i+1]],h=b[0]-a[0],t=unit((d-a[0])/h);return (2*t**3-3*t*t+1)*a[1]+(t**3-2*t*t+t)*h*s(i)+(3*t*t-2*t**3)*b[1]+(t**3-t*t)*h*s(i+1);};
-
-// Distances run back from the prow. Axles; the start of the tub's sides, the cowl, where the tail turns in; the pin [height, distance].
-const A=.300,Z=A+2.300,BOW=.560,COWL=1.400,DASH=1.700,END=2.690,PIN=[1.030,2.700];
-const PLAN=flow([[BOW,.262],[.900,.300],[COWL,.345],[1.750,.385],[2.100,.420],[2.690,.440]]);
-const TOP=flow([[BOW,.610],[.900,.670],[1.250,.700],[COWL,.745],[1.480,.860],[1.560,.930],[1.680,.950],[1.730,.900],[1.800,.780],[1.900,.690],[2.010,.665],[2.110,.700],[2.210,.830],[2.320,.970],[2.420,1.012],[2.690,1.020]]);
-const FOOT=flow([[BOW,.360],[2.000,.350],[2.160,.420],[2.340,.700],[2.690,.720]]);
+// The Red Baron as it was cast in Hong Kong in 1970 (6400): a narrow tub between four free wings, a crate over the front axle with ribs across its lid,
+// a radiator with cut corners, a bare straight six with a log of an intake on its left and six pipes that sweep back into one on its right, a cowl
+// like a bonnet with a sunk firewall, a red twin gun on each flank, a flat black steering wheel, and over it all a helmet of bare metal on a pillar,
+// with a blunt peg and the small black paper cross of the toy on each side. Nothing opens.
+// Measured by solving the cameras of two photographs and the scale of the underside; no scans, no third-party meshes, no makers' marks.
+import {tools,shared,wheel,flow,unit,smooth,mix,bump,ZINC} from './roadvintage-1970-tools.js?v=1';
+const key='vintage-6400-hk-red';
+// Distances run back from the front tyres. Axles, hubs, length; where the tub begins, the cowl's crest, where the tub turns in, its end.
+const A=.305,Z=2.605,L=3.100,RF=.306,RR=.3637,TUB=1.370,CREST=1.735,TURN=2.560,END=2.850;
+const PLAN=flow([[.560,.330],[1.000,.338],[TUB,.345],[1.760,.382],[2.100,.420],[2.400,.452],[2.850,.480]]);
+// The edge of the tub's side: the cowl, the cut beside the seats, the collar the helmet stands on.
+const TOP=flow([[TUB,.800],[1.560,.818],[1.700,.828],[1.775,.812],[1.850,.720],[1.950,.645],[2.080,.612],[2.180,.620],[2.270,.690],[2.350,.800],[2.420,.872],[2.560,.888],[2.850,.884]]);
+const FOOT=flow([[TUB,.395],[2.000,.395],[2.140,.440],[2.320,.600],[2.480,.640],[2.850,.645]]);
 // The helmet by its height, 0 at its lowest edge and 1 at the crown: half width, front and back.
-const WIDE=flow([[0,.478],[.12,.444],[.30,.412],[.55,.388],[.78,.350],[.90,.290],[.965,.200],[1,.020]]);
-const FORE=flow([[0,1.560],[.25,1.655],[.34,1.725],[.55,1.785],[.78,1.835],[.90,1.905],[.965,1.985],[1,2.110]]);
-const AFT=flow([[0,2.755],[.12,2.690],[.30,2.625],[.55,2.560],[.78,2.480],[.90,2.390],[.965,2.290],[1,2.150]]);
-const LOW=1.030,HIGH=1.645;
+const LOW=.888,HIGH=1.625,WIDE=flow([[0,.512],[.08,.486],[.18,.458],[.32,.433],[.55,.408],[.74,.382],[.86,.335],[.94,.255],[.98,.150],[1,.020]]);
+const FORE=flow([[0,1.420],[.30,1.455],[.37,1.520],[.44,1.575],[.58,1.640],[.74,1.695],[.86,1.765],[.94,1.875],[.98,2.005],[1,2.190]]);
+const AFT=flow([[0,2.915],[.08,2.880],[.18,2.845],[.32,2.805],[.55,2.755],[.74,2.695],[.86,2.615],[.94,2.500],[.98,2.390],[1,2.270]]);
+const steelGrey=[.62,.60,.54];
 
-export const SHAPES09H={
- 'vintage-6400-hk-red':{
-  // (the skin of the shared body is dropped again in features09h: every panel of this one is its own)
-  front:A,length:3.040,crown:0,fairing:.10,crisp:.010,ownDoors:true,thin:true,fan:8,columns:3,eye:.02,
-  shoulder:[.030,.025],sill:.330,flare:[0,.5,.6],sidewall:[0,0],
-  arches:[[.05,.2,0,1],[.05,.2,0,1]],
-  body:[[0,.600,.590,.280],[COWL,.930,.920,.400],[2.40,.960,.950,.440],[3.040,.940,.930,.440]],
-  nose:[[.40,.01],[.50,0],[.58,.004]],tail:[[.40,.01],[.70,0],[.94,.004]],sweep:[.010,.010],
-  cabin:{open:{foot:[1.620,.92],top:[1.640,.95,1.10],bow:0,bare:true},a:1.600,b:1.720,c:2.500,d:2.640,base:.400,roof:.340,door:2.100,quarter:2.40,frit:.5},
-  seat:2.120,trimming:['#17181b','#0e0f11'],cuts:[[0,.5,1],[0,1]],
-  hem:(d,open)=>Math.max(open,.330),floor:()=>.330,
- },
+const shape=shared(L,A,{eye:.02,body:[[0,.440,.430,.280],[TUB,.800,.790,.380],[2.40,.880,.870,.460],[L,.860,.850,.460]],nose:[[.34,.01],[.40,0],[.44,.004]],tail:[[.40,.01],[.70,0],[.84,.004]],
+ cabin:{open:{foot:[1.620,.80],top:[1.640,.83,1.05],bow:0,bare:true},a:1.600,b:1.720,c:2.500,d:2.640,base:.400,roof:.340,door:2.100,quarter:2.40,frit:.5},seat:2.120,trimming:['#17181b','#0e0f11'],hem:(d,open)=>Math.max(open,.330),floor:()=>.330});
+
+const draw=kit=>ctx=>{
+ const {C}=kit,{g,hero,close,hi,paint,PAINT,twin}=ctx,{pick,K,z,face,form,slab,rod,drum,steer,shod}=tools(ctx,kit);
+ const P=[paint,PAINT],F=[0,0,-1],O=[1,0,0],N=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],ink=[.010,.011,.012],satin=C(.56,.03,.16),hide=C(.46,.02,.26),bright=[[.70,.71,.715],C(.24,.90,.36)],iron=[steelGrey,C(.46,.74,.14)],dull=[[.42,.43,.435],ZINC(C)],lining=paint;
+ const n8=pick(10,8,5,4),n16=pick(20,13,7,5);
+ // a smooth tube of changing thickness through points [x, y, d, r]
+ const limb=(pts,c,m,n=pick(14,8,6,4),k=pick(4,2,1,1))=>{const l=pts.length-1,cat=(i,t)=>{const [p,q,r,s]=[pts[Math.max(0,i-1)],pts[i],pts[i+1],pts[Math.min(l,i+2)]];return q.map((_,j)=>.5*(2*q[j]+(r[j]-p[j])*t+(2*p[j]-5*q[j]+4*r[j]-s[j])*t*t+(3*q[j]-p[j]-3*r[j]+s[j])*t**3));},run=[...Array.from({length:l*k},(_,i)=>cat(Math.floor(i/k),i%k/k)),pts[l]];
+  g.tube(run.map(p=>z(p)),1,1,{sides:n,c,m,up:[0,0,1],scale:run.map(p=>p[3])});};
+ // ==== the bare pan: two plates waisted in the middle, a groove between them, a rail turned up along each side ====
+ const PAN=flow([[.170,.300],[.190,.460],[.760,.440],[TUB,.358],[1.420,.352],[1.440,.358],[2.000,.395],[2.500,.440],[2.840,.470]]),UP=flow([[.17,.245],[.76,.250],[1.40,.262],[2.20,.290],[2.84,.330]]);
+ twin(()=>{const ds=hi?[.190,.40,.60,.76,1.00,1.20,1.385,1.396,1.404,1.415,1.60,1.85,2.10,2.35,2.60,2.84]:[.19,.76,1.40,2.1,2.84],sec=hi?[[0,0],[-.040,0],[-.012,.008],[0,.030],[0,.098],[-.010,.108],[-.05,.108]]:[[0,0],[-.02,0],[0,.03],[0,.10],[-.05,.108]];
+  const gap=d=>Math.abs(d-1.40)<.006?.022:0;face(sec.map(([o,y],i)=>ds.map(d=>z([i?PAN(d)+o-gap(d):0,UP(d)+y+(i<3?gap(d):0),d]))),...bright,[.6,-.6,0]);
+  face([[0,.108],[1,.108]].map(([t])=>ds.map(d=>z([t*(PAN(d)-.05),UP(d)+.108,d]))),...dull,U);face([0,.5,1].map(t=>[0,.108].map(y=>z([t*.46,.245+y,.190]))),...bright,F);face([0,.5,1].map(t=>[0,.108].map(y=>z([t*.47,.33+y,2.840]))),...bright,B);
+  // (two ribs along the rail, a clamp over the groove)
+  if(hi){for(const y of [.040,.078])rod(ds.map(d=>[PAN(d)+.002,UP(d)+y,d]),.0085,...bright,pick(7,5,4,4));slab([.310,.372,.262,.345,1.365,1.435],...bright,.008);}
+  // the ends of the front beam, the axles
+  slab([.405,.500,.258,.352,A-.065,A+.065],...bright,.010);if(hi)slab([.470,.560,.275,.335,A-.035,A+.035],...bright,.010);rod([[.50,RF,A],[.70,RF,A]],.014,...dull,n8);
+  slab([.400,.500,.290,.430,Z-.080,Z+.075],...bright,.012);rod([[.46,RR,Z],[.72,RR,Z]],.016,...dull,n8);
+ });
+ form(0,[[.155,.640,.215,.275],[.168,.690,.205,.285],[.330,.690,.205,.290],[.350,.66,.215,.28]],...bright,{e:6,seg:22});
+ // ==== the crate over the front axle: a flat face, a lid that climbs a little, ribs across its after half ====
+ {const lid=d=>.478+.060*unit((d-.100)/.47);g.loft([[.098,.262,.240,-.008],[.104,.274,.230,0],[.130,.278,.228,0],[.330,.274,.236,0],[.575,.262,.300,0]].map(([d,w,b,t])=>({x:0,z:z([0,0,d])[2],w:2*w,bot:b,top:lid(d)+t,e:16})),{seg:pick(32,18,10,6),sub:1,c:paint,m:PAINT});
+  if(hi)for(let j=0;j<5;j+=close?1:2){const d=.300+j*.050;rod([[-.256,lid(d)+.002,d],[0,lid(d)+.003,d],[.256,lid(d)+.002,d]],.0125,...P,n8);}}
+ // ==== the red deck under the engine, its edge rolled into the wings; lugs cast beside the block ====
+ twin(()=>{face([[0,.452],[.300,.452],[.330,.462],[.342,.440],[.338,.395]].map(([x,y])=>[.560,.80,1.10,TUB+.01].map(d=>z([x,y,d]))),...P,[.3,1,0]);if(hi)for(let j=0;j<4;j++)slab([.150,.235,.450,.535-.01*j,.860+j*.115,.905+j*.115],...P,.010);});
+ // ==== the radiator: a shell with cut corners leaning back a little, a sunk square with creases to its corners, a round cap on a stalk, a can, two lamps ====
+ {const lean=y=>.540+.16*(y-.50),ring=(k,o,q=1)=>{const r=[[-.222,.470],[-.222,.742],[-.130,.826],[.130,.826],[.222,.742],[.222,.470]].map(([x,y])=>[x*k,.648+(y-.648)*(1-(1-k)*q)]);return [...r,r[0]].map(([x,y])=>z([x,y,lean(y)+o]));},sq=(h,o)=>{const r=[[-h,.648-h*.98],[-h,.648+h*.82],[h,.648+h*.82],[h,.648-h*.98]];return r.map(([x,y])=>z([x,y,lean(y)+o]));};
+  face([ring(1,.100),ring(1,.014),ring(.955,0)],...bright,[0,.3,-1]);
+  // the face round the square
+  const s=sq(.158,0),e=ring(.955,0),inner=[s[0],s[1],s[1],s[2],s[2],s[3],s[0]];face([e,inner],...bright,F);
+  const c=z([0,.640,lean(.64)+.019]),deep=sq(.150,.026);face([[...s,s[0]],[...deep,deep[0]]],...dull,F);for(let j=0;j<4;j++){const a=deep[j],b=deep[(j+1)%4];face([[a,b],[c,c]],...dull,F);}
+  {const b=ring(1,.100),m=z([0,.648,lean(.648)+.100]);face([b,b.map(()=>m)],...bright,B);}
+  drum([0,.820,.630],'y',[[.030,0],[.022,.016],[.020,.040]],...bright,n16);drum([0,.882,.612],'z',hi?[[.0005,-.006],[.040,-.004],[.047,.006],[.047,.036],[.040,.046],[.0005,.048]]:[[.0005,0],[.046,0],[.046,.04],[.0005,.045]],...bright,pick(22,14,8,5));
+  drum([-.100,.800,.680],'y',hi?[[.034,0],[.034,.100],[.030,.110],[.0005,.112]]:[[.034,0],[.034,.11],[.0005,.112]],...bright,n16);
+  twin(()=>{rod([[.215,.640,.640],[.262,.642,.650]],.028,...bright,n8);drum([.290,.642,.590],'z',hi?[[.0005,.010],[.034,.006],[.044,-.006],[.056,-.010],[.063,.002],[.063,.030],[.050,.070],[.026,.094],[.0005,.100]]:[[.0005,0],[.060,0],[.060,.04],[.0005,.1]],...bright,pick(24,15,9,6));slab([.225,.262,.470,.600,.585,.660],...bright,.008);});}
+ // ==== the engine ====
+ {const D0=.660,D1=1.330;
+  form(0,[[D0,.20,.44,.66],[D0+.018,.24,.43,.68],[D1-.018,.24,.43,.68],[D1,.20,.44,.66]],...bright,{e:7,seg:18});
+  form(.012,[[D0+.02,.17,.66,.755],[D0+.035,.20,.65,.772],[D1-.05,.20,.65,.772],[D1-.035,.17,.66,.755]],...bright,{e:5,seg:18});
+  // (six humps in a row along its head, a bolt between them)
+  for(let j=0;j<6;j++){const d=D0+.080+j*.101;limb([[-.095,.735,d,.020],[-.060,.790,d,.027],[.010,.812,d,.030],[.080,.795,d,.027],[.125,.740,d,.022]],...bright);if(close)drum([-.035,.768,d+.050],'y',[[.013,0],[.013,.026],[.008,.034],[.0005,.035]],...bright,n8);}
+  // the right-hand side: every pipe leaves the head, arches over and sweeps back into one that ends beside the tub
+  for(let j=0;j<6;j++){const d=D0+.075+j*.092,t=j/5;limb([[.100,.720,d,.024],[.185,.742,d+.020,.027],[.268,.722,d+.080,.028],[.336,.668,d+.175,.028],[.376,.606,d+.290-.02*t,.026],[.392,.566,d+.390-.09*t,.022]],...bright);}
+  limb([[.352,.535,.930,.014],[.372,.542,1.020,.034],[.392,.552,1.200,.045],[.418,.566,1.400,.045],[.440,.578,1.560,.040],[.450,.584,1.620,.034]],...bright);if(hi){drum([.451,.584,1.620],'z',[[.034,-.002],[.038,.006],[.028,.008],[.024,-.02],[.0005,-.024]],...bright,n16);if(close)for(let j=0;j<6;j++)rod([[.392+j*.0125,.600+j*.0048,1.235+j*.064],[.428+j*.0125,.588+j*.0048,1.240+j*.064]],.011,...bright,5);}
+  // the left-hand side: a log with a flat lid in two halves over a finned case, a flange at each end
+  {const box=(y0,y1,x0,x1,d0,d1,r)=>slab([-x1,-x0,y0,y1,d0,d1],...bright,r);box(.735,.858,.110,.262,.850,1.185,.020);if(hi){box(.852,.866,.125,.246,.866,1.170,.006);box(.752,.842,.258,.270,.868,1.168,.008);}box(.600,.738,.105,.235,.800,1.210,.012);if(hi)for(let j=0;j<5;j++)box(.606,.732,.228,.248,.835+j*.080,.853+j*.080,.006);box(.690,.846,.120,.250,1.190,1.262,.016);if(hi)for(const y of [.710,.828])drum([-.245,y,1.228],'x',[[.020,.01],[.020,-.016],[.0005,-.020]],...bright,n8);box(.680,.820,.120,.222,.765,.842,.016);}
+  if(hi)for(const [y,r] of [[.50,.072],[.640,.056]])drum([0,y,D0-.002],'z',[[.0005,-.030],[r*.6,-.030],[r,-.024],[r,-.006],[r*.7,0]],...bright,n16);
+  form(0,[[D1-.01,.18,.45,.62],[D1+.05,.16,.45,.58],[TUB+.05,.15,.45,.55]],...dull,{e:4});}
+
+ // ==== the tub: its side, round the tail, edge rolled over ====
+ const sideX=(d,y)=>PLAN(d)-.016*unit((.50-y)/.10)**1.5,round=(y,k)=>{if(k<=1)return [sideX(mix(TUB,TURN,k),y),mix(TUB,TURN,k)];const a=(k-1)*Math.PI/2,n=.72;return [sideX(TURN,y)*Math.cos(a)**n,TURN+(END-TURN)*Math.sin(a)**n];};
+ const skin=(k,y,l=0)=>{const [x,d]=round(y,k);if(!l)return z([x,y,d]);const e=round(y,Math.max(0,k-.01)),f=round(y,Math.min(1.999,k+.01)),dx=f[0]-e[0],dd=f[1]-e[1],q=Math.hypot(dx,dd)||1;return z([Math.max(0,x+l*dd/q),y,d-l*dx/q]);},kd=d=>(d-TUB)/(TURN-TUB),deg=k=>round(.7,k)[1];
+ const ks=[...(hero?[TUB,1.45,1.55,1.65,1.70,1.73,1.76,1.79,1.82,1.85,1.89,1.93,1.98,2.03,2.08,2.13,2.18,2.22,2.26,2.30,2.34,2.38,2.42,2.48,TURN]:close?[TUB,1.55,1.70,1.76,1.81,1.86,1.93,2.02,2.10,2.19,2.26,2.33,2.40,2.48,TURN]:[TUB,1.74,1.86,2.08,2.26,2.40,TURN]).map(kd),...K(pick(12,8,4,2),1,1.9999).slice(1)],topAt=k=>TOP(deg(k)),footAt=k=>FOOT(deg(k));
+ twin(()=>{
+  face(K(pick(8,5,3,2),0,1).map(t=>ks.map(k=>skin(k,mix(topAt(k)-.008,footAt(k),t)))),...P,[1,0,.2]);
+  face((hi?[[-.008,0],[-.002,-.003],[0,-.010],[0,-.022],[-.006,-.028]]:[[-.008,0],[0,-.014],[-.006,-.028]]).map(([o,l])=>ks.map(k=>skin(k,topAt(k)+o,l))),...P,U);
+  if(hi){face([0,.5,1].map(t=>ks.map(k=>skin(k,mix(topAt(k)-.006,Math.max(.400,footAt(k)),t),-.028))),lining,PAINT,N);face([0,-.028].map(l=>ks.map(k=>skin(k,footAt(k),l))),...P,D);}
+  face([.395,.640].map(y=>[2.28,2.56,2.80].map(d=>z([.300,y,d]))),...dull,O);});
+ // ==== the cowl: flat on top with round shoulders, climbing to a sharp crest before the seats; the firewall sunk in its front ====
+ {const H=flow([[TUB,.905],[1.50,.920],[1.64,.948],[CREST,.975]]),xs=hero?[-1,-.995,-.98,-.95,-.91,-.86,-.80,-.72,-.5,-.25,0,.25,.5,.72,.80,.86,.91,.95,.98,.995,1]:close?[-1,-.98,-.92,-.84,-.74,-.4,0,.4,.74,.84,.92,.98,1]:[-1,-.92,-.7,0,.7,.92,1],arch=(d,k=0)=>xs.map(t=>{const w=PLAN(d)-.004-k,lo=TOP(Math.min(d,1.72))-.030,h=H(d)-k-.012*t*t;return [w*t,mix(lo,h,(1-Math.abs(t)**7)**.42),d];});
+  const ds=hi?[TUB,1.385,1.42,1.50,1.58,1.64,1.69,1.72,CREST]:[TUB,1.5,CREST];face(ds.map(d=>arch(d).map(z)),...P,U);
+  // (the crest falls short and steep to the dash)
+  face([arch(CREST).map(z),arch(CREST).map(p=>z([p[0]*.985,p[1]-.018,CREST+.016])),arch(CREST).map(p=>z([p[0]*.97,Math.min(p[1]-.06,.90),CREST+.022]))],...P,[0,.5,1]);face([arch(CREST).map(p=>z([p[0]*.97,Math.min(p[1]-.06,.90),CREST+.022])),arch(CREST).map(p=>z([p[0]*.96,.46,CREST+.03]))],ink,satin,B);
+  const fr=(k,l)=>[...[[-1,.452]],...xs.map(t=>[t,null]),[1,.452]].map(([t,y])=>{const p=y?[PLAN(TUB)*t-.004*t-k*t,y+.0*k]:(()=>{const q=xs.indexOf(t);return arch(TUB,k)[q];})();return z([p[0],p[1],TUB+l]);});
+  face([fr(0,0),fr(.006,-.008),fr(.026,-.008),fr(.034,0),fr(.040,.045)],...P,F);{const r=fr(.040,.045),m=z([0,.66,TUB+.045]);face([r,r.map(()=>m)],lining,PAINT,F);}}
+ // ==== the guns: two red jackets a side on a red block, holes along them ====
+ twin(()=>{const y=.716;for(const [x,h,r] of [[.412,y,.0330],[.446,y-.006,.0300]])drum([x,h,1.500],'z',hi?[[.0005,.006],[.013,.006],[.015,-.004],[r*.9,-.004],[r,.008],[r,.300],[r*.94,.306],[r*.94,.440],[.0005,.442]]:[[.0005,0],[r,0],[r,.44],[.0005,.442]],...P,pick(18,12,7,5));
+  slab([.375,.474,y-.046,y+.018,1.800,1.940],...P,.008);slab([.372,.432,y-.060,y-.020,1.560,1.600],...P,.006);
+  if(close)for(let j=0;j<6;j++){const d=1.545+j*.042;for(const [x,h,r] of [[.412,y,.033],[.446,y-.006,.030]])drum([x,h+r-.004,d],'y',[[.011,0],[.011,.0065],[.007,.0065],[.006,.002],[.0005,.002]],lining,PAINT,pick(9,7,5,4));}
+  if(close)for(const q of [1.845,1.885,1.920])drum([.430,y+.016,q],'y',[[.012,0],[.011,.010],[.0005,.012]],...P,n8);});
+
+ // ==== inside, black: a floor, two seats in round pads, the dash, the flat wheel on its post; the pillar that carries the helmet ====
+ face([TUB+.06,1.80,2.20,2.60].map(d=>[-1,0,1].map(s=>z([s*(PLAN(d)-.030),.440,d]))),ink,satin,U);
+ twin(()=>{form(.195,[[1.930,.29,.43,.560],[1.950,.32,.43,.590],[2.200,.32,.43,.580],[2.240,.30,.43,.57]],ink,hide,{e:4,seg:18});
+  // (pads: cushions side by side on the seat, three rows up the back)
+  const pad=(x,y,d,a,b,c,tilt)=>{const c0=Math.cos(tilt),s0=Math.sin(tilt),n=pick(14,8,5,4),m=pick(7,4,2,2);face(K(m,0,1).map(v=>K(n,0,1).map(u=>{const p=Math.PI/2*v,q=u*2*Math.PI,f=w=>Math.sign(w)*Math.abs(w)**.7,X=a*f(Math.cos(q))*Math.sin(p)**.8,Y=b*f(Math.sin(q))*Math.sin(p)**.8,Q=c*Math.cos(p);return z([x+X,y+Y*c0+Q*s0,d+Y*s0-Q*c0]);})),[.016,.017,.019],hide,[0,s0,-c0]);};
+  if(hi){for(const q of [.125,.262])for(const d of [2.010,2.130])pad(q,.583,d,.072,.064,.030,Math.PI/2);for(const q of [.125,.262])for(let j=0;j<3;j++)pad(q,.655+j*.096,2.290+j*.030,.074,.056,.032,.30);}
+  face(K(pick(8,5,3,2),0,1).map(t=>[.03,.20,.37].map(x=>z([x,mix(.55,.93,t),mix(2.255,2.375,t)]))),ink,hide,F);face([0,1].map(t=>[.03,.37].map(x=>z([x,.93,2.375+.10*t]))),ink,hide,U);});
+ drum([0,.44,2.235],'y',hi?[[.078,0],[.066,.02],[.064,.20],[.060,1.05],[.085,1.10]]:[[.066,0],[.060,1.08]],...iron,pick(24,15,8,5));
+ {const o=[-.205,1.000,1.868];steer(o,[0,.985,.17],.112,ink,hide,{thick:.019,spokes:4});rod([[o[0],.990,1.866],[o[0]+.005,.80,1.835],[o[0]+.01,.56,1.775]],.019,ink,satin,pick(9,7,5,4));}
+
+ // ==== the front wings: a leaf from low beside the engine, out and up over the wheel, its edge drooping to a round tip ====
+ twin(()=>{
+  // distance; inner edge [x, height]; outer edge [x, height]; crown
+  const LEAF=[[1.230,.335,.455,.352,.450,.004],[1.120,.335,.470,.400,.468,.016],[.980,.332,.492,.478,.500,.034],[.840,.326,.516,.570,.552,.052],[.700,.318,.536,.664,.612,.064],[.560,.308,.548,.742,.662,.070],[.420,.318,.560,.794,.688,.074],[.300,.370,.590,.812,.690,.070],[.190,.450,.628,.808,.680,.056],[.110,.545,.648,.782,.664,.036],[.062,.640,.654,.724,.655,.012]];
+  const f=[1,2,3,4,5].map(i=>flow(LEAF.map(p=>[-p[0],p[i]]))),ds=[...K(pick(30,16,9,5),1.230,.16),...(hi?[.135,.110,.090,.074]:[.10]),.062],us=pick([0,.05,.13,.24,.37,.50,.62,.74,.84,.92,.97,1],[0,.12,.30,.50,.68,.84,.94,1],[0,.35,.72,1],[0,.55,1]);
+  const at=(d,u,o=0)=>{const [a,ya,b,yb,c]=f.map(q=>q(-d));return z([mix(a,b,u),mix(ya,yb,smooth(u*.92+.02))+c*(1.50*Math.sin(Math.PI*unit(u)**1.7)-.55*u**6)-o,d]);};
+  face(ds.map(d=>us.map(u=>at(d,u))),...P,U);
+  if(hi){face(ds.map(d=>us.map(u=>at(d,u,.016))),lining,PAINT,D);face([0,.016].map(o=>ds.map(d=>at(d,1,o))),...P,O);face([0,.016].map(o=>us.map(u=>at(.062,u,o))),...P,F);face([0,.016].map(o=>ds.map(d=>at(d,0,o))),...P,N);}
+ });
+ // ==== the rear wings: a flute leaves the tub beside the guns, swells over the wheel and falls behind it to a round end ====
+ twin(()=>{
+  // distance and height of the crest; inner and outer edge across, the height the outer edge hangs under the crest
+  const ARC=[[1.985,.470,.418,.424,.000],[2.060,.545,.424,.462,.016],[2.160,.650,.432,.560,.040],[2.280,.745,.444,.672,.070],[2.420,.808,.456,.752,.092],[2.570,.832,.464,.792,.100],[2.710,.816,.472,.808,.096],[2.830,.758,.478,.812,.080],[2.930,.660,.482,.810,.058],[3.010,.545,.486,.806,.038],[3.065,.430,.494,.796,.020],[3.092,.350,.520,.768,.010],[3.100,.312,.580,.708,.004]];
+  const f=[0,1,2,3,4].map(i=>flow(ARC.map((p,j)=>[j,p[i]]))),ts=[...K(pick(34,18,10,5),0,10),...(hi?[10.5,11,11.5]:[11]),12],us=pick([0,.06,.16,.30,.46,.62,.76,.87,.95,1],[0,.14,.34,.58,.80,.93,1],[0,.35,.75,1],[0,.55,1]);
+  const at=(t,u,o=0)=>{const e=.06,[a,b,x0,x1,h]=f.map(q=>q(t)),dx=f[0](Math.min(12,t+e))-f[0](Math.max(0,t-e)),dy=f[1](Math.min(12,t+e))-f[1](Math.max(0,t-e)),l=Math.hypot(dx,dy)||1,s=-h*smooth((u-.35)/.65)**1.3-.5*h*smooth((.16-u)/.16)-o,X=t<5?Math.min(x0,PLAN(Math.min(a,TURN))-.012):x0;return z([mix(X,x1,u),b+s*dx/l,a-s*dy/l]);};
+  face(ts.map(t=>us.map(u=>at(t,u))),...P,[0,1,.5]);
+  if(hi){face(ts.map(t=>us.map(u=>at(t,u,.018))),lining,PAINT,D);face([0,.018].map(o=>ts.map(t=>at(t,1,o))),...P,O);face([0,.018].map(o=>us.map(u=>at(12,u,o))),...P,D);face([0,.018].map(o=>ts.filter(t=>t>4.5).map(t=>at(t,0,o))),...P,N);}
+  // (the web that closes the wing against the tub)
+  face([0,1].map(k=>ts.filter(t=>t>1&&t<7.4).map(t=>{const p=at(t,0),d=f[0](t);return [mix(p[0],.455,k*(d>2.35?1:0)),mix(p[1],Math.max(.42,p[1]-.20),k),p[2]];})),...P,O);
+ });
+ // ==== behind: a tank in two rings with its cap, a plate with a half-round on it, springs, the final drive with a ribbed nose ====
+ {const y=.585,d=2.905;drum([0,y,d],'x',hi?[[.0005,-.320],[.070,-.318],[.084,-.308],[.088,-.290],[.084,-.270],[.074,-.262],[.074,.262],[.084,.270],[.088,.290],[.084,.308],[.070,.318],[.0005,.320]]:[[.0005,-.32],[.082,-.31],[.082,.31],[.0005,.32]],...bright,pick(26,16,9,6));
+  if(close)for(const k of [-.9,-.3,.3,.9])rod([[-.262,y+.072*Math.sin(k),d+.072*Math.cos(k)],[.262,y+.072*Math.sin(k),d+.072*Math.cos(k)]],.0065,...bright,5);
+  drum([0,y+.066,d+.010],'y',hi?[[.034,-.010],[.026,.010],[.024,.022],[.070,.034],[.082,.044],[.082,.056],[.060,.066],[.0005,.068]]:[[.03,0],[.08,.05],[.0005,.068]],...bright,pick(22,14,8,5));
+  slab([-.285,.285,.300,.530,2.820,2.870],...bright,.010);if(hi)g.tube(K(12,0,Math.PI).map(a=>z([.165*Math.cos(a),.385+.095*Math.sin(a),2.876])),.016,.016,{sides:6,c:bright[0],m:bright[1]});
+  form(0,[[2.840,.62,.250,.390],[2.865,.64,.240,.395],[2.910,.50,.250,.375],[2.930,.40,.27,.35]],...bright,{e:4,seg:20});
+  drum([0,.315,2.890],'z',hi?[[.130,-.02],[.110,.040],[.078,.072],[.062,.084],[.062,.100],[.074,.106],[.074,.120],[.052,.128],[.048,.160],[.030,.180],[.0005,.184]]:[[.12,0],[.07,.10],[.05,.16],[.0005,.18]],...bright,pick(22,14,8,5));
+  if(close)for(let j=0;j<7;j++){const a=j*Math.PI*2/7;rod([[.050*Math.cos(a),.315+.050*Math.sin(a),3.022],[.036*Math.cos(a),.315+.036*Math.sin(a),3.066]],.009,...bright,5);}
+  twin(()=>{limb([[.270,.500,2.860,.022],[.285,.420,2.905,.022],[.300,.330,2.915,.024],[.322,.262,2.885,.022]],...bright);limb([[.060,.390,2.900,.030],[.160,.372,2.905,.026],[.250,.330,2.900,.024]],...bright);
+   form(.380,[[2.800,.085,.285,.405],[2.812,.105,.275,.415],[2.900,.105,.275,.415],[2.912,.085,.285,.405]],ink,satin,{e:6,seg:12});rod([[.300,.300,2.20],[.340,.330,2.55],[.345,.345,2.82]],.022,...bright,n8);});}
+
+ // ==== the helmet: a deep bell, a brim over the eyes, a skirt over the neck, its edge rolled; a blunt peg with a collar ====
+ {const OVAL=2/2.30,helm=(a,v,l=0)=>{const w=WIDE(v)+l,f=FORE(v)-l,b=AFT(v)+l,c=Math.cos(a),s=Math.sin(a);return [Math.max(0,w*Math.abs(s)**OVAL),mix(LOW,HIGH,v)+l*unit((v-.7)/.3),(f+b)/2-(b-f)/2*Math.sign(c)*Math.abs(c)**OVAL];},brim=a=>.350*(1-smooth((a-1.30)/.44))+.030*bump(a,.5);
+  const as=hero?[...K(20,0,1.26),...K(12,1.26,1.80).slice(1),...K(16,1.80,Math.PI).slice(1)]:close?[...K(10,0,1.26),...K(6,1.26,1.80).slice(1),...K(9,1.80,Math.PI).slice(1)]:K(pick(1,1,12,8),0,Math.PI),vs=pick([0,.05,.11,.19,.29,.40,.52,.63,.73,.81,.87,.915,.95,.975,.99,1],[0,.07,.18,.36,.56,.72,.84,.92,.97,1],[0,.12,.45,.76,.92,1],[0,.3,.8,1]),at=(a,t,l=0)=>helm(a,mix(brim(a),1,t),l);
+  twin(()=>{face(vs.map(t=>as.map(a=>z(at(a,t)))),...iron,[.3,1,0]);if(hi)rod(as.map(a=>at(a,0,.001)),.0105,...iron,n8);
+   face(vs.map(t=>as.map(a=>{const p=at(a,Math.min(t,.985),-.018);return z([p[0],p[1]-.010*t,p[2]]);})),[.20,.195,.18],C(.62,.45,.05),[-.3,-1,0]);});
+  drum([0,HIGH-.006,2.225],'y',hi?[[.040,0],[.038,.010],[.026,.016],[.023,.026],[.019,.070],[.016,.082],[.009,.090],[.0005,.092]]:[[.03,0],[.02,.085],[.0005,.092]],...iron,n16);
+  // The small black paper cross of the toy.
+  if(hi)twin(()=>{const M=[2.250,1.268],hx=(d,y)=>{const v=(y-LOW)/(HIGH-LOW),f=FORE(v),b=AFT(v),q=Math.abs((d-(f+b)/2)/((b-f)/2));return WIDE(v)*(1-Math.min(.999,q)**2.30)**(1/2.30);},on=(d,y,l=.004)=>z([hx(M[0]+d,M[1]+y)+l,M[1]+y,M[0]+d]),a=.094,b=.043,c=.024,p=[[-c,c],[-b,a],[b,a],[c,c]];
+   for(let k=0;k<4;k++){const q=k*Math.PI/2,co=Math.cos(q),si=Math.sin(q),rot=([x,y])=>on(x*co-y*si,x*si+y*co);face([p.slice(0,2).map(rot),p.slice(2).reverse().map(rot)],ink,satin,O);}
+   face([[[-c,-c],[c,-c]].map(q=>on(...q)),[[-c,c],[c,c]].map(q=>on(...q))],ink,satin,O);});}
+ shod();
 };
-export const WHEELS09H={
- // six bright wedges, broad at the lip, over a dark well
- 'vintage-6400-hk-red':{polished:true,count:5,width:.0390,lip:.026,twist:0,dish:.014,taper:[.60,.95,1.40,1.95],caliper:'#1c1d20',cap:'#d9dcdf'},
-};
-
-// The tub's side at (distance, height), rolled under at its foot.
-const sideX=(d,y)=>PLAN(d)-.030*unit((.52-y)/.20)**1.5;
-const TURN=2.500;
-// A line round the tub at one height, k 0…1 along the side, 1…2 round the tail to its middle.
-const round=(y,k)=>{if(k<=1)return [sideX(mix(BOW,TURN,k),y),mix(BOW,TURN,k)];const a=(k-1)*Math.PI/2,n=.72;return [sideX(TURN,y)*Math.cos(a)**n,TURN+(END-.05*unit((1.0-y)/.3)-TURN)*Math.sin(a)**n];};
-// The helmet at an angle from the front, a height 0…1 and a little way out.
-const OVAL=2/2.25,helm=(a,v,l=0)=>{const w=WIDE(v)+l,f=FORE(v)-l,b=AFT(v)+l,c=Math.cos(a),s=Math.sin(a);return [w*Math.sign(s)*Math.abs(s)**OVAL,mix(LOW,HIGH,v)+l*unit((v-.7)/.3),(f+b)/2-(b-f)/2*Math.sign(c)*Math.abs(c)**OVAL];};
-const brim=a=>.255*(1-smooth((a-1.02)/.52));
-
-export function features09h(kit){
- const {C,LIGHT,CHROME,METAL,GLASS,glass,steel,enamel,grille,tint,grid}=kit;
- const {shop,spin,turned}=clubTools(kit),{hoop,tag}=parts26(kit);
- const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),plain=C(.62,.02,.05),hide=C(.55,.03,.05),plated=C(.13,.92,.50);
- const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],HIDE=[[.018,.018,.021],C(.46,.03,.05)],SEW=[.10,.10,.11],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],iron=[[.62,.60,.54],C(.48,.72,.12)],chrome=[steel,CHROME];
- return {
- 'vintage-6400-hk-red'(ctx){
-  const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum,box}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],shut=tint(paint,.13);
-  undress(g);
-  const F=[0,0,-1],O=[1,0,0],I=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
-  const K=(n,a,b)=>range(n,t=>mix(a,b,t));
-  const form=(x,rows,c,m,{e=4,seg=16,sub=hero?2:1}={})=>g.loft(rows.map(([d,w,b,t])=>({x,z:dz(d),w,bot:b,top:t,e})),{seg:hero?seg:close?10:hi?6:5,sub,c,m});
-  // A smooth tube of changing thickness through points [x, y, d, r].
-  const limb=(pts,c,m,n=pick(14,9,6,4),k=pick(4,3,1,1))=>{
-   const l=pts.length-1,cat=(i,t)=>{const [p,q,r,s]=[pts[Math.max(0,i-1)],pts[i],pts[i+1],pts[Math.min(l,i+2)]];return q.map((_,j)=>.5*(2*q[j]+(r[j]-p[j])*t+(2*p[j]-5*q[j]+4*r[j]-s[j])*t*t+(3*q[j]-p[j]-3*r[j]+s[j])*t**3));};
-   const run=[...Array.from({length:l*k},(_,i)=>cat(Math.floor(i/k),i%k/k)),pts[l]];
-   grid(g,run.map((p,i)=>{const a=run[Math.max(0,i-1)],b=run[Math.min(run.length-1,i+1)],at=turned(z(p),[b[0]-a[0],b[1]-a[1],b[2]-a[2]]);return range(n,t=>at(Math.max(.0005,p[3]),0,t*2*Math.PI));}),c,m,false);
-  };
-
-  const n8=pick(10,7,5,4),n16=pick(20,12,7,5);
-
-  // ==== the plated pan under it all, in two halves, with its axles ====
-  twin(()=>{
-   grid(g,[.180,.420,1.000,1.540,2.050,2.600,2.780].map((d,i)=>{const w=[.270,.270,.300,.355,.360,.300,.270][i],y=[.330,.330,.345,.350,.350,.380,.400][i];return [[0,y+.012],[w-.02,y+.012],[w,y],[w,y-.055],[w-.02,y-.070],[0,y-.070]].map(([x,v])=>z([x,v,d]));}),...bright,true);
-   if(hi)rod([[.368,.318,1.000],[.374,.316,1.540],[.374,.316,2.050]],.014,...bright,n8);
-   if(hi)form(.300,[[1.545,.150,.270,.375],[1.560,.165,.262,.382],[1.590,.165,.262,.382],[1.605,.150,.270,.375]],...bright,{e:5});
-   // the ends of the front beam, each with its short arm
-   form(.390,[[A-.050,.110,.220,.300],[A-.035,.130,.210,.312],[A+.035,.130,.210,.312],[A+.050,.110,.220,.300]],...bright,{e:5});
-   rod([[.42,G.rF,A],[.690,G.rF,A]],.017,...bright,n8);
-   if(hi)rod([[.300,.350,.780],[.420,.300,.500],[.560,.250,A+.05]],.013,...bright,n8);
-  });
-  form(0,[[.140,.540,.200,.290],[.155,.580,.190,.300],[.400,.580,.190,.300],[.420,.540,.200,.290]],...bright,{e:5,seg:18});
-  // ==== the box over the front axle: a painted crate with a flat face and ribs across its lid ====
-  {const lid=d=>.500+.060*unit((d-.110)/.44),R=[[.060,.262,.262,-.008],[.068,.280,.248,.006],[.110,.286,.244,0],[.330,.276,.250,0],[.570,.262,.300,0]].map(([d,w,b,t])=>({x:0,z:dz(d),w:2*w,bot:b,top:lid(d)+t,e:9}));g.loft(R,{seg:pick(28,16,8,6),sub:1,c:paint,m:PAINT});
-   if(hi)for(let j=0;j<5;j+=close?1:2){const d=.140+j*.052;rod([[-.250,lid(d)+.002,d],[0,lid(d)+.002,d],[.250,lid(d)+.002,d]],.0095,...P,n8);}}
-
-  // ==== the radiator: an upright plated shell with cut corners, a dark core in it, two filler caps, a drum of a lamp each side ====
-  {const D0=.560,ring=(k,d,q=0)=>[[-.200,.480],[-.200,.780],[-.120,.880],[.120,.880],[.200,.780],[.200,.480]].map(([x,y])=>[x*(1-k),mix(y,.680,k)+q,d]);
-   const edge=(k,d)=>{const r=ring(k,d);return [...r,r[0]].map(z);};
-   face([edge(0,D0+.110),edge(0,D0+.012),edge(.03,D0),edge(.13,D0-.002),edge(.17,D0+.010),edge(.18,D0+.040)],...bright,F);
-   {const r=edge(.17,D0+.038),c=z([0,.680,D0+.038]);face([r,r.map(()=>c)],deep,grille,F);const b=edge(0,D0+.110),e=z([0,.680,D0+.110]);face([b,b.map(()=>e)],...bright,B);}
-   if(hi){const n=close?9:5;for(let j=1;j<n;j++){const x=mix(-.166,.166,j/n),h=Math.min(.840,.840-(Math.abs(x)-.100)*1.2);rod([[x,.516,D0+.032],[x,h,D0+.032]],.0042,...bright,4);}
-   }
-   drum([-.030,.878,D0+.060],'y',[[.030,-.004],[.032,.014],[.018,.022],[.018,.034],[.034,.050],[.040,.076],[.030,.104],[.0005,.112]],...bright,n16);
-   drum([.085,.872,D0+.066],'y',[[.028,-.004],[.028,.080],[.023,.088],[.0005,.090]],...bright,n16);
-   twin(()=>{const o=[.268,.762,.580];drum(o,'z',hi?[[.0005,.092],[.026,.086],[.044,.060],[.056,.020],[.060,-.016],[.052,-.024]]:[[.0005,.08],[.060,-.016]],...bright,n16);drum(o,'z',[[.0005,-.040],[.028,-.034],[.052,-.018]],[.80,.82,.84],kit.LENS,n16);
-    rod([[.190,.720,.60],[.240,.724,.61],[.264,.740,.612]],.012,...bright,n8);});}
-
-  // ==== the engine: a long straight six, six rockers in a row along its head, six pipes out of its right side, a boxy intake on its left ====
-  {const D0=.720,D1=1.360,at=j=>D0+.060+j*.104;
-   form(0,[[D0,.200,.330,.620],[D0+.02,.230,.320,.640],[D1-.02,.230,.320,.640],[D1,.210,.330,.620]],...bright,{e:6,seg:18});
-   form(0,[[D0+.01,.180,.620,.760],[D0+.025,.200,.620,.775],[D1-.025,.200,.620,.775],[D1-.01,.180,.620,.760]],...bright,{e:6,seg:18});
-   form(-.010,[[D0+.02,.100,.770,.832],[D0+.04,.118,.768,.844],[D1-.04,.118,.768,.844],[D1-.02,.100,.770,.832]],...bright,{e:3.5,seg:18});
-   for(let j=0;j<6;j++){const d=at(j);
-    if(hi){drum([-.010,.846,d],'y',[[.026,-.010],[.026,.012],[.016,.016],[.016,.030],[.022,.034],[.022,.046],[.0005,.050]],...bright,n8);
-     rod([[-.082,.800,d-.016],[-.040,.872,d-.016],[.030,.872,d-.016],[.070,.800,d-.016]],.0085,...bright,6);
-     if(close)for(const y of [.655,.690,.725])rod([[.101,y,d-.035],[.104,y,d],[.101,y,d+.035]],.0060,...bright,5);}
-    // (car's right: every pipe comes up out of the head, turns over and runs back and down beside the tub)
-    limb([[-.090,.730,d,.024],[-.190,.750,d+.012,.026],[-.300,.735,d+.060,.027],[-.375,.690,d+.150,.028],[-.415,.640,d+.250,.029]],...bright,n8,pick(4,3,2,1));
-    if(hi)drum([-.415,.640,d+.250],'z',[[.029,-.004],[.032,.006],[.024,.004],[.0005,-.020]],...bright,n8);}
-   form(.200,[[D0+.07,.150,.650,.800],[D0+.09,.180,.640,.815],[D1-.16,.180,.640,.815],[D1-.14,.150,.650,.800]],...bright,{e:6,seg:16});
-   if(hi)for(const d of [D0+.17,D0+.29,D0+.41])rod([[.292,.640,d],[.294,.730,d],[.286,.818,d],[.200,.822,d],[.112,.816,d]],.0080,...bright,6);
-   if(hi)for(const d of [D0+.20,D0+.38])drum([.200,.812,d],'y',[[.036,0],[.036,.030],[.046,.044],[.040,.048],[.028,.030]],...bright,n16);
-   if(close)for(const d of [D0+.20,D0+.38])drum([.200,.812,d],'y',[[.030,.026],[.0005,.024]],deep,grille,12);
-   if(hi){for(const [y,r] of [[.420,.076],[.680,.050]])drum([0,y,D0-.004],'z',[[.0005,-.036],[r*.6,-.036],[r,-.030],[r,-.010],[r*.7,-.006],[r*.7,.02]],...bright,n16);
-    grid(g,range(pick(4,3,2,2),t=>range(pick(6,4,2,2),u=>{const a=t*2*Math.PI;return z([(.018+.080*u)*Math.cos(a)-.016*Math.sin(a),.680+(.018+.080*u)*Math.sin(a)+.016*Math.cos(a),D0-.052]);})),...bright,true);}
-   form(0,[[D1-.01,.190,.340,.560],[D1+.10,.160,.330,.500],[1.80,.120,.330,.440]],...bright,{e:4});}
-
-  // ==== the tub ====
-  const skin=(k,y,l=0)=>{const [x,d]=round(y,k),e=round(y,Math.max(0,k-.01)),f=round(y,Math.min(1.999,k+.01)),dx=f[0]-e[0],dd=f[1]-e[1],q=Math.hypot(dx,dd)||1;return z([Math.max(0,x+l*dd/q),y,d-l*dx/q]);};
-  const deg=k=>round(.8,k)[1],kd=d=>(d-BOW)/(TURN-BOW);
-  // (more stations where its edge climbs and falls)
-  const ks=[...(hi&&!close?[BOW,1.05,1.34,1.42,1.50,1.60,1.70,1.76,1.84,1.94,2.06,2.16,2.24,2.34,TURN]:hi?[BOW,.80,1.05,1.25,1.34,1.40,1.44,1.48,1.52,1.56,1.62,1.68,1.71,1.74,1.77,1.80,1.85,1.90,1.96,2.02,2.08,2.13,2.18,2.22,2.27,2.32,2.38,2.44,TURN]:[BOW,1.25,1.42,1.54,1.68,1.80,2.00,2.18,2.32,TURN]).map(kd),...K(pick(12,8,4,2),1,1.9999).slice(1)];
-  const topAt=k=>TOP(deg(k)),footAt=k=>FOOT(deg(k));
-  twin(()=>{
-   face(K(pick(9,5,3,2),0,1).map(t=>ks.map(k=>skin(k,mix(topAt(k)-.010,footAt(k),t)))),...P,[1,0,.2]);
-   // its edge, rolled over, and its inside
-   const lip=pr=>face(pr.map(([o,l])=>ks.map(k=>skin(k,topAt(k)+o,l))),...P,U);
-   lip(hi?[[-.010,0],[-.003,-.002],[0,-.008],[0,-.018],[-.006,-.024]]:[[-.010,0],[0,-.012],[-.006,-.024]]);
-   if(hi)face([0,.5,1].map(t=>ks.map(k=>skin(k,mix(topAt(k)-.006,Math.max(.370,footAt(k)-.01),t),-.024))),tint(paint,.35),satin,I);
-   if(hi)face([0,-.024].map(l=>ks.map(k=>skin(k,footAt(k),l))),...P,D);
-   // a drip of a line where the door would be, a hinge at each end of it
-   if(close){for(const d of [1.560,2.040])grid(g,K(6,0,1).map(t=>[-.0035,.0035].map(o=>{const y=mix(TOP(d)-.035,.420,t);return z([sideX(d,y)+.002,y,d+o]);})),shut,satin,false);}
-   // ---- a pair of plated horns along the cowl, ribbed round their barrels, on two feet ----
-   {const x=.420,y=.760;drum([x,y,1.500],'z',hi?[[.0005,-.190],[.014,-.190],[.017,-.180],[.017,-.150],...K(close?7:4,-.140,.120).flatMap(v=>[[.030,v],[.030,v+.018],[.021,v+.022],[.021,v+.034]]),[.027,.165],[.027,.215],[.012,.220],[.012,.250],[.0005,.252]]:[[.0005,-.19],[.026,-.14],[.026,.21],[.0005,.25]],...bright,pick(14,9,6,5));
-    if(hi)for(const d of [1.420,1.640])rod([[.340,y-.040,d],[.385,y-.036,d],[x,y,d]],.012,...bright,n8);}
-  });
-  // ---- the cowl: an arch from side to side that rises towards the seats, a sunk panel in its front, instruments behind ----
-  {const H=flow([[1.400,.850],[1.480,.925],[1.560,.965],[1.660,.985],[DASH,.982]]),xs=K(pick(16,10,5,3),-1,1),arch=(d,k=0)=>xs.map(t=>{const w=PLAN(d)-.016-k,lo=TOP(d)-.020;return [w*t,mix(lo,H(d)-k,(1-Math.abs(t)**3.2)**.6),d];});
-   const ds=hi?[1.400,1.430,1.470,1.520,1.580,1.640,DASH-.010,DASH]:[1.400,1.480,1.580,DASH];
-   face(ds.map((d,i)=>arch(d,i===ds.length-1?.008:0).map(z)),...P,U);
-   const front=(k,l)=>arch(1.400,k).map(p=>z([p[0],p[1],1.400+l]));
-   face(hi?[front(0,0),front(.006,-.006),front(.018,-.008),front(.032,-.004),front(.036,.026)]:[front(0,0),front(.034,.020)],...P,F);
-   {const r=front(.034,.024);face([r,r.map(p=>[p[0]*.97,.400,p[2]])],tint(paint,.55),PAINT,F);}
-   {const r=arch(DASH,.008);face([r.map(z),r.map(p=>z([p[0]*.98,.560,DASH+.010]))],ink,plain,B);}
-   if(close)for(const [x,r] of [[-.220,.040],[-.120,.034],[-.300,.026],[.060,.026]]){drum([x,.880,DASH+.004],'z',[[r-.006,.004],[r,.012],[r+.006,.004]],...bright,n16);drum([x,.880,DASH+.004],'z',[[r-.004,.006],[.0005,.007]],[.82,.80,.74],enamel,n16);if(close)rod([[x,.880,DASH+.014],[x+r*.5,.880+r*.5,DASH+.014]],.002,scarlet,satin,3);}
-   // a low pair of aero screens on its crest
-   twin(()=>{const c=.190,at=(u,v)=>z([c+u*.115,.972+v*.088*(1-.55*u*u)-.018*u*u*(c+u*.1>.2?1.6:.8),DASH-.075+v*.040+.020*u*u]);
-    face(K(pick(9,6,4,3),-1,1).map(u=>[0,.5,1].map(v=>at(u,v))),glass,GLASS,F);if(hi)rod(K(pick(13,8,4,3),-1,1).map(u=>{const p=at(u,1);return [p[0],p[1],p[2]-dz(0)];}),.0048,...bright,6);});}
-
-  // ==== inside: floor, two shells of black hide, the wheel, the lever ====
-  face([1.42,1.80,2.20,2.60].map(d=>[-1,0,1].map(s=>z([s*(PLAN(d)-.030),mix(.372,.420,unit((d-2)/.4)),d]))),ink,plain,U);
-  for(const x of [-.205,.205]){const w=.320;
-   form(x,[[1.850,w*.86,.400,.500],[1.880,w,.392,.530],[2.180,w,.392,.500],[2.230,w*.9,.400,.480]],...HIDE,{e:4.5,seg:18});
-   grid(g,range(pick(9,6,4,3),t=>{const y=mix(.470,.990,t),d=mix(2.190,2.330,t**1.2),q=w*.5*(1-.30*t**4);return range(pick(12,8,5,4),u=>{const a=(u-.5)*Math.PI*1.1;return z([x+q*Math.sin(a),y,d+.075-.075*Math.cos(a)-.020]);});}),...HIDE,false);
-   grid(g,range(pick(9,6,4,3),t=>{const y=mix(.470,.990,t),d=mix(2.190,2.330,t**1.2)+.075,q=w*.5*(1-.30*t**4);return range(pick(12,8,5,4),u=>{const a=(u-.5)*Math.PI*1.1;return z([x+q*Math.sin(a),y,d+.075-.075*Math.cos(a)-.020]);});}),...HIDE,true);
-   if(close)for(let k=-2;k<=2;k++)rod([[x+k*.055,.534,1.900],[x+k*.055,.508,2.150],[x+k*.055,.700,2.216],[x+k*.055,.900,2.262]],.0040,SEW,hide,4);}
-  {const o=[-.205,.900,1.830],ax=[0,.42,.907],at=turned(z(o),ax),v=g.n,R=.135;
-   spin(g,(r,_,a)=>at(R+.012*Math.cos(r*2*Math.PI),.012*Math.sin(r*2*Math.PI),a),range(pick(6,5,4,4),t=>[t,0]),pick(28,18,9,6),ink,gloss);
-   if(hi)for(let k=0;k<3;k++){const a=k*2*Math.PI/3+Math.PI/2;g.tube([at(.018,-.012,a),at(R,0,a)],.008,.008,{sides:5,c:steel,m:METAL,up:[0,1,0]});}
-   for(let i=v;i<g.n;i++){const k=i*17;g.v[k+13]=o[0];g.v[k+14]=o[1];g.v[k+15]=dz(o[2]);g.v[k+16]=3;}
-   rod([[-.205,.895,1.818],[-.205,.820,DASH-.02]],.016,...bright,n8);}
-  if(hi){rod([[0,.400,1.80],[.004,.560,1.860],[0,.640,1.880]],.0090,...bright,6);drum([0,.655,1.882],'y',[[.0005,-.026],[.020,-.016],[.026,0],[.020,.016],[.0005,.026]],ink,gloss,n16);}
-
-  // ==== the front wings: a leaf each side that leaves the tub low behind the wheel, climbs out over it and curls down at its tip ====
-  twin(()=>{
-   // [distance, inner edge x, its height, outer edge x, its height, crown]
-   const L=[[1.180,.300,.500,.345,.520,.004],[1.020,.294,.520,.440,.570,.020],[.860,.288,.540,.610,.640,.040],[.700,.284,.560,.760,.680,.060],[.540,.282,.560,.850,.680,.076],[.380,.284,.545,.876,.655,.082],[.240,.300,.530,.868,.620,.074],[.120,.340,.520,.830,.580,.052],[.050,.420,.530,.740,.560,.022]];
-   const f=[1,2,3,4,5].map(i=>flow(L.map(p=>[2-p[0],p[i]]))),ds=K(pick(28,17,9,5),1.180,.050),us=pick([0,.05,.14,.26,.40,.54,.68,.80,.90,.97,1],[0,.12,.32,.56,.80,1],[0,.35,.75,1],[0,.55,1]);
-   // (across: up off the frame in a hollow, over a round crown, and down at the edge)
-   const at=(d,u,o=0)=>{const [a,ya,b,yb,c]=f.map(q=>q(2-d));return z([mix(a,b,u),mix(ya,yb,u)+c*(1.55*Math.sin(Math.PI*unit(u)**1.55))-.050*(1-smooth((d-.05)/.10))*0-o,d]);};
-   face(ds.map(d=>us.map(u=>at(d,u))),...P,U);
-   if(hi){grid(g,ds.map(d=>us.map(u=>at(d,u,.013))),coal,satin,false);const raw=p=>[p[0],p[1]-.004,p[2]-dz(0)];
-    for(const u of [0,1])rod(ds.map(d=>raw(at(d,u))),.0090,...P,pick(7,5,4,4));rod(us.map(u=>raw(at(.050,u))),.0090,...P,pick(7,5,4,4));}
-  });
-  // ==== the rear wings: out of the tub beside the seats, over the wheel and down behind it ====
-  twin(()=>{
-   const c=[G.rR,Z],as=K(pick(36,21,10,6),-1.30,1.90),us=pick([0,.06,.16,.30,.46,.62,.78,.90,.97,1],[0,.14,.34,.58,.82,1],[0,.30,.75,1],[0,.5,1]);
-   const at=(a,k,o=0)=>{const lead=smooth((-.45-a)/.85),back=smooth((a-.8)/.8),R=mix(.500+.050*(1-lead)*(1-back),.402,k**2.6)+.095*lead-o,d=c[1]+R*Math.sin(a),x0=d<TURN?sideX(d,.8)-.02:Math.max(.375,PLAN(d)*(1-unit((d-TURN)/(END-TURN))**2.78)**.36-.020)+.030*back,x=mix(x0,.868-.330*lead**1.5-.030*back,k);return z([x,c[0]+R*Math.cos(a)+.060*lead,d]);};
-   face(as.map(a=>us.map(k=>at(a,k))),...P,U);
-   if(hi){grid(g,as.map(a=>us.map(k=>at(a,k,.014))),coal,satin,false);const raw=p=>[p[0],p[1],p[2]-dz(0)];
-    rod(as.map(a=>raw(at(a,1,.003))),.0095,...P,pick(7,5,4,4));rod(us.map(k=>raw(at(as[as.length-1],k,.003))),.0090,...P,pick(7,5,4,4));rod(as.filter(a=>a>.35).map(a=>raw(at(a,0,.003))),.0085,...P,pick(7,5,4,4));}
-   {const p=at(1.36,.52,-.004),o=[p[0],p[1],p[2]-dz(0)+.004];drum(o,'z',[[.026,-.020],[.036,.004],[.038,.016],[.031,.024]],...chrome,n16);drum(o,'z',[[.031,.020],[.020,.030],[.0005,.034]],paint,PAINT,n16);}
-  });
-
-  // ==== the tail under the tub: a drum of a tank across it with a filler, the final drive on its springs ====
-  drum([0,.640,2.735],'x',[[.0005,-.262],[.040,-.262],[.056,-.250],[.064,-.236],[.064,-.216],[.058,-.210],[.058,.210],[.064,.216],[.064,.236],[.056,.250],[.040,.262],[.0005,.262]],...bright,n16);
-  if(close)for(const k of [-.5,0,.5])rod([[-.208,.640+.058*Math.sin(k),2.735+.058*Math.cos(k)],[.208,.640+.058*Math.sin(k),2.735+.058*Math.cos(k)]],.0050,...bright,5);
-  drum([0,.690,2.735],'y',[[.030,-.010],[.026,.020],[.026,.030],[.056,.040],[.058,.056],[.044,.062],[.0005,.064]],...bright,n16);
-  form(0,[[2.560,.480,.340,.560],[2.600,.520,.330,.580],[2.700,.500,.330,.570],[2.740,.440,.340,.540]],...bright,{e:5,seg:18});
-  rod([[-.60,G.rR,Z],[.60,G.rR,Z]],.036,...bright,pick(12,8,5,4));
-  drum([0,.390,2.700],'z',[[.0005,-.10],[.090,-.10],[.130,-.02],[.120,.050],[.070,.090],[.052,.130],[.052,.160],[.064,.166],[.064,.182],[.040,.190],[.034,.226],[.0005,.236]],...bright,n16);
-  twin(()=>{rod([[.050,.420,2.790],[.180,.400,2.800],[.290,.330,2.790]],.026,...bright,n8);if(hi){rod([[.265,.700,2.640],[.280,.560,2.700],[.300,.300,2.760]],.024,...bright,n8);form(.400,[[2.540,.120,.260,.400],[2.560,.140,.250,.410],[2.650,.140,.250,.410],[2.670,.120,.260,.400]],coal,satin,{e:5});}
-   rod([[.360,.300,2.10],[.380,.300,2.50],[.380,.330,2.86]],.024,...bright,n8);if(hi)drum([.380,.330,2.86],'z',[[.024,-.004],[.028,.006],[.020,.004],[.0005,-.030]],...bright,n8);});
-
-  const mark=g.n;
-  // ==== the helmet: it tips back about the edge it stands on ====
-  {const as=K(pick(46,28,12,8),0,Math.PI),vs=pick([0,.06,.13,.22,.33,.46,.58,.68,.77,.84,.895,.935,.965,.985,1],[0,.08,.20,.38,.58,.74,.86,.93,.975,1],[0,.12,.45,.76,.92,1],[0,.3,.8,1]),at=(a,t,l=0)=>helm(a,mix(brim(a),1,t),l);
-   twin(()=>{
-    face(vs.map(t=>as.map(a=>z(at(a,t)))),...iron,[.3,1,0]);
-    // its rolled edge, and the hide that lines it
-    if(hi)rod(as.map(a=>at(a,0,.001)),.0090,...iron,n8);
-    face(vs.map(t=>as.map(a=>{const p=at(a,Math.min(t,.985),-.016);return z([p[0],p[1]-.010*t,p[2]]);})).reverse(),[.10,.055,.026],hide,I);
-    if(hi){// a padded band inside, three rivets each side
-     face([[.05,-.016],[.07,-.034],[.18,-.040],[.21,-.016]].map(([t,l])=>as.map(a=>z(at(a,t,l)))),[.16,.090,.045],hide,I);
-     for(const [a,t] of [[1.22,.34],[2.05,.30],[2.75,.30]]){const p=at(a,t),q=at(a,t,.01),u=turned(z(p),[q[0]-p[0],q[1]-p[1],q[2]-p[2]]);grid(g,[[.013,0],[.012,.006],[.006,.010],[.0005,.011]].map(([r,l])=>range(n8,k=>u(r,l,k*2*Math.PI))),...iron,false);}}
-   });
-   // the peg on its crown
-   drum([0,HIGH-.004,2.130],'y',[[.026,0],[.026,.006],[.019,.018],[.013,.045],[.006,.095],[.0005,.131]],...iron,n16);
-   // The small black 1970 cross sticker printed on the original toy helmet.
-   if(hi)twin(()=>{const M=[2.190,1.300],hx=(d,y)=>{const v=(y-LOW)/(HIGH-LOW),f=FORE(v),b=AFT(v),q=Math.abs((d-(f+b)/2)/((b-f)/2));return WIDE(v)*(1-Math.min(.999,q)**2.25)**(1/2.25);},on=(d,y,l=.003)=>z([hx(M[0]+d,M[1]+y)+l,M[1]+y,M[0]+d]);
-    // Four trapezoidal arms and a small central square; original black
-    // die-cut sticker is distinct from the later retool's propeller logo.
-    const a=.094,b=.043,c=.024,p=[[ -c,c],[-b,a],[b,a],[c,c]];
-    for(let k=0;k<4;k++){const q=k*Math.PI/2,co=Math.cos(q),si=Math.sin(q),rot=([x,y])=>on(x*co-y*si,x*si+y*co);
-      face([p.slice(0,2).map(rot),p.slice(2).reverse().map(rot)],ink,satin,O);}
-    face([[[-c,-c],[c,-c]].map(q=>on(...q)),[[-c,c],[c,c]].map(q=>on(...q))],ink,satin,O);
-   });}
-  ctx.frame=[mark,g.n];
-  for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(hi?ctx:{...ctx,hi:true},k,hi?[[R-.014,.0010],[R-.016,.0060],[R-.034,.0060],[R-.036,.0010]]:[[R-.016,.003],[R-.034,.003]],[.72,.016,.020],enamel,hi?undefined:10);}
- },
- };
-}
-
-// Original 1970 shell is fixed; no later collector hinge.
-export const pack={shapes:SHAPES09H,wheels:WHEELS09H,features:features09h,openers:()=>({})};
+export const pack={shapes:{[key]:shape},wheels:{[key]:wheel},features:kit=>({[key]:draw(kit)}),openers:()=>({})};

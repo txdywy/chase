@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
-import{EMPLOYEE_ART}from'../public/f1/src/roademployee-data.js?v=2';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=57';
+import{EMPLOYEE_ART}from'../public/f1/src/roademployee-data.js?v=3';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=59';import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[7011,7012,7013,7014,7015].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const samples=(m,p)=>[...new Set(m.i)].filter(i=>p(m.v,i*STRIDE));
 const color=(v,k,c)=>c.every((p,j)=>Math.abs(v[k+6+j]-p)<1e-4);
@@ -19,7 +19,7 @@ test('all five actual body meshes have five increasing LODs, valid indices, fini
 });
 test('2002 narrow rear-load carries two original colored boards, 2003 has four independent green boards, both have real open moonroof',()=>{
  for(const t of cars.slice(0,2)){const G=roadGeometry(t.road);for(const lod of[-1,0,1,2,3]){const m=buildRoadCar(t.road,lod);
- const s=(predicate)=>samples(m,(v,k)=>predicate(v,k,v[k+2]-G.z0,v[k]));const board=t.id===7011?[[.98,.30,.018],[.96,.68,.026]].map(c=>s((v,k,d)=>d>4.06&&color(v,k,c)).length):[(v,k,d,x)=>x>.68,(v,k,d,x)=>x<-.68,(v,k,d,x)=>x>.02&&x<.40&&d>4.06,(v,k,d,x)=>x<-.02&&x>-.40&&d>4.06].map(f=>s((v,k,d,x)=>f(v,k,d,x)&&color(v,k,[.024,.58,.095])).length);
+ const s=(predicate)=>samples(m,(v,k)=>predicate(v,k,v[k+2]-G.z0,v[k]));const board=t.id===7011?[[.98,.30,.018],[.96,.68,.026]].map(c=>s((v,k,d)=>d>4.06&&color(v,k,c)).length):[(v,k,d,x)=>x>.68,(v,k,d,x)=>x<-.68,(v,k,d,x)=>x>.02&&x<.40&&d>4.06,(v,k,d,x)=>x<-.02&&x>-.40&&d>4.06].map(f=>s((v,k,d,x)=>f(v,k,d,x)&&color(v,k,[.145,.56,.030])).length);
  assert.ok(board.every(n=>n>=2),[t.id,lod,board]);
  const obstruct=s((v,k,d,x)=>Math.abs(x)<.20&&d>1.74&&d<2.28&&v[k+1]>1.805&&v[k+9]===K.COLOR);
  assert.equal(obstruct.length,0,[t.id,lod,'moonroof paint obstruction']);

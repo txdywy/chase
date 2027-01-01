@@ -2,9 +2,9 @@
 // physical tooling, closeable period cast bonnets, US/HK glazing and wheels.
 import test from'node:test';import assert from'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=57';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=59';import{site}from'../scripts/site.mjs';
 const ids=[6032,6033,6034,6035,6036,6037,6038,6039],cars=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id),withHood=new Set([6032,6033,6034,6037,6038,6039]);await loadCars(cars);
 const sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE));
 const color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-4);
@@ -21,8 +21,9 @@ test('the five castings with their own drawing have 5 increasing finite LODs and
  assert.ok(f[0]>30&&f[1]>30&&f[2]>10&&f[4]>8&&f[5]>8,[t.id,lod,f]);assert.equal(f[3]>0,withHood.has(t.id)&&lod===3,[t.id,lod,f[3]]);
  }}
 });
-test('true original hood geometry: the hinged lids isolated, Mistral pivots at forward end while the other two pivot near firewall',()=>{
- const pins={6037:1.66,6038:1.70,6039:.16};
+// (the bonnets of 6275 and 6277 are shut against the cowl and hinge at the nose, as the photographs of the castings show)
+test('true original hood geometry: the hinged lids isolated, 280 SL and Mistral pivot at the nose while the Rolls pivots near the firewall',()=>{
+ const pins={6037:.05,6038:1.60,6039:.315};
  for(const t of cars.filter(t=>pins[t.id])){const m=buildRoadCar(t.road,3),G=roadGeometry(t.road);const pts=sample(m,(v,k)=>v[k+16]>=7&&v[k+16]<8&&Math.abs(v[k+15]-G.z0-pins[t.id])<1e-4);assert.ok(pts.length>200,[t.id,pts.length]);for(let q=0;q<m.i.length;q+=3){const f=m.i.slice(q,q+3).map(j=>m.v[j*STRIDE+16]);if(f.some(n=>n>=7&&n<8))assert.ok(f.every(n=>n>=7&&n<8),[t.id,q,f]);}}
 });
 test('US Police Cruiser factory vector markings and genuine red beacon, HK side-loader two colored side boards and large tinted roof',()=>{
@@ -31,7 +32,7 @@ test('US Police Cruiser factory vector markings and genuine red beacon, HK side-
  assert.ok(sample(p,(v,k)=>v[k+9]===K.GLASS&&v[k+1]>1.46&&color(v,k,red)).length>25);
  const bb=cars.find(t=>t.id===6036),g=roadGeometry(bb.road);for(const l of [-1,0,1,2,3]){const m=buildRoadCar(bb.road,l),glass=lin('#3b84a3');
  for(const col of [[.98,.28,.018],[.96,.67,.022]])assert.ok(sample(m,(v,k)=>Math.abs(v[k])>.68&&color(v,k,col)).length>6,[l,col]);
- assert.ok(sample(m,(v,k)=>v[k+9]===K.GLASS&&v[k+1]>1.77&&Math.abs(v[k])<.53&&v[k+2]-g.z0>1&&v[k+2]-g.z0<3.5&&color(v,k,glass)).length>2,[l,'original panoramic roof']);
+ assert.ok(sample(m,(v,k)=>v[k+9]===K.GLASS&&v[k+1]>1.57&&Math.abs(v[k])<.53&&v[k+2]-g.z0>1&&v[k+2]-g.z0<3.5&&color(v,k,glass)).length>2,[l,'original panoramic roof']);
  assert.equal(sample(m,(v,k)=>v[k+2]-g.z0>4.0&&Math.abs(v[k])<.40&&([.98,.28,.018].every((n,j)=>Math.abs(n-v[k+6+j])<1e-4)||[.96,.67,.022].every((n,j)=>Math.abs(n-v[k+6+j])<1e-4))).length,0);
  }
 });

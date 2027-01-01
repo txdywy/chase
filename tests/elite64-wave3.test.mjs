@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
-import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=58';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=57';
+import {makeGarageCatalog,seriesOf,matchesCatalog} from '../public/f1/src/garage.js?v=59';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';import {site} from '../scripts/site.mjs';
 const list=ROAD_TEAMS.filter(t=>[4004,4005].includes(t.id));await loadCars(list);
 test('2025 physical Elite SKU identity and source anchors',()=>{assert.deepEqual(list.map(t=>t.road.physicalSku),['HWR94','HWG05']);assert.equal(new Set(ROAD_TEAMS.map(t=>t.id)).size,ROAD_TEAMS.length);

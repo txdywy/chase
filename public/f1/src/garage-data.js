@@ -1,6 +1,6 @@
 import {DESIGNER_CARS} from './roaddesigner-data.js?v=2';
-import {VINTAGE_CARS} from './roadvintage-data.js?v=1';
-import {EMPLOYEE_CARS} from './roademployee-data.js?v=2';
+import {VINTAGE_CARS} from './roadvintage-data.js?v=2';
+import {EMPLOYEE_CARS} from './roademployee-data.js?v=3';
 // 名车车库: real road cars, with the published figures they are built and tuned from.
 // Except for the track special marked estimated, figures outside `est` come from
 // the listed sources (manufacturer, a period magazine or a
@@ -17,7 +17,7 @@ import {VENENO} from './roadnft-data.js?v=1';
 import {NFT_CARS} from './roadnft-registry.js?v=7';
 import {ID_CARS} from './roadid-registry.js?v=7';
 import {HUNDRED_CARS} from './road100-registry.js?v=9';
-import {convCars} from './roadconv-registry.js?v=6';
+import {convCars} from './roadconv-registry.js?v=7';
 import {ELITE_CARS} from './roadelite-data.js?v=1';
 export const ROAD_CARS=[
  {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,roadGeometry,buildRoadCar} from './road100-production-modules.mjs';
 
 
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=56';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=57';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const teams=ROAD_TEAMS.filter(t=>t.id>=2490&&t.id<=2514).sort((a,b)=>a.id-b.id);await loadCars(teams);
 const cars=teams.map(t=>t.road),get=id=>cars.find(c=>c.id===id);
