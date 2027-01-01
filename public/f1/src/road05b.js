@@ -2,8 +2,8 @@
 // each side of a short cab, two long boards on a black bed, a hoop of plate over the engine behind them with two rows of open trumpets. In the
 // form of road10s.js. From photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.72,.78,.86,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];

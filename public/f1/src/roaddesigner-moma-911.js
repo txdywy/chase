@@ -2,8 +2,8 @@
 // The narrow 1965 SWB shell, round integrated front fenders, slim bumpers,
 // glasshouse, steel hubcaps and flat rear cooling grille are reconstructed
 // from Mattel's front, side and rear views. Fixed deck lids (not an invented opening feature).
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit,wipers}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{lin}from'./mesh.js?v=5';

@@ -1,7 +1,7 @@
 // 1969 original US Chaparral 2G 6256. The high white molded plastic wing
 // has original thick two posts socketed to the die-cast rear hatch. Both wing
 // and physical paper 66 decals move with that real opening hatch.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';
 const key='vintage-6256-us-antifreeze',F=.72,WB=2.35,Z=F+WB,L=3.90,E=2.22,C=1.68,R=.50,W=.56;
 const cast=lin('#c2c6c1'),black=lin('#222622'),clear=lin('#9ca39e'),paper=lin('#f4f0e5'),wing=lin('#e9e5d8');
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,rhd:true,front:F,length:L,sill:.245,clearance:.024,fairing:.061,crisp:.013,shoulder:[.074,.061],sidewall:[.005,.008],arches:[[.335,.011,0,1],[.369,.013,0,1]],well:.46,columns:18,eye:.23,

@@ -1,6 +1,6 @@
-import {pack as E} from './road100-early-e.js?v=3';
-import {pack as F} from './road100-early-f.js?v=1';
-import {pack as M} from './road100-mid-a.js?v=1';
+import {pack as E} from './road100-early-e.js?v=4';
+import {pack as F} from './road100-early-f.js?v=2';
+import {pack as M} from './road100-mid-a.js?v=2';
 const V='100-20440-c67',H='100-19025-ford',R='hundred-54508',keys=['100-20284-black','100-20284-white','100-20287-magenta','100-20287-teal'];
 const v=E.shapes[V],h=F.shapes[H],baseWheel=E.wheels[V];
 export const shapes=Object.fromEntries(keys.map((k,i)=>[k,i<2?{...v,trimming:i===0?['#751c29','#591b25',true]:['#e7e9e6','#313436',true]}:{...h,cabin:{...h.cabin,header:.13,round:.026,margin:[.64,.57]},trimming:['#eee9df','#d6d3cd',true]}]));

@@ -183,11 +183,11 @@ export const CARS=[
     "ratios": null,
     "dims": {
       "length": 4.744,
-      "width": 2.15,
-      "height": 1.22,
+      "width": 1.965,
+      "height": 1.229,
       "wheelbase": 2.67,
-      "trackF": 1.68,
-      "trackR": 1.69
+      "trackF": 1.625,
+      "trackR": 1.59
     },
     "tyres": {
       "front": "265/35 R19",
@@ -277,9 +277,9 @@ export const CARS=[
       "length": 4.605,
       "width": 2.036,
       "height": 1.169,
-      "wheelbase": 2.98,
-      "trackF": 1.68,
-      "trackR": 1.68
+      "wheelbase": 2.795,
+      "trackF": 1.66,
+      "trackR": 1.665
     },
     "tyres": {
       "front": "255/30 R20",
@@ -494,9 +494,9 @@ export const CARS=[
     },
     "ratios": null,
     "dims": {
-      "length": 4.79,
-      "width": 2.04,
-      "height": 1.43,
+      "length": 4.83,
+      "width": 1.98,
+      "height": 1.47,
       "wheelbase": 2.72,
       "trackF": 1.7,
       "trackR": 1.71
@@ -731,9 +731,9 @@ export const CARS=[
     },
     "ratios": null,
     "dims": {
-      "length": 4.73,
-      "width": 1.88,
-      "height": 1.31,
+      "length": 4.70,
+      "width": 1.93,
+      "height": 1.36,
       "wheelbase": 2.74,
       "trackF": 1.58,
       "trackR": 1.58
@@ -804,12 +804,14 @@ const smallId=(a,z,y,c=S)=>{a.word('id',z,y,.065,c,{slant:1});};
 export const ART={
 'id-gmk79':[a=>{a.both(()=>smallId(a,.415,.391));a.tail(()=>{a.word('GT',.232,.818,.051,S);a.word('R',.232,.752,.08,R,{slant:1});a.fill(K,[-.189,.506],[.189,.506],[.189,.635],[-.189,.635]);smallId(a,0,.57);});}],
 'id-gmk85':[a=>{const {both,top,fill,line,word}=a;both(()=>{for(let i=0;i<8;i++){let z=-1.64+i*.38;fill(W,[z,.3],[z+.29,.43],[z+.05,.63],[z+.44,.78],[z+.18,.53],[z+.35,.32]);}word('SM',.387,.635,.235,O,{slant:1});smallId(a,.683,.39,W);});top(()=>{for(let i=0;i<11;i++){let z=-2.2+.38*i;for(const k of [-1,1])fill(W,[z,k*.58],[z+.32,k*.64],[z+.16,k*.19],[z+.40,k*.13]);}word('88',-1.6,0,.38,W,{slant:1,turn:Math.PI/2});smallId(a,-1.16,.3,W);});}],
-'id-gmk89':[a=>{a.both(()=>smallId(a,.126,.287,W));a.tail(()=>a.word('MCLAREN',0,.563,.051,S));}],
-'id-gmk92':[a=>{a.top(()=>{a.fill(K,[-2.0,-.30],[-.94,-.37],[-.55,-.52],[1.94,-.28],[1.94,.28],[-.55,.52],[-.94,.37],[-2.0,.30]);});a.both(()=>{a.line(B,.046,[-1.06,.23],[.25,.295],[1.55,.40]);a.fill(K,[.53,.20],[1.44,.20],[1.62,.40],[.53,.33]);a.word('HUAYRA',-.285,.534,.059,K,{slant:1});smallId(a,-1.0,.53,K);});a.tail(()=>a.word('PAGANI HUAYRA',0,.763,.044,K));}],
+'id-gmk89':[a=>{a.both(()=>smallId(a,.126,.287,W));a.tail(()=>a.word('MCLAREN',.40,.672,.034,S));}],
+'id-gmk92':[a=>{a.top(()=>{a.fill(K,[-2.36,-.06],[-1.36,-.24],[-1.36,.24],[-2.36,.06]);for(const k of [-1,1]){a.line(B,.020,[-2.36,k*.07],[-1.36,k*.25]);a.line(B,.020,[.72,k*.49],[1.15,k*.345],[1.60,k*.24],[2.12,k*.155]);}});a.both(()=>{a.line(B,.046,[-.99,.200],[-.13,.325],[.95,.430]);a.fill(K,[.34,.160],[.96,.160],[.96,.405],[.62,.372]);a.word('HUAYRA',.62,.500,.050,K,{slant:1});smallId(a,-1.0,.53,K);});a.tail(()=>a.word('PAGANI HUAYRA',0,.763,.044,K));}],
 'id-gmk98':[a=>{a.both(()=>{a.fill('#7d6745',[-1.7,.32],[1.84,.5],[1.92,.94],[.62,.86],[-1.13,.52]);a.line(B,.045,[-1.6,.35],[-.4,.48],[1.69,.84]);a.word('SHIFT N DRIFT',.31,.83,.182,W,{slant:1,squash:.85});a.word('27',.35,.43,.17,W,{slant:1});a.word('SHIFT 101',-.24,.432,.067,G);smallId(a,.735,.418,W);});a.top(()=>{a.word('SND',-1.53,0,.26,W,{turn:Math.PI/2,slant:1});a.word('27',-1.87,.22,.13,W);a.line(S,.06,[-2,-.56],[-1.25,-.64]);});}],
 'id-gml05':[a=>{const gulf=(z,y)=>{a.disc(W,z,y,.17);a.disc(O,z,y,.143);a.word('GULF',z,y,.087,'#07548a',{slant:1});};a.top(()=>{a.line(B,.35,[-1.88,0],[1.18,0]);a.line(O,.29,[-1.88,0],[1.18,0]);a.fill(S,[-.45,-.65],[.53,-.65],[.53,.65],[-.45,.65]);gulf(-1.35,0);});a.both(()=>{a.line(O,.078,[-.81,.282],[.77,.282]);a.line(B,.012,[-.81,.334],[.77,.334]);gulf(.1,.61);a.word('JONES',.454,.713,.056,K);smallId(a,-.34,.82,K);});}],
-'id-gml07':[a=>{a.both(()=>{a.fill(T,[-2.22,.29],[-1.18,.34],[-.83,.78],[-.2,.83],[.70,.42],[.89,.26]);a.fill('#1e5966',[-1.48,.35],[-.85,.76],[-.32,.82],[.25,.59],[.6,.30]);a.word('FALKEN',.157,.565,.204,W,{slant:1});a.word('TIRES',.503,.402,.068,W,{slant:1});for(const [z,t] of [[-.94,'NGK'],[-.77,'HKS'],[-.62,'BBS']])a.word(t,-.697,.57+(z+.77)*.55,.063,W);smallId(a,1.08,.65,W);});a.top(()=>{a.fill(T,[-2.22,-.79],[-1.1,-.60],[-.6,0],[-1.1,.60],[-2.22,.79]);a.word('FALKEN',-1.45,0,.23,W,{turn:Math.PI/2,slant:1});});}],
+'id-gml07':[a=>{a.both(()=>{a.fill(T,[-2.22,.29],[-1.18,.34],[-.83,.78],[-.2,.83],[.70,.42],[.89,.26]);a.fill('#1e5966',[-1.48,.35],[-.85,.76],[-.32,.82],[.25,.59],[.6,.30]);a.word('FALKEN',.157,.565,.204,W,{slant:1});a.word('TIRES',.503,.402,.068,W,{slant:1});for(const [z,t] of [[-.94,'NGK'],[-.77,'HKS'],[-.62,'BBS']])a.word(t,-.697,.57+(z+.77)*.55,.063,W);smallId(a,1.98,.62,W);});a.top(()=>{a.fill(T,[-2.22,-.79],[-1.1,-.60],[-.6,0],[-1.1,.60],[-2.22,.79]);a.word('FALKEN',-1.45,0,.23,W,{turn:Math.PI/2,slant:1});});}],
 'id-gml08':[a=>{a.top(()=>{a.line(B,.43,[-2.3,0],[2.1,0]);for(const x of [-.29,.29])a.line(R,.055,[-2.3,x],[2.1,x]);a.word('POLICE',-1.90,0,.14,W,{turn:Math.PI/2});});a.both(()=>{a.fill(B,[-1.0,.44],[-.11,.68],[1.63,.63],[1.63,.42],[.18,.34]);a.line(R,.028,[-1,.41],[.12,.473],[1.61,.47]);a.word('POLICE',.587,.637,.156,W,{slant:1});a.word('INTERCEPTOR',.755,.524,.057,W,{slant:1});});}],
 'id-gml20':[a=>{a.top(()=>{a.fill(K,[-1.55,-.33],[-1.22,-.33],[-1.22,.33],[-1.55,.33]);});a.both(()=>{smallId(a,-.71,.54,S);a.line(S,.009,[-.76,.31],[.67,.315]);});a.tail(()=>a.word('Miura SV',.24,.664,.046,K,{slant:1}));}],
-'id-gml22':[a=>{a.both(()=>{a.fill(S,[-2.08,.28],[1.51,.28],[1.57,.35],[-2.16,.35]);a.line(S,.048,[-2.16,.78],[-1.68,.72],[-1.58,.40]);a.line(S,.025,[-1.45,.61],[1.76,.61]);a.word('427',-.861,.526,.082,W,{slant:1});});a.tail(()=>{a.word('HWHEELS',0,.62,.046,S);smallId(a,.284,.666,S);});}]
+'id-gml22':[a=>{a.both(()=>{
+  // the stripe of the nose: up behind the bumper, round the corner of the wing and back along the shoulder to a point
+  a.fill(S,[-1.88,.46],[-1.98,.60,-2.05,.70,-2.10,.772],[-1.90,.830],[-1.40,.878,-.80,.905,.55,.948],[-.80,.880,-1.40,.846,-1.76,.790],[-1.88,.755,-1.90,.70,-1.80,.46]);a.word('427',-2.005,.655,.050,W,{slant:1});});a.tail(()=>{a.word('HWHEELS',0,.79,.046,S);smallId(a,0,.715,S);});}]
 };

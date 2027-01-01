@@ -2,10 +2,10 @@
 // tube frame. The shell tips up from the tail, as on the full-size cars. From photographs of the casting (its flank) and of the
 // coupe it copies; no scans, third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {chassis} from './road14g.js?v=2';
+import {parts26} from './road26f.js?v=4';
+import {chassis} from './road14g.js?v=3';
 import {square} from './muscle-lines.js?v=1';
-import {bare,glazed,lettered,rims,windowFrame} from './roadhouse.js?v=1';
+import {bare,glazed,lettered,rims,windowFrame} from './roadhouse.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 

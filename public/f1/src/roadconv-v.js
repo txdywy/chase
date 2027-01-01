@@ -2,10 +2,10 @@
 // the winged 992) are drawn here anew, from measurements of the castings; no badges, logos or sponsors.
 import {studio,glazed,several,sheets,overWing,uncover} from './roadconv-kit.js?v=2';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {alike,recoat,sift} from './road100-fine.js?v=1';
-import {S35,r35} from './roadr35.js?v=1';
+import {S35,r35} from './roadr35.js?v=2';
 import {STRIDE,lin} from './mesh.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,bump=(v,w)=>Math.exp(-((v/w)**2));
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
@@ -124,7 +124,7 @@ const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0
 const feet=(ctx,x,rows,c,m,e=4)=>ctx.twin(()=>ctx.g.loft(rows.map(([d,w,bot,top])=>({x,z:ctx.dz(d),w,bot,top,e})),{seg:ctx.close?12:6,sub:ctx.close?2:1,c,m}));
 // what every shape below sets aside of its donor's
 const CLEAR={shoulderAt:undefined,rake:undefined,crown:0,relief:undefined,thin:undefined,dash:undefined,eye:undefined,well:undefined,arches:undefined,cuts:FINE,valley:undefined,lid:undefined,hood:undefined,crease:undefined,ledge:undefined,stations:undefined,columns:undefined,fan:undefined,dish:undefined,mid:undefined,fold:undefined,hem:undefined,floor:undefined,bonnet:undefined,pull:.090,flare:[0,.5,.6],sidewall:[.004,.004],ownDoors:true,crisp:.010,fairing:.12,clearance:.028};
-const CAB={drop:undefined,slant:undefined,oval:undefined,lean:0,plan:undefined,heel:undefined,closed:undefined,own:undefined,paint:undefined,chrome:undefined,wrap:undefined,pillars:undefined,pillarless:undefined,frame:undefined,cap:undefined,cover:undefined,flat:undefined,roofHole:undefined,targa:undefined,pull:undefined,frit:.92};
+const CAB={drop:undefined,slant:undefined,oval:undefined,lean:0,plan:undefined,heel:undefined,closed:undefined,own:undefined,paint:undefined,chrome:undefined,wrap:undefined,pillars:undefined,pillarless:undefined,frame:undefined,cap:undefined,cover:undefined,flat:undefined,roofHole:undefined,targa:undefined,pull:undefined,outline:undefined,frit:.92};
 
 // ---- Silvia of 1999: a round nose with slanted lamps, one bow of a roof, a short tail ----
 const S15={L:4.350,H:1.285,front:.870,wb:2.525};

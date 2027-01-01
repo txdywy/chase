@@ -1,8 +1,8 @@
 // Photograph-grounded standalone editions, independent finish, exact same-tool
 // donors only. Original donor packs remain unchanged unless opted in.
 import {clubTools} from './roadclub.js?v=5';
-import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-b.js?v=1';
-import {shapes as b,wheels as bw,features as bf,openers as bo} from './road100-99-b.js?v=1';
+import {shapes as e,wheels as ew,features as ef,openers as eo} from './road100-early-b.js?v=2';
+import {shapes as b,wheels as bw,features as bf,openers as bo} from './road100-99-b.js?v=2';
 const redwood=e['100-elwoody-18076'],daytona=e['100-daytona-16742'],el59=b['100-21694-el59'];
 const wood=(pink)=>({...redwood,cabin:{...redwood.cabin,own:true,cap:null,paint:'#e4cc86'},trimming:[pink?'#f1eada':'#ad6d3a',pink?'#d3bd93':'#784024',true]});
 const tunedDaytona={...daytona,body:daytona.body.map(([d,y,h,w])=>[d,y-.017*Math.exp(-(((d-4.52)/.28)**2)),h-.024*Math.exp(-(((d-4.49)/.28)**2)),w-.066*Math.exp(-(((d-4.54)/.29)**2))]),

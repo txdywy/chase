@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=55';
-import{EMPLOYEE_ART}from'../public/f1/src/roademployee-data.js?v=1';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=56';
+import{EMPLOYEE_ART}from'../public/f1/src/roademployee-data.js?v=2';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=57';import{site}from'../scripts/site.mjs';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=58';import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[7011,7012,7013,7014,7015].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const samples=(m,p)=>[...new Set(m.i)].filter(i=>p(m.v,i*STRIDE));
 const color=(v,k,c)=>c.every((p,j)=>Math.abs(v[k+6+j]-p)<1e-4);
@@ -30,6 +30,6 @@ test('Elwoody bonnet has real isolated gold hinge, Viper has gold PC6 material, 
  assert.ok(samples(elm,(v,k)=>v[k+16]>=7&&v[k+16]<8&&color(v,k,gold)&&Math.abs(v[k+15]-G.z0-1.67)<1e-4).length>500);
  for(let q=0;q<elm.i.length;q+=3){const tags=elm.i.slice(q,q+3).map(j=>elm.v[j*STRIDE+16]);if(tags.some(x=>x>=7&&x<8))assert.ok(tags.every(x=>x>=7&&x<8));}
  const viper=buildRoadCar(cars[3].road,3);assert.ok(samples(viper,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,lin('#c5a13c'))).length>1500);assert.ok(samples(viper,(v,k)=>v[k+16]===0&&v[k+9]===K.COLOR&&v[k+12]>.99).length>10000);
- const passion=buildRoadCar(cars[4].road,3);assert.ok(samples(passion,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,[.62,.016,.029])).length>250);
- assert.ok(samples(passion,(v,k)=>v[k+16]===0&&v[k+1]>.98&&color(v,k,lin('#eeeadd'))).length>100);
+ const passion=buildRoadCar(cars[4].road,3);assert.ok(samples(passion,(v,k)=>v[k+16]>.9&&v[k+16]<2.2&&color(v,k,lin('#c8242a'))).length>250);
+ assert.ok(samples(passion,(v,k)=>v[k+16]===0&&v[k+1]>.98&&color(v,k,lin('#f1ede0'))).length>100);
 });

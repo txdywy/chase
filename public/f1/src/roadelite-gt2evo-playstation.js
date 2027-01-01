@@ -1,10 +1,10 @@
 // JNF07 physical PlayStation #97 993 GT2 EVO. Official 06 side, 02 front,
 // 03 rear and 04/05 studio shots constrain shape. Sister casting to HWR94,
 // but independent physical SKU, clear projector lamps and gold/silver rims.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
 import {mix,unit,smooth,bump,five} from './road100-trim.js?v=1';
-import {fit} from './road100-sport.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {fit} from './road100-sport.js?v=2';
+import {parts26} from './road26f.js?v=4';
 const L=4.17,F=.87,WB=2.34,Z=F+WB,key='elite-jnf07';
 const shape=fit({...shell,elitePrecisionLOD:true,fan:28,thin:false,front:F,length:L,fairing:.100,crisp:.009,clearance:.030,ownDoors:true,valley:true,eye:.20,shoulder:[.135,.105],sill:.185,flare:[0,.5,.6],arches:[[.342,.010,0,1],[.365,.012,0,1]],
  // Re-fitted with the two wheel centres as the scale anchors on Mattel's physical side view.

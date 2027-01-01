@@ -52,6 +52,12 @@ const twotone=a=>{const line=[[-.1,.985],[.40,.985],[1.10,1.030],[1.50,1.110],[2
 const luce=a=>{const paint=[[0,'#e8dc22'],[.30,'#e8d025'],[.55,'#ee9a26'],[1,'#e0461f']];
  a.both(()=>flames(a,S34,{from:-.1,lo:.30,hi:1.2,root:[.66,.80,.70,.62],paint,edge:'#2a0d40',w:.009,rows:[[.560,.055,1.94,.600],[.720,.055,2.40,.800],[.870,.052,3.30,1.010],[1.010,.040,2.02,1.080]]}));
  lid(a,S34,{from:-.1,lo:0,hi:.8,root:[.50,.60,.52],paint,edge:'#2a0d40',w:.009,rows:[[.050,.034,1.30,.060],[.140,.034,1.20,.170],[.230,.034,1.30,.290]]});};
+// (yellow that breaks into red, red that breaks into black: two rows of short round-rooted tongues all round the car)
+const cracked=a=>{const Y='#efd91c',R='#dc3a1c',teeth=(from,root,len,rows)=>({from,lo:.10,hi:1.8,root,w:.008,rows:rows.map((y,j)=>[y,.026,root[j%root.length]+len*(1-.28*(j%2)),y+.022])});
+ const Q=[.330,.415,.500,.585,.670,.755,.840,.925,1.010,1.100,1.200,1.300];
+ a.both(()=>{flames(a,S34,{...teeth(-.1,[1.42,1.50,1.38,1.46],.62,Q),paint:R});flames(a,S34,{...teeth(-.1,[.70,.78,.66,.74],.50,Q),paint:Y});a.fill(R,...along(S34,[[1.2,.99],[1.60,.99],[1.74,1.20],[1.92,1.34],[1.92,1.8],[1.2,1.8]]));for(const [d,y] of [[2.16,.760],[2.10,.560],[2.02,.930]])a.fill(R,...along(S34,[[d,y],[d+.05,y-.030,d+.12,y-.020,d+.20,y+.012],[d+.12,y+.030,d+.03,y+.030,d,y]]));});
+ const X=[.050,.150,.250,.350,.450,.560,.680],top=(root,len,paint)=>lid(a,S34,{from:-.1,lo:0,hi:.95,root,w:.008,paint,rows:X.map((x,j)=>[x,.030,root[j%root.length]+len*(1-.25*(j%2)),x+.012])});
+ top([1.86,1.94,1.82],.50,R);top([.66,.74,.62],.46,Y);};
 const mustang=a=>{const paint=[[0,'#f0d62a'],[.18,'#f2cf2a'],[.36,'#ee7a24'],[.60,'#d3302a'],[1,'#a3203a']],S=d=>SL(d),edge='#8f93b8';
  a.both(()=>{flames(a,S,{from:-.1,lo:.30,hi:1.2,root:[1.30,1.42,1.36,1.28,1.20],paint,edge,w:.007,rows:[[.520,.040,2.52,.500],[.650,.042,2.86,.640],[.780,.042,2.96,.790],[.900,.040,2.80,.930],[1.020,.034,2.56,1.060]]});
   a.word('P-51',S(3.34),.985,.165,'#d6d9dc',{slant:1,squash:.86});a.word('Edelbrock',S(3.12),.800,.070,'#d6d9dc',{slant:1,squash:.84});a.disc(R,S(3.10),.680,.030);});
@@ -61,18 +67,19 @@ const claws=a=>{const c='#8b8f92',dk='#4a4d50';a.both(()=>{const p=[[4.40,.30],[
 const t=(f,r,i=16,j=i)=>({front:`${f} R${i}`,rear:`${r} R${j}`,rimF:i,rimR:j});
 const c32=(key,tyres,more)=>({key,atlas:{side:.36},dims:{length:3.65,width:1.90,height:1.514,wheelbase:2.692,trackF:1.60,trackR:1.54,...more?.dims},tyres,...(more?.atlas?{atlas:more.atlas}:{})});
 const c34=(key,tyres,dims,more)=>({key,atlas:{side:.24,y:.86},dims:{length:4.03,width:1.86,height:1.726,wheelbase:2.845,trackF:1.50,trackR:1.51,...dims},tyres,...more});
-const plain=t('195/65','235/65',15),bareDims={length:3.86,height:1.636,width:1.80,trackF:1.54,trackR:1.50};
+const plain=t('195/65','235/65',15),bareDims={length:3.86,height:1.636,width:1.80,trackF:1.54,trackR:1.50},luceDims={...bareDims,length:3.92,height:1.480};
 export const CARS=[
  c32('hundred-54508',t('165/70','345/55',15,16)),c32('100-19025-ford',t('185/75','225/75',15),{dims:{width:1.80}}),...['100-20287-magenta','100-20287-teal','100-27009-ford'].map(k=>c32(k,t('185/75','225/75',15),{dims:{width:1.80}})),
  ...['100-56567-yellow','100-56567-orange'].map(k=>c32(k,t('235/55','315/50',15,16),{dims:{length:3.52}})),
  {key:'100-54517',atlas:{y:.84,side:.27},dims:{length:3.66,width:1.80,height:1.768,wheelbase:2.692,trackF:1.44,trackR:1.50},tyres:t('195/65','235/65',15)},
  ...['hundred-54512','100-53820-blown-ford'].map(k=>c32(k,t('165/60','335/50',16,18),{atlas:{side:.26},dims:{length:3.50}})),
  ...['100-56572-blue','100-56572-grey'].map(k=>c34(k,t('215/60','285/60',16,18))),
- c34('100-vern-luce-15798',t('195/60','305/55',15,16),bareDims),c34('100-54545',t('195/60','335/55',15,16),bareDims),c34('100-54652-vernluce',t('195/60','335/55',15,16),bareDims),
+ c34('100-vern-luce-15798',t('195/60','305/55',15,16),luceDims),c34('100-29361-vern-luce',t('195/60','395/45',15,16),{...luceDims,width:1.94,trackR:1.54}),c34('100-54545',t('195/60','335/55',15,16),bareDims),c34('100-54652-vernluce',t('195/60','335/55',15,16),luceDims),
  ...['100-54523','100-57338'].map((k,i)=>c34(k,i?t('185/60','245/55',16,17):t('185/75','225/75',16),{length:4.22,width:1.75,height:1.436,wheelbase:3.19,trackF:1.54,trackR:1.50})),
 ];
 void plain;
 export const ART={
+ '100-29361-vern-luce':[cracked],
  'hundred-54508':[cards],'100-19025-ford':[roof('#1b1c1f')],'100-20287-magenta':[eyes(W)],'100-20287-teal':[eyes(W)],'100-27009-ford':[diner],'100-56567-yellow':[five5],'100-56567-orange':[five5],
  '100-54517':[socal],'hundred-54512':[fire34],'100-53820-blown-ford':[purple34],
  '100-56572-blue':[streak([[0,'#c8583a'],[1,'#d8402f']],'#2f7fc9','#2f7fc9')],'100-56572-grey':[streak([[0,'#e8b02c'],[.25,'#e0702c'],[1,'#d8402f']],'#2f6ea8')],

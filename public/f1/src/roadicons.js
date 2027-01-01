@@ -75,8 +75,8 @@ export const ICONS={
   nose:[[.215,.140],[.27,.080],[.33,.034],[.39,.010],[.45,0],[.51,.004],[.575,.014],[.616,.042]],
   tail:[[.215,.170],[.28,.090],[.35,.030],[.41,.004],[.46,0],[.52,.010],[.574,.036]],
   sweep:[.240,.250],
-  roof:[[1.66,1.012],[1.82,1.128],[1.98,1.206],[2.14,1.240],[2.34,0],[2.62,1.240],[2.86,1.196],[3.10,1.116],[3.34,1.010]],pull:.20,
-  cabin:{a:1.53,b:2.10,c:2.66,d:3.58,base:.672,roof:.500,door:2.56,quarter:3.02,crown:.052,round:.125,blend:.30,margin:[.930,.840],trim:.022,frit:.915,chrome:true},
+  roof:[[1.66,1.016],[1.82,1.142],[1.98,1.222],[2.14,1.256],[2.34,0],[2.62,1.254],[2.86,1.206],[3.09,1.112],[3.36,1.002]],pull:.20,
+  cabin:{a:1.53,b:2.10,c:2.66,d:3.58,base:.672,roof:.500,door:2.56,quarter:3.02,crown:.052,round:.125,blend:.30,margin:[.930,.840],trim:.018,frit:.915,chrome:true},
   seat:2.44,trimming:['#b98552','#5a2a18'],
   cuts:[[0,.035,.08,.13,.19,.26,.33,.40,.47,.54,.61,.68,.74,.80,.86,.93,1],[0,.09,.19,.31,.44,.57,.68,.79,.89,1]],
   bonnet(d,x,{yc,yh,t,f}){
@@ -352,6 +352,18 @@ export function iconFeatures(kit){
     const cut=pts=>grid(g,pts.map(([t,u],i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],turn=Math.abs(b[0]-a[0])*.6>Math.abs(b[1]-a[1])*.5,w=.0036;
      return [-1,1].map(k=>{const p=screen(1,t+(turn?0:k*w/.56),u+(turn?k*w/.5:0));return [p[0],p[1]+.003,p[2]];});}),shut,seal);
     cut(range(8,t=>[.10,mix(.965,.155,t)]));cut(range(6,t=>[mix(.10,.88,t),.155]));cut(range(8,t=>[.88,mix(.155,.965,t)]));
+   }
+   if(ctx.key==='sl300'){
+    // The door's window under its own arch, a broad painted post, a small pane that runs to a point behind it: sheet laid over the glass,
+    // then a thin bright frame round each window and the sliding pane inside the big one.
+    const R=d=>ctx.rail(d)[1],over=(d,y,l=.006)=>{const p=ctx.pane(d,Math.min(y,R(d)-.004));return [p[0]+l,p[1],p[2]];},cover=(ds,lo,hi)=>grid(g,ds.map(d=>range(close?4:2,v=>over(d,mix(lo(d),hi(d),v)))),paint,PAINT);
+    const up=d=>R(d)+.010,tip=d=>d<2.724?mix(1.106,1.110,(d-2.674)/.05):mix(1.110,.948,Math.min(1,(d-2.724)/.230));
+    cover([2.518,2.560,2.612,2.672],()=>.915,up);cover([2.670,2.724,2.800,2.880,2.954,3.010],tip,up);cover([1.905,1.980,2.056,2.140,2.300,2.428,2.480,2.520],d=>d<2.14?mix(1.034,1.182,Math.pow(unit((d-1.905)/.235),.72)):d<2.43?1.182:mix(1.182,1.140,(d-2.43)/.09),up);
+   }
+   if(close&&ctx.key==='sl300'){
+    const P=([d,y])=>{const p=ctx.pane(d,Math.min(y,ctx.rail(d)[1]-.008));return [p[0]+.006,p[1],p[2]];},border=(q,r)=>g.tube(q.map(P),r,r,{sides:hero?7:5,c:steel,m:CHROME});
+    border([[1.842,.950],[1.915,1.036],[2.056,1.158],[2.140,1.180],[2.428,1.179],[2.505,1.150],[2.520,.956],[1.890,.948],[1.842,.950]],.010);border([[2.672,.934],[2.674,1.106],[2.724,1.108],[2.950,.956],[2.930,.934],[2.672,.934]],.009);
+    border([[2.060,.950],[2.094,1.104],[2.140,1.130],[2.420,1.130],[2.456,1.104],[2.456,.950]],.006);
    }
    blob(side,[[2.300,.690,.706],[2.440,.688,.708]],steel,CHROME,.010,{n:8,across:2,r0:.008,r1:.008});
    line(bonnet,[[3.66,0],[3.68,.36],[3.75,.455],[4.10,.430],[4.28,.36],[4.33,.24],[4.34,0]],.0030,shut,seal,.003);

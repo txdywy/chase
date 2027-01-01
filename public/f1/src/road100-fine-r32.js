@@ -2,7 +2,7 @@
 // tool, with wider wings, a blade on two tall posts, and a black lower half on the street-racer pair.
 // From photographs of the 85735 and B2260 castings (both sides, front, rear). No scans or third-party meshes.
 import {clubTools} from './roadclub.js?v=5';
-import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=2';
+import {SHAPES26B,WHEELS26B,features26b} from './road26b.js?v=3';
 import {alike,recoat,sift,tidy} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),base=SHAPES26B.r32;
 
@@ -12,7 +12,7 @@ export const r32Shape={...base,
  trimming:['#1b1c1e','#1b1c1e',true],
  sideWidth(d,y,s){
   // (the racing wings: a wider lip over each wheel, running out into the sill between them)
-  let o=0;s.axles.forEach(([a,r],k)=>{const q=Math.hypot((d-a)/1.10,Math.max(0,y-r));o=Math.max(o,(k?.052:.044)*smooth((r+.235-q)/.16)*smooth((s.top+.02-y)/.20));});
+  let o=0;s.axles.forEach(([a,r],k)=>{const q=Math.hypot((d-a)/1.10,Math.max(0,y-r));o=Math.max(o,(k?.046:.040)*smooth((r+.235-q)/.16)*smooth((s.top+.02-y)/.20));});
   const [f,b]=s.axles,sill=d>f[0]&&d<b[0]?.040*smooth((.345-y)/.030):0;
   return base.sideWidth(d,y,s)+Math.max(o,sill);
  }};
@@ -63,6 +63,8 @@ export function r32Feature(kit,{street=false,pane,seats=false}={}){
   if(street){
    // The apron, the tail and everything in them below the bumper line are black, and so are the lamps.
    recoat(ctx,0,([x,y,d],q,w)=>y<.409&&(d<.12||d>4.30)&&w[0]===PAINT[0]&&alike(q,paint),ink,gloss);
+   // (the flank before that corner keeps the artwork, on a dark ground, so that no paint shows where the two meet)
+   recoat(ctx,0,([x,y,d],q,w)=>y<.409&&d>3.70&&w[0]===PAINT[0]&&alike(q,paint),ink,PAINT);
    recoat(ctx,first,([x,y,d],q)=>y<.42&&(d<.60||d>4.1)&&(alike(q,paint)||alike(q,tint(paint,.45))),ink,gloss);
    recoat(ctx,first,([x,y,d])=>d<.75&&y>.565&&y<.690&&x>.28,[.016,.017,.020],gloss);
   }

@@ -1,10 +1,10 @@
 // MoMA x Hot Wheels JGL48, 1973 Citroën DS 23 Sedan. Independent tapered
 // teardrop sections, faired headlamps, flowing rear wheel skirts, chrome
 // window pillars and custom discs. Exact Rouge Massena physical finish.
-import {tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import {fit}from'./road100-sport.js?v=1';
+import {tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import {fit}from'./road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import {parts26}from'./road26f.js?v=3';
+import {parts26}from'./road26f.js?v=4';
 import {lin}from'./mesh.js?v=5';
 const key='designer-jgl48',L=4.83,F=.85,WB=3.125,Z=F+WB,H=1.72,RH=.319;
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:28,front:F,length:L,ownDoors:true,sill:.229,clearance:.025,fairing:.085,crisp:.014,shoulder:[.13,.12],well:.51,arches:[[.355,.012,0,1],[.350,.008,0,1]],

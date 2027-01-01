@@ -1,8 +1,8 @@
 // HWR93 physical Elite 64 BMW M3 Touring. Mattel studio references 03/04 side,
 // 05 front, 06/07/08 overhead and 10 rear. All stations are axle-registered;
 // nominal game dimensions and physics are deliberately unchanged.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 const key='elite-hwr93',L=4.80,F=.94,WB=2.857,Z=F+WB;
 const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thin:false,front:F,length:L,sill:.145,arches:[[.352,.008,0,1],[.365,.01,0,1]],ownDoors:true,shoulder:[.111,.087],fairing:.075,crisp:.010,
