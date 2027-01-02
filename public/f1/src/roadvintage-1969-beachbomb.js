@@ -121,7 +121,9 @@ function features(kit){
   if(hi){for(const x of [-.105,-.050,0,.050,.105])form(x,[[3.90,.026,.37,.72],[3.985,.026,.38,.70],[3.998,.018,.44,.64]],...bright,{e:5,seg:10});drum([0,.440,3.985],'z',[[.0005,.020],[.060,.016],[.078,.004],[.080,-.05]],...bright,pick(18,12,7,5));
    twin(()=>{form(.255,[[3.74,.12,.44,.60],[3.93,.13,.43,.61],[3.955,.09,.46,.58]],...bright,{e:4,seg:16});form(.345,[[3.80,.05,.46,.57],[3.92,.05,.46,.57]],...zinc,{e:4,seg:10});
     for(const y of [.475,.515,.555])form(.255,[[3.80,.15,y-.008,y+.008],[3.95,.15,y-.008,y+.008]],...zinc,{e:6,seg:8});
-    drum([.262,.395,3.98],'z',[[.0005,.020],[.030,.022],[.033,.085],[.050,.088],[.054,.080],[.036,.010],[.032,-.20]],...bright,pick(20,12,7,5));});}
+    const pipe=(profile,finish)=>drum([.262,.395,3.98],'z',profile,...finish,pick(26,16,8,5));
+    pipe([[.0005,.024],[.027,.024],[.031,.067],[.034,.080]],[[.065,.071,.070],C(.48,.52,.18)]);
+    pipe([[.034,.080],[.038,.087],[.046,.089],[.052,.086],[.054,.080],[.051,.072],[.036,.010],[.032,-.20]],bright);});}
   twin(()=>{const sec=hi?[[-.085,0],[-.078,.040],[-.050,.056],[.050,.056],[.078,.040],[.085,0]]:[[-.085,0],[0,.056],[.085,0]];
    face((hi?[.452,.462,.480,.640,.770,.795,.806]:[.46,.80]).map((x,i,l)=>sec.map(([v,q])=>{const k=i===0||i===l.length-1?.25:i===1||i===l.length-2?.72:1;return z([x,.400+v*mix(.72,1,k),END+.030+q*k]);})),...bright,[0,0,1]);slab([.46,.80,.325,.470,3.78,END+.034],...bright,.02);});
 
@@ -157,9 +159,15 @@ for(const [y,n] of [[.486,1],[.358,-1]])face([0,1].map(k=>path.map(([x,d])=>z([M
     const sec=hi?range(pick(20,14,8,4),a=>{const w=a*2*Math.PI,s=Math.sin(w);return [-Math.cos(w),(s>0?1:.62)*Math.sign(s)*Math.abs(s)**.72];}):[[-1,0],[0,1],[1,0],[0,-.6],[-1,0]];
     face(Q.map(s=>sec.map(([u,h])=>at(s,u*blade(s),h*thick(s)))),...c,O);
     if(close)for(let j=0;j<9;j++){const s=.030+j*.0095,w=blade(s);g.tube(range(8,q=>{const u=mix(-.90,.90,q);return at(s,u*w,thick(s)*Math.sqrt(1-u*u)**.72+.001);}),.0045,.0040,{sides:4,c:c[0].map(v=>v*.62),m:c[1],up:[1,0,0]});}
-    // the fin: a plate along the middle of the outer face, its back edge cut straight
-    const E=[[.690,.030],[.735,.052],[.800,.098],[.860,.140],[.915,.172],[.948,.178],[.962,.150],[.958,.095],[.975,.030]],w=.017;
-    for(const k of [1,-1])face([E.map(([s])=>at(s,k*w*1.5,.018)),E.map(([s,h])=>at(s,k*w,h*.94)),E.map(([s,h])=>at(s,0,h+.004))],...c,e2.map(v=>v*k));};
+    // Ease both ends of the moulded fin into the deck. Cross sections
+    // narrow at the tip and share a rounded crown across the centreline.
+    const E=close?[[.69,.001],[.72,.008],[.76,.030],[.81,.071],[.86,.107],[.91,.138],[.936,.149],[.946,.15],[.954,.144],[.958,.126],[.961,.073],[.966,.025],[.974,.001]]:[[.69,.001],[.80,.063],[.915,.14],[.948,.15],[.959,.11],[.975,.001]];
+    const profile=close?[[1.65,-.004],[1.4,0],[1.16,.05],[.94,.26],[.72,.77],[.52,.95],[.28,.99],[0,1]]:[[1.5,-.004],[1,.35],[.68,.92],[0,1]];
+    for(const k of [1,-1])face(E.map(([s,h])=>profile.map(([u,v])=>{
+     const w=k*u*.017*(.36+.64*Math.min(1,h/.034));
+     return at(s,w,thick(s)*(1-(w/blade(s))**2)**.36+(v<0?v:v*h));
+    })),...c,e2.map(v=>v*k));
+  };
   // (orange on the right, yellow on the left, as on the purple car of the photograph)
   surf(orange);{const a=g.n,b=g.i.length;surf(yellow);for(let i=a;i<g.n;i++){g.v[i*17]*=-1;g.v[i*17+3]*=-1;}for(let i=b;i<g.i.length;i+=3)[g.i[i+1],g.i[i+2]]=[g.i[i+2],g.i[i+1]];}
 
