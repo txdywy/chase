@@ -64,7 +64,7 @@ const draw=kit=>ctx=>{
   // the right-hand side: every pipe leaves the head, arches over and sweeps back into one that ends beside the tub
   for(let j=0;j<6;j++){const d=D0+.075+j*.092,t=j/5;limb([[.100,.720,d,.024],[.185,.742,d+.020,.027],[.268,.722,d+.080,.028],[.336,.668,d+.175,.028],[.376,.606,d+.290-.02*t,.026],[.392,.566,d+.390-.09*t,.022]],...bright);}
   limb([[.352,.535,.930,.014],[.372,.542,1.020,.034],[.392,.552,1.200,.045],[.418,.566,1.400,.045],[.440,.578,1.560,.040],[.450,.584,1.620,.034]],...bright);if(hi){drum([.451,.584,1.620],'z',[[.034,-.002],[.037,.002],[.038,.006],[.035,.009],[.029,.009],[.027,.006]],...bright,n16);
-   drum([.451,.584,1.620],'z',[[.027,.006],[.024,-.012],[.021,-.034],[.0005,-.035]],[.072,.075,.078],satin,n16);if(close)for(let j=0;j<6;j++)rod([[.392+j*.0125,.600+j*.0048,1.235+j*.064],[.428+j*.0125,.588+j*.0048,1.240+j*.064]],.011,...bright,5);}
+   drum([.451,.584,1.620],'z',[[.027,.006],[.018,.004],[.0005,.003]],...bright,n16);if(close)for(let j=0;j<6;j++)rod([[.392+j*.0125,.600+j*.0048,1.235+j*.064],[.428+j*.0125,.588+j*.0048,1.240+j*.064]],.011,...bright,5);}
   // the left-hand side: a log with a flat lid in two halves over a finned case, a flange at each end
   {const box=(y0,y1,x0,x1,d0,d1,r)=>slab([-x1,-x0,y0,y1,d0,d1],...bright,r);box(.735,.858,.110,.262,.850,1.185,.020);if(hi){box(.852,.866,.125,.246,.866,1.170,.006);box(.752,.842,.258,.270,.868,1.168,.008);}box(.600,.738,.105,.235,.800,1.210,.012);if(hi)for(let j=0;j<5;j++)box(.606,.732,.228,.248,.835+j*.080,.853+j*.080,.006);box(.690,.846,.120,.250,1.190,1.262,.016);if(hi)for(const y of [.710,.828])drum([-.245,y,1.228],'x',[[.020,.01],[.020,-.016],[.0005,-.020]],...bright,n8);box(.680,.820,.120,.222,.765,.842,.016);}
   if(hi)for(const [y,r] of [[.50,.072],[.640,.056]])drum([0,y,D0-.002],'z',[[.0005,-.030],[r*.6,-.030],[r,-.024],[r,-.006],[r*.7,0]],...bright,n16);
@@ -146,7 +146,7 @@ const draw=kit=>ctx=>{
     const k=j*STRIDE,v=unit((g.v[k+1]-LOW)/(HIGH-LOW)),w=WIDE(v),f=FORE(v),b=AFT(v);
     const x=g.v[k]/w,r=(b-f)/2,d=(g.v[k+2]-ctx.dz(0)-(f+b)/2)/r;
     const nx=Math.pow(Math.abs(x),1.30)/w,nz=Math.sign(d)*Math.pow(Math.abs(d),1.30)/r;
-    const lo=unit(v-.006),up=unit(v+.006),dx=x*(WIDE(up)-WIDE(lo));
+    const lo=unit(v-.045),up=unit(v+.045),dx=x*(WIDE(up)-WIDE(lo));
     const dd=((1-d)*(FORE(up)-FORE(lo))+(1+d)*(AFT(up)-AFT(lo)))/2;
     const ny=-(nx*dx+nz*dd)/((up-lo)*(HIGH-LOW)),m=Math.hypot(nx,ny,nz);
     g.v[k+3]=nx/m;g.v[k+4]=ny/m;g.v[k+5]=nz/m;

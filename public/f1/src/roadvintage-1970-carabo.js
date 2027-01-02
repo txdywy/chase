@@ -44,9 +44,6 @@ const draw=t=>{
    const k=.18+.82*smooth(Math.min(u,1-u)/.10);
    return z(beside(d,y,-l*k));
   })),inner,PAINT,[-1,0,0]);
-  // Two collars and a pin at the actual rotation axis.
-  rod([[.631,.62,1.22],[.665,.66,1.29],[.769,.689,1.412],[.860,.699,1.525]],.021,...hide,10);
-  t.drum([.631,PIN[2],PIN[3]],'x',[[.001,-.044],[.030,-.044],[.035,-.038],[.035,-.024],[.028,-.019],[.028,.018],[.034,.023],[.034,.038],[.029,.043],[.001,.043]],...hide,18);
  }));
  // rows of slats: each rises to the rear and drops on to the next
  const row=(d0,d1,n,half,h,c,m,tip=.045)=>{for(let j=0;j<n;j++){const a=mix(d0,d1,j/n),b=mix(d0,d1,(j+1)/n),s=half((a+b)/2),us=pick(9,6,4,2,1),xs=[...range(us,u=>mix(-s,s,u))];

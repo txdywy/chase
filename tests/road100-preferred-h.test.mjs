@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=48';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=65';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=61';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=49';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=66';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=59';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const ts=ROAD_TEAMS.filter(t=>t.id>=2261&&t.id<=2265).sort((a,b)=>a.id-b.id);
 await loadCars(ts);assert.ok(carsReady(ts));

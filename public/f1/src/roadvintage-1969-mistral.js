@@ -84,10 +84,10 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   grid(g,range(N,u=>range(pick(7,5,3,2),v=>ap(ease(u),v))),...zinc,false);if(hi)grid(g,range(pick(10,6,4,2),u=>[ap(u,1),[ap(u,1)[0]*.8,.415,ap(u,1)[2]+.10]]),...zinc,true);
   // (the mouth: a field of fine mesh in a raised frame)
   const M=(x,y,l)=>ap(x/.995,(.592-y)/.190,l),x1=.515,xb=.490;
-  if(!far)grid(g,range(pick(14,8,5,3),u=>[.486,.525,.563].map(y=>M(mix(xb,x1,(y-.486)/.077)*u,y,.005))),[.078,.085,.088],C(.51,.58,.14),true);
+  if(!far)grid(g,range(pick(14,8,5,3),u=>[.486,.525,.563].map(y=>M(mix(xb,x1,(y-.486)/.077)*u,y,.005))),...dull,true);
   if(hi)rib(gk,M,[[0,.478],[.25,.478],[.470,.480],[.500,.495],[.522,.560],[.522,.566]],.009,.013,...bare,false,3);
   if(hi)rib(gk,M,[[0,.5715],[.25,.5715],[.522,.569]],.007,.012,...bare,false,3);
-  if(close){for(let j=0;j<pick(26,13,0,0);j++){const x=.010+.49*(j+.5)/pick(26,13,1,1);line(M,[[x,.487],[x*1.03,.562]],.0026,...dull,.009,true);}for(const y of [.505,.525,.545])line(M,[[0,y],[.25,y],[.497,y]],.0026,...dull,.009,true);
+  if(close){for(let j=0;j<pick(26,13,0,0);j++){const x=.010+.49*(j+.5)/pick(26,13,1,1);line(M,[[x,.487],[x*1.03,.562]],.0026,...zinc,.009,true);}for(const y of [.505,.525,.545])line(M,[[0,y],[.25,y],[.497,y]],.0026,...zinc,.009,true);
    grid(g,[[0,.566],[.030,.566]].map(([x,y])=>[[x,y],[0,.541]].map(([a,b])=>M(a,b,.014))),...bare,false);}});
  // ---- the cab: bowed screen, round roof, the window of the tail; the glass stands a little proud of the metal ----
  // (the window of the tail has sides of its own: a sliver of glass between its edge and the sail)

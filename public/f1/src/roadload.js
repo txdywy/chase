@@ -1,8 +1,8 @@
 // The garage's cars by the file that models them. The first ones are part of the game; the rest are
 // fetched when a car is chosen, joins a race or was the last one driven, so that a long car list
 // costs nothing until it is used.
-import {addRoadCars,roadPack} from './roadmodels.js?v=65';
-import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=58';
+import {addRoadCars,roadPack} from './roadmodels.js?v=66';
+import {addArt,addOwnArt,lateArt} from './roadpaint.js?v=59';
 
 import {NFT_FILES} from './roadnft-registry.js?v=7';
 import {ID_FILES} from './roadid-registry.js?v=7';
@@ -10,7 +10,7 @@ import {HUNDRED_FILES} from './road100-registry.js?v=9';
 import {CONV_FILES} from './roadconv-registry.js?v=7';
 const FILES=[
  ['elite-hgw10',()=>import('./roadelite-chaser.js?v=2')],
- ['elite-hng51',()=>import('./roadelite-300sl.js?v=6')],
+ ['elite-hng51',()=>import('./roadelite-300sl.js?v=7')],
  ['elite-hgw13',()=>import('./roadelite-mustang.js?v=2')],
  ['elite-hwr92',()=>import('./roadelite-stagea.js?v=2')],
  ['elite-hwr94',()=>import('./roadelite-gt2evo.js?v=2')],
@@ -23,7 +23,7 @@ const FILES=[
  ['elite-hgw12',()=>import('./roadelite-defender90.js?v=2')],
  ['elite-jjy51',()=>import('./roadelite-c30.js?v=2')],
  ['elite-jnf04',()=>import('./roadelite-aventador-green.js?v=2')],
- ['elite-jnf05',()=>import('./roadelite-300sl-anniversary.js?v=6')],
+ ['elite-jnf05',()=>import('./roadelite-300sl-anniversary.js?v=7')],
  ['elite-jnf07',()=>import('./roadelite-gt2evo-playstation.js?v=2')],
  ['elite-hnj59 elite-jnf06',()=>import('./roadelite-pandem280zx.js?v=2')],
  ['elite-hnj58',()=>import('./roadelite-928safari.js?v=2')],
@@ -52,7 +52,7 @@ const FILES=[
  ['designer-hhg50',()=>import('./roaddesigner-northshore.js?v=2')],
  ['designer-jgk31',()=>import('./roaddesigner-nigo.js?v=2')],
  ['designer-jgp26',()=>import('./roaddesigner-futura.js?v=2')],
- ['designer-hjp38',()=>import('./roaddesigner-bape.js?v=6')],
+ ['designer-hjp38',()=>import('./roaddesigner-bape.js?v=7')],
  ['designer-hhb82',()=>import('./roaddesigner-gucci.js?v=2')],
  ['designer-hpj30',()=>import('./roaddesigner-arsham-930a.js?v=2')],
  ['designer-hpj29',()=>import('./roaddesigner-arsham-bonsai.js?v=2')],
@@ -68,17 +68,17 @@ const FILES=[
  ['designer-hrg98-dmc12',()=>import('./roaddesigner-delorean.js?v=2')],
  ['designer-hrg98-alpha5',()=>import('./roaddesigner-delorean.js?v=2')],
  ['designer-jfl28',()=>import('./roaddesigner-kith-batmobile.js?v=2')],
- ['vintage-6400-hk-red',()=>import('./roadvintage-1970-redbaron.js?v=3')],
- ['vintage-6413-us-lightgreen',()=>import('./roadvintage-1970-seasider.js?v=3')],
- ['vintage-6402-us-darkblue',()=>import('./roadvintage-1970-paddy.js?v=3')],
- ['vintage-6405-hk-copper-1',()=>import('./roadvintage-1970-nitty.js?v=3')],
- ['vintage-6421-us-white-blue',()=>import('./roadvintage-1970-jackrabbit.js?v=4')],
- ['vintage-6422-us-lightgreen',()=>import('./roadvintage-1970-swingin.js?v=4')],
- ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=5')],
- ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=4')],
+ ['vintage-6400-hk-red',()=>import('./roadvintage-1970-redbaron.js?v=4')],
+ ['vintage-6413-us-lightgreen',()=>import('./roadvintage-1970-seasider.js?v=4')],
+ ['vintage-6402-us-darkblue',()=>import('./roadvintage-1970-paddy.js?v=4')],
+ ['vintage-6405-hk-copper-1',()=>import('./roadvintage-1970-nitty.js?v=4')],
+ ['vintage-6421-us-white-blue',()=>import('./roadvintage-1970-jackrabbit.js?v=5')],
+ ['vintage-6422-us-lightgreen',()=>import('./roadvintage-1970-swingin.js?v=5')],
+ ['vintage-6417-hk-purple vintage-6416-us-magenta',()=>import('./roadvintage-1970-grandprix.js?v=6')],
+ ['vintage-6420-us-lightgreen',()=>import('./roadvintage-1970-carabo.js?v=5')],
  ['vintage-6404-us-purple',()=>import('./roadvintage-1970-nomad.js?v=2')],
- ['vintage-6403-us-red',()=>import('./roadvintage-1970-sandcrab.js?v=1')],
- ['vintage-6401-hk-green',()=>import('./roadvintage-1970-demon.js?v=1')],
+ ['vintage-6403-us-red',()=>import('./roadvintage-1970-sandcrab.js?v=2')],
+ ['vintage-6401-hk-green',()=>import('./roadvintage-1970-demon.js?v=2')],
  ['vintage-6423-us-green',()=>import('./roadvintage-1970-mantis.js?v=1')],
  ['vintage-6424-us-applegreen',()=>import('./roadvintage-1970-tribaby.js?v=1')],
  ['vintage-6407-hk-copper-5',()=>import('./roadvintage-1970-spoilers.js?v=1')],
@@ -110,8 +110,8 @@ const FILES=[
  ['vintage-6269-us-white',()=>import('./roadvintage-1969-police.js?v=2')],
  ['vintage-6275-hk-red',()=>import('./roadvintage-1969-pagoda.js?v=2')],
  ['vintage-6276-hk-aqua-black',()=>import('./roadvintage-1969-rolls.js?v=2')],
- ['vintage-6277-hk-red',()=>import('./roadvintage-1969-mistral.js?v=1')],
- ['vintage-6274-hk-purple',()=>import('./roadvintage-1969-beachbomb.js?v=3')],
+ ['vintage-6277-hk-red',()=>import('./roadvintage-1969-mistral.js?v=2')],
+ ['vintage-6274-hk-purple',()=>import('./roadvintage-1969-beachbomb.js?v=4')],
  ['vintage-6208-us-blue-black vintage-6206-hk-red',()=>import('./roadvintage-1968.js?v=2')],
  ['vintage-6211-us-lightblue vintage-6205-us-green vintage-6215-us-blue',()=>import('./roadvintage-1968-2.js?v=2')],
  ['vintage-6212-us-red vintage-6213-us-blue',()=>import('./roadvintage-1968-3.js?v=2')],

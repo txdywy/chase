@@ -120,8 +120,9 @@ const draw=kit=>ctx=>{
   });
   const body=K(q,0,.97).map(t=>ring(1-t,.042+.026*t**2.2));
   kit.grid(g,[...body,ring(.008,.068),ring(0,.067)],...bright,true);
-  kit.grid(g,[ring(0,.067),ring(-.009,.064),ring(-.009,.060),ring(.006,.056),ring(.040,.054)],...bright,true);
-  kit.grid(g,[ring(.040,.054),ring(.15,.044),ring(.26,.037),ring(.26,.0005)],[.082,.086,.088],satin,true);
+  // (the ends are solid castings: a shallow dish with a flat floor)
+  kit.grid(g,[ring(0,.067),ring(-.009,.064),ring(-.009,.060),ring(.010,.056),ring(.11,.045)],...bright,true);
+  kit.grid(g,[ring(.11,.045),ring(.12,.0005)],...bright,true);
  });
  slab([-.155,.155,.262,.462,2.93,3.040],...cast,.030);if(hi)form(0,[[3.00,.16,.44,.54],[3.05,.20,.45,.56],[3.09,.17,.46,.55]],...cast,{e:3,seg:16});
 
@@ -154,6 +155,8 @@ const draw=kit=>ctx=>{
  {const Y=flow([[1.415,1.090],[1.50,1.150],[1.65,1.215],[1.82,1.262],[2.00,1.290],[2.16,1.300],[2.430,1.285]]),X=d=>.486-.050*(1-smooth((d-1.415)/.12)),sheet=(d,s,l=0)=>{const q=Math.abs(s);return [s*X(d),Y(d)-.022*s*s-.085*smooth((q-.80)/.20)+l,d-.030*(1-s*s)*(1-smooth((d-1.415)/.3))+.05*smooth((q-.80)/.2)*(1-smooth((d-1.415)/.08))];};
   const ds=K(pick(22,13,6,4),1.415,2.430),ss=hero?[-1,-.96,-.92,-.88,-.84,-.80,-.6,-.4,-.2,0,.2,.4,.6,.80,.84,.88,.92,.96,1]:close?[-1,-.93,-.86,-.79,-.4,0,.4,.79,.86,.93,1]:K(pick(1,1,6,4),-1,1);
   for(const [l,f] of [[.005,U],[-.005,D]])face(ds.map(d=>ss.map(s=>z(sheet(d,s,l)))),glass,GLASS,f);
+  // The thick moulded edge reads as a darker line round the clear plastic.
+  if(hi){const edge=[lin('#59605f'),C(.20,.10,.5)];for(const s of [-1,1])rod(ds.map(d=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));for(const d of [1.415,2.430])rod(ss.map(s=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));}
   // Join the upper and lower visor surfaces with a rounded transparent edge.
   if(hi){
    const roll=(d,s,v,dx,dd)=>{

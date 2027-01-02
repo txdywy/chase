@@ -152,7 +152,14 @@ const S=(()=>{
     face([q(-.085,.004),q(-.080,.050)],...ink,[0,0,-1]);face([q(-.095,.052),q(.075,.046),q(.115,0)],paint,PAINT,[0,1,0]);for(const v of [-.082,.082])face([[p(-.095,v,.052),p(.075,v,.046),p(.115,v,0)],[p(-.095,v,-.004),p(.075,v,-.004),p(.115,v,-.004)]],paint,PAINT,[Math.sign(v),0,0]);
     if(hi){face([-.060,.055].map(u=>range(2,k=>p(u,mix(-.055,.055,k),.055))),...ink,[0,1,0]);if(close){for(let j=0;j<5;j++)face([-.060,.055].map(u=>[-.004,.004].map(e=>p(u,-.048+j*.024+e,.058))),paint,PAINT,[0,1,0]);for(let j=0;j<4;j++)face([-.004,.004].map(e=>[-.055,.055].map(v=>p(-.045+j*.03+e,v,.058))),paint,PAINT,[0,1,0]);}}
     // three red lamps a side in the black panel, narrower at the foot
-    for(const x of [.430,.605,.780]){const back=y=>L+B.warp(L,x,y)-.030,h=[[.036,.545],[.046,.565],[.050,.675],[.044,.692]];face(h.map(([w,y])=>[-1,-.6,.6,1].map(k=>z([x+k*w,y,back(y)+(Math.abs(k)<1?.022:0)]))),lin('#d3482c'),t.kit.LIGHT,[0,0,1]);}});
+    for(const x of [.430,.605,.780]){
+     const rows=hi?[[.032,.545,0],[.037,.550,.65],[.041,.559,1],[.047,.661,1],[.047,.678,.95],[.044,.688,.65],[.039,.692,0]]:[[.036,.545,0],[.046,.565,1],[.050,.675,1],[.044,.692,0]];
+     const across=close?[-1,-.93,-.79,-.5,0,.5,.79,.93,1]:[-1,-.6,.6,1];
+     face(rows.map(([w,y,h])=>across.map(k=>{
+      const u=x+k*w,l=.005+h*(.012+.009*(1-k*k))*Math.min(1,(1-Math.abs(k))*6);
+      return z([u,y,L+B.warp(L,u,y)-.030+l]);
+     })),lin('#d3482c'),t.kit.LIGHT,[0,0,1]);
+    }});
    if(hi)for(const [a,b] of [[[-.235,.440],[-.235,.545]],[[-.235,.545],[.235,.545]],[[.235,.545],[.235,.440]]])rod([a,b].map(([x,y])=>[x,y,L+B.warp(L,Math.abs(x),y)-.042]),.008,...ink,5);});
   // ---- what stays: pan, axles, black cockpit, the wheel on the right, the blue screen round it ----
   pan([[.12,.50,.255],[.50,.52,.240],[1.38,.52,.228],[1.44,.895,.236],[2.58,.895,.236],[2.70,.52,.228],[3.9,.52,.245],[4.0,.46,.290]],dull,.026);axle(G.rF,F);axle(G.rR,R);

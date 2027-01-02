@@ -127,7 +127,7 @@ function features(kit){
 
   // ==== what is on the face: round lamps in rings and a row of slots, all in the paint; the plated bumper that folds round the corners ====
   twin(()=>{const q=(r,l,c,y)=>range(pick(24,16,10,6),a=>prow(.512+r*Math.cos(a*2*Math.PI),.705+r*Math.sin(a*2*Math.PI),l));
-   face([[.099,.001],[.096,.014],[.084,.016],[.078,.004]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);face([[.078,.004],[.066,.014],[.040,.022],[.0005,.025]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);
+   face([[.104,.001],[.101,.008],[.096,.015],[.091,.018],[.085,.016],[.081,.011],[.078,.004]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);face([[.078,.004],[.071,.012],[.061,.017],[.045,.022],[.023,.025],[.0005,.026]].map(([r,l])=>q(r,l)),...P,[0,0,-1]);
    if(hi){const k=pick(8,8,5,0);for(let j=0;j<k;j++){const x=(j+.5)*.325/k,y=.985+.018*(1-(x/.33)**2);rib(kg,(u,v,l)=>prow(u,v,l),[[x,y-.036],[x,y+.036]],.0105,.011,...P,true,3);if(close)face([y-.034,y+.034].map(v=>[x+.0105,x+.030].map(u=>prow(u,v,.0015))),...shut,[0,0,-1]);}
     rib(kg,prow,K(pick(12,8,4,2),0,.66).map(x=>[x,1.062+.004*Math.cos(x*3)]),.0075,.005,...P,false,3);}});
   {const S=hi?[[.492,-.006],[.486,.050],[.470,.062],[.388,.062],[.366,.050],[.356,-.006]]:[[.492,-.006],[.424,.062],[.356,-.006]],wide=.765,path=[...K(pick(18,11,5,3),0,1).map(a=>{const s=Math.sin(a*Math.PI/2);return [wide*s,NOSE(.45)+.125*round(s,3),s];})];

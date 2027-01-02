@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ROAD_TEAMS,loadCars,buildRoadCar} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=59';
 import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
 const a=ROAD_TEAMS.find(t=>t.id===135),b=ROAD_TEAMS.find(t=>t.id===5027);
 assert.ok(a&&b);await loadCars([a,b]);

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry} from './road100-production-modules.mjs';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
-import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=60';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=59';
+import {seriesOf,makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=61';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';import{site}from '../scripts/site.mjs';
 const wanted=[[4025,'HNJ63'],[4026,'HWR95']],ts=ROAD_TEAMS.filter(t=>wanted.some(([id])=>id===t.id));await loadCars(ts);
 const hash=m=>createHash('sha256').update(Buffer.from(m.v.buffer,m.v.byteOffset,m.v.byteLength)).update(Buffer.from(m.i.buffer,m.i.byteOffset,m.i.byteLength)).digest('hex');
