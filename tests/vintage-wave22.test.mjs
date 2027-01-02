@@ -15,3 +15,17 @@ test('Seasider two true casting cavities, four fixed pipes, two snap receptacles
  assert.ok(tail(-.19,.19)>=16);
  assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k+2]-G.z0>.44&&v[k+2]-G.z0<1.35&&v[k+1]>.80&&color(v,k,lin('#c5c7c4'))).length>500);
 });
+
+test('6413 detachable deck and hull share the end seams and face outwards',()=>{
+ const car=cars[1].road,{z0}=roadGeometry(car),m=buildRoadCar(car,3);
+ for(const [d,y,sign] of [[2.385,1.211,-1],[4.660,1.124,1]]){
+  const seams=['#f5eee1','#e56415'].map(ink=>{
+   const c=lin(ink);
+   const points=sample(m,(v,k)=>flag(v,k)===26&&color(v,k,c)&&Math.abs(v[k])<1e-5&&
+    Math.abs(v[k+1]-y)<1e-4&&Math.abs(v[k+2]-z0-d)<.06&&sign*v[k+5]>.85);
+   assert.ok(points.length,ink+' outward cap at '+d);
+   return new Set(points.map(j=>m.v[j*STRIDE+2]));
+  });
+  assert.deepEqual(seams[0],seams[1]);
+ }
+});
