@@ -26,11 +26,38 @@ function features(kit){const old={[KK]:features17(kit).kingkuda,[LF]:features16(
   if(f===0&&x<.52&&d>.34&&d<(fire?1.64:1.36)&&y>.51&&((g.v[k+9]===K.COLOR&&a[0]>.12&&a[0]>a[1]*3&&a[0]>a[2]*3&&!paint.every((q,j)=>Math.abs(q-a[j])<1e-6)&&!paint.every((q,j)=>Math.abs(q*.62-a[j])<1e-6))||g.v[k+9]===K.RUBBER)){for(let j=0;j<3;j++)g.v[k+6+j]=cast[j];g.v[k+9]=K.METAL;g.v[k+10]=.36;g.v[k+11]=.69;g.v[k+12]=.33;}
  }
  if(!fire&&hi){const{rod}=shop(ctx);ctx.twin(()=>{for(let j=0;j<4;j++){const d=1.43+j*.072;rod([[.71,.312,d-.035],[.82,.292,d],[.853,.282,d+.02]],.019,cast,kit.METAL,close?10:6);}});}
- const origin=fire?2.53:2.23,cy=fire?.630:.682,rx=.205,ry=fire?.145:.166;for(const s of[-1,1]){const p=(x,y,l)=>{const d=origin-s*x;if(fire)return[s*(fireX(d,y)+l),y,dz(d)];const a=side(d,y,l);return[s*a[0],a[1],a[2]];};grid(g,range(hero?32:close?22:hi?14:8,u=>{const a=2*Math.PI*u;return[p(rx*Math.cos(a),cy+ry*Math.sin(a),.014),p(0,cy,.014)];}),W,mat,s<0);letters(g,p,fire?'9':'4',0,cy,.165,.180,ink,mat,{lift:.020,pen:.14,gap:1.12,flip:s<0});
-  if(fire)grid(g,range(hero?40:close?24:hi?12:5,u=>{const d=mix(1.45,3.12,u);return[.391,.422].map(y=>[s*(fireX(d,y)+.014),y,dz(d)]);}),W,mat,s<0);
+ for(const s of[-1,1]){
+  if(!fire){
+   const at=(u,v,l)=>{
+    const a=side(2.23-s*u,.682+v,l);
+    return [s*a[0],a[1],a[2]];
+   };
+   grid(g,range(hero?52:close?36:hi?18:12,t=>range(close?4:2,v=>{
+    const angle=2*Math.PI*t,r=.196*(1-v);
+    return at(r*Math.cos(angle),r*Math.sin(angle),.010);
+   })),W,mat,false);
+   // A closed four with a triangular counter. Divide at the crossbar
+   // so no pieces of the numeral overlap on the curved door.
+   const stroke=rows=>grid(g,rows.map(([y,left,right])=>
+    range(close?4:2,t=>at(mix(left,right,t),y,.016))),ink,mat,true);
+   stroke([[-.112,.018,.060],[-.051,.018,.060]]);
+   stroke([[-.051,-.098,.094],[-.012,-.098,.094]]);
+   stroke([[-.012,-.098,-.049],[.061,-.043,.018],[.111,-.005,.018]]);
+   stroke([[-.012,.018,.060],[.061,.018,.060],[.111,.018,.060]]);
+   continue;
+  }
+  const p=(x,y,l)=>{const d=2.53-s*x;return[s*(fireX(d,y)+l),y,dz(d)];};
+  grid(g,range(hero?32:close?22:hi?14:8,u=>{const a=2*Math.PI*u;return[p(.205*Math.cos(a),.630+.145*Math.sin(a),.014),p(0,.630,.014)];}),W,mat,s<0);
+  letters(g,p,'9',0,.630,.165,.180,ink,mat,{lift:.020,pen:.14,gap:1.12,flip:s<0});
+  grid(g,range(hero?40:close?24:hi?12:5,u=>{const d=mix(1.45,3.12,u);return[.391,.422].map(y=>[s*(fireX(d,y)+.014),y,dz(d)]);}),W,mat,s<0);
  }
  // The King Kuda original factory stripe runs transversely on the boot.
- if(!fire)grid(g,range(hero?32:close?20:hi?10:5,u=>{const x=mix(-.765,.765,u);return[4.586,4.665].map(d=>bonnet(d,x,.020));}),W,mat,true);
+ if(!fire)grid(g,range(hero?44:close?26:hi?12:6,u=>{
+  // Continue across the first two rising sections of the cast spoiler.
+  const x=mix(-.778,.778,u),q=Math.abs(x)/.822,t=Math.max(0,(q-.86)/.14),e=t*t*(3-2*t);
+  return [[4.563,0],[4.600,.0015],[4.700,.016]].map(([d,h])=>
+   [x*(1+.012*e),bonnet(d,x)[1]+h*(1-.42*e)+.006,dz(d-.030*q**4)]);
+ }),W,mat,true);
  if(fire||!hi){const{hoop}=parts26(kit);for(let k=0;k<2;k++){const r=k?G.rR:G.rF;hoop(hi?ctx:{...ctx,hi:true},k,hi?[[r-.020,.001],[r-.022,.004],[r-.035,.004],[r-.037,.001]]:[[r-.021,.003],[r-.036,.003]],[.72,.016,.020],kit.enamel,hi?undefined:10);}}
 }]))}
 export const pack={shapes,wheels,features,openers:()=>({})};
