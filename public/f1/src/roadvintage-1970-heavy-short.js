@@ -39,15 +39,38 @@ function towLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:steps,pick
  // pin at the end for the two independent wire hooks. The boom is a
  // single pivoting assembly; the animation does not pretend to winch.
  const rows=[[1.97,1.255,.155,.122],[2.22,1.386,.152,.115],[2.55,1.563,.145,.108],[2.93,1.755,.137,.102],[3.19,1.804,.126,.095],[3.60,1.828,.117,.083],[4.09,1.865,.104,.073]];
- const line=rows.flatMap((a,i)=>i===rows.length-1?[a]:steps(pick(6,4,2,1),0,1).slice(0,-1).map(t=>a.map((v,j)=>mix(v,rows[i+1][j],t))));
- const at=(i,x,h)=>{const[d,y,w,b]=line[i];return z([x*w,y+h*b,d]);};
- face(line.map((_,i)=>[-1,-.82,0,.82,1].map(x=>at(i,x,x===0?-.14:0))),cream,mat,U);
- for(const s of[-1,1]){face(line.map((_,i)=>[at(i,s,0),at(i,s,-1)]),cream,mat,[s,0,0]);face(line.map((_,i)=>[at(i,s,-1),at(i,s*.79,-1)]),cream,mat,D);if(hi)face(line.map((_,i)=>[at(i,s*.79,-1),at(i,s*.79,-.15)]),cream,mat,[-s,0,0]);}
- for(const i of[0,line.length-1])face([[-1,1].map(x=>at(i,x,0)),[-1,1].map(x=>at(i,x,-1))],cream,mat,i?B:F);
- if(hi)for(const d of[2.33,2.61,2.90,3.36]){const i=line.reduce((a,b,j)=>Math.abs(b[0]-d)<Math.abs(line[a][0]-d)?j:a,0);face([at(i,-.80,-.12),at(i,.80,-.12)].map(p=>[p,[p[0],p[1]-.061,p[2]+.03]]),cream,mat,B);}
+ // Round each bend locally, leaving the long straight runs tangent to it.
+ const rounded=(points,trim,n)=>points.flatMap((p,i)=>{
+  if(!i||i===points.length-1||n===1)return [p];
+  const approach=q=>Math.min(.44,trim/Math.hypot(...q.map((x,j)=>x-p[j])));
+  const a=points[i-1],b=points[i+1],l=approach(a),r=approach(b);
+  return steps(n,0,1).map(t=>p.map((x,j)=>x+(a[j]-x)*l*(1-t)**2+(b[j]-x)*r*t*t));
+ });
+ const line=rounded(rows,.128,pick(7,4,2,1));
+ // A shallow trough above a continuous web, with two downturned flanges.
+ const at=([d,y,w,b],x,h)=>z([x*w,y+h*b,d]);
+ const web=[[-1,-.05],[-.92,0],[-.79,0],[0,-.14],[.79,0],[.92,0],[1,-.05]];
+ const inner=x=>Math.abs(x)===1?-.30:Math.abs(x)===.92?-.28:Math.abs(x)===.79?-.26:-.39;
+ face(line.map(p=>web.map(([x,h])=>at(p,x,h))),cream,mat,U);
+ face(line.map(p=>[-.79,0,.79].map(x=>at(p,x,inner(x)))),cream,mat,D);
+ for(const s of[-1,1]){
+  face(line.map(p=>[-.05,-.30,-1].map(h=>at(p,s,h))),cream,mat,[s,0,0]);
+  face(line.map(p=>[s,s*.92,s*.79].map(x=>at(p,x,-1))),cream,mat,D);
+  face(line.map(p=>[at(p,s*.79,-1),at(p,s*.79,-.26)]),cream,mat,[-s,0,0]);
+ }
+ for(const [p,normal] of [[line[0],F],[line.at(-1),B]]){
+  face(web.map(([x,h])=>[at(p,x,h),at(p,x,inner(x))]),cream,mat,normal);
+  for(const s of[-1,1])face([s,s*.92,s*.79].map(x=>[at(p,x,inner(x)),at(p,x,-1)]),cream,mat,normal);
+ }
+ if(hi)for(const d of[2.33,2.61,2.90,3.36]){
+  const j=line.findIndex(p=>p[0]>=d),a=line[j-1],b=line[j];
+  const [,y,w,h]=a.map((x,k)=>mix(x,b[k],(d-a[0])/(b[0]-a[0])));
+  crate(-.81*w,.81*w,y-.95*h,y-.18*h,d-.016,d+.016,cream,5);
+ }
  cup([0,1.817,4.095],'z',[[.076,-.053],[.084,.018],[.071,.052],[.035,.078],[.001,.079]],cream,mat,pick(24,16,10,6));
  rod([[-.19,1.829,4.09],[.19,1.829,4.09]],.025,cream,mat,pick(12,8,5,4));
- for(const s of[-1,1]){const x=s*.23;rod([[s*.16,1.823,4.095],[x,1.799,4.12],[x,1.25,4.20],[s*.26,.955,4.26],[s*.276,.915,4.31],[s*.33,.935,4.70],[s*.34,.963,4.82],[s*.34,1.033,4.86]],.0155,wire,M,pick(12,8,5,4));}
+ for(const s of[-1,1]){const x=s*.23;const path=rounded([[s*.16,1.829,4.09],[x,1.813,4.111],[x,1.25,4.20],[s*.26,.955,4.26],[s*.276,.915,4.31],[s*.33,.935,4.70],[s*.34,.963,4.82],[s*.34,1.033,4.86]],.063,pick(7,4,2,1));
+  rod(path,.0155,wire,M,pick(12,8,5,4));}
  mark(ctx,start,7.5,0,pinY,pinD);
 }
 function ambulanceLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:steps,pick,form,cup,rod,hull,up,upX,crown,U,B,F,O,N,D}=k,{box}=clubTools(kit).shop(ctx),mat=kit.C(.48,.025,.28),glz=[K.GLASS,.07,.44,.82],redMat=kit.C(.57,.02,.24);

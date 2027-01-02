@@ -26,3 +26,18 @@ test('original short Heavyweights omit club lamps and retain radiused plastic wi
   }
  }
 });
+
+test('6450 boom has a continuous underside between the flanges and rounded wire bends',()=>{
+ const car=cars[0].road,{z0}=roadGeometry(car),m=buildRoadCar(car,3);
+ const ivory=lin('#ede4c6'),wire=lin('#d0d1c9');
+ const underside=sample(m,(v,k)=>flag(v,k)===7&&color(v,k,ivory)&&
+  Math.abs(v[k])<.001&&v[k+4]<-.6&&v[k+1]>1.3);
+ const stations=underside.map(j=>m.v[j*STRIDE+2]-z0);
+ for(const d of [2.55,2.93,3.19,3.60])
+  assert.ok(stations.some(z=>Math.abs(z-d)<.06),'missing channel web near '+d);
+ for(const s of [-1,1]){
+  const bend=sample(m,(v,k)=>flag(v,k)===7&&color(v,k,wire)&&v[k]*s>.20&&
+   v[k+1]<1.05&&v[k+2]-z0>4.22&&v[k+2]-z0<4.36);
+  assert.ok(bend.length>80,'wire heel on side '+s);
+ }
+});
