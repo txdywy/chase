@@ -29,15 +29,34 @@ function dumper(kit,ctx,k){const{g,G,hero,close,hi,dz}=ctx,{face,crate,form,rod,
  // actual 3D surfaces; smooth interior and continuous bottom, no fake cap.
  for(const s of[-1,1]){
   const side=(d,y,q=0)=>z([s*(half(y)+q),y,d]);
-  face(rows.map(y=>steps(pick(36,20,12,6),head(y),tail(y)).map(d=>side(d,y))),Y,mat,[s,0,0]);
-  face(rows.map(y=>steps(pick(30,18,10,5),head(y)+T,tail(y)-T).map(d=>side(d,y+(.008*(y<1.3)), -T))),Y,mat,[-s,0,0]);
+  // One continuous pressed skin, with the ribs fading into both margins.
+  // Keep flat channels between crests and avoid separate floating strips.
+  const section=hero?[[-1,0],[-.86,.12],[-.62,.85],[-.47,1],[.47,1],[.62,.85],[.86,.12],[1,0]]:
+   [[-1,0],[-.52,1],[.52,1],[1,0]];
+  const ribs=(n,width)=>Array.from({length:n},(_,j)=>section.map(([x,h])=>[(j+.5)/n,x*width,h])).flat();
+  const stamp=hi?ribs(18,.048):[];
+  const heights=hi?[foot,foot+.035,foot+.063,1.72,rim-.063,rim-.035,rim]:rows;
+  face(heights.map(y=>{
+   const height=.022*smooth((Math.min(y-foot,rim-y)-.035)/.028);
+   if(!hi)return steps(6,head(y),tail(y)).map(d=>side(d,y));
+   return [side(head(y),y),...stamp.map(([t,x,h])=>side(mix(head(y)+.13,tail(y)-.13,t)+x,y,height*h)),side(tail(y),y)];
+  }),Y,mat,[s,0,0]);
+  const inner=[foot+.045,1.72,rim-.045,rim];
+  face(inner.map(y=>steps(pick(30,18,10,5),head(y)+T,tail(y)-T).map(d=>side(d,y,-T))),Y,mat,[-s,0,0]);
+  face([...new Set([...heights,...inner])].sort((a,b)=>a-b).map(y=>[
+   side(tail(y),y),side(tail(y)-T,y,-T)
+  ]),Y,mat,B);
   // closed front wall joins the two sidewalls and bottom.
   face(rows.map(y=>steps(pick(16,10,6,3),0,1).map(t=>z([s*half(y)*t,y,head(y)]))),Y,mat,F);
-  face(rows.map(y=>steps(pick(16,10,6,3),0,1).map(t=>z([s*(half(y)-T)*t,y,head(y)+T]))),Y,mat,B);
-  if(hi)for(let i=0;i<18;i++){const t=(i+.5)/18,at=(y,x,o)=>{const d=mix(head(y)+.13,tail(y)-.13,t);return side(d+x,y,o);};
-   face([foot+.035,1.60,rim-.035].map(y=>[at(y,-.048,.001),at(y,-.027,.022),at(y,.027,.022),at(y,.048,.001)]),Y,mat,[s,0,0]);}
-  // original smooth rounded lip and flat top above the glass cab
-  face(steps(pick(32,20,12,6),0,1).map(t=>[[half(rim)-T,rim-.008],[half(rim)+.026,rim+.012],[half(rim)+.028,lip-.015],[half(rim)+.007,lip]].map(([x,y])=>z([s*x,y,mix(head(rim)-.030,tail(rim)+.015,t)]))),Y,mat,[s,1,0]);
+  face(inner.map(y=>steps(pick(16,10,6,3),0,1).map(t=>z([s*(half(y)-T)*t,y,head(y)+T]))),Y,mat,B);
+  // Rounded overhang and an inward return down to the inner wall.
+  const edge=[[0,0],[.019,.005],[.028,.017],[.028,.059],[.022,.072],[.009,lip-rim],[-.033,lip-rim],[-.044,.073],[-T,.06],[-T,0]];
+  const lipRow=t=>edge.map(([x,h])=>z([s*(half(rim)+x),rim+h,mix(head(rim),tail(rim),t)]));
+  face(steps(pick(20,14,8,4),0,1).map(lipRow),Y,mat,[s,1,0]);
+  for(const t of [0,1]){
+   const e=lipRow(t);
+   face([[e[0],e[9]],[e[1],e[8]],[e[2],e[7]],[e[3],e[6]],[e[4],e[5]]],Y,mat,t?B:F);
+  }
   // Real thick, rounded injection-molded cab-over extension. It shares
   // the bucket's pivot and its top/underside/front/edge form a closed shell.
   const fd0=head(rim)-.91,fd1=head(rim)+.018,fw=d=>mix(.965,1.04,smooth((d-fd0)/.91))-.055*(1-smooth((d-fd0)/.12)),flap=(d,t,b=0)=>z([s*fw(d)*t,lip-.022*(1-smooth((d-fd0)/.13))+.010*(1-t*t)-b,d]);
@@ -47,10 +66,10 @@ function dumper(kit,ctx,k){const{g,G,hero,close,hi,dz}=ctx,{face,crate,form,rod,
   face(dd.map(d=>[flap(d,1),flap(d,1,.083)]),Y,mat,[s,0,0]);
   face(tt.map(t=>[flap(fd0,t),flap(fd0,t,.083)]),Y,mat,F);
   face(tt.map(t=>[flap(fd1,t),flap(fd1,t,.083)]),Y,mat,B);
-  face(steps(pick(24,14,8,4),head(foot)+T,tail(foot)-T).map(d=>[0,1].map(t=>z([s*(half(foot)-T)*t,foot+.045,d]))),Y,mat,U);
-  face(steps(pick(24,14,8,4),head(foot),tail(foot)).map(d=>[0,1].map(t=>z([s*half(foot)*t,foot-.006,d]))),YD,shade,D);
+  face(steps(pick(24,14,8,4),head(inner[0])+T,tail(inner[0])-T).map(d=>[0,1].map(t=>z([s*(half(inner[0])-T)*t,inner[0],d]))),Y,mat,U);
+  face(steps(pick(24,14,8,4),head(foot),tail(foot)).map(d=>[0,1].map(t=>z([s*half(foot)*t,foot,d]))),YD,shade,D);
   // The molded rear bottom sill remains attached to the bucket.
-  face([[foot-.005,tail(foot)],[foot+.055,tail(foot)+.005]].map(([y,d])=>[0,1].map(t=>z([s*half(foot)*t,y,d]))),Y,mat,B);
+  face([[foot,tail(foot),half(foot)],[inner[0],tail(inner[0])-T,half(inner[0])-T]].map(([y,d,w])=>[0,1].map(t=>z([s*w*t,y,d]))),Y,mat,B);
  }
  mark(ctx,start,7.5,0,...bedPin);
  // The separately molded original rear gate pivots about its bottom
@@ -58,11 +77,18 @@ function dumper(kit,ctx,k){const{g,G,hero,close,hi,dz}=ctx,{face,crate,form,rod,
  // to the moving bucket, keeping the lower edge exactly coincident.
  const gateStart=g.n,gateY=1.28,gateD=6.390;
  const v=(u,t,l=0)=>{const y=mix(gateY,rim-.004,u),x=mix(-1,1,t)*mix(.899,1.009,u),d=mix(gateD,tail(rim)-.014,u);return z([x,y,d+l]);};
- face(steps(pick(18,12,7,4),0,1).map(u=>steps(pick(24,16,9,5),0,1).map(t=>v(u,t,.018))),Y,mat,B);
- face(steps(pick(18,12,7,4),0,1).map(u=>steps(pick(24,16,9,5),0,1).map(t=>v(u,t,-.037))),Y,mat,F);
- for(const u of[0,1])face(steps(pick(24,16,9,5),0,1).map(t=>[v(u,t,.018),v(u,t,-.037)]),Y,mat,u?U:D);
- for(const t of[0,1])face(steps(pick(18,12,7,4),0,1).map(u=>[v(u,t,.018),v(u,t,-.037)]),Y,mat,[t?1:-1,0,0]);
- if(hi)for(let i=0;i<12;i++){const t=(i+.5)/12;face(steps(pick(14,8,5,3),.04,.96).map(u=>[v(u,t-.017,.019),v(u,t-.010,.036),v(u,t+.01,.036),v(u,t+.017,.019)]),Y,mat,B);}
+ // The gate folds independently. Its ribbed face shares every boundary
+ // vertex with the back and edge returns, even at the lowest detail level.
+ const profile=hero?[[-.017,0],[-.015,.003],[-.011,.015],[-.008,.018],[.008,.018],[.011,.015],[.015,.003],[.017,0]]:
+  [[-.017,0],[-.010,.018],[.010,.018],[.017,0]];
+ const cols=hi?[[0,0],...Array.from({length:12},(_,i)=>profile.map(([x,h])=>[(i+.5)/12+x,h])).flat(),[1,0]]:
+  steps(5,0,1).map(t=>[t,0]);
+ const levels=hi?[0,.04,.07,.5,.93,.96,1]:[0,.5,1];
+ const front=(u,t,h)=>v(u,t,.018+h*smooth((Math.min(u,1-u)-.04)/.03));
+ face(levels.map(u=>cols.map(([t,h])=>front(u,t,h))),Y,mat,B);
+ face(levels.map(u=>cols.map(([t])=>v(u,t,-.037))),Y,mat,F);
+ for(const u of[0,1])face(cols.map(([t])=>[v(u,t,.018),v(u,t,-.037)]),Y,mat,u?U:D);
+ for(const t of[0,1])face(levels.map(u=>[v(u,t,.018),v(u,t,-.037)]),Y,mat,[t?1:-1,0,0]);
  mark(ctx,gateStart,39.5,0,...bedPin);
 }
 const axisD=2.49,axisY=1.545,lean=.20,co=Math.cos(lean),si=Math.sin(lean),DRUM=[[0,.0005],[0,.31],[.017,.36],[.062,.443],[.28,.53],[.76,.681],[1.03,.775],[1.14,.796],[1.27,.795],[1.41,.766],[2.30,.583],[2.58,.475],[2.75,.383],[2.83,.336],[3.05,.336],[3.09,.307],[3.09,.248],[2.88,.248]];
