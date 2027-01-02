@@ -68,6 +68,12 @@ vec3 reflection(vec3 ray,float rough,float footprint){
 // island to its gutter so mipmaps don't pick up a number from the opposite side.
 vec4 clubInk(vec3 p,vec3 n,float px){
  if(!uClub||uRoad==5)return vec4(0.);
+ // JCP47's offset roundel shares a footprint with the stationary frame.
+ // Suppress the print on the inside of the hinged skin and on the chassis.
+ if(uRoad==4023){
+  if(p.z>1.34&&(p.y<.69||n.y<.12))return vec4(0.);
+  if(abs(p.x)>.66&&p.z>-.58&&p.z<.76&&p.x*n.x<0.)return vec4(0.);
+ }
  // HRX26 and HWW86 carry the wordmark on the wing. The deck below
  // shares its plan coordinates but must not receive a second print.
  if((uRoad==921||uRoad==930)&&p.z>1.83&&abs(p.x)<.66&&p.y>.70&&p.y<1.01)return vec4(0.);
@@ -86,9 +92,52 @@ vec4 clubInk(vec3 p,vec3 n,float px){
   if(uRoad==1999||uRoad==1998){if(vMat.z>.055&&vMat.z<.075)return vec4(0.);top=a.y>.36&&p.y>.26&&abs(p.x)<max(.75,uCollectorAtlas.z*1.52)&&n.y>0.;if(!top&&n.z<-.55&&p.z<0.)side=true;}
   if((uRoad==240||uRoad==242)&&!top&&n.z<-.55&&p.z<0.)side=true; // (two sleds whose flames begin at the grille)
   if(uRoad==244&&p.z<-.60){side=false;top=a.y>.30&&n.y>0.;} // (the free-standing front wings of 244 are marked from above right out to their edges)
-  if(!(tail||side||top))return vec4(0.);
+  if(uRoad==5002&&p.y<.926&&((p.z< -2.09&&n.z<-.48)||(p.z>1.87&&n.z>.48))){
+   tail=true;side=false;top=false;
+  }
+  if(uRoad==5001&&abs(p.x)>.924&&p.y>1.21&&p.y<1.64&&p.z>-.68&&p.z<2.54){
+   side=true;top=false;tail=false;
+  }
+  // HWR94 uses the unused upper tail strip for the wraparound front apron.
+  bool apron=(uRoad==4004||uRoad==4015)&&p.z< -1.53&&p.y<.472;
+  if(uRoad==4004){
+   // Continuous HWR94 side decals around the round fender shoulders; the roof and bonnet retain their top art.
+   if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
+   if(p.z>1.54&&p.y>.68){tail=false;side=false;top=true;}
+   if(p.z>1.57&&p.y<.68&&(a.z>.48||(p.y>.58&&abs(p.x)<.34&&n.z>.08))) {tail=true;top=false;side=false;}
+  }
+  if(uRoad==4015){
+   // The physical red front lip and cyan-blue rear are exclusive paint panels; never reuse their atlas position on the deck.
+   if(apron&&p.y<.235)return vec4(pow(vec3(.90,.16,.11),vec3(2.2)),1.);
+   if(p.z>1.55&&p.y<.265)return vec4(pow(vec3(.07,.47,.86),vec3(2.2)),1.);
+   if(p.z> -1.58&&p.z<1.54&&abs(p.x)>.66&&p.y<1.03&&n.y<.94){side=true;top=false;tail=false;}
+   if(p.z>1.54&&p.y>.72){tail=false;side=false;top=true;}
+   if(p.z>1.54&&p.y>.83&&p.y<1.225&&abs(p.x)>.50&&a.x>.45){tail=false;side=true;top=false;}
+   if(p.z>1.52&&p.y<.70&&(a.z>.38||(p.y>.58&&abs(p.x)<.36&&n.z>.08))){tail=true;top=false;side=false;}
+  }
+  if(uRoad==4024){
+   if(p.z< -1.83&&p.y<.443&&a.z>.48){apron=true;tail=false;side=false;top=false;}
+   else if(p.z>2.08&&a.z>.56){tail=true;side=false;top=false;}
+   else if(abs(p.x)>.691&&p.y<.903&&a.x>.18){side=true;tail=false;top=false;}
+   if(p.z>1.76&&p.y>.846)return vec4(0.);
+   if(p.z>2.08&&p.y>.712&&a.z>.56)return vec4(0.);
+   if(p.y>.852&&p.z>-.74&&p.z<1.25&&abs(p.x)>.57&&a.x>.38){side=true;top=false;tail=false;}
+  }
+  if(uRoad==4023&&p.z>1.34&&p.y>.69&&n.y>.12){side=false;tail=false;top=true;}
+  if(uRoad==4020){
+   // HNJ60: projected side stripes end at the belt; no spill onto roof or
+   // backlight. Apply the hood fan only to upper hood, and rear plate to hatch.
+   if(p.z>1.10&&p.y>.855&&p.y<1.50)return vec4(0.);
+   if(p.z>1.12&&abs(p.x)>.66&&p.y>.47&&p.y<.865&&a.x>.13){side=true;top=false;tail=false;}
+   if(p.z>1.91&&abs(p.x)<.22&&p.y>.46&&p.y<.77){tail=true;top=false;side=false;}
+  }
+  if(!(apron||tail||side||top))return vec4(0.);
   vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/unit);
-  if(tail)uv=vec2(.5+p.x/unit,1.25-h);
+  if(tail)uv=vec2(.5+(p.x+(uRoad==5002?(p.z<0.?1.22:-1.22):0.))/unit,1.25-h);
+  // The blade and its vented pedestal share a footprint, but only the blade is lettered.
+  if(uRoad==4004&&p.z>1.54&&p.y>.58&&p.y<1.225&&!tail)uv=vec2(.5,1.25-.27/unit);
+  if(uRoad==4015&&p.z>1.54&&p.y>.70&&p.y<1.225&&!tail&&!side)uv=vec2(.5,1.25-.82/unit);
+  if(apron)uv=vec2(.5+p.x/unit,1.25-(p.y+(uRoad==4024?.676:.527))/unit);
   uv.y*=.8;
   float lod=log2(max(1.,float(textureSize(uDecals,0).x)*px*.14));
   vec4 d=textureLod(uDecals,uv,min(lod,5.));
@@ -103,6 +152,7 @@ vec4 clubInk(vec3 p,vec3 n,float px){
  bool tail=p.z>1.78&&a.z>.55&&p.y<(tall?1.2/sy:1.);
  bool side=!tail&&(abs(p.x)>(uRoad==16?.56:uRoad==63?.53:uRoad==65?.54:.665)||pods&&p.y>.66&&a.y<.55)&&a.x>.16&&a.z<(uRoad==20&&p.z<0.?.60:.82)&&p.y<(nftTall?1.19/sy:1.15)&&(uRoad!=47||n.x*p.x>0.);
  bool top=a.y>.36&&p.y>.34&&abs(p.x)<(tall?.99:.8);
+  if(uRoad==4023&&p.z>1.34&&p.y>.69&&n.y>.12){side=false;tail=false;top=true;}
   if(!(tail||side||top))return vec4(0.);
  float h=clamp(p.y*sy/4.8,.012,.238);
  vec2 uv=side?vec2(p.x>0.?1.-s:s,(p.x>0.?.5:.25)-h):vec2(s,.75-p.x/4.8);
@@ -138,13 +188,33 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
  bool studio=uStudio>.5;
  if(studio)sh=mix(.68,1.,sh);
  float ao=cavity(p),clear=.123;
- bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014);
- bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal;
+ bool eliteMetal=(uRoad==4006||uRoad==4008||uRoad==4009||uRoad==4014||uRoad==4034);
+ bool paint=kind==7&&coat>.99,plated=uRoad>4&&!eliteMetal&&uRoad!=4021;
  float tape=0.,print=0.,two=0.,seam=0.;
  if(paint){
   // The inner deck is the dash and parcel shelf under the glasshouse.
   float inset=uCabin.w*pow(abs(p.x)/uCabin.z,2.);
   bool inside=coat>1.01&&abs(p.x)<uCabin.z&&p.z>uCabin.x+inset&&p.z<uCabin.y-inset&&uRoad!=25&&uRoad!=30; // (not on an open car)
+  if(uRoad==5002)inside=inside&&p.z>uCabin.x+.075+inset*2.5;
+  if(uRoad==4021&&coat>1.01){
+   // HWR93's exposed painted scuttle/hatch deck is the actual body mesh.
+   // The former generic cabin mask scattered a wide black stripe outside
+   // the real swept window foot. Match the independently re-fitted outline
+   // and taper the under-glass parcel tray to the actual rear body station.
+   float d=p.z-uCabin.x+1.46;
+   float w=uCabin.z-.025*smoothstep(2.95,3.75,d)-.035*smoothstep(3.63,4.11,d)-.045*smoothstep(4.10,4.52,d);
+   float q=clamp(abs(p.x)/w,0.,1.);
+   inside=abs(p.x)<w&&p.z>uCabin.x+.226*q*q-.012&&p.z<uCabin.y-.040-.105*q*q;
+  }
+  if(uRoad==4020&&coat>1.01){
+   // HNJ60: the photo-fitted screen inserts now stop short of the nominal
+   // cabin feet. Keep the exposed painted front cowl and lower hatch deck
+   // white; mask only the tray underneath the real inset glass perimeter.
+   // Registered opening stations: front a+0.042 before glass recess,
+   // rear d-0.044 before recess; curved screen corners pull 0.034/0.053m.
+   float q=clamp(abs(p.x)/uCabin.z,0.,1.);
+   inside=abs(p.x)<uCabin.z&&p.z>uCabin.x+.055+.034*q*q&&p.z<uCabin.y-.064-.053*q*q;
+  }
   if(inside)return vec3(.006,.008,.012)*(.54+.3*nv);
   coat=1.;seam=step(.2,metal);metal=0.;
   // Separate colour and flake layers under dielectric clear. Strong colour
@@ -420,14 +490,42 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==2477&&uClub&&studio&&vExt.w<6.5&&p.z<-.70&&abs(p.x)<.54)ink.a*=smoothstep(.77,.83,p.y);
   // HPH63's cyan nose is a continuous solid panel over the upper bumper and
   // hood, including the forward face outside the standard atlas islands.
-  if(uRoad==5000&&uClub){float d=p.z+2.24;float nose=(1.-smoothstep(.20,.43,d))*smoothstep(.30,.38,p.y);base=mix(base,vec3(.004,.40,.70)*(1.-.80*seam),nose);mask=max(mask,nose);ink.a*=1.-nose*(1.-smoothstep(.3,.60,n.y));}
+  if(uRoad==5000&&uClub){
+   float d=p.z+2.24;
+   float nose=(1.-smoothstep(.31,.62,d))*smoothstep(.30,.35,p.y);
+   float chin=(1.-smoothstep(.394,.46,d))*(1.-smoothstep(.311,.326,p.y));
+   base=mix(base,vec3(.004,.40,.70)*(1.-.80*seam),nose);
+   base=mix(base,vec3(.92,.91,.88)*(1.-.7*seam),chin);
+   mask=max(mask,max(nose,chin));
+   ink.a*=(1.-nose*(1.-smoothstep(.3,.60,n.y)))*(1.-chin);
+  }
   if(uRoad==4015&&uClub){float d=p.z+2.04;float chin=smoothstep(.12,.15,p.y)*(1.-smoothstep(.228,.25,p.y))*(1.-smoothstep(.27,.48,d));base=mix(base,vec3(.78,.039,.025)*(1.-.8*seam),chin);ink.a*=1.-chin;mask=max(mask,chin);}
+  if(uRoad==4006&&uClub){float d=p.z+2.35;float fade=smoothstep(3.05,4.35,d);base=mix(base,vec3(.013,.016,.021)*(1.-.55*seam),fade);flake*=1.-fade*.8;}
+  if(uRoad==4007&&uClub){float d=p.z+2.484;float nose=(1.-smoothstep(.11,.27,d))*smoothstep(.235,.285,p.y)*(1.-smoothstep(.35,.68,n.y));base=mix(base,vec3(.88,.87,.84)*(1.-.8*seam),nose);ink.a*=1.-nose;if(d<.23&&abs(p.x)<.51&&p.y<.25){float chin=1.-smoothstep(.19,.25,p.y);base=mix(base,vec3(.013,.014,.016),chin);ink.a*=1.-chin;}}
   base=mix(base,ink.rgb,ink.a);print=plated?max(ink.a,uCoat.x<0.?1.:mask):0.;
   if(uCoat.w<0.)print*=1.-ink.a*(1.-smoothstep(.010,.030,distance(ink.rgb,vec3(.584,.623,.665)))); // (#c9cfd5 in the artwork of a convention car is bare plating)
   flake*=1.-ink.a;pearl*=1.-ink.a;
   // These exact Elite physical editions use metallic or pearl paint, not Spectraflame chrome plating.
   if(eliteMetal){metal=mix(uRoad==4014?.72:uRoad==4006?.59:.34,0.,ink.a);rough=mix(uRoad==4014?.44:.28,.39,ink.a);clear=max(clear,uRoad==4014?.075:.19);}
-  if(uRoad==4021){rough=max(rough,.46);clear=.085;metal=.04;coat*=.57;}
+  if(uRoad==4034){
+   // The two camper configurations replace the metallic pickup box
+   // behind the rear screen with a satin black utility body.
+   float boxMask=step(.001,uStripe.r)*smoothstep(uCabin.y-.006,uCabin.y+.006,p.z);
+   base=mix(base,uStripe,boxMask);
+   metal=mix(.49,.09,boxMask);rough=mix(.34,.47,boxMask);
+   clear=mix(.183,.32,boxMask);flake=.32*(1.-boxMask);
+  }
+  // JCP44 clear-coated twill. Fade diagonal tows before pixel aliasing.
+  if(uRoad==4027&&uClub){
+   metal=.17;rough=.31;clear=.17;
+#ifndef LITE
+   vec2 cloth=vec2(p.z,abs(p.x)+p.y*.83);
+   float tow=cos(298.*(cloth.x+cloth.y))*.34+cos(561.*(cloth.x-cloth.y))*.11;
+   base*=1.+tow*(1.-smoothstep(.003,.016,px))*(1.-ink.a);
+#endif
+  }
+  // HWR93 physical Frozen Portimao: fine metallic flake under a satin clear, not mirror chrome.
+  if(uRoad==4021){rough=max(rough,.48);clear=max(clear,.35);metal=.16;coat*=.74;}
   if(uRoad==4013){rough=max(rough,.54);clear=.058;metal=0.;coat*=.45;if(uClub&&p.z<-.65&&n.y>.38&&ink.a>.03){rough=max(rough,.64);clear=.032;coat*=.5;}}
   clear+=.042*ink.a;
   // 29778 lime Charger has a satin-black inset hood, not a colored metalflake decal.
@@ -464,9 +562,13 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Some physical ID releases have visibly dyed transparent plastic. Only
   // exact-edition vertices explicitly marked by the pack opt into color.
   if((uRoad>=1200||uRoad==922||uRoad==929||uRoad==939||uRoad==950||uRoad==953||uRoad==197||uRoad==198||uRoad==207||uRoad==229||uRoad==262||uRoad==270)&&vMat.z>.8){tint=mix(tint,vCol*.62,.86);opacity=max(opacity,.69);}
+  if(uRoad==4021&&vMat.z>.8){tint=mix(tint,vec3(.030,.027,.024),.55);opacity=abs(n.x)>.5?max(opacity,.65):max(opacity,.56);env*=.82;} // smoke glazing with warm ivory interior
   if(uRoad==1999&&vMat.z>.9)opacity=max(opacity,.90); // smoked right through
+  // HNJ60's actual touring windows are dark smoked inserts, not pale acrylic.
+  if(uRoad==4020){if(p.z< -1.87&&p.y>.49&&p.y<.70){opacity=.28+.46*f;tint=vec3(.020,.019,.016);env*=.72;}else if(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70){opacity=.18+.37*f;tint=vCol*.16;env*=.84;}else{opacity=max(opacity,abs(n.x)>.45?.81:.87);tint=mix(tint,vec3(.020,.019,.018),.52);env*=abs(n.x)>.45?1.16:.93;}}
   // The darker perimeter frit follows the rake of the glass.
   float rim=1.-smoothstep(.009,.047,p.y-uFrit);
+  if(uRoad==4020&&((p.z< -1.87&&p.y>.49&&p.y<.70)||(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70)))rim=0.; // no windshield frit over HNJ60 optical covers
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;} // exact original clear Nomad glazing and US Sand Crab visor
   opacity=mix(opacity,.83,rim);
@@ -515,7 +617,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   float prism=bars(p.y*147.,.41,px*118.)*bars(p.x*109.,.61,px*90.);
   // HWW84's clear unlit lenses show the plated reflectors in the studio.
   // Opt-in is edition- and material-local; every conventional red lamp is unchanged.
-  if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base=vCol*(.84+.18*prism);metal=.025;rough=.145;coat=.92;clear=.075;if(!studio)emission=vCol*(.06+uRain*2.8);}
+  else if(uRoad==929&&metal>.9&&coat>.9&&studio){base=vCol*(.52+.56*prism);metal=.62;rough=.155;coat=.92;clear=.11;}
   else if(uRoad==950&&studio){base=vCol*(.68+.40*prism);metal=.12;rough=.19;coat=.85;clear=.11;} // JHG80 unlit dark-red physical optics
   else{base=vec3(.41,.0008,.002)*(.52+.56*prism);rough=.155;coat=1.;clear=.11;
   emission=vec3(1.,.006,.001)*(.19+uRain*4.2)*(.75+.59*prism);}
@@ -523,7 +626,8 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   // Fluted light covers and polished reflectors.
   vec2 uv=abs(n.y)>.65?p.xz:p.xy;
   float prism=bars(uv.x*98.,.55,px*82.)*.56+bars(uv.y*133.,.53,px*107.)*.44;
-  base*=.49+prism*.94;metal=.28;clear=.097;
+  if(uRoad==4020&&p.z>2.02&&p.y>.46&&p.y<.70){base*=.82+.20*prism;metal=.025;rough=.14;clear=.075;}
+  else{base*=.49+prism*.94;metal=.28;clear=.097;}
  }else if(kind==7&&rough>.83){
   if(uRoad==5&&p.z< -2.08&&p.y>.149&&p.y<.726){
    // Regular hexagonal core with a narrow bevel along each stamped edge.

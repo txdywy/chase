@@ -9,8 +9,8 @@ import {buildCar,livery,DIM} from './car.js?v=7';
 import {buildCircuit} from './circuit.js?v=9';
 import {prepare} from './build.js?v=6';
 import {Geo,lin} from './mesh.js?v=5';
-import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=53';
-import {buildRoadCar,clearView,roadEye,roadGeometry} from './roadmodels.js?v=60';
+import {ROAD_PAINT,roadDecals,finishOf} from './roadpaint.js?v=58';
+import {buildRoadCar,clearView,roadEye,roadGeometry} from './roadmodels.js?v=65';
 import {surfaceVS,surfaceFS,depthFS,skyVS,skyFS,bayFS,sparkVS,sparkFS,smokeVS,smokeFS} from './shaders.js?v=41';
 import {makeCrashFX,dmgUniforms,sag,SPARKS as FX_SPARKS,SMOKE} from './crashfx.js?v=6';
 import {drawSigns} from './signage.js?v=5';
@@ -129,6 +129,10 @@ export function nftStudioFit(road,inspection){
  const focusWing=road?.id>=2291&&road?.id<=2293;
  // These long-tail Porsches extend farther behind the rear axle than
  // ahead of the front one. Centre the whole casting when orbiting.
+ if(road?.id===4002&&inspection>0)return {back:inspection===3?1.12:1.10,aim:0,shift:.18}; // HGW13 physical rear wing overhang
+ // Long original Fire Chief solid sedan must keep both bumpers in
+ // the frame in the close studio. This fit is opt-in to the one new SKU.
+ if(road?.id===6071&&inspection>0)return {back:inspection===1?1.22:inspection===3?1.18:1.15,aim:0,shift:0};
  if((road?.id===930||road?.id===936)&&inspection<=2){
   return {back:road.id===930?1.075:1.052,aim:-.1,shift:road.id===930?.15:.104};
  }
@@ -138,7 +142,8 @@ export function nftStudioFit(road,inspection){
  return {back:Math.max(1+delta*.61,twins?1.09:1,road?.id===917?1.10:1,focusWing?(inspection>=3?1.26:1.16):1,side),aim:inspection===4?(focusWing?.12:0):Math.max(delta*.46,focusWing?(inspection===3?.28:.18):0),shift:twins?-.34:0};
 }
 // How far the middle of a long car's body lies behind that of its wheelbase: the camera looks there, so that neither end is cut off.
-const longShift=road=>{if(!(road?.dims.length>5.2))return 0;const {z0,L}=roadGeometry(road);return z0+L/2;};
+// (studioCentre: the same for a shorter car whose tail reaches far behind its rear wheels)
+const longShift=road=>{if(!(road?.dims.length>5.2||road?.studioCentre))return 0;const {z0,L}=roadGeometry(road);return z0+L/2;};
 // Bottom edge of the side glass (its dark printed band), where it is not the usual height.
 const FRIT={f40:.691,quattro:.814,'22b':.836};
 const SHOTS=[null,{a:.66,R:7.5,h:2.2,y:.3},{a:-Math.PI/2,R:8.3,h:1.3,y:.46},{a:Math.PI-.36,R:3.5,h:.62,y:.68,z:2.2,f:[.5,.7],w:1.75},{a:1.08,R:4.4,h:7.6,y:.1}];
@@ -554,7 +559,7 @@ export function makeView(canvas,root,opts={}){
    if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(quality>1?8:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
    gl.activeTexture(gl.TEXTURE0);
   }
-  const E=ENV[m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
+  const E=ENV[m.environment||m.id]||ENV.Monza,az=E.az*Math.PI/180,el=E.el*Math.PI/180;
   env={
    sun:[Math.cos(el)*Math.sin(az),Math.sin(el),-Math.cos(el)*Math.cos(az)],
    sunCol:E.sun,top:lin(E.top),hor:lin(E.hor),

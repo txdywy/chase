@@ -15,10 +15,10 @@ const make=(id,sku,name,short,code,year,paint,wheel,dims,tyres,ps,nm,kg,vmax,zer
 });
 export const CARS=[
  make(901,'HLP65','Bone Shaker','Bone Shaker','BSH',2006,'#d51320','#131417',[4.07,1.90,1.46,3.00,1.48,1.46],['245/55 R18','345/50 R19',18,19],510,680,1110,225,4.0,'模拟机械增压 V8','前置后驱','bone-shaker-2022-marron-hlp65',{lat:.83,brake:.82,cda:1.0,front:.48}),
- make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff771c','#c4c7cb',[4.784,1.897,1.349,2.811,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
+ make(902,'HLP64','雪佛兰 Camaro SS','Camaro SS','CMR',2018,'#ff771c','#c4c7cb',[4.784,1.898,1.330,2.812,1.601,1.592],['245/40 R20','275/35 R20',20,20],461,617,1671,290,4.3,'6.2 L LT1 自然吸气 V8','前置后驱','18-camaro-ss-2022-orange-hlp64',{real:true,make:'Chevrolet · Hot Wheels NFT',lat:1.01,brake:1.08,cda:.78,front:.53,sources:[['Chevrolet 2018 Camaro 规格（SS）','https://media.chevrolet.com/media/us/en/chevrolet/vehicles/camaro/2018.html']]}),
  make(903,'HLP61','Twin Mill','Twin Mill','TWM',1969,'#e9db11','#c0c3c8',[4.86,2.03,1.04,3.10,1.60,1.65],['260/40 R19','325/43 R20',19,20],970,1100,1570,310,3.0,'模拟双机械增压 V8','前中置后驱','twin-mill-2022-jaune-hlp61',{lat:.97,brake:.99,cda:.79,trim:'#b9bbbf'}),
  make(904,'HLP63','Mach Speeder','Mach Speeder','MCH',2018,'#ff641c','#151821',[4.74,2.04,1.07,2.78,1.70,1.72],['265/30 R20','305/30 R21',20,21],650,740,1220,325,3.2,'模拟涡轮增压 V8','中置后驱','mach-speeder-2022-orange-hlp63',{lat:1.24,brake:1.18,down:210,cda:.72,front:.43}),
- make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#2057ce','#111318',[4.92,1.99,1.39,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
+ make(905,'HLP62','Rodger Dodger','Rodger Dodger','RDG',1974,'#2057ce','#111318',[4.80,1.99,1.45,2.99,1.57,1.57],['245/45 R18','315/40 R19',18,19],760,1000,1540,265,3.5,'模拟机械增压 V8','前置后驱','rodger-dodger-2022-bleu-hlp62',{lat:.90,brake:.91,cda:.96,front:.54})
 ];
 // The five photographed side profiles establish the relative casting proportions.
 // Full-scale numbers on fantasy castings are reconstruction estimates, not Mattel dimensions.
@@ -119,18 +119,18 @@ export const ART={
    }
   });
   both(()=>{
-   const ribbon=(c,s)=>fill(c,...[[-1.002,.052],[-.792,.129],[-.46,.199],[-.035,.223],[.421,.181],[.702,.151],[.543,.228],[.869,.169],[1.22,.312],[1.038,.098],[.808,.023],[.99,.013],[.832,-.092],[.583,-.177],[.162,-.211],[-.272,-.231],[-.602,-.196],[-.866,-.092],[-.701,-.083]].map(([x,y])=>[x*s,.619+y*s]));
+   const ribbon=(c,s)=>fill(c,...[[-1.002,.052],[-.792,.129],[-.46,.199],[-.035,.223],[.421,.181],[.702,.151],[.543,.228],[.869,.169],[1.22,.312],[1.038,.098],[.808,.023],[.99,.013],[.832,-.092],[.583,-.177],[.162,-.211],[-.272,-.231],[-.602,-.196],[-.866,-.092],[-.701,-.083]].map(([x,y])=>[x*s,.690+y*s]));
    ribbon(pearl,1.045);ribbon(scarlet,1);
-   line(pearl,.035,[.829,.807],[1.303,.952],[1.598,.983],[1.995,.921]);
-   fill(pearl,[.589,.824],[.862,.928],[1.298,.955],[.895,.858]);
+   line(pearl,.035,[.829,.885],[1.250,1.010],[1.560,1.030],[1.880,.985]);
+   fill(pearl,[.589,.895],[.862,.990],[1.250,1.012],[.895,.930]);
    // Letter centres follow the arch, independently oriented on each flank.
    const dir=flipped()?-1:1;
    for(const [k,ch] of [...'HOTWHEELS'].entries()){
     const t=[-.654,-.503,-.364,-.163,.015,.161,.293,.427,.559][k];
-    word(ch,-.032+dir*t,.624-.132*t*t,.228-.108*t*t,gold,{slant:1,turn:.26*t,squash:ch==='W'?.692:.664});
+    word(ch,-.032+dir*t,.695-.132*t*t,.228-.108*t*t,gold,{slant:1,turn:.26*t,squash:ch==='W'?.692:.664});
    }
-   word('R/T',-.782,.392,.067,pearl,{slant:1});
-   for(const [size,c] of [[.183,pearl],[.154,scarlet],[.127,pearl]])word('68',2.109,.719,size,c,{slant:1,squash:.83});
+   word('R/T',-.782,.430,.067,pearl,{slant:1});
+   for(const [size,c] of [[.183,pearl],[.154,scarlet],[.127,pearl]])word('68',2.050,.830,size,c,{slant:1,squash:.83});
   });
  }]
 };

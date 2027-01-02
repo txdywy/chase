@@ -1,14 +1,14 @@
 // Fourteen Volkswagens of the 100% series on the hand-drawn bodies that the garage has for the same vehicles: the buses with windows all
 // round, the closed vans, the pick-up, the Beetles, the desert Beetle, the coupe. From photographs of the castings; no scans, no
 // third-party meshes; a plain ring stands where the maker's sign is.
-import {pack as samba} from './road08g.js?v=1';
-import {pack as surf} from './road11l.js?v=1';
-import {pack as beetle} from './road24i.js?v=2';
-import {pack as baja} from './road03d.js?v=2';
-import {pack as ghia} from './road08l.js?v=1';
+import {pack as samba} from './road08g.js?v=2';
+import {pack as surf} from './road11l.js?v=2';
+import {pack as beetle} from './road24i.js?v=3';
+import {pack as baja} from './road03d.js?v=3';
+import {ghia,LID} from './roadghia.js?v=1';
 import {lin} from './mesh.js?v=5';
 import {alike,recoat,sift,slotted} from './road100-fine.js?v=1';
-import {donorPack} from './road100-donor.js?v=2';
+import {donorPack} from './road100-donor.js?v=3';
 import {raised} from './road100-shift.js?v=1';
 import {mix,smooth,seats,redLine,five,eight} from './road100-trim.js?v=1';
 
@@ -133,13 +133,8 @@ const wings=(ctx,kit)=>recoat(ctx,0,([x,,d],q,m)=>alike(q,[.012,.013,.022])&&x>.
 const lighter=ctx=>{if(!ctx.close)sift(ctx,0,(p,c)=>alike(c.slice(0,3),[.360,.370,.390])&&p.every(([x,y,d])=>x<.20&&y>.58&&y<.80&&d>2.9)||alike(c.slice(0,3),[.010,.011,.013])&&p.every(([x,y,d])=>x<.40&&y>.55&&y<.84&&d<.95));};
 const seats03=seats('#26282c','#3a3c41');
 
-// ---- the coupe: no red spine, no board on its tail ----
-// (and a silver line along its flank, a finer one under it)
-const pin=(ctx,{C,range,steel,CHROME,seal})=>{ctx.twin(()=>ctx.line(ctx.side,[[1.120,.250],[1.90,.250],[2.660,.250]],.0090,steel,CHROME,.006));if(!ctx.hi)return;ctx.twin(()=>ctx.line(ctx.bonnet,[...DECK18,[DECK18.at(-1)[0]+.003,0]],.0055,ctx.paint.map(v=>v*.16),seal,.004));const P=[[.32,.735],[.95,.700],[1.50,.655],[2.30,.650],[3.00,.700],[3.85,.735]],m=C(.24,.80,.40),at=d=>{let i=1;while(i<P.length-1&&P[i][0]<d)i++;const [a,b]=[P[i-1],P[i]];return mix(a[1],b[1],smooth((d-a[0])/(b[0]-a[0])));};
- ctx.twin(()=>{for(const [o,w] of [[0,.0052],[-.030,.0032]])ctx.line(ctx.side,range(ctx.close?26:18,t=>{const d=mix(.32,3.85,t);return [d,at(d)+o];}),w,[.72,.74,.76],m,.0035);});};
-const LID18=[[0,3.430],[.300,3.440],[.400,3.490],[.420,3.700],[.360,3.850],[.200,3.890],[0,3.900]],DECK18=LID18.map(([x,d])=>[d,x]);
-const tail18=(kit,api)=>({ghia(ctx,parts){api.lid(ctx,parts,{outline:LID18,hinge:[7,0,.846,3.430],floor:.230,narrow:.395,back:.012,lining:[ctx.paint.map(v=>v*.7),ctx.PAINT]});four(ctx,kit,api,3.640,.300,false);}});
-const spine=any(hue([.30,.010,.018]),(p,c)=>alike(c.slice(0,3),[.004,.005,.007])&&p.every(([x,y,d])=>d>2.9&&d<3.65&&x<.40&&y>.80));
+// ---- the coupe: its own shell (roadghia.js), the lid of its tail over the flat four ----
+const tail18=(kit,api)=>({ghia(ctx,parts){api.lid(ctx,parts,{outline:LID,hinge:[7,0,.860,3.232],floor:.230,narrow:.385,back:.012,lining:[ctx.paint.map(v=>v*.7),ctx.PAINT]});four(ctx,kit,api,3.550,.350,false);}});
 
 export const pack=donorPack([
  {pack:{...low,openers:undefined},car:'samba',shape:{...bus([.345,.345],'#f3f3ee')},drop:any(redLine,bumpers),wheel:{...five,caliper:'#1c1d20',width:.036,taper:[.9,.8,.9,1.3]},cars:{
@@ -152,5 +147,5 @@ export const pack=donorPack([
  {...bug(0),wheel:{...five,width:.040},cars:{'100-m1682':{open:true,shape:pale}}},
  {...bug(.090),wheel:{...five,width:.040},cars:{'100-b2258-orange':{shape:seats('#8e735e','#6d5846')},'100-b2258-magenta':{shape:seats('#8e735e','#6d5846')}}},
  {pack:{...baja,openers:undefined},car:'bajabug',shape:{...seats03,cuts:[[0,.5,1],[0,.25,.60,1]],columns:12},after:all(wings,lighter),cars:{'100-b2256-silver-blue':{},'100-b2256-white-red':{}}},
- {pack:{...ghia,openers:tail18},car:'ghia',drop:spine,after:pin,wheel:{...five,front:undefined},cars:{'hundred-h2984':{open:true,shape:pale}}},
+ {pack:{...ghia(['#ece8dd','#d8d3c6',true]),openers:tail18},car:'ghia',cars:{'hundred-h2984':{open:true}}},
 ]);

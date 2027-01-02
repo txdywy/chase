@@ -3,9 +3,9 @@
 // (champagne cabin, #2), different physical mail-in SKUs than regular
 // 6408/6411 Spoilers. Exact original photo reference, polished body,
 // paired black stripes, dark rocker bands and blue glazing, fixed castings.
-import{SHAPES17,WHEELS17,features17}from'./road17.js?v=1';
+import{SHAPES17,WHEELS17,features17}from'./road17.js?v=2';
 import{clubTools}from'./roadclub.js?v=5';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{lin,STRIDE}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
 const HC='vintage-6189-hk-chrome-1',KK='vintage-6190-hk-chrome-2';
@@ -19,7 +19,7 @@ function features(kit){const donor=features17(kit),{C,grid,range}=kit,{letters,s
  const{g,G,hi,close,hero,paint,PAINT,side,bonnet,screen}=ctx,chevy=key===HC,first=g.n;donor[chevy?'heavychevy':'kingkuda'](ctx);
  // Exact original period tooling, no modern display plate, protruding
  // retool mirror or overlong header geometry on the fixed sides.
- const keep=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,d=g.v[k+2]-G.z0,x=Math.abs(g.v[k]),y=g.v[k+1],f=Math.floor(g.v[k+16]+1e-5);return j>=first&&f===0&&(chevy?((x<.113&&d>4.62&&y>.412&&y<.5)||(x>.645&&d>1.19&&d<1.78&&y>.175&&y<.385)):((x<.105&&d>4.82&&y>.605&&y<.705)||(x>.79&&d>1.71&&d<1.98&&y>.885)||(x>.64&&d>1.27&&d<1.91&&y>.175&&y<.37)));}))continue;keep.push(...q);}
+ const keep=[];for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,d=g.v[k+2]-G.z0,x=Math.abs(g.v[k]),y=g.v[k+1],f=Math.floor(g.v[k+16]+1e-5);return j>=first&&f===0&&((x<.515&&y>.574&&d>.407&&d<(chevy?1.267:1.222))||(chevy?((x<.113&&d>4.62&&y>.412&&y<.5)||(x>.645&&d>1.19&&d<1.78&&y>.175&&y<.385)):((x<.105&&d>4.82&&y>.605&&y<.705)||(x>.79&&d>1.71&&d<1.98&&y>.885)||(x>.64&&d>1.27&&d<1.91&&y>.175&&y<.37))));}))continue;keep.push(...q);}
  const map=new Map(),verts=[],ix=[];for(const j of keep){let n=map.get(j);if(n===undefined){n=verts.length/STRIDE;map.set(j,n);verts.push(...g.v.slice(j*STRIDE,(j+1)*STRIDE));}ix.push(n);}g.v=verts;g.i=ix;g.n=verts.length/STRIDE;
  for(let k=0;k<g.v.length;k+=STRIDE){const v=g.v,d=v[k+2]-G.z0,x=Math.abs(v[k]),y=v[k+1],a=v.slice(k+6,k+9),f=Math.floor(v[k+16]+1e-5);
   if(v[k+9]===K.LIGHT){if(!chevy&&d>4.70){for(let j=0;j<3;j++)v[k+6+j]=plate[j];v[k+9]=K.METAL;v[k+10]=.27;v[k+11]=.83;v[k+12]=.48;}else{v[k+9]=K.COLOR;v[k+10]=.48;v[k+11]=.03;v[k+12]=.25;}}
@@ -27,6 +27,25 @@ function features(kit){const donor=features17(kit),{C,grid,range}=kit,{letters,s
   if(f===0&&x<.52&&d>.34&&d<(chevy?1.43:1.36)&&y>.51&&((v[k+9]===K.COLOR&&a[0]>.12&&a[0]>a[1]*3&&a[0]>a[2]*3&&!paint.every((q,j)=>Math.abs(q-a[j])<1e-6)&&!paint.every((q,j)=>Math.abs(q*.62-a[j])<1e-6))||v[k+9]===K.RUBBER)){for(let j=0;j<3;j++)v[k+6+j]=plate[j];v[k+9]=K.METAL;v[k+10]=.36;v[k+11]=.69;v[k+12]=.33;}
   if([1,2].includes(f)&&a[0]>.55&&a[1]<.045&&a[2]<.045){v[k+6]=.72;v[k+7]=.016;v[k+8]=.020;}
  }
+ // Re-create the original low one-piece zinc engine, rather than the
+ // modern donor's tall separate air scoops, drive belt and spark leads.
+ // Heavy Chevy and King Kuda originals have distinct cast upper profile.
+ const {box,drum}=shop(ctx),dz=ctx.dz,D=chevy?.055:.015,Y=chevy?.035:.012,
+  cast=[K.METAL,.29,.88,.43],shadow=[K.METAL,.48,.61,.28],recess=lin('#92958a');
+ const form=(x,rows,c=plate,m=cast)=>g.loft(rows.map(([d,w,bot,top])=>({x,z:dz(d+D),w,bot:bot+Y,top:top+Y,e:4.6})),{seg:hero?24:close?16:hi?7:6,sub:1,c,m});
+ form(0,[[.46,.40,.59,.75],[.52,.56,.58,.82],[1.07,.56,.58,.82],[1.14,.40,.59,.75]]);
+ form(0,[[.51,.29,.79,.85],[.57,.35,.79,.93],[.70,.34,.79,chevy?1.035:1.005],[.99,.32,.79,chevy?1.035:.995],[1.10,.27,.79,.90]]);
+ for(let j=0;j<5;j++){
+  const d=.683+j*.067,h=(chevy?1.047:1.017)-.003*j;
+  g.loft([[d-.019,.345,.800,h-.016],[d-.010,.395,.790,h],[d+.010,.395,.790,h],[d+.019,.345,.800,h-.016]].map(([z,w,bot,top])=>({x:0,z:dz(z+D),w,bot:bot+Y,top:top+Y,e:4.1})),{seg:hero?18:close?10:6,sub:1,c:plate,m:cast});
+ }
+ for(const s of[-1,1]){
+  form(s*.254,[[.50,.13,.69,.82],[.55,.17,.69,.908],[1.06,.17,.69,.908],[1.11,.13,.70,.82]]);
+  for(let j=0;j<4;j++)drum([s*.337,.859+Y,.62+D+j*.131],'x',[[.037,-s*.005],[.042,s*.006],[.025,s*.016],[.001,s*.017]],recess,shadow,hero?16:close?12:5);
+ }
+ // Paired shallow round reliefs are part of the same casting, not a
+ // black opening or tall, box-shaped separate scoop.
+ for(const s of[-1,1])drum([s*.077,.924+Y,.58+D],'z',[[.038,.007],[.043,.000],[.027,-.008],[.001,-.009]],plate,cast,hero?16:close?12:5);
  // The original four short side stubs are cast into the base, as seen
  // in each actual Silver Special example; no false hanging exhaust.
  if(hi){const{rod}=shop(ctx),start=chevy?1.36:1.43,outer=chevy?.849:.853;ctx.twin(()=>{for(let j=0;j<4;j++){const d=start+j*.074;rod([[outer-.13,.312,d-.035],[outer-.032,.294,d],[outer,.281,d+.023]],.020,plate,kit.METAL,close?10:6);}});}

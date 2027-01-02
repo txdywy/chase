@@ -2,7 +2,7 @@
 // delivery van whose engine stands bare beside its narrow bonnet, and a pickup with a little timber house on its bed. The van's gate and the
 // house open in the game only. From photographs of the castings; no scans, third-party meshes or badges, and the words are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.

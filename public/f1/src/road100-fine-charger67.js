@@ -1,8 +1,8 @@
 // The fastback Dodge of the 100% castings: the hand-drawn body of the 1967 car (road05e.js) in the plain trim of this
 // pair: a red line round each tyre, plated five-slot wheels, tan seats, no plate, no mirrors, no lamps let into the flanks.
 // From photographs of the two B2279 castings (both sides, three-quarter view). No scans or third-party meshes.
-import {SHAPES05E,features05e} from './road05e.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {SHAPES05E,features05e} from './road05e.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {axleEnds,sift,slotted,tidy} from './road100-fine.js?v=1';
 
 export const charger67Shape={...SHAPES05E.charger67,trimming:['#bea07e','#a98a68',true]};

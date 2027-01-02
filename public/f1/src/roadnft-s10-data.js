@@ -10,7 +10,7 @@ const sources=[
 const D=(length,width,height,wheelbase,trackF,trackR)=>({length,width,height,wheelbase,trackF,trackR}),T=(front,rear,rimF,rimR)=>({front,rear,rimF,rimR});
 const mk=(i,sku,code,name,short,make,year,paint,trim,wheel,dims,tyres,p)=>({key:'nft-'+sku.toLowerCase(),id:949+i,code,name:name+' · NFT',short,make:make+' · Hot Wheels NFT',year,series:'NFT 限定',collection:'VIRTUAL GARAGE / SERIES 10 · '+sku+' (2025)',estimated:true,ratios:null,paint,trim,wheel,dims,tyres,engine:p[0],layout:p[1],gearbox:p[2],drive:p[3],gears:p[4],shift:p[5],ps:p[6],kw:Math.round(p[6]*.7355),nm:p[7],kg:p[8],zero100:p[9],vmax:p[10],rpm:{torque:[p[11],p[11]],power:[p[12],p[12]]},est:{redline:p[13],lat:p[14],brake:p[15],down:p[16],downAt:250,front:p[17],...(i===2?{cda:.92}:{})},sources:[['实体 '+sources[i][0]+'（实物照片、SKU、漆面与轮圈）',sourceBase+sources[i][1]],['实物正反面照片','https://www.hwcgarage.com/en/vehicle/'+['hw-94-audi-avant-rs2-2025-rouge-jgl67','nissan-skyline-gt-r-2025-noir-jhg80','cupra-e-racer-2025-bleu-jgl65','70-dodge-charger-rt-2025-argent-hxn10'][i]],['实体兑换系列目录','https://catalog.hwcollectorsnews.com/seriesdefinitions/details/2117']]});
 export const CARS=[
- mk(0,'JGL67','RS2','奥迪 Avant RS2','Avant RS2','Audi',1994,'#ce1e29','#18191d','#dadde0',D(4.54,1.77,1.40,2.61,1.50,1.50),T('245/40 R17','245/40 R17',17,17),['2.2 L 涡轮增压直五','前置四驱','6 速手动','AWD',6,.21,315,410,1595,4.8,262,3000,6500,6800,.99,1.04,0,.59]),
+ mk(0,'JGL67','RS2','奥迪 Avant RS2','Avant RS2','Audi',1994,'#ce1e29','#18191d','#dadde0',D(4.54,1.74,1.40,2.597,1.475,1.475),T('245/40 R17','245/40 R17',17,17),['2.2 L 涡轮增压直五','前置四驱','6 速手动','AWD',6,.21,315,410,1595,4.8,262,3000,6500,6800,.99,1.04,0,.59]),
  mk(1,'JHG80','R33','日产 Skyline GT-R R33','GT-R R33','Nissan',1995,'#36373e','#17171b','#f2eee7',D(4.70,1.80,1.36,2.72,1.55,1.55),T('245/45 R17','245/45 R17',17,17),['2.6 L 双涡轮直六','前置四驱','5 速手动','AWD',5,.21,280,368,1540,5.3,250,4400,6800,7300,1.02,1.05,30,.54]),
  mk(2,'JGL65','CER','Cupra e-Racer','e-Racer','Cupra',2018,'#244f9c','#17191d','#d6a053',D(4.55,2.048,1.42,2.64,1.64,1.64),T('265/35 R18','275/35 R18',18,18),['四电机纯电 680 PS（仿真）','电动后驱','固定减速比（扭矩曲线近似）','RWD',1,.02,680,1370,1700,3.4,272,1800,6000,6800,1.20,1.26,180,.47]),
  mk(3,'HXN10','C70','道奇 Charger R/T','Charger R/T 70','Dodge',1970,'#cdcfcb','#202127','#171719',D(5.27,1.95,1.36,2.97,1.58,1.58),T('245/45 R17','295/40 R17',17,17),['机械增压 V8（游戏估计）','前置后驱','4 速手动','RWD',4,.23,470,680,1720,5.7,245,3000,5800,6500,.93,.95,0,.57])
@@ -47,7 +47,7 @@ export const ART={
     word('HWVG',-.428,.786,.049,pearl,{slant:1});
     word('Hot Wheels',1.982,.363,.047,pearl,{slant:1});
    });
-   tail(()=>word('RS2',.59,.555,.038,W));
+   tail(()=>word('RS2',.62,.650,.036,W));
  }],
  'nft-jhg80':[({c,X,Y,metre,fill,line,word,both,top,tail,flipped})=>{
   // JHG80. Draw in an elevation with axle centres at 337 and 1497.

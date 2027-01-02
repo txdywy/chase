@@ -1,8 +1,8 @@
 // Fuel Altereds, D'Agostino Kustoms and Foose. Three independent new bodies;
 // documented original 53mm / 80mm / 87mm tooling reused only when exact same.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as W} from './road100-preferred-w.js?v=3';
-import {pack as EB} from './road100-early-b.js?v=1';
+import {pack as W} from './road100-preferred-w.js?v=4';
+import {pack as EB} from './road100-early-b.js?v=2';
 const mix=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));const P=o=>({fairing:.046,crisp:.010,clearance:.022,ownDoors:true,fan:29,columns:15,sill:.13,well:.58,flare:[0,.52,.66],shoulder:[.092,.060],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,m={})=>({a,b,c,d,base,roof,door,quarter,crown:.026,round:.031,trim:.014,margin:[.89,.77],blend:.17,chrome:true,pull:[.07,.025,-.02,-.04],...m});
 const wing=P({front:.46,length:3.88,eye:.24,central:true,sill:.17,well:d=>d<1.56?.10:.44,shoulder:[.045,.035],body:[[0,.23,.30,.18],[.10,.25,.33,.19],[.23,.30,.35,.21],[.40,.32,.37,.22],[.72,.35,.39,.23],[1.03,.39,.43,.26],[1.32,.41,.46,.31],[1.57,.49,.54,.42],[1.81,.61,.64,.58],[2.03,.72,.78,.69],[2.36,.77,.84,.82],[2.68,.79,.84,.85],[3.12,.79,.89,.91],[3.49,.76,.84,.87],[3.70,.70,.79,.76],[3.88,.64,.72,.68]],nose:[[.15,.035],[.26,.012],[.44,0],[.62,.01]],tail:[[.15,.08],[.30,.03],[.49,0],[.68,.02]],sweep:[.00015,.09],cabin:{...cab(1.98,2.12,3.10,3.10,.52,.40,2.65,3.10),open:{foot:[1.98,.47],top:[2.12,.39,1.13],bow:.025,bare:true,plain:true}},seat:2.65,trimming:['#242525','#272829',true],lid:{start:2.03,end:3.10,half:d=>.45,open:.32,c:'#242426',m:[.48,.04,.42]},floor:()=>.19,sideWidth(d,y,{w,t}){return w-.021*t*t;}});

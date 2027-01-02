@@ -76,7 +76,7 @@ export const CARS=[lift('100-54544'),lift('100-b2257-green-bus'),lift('100-b2257
  {key:'hundred-m1677',atlas:{y:.70},dims:{length:4.13,width:1.80,height:1.665,wheelbase:2.4,trackF:1.45,trackR:1.44},tyres:tyre('195/65','215/65')},
  {...bug('hundred-54515',1.434,engine),dims:{length:3.77,width:1.54,height:1.434,wheelbase:2.4,trackF:1.29,trackR:1.25}},bug('100-m1682',1.384,engine),bug('100-b2258-orange',1.474),bug('100-b2258-magenta',1.474),
  ...['100-b2256-silver-blue','100-b2256-white-red'].map(key=>({key,atlas:{y:.56},dims:{length:3.42,width:1.91,height:2.1,wheelbase:2.4,trackF:1.56,trackR:1.56},tyres:tyre('340/70','340/70')})),
- {key:'hundred-h2984',dims:{length:4.17,width:1.80,height:1.25,wheelbase:2.4,trackF:1.48,trackR:1.46},tyres:tyre('195/60','205/60'),open:{...engine,angle:-1.04,shot:{...engine.shot,y:.74}}}];
+ {key:'hundred-h2984',dims:{length:4.14,width:1.68,height:1.28,wheelbase:2.4,trackF:1.38,trackR:1.38},tyres:tyre('195/60','205/60'),open:{...engine,angle:-1.04,shot:{...engine.shot,y:.74}}}];
 export const ART={
  '100-54544':[tour],'100-b2257-green-bus':[a=>licks([W,.030],['#e4452c',.012])({...a,paint:'#55b941'})],'100-b2257-red-bus':[a=>licks([W,.026],['#8fb4e0',.012])({...a,paint:'#e23430'})],'hundred-54513':[panel],
  '100-b2257-aqua-drag':[drag('#63cfcb','#7c2a40')],'100-b2257-orange-drag':[drag('#f16c26','#7c2a40')],'hundred-m1677':[pins],

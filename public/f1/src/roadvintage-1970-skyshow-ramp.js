@@ -40,10 +40,21 @@ export function skyShowRamp(t,deora){
   // The characteristic side-hanging molded support with wide rounded
   // foot terminates outside the body side, exactly as shown in the set.
   const d=deora?2.49:3.26,yy=y(d);
-  const pts=[[d-.15,.88],[d-.10,.69],[d+.03,.61],[d+.18,.73],[d+.245,yy-.08],[d+.20,yy+.02],[d-.17,yy-.04],[d-.17,.88]];
-  const c=[d+.04,(yy+.62)/2],x=s*(deora?.887:.952);
-  for(const q of[-1,1])face(range(pick(8,6,4,2),u=>pts.map(([zz,yy])=>z(x+q*.045,mix(c[1],yy,u),mix(c[0],zz,u)))),orange,mat,[q,0,0]);
-  face(pts.map(([d,b])=>[z(x-.045,b,d),z(x+.045,b,d)]),orangeDark,mat,[s,0,0]);
+  // The original molded attachment has a broad flanged head and a
+  // narrow tongue with a rounded foot, not a solid polygonal upright.
+  const x=s*(deora?.887:.952),rows=[
+   [.61,-.018,.036],[.63,-.068,.082],[.67,-.104,.120],[.74,-.113,.142],
+   [.86,-.085,.148],[yy-.23,-.074,.163],[yy-.15,-.20,.217],
+   [yy-.09,-.25,.245],[yy-.035,-.25,.245],[yy+.02,-.195,.200]
+  ];
+  const supportAt=(r,u,q)=>{
+   const dd=d+mix(r[1],r[2],u),v=Math.max(0,Math.min(1,(r[0]-(yy-.25))/.27)),blend=v*v*(3-2*v);
+   const outside=Math.min(deora?.930:.982,Math.max(Math.abs(x)+.035,Math.abs(t.side(dd,Math.min(r[0],.84),.055)[0])));
+   return z(s*mix(outside,W+.012,blend)+q*.038,r[0],dd);
+  };
+  for(const q of[-1,1])face(rows.map(r=>range(pick(10,7,4,3),u=>supportAt(r,u,q))),orange,mat,[q,0,0]);
+  for(const u of[0,1])face(rows.map(r=>[supportAt(r,u,-1),supportAt(r,u,1)]),orange,mat,[0,0,u?1:-1]);
+  for(const r of[rows[0],rows.at(-1)])face(range(pick(10,7,4,3),u=>[supportAt(r,u,-1),supportAt(r,u,1)]),orangeDark,mat,[0,r===rows[0]?-1:1,0]);
   // Broad triangular molded brace under the aft half of the ramp.
   const a=deora?2.16:2.95,b=end-.10,x0=s*.48;
   face(range(pick(20,14,8,4),u=>{const d=mix(a,b,u);return[z(x0,.988,d),z(x0,y(d)-.06,d)];}),orange,mat,[s,0,0]);
