@@ -148,7 +148,7 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   assert.deepEqual(errors,[]);
   // Long original Sky Show accessories must fit narrow phone screens as
   // well as the wide gallery. Detached ramp is visibly independent.
-  const sky=ids.filter(id=>['6073','6074'].includes(id));
+  const sky=ids.filter(id=>['6073','6074','6081'].includes(id));
   if(sky.length){
    for(const [width,height] of [[390,844],[320,568]]){
     const mc=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
@@ -164,10 +164,10 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
       const layout=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,box:document.querySelector('#livery-dialog').getBoundingClientRect().toJSON()}));
       assert.ok(layout.overflow<=1&&layout.box.x>=-1&&layout.box.right<=width+1, 'narrow Sky Show layout fits');
       await shot(p,'f1-road-'+id+'-mobile-'+width+'-top');
-      if(id==='6074'){await p.locator('#road-hood').click();assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));await shot(p,'f1-road-'+id+'-mobile-'+width+'-detached');
+      if(id==='6074'||id==='6081'){await p.locator('#road-hood').click();assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));await shot(p,'f1-road-'+id+'-mobile-'+width+'-detached');
        const png=await p.screenshot();
-       const visible=await p.evaluate(async data=>{const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;let n=0,lo=c.width,hi=0;for(let y=132;y<c.height-146;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(r>110&&g>55&&r>g*1.20&&g>b*1.12){n++;lo=Math.min(lo,x);hi=Math.max(hi,x);}}return{n,lo,hi,w:c.width};},png.toString('base64'));
-       assert.ok(visible.n>=500&&visible.lo>=3&&visible.hi<=visible.w-4,'detached orange ramp is fully inside the phone frame '+JSON.stringify(visible));
+       const visible=await p.evaluate(async ({data,id})=>{const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;let n=0,lo=c.width,hi=0;for(let y=132;y<c.height-146;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(id==='6081'?g>75&&g>r*1.22&&g>b*1.18:r>110&&g>55&&r>g*1.20&&g>b*1.12){n++;lo=Math.min(lo,x);hi=Math.max(hi,x);}}return{n,lo,hi,w:c.width};},{data:png.toString('base64'),id});
+       assert.ok(visible.n>=500&&visible.lo>=3&&visible.hi<=visible.w-4,'physical car/accessory is fully inside the phone frame '+JSON.stringify(visible));
       }
       await dialog.getByRole('button',{name:'返回车库'}).click();
      }
