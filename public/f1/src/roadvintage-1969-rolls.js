@@ -113,7 +113,7 @@ const packed=tailor(key,{shape,wheel:{...pressed},parts:t=>{
    const profile=close?[[-1,.018],[-.84,.008],[-.58,.003],[-.32,.001],[.32,.001],[.58,.003],[.84,.008],[1,.018]]:[[-1,.018],[-.5,.003],[.5,.003],[1,.018]];
    grid(g,(close?[y0,y0+.015,HEAD0-.012,HEAD0]:[y0,HEAD0]).map(y=>profile.map(([u,l])=>[x+q*u,y,dz(d0+l+(close&&(y===y0||y===HEAD0)?.005:0))])),...bare,false);
   }
-  if(hi){grid(g,[.908,.980].map(y=>[-.022,.022].map(x=>[x,y,dz(d0-.0015)])),[.03,.032,.03],matt,false);for(const s of [-1,1])rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[s*.030,.905],[s*.030,top(.03)-.014]],.006,.008,...bare,s>0,2);
+  if(hi){grid(g,[.908,.980].map(y=>[-.022,.022].map(x=>[x,y,dz(d0-(close?.0060:.0015))])),[.03,.032,.03],matt,false);for(const s of [-1,1])rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[s*.030,.905],[s*.030,top(.03)-.014]],.006,.008,...bare,s>0,2);
    rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[-.300,HEAD0],[.300,HEAD0]],.007,.006,...bare,true,3);}}
 
  // ==== the nose beside it: a pocket with two lamps under a brow, a slot below, the painted lamp in the corner ====

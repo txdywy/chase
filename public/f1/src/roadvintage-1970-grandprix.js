@@ -48,11 +48,22 @@ const P=(()=>{
   // the numbers, and the black lines and letters of the sill
   if(hi){text((x,y,l)=>over(.47+y,-x,l),'18',.150,.135,ink,{pen:.24});for(const s of [-1,1])text((x,y,l)=>beside(1.79-s*x,.575+y,l,s),'18',.180,.170,ink,{pen:.24});}
   for(const s of [-1,1]){const at=(d,y,l)=>{const x=.925+l;return z([s*x,y,d]);},n=[s,0,0];
-   face([[1.47,2.60],[1.47,2.50]].map(([a,b],i)=>range(4,u=>at(mix(a,b,u),i?.238:.346,0))),...ink,n);
-   const bar=(y0,y1,a,b)=>face([y0,y1].map(y=>range(3,u=>at(mix(a,b,u),y,.003))),...paper,n);
-   if(hi){bar(.326,.334,1.485,2.575);bar(.250,.260,1.485,2.505);bar(.272,.315,1.485,2.545);face([.284,.302].map(y=>range(2,u=>at(mix(1.485,1.80,u),y,.006))),...ink,n);face([.284,.302].map(y=>range(2,u=>at(mix(2.20,2.54,u),y,.006))),...ink,n);
-    text((x,y,l)=>{const d=2.0-s*x;return [s*(.934+l),.2935+y,d];},'PORSCHE',.385,.046,ink,{pen:.17,gap:1.32,lift:.002});}
-   else bar(.260,.320,1.485,2.54);}
+   // Tile a single print plane so the thin rules never overlap the black field.
+   const row=(y0,y1,breaks,colors)=>{
+    const end=y=>mix(2.50,2.60,(y-.238)/.108);
+    for(let j=0;j<colors.length;j++)face([y0,y1].map(y=>
+     [breaks[j]??1.47,breaks[j+1]??end(y)].map(d=>at(d,y,.003))),...colors[j],n);
+   };
+   const stripe=(y0,y1,b)=>row(y0,y1,[null,1.485,b,null],[ink,paper,ink]);
+   const field=(y0,y1)=>row(y0,y1,[null,null],[ink]);
+   if(hi){
+    field(.238,.243);stripe(.243,.259,2.501);field(.259,.270);
+    stripe(.270,.286,2.525);
+    row(.286,.301,[null,1.80,2.20,null],[ink,paper,ink]);
+    stripe(.301,.317,2.545);field(.317,.328);stripe(.328,.342,2.575);field(.342,.346);
+    text((x,y,l)=>[s*(.928+l),.2935+y,2.0-s*x],'PORSCHE',.378,.040,ink,{pen:.17,gap:1.32,lift:.004});
+   }else{field(.238,.260);stripe(.260,.320,2.515);field(.320,.346);}
+  }
   // ridges and grooves of the casting
   const line=(f,pts)=>twin(()=>ridge(f,pts,.0085,.0050)),O=(d,x,l)=>over(d,x,l),S=(d,y,l)=>beside(d,y,l);
   if(hi){
@@ -122,7 +133,7 @@ const S=(()=>{
    {tag:'bay',f:top(bay),open:true,depth:.06,wall:[paint.map(v=>v*.6),PAINT],where:(p,q)=>q.v<1&&p[2]>2.30},
    {tag:'slot',f:top(slot),c:deep,depth:p=>.006+.055*smooth((p[2]-.96)/.36),where:(p,q)=>q.v<1,least:0},{tag:'gill',side:1,f:top(gill),c:deep,depth:p=>.004+.03*smooth((p[2]-1.17)/.16),where:(p,q)=>q.v<1,least:1},
    {tag:'mouth',patch:1,f:p=>mouth(p[0],p[1]),c:deep,depth:.030,wall:ink},
-   {tag:'panel',patch:2,f:p=>panel(p[0],p[1]),c:[lin('#131415'),t.C(.60,.02,.12)],depth:.045},
+   {tag:'panel',patch:2,f:p=>panel(p[0],p[1]),c:[lin('#131415'),t.C(.23,.04,.81)],depth:.045},
    {tag:'nose60',f:top(oval(.53,0,.175,.185)),c:white,least:0,where:(p,q)=>q.v<1},{tag:'deck60',f:top(oval(3.56,0,.190,.190)),c:white,least:0,where:(p,q)=>q.v<1},
    {tag:'door60',f:p=>oval(1.96,.560,.185,.185)(p[2],p[1]),c:white,least:0,where:(p,q)=>q.v>1.02},
   ],{part:shut,hinge:pin});
