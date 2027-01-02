@@ -62,7 +62,11 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  twin(()=>{
   const lo=.598,up=x=>.785-.016*(x/.80)**2;
   grid(g,range(pick(16,10,6,3),u=>{const x=.822*u;return [lo-.03,lo,mix(lo,up(x),.5),up(x),up(x)+.012].map((y,i)=>prow(x,y,i&&i<4?.004:.012));}),deep,C(.6,.1,.1),true);
-  if(!far)for(let j=0,n=pick(32,20,9,0);j<n;j++){const x=.090+(j+.5)*.715/n;grid(g,[.612,up(x)-.010].map(y=>[-1,0,1].map(k=>prow(x+k*.0085,y,k?.006:.020))),...bars,true);}
+  if(!far)for(let j=0,n=pick(32,24,9,0);j<n;j++){
+   const x=.090+(j+.5)*.715/n,w=.715/n*.39;
+   const section=close?[[-1,.005],[-.76,.016],[-.41,.020],[.41,.020],[.76,.016],[1,.005]]:[[-1,.005],[0,.020],[1,.005]];
+   grid(g,[.612,up(x)-.010].map(y=>section.map(([u,l])=>prow(x+u*w,y,l))),...bars,false);
+  }
   const ring=[[.075,.604],[.060,.776],[.30,.780],[.79,.768],[.815,.700],[.800,.606],[.45,.600],[.075,.604]];
   if(hi)rib({g,grid,range},prow,dense(ring,close?.06:.14),.0085,.022,...BARE,true,close?4:2);
   // (the shield: broad above, narrow below)
@@ -81,7 +85,13 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   grid(g,range(pick(10,7,4,2),u=>{const x=.792*u;return [T(x,1.198,.004),T(x,1.206,-.014),T(x,1.190,-.034),T(x,1.02,-.110)];}),...zinc,false);
   const R=(x,y,l)=>{const p=T(x,y,l);return p;};
   plate(ctx,{at:(x,y,l)=>R(x,y,l+.005),out:()=>[0,0,1],outline:soft([[.150,.800],[.850,.806],[.858,.890],[.845,.966],[.150,.970]],.016,hi?3:0),c:red,m:C(.34,.05,.62),deep:0,len:.16});
-  if(!far)for(let j=0,n=pick(25,15,7,0);j<n;j++){const x=.172+(j+.5)*.660/n;grid(g,[.816,.954].map(y=>[-1,-.4,.4,1].map(k=>R(x+k*.0092,y,Math.abs(k)>.9?.003:.016))),lin('#d3685c'),C(.28,.55,.45));}
+  // Carry the cast ribs around the tail curvature, leaving red in the valleys.
+  if(!far)for(let j=0,n=pick(25,21,7,0);j<n;j++){
+   const x=.162+(j+.5)*.676/n,w=.676/n*.37;
+   const section=close?[[-1,.003],[-.89,.012],[-.55,.018],[.55,.018],[.89,.012],[1,.003]]:[[-1,.003],[0,.018],[1,.003]];
+   grid(g,(close?[.812,.821,.884,.949,.958]:[.812,.958]).map(y=>
+    section.map(([u,l])=>R(x+w*u,y,(y===.812||y===.958)&&close?.004:l))),...zinc,true);
+  }
   if(hi){const f=(x,y,l)=>R(x,y,l);rib({g,grid,range},f,[[.0,.996],[.45,.996],[.86,.992]],.008,.014,...zinc,false,3);rib({g,grid,range},f,[[.0,.776],[.45,.776],[.84,.776]],.006,.012,...zinc,false,3);rib({g,grid,range},f,[[.0,.655],[.45,.655],[.80,.655]],.005,.008,...zinc,false,3);
    rib({g,grid,range},f,[[0,.958],[.118,.958],[.124,.950],[.124,.826],[.118,.818],[0,.818]],.006,.014,...zinc,false,3);}});
  // ---- underneath ----
