@@ -2,7 +2,7 @@
 // ramp of bright metal that climbs from the tail over its roof and tips back about a pin. From photographs of the
 // casting; no scans, third-party meshes or badges, and the haulier named on it is invented.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded,holed} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

@@ -1,6 +1,6 @@
 import {pack as L} from './road100-late-d.js?v=1';
-import {pack as C} from './road100-99-c.js?v=1';
-import {pack as N} from './road100-preferred-n.js?v=1';
+import {pack as C} from './road100-99-c.js?v=2';
+import {pack as N} from './road100-preferred-n.js?v=2';
 const k=['100-22856-amx','100-22856-gtx','100-24791-el-blue','100-24791-el-gold','100-26798-gtx-black','100-26798-gtx-green','100-26798-gtx-orange'];
 const donor=['100-26789','100-m3686','100-56596-orange','100-56596-orange','100-m3686','100-m3686','100-m3686'],packs=[C,L,N,N,L,L,L],isGTX=i=>[1,4,5,6].includes(i);
 export const shapes=Object.fromEntries(k.map((key,i)=>{const s=packs[i].shapes[donor[i]];return[key,{...s,trimming:i===4?['#ba2430','#8e1828',true]:['#232426','#26282b',true],...(isGTX(i)?{

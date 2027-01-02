@@ -2,8 +2,8 @@
 // breaker's crane with a bent boom, a dragster's engine on wheels, a car carrier. Each stands on the same frame. From photographs of the
 // casting of 1970, of the club's, and the drawings on their cards; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {SHAPES11O,WHEELS11O,features11o} from './road11o.js?v=2';
+import {parts26} from './road26f.js?v=4';
+import {SHAPES11O,WHEELS11O,features11o} from './road11o.js?v=3';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const REDLINE={count:5,width:.0400,lip:.030,twist:0,caliper:'#1c1d20',dish:.012,polished:true,hub:true,taper:[.60,.95,1.45,2.05],cap:'#d9dcdf'};
 const S={...SHAPES11O.ambulance,cabin:{...SHAPES11O.ambulance.cabin,closed:true}};

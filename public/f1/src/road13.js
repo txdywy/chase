@@ -2,9 +2,9 @@
 // above the other at each end of a wide grille, straight creased flanks, a white roof with broad rear quarters. From
 // photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {bigBlock} from './road22.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {bigBlock} from './road22.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.18,.26,.35,.44,.53,.62,.71,.81,.90,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -109,19 +109,19 @@ const edgeOf=(ctx,pts)=>pts.map(([d,x])=>[x,ctx.bonnet(d,x)[2]-ctx.G.z0]);
 // What lies under the lid of a big coupe: a bay in the car's own colour, a V8 with a round filter (or the engine that plant draws), bright fittings. LID: the
 // rear edge of the lid; EDGE(d): half its width; half: that width at its front; high: the height of its hinge; lip: what of the
 // nose above this height goes with it; start: where the lid begins; shelf: how much lower the slotted shelf stands behind a low nose; D, Y: how far back and up from the first car's everything stands.
-export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0,plant=null,also=null,floor=.34,nose=0}){ // (also: what else stands on the lid and rises with it; floor: how low the bay goes; nose: how much longer the body is ahead of the bay)
+export function coupeBay(kit,{lid,tools,moving,each},{LID,EDGE,half,high,lip,D,Y,start=.040,shelf=0,plant=null,also=null,floor=.34,nose=0,chin=0}){ // (also: what else stands on the lid and rises with it; floor: how low the bay goes; nose: how much longer the body is ahead of the bay; chin: how much further back its front wall stands, under a nose that recedes)
  const {C,CHROME,METAL,steel,red,black,rubber,enamel,grille,range,grid,pair}=kit;
  const satin=C(.42,.1,.35),silver=C(.30,.88,.20),ink=[.012,.013,.015],chrome=[steel,CHROME];
  return (ctx,parts)=>{
   const {g,dz,bonnet,paint,PAINT}=ctx,hinge=[7,0,high,LID],X=d=>EDGE(d)+.010,k=(LID-nose)/1.44,body=paint.map(v=>v*.62);
-  lid(ctx,parts,{carry:([x,y,d])=>!nose&&d<.090&&Math.abs(x)<half+.002&&y>lip||!!also?.(x,y,d,ctx),outline:[...edgeOf(ctx,[[start,0],[start,.35],[start,half]]),...range(7,t=>{const d=mix(start+.020,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor,narrow:.66,from:.130+nose,lining:[body,PAINT],
+  lid(ctx,parts,{carry:([x,y,d])=>!nose&&d<.090&&Math.abs(x)<half+.002&&y>lip||!!also?.(x,y,d,ctx),outline:[...edgeOf(ctx,[[start,0],[start,.35],[start,half]]),...range(7,t=>{const d=mix(start+.020,LID-.03,t);return [X(d),d];}),[.600,LID],[0,LID+.004]],hinge,floor,narrow:.66,from:.130+nose+chin,lining:[body,PAINT],
    ribs:[[.020,[[.05,.20],[.46,.22],[.52,.32],[.52,1.12],[.44,1.24],[.05,1.25]].map(q=>[q[0],nose+q[1]*k])],[.016,[[.08,nose+.32*k],[.46,nose+1.20*k]]],[.016,[[.46,nose+.32*k],[.08,nose+1.20*k]]]]});
   moving(ctx,hinge,()=>pair(g,()=>tools(ctx).box(.470,high-.026,LID-.185,.028,.05,.13,paint,PAINT)));
   // (the engine and what stands round it, set where this longer bay wants them)
   const T=tools(ctx),at=p=>[p[0],p[1]+Y,p[2]+D];
   const box=(x,y,d,...r)=>T.box(x,y+Y,d+D,...r),rod=(p,...r)=>T.rod(p.map(at),...r),pipe=(p,...r)=>T.pipe(p.map(at),...r),drum=(p,...r)=>T.drum(at(p),...r),cap=(x,y,d,...r)=>T.cap(x,y+Y,d+D,...r),form=(x,rows,...r)=>T.form(x,rows.map(([d,w,a,b])=>[d+D,w,a+Y,b+Y]),...r);
   pair(g,()=>{
-   grid(g,range(8,t=>{const d=mix(.12+nose,LID-.15,t),y=Math.min(.830,bonnet(d,.62)[1]-.045);return [[X(d)-.004,bonnet(d,X(d)-.004)[1]-.016],[X(d)-.018,y],[.620,y-.012],[.580,y-.110],[.550,floor+.030]].map(([x,v])=>[x,v,dz(d)]);}),body,enamel,true);
+   grid(g,range(8,t=>{const d=mix(.12+nose+chin,LID-.15,t),y=Math.min(.830,bonnet(d,.62)[1]-.045);return [[X(d)-.004,bonnet(d,X(d)-.004)[1]-.016],[X(d)-.018,y],[.620,y-.012],[.580,y-.110],[.550,floor+.030]].map(([x,v])=>[x,v,dz(d)]);}),body,enamel,true);
    form(.530,[[.520,.10,.38,.640],[.610,.22,.38,.745],[.810,.26,.38,.780],[1.000,.22,.38,.755],[1.080,.10,.38,.650]],body,PAINT,{e:2.6,seg:20});drum([.530,.770,.810],'y',[[.040,0],[.040,.012],[.016,.016],[.012,.032],[.0005,.034]],...chrome,16);
    rod([[.530,.800,.810],[.290,.820,1.330]],.0105,...chrome,8);
   });

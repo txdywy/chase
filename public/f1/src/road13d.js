@@ -2,8 +2,9 @@
 // on the slope of the wings, a narrow cabin with a ladder roof, two upswept tail fins with a trough between them, a flat
 // twelve under a level fan. From photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {overWing} from './roadconv-kit.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.18,.25,.32,.40,.48,.56,.64,.72,.80,.88,.94,1],[0,.08,.17,.30,.44,.58,.72,.84,.93,1]];
@@ -11,33 +12,36 @@ const SPLIT=2.300;
 
 export const SHAPES13D={
  k917:{
-  front:1.040,length:4.250,fairing:.13,crisp:.012,clearance:.030,fan:32,well:.62,ownDoors:true,valley:true,eye:.205,rhd:true,
-  shoulder:[.16,.12],sill:.095,flare:[0,.5,.6],arches:[null,[.376,0,0,.70]],
-  shoulderAt:d=>{const m=smooth((d-1.40)/.30)*(1-smooth((d-2.35)/.40)),e=smooth(d/.40),r=smooth((d-3.45)/.45);return [mix(.050,mix(.200,.090,m),e)*mix(1,.40,r),mix(.030,mix(.165,.070,m),e)*mix(1,.30,r)];},
-  body:[[0,.300,.290,.690],[.05,.340,.342,.778],[.15,.390,.446,.866],[.32,.448,.568,.930],[.56,.510,.672,.968],[.80,.556,.730,.984],[1.06,.592,.744,.984],[1.30,.622,.722,.968],[1.55,.648,.698,.950],[2.05,.664,.694,.944],[2.40,.668,.714,.952],
-   [2.75,.662,.752,.972],[3.05,.656,.786,.986],[3.35,.656,.802,.990],[3.65,.664,.808,.990],[3.95,.690,.816,.980],[4.15,.724,.828,.966],[4.250,.744,.834,.956]],
-  nose:[[.080,.060],[.110,.028],[.170,.010],[.250,0],[.286,.002]],
-  tail:[[.560,.050],[.660,.034],[.740,.014],[.790,0],[.830,.004]],
-  sweep:[.200,.030],
-  roof:[[1.13,.632],[1.24,.716],[1.36,.794],[1.50,.870],[1.64,.914],[1.90,0],[2.24,.926],[2.50,.892],[2.84,.832],[3.14,.774]],pull:.120,
-  cabin:{a:1.120,b:1.640,c:2.270,d:3.260,base:.640,roof:.430,door:2.090,quarter:2.100,crown:.020,round:.090,blend:.22,margin:[.950,.560],trim:.014,header:.050,drop:.04,pillarless:true,own:true,frit:.76,pull:[.260,.150,-.020,-.060]},
+  front:1.040,length:4.250,fairing:.13,crisp:.012,clearance:.030,fan:30,well:.62,ownDoors:true,valley:true,dish:true,eye:.225,rhd:true,
+  shoulder:[.16,.12],sill:.095,flare:[0,.5,.6],arches:[null,[.376,0,0,.70]],columns:22,crease:{half:d=>mix(.400,.420,smooth((d-2.30)/.30)),share:.50},
+  shoulderAt:d=>{const m=smooth((d-1.40)/.30)*(1-smooth((d-2.35)/.40)),e=smooth(d/.40),r=smooth((d-3.05)/.70);return [mix(.110,mix(.200,.090,m),e)*mix(1,.36,r),mix(.080,mix(.170,.070,m),e)*mix(1,.30,r)];},
+  body:[[0,.270,.262,.690],[.05,.302,.322,.790],[.15,.352,.414,.878],[.32,.420,.532,.938],[.56,.488,.652,.970],[.80,.540,.724,.984],[1.06,.582,.752,.986],[1.30,.612,.736,.970],[1.55,.634,.692,.950],[2.05,.640,.668,.944],[2.30,.640,.688,.948],
+   [2.55,.650,.720,.958],[2.85,.664,.752,.974],[3.15,.682,.782,.986],[3.45,.694,.808,.990],[3.75,.704,.832,.986],[4.00,.716,.858,.974],[4.150,.728,.884,.964],[4.250,.738,.900,.956]],
+  nose:[[.080,.050],[.110,.020],[.170,.004],[.230,0],[.262,.006]],
+  tail:[[.640,.030],[.735,.020],[.790,.004],[.860,0],[.896,.004]],
+  sweep:[.170,.012],relief:(u,y,dir)=>dir>0?-.125*(1-smooth((u-.405)/.045)):0,
+  roof:[[1.200,.650],[1.290,.716],[1.390,.782],[1.500,.846],[1.610,.894],[1.720,0],[2.100,.921],[2.290,.912],[2.480,.886],[2.700,.842],[2.940,.786],[3.140,.735]],pull:.110,
+  cabin:{a:1.130,b:1.700,c:2.290,d:3.200,base:.520,roof:.345,door:2.090,quarter:2.110,crown:.018,round:.130,blend:.22,margin:[.900,.620],trim:.014,header:.050,pillarless:true,own:true,frit:.60,pull:[.400,.110,-.010,-.020],heel:.712,
+   plan:d=>.115*smooth((d-2.30)/.75),outline:[[1.715,.700,.700],[1.735,.688,.724],[1.800,.684,.800],[1.838,.684,.838],[1.870,.684,.852],[2.045,.684,.864],[2.088,.690,.856],[2.106,.720,.826],[2.110,.760,.760]]},
   seat:1.86,trimming:['#1b1c20','#2a2c31'],cuts:FINE,
-  bonnet(d,x,{yc,yh}){
-   // a low flat centre between the wings; behind the cabin a trough between two fins
-   // (the fins keep clear of the cabin's back corners and close in once they are past it)
-   const k=smooth((d-.05)/.4),r=smooth((d-2.45)/.45),q=smooth((d-3.22)/.60);
-   return mix(yc,yh,smooth((x-mix(.20,mix(.42,mix(.40,.33,q),r),k))/mix(.40,mix(.30,mix(.35,.31,q),r),k)));
+  bonnet(d,x,{yc,yh,w}){
+   // ahead: a low flat lid between two round wings. Behind the doors the metal rises to the sides of the roof and runs back almost level as two
+   // broad fins, with a trough between their upright inner walls
+   const k=smooth((d-.05)/.4),r=smooth((d-2.14)/.34),q=smooth((d-3.60)/.62),fore=mix(yc,yh,smooth((x-mix(.24,.340,k))/mix(.40,.270,k)));if(r<=0)return fore;
+   const hi=mix(mix(.900,.850,smooth((d-2.35)/1.05)),.902,q*q),in0=mix(.400,.420,smooth((d-2.30)/.30)),rx=k917Shoulder(d)[0],u=unit((x-in0)/(w-rx-in0)),fin=x<in0?mix(yc,hi,smooth((x-in0+.036)/.036)):mix(hi,yh,mix(u**1.25,u,.4));
+   return mix(fore,fin,r);
   },
   sideWidth(d,y,{w,t,axles}){
    const mid=smooth((d-1.42)/.24)*(1-smooth((d-2.45)/.35));
    let o=0;axles.forEach(([a,r])=>{const q=Math.hypot(d-a,Math.max(0,y-r))-(r+.030);o=Math.max(o,.012*smooth((.09-q)/.09));});
-   return w+.008*Math.sin(Math.PI*Math.min(1,t*1.1))-.044*t**2.6-mid*.014*bump(y-.52,.11)+mid*.014*smooth((.235-y)/.012)+o;
+   return w+.008*Math.sin(Math.PI*Math.min(1,t*1.1))-.040*t**2.6-mid*.014*bump(y-.52,.11)+mid*.014*smooth((.235-y)/.012)+o;
   },
   // behind the rear wheel the skin is no more than a shelf, high over the gearbox
-  hem:(d,open)=>Math.max(open,mix(0,mix(.650,.670,unit((d-3.5)/.7)),smooth((d-3.34)/.05))),
-  floor:d=>mix(mix(.080,.070,smooth((d-.2)/.4)),.600,smooth((d-3.33)/.06)),
+  hem:(d,open)=>Math.max(open,mix(0,mix(.650,.735,smooth((d-3.45)/.75)),smooth((d-3.34)/.05))),
+  floor:d=>mix(mix(.080,.070,smooth((d-.2)/.4)),mix(.600,.690,smooth((d-3.5)/.7)),smooth((d-3.33)/.06)),
  },
 };
+const k917Shoulder=SHAPES13D.k917.shoulderAt;
 export const WHEELS13D={
  // black, five short fat spokes round a copper-coloured nut
  k917:{count:5,width:.0420,lip:.020,twist:0,caliper:'#33363a',dish:.030,hub:true,cap:'#c79a86',taper:[1.0,.90,1.10,1.50]},
@@ -48,37 +52,38 @@ export function features13d(kit){
  const {spin,turned,shop}=clubTools(kit),{dense}=forms26(kit),{branded}=parts26(kit);
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),deep=[.004,.005,.007],ink=[.010,.011,.013],clear=[.80,.83,.86],orange=[1,.19,.018],chrome=[steel,CHROME],trimmed=C(.26,.15,.70);
  return {
- k917(ctx){
-  const {g,G,S,hero,close,hi,far,paint,PAINT,rear,bonnet,side,dz,line,twin,blob,prow,stern,screen,pane}=ctx,{rod,drum,box}=shop(ctx);
+
+ k917(ctx,opt={}){
+  const {g,G,S,hero,close,hi,far,paint,PAINT,rear,bonnet,side,dz,line,twin,blob,prow,stern,screen,pane}=ctx,{rod,drum,box}=shop(ctx),wing=overWing(ctx),{band=true,letters=true,boxes}=opt;
   const shut=tint(paint,.15),edge=tint(paint,.9),deck=(x,d,l)=>bonnet(d,x,l),n=hero?22:close?14:hi?8:4,ax=S.front+G.WB;
   const disc=(f,x,y,r,l,rings,ry=r)=>{const m=close?(hero?24:16):hi?10:5;for(const [r0,r1,q,c,k] of rings)grid(g,range(m,t=>[r0,r1].map(v=>f(x+r*v*Math.cos(t*2*Math.PI),y+ry*v*Math.sin(t*2*Math.PI),l+q))),c,k);};
-  // (the dark hem under the cabin's back corners shows between the fins: it is painted there)
-  for(let i=0;i<g.n;i++){const o=i*17,d=g.v[o+2]-G.z0;if(d>2.5&&d<3.6&&g.v[o+1]>.50&&g.v[o+1]<.82&&Math.abs(g.v[o])>.36&&Math.abs(g.v[o])<.70&&g.v[o+16]===0&&[0,1,2].every(k=>g.v[o+6+k]<.06)){for(let k=0;k<3;k++)g.v[o+6+k]=paint[k];for(let k=0;k<4;k++)g.v[o+9+k]=PAINT[k];}}
+  // (the finish darkens the deck under a cabin, as far as a plain oblong reaches: the fins stand in the open)
+  for(let i=0;i<g.n;i++){const o=i*17,d=g.v[o+2]-G.z0;if(Math.abs(g.v[o+12]-1.02)<.004&&(d>2.12&&Math.abs(g.v[o])>.375||d>3.14))g.v[o+12]=1;}
   // The chin is orange right across, up to a level line, and so is a strip along each sill.
-  for(let i=0;i<g.n;i++){const o=i*17,y=g.v[o+1],d=g.v[o+2]-G.z0;if(y<.225&&d<.62&&[0,1,2].every(k=>Math.abs(g.v[o+6+k]-paint[k])<1e-5)){for(let k=0;k<3;k++)g.v[o+6+k]=orange[k];for(let k=0;k<4;k++)g.v[o+9+k]=trimmed[k];}}
+  if(band)for(let i=0;i<g.n;i++){const o=i*17,y=g.v[o+1],d=g.v[o+2]-G.z0;if(y<.225&&d<.62&&[0,1,2].every(k=>Math.abs(g.v[o+6+k]-paint[k])<1e-5)){for(let k=0;k<3;k++)g.v[o+6+k]=orange[k];for(let k=0;k<4;k++)g.v[o+9+k]=trimmed[k];}}
   twin(()=>{
+   const lipC=band?[orange,trimmed]:[edge,PAINT];
+   if(band){
    grid(g,range(close?5:2,t=>range(n,u=>prow(mix(0,1.10,u),mix(.262,.100,t),.0070))),orange,trimmed);
    grid(g,range(close?5:2,t=>range(far?2:hi?7:4,u=>side(mix(.055,S.front-Math.sqrt(Math.max(.001,(G.rF+.030)**2-(mix(.262,.100,t)-G.rF)**2)),u),mix(.262,.100,t),.0070))),orange,trimmed);
    {const D=y=>[S.front+Math.sqrt((G.rF+.030)**2-(y-G.rF)**2)+.01,ax-Math.sqrt((G.rR+.030)**2-(y-G.rR)**2)-.01];
     grid(g,[.205,.150,.100].map(y=>range(far?2:hi?14:6,u=>{const [a,b]=D(y);return side(mix(a,b,u),y,.0040);})),orange,trimmed);
     if(hi)line(side,dense(D(.216).map(d=>[d,.216]),.14),.0060,deep,seal,.004);}
-   // A wide mouth in the chin for the oil cooler, a round duct at each end of it.
-   blob(prow,[[-.02,.128,.206],[.330,.128,.206],[.380,.138,.198]],deep,grille,.006,{n:close?12:5,across:3,r0:0,r1:.024,rim:far?null:[.007,orange,trimmed,.010]});
-   if(hi)for(let j=1;j<(close?5:3);j++){const y=mix(.128,.206,j/(close?5:3));line(prow,[[0,y],[.350,y]],.0034,[.36,.37,.385],METAL,.011);}
-   blob(prow,[[.500,.136,.206],[.600,.140,.206]],deep,grille,.006,{n:close?9:4,across:3,r0:.030,r1:.030,rim:far?null:[.006,orange,trimmed,.010]});
-   // Two lamps in a row behind one clear cover that follows the slope of the wing.
-   const eye=[[.560,.190,.392],[.640,.130,.430],[.750,.118,.452],[.826,.150,.424]];
-   blob(deck,eye,[.012,.013,.016],gloss,.004,{n:close?18:8,across:close?6:3,r0:.024,r1:.050,rim:far?null:[.007,edge,PAINT,.006]});
-   for(const [x,d,r] of far?[[.690,.29,.080]]:[[.640,.296,.056],[.752,.292,.056]])disc(deck,x,d,r,.008,close?[[.86,1,.002,...chrome],[.52,.88,.002,[.52,.55,.58],LENS],[.0005,.53,.007,[.70,.73,.76],LENS]]:[[.0005,1,0,clear,LENS]],r*1.15);
-   // Orange flashes round the lamps, as on the casting; black ducts in the nose that let the air out again.
-   if(hi){line(deck,dense([[.540,.180],[.545,.400],[.600,.452],[.750,.476]],.06),.0150,orange,trimmed,.006);}
-   blob(deck,[[.070,.470,.640],[.300,.470,.640],[.350,.490,.625]],deep,grille,.005,{n:close?12:5,across:3,r0:.020,r1:.024,rim:far?null:[.008,edge,PAINT,.008]});
-   if(hi)for(let j=0;j<(close?5:3);j++){const d=.500+j*(close?.029:.058);line(deck,dense([[.082,d],[.322,d]],.12),.0060,[.050,.052,.060],satin,.010);}
+   }
+   // Three slots side by side in the lip of the nose, upright walls between them.
+   blob(prow,[[-.02,.150,.226],[.255,.150,.226],[.275,.154,.222]],deep,grille,.012,{n:close?10:4,across:3,r0:0,r1:.012,rim:far?null:[.007,...lipC,.013]});
+   blob(prow,[[.318,.152,.226],[.332,.150,.228],[.440,.156,.226],[.492,.172,.216]],deep,grille,.012,{n:close?10:4,across:3,r0:.012,r1:.040,rim:far?null:[.007,...lipC,.013]});
+   if(hi)for(let j=1;j<(close?4:3);j++){const y=mix(.150,.226,j/(close?4:3));line(prow,[[0,y],[.250,y]],.0030,[.16,.165,.17],METAL,.016);}
+   // The tall lamp covers: rounded panes that climb each wing from the lip almost to its crest, two round lamps one above the other behind them.
+   const eye=[[.085,.640,.775],[.110,.610,.815],[.200,.592,.872],[.340,.588,.906],[.480,.596,.916],[.590,.612,.900],[.622,.640,.868]];
+   blob(wing,eye,[.20,.21,.225],C(.10,.35,.90),.011,{n:close?24:10,across:close?8:4,r0:.030,r1:.050,rim:far?null:[.0085,ink,seal,.010]});
+   for(const [d,x,r] of far?[[.33,.75,.090]]:[[.190,.735,.062],[.400,.752,.078]])disc((a,b,l)=>wing(b,a,l),x,d,r,.015,close?[[.88,1,.002,...chrome],[.56,.90,.001,[.80,.82,.84],LENS],[.0005,.57,.007,[.93,.94,.95],LENS]]:[[.0005,1,0,clear,LENS]],r*1.12);
+   if(band&&hi)line(wing,dense([[.120,.560],[.300,.545],[.480,.552],[.640,.590]],.06),.0130,orange,trimmed,.006);
    if(far)return;
    // Louvres on the crest of each wing, over the wheel.
-   blob(deck,[[.690,.900,1.140],[.830,.900,1.140]],shut,PAINT,.002,{n:close?7:4,across:4,r0:.014,r1:.014,rim:[.006,edge,PAINT,.006]});
-   if(hi)for(let j=0;j<(close?8:4);j++){const d=.916+j*(close?.0290:.060);line(deck,[[.700,d],[.820,d]],.0080,deep,seal,.007);}
-   line(bonnet,dense([[.700,0],[.712,.400]],.12),.0040,shut,seal,.003);
+   if(hi)for(let j=0;j<(close?8:4);j++){const d=.930+j*(close?.0340:.070);line(deck,[[.640,d],[.840,d+.006]],.0085,deep,seal,.004);}
+   // The lid in the nose, narrower towards the lip, with a step along its front.
+   line(bonnet,dense([[.120,0],[.124,.270],[.150,.300],[.700,.372],[.745,.345],[.752,0]],.08),.0050,shut,seal,.003);line(bonnet,dense([[.300,0],[.300,.262]],.12),.0038,shut,seal,.003);
    line(side,dense([[1.440,.650],[1.436,.420],[1.420,.110]],.1),.0046,shut,seal,.003);
    // Door: it runs up into the roof; two bright ribs behind it; a flush catch.
    const door=[[1.545,.655],[1.530,.600],[1.545,.250],[2.030,.250],[2.075,.300],[2.090,.655]];if(hi)line(side,close?dense(door,.12):door,.0050,shut,seal,.003);
@@ -87,17 +92,13 @@ export function features13d(kit){
    // Where the tail parts from the cabin; a cut for the brakes in the haunch.
    line(side,dense([[SPLIT,.660],[SPLIT,.110]],.1),.0062,deep,seal,.004);line(bonnet,dense([[SPLIT,.560],[SPLIT,.860]],.1),.0062,deep,seal,.004);
    blob(side,[[2.450,.596,.650],[2.560,.576,.664],[2.690,.584,.654]],deep,grille,.004,{n:close?12:6,across:3,r0:.030,r1:.024,rim:[.007,edge,PAINT,.007]});
-   // The fins end in a thin turned edge; two round red lamps under each, set in the open back.
-   g.tube(range(hero?20:close?12:6,t=>{const x=mix(.02,.925,t),p=bonnet(4.236,x,.004);return p;}),.0110,.0110,{sides:close?6:4,c:edge,m:PAINT,up:[0,1,0]});
-   for(const [x,y] of [[.800,.735],[.690,.722]]){const p=rear(x,y,0),at=turned([x,y,p[2]+.002],[0,.02,1]);if(hi)spin(g,at,[[.044,-.01],[.045,.010],[.039,.014],[.036,.008]],close?20:10,ink,gloss);spin(g,at,[[.037,.008],[.026,.018],[.0005,.022]],close?16:8,red,LIGHT);}
-   if(hi)line(rear,dense([[0,.690],[.60,.694]],.12),.0100,deep,seal,.004);
-  });
-  // Two long scoops stand beside the engine cover, square mouths forward, falling away along the fins.
-  twin(()=>{
-   const row=[[2.330,.560,.074,.176],[2.350,.560,.082,.186],[2.480,.566,.080,.176],[2.680,.580,.070,.128],[2.900,.600,.054,.066],[3.080,.616,.034,.014]].filter((_,i)=>hi||i!==1&&i!==3),base=(d,x)=>bonnet(d,x)[1];
-   grid(g,row.map(([d,x,w,h])=>[[-1.06,-.02],[-1,.55],[-.88,.88],[-.45,1],[.45,1],[.88,.88],[1,.55],[1.06,-.02]].map(([k,v])=>[x+k*w,base(d,x)+(v>0?v*h:-.010),dz(d)])),paint,PAINT,true);
-   grid(g,[.90,.06].map(v=>[-.86,0,.86].map(k=>[.560+k*.074,base(2.33,.56)+v*.176,dz(2.3335)])),deep,grille,true);
-   if(hi)g.tube([[-1.04,.0],[-1,.55],[-.88,.88],[-.45,1],[.45,1],[.88,.88],[1,.55],[1.04,0]].map(([k,v])=>[.560+k*.074,base(2.33,.56)+v*.176,dz(2.330)]),.0060,.0060,{sides:close?6:4,c:edge,m:PAINT,up:[0,0,1]});
+   // The deck between them ends a hand's breadth sooner, in a low panel.
+   if(!far)grid(g,[.736,.728,.690,.645].map((y,i)=>range(close?6:3,u=>{const p=bonnet(4.250,mix(0,.398,u));return [p[0],y,p[2]+(i?.004:-.004)];})),paint,PAINT,false);
+   // The two fins are cut off square: a thin turned edge along each top, two round red lamps in each end.
+   g.tube(range(hero?16:close?10:5,t=>{const x=mix(.424,.930,t),p=bonnet(4.236,x,.002);return p;}),.0100,.0100,{sides:close?6:4,c:edge,m:PAINT,up:[0,1,0]});
+   // (boxes: square lamps on a dark frame under each fin instead)
+   if(boxes){box(.700,.690,4.150,.400,.130,.090,ink,satin);box(.760,.678,4.198,.150,.070,.010,red,LIGHT);box(.660,.678,4.198,.036,.070,.010,orange,LENS);rod([[.500,.660,4.05],[.380,.340,3.90]],.030,ink,satin,close?6:4);rod([[.880,.660,4.05],[.700,.400,3.86]],.030,ink,satin,close?6:4);}
+   else for(const [x,y] of [[.800,.812],[.655,.812]]){const p=rear(x,y,0),at=turned([x,y,p[2]+.002],[0,.02,1]);if(hi)spin(g,at,[[.050,-.01],[.051,.010],[.045,.014],[.041,.008]],close?20:10,ink,gloss);spin(g,at,[[.042,.008],[.030,.018],[.0005,.022]],close?16:8,red,LIGHT);}
   });
   // Painted metal between the deck and the glass, ahead of the screen and behind the engine cover.
   if(!far)for(const [k,t0,d0,back] of [[0,.030,1.075,false],[2,.965,3.330,true]]){
@@ -128,7 +129,7 @@ export function features13d(kit){
    if(hi){box(0,.470,4.00,.300,.110,.050,ink,grille);for(let j=0;j<(close?6:3);j++)box(0,.424+j*(close?.018:.040),4.028,.290,.007,.006,[.36,.37,.385],METAL);}
   }
   // White letters round each tyre; the word is made up.
-  if(hero){branded(ctx,0,'VELTRIX',G.rF-.056,.030,.62,-.9);branded(ctx,1,'VELTRIX',G.rR-.060,.032,.60,-.9);}
+  if(hero&&letters){branded(ctx,0,'VELTRIX',G.rF-.056,.030,.62,-.9);branded(ctx,1,'VELTRIX',G.rR-.060,.032,.60,-.9);}
   // The fan seen through the engine cover on the meshes that do not open; the opener models the engine in full.
   if(close&&!hero){box(0,.500,2.86,.60,.12,.86,dark,satin);drum([0,.660,2.84],'y',[[.165,-.05],[.172,.010],[.158,.014],[.150,-.004],[.0005,0]],[.40,.41,.43],METAL,18);}
  },

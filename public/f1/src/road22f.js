@@ -2,9 +2,9 @@
 // it, two doors in the tail. One of the 2022 Red Line Club releases, in the form of road26.js.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {blownV8,along} from './road22d.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {blownV8,along} from './road22d.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const BELT=.985; // where the flank meets the panel above it
 const GATE=[.618,.455,1.704]; // the doors in the tail: half their width, foot, top

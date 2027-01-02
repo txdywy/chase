@@ -2,9 +2,9 @@
 // the whole nose, hips that swell over the rear wheels, a black roof whose bright edge runs on round the side windows, a black
 // dome on the bonnet. From photographs of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {coupeBay} from './road13.js?v=4';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));

@@ -1,4 +1,4 @@
-import {pack as N} from './road100-99-f.js?v=3';
+import {pack as N} from './road100-99-f.js?v=4';
 const keys=['100-29697-nomad-black','100-29697-nomad-aqua'],d='100-24553-custom',s=N.shapes[d];
 export const shapes={[keys[0]]:{...s,trimming:['#242426','#35353a',true]},[keys[1]]:{...s,trimming:['#eeede4','#d7d6cf',true]}};
 export const wheels=Object.fromEntries(keys.map(k=>[k,{...N.wheels[d],tone:'#d6d6d3',cap:'#d7d7d3',bright:true,polished:true}]));

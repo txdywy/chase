@@ -318,3 +318,24 @@ now stand on the shells that the club's cars of the same years got (`roadrlc-tri
 roof and the post behind the door, `posts` and `ribs` the smooth roof and the single leaning post of the custom Nomads. The black custom
 Nomad wears its flames again: its artwork had been registered as a second layer, which nothing drew. From photographs; what they do not show
 (the undersides, the cabins, the far side) is estimated.
+
+## The old hot rods, the record cars and the show cars (`road100-fine-21.js`, `road100-fine-22.js`, `road100-fine-23.js`)
+
+Twelve castings that still had their first bodies, all drawn anew from photographs, with artwork of their own.
+
+| Car | Ids | What it has now |
+| --- | --- | --- |
+| 1932 Ford Hi-Boy | 2425, 2451, 2476, 2486, 2620 | the body without wings on bare rails, a blown V8 in the open, the grille shell of each casting, a low screen |
+| Fuel altereds | 2384, 2397 | the short Topolino body behind the engine, coil springs, a frame of thin tube, the parachute's pack |
+| Fuel altered with a wing | 2398 | the bucket of 1923 under a wing on black struts, a grey board round the driver, two small wheels at the back |
+| Belly tank | 2213, 2497 | a drop tank with its seam, an open clear cowl, a pierced arm to the front axle, disc wheels; both castings share it |
+| Mantaray | 2211 | the split nose, humps over the front wheels, eight throats in a framed bay, the bubble to the right of the middle, the wide tail |
+| Outlaw | 2222 | the tub that leans forward, the white shell behind a seat of rolls, a sheet of clear plastic, the nose on its own, three pipes a side |
+
+`road100-engine.js` holds the bare engines of these cars, `road100-bare.js` the way to draw a car of which nothing but the wheels is kept.
+The bubble of 2211 stood to the left before; the photograph from behind shows it to the right.
+
+The three Cobras (2073, 2229, 2408) were right in shape. They gained the closed oval bumper behind with its uprights, the guards at the
+mouth, the plate's holder, the slots in the flank and a rounder door. The Camaros of 1968 and 1969 (`road100-fine-2.js`) got plain grilles,
+square lamps in the tail, the ribbed blower with its scoop and the ribbed lamp covers of the castings that have them.
+Undersides, the inside of the cabins and what no photograph shows are estimated.

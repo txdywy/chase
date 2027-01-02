@@ -2,8 +2,8 @@
 // panels inside, pipes along the sills. One of the 2025 Red Line Club releases, in the form of road26.js.
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const FINE=[[0,.06,.12,.20,.30,.40,.50,.60,.70,.80,.90,1],[0,.10,.25,.45,.65,.85,1]];
 const BELT=1.252; // where the flank meets the panel above it

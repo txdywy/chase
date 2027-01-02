@@ -2,26 +2,29 @@
 // a level roof in white over a glasshouse with blacked-out pillars, a wheel at each corner under black arches.
 // From the photograph of the casting and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {straight} from './roadmodern.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.11,.16,.22,.29,.36,.43,.50,.57,.64,.71,.78,.85,.92,1],[0,.08,.16,.28,.42,.56,.68,.80,.90,1]];
 // The lid: its half width and rear edge. The scoop: its mouth, its end, half its width. The door's shut line.
-const EDGE=d=>mix(.370,.715,smooth((d-.08)/.42)),LID=.960,L0=3.600,SCOOP=[.560,.800,.170];
-const DOOR=[[1.120,.905],[1.080,.820],[1.070,.640],[1.076,.330],[1.100,.262],[2.190,.262],[2.246,.330],[2.270,.560],[2.262,.780],[2.246,.930]];
+const EDGE=d=>mix(.370,.715,smooth((d-.08)/.42)),LID=.960,L0=3.630,SCOOP=[.560,.800,.170];
+const DOOR=[[1.215,.890],[1.150,.850],[1.128,.780],[1.112,.600],[1.116,.420],[1.132,.282],[2.300,.286],[2.340,.440],[2.366,.640],[2.362,.800],[2.330,.890],[2.290,.936]];
 
 export const SHAPES12V={
- mini01:{
-  front:.665,length:L0,fairing:.11,crisp:.012,clearance:.030,ownDoors:true,
+ mini01:straight({
+  front:.625,length:L0,fairing:.11,crisp:.012,clearance:.030,ownDoors:true,
   shoulder:[.105,.085],sill:.150,flare:[0,.5,.6],sidewall:[.006,.006],
   shoulderAt(d){const e=1-smooth(d/.30),b=1-smooth((L0-d)/.34);return [.110-.030*e-.010*b,.088-.026*e];},
-  body:[[0,.640,.590,.600],[.04,.694,.652,.676],[.11,.752,.722,.738],[.22,.806,.788,.784],[.40,.858,.846,.816],[.62,.900,.884,.832],[.84,.932,.908,.836],[1.00,.946,.922,.834],[1.40,.956,.936,.830],[2.00,.970,.950,.830],[2.60,.986,.968,.834],[3.00,.996,.976,.832],[3.26,.996,.970,.814],[3.44,.984,.952,.778],[3.54,.962,.924,.734],[L0,.926,.884,.690]],
-  nose:[[.120,.050],[.160,.010],[.220,0],[.400,0],[.470,.008],[.560,.026],[.640,.050]],
-  tail:[[.190,.060],[.240,.014],[.310,0],[.450,0],[.480,.018],[.700,.026],[.880,.040]],
+  body:[[0,.640,.592,.600],[.04,.682,.642,.680],[.11,.722,.698,.742],[.22,.772,.752,.786],[.40,.830,.812,.818],[.625,.876,.854,.834],[.84,.908,.878,.840],[1.00,.928,.890,.838],[1.40,.930,.904,.834],[2.00,.942,.926,.832],[2.60,.958,.946,.836],[3.10,.974,.964,.832],[3.30,.976,.962,.808],[3.46,.968,.946,.770],[3.56,.950,.922,.728],[L0,.926,.892,.690]],
+  nose:[[.120,.060],[.170,.018],[.240,.004],[.340,0],[.470,.002],[.530,.014],[.590,.034],[.640,.060]],
+  tail:[[.200,.130],[.270,.070],[.350,.026],[.440,.002],[.520,0],[.575,.022],[.605,.066],[.720,.076],[.820,.094],[.900,.126],[.940,.160]],
   sweep:[.215,.165],
-  roof:[[.980,.950],[1.140,1.090],[1.300,1.210],[1.450,1.300],[1.600,1.342],[1.780,1.372],[2.050,1.388],[2.400,1.390],[2.760,1.378],[3.040,1.352],[3.200,1.314],[3.300,1.230],[3.400,1.090],[3.470,.985]],pull:.10,
-  cabin:{a:.950,b:1.620,c:3.150,d:3.480,base:.715,roof:.575,door:2.230,quarter:2.980,crown:.030,round:.095,blend:.22,margin:[.930,.900],trim:.016,frit:.880},
+  roof:[[1.060,1.010],[1.160,1.105],[1.260,1.204],[1.350,1.286],[1.410,1.326],[1.500,1.344],[1.700,1.350],[2.300,1.356],[2.900,1.352],[3.060,1.340],[3.150,1.300],[3.230,1.210],[3.310,1.108],[3.390,1.008]],pull:.040,
+  // (the roof lies like a lid on a band of glass and black posts that runs right round the car)
+  cabin:{a:.985,b:1.410,c:3.120,d:3.430,base:.722,roof:.560,door:2.300,quarter:3.200,crown:.060,round:.060,pull:[.170,.075,-.050,-.075],blend:.16,margin:[.930,.900],trim:.012,frit:.880,paint:'#0b0c0e',own:true,lean:0,
+   outline:[[1.205,.899,.903],[1.265,.901,.965],[1.360,.904,1.092],[1.460,.908,1.226],[1.512,.910,1.290],[1.545,.911,1.312],[2.000,.924,1.320],[2.600,.940,1.320],[2.990,.950,1.316],[3.050,.952,1.300],[3.100,.954,1.196],[3.150,.956,1.076],[3.196,.958,.966]]},
   seat:1.98,trimming:['#17181b','#24262b'],cuts:FINE,
   bonnet(d,x,{yc,yh,t}){
    // a round lid with a crease either side, and the scoop's low hood
@@ -33,7 +36,7 @@ export const SHAPES12V={
    return w+.004*Math.sin(Math.PI*Math.min(1,t*1.1))-.030*t**2.6+o-.012*smooth((.32-y)/.12);
   },
   hem:(d,open)=>Math.max(open,mix(0,.170,smooth((d-3.20)/.30))),floor:d=>mix(.150,.200,smooth((d-3.1)/.4)),
- },
+ }),
 };
 export const WHEELS12V={
  // white wheels: eight broad webs with a slot between each pair, a shallow dish
@@ -62,38 +65,44 @@ export function features12v(kit){
    if(hi){disc(pod,.555,.640,.010,[[.050,.040,.024,...chrome]],1.05);disc(prow,.545,.318,.010,[[.050,.040,.010,...chrome],[.040,.0005,.018,clear,LENS]]);}
    if(hi)disc(prow,.640,.455,.004,[[.036,.029,.008,...chrome],[.029,.0005,.014,amber,LENS]]);
    // ---- tail: upright lamps in plated surrounds, the recess for the plate, black valance, twin pipes in the middle ----
-   blob(stern,[[.520,.690,.842],[.534,.668,.862],[.630,.668,.858],[.648,.690,.836]],ruby,LIGHT,.012,{n:close?10:5,across:close?5:2,r0:.012,r1:.012,rim:far?null:[.012,...chrome,.014]});
-   if(hi)blob(stern,[[.545,.726,.768],[.556,.720,.774],[.612,.720,.774],[.624,.728,.766]],[.80,.80,.80],LENS,.022,{n:6,across:3,r0:.008,r1:.008});
-   blob(stern,[[-.02,.500,.640],[.250,.500,.640],[.286,.512,.628]],shut,satin,.002,{n:8,across:3,r0:0,r1:.020,rim:[.005,shut,seal,.004]});
+   blob(stern,[[.560,.648,.842],[.576,.632,.866],[.650,.640,.862],[.706,.668,.800]],ruby,LIGHT,.012,{n:close?10:5,across:close?5:2,r0:.012,r1:.012,rim:far?null:[.012,...chrome,.014]});
+   if(hi)blob(stern,[[.584,.722,.768],[.596,.716,.774],[.650,.716,.774],[.664,.724,.766]],[.80,.80,.80],LENS,.022,{n:6,across:3,r0:.008,r1:.008});
+   blob(stern,[[-.02,.640,.784],[.250,.640,.784],[.286,.652,.772]],shut,satin,.002,{n:8,across:3,r0:0,r1:.020,rim:[.005,shut,seal,.004]});
    blob(stern,[[-.02,.196,.300],[.500,.196,.300],[.580,.206,.292]],coal,moulded,.006,{n:10,across:3,r0:0,r1:.024});
    if(far)return;
    disc(stern,.070,.240,.010,[[.048,.040,.030,...chrome],[.040,.0005,-.010,deep,grille]]);
-   if(hi)line(stern,[[0,.462],[.300,.462],[.660,.470]],.0040,shut,seal,.003);
-   if(hi)blob(stern,[[-.02,.654,.676],[.180,.654,.676],[.196,.658,.672]],...chrome,.018,{n:6,across:3,r0:0,r1:.008});
-   if(close)line(rear,dense([[0,.480],[.500,.486],[.505,.660],[.490,.880]],.1),.0044,shut,seal,.004);
+   if(hi)line(stern,[[0,.590],[.300,.590],[.760,.592]],.0040,shut,seal,.003);
+   if(!far)blob(stern,[[-.02,.420,.462],[.620,.420,.462],[.690,.424,.458]],...chrome,.016,{n:14,across:3,r0:0,r1:.020});
+   if(hi)blob(stern,[[-.02,.790,.816],[.280,.790,.814],[.310,.794,.806]],...chrome,.020,{n:6,across:3,r0:0,r1:.008});
+   if(close)line(rear,dense([[0,.602],[.480,.606],[.520,.660],[.540,.900]],.1),.0044,shut,seal,.004);
    // ---- black arches and sills ----
    for(const [a,R,p,q] of [[A,G.rF,-.06,1.04],[Z,G.rR,-.04,1.06]]){const r=R+.030,m=hero?30:close?20:hi?12:6;
-    grid(g,range(m,t=>{const s=Math.PI*mix(p,q,t);return [[.000,.001],[.006,.013],[.060,.013],[.068,.002]].map(([o,l])=>{const d=Math.min(L0-.035,Math.max(.235,a-(r+o)*Math.cos(s)));return side(d,Math.max(.165,R+(r+o)*Math.sin(s)),l);});}),coal,moulded,true);}
+    grid(g,range(m,t=>{const s=Math.PI*mix(p,q,t);return [[.000,.001],[.006,.013],[.084,.013],[.094,.002]].map(([o,l])=>{const d=Math.min(L0-.035,Math.max(.205,a-(r+o)*Math.cos(s))),y=Math.max(.165,R+(r+o)*Math.sin(s));return side(S.unsweep(d,y),y,l);});}),coal,moulded,true);}
    grid(g,range(close?10:4,t=>{const d=mix(A+G.rF+.070,Z-G.rR-.070,t);return [[.158,.004],[.164,.013],[.232,.013],[.240,.002]].map(([y,l])=>side(d,y,l));}),coal,moulded);
    // ---- bonnet: its shut line comes down round the lamps, the mouth of the scoop, washers, wipers ----
    line(bonnet,[[.085,0],[.085,.200],[.094,.320],...range(close?14:hi?8:4,t=>{const d=mix(.140,LID-.030,t);return [d,EDGE(d)+.012];}),[LID,.690],[LID+.004,.400],[LID+.004,0]],.0048,deep,seal,.004);
    if(hi){grid(g,range(6,t=>{const x=.122*t,y0=bonnet(SCOOP[0]-.006,x)[1],y1=bonnet(SCOOP[0]+.034,x)[1];return [[y0+.003,-.003],[y1-.006,.012]].map(([y,o])=>[x,y,dz(SCOOP[0]+o)]);}),deep,grille,true);line(bonnet,range(6,t=>[SCOOP[0]+.034,.122*t]),.0060,...chrome,.004);}
-   if(hi){line(bonnet,[[.985,.02],[.985,.660]],.0110,black,seal,.004);for(const [x0,x1] of [[.05,.52]])rod([[x0,bonnet(1.00,x0)[1]+.018,1.000],[x1,bonnet(1.00,x1)[1]+.022,1.010]],.0060,black,rubber);}
+   if(hi){line(bonnet,[[.976,.02],[.976,.660]],.0110,black,seal,.004);for(const [x0,x1] of [[.05,.52]])rod([[x0,bonnet(.985,x0)[1]+.018,.985],[x1,bonnet(.985,x1)[1]+.022,.995]],.0060,black,rubber);}
    // ---- flank: door, handle, the bright side lamp, the line under the glass ----
    if(hi)line(side,close?dense(DOOR,.12):DOOR,.0044,shut,seal,.004);
-   blob(side,[[1.990,.790,.812],[2.006,.784,.818],[2.140,.784,.818],[2.158,.792,.810]],...chrome,.018,{n:10,across:3,r0:.010,r1:.010});
-   blob(side,[[.905,.700,.736],[.925,.694,.742],[1.030,.704,.740],[1.050,.712,.732]],...chrome,.010,{n:8,across:3,r0:.010,r1:.010});
-   if(hi)blob(side,[[.935,.708,.728],[1.010,.714,.730]],amber,LENS,.014,{n:5,across:2,r0:.006,r1:.006});
-   if(hi)line(side,[[3.120,.836],[3.300,.836],[3.420,.820]],.0034,shut,seal,.003);
+   blob(side,[[2.090,.788,.810],[2.106,.782,.816],[2.240,.784,.818],[2.258,.792,.812]],...chrome,.018,{n:10,across:3,r0:.010,r1:.010});
+   blob(side,[[.868,.720,.756],[.888,.714,.762],[.993,.724,.760],[1.013,.732,.752]],...chrome,.010,{n:8,across:3,r0:.010,r1:.010});
+   if(hi)blob(side,[[.948,.730,.750],[1.000,.734,.750]],amber,LENS,.014,{n:5,across:2,r0:.006,r1:.006});
+   if(hi)line(side,[[3.330,.560],[3.360,.594],[3.440,.600]],.0034,shut,seal,.003);
   });
+  // the edge of the roof, thick as a lid, over the band of glass; a bright line under it; a flap for the fuel on one side
+  {const {screen,pane}=ctx,e=range(far?3:hero?22:close?14:8,t=>screen(1,t,1)),F=range(far?2:hero?14:close?9:5,u=>screen(1,0,u)),B=range(far?2:hero?14:close?9:5,u=>screen(1,1,u)),lip=(p,o,h,z)=>[p[0]+o,p[1]+h,p[2]+z];
+   twin(()=>{grid(g,[...F.slice(0,-1).map((p,i)=>[p,0,-1]),...e.map((p,i)=>[p,1,i?i===e.length-1?.7:0:-.7]),...B.slice(0,-1).reverse().map(p=>[p,0,1])].map(([p,a,b])=>[[.002,-.034],[.013,-.028],[.016,-.010],[.010,.004],[-.030,.010]].map(([o,h])=>lip(p,o*a,h-(o<0?.002:0),o*b))),paint,PAINT,true);
+    if(hi)line((d,y,l)=>{const p=pane(d,y);return [p[0]+l,p[1],p[2]];},S.cabin.outline.filter((_,i)=>i>0&&i<12).map(([d,y])=>[d,y-.010]),.0052,...chrome,.006);});
+   if(hi)line((d,y,l)=>{const q=side(d,y,l);return [-q[0],q[1],q[2]];},range(close?22:12,t=>[2.830+.074*Math.cos(t*2*Math.PI),.826+.074*Math.sin(t*2*Math.PI)]),.0040,shut,seal,.003);}
   twin(()=>{if(far)return;
    // mirrors on the corner of each door's glass, their caps in white
-   const m=[.850,1.010,1.330];rod([[.700,.955,1.400],[m[0]-.06,m[1]-.020,m[2]+.03]],.022,ink,satin);
+   const m=[.860,.975,1.330];rod([[.730,.890,1.340],[m[0]-.06,m[1]-.020,m[2]+.03]],.022,ink,satin);
    g.loft([[-.085,.35,.40],[-.052,.84,.84],[-.005,1,1],[.036,1,1],[.043,.92,.90]].map(([v,a,b])=>({z:dz(m[2]+v),x:m[0],w:.166*a,top:m[1]+.056*b,bot:m[1]-.054*b,e:2.6})),{seg:close?20:8,sub:close?2:1,c:[.84,.85,.85],m:gloss});
    if(hi)grid(g,[-1,1].map(q=>[-1,1].map(k=>[m[0]+q*.064,m[1]+k*.036,dz(m[2]+.0445)])),[.40,.43,.46],CHROME);});
   if(hi)hoop(ctx,0,[[G.rF-.020,.0010],[G.rF-.022,.0045],[G.rF-.030,.0045],[G.rF-.032,.0010]],[.60,.018,.016],enamel);
   if(hi)hoop(ctx,1,[[G.rR-.020,.0010],[G.rR-.022,.0045],[G.rR-.030,.0045],[G.rR-.032,.0010]],[.60,.018,.016],enamel);
-  if(hero)tag(ctx,.570,stern(0,.570,.010)[2],1,'GO 12',[.86,.86,.84],[.05,.05,.06],.300,.080);
+  if(hero)tag(ctx,.708,stern(0,.708,.010)[2],1,'GO 12',[.86,.86,.84],[.05,.05,.06],.300,.080);
   if(close)drum([0,.200,3.10],'z',[[.0005,-.22],[.070,-.21],[.080,-.16],[.080,.16],[.070,.21],[.0005,.22]],steel,METAL,14);void dark;void gloss;
  },
  };

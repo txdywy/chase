@@ -2,7 +2,7 @@
 // plated wheels with real openings, dyed glass, and which parts of the full-size car the casting does not have.
 // From photographs of the castings; no scans, third-party meshes or badges, and the words on them are invented.
 import {STRIDE,lin} from './mesh.js?v=5';
-import {donorPack,inside} from './road100-donor.js?v=2';
+import {donorPack,inside} from './road100-donor.js?v=3';
 import {recoat,sift} from './road100-fine.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,TAU=2*Math.PI;
 export {inside,recoat,sift,lin};

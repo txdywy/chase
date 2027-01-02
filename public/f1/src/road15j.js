@@ -2,9 +2,9 @@
 // plated bar standing in the bed, two solid axles far below the frame. From photographs of the casting and published dimensions; no scans,
 // third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {coupeBay} from './road13.js?v=4';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {coupeBay} from './road13.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
 const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];
@@ -113,7 +113,7 @@ export function features15j(kit){
    if(hi)for(const s of [-1,1])rod([[s*.34,.760,1.60],[s*.34,.720,2.60],[s*.40,.720,3.20],[s*.60,.740,3.40]],.036,...chrome,k);}
   if(hero)tag(ctx,1.280,stern(0,1.280,.010)[2],1,'MULE 70',[.012,.012,.013],[.86,.86,.84],.300,.100);
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;if(close){const L=(w,a,h)=>branded(ctx,k,w,R-.172,.052,h,a);L('LOS ANGELES',.35,.78);L('OFF ROAD',.35+Math.PI,.56);}else hoop(ctx,k,[[R-.140,.0010],[R-.142,.0050],[R-.156,.0050],[R-.158,.0010]],[.40,.40,.40],enamel);}
-  if(!hero)deepen(g);
+  if(!hero&&!ctx.G.S.shallow)deepen(g);
  },
  };
 }
