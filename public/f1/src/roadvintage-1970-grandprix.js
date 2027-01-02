@@ -122,7 +122,7 @@ const S=(()=>{
    {tag:'bay',f:top(bay),open:true,depth:.06,wall:[paint.map(v=>v*.6),PAINT],where:(p,q)=>q.v<1&&p[2]>2.30},
    {tag:'slot',f:top(slot),c:deep,depth:p=>.006+.055*smooth((p[2]-.96)/.36),where:(p,q)=>q.v<1,least:0},{tag:'gill',side:1,f:top(gill),c:deep,depth:p=>.004+.03*smooth((p[2]-1.17)/.16),where:(p,q)=>q.v<1,least:1},
    {tag:'mouth',patch:1,f:p=>mouth(p[0],p[1]),c:deep,depth:.030,wall:ink},
-   {tag:'panel',patch:2,f:p=>panel(p[0],p[1]),c:[lin('#131415'),t.C(.60,.02,.12)],depth:.045},
+   {tag:'panel',patch:2,f:p=>panel(p[0],p[1]),c:[lin('#131415'),t.C(.23,.04,.81)],depth:.045},
    {tag:'nose60',f:top(oval(.53,0,.175,.185)),c:white,least:0,where:(p,q)=>q.v<1},{tag:'deck60',f:top(oval(3.56,0,.190,.190)),c:white,least:0,where:(p,q)=>q.v<1},
    {tag:'door60',f:p=>oval(1.96,.560,.185,.185)(p[2],p[1]),c:white,least:0,where:(p,q)=>q.v>1.02},
   ],{part:shut,hinge:pin});
@@ -141,7 +141,14 @@ const S=(()=>{
     face([q(-.085,.004),q(-.080,.050)],...ink,[0,0,-1]);face([q(-.095,.052),q(.075,.046),q(.115,0)],paint,PAINT,[0,1,0]);for(const v of [-.082,.082])face([[p(-.095,v,.052),p(.075,v,.046),p(.115,v,0)],[p(-.095,v,-.004),p(.075,v,-.004),p(.115,v,-.004)]],paint,PAINT,[Math.sign(v),0,0]);
     if(hi){face([-.060,.055].map(u=>range(2,k=>p(u,mix(-.055,.055,k),.055))),...ink,[0,1,0]);if(close){for(let j=0;j<5;j++)face([-.060,.055].map(u=>[-.004,.004].map(e=>p(u,-.048+j*.024+e,.058))),paint,PAINT,[0,1,0]);for(let j=0;j<4;j++)face([-.004,.004].map(e=>[-.055,.055].map(v=>p(-.045+j*.03+e,v,.058))),paint,PAINT,[0,1,0]);}}
     // three red lamps a side in the black panel, narrower at the foot
-    for(const x of [.430,.605,.780]){const back=y=>L+B.warp(L,x,y)-.030,h=[[.036,.545],[.046,.565],[.050,.675],[.044,.692]];face(h.map(([w,y])=>[-1,-.6,.6,1].map(k=>z([x+k*w,y,back(y)+(Math.abs(k)<1?.022:0)]))),lin('#d3482c'),t.kit.LIGHT,[0,0,1]);}});
+    for(const x of [.430,.605,.780]){
+     const rows=hi?[[.032,.545,0],[.037,.550,.65],[.041,.559,1],[.047,.661,1],[.047,.678,.95],[.044,.688,.65],[.039,.692,0]]:[[.036,.545,0],[.046,.565,1],[.050,.675,1],[.044,.692,0]];
+     const across=close?[-1,-.93,-.79,-.5,0,.5,.79,.93,1]:[-1,-.6,.6,1];
+     face(rows.map(([w,y,h])=>across.map(k=>{
+      const u=x+k*w,l=.005+h*(.012+.009*(1-k*k))*Math.min(1,(1-Math.abs(k))*6);
+      return z([u,y,L+B.warp(L,u,y)-.030+l]);
+     })),lin('#d3482c'),t.kit.LIGHT,[0,0,1]);
+    }});
    if(hi)for(const [a,b] of [[[-.235,.440],[-.235,.545]],[[-.235,.545],[.235,.545]],[[.235,.545],[.235,.440]]])rod([a,b].map(([x,y])=>[x,y,L+B.warp(L,Math.abs(x),y)-.042]),.008,...ink,5);});
   // ---- what stays: pan, axles, black cockpit, the wheel on the right, the blue screen round it ----
   pan([[.12,.50,.255],[.50,.52,.240],[1.38,.52,.228],[1.44,.895,.236],[2.58,.895,.236],[2.70,.52,.228],[3.9,.52,.245],[4.0,.46,.290]],dull,.026);axle(G.rF,F);axle(G.rR,R);
@@ -155,7 +162,12 @@ const S=(()=>{
   // the bare bulkhead behind the driver, and the cast twelve with its trumpets in two rows
   {const o=[[-.030,.60],[-.030,.800],[.055,.955],[.100,.975],[.230,.975],[.275,.955],[.350,.820],[.350,.60]],q=d=>o.map(([x,y])=>z([x,y,d])),m=d=>o.map(()=>z([.16,.70,d]));face([q(2.322),m(2.322)],...grey,[0,0,-1]);face([q(2.352),m(2.352)],...grey,[0,0,1]);face([q(2.322),q(2.352)],...grey,[0,1,0]);}
   form(0,[[2.36,.34,.50,.860],[3.02,.34,.50,.860]],...grey,{e:12,seg:12});form(0,[[2.34,.72,.28,.60],[3.05,.72,.28,.60]],...grey,{e:8,seg:14});form(0,[[3.02,.36,.28,.56],[3.45,.38,.28,.50],[3.85,.24,.30,.44]],...grey,{e:4,seg:14});
-  if(hi)for(let j=0;j<6;j++){const d=2.425+j*.106;for(const s of [-1,1]){drum([s*.072,.855,d],'y',[[.034,0],[.031,.060],[.033,.165],[.036,.178],[.024,.178],[.020,.150],[.0005,.145]],...grey,pick(14,9,6));if(close){box(s*.176,.800,d,.020,.100,.050,...grey);drum([s*.340,.560,d],'x',[[.026,s*.0],[.026,s*.03],[.0005,s*.03]],...grey,8);}}}
+  if(hi)for(let j=0;j<6;j++){const d=2.425+j*.106;for(const s of [-1,1]){const centre=[s*.072,.855,d],m=pick(22,14,7);
+   // One continuous rolled lip with the shaded bore meeting its inside edge.
+   const outer=close?[[.039,0],[.039,.009],[.034,.014],[.030,.029],[.029,.130],[.031,.148],[.036,.162],[.043,.172],[.044,.178],[.042,.182],[.036,.183],[.032,.179]]:[[.036,0],[.029,.131],[.042,.172],[.041,.182],[.032,.179]];
+   drum(centre,'y',outer,...grey,m);
+   drum(centre,'y',close?[[.032,.179],[.028,.171],[.022,.150],[.021,.125],[.0005,.123]]:[[.032,.179],[.020,.145],[.0005,.135]],[.088,.090,.085],t.C(.5,.58,.18),m);
+   if(close){box(s*.176,.800,d,.020,.100,.050,...grey);drum([s*.340,.560,d],'x',[[.026,s*.0],[.026,s*.03],[.0005,s*.03]],...grey,8);}}}
   else for(const s of [-1,1])form(s*.072,[[2.40,.06,.85,1.02],[2.98,.06,.85,1.02]],...grey,{e:6,seg:6});
   if(hi)twin(()=>{form(.44,[[2.44,.17,.40,.52],[2.96,.17,.40,.52]],...grey,{e:7,seg:10});drum([.44,.50,2.56],'y',[[.045,0],[.040,.10],[.0005,.10]],...grey,pick(14,10,6));});
  };
