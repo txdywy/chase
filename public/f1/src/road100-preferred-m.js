@@ -1,6 +1,6 @@
 // Eight photo-matched GM Performance Parts physical Preferred castings.
 import {clubTools} from './roadclub.js?v=5';
-import {pack as K} from './road100-preferred-k.js?v=3';
+import {pack as K} from './road100-preferred-k.js?v=4';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,r)=>Math.exp(-((x/r)**2));
 const P=o=>({fairing:.061,crisp:.009,clearance:.024,ownDoors:true,fan:27,columns:15,shoulder:[.09,.07],sill:.16,well:.55,flare:[0,.54,.66],cuts:[[0,.035,.075,.14,.23,.32,.42,.52,.63,.74,.85,.94,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.028,round:.035,trim:.015,margin:[.89,.79],blend:.19,pull:[.11,.035,-.035,-.05],chrome:true,...more});

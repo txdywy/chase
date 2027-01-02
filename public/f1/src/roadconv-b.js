@@ -1,11 +1,11 @@
 // Convention cars, set two: artwork and trim, from photographs of each car.
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
-import {dairy,wings} from './roadconv-h.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
+import {dairy,wings} from './roadconv-h.js?v=2';
 import {STRIDE} from './mesh.js?v=5';
 import {facing,rounded,holed} from './road21forms.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
 import {recoat,sift,alike} from './road100-fine.js?v=1';
-import {gasser,GASA} from './roadconv-h.js?v=1';
+import {gasser,GASA} from './roadconv-h.js?v=2';
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
 const ink=(...c)=>(p,q)=>c.some(k=>alike(q.slice(0,3),k));
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t));

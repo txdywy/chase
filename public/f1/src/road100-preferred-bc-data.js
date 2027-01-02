@@ -3,7 +3,7 @@
 import {CARS as AD} from './road100-preferred-ad-data.js?v=1';
 import {CARS as EF} from './road100-early-f-data.js?v=1';
 import {CARS as MD} from './road100-mid-d-data.js?v=1';
-import {CARS as LG} from './road100-late-g-data.js?v=1';
+import {CARS as LG} from './road100-late-g-data.js?v=2';
 import {idCoat} from './roadid-tools.js?v=1';
 const H='https://www.hwcgarage.com/en/vehicle/',C='https://hwcollectorsnews.com/',S='https://southtexasdiecast.com/hwguide/images/hwset/';
 const rows=[

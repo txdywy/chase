@@ -4,7 +4,7 @@
 // third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing,rounded,holed} from './road21forms.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [d, value] points.
 const flow=l=>d=>{let i=0;while(i<l.length-2&&l[i+1][0]<d)i++;const s=j=>j<=0?(l[1][1]-l[0][1])/(l[1][0]-l[0][0]):j>=l.length-1?(l[j][1]-l[j-1][1])/(l[j][0]-l[j-1][0]):(l[j+1][1]-l[j-1][1])/(l[j+1][0]-l[j-1][0]);
@@ -50,7 +50,8 @@ export function features11f(kit){
  const satin=C(.42,.1,.35),gloss=C(.16,.05,.89),hide=C(.55,.03,.05),plain=C(.62,.02,.05),plated=C(.13,.92,.50);
  const deep=[.004,.005,.007],ink=[.010,.011,.012],coal=[.022,.023,.026],dark=[.030,.031,.035],scarlet=[.62,.014,.012],bright=[[.78,.78,.79],plated],chrome=[steel,CHROME];
  return {
- vicky32(ctx){
+ vicky32(ctx,edition){
+  const original=edition==="vintage-6250-us-bronze";
   const {g,G,hero,close,hi,paint,PAINT,dz,twin}=ctx,{rod,drum,box}=shop(ctx),face=facing(g,grid),P=[paint,PAINT],shut=tint(paint,.13);
   undress(g);
   const F=[0,0,-1],O=[1,0,0],I=[-1,0,0],B=[0,0,1],U=[0,1,0],D=[0,-1,0],z=p=>[p[0],p[1],dz(p[2])],pick=(a,b,c,d)=>hero?a:close?b:hi?c:d;
@@ -83,15 +84,20 @@ export function features11f(kit){
   if(hi)for(const [d,y] of [[.16,.44],[1.12,.40],[2.30,.385]])rod([[-.300,y,d],[.300,y,d]],.026,coal,satin,pick(8,6,4,4));
 
   // ==== the shell: a painted surround with an arched top and a pointed foot, dark mesh in it ====
-  {const W=y=>.205*(1-.10*unit((.90-y)/.36))*Math.sqrt(1-unit((y-.930)/.150)**2.6)*(1-.22*unit((.590-y)/.060)**2),ys=[...K(pick(8,5,3,1),.530,.930),...K(pick(12,7,4,2),.930,1.0799).slice(1)],lean=y=>.030+.050*unit((y-.53)/.55),
+  {const W=y=>(original?.237:.205)*(1-.10*unit((.90-y)/.36))*Math.sqrt(1-unit((y-.930)/.150)**2.6)*(1-.22*unit((.590-y)/.060)**2),ys=[...K(pick(8,5,3,1),.530,.930),...K(pick(12,7,4,2),.930,1.0799).slice(1)],lean=y=>.030+.050*unit((y-.53)/.55),
     ring=(o,l)=>[...ys.map(y=>[Math.max(.0005,W(y)-o),y-(y>1.0?o*unit((y-1.0)/.08):0)+(y<.56?o*.6:0),l+lean(y)])];
    twin(()=>{face([[0,.110],[0,.012],[.006,.003],[.018,0],[.030,.006],[.034,.022]].map(([o,l])=>ring(o,l).map(z)),...P,[1,.2,-1]);
-    face([0,1].map(k=>ring(.030,.022).map(([x,y,d])=>z([x*k,y,d]))),deep,grille,F);face([0,1].map(k=>ring(.002,.108).map(([x,y,d])=>z([x*k,y,d]))),coal,satin,B);
-    if(hi)for(let j=0;j<(close?6:3);j++){const x=.012+j*(close?.028:.052),q=ring(.030,.018).filter(p=>p[0]>x+.004);if(q.length>1)rod([[x,q[0][1],q[0][2]],[x,q.at(-1)[1],q.at(-1)[2]]],.0032,coal,gloss,4);}});
+    face([0,1].map(k=>ring(.030,.022).map(([x,y,d])=>z([x*k,y,d]))),original?tint(paint,.35):deep,grille,F);face([0,1].map(k=>ring(.002,.108).map(([x,y,d])=>z([x*k,y,d]))),coal,satin,B);
+    if(original&&hi){
+     for(let j=0;j<(close?9:5);j++){
+      const x=(j+.5)*(close?.021:.037),q=ring(.030,.012).filter(p=>p[0]>x+.004);
+      if(q.length>1)rod(q.map(([,y,d])=>[x,y,d]),.005,...P,close?6:4);
+     }
+    }else if(hi)for(let j=0;j<(close?6:3);j++){const x=.012+j*(close?.028:.052),q=ring(.030,.018).filter(p=>p[0]>x+.004);if(q.length>1)rod([[x,q[0][1],q[0][2]],[x,q.at(-1)[1],q.at(-1)[2]]],.0032,coal,gloss,4);}});
    drum([0,1.072,.120],'y',[[.034,0],[.034,.016],[.026,.024],[.0005,.026]],...bright,pick(20,12,7,5));
    if(hi)rod([[0,.900,.17],[.03,.960,.24],[.05,.960,.32]],.024,ink,satin,pick(10,7,5,4));}
   // lamps on short stalks beside it
-  twin(()=>{const o=[.300,.800,.120];rod([[.170,.720,.10],[.260,.720,.115],[.300,.760,.12]],.014,...bright,pick(8,6,4,4));
+  if(!original)twin(()=>{const o=[.300,.800,.120];rod([[.170,.720,.10],[.260,.720,.115],[.300,.760,.12]],.014,...bright,pick(8,6,4,4));
    drum(o,'z',hi?[[.062,-.034],[.070,-.028],[.070,-.008],[.058,.034],[.034,.062],[.0005,.072]]:[[.066,-.03],[.050,.040],[.0005,.070]],...chrome,pick(26,16,9,6));drum(o,'z',[[.0005,-.052],[.036,-.047],[.063,-.031]],[.80,.82,.84],kit.LENS,pick(26,16,9,6));});
 
   // ==== the engine: a plated eight with ribbed covers and a tall induction box with a pair of stacks a side ====
@@ -108,8 +114,18 @@ export function features11f(kit){
    grid(g,[[.905,.098,.130],[.960,.092,.120],[1.040,.092,.120],[1.060,.112,.150],[1.100,.112,.150],[1.106,.104,.142]].map(([y,x,l])=>range(pick(28,18,10,6),t=>{const a=t*2*Math.PI,c=Math.cos(a),s=Math.sin(a);return z([x*Math.sign(c)*Math.abs(c)**.4,y,.600+l*Math.sign(s)*Math.abs(s)**.4]);})),...bright,true);
    face([0,1].map(k=>range(pick(28,18,10,6),t=>{const a=t*2*Math.PI,c=Math.cos(a),s=Math.sin(a);return z([k*.104*Math.sign(c)*Math.abs(c)**.4,1.106,.600+k*.142*Math.sign(s)*Math.abs(s)**.4]);})),...bright,U);
    if(close)for(const y of [.980,1.000,1.020])grid(g,[-.004,0,.004].map(v=>range(24,t=>{const a=t*2*Math.PI,c=Math.cos(a),s=Math.sin(a),q=1.03-Math.abs(v)*8;return z([.093*q*Math.sign(c)*Math.abs(c)**.4,y+v,.600+.121*q*Math.sign(s)*Math.abs(s)**.4]);})),coal,satin,true);
+   if(original){
+    // Cast blower bells have thick rolled mouths and recessed centres.
+    for(const x of [-.055,.055])for(const d of [.534,.666]){
+     const o=[x,1.106,d],n=pick(28,16,9,6);
+     drum(o,'y',[[.046,-.005],[.043,.018],[.035,.036],[.038,.089],[.052,.113],[.052,.125],[.039,.129]],...bright,n);
+     drum(o,'y',[[.039,.129],[.033,.11],[.024,.068],[.001,.063]],ink,satin,n);
+    }
+    if(close)for(const d of [.429,.788])rod([[-.12,.927,d],[0,.943,d],[.12,.927,d]],.008,...bright,7);
+   }else{
    for(const x of [-.052,.052])for(const d of [.530,.670])drum([x,1.106,d],'y',hi?[[.034,-.004],[.030,.040],[.034,.100],[.044,.124],[.040,.126],[.030,.100],[.026,.050]]:[[.034,0],[.040,.124]],...bright,pick(20,12,7,5));
    if(hi)for(const x of [-.052,.052])for(const d of [.530,.670])drum([x,1.106,d],'y',[[.029,.080],[.0005,.076]],deep,grille,pick(14,9,6,5));
+   }
    // the drive at the front, a belt round it
    if(hi)for(const [y,r] of [[.520,.080],[.760,.056]])drum([0,y,D0-.004],'z',[[.0005,-.050],[r*.6,-.050],[r,-.042],[r,-.014],[r*.7,-.010],[r*.7,.02]],...bright);
    if(close)twin(()=>grid(g,[D0-.018,D0-.042].map(d=>[[.081,.520],[.057,.760]].map(([x,y])=>z([x,y,d]))),ink,satin,true));
@@ -131,7 +147,7 @@ export function features11f(kit){
   const wing=(c,a0,a1,R,xs,n)=>{const as=K(n,a0,a1),at=(a,k,o=0)=>{const [x0,x1]=xs(a),r=R(a,k)-o;return z([mix(x0,x1,k),c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)]);},ks=pick([0,.03,.10,.22,.38,.55,.72,.86,.95,1],[0,.06,.20,.40,.62,.82,.95,1],[0,.12,.45,.80,1],[0,.45,1]);
    face(as.map(a=>ks.map(k=>at(a,k))),...P,U);return {as,at,ks};};
   twin(()=>{
-   const n=pick(30,18,10,5),c=[G.rF,A],R=(a,k)=>.462+.075*smooth((a-.9)/.9)-.120*Math.abs(2*k-1)**2.6;
+   const n=pick(30,18,10,5),c=[G.rF,A],R=(a,k)=>original?.476+.061*smooth((a-.9)/.9)-.094*Math.abs(2*k-1)**3.3:.462+.075*smooth((a-.9)/.9)-.120*Math.abs(2*k-1)**2.6;
    const w=wing(c,-.92,1.72,R,a=>{const t=.030*smooth((a-.9)/.8)+.040*smooth((-.45-a)/.5);return [.430+t,.880-t];},n);
    // rolled edge and the dark inside
    if(hi){grid(g,w.as.map(a=>w.ks.map(k=>w.at(a,k,.012))),coal,satin,false);
@@ -168,7 +184,26 @@ export function features11f(kit){
    // ---- the roof: from the gutter in a tight round to a gently crowned middle ----
    {const N=[...K(pick(16,10,5,3),SCREEN,2.92).map(d=>[wall(d,EAVE(d)),d]),...K(pick(14,9,5,3),0,1).slice(1).map(s=>{const y=1.600,k=mix(kd(y,2.92),2,s),p=skin(Math.min(1.999,k),mix(EAVE(2.92),1.600,smooth(s*3)));return [s===1?[0,p[1],p[2]]:p,null];})];
     const S=pick([0,.08,.18,.30,.45,.62,.80,1],[0,.12,.30,.52,.76,1],[0,.25,.6,1],[0,.4,1]);
+    if(original){
+     // Split the crown along the paint edge. The gutter remains body colour.
+     const start=1.609;
+     N.splice(N.findIndex(([,d])=>d>start),0,[wall(start,EAVE(start)),start]);
+     const cut=N.findIndex(([,d])=>d===start);
+     const bands=N.map(([p,d])=>{
+      const e=d??p[2]-dz(0),r=Math.min(e,2.90),c=CROWN(r);
+      const edge=.295+.085*(1-smooth((e-start)/.145))+.165*smooth((e-2.87)/.32);
+      const point=s=>{
+       const a=s*Math.PI/2,u=1-Math.cos(a)**(2/2.7),v=Math.sin(a)**(2/2.7);
+       return [p[0]*(1-u),mix(p[1],c,v),mix(p[2],dz(r),u)];
+      };
+      return [range(pick(7,5,3,2),u=>point(edge*u)),range(pick(10,7,4,3),u=>point(mix(edge,1,u)))];
+     });
+     face(bands.map(row=>row[0]),...P,U);
+     face(bands.slice(0,cut+1).map(row=>row[1]),...P,U);
+     face(bands.slice(cut).map(row=>row[1]),[.009,.010,.010],C(.39,.03,.19),U);
+    }else{
     face(N.map(([p,d])=>{const e=d??p[2]-dz(0),r=Math.min(e,2.900),c=CROWN(r);return S.map(s=>{const a=s*Math.PI/2,u=1-Math.cos(a)**(2/2.7),v=Math.sin(a)**(2/2.7);return [p[0]*(1-u),mix(p[1],c,v),mix(p[2],dz(r),u)];});}),...P,[.1,1,.1]);
+    }
     if(hi)face(N.map(([p,d])=>{const e=d??p[2]-dz(0),r=Math.min(e,2.86);return [0,.5,1].map(s=>[p[0]*.95*(1-s),mix(p[1]-.010,CROWN(r)-.035,Math.sin(s*Math.PI/2)),mix(p[2]-(d?0:.03),dz(Math.max(r,1.50)),s)]);}),[.10,.095,.085],plain,D);
     if(close)rod([...K(18,SCREEN,2.92).map(d=>[sideX(d,EAVE(d)-.012)+.002,EAVE(d)-.012,d]),...K(14,0,1).slice(1).map(s=>{const p=skin(Math.min(1.999,mix(kd(1.6,2.92),2,s)),mix(EAVE(2.92),1.600,smooth(s*3))-.012,.002);return [s===1?0:p[0],p[1],p[2]-dz(0)];})],.0080,...P,6);}
    // ---- the cowl: a crown between the belts that rises to the screen, a dark bulkhead ----
@@ -203,7 +238,7 @@ export function features11f(kit){
   // ---- the rear wings: swept from the flank, high where they meet it and lower at the edge ----
   twin(()=>{
    const c=[G.rR,Z],n=pick(34,20,11,6),a0=-1.62,a1=1.05,ks=pick([0,.04,.12,.25,.42,.60,.77,.90,.97,1],[0,.10,.28,.50,.75,.93,1],[0,.25,.60,.92,1],[0,.5,1]),as=K(n,a0,a1);
-   const at=(a,k,o=0)=>{const lead=smooth((-.75-a)/.87),R=mix(.600,.470,k**2.2)+.050*lead-o,x=mix(.555,.905-.215*lead**1.5-.030*smooth((a-.55)/.5),k);return z([x,c[0]+R*Math.cos(a)+.030*lead,c[1]+R*Math.sin(a)]);};
+   const at=(a,k,o=0)=>{const lead=smooth((-.75-a)/.87),R=original?mix(.589,.482,k**3.2)+.038*lead-o:mix(.600,.470,k**2.2)+.050*lead-o,x=mix(.555,.905-.215*lead**1.5-.030*smooth((a-.55)/.5),k);return z([x,c[0]+R*Math.cos(a)+.030*lead,c[1]+R*Math.sin(a)]);};
    face(as.map(a=>ks.map(k=>at(a,k))),...P,U);
    if(hi){grid(g,as.map(a=>ks.map(k=>at(a,k,.014))),coal,satin,false);
     rod(as.map(a=>{const p=at(a,1,.003);return [p[0],p[1],p[2]-dz(0)];}),.0095,...P,pick(7,5,4,4));for(const a of [a0,a1])rod(ks.map(k=>{const p=at(a,k,.003);return [p[0],p[1],p[2]-dz(0)];}),.0085,...P,pick(7,5,4,4));}
@@ -213,7 +248,7 @@ export function features11f(kit){
    rod([[.330,.600,3.38],[.330,.560,3.52],[.330,.560,3.64]],.014,...bright,pick(8,6,4,4));
   });
   rod([[-.560,.560,3.640],[-.300,.560,3.672],[0,.560,3.680],[.300,.560,3.672],[.560,.560,3.640]],.022,...bright,pick(12,8,5,4));
-  if(hero)tag(ctx,.700,dz(3.412),1,'VIC 32',[.012,.012,.013],[.86,.86,.84],.230,.072);
+  if(hero&&!original)tag(ctx,.700,dz(3.412),1,'VIC 32',[.012,.012,.013],[.86,.86,.84],.230,.072);
   ctx.frame=[mark,g.n];
   if(hi)for(const k of [0,1]){const R=k?G.rR:G.rF;hoop(ctx,k,[[R-.014,.0010],[R-.016,.0060],[R-.034,.0060],[R-.036,.0010]],[.72,.016,.020],enamel);}
  },

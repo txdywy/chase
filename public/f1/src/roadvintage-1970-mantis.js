@@ -2,7 +2,7 @@
 // two raised front fender pods, original clear split-opening bubble canopy,
 // two molded ivory seats, exposed twin silver rear heads/long pipes,
 // central fixed spine and large rear cap redline wheels. Independent mesh.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';import{fit}from'./road100-sport.js?v=1';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';import{fit}from'./road100-sport.js?v=2';import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';import{facing}from'./road21forms.js?v=1';
 const key='vintage-6423-us-green',L=3.99,F=.83,WB=2.47,Z=F+WB,C0=1.98,CR=.74,CW=.655;
 const width=d=>CW*Math.sqrt(Math.max(0,1-((d-C0)/CR)**2));
 const shape=fit({...shell,eliteCompactLOD:true,ownDoors:true,front:F,length:L,sill:.233,clearance:.027,fairing:.067,crisp:.014,shoulder:[.089,.059],sidewall:[.007,.008],columns:18,eye:.22,well:d=>.48+.16*bump(d-F,.52)+.15*bump(d-Z,.48),arches:[[.304,.011,0,1],[.343,.015,0,1]],

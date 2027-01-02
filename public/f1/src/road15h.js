@@ -2,17 +2,17 @@
 // with no grille between them, a scoop off to one side of the bonnet, two wings one above the other at the hatch, a pale band right round it.
 // From photographs of the casting and published dimensions; no scans, third-party meshes or badges, and the words on it are invented.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {SHAPES25G,openers25g} from './road25g.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {SHAPES25G,openers25g} from './road25g.js?v=3';
 import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const BASE=SHAPES25G.fox93;
 
 export const SHAPES15H={
  svo84:square({...BASE,sidewall:[.005,.007],sill:.190,clearance:.020,
-  roof:[[1.52,.985],[1.68,1.090],[1.84,1.188],[1.98,1.258],[2.12,1.296],[2.44,0],[2.90,1.308],[3.12,1.288],[3.40,1.232],[3.68,1.150],[3.92,1.058],[4.08,.985]],
-  cabin:{...BASE.cabin,c:3.080,d:4.100,quarter:3.420,door:2.850},
+  // a short triangle of glass behind the door, sheet metal from there back
+  cabin:{...BASE.cabin,quarter:3.380,outline:[...BASE.cabin.outline.filter(p=>p[0]<2.7),[2.880,.898,1.256],[2.925,.899,1.240],[2.965,.899,1.208],[3.320,.902,.950],[3.365,.902,.915],[3.380,.904,.906]]},
   trimming:['#17181b','#2a2c31'],
   hem:(d,open)=>Math.max(open,mix(0,.050,smooth((d-3.95)/.40))),floor:d=>mix(.170,.270,smooth((d-3.70)/.40)),
   sideWidth(d,y,s){
@@ -71,8 +71,8 @@ export function features15h(kit){
    blob(stern,[[.318,.640,.786],[.836,.642,.784]],red,LIGHT,.010,{n:close?12:6,across:3,r0:.004,r1:.010});
    if(hi)for(let j=0;j<(close?6:3);j++){const y=close?.653+j*.0240:.664+j*.048;line(stern,dense([[.200,y],[.838,y]],.1),.0050,soft,PAINT,.0165);}
    line(side,[[4.440,.540],[4.440,.780]],.0044,shut,seal,.003);
-   // a slim blind window behind the last pane
-   {const p=(d,y,l)=>{const q=pane(d,y);return [q[0]+l,q[1],q[2]];};blob(p,[[3.300,1.150,1.166],[3.420,1.066,1.130],[3.560,1.000,1.052],[3.660,.984,.996]],ink,gloss,.006,{n:close?10:5,across:3,r0:.004,r1:.004,rim:!hi?null:[.0060,paint,PAINT,.010]});}
+   // the pressed edge of the panel behind the last pane
+   if(hi){const p=(d,y,l)=>{const q=pane(d,y);return [q[0]+l,q[1],q[2]];};line(p,[[2.985,1.262],[3.040,1.245],[3.545,.945],[3.555,.918],[3.440,.908]],.0040,shut,seal,.009);line(p,[[3.040,1.215],[3.480,.935]],.0034,shut,seal,.009);}
    rod([[.460,.240,4.10],[.460,.246,4.560]],.030,...chrome);tip(.460,.246,4.570,.034);
   });
   // Two wings: a flat one at the end of the deck, turned up behind, and a narrower one that stands over the foot of the hatch glass.

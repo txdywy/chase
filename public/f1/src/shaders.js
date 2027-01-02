@@ -193,7 +193,7 @@ void main(){
    else if(id==28.){float t=smoothstep(0.,.50,uAnim.y);p.z+=.405*t;p.y-=.142*t;}
    else if(id==27.){float t=smoothstep(0.,2.50,uAnim.y);p.x+=2.20*t;p.y+=1.02*sin(3.14159265*t)-1.275*t;}
    else if(id==23.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=1.20*t;p.z-=1.80*t;p.y+=.52*sin(3.14159265*t)-.28*t;}
-   else if(id==24.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=1.32*t;p.z+=.30*t;p.y+=.46*sin(3.14159265*t)-.66*t;}
+   else if(id==24.){float t=smoothstep(0.,2.50,uAnim.y);p.x-=(1.32+c.x)*t;p.z+=.30*t;p.y+=.46*sin(3.14159265*t)-(.66-c.y)*t;}
    else if(id==25.){float t=smoothstep(0.,2.50,uAnim.y);p.z+=1.15*t;p.y+=.36*sin(3.14159265*t)-.10*t;}
    else if(id==26.){float t=smoothstep(0.,2.50,uAnim.y);p.x+=1.36*t;p.z+=.44*t;p.y+=.55*sin(3.14159265*t)-.83*t;}
    else if(id>21.5){p=rotX(p,.235545);n=rotX(n,.235545);mat2 r=mat2(cos(uAnim.x),sin(uAnim.x),-sin(uAnim.x),cos(uAnim.x));p.xy=r*p.xy;n.xy=r*n.xy;p=rotX(p,-.235545);n=rotX(n,-.235545);p.y+=.48*sin(.5*uAnim.y);}

@@ -2,8 +2,8 @@
 // 6451. Share the historically common wedge cab and zinc chassis, not the
 // later club accessories. Independently built factory yellow/white plastic
 // loads, red cross transfers, true opening hatch and spring-loaded tow boom.
-import{SHAPES11O,WHEELS11O,features11o}from'./road11o.js?v=2';
-import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=3';
+import{SHAPES11O,WHEELS11O,features11o}from'./road11o.js?v=3';
+import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=4';
 import{STRIDE,lin}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const TOW='vintage-6450-hk-blue',AMB='vintage-6451-hk-green',shape=SHAPES11O.ambulance;
 const cream=lin('#ede4c6'),white=lin('#eee9d7'),yellow=lin('#edaf15'),yellowDark=lin('#b37d09'),black=lin('#241f18'),zinc=lin('#c1c3ba'),wire=lin('#d0d1c9'),window=lin('#68b6c7'),red=lin('#e34427'),floor=lin('#d9d2b8');
@@ -56,16 +56,24 @@ function ambulanceLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:step
  const f=(d,y,s,l=0)=>{const p=up(d,y,l);return[s*p[0],p[1],p[2]];};
  const sheet=(a,b,lo,hi,s,c=white,l=0)=>face(steps(pick(18,12,7,4),a,b).map(d=>[lo,hi].map(y=>f(d,y,s,l))),c,mat,[s,0,0]);
  const AFT=y=>4.105-.480*Math.max(0,(y-1.07)/(1.59-1.07))**1.12,FORE=y=>mix(1.66,1.49,unit((y-1.07)/.52)),wy0=1.20,wy1=1.49,wx0=1.99,wx1=3.60;
+ // The original injection-molded opening is radiused at each corner,
+ // with a larger rounding toward the angled rear; preserve a true cutout.
+ const inset=(y,r)=>{const t=Math.min(y-wy0,wy1-y);return r-Math.sqrt(Math.max(0,r*r-Math.max(0,r-t)**2));};
+ const wl=y=>wx0+inset(y,.052),wr=y=>wx1-inset(y,.093)-.033*unit((y-wy0)/(wy1-wy0));
+
  for(const s of[-1,1]){
   const panel=(lo,hi,L,R)=>face(steps(pick(16,10,6,3),lo,hi).map(y=>steps(pick(22,14,9,5),0,1).map(u=>f(mix(L(y),R(y),u),y,s))),white,mat,[s,0,0]);
-  panel(1.075,wy0,FORE,AFT);panel(wy0,wy1,FORE,()=>wx0);panel(wy0,wy1,()=>wx1,AFT);panel(wy1,1.59,FORE,AFT);
-  face(steps(pick(20,14,8,5),wx0+.012,wx1-.012).map(d=>[wy0+.010,wy1-.010].map(y=>f(d,y,s,-.026))),window,glz,[s,0,0]);
+  panel(1.075,wy0,FORE,AFT);panel(wy0,wy1,FORE,wl);panel(wy0,wy1,wr,AFT);panel(wy1,1.59,FORE,AFT);
+  const wy=steps(pick(16,10,6,3),wy0,wy1);
+  face(wy.map(y=>steps(pick(20,14,8,5),wl(y)-.006,wr(y)+.006).map(d=>f(d,y,s,-.026))),window,glz,[s,0,0]);
+  // Rounded inner wall of the molded aperture, not a painted-on rectangle.
+  for(const fn of [wl,wr])face(wy.map(y=>[f(fn(y),y,s,0),f(fn(y),y,s,-.028)]),white,mat,[0,0,fn===wl?1:-1]);
+  for(const y of [wy0,wy1])face(steps(pick(16,10,6,3),wl(y),wr(y)).map(d=>[f(d,y,s,0),f(d,y,s,-.028)]),white,mat,[0,y===wy0?1:-1,0]);
   // Actual original thick stepped white apron and side red cross.
   face(steps(pick(20,12,6,3),1.65,2.71).map(d=>[[1.087,.015],[1.030,.016],[.960,.019],[.936,.008]].map(([y,l])=>{const p=hull(d,y,l);return[s*p[0],p[1],p[2]];})),white,mat,[s,0,0]);
   const cross=(d0,d1,y0,y1)=>face(steps(pick(10,6,3,2),d0,d1).map(d=>[y0,y1].map(y=>f(d,y,s,.010))),red,redMat,[s,0,0]);
   cross(1.80,1.86,1.278,1.45);cross(1.750,1.910,1.326,1.388);
-  // Original square plastic/window borders extend through the interior.
-  if(hi)for(const d of[wx0,wx1])face([wy0,wy1].map(y=>[f(d,y,s,0),f(d,y,s,-.025)]),white,mat,[0,0,1]);
+
  }
  const roof=(d,s,l=0)=>z([s*upX(Math.min(d,3.6),1.59),crown(d,s)+l,d]);
  face(steps(pick(30,18,10,5),1.49,3.60).map(d=>steps(pick(26,16,9,5),-1,1).map(s=>roof(d,s))),white,mat,U);
@@ -93,11 +101,11 @@ function ambulanceLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:step
 function cleanup(ctx,kit){const{g,G,hero,hi,paint}=ctx,out=[];
  // Remove modern fabricated display plate and luminous road lamps. The
  // original toys have a dull zinc lower chassis and molded dark recesses.
- for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,x=Math.abs(g.v[k]),y=g.v[k+1],d=g.v[k+2]-G.z0,f=g.v[k+16],kind=g.v[k+9];return f===0&&((x<.165&&d>4.21&&y>.712&&y<.810)||(d<1.0&&kind===K.LENS)||(d>4.10&&kind===K.LIGHT));}))continue;out.push(...q);}g.i=out;
+ for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,x=Math.abs(g.v[k]),y=g.v[k+1],d=g.v[k+2]-G.z0,f=g.v[k+16],kind=g.v[k+9];const isColor=c=>c.every((v,j)=>Math.abs(g.v[k+6+j]-v)<1e-5),clubAmber=kind===K.COLOR&&isColor([.94,.40,.03]),clubHead=kind===K.COLOR&&isColor([.86,.88,.90]),clubGrille=kind===K.COLOR&&isColor([.78,.78,.79]);return f===0&&((x<.165&&d>4.21&&y>.712&&y<.810)||(d<.45&&clubAmber)||(d<.45&&y>.800&&y<.948&&(clubHead||clubGrille))||(d>4.10&&kind===K.LIGHT));}))continue;out.push(...q);}g.i=out;
  const map=new Map(),v=[],ix=[];for(const j of g.i){let n=map.get(j);if(n===undefined){n=v.length/STRIDE;map.set(j,n);for(let k=0;k<STRIDE;k++)v.push(g.v[j*STRIDE+k]);}ix.push(n);}g.v=v;g.i=ix;g.n=v.length/STRIDE;
- for(let k=0;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-G.z0,y=g.v[k+1],kind=g.v[k+9],f=g.v[k+16],x=Math.abs(g.v[k]);if(kind===K.GLASS){for(let j=0;j<3;j++)g.v[k+6+j]=window[j];g.v[k+11]=.63;}if(kind===K.LIGHT||kind===K.LENS){for(let j=0;j<3;j++)g.v[k+6+j]=black[j];g.v[k+9]=K.COLOR;g.v[k+10]=.58;g.v[k+11]=.02;g.v[k+12]=.21;}
+ for(let k=0;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-G.z0,y=g.v[k+1],kind=g.v[k+9],f=g.v[k+16],x=Math.abs(g.v[k]);if(kind===K.GLASS){for(let j=0;j<3;j++)g.v[k+6+j]=window[j];g.v[k+11]=.63;}if(kind===K.LIGHT){for(let j=0;j<3;j++)g.v[k+6+j]=black[j];g.v[k+9]=K.COLOR;g.v[k+10]=.58;g.v[k+11]=.02;g.v[k+12]=.21;}
  if(f===0&&y<.80&&(kind===K.METAL||kind===K.COLOR&&[.78,.78,.79].every((q,j)=>Math.abs(g.v[k+6+j]-q)<1e-5))){g.v[k+9]=K.METAL;for(let j=0;j<3;j++)g.v[k+6+j]=zinc[j];g.v[k+10]=.36;g.v[k+11]=.60;g.v[k+12]=.24;}
- if(f===0&&d<.38&&y>.80&&y<.95&&!paint.every((q,j)=>Math.abs(g.v[k+6+j]-q)<1e-5)&&[K.METAL,K.COLOR,K.LENS].includes(kind)){for(let j=0;j<3;j++)g.v[k+6+j]=black[j];g.v[k+9]=K.COLOR;g.v[k+10]=.63;g.v[k+11]=.025;g.v[k+12]=.24;}
+ if(f===0&&d<.38&&y>.80&&y<.95&&!paint.every((q,j)=>Math.abs(g.v[k+6+j]-q)<1e-5)&&[K.METAL,K.COLOR].includes(kind)){for(let j=0;j<3;j++)g.v[k+6+j]=black[j];g.v[k+9]=K.COLOR;g.v[k+10]=.63;g.v[k+11]=.025;g.v[k+12]=.24;}
  if(f===0&&d>4.10&&y>.84&&y<.98&&kind===K.COLOR&&!paint.every((q,j)=>Math.abs(g.v[k+6+j]-q)<1e-5)){for(let j=0;j<3;j++)g.v[k+6+j]=paint[j];g.v[k+10]=.23;g.v[k+11]=.045;g.v[k+12]=1;}
  }
  const{hoop}=parts26(kit);for(let k=0;k<2;k++){const r=k?G.rR:G.rF;hoop(hi?ctx:{...ctx,hi:true},k,hi?[[r-.018,.001],[r-.020,.004],[r-.033,.004],[r-.035,.001]]:[[r-.020,.003],[r-.033,.003]],[.72,.016,.020],kit.enamel,hi?undefined:10);}

@@ -1,7 +1,7 @@
 // The Cement Mixer, one of the 2010 Red Line Club releases: the lorry of road12d.js with a great yellow drum on it, laid back on a
 // mustard frame, a ribbed housing behind the cab and a chute at the tail. From photographs of the casting and the drawings on
 // its card; no scans, third-party meshes or badges. (The casting copies no real lorry: its size and figures are estimates.)
-import {SHAPES12D,WHEELS12D,features12d,openers12d} from './road12d.js?v=2';
+import {SHAPES12D,WHEELS12D,features12d,openers12d} from './road12d.js?v=3';
 const mix=(a,b,t)=>a+(b-a)*t,Q=Math.PI/2;
 
 export const SHAPES10G={mixer:{...SHAPES12D.dumper}};
