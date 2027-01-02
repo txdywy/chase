@@ -1,7 +1,7 @@
 // Original US 1970 Mighty Maverick 6414: light green Spectraflame,
 // wide painted white roof stripe, original body-color power bulge,
 // blacked-out nose, orange printed tail marks, integral black wing,
-// zinc side pipes and a real front-hinged hood over molded cast engine.
+// zinc side pipes and a real rear-hinged hood over molded cast engine.
 import{SHAPES12N,WHEELS12N,features12n}from'./road12n.js?v=6';import{coupeBay}from'./road13.js?v=5';import{parts26}from'./road26f.js?v=4';import{clubTools}from'./roadclub.js?v=5';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const key='vintage-6414-us-lightgreen',base=SHAPES12N.mightymav,{cap:_cap,...C0}=base.cabin;
 const S={...base,eliteCompactLOD:true,cabin:{...C0,periodSeat:true,sideOpen:true,glassTint:null},trimming:['#17181b','#24262b',true]};
@@ -24,8 +24,42 @@ function tidy(ctx,kit){const{g,G,hero,paint,PAINT}=ctx,keep=[];for(let i=0;i<g.i
   if(hero&&f===0&&d>.34&&d<1.33&&y>.46&&x<.43&&[K.COLOR,K.RUBBER,K.METAL].includes(g.v[k+9])){for(let j=0;j<3;j++)g.v[k+6+j]=cast[j];g.v[k+9]=K.METAL;g.v[k+10]=.37;g.v[k+11]=.67;g.v[k+12]=.24;}
  }
 }
+// The moulded blade rolls over at the leading edge. Both swept supports
+// terminate inside it, including at the high trailing edge.
+function originalWing(ctx,kit,start){
+ const {g,G,dz,hero,close,hi}=ctx,jet=[.008,.009,.011],finish=kit.C(.26,.04,.58);
+ const keep=g.i.slice(0,start);
+ for(let i=start;i<g.i.length;i+=3){
+  const tri=g.i.slice(i,i+3);
+  if(!tri.every(j=>{
+   const k=j*STRIDE;
+   return g.v[k+2]-G.z0>3.90&&g.v[k+1]>.94&&jet.every((c,h)=>Math.abs(g.v[k+6+h]-c)<1e-6);
+  }))keep.push(...tri);
+ }
+ g.i=keep;
+ const blade=hi?[[4.150,1.246,1.293,1.302],[4.154,1.264,1.286,1.313],
+  [4.168,1.278,1.282,1.322],[4.204,1.28,1.284,1.329],[4.30,1.28,1.295,1.342],
+  [4.470,1.28,1.314,1.362],[4.522,1.278,1.321,1.366],[4.541,1.266,1.327,1.361],
+  [4.548,1.248,1.338,1.351]]:[[4.15,1.26,1.287,1.317],[4.30,1.28,1.295,1.342],[4.54,1.26,1.325,1.364]];
+ g.loft(blade.map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:12})),
+  {seg:hero?48:close?32:hi?20:12,sub:1,c:jet,m:finish});
+ const stations=[[.928,3.93,4.32,.054],[.967,3.956,4.337,.043],
+  [1.02,4.046,4.385,.036],[1.09,4.125,4.425,.034],[1.16,4.174,4.456,.033],
+  [1.24,4.209,4.486,.032],[1.309,4.226,4.502,.033],[1.337,4.37,4.504,.036]];
+ for(const x of [-.56,.56]){
+  const first=g.n;
+  // Loft along the height axis, rotating positions and normals together.
+  g.loft(stations.map(([y,a,b,w])=>({x,z:y,w,bot:-b,top:-a,e:5})),
+   {seg:hero?24:close?16:hi?12:8,sub:1,c:jet,m:finish});
+  for(let j=first;j<g.n;j++){
+   const k=j*STRIDE,v=g.v;
+   [v[k+1],v[k+2]]=[v[k+2],dz(-v[k+1])];
+   [v[k+4],v[k+5]]=[v[k+5],-v[k+4]];
+  }
+ }
+}
 function features(kit){const donor=features12n(kit).mightymav,{C,grid,range}=kit,mat=C(.51,.03,.24);return{[key]:ctx=>{
- const{g,G,hero,close,hi,screen,dz,stern,blob,twin}=ctx;donor(ctx);
+ const{g,G,hero,close,hi,screen,dz,stern,blob,twin}=ctx,start=g.i.length;donor(ctx);originalWing(ctx,kit,start);
  // US 6414: the original plated tail panel spans the entire rear, with
  // narrow orange outer markings on top of it, not the modern painted
  // fascia and fictional registration plate of the 2012 release.
@@ -41,5 +75,5 @@ function features(kit){const donor=features12n(kit).mightymav,{C,grid,range}=kit
 }};}
 function addPipes(ctx,kit){const{g,dz,hi,close,hero}=ctx;kit.pair(g,()=>g.loft([[1.22,.082,.202,.239],[1.31,.126,.192,.271],[1.51,.134,.190,.278],[2.75,.134,.190,.278],[2.94,.117,.196,.265],[3.02,.067,.210,.245]].map(([d,w,bot,top])=>({x:.856,z:dz(d),w,bot,top,e:5})),{seg:hero?18:close?12:hi?8:5,sub:1,c:cast,m:kit.METAL}));}
 // Add the real original flat zinc rocker pipe after cleanup, and retain
-// the proven front-hinged hood mechanism from the exact casting family.
+// the proven rear-hinged hood mechanism from the exact casting family.
 export const pack={shapes:{[key]:S},wheels:{[key]:W},features:kit=>{const f=features(kit)[key];return{[key]:ctx=>{f(ctx);if(!ctx.hero)addPipes(ctx,kit);}};},openers:(kit,api)=>({[key]:(ctx,parts)=>{coupeBay(kit,api,{LID:1.410,EDGE:d=>.630+.060*Math.max(0,Math.min(1,d/1.3)),half:.630,high:.890,lip:9,D:.010,Y:-.135,start:.076,shelf:.010,also:(x,y,d,ctx)=>d>.350&&d<1.075&&Math.abs(x)<.24&&y>ctx.bonnet(d,x)[1]-.020})(ctx,parts);tidy(ctx,kit);addPipes(ctx,kit);}})};
