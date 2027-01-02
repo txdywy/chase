@@ -9,7 +9,7 @@ const common={eliteCompactLOD:true};
 const shapes={[TNT]:{...tb,...common,cabin:{...tb.cabin,sideOpen:true,periodSeat:true,glassTint:'#83afb9',paint:'#161719',matt:true},trimming:['#e0d8b8','#c7bd9e',true]},[HCV]:{...hc,...common,cabin:{...hc.cabin,sideOpen:true,periodSeat:true,glassTint:'#83afb9'},trimming:['#232829','#161b1b',true]}};
 const wheel=w=>({...w,count:5,width:.039,lip:.026,dish:.027,bright:true,polished:true,hub:true,taper:[.60,.95,1.45,2.05],tone:'#c5c6c0',cap:'#d7d9d1'}),wheels={[TNT]:wheel(WHEELS16.tntbird),[HCV]:wheel(WHEELS17.heavychevy)};
 const white=lin('#f1eee3'),dark=lin('#212323'),glass=lin('#83afb9'),cast=lin('#c4c5bd');
-function features(kit){const donor={[TNT]:features16(kit).tntbird,[HCV]:features17(kit).heavychevy},{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat=C(.50,.03,.25);return Object.fromEntries([TNT,HCV].map(key=>[key,ctx=>{
+function features(kit){const donor={[TNT]:features16(kit).tntbird,[HCV]:features17(kit).heavychevy},{C,grid,range}=kit,{shop}=clubTools(kit),mat=C(.50,.03,.25);return Object.fromEntries([TNT,HCV].map(key=>[key,ctx=>{
  const{g,G,S,hi,close,hero,paint,side,bonnet,screen}=ctx,first=g.n,tnt=key===TNT;donor[key](ctx);
  // Discard exact modern mirror and display plate geometry. The originals
  // have fixed door shells and no fake license plate or hinge.
@@ -31,15 +31,16 @@ function features(kit){const donor={[TNT]:features16(kit).tntbird,[HCV]:features
  if(hi){const{rod}=shop(ctx),start=tnt?1.54:1.36,outer=tnt?.875:.849;ctx.twin(()=>{for(let j=0;j<4;j++){const d=start+j*.074;rod([[outer-.13,.312,d-.035],[outer-.032,.294,d],[outer,.281,d+.023]],.020,cast,kit.METAL,close?10:6);}});}
  // Factory-applied original white roundel, no aftermarket sponsor sheet
  // fictional replacements. Photo-specific copper #5 / aqua #7.
- const at=tnt?2.54:2.25,cy=tnt?.735:.690,rx=tnt?.202:.205,ry=tnt?.202:.166;
- for(const s of[-1,1]){const p=(x,y,l)=>{const a=side(at-s*x,y,l);return[s*a[0],a[1],a[2]];};if(tnt){
-   // Follow the pressed door in concentric rings. The five has a flat
-   // flag and a rounded bowl, both projected in the local reading direction.
-   const n=hero?52:close?36:hi?18:12;
-   grid(g,range(n,u=>range(close?4:2,v=>{
-    const a=u*2*Math.PI,r=rx*(1-v);
-    return p(r*Math.cos(a),cy+r*Math.sin(a),.009);
-   })),white,mat,false);
+ const at=tnt?2.54:2.25,cy=tnt?.735:.690,radius=tnt?.202:.198;
+ for(const s of[-1,1]){
+  const p=(x,y,l)=>{const a=side(at-s*x,y,l);return[s*a[0],a[1],a[2]];};
+  // Both doors use a local reading direction, including on the reverse side.
+  const n=hero?52:close?36:hi?18:12;
+  grid(g,range(n,u=>range(close?4:2,v=>{
+   const a=u*2*Math.PI,r=radius*(1-v);
+   return p(r*Math.cos(a),cy+r*Math.sin(a),.009);
+  })),white,mat,false);
+  if(tnt){
    const strokes=[[[.077,.111],[.077,.069]],[[-.070,.111],[-.031,.069]],
     [[-.079,-.010],[-.039,.031]]];
    const arc=(a,b,c,d,u)=>a*(1-u)**3+3*b*u*(1-u)**2+3*c*u*u*(1-u)+d*u**3;
@@ -52,17 +53,20 @@ function features(kit){const donor={[TNT]:features16(kit).tntbird,[HCV]:features
    sweep([[.037,-.083],[-.025,-.096],[-.042,-.050]],[[.085,-.137],[-.069,-.153],[-.087,-.058]]);
    grid(g,strokes.map(row=>row.map(([x,y])=>p(x,cy+y,.015))),dark,mat,false);
   }else{
-   grid(g,range(hero?32:close?22:hi?14:8,u=>{let a=2*Math.PI*u;return[p(rx*Math.cos(a),cy+ry*Math.sin(a),.012),p(0,cy,.012)];}),white,mat,s<0);
-   letters(g,p,'7',0,cy,.166,.180,dark,mat,{lift:.018,pen:.14,gap:1.12,flip:s<0});
+   // Wide top stroke and a tapered, curving diagonal on the HK #7.
+   const seven=[[[-.084,.108],[-.084,.068]],[[.085,.108],[.029,.068]],
+    [[.085,.069],[.012,.047]],[[.047,.018],[-.023,.004]],
+    [[.016,-.044],[-.047,-.050]],[[.001,-.111],[-.058,-.111]]];
+   grid(g,seven.map(row=>row.map(([x,y])=>p(x,cy+y,.015))),dark,mat,true);
   }
  }
  // Original narrow centered white stripe across black TNT roof; the
  // original aqua Camaro-based casting instead carries paired white bands.
  const a=tnt?1.515:1.455,b=tnt?1.660:1.620,r0=tnt?3.965:3.825,r1=tnt?4.87:4.30;
  for(const s of[-1,1]){
-  const u0=tnt?0:.018,u1=tnt?1:.214;
-  grid(g,range(hero?36:close?20:hi?11:5,u=>[u0,u1].map(w=>{const p=screen(1,u,tnt?w*.156/screen(1,u,1)[0]:w);return[s*p[0],p[1]+.009,p[2]];})),white,mat,s<0);
-  for(const [p,q]of[[a,b],[r0,r1]])grid(g,range(hero?27:close?16:hi?8:4,u=>[tnt?0:.010,tnt?.156:.126].map(x=>{const d=p+(q-p)*u,v=tnt&&d>4.27?Math.min(1,Math.max(0,(d-4.27)/.14)):0,p0=bonnet(d,x,.012+.016*v*v*(3-2*v));return[s*p0[0],p0[1],p0[2]];})),white,mat,s<0);
+  const edges=tnt?[0,.156]:[.010,.126];
+  grid(g,range(hero?36:close?20:hi?11:5,u=>edges.map(w=>{const p=screen(1,u,w/screen(1,u,1)[0]);return[s*p[0],p[1]+.009,p[2]];})),white,mat,s<0);
+  for(const [p,q]of[[a,b],[r0,r1]])grid(g,range(hero?27:close?16:hi?8:4,u=>edges.map(x=>{const d=p+(q-p)*u,v=tnt&&d>4.27?Math.min(1,Math.max(0,(d-4.27)/.14)):0,p0=bonnet(d,x,.012+.016*v*v*(3-2*v));return[s*p0[0],p0[1],p0[2]];})),white,mat,s<0);
  }
  if(!hi){const{hoop}=parts26(kit);for(let k=0;k<2;k++){const R=k?G.rR:G.rF;hoop({...ctx,hi:true},k,[[R-.019,.003],[R-.035,.003]],[.72,.016,.020],kit.enamel,10);}}
 }]))}
