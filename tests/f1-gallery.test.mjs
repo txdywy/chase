@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {startServer} from '../scripts/serve.mjs';
 import {open,shot} from './f1-shots.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
 
 // GALLERY=2/10: the second of ten parts of the car list, so that the continuous build can draw them side by side.
 const selection=process.env.GALLERY||'1/1',mobile=selection.startsWith('mobile:'),hundred=selection.startsWith('hundred:');
@@ -44,6 +44,16 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
      await d.getByRole('dialog').getByRole('button',{name:label,exact:true}).click();
      await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
      await shot(d,'f1-road-'+id+'-stock-'+angle);
+     if(id==='6071'&&angle==='front'){
+      const png=await d.screenshot(),extent=await d.evaluate(async data=>{
+       const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();
+       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cx=c.getContext('2d');cx.drawImage(im,0,0);const px=cx.getImageData(0,0,c.width,c.height).data;
+       let lo=c.width,hi=-1,n=0;for(let y=Math.floor(c.height*.13);y<Math.floor(c.height*.80);y++)for(let x=0;x<c.width;x++){
+        const k=4*(y*c.width+x),r=px[k],g=px[k+1],b=px[k+2];if(r>45&&r>g*1.35&&r>b*1.25){lo=Math.min(lo,x);hi=Math.max(hi,x);n++;}
+       }return{lo,hi,n,w:c.width};
+      },png.toString('base64'));
+      assert.ok(extent.n>1500&&extent.lo>=12&&extent.hi<=extent.w-13,'Fire Chief red casting has clear front margins '+JSON.stringify(extent));
+     }
     }
    }
    assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
@@ -179,11 +189,14 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
   await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   // On a phone all the finishes stay on one line inside the screen, the button that opens the car over them.
-  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320],['1311',320,568],['1328',568,320],['1437',390,844],['1507',568,320],['2000',320,568],['2005',568,320],['2052',390,844],['2055',740,360],['2202',320,568],['2204',568,320],['2600',390,844],['2605',568,320]];
+  const mobileCases=[['110',320,568],['110',390,844],['110',568,320],['110',740,360],['112',320,568],['112',568,320],['102',390,844],['104',390,844],['100',320,568],['104',320,568],['100',568,320],['104',568,320],['900',390,844],['900',568,320],['1199',320,568],['1199',568,320],['1223',390,844],['1223',568,320],['1311',320,568],['1328',568,320],['1437',390,844],['1507',568,320],['2000',320,568],['2005',568,320],['2052',390,844],['2055',740,360],['2202',320,568],['2204',568,320],['2600',390,844],['2605',568,320],['6052',320,568],['6052',390,844],['6053',320,568],['6053',390,844],['6054',320,568],['6054',390,844],['6055',320,568],['6055',390,844]];
   for(const [id,width,height] of mobileCases.filter((_,i)=>!mobile||i%parts===part-1)){
    await d.setViewportSize({width,height});
    await d.locator('#team').selectOption(id);
    await d.waitForFunction(()=>document.querySelector('#team-meta').getAttribute('aria-busy')!=='true');
+   // The settings sheet scrolls behind a pinned Start button. Move the real
+   // control into the clear portion of the sheet, just as a user scrolls.
+   await d.locator('#inspect-livery').evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest'}));
    await d.locator('#inspect-livery').click();
    const row=await d.locator('#road-finish').evaluate(el=>{
     const q=[...el.querySelectorAll('button')].filter(b=>!b.hidden&&b.id!=='road-hood').map(b=>b.getBoundingClientRect());

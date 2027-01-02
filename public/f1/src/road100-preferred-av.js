@@ -1,4 +1,4 @@
-import {pack as AO} from './road100-preferred-ao.js?v=1';import {pack as LC} from './road100-late-c.js?v=1';
+import {pack as AO} from './road100-preferred-ao.js?v=2';import {pack as LC} from './road100-late-c.js?v=1';
 const k=['100-53969-firebird','100-53969-challenger'],d=['100-29691-firebird','hundred-m1683'],p=[AO,LC];
 const roof=['#f4f4ef','#191a1b'],body=['#f4f4ef','#bddb24'];
 export const shapes=Object.fromEntries(k.map((key,i)=>{const s=p[i].shapes[d[i]];return [key,{...s,trimming:['#202123','#262729',true],cabin:i===0?{...s.cabin,paint:undefined,cap:undefined,own:false}:{...s.cabin,paint:roof[i],cap:roof[i],own:true},...(s.lid?{lid:{...s.lid,c:body[i]}}:{})}];}));

@@ -1,27 +1,32 @@
 // Original HK Bugeye 6178: magenta shell, two separate blue oval cockpits,
 // zinc lower casting, real rear-hinged ribbed engine lid and cap redlines.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,unit,smooth,bump} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
 import {facing} from './road21forms.js?v=1';
 const key='vintage-6178-hk-magenta',L=4.12,A=.97,WB=2.41,Z=A+WB,C0=1.40,C1=2.93,H0=2.95,H1=3.99,W=.65;
+const plateau=(v,a,b,e)=>smooth((v-a)/e)*(1-smooth((v-b)/e));
 const shape=fit({...shell,length:L,front:A,eliteCompactLOD:true,ownDoors:true,sill:.29,clearance:.024,fairing:.06,crisp:.01,shoulder:[.055,.065],sidewall:[.003,.004],eye:.22,arches:[[.285,.012,0,1],[.355,.018,0,1]],well:d=>.46+.12*bump(d-A,.46)+.16*bump(d-Z,.48),
 body:[[0,.61,.68,.71],[.10,.67,.71,.74],[.24,.73,.73,.80],[.43,.775,.744,.91],[.63,.811,.761,.941],[.97,.83,.773,.976],[1.20,.835,.79,.952],[1.40,.827,.805,.87],[1.58,.821,.822,.85],[1.85,.819,.846,.848],[2.15,.823,.87,.880],[2.43,.825,.91,.923],[2.71,.851,.963,.971],[2.95,.876,1.065,1.043],[3.20,.901,1.102,1.067],[3.38,.908,1.112,1.079],[3.60,.896,1.115,1.062],[3.86,.856,1.087,1.019],[4.02,.825,1.052,.982],[L,.801,.998,.941]].map(([d,w,h,c])=>[d,h,c,w]),
 nose:[[.25,.095],[.37,.052],[.50,.018],[.62,.006],[.69,.02]],tail:[[.35,.09],[.44,.05],[.59,.018],[.73,.004],[.82,.014]],sweep:[.044,.055],
 cabin:{a:C0,b:1.65,c:2.65,d:C1,base:.61,roof:.52,door:2.25,quarter:2.64,open:{opaqueCowl:true},solo:true},seat:2.16,trimming:['#202624','#171b19',true],
-frontLid:{start:.25,end:.47,half:d=>.11+.16*Math.sin(Math.PI*unit((d-.25)/.22))**.8,open:.54,c:'#262826',m:[.55,.03,.22]},
+frontLid:{start:.23,end:.45,half:d=>.14+.095*Math.sin(Math.PI*unit((d-.23)/.22))**.35,open:.69,c:'#262826',m:[.55,.03,.22]},
 lid:{start:C0,end:H1,half:()=>W,open:.43,c:'#262826',m:[.55,.03,.22]},
-bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f**2.5)-.05*bump(d-.75,.58)*bump(x,.38)+.035*bump(d-A,.45)*bump(Math.abs(x)-.72,.16)+.018*bump(d-Z,.48)*bump(Math.abs(x)-.76,.17)+.050*bump(x,.135)*smooth((d-.39)/.28)*(1-smooth((d-2.8)/.2))+.026*bump(d-.47,.045)*bump(x-.15,.10);},sideWidth(d,y,{w,t,top,axles}){return w-.013-.038*t*t-.023*bump(d-2.12,.62)*bump(y-.49,.17)+lipOver(axles,d,y,top,.021);},hem:(d,o)=>Math.max(o,.29+.05*bump(d,.35)+.035*bump(d-L,.28)),floor:()=>.29},[.285,.355])(WB);
+bonnet(d,x,{yc,yh,f}){return mix(yc,yh,f**2.5)-.026*plateau(d,.36,1.30,.13)*plateau(Math.abs(x),.15,.49,.07)+.027*plateau(d,.44,1.17,.14)*plateau(Math.abs(x),.50,.74,.08)+.018*bump(d-Z,.48)*bump(Math.abs(x)-.76,.17)+.037*(1-smooth((Math.abs(x)-.10)/.07))*plateau(d,.38,2.67,.19)+.026*bump(d-.47,.045)*bump(x-.15,.10);},sideWidth(d,y,{w,t,top,axles}){return w-.013-.038*t*t-.023*bump(d-2.12,.62)*bump(y-.49,.17)+lipOver(axles,d,y,top,.021);},hem:(d,o)=>Math.max(o,.29+.05*bump(d,.35)+.035*bump(d-L,.28)),floor:()=>.29},[.285,.355])(WB);
 const wheel={...five,count:5,width:.039,lip:.026,dish:.028,bright:true,polished:true,hub:true,taper:[.62,.95,1.45,2.05],cap:'#d7d9d0',tone:'#c6c8bf',caliper:'#31332d'};
-const dark=lin('#242925'),cast=lin('#bec3b8'),glass=lin('#307fae'),shade=lin('#1a231e');
+const dark=lin('#242925'),cast=lin('#bec3b8'),glass=lin('#568fae'),shade=lin('#1a231e');
 export const pack=tailor(key,{shape,wheel,parts:t=>{
-const{ctx,g,G,dz,hero,hi,close,pick,grid,range,bonnet,side,stern,prow,twin,rod,box,drum,paint,PAINT,C}=t,M=t.kit.METAL,mat=C(.52,.03,.25),glz=[K.GLASS,.06,.35,.78],face=facing(g,grid);
+const{ctx,g,G,dz,hero,hi,close,pick,grid,range,bonnet,side,stern,prow,twin,rod,box,drum,paint,PAINT,C}=t,M=t.kit.METAL,mat=C(.52,.03,.25),glz=[K.GLASS,.10,.95,.83],face=facing(g,grid);
 const Kp=(n,a,b)=>range(n,u=>mix(a,b,u)),p=(x,y,d)=>[x,y,dz(d)],surf=(x,d,l=0)=>{let q=bonnet(d,Math.abs(x));return[Math.sign(x||1)*q[0],q[1]+l,q[2]];};
 const pc=.332,da=1.48,db=2.87,pw=d=>.275*Math.pow(Math.max(0,Math.sin(Math.PI*unit((d-da)/(db-da)))),.62);
 twin(()=>{
+ // Original shallow recessed front slot. The actual die-cast aperture is
+ // a dark zinc insert, not a deep open engine bay or a headlamp.
+ const inlet=lin('#565a54');
+ face(Kp(pick(16,12,7,4),.245,.435).map(d=>{const w=shape.frontLid.half(d)-.028;return Kp(pick(8,5,3,2),0,w).map(x=>p(x,.695,d));}),inlet,M,[0,1,0]);
  // Two real oval cockpit holes, surrounded by matching body shell.
  const ds=[C0,da,...Kp(pick(30,20,12,7),da+.003,db-.003),db,C1,H0];
  face(ds.map(d=>Kp(pick(8,5,3,2),0,Math.max(0,pc-pw(d))).map(x=>surf(x,d,.002))),paint,PAINT,[0,1,0]);

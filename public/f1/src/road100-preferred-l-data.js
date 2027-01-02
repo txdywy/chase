@@ -1,6 +1,6 @@
 // Physical Ford Preferred 2003, original paint variants; two Focus glazing variants are independent.
 import {idCoat} from "./roadid-tools.js?v=1";
-import {CARS as F} from "./road100-late-f-data.js?v=1";
+import {CARS as F} from "./road100-late-f-data.js?v=2";
 const releases=[
  {
   "id": 2291,

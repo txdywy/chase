@@ -1,9 +1,9 @@
 // Original 1971 Hong Kong 6466 Cockney Cab, built from its die-cast silhouette,
 // including the fixed missing left front door, tinted roof glass, exposed
 // zinc blower and original British flag rear decal. Not a modern London Cab.
-import {tailor,shell} from './road100-tailor.js?v=1';
+import {tailor,shell} from './road100-tailor.js?v=2';
 import {five,mix,unit,smooth} from './road100-trim.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {clubTools} from './roadclub.js?v=5';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
@@ -13,8 +13,9 @@ const shape={...shell,eliteCompactLOD:true,length:L,front:A,sill:.255,ownDoors:t
 const wheel={...five,count:5,width:.039,lip:.026,dish:.028,bright:true,polished:true,hub:true,taper:[.62,.95,1.45,2.05],cap:'#d7d9d0',tone:'#c6c8bf',caliper:'#31332d'};
 const dark=lin('#34372c'),shade=lin('#22251d'),cast=lin('#bbc1bc'),light=lin('#cfdbdc'),blue=lin('#338eaf'),cream=lin('#eee8cf'),red=lin('#d9382c'),navy=lin('#194fa3');
 export const pack=tailor(key,{shape,wheel,parts:t=>{
- const{ctx,g,G,dz,hero,hi,close,pick,grid,range,rod,box,drum,paint,PAINT,C}=t,M=t.kit.METAL,mat=C(.56,.03,.25),glz=[K.GLASS,.07,.41,.76],face=facing(g,grid),{letters}=clubTools(t.kit);
+ const{ctx,g,G,dz,hero,hi,close,pick,grid,range,rod,box,drum,paint,PAINT,C}=t,M=t.kit.METAL,mat=C(.56,.03,.25),glz=[K.GLASS,.10,.95,.82],face=facing(g,grid),{letters}=clubTools(t.kit);
  const P=(x,y,d)=>[x,y,dz(d)],Kp=(n,a,b)=>range(n,q=>mix(a,b,q)),floor=.29,bodyW=.765;
+ const capY=d=>2.025+.075*Math.sin(Math.PI*unit((d-1.76)/1.80))-.065,capW=d=>bodyW-.05*smooth((d-3.52)/.43)-.067*smooth((capY(d)-1.89)/.17);
  undress(g);
  // Original zinc casting floor and running gear, not a modern flat black bumper.
  box(0,.26,2.08,1.39,.06,3.86,cast,M);
@@ -42,24 +43,30 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   face(Kp(pick(18,12,7,4),1.08,1.94).map(y=>[sideAt(a(y),y),sideAt(b(y),y)]),paint,PAINT,[s,0,0]);
   sidePanel(2.28,2.39,1.37,1.94);
   sidePanel(3.12,3.24,1.39,1.94);
-  sidePanel(1.79,3.56,1.93,2.045);
+  sidePanel(1.79,3.56,1.93,capY);
   // Rear quarter glass aperture has rounded corners and one continuous
   // die-cast outer panel instead of two crossing decorated pillars.
-  const rEdge=y=>mix(3.87,3.56,smooth((y-1.39)/.655)),wFront=y=>3.23+.058*Math.pow(Math.abs((y-1.67)/.24),5),wRear=y=>rEdge(y)-.11-.073*Math.pow(Math.abs((y-1.67)/.24),5);
+  const rEdge=y=>mix(3.87,3.56,smooth((y-1.39)/.655)),qWin=y=>Math.sqrt(Math.max(0,1-((y-1.67)/.23)**2)),wFront=y=>3.25+.15*(1-qWin(y)),wRear=y=>Math.max(wFront(y)+.015,Math.min(rEdge(y)-.065,3.43+.19*qWin(y)));
   const wy0=1.44,wy1=1.90,winYs=Kp(pick(20,14,8,5),wy0,wy1);
   const stripe=(y0,y1,F,B,c=paint,m=PAINT,l=0)=>face(Kp(pick(16,11,7,4),y0,y1).map(y=>Kp(pick(8,6,4,2),F(y),B(y)).map(d=>sideAt(d,y,l))),c,m,[s,0,0]);
   stripe(1.39,wy0,()=>3.22,rEdge);stripe(wy1,1.94,()=>3.22,rEdge);stripe(wy0,wy1,()=>3.22,wFront);stripe(wy0,wy1,wRear,rEdge);
   stripe(wy0,wy1,wFront,wRear,blue,glz,-.005);
   // Seam-free rounded corner blending side and rear panels. The lower
   // quarter extends only behind the rear tire, never across its arch.
-  const rearP=(x,y,l=0)=>P(x,y,mix(4.00,3.64,smooth((y-1.39)/.655))+.012*(1-smooth((Math.abs(x)-.60)/.12))+l);
+  const rearP=(x,y,l=0)=>P(x,y-.065*smooth((y-1.90)/.145)*(Math.abs(x)/.72)**3,mix(4.00,3.64,smooth((y-1.39)/.655))+.012*(1-smooth((Math.abs(x)-.60)/.12))+l);
   const outer=y=>y<1.39?mix(3.78,3.87,smooth((y-.49)/.9)):rEdge(y);
-  const seam=(y,u)=>{const a=sideAt(outer(y),y),b=rearP(s*.72,y);return a.map((n,j)=>mix(n,b[j],u)+(j===0?s*.025*Math.sin(Math.PI*u):0));};
+  const seam=(y,u)=>{const d=outer(y),a=sideAt(d,Math.min(y,capY(d))),b=rearP(s*.72,y);return a.map((n,j)=>mix(n,b[j],u)+(j===0?s*.025*Math.sin(Math.PI*u):0));};
   face(Kp(pick(28,18,10,6),.51,2.045).map(y=>Kp(pick(12,8,5,3),0,1).map(u=>seam(y,u))),paint,PAINT,[s*.7,0,.7]);
   stripe(.50,1.39,()=>3.73,outer);
 
-  if(s>0)sidePanel(1.68,2.28,1.40,1.91,blue,glz,-.010);
-  sidePanel(2.40,3.11,1.43,1.91,blue,glz,-.010);
+  // The two genuine rectangular side lights have rounded molded corners
+  // and a narrow recess under the painted door frame.
+  const window=(d0,d1,y0,y1)=>{const radius=.058,extent=y=>{const a=Math.min(y-y0,y1-y);return radius-Math.sqrt(Math.max(0,radius**2-(Math.max(0,radius-a))**2));},lo=y=>d0+extent(y),up=y=>d1-extent(y);
+   stripe(y0,y1,()=>d0,lo);stripe(y0,y1,up,()=>d1);stripe(y0,y1,lo,up,blue,glz,-.010);
+   if(hi){const ys=Kp(pick(20,14,8,5),y0,y1),p0=ys.map(y=>sideAt(lo(y),y,.001)),p1=ys.slice().reverse().map(y=>sideAt(up(y),y,.001));g.tube([...p0,...p1,p0[0]],.006,.006,{sides:hi?6:4,c:shade,m:mat});}
+  };
+  if(s>0)window(1.68,2.28,1.40,1.91);
+  window(2.40,3.11,1.43,1.91);
   if(hi){const seam=(d,y)=>sideAt(d,y,.006);for(const [d0,d1]of[[2.40,3.10],...(s>0?[[1.66,2.27]]:[])]){
     g.tube([seam(d0,1.40),seam(d0,.61),seam(d1,.66),seam(d1,1.40)],.005,.005,{sides:5,c:shade,m:mat});
     rod([[s*.77,1.31,d0+.11],[s*.786,1.31,d0+.23]],.014,cast,M,7);
@@ -85,7 +92,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // One prominent zinc V8 and large molded blower with shallow ribs.
  g.loft([[.42,.35,.54,.76],[.54,.53,.51,.86],[1.06,.53,.51,.87],[1.17,.39,.54,.75]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4.3})),{seg:pick(18,12,8,5),sub:1,c:cast,m:M});
  g.loft([[.49,.34,.85,1.13],[.57,.42,.88,1.29],[.97,.42,.88,1.29],[1.04,.34,.86,1.15]].map(([d,w,bot,top])=>({z:dz(d),w,bot,top,e:4.2})),{seg:pick(18,12,8,5),sub:1,c:cast,m:M});
- if(hi)for(let j=0;j<6;j++){let d=.58+j*.066;rod([[-.17,1.27,d],[0,1.306,d],[.17,1.27,d]],.012,light,M,pick(10,7,5,4));}
+ for(let j=0;j<(hi?6:3);j++){const d=.58+j*(hi?.066:.155);g.loft([[d-.017,.410,.915,1.280],[d-.008,.447,.912,1.306],[d+.008,.447,.912,1.306],[d+.017,.410,.915,1.280]].map(([z,w,bot,top])=>({x:0,z:dz(z),w,bot,top,e:4.4})),{seg:pick(16,10,6,4),sub:1,c:cast,m:M});}
  // Complete front cowl and original single rectangular blue windshield.
  const front=(x,u,l=0)=>P(x,mix(1.10,1.975,u)-.025*(x/.76)**2,mix(1.39,1.77,u)-l);
  // The exposed engine stops at a solid painted firewall. The missing door
@@ -97,14 +104,14 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  face(Kp(pick(12,8,5,3),-.57,.57).map(x=>[front(x,.86),front(x,1)]),paint,PAINT,[0,0,-1]);
  face(Kp(pick(18,12,7,4),.20,.86).map(u=>Kp(pick(18,12,7,4),-.57,.57).map(x=>front(x,u,.001))),blue,glz,[0,0,-1]);
  // Roof rounded shoulders around a real rectangular skylight opening.
- const RW=d=>.735-.035*smooth((d-3.20)/.33),roof=(x,d,l=0)=>P(x,2.025+.075*Math.sin(Math.PI*unit((d-1.76)/1.80))-.065*(Math.abs(x)/RW(d))**3+l,d);
+ const RW=capW,roof=(x,d,l=0)=>P(x,2.025+.075*Math.sin(Math.PI*unit((d-1.76)/1.80))-.065*(Math.abs(x)/RW(d))**3+l,d);
  const u0=2.02,u1=3.39,half=.58;
  for(const s of[-1,1])face(Kp(pick(26,18,10,6),1.76,3.56).map(d=>Kp(pick(9,6,4,2),half,RW(d)).map(x=>roof(s*x,d))),paint,PAINT,[0,1,0]);
  for(const [a,b]of[[1.76,u0],[u1,3.56]])face(Kp(pick(8,6,4,2),a,b).map(d=>Kp(pick(18,12,7,4),-half,half).map(x=>roof(x,d))),paint,PAINT,[0,1,0]);
  face(Kp(pick(24,16,9,5),u0,u1).map(d=>Kp(pick(18,12,7,4),-half,half).map(x=>roof(x,d,-.008))),blue,glz,[0,1,0]);
  box(0,2.096,1.885,.32,.065,.17,paint,PAINT);if(hi)box(0,2.134,1.815,.25,.041,.019,cast,M);
  // Rounded original upper rear cabin and vertical trunk tail.
- const rear=(x,y,l=0)=>P(x,y,mix(4.00,3.64,smooth((y-1.39)/.655))+.012*(1-smooth((Math.abs(x)-.60)/.12))+l);
+ const rear=(x,y,l=0)=>P(x,y-.065*smooth((y-1.90)/.145)*(Math.abs(x)/.72)**3,mix(4.00,3.64,smooth((y-1.39)/.655))+.012*(1-smooth((Math.abs(x)-.60)/.12))+l);
  face(Kp(pick(22,14,8,5),-.70,.70).map(x=>Kp(pick(7,5,3,2),0,1).map(u=>{const a=roof(x,3.56),b=rear(x,2.045);return a.map((n,j)=>mix(n,b[j],u)+(j===1?.016*Math.sin(Math.PI*u):0));})),paint,PAINT,[0,1,.4]);
  const slab=(a,b,y0,y1,c,m,l=0)=>face(Kp(pick(17,11,7,4),y0,y1).map(y=>Kp(pick(16,10,6,3),a,b).map(x=>rear(x,y,l))),c,m,[0,0,1]);
  slab(-.72,.72,.51,1.45,paint,PAINT);slab(-.72,.72,1.89,2.045,paint,PAINT);

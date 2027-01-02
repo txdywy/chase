@@ -1,5 +1,5 @@
 // 30th Anniversary '71 Muscle Cars 4-Car Set, original four components share package SKU.
-import {CARS as MD} from './road100-mid-d-data.js?v=1';import {CARS as W} from './road100-preferred-w-data.js?v=1';import {CARS as MB} from './road100-mid-b-data.js?v=1';import {CARS as MA} from './road100-mid-a-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
+import {CARS as MD} from './road100-mid-d-data.js?v=1';import {CARS as W} from './road100-preferred-w-data.js?v=2';import {CARS as MB} from './road100-mid-b-data.js?v=1';import {CARS as MA} from './road100-mid-a-data.js?v=1';import {idCoat} from './roadid-tools.js?v=1';
 const H='https://hwcollectorsnews.com/',G='https://www.hwcgarage.com/en/vehicle/',S='https://southtexasdiecast.com/hwguide/';
 const rows=[
 [2472,'100-29778-gsx','1971 Buick GSX Yellow','#ebce1e','#202123',74,MD.find(c=>c.key==='100-54529'),'1971-buick-gsx-2001-jaune-29778','71-buick-gsx-74mm-2001/','enamel',1.04],

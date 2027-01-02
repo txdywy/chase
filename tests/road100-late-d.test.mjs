@@ -1,10 +1,10 @@
 // 2008 collector single physical editions. No inferred GTX hinge.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=41';
-import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=60';
-import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=53';
-import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=7';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=48';
+import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=65';
+import {ROAD_PAINT} from '../public/f1/src/roadpaint.js?v=58';
+import {HUNDRED_ART} from '../public/f1/src/road100-registry.js?v=9';
 import {wheels,shapes} from '../public/f1/src/road100-late-d.js?v=1';
 import {shapes as vw} from '../public/f1/src/road100-mid-b.js?v=1';
 import {K} from '../public/f1/src/car.js?v=7';import {STRIDE,lin} from '../public/f1/src/mesh.js?v=5';
@@ -37,5 +37,5 @@ test('Ranchero and Camaro true rectangular opening over fixed chrome blower, no 
 });
 test('GTX red tyre rings at all LODs; Hi-Boy and Camaro real fixed external hardware',()=>{
  const c=get(2621),red=lin('#b62925');for(let l=-1;l<=3;l++){const {v}=buildRoadCar(c,l);let rings=[0,0];for(let k=0;k<v.length;k+=STRIDE){const f=v[k+16];if((f===1||f===2)&&same(v,k,red))rings[f-1]++;}assert.ok(rings.every(n=>n>12),'real redline rings');}
- const h=get(2620);for(let l=-1;l<=3;l++){const {v}=buildRoadCar(h,l),{z0}=roadGeometry(h);let engine=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&same(v,k,lin('#dededb'))&&Math.abs(v[k])<.43&&v[k+1]>.44&&v[k+2]-z0>.55&&v[k+2]-z0<1.42)engine++;assert.ok(engine>60);}
+ const h=get(2620);for(let l=-1;l<=3;l++){const {v}=buildRoadCar(h,l),{z0}=roadGeometry(h);let engine=0;for(let k=0;k<v.length;k+=STRIDE)if(v[k+16]===0&&same(v,k,[.78,.78,.79])&&Math.abs(v[k])<.43&&v[k+1]>.44&&v[k+2]-z0>.55&&v[k+2]-z0<1.42)engine++;assert.ok(engine>60);}
 });

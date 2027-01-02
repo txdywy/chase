@@ -1,7 +1,7 @@
 import {pack as L} from './road100-late-d.js?v=1';
-import {pack as J} from './road100-preferred-j.js?v=1';
-import {pack as D} from './road100-99-d.js?v=1';
-import {pack as F} from './road100-99-f.js?v=3';
+import {pack as J} from './road100-preferred-j.js?v=2';
+import {pack as D} from './road100-99-d.js?v=2';
+import {pack as F} from './road100-99-f.js?v=4';
 const k=['100-22330-hiboy','100-22330-ford40','100-22330-chevy210','100-22330-wedge'], donor=['100-m3685','100-56571-magenta','100-29705','100-26266-wedge'], a=[L,J,D,F];
 const wh={count:5,width:.028,lip:.022,twist:0,dish:.026,polished:true,bright:true,cap:'#d5d6d0',tone:'#cccac5',hub:true};
 export const shapes=Object.fromEntries(k.map((key,i)=>{

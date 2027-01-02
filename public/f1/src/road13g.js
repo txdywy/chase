@@ -2,7 +2,7 @@
 // wheels, a tail drawn out into a shelf, flames in white frames on the timber and on the roof, a surfboard out of the back.
 // From photographs of the casting and the drawings on its card; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 

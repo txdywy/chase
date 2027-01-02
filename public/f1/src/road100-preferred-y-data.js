@@ -1,6 +1,6 @@
 // 2002 two-packs: exact independent physical editions and authentic documented openings.
 import {idCoat} from './roadid-tools.js?v=1';
-import {CARS as W} from './road100-preferred-w-data.js?v=1';
+import {CARS as W} from './road100-preferred-w-data.js?v=2';
 import {CARS as EB} from './road100-early-b-data.js?v=1';
 const rows=[
   {

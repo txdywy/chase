@@ -3,7 +3,7 @@
 // separate detachable black top, low molded black benches and cap redlines.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t,Q=Math.PI/2;
 // A smooth curve through [distance, value] points.
 const flow=l=>d=>{
@@ -96,9 +96,12 @@ export function features10k(kit){
     const n=pick(30,20,12,8);for(const [r,w] of [[.092,.0035]])face([[r-w,.001],[r,.004],[r+w,.001]].map(([q,l])=>range(n,t=>o(t*4*Q,q,l+.012))),...chrome,F);
     face([.088,.05,.0005].map(r=>range(n,t=>o(t*4*Q,r,.010))),...P,F);}
    {const x=.620,d=.640;form(x,[[d-.12,.004,.905,.910],[d-.09,.044,.895,.935],[d-.03,.058,.892,.944],[d+.06,.042,.892,.932],[d+.15,.004,.892,.898]],...chrome,{e:2.2,seg:14});if(hi)drum([x,.915,d-.105],'z',[[.0005,-.004],[.014,0],[.018,.012]],[.86,.80,.62],LENS,pick(14,9,6,5));}
-   // boards: a pair of bright tubes that open out towards the rear wing, a bright shield against the stones
-   for(const [o,y,r] of [[0,.352,.040],[.062,.322,.040]])pipe([[.575+o,y-.03,1.90],[.605+o,y,2.02],[.690+o,y+.004,2.60],[.765+o,y+.006,3.08],[.775+o,y-.02,3.18]],r,...bright,pick(16,10,6,4));
-   if(close)for(const d of [2.16,2.52,2.90])form(mix(.665,.795,(d-2.16)/.8)-.02,[[d-.026,.190,.300,.400],[d-.018,.200,.296,.406],[d+.018,.200,.296,.406],[d+.026,.190,.300,.400]],...chrome,{e:5,seg:14});
+   // The original zinc running board is one continuous molded piece,
+   // with a softly rounded outer edge and no separate modern pipe straps.
+   const boardD=K(pick(24,16,9,5),1.91,3.19),board=(d,u)=>{const q=unit((d-1.91)/1.28),e=.80+.20*Math.sin(Math.PI*q),x=mix(.61,.795,q),ang=u*Math.PI;return z([x+(.088*e)*Math.cos(ang),.343+.045*Math.sin(ang),d]);};
+   face(boardD.map(d=>K(pick(14,9,5,3),0,1).map(u=>board(d,u))),...bright,U);
+   face(boardD.map(d=>[board(d,0),z([board(d,0)[0],.300,d]),z([board(d,1)[0],.300,d]),board(d,1)]),...bright,D);
+   for(const d of[1.91,3.19])face(K(pick(14,9,5,3),0,1).map(u=>[board(d,u),z([board(d,u)[0],.300,d])]),...bright,d<2?F:B);
    face([[.400,3.160],[.500,3.168],[.600,3.205],[.680,3.240]].map(([y,d])=>K(3,.700,.850).map(x=>z([x-.03*unit((y-.55)/.15),y,d-.012]))),...bright,F);
   });
 
@@ -161,14 +164,18 @@ export function features10k(kit){
     if(hi)face(K(9,0,1).map(u=>[rb(hiw(u),u),rb(hiw(u),u,-.018)]),canvas,mat,O);
    });
    face(K(pick(12,8,5,3),-.525,.525).map(x=>[roof(x,2.145),roof(x,2.145,-.045)]),canvas,mat,F);
-   // original molded latch clip under rear and subtle raised edge.
+   // Original molded latch clip, rounded beads and two real interior snap posts.
    if(hi){form(0,[[3.72,.08,1.052,1.108],[3.80,.09,1.041,1.11]],canvas,mat,{e:3.5,seg:8});}
+   for(const s of[-1,1]){
+    rod(topDs.map(d=>{const p=roof(s*(topW(d)-.028),d,-.003);return [p[0],p[1],p[2]-G.z0];}),.0075,[.032,.033,.035],mat,pick(8,6,4,3));
+    drum([s*.37,1.166,3.605],'z',[[.0005,-.066],[.059,-.061],[.067,-.052],[.069,.022],[.060,.038],[.001,.041]],[.036,.037,.039],mat,pick(18,12,8,5));
+   }
    if(hero)for(let j=start;j<g.n;j++){const i=j*17;g.v[i+13]=0;g.v[i+14]=1.30;g.v[i+15]=G.z0;g.v[i+16]=46.5;}
   }
 
   // ==== the screen: two flat panes in a bright frame, a post in the middle ====
   {const lo=x=>[x*.548,1.128,1.968+.035*x*x],up=x=>[x*.512,1.416,2.146+.018*x*x],pt=(x,t)=>lo(x).map((v,i)=>mix(v,up(x)[i],t));
-   face(K(pick(6,5,2,1),0,1).map(t=>K(pick(12,8,4,2),-1,1).map(x=>z(pt(x,t)))),glass,GLASS,F);
+   face(K(pick(6,5,2,1),0,1).map(t=>K(pick(12,8,4,2),-1,1).map(x=>z(pt(x,t)))),[.10,.25,.31],[GLASS[0],.10,.91,.82],F);
    const r=pick(9,7,5,4);rod(K(8,-1,1).map(lo),.0130,...chrome,r);rod(K(8,-1,1).map(up),.0110,...chrome,r);for(const x of [-1,1])rod([lo(x),up(x)],.0150,...chrome,r);rod([lo(0),up(0)],.0090,...chrome,r);
    if(close)for(const s of [-1,1])rod([[s*.10,1.140,1.945],[s*.14,1.200,1.985],[s*.36,1.300,2.052]],.0045,ink,satin,5);
   }
@@ -195,7 +202,7 @@ export function features10k(kit){
    bar(K(pick(28,18,9,5),-.790,.790),x=>.006+.090*Math.abs(x/.79)**2.4,.430,1);
    twin(()=>{if(hi)form(.300,[[-.004,.040,.350,.500],[.004,.052,.340,.512],[.040,.052,.340,.512],[.052,.040,.350,.500]],...chrome,{e:4,seg:14});rod([[.300,.430,.03],[.320,.420,.14],[.335,.390,.28]],.022,...bright,pick(9,6,5,4));
     bar(K(pick(10,7,4,2),.200,.640),x=>4.876-.070*((x-.2)/.44)**2.2,.440,-1,.050);if(hi)form(.300,[[4.836,.040,.360,.520],[4.846,.052,.350,.530],[4.878,.052,.350,.530],[4.884,.040,.360,.520]],...chrome,{e:4,seg:14});rod([[.330,.440,4.85],[.340,.420,4.74],[.330,.400,4.60]],.022,...bright,pick(9,6,5,4));
-    const o=[.620,.640,4.560];drum(o,'z',[[.0005,-.110],[.030,-.080],[.050,-.020],[.056,.020],[.050,.030]],...chrome,pick(22,14,8,5));drum(o,'z',[[.050,.026],[.034,.040],[.0005,.046]],[.62,.08,.035],satin,pick(22,14,8,5));});}
+    const o=[.620,.640,4.560];drum(o,'z',[[.0005,-.092],[.032,-.065],[.047,-.009],[.047,.018],[.037,.035],[.0005,.042]],...P,pick(20,12,8,5));});}
 
 
   // ==== under the lid: a V8 between the inner panels, two carburettors that stand out through it ====

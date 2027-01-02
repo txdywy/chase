@@ -1,8 +1,8 @@
 // Original 1971 Classic Cord and Cockney Cab — cast-specific, not RLC reissues.
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';
-import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';
+import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[6081,6082].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const flag=(v,k)=>Math.floor(v[k+16]+1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);
 test('two unique 1971 original physical castings: US Cord with actual opening parts, HK Cockney Cab with fixed missing left door',()=>{assert.deepEqual(cars.map(t=>t.road.physicalSku),['6472','6466']);for(const t of cars){const c=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(c.vintageReleaseYear,1971);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===c.physicalEdition).length,1);assert.equal(site().get('f1/sources.html').split('<li id="'+c.key+'">').length,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,c.physicalSku));assert.equal(!!c.open,t.id===6081);assert.equal(!!c.physicalVectorLivery,t.id===6082);assert.ok(!ROAD_PAINT[c.key].finishes[0].art);}});
@@ -14,3 +14,6 @@ test('Cockney Cab original left missing front passenger door but fixed right doo
  assert.ok(sample(m,(v,k)=>v[k+9]===K.METAL&&v[k+1]>1.1&&Math.abs(v[k])<.30&&v[k+2]-G.z0>.43&&v[k+2]-G.z0<1.25).length>150);
  assert.ok(sample(m,(v,k)=>v[k+9]===K.COLOR&&v[k+2]-G.z0>3.98&&color(v,k,lin('#194fa3'))).length>40);
 });
+test('original removable roof locators and cast body-colored Cord tail; taxi rounded blue plastic windows separate from absent left doorway',()=>{const [cord,cab]=cars,GC=roadGeometry(cord.road),GT=roadGeometry(cab.road),paint=lin(cord.road.paint),blue=lin('#338eaf');for(const l of[-1,0,1,2,3]){const a=buildRoadCar(cord.road,l),b=buildRoadCar(cab.road,l);for(const s of[-1,1]){assert.ok(sample(a,(v,k)=>flag(v,k)===(l===3?46:0)&&color(v,k,[.036,.037,.039])&&Math.abs(v[k]-s*.37)<.075&&Math.abs(v[k+1]-1.166)<.075&&v[k+2]-GC.z0>3.53&&v[k+2]-GC.z0<3.66).length>=8,'real two molded roof snap posts');assert.ok(sample(a,(v,k)=>v[k+9]===K.COLOR&&color(v,k,paint)&&Math.abs(v[k]-s*.62)<.06&&v[k+2]-GC.z0>4.46&&v[k+1]>.58&&v[k+1]<.71).length>=5,'body-colored original cast tail bosses');assert.ok(sample(b,(v,k)=>v[k+9]===K.GLASS&&v[k+11]>.9&&color(v,k,blue)&&v[k]*s>.50&&v[k+2]-GT.z0>3.22&&v[k+2]-GT.z0<3.80).length>=10,'blue molded aft quarter lights');}
+assert.equal(sample(a,(v,k)=>color(v,k,[.62,.08,.035])&&v[k+2]-GC.z0>4.4).length,0,'no invented red painted lamps');
+assert.ok(sample(b,(v,k)=>v[k+9]===K.GLASS&&v[k+11]>.9&&color(v,k,blue)&&v[k+1]>2.0&&v[k+2]-GT.z0>2.0&&v[k+2]-GT.z0<3.4).length>10,'original independently tinted roof insert');}});

@@ -4,8 +4,8 @@
 // turbine. All original finish and parts matched against original US photos.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing} from './road21forms.js?v=1';
-import {glazed} from './roadconv-kit.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {glazed} from './roadconv-kit.js?v=2';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A smooth curve through [distance, value] points.
 const flow=l=>d=>{
@@ -100,7 +100,8 @@ export function features08m(kit){
    {const ds=[.055,.30,.700];face([[0,0],[.020,1]].map(([x,t])=>ds.map((d,i)=>z([W(d)-.056-x,mix(BOT(d)+.012,[.400,.270,.235][i],t),lie(d,W(d))]))),...alloy,O);face([0,1].map(k=>ds.map((d,i)=>z([k*(W(d)-.076),[.400,.270,.235][i],lie(d,k*W(d))]))),...alloy,D);face([0,1].map(k=>[.555,.400].map(y=>z([k*(W(.055)-.066),y,lie(.055,k*W(.055))]))),...alloy,F);face([0,1].map(k=>[.40,.235].map(y=>z([k*(W(.7)-.076),y,.72]))),ink,satin,B);}
    for(const [a,b,lo,x] of [[1.460,1.790,.150,.832],[1.790,2.770,.196,.812],[2.770,3.165,.128,.838]])form(x-.12,[[a,.22,lo,.378],[a+.012,.24,lo-.008,.380],[b-.012,.24,lo-.008,.380],[b,.22,lo,.378]],...alloy,{e:9,seg:18});
    if(hi)for(let j=0;j<4;j++)form(.735,[[1.850+j*.310,.170,.170,.350],[1.862+j*.310,.180,.166,.354],[1.888+j*.310,.180,.166,.354],[1.900+j*.310,.170,.170,.350]],...alloy,{e:7,seg:12});
-   if(close)for(let j=0;j<3;j++)g.box(.813,.280,dz(2.028+j*.310),.014,.100,.200,coal,satin);
+   // Original casting has shallow zinc recesses, not black painted holes.
+   if(close)for(let j=0;j<3;j++){const d=2.028+j*.310;g.box(.813,.280,dz(d),.014,.100,.200,[.38,.39,.36],METAL);for(const y of[.229,.331])g.box(.822,y,dz(d),.016,.015,.220,...alloy);}
    form(.310,[[4.040,.30,.300,.460],[4.060,.33,.290,.470],[4.230,.33,.300,.470],[4.250,.30,.31,.46]],...alloy,{e:8,seg:16});
    if(hi)form(.290,[[4.225,.22,.560,.780],[4.240,.24,.552,.788],[4.262,.24,.552,.788],[4.270,.22,.560,.780]],coal,satin,{e:7,seg:14});
    // Original flat black rear cavities, with the exposed square zinc center.

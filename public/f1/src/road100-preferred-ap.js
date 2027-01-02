@@ -1,4 +1,4 @@
-import {pack as MD} from './road100-mid-d.js?v=1';import {pack as W} from './road100-preferred-w.js?v=3';import {pack as MB} from './road100-mid-b.js?v=1';import {pack as MA} from './road100-mid-a.js?v=1';
+import {pack as MD} from './road100-mid-d.js?v=1';import {pack as W} from './road100-preferred-w.js?v=4';import {pack as MB} from './road100-mid-b.js?v=1';import {pack as MA} from './road100-mid-a.js?v=2';
 const k=['100-29778-gsx','100-29778-chevelle','100-29778-charger','100-29778-torino'],d=['100-54529','100-57339','hundred-54524','hundred-54516'],p=[MD,W,MB,MA];
 const trims=[['#242426','#202123',true],['#f2ede3','#dcd5ca',true],['#252528','#161719',true],['#f0ebdf','#d6d0c0',true]];
 export const shapes=Object.fromEntries(k.map((key,i)=>[key,{...p[i].shapes[d[i]],trimming:trims[i],...(i===2?{lid:{...p[i].shapes[d[i]].lid,c:'#1d1d1e'}}:{})}]));

@@ -2,8 +2,8 @@
 // A donor hot-rod's engine/radiator tooling is reused as construction code only;
 // the 18587 coupe's axles, shell and proportions are independent.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {features as hot} from './road100-mid-a.js?v=1';
+import {parts26} from './road26f.js?v=4';
+import {features as hot} from './road100-mid-a.js?v=2';
 const U=t=>Math.max(0,Math.min(1,t)),s=t=>U(t)**2*(3-2*U(t)),mix=(a,b,t)=>a+(b-a)*t,B=(x,r)=>Math.exp(-((x/r)**2));
 const P=o=>({fairing:.06,crisp:.009,clearance:.022,ownDoors:true,fan:29,columns:14,shoulder:[.085,.075],sill:.16,flare:[0,.54,.67],cuts:[[0,.04,.09,.16,.23,.31,.40,.50,.60,.70,.80,.90,.96,1],[0,.10,.22,.38,.54,.70,.84,.94,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.032,round:.045,trim:.015,margin:[.91,.77],blend:.21,pull:[.075,.045,-.025,-.04],...more});

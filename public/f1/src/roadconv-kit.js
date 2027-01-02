@@ -54,3 +54,42 @@ export function studio(t,{front,wb,rake=0,half,y=1}){
    if(edge){c.lineJoin='round';c.strokeStyle=edge;c.lineWidth=w*2*M;c.strokeText(text,0,0);}c.fillStyle=ink;c.fillText(text,0,0);c.restore();
   }};
 }
+
+// Panels with sharp corners: a sheet laid on a skin between two outlines of [u, v] points, its lower and its upper edge. Edges of as many points
+// each run corner to corner; others by their length. rim: [width, colour, material, lift] of a line round it.
+export const sheets=(ctx,{range,grid})=>(f,low,top,c,m,lift=.008,{n=12,across=3,rim}={})=>{
+ const {hero,close,hi,far}=ctx,mix=(a,b,t)=>a+(b-a)*t;if(!close)lift+=.016; // (clear of the coarser skin of the lighter meshes)
+ const run=pts=>{let s=0;const q=pts.map((p,i)=>i?s+=Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1]):0);return q.map(v=>v/(s||1));},even=low.length===top.length,L=even?low.map((_,i)=>i/(low.length-1)):run(low),T=even?L:run(top);
+ const at=(pts,q,t)=>{let i=1;while(i<q.length-1&&q[i]<t-1e-9)i++;const k=q[i]>q[i-1]?(t-q[i-1])/(q[i]-q[i-1]):0;return pts[i].map((v,j)=>mix(pts[i-1][j],v,k));};
+ const N=hero?n:close?Math.ceil(n*.6):hi?Math.ceil(n*.34):1,knots=[...new Set([...L,...T])].sort((a,b)=>a-b).filter((v,i,a)=>!i||v-a[i-1]>1e-6),us=knots.flatMap((v,i)=>i?range(Math.max(1,Math.round((v-knots[i-1])*N)),t=>mix(knots[i-1],v,t)).slice(1):[v]),A=far?1:hero?across:Math.max(1,Math.ceil(across*(close?.6:.4)));
+ if(c)grid(ctx.g,us.map(t=>{const a=at(low,L,t),b=at(top,T,t);return range(A,k=>f(mix(a[0],b[0],k),mix(a[1],b[1],k),lift));}),c,m,f===ctx.front||f===ctx.side||f===ctx.prow||f===ctx.nose);
+ if(rim&&close){const path=[...low,...[...top].reverse(),low[0]].filter((p,i,a)=>!i||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>1e-4);ctx.line(f,path.flatMap((p,i)=>i?range(Math.ceil(Math.hypot(p[0]-path[i-1][0],p[1]-path[i-1][1])/.07),t=>path[i-1].map((v,j)=>mix(v,p[j],t))).slice(1):[p]),rim[0],rim[1],rim[2],rim[3]??lift+.003,true);}
+};
+
+// The skin over the crest of a wing in one coordinate: (d, u) runs out across the deck to the shoulder, round it, and on down the flank,
+// u in metres along the metal from the shoulder's inner edge outwards. For lamps that wrap from the lid over the wing.
+export const overWing=ctx=>{
+ const {S,B,bonnet,side}=ctx,H=Math.PI/2;
+ const base=(d,u)=>{
+  const {w,yh}=B(d),[rx,ry]=(S.shoulderAt||(()=>S.shoulder))(d),k=Math.sign(u)||1,x0=w-rx,o=Math.abs(u)-x0;if(o<=0)return bonnet(d,u);
+  const arc=H*(rx+ry)/2,foot=side(d,yh-ry),a=Math.min(1,o/arc)*H,x=x0+(foot[0]-x0)*Math.sin(a),y=yh-ry*(1-Math.cos(a));
+  if(o<arc){const p=bonnet(d,x0);return [k*x,y,p[2]+(foot[2]-p[2])*Math.sin(a)];}
+  const p=side(d,yh-ry-(o-arc));return [k*p[0],p[1],p[2]];
+ };
+ return (d,u,l=0)=>{
+  const p=base(d,u);if(!l)return p;const h=.006,a=base(d+h,u),b=base(d-h,u),c=base(d,u+h),e=base(d,u-h),q=a.map((v,i)=>v-b[i]),r=c.map((v,i)=>v-e[i]);
+  let n=[q[1]*r[2]-q[2]*r[1],q[2]*r[0]-q[0]*r[2],q[0]*r[1]-q[1]*r[0]];const m=Math.hypot(...n)||1;if(n[1]<0&&Math.abs(n[1])>Math.abs(n[0])||n[0]*Math.sign(u||1)<0&&Math.abs(n[0])>=Math.abs(n[1]))n=n.map(v=>-v);
+  return p.map((v,i)=>v+n[i]/m*l);
+ };
+};
+// The finish shader darkens the deck under a cabin, as far as its plain oblong reaches. Where the deck rises out from under the rear of a closed
+// cabin it is sheet metal in the open: its vertices are given the material of the flanks, which the shader leaves alone.
+export const uncover=ctx=>{
+ const {g,G,S,screen}=ctx,{c,d,base}=S.cabin,v=g.v;
+ for(let k=0;k<v.length;k+=STRIDE){
+  if(Math.abs(v[k+12]-1.02)>.004)continue;const D=v[k+2]-G.z0,x=Math.abs(v[k]);if(D<Math.max(c,S.cabin.quarter)-.02||D>d+.05||x>base+.12)continue;
+  let best=9,w=1;for(let i=0;i<=24;i++){const e=screen(2,i/24,1),h=Math.abs(e[2]-v[k+2]);if(h<best){best=h;w=e[0];}}
+  const u=x/w;let y=-9,near=9;if(u<1)for(let i=0;i<=24;i++){const p=screen(2,i/24,u),h=Math.abs(p[2]-v[k+2]);if(h<near){near=h;y=p[1];}}
+  if(u>=.90||near>.03||v[k+1]>y-.004)v[k+12]=1;
+ }
+};

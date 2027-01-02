@@ -24,7 +24,7 @@ export const BRANDS=[
  ['CHASE','#ff7a00','#ffffff','#2c1a0e','orange','sans','橘宝快逃'],
  ['FORMULA 26','#0b0b10','#ffffff','#ff7a00','f26','italic','GRAND PRIX'],
 ].map(([name,field,ink,accent,logo,style,tag],id)=>({id,name,field,ink,accent,logo,style,tag}));
-const CIRCUIT_NAMES={Monza:'MONZA',Silverstone:'SILVERSTONE',Shanghai:'SHANGHAI',Spa:'SPA-FRANCORCHAMPS'};
+const CIRCUIT_NAMES={Monza:'MONZA',Silverstone:'SILVERSTONE',Shanghai:'SHANGHAI',Spa:'SPA-FRANCORCHAMPS',MFG:'MFG   /   TOP 15'};
 
 // Atlas layout in pixels of the 2048 master (the mid/low tiers draw the same layout at half size).
 // Each cell keeps a gutter of its own background so mip levels never bleed into a neighbour.
@@ -44,6 +44,7 @@ export const SIGN={
  belt:grid(8,3,128,1728,512,64),        // tyre-wall conveyor belt covers
  hoarding:grid(2,1,1664,1728,384,128),  // grandstand roof fascia
 };
+SIGN.name.MFG=add(128,1920,1024,128);
 // Content rectangles (inside the gutter), normalised 0..1, indexed by cell id.
 export const CELLS=cells.map(([x,y,w,h])=>[(x+GUTTER)/ATLAS_BASE,(y+GUTTER)/ATLAS_BASE,(w-2*GUTTER)/ATLAS_BASE,(h-2*GUTTER)/ATLAS_BASE]);
 
@@ -180,7 +181,7 @@ export function drawSigns(size=2048,canvas=document.createElement('canvas')){
   const [X,Y,W,H]=cells[id],x=X+GUTTER,y=Y+GUTTER,w=W-2*GUTTER,h=H-2*GUTTER;
   c.fillStyle='#f2f2f2';c.fillRect(X,Y,W,H);c.fillStyle='#0b0b10';c.fillRect(x,y+h*.78,w,h*.22);
   text(CIRCUIT_NAMES[key],x+w/2,y+h*.4,w*.92,h*.5,'#0b0b10','sans',{track:.1});
-  text('FORMULA 26 GRAND PRIX',x+w/2,y+h*.89,w*.6,h*.15,'#ffffff','sans',{track:.2});
+  text(key==='MFG'?'JAPAN ROAD SERIES':'FORMULA 26 GRAND PRIX',x+w/2,y+h*.89,w*.6,h*.15,'#ffffff','sans',{track:.2});
  }
  // Timing tower: positions with driver codes, as an LED pylon.
  {

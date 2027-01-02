@@ -2,7 +2,7 @@
 // 6412 (aqua #9). Period fixed shells, factory decal roundels, original
 // trunk/rocker stripes, molded seats, clear blue glazing, cast V8 and
 // bearing-style cap redlines. No RLC retool hardware or invented plate.
-import{SHAPES17,WHEELS17,features17}from'./road17.js?v=1';import{SHAPES16,WHEELS16,features16}from'./road16.js?v=1';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=3';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
+import{SHAPES17,WHEELS17,features17}from'./road17.js?v=2';import{SHAPES16,WHEELS16,features16}from'./road16.js?v=2';import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=4';import{lin,STRIDE}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const KK='vintage-6411-hk-red-4',LF='vintage-6412-hk-aqua-9',kb=SHAPES17.kingkuda,fb=SHAPES16.lightfire;
 const W=lin('#f1eee3'),ink=lin('#242524'),cast=lin('#c4c5bc'),glass=lin('#83afb9'),cream=lin('#e4dbc0'),shade=lin('#cbbf9e');
 const shapes={[KK]:{...kb,eliteCompactLOD:true,cabin:{...kb.cabin,sideOpen:true,periodSeat:true,glassTint:'#83afb9'},trimming:['#e4dbc0','#cbbf9e',true]},[LF]:{...fb,eliteCompactLOD:true,trimming:['#e4dbc0','#cbbf9e',true]}};

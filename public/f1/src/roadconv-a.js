@@ -1,5 +1,5 @@
 // Convention cars, batch one: artwork and trim, from photographs of each car (side, and roof where there is one).
-import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=1';
+import {studio,redline,branded,glazed,several} from './roadconv-kit.js?v=2';
 const BUS={front:.73,wb:2.66,rake:-.050,half:2.25,y:.52};
 const SEAM=1.418,STEP=1.085,END=4.3;
 const rect=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
