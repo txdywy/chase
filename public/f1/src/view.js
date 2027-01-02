@@ -130,6 +130,9 @@ export function nftStudioFit(road,inspection){
  // These long-tail Porsches extend farther behind the rear axle than
  // ahead of the front one. Centre the whole casting when orbiting.
  if(road?.id===4002&&inspection>0)return {back:inspection===3?1.12:1.10,aim:0,shift:.18}; // HGW13 physical rear wing overhang
+ // Long original Fire Chief solid sedan must keep both bumpers in
+ // the frame in the close studio. This fit is opt-in to the one new SKU.
+ if(road?.id===6071&&inspection>0)return {back:inspection===1?1.22:inspection===3?1.18:1.15,aim:0,shift:0};
  if((road?.id===930||road?.id===936)&&inspection<=2){
   return {back:road.id===930?1.075:1.052,aim:-.1,shift:road.id===930?.15:.104};
  }
@@ -890,7 +893,9 @@ export function makeView(canvas,root,opts={}){
    // the same framing and ease back into the engine close-up as it opens.
    const lensScale=gt?1+.45*(1-focus):1;
    if(gt)fov=2*Math.atan(Math.tan(fov*.5)/lensScale);
-   const cx=q.x-q.tx*z,cz=q.z-q.tz*z;
+   // Opt-in lateral framing for a genuinely detached display accessory.
+   // Existing shots omit x and retain their exact camera center.
+   const lateral=(S.x||0)*hood;const cx=q.x-q.tx*z-q.tz*lateral,cz=q.z-q.tz*z+q.tx*lateral;
    const height=S.h+3.53*focus-(gt?.596*(1-focus):0);
    cam.eye=[cx+(q.tx*oz-q.tz*ox)*R*lensScale,height*(small&&inspection!==4?1.12:1)*Math.sqrt(R/distance),cz+(q.tz*oz+q.tx*ox)*R*lensScale];
    cam.at=[cx,S.y+(back>1?.10:0)+nftFit.aim+.55*focus+(open?.shot?0:.33*(hood-focus))+(gt?.062*(1-focus):0),cz];cam.init=false;

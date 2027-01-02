@@ -7,7 +7,7 @@ import {site,withoutLinks,withoutPages,withoutNotes} from '../scripts/site.mjs';
 import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
 import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=60';
 import {roadDecals} from '../public/f1/src/roadpaint.js?v=58';
-import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=47';
+import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=48';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const byKey=k=>ROAD_TEAMS.find(t=>t.road.key===k);
 

@@ -571,8 +571,12 @@ vec3 street(int kind,vec3 N,vec3 V,float sh,float px,float cone,inout float alph
   if(uRoad==4020&&((p.z< -1.87&&p.y>.49&&p.y<.70)||(p.z>2.02&&abs(p.x)>.26&&p.y>.46&&p.y<.70)))rim=0.; // no windshield frit over HNJ60 optical covers
   if((uRoad==235||uRoad==183||uRoad==222||uRoad==224)&&vMat.z>.8){rim=0.;tint=vCol*.16;opacity=.13+.42*f;} // a lid of clear plastic over the engines
   if((uRoad==6040||uRoad==6042||uRoad==6043||uRoad==6044)&&vMat.z>.8){rim=0.;tint=vCol*.06;opacity=.15+.32*f;env*=.68;} // exact original clear Nomad glazing and US Sand Crab visor
+  // The original 1971 Bye Focal uses clear molded lenses over twin chrome engines.
+  // Only the hood's explicit .84 material marker opts in: retain normal cabin glazing.
+  bool focalLens=uRoad==6078&&vMat.z>.80&&vMat.z<.90;
+  if(focalLens){rim=0.;bool edge=vMat.z>.85;tint=vCol*(edge?.25:.16);opacity=(edge?.37:.23)+.35*f;env*=edge?1.10:1.03;}
   opacity=mix(opacity,.83,rim);
-  if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):.69;
+  if(uGlazing)alpha=gl_FrontFacing?min(opacity,1.):(focalLens?.27:.69);
   else alpha=1.;
   vec3 light=gl_FrontFacing?env*f:vec3(0.);
   if(studio&&gl_FrontFacing){

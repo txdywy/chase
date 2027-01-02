@@ -20,3 +20,20 @@ test('6269 rolled grille and front and rear bumper faces point outwards',async()
   assert.deepEqual([front.size,rear.size,bars.size],[2,2,2],'LOD '+lod);
  }
 });
+
+test('6269 roof horns are solid castings: both ends are closed at the mouth, not hollow',async()=>{
+ const t=ROAD_TEAMS.find(t=>t.id===6035);
+ await loadCars([t]);
+ const {z0}=roadGeometry(t.road);
+ for(const lod of [1,2,3]){
+  const {v,i}=buildRoadCar(t.road,lod),middle={};
+  for(const j of new Set(i)){
+   const k=j*STRIDE,x=v[k],l=v[k+2]-z0-2.775;
+   if(v[k+1]<1.42||v[k+1]>1.47||Math.abs(Math.abs(x)-.43)>.002||Math.abs(l)<.16||Math.abs(l)>.23)continue;
+   const q=Math.sign(x)+','+Math.sign(l);
+   middle[q]=Math.min(middle[q]??1,Math.abs(l));
+  }
+  assert.equal(Object.keys(middle).length,4,'LOD '+lod);
+  for(const q in middle)assert.ok(middle[q]>.22,`LOD ${lod} ${q}: ${middle[q]}`);
+ }
+});

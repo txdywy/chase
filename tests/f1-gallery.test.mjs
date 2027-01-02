@@ -44,6 +44,16 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
      await d.getByRole('dialog').getByRole('button',{name:label,exact:true}).click();
      await d.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
      await shot(d,'f1-road-'+id+'-stock-'+angle);
+     if(id==='6071'&&angle==='front'){
+      const png=await d.screenshot(),extent=await d.evaluate(async data=>{
+       const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();
+       const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const cx=c.getContext('2d');cx.drawImage(im,0,0);const px=cx.getImageData(0,0,c.width,c.height).data;
+       let lo=c.width,hi=-1,n=0;for(let y=Math.floor(c.height*.13);y<Math.floor(c.height*.80);y++)for(let x=0;x<c.width;x++){
+        const k=4*(y*c.width+x),r=px[k],g=px[k+1],b=px[k+2];if(r>45&&r>g*1.35&&r>b*1.25){lo=Math.min(lo,x);hi=Math.max(hi,x);n++;}
+       }return{lo,hi,n,w:c.width};
+      },png.toString('base64'));
+      assert.ok(extent.n>1500&&extent.lo>=12&&extent.hi<=extent.w-13,'Fire Chief red casting has clear front margins '+JSON.stringify(extent));
+     }
     }
    }
    assert.equal(await d.locator('#road-stock').getAttribute('aria-pressed'),'true');
@@ -136,6 +146,35 @@ test('F1 road cars in the garage and the studio: angles, finishes, the open bonn
    await d.getByRole('dialog').getByRole('button',{name:'返回车库'}).click();
   }
   assert.deepEqual(errors,[]);
+  // Long original Sky Show accessories must fit narrow phone screens as
+  // well as the wide gallery. Detached ramp is visibly independent.
+  const sky=ids.filter(id=>['6073','6074'].includes(id));
+  if(sky.length){
+   for(const [width,height] of [[390,844],[320,568]]){
+    const mc=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+    try{
+     const p=await mc.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e)));
+     await p.emulateMedia({reducedMotion:'reduce'});await p.goto(url+'?q=high');
+     await p.getByRole('button',{name:'发车',exact:true}).waitFor({timeout:20000});
+     for(const id of sky){
+      await p.locator('#team').selectOption(id);await p.waitForFunction(()=>document.querySelector('#team-meta').getAttribute('aria-busy')!=='true');
+      await p.getByRole('button',{name:'看涂装'}).click();
+      const dialog=p.getByRole('dialog');await dialog.getByRole('button',{name:'俯视',exact:true}).click();
+      await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      const layout=await p.evaluate(()=>({overflow:document.documentElement.scrollWidth-innerWidth,box:document.querySelector('#livery-dialog').getBoundingClientRect().toJSON()}));
+      assert.ok(layout.overflow<=1&&layout.box.x>=-1&&layout.box.right<=width+1, 'narrow Sky Show layout fits');
+      await shot(p,'f1-road-'+id+'-mobile-'+width+'-top');
+      if(id==='6074'){await p.locator('#road-hood').click();assert.equal(await p.locator('#road-hood').getAttribute('aria-expanded'),'true');await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));await shot(p,'f1-road-'+id+'-mobile-'+width+'-detached');
+       const png=await p.screenshot();
+       const visible=await p.evaluate(async data=>{const im=new Image();im.src='data:image/png;base64,'+data;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const rgba=ctx.getImageData(0,0,c.width,c.height).data;let n=0,lo=c.width,hi=0;for(let y=132;y<c.height-146;y++)for(let x=0;x<c.width;x++){const i=(y*c.width+x)*4,r=rgba[i],g=rgba[i+1],b=rgba[i+2];if(r>110&&g>55&&r>g*1.20&&g>b*1.12){n++;lo=Math.min(lo,x);hi=Math.max(hi,x);}}return{n,lo,hi,w:c.width};},png.toString('base64'));
+       assert.ok(visible.n>=500&&visible.lo>=3&&visible.hi<=visible.w-4,'detached orange ramp is fully inside the phone frame '+JSON.stringify(visible));
+      }
+      await dialog.getByRole('button',{name:'返回车库'}).click();
+     }
+     assert.deepEqual(errs,[]);
+    }finally{await mc.close();}
+   }
+  }
   if(!mobile&&parts>1)return; // CI mobile cases have their own shards
   if(!mobile||part===1){
   // Set an actual non-default finish before reloading in the isolated mobile shard.

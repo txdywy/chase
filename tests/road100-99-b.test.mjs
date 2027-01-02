@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {HUNDRED_CARS} from '../public/f1/src/road100-registry.js?v=9';
 import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
-import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=47';
+import {loadCars,carsReady} from '../public/f1/src/roadload.js?v=48';
 import {buildRoadCar,roadGeometry} from '../public/f1/src/roadmodels.js?v=65';
 import {physics,sprint} from '../public/f1/src/roadcar.js?v=60';
 import {K} from '../public/f1/src/car.js?v=7';
