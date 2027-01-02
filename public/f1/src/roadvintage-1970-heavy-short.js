@@ -72,7 +72,7 @@ function ambulanceLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:step
   // Actual original thick stepped white apron and side red cross.
   face(steps(pick(20,12,6,3),1.65,2.71).map(d=>[[1.087,.015],[1.030,.016],[.960,.019],[.936,.008]].map(([y,l])=>{const p=hull(d,y,l);return[s*p[0],p[1],p[2]];})),white,mat,[s,0,0]);
   const cross=(d0,d1,y0,y1)=>face(steps(pick(10,6,3,2),d0,d1).map(d=>[y0,y1].map(y=>f(d,y,s,.010))),red,redMat,[s,0,0]);
-  cross(1.80,1.86,1.278,1.45);cross(1.750,1.910,1.326,1.388);
+  cross(1.80,1.86,1.278,1.326);cross(1.750,1.910,1.326,1.388);cross(1.80,1.86,1.388,1.45);
 
  }
  const roof=(d,s,l=0)=>z([s*upX(Math.min(d,3.6),1.59),crown(d,s)+l,d]);
@@ -89,13 +89,43 @@ function ambulanceLoad(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,z,K:step
  const leaf=(x,y,l=0)=>z([x,y+l*.45,AFT(y)+.012*(1-(x/.75)**2)+l*.9]);
  for(const s of[-1,1])face(steps(pick(18,12,7,4),1.075,1.59).map(y=>[s*.51,s*upX(4.0,y)].map(x=>leaf(x,y))),white,mat,B);
  face(steps(pick(20,13,8,5),-.65,.65).map(x=>[1.075,1.115].map(y=>leaf(x,y))),white,mat,B);
+ // Return the crowned roof to the fixed hinge header above the moving leaf.
+ face(steps(pick(26,16,9,5),-1,1).map(s=>{
+  const x=s*upX(4,1.59);
+  return [roof(3.60,s),leaf(x,1.59),leaf(x,1.574)];
+ }),white,mat,B);
  const start=g.n,h0=1.125,h1=1.57,w=.504,x0=.28,y0=1.33,y1=1.49;
- const leafSheet=(a,b,c,d)=>face(steps(pick(20,12,7,4),a,b).map(x=>[c,d].map(y=>leaf(x,y,.009))),white,mat,B);
- leafSheet(-w,w,h0,y0);leafSheet(-w,-x0,y0,y1);leafSheet(x0,w,y0,y1);leafSheet(-w,w,y1,h1);
- face(steps(pick(18,12,7,4),-x0+.01,x0-.01).map(x=>[y0+.01,y1-.01].map(y=>leaf(x,y,-.018))),window,glz,B);
- for(const s of[-1,1])face([h0,h1].map(y=>[leaf(s*w,y,.009),leaf(s*w,y,-.019)]),white,mat,[s,0,0]);
- const cross=(a,b,c,d)=>face(steps(pick(10,6,4,2),a,b).map(x=>[c,d].map(y=>leaf(x,y,.022))),red,redMat,B);
- cross(-.028,.028,1.170,1.303);cross(-.078,.078,1.209,1.265);
+ // Sample the molded window and the inset pane on the same rounded corners.
+ // Split the header and sill at the jambs to keep both skins watertight.
+ const radius=.028,nx=pick(18,12,6,3),ns=pick(6,4,2,1),ny=pick(12,8,4,2);
+ const width=y=>{const r=Math.max(0,radius-Math.min(y-y0,y1-y));
+  return x0-radius+Math.sqrt(Math.max(0,radius*radius-r*r));};
+ const middle=steps(ny,0,1).map(t=>mix(y0,y1,(1-Math.cos(Math.PI*t))/2));
+ const low=steps(pick(7,4,2,1),h0,y0),high=steps(pick(4,3,2,1),y1,h1);
+ const heights=[...low.slice(0,-1),...middle,...high.slice(1)];
+ const half=y=>width(Math.min(y1,Math.max(y0,y)));
+ const across=(y,l)=>steps(nx,-half(y),half(y)).map(x=>leaf(x,y,l));
+ const jamb=(s,y,l)=>steps(ns,half(y),w).map(x=>leaf(s*x,y,l));
+ const outside=.009,inside=-.024,pane=-.014;
+ for(const l of [outside,inside]){
+  const normal=l===outside?B:F;
+  for(const ys of [low,high])face(ys.map(y=>across(y,l)),white,mat,normal);
+  for(const s of [-1,1])face(heights.map(y=>jamb(s,y,l)),white,mat,normal);
+ }
+ for(const s of [-1,1]){
+  face(heights.map(y=>[outside,inside].map(l=>leaf(s*w,y,l))),white,mat,[s,0,0]);
+  face(middle.map(y=>[outside,pane,inside].map(l=>leaf(s*half(y),y,l))),white,mat,[-s,0,0]);
+ }
+ for(const y of [h0,h1]){
+  const normal=y===h0?D:U;
+  face([outside,inside].map(l=>across(y,l)),white,mat,normal);
+  for(const s of [-1,1])face([outside,inside].map(l=>jamb(s,y,l)),white,mat,normal);
+ }
+ for(const y of [y0,y1])face([outside,pane,inside].map(l=>across(y,l)),white,mat,y===y0?U:D);
+ face(middle.map(y=>across(y,pane)),window,glz,B);
+ // Non-overlapping transfer strips avoid doubled colour at the centre.
+ const cross=(a,b,c,d)=>face(steps(pick(10,6,4,2),a,b).map(x=>[c,d].map(y=>leaf(x,y,.014))),red,redMat,B);
+ cross(-.028,.028,1.170,1.209);cross(-.078,.078,1.209,1.265);cross(-.028,.028,1.265,1.303);
  mark(ctx,start,7.5,0,1.59,AFT(1.59));
 }
 function cleanup(ctx,kit){const{g,G,hero,hi,paint}=ctx,out=[];
