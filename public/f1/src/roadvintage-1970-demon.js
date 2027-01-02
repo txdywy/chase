@@ -120,11 +120,13 @@ const draw=kit=>ctx=>{
    if(hi)g.loft(K(q,.03,.96).map(t=>({z:z([0,0,d(t)])[2],x:x(t)+.055,w:.130,bot:.286,top:.318,e:5})),{seg:pick(12,10,6,5),sub:1,c:cast[0],m:cast[1]});}
  });
  // ==== the grille block: six ribs across a tapering face, its sides drawn back under the box ====
- {const ys=[.690,.630,.570,.510,.450],rib=hero?6:close?4:2,xs=pick(4,3,1,1),w=y=>mix(.500,.522,unit((y-.32)/.37)),prof=[[.694,.085]];
+ {const ys=[.690,.630,.570,.510,.450],rib=hero?10:close?7:3,xs=pick(4,3,1,1),w=y=>mix(.500,.522,unit((y-.32)/.37)),prof=[[.694,.085]];
   for(const y of ys){for(let j=0;j<=rib;j++){const a=Math.PI*j/rib;prof.push([y-.026+.0235*Math.cos(a),.056-.022*Math.sin(a)**.55]);}if(hi){prof.push([y-.052,.066]);prof.push([y-.058,.066]);}}
   prof.push([.386,.050],[.380,.030],[.356,.024],[.326,.030],[.314,.050],[.310,.090]);
-  face(prof.map(([y,d])=>K(xs,-1,1).map(t=>z([t*(w(y)-.006),y,d]))),...cast,F);
-  twin(()=>{face([0,1].map(t=>prof.map(([y,d])=>z([w(y)-.006*(1-t),y,t?.185+.04*unit((.5-y)/.1):d]))),...cast,O);});
+  const span=close?[-1,-.992,-.975,-.940,-.80,-.55,0,.55,.80,.940,.975,.992,1]:K(xs,-1,1);
+  const front=(y,d,t)=>z([t*(w(y)-.006),y,d+(close?.022*smooth((Math.abs(t)-.94)/.06):0)]);
+  face(prof.map(([y,d])=>span.map(t=>front(y,d,t))),...cast,F);
+  twin(()=>face([prof.map(([y,d])=>front(y,d,1)),prof.map(([y])=>z([w(y),y,.185+.04*unit((.5-y)/.1)]))],...cast,O));
   slab([-.500,.500,.300,.420,.085,.50],...cast);}
  // ==== the rear bumper: a ribbed oval on a collar in the colour of the body, a small plate under it ====
  {const H=.122,X=.735-H,cy=.566,oval=(r,d,sq=1)=>{const n=pick(12,8,5,3),p=[];for(let j=0;j<=n;j++){const a=-Math.PI/2+Math.PI*j/n;p.push(z([X+r*Math.cos(a),cy+r*Math.sin(a)*sq,d]));}for(let j=0;j<=n;j++){const a=Math.PI/2+Math.PI*j/n;p.push(z([-X+r*Math.cos(a),cy+r*Math.sin(a)*sq,d]));}p.push(p[0]);return p;};
@@ -135,11 +137,29 @@ const draw=kit=>ctx=>{
   slab([-.170,.170,.405,.440,3.70,3.875],...P,.006);slab([-.42,.42,.36,.46,3.60,3.79],...cast);}
  // ==== the motor, all plated: block, two leaning covers, a square intake with a pair of stacks, the drive in front, the box behind ====
  {slab([-.125,.125,.69,.86,.765,1.185],...plated,.016);
-  twin(()=>{const o=[.185,.812],c=Math.cos(.72),s=Math.sin(.72),box=(x0,x1,y0,y1,d0,d1,r=.010)=>{const q=(x,y,d)=>z([o[0]+x*c+y*s,o[1]-x*s+y*c,d]),ring=(d,i)=>[[x0+i,y0],[x1-i,y0],[x1,y0+i],[x1,y1-i],[x1-i,y1],[x0+i,y1],[x0,y1-i],[x0,y0+i],[x0+i,y0]].map(([x,y])=>q(x,y,d));
-    const a=ring(d0,r),b=ring(d1,r);face([a,b],...plated,[.7,.7,0]);for(const [e,n] of [[a,F],[b,B]]){const m=e.slice(0,8).reduce((t,p)=>t.map((v,i)=>v+p[i]/8),[0,0,0]);face([e,e.map(()=>m)],...plated,n);}};
+  twin(()=>{const o=[.185,.812],c=Math.cos(.72),s=Math.sin(.72),box=(x0,x1,y0,y1,d0,d1,r=.010)=>{const q=(x,y,d)=>z([o[0]+x*c+y*s,o[1]-x*s+y*c,d]),ring=(d,i)=>{
+    const points=[];
+    for(const [cx,cy,start] of [[x1-i,y0+i,-1],[x1-i,y1-i,0],[x0+i,y1-i,1],[x0+i,y0+i,2]]){
+     for(const u of K(pick(4,3,1,1),0,1)){
+      const a=(start+u)*Math.PI/2;
+      points.push(q(cx+i*Math.cos(a),cy+i*Math.sin(a),d));
+     }
+    }
+    return [...points,points[0]];
+   };
+    const a=ring(d0,r),b=ring(d1,r);
+    // A closed cross section has zero net projected area. Wind the sides
+    // explicitly so the two canted banks catch light on the outside.
+    kit.grid(g,[a,b],...plated,true);
+    for(const [e,n] of [[a,F],[b,B]]){const m=e.slice(0,-1).reduce((t,p)=>t.map((v,i)=>v+p[i]/(e.length-1)),[0,0,0]);face([e,e.map(()=>m)],...plated,n);}};
    box(-.085,.085,-.05,.062,.800,1.150);if(hi){box(-.070,.070,.062,.076,.815,1.135,.006);for(let j=0;j<4;j++)box(.085,.105,-.045,.03,.815+j*.085,.855+j*.085,.006);}});
   slab([-.105,.105,.86,.985,.815,1.150],...plated,.020);if(hi)for(let j=0;j<5;j++)slab([-.113,.113,.875,.970,.835+j*.062,.855+j*.062],...plated,.005);
-  for(const d of [.900,1.030]){slab([-.072,.072,.975,1.055,d-.046,d+.046],...plated,.016);drum([0,1.050,d],'y',hi?[[.040,0],[.034,.020],[.034,.038],[.046,.048],[.047,.082],[.038,.090],[.0005,.091]]:[[.045,0],[.045,.09],[.0005,.091]],...plated,pick(20,13,7,5));}
+  for(const d of [.900,1.030]){slab([-.072,.072,.975,1.055,d-.046,d+.046],...plated,.016);const p=[0,1.050,d],n=pick(28,18,9,6);
+   const lip=close?[[.040,0],[.036,.008],[.033,.020],[.033,.035],[.037,.042],[.046,.048],[.047,.055],[.047,.081],[.045,.087],[.041,.091],[.036,.091],[.033,.088]]:[[.040,0],[.034,.036],[.046,.048],[.047,.082],[.033,.088]];
+   drum(p,'y',lip,...plated,n);
+   // (cast shut at the top, hardly dished)
+   drum(p,'y',[[.033,.088],[.024,.0865],[.0005,.086]],...plated,n);
+  }
   // (an arched case before it: wider at its foot)
   form(0,[[.745,.250,.69,.935],[.757,.275,.69,.960],[.800,.275,.69,.965],[.812,.24,.69,.940]],...plated,{e:3,seg:20});if(hi){form(0,[[.733,.150,.70,.880],[.745,.170,.70,.895]],...plated,{e:2.6,seg:18});drum([0,.790,.745],'z',[[.0005,-.030],[.030,-.030],[.045,-.022],[.045,0]],...plated,pick(18,12,7,5));}
   form(0,[[1.180,.19,.70,.84],[1.200,.20,.70,.85],[1.250,.13,.70,.79],[COWL,.10,.70,.77]],...P,{e:3,seg:14});if(hi)drum([0,.845,1.172],'y',[[.040,0],[.040,.050],[.026,.060],[.0005,.064]],...plated,pick(14,10,6,4));}

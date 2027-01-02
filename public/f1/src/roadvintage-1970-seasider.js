@@ -95,11 +95,17 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   for(const q of [0,Math.PI,1.5*Math.PI])rod([[x,y,d],[x+R*Math.cos(q),y+R*.9*Math.sin(q),d-.34*R*Math.sin(q)]],.011,...seat,4);for(let i=a;i<g.n;i++){const k=i*STRIDE;g.v[k+13]=x;g.v[k+14]=y;g.v[k+15]=dz(d);g.v[k+16]=3;}}}
  // ---- the boat: an orange hull cut off square against the cab, a white deck with a long flat cabin that ends in a scoop, two cowls and two legs ----
  const first=g.n,poly=C(.35,.05,.55),H0=2.385,H1=4.660,lean=y=>.16*unit((1.325-y)/.40),gun=d=>mix(.610,.655,smooth((d-H0)/.5))-.045*smooth((d-4.1)/.55),sheer=d=>mix(1.205,1.118,smooth((d-H0)/1.9)),sail=(d,x)=>{const r=smooth((d-3.800-.34*(x/.55)**1.5)/.30);return mix(1.318+.012*bump(d-3.5,.7),sheer(d)+.040,r);};
- const dAt=(u,y)=>mix(H0+lean(y),H1,u),DECK=(u,v)=>{const s=Math.min(1,v),d0=mix(H0,H1,u),w=gun(d0),x=w*s,k=smooth((1-s)/.27)**.72,y=mix(sheer(d0)+.006,sail(d0,x),k);return [x,y,dz(dAt(u,y))];};
+ const dAt=(u,y)=>mix(H0+lean(y),H1,u),DECK=(u,v)=>{const s=Math.min(1,v),d0=mix(H0,H1,u),w=gun(d0),x=w*s,k=smooth((1-s)/.27)**.72,y=mix(sheer(d0)+.006,sail(d0,x),k)+.009*k*(1-s*s)+.006*bump(s-.735,.065)*smooth((d0-H0)/.16)*smooth((H1-d0)/.24);return [x,y,dz(dAt(u,y))];};
  twin(()=>{grid(g,range(pick(56,34,13,7),u=>range(pick(22,14,6,4),v=>DECK(u,1-(1-v)**1.6))),white,poly,true);
   const HULL=(u,v)=>{const d0=mix(H0,H1,u),w=gun(d0),y0=sheer(d0)+.006,pts=[[w,y0],[w+.006,y0-.020],[w-.055,y0-.130],[w-.130,y0-.215],[.30,.872],[0,.835]],i=Math.min(4,Math.floor(v*5)),q=v*5-i,x=mix(pts[i][0],pts[i+1][0],q),y=mix(pts[i][1],pts[i+1][1],q);return [x,y,dz(mix(dAt(u,y),d0,0)-.050*u*unit((y0-y)/.25))];};
   grid(g,range(pick(40,24,11,5),u=>range(pick(20,10,5,5),v=>HULL(u,v))),orange,poly,true);
-  for(const u of [0,1]){const mid=[0,1.03,dz(u?4.60:H0+.10)];grid(g,range(pick(20,10,5,5),v=>[mid,HULL(u,v)]),orange,poly,u>0);grid(g,range(pick(22,14,7,4),v=>[[0,sheer(u?H1:H0),dz(u?H1:H0+.05)],DECK(u,1-(1-v)**1.6)]),white,poly,u<1);}
+  // One mould parting line across both end caps. Both outlines run clockwise
+  // from deck centre to keel, so their outward normals must agree.
+  for(const u of [0,1]){
+   const edge=HULL(u,0),mid=[0,edge[1],edge[2]];
+   grid(g,range(pick(20,10,5,5),v=>[mid,HULL(u,v)]),orange,poly,u<1);
+   grid(g,range(pick(22,14,6,4),v=>[mid,DECK(u,1-(1-v)**1.6)]),white,poly,u<1);
+  }
   // (a cowl over each motor, rounded at its end, and the leg that goes down through the gap of the bumper)
   const s=sheer(4.5)+.03;loft(.300,[[4.20,.10,s-.02,s+.012],[4.34,.25,s-.03,s+.075],[4.56,.31,s-.05,s+.118],[4.70,.29,s-.06,s+.108],[4.760,.20,s-.04,s+.060]],white,poly,2.6,close?3:1);
   loft(.280,[[4.675,.10,.690,1.10],[4.70,.13,.680,1.12],[4.750,.13,.680,1.12],[4.772,.09,.700,1.09]],white,poly,4);});

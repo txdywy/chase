@@ -1,10 +1,10 @@
 // Two exact original 1971 releases, separate from later reproductions.
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=59';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';
 import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=61';
 import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[6079,6080].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const flag=(v,k)=>Math.floor(v[k+16]+1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);

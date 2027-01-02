@@ -35,10 +35,21 @@ const draw=t=>{
   {tag:'slats',f:top(slats),c:flatBlack,depth:.006,wall:flatBlack,where:(p,q)=>q.v<1},
   {tag:'stripe',f:top(stripe),c:orange,where:(p,q)=>q.v<1.01},
  ],{part:(p,q)=>Math.max(door(p[2],p[1]),(fold(p[2])-p[0])),hinge:PIN});
+ // The hollow window frames stay clear. The inner return on the lower
+ // casting follows the angled rear cut and rotates on the same front pin.
+ if(hero)t.moving(PIN,()=>twin(()=>{
+  const inner=paint.map(x=>x*.68),section=[[.59,.004],[.607,.024],[.62,.030],[.644,.032],[.656,.025],[.768,.025],[.792,.033],[.814,.030],[.828,.009]];
+  face(range(18,u=>section.map(([y,l])=>{
+   const d=mix(1.31+.15*unit((.77-y)/.18),2.415+.65*(y-.59),u);
+   const k=.18+.82*smooth(Math.min(u,1-u)/.10);
+   return z(beside(d,y,-l*k));
+  })),inner,PAINT,[-1,0,0]);
+ }));
  // rows of slats: each rises to the rear and drops on to the next
  const row=(d0,d1,n,half,h,c,m,tip=.045)=>{for(let j=0;j<n;j++){const a=mix(d0,d1,j/n),b=mix(d0,d1,(j+1)/n),s=half((a+b)/2),us=pick(9,6,4,2,1),xs=[...range(us,u=>mix(-s,s,u))];
   const at=(d,x,l)=>z(over(d,x,l)),k=x=>unit((s-Math.abs(x))/tip),w=d=>half(d)/s;
-  face([[a-.004,.001],[mix(a,b,.5),h*.55],[b-.012,h],[b,h*.92],[b+.006,.001]].map(([d,l])=>[-s,...(hi?[-s+tip]:[]),...xs.slice(1,-1),...(hi?[s-tip]:[]),s].map(x=>at(d,x*w(Math.min(d,b)),.002+l*k(x)))),c,m,[0,1,0]);}};
+  const profile=close?[[a-.004,.001],[mix(a,b,.22),h*.25],[mix(a,b,.66),h*.74],[b-.021,h*.965],[b-.012,h],[b-.004,h*.985],[b,h*.86],[b+.003,h*.34],[b+.006,.001]]:[[a-.004,.001],[mix(a,b,.5),h*.55],[b-.012,h],[b,h*.92],[b+.006,.001]];
+  face(profile.map(([d,l])=>[-s,...(hi?[-s+tip]:[]),...xs.slice(1,-1),...(hi?[s-tip]:[]),s].map(x=>at(d,x*w(Math.min(d,b)),.002+l*k(x)))),c,m,[0,1,0]);}};
  if(!t.far){row(2.590,3.950,6,poly([[2.57,.455],[2.95,.665],[3.22,.778],[3.95,.805]]),.030,...flatBlack);if(hi)row(.505,.785,4,()=>.375,.018,paint,PAINT,.02);}
  // pressed lines: across the bonnet, along it, and out to the corners of the screen
  const O=(d,x,l)=>over(d,x,l),V=(d,y,l)=>beside(d,y,l),line=(f,p,w=.011,h=.0075)=>twin(()=>ridge(f,p,w,h));
@@ -59,7 +70,7 @@ const draw=t=>{
  twin(()=>{const r=[[3.610,.895,.785],[3.660,.895,.60],[3.720,.875,.40],[3.755,.845,.268]],e=[[4.120,.885,.800],[4.135,.885,.62],[4.085,.855,.50],[3.985,.800,.290]];face([0,.35,.7,1].map(u=>r.map((p,i)=>z([mix(p[1],e[i][1],u),mix(p[2],e[i][2],u),mix(p[0],e[i][0],u)]))),...gloss,[1,0,0]);
   face([r.map(p=>z([p[1],p[2],p[0]])),r.map(p=>z([.45,p[2],p[0]]))],...gloss,[0,0,-1]);face([0,1].map(u=>[z([u*.800,.290,3.985]),z([u*.845,.268,3.755])]),...gloss,[0,-1,0]);face([0,.5,1].map(u=>[z([u*.800,.290,3.985]),z([u*.855,.500,4.085])]),...gloss,[0,-.5,1]);});
  {const p=[[.505,4.080,.850],[.520,4.118,.866],[.560,4.135,.874],[.850,4.140,.874],[.893,4.128,.868],[.905,4.095,.860]],n=pick(14,10,6,3,2);face(p.map(([y,d,w])=>range(n,u=>{const x=mix(-w,w,u);return z([x,y,d-.030*(x/.87)**4]);})),...gloss,[0,0,1]);
-  if(close){const d=(x,y)=>4.139-.030*(x/.87)**4+.0015;for(let j=0;j<7;j++){const y=.575+j*.044;rod(range(6,u=>{const x=mix(-.855,.855,u);return [x,y,d(x,y)];}),.0045,...flatBlack,4);}for(let j=0;j<(hero?33:17);j++){const x=mix(-.84,.84,j/(hero?32:16));rod([[x,.560,d(x,0)],[x,.850,d(x,0)]],.0038,...flatBlack,4);}
+  if(close){const d=(x,y)=>4.135+.005*unit((y-.56)/.29)-.030*(x/.87)**4+.003;for(let j=0;j<7;j++){const y=.575+j*.044;rod(range(6,u=>{const x=mix(-.855,.855,u);return [x,y,d(x,y)];}),.0045,...flatBlack,4);}for(let j=0;j<(hero?33:17);j++){const x=mix(-.84,.84,j/(hero?32:16));rod([[x,.560,d(x,.560)],[x,.850,d(x,.850)]],.0038,...flatBlack,4);}
    twin(()=>{for(const x of [.20,.44,.72])form(x,[[4.110,.070,.520,.545],[4.142-.03*(x/.87)**4,.064,.522,.543]],...gloss,{e:5,seg:8});});}
   twin(()=>form(.335,[[3.80,.17,.235,.33],[3.94,.17,.24,.33],[3.990,.15,.25,.32]],...gloss,{e:4,seg:12}));}
  // pan, axles, and the dark round the wheels

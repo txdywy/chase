@@ -88,7 +88,8 @@ const draw=kit=>ctx=>{
  form(0,[[.012,.70,.450,.560],[.018,.77,.425,.572],[.050,.80,.395,.578],[.110,.80,.360,.578],[.180,.76,.330,.50]],...cast,{e:7,seg:24});
  if(hi){const p=[[-.200,.505],[-.155,.505],[-.130,.525],[.130,.525],[.155,.505],[.200,.505],[.170,.415],[-.170,.415]].map(([x,y])=>[x,y,.020+(.56-y)*.10]);face([p.slice(0,4),[p[7],p[7],p[6],p[6]].map((q,i)=>i===1?[-.06,.415,q[2]]:i===2?[.06,.415,q[2]]:q)].map(r=>r.map(([x,y,d])=>z([x,y,d-.008]))),...bright,F);}
  twin(()=>{
-  drum([.345,.502,.010],'z',hi?[[.056,.06],[.057,.006],[.052,-.014],[.036,-.028],[.018,-.034],[.0005,-.036]]:[[.056,.05],[.050,-.014],[.0005,-.032]],...cast,pick(24,16,9,6));
+  const crown=hi?[[.0005,-.036],[.016,-.034],[.031,-.030],[.042,-.022],[.045,-.017],[.048,-.019],[.050,-.024],[.054,-.022],[.057,-.012],[.057,.006],[.056,.06]]:[[.0005,-.032],[.050,-.014],[.056,.05]];
+  drum([.345,.502,.010],'z',crown,...cast,pick(30,20,10,6));
   if(hi)drum([.255,.372,.090],'y',[[.018,.03],[.018,-.020],[.0005,-.024]],...cast,pick(10,8,5,4));
   // (floor: narrow under the nose, wide between the wheels, narrow again under the engine; a shallow edge turned up at the sill)
   face([[.15,.38,.345],[.66,.39,.262],[.685,.635,.226],[1.30,.632,.232],[1.98,.665,.182],[2.00,.42,.235],[2.30,.42,.30]].map(([d,w,y])=>[[0,y],[w-.03,y],[w,y+.020],[w,y+.050]].map(([x,v])=>z([x,v,d]))),...cast,D);
@@ -109,9 +110,19 @@ const draw=kit=>ctx=>{
   if(hi)form(.235,[[3.000,.20,.445,.505],[3.008,.22,.440,.510],[3.018,.18,.455,.498]],...bright,{e:5,seg:14});
   // two trumpets side by side, rising a little
   const o=[.064,.508,3.040],e=[.078,.622,3.262],n=pick(20,13,7,5),q=pick(8,5,2,1);
-  g.tube(K(q,0,1).map(t=>z(o.map((v,i)=>mix(v,e[i],t)))),1,1,{sides:n,c:bright[0],m:bright[1],up:[1,0,0],scale:K(q,0,1).map(t=>.042+.026*t**2.2)});
-  const ax=e.map((v,i)=>v-o[i]),l=Math.hypot(...ax),back=(k,r)=>K(n,0,1).map(t=>{const a=t*2*Math.PI,u=[1,0,0],w=[0,ax[2]/l,-ax[1]/l];return z(e.map((v,i)=>v-ax[i]*k+r*(u[i]*Math.cos(a)+w[i]*Math.sin(a))));});
-  face([back(0,.068),back(.010,.058),back(.13,.044)],...bright,B);face([back(.13,.044),back(.15,.001)],[.20,.205,.21],satin,B);
+  // The flare, turned lip and bore use one circular section normal to the pipe.
+  const ax=e.map((v,i)=>v-o[i]),l=Math.hypot(...ax),axis=ax.map(v=>v/l);
+  const h=Math.hypot(axis[1],axis[2]),w=[0,axis[2]/h,-axis[1]/h];
+  const u=[h,-axis[0]*axis[1]/h,-axis[0]*axis[2]/h];
+  const ring=(k,r)=>K(n,0,1).map(t=>{
+   const a=t*2*Math.PI;
+   return z(e.map((v,i)=>v-ax[i]*k+r*(u[i]*Math.cos(a)+w[i]*Math.sin(a))));
+  });
+  const body=K(q,0,.97).map(t=>ring(1-t,.042+.026*t**2.2));
+  kit.grid(g,[...body,ring(.008,.068),ring(0,.067)],...bright,true);
+  // (the ends are solid castings: a shallow dish with a flat floor)
+  kit.grid(g,[ring(0,.067),ring(-.009,.064),ring(-.009,.060),ring(.010,.056),ring(.11,.045)],...bright,true);
+  kit.grid(g,[ring(.11,.045),ring(.12,.0005)],...bright,true);
  });
  slab([-.155,.155,.262,.462,2.93,3.040],...cast,.030);if(hi)form(0,[[3.00,.16,.44,.54],[3.05,.20,.45,.56],[3.09,.17,.46,.55]],...cast,{e:3,seg:16});
 
@@ -144,7 +155,22 @@ const draw=kit=>ctx=>{
  {const Y=flow([[1.415,1.090],[1.50,1.150],[1.65,1.215],[1.82,1.262],[2.00,1.290],[2.16,1.300],[2.430,1.285]]),X=d=>.486-.050*(1-smooth((d-1.415)/.12)),sheet=(d,s,l=0)=>{const q=Math.abs(s);return [s*X(d),Y(d)-.022*s*s-.085*smooth((q-.80)/.20)+l,d-.030*(1-s*s)*(1-smooth((d-1.415)/.3))+.05*smooth((q-.80)/.2)*(1-smooth((d-1.415)/.08))];};
   const ds=K(pick(22,13,6,4),1.415,2.430),ss=hero?[-1,-.96,-.92,-.88,-.84,-.80,-.6,-.4,-.2,0,.2,.4,.6,.80,.84,.88,.92,.96,1]:close?[-1,-.93,-.86,-.79,-.4,0,.4,.79,.86,.93,1]:K(pick(1,1,6,4),-1,1);
   for(const [l,f] of [[.005,U],[-.005,D]])face(ds.map(d=>ss.map(s=>z(sheet(d,s,l)))),glass,GLASS,f);
-  if(hi){const edge=[lin('#59605f'),C(.20,.10,.5)];for(const s of [-1,1])rod(ds.map(d=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));for(const d of [1.415,2.430])rod(ss.map(s=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));}}
+  // The thick moulded edge reads as a darker line round the clear plastic.
+  if(hi){const edge=[lin('#59605f'),C(.20,.10,.5)];for(const s of [-1,1])rod(ds.map(d=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));for(const d of [1.415,2.430])rod(ss.map(s=>sheet(d,s)),.0065,...edge,pick(6,5,4,3));}
+  // Join the upper and lower visor surfaces with a rounded transparent edge.
+  if(hi){
+   const roll=(d,s,v,dx,dd)=>{
+    const p=sheet(d,s,.005*Math.cos(v));
+    return z([p[0]+dx*.005*Math.sin(v),p[1],p[2]+dd*.005*Math.sin(v)]);
+   };
+   const arc=K(pick(6,4,2),0,Math.PI);
+   for(const s of [-1,1])face(ds.map(d=>arc.map(v=>roll(d,s,v,s,0))),glass,GLASS,[s,0,0]);
+   for(const [d,a] of [[1.415,-1],[2.430,1]])face(ss.map(s=>arc.map(v=>roll(d,s,v,0,a))),glass,GLASS,[0,0,a]);
+   for(const s of [-1,1])for(const [d,a] of [[1.415,-1],[2.430,1]]){
+    const turn=K(pick(5,3,2),0,Math.PI/2);
+    face(turn.map(q=>arc.map(v=>roll(d,s,v,s*Math.cos(q),a*Math.sin(q)))),glass,GLASS,[s,0,a]);
+   }
+  }}
  glazed('#aebbbd')(ctx,kit);
  shod();
 };

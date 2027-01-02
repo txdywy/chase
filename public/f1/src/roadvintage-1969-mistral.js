@@ -68,8 +68,8 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   b(0,.56,.47,.34,.24,.05);rod([[-.30,.62,.60],[.30,.62,.60]],.018,...bare,8);for(const x of [-.20,.20])rod([[x,.64,.36],[x,.66,.68]],.020,...bare,8);}
  // ---- the lamps, in rings at the ends of the wings ----
  const eye=[.606,.774,.157],tilt=.36,disc=(r,a,l)=>{const u=r*Math.cos(a),v=r*Math.sin(a)*1.0;return [eye[0]+u,eye[1]+v*Math.cos(tilt)+l*Math.sin(tilt),dz(eye[2]+.18*u+v*Math.sin(tilt)-l*Math.cos(tilt))];};
- twin(()=>grid(g,(!hi?[[.100,-.05],[.100,.012],[.0005,.010]]:[[.112,-.055],[.108,.004],[.101,.014],[.092,.013],[.088,-.004],[.060,.006],[.030,.011],[.0005,.012]]).map(([r,l])=>range(pick(30,20,11,7),u=>disc(r,u*2*Math.PI,l))),...zinc,true));
- if(hi)twin(()=>grid(g,[[.122,-.130],[.116,-.030],[.113,.000],[.107,.004]].map(([r,l])=>range(pick(30,20,11,7),u=>disc(r,u*2*Math.PI,l))),paint,PAINT,true));
+ twin(()=>grid(g,(!hi?[[.100,-.05],[.100,.012],[.0005,.010]]:[[.112,-.055],[.110,-.006],[.108,.004],[.105,.011],[.101,.014],[.096,.015],[.092,.013],[.089,.008],[.088,-.004],[.082,-.003],[.074,.003],[.060,.007],[.042,.011],[.023,.013],[.0005,.014]]).map(([r,l])=>range(pick(30,20,11,7),u=>disc(r,u*2*Math.PI,l))),...zinc,false));
+ if(hi)twin(()=>grid(g,[[.122,-.130],[.116,-.030],[.113,.000],[.107,.004]].map(([r,l])=>range(pick(30,20,11,7),u=>disc(r,u*2*Math.PI,l))),paint,PAINT,false));
  // ---- the nose: one casting, a round bar over an apron with a wide shallow mouth ----
  const nose=[[-.34,-.075],[0,-.105],[.34,-.075],[.55,-.008],[.68,.070],[.742,.165],[.768,.290],[.762,.405]];
  // (a plan path: u 0 the middle, 1 the end; gives the point and the way out of it)
@@ -81,13 +81,13 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  twin(()=>{grid(g,bar(Nf,u=>.620+.022*u*u,.046,.034,.84),...zinc,true);
   // (the apron leans back to its foot and ends in a slant under the wing)
   const ap=(u,v,l=0)=>{const e=mix(1,.735,v**1.1),y=mix(.592,.402,v);return Nf(u*e,-.030-.040*v**1.6-.030*v*smooth((u-.55)/.3)+l,y);};
-  grid(g,range(N,u=>range(pick(7,5,3,2),v=>ap(ease(u),v))),...zinc,true);if(hi)grid(g,range(pick(10,6,4,2),u=>[ap(u,1),[ap(u,1)[0]*.8,.415,ap(u,1)[2]+.10]]),...zinc,true);
+  grid(g,range(N,u=>range(pick(7,5,3,2),v=>ap(ease(u),v))),...zinc,false);if(hi)grid(g,range(pick(10,6,4,2),u=>[ap(u,1),[ap(u,1)[0]*.8,.415,ap(u,1)[2]+.10]]),...zinc,true);
   // (the mouth: a field of fine mesh in a raised frame)
   const M=(x,y,l)=>ap(x/.995,(.592-y)/.190,l),x1=.515,xb=.490;
-  if(!far)grid(g,range(pick(14,8,5,3),u=>[.486,.525,.563].map(y=>M(mix(xb,x1,(y-.486)/.077)*u,y,.004))),...dull,false);
+  if(!far)grid(g,range(pick(14,8,5,3),u=>[.486,.525,.563].map(y=>M(mix(xb,x1,(y-.486)/.077)*u,y,.005))),...dull,true);
   if(hi)rib(gk,M,[[0,.478],[.25,.478],[.470,.480],[.500,.495],[.522,.560],[.522,.566]],.009,.013,...bare,false,3);
   if(hi)rib(gk,M,[[0,.5715],[.25,.5715],[.522,.569]],.007,.012,...bare,false,3);
-  if(close){for(let j=0;j<pick(26,13,0,0);j++){const x=.010+.49*(j+.5)/pick(26,13,1,1);line(M,[[x,.487],[x*1.03,.562]],.0026,...zinc,.007,true);}for(const y of [.505,.525,.545])line(M,[[0,y],[.25,y],[.497,y]],.0026,...zinc,.007,true);
+  if(close){for(let j=0;j<pick(26,13,0,0);j++){const x=.010+.49*(j+.5)/pick(26,13,1,1);line(M,[[x,.487],[x*1.03,.562]],.0026,...zinc,.009,true);}for(const y of [.505,.525,.545])line(M,[[0,y],[.25,y],[.497,y]],.0026,...zinc,.009,true);
    grid(g,[[0,.566],[.030,.566]].map(([x,y])=>[[x,y],[0,.541]].map(([a,b])=>M(a,b,.014))),...bare,false);}});
  // ---- the cab: bowed screen, round roof, the window of the tail; the glass stands a little proud of the metal ----
  // (the window of the tail has sides of its own: a sliver of glass between its edge and the sail)
@@ -109,7 +109,7 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  const tailPath=[[-.30,4.268],[0,4.272],[.30,4.268],[.48,4.248],[.575,4.205],[.632,4.120],[.668,3.990],[.690,3.840],[.694,3.710]],T=along(tailPath);
  const NR=(u,o,y)=>{const [x,d,a,b]=T(u);return [Math.max(0,x+a*o),y,dz(d+b*o)];};
  twin(()=>{const S=(x,y,l)=>stern(x,y,l);
-  grid(g,range(pick(12,7,4,2),u=>[[.880,-.010],[.876,.016],[.852,.020],[.846,.010],[.800,.010],[.716,.010],[.706,.022],[.660,.026],[.645,.010]].filter((_,i)=>hi||i%2===0).map(([y,l])=>S(.562*u,y,l))),...bright,false);
+  grid(g,range(pick(12,7,4,2),u=>[[.880,-.010],[.876,.016],[.852,.020],[.846,.010],[.800,.010],[.716,.010],[.706,.022],[.660,.026],[.645,.010]].filter((_,i)=>hi||i%2===0).map(([y,l])=>S(.562*u,y,l))),...bright,true);
   if(hi)grid(g,range(pick(4,3,2,1),v=>{const y=mix(.655,.872,v);return [S(.562,y,.018),S(.568,y,.002),S(.578,y,-.006)];}),...dark,false);
   // (the plate in the middle; the lamps: rounded bars in a plated surround)
   grid(g,range(pick(6,4,2,1),u=>[[.842,.010],[.838,.019],[.722,.019],[.718,.010]].map(([y,l])=>S(.222*u,y,l))),...bare,false);if(hi)grid(g,[[.842,.010],[.838,.019],[.722,.019],[.718,.010]].map(([y,l])=>[S(.222,y,l),S(.228,y,.008)]),...zinc,true);
@@ -118,7 +118,7 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   plate(ctx,{at:(x,y,l)=>S(x,y,.034+l),out:()=>[0,0,1],outline:pill(.246,.548,.768,.024,1.02).slice(0,-1),c:ruby,m:LIGHT,deep:0,len:.2});if(hi)grid(g,pill(.246,.548,.768,.024,1.04).map(([x,y])=>[S(x,y,.026),S(x,y,.034)]),ruby,LIGHT,false);
   if(hi)for(const y of [.800,.744])line(S,[[.240,y+(y>.77?.022:-.022)],[.556,y+(y>.77?.022:-.022)]],.0045,...bright,.016);
   grid(g,bar(NR,()=>.622,.050,.038,.86),...zinc,false);
-  grid(g,range(N,u=>range(pick(5,4,2,1),v=>NR(u*mix(1,.965,v),-.024-.045*v**1.5,mix(.592,.460,v)))),...zinc,false);
+  grid(g,range(N,u=>range(pick(5,4,2,1),v=>NR(u*mix(1,.965,v),-.024-.045*v**1.5,mix(.592,.460,v)))),...zinc,true);
   if(hi)rib(gk,(u,y,l)=>NR(u,-.030+l,y),range(pick(24,14,8,4),u=>[u*.96,.555]),.008,.012,...zinc,false,3);});
  // ---- the flank: the door, the vent in the front wing ----
  if(hi)twin(()=>{
@@ -126,7 +126,16 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   const over=(d,y,l)=>{const {w,yh}=t.B(d),[rx,ry]=shape.shoulderAt(d),top=yh-ry;if(y<=top)return side(d,y,l);const c=Math.max(0,Math.min(1,1-(yh-y)/ry)),s=Math.sqrt(1-c*c),p=side(d,top,0);return [mix(w-rx,p[0],s)+l*s,y+l*c,p[2]];};
   for(const pts of [[[1.700,.930],[1.590,.932],[1.572,.915],[1.580,.700],[1.598,.425]],[[1.598,.425],[2.000,.430],[2.340,.442],[2.470,.480],[2.560,.560],[2.630,.690],[2.672,.820],[2.682,.935]]])line(over,dense(pts,.09),.0050,...shut,.003);
   for(const pts of [[[1.540,.738],[1.220,.734]],[[1.505,.640],[1.165,.626]],[[1.540,.738],[1.505,.640]],[[1.378,.735],[1.332,.636]]])rib(gk,side,dense(pts,.08),.0065,.007,paint,PAINT,false,3);
-  for(const pts of [[[1.530,.727],[1.380,.725]],[[1.368,.725],[1.235,.724]]])line(side,pts,.0040,...shut,.002);});
+  // Two shallow paint-coloured recesses follow the rake of the wing.
+  // Leave the rounded divider and both lips above the shadowed floor.
+  for(const [a,b,c,d] of [[1.183,1.325,1.234,1.369],[1.344,1.497,1.388,1.528]]){
+   const point=(u,v,h)=>side(mix(mix(a,b,u),mix(c,d,u),v),
+    mix(.634+.012*(a-1.18)/.16,.727,v),h);
+   grid(g,range(close?7:4,u=>[0,.17,.55,.86,1].map(v=>point(u,v,.002))),
+    tint(paint,.39),C(.32,.38,.50),true);
+   grid(g,range(close?7:4,u=>[[.71,.003],[.86,.008],[.94,.011],[1,.006]].map(([v,h])=>point(u,v,h))),paint,PAINT,true);
+  }
+ });
  // ---- underneath: one flat casting, two pipes that run out under the tail ----
  box(0,.345,1.98,1.24,.040,1.42,...zinc);box(0,.450,.28,.96,.05,.40,...zinc);box(0,.480,3.80,.98,.05,.60,...zinc);box(0,.375,Z,.84,.05,.72,...zinc);box(0,.375,F,.84,.05,.62,...zinc);
  for(const [d,r] of [[F,G.rF],[Z,G.rR]])rod([[-.68,r,d],[.68,r,d]],.026,...zinc,pick(10,8,5,4));

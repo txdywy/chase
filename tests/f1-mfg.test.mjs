@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {MFG,drawMFG} from '../public/f1/src/mfg.js';
 import {TRACKS,TEAMS,makeRace,step,readCSV,modelTrack,standings} from '../public/f1/src/sim.js?v=10';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=61';
 import {buildCircuit} from '../public/f1/src/circuit.js?v=9';
 
 test('F1 remains independent and MFG samples distinct road entries',()=>{
