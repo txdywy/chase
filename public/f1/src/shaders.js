@@ -168,6 +168,10 @@ void main(){
   else if(id==41.||id==42.){float t=clamp(uAnim.y/2.5,0.,1.),sl=smoothstep(.10,.70,t),pitch=smoothstep(.66,1.,t);
    if(id==41.){float sub=aExt.w-id;if(sub>.05)p*=sub>.15?uWheel.w:1.-uWheel.w;p=rotX(p,uWheel.y);n=rotX(n,uWheel.y);}
    p=rotX(p,-.176*pitch);n=rotX(n,-.176*pitch);p.z+=2.30*sl;p.y+=.32*sin(3.14159265*t);}
+  // Original Whip Creamer orange rotor on its fixed central zinc bearing.
+  else if(id==43.){float a=38.*uAnim.y;mat2 r=mat2(cos(a),sin(a),-sin(a),cos(a));p.xz=r*p.xz;n.xz=r*n.xz;}
+  // US Power Pad snap-on camper: release the tab, lift clear then slide aft.
+  else if(id==44.){float t=clamp(uAnim.y/1.8,0.,1.);p.y+=.48*smoothstep(0.,.25,t)-1.10*smoothstep(.80,1.,t);p.z+=2.92*smoothstep(.20,.80,t);}
   else if(id>29.5){p+=c;robo(p,n,int(id+.5),c.x,c.z,.5*uAnim.y);p-=c;}
 #endif
   else{
