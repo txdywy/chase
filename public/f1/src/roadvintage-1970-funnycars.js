@@ -102,17 +102,37 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
  // the actual body surface and mirrors independently so the words read.
  const fill=(at,pts,col,l,s)=>{const n=g.n,i=g.i.length,c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]),m=g.add(at(...c,l),[s,0,0],col,mat);for(const p of pts)g.add(at(...p,l),[s,0,0],col,mat);for(let j=0;j<pts.length;j++){const a=pts[j],b=pts[(j+1)%pts.length],u=(a[0]-c[0])*(b[1]-c[1])-(a[1]-c[1])*(b[0]-c[0]);if(u>0)g.tri(m,n+1+j,n+1+(j+1)%pts.length);else g.tri(m,n+1+(j+1)%pts.length,n+1+j);}g.smooth(n,i);};
  for(const s of[-1,1]){const origin=2.31,at=(x,y,l=0)=>{const p=side(origin-s*x,y,l);return[s*p[0],p[1],p[2]];};
- const rect=(x0,x1,y0,y1,color,l)=>grid(g,range(pick(26,16,9,4),u=>[y0,y1].map(y=>at(mix(x0,x1,u),y,l))),color,mat,s<0);
+ // at() reverses the longitudinal coordinate on the opposite door, so
+ // both sets of graphics already have the same local winding.
+ const rect=(x0,x1,y0,y1,color,l)=>grid(g,range(pick(32,20,10,4),u=>
+  range(pick(8,5,3,1),v=>at(mix(x0,x1,u),mix(y0,y1,v),l))),color,mat,false);
  rect(-.69,.69,.405,.725,cream,.010);
  if(!hi)continue;
- const flip=s>0,logoX=isSnake?-.33:.34,nameX=isSnake?.29:-.24;
+ const flip=true,logoX=isSnake?-.33:.34,nameX=isSnake?.29:-.24;
  const flame=[[-.29,.638,.685],[-.22,.621,.660],[-.14,.606,.688],[-.04,.595,.692],[.10,.606,.693],[.19,.628,.685],[.29,.666,.670]];
- grid(g,flame.flatMap(([x,a,b],i)=>i===flame.length-1?[[x,a,b]]:range(3,t=>[mix(x,flame[i+1][0],t),mix(a,flame[i+1][1],t),mix(b,flame[i+1][2],t)]).slice(0,-1)).map(([x,a,b])=>[at(logoX+x,a,.018),at(logoX+x,b,.018)]),red,mat,s<0);
+ grid(g,flame.flatMap(([x,a,b],i)=>i===flame.length-1?[[x,a,b]]:range(3,t=>[mix(x,flame[i+1][0],t),mix(a,flame[i+1][1],t),mix(b,flame[i+1][2],t)]).slice(0,-1)).map(([x,a,b])=>[at(logoX+x,a,.018),at(logoX+x,b,.018)]),red,mat,false);
  letters(g,at,'HOT WHEELS',logoX,.648,.49,.065,pale,mat,{lift:.026,pen:.17,gap:1.08,flip});
  letters(g,at,isSnake?'DON PRUDHOMME':'TOM MCEWEN',nameX,.673,.61,.075,blue,mat,{lift:.021,pen:.14,gap:1.11,flip});
- letters(g,at,isSnake?'THE SNAKE':'THE MONGOOSE',nameX,.557,.50,.070,lin('#b3a050'),mat,{lift:.021,pen:.14,gap:1.10,flip});
- const ix=isSnake?.56:-.53;
- const cs=isSnake?blue:lin('#996343'),poly=isSnake?[[ix-.066,.445],[ix+.07,.465],[ix+.087,.49],[ix+.01,.515],[ix-.03,.535],[ix+.044,.565],[ix+.061,.591],[ix+.018,.606],[ix-.04,.588],[ix-.053,.55],[ix+.013,.516],[ix+.048,.49],[ix-.07,.47]]:[[ix-.085,.456],[ix-.050,.49],[ix-.06,.53],[ix-.03,.56],[ix+.02,.567],[ix+.062,.548],[ix+.080,.522],[ix+.039,.508],[ix+.081,.475],[ix+.027,.45],[ix-.033,.462]];
+ if(isSnake){
+  letters(g,at,'THE SNAKE',.212,.555,.448,.072,lin('#8a7229'),mat,{lift:.021,pen:.15,gap:1.12,flip});
+  // Project each horizontal slice of the coiled snake individually.
+  // A single centre fan would fill the negative spaces between bends.
+  const band=(rows,c,l)=>grid(g,rows.map(([y,a,b])=>[at(a,y,l),at(b,y,l)]),c,mat,true);
+  band([[.431,.500,.594],[.442,.459,.642],[.458,.448,.651],[.475,.468,.640],
+   [.483,.512,.591]],blue,.020);
+  band([[.463,.558,.605],[.483,.570,.612],[.497,.545,.600],[.513,.505,.562],
+   [.532,.484,.530],[.555,.493,.535],[.570,.516,.558],[.581,.536,.571]],blue,.021);
+  band([[.566,.550,.599],[.581,.524,.625],[.599,.530,.639],[.617,.551,.610],
+   [.623,.562,.584]],blue,.022);
+  if(close){
+   band([[.596,.593,.604],[.603,.589,.608],[.611,.594,.604]],pale,.026);
+   band([[.449,.483,.579],[.454,.497,.610],[.458,.540,.613]],pale,.025);
+   band([[.579,.614,.660],[.585,.620,.665]],red,.027);
+  }
+  continue;
+ }
+ letters(g,at,'THE MONGOOSE',nameX,.557,.50,.070,lin('#b3a050'),mat,{lift:.021,pen:.14,gap:1.10,flip});
+ const ix=-.53,cs=lin('#996343'),poly=[[ix-.085,.456],[ix-.050,.49],[ix-.06,.53],[ix-.03,.56],[ix+.02,.567],[ix+.062,.548],[ix+.080,.522],[ix+.039,.508],[ix+.081,.475],[ix+.027,.45],[ix-.033,.462]];
  fill(at,poly,cs,.021,s);
  }
  const{hoop}=parts26(kit);for(let k=0;k<2;k++){const r=k?G.rR:G.rF;hoop(hi?ctx:{...ctx,hi:true},k,hi?[[r-.020,.001],[r-.022,.004],[r-.036,.004],[r-.038,.001]]:[[r-.022,.003],[r-.036,.003]],[.72,.016,.020],kit.enamel,hi?undefined:10);}
@@ -125,7 +145,11 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
 }
 export const pack={shapes:{[SNAKE]:snake,[GOOSE]:mongoose},wheels:{[SNAKE]:wheels,[GOOSE]:wheels},features,openers:(kit,{carve})=>Object.fromEntries([SNAKE,GOOSE].map(key=>[key,(ctx,parts)=>{
  const{g,S,G}=ctx,hinge=[7,0,...pin(S)],inside=[.011,ctx.paint.map(v=>v*.60),ctx.PAINT];
- carve(ctx,[{pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<.82&&y<S.floor(d)+.013&&d>.12&&d<S.length-.18},{pick:(c,t)=>t<parts.cabin,hinge,back:r=>r[12]>.84?inside:null},{pick:(c,t)=>t<parts.interior||t>=parts.features&&t<ctx.frame,hinge}],kit);
+ // Clear the deck through the roll cage. The surrounding ledges lift
+ // with the shell, while the cage itself stays on the base.
+ const cockpit={pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<.72&&y>.70&&d>1.5&&d<S.cabin.d+.10,
+  cut:[[1,0,0,.66],[-1,0,0,.66],[0,0,-1,-S.cabin.a-.04],[0,0,1,S.cabin.d-.04]],rest:hinge};
+ carve(ctx,[cockpit,{pick:([x,y,d],t)=>t<parts.cabin&&Math.abs(x)<.82&&y<S.floor(d)+.013&&d>.12&&d<S.length-.18},{pick:(c,t)=>t<parts.cabin,hinge,back:r=>r[12]>.84?inside:null},{pick:(c,t)=>t<parts.interior||t>=parts.features&&t<ctx.frame,hinge}],kit);
  for(let k=0;k<g.v.length;k+=STRIDE)if(g.v[k+16]===7.5)g.v[k+16]=7+ANG/(2*AOPEN);
  chassis(ctx,kit);
 }]))};
