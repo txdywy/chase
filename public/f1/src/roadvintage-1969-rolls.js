@@ -96,18 +96,31 @@ const packed=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  // ==== the radiator: a shell with a gable, thin upright bars, a small slot in the middle of its head ====
  {const w=.322,top=x=>1.004-.072*(Math.abs(x)/w)**1.1,d0=-.030,z0=dz(d0),y0=.500,N=pick(16,10,6,4),K0=range(N,u=>mix(-w,w,u));
   grid(g,K0.map(x=>[[x*.985,top(x)-.010,z0],[x,top(x),dz(d0+.012)],[x,top(x),dz(.070)]]),...bare,true);if(hero)grid(g,K0.map(x=>[[x,top(x),dz(.070)],[x,.56,dz(.072)]]),...bare,true);
-  for(const s of [-1,1])grid(g,[y0,.70,.90,top(w)-.010].map((y,i)=>[[s*w*.985,y,z0],[s*w,y+(i===3?.010:0),dz(d0+.012)],[s*w,y+(i===3?.010:0),dz(.090)]]),...bare,s>0);
+  for(const s of [-1,1])grid(g,[y0,.70,.90,top(w)-.010].map((y,i)=>[[s*w*.985,y,z0],[s*w,y+(i===3?.010:0),dz(d0+.012)],[s*w,y+(i===3?.010:0),dz(.090)]]),...bare,s<0);
   // (its face: the head with the slot, two posts, and the bars lying a little behind them)
-  const HEAD0=.902;grid(g,K0.map(x=>[[x*.985,top(x)-.010,z0],[x*.985,HEAD0,z0]]),...bare,true);for(const s of [-1,1])grid(g,[y0,HEAD0].map(y=>[.290,.317].map(x=>[s*x,y,z0])),...bare,s<0);
-  grid(g,[y0,HEAD0].map(y=>[-.290,.290].map(x=>[x,y,dz(d0+.018)])),[.16,.165,.16],C(.5,.5,.16),false);grid(g,[[-.290,HEAD0],[.290,HEAD0]].map(([x,y])=>[[x,y,z0],[x,y,dz(d0+.018)]]),...bare,true);
-  const k=pick(33,27,13,0);for(let j=0;j<k;j++){const x=mix(-.277,.277,j/(k-1)),q=.290/k*.62;grid(g,[y0,HEAD0].map(y=>[[x-q,y,dz(d0+.018)],[x-q*.5,y,dz(d0+.003)],[x+q*.5,y,dz(d0+.003)],[x+q,y,dz(d0+.018)]]),...bare,false);}
-  if(hi){grid(g,[.908,.980].map(y=>[-.022,.022].map(x=>[x,y,dz(d0-.0015)])),[.03,.032,.03],matt,false);for(const s of [-1,1])rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[s*.030,.905],[s*.030,top(.03)-.014]],.006,.008,...bare,s>0,2);
+  const HEAD0=.902;
+  grid(g,K0.map(x=>{
+   const t=top(x)-.010,u=x*.985;
+   return close?[[u,t,z0],[u,t-.006,dz(d0-.004)],[u,HEAD0+.006,dz(d0-.004)],[u,HEAD0,z0]]:[[u,t,z0],[u,HEAD0,z0]];
+  }),...bare,false);
+  for(const s of [-1,1])grid(g,[y0,HEAD0].map(y=>(close?[[.290,.018],[.290,.002],[.295,-.004],[.310,-.004],[.317,0]]:[[.290,0],[.317,0]]).map(([x,l])=>[s*x,y,dz(d0+l)])),...bare,s<0);
+  grid(g,[y0,HEAD0].map(y=>[-.290,.290].map(x=>[x,y,dz(d0+.018)])),[.052,.058,.060],C(.49,.48,.16),false);
+  grid(g,[[-.290,HEAD0],[.290,HEAD0]].map(([x,y])=>[[x,y,z0],[x,y,dz(d0+.018)]]),...bare,false);
+  // Narrow rounded crests and rolled roots leave a dark slot between adjacent bars.
+  const k=pick(33,27,13,0);
+  for(let j=0;j<k;j++){
+   const x=mix(-.277,.277,j/(k-1)),q=.290/k*.62;
+   const profile=close?[[-1,.018],[-.84,.008],[-.58,.003],[-.32,.001],[.32,.001],[.58,.003],[.84,.008],[1,.018]]:[[-1,.018],[-.5,.003],[.5,.003],[1,.018]];
+   grid(g,(close?[y0,y0+.015,HEAD0-.012,HEAD0]:[y0,HEAD0]).map(y=>profile.map(([u,l])=>[x+q*u,y,dz(d0+l+(close&&(y===y0||y===HEAD0)?.005:0))])),...bare,false);
+  }
+  if(hi){grid(g,[.908,.980].map(y=>[-.022,.022].map(x=>[x,y,dz(d0-(close?.0060:.0015))])),[.03,.032,.03],matt,false);for(const s of [-1,1])rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[s*.030,.905],[s*.030,top(.03)-.014]],.006,.008,...bare,s>0,2);
    rib(kg,(x,y,l)=>[x,y,dz(d0-l)],[[-.300,HEAD0],[.300,HEAD0]],.007,.006,...bare,true,3);}}
 
  // ==== the nose beside it: a pocket with two lamps under a brow, a slot below, the painted lamp in the corner ====
  twin(()=>{const ring=(x0,x1,y0,y1,r,w,h,c=P,f=prow)=>{const q=soft([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],r,n);rib(kg,f,[...q,q[0]],w,h,...c,f!==prow,3);return q;};
-  const lamp=x=>{const y=.765,q=prow(x,y,0)[2]-dz(0);if(!hi){drum([x,y,q],'z',[[.054,.03],[.054,-.012],[.0005,-.026]],pearl,LENS,pick(20,14,8,6));return;}
-   drum([x,y,q],'z',[[.070,.02],[.070,-.012],[.064,-.019],[.055,-.014],[.050,-.006]],...P,pick(26,18,10,6));drum([x,y,q],'z',[[.050,-.004],[.045,-.020],[.030,-.029],[.0005,-.033]],pearl,LENS,pick(22,14,8,6));};
+  const lamp=x=>{const y=.765,q=prow(x,y,0)[2]-dz(0);if(!hi){drum([x,y,q],'z',[[.054,.03],[.054,-.012],[.0005,-.026]].reverse(),pearl,LENS,pick(20,14,8,6));return;}
+   drum([x,y,q],'z',[[.070,.02],[.070,-.012],[.064,-.019],[.055,-.014],[.050,-.006]].reverse(),...P,pick(26,18,10,6));if(close)drum([x,y,q],'z',[[.060,-.014],[.059,-.020],[.056,-.023],[.052,-.022],[.049,-.017],[.049,-.008]].reverse(),...bare,pick(28,18,8,6));
+   drum([x,y,q],'z',[[.050,-.004],[.045,-.020],[.030,-.029],[.0005,-.033]].reverse(),pearl,LENS,pick(22,14,8,6));};
   lamp(.398);lamp(.545);
   if(hi){ring(.338,.612,.682,.852,.060,.012,.014);rib(kg,prow,[[.345,.858],[.47,.866],[.590,.858],[.618,.835]],.014,.024,...P,false,3);ring(.372,.585,.575,.640,.028,.010,.012);if(close){const q=soft([[.384,.586],[.573,.586],[.573,.629],[.384,.629]],.020,n);plate(ctx,{at:(x,y,l)=>prow(x,y,.002+l),out:()=>[0,0,-1],outline:q,c:tint(paint,.55),m:PAINT,deep:0,len:.3});}
    ring(.702,.776,.625,.800,.030,.010,.016);}
@@ -124,7 +137,7 @@ const packed=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  // ==== the bumpers: a square bar ahead with a block for a number and two horns, a round one behind; both run far back along the flank ====
  {const path=(u,w,dx,r,arm)=>{// 0..1: from the middle round the corner and back along the side: [x, how far back from the front line, turn]
    const A=w-r,B=r*Math.PI/2,C0=arm-r,s=u*(A+B+C0);if(s<A)return [s,dx*(s/w)**2,0];if(s<A+B){const a=(s-A)/r;return [A+r*Math.sin(a),dx*(A/w)**2+r*(1-Math.cos(a)),a];}return [w-.010*(s-A-B),dx*(A/w)**2+r+(s-A-B),Math.PI/2];};
-  const bar=(dir,d0,y,sec,w,r,arm)=>twin(()=>{const M=pick(30,18,7,5);grid(g,range(M,u=>{const [x,b,a]=path(u,w,.050,r,arm),e=Math.sqrt(Math.max(.02,1-unit((u-.93)/.07)**2));return sec.map(([v,l])=>[x+l*Math.sin(a)*mix(.4,1,e),y+v*mix(.55,1,e),dz(d0+dir*(b-l*Math.cos(a)))]);}),...zinc,dir>0);
+  const bar=(dir,d0,y,sec,w,r,arm)=>twin(()=>{const M=pick(30,18,7,5);grid(g,range(M,u=>{const [x,b,a]=path(u,w,.050,r,arm),e=Math.sqrt(Math.max(.02,1-unit((u-.93)/.07)**2));return sec.map(([v,l])=>[x+l*Math.sin(a)*mix(.4,1,e),y+v*mix(.55,1,e),dz(d0+dir*(b-l*Math.cos(a)))]);}),...zinc,dir<0);
    // (the end of the arm)
    const [x,b,a]=path(1,w,.050,r,arm);grid(g,[sec.map(([v,l])=>[x+l*Math.sin(a)*.48,y+v*.59,dz(d0+dir*b)]),sec.map(()=>[x-.02,y,dz(d0+dir*b)])],...zinc,dir>0);});
   const S=hi?[[.074,-.060],[.074,.004],[.060,.022],[.014,.030],[-.014,.030],[-.060,.022],[-.074,.004],[-.074,-.060]]:[[.074,-.06],[.066,.024],[-.066,.024],[-.074,-.06]];bar(1,-.085,.435,S,.862,.090,.330);

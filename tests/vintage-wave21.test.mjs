@@ -19,3 +19,11 @@ test('US Porsche: actual tapered rear glass moves, clear fixed windshield and lo
  for(const s of[-1,1])assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k]*s>.12&&Math.abs(v[k+2]-G.z0-G.S.seat)<.45&&color(v,k,lin('#ece8d7'))).length>120);
  assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k+2]-G.z0>2.5&&v[k+2]-G.z0<3.8&&v[k+1]>.48&&color(v,k,lin('#c8c8c2'))).length>300);
 });
+test('HK 6417 tail panel is gloss black while its twelve cast stacks stay solid',()=>{
+ const r=cars[0].road,{z0}=roadGeometry(r),m=buildRoadCar(r,3);
+ assert.ok(sample(m,(v,k)=>color(v,k,lin('#131415'))&&flag(v,k)===7&&v[k+2]-z0>3.5&&v[k+10]<.3).length>0);
+ const tops=new Set();
+ for(const j of new Set(m.i)){const k=j*STRIDE,x=m.v[k],y=m.v[k+1],d=m.v[k+2]-z0;
+  if(Math.abs(Math.abs(x)-.072)<.01&&y>.99&&y<1.04&&d>2.4&&d<3.0&&m.v[k+4]>.9)tops.add(Math.sign(x)*(1+Math.round((d-2.425)/.106)));}
+ assert.equal(tops.size,12);
+});
