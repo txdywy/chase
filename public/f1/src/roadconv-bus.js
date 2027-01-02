@@ -4,8 +4,8 @@
 // From photographs of the castings and published dimensions; no scans, third-party meshes or badges.
 import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const flow=(l,d)=>{
  if(d<=l[0][0])return l[0][1];if(d>=l.at(-1)[0])return l.at(-1)[1];
@@ -77,9 +77,11 @@ export function features(kit){
    if(close)g.tube(range(5,t=>{const p=screen(0,mix(.06,.34,t),mix(.12,.60,t));return [p[0],p[1]+.012,p[2]-.012];}),.0055,.0045,{sides:5,c:deep,m:satin});
    // ---- flank: door, slots of the old engine bay, the pressed step ----
    if(hi){line(side,dense([[.360,1.150],[.345,.900],[.350,.720]],.12),.0045,shut,seal,.003);line(side,dense([[1.130,1.150],[1.136,.560],[1.142,.240]],.12),.0045,shut,seal,.003);}
-   for(let j=0;j<pick(7,7,4,0);j++){const y=.720+j*(hi&&!close?.070:.0385);
-    grid(g,[[-.012,.001],[-.006,.012],[.004,.012],[.010,.001]].map(([o,l])=>range(close?4:1,t=>side(mix(3.560,3.880,t),y+o,l*(close?Math.min(1,Math.sin(Math.PI*mix(.10,.90,t))*2.4):1)))),paint,PAINT);
-    if(close)line(side,[[3.570,y-.016],[3.870,y-.016]],.0042,shut,seal,.002);}
+   // (S.vents: [lowest slot, highest, number, distance from, to] where a casting has them taller)
+   const [low,high,many,from,to]=S.vents||[.720,.951,7,3.560,3.880],slots=pick(many,many,4,0);
+   for(let j=0;j<slots;j++){const y=mix(low,high,hi&&!close?j/3.3:j/(many-1));
+    grid(g,[[-.012,.001],[-.006,.012],[.004,.012],[.010,.001]].map(([o,l])=>range(close?4:1,t=>side(mix(from,to,t),y+o,l*(close?Math.min(1,Math.sin(Math.PI*mix(.10,.90,t))*2.4):1)))),paint,PAINT);
+    if(close)line(side,[[from+.01,y-.016],[to-.01,y-.016]],.0042,shut,seal,.002);}
    if(close)blob(side,[[1.020,.990,1.002],[1.035,.984,1.008],[1.090,.984,1.008],[1.104,.990,1.002]],...chrome,.016,{n:8,across:3,r0:.008,r1:.008});
    // the bright pipe under the sill, fat in the middle and drawn in at both ends
    if(!far)grid(g,range(pick(16,12,7,3),t=>{const d=mix(1.700,2.930,t),r=mix(.040,.082,t)*Math.min(1,(1.002-t)*14)**.5*Math.min(1,.4+t*9);return range(pick(12,8,6,4),u=>{const a=u*2*Math.PI;return z(.780+r*.60*Math.cos(a),.196-.012*t+r*Math.sin(a),d);});}),...chrome);
@@ -127,16 +129,16 @@ export function features(kit){
    grid(g,range(pick(8,5,3,2),t=>{const d=mix(3.98,TIP,t);return [0,.5,1].map(u=>z(X*u,Math.max(1.414,WING(d)-.040),d));}),roof,PAINT);
    if(hi)grid(g,[[TIP-.110,.001],[TIP-.106,.010],[TIP-.092,.010],[TIP-.088,.001]].map(([d,l])=>[0,.5,1].map(u=>z(X*u,WING(d)+l,d))),roof,PAINT,true);
    // a fence: a plate that grows out of the edge of the cap and leans out a little, its rear edge raked
-   const N=pick(18,12,8,4),lo=d=>d<4.02?SEAM(d)-.014:mix(1.411,TOP(TIP)-.055,(d-4.02)/(TIP+.012-4.02)),fd=range(N,t=>mix(2.98,TIP+.012,t)),out=y=>.846+.030*smooth((y-1.42)/.5);
-   const face=(x,s)=>fd.map(d=>range(pick(4,3,2,1),t=>{const y=mix(lo(d),Math.max(lo(d)+.004,TOP(d)),t);return z(out(y)+x,y,d);}));
+   const F0=S.fence??2.98,top=d=>S.fence?flow([[F0,1.446],[F0+.24,1.525],[3.80,1.692],[TIP+.012,1.868]],d):TOP(d),N=pick(18,12,8,4),lo=d=>d<4.02?SEAM(d)-.014:mix(1.411,top(TIP)-.055,(d-4.02)/(TIP+.012-4.02)),fd=range(N,t=>mix(F0,TIP+.012,t)),out=y=>.846+.030*smooth((y-1.42)/.5);
+   const face=(x,s)=>fd.map(d=>range(pick(4,3,2,1),t=>{const y=mix(lo(d),Math.max(lo(d)+.004,top(d)),t);return z(out(y)+x,y,d);}));
    grid(g,face(.004),roof,PAINT);grid(g,face(-.030),roof,PAINT,true);
-   grid(g,fd.map(d=>[-.030,-.013,.004].map((x,i)=>z(out(TOP(d))+x,TOP(d)+(i===1?.008:0),d))),roof,PAINT,true);
-   grid(g,range(4,t=>{const y=mix(lo(4.02),TOP(TIP),t),d=mix(4.02,TIP+.012,t);return [-.030,.004].map(x=>z(out(y)+x,mix(lo(d),TOP(d),t>.99?1:0),d));}),roof,PAINT);
+   grid(g,fd.map(d=>[-.030,-.013,.004].map((x,i)=>z(out(top(d))+x,top(d)+(i===1?.008:0),d))),roof,PAINT,true);
+   grid(g,range(4,t=>{const y=mix(lo(4.02),top(TIP),t),d=mix(4.02,TIP+.012,t);return [-.030,.004].map(x=>z(out(y)+x,mix(lo(d),top(d),t>.99?1:0),d));}),roof,PAINT);
    if(close){// rivets: along the top and the foot of the fence, a row behind the lip
     const stud=S.rivet||roof,studs=S.rivet?enamel:PAINT;
     const knob=(p,ax)=>{const n=hero?6:4,r=.0125,q=range(n,t=>{const a=t*2*Math.PI;return ax?[[p[0]-.001,p[1]+r*Math.sin(a),p[2]+r*Math.cos(a)],[p[0]+.008,p[1]+r*.45*Math.sin(a),p[2]+r*.45*Math.cos(a)],[p[0]+.010,p[1],p[2]]]:[[p[0]+r*Math.cos(a),p[1]-.001,p[2]+r*Math.sin(a)],[p[0]+r*.45*Math.cos(a),p[1]+.008,p[2]+r*.45*Math.sin(a)],[p[0],p[1]+.010,p[2]]];});grid(g,q,stud,studs,!ax);};
-    for(let j=0;j<9;j++){const d=mix(3.42,TIP-.035,j/8),y=TOP(d)-.034;knob(z(out(y)+.004,y,d),true);}
-    for(let j=0;j<6;j++){const d=mix(3.50,3.96,j/5),y=1.452+.012*j;if(TOP(d)-y>.06)knob(z(out(y)+.004,y,d),true);}
+    for(let j=0;j<9;j++){const d=mix(3.42,TIP-.035,j/8),y=top(d)-.034;knob(z(out(y)+.004,y,d),true);}
+    for(let j=0;j<6;j++){const d=mix(3.50,3.96,j/5),y=1.452+.012*j;if(top(d)-y>.06)knob(z(out(y)+.004,y,d),true);}
     for(let j=0;j<3;j++){const d=mix(4.05,4.17,j/2),y=mix(1.56,1.80,j/2);knob(z(out(y)+.004,y,d),true);}
     for(let j=0;j<6;j++)knob(z(.065+j*.132,WING(TIP-.050),TIP-.050),false);}
   });

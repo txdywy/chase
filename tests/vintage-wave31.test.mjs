@@ -1,6 +1,6 @@
 // Original 1970 Fire Engine / Moving Van physical editions.
 import test from'node:test';import assert from'node:assert/strict';
-import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';import{site}from'../scripts/site.mjs';
+import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';import{K}from'../public/f1/src/car.js?v=7';import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';import{site}from'../scripts/site.mjs';
 const ids=[6067,6068],cars=ROAD_TEAMS.filter(t=>ids.includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);const sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),flag=(v,k)=>Math.floor(v[k+16]+1e-5),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);
 test('two unique original 1970 physical releases, not reissues or inflated categories',()=>{assert.deepEqual(cars.map(t=>t.road.physicalSku),['6454','6455']);for(const t of cars){const c=t.road;assert.equal(seriesOf(t),'vintage');assert.equal(c.vintageReleaseYear,1970);assert.equal(ROAD_TEAMS.filter(x=>x.road.physicalEdition===c.physicalEdition).length,1);assert.equal(site().get('f1/sources.html').split('<li id="'+c.key+'">').length,2);assert.ok(matchesCatalog(makeGarageCatalog(ROAD_TEAMS).byId.get(t.id).text,c.physicalSku));assert.ok(!ROAD_PAINT[c.key].finishes[0].art);assert.equal(!!c.open,true);}});
 test('finite five-detail meshes, bounded race LODs, cap redline wheels and only real hinged assemblies',()=>{for(const t of cars){let n=0;for(const l of[-1,0,1,2,3]){const m=buildRoadCar(t.road,l);assert.ok(m.v.every(Number.isFinite));assert.ok(m.i.every(j=>Number.isInteger(j)&&j>=0&&j<m.v.length/STRIDE));assert.ok(m.i.length>n);n=m.i.length;assert.ok(m.i.length/3<=(l===3?(t.road.open?80000:67000):l===2?32000:12000));if(l===2)assert.ok(m.v.length/STRIDE<=22000);if(l===3)assert.ok(m.v.length/STRIDE<=(t.road.open?52000:45000));for(const j of new Set(m.i)){const k=j*STRIDE;assert.ok(Math.abs(Math.hypot(m.v[k+3],m.v[k+4],m.v[k+5])-1)<.001);}
@@ -19,4 +19,22 @@ test('original detachable trailers: numerically clear the tractor and settle ont
 test('original Fire Dept factory stripe and left-only black ladder; white Moving Van gold rear door and cyan Van Lines transfers',()=>{const a=cars[0],b=cars[1],GA=roadGeometry(a.road),GB=roadGeometry(b.road),ma=buildRoadCar(a.road,3),mb=buildRoadCar(b.road,3);assert.ok(sample(ma,(v,k)=>flag(v,k)===42&&color(v,k,lin('#272b29'))&&v[k]<-1.0&&v[k+1]>1.78&&v[k+2]-GA.z0>2.65).length>200);assert.equal(sample(ma,(v,k)=>flag(v,k)===42&&color(v,k,lin('#272b29'))&&v[k]>1&&v[k+1]>1.78).length,0);
  for(const s of[-1,1]){assert.ok(sample(ma,(v,k)=>flag(v,k)===42&&v[k]*s>1&&color(v,k,lin('#e3daca'))).length>100);assert.ok(sample(mb,(v,k)=>flag(v,k)===42&&v[k]*s>1&&color(v,k,lin('#067da5'))).length>100);}
  assert.ok(sample(mb,(v,k)=>flag(v,k)===42&&v[k+2]-GB.z0>7.53&&color(v,k,lin('#ae923a'))).length>100);assert.ok(sample(mb,(v,k)=>flag(v,k)===42&&v[k+2]-GB.z0>7.53&&color(v,k,lin('#be211a'))).length>20);
+});
+
+// Frontal ray coverage: the tractor's painted and zinc nose surfaces must
+// meet across the width, including the outer corners. No floating returns.
+test('semi tractor nose has continuous frontal coverage and no corner gaps',()=>{
+ function depth(m,x,y,z0){let min=Infinity;const v=m.v;for(let i=0;i<m.i.length;i+=3){
+  const [a,b,c]=[m.i[i]*STRIDE,m.i[i+1]*STRIDE,m.i[i+2]*STRIDE];
+  const dx=v[b]-v[a],dy=v[b+1]-v[a+1],ex=v[c]-v[a],ey=v[c+1]-v[a+1],det=dx*ey-dy*ex;
+  if(Math.abs(det)<1e-8)continue;
+  const qx=x-v[a],qy=y-v[a+1],u=(qx*ey-qy*ex)/det,w=(dx*qy-dy*qx)/det;
+  if(u>=-1e-5&&w>=-1e-5&&u+w<=1.00001)min=Math.min(min,v[a+2]+u*(v[b+2]-v[a+2])+w*(v[c+2]-v[a+2])-z0);
+ }return min}
+ for(const t of cars){const G=roadGeometry(t.road);for(const l of[-1,0,1,2,3]){
+  const m=buildRoadCar(t.road,l);
+  for(const x of[-.89,-.75,-.45,0,.45,.75,.89])for(const y of[.53,.65,.82,1.035]){
+   assert.ok(depth(m,x,y,G.z0)<.56,t.road.key+' front surface ray '+[l,x,y]);
+  }
+ }}
 });

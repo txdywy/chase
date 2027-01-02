@@ -2,19 +2,19 @@
 // tyres, a black bonnet with a scoop on it, a black roof, a tall black wing on the tail, pipes along the sills. From
 // photographs of the casting; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
-import {sidewall} from './road26b.js?v=2';
-import {coupeBay} from './road13.js?v=4';
-import {SHAPES12E,features12e} from './road12e.js?v=6';
+import {parts26} from './road26f.js?v=4';
+import {sidewall} from './road26b.js?v=3';
+import {coupeBay} from './road13.js?v=5';
+import {SHAPES12E,features12e} from './road12e.js?v=7';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const LID=1.410,EDGE=d=>mix(.630,.690,unit(d/1.3)),M=SHAPES12E.maverick,HUBS=[[.820,.4035,.392,.058],[3.436,.405,.420,.076]];
 
 export const SHAPES12N={
  mightymav:{...M,mighty:true,sill:.225,
   arches:[[HUBS[0][2],.060,0,1],[HUBS[1][2],.020,0,1]],
-  cabin:{...M.cabin,chrome:false,cap:'#101114'},trimming:['#17181b','#24262b'],
+  cabin:{...M.cabin,cap:'#101114'},trimming:['#17181b','#24262b'],
   bonnet(d,x,{yc,yh,t,f}){
-   return yc+(yh-yc)*f*f+.004*(1-smooth((x-.660)/.03))*smooth((d-.04)/.10)*(1-smooth((d-LID)/.06))+.036*smooth((d-4.12)/.24);
+   return yc+(yh-yc)*f*f+.004*(1-smooth((x-.660)/.03))*smooth((d-.04)/.10)*(1-smooth((d-LID)/.06))+.022*smooth((d-4.20)/.16);
   },
   sideWidth(d,y,{w,top}){
    // a round blister over each wheel, with a turned edge, that dies away into the flank
@@ -22,7 +22,7 @@ export const SHAPES12N={
    const c=y-mix(.735,.775,smooth((d-2.6)/.8));
    return w-.004-.030*unit(c/.14)**2-.040*smooth((.44-y)/.24)-.008*Math.exp(-(((y-.60)/.10)**2))+o;
   },
-  hem:(d,open)=>Math.max(open,d<.46?mix(.290,.235,smooth(d/.44)):d>3.90?mix(.235,.330,smooth((d-3.90)/.50)):.225),floor:d=>d<.46?.280:d>4.0?.330:.220,
+  hem:(d,open)=>Math.max(open,d<.46?mix(.290,.235,smooth(d/.44)):d>3.90?mix(.235,.330,smooth((d-3.90)/.50)):.225),floor:d=>d<.46?mix(.420,.280,smooth((d-.18)/.20)):d>4.0?.330:.220,
  },
 };
 export const WHEELS12N={

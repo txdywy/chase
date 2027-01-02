@@ -3,10 +3,10 @@
 // bullets, blades of fins, bright lines round the glass. For road100-fine-14.js and on. No scans, no third-party meshes, no marks.
 import {lin} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {coupeBay} from './road13.js?v=4';
-import {chassis} from './road14g.js?v=2';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {coupeBay} from './road13.js?v=5';
+import {chassis} from './road14g.js?v=3';
 import {mix,unit,smooth,bump} from './road100-trim.js?v=1';
 
 export const FINE=[[0,.03,.07,.12,.19,.28,.37,.46,.56,.66,.77,.88,1],[0,.08,.17,.30,.46,.62,.78,.90,1]];

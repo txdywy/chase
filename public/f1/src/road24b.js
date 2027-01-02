@@ -1,8 +1,8 @@
 // Muscle cars among the 2024 Red Line Club releases, in the form of road26.js: a 1969 coupé under a white
 // roof and a striped fastback of 1970. From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {square} from './muscle-lines.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
@@ -263,4 +263,6 @@ export function openers24b(kit,{lid,tools,moving,each}){
 }
 
 // What this file adds to the garage (roadload.js fetches it when one of its cars is wanted).
-export const pack={shapes:SHAPES24B,wheels:WHEELS24B,features:features24b,openers:openers24b};
+// (the garage's own '69 coupe has been redrawn in road24s.js; under the name coupe69 the convention cars made from this first mesh still take it)
+const both=o=>({...o,coupe69:o.ss69});
+export const pack={shapes:both(SHAPES24B),wheels:both(WHEELS24B),features:kit=>both(features24b(kit)),openers:(kit,api)=>both(openers24b(kit,api))};

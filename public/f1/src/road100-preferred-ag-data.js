@@ -1,7 +1,7 @@
 // Five genuine 1999/2000 collectible physical variants.
 import {CARS as E} from './road100-99-e-data.js?v=1';
-import {CARS as AC} from './road100-preferred-ac-data.js?v=1';
-import {CARS as AE} from './road100-preferred-ae-data.js?v=1';
+import {CARS as AC} from './road100-preferred-ac-data.js?v=2';
+import {CARS as AE} from './road100-preferred-ae-data.js?v=2';
 import {idCoat} from './roadid-tools.js?v=1';
 const H='https://www.hwcgarage.com/en/vehicle/',B='https://hwcollectorsnews.com/53-bel-air-80mm-1999/',F='https://hwcollectorsnews.com/40-ford-convertible-75mm-1999/',W='https://hwcollectorsnews.com/50s-buick-woody-80mm-1997/';
 const rows=[

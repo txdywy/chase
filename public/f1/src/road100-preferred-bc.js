@@ -1,7 +1,7 @@
 import {pack as AD} from './road100-preferred-ad.js?v=1';
-import {pack as EF} from './road100-early-f.js?v=1';
+import {pack as EF} from './road100-early-f.js?v=2';
 import {pack as MD} from './road100-mid-d.js?v=1';
-import {pack as LG} from './road100-late-g.js?v=4';
+import {pack as LG} from './road100-late-g.js?v=6';
 import {clubTools} from './roadclub.js?v=5';
 const k=['100-29216-eldorado-woody','100-29217-merc49','100-29361-big-mutha','100-29784-mazmanian'],d=['100-20977-woodie','100-17632-merc49','100-54519','100-54552'],P=[AD,EF,MD,LG];
 const tr=[['#262626','#202123',true],['#ac2428','#91202a',true],['#222225','#2c2d31',true],['#202123','#262728',true]];

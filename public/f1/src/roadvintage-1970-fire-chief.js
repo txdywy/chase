@@ -1,11 +1,11 @@
 // Original 1970 HK Fire Chief Cruiser 6469. Identical physical Plymouth
 // Fury tooling to 1969 Police Cruiser, but distinct original HK blue dome,
 // white molded interior, red Spectraflame and pale CHIEF / FIRE DEPT decals.
-import {tailor,shell,lipOver} from './road100-tailor.js?v=1';
-import {fit} from './road100-sport.js?v=1';
+import {tailor,shell,lipOver} from './road100-tailor.js?v=2';
+import {fit} from './road100-sport.js?v=2';
 import {five,mix,smooth,bump} from './road100-trim.js?v=1';
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {lin,STRIDE} from './mesh.js?v=5';
 import {K} from './car.js?v=7';
 const P='vintage-6469-hk-red';
@@ -51,13 +51,19 @@ const firePack=tailor(P,{shape:{...policeShape,trimming:[cream,'#d3c9ac',true],c
  drum([x,y,d],'y',[[.115,-.010],[.126,0],[.126,.027],[.088,.031]],cast,M,t.pick(24,16,10,6));
  drum([x,y+.03,d],'y',[[.076,0],[.077,.043],[.069,.092],[.049,.113],[.001,.123]],lin('#0b56cf'),[K.GLASS,.12,.91,.82],t.pick(24,16,10,6));
  if(hi){box(0,y+.04,d,.049,.058,.05,cast,M);for(const s of[-1,1])box(s*.135,y+.007,d+.15,.076,.035,.104,paint,PAINT);}
- // Genuine black police lettering and six-point badge printed on the
- // white factory side panels, as surface-conforming vector geometry.
+ // Original red casting's B pillar is painted metal, not the donor's
+ // black window mullion. Keep the surrounding glass seals independent.
+ for(let k=0;k<g.v.length;k+=STRIDE){const v=g.v,dd=v[k+2]-G.z0,y=v[k+1],x=Math.abs(v[k]);
+  if(v[k+16]===0&&v[k+9]===K.COLOR&&x>.67&&dd>2.831&&dd<2.909&&y>.956&&y<1.361&&v[k+6]>.004&&v[k+6]<.020&&v[k+7]<.020&&v[k+8]<.023){
+   for(let j=0;j<3;j++)v[k+6+j]=paint[j];for(let j=0;j<4;j++)v[k+9+j]=PAINT[j];
+  }
+ }
+ // Genuine pale factory lettering and small shield on red body panels.
  const {letters}=clubTools(t.kit),badge=lin('#d6c8b3'),mat=t.C(.60,.02,.20);
  for(const sign of [-1,1]){
    const at=(u,v,l)=>{const p=side(2.30-sign*u,v,l);return [sign*p[0],p[1],p[2]];};
-   letters(g,at,'CHIEF',0,.60,.99,.295,badge,mat,{lift:.011,pen:.19,flip:sign<0});
-   const atBadge=(u,v,l)=>{const p=side(3.43+u,.61+v,l);return [sign*p[0],p[1],p[2]];};
+   letters(g,at,'CHIEF',0,.60,.99,.245,badge,mat,{lift:.011,pen:.19,flip:sign<0});
+   const atBadge=(u,v,l)=>{const p=side(3.43-sign*u,.61+v,l);return [sign*p[0],p[1],p[2]];};
    const pts=[[-.142,.12],[.142,.12],[.11,-.025],[0,-.145],[-.11,-.025]],n=[sign,0,0];for(let q=0;q<pts.length;q++){const a=pts[q],b=pts[(q+1)%pts.length],p0=g.add(atBadge(0,0,.011),n,badge,mat),p1=g.add(atBadge(...a,.011),n,badge,mat),p2=g.add(atBadge(...b,.011),n,badge,mat);if(sign>0)g.tri(p0,p2,p1);else g.tri(p0,p1,p2);} 
    letters(g,(u,v,l)=>atBadge(u,v,l),'FD',0,0,.115,.065,lin('#a92228'),mat,{lift:.019,pen:.16,flip:sign<0});
  }

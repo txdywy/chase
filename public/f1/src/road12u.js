@@ -3,7 +3,7 @@
 // Every panel is its own (road21forms.js). From photographs of the casting; no scans, third-party meshes or badges. (The
 // casting copies no real lorry: its size and figures are estimates, and the hauliers on its flanks are invented.)
 import {clubTools} from './roadclub.js?v=5';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 import {range,undress,facing,holed,rounded,bent} from './road21forms.js?v=1';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const along=l=>v=>{if(v<=l[0][0])return l[0][1];for(let i=1;i<l.length;i++)if(v<=l[i][0])return mix(l[i-1][1],l[i][1],(v-l[i-1][0])/(l[i][0]-l[i-1][0]));return l.at(-1)[1];};

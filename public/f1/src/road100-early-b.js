@@ -1,8 +1,8 @@
 // Physical 100% early editions. Body stations measured from the actual release images.
 // Reuse only the confirmed same tooling for Daytona and Elwoody; this pack owns all keys/variants.
 import {clubTools} from './roadclub.js?v=5';
-import {shapes as donorShape,wheels as donorWheel,features as donorFeatures,openers as donorOpen} from './road100-mid-a.js?v=1';
-import {blownV8} from './road22d.js?v=1';
+import {shapes as donorShape,wheels as donorWheel,features as donorFeatures,openers as donorOpen} from './road100-mid-a.js?v=2';
+import {blownV8} from './road22d.js?v=2';
 const u=t=>Math.max(0,Math.min(1,t)),s=t=>u(t)**2*(3-2*u(t)),m=(a,b,t)=>a+(b-a)*t,B=(x,w)=>Math.exp(-((x/w)**2));
 const P=o=>({fairing:.055,crisp:.009,ownDoors:true,clearance:.035,fan:24,columns:14,shoulder:[.105,.085],sill:.16,flare:[0,.5,.6],cuts:[[0,.04,.08,.15,.23,.32,.42,.52,.62,.72,.82,.90,.96,1],[0,.12,.26,.40,.56,.72,.86,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.04,round:.07,trim:.016,margin:[.92,.77],blend:.22,chrome:true,pull:[.10,.05,-.03,-.05],...more});
