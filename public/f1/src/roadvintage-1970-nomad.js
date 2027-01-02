@@ -70,11 +70,18 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  twin(()=>{grid(g,range(N,u=>{const x=.872*u,y1=x<.60?.764:Math.max(.764,head(Math.min(.90,x)));return range(pick(8,5,3,2),v=>prow(x,mix(.44,y1,v),.006));}),...CAST,true);
   // (it runs round the corner in a strip: the wing is cut back behind the lamps)
   if(!far)grid(g,range(pick(8,5,3,1),v=>{const y=mix(.45,.900,v),b=.030+.135*Math.sqrt(1-unit((y-.60)/.30)**2);return range(3,u=>side(mix(.004,b,u),y,.005));}),...CAST,false);
-  const lamp=(x,y,r)=>{const q=prow(x,y,0)[2]-dz(0);drum([x,y,q],'z',!hi?[[r,.02],[r,-.030],[.0005,-.036]]:[[r*1.10,.02],[r*1.10,-.020],[r*1.03,-.032],[r*.90,-.032],[r*.84,-.014],[r*.80,-.012],[r*.66,-.026],[r*.36,-.036],[.0005,-.039]],...CAST,pick(28,18,11,6));};
+  // Revolve from the pole out so both the dish and its rolled lip face forward.
+  const lamp=(x,y,r)=>{
+   const q=prow(x,y,0)[2]-dz(0);
+   const section=close?[[0,-.041],[.22,-.040],[.42,-.037],[.61,-.030],[.74,-.019],[.79,-.012],[.84,-.012],[.88,-.024],[.91,-.032],[.97,-.035],[1.03,-.032],[1.08,-.026],[1.10,-.018],[1.10,.020]]:
+    hi?[[0,-.039],[.36,-.036],[.66,-.026],[.80,-.012],[.84,-.014],[.90,-.032],[1.03,-.032],[1.10,-.020],[1.10,.02]]:
+    [[0,-.036],[1,-.030],[1,.02]];
+   drum([x,y,q],'z',section.map(([k,d])=>[k*r||.0005,d]),...CAST,pick(36,22,11,6));
+  };
   lamp(.752,.832,.094);lamp(.752,.607,.097);
   // (the frame of the grille stands out of it, round a slot)
-  const S=[[0,.750],[.50,.750],[.575,.745],[.582,.70],[.560,.500],[.540,.480],[0,.480]],fr=(x,y,l)=>prow(x,y,l);
-  if(hi){grid(g,S.map(([x,y],i)=>{const c=[0,.615],k=(e)=>[mix(x,c[0],e*(x?.06:0)),mix(y,c[1],e)];return [[0,.008],[.03,.040],[.15,.046],[.24,.040],[.30,.012]].map(([e,l])=>{const q=k(e);return fr(i&&i<S.length-1?q[0]:0,q[1],l);});}),...CAST,false);
+  const S=close?[[0,.750],[.36,.750],[.50,.750],[.555,.748],[.570,.744],[.579,.736],[.582,.72],[.582,.70],[.563,.525],[.559,.501],[.552,.488],[.540,.481],[.52,.48],[.36,.48],[0,.480]]:[[0,.750],[.50,.750],[.575,.745],[.582,.70],[.560,.500],[.540,.480],[0,.480]],fr=(x,y,l)=>prow(x,y,l);
+  if(hi){grid(g,S.map(([x,y],i)=>{const c=[0,.615],k=(e)=>[mix(x,c[0],e*(x?.19:0)),mix(y,c[1],e)];return (close?[[0,.008],[.012,.027],[.035,.040],[.085,.045],[.15,.046],[.215,.044],[.25,.038],[.28,.027],[.30,.012]]:[[0,.008],[.03,.040],[.15,.046],[.24,.040],[.30,.012]]).map(([e,l])=>{const q=k(e);return fr(i&&i<S.length-1?q[0]:0,q[1],l);});}),...CAST,false);
    blob(prow,[[-.02,.556,.692],[.40,.556,.692],[.470,.560,.688]],...CAST,.026,{n:pick(14,9,5,3),across:2,r0:0,r1:.035});
    blob(prow,[[-.02,.572,.676],[.39,.572,.676],[.452,.576,.672]],dark,C(.7),.030,{n:pick(14,9,5,3),across:2,r0:0,r1:.035});}
   else blob(prow,[[-.02,.565,.680],[.39,.565,.680],[.452,.570,.676]],dark,C(.7),.020,{n:5,across:2,r0:0,r1:.03});});
@@ -88,8 +95,13 @@ const pack0=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  // ---- the tail: seven ribs that come over the top of the gate, its frame, the painted lamps ----
  const over=(x,q,l)=>{if(q<1){const y=mix(.600,.893,q);return rear(x,y,l);}const d=mix(L-.002,4.462,(q-1)**1.5);return bonnet(d,x,l);};
  twin(()=>{for(let j=0;j<4;j++){const x=.1765*j;if(far&&j%2)continue;const w=.015;
-   const path=range(pick(26,16,7,3),u=>2*u);
-   if(j)grid(g,path.map(q=>(hi?[-1,-.5,0,.5,1]:[-1,0,1]).map(k=>over(x+w*k,q,(.024*(1-k*k)-.001)))),paint,PAINT,true);else grid(g,path.map(q=>(hi?[0,.5,1]:[0,1]).map(k=>over(w*k,q,(.024*(1-k*k)-.001)))),paint,PAINT,true);}
+   const path=range(pick(36,22,7,3),u=>2*u);
+   const section=close?[-1,-.86,-.67,-.42,0,.42,.67,.86,1]:hi?[-1,-.5,0,.5,1]:[-1,0,1];
+   const offsets=j?section:section.slice((section.length-1)/2);
+   grid(g,path.map(q=>offsets.map(k=>{
+    const fade=close?smooth(q/.10)*smooth((2-q)/.13):1;
+    return over(x+w*k,q,.024*fade*(1-k*k)-.001);
+   })),paint,PAINT,true);}
   if(hi){line(rear,[[0,.592],[.620,.592]],.0060,...shut,.004);line(rear,[[0,.574],[.640,.574]],.0070,paint,PAINT,.006,true);grid(g,range(pick(24,14,6,3),u=>[0,1].map(k=>over(.628+.010*k,2*u,.0035))),...shut,true);}
   // (each lamp: a red field in the end of the fin, wider at its foot)
   const L0=[[.758,.765],[.868,.765],[.866,1.030],[.800,1.030],[.772,.940]];
