@@ -12,3 +12,17 @@ test('Nitty Gritty Kitty original #1 roundels and two stripes, blue end panes, n
  for(const [a,b] of[[-.32,-.15],[-.15,.01]])for(const [d0,d1,y] of[[1.3,1.6,.9],[2.0,3.45,1.30],[3.9,4.62,.95]])assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k]>a&&v[k]<b&&v[k+1]>y&&v[k+2]-g.z0>d0&&v[k+2]-g.z0<d1&&color(v,k,lin('#f0eee4'))).length>=8,[a,d0]);
  assert.equal(sample(m,(v,k)=>flag(v,k)===0&&v[k]>.02&&v[k]<.6&&v[k+1]>.93&&color(v,k,lin('#f0eee4'))).length,0);
  assert.ok(sample(m,(v,k)=>flag(v,k)===0&&v[k+9]===K.GLASS&&color(v,k,lin('#83aebf'))).length>100);assert.equal(sample(m,(v,k)=>flag(v,k)===0&&v[k+9]===K.GLASS&&Math.abs(v[k])>.55&&v[k+2]-g.z0>2.05&&v[k+2]-g.z0<3.21).length,0);assert.equal(sample(m,(v,k)=>flag(v,k)===0&&Math.abs(v[k])>.936&&v[k+2]-g.z0>1.72&&v[k+2]-g.z0<2.06&&v[k+1]>.90).length,0);});
+
+test('6402 twin cast lamp dishes sit behind their rolled rims',()=>{
+ const car=cars[0].road,{z0}=roadGeometry(car);
+ for(const lod of [1,2,3]){
+  const m=buildRoadCar(car,lod);
+  for(const side of [-1,1]){
+   const ring=(radius,d)=>sample(m,(v,k)=>flag(v,k)===0&&
+    Math.abs(Math.hypot(v[k]-.305*side,v[k+1]-.755)-radius)<.0001&&
+    Math.abs(v[k+2]-z0-d)<.0001);
+   assert.ok(ring(.050,.463).length>=10,'rolled lip '+side+' LOD '+lod);
+   assert.ok(ring(.014,.486).length>=10,'recessed centre '+side+' LOD '+lod);
+  }
+ }
+});
