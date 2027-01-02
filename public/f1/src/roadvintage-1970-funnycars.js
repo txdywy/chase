@@ -100,7 +100,6 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
  // Original applied side sticker with cream paper backing, red Hot Wheels
  // flame, driver's name and the cartoon snake/mongoose. Every decal follows
  // the actual body surface and mirrors independently so the words read.
- const fill=(at,pts,col,l,s)=>{const n=g.n,i=g.i.length,c=pts.reduce((a,p)=>[a[0]+p[0]/pts.length,a[1]+p[1]/pts.length],[0,0]),m=g.add(at(...c,l),[s,0,0],col,mat);for(const p of pts)g.add(at(...p,l),[s,0,0],col,mat);for(let j=0;j<pts.length;j++){const a=pts[j],b=pts[(j+1)%pts.length],u=(a[0]-c[0])*(b[1]-c[1])-(a[1]-c[1])*(b[0]-c[0]);if(u>0)g.tri(m,n+1+j,n+1+(j+1)%pts.length);else g.tri(m,n+1+(j+1)%pts.length,n+1+j);}g.smooth(n,i);};
  for(const s of[-1,1]){const origin=2.31,at=(x,y,l=0)=>{const p=side(origin-s*x,y,l);return[s*p[0],p[1],p[2]];};
  // at() reverses the longitudinal coordinate on the opposite door, so
  // both sets of graphics already have the same local winding.
@@ -108,16 +107,17 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
   range(pick(8,5,3,1),v=>at(mix(x0,x1,u),mix(y0,y1,v),l))),color,mat,false);
  rect(-.69,.69,.405,.725,cream,.010);
  if(!hi)continue;
- const flip=true,logoX=isSnake?-.33:.34,nameX=isSnake?.29:-.24;
+ const flip=true,logoX=isSnake?-.33:.34,nameX=isSnake?.29:-.294;
  const flame=[[-.29,.638,.685],[-.22,.621,.660],[-.14,.606,.688],[-.04,.595,.692],[.10,.606,.693],[.19,.628,.685],[.29,.666,.670]];
  grid(g,flame.flatMap(([x,a,b],i)=>i===flame.length-1?[[x,a,b]]:range(3,t=>[mix(x,flame[i+1][0],t),mix(a,flame[i+1][1],t),mix(b,flame[i+1][2],t)]).slice(0,-1)).map(([x,a,b])=>[at(logoX+x,a,.018),at(logoX+x,b,.018)]),red,mat,false);
  letters(g,at,'HOT WHEELS',logoX,.648,.49,.065,pale,mat,{lift:.026,pen:.17,gap:1.08,flip});
  letters(g,at,isSnake?'DON PRUDHOMME':'TOM MCEWEN',nameX,.673,.61,.075,blue,mat,{lift:.021,pen:.14,gap:1.11,flip});
+  const band=(rows,c,l)=>grid(g,rows.map(([y,a,b])=>[at(a,y,l),at(b,y,l)]),c,mat,true);
  if(isSnake){
   letters(g,at,'THE SNAKE',.212,.555,.448,.072,lin('#8a7229'),mat,{lift:.021,pen:.15,gap:1.12,flip});
   // Project each horizontal slice of the coiled snake individually.
   // A single centre fan would fill the negative spaces between bends.
-  const band=(rows,c,l)=>grid(g,rows.map(([y,a,b])=>[at(a,y,l),at(b,y,l)]),c,mat,true);
+
   band([[.431,.500,.594],[.442,.459,.642],[.458,.448,.651],[.475,.468,.640],
    [.483,.512,.591]],blue,.020);
   band([[.463,.558,.605],[.483,.570,.612],[.497,.545,.600],[.513,.505,.562],
@@ -131,9 +131,26 @@ function features(kit){const{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat
   }
   continue;
  }
- letters(g,at,'THE MONGOOSE',nameX,.557,.50,.070,lin('#b3a050'),mat,{lift:.021,pen:.14,gap:1.10,flip});
- const ix=-.53,cs=lin('#996343'),poly=[[ix-.085,.456],[ix-.050,.49],[ix-.06,.53],[ix-.03,.56],[ix+.02,.567],[ix+.062,.548],[ix+.080,.522],[ix+.039,.508],[ix+.081,.475],[ix+.027,.45],[ix-.033,.462]];
- fill(at,poly,cs,.021,s);
+ // Keep the driver's name clear of the flame and the lower line clear
+ // of the mascot. Separate the curling tail from the back and hind foot.
+ letters(g,at,'THE MONGOOSE',-.058,.528,.678,.083,lin('#865029'),mat,{lift:.021,pen:.16,gap:1.11,flip});
+ const fur=lin('#996343');
+ band([[.441,-.610,-.475],[.452,-.599,-.453],[.468,-.582,-.481],
+  [.498,-.574,-.478],[.531,-.553,-.479],[.562,-.525,-.466],
+  [.579,-.520,-.470]],fur,.021);
+ band([[.549,-.498,-.455],[.562,-.524,-.417],[.574,-.524,-.410],
+  [.583,-.513,-.438],[.600,-.501,-.459],[.604,-.489,-.473]],fur,.022);
+ band([[.454,-.575,-.546],[.467,-.613,-.568],[.491,-.637,-.607],
+  [.524,-.642,-.619],[.551,-.628,-.610],[.563,-.608,-.602]],fur,.021);
+ band([[.486,-.467,-.442],[.500,-.488,-.422],[.516,-.484,-.452],
+  [.525,-.472,-.459]],fur,.022);
+ if(close){
+  band([[.571,-.431,-.411],[.581,-.427,-.403],[.586,-.420,-.410]],ink,.027);
+  band([[.577,-.480,-.469],[.585,-.483,-.465],[.593,-.479,-.470]],ink,.027);
+  band([[.468,-.507,-.490],[.490,-.524,-.486],[.514,-.514,-.487],
+   [.544,-.490,-.480]],pale,.026);
+  band([[.581,-.522,-.506],[.596,-.524,-.492],[.608,-.513,-.500]],fur,.025);
+ }
  }
  const{hoop}=parts26(kit);for(let k=0;k<2;k++){const r=k?G.rR:G.rF;hoop(hi?ctx:{...ctx,hi:true},k,hi?[[r-.020,.001],[r-.022,.004],[r-.036,.004],[r-.038,.001]]:[[r-.022,.003],[r-.036,.003]],[.72,.016,.020],kit.enamel,hi?undefined:10);}
  ctx.frame=g.i.length;
