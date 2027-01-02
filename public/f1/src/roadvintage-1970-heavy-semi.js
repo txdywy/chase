@@ -4,7 +4,7 @@
 // original gold/cyan Van Lines transfers and molded gold rear door).
 // Three real axles; the studio trailer, hitch pin, body and its rear
 // wheels separate as one assembly. Race performance is an estimate only.
-import{undress,facing,range}from'./road21forms.js?v=1';
+import{undress,facing,range,rounded,holed}from'./road21forms.js?v=1';
 import{clubTools}from'./roadclub.js?v=5';
 import{STRIDE,lin}from'./mesh.js?v=5';
 import{K}from'./car.js?v=7';
@@ -127,22 +127,60 @@ function features(kit){const{C,METAL,grid,pair}=kit,{shop,letters}=clubTools(kit
  }else{
   // Actual off-white injection molded van roof (small rounded edges,
   // two embossed loading tabs), horizontal side ribs and gold rear door.
-  face(range(pick(40,24,14,7),u=>{const d=mix(A+.025,E-.025,u);return range(pick(24,15,9,5),t=>{const x=mix(-half+.015,half-.015,t);return z(x,top+.011*(1-(x/half)**2),d);});}),white,plastic,[0,1,0]);
-  for(const s of[-1,1]){face(range(pick(28,18,10,5),u=>{const d=mix(A+.015,E-.015,u);return[z(s*half,top-.028,d),z(s*(half-.015),top,d)];}),white,plastic,[s,1,0]);
+  // Sweep one crowned roof section through both rounded end returns.
+  const arch=[[-half,-.028],[-half+.003,-.014],[-half+.010,-.005],[-half+.022,0]];
+  const crown=[...arch,...range(pick(22,14,8,4),t=>{
+   const v=2*t-1;return [v*(half-.022),.011*(1-v*v)];
+  }).slice(1,-1),...arch.slice().reverse().map(([x,y])=>[-x,y])];
+  const roof=(d,t)=>crown.map(([x,h])=>z(x,top-.028+t*(.028+h),d));
+  face([roof(A,0),roof(A+.004,.53),roof(A+.012,.87),roof(A+.024,1),
+   roof(E-.024,1),roof(E-.012,.87),roof(E-.004,.53),roof(E,0)],white,plastic,[0,1,0]);
+  for(const s of[-1,1]){
    const at=(d,y,l=0)=>z(s*(half+l),y,d);if(hi)for(let j=0;j<12;j++){const y=1.73+j*.040;rod([[s*(half+.003),y,4.10],[s*(half+.004),y,7.35]],.009,white,plastic,pick(8,6,4,3));}
    // Original gold rectangular sticker with cyan flame and VAN LINES.
    const decal=(u,v,l=0)=>at(5.65-s*u,v,l);
    face(range(pick(26,16,9,5),u=>[1.79,2.16].map(y=>decal(mix(-1.15,1.15,u),y,.025))),gold,plastic,[s,0,0]);
-   if(hi){letters(g,decal,'VAN LINES',.31,1.974,1.22,.207,cyan,plastic,{lift:.033,pen:.18,gap:1.12,flip:s>0});const rows=[[-1.04,1.95,2.09],[-.89,1.91,2.06],[-.69,1.89,2.10],[-.47,1.91,2.09],[-.27,1.99,2.04]];face(rows.map(([x,a,b])=>[decal(x,a,.033),decal(x,b,.033)]),cyan,plastic,[s,0,0]);letters(g,decal,'HOT WHEELS',-.66,2.003,.64,.066,gold,plastic,{lift:.039,pen:.14,gap:1.08,flip:s>0});}
+   if(hi){
+    letters(g,decal,'VAN LINES',.425,1.974,1.23,.194,cyan,plastic,{lift:.030,pen:.16,gap:1.21,flip:s>0});
+    const flame=rows=>face(rows.map(([x,a,b])=>[decal(x,a,.030),decal(x,b,.030)]),cyan,plastic,[s,0,0]);
+    flame([[-1.085,2.112,2.122],[-1.01,1.995,2.084],[-.93,1.942,2.056],
+     [-.82,1.898,2.062],[-.69,1.884,2.099],[-.53,1.90,2.099],[-.405,1.933,2.083],
+     [-.315,1.984,2.054],[-.264,2.038,2.046]]);
+    flame([[-1.09,1.99,1.996],[-1.02,1.926,1.974],[-.93,1.899,1.942],[-.82,1.898,1.916]]);
+    letters(g,decal,'HOT WHEELS',-.649,1.992,.547,.063,gold,plastic,{lift:.034,pen:.15,gap:1.13,flip:s>0});
+   }
    // Two actual low cast latch apertures, not road lamps.
    for(const d of[4.52,5.50]){box(s*(half+.010),.735,d,.020,.090,.44,goldDark,plastic);box(s*(half+.024),.735,d,.019,.053,.35,cast,METAL);}
    box(s*.48,top+.021,E-.53,.28,.043,.20,white,plastic);
   }
   // Detailed original gold rear door panel and its three pressed recesses.
   const y0=.62,y1=top-.076,a=-.89,b=.89;
-  face(range(pick(30,18,10,5),u=>{const x=mix(a,b,u);return[z(x,y0,E+.014),z(x,y1,E+.014)];}),gold,plastic,[0,0,1]);
-  for(let j=0;j<3;j++){const x=-.57+j*.57;face(range(pick(12,8,5,3),u=>[.82,1.81].map(y=>z(x+mix(-.24,.24,u),y,E+.024))),goldDark,plastic,[0,0,1]);face(range(pick(12,8,5,3),u=>[.858,1.772].map(y=>z(x+mix(-.205,.205,u),y,E+.033))),gold,plastic,[0,0,1]);}
-  for(const s of[-1,1]){drum([s*.62,y1-.18,E+.027],'z',[[.079,-.008],[.085,.008],[.06,.015],[.001,.018]],goldDark,plastic,pick(18,12,7,5));box(s*.95,.63,E+.018,.16,.30,.035,rRed,plastic);}
+  // The detailed door has three inset panels. Join concentric rounded
+  // sections to a rectangular surround, leaving the central faces recessed.
+  const rear=[0,0,1],depth=.039;
+  const sheet=(l,r,lo,hi)=>face([l,r].map(x=>[lo,hi].map(y=>z(x,y,E+depth))),gold,plastic,rear);
+  sheet(a,b,y0,.78);sheet(a,b,1.85,y1);
+  sheet(a,-.855,.78,1.85);sheet(.855,b,.78,1.85);
+  for(const x of [a,b])face([y0,y1].map(y=>[z(x,y,E),z(x,y,E+depth)]),goldDark,plastic,[Math.sign(x),0,0]);
+  for(const y of [y0,y1])face([a,b].map(x=>[z(x,y,E),z(x,y,E+depth)]),gold,plastic,[0,y===y0?-1:1,0]);
+  for(const x of [-.57,0,.57]){
+   const n=pick(6,4,2,2),rect=(w,h)=>[x-w,x+w,1.315-h,1.315+h];
+   const loop=(w,h,r,l)=>{
+    const pts=rounded(rect(w,h),r,n).map(([u,v])=>z(u,v,E+l));
+    return [...pts,pts[0]];
+   };
+   const [outer,rim]=holed((u,v)=>z(u,v,E+depth),rect(.285,.535),rect(.244,.499),.034,n);
+   const base=loop(.208,.463,.021,.007);
+   face([outer,rim],gold,plastic,rear);
+   face([rim,loop(.234,.489,.032,.035),loop(.217,.472,.026,.012),base],goldDark,plastic,rear);
+   const floor=loop(.193,.448,.018,.006);
+   face([base,floor],gold,plastic,rear);
+   // Pair opposite arcs across the bottom instead of a collapsed centre fan.
+   const right=[...floor.slice(3*(n+1),-1),...floor.slice(0,n+1)];
+   const left=floor.slice(n+1,3*(n+1)).reverse();
+   face([left,right],gold,plastic,rear);
+  }
+  for(const s of[-1,1]){drum([s*.62,y1-.18,E+.042],'z',[[.079,-.008],[.085,.008],[.06,.015],[.001,.018]],goldDark,plastic,pick(18,12,7,5));box(s*.95,.63,E+.018,.16,.30,.035,rRed,plastic);}
  }
  // Fixed castellated original zinc rear underside, with two small contact
  // strips. Trailer pitch is only a studio display pose, not road dynamics.
