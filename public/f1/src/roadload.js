@@ -97,6 +97,7 @@ const FILES=[
  ['vintage-6499-hk-chrome-2',()=>import('./roadvintage-1970-boss-hoss.js?v=1')],
  ['vintage-6436-hk-deora-aqua',()=>import('./roadvintage-1970-skyshow-deora.js?v=1')],
  ['vintage-6436-us-fleetside-red',()=>import('./roadvintage-1970-skyshow-fleetside.js?v=1')],
+ ['vintage-6189-hk-chrome-1 vintage-6190-hk-chrome-2',()=>import('./roadvintage-1970-club-car.js?v=1')],
  ['vintage-6250-us-bronze',()=>import('./roadvintage-1969-vicky.js?v=1')],
  ['vintage-6251-us-brown',()=>import('./roadvintage-1969-woody.js?v=1')],
  ['vintage-6252-us-purple',()=>import('./roadvintage-1969-tbird57.js?v=1')],
