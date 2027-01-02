@@ -31,7 +31,7 @@ test('HWR93 actual projected side glazing has independent front/rear/quarter pan
   return s.every(v=>v>=0)||s.every(v=>v<=0);
  });
  assert.ok(ts.length>100);
- for(const [x,y] of [[1.95,1.034],[2.35,1.17],[3.18,1.17],[3.91,1.12],[4.25,1.074]])assert.equal(has(x,y),true);
+ for(const [x,y] of [[1.95,1.034],[2.35,1.17],[3.18,1.17],[2.50,1.321],[3.18,1.324],[3.83,1.300],[3.91,1.12],[4.25,1.074]])assert.equal(has(x,y),true);
  for(const [x,y] of [[2.76,1.15],[3.64,1.15],[4.28,1.12]])assert.equal(has(x,y),false);
 });
 
@@ -86,5 +86,16 @@ test('HWR93 paired grille width, outward normals and blade depth',()=>{
    const depth=v=>v[2]-G.z0-.038*v[0]*v[0];
    assert.ok(Math.min(...back.map(depth))-Math.min(...slats.map(depth))>.011);
   }
+ }
+});
+
+test('HWR93 lower intakes have three forward-facing bevelled vanes per side',()=>{
+ const vanes=V.filter(p=>p[2]-G.z0<.2&&eq(p,[.047,.049,.055]));
+ for(const sign of [-1,1])for(const x of [.406,.465,.52]){
+  const tip=vanes.filter(p=>Math.abs(sign*p[0]-x)<.020&&Math.abs(p[1]-.363)<.006);
+  assert.ok(tip.length>=4);
+  assert.ok(tip.some(p=>p[5]<-.8));
+  const depth=tip.map(p=>p[2]);
+  assert.ok(Math.max(...depth)-Math.min(...depth)>.010);
  }
 });

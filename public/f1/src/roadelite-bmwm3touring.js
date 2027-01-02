@@ -1,11 +1,20 @@
 // HWR93 physical Elite 64 BMW M3 Touring. Mattel studio references 03/04 side,
 // 05 front, 06/07/08 overhead and 10 rear. All stations are axle-registered;
 // nominal game dimensions and physics are deliberately unchanged.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 const key='elite-hwr93',L=4.80,F=.94,WB=2.857,Z=F+WB;
-const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thin:false,front:F,length:L,sill:.145,arches:[[.352,.008,0,1],[.365,.01,0,1]],ownDoors:true,shoulder:[.111,.087],fairing:.075,crisp:.010,
+const arches=[[.352,.008,0,1],[.365,.01,0,1]];
+// Follow the lifted cutout centre and actual stamped radius, including the
+// straight returns below hub height. Ease the outer roll into the shoulder.
+const archRoll=(axles,d,y,top)=>{
+ const i=d<(F+Z)/2?0:1,[a,hub]=axles[i],[radius,lift]=arches[i];
+ const gap=Math.hypot(d-a,Math.max(0,y-hub-lift))-radius;
+ const roll=1-smooth((gap-.009)/.093);
+ return .018*roll*smooth((top-y-.012)/.102);
+};
+const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:36,thin:false,front:F,length:L,sill:.145,arches,ownDoors:true,shoulder:[.111,.087],fairing:.075,crisp:.010,
  // Physical profile: sloped bonnet, aero-fascia which narrows at the nose,
  // pronounced rear shoulder and inward-curved tail instead of a square wagon.
  body:[[0,.706,.722,.759],[.07,.737,.756,.814],[.18,.754,.779,.863],[.38,.798,.843,.918],[.62,.851,.905,.961],[.94,.896,.943,.985],[1.20,.921,.951,.968],[1.42,.951,.963,.940],[1.68,.956,.956,.919],[2.08,.961,.961,.917],[2.50,.969,.967,.924],[2.94,.980,.978,.946],[3.39,.991,1.002,.987],[3.797,.982,1.009,.997],[4.12,.964,.995,.995],[4.35,.944,.965,.959],[4.55,.913,.923,.907],[4.70,.866,.878,.851],[4.80,.822,.851,.829]],
@@ -27,7 +36,8 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#383738',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
-  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.297],[3.744,.987,1.292],[3.82,.991,1.286],[3.893,.996,1.276],[4.028,1.008,1.251],[4.121,1.018,1.220],[4.213,1.029,1.175],[4.281,1.041,1.112],[4.318,1.054,1.092],[4.337,1.077,1.077]]},
+  // Raise the daylight line under the long roof, retaining a radiused rear kick.
+  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.188],[2.135,.960,1.264],[2.253,.962,1.308],[2.447,.963,1.334],[2.632,.965,1.343],[2.796,.966,1.345],[3.057,.970,1.344],[3.404,.975,1.337],[3.660,.984,1.329],[3.744,.987,1.325],[3.82,.991,1.318],[3.893,.996,1.305],[4.028,1.004,1.272],[4.121,1.011,1.228],[4.213,1.021,1.175],[4.281,1.035,1.112],[4.318,1.050,1.092],[4.337,1.077,1.077]]},
  seat:2.34,trimming:['#655d51','#252527',true],columns:17,
  shoulderAt(d){return [.078+.023*bump(d-F,.54)+.041*bump(d-Z,.57),.066+.012*bump(d-F,.54)+.027*bump(d-Z,.59)];},
  bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .026*bump(x-(.348+.149*d),.128)*fade-.014*bump(x-(.235+.079*d),.113)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
@@ -38,7 +48,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   -.024*bump(y-.49,.14)*(1-smooth((d-.19)/.32))-.044*doors*bump(y-(.389+.064*(d-1.6)),.151)+.039*doors*bump(y-.272,.061)
   -.059*smooth((d-4.03)/.36)*bump(y-(.59+.26*(d-4.28)),.086)
   -.024*smooth((d-4.09)/.31)*smooth((.42-y)/.18)
-  +.026*doors*bump(y-(.849+.029*(d-1.6)),.052)-.005*t+lipOver(axles,d,y,top,.021);},
+  +.026*doors*bump(y-(.849+.029*(d-1.6)),.052)-.005*t+archRoll(axles,d,y,top);},
  hem:(d,o)=>Math.max(o,.145+.023*(1-smooth(d/.25))+.092*smooth((d-4.16)/.44)),floor:d=>.155+.058*smooth((d-4.28)/.42),eye:.09},[.34,.352])(WB);
 const wheels={...five,count:10,lace:1,width:.013,lip:.012,dish:.018,tone:'#48494c',cap:'#36373b',bright:false,polished:false,unpolished:true,hub:true,caliper:'#34383d'};
 export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
@@ -79,10 +89,16 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    }
   }
   // Lower corner openings share the diagonal of the kidney's lower edge.
-  const duct=[[.245,.18,.204],[.337,.18,.316],[.376,.18,.379],[.59,.19,.38],[.651,.219,.338],[.693,.258,.28]];
+  const duct=[[.245,.18,.204],[.337,.18,.331],[.389,.18,.408],[.59,.19,.414],[.665,.215,.363],[.711,.251,.287]];
   blob(prow,duct,paint,PAINT,.012,{n:hi?19:6,across:3,r0:.01,r1:.01,rim:close?[.008,paint,PAINT,.027]:null});
-  blob(prow,[[.266,.202,.217],[.350,.196,.313],[.374,.197,.363],[.576,.202,.364],[.651,.231,.304],[.67,.265,.28]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
-  if(close)for(const x of [.406,.465,.52])line(prow,[[x-.035,.222],[x,.314]],.009,[.047,.049,.055],gloss,.043);
+  blob(prow,[[.266,.202,.217],[.350,.196,.326],[.391,.197,.391],[.576,.202,.396],[.65,.221,.345],[.692,.261,.284]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
+  if(close)for(const x of [.406,.465,.52]){
+   // Recessed vane with a narrow bevel catching the studio light.
+   grid(g,range(5,u=>{
+    const a=mix(x-.043,x,u),y=mix(.217,.363,u);
+    return [[-.011,.034],[-.006,.047],[.003,.049],[.009,.034]].map(([dx,h])=>prow(a+dx,y,h));
+   }),[.047,.049,.055],gloss);
+  }
   blob(prow,[[.798,.235,.411],[.824,.19,.472],[.852,.231,.430]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
   // Seat the optics in the recessed fascia. Keep the light guides just
@@ -121,7 +137,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    if(close){
     // Thin seal running between the two glass channels on each post.
     for(const [a,b] of [[2.734,2.755],[3.695,3.563]]){
-     const seal=range(8,u=>{const [x,y,z]=t.pane(mix(a,b,u),mix(.98,1.271,u));return [x+.006,y,z-dz(0)];});
+     const seal=range(8,u=>{const [x,y,z]=t.pane(mix(a,b,u),mix(.98,1.312,u));return [x+.006,y,z-dz(0)];});
      rod(seal,.004,[.054,.055,.059],gloss,5);
     }
    }

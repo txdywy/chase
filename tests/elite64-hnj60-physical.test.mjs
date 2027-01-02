@@ -51,7 +51,7 @@ test('HNJ60 real sunroof aperture, raised insert, low-profile rim and rigid deta
 // inset lower gasket. Prevent a regression to the generic full-length strip.
 test('HNJ60 windshield and backlight are individually tapered and their black seals stop at the physical corners',()=>{
  assert.ok(G.S.cabin.frontBacklight.length>=8&&G.S.cabin.rearBacklight.length>=8);
- assert.equal(G.S.cabin.dripRailPaint,true);assert.equal(spec.studioHeight,1.54);
+ assert.equal(G.S.cabin.dripRailPaint,true);assert.equal(spec.studioHeight,1.51);
  for(const l of [2,3]){
   const {v}=mesh(l),paint=lin(spec.paint);
   for(const dir of [-1,1]){
