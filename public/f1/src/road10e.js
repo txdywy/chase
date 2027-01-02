@@ -4,7 +4,7 @@
 // meshes or badges.
 import {clubTools} from './roadclub.js?v=5';
 import {range,undress,facing,rounded} from './road21forms.js?v=1';
-import {parts26} from './road26f.js?v=3';
+import {parts26} from './road26f.js?v=4';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 // A soft line through [distance, value] points.
 const along=l=>d=>{let i=0;while(i<l.length-2&&l[i+1][0]<d)i++;const [p,a,b,q]=[l[Math.max(0,i-1)],l[i],l[i+1],l[Math.min(l.length-1,i+2)]],w=b[0]-a[0],t=unit((d-a[0])/w),m=(b[1]-p[1])/(b[0]-p[0])*w,n=(q[1]-a[1])/(q[0]-a[0])*w;return (2*t**3-3*t*t+1)*a[1]+(t**3-2*t*t+t)*m+(3*t*t-2*t**3)*b[1]+(t**3-t*t)*n;};

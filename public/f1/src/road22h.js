@@ -3,9 +3,9 @@
 // From the maker's photographs and published dimensions; no scans, third-party meshes or badges.
 import {STRIDE} from './mesh.js?v=5';
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
-import {blownV8} from './road22d.js?v=1';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
+import {blownV8} from './road22d.js?v=2';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const FINE=[[0,.08,.18,.30,.44,.58,.72,.87,1],[0,.14,.32,.54,.76,1]];
 // The bed: its two ends, half its width, its floor. The outline of a door.

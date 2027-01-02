@@ -1,8 +1,9 @@
 import {frameElapsed} from './motion.js?v=3';
-import {DT,TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
+import {DT,TRACKS as GP_TRACKS,TEAMS,CAR,JUMP,DIFFICULTY,COMPOUNDS,EQUAL,PIT,clamp,readCSV,modelTrack,makeRace,step,stamp,pose,standings,runOut,requestPit,pitOpen,inPitLane} from './sim.js?v=10';
+import {MFG,drawMFG} from './mfg.js?v=1';
 import {PART,wheelOff,suspMax} from './crash.js?v=2';
-import {makeView} from './view.js?v=70';
-import {makeView as makeLite} from './view-lite.js?v=66';
+import {makeView} from './view.js?v=75';
+import {makeView as makeLite} from './view-lite.js?v=71';
 import {LIVERIES} from './liveries.js?v=2';
 import outlines from './outlines.js?v=1';
 import {makeInput} from './input.js?v=5';
@@ -10,11 +11,12 @@ import {makeAudio} from './audio.js?v=6';
 import {makeMusic} from './music.js?v=2';
 import {buildAsync} from './build.js?v=6';
 import {makePacer,makeLookahead,ahead} from './motion.js?v=3';
-import * as gp from './gp-ui.js?v=56';
-import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=53';
-import {carsReady,loadCars} from './roadload.js?v=41';
+import * as gp from './gp-ui.js?v=61';
+import {ROAD_PAINT,finishOf,savedPaintChoices} from './roadpaint.js?v=58';
+import {carsReady,loadCars} from './roadload.js?v=48';
 import {setupInstall} from './install.js?v=1';
-import {fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=55';
+import {ROAD_TEAMS,fillGarage,guestPicker,guests,roadMeta,roadTeam,roadLivery,compare} from './garage.js?v=60';
+const TRACKS=[...GP_TRACKS,...MFG];
 const $=id=>document.getElementById(id), app=$('app'), trackGroup=$('tracks');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'), coarse=matchMedia('(pointer: coarse)'), skyCanvas=$('world');
 const CAMERAS=['chase','cockpit','tcam'],CAM_NAME={chase:'追尾',cockpit:'车载',tcam:'车顶'};
@@ -35,7 +37,7 @@ const P={
  car:Number.isInteger(pref.car)&&(TEAMS[pref.car]||roadTeam(pref.car))?pref.car:0,
  mode:['trial','real'].includes(pref.mode)&&!(pref.mode==='real'&&roadTeam(pref.car))?pref.mode:'race',assist:pref.assist!==false,equal:pref.equal===true,sound:pref.audio!=='off',
  difficulty:DIFF.includes(pref.difficulty)?pref.difficulty:'medium',laps:pref.mode==='gp'?5:LAPS.includes(pref.laps)?pref.laps:2,   // main's 'gp' (正赛 · 四圈) maps to the 5-lap race
- grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=8?pref.grid:8,steerAssist:pref.steerAssist!==false,
+ grid:Number.isInteger(pref.grid)&&pref.grid>=1&&pref.grid<=(TRACKS[pref.track]?.mfg?15:8)?pref.grid:8,steerAssist:pref.steerAssist!==false,
  line:pref.line===true,throttle:pref.throttle==='manual'?'manual':'auto',steer:['drag','buttons','tilt'].includes(pref.steer)?pref.steer:'drag',
  camera:CAMERAS.includes(pref.camera)?pref.camera:'chase',tyre:COMPOUNDS[pref.tyre]?pref.tyre:'M',
  music:pref.music!=='off',   // background music: its own switch, on unless the player turned it off
@@ -126,7 +128,7 @@ addEventListener('keyup',e=>{
 const setSVG=(el,id)=>{
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'polygon');
  svg.setAttribute('viewBox','0 0 32 23');svg.setAttribute('aria-hidden','true');
- p.setAttribute('points',outlines[id]);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.25');p.setAttribute('stroke-linejoin','round');svg.append(p);el.prepend(svg);
+ p.setAttribute('points',outlines[id]||MFG.find(t=>t.id===id).outline);p.setAttribute('fill','none');p.setAttribute('stroke','currentColor');p.setAttribute('stroke-width','1.25');p.setAttribute('stroke-linejoin','round');svg.append(p);el.prepend(svg);
 };
 for(const [i,t] of TRACKS.entries()){
  const b=document.createElement('button');b.type='button';b.className='track';b.textContent=t.name;b.setAttribute('aria-pressed','false');
@@ -135,19 +137,52 @@ for(const [i,t] of TRACKS.entries()){
 for(const team of TEAMS){
  const op=document.createElement('option');op.value=team.id;op.textContent=team.name+' · '+team.model;$('team').append(op);
 }
-fillGarage($('team'),{query:$('car-search'),series:$('car-series'),status:$('car-search-status')});   // (the F1 teams and the 名车车库 road cars, in two groups)
+const syncCatalog=fillGarage($('team'),{query:$('car-search'),series:$('car-series'),status:$('car-search-status')});   // (the F1 teams and the 名车车库 road cars, in two groups)
 $('team').value=String(P.car);$('mode').value=P.mode;$('assist').checked=P.assist;$('equal').checked=P.equal;
 $('difficulty').value=P.difficulty;$('grid').value=String(P.grid);$('gp-grid').value=P.gpGrid;$('gp-incidents').checked=P.incidents;gp.setup(audio);$('tyre').value=P.tyre;$('steer-assist').checked=P.steerAssist;$('line').checked=P.line;
 function team(){const id=Number($('team').value);return roadTeam(id)||TEAMS[id]||TEAMS[0];}
 // A car's driver code and name for the HUD and the classification (a road car: its short name).
 const livOf=t=>t.road?roadLivery(t):LIVERIES[t.model];
+const isMFG=()=>!!TRACKS[activeTrack].mfg;
+let standard=null,lastGP=0,lastMFG=GP_TRACKS.length;
+$('formula-tab').onclick=()=>{if(isMFG())selectTrack(lastGP);};
+$('mfg-tab').onclick=()=>{if(!isMFG())selectTrack(lastMFG);};
+function seriesUI(i){
+ const mfg=isMFG(),pick=$('team'),mode=$('mode'),grid=$('grid');
+ if(mfg)lastMFG=i;else lastGP=i;
+ const mark=$('series-mark');
+ mark.firstChild.nodeValue=mfg?'MFG · TOP ':'FORMULA';
+ mark.lastElementChild.textContent=mfg?'15':'26';
+ $('formula-tab').setAttribute('aria-pressed',String(!mfg));
+ $('mfg-tab').setAttribute('aria-pressed',String(mfg));
+ trackGroup.classList.toggle('mfg',mfg);$('mfg-note').hidden=!mfg;
+ [...trackGroup.children].forEach((b,j)=>b.hidden=!!TRACKS[j].mfg!==mfg);
+ if(mfg&&!standard)standard={car:pick.value,mode:mode.value,grid:grid.value,query:$('car-search').value,series:$('car-series').value};
+ const restore=!mfg&&standard;
+ pick.dataset.roadOnly=String(mfg);
+ const f1=$('car-series').querySelector('[value=f1]');
+ if(f1)f1.disabled=mfg;
+ if((mfg&&!team().road)||restore){
+  $('car-search').value='';$('car-series').value='all';syncCatalog();
+  pick.value=restore?restore.car:String(ROAD_TEAMS[Math.floor(Math.random()*ROAD_TEAMS.length)].id);
+ }
+ if(restore){$('car-search').value=restore.query;$('car-series').value=restore.series;}
+ syncCatalog();
+ if(mfg)mode.value='race';else if(restore)mode.value=restore.mode;
+ mode.disabled=mfg;mode.options[0].textContent=mfg?'MFG · TOP 15':'正赛 · 八车';
+ const count=mfg?15:8,slot=restore?restore.grid:grid.value||P.grid;
+ grid.replaceChildren(...Array.from({length:count},(_,k)=>new Option(k?'第 '+(k+1)+(k+1===count?' · 末位':''):'杆位',String(k+1))));
+ grid.value=String(Math.min(count,+slot||count));
+ if(restore)standard=null;
+ renderTeam();
+}
 const syncGuests=guestPicker($('guests'),team);
 // 同场名车 only joins a race; a road car has no tyre choice (one set of road tyres, no pit stops),
 // and 真实正赛 (qualifying, compulsory stop, race control) is F1 only, as on main.
 function roadRules(){
  const road=!!team().road,real=$('mode').querySelector('option[value="real"]');
  real.disabled=road;if(road&&$('mode').value==='real'){$('mode').value='race';readSettings();}
- $('guests').hidden=$('mode').value!=='race';$('tyre').disabled=road;$('tyre-field').title=road?'公路车：原厂轮胎，不进站':'';
+ $('guests').hidden=isMFG()||$('mode').value!=='race';$('tyre').disabled=road;$('tyre-field').title=road?'公路车：原厂轮胎，不进站':'';
 }
 // Segmented choices (圈数, 油门, 转向): buttons with aria-pressed.
 function seg(id,value,on){
@@ -354,16 +389,17 @@ function routeText(id){return '/f1/data/'+id+'.csv?v=1';}
 // Resolves after the next frame has painted (or soon anyway in a hidden tab, where frames stop).
 const painted=()=>new Promise(r=>{requestAnimationFrame(()=>setTimeout(r));setTimeout(r,150);});
 async function selectTrack(i){
- const version=++seq;activeTrack=i;const t=TRACKS[i];save();bestNote();building=false;
+ const version=++seq;activeTrack=i;const t=TRACKS[i];seriesUI(i);save();bestNote();building=false;
  [...trackGroup.children].forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
  $('start').disabled=true;$('start').firstChild.nodeValue='正在载入 '+t.name+' ';$('loaderror').hidden=true;trackFailed=false;
  $('preview-data').replaceChildren();
- const label=document.createElement('strong');label.textContent=t.name+' / '+t.id.toUpperCase();
- const desc=document.createElement('small');desc.textContent=t.official+' m 官方长度 · '+t.note;$('preview-data').append(label,desc);
+ const label=document.createElement('strong');label.textContent=(t.mfg?'R0'+t.mfg+' · ':'')+t.name+' / '+t.id.toUpperCase();
+ const desc=document.createElement('small');desc.textContent=t.official+(t.mfg?' m 缩尺改编 · ':' m 官方长度 · ')+t.note;$('preview-data').append(label,desc);
  try{
   // The pressed card and the loading label paint before any heavy work.
   await painted();if(version!==seq)return;
   let text=texts.get(i);
+  if(!text&&t.mfg){text=t.route();texts.set(i,text);}
   if(!text){
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),8000);
    try{const r=await fetch(routeText(t.id),{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);text=await r.text();texts.set(i,text);}
@@ -520,20 +556,20 @@ async function startLater(cars,again){
  // (another circuit was picked meanwhile: selectTrack has the button now, and nothing starts)
  if(track!==seq)return;
  b.disabled=false;b.firstChild.nodeValue='发车 ';
- if(!ok)carsMissing();else if(state===from)start(again);
+ if(!ok)carsMissing();else if(state===from)start(again,cars);
 }
 // again: 重新开始 from the pause menu (the race weekend restarts the same session).
-function start(again=false){
+function start(again=false,loadedField=null){
  if(!circuit||lost||(state!=='garage'&&state!=='result'&&state!=='paused'))return;
  readSettings();
- const cars=P.mode==='race'?[team(),...guests(team())]:[team()];
+ const cars=isMFG()?(loadedField?.[0]===team()?loadedField:drawMFG(ROAD_TEAMS,team())):P.mode==='race'?[team(),...guests(team())]:[team()];
  if(!carsReady(cars)){startLater(cars,again);return;}
  audio.unlock();stop();save();
  // The race weekend: qualifying first (when the grid comes from it), then the race on that grid.
  current=P.mode==='real'?gp.create(circuit,team(),P,again===true):
-  makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0,guests:P.mode==='race'?guests(team()):[]});
+  makeRace(circuit,team(),{mode:P.mode,assist:P.assist,steerAssist:P.steerAssist,equal:P.equal,laps:P.laps,difficulty:P.difficulty,grid:P.grid,tyre:P.tyre,seed:Math.random()*2**31|0,guests:cars.slice(1)});
  const g=current,race=g.mode==='race';
- field=everyone(g);between.mark(field);rolling=0;
+ field=everyone(g);$('field').textContent='/'+field.length;between.mark(field);rolling=0;
  input.set({manual:P.throttle==='manual',steer:P.steer,assist:P.steerAssist});
  const ghost=P.mode==='trial'?loadGhost():null;
  // Run bookkeeping: run time since the green light, ghost recording / replay, sectors, best lap.
@@ -683,7 +719,7 @@ function hud(force=false){
  }
  if(!force&&now-lastHUD<100)return;lastHUD=now;
  const race=g.mode==='race',L=g.track.length;
- put('course-hud',TRACKS[activeTrack].name.toUpperCase());
+ put('course-hud',(isMFG()?'MFG · ':'')+TRACKS[activeTrack].name.toUpperCase());
  put('place',race?'P'+g.place:g.quali?'排位赛':'计时赛');
  // Time penalties still to be served (added to the race time at the flag).
  put('pen',g.penalty?'+'+g.penalty+'s':'');
@@ -850,6 +886,7 @@ function end(){
  const title=$('result-title');delete title.dataset.place;title.replaceChildren(race?'冲线':'飞驰圈完成');
  $('finish-time').textContent=stamp(total);
  const lines=[],limitPen=g.penalty-(g.jump?JUMP:0)-(g.ruleMiss?PIT.rule:0)-(g.rc?g.rc.passes*5:0);
+ if(g.track.meta?.mfg)lines.push('MFG TOP 15 · 第 '+g.track.meta.mfg+' 站 · '+g.track.meta.name);
  if(race&&g.react!=null)lines.push('起步反应 '+g.react.toFixed(2)+' 秒'+(g.jump?'，抢跑罚时 +'+JUMP+' 秒':''));
  if(limitPen)lines.push('越界罚时 +'+limitPen.toFixed(0)+' 秒（'+g.limits+' 次越界）');else if(g.limits)lines.push('越界 '+g.limits+' 次，未获利不罚时');
  // The car at the flag: tyres used and left, fuel left, damage.
@@ -1011,5 +1048,5 @@ function createView(opts){
  return makeLite(skyCanvas,app,{roadPaint:P.roadPaint});
 }
 setupInstall($('install'),$('install-help'));
-try { gl=createView();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);readSettings();selectTrack(P.track);renderTeam(); }
+try { gl=createView();if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(app);else addEventListener('resize',resize);readSettings();selectTrack(P.track); }
 catch {setState('error');}

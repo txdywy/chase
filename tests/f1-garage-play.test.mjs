@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import * as nodeModule from 'node:module';
-import {site,withoutLinks} from '../scripts/site.mjs';
-import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=55';
-import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=55';
-import {roadDecals} from '../public/f1/src/roadpaint.js?v=53';
-import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=41';
+import {site,withoutLinks,withoutPages,withoutNotes} from '../scripts/site.mjs';
+import {ROAD_TEAMS} from '../public/f1/src/roadcar.js?v=60';
+import {makeGarageCatalog,matchesCatalog} from '../public/f1/src/garage.js?v=60';
+import {roadDecals} from '../public/f1/src/roadpaint.js?v=58';
+import {carsReady,loadCars} from '../public/f1/src/roadload.js?v=48';
 import {STRIDE} from '../public/f1/src/mesh.js?v=5';
 const byKey=k=>ROAD_TEAMS.find(t=>t.road.key===k);
 
@@ -37,6 +37,8 @@ test('the artwork of the RLC cars comes with the first of them, not with the pag
 test('the published car lists leave the evidence links to the sources page',()=>{
  const files=site();
  assert.equal(withoutLinks(`a:['x','https://a.b/c'],b:"http://d/e",c:'https'`),`a:['x',''],b:"",c:'https'`);
+ assert.equal(withoutPages(`{src:at('a','b','c')},{src:U+'d/e.html',k:1},car('f/g.html',2)`),`{src:''},{src:'',k:1},car('',2)`);
+ assert.equal(withoutNotes(`a=1; // kept\n // gone\n// Copyright kept\nb='//';\n`),`a=1; // kept\n// Copyright kept\nb='//';\n`);
  for(const f of readdirSync(new URL('../public/f1/src/',import.meta.url)))if(/^(garage-data|road100-[\w-]+-data)\.js$/.test(f)){
   const out=files.get('f1/src/'+f);assert.doesNotMatch(out,/(["'])https?:\/\/(?:(?!\1)[^`\n])*\1/,f);
   assert.equal(out.match(/\bkey\b/g)?.length,readFileSync(new URL('../public/f1/src/'+f,import.meta.url),'utf8').match(/\bkey\b/g)?.length,f);
@@ -55,7 +57,7 @@ test('search: Chinese and English names find the same cars, and GTR, GT-R, rx7 o
 });
 
 test('onboard cameras: whatever stands on the bonnet, the road ahead shows over it',async()=>{
- const {clearView,roadEye,roadGeometry,buildRoadCar}=await import('../public/f1/src/roadmodels.js?v=60');
+ const {clearView,roadEye,roadGeometry,buildRoadCar}=await import('../public/f1/src/roadmodels.js?v=65');
  const keys=['f40','r34','duster','pinto','rodger','icet','id-fxb21','id-fxb03','100-57349','100-53543-prostreet','bugopen','willys','kawabug','hiway'],teams=keys.map(byKey);await loadCars(teams);
  // the steepest thing in the middle of the picture, in degrees above the camera's level
  const worst=(m,p)=>{let w=-90;for(let k=0;k<m.i.length;k+=3){const c=[0,1,2].map(j=>[0,1,2].reduce((s,n)=>s+m.v[m.i[k+n]*STRIDE+j]/3,0)),d=p[2]-c[2];if(d>.1&&Math.abs(c[0])<.2)w=Math.max(w,Math.atan2(c[1]-p[1],d)*180/Math.PI);}return w;};
@@ -71,7 +73,7 @@ test('onboard cameras: whatever stands on the bonnet, the road ahead shows over 
 });
 
 test('chase camera: further back and higher behind a lorry, unchanged behind a car',async()=>{
- const {chaseCamera}=await import('../public/f1/src/view.js?v=70'),{TRACKS,TEAMS,readCSV,modelTrack,makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
+ const {chaseCamera}=await import('../public/f1/src/view.js?v=75'),{TRACKS,TEAMS,readCSV,modelTrack,makeRace,pose}=await import('../public/f1/src/sim.js?v=10');
  const track=modelTrack(readCSV(readFileSync(new URL('../public/f1/data/'+TRACKS[0].id+'.csv',import.meta.url),'utf8')),TRACKS[0]);makeRace(track,TEAMS[0],{});
  const eye=(team,asp)=>{const g={team,s:300,x:0,v:0},q=pose(track,300,0),c=chaseCamera({init:false},track,g,q,q.tx,q.tz,0,asp);return [Math.hypot(c.eye[0]-q.x,c.eye[2]-q.z),c.eye[1]-q.y];};
  for(const asp of [390/844,844/390,16/9]){

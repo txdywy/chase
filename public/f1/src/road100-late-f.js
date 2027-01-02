@@ -3,8 +3,8 @@
 // donors only for the three catalog-confirmed reissues.
 import {clubTools} from './roadclub.js?v=5';
 import {pack as A} from './road100-early-a.js?v=1';
-import {pack as D} from './road100-99-d.js?v=1';
-import {pack as E} from './road100-early-c.js?v=3';
+import {pack as D} from './road100-99-d.js?v=2';
+import {pack as E} from './road100-early-c.js?v=4';
 const mix=(a,b,t)=>a+(b-a)*t,unit=t=>Math.max(0,Math.min(1,t)),s=t=>unit(t)**2*(3-2*unit(t)),B=(x,w)=>Math.exp(-((x/w)**2));
 const P=o=>({fairing:.053,crisp:.012,clearance:.023,ownDoors:true,fan:26,columns:14,shoulder:[.075,.060],sill:.135,well:.57,flare:[0,.5,.62],cuts:[[0,.03,.08,.14,.23,.32,.42,.5,.60,.70,.80,.90,1],[0,.10,.22,.38,.53,.70,.85,1]],...o});
 const cab=(a,b,c,d,base,roof,door,quarter,more={})=>({a,b,c,d,base,roof,door,quarter,crown:.035,round:.055,trim:.018,margin:[.94,.82],blend:.20,chrome:true,pull:[.09,.03,-.035,-.05],...more});

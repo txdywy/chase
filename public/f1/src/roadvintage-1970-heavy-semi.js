@@ -26,18 +26,20 @@ function features(kit){const{C,METAL,grid,pair}=kit,{shop,letters}=clubTools(kit
  const bottom=d=>Math.max(.43,arch(d,F),arch(d,M)),w=d=>.925-.025*smooth((d-3.52)/.3);
  const nose=(x,y,l=0)=>z(x,y,.025+.23*Math.abs(x/.92)**3+(.18*(1-smooth((y-.43)/.63)))-l);
  const flank=(s,d,y)=>{const x=s*w(d)*mix(.96,1,smooth((y-.43)/.60)),curve=d<.58?(nose(x,y)[2]-dz(0))*Math.pow(1-d/.58,1.25):0;return z(x,y,d+curve);};
- const ds=[0,.09,.20,.32,.45,...range(pick(24,16,10,5),u=>F-r+2*r*u),1.58,1.75,2.05,2.35,...range(pick(24,16,10,5),u=>M-r+2*r*u),3.60,REAR].filter(x=>x>=.04&&x<=REAR).sort((a,b)=>a-b);
+ const ds=[0,.09,.20,.32,.45,...range(pick(24,16,10,5),u=>F-r+2*r*u),1.58,1.75,2.05,2.35,...range(pick(24,16,10,5),u=>M-r+2*r*u),3.60,REAR].filter(x=>x>=0&&x<=REAR).sort((a,b)=>a-b);
  for(const s of[-1,1]){
   face(ds.map(d=>range(pick(8,6,4,2),u=>flank(s,d,mix(bottom(d),1.05,u)))),paint,PAINT,[s,0,0]);
-  face(ds.map(d=>[flank(s,d,bottom(d)),z(s*w(d)*.75,bottom(d)-.025,d)]),cast,METAL,[0,-1,0]);
+  face(ds.map(d=>{const outer=flank(s,d,bottom(d));return[outer,[s*w(d)*.75,bottom(d)-.025,outer[2]]];}),cast,METAL,[0,-1,0]);
   // Between the real wheel arches, the cast zinc chassis is visible.
   face(range(pick(18,12,7,4),u=>{const d=mix(F+r,M-r,u);return[z(s*.90,.41,d),z(s*.922,.515,d),z(s*.90,.53,d)];}),cast,METAL,[s,0,0]);
   if(hi)for(let i=0;i<10;i++){const d=1.53+i*.086;face([z(s*.923,.43,d),z(s*.923,.43,d+.035)].map(p=>[p,[p[0]+s*.004,.51,p[2]]]),cast,METAL,[s,0,0]);}
  }
- face(range(pick(24,16,10,5),u=>{const x=mix(-.91,.91,u);return[nose(x,.65),nose(x,.84),nose(x,1.04)];}),paint,PAINT,[0,0,-1]);
- face(range(pick(24,16,10,5),u=>{const x=mix(-.86,.86,u);return[nose(x,.43),nose(x,.55),nose(x,.64)];}),cast,METAL,[0,0,-1]);
- face(range(pick(18,12,7,4),u=>{const x=mix(-.48,.48,u);return[nose(x,.64,.007),nose(x,.72,.009)];}),ink,blackMat,[0,0,-1]);
- for(const s of[-1,1])face(range(pick(18,12,8,5),u=>{const y=mix(.65,1.045,u);return[nose(s*.91,y),flank(s,.08,y)];}),paint,PAINT,[s,0,-.2]);
+ // Close the corner with precisely the same stations and vertex positions
+ // as the body flank. The old offset bridge left floating zinc triangles.
+ const front=(u,y,l=0)=>nose(u*w(0)*mix(.96,1,smooth((y-.43)/.60)),y,l);
+ face(range(pick(28,18,10,6),u=>range(pick(8,6,4,2),v=>front(mix(-1,1,u),mix(.43,1.05,v)))),paint,PAINT,[0,0,-1]);
+ face(range(pick(28,18,10,6),u=>[.43,.48,.55,.61,.65].map(y=>front(mix(-1,1,u),y,.003))),cast,METAL,[0,0,-1]);
+ face(range(pick(18,12,7,4),u=>[front(mix(-.53,.53,u),.64,.010),front(mix(-.53,.53,u),.72,.010)]),ink,blackMat,[0,0,-1]);
  face(range(pick(20,14,8,5),u=>{const x=mix(-.90,.90,u);return[z(x,.52,REAR),z(x,1.045,REAR)];}),paint,PAINT,[0,0,1]);
  face(range(pick(18,12,8,5),u=>{const x=mix(-.70,.70,u);return[z(x,.46,REAR+.01),z(x,.64,REAR+.014)];}),cast,METAL,[0,0,1]);
  for(const s of[-1,1])face([z(s*.55,.50,REAR+.020),z(s*.63,.50,REAR+.020)].map(p=>[p,[p[0],.625,p[2]]]),rRed,plastic,[0,0,1]);
@@ -47,11 +49,19 @@ function features(kit){const{C,METAL,grid,pair}=kit,{shop,letters}=clubTools(kit
  // with a thick painted rear wall and roof strip behind the glass.
  const wind=(u,v,l=0)=>{const s=mix(-1,1,v),x=s*mix(.87,.78,u),y=mix(1.067,2.004,u)-.023*s*s,d=mix(.135,.938,u)+.205*Math.abs(s)**3;return z(x,y+l,d);};
  face(range(pick(22,15,9,5),u=>range(pick(32,20,12,6),v=>wind(u,v))),clear,glz,[0,0,-1]);
+ // Continuous die-cast scuttle from the nose lip to the exact glass edge.
+ // The roof return likewise runs to the upper glass edge rather than
+ // ending at an unrelated distance; no separate floating frame.
+ const roofFront=v=>{const x=mix(-.84,.84,v),q=x/.84;return z(x,2.004+.033*(1-q*q),1.02+.17*Math.abs(q)**3);};
+ face(range(pick(32,20,12,6),v=>[front(mix(-1,1,v),1.05),wind(0,v)]),paint,PAINT,[0,1,-.3]);
+ face(range(pick(32,20,12,6),v=>[wind(1,v),roofFront(v)]),paint,PAINT,[0,1,-.3]);
  for(const s of[-1,1]){
   const sideglass=(u,v)=>{const start=wind(u,s>0?1:0),y=start[1],d=start[2]-G.z0;return z(s*mix(.87,.78,u),y,mix(d, mix(1.49,1.38,u),v));};
   face(range(pick(20,14,8,5),u=>range(pick(14,9,5,3),v=>sideglass(u,v))),clear,glz,[s,0,0]);
   face(range(pick(18,12,7,4),u=>{const d=mix(1.49,1.38,u),y=mix(1.067,2.005,u);return[z(s*mix(.881,.797,u),y,d),z(s*mix(.904,.837,u),y,1.64-.02*u)];}),paint,PAINT,[s,0,0]);
-  face(range(pick(20,14,8,5),u=>{const d=mix(.16,1.65,u);return[z(s*.90,1.047,d),z(s*.89,1.085,d)];}),paint,PAINT,[s,0,0]);
+  // Applied painted sill follows the actual lower side-window edge.
+  face(range(pick(20,14,8,5),v=>{const a=sideglass(0,v),d=a[2]-G.z0;return[z(s*w(d),1.05,d),a];}),paint,PAINT,[s,1,0]);
+  face(range(pick(18,12,7,4),u=>{const a=sideglass(u,1),y=a[1],d=mix(1.49,1.38,u);return[a,z(s*mix(.881,.797,u),y,d)];}),paint,PAINT,[s,0,0]);
  }
  face(range(pick(26,16,9,5),u=>{const x=mix(-.84,.84,u),c=1-(x/.84)**2;return[z(x,2.004+.033*c,1.02+.17*Math.abs(x/.84)**3),z(x,2.045+.018*c,1.41),z(x,2.007+.02*c,1.62)];}),paint,PAINT,[0,1,0]);
  face(range(pick(24,14,8,5),u=>{const x=mix(-.86,.86,u),q=Math.abs(x/.86);return[z(x,1.055,1.65),z(x,1.95-.02*q,1.63),z(x*.95,2.025-.028*q,1.60)];}),paint,PAINT,[0,0,1]);

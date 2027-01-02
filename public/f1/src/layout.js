@@ -46,7 +46,7 @@ const smooth3=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 // tangents), smoothed over about 20 m so the vertical curvature has no kinks, zero at the line.
 function elevation(track){
  const n=track.p.length,d=track.delta,len=track.length,h=new Float64Array(n);
- const E=ELEV[track.meta?.id]||Object.values(ELEV).find(e=>Math.abs(len/e.L-1)<.004);
+ const E=track.meta?.elevation||ELEV[track.meta?.id]||Object.values(ELEV).find(e=>Math.abs(len/e.L-1)<.004);
  if(E){
   const sc=len/E.L,K=E.k.map(([s,y])=>[s*sc,y]),m=K.length;
   const ks=j=>K[((j%m)+m)%m][0]+Math.floor(j/m)*len,ky=j=>K[((j%m)+m)%m][1],tan=j=>(ky(j+1)-ky(j-1))/(ks(j+1)-ks(j-1));
@@ -152,8 +152,8 @@ export function layout(track){
   for(let o=e+1.5;o<=W+.6;o+=1.25){const v=pt(q,sg*o);if(clearance(v[0],v[1])<Math.min(2.2,o-e-.05)){W=o-2.2;break;}}
   wall[s][i]=W>e+1.2?W:0;
  }
- const hasPit=(()=>{for(let i=-36;i<=30;i+=3){const q=at(i);const v=pt(q,-(q.l+27));if(clearance(v[0],v[1])<4||!wall[0][wrap(i)])return false;}return true;})();
- const hasStand=(()=>{for(let i=-28;i<=26;i+=3){const q=at(i),w=wall[1][wrap(i)];if(!w)return false;const v=pt(q,w+16);if(clearance(v[0],v[1])<4)return false;}return true;})();
+ const hasPit=!track.meta?.mfg&&(()=>{for(let i=-36;i<=30;i+=3){const q=at(i);const v=pt(q,-(q.l+27));if(clearance(v[0],v[1])<4||!wall[0][wrap(i)])return false;}return true;})();
+ const hasStand=!track.meta?.mfg&&(()=>{for(let i=-28;i<=26;i+=3){const q=at(i),w=wall[1][wrap(i)];if(!w)return false;const v=pt(q,w+16);if(clearance(v[0],v[1])<4)return false;}return true;})();
  const pit=new Uint8Array(n);
  if(hasPit)for(let i=0;i<n;i++)pit[i]=start(i)&&i!==n-36?1:0;
 

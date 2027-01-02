@@ -1,10 +1,10 @@
 // 1970 Hong Kong Sky Show Deora, actual aqua version from Canadian set.
 // Same Deora body tooling adapted to HK flat lamps and large bumper, blue
 // glass and permanently riveted orange ramp; no surfboards or later retool.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=1';
-import{fit}from'./road100-sport.js?v=1';
+import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{fit}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
-import{parts26}from'./road26f.js?v=3';
+import{parts26}from'./road26f.js?v=4';
 import{skyShowRamp}from'./roadvintage-1970-skyshow-ramp.js?v=1';
 import{lin}from'./mesh.js?v=5';
 const key='vintage-6436-hk-deora-aqua',F=.93,WB=2.59,Z=F+WB,L=4.56,D0=1.83,D1=4.43;

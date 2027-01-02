@@ -2,7 +2,7 @@
 import {idCoat} from "./roadid-tools.js?v=1";
 import {CARS as D} from "./road100-early-d-data.js?v=1";
 import {CARS as B} from "./road100-early-b-data.js?v=1";
-import {CARS as C} from "./road100-early-c-data.js?v=1";
+import {CARS as C} from "./road100-early-c-data.js?v=2";
 import {CARS as A} from "./road100-99-a-data.js?v=1";
 const releases=[
  {
@@ -216,5 +216,5 @@ function cuda(a){const Z=d=>z(d,.905,2.86);a.top(()=>{a.fill(K,[Z(.02),-.94],[Z(
  a.both(()=>{for(let d=.13;d<4.55;){const t=Math.min(1,d/3.8),step=.30-.23*t,w=step*.75,y=.79+.075*Math.exp(-(((d-3.65)/.68)**2));a.fill(K,[Z(d),y],[Z(d+w),y],[Z(d+w+.026),y+.10],[Z(d+.026),y+.10]);d+=step;}});}
 function viper(a){const Z=d=>z(d,1.02,2.74);a.top(()=>{for(const x of [-.15,.15])a.line(W,.24,[Z(.015),x],[Z(4.74),x]);});a.tail(()=>{for(const x of [-.15,.15])a.line(W,.24,[x,.25],[x,.84]);});}
 function ramArt(a){const Z=d=>z(d,.95,3.30);a.both(()=>{a.line(K,.075,[Z(.10),.66],[Z(5.32),.66]);a.word('RAM 1500 V8',Z(2.31),.76,.078,S,{squash:.86});});}
-function bird(a){const Z=d=>z(d,1.22,3.10);a.both(()=>{a.word('PLYMOUTH',Z(5.05),.66,.105,K,{slant:1});});}
+function bird(a){const Z=d=>z(d,1.22,3.10);a.both(()=>{a.word('PLYMOUTH',Z(4.86),.70,.105,K,{slant:1});});}
 export const ART=Object.fromEntries(releases.map(r=>[r.key,[({cam,cuda,viper,ram:ramArt,bird})[r.family]]]));

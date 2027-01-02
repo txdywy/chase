@@ -4,8 +4,8 @@
 // Dump Truck 6453: molded yellow tipped bed and independently opening gate.
 // Cement Mixer 6452: brown snap-on cradle, real rotating yellow drum
 // with original Hot Wheels Cement Co. sticker and open rear nozzle.
-import{SHAPES12D,WHEELS12D,features12d}from'./road12d.js?v=2';
-import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=3';
+import{SHAPES12D,WHEELS12D,features12d}from'./road12d.js?v=3';
+import{clubTools}from'./roadclub.js?v=5';import{parts26}from'./road26f.js?v=4';
 import{STRIDE,lin}from'./mesh.js?v=5';import{K}from'./car.js?v=7';
 const DUMP='vintage-6453-hk-green',MIXER='vintage-6452-hk-copper',S=SHAPES12D.dumper;
 const Y=lin('#f4ca1b'),YD=lin('#c49312'),MIX_Y=lin('#f4b72a'),MIX_D=lin('#be8818'),BROWN=lin('#6d422a'),BROWN_D=lin('#513322'),ZINC=lin('#c3c4bb'),GZ=lin('#72b5c5'),CAB=lin('#ddd5ba'),CAB_D=lin('#b8b19b'),INK=lin('#2b2219'),RED=lin('#cb3d24');
@@ -38,8 +38,15 @@ function dumper(kit,ctx,k){const{g,G,hero,close,hi,dz}=ctx,{face,crate,form,rod,
    face([foot+.035,1.60,rim-.035].map(y=>[at(y,-.048,.001),at(y,-.027,.022),at(y,.027,.022),at(y,.048,.001)]),Y,mat,[s,0,0]);}
   // original smooth rounded lip and flat top above the glass cab
   face(steps(pick(32,20,12,6),0,1).map(t=>[[half(rim)-T,rim-.008],[half(rim)+.026,rim+.012],[half(rim)+.028,lip-.015],[half(rim)+.007,lip]].map(([x,y])=>z([s*x,y,mix(head(rim)-.030,tail(rim)+.015,t)]))),Y,mat,[s,1,0]);
-  face(steps(pick(20,12,7,4),head(rim)-.01,head(rim)-.88).map(d=>[0,.33,.66,1].map(t=>z([s*mix(.958,1.040,smooth((d-(head(rim)-.88))/.88))*t,lip+.012*(1-t*t),d]))),Y,mat,U);
-  face([[0,lip-.075],[.965,lip-.075],[1.02,lip-.054],[1.04,lip-.005]].map(([x,y])=>[head(rim)-.88,head(rim)-.78,head(rim)-.03].map(d=>z([s*x,y,d]))),Y,mat,[s,-1,-.2]);
+  // Real thick, rounded injection-molded cab-over extension. It shares
+  // the bucket's pivot and its top/underside/front/edge form a closed shell.
+  const fd0=head(rim)-.91,fd1=head(rim)+.018,fw=d=>mix(.965,1.04,smooth((d-fd0)/.91))-.055*(1-smooth((d-fd0)/.12)),flap=(d,t,b=0)=>z([s*fw(d)*t,lip-.022*(1-smooth((d-fd0)/.13))+.010*(1-t*t)-b,d]);
+  const dd=steps(pick(20,12,7,4),fd0,fd1),tt=steps(pick(16,10,6,4),0,1);
+  face(dd.map(d=>tt.map(t=>flap(d,t))),Y,mat,U);
+  face(dd.map(d=>tt.map(t=>flap(d,t,.083))),Y,mat,D);
+  face(dd.map(d=>[flap(d,1),flap(d,1,.083)]),Y,mat,[s,0,0]);
+  face(tt.map(t=>[flap(fd0,t),flap(fd0,t,.083)]),Y,mat,F);
+  face(tt.map(t=>[flap(fd1,t),flap(fd1,t,.083)]),Y,mat,B);
   face(steps(pick(24,14,8,4),head(foot)+T,tail(foot)-T).map(d=>[0,1].map(t=>z([s*(half(foot)-T)*t,foot+.045,d]))),Y,mat,U);
   face(steps(pick(24,14,8,4),head(foot),tail(foot)).map(d=>[0,1].map(t=>z([s*half(foot)*t,foot-.006,d]))),YD,shade,D);
   // The molded rear bottom sill remains attached to the bucket.
@@ -105,12 +112,16 @@ function cleanup(ctx,kit){const{g,G,hi,paint}=ctx,out=[];
  // Remove invented modern licence plate and light optics from the club
  // donor cab. Retain painted original shape and real zinc lower cast.
  for(let i=0;i<g.i.length;i+=3){const q=g.i.slice(i,i+3);if(q.every(j=>{const k=j*STRIDE,x=Math.abs(g.v[k]),y=g.v[k+1],d=g.v[k+2]-G.z0,f=g.v[k+16],kind=g.v[k+9];const lens=kind===K.COLOR&&Math.abs(g.v[k+10]-.08)<1e-5&&Math.abs(g.v[k+12]-.9)<1e-5,bright=kind===K.METAL||kind===K.COLOR&&[.78,.78,.79].every((q,j)=>Math.abs(g.v[k+6+j]-q)<1e-5);
- return f===0&&((x<.19&&d>6.34&&y>.725&&y<.875)||(lens&&(d<.7||d>6.15))||(kind===K.LIGHT&&d>6.15)||(d>6.27&&y>.545&&y<1.065&&bright));}))continue;out.push(...q);}g.i=out;
+ const oldRoundHousing=kind===K.COLOR&&[.78,.78,.79].every((c,j)=>Math.abs(g.v[k+6+j]-c)<1e-5)&&d<.175&&Math.hypot(x-.700,y-.750)>.065&&Math.hypot(x-.700,y-.750)<.113;
+ return f===0&&((x<.19&&d>6.34&&y>.725&&y<.875)||(lens&&(d<.7||d>6.15))||oldRoundHousing||(kind===K.LIGHT&&d>6.15)||(d>6.27&&y>.545&&y<1.065&&bright));}))continue;out.push(...q);}g.i=out;
  const map=new Map(),v=[],ix=[];for(const j of g.i){let n=map.get(j);if(n===undefined){n=v.length/STRIDE;map.set(j,n);for(let k=0;k<STRIDE;k++)v.push(g.v[j*STRIDE+k]);}ix.push(n);}g.v=v;g.i=ix;g.n=v.length/STRIDE;
  for(let k=0;k<g.v.length;k+=STRIDE){const d=g.v[k+2]-G.z0,y=g.v[k+1],kind=g.v[k+9],f=g.v[k+16],x=Math.abs(g.v[k]),a=g.v.slice(k+6,k+9);
   if(kind===K.GLASS){for(let j=0;j<3;j++)g.v[k+6+j]=GZ[j];g.v[k+11]=.63;}
-  if(kind===K.LIGHT||kind===K.LENS){for(let j=0;j<3;j++)g.v[k+6+j]=INK[j];g.v[k+9]=K.COLOR;g.v[k+10]=.57;g.v[k+11]=.03;g.v[k+12]=.23;}
+  if(kind===K.LIGHT){for(let j=0;j<3;j++)g.v[k+6+j]=INK[j];g.v[k+9]=K.COLOR;g.v[k+10]=.57;g.v[k+11]=.03;g.v[k+12]=.23;}
   if(f===0&&y<1.035&&(kind===K.METAL||kind===K.COLOR&&[.78,.78,.79].every((q,j)=>Math.abs(a[j]-q)<1e-5))){for(let j=0;j<3;j++)g.v[k+6+j]=ZINC[j];g.v[k+9]=K.METAL;g.v[k+10]=.38;g.v[k+11]=.57;g.v[k+12]=.24;}
+  // The original molded window perimeter is cast body color, not
+  // the donor RLC's separate bright trim.
+  if(f===0&&d<1.30&&y>1.215&&y<2.145&&kind===K.COLOR&&[.78,.78,.79].every((q,j)=>Math.abs(a[j]-q)<1e-5)){for(let j=0;j<3;j++)g.v[k+6+j]=paint[j];g.v[k+10]=.23;g.v[k+11]=.045;g.v[k+12]=1;}
   if(f===0&&d<1.65&&x<.90&&y>.77&&y<2.18&&kind===K.COLOR&&[.022,.023,.026].every((q,j)=>Math.abs(a[j]-q)<1e-5)){const c=d>1.02&&x>.13&&x<.72&&y>.875&&y<1.72?CAB:CAB_D;for(let j=0;j<3;j++)g.v[k+6+j]=c[j];}
   if(f===0&&d<1.64&&x<.72&&y>.88&&y<1.25&&kind===K.COLOR&&[.010,.011,.012].every((q,j)=>Math.abs(a[j]-q)<1e-5)){for(let j=0;j<3;j++)g.v[k+6+j]=CAB_D[j];}
   if(f===0&&d<.38&&y>.66&&y<.84&&!paint.every((q,j)=>Math.abs(a[j]-q)<1e-5)&&[K.COLOR,K.METAL].includes(kind)){const c=x<.46?INK:ZINC;for(let j=0;j<3;j++)g.v[k+6+j]=c[j];g.v[k+9]=x<.46?K.COLOR:K.METAL;g.v[k+10]=.42;g.v[k+11]=x<.46?.025:.57;g.v[k+12]=.24;}

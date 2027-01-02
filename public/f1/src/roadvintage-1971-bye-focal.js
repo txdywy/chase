@@ -2,8 +2,8 @@
 // stacks, clear hinged injection-molded dual-lens hood and original
 // white / black glasses-logo stickers. Not the 2007 RLC release.
 import {clubTools} from './roadclub.js?v=5';
-import {forms26} from './road26.js?v=3';
-import {parts26} from './road26f.js?v=3';
+import {forms26} from './road26.js?v=4';
+import {parts26} from './road26f.js?v=4';
 import {lin} from './mesh.js?v=5';
 const unit=t=>Math.min(1,Math.max(0,t)),smooth=t=>unit(t)**2*(3-2*unit(t)),mix=(a,b,t)=>a+(b-a)*t;
 const bump=(v,w)=>Math.exp(-((v/w)**2));
@@ -127,18 +127,18 @@ export function features07e(kit){
    grid(g,range(8,u=>[.553,.577].map(y=>at(mix(-.052,.052,u),y,.028))),black,mat,sg<0);
   }
   // ==== the lid: clear, two lenses moulded in it, a bead round its edge, a bright strap at the hinge ====
-  const mark=g.n,pane2=[GLASS[0],.085,.30,.75],aqua=lin('#a0aaa8'),at=(d,x,l=0)=>{const p=bonnet(d,Math.min(x,HW));return z(x,p[1]+lens(d,x)+l,d);},a=d0-.012,b=d1-.030,w=HW+.012;
+  const mark=g.n,pane2=[GLASS[0],.085,.84,.75],rim2=[GLASS[0],.08,.86,.85],aqua=lin('#d0ded9'),at=(d,x,l=0)=>{const p=bonnet(d,Math.min(x,HW));return z(x,p[1]+lens(d,x)+l,d);},a=d0-.012,b=d1-.030,w=HW+.012;
   const ds=hero?[a,.38,.42,...range(18,t=>mix(.44,1.08,t)),1.11,1.14,...range(20,t=>mix(1.16,1.90,t)),1.93,b]:close?[a,.44,.50,.75,1.02,1.08,1.16,1.21,1.45,1.70,1.85,1.90,b]:hi?[a,.44,.50,1.02,1.08,1.16,1.21,1.85,1.90,b]:[a,1.12,1.2,1.88,b];
   const xs=hero?[...range(8,t=>.34*t),.36,.375,.39,.405,.42,.435,.45,.47,.50,.53,.56,w]:close?[0,.20,.375,.42,.47,.54,w]:hi?[0,.375,.42,.47,w]:[0,.40,w];
   twin(()=>{grid(g,ds.map(d=>xs.map(x=>at(d,x))),aqua,pane2);
    // (the edges of the two lenses catch the light)
-   if(hi)for(const [p,q,w0,w1] of [[.440,1.080,.420,.420],[1.160,1.900,.400,.470]])for(const o of [.022,.052])rod([[0,0,p],[w0*.6,0,p],[w0,0,p],[mix(w0,w1,.5),0,(p+q)/2],[w1,0,q],[w1*.6,0,q],[0,0,q]].map(([x,,d],i)=>{const e=[d<(p+q)/2-.01?d+o:d>(p+q)/2+.01?d-o:d,Math.max(0,x-(i>1&&i<5?o*.8:0))];return [e[1],at(...e)[1]+.001,e[0]];}),.0035,lin('#b4c7c2'),pane2,4);
-   if(hi){rod([[0,at(a,0)[1]+.002,a],[w*.6,at(a,w*.6)[1]+.002,a],[w,at(a,w)[1]+.002,a],[w,at(1.1,w)[1]+.002,1.1],[w,at(b,w)[1]+.002,b]],.0070,aqua,pane2,5);
+   if(hi)for(const [p,q,w0,w1] of [[.440,1.080,.420,.420],[1.160,1.900,.400,.470]])for(const o of [.022,.052])rod([[0,0,p],[w0*.6,0,p],[w0,0,p],[mix(w0,w1,.5),0,(p+q)/2],[w1,0,q],[w1*.6,0,q],[0,0,q]].map(([x,,d],i)=>{const e=[d<(p+q)/2-.01?d+o:d>(p+q)/2+.01?d-o:d,Math.max(0,x-(i>1&&i<5?o*.8:0))];return [e[1],at(...e)[1]+.001,e[0]];}),.0048,lin('#d7e4df'),rim2,6);
+   if(hi){rod([[0,at(a,0)[1]+.002,a],[w*.6,at(a,w*.6)[1]+.002,a],[w,at(a,w)[1]+.002,a],[w,at(1.1,w)[1]+.002,1.1],[w,at(b,w)[1]+.002,b]],.0090,aqua,rim2,6);
     // (a dark rubber bead under its long edges)
     rod(range(close?16:5,t=>{const d=mix(a+.03,b-.05,t);return [w-.012,at(d,w)[1]-.007,d];}),.0055,[.010,.011,.013],satin,close?6:4);
     grid(g,[b-.050,b,b+.020].map(d=>[0,.30,w-.05,w-.02].map(x=>{const p=at(d,x,.006);return p;})),...chrome);
     for(const x of [.500])drum([x,at(.46,x)[1],.460],'y',[[.030,-.002],[.028,.010],[.0005,.012]],...chrome,close?14:6);}});
-  if(hi)disc((x,y,l)=>{const p=at(1.560+y,Math.abs(x),l);return [x,p[1],p[2]];},0,0,.002,[[.150,.142,.006,aqua,pane2],[.142,.132,.006,aqua,pane2]]);
+  // The original clear lens is plain without a printed central ring.
   ctx.frame=[mark,g.n];
  },
  };

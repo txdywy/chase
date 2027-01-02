@@ -1,10 +1,10 @@
 // Two exact original 1971 releases, separate from later reproductions.
 import test from 'node:test';import assert from 'node:assert/strict';
 import{ROAD_TEAMS,loadCars,buildRoadCar,roadGeometry}from'./road100-production-modules.mjs';
-import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=53';
+import{ROAD_PAINT}from'../public/f1/src/roadpaint.js?v=58';
 import{STRIDE,lin}from'../public/f1/src/mesh.js?v=5';
 import{K}from'../public/f1/src/car.js?v=7';
-import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=55';
+import{seriesOf,makeGarageCatalog,matchesCatalog}from'../public/f1/src/garage.js?v=60';
 import{site}from'../scripts/site.mjs';
 const cars=ROAD_TEAMS.filter(t=>[6079,6080].includes(t.id)).sort((a,b)=>a.id-b.id);await loadCars(cars);
 const flag=(v,k)=>Math.floor(v[k+16]+1e-5),sample=(m,f)=>[...new Set(m.i)].filter(j=>f(m.v,j*STRIDE)),color=(v,k,c)=>c.every((n,j)=>Math.abs(n-v[k+6+j])<1e-5);
@@ -15,3 +15,5 @@ test('AMX/2 two separate inner long hinges and fixed zinc engine ribs; Bugeye tw
  assert.ok(sample(mb,(v,k)=>v[k+9]===K.GLASS&&v[k]*s>.04&&v[k+2]-GB.z0>=1.47&&v[k+2]-GB.z0<=2.88&&v[k+1]>.90).length>110);}
  const hinge=sample(mb,(v,k)=>flag(v,k)===7);assert.ok(hinge.every(j=>Math.abs(mb.v[j*STRIDE+15]-GB.z0-3.99)<.0001&&mb.v[j*STRIDE+2]<=mb.v[j*STRIDE+15]+.003));assert.ok(sample(mb,(v,k)=>flag(v,k)===0&&v[k+9]===K.METAL&&v[k+2]-GB.z0>3.02&&v[k+1]>.68).length>160);
 });
+test('AMX/2 solid painted fastback above dual louvers, original side quarter lights and rounded orange tail; HK Bugeye blue plastic domes',()=>{const [a,b]=cars,GA=roadGeometry(a.road),GB=roadGeometry(b.road),orange=lin('#c65821'),blue=lin('#568fae');for(const l of[-1,0,1,2,3]){const ma=buildRoadCar(a.road,l),mb=buildRoadCar(b.road,l);assert.equal(sample(ma,(v,k)=>v[k+9]===K.GLASS&&Math.abs(v[k])<.45&&v[k+2]-GA.z0>2.60).length,0,'no invented rear hatch window');for(const sign of[-1,1]){assert.ok(sample(ma,(v,k)=>v[k+9]===K.GLASS&&sign*v[k]>.45&&v[k+2]-GA.z0>2.58).length>=8,'authentic quarter pane');assert.ok(sample(ma,(v,k)=>color(v,k,orange)&&v[k+9]===K.COLOR&&sign*v[k]>.10&&v[k+2]-GA.z0>4.10).length>=5,'original twin orange inset');assert.ok(sample(mb,(v,k)=>v[k+9]===K.GLASS&&v[k+11]>.9&&color(v,k,blue)&&sign*v[k]>.04&&v[k+2]-GB.z0>1.45&&v[k+2]-GB.z0<2.90).length>=20,'HK blue double domes');}}});
+test('Bugeye shallow real cast front slot floor, bounded beneath front opening and independent of cabin and painted nose',()=>{const b=cars[1],G=roadGeometry(b.road),z=lin('#565a54');for(const l of[-1,0,1,2,3]){const m=buildRoadCar(b.road,l),pts=sample(m,(v,k)=>v[k+9]===K.METAL&&color(v,k,z));assert.ok(pts.length>=12);assert.ok(pts.every(j=>{const k=j*STRIDE,d=m.v[k+2]-G.z0;return d>.23&&d<.45&&Math.abs(m.v[k])<.215&&Math.abs(m.v[k+1]-.695)<.001&&flag(m.v,k)===0;}));}});
