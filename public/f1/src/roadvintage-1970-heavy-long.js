@@ -70,34 +70,50 @@ function mixer(kit,ctx,k){const{g,G,hero,hi,close,dz}=ctx,{face,crate,form,rod,d
  const at=(d,r,a)=>z([r*Math.sin(a),axisY+d*si+r*Math.cos(a)*co,axisD+d*co-r*Math.cos(a)*si]);
  // Original molded brown frame with simple housing at the cab and large
  // squared end skirts. No fabricated modern hoses, gauges, hydraulic lines.
- crate([-.96,.96,1.11,1.265,1.71,6.31],BROWN,mat,.025);
+ // Leave a well under the low part of the tilted barrel. The decal must
+ // also clear the side rails when the drum is turned through a full cycle.
+ for(const [a,b] of [[1.71,2.44],[4.82,6.31]])
+  crate([-.96,.96,1.11,1.265,a,b],BROWN,mat,.025);
+ for(const x of [-.80,.80])crate([x-.16,x+.16,1.11,1.265,2.43,4.83],BROWN,mat,.014);
  form(0,[[1.72,1.59,1.25,1.75],[1.75,1.69,1.25,1.80],[2.14,1.69,1.25,1.80],[2.24,1.57,1.25,1.56],[2.44,1.45,1.25,1.43]],BROWN,mat,{e:8,seg:pick(22,14,9,5)});
  for(const s of[-1,1]){const a=s>0?.91:-1.018,b=s>0?1.018:-.91;crate([a,b,.65,1.25,5.50,6.31],BROWN,mat,.018);
-  crate([s>0?.60:-.77,s>0?.77:-.60,1.24,1.33,2.05,6.18],BROWN_D,shade,.018);}
- const n=pick(56,34,20,10);
+  crate([s>0?.71:-.82,s>0?.82:-.71,1.24,1.33,2.05,6.18],BROWN_D,shade,.018);}
+ // Fixed front journal meets the centre of the rotating end face.
+ const n=pick(64,40,22,12);
+ kit.grid(g,[[-.32,.108],[-.18,.108],[-.147,.092],[-.018,.092],[0,.083]].map(
+  ([d,r])=>steps(pick(24,16,9,5),0,2*Math.PI).map(a=>at(d,r,a))),BROWN_D,shade,true);
  // Rear cylindrical cradle, directly molded as upper arches and two
  // small columns beneath the tail. It is fixed while the yellow barrel
  // rotates on the actual inclined axis.
  const end=axisD+3.09*co,hy=axisY+3.09*si;
- form(0,[[end-.33,1.20,1.24,hy-.28],[end-.30,1.24,1.24,hy-.25],[end+.02,1.24,1.24,hy-.25],[end+.22,1.16,1.24,hy-.30]],BROWN,mat,{e:8,seg:pick(20,12,8,5)});
+ // The cradle bears on the bottom of the collar, clear of its bore.
+ form(0,[[end-.33,1.20,1.24,hy-.49],[end-.30,1.24,1.24,hy-.46],[end+.02,1.24,1.24,hy-.39],[end+.22,1.16,1.24,hy-.39]],BROWN,mat,{e:8,seg:pick(20,12,8,5)});
  const ring=steps(n,0,2*Math.PI),p=(r,a,o)=>at(3.095+o,r,a);
- for(const o of[-.078,.072])face([ring.map(a=>p(.40,a,o)),ring.map(a=>p(.32,a,o))],BROWN,mat,o<0?F:B);
- face([ring.map(a=>p(.40,a,-.078)),ring.map(a=>p(.40,a,.072))],BROWN,mat,[0,1,0]);
- face([ring.map(a=>p(.32,a,-.078)),ring.map(a=>p(.32,a,.072))],BROWN_D,shade,[0,-1,0]);
+ const collar=[[-.078,.361],[-.078,.389],[-.068,.400],[.060,.400],[.072,.388],[.072,.360],[.060,.349],[-.066,.349],[-.078,.361]];
+ const band=(rows,c,m)=>kit.grid(g,rows.map(([o,r])=>ring.map(a=>p(r,a,o))),c,m,true);
+ band(collar.slice(0,6),BROWN,mat);
+ band(collar.slice(5),BROWN_D,shade);
  // original short integral chute directly below the open rotating mouth.
- const chute=(u,v,o=0)=>{const a=mix(-Math.PI/2,Math.PI/2,v),w=mix(.32,.21,u),d=mix(end+.025,6.25,u);return z([w*Math.sin(a),mix(hy-.20,hy-.46,u)-w*.66*Math.cos(a)+o,d]);};
+ const chute=(u,v,o=0)=>{const a=mix(-Math.PI/2,Math.PI/2,v),w=mix(.32,.21,u),d=mix(end+.155,6.25,u);return z([w*Math.sin(a),mix(hy-.20,hy-.46,u)-w*.66*Math.cos(a)+o,d]);};
  face(steps(pick(16,10,6,3),0,1).map(u=>steps(pick(18,12,7,4),0,1).map(v=>chute(u,v))),BROWN,mat,U);
  face(steps(pick(16,10,6,3),0,1).map(u=>steps(pick(18,12,7,4),0,1).map(v=>chute(u,v,-.026))),BROWN_D,shade,D);
  for(const v of[0,1])face(steps(pick(16,10,6,3),0,1).map(u=>[chute(u,v),chute(u,v,-.026)]),BROWN,mat,[v?1:-1,0,0]);
+ for(const u of [0,1])face(steps(pick(18,12,7,4),0,1).map(v=>[chute(u,v),chute(u,v,-.026)]),BROWN,mat,u?B:F);
  const start=g.n;
  // Actual single plastic barrel, open-hole factory variant. Smooth
  // continuous curved revolution, separate short neck and dark cavity.
- const skin=hi?DRUM:DRUM.filter((_,i)=>[0,1,3,5,7,9,11,13,15,17].includes(i));
- const turn=(rows,c,m,nn=n,reverse=false)=>kit.grid(g,rows.map(([d,r])=>steps(nn,0,2*Math.PI).map(a=>at(d,r,a))),c,m,reverse);
- turn(skin,MIX_Y,mat,n,true);
- turn([[2.88,.248],[2.85,.18],[2.84,.0005]],MIX_D,shade,pick(30,18,10,6),true);
- if(hi)turn([[.32,.549],[.34,.557],[.36,.558],[.38,.553]],MIX_Y,mat,n,true);
- const radial=d=>{for(let i=1;i<DRUM.length;i++){const a=DRUM[i-1],b=DRUM[i];if(d>=a[0]&&d<=b[0]&&b[0]>a[0])return mix(a[1],b[1],unit((d-a[0])/(b[0]-a[0])));}return .30;};
+ // Blend the shoulder stations locally and form the raised bead in the
+ // same surface. The printed transfer samples this very same radius table.
+ const body=hi?DRUM.slice(0,5).concat([[.32,.545],[.339,.558],[.358,.559],[.38,.562]],DRUM.slice(5,14)):DRUM.filter((_,i)=>[0,1,3,5,7,9,11,13].includes(i));
+ const skin=body.flatMap(([d,r],i)=>{
+  if(!close||d<.75||i===body.length-1)return [[d,r]];
+  const [a,x]=body[i-1],[b,y]=body[i+1],w=Math.min(.095,.45*(d-a),.45*(b-d));
+  return steps(hero?5:3,0,1).map(t=>[d+w*(2*t-1),r+w*((x-r)/(d-a)*(1-t)**2+(y-r)/(b-d)*t*t)]);
+ });
+ const turn=(rows,c,m)=>kit.grid(g,rows.map(([d,r])=>ring.map(a=>at(d,r,a))),c,m,true);
+ turn([...skin,[3.045,.336],[3.067,.331],[3.085,.317],[3.09,.307],[3.09,.261],[3.082,.251],[3.065,.248]],MIX_Y,mat);
+ turn([[3.065,.248],[2.86,.248],[2.77,.264],[2.60,.345],[2.46,.38],[2.39,.31],[2.37,.0005]],MIX_D,shade);
+ const radial=d=>{for(let i=1;i<skin.length;i++){const a=skin[i-1],b=skin[i];if(d>=a[0]&&d<=b[0]&&b[0]>a[0])return mix(a[1],b[1],unit((d-a[0])/(b[0]-a[0])));}return .30;};
  // Factory "Hot Wheels Cement Co." clear decal only; text and logo follow
  // the curved barrel, so they turn with the genuine plastic drum.
  if(hi)for(const s of[-1,1]){
