@@ -105,25 +105,52 @@ function features(kit){const{C,METAL,grid,pair}=kit,{shop,letters}=clubTools(kit
  if(isFire){
   // Open shallow top fire equipment tray and two long parallel molded
   // hose beds, central working compartment cover and ribbed plastic steps.
-  box(0,1.80,5.00,1.93,.10,4.98,redDark,plastic);
-  for(const s of[-1,1]){box(s*.88,2.145,5.02,.26,.24,4.85,red,plastic);box(s*.49,1.976,5.25,.13,.32,4.31,red,plastic);
-   if(hi)for(let j=0;j<5;j++)box(s*.33,1.928,4.01+j*.57,.18,.035,.44,redDark,plastic);
+  // Molded tray sections meet the floor below the hose channels.
+  // Roll the cap of each rail over its inside edge, including the ends.
+  const mould=(x,d0,d1,w,base,h,c,r)=>{
+   if(!hi){box(x,(base+h)/2,(d0+d1)/2,w,h-base,d1-d0,c,plastic);return;}
+   const profile=[[0,r],[.29*r,.29*r],[r,0],[d1-d0-r,0],[d1-d0-.29*r,.29*r],[d1-d0,r]];
+   g.loft(profile.map(([d,q])=>({x,z:dz(d0+d),w:w-2*q,bot:base,top:h-q,e:10})),
+    {seg:pick(24,16,8,5),sub:1,c,m:plastic});
+  };
+  box(0,1.80,4.98,2.035,.10,5.17,redDark,plastic);
+  for(const d of [A+.059,E-.059])mould(0,d-.059,d+.059,2.05,1.815,top,red,.017);
+  for(const s of[-1,1]){
+   mould(s*.886,A+.045,E-.045,.278,1.817,top,red,.023);
+   mould(s*.49,3.095,7.405,.13,1.817,2.136,red,.018);
+   if(hi)for(let j=0;j<5;j++)mould(s*.33,3.79+j*.57,4.23+j*.57,.18,1.835,1.945,redDark,.015);
    const at=(d,y,l=0)=>z(s*(half+l),y,d);
    const panel=(a,b,c,h,l=.007)=>face(range(pick(18,12,7,4),u=>[c,h].map(y=>at(mix(a,b,u),y,l))),redDark,plastic,[s,0,0]);
    for(const d of[4.31,5.48]){panel(d,d+.84,.81,1.30);face(range(pick(14,9,5,3),u=>[.82,1.29].map(y=>at(mix(d+.037,d+.803,u),y,.012))),red,plastic,[s,0,0]);box(s*(half+.012),.772,d+.42,.026,.065,.45,cast,METAL);}
    if(hi){for(const d of[4.74,5.90,7.20])drum([s*(half+.015),1.10,d],'x',[[.08,-.006],[.087,.009],[.064,.015],[.001,.015]],redDark,plastic,pick(16,10,6,4));}
-   panel(3.2,3.70,1.62,2.24,.008);for(let j=0;j<3;j++)face(range(pick(8,5,3,2),u=>[1.71+j*.17,1.78+j*.17].map(y=>at(mix(3.25,3.65,u),y,.022))),red,plastic,[s,0,0]);
+   panel(3.2,3.70,1.62,2.24,.008);
+   for(let j=0;j<3;j++)mould(s*(half+.010),3.25,3.65,.026,1.71+j*.17,1.78+j*.17,red,.006);
    const decal=(u,v,l=0)=>at(5.12-s*u,v,l);
    if(hi){face(range(pick(26,16,10,5),u=>[1.43,1.76].map(y=>decal(mix(-1.18,1.18,u),y,.019))),lin('#cf4530'),plastic,[s,0,0]);letters(g,decal,'FIRE DEPT.',-.10,1.595,1.72,.195,paper,plastic,{lift:.026,pen:.13,gap:1.09,flip:s>0});
-    const b=decal(.98,1.56,.025),n=g.n;const pts=[[.90,1.72],[1.08,1.72],[1.07,1.59],[.99,1.48],[.91,1.58]];face([pts.map(q=>decal(q[0],q[1],.025)),pts.map(q=>decal(.99,1.615,.025))],paper,plastic,[s,0,0]);}
+    // The shared stroke alphabet skips punctuation.
+    face([[.626,.012],[.635,.019],[.654,.019],[.663,.012]].map(([x,h])=>
+     [decal(x,1.513-h,.026),decal(x,1.513+h,.026)]),paper,plastic,[s,0,0]);
+    // Full-width horizontal sections keep the shield solid on both sides.
+    const shield=[[1.72,.092],[1.693,.092],[1.604,.083],[1.559,.065],[1.514,.030],[1.48,.002]];
+    face(shield.map(([y,w])=>[decal(.99-w,y,.026),decal(.99+w,y,.026)]),paper,plastic,[s,0,0]);}
   }
-  box(0,2.15,4.05,1.74,.28,.61,red,plastic);box(0,2.26,3.93,.60,.14,.40,red,plastic);box(0,2.16,2.54,1.92,.24,.24,red,plastic);
+  mould(0,3.745,4.355,1.74,1.837,2.29,red,.025);
+  mould(0,3.73,4.13,.60,2.256,2.33,red,.016);
+  mould(0,2.42,2.66,1.92,1.833,2.28,red,.021);
   // Original black ladder on the left side: a separate molded ladder
   // with twelve visible rungs, no invented chrome telescoping mechanism.
   const x=-half-.043,lo=1.83,up=2.24,a=2.68,b=7.36;
-  for(const y of[lo,up])rod([[x,y,a],[x,y,b ]],.042,ink,blackMat,pick(10,7,4,3));
-  for(let j=0;j<12;j++){const d=mix(a+.17,b-.17,j/11);rod([[x,lo,d],[x,up,d ]],.030,ink,blackMat,pick(9,6,4,3));}
-  for(const d of[a+.10,b-.24])box(x+0.028,2.063,d,.07,.39,.115,red,plastic);
+  // Flattened black rails with rounded end returns and inset red saddles.
+  for(const y of [lo,up]){
+   const outline=[[a,.030],[a+.009,.065],[a+.031,.084],[b-.031,.084],[b-.009,.065],[b,.030]];
+   g.loft(outline.map(([d,h])=>({x,z:dz(d),bot:y-h/2,top:y+h/2,w:h*.87,e:3.6})),
+    {seg:pick(16,10,6,4),sub:1,c:ink,m:blackMat});
+  }
+  for(let j=0;j<12;j++){
+   const d=mix(a+.17,b-.17,j/11);
+   rod([[x,lo+.022,d],[x,up-.022,d]],.030,ink,blackMat,pick(14,9,6,4));
+  }
+  for(const d of[a+.10,b-.24])mould(x+.040,d-.052,d+.052,.058,lo-.025,up+.012,red,.012);
  }else{
   // Actual off-white injection molded van roof (small rounded edges,
   // two embossed loading tabs), horizontal side ribs and gold rear door.
