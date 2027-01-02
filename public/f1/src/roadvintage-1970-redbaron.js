@@ -3,6 +3,7 @@
 // like a bonnet with a sunk firewall, a red twin gun on each flank, a flat black steering wheel, and over it all a helmet of bare metal on a pillar,
 // with a blunt peg and the small black paper cross of the toy on each side. Nothing opens.
 // Measured by solving the cameras of two photographs and the scale of the underside; no scans, no third-party meshes, no makers' marks.
+import {STRIDE} from './mesh.js?v=5';
 import {tools,shared,wheel,flow,unit,smooth,mix,bump,ZINC} from './roadvintage-1970-tools.js?v=1';
 const key='vintage-6400-hk-red';
 // Distances run back from the front tyres. Axles, hubs, length; where the tub begins, the cowl's crest, where the tub turns in, its end.
@@ -62,7 +63,8 @@ const draw=kit=>ctx=>{
   for(let j=0;j<6;j++){const d=D0+.080+j*.101;limb([[-.095,.735,d,.020],[-.060,.790,d,.027],[.010,.812,d,.030],[.080,.795,d,.027],[.125,.740,d,.022]],...bright);if(close)drum([-.035,.768,d+.050],'y',[[.013,0],[.013,.026],[.008,.034],[.0005,.035]],...bright,n8);}
   // the right-hand side: every pipe leaves the head, arches over and sweeps back into one that ends beside the tub
   for(let j=0;j<6;j++){const d=D0+.075+j*.092,t=j/5;limb([[.100,.720,d,.024],[.185,.742,d+.020,.027],[.268,.722,d+.080,.028],[.336,.668,d+.175,.028],[.376,.606,d+.290-.02*t,.026],[.392,.566,d+.390-.09*t,.022]],...bright);}
-  limb([[.352,.535,.930,.014],[.372,.542,1.020,.034],[.392,.552,1.200,.045],[.418,.566,1.400,.045],[.440,.578,1.560,.040],[.450,.584,1.620,.034]],...bright);if(hi){drum([.451,.584,1.620],'z',[[.034,-.002],[.038,.006],[.028,.008],[.024,-.02],[.0005,-.024]],...bright,n16);if(close)for(let j=0;j<6;j++)rod([[.392+j*.0125,.600+j*.0048,1.235+j*.064],[.428+j*.0125,.588+j*.0048,1.240+j*.064]],.011,...bright,5);}
+  limb([[.352,.535,.930,.014],[.372,.542,1.020,.034],[.392,.552,1.200,.045],[.418,.566,1.400,.045],[.440,.578,1.560,.040],[.450,.584,1.620,.034]],...bright);if(hi){drum([.451,.584,1.620],'z',[[.034,-.002],[.037,.002],[.038,.006],[.035,.009],[.029,.009],[.027,.006]],...bright,n16);
+   drum([.451,.584,1.620],'z',[[.027,.006],[.024,-.012],[.021,-.034],[.0005,-.035]],[.072,.075,.078],satin,n16);if(close)for(let j=0;j<6;j++)rod([[.392+j*.0125,.600+j*.0048,1.235+j*.064],[.428+j*.0125,.588+j*.0048,1.240+j*.064]],.011,...bright,5);}
   // the left-hand side: a log with a flat lid in two halves over a finned case, a flange at each end
   {const box=(y0,y1,x0,x1,d0,d1,r)=>slab([-x1,-x0,y0,y1,d0,d1],...bright,r);box(.735,.858,.110,.262,.850,1.185,.020);if(hi){box(.852,.866,.125,.246,.866,1.170,.006);box(.752,.842,.258,.270,.868,1.168,.008);}box(.600,.738,.105,.235,.800,1.210,.012);if(hi)for(let j=0;j<5;j++)box(.606,.732,.228,.248,.835+j*.080,.853+j*.080,.006);box(.690,.846,.120,.250,1.190,1.262,.016);if(hi)for(const y of [.710,.828])drum([-.245,y,1.228],'x',[[.020,.01],[.020,-.016],[.0005,-.020]],...bright,n8);box(.680,.820,.120,.222,.765,.842,.016);}
   if(hi)for(const [y,r] of [[.50,.072],[.640,.056]])drum([0,y,D0-.002],'z',[[.0005,-.030],[r*.6,-.030],[r,-.024],[r,-.006],[r*.7,0]],...bright,n16);
@@ -134,7 +136,22 @@ const draw=kit=>ctx=>{
  // ==== the helmet: a deep bell, a brim over the eyes, a skirt over the neck, its edge rolled; a blunt peg with a collar ====
  {const OVAL=2/2.30,helm=(a,v,l=0)=>{const w=WIDE(v)+l,f=FORE(v)-l,b=AFT(v)+l,c=Math.cos(a),s=Math.sin(a);return [Math.max(0,w*Math.abs(s)**OVAL),mix(LOW,HIGH,v)+l*unit((v-.7)/.3),(f+b)/2-(b-f)/2*Math.sign(c)*Math.abs(c)**OVAL];},brim=a=>.350*(1-smooth((a-1.30)/.44))+.030*bump(a,.5);
   const as=hero?[...K(20,0,1.26),...K(12,1.26,1.80).slice(1),...K(16,1.80,Math.PI).slice(1)]:close?[...K(10,0,1.26),...K(6,1.26,1.80).slice(1),...K(9,1.80,Math.PI).slice(1)]:K(pick(1,1,12,8),0,Math.PI),vs=pick([0,.05,.11,.19,.29,.40,.52,.63,.73,.81,.87,.915,.95,.975,.99,1],[0,.07,.18,.36,.56,.72,.84,.92,.97,1],[0,.12,.45,.76,.92,1],[0,.3,.8,1]),at=(a,t,l=0)=>helm(a,mix(brim(a),1,t),l);
-  twin(()=>{face(vs.map(t=>as.map(a=>z(at(a,t)))),...iron,[.3,1,0]);if(hi)rod(as.map(a=>at(a,0,.001)),.0105,...iron,n8);
+  twin(()=>{
+   const first=g.n;
+   const levels=hero?vs.flatMap((v,i)=>i?[(v+vs[i-1])/2,v]:[v]):vs;
+   face(levels.map(t=>as.map(a=>z(at(a,t)))),...iron,[.3,1,0]);
+   // The brim cuts diagonally through the horizontal superellipse sections.
+   // Use the section gradient, independent of the triangulation at that cut.
+   for(let j=first;j<g.n;j++){
+    const k=j*STRIDE,v=unit((g.v[k+1]-LOW)/(HIGH-LOW)),w=WIDE(v),f=FORE(v),b=AFT(v);
+    const x=g.v[k]/w,r=(b-f)/2,d=(g.v[k+2]-ctx.dz(0)-(f+b)/2)/r;
+    const nx=Math.pow(Math.abs(x),1.30)/w,nz=Math.sign(d)*Math.pow(Math.abs(d),1.30)/r;
+    const lo=unit(v-.006),up=unit(v+.006),dx=x*(WIDE(up)-WIDE(lo));
+    const dd=((1-d)*(FORE(up)-FORE(lo))+(1+d)*(AFT(up)-AFT(lo)))/2;
+    const ny=-(nx*dx+nz*dd)/((up-lo)*(HIGH-LOW)),m=Math.hypot(nx,ny,nz);
+    g.v[k+3]=nx/m;g.v[k+4]=ny/m;g.v[k+5]=nz/m;
+   }
+   if(hi)rod(as.map(a=>at(a,0,.001)),.0105,...iron,n8);
    face(vs.map(t=>as.map(a=>{const p=at(a,Math.min(t,.985),-.018);return z([p[0],p[1]-.010*t,p[2]]);})),[.20,.195,.18],C(.62,.45,.05),[-.3,-1,0]);});
   drum([0,HIGH-.006,2.225],'y',hi?[[.040,0],[.038,.010],[.026,.016],[.023,.026],[.019,.070],[.016,.082],[.009,.090],[.0005,.092]]:[[.03,0],[.02,.085],[.0005,.092]],...iron,n16);
   // The small black paper cross of the toy.
