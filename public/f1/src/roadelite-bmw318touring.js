@@ -179,7 +179,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  for(let i=1;i<perimeter.length;i++)grid(g,edges(perimeter[i-1],perimeter[i]),ink,satin,i===1||i===4);
  // Fixed roof gasket follows the actual crown and corner parameters.
  g.tube(perimeter.map(([d,u])=>stationary(d,u,.003)),.009,.007,{sides:close?7:5,c:ink,m:satin,up:[0,1,0]});
- const sun=(d,u,h=0)=>{const a=unit((d-SUN_D0)/(SUN_D1-SUN_D0)),q=roofAt(d,u);return [q[0],1.384+.151*a-.004*u*u+h,q[2]];};
+ const sun=(d,u,h=0)=>{const a=unit((d-SUN_D0)/(SUN_D1-SUN_D0)),q=roofAt(d,u);return [q[0],1.389+.116*a-.006*u*u+h,q[2]];};
  const plate=(a,b,w,h,mat,col,rev=false)=>grid(g,range(ns,u=>range(us,v=>sun(mix(a,b,u),mix(-w,w,v),h))),col,mat,rev);
  plate(SUN_D0+.012,SUN_D1-.011,.972,-.024,satin,ink,true);
  plate(SUN_D0+.013,SUN_D1-.012,.965,.001,gloss,[.025,.029,.031]);
@@ -196,10 +196,10 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // lower return connected to the rear header beneath both end haunches.
  const spoiler=(u,v,k)=>{
   const t=2*u-1,e=smooth((Math.abs(t)-.78)/.22);
-  const d=mix(3.64+.018*e,4.007-.024*e-.009*t*t,v);
+  const d=mix(3.64+.018*e,3.990-.027*e-.014*t*t,v);
   const q=d<CAB_C?screen(1,unit((d-CAB_B)/(CAB_C-CAB_B)),t):screen(2,unit((d-CAB_C)/(4.18-CAB_C)),t);
-  const x=mix(q[0],(.684-.014*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.332+.009*e+.047*v*v,smooth(v/.66));
-  const top=Math.max(bottom+.014,mix(q[1]+.006,1.382+.008*e+.048*v*v,smooth(v/.54)));
+  const x=mix(q[0],(.668-.019*smooth((v-.76)/.24))*t,smooth(v/.73)),bottom=mix(q[1]-.008,1.346+.011*e+.045*v*v,smooth(v/.72));
+  const top=Math.max(bottom+.014,mix(q[1]+.006,1.396+.014*e+.027*v*v+.007*Math.sin(Math.PI*v),smooth(v/.62)));
   return [x,k<0?bottom:top,dz(d)];
  };
  const sn=pick(22,14,8,4),sv=pick(13,8,5,3);

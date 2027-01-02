@@ -27,7 +27,8 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:24,thi
   separateGlazing:{inset:.013,lip:.0045},sidePaintBelow:true,glassTint:'#383738',centerCap:{width:.885,color:'#121317'},dripRail:[2.32,4.06],
   screenInset:[[.042,.982],[.070,.900]],rearBacklight:[[0,.535],[.085,.548],[.15,.566],[.35,.578],[.6,.584],[.81,.590],[.875,.574],[1,.558]],rearGlassBow:.008,
   sidePillars:[[2.676,2.796],[3.660,3.744]],pillarSlants:[[2.736,.025,.29],[3.702,-.136,.35]],
-  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.184],[2.135,.960,1.256],[2.253,.962,1.288],[2.447,.963,1.305],[2.632,.965,1.311],[2.796,.966,1.313],[3.057,.970,1.311],[3.404,.975,1.303],[3.660,.984,1.297],[3.744,.987,1.292],[3.82,.991,1.286],[3.893,.996,1.276],[4.028,1.008,1.251],[4.121,1.018,1.220],[4.213,1.029,1.175],[4.281,1.041,1.112],[4.318,1.054,1.092],[4.337,1.077,1.077]]},
+  // Raise the daylight line under the long roof, retaining a radiused rear kick.
+  sideProfile:[[1.683,.950,.950],[1.742,.951,.985],[1.868,.954,1.082],[2.013,.957,1.188],[2.135,.960,1.264],[2.253,.962,1.308],[2.447,.963,1.334],[2.632,.965,1.343],[2.796,.966,1.345],[3.057,.970,1.344],[3.404,.975,1.337],[3.660,.984,1.329],[3.744,.987,1.325],[3.82,.991,1.318],[3.893,.996,1.305],[4.028,1.004,1.272],[4.121,1.011,1.228],[4.213,1.021,1.175],[4.281,1.035,1.112],[4.318,1.050,1.092],[4.337,1.077,1.077]]},
  seat:2.34,trimming:['#655d51','#252527',true],columns:17,
  shoulderAt(d){return [.078+.023*bump(d-F,.54)+.041*bump(d-Z,.57),.066+.012*bump(d-F,.54)+.027*bump(d-Z,.59)];},
  bonnet(d,x,{yc,yh,f}){const fade=smooth((d-.07)/.30)*(1-smooth((d-1.33)/.22));return yc+(yh-yc)*smooth(f)+ .026*bump(x-(.348+.149*d),.128)*fade-.014*bump(x-(.235+.079*d),.113)*fade-.006*bump(d-.25,.098)*bump(x-.24,.091);},
@@ -79,10 +80,10 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    }
   }
   // Lower corner openings share the diagonal of the kidney's lower edge.
-  const duct=[[.245,.18,.204],[.337,.18,.316],[.376,.18,.379],[.59,.19,.38],[.651,.219,.338],[.693,.258,.28]];
+  const duct=[[.245,.18,.204],[.337,.18,.331],[.389,.18,.408],[.59,.19,.414],[.665,.215,.363],[.711,.251,.287]];
   blob(prow,duct,paint,PAINT,.012,{n:hi?19:6,across:3,r0:.01,r1:.01,rim:close?[.008,paint,PAINT,.027]:null});
-  blob(prow,[[.266,.202,.217],[.350,.196,.313],[.374,.197,.363],[.576,.202,.364],[.651,.231,.304],[.67,.265,.28]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
-  if(close)for(const x of [.406,.465,.52])line(prow,[[x-.035,.222],[x,.314]],.009,[.047,.049,.055],gloss,.043);
+  blob(prow,[[.266,.202,.217],[.350,.196,.326],[.391,.197,.391],[.576,.202,.396],[.65,.221,.345],[.692,.261,.284]],ink,satin,.032,{n:hi?17:6,across:3,r0:.006,r1:.009});
+  if(close)for(const x of [.406,.465,.52])line(prow,[[x-.043,.217],[x,.363]],.009,[.047,.049,.055],gloss,.043);
   blob(prow,[[.798,.235,.411],[.824,.19,.472],[.852,.231,.430]],ink,satin,.022,{n:10,across:3,r0:.009,r1:.013});
   // The outer lens sweeps over the corner with a near-horizontal lower edge.
   // Seat the optics in the recessed fascia. Keep the light guides just
@@ -121,7 +122,7 @@ export const pack=tailor(key,{shape,wheel:wheels,parts:t=>{
    if(close){
     // Thin seal running between the two glass channels on each post.
     for(const [a,b] of [[2.734,2.755],[3.695,3.563]]){
-     const seal=range(8,u=>{const [x,y,z]=t.pane(mix(a,b,u),mix(.98,1.271,u));return [x+.006,y,z-dz(0)];});
+     const seal=range(8,u=>{const [x,y,z]=t.pane(mix(a,b,u),mix(.98,1.312,u));return [x+.006,y,z-dz(0)];});
      rod(seal,.004,[.054,.055,.059],gloss,5);
     }
    }
