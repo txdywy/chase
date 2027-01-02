@@ -53,6 +53,7 @@ export function features12(kit){
  const beam=(ctx,f,a,b,n,sec,c,m,shape=(u,s)=>s)=>grid(ctx.g,range(n,t=>{const u=mix(a,b,t);return sec.map(s=>{const [y,l]=shape(u,s);return f(u,y,l);});}),c,m,(sec[0][0]<sec.at(-1)[0])!==(f===ctx.rear||f===ctx.stern));
  return {
  mark3(ctx){
+  const original=ctx.S.continental6266;
   const {g,G,S,hero,close,hi,far,paint,PAINT,bonnet,side,screen,rail,pane,dz,line,twin,blob,prow,stern}=ctx,{rod,box,drum}=shop(ctx);
   const shut=tint(paint,.14),n=hero?16:close?14:hi?12:4,A=S.front,Z=A+G.WB;
   // ---- grille: a tall plated shell with its upper corners cut, upright bars in a dark mouth ----
@@ -60,7 +61,16 @@ export function features12(kit){
    const F=-.098,ring=[[1,.110],[1,F+.014],[.985,F],[.925,F-.004],[.885,F+.012],[.878,F+.060]];
    grid(g,ring.map(([k,d])=>at(k,d)),...chrome,true);
    const M=R.map(([x,y])=>[x*.89,cy+(y-cy)*.89]);grid(g,[-1,0,1].map(s=>M.map(([x,y])=>[s*x,y,dz(F+.052)])),coal,satin,true);
-   if(!far){const N=close?8:5,top=x=>x<.098?.846:mix(.838,.770,unit((x-.098)/.147)),bot=x=>x<.13?.366:mix(.366,.400,unit((x-.13)/.10));
+   if(original&&!far){
+    // Seven cast flutes with rounded shoulders and capped ends at the rake of the shell.
+    const profile=[[-.024,-.042],[-.022,-.069],[-.016,-.083],[0,-.086],[.016,-.083],[.022,-.069],[.024,-.042]];
+    for(let j=-3;j<=3;j++){
+     const x=.067*j,k=Math.abs(j),lo=.369+.022*smooth((k-1)/2),high=.842-.065*smooth((k-1)/2);
+     const rows=profile.map(([u,d])=>[[lo,-.042],[lo+.009,d+.006],[lo+.018,d],[high-.016,d],[high-.007,d+.006],[high,-.042]]
+      .map(([y,z])=>[x+u,y,dz(z+.004*k)]));
+     grid(g,rows,[.61,.62,.60],kit.C(.265,.79,.34),true);
+    }
+   }else if(!far){const N=close?8:5,top=x=>x<.098?.846:mix(.838,.770,unit((x-.098)/.147)),bot=x=>x<.13?.366:mix(.366,.400,unit((x-.13)/.10));
     for(let j=-N;j<=N;j++){const x=j*.232/N,r=close?.0062:.009;box(x,(bot(Math.abs(x))+top(Math.abs(x)))/2,F+.030,r*1.7,top(Math.abs(x))-bot(Math.abs(x)),.036,...chrome);}
     box(0,.600,F+.010,.020,.500,.022,...chrome);}
   }
@@ -75,12 +85,20 @@ export function features12(kit){
    blob(prow,[[.420,.386,.422],[.450,.382,.426],[.760,.384,.426],[.790,.390,.420]],amber,LENS,.066,{n:10,across:3,r0:.012,r1:.012,rim:far?null:[.006,...chrome,.068]});
    if(hi)line((x,y,l)=>prow(x,y,l),[[.300,.494],[.560,.496],[.860,.500]],.006,ink,satin,.076);
    // ---- tail: a tall lamp in the end of each wing, a panel of fine bars beside the round of the wheel ----
-   blob(stern,[[.800,.560,.796],[.822,.548,.806],[.900,.548,.806],[.918,.560,.796]],[.74,.030,.022],LIGHT,.016,{n:close?10:5,across:close?6:3,r0:.010,r1:.010,rim:far?null:[.012,...chrome,.022]});
-   if(hi)for(const y of [.632,.720])line(stern,[[.806,y],[.914,y]],.0050,...chrome,.026);
+   blob(stern,[[.800,.560,.796],[.822,.548,.806],[.900,.548,.806],[.918,.560,.796]],original?[.98,.176,.018]:[.74,.030,.022],LIGHT,.016,{n:close?10:5,across:close?6:3,r0:.010,r1:.010,rim:far?null:[.012,...chrome,.022]});
+   if(hi&&!original)for(const y of [.632,.720])line(stern,[[.806,y],[.914,y]],.0050,...chrome,.026);
    if(hi)line(stern,[[.400,.566],[.400,.780],[.776,.780],[.776,.566],[.400,.566]],.0050,shut,seal,.003);
    beam(ctx,stern,0,1.180,n,(far?[[.520,.004],[.440,.070],[.330,-.02]]:[[.530,-.01],[.526,.044],[.510,.068],[.470,.076],[.430,.066],[.390,.050],[.346,.030],[.330,-.03]]),...chrome,(u,[y,l])=>{const k=smooth((u-.86)/.30);return [y+.014*k*unit((.50-y)/.2),l>0?l*mix(1,.42,k)*(.25+.75*smooth((1.19-u)/.05)):l];});
    // The round of the spare wheel, standing out of the panel under its hump.
-   {const N=close?18:hi?12:6,W=(r,l)=>range(N,t=>{const a=mix(Math.PI/2,-.16,t);return stern(r*Math.cos(a)*1.02,.560+r*Math.sin(a)*1.06,l);});
+   if(original){
+    // Continuous body-colour presswork, with the centre gently proud of the rim.
+    const section=far?[[.283,-.005],[.256,.036],[.001,.066]]:
+     [[.283,-.008],[.277,.016],[.260,.045],[.246,.056],[.232,.057],[.218,.046],[.201,.044],[.126,.058],[.001,.068]];
+    grid(g,section.map(([r,l])=>range(hero?31:close?22:hi?13:6,t=>{
+     const a=mix(Math.PI/2,-.144,t);
+     return stern(r*Math.cos(a)*1.026,.560+r*Math.sin(a)*1.025,l);
+    })),paint,PAINT,false);
+   }else{const N=close?18:hi?12:6,W=(r,l)=>range(N,t=>{const a=mix(Math.PI/2,-.16,t);return stern(r*Math.cos(a)*1.02,.560+r*Math.sin(a)*1.06,l);});
     grid(g,(far?[[.262,-.01],[.240,.034],[.0005,.040]]:[[.268,-.01],[.264,.022],[.248,.040],[.216,.046],[.200,.040],[.0005,.042]]).map(([r,l])=>W(r,l)),paint,PAINT);
     if(hi)grid(g,[[.224,.042],[.214,.052],[.204,.042]].map(([r,l])=>W(r,l)),...chrome);}
    // ---- cabin: covered roof, painted pillars of the screen, a bright moulding round the side glass ----
@@ -90,7 +108,7 @@ export function features12(kit){
    if(far)return;
    if(hi)line((x,y,l)=>screen(0,y,x).map((v,i)=>v+(i===1?l:0)),[[0,.985],[.5,.985],[.95,.985]],.010,...chrome,.006);
    // Seams of the cover over the roof.
-   if(hi)line((d,x,l)=>{const p=screen(1,unit((d-2.38)/1.22),x);return [p[0],p[1]+l,p[2]];},[[2.40,.70],[3.00,.70],[3.58,.70]],.007,cover,cloth,.005);
+   if(hi&&!original)line((d,x,l)=>{const p=screen(1,unit((d-2.38)/1.22),x);return [p[0],p[1]+l,p[2]];},[[2.40,.70],[3.00,.70],[3.58,.70]],.007,cover,cloth,.005);
    // ---- bonnet: shut line, the long grille of the cowl, wipers ----
    line(bonnet,[[.075,0],[.075,EDGE(.075)+.008],...range(close?12:hi?10:4,t=>{const d=mix(.100,LID-.035,t);return [d,EDGE(d)+.012];}),[LID,.690],[LID+.004,0]],.0075,deep,seal,.003);
    if(hi)for(let j=0;j<(close?13:6);j++){const x=.030+j*(close?.0500:.104);line(bonnet,[[1.600,x],[1.690,x+.003]],.0110,deep,seal,.003);}
@@ -99,10 +117,10 @@ export function features12(kit){
    // ---- flank: a bright line along the edge, door, handle, sill, side lamps ----
    line(side,dense([[.110,.806],[1.90,.818],[3.10,.816],[3.60,.828],[4.40,.828],[L0-.06,.786]],close?.16:.4),.0075,...chrome,.004);
    if(hi)line(side,dense(SEAM,close?.14:.18),.0050,shut,seal,.003);
-   blob(side,[[3.100,.758,.780],[3.125,.754,.784],[3.250,.754,.784],[3.272,.760,.778]],...chrome,.016,{n:10,across:3,r0:.010,r1:.008});
+   if(!original)blob(side,[[3.100,.758,.780],[3.125,.754,.784],[3.250,.754,.784],[3.272,.760,.778]],...chrome,.016,{n:10,across:3,r0:.010,r1:.008});
    blob(side,[[1.360,.236,.292],[1.400,.232,.296],[3.460,.232,.296],[3.500,.236,.292]],...chrome,.008,{n:close?20:8,across:3,r0:.006,r1:.006});
-   if(hi)blob(side,[[5.060,.560,.620],[5.080,.556,.624],[5.200,.556,.624],[5.220,.560,.620]],[.72,.03,.02],LENS,.008,{n:8,across:2,r0:.006,r1:.006,rim:[.006,...chrome,.010]});
-   if(hi){rod([[.920,.830,2.190],[1.000,.876,2.180]],.009,...chrome);g.loft([[-.050,.30],[-.034,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(2.170+v),x:1.010,w:.120*k,top:.892+.046*k,bot:.892-.046*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
+   if(hi&&!original)blob(side,[[5.060,.560,.620],[5.080,.556,.624],[5.200,.556,.624],[5.220,.560,.620]],[.72,.03,.02],LENS,.008,{n:8,across:2,r0:.006,r1:.006,rim:[.006,...chrome,.010]});
+   if(hi&&!original){rod([[.920,.830,2.190],[1.000,.876,2.180]],.009,...chrome);g.loft([[-.050,.30],[-.034,.78],[.010,1],[.022,.96]].map(([v,k])=>({z:dz(2.170+v),x:1.010,w:.120*k,top:.892+.046*k,bot:.892-.046*k,e:2.1})),{seg:close?16:8,sub:close?2:1,c:steel,m:CHROME});}
    if(hi)drum([.560,.280,5.060],'z',[[.0005,-.30],[.034,-.30],[.034,.14],[.029,.144],[.026,.10],[.0005,.09]],...chrome,close?16:8);
   });
   if(!far){
