@@ -2,14 +2,23 @@
 // dimensions copied onto a generic estate. Mattel physical views 01-07 were
 // registered to both axles; body stations, cabin envelope, glazing partitions,
 // wheels and removable hood are independently constrained. Measured estimates.
-import{tailor,shell,lipOver}from'./road100-tailor.js?v=2';
+import{tailor,shell}from'./road100-tailor.js?v=2';
 import{fit,wipers}from'./road100-sport.js?v=2';
 import{five,mix,unit,smooth,bump}from'./road100-trim.js?v=1';
 import{STRIDE,lin}from'./mesh.js?v=5';
 const key='elite-hnj60',L=4.30,F=.735,WB=2.57,Z=F+WB,H0=.13,H1=1.37;
 const CAB_B=1.89,CAB_C=3.79,SUN_D0=1.985,SUN_D1=2.45,SUN_W=.668;
 const hw=d=>Math.min(mix(.47,.688,smooth((d-H0)/.25)),mix(.48,.688,smooth((H1-d)/.18)));
-const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,columns:17,front:F,length:L,sill:.10,arches:[[.332,.008,0,1],[.332,.008,0,1]],ownDoors:true,shoulder:[.068,.065],fairing:.047,crisp:.013,well:.52,studioCamber:.018,
+const arches=[[.332,.008,0,1],[.332,.008,0,1]];
+// Follow the lifted cutout centre and actual stamped radius, including the
+// straight returns below hub height. Ease the outer roll into the shoulder.
+const archRoll=(axles,d,y,top)=>{
+ const i=d<(F+Z)/2?0:1,[a,hub]=axles[i],[radius,lift]=arches[i];
+ const gap=Math.hypot(d-a,Math.max(0,y-hub-lift))-radius;
+ const roll=1-smooth((gap-.009)/.067);
+ return .019*roll*smooth((top-y-.012)/.102);
+};
+const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:42,columns:17,front:F,length:L,sill:.10,arches,ownDoors:true,shoulder:[.068,.065],fairing:.047,crisp:.013,well:.52,studioCamber:.018,
  // In the reference side image the axle centres are at x≈962 and 310 px.
  // Overall overhangs ≈.72/.96m after normalising to WB; body side crease is
  // above the wheels and low skirts; use shallow hood and rear hatch shoulder.
@@ -44,7 +53,7 @@ const shape=fit({...shell,eliteCompactLOD:true,elitePrecisionLOD:true,fan:30,col
  sideWidth(d,y,{w,top,t,axles}){const middle=smooth((d-1.08)/.27)*smooth((3.02-d)/.26),lower=(.008*bump(y-.466,.024)-.006*bump(y-.325,.092)+.013*bump(y-.677,.030)-.012*bump(y-.593,.079))*middle;
   const apron=1-smooth((d-.30)/.11)+smooth((d-3.65)/.13);
   return w+apron*(.016*bump(y-.30,.070))-.033*unit((y-.665)/.19)**1.6-(.047-.026*middle)*smooth((.37-y)/.18)+lower+(.040*bump(d-F,.455)+.046*bump(d-Z,.49))
-   *smooth((y-.20)/.20)*(1-.89*smooth((y-.625)/.105))-.004*t+lipOver(axles,d,y,top,.021);},
+   *smooth((y-.20)/.20)*(1-.89*smooth((y-.625)/.105))-.004*t+archRoll(axles,d,y,top);},
  hem:(d,o)=>Math.max(o,.10),floor:()=>.105,eye:.09},[.318,.318])(WB);
 // Eight thick, softly tapered bright spokes and low-profile tyre. visualRatio
 // is the display rim proportion of the diecast only; performance tyre metadata
@@ -59,7 +68,7 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
  // off the sculpted grille/white fender and are retained when hood is removed.
  const cupMat=C(.23,.64,.35),cupDark=lin('#343638'),cupBright=lin('#d2d0c5');
  const lensMat=[t.kit.GLASS[0],.115,.22,.85],lensColor=lin('#c7c3b5');
- const lampN=pick(24,18,8,6);
+ const lampN=pick(32,18,8,6);
  const polar=(x,y,r,a,l)=>prow(x+r*Math.cos(a),y+r*Math.sin(a),l);
  const annulus=(x,y,r1,l1,r2,l2,col,mat,n=lampN,a0=0,a1=2*Math.PI)=>grid(g,range(n,u=>{const a=mix(a0,a1,u);return [polar(x,y,r1,a,l1),polar(x,y,r2,a,l2)];}),col,mat,true);
  const headlamp=(x,y,r,outer)=>{
@@ -69,13 +78,13 @@ export const pack=tailor(key,{shape,wheel,parts:t=>{
   if(close){
    // Segmented radial inner reflector facets with subdued silver highlights.
    // Each facet occupies a true annular sector of a concave physical dish.
-   const petals=hero?12:8;
+   const petals=hero?16:8;
    for(let i=0;i<petals;i++){
     const a=2*Math.PI*i/petals,b=2*Math.PI*(i+1)/petals;
     const f=(outer?.24:.52)+(outer?.46:.40)*(.5+.5*Math.sin(i*2.399+(.65*Number(outer))));
     const col=cupDark.map((v,j)=>mix(v,cupBright[j],f));
     annulus(x,y,r*.94,.024,r*.38,.013,col,cupMat,hero?2:3,a,b);
-    if(hero)annulus(x,y,r*.38,.013,r*.10,.010,col.map(v=>v*.55),cupMat,2,a,b);
+    if(hero)annulus(x,y,r*.38,.013,r*.20,.016,col.map(v=>v*.55),cupMat,2,a,b);
    }
    annulus(x,y,r*.20,.016,r*.001,.022,outer?lin('#a39a81'):lin('#d7d6cb'),cupMat);
   }else annulus(x,y,r*.94,.024,r*.001,.016,lin('#6b6c67'),cupMat);

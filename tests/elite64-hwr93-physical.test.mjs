@@ -88,3 +88,14 @@ test('HWR93 paired grille width, outward normals and blade depth',()=>{
   }
  }
 });
+
+test('HWR93 lower intakes have three forward-facing bevelled vanes per side',()=>{
+ const vanes=V.filter(p=>p[2]-G.z0<.2&&eq(p,[.047,.049,.055]));
+ for(const sign of [-1,1])for(const x of [.406,.465,.52]){
+  const tip=vanes.filter(p=>Math.abs(sign*p[0]-x)<.020&&Math.abs(p[1]-.363)<.006);
+  assert.ok(tip.length>=4);
+  assert.ok(tip.some(p=>p[5]<-.8));
+  const depth=tip.map(p=>p[2]);
+  assert.ok(Math.max(...depth)-Math.min(...depth)>.010);
+ }
+});
