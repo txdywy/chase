@@ -13,7 +13,7 @@ const table=rows=>d=>{let k=1;while(k<rows.length-1&&d>rows[k][0])k++;const[a,p]
 const curve=(rows,w=.07)=>{const f=table(rows);return d=>(f(d-w)+f(d-w/2)+f(d)+f(d+w/2)+f(d+w))/5;};
 const crest=curve([[.10,.748],[.40,.775],[.90,.808],[1.60,.806],[2.10,.790],[2.60,.782],[3.05,.812],[3.45,.862],[3.90,.872],[4.60,.852],[4.670,.842],[4.880,.560]],.05),reach=curve([[.10,.800],[.25,.835],[.50,.872],[.90,.902],[1.50,.905],[2.20,.888],[2.75,.882],[3.20,.908],[3.65,.930],[4.10,.918],[4.50,.888],[4.80,.848]]);
 const fireX=(d,h)=>reach(d)-.060*unit((.70-h)/.36)**1.7-.010*unit((h-.70)/(crest(d)-.70+.001))**2+.012*Math.exp(-(((h-.70)/.045)**2))*smooth((d-.3)/.5)*(1-smooth((d-4.2)/.5));
-function features(kit){const old={[KK]:features17(kit).kingkuda,[LF]:features16(kit).lightfire},{C,grid,range}=kit,{letters,shop}=clubTools(kit),mat=C(.50,.03,.25);return Object.fromEntries([KK,LF].map(key=>[key,ctx=>{
+function features(kit){const old={[KK]:features17(kit).kingkuda,[LF]:features16(kit).lightfire},{C,grid,range}=kit,{shop}=clubTools(kit),mat=C(.50,.03,.25);return Object.fromEntries([KK,LF].map(key=>[key,ctx=>{
  const{g,G,hi,close,hero,paint,PAINT,side,bonnet,dz}=ctx,fire=key===LF;old[key](ctx);
  // Remove actual fabricated modern display tag and overlong separate
  // external headers. Preserve original short cast sidepipe details.
@@ -46,10 +46,27 @@ function features(kit){const old={[KK]:features17(kit).kingkuda,[LF]:features16(
    stroke([[-.012,.018,.060],[.061,.018,.060],[.111,.018,.060]]);
    continue;
   }
-  const p=(x,y,l)=>{const d=2.53-s*x;return[s*(fireX(d,y)+l),y,dz(d)];};
-  grid(g,range(hero?32:close?22:hi?14:8,u=>{const a=2*Math.PI*u;return[p(.205*Math.cos(a),.630+.145*Math.sin(a),.014),p(0,.630,.014)];}),W,mat,s<0);
-  letters(g,p,'9',0,.630,.165,.180,ink,mat,{lift:.020,pen:.14,gap:1.12,flip:s<0});
-  grid(g,range(hero?40:close?24:hi?12:5,u=>{const d=mix(1.45,3.12,u);return[.391,.422].map(y=>[s*(fireX(d,y)+.014),y,dz(d)]);}),W,mat,s<0);
+  // The Firebird door narrows above its shoulder. Centre the roundel
+  // between that fold and the rocker print, with a sliver of paint on both.
+  const p=(x,y,l)=>{const d=2.53-s*x,h=.601+y;return[s*(fireX(d,h)+l),h,dz(d)];};
+  grid(g,range(hero?52:close?36:hi?20:12,u=>range(hero?6:close?4:2,v=>{
+   const a=u*2*Math.PI,r=.170*(1-v);
+   return p(r*Math.cos(a),r*Math.sin(a),.010);
+  })),W,mat,false);
+  // The nine's curved tail starts on the lower right arc of the bowl.
+  const n=hero?40:close?32:hi?16:8;
+  const ring=(a,r)=>p(-.003+r*Math.cos(a),.034+.94*r*Math.sin(a),.016);
+  grid(g,range(n,u=>[.075,.034].map(r=>ring(u*2*Math.PI,r))),ink,mat,false);
+  const tail=[range(n/8,u=>ring((u-1)*Math.PI/4,.075))];
+  for(const [x0,y0,x1,y1] of [[.017,-.043,.074,-.046],[-.004,-.064,.045,-.084],
+   [-.028,-.063,.008,-.105],[-.043,-.045,-.043,-.101],[-.045,-.043,-.079,-.068]]){
+   tail.push(range(n/8,t=>p(mix(x0,x1,t),mix(y0,y1,t),.016)));
+  }
+  grid(g,tail,ink,mat,false);
+  grid(g,range(hero?48:close?30:hi?14:6,u=>{
+   const d=mix(1.45,3.12,u);
+   return [.389,.419].map(y=>[s*(fireX(d,y)+.008),y,dz(d)]);
+  }),W,mat,s>0);
  }
  // The King Kuda original factory stripe runs transversely on the boot.
  if(!fire)grid(g,range(hero?44:close?26:hi?12:6,u=>{
