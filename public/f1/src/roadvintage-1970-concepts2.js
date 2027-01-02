@@ -106,7 +106,7 @@ const m=tailor(MQ,{shape:mod,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,pi
    g.loft([[-.28,.34,.022,.100],[-.18,.48,.015,.151],[.06,.49,.015,.160],[.23,.37,.027,.13]].map(([z,w,bot,top])=>({x,z:at(z),w,bot:y+bot,top:y+top,e:4.0})),{seg:pick(20,13,8,5),sub:1,c:cast,m:M});
    for(const b of[-.145,.145]){
     const z=d+b;g.loft([[-.075,.38,.125,.181],[-.04,.45,.120,.204],[.04,.45,.120,.204],[.075,.37,.128,.18]].map(([q,w,l,h])=>({x,z:dz(z+q),w,bot:y+l,top:y+h,e:3.3})),{seg:pick(16,10,7,5),sub:1,c:cast,m:M});
-    if(hi)for(let i=0;i<5;i++){const a=x-.17+i*.085;rod([[a,y+.207,z-.056],[a,y+.220,z],[a,y+.207,z+.056]],.013,chrome,M,pick(9,6,4,3));}
+    if(hi)for(let i=0;i<5;i++){const a=x-.17+i*.085;rod([[a,y+.190,z-.056],[a,y+.211,z],[a,y+.190,z+.056]],.013,chrome,M,pick(9,6,4,3));}
    }
    // Sculpted carburetor / supercharger neck and original transverse ribs.
    g.loft([[-.098,.18,.184,.248],[-.064,.245,.180,.283],[.06,.245,.180,.286],[.098,.18,.185,.252]].map(([z,w,b,h])=>({x,z:at(z),w,bot:y+b,top:y+h,e:3.5})),{seg:pick(18,12,7,5),sub:1,c:cast,m:M});
@@ -118,7 +118,15 @@ const m=tailor(MQ,{shape:mod,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,pi
  box(0,.340,2.04,.95,.050,1.20,ink,mat);
  g.loft([[1.73,.36,.36,.48],[1.89,.53,.36,.522],[2.10,.53,.36,.555],[2.30,.42,.37,.62]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:4.3})),{seg:pick(22,14,9,5),sub:1,c:ink,m:mat});
  g.loft([[2.16,.48,.47,.77],[2.28,.48,.47,.85],[2.39,.41,.50,.82]].map(([d,w,bot,top])=>({x:0,z:dz(d),w,bot,top,e:4})),{seg:pick(20,12,8,5),sub:1,c:ink,m:mat});
- if(hi){for(let j=0;j<5;j++)box(0,.56,1.91+j*.068,.42,.013,.040,dark,mat);for(let j=0;j<3;j++)box(0,.62+j*.066,2.25+j*.024,.38,.024,.025,dark,mat);box(.34,.49,1.90,.12,.12,.36,ink,mat);}
+ if(hi){
+  // Follow the sloped cushion and the leading face of the backrest.
+  for(let j=0;j<4;j++){
+   const d=1.912+j*.067,y=.522+(d-1.89)*.033/.21;
+   rod([[-.20,y-.012,d],[-.13,y,d],[.13,y,d],[.20,y-.012,d]],.014,dark,mat,pick(9,6,4,3));
+  }
+  for(let j=0;j<3;j++)rod([[-.19,.587+j*.067,2.17],[.19,.587+j*.067,2.17]],.016,dark,mat,pick(9,6,4,3));
+  box(.34,.419,1.90,.12,.12,.36,ink,mat);
+ }
  steering(t,0,1.67,.80);
  // One genuine side-hinged canopy: curved clear wrap window, die-cast
  // blue perimeter and rear cross rail. The hinge is along the right sill.
@@ -128,10 +136,27 @@ const m=tailor(MQ,{shape:mod,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,pi
  const h=.748,hingeX=.548,openStart=g.n;
  const top=(u,v,l=0)=>{const d=mix(M0+.14,M1-.17,u),q=mix(-1,1,v),curve=Math.sin(Math.PI*u**1.20)**.60,w=mix(.22,.432,smooth(u/.73))+.026*curve-.035*smooth((u-.91)/.09),y=mix(.758,.805,u)+(.271*curve)*Math.pow(Math.max(0,1-q*q),.44);return[q*w,y+l,dz(d)];};
  const outer=(u,s)=>{const d=mix(M0-.024,M1+.027,u),w=.553+.021*Math.sin(Math.PI*u)-.022*bump(u,.09)-.022*bump(u-1,.09),y=bonnet(d,w)[1]+.020;return[s*w,y,dz(d)];};
- face(range(pick(36,24,14,7),u=>range(pick(26,17,9,5),v=>top(u,v))),glass,glz,[0,1,0]);
- for(const s of[-1,1]){face(range(pick(32,20,12,6),u=>{const a=outer(u,s),b=top(u,s>0?1:0,.007);return[a,[mix(a[0],b[0],.4),mix(a[1],b[1],.4)+.008,mix(a[2],b[2],.4)],b];}),paint,PAINT,[s,1,0]);g.tube(range(pick(32,20,12,6),u=>top(u,s>0?1:0,.006)),.010,.010,{sides:hi?7:4,c:paint,m:PAINT});
- face(range(pick(32,20,12,6),u=>{const a=outer(u,s);return[a,[a[0],a[1]-.066,a[2]]];}),paint,PAINT,[s,0,0]);}
- for(const u of[0,1]){face(range(pick(26,18,10,5),v=>{const a=outer(u,1),b=outer(u,-1),q=mix(-1,1,v);return[[mix(b[0],a[0],v),mix(b[1],a[1],v),a[2]],top(u,v,.007)];}),paint,PAINT,[0,1,0]);g.tube(range(pick(26,16,10,5),v=>top(u,v,.006)),.010,.010,{sides:hi?7:4,c:paint,m:PAINT});}
+ // All four rails use identical corner sections, including their underside.
+ // Match the glazing samples so the bead tracks the curved perimeter at every LOD.
+ const nu=pick(36,24,14,7),nv=pick(26,17,9,5),nr=pick(5,3,2,1);
+ face(range(nu,u=>range(nv,v=>top(u,v))),glass,glz,[0,1,0]);
+ const rail=(n,edge,normal)=>{
+  const section=(t,r,under)=>{
+   const [u,v]=edge(t),a=outer(u,1),b=top(u,v,.007);
+   return [mix((2*v-1)*a[0],b[0],r),
+    mix(a[1],b[1],r)+.032*r*(1-r)-(under?mix(.066,.016,r):0),
+    mix(a[2],b[2],r)];
+  };
+  for(const under of [false,true])
+   face(range(n,t=>range(nr,r=>section(t,r,under))),paint,PAINT,[0,under?-1:1,0]);
+  for(const r of [0,1])
+   face(range(n,t=>[section(t,r,false),section(t,r,true)]),paint,PAINT,r?normal.map(x=>-x):normal);
+  g.tube(range(n,t=>top(...edge(t),.006)),.010,.010,{sides:hi?7:4,c:paint,m:PAINT});
+ };
+ for(const v of [0,1])rail(nu,u=>[u,v],[2*v-1,0,0]);
+ for(const u of [0,1])rail(nv,v=>[u,v],[0,0,2*u-1]);
+ if(hi)for(const d of [1.68,2.38])
+  rod([[hingeX,h,d-.066],[hingeX,h,d+.066]],.026,paint,PAINT,pick(14,9,6,4));
  mark(ctx,openStart,9.5,[hingeX,h,2.03]);if(hi)rod([[hingeX,h,1.54],[hingeX,h,2.56]],.016,paint,PAINT,pick(10,7,5,4));
  // Molded four nose/rear grooves plus period red/orange cast tail inserts.
  twin(()=>{for(let j=0;j<2;j++)t.line(bonnet,[[.14,.54+j*.087],[.61,.58+j*.087]],.010,paint.map(c=>c*.48),mat,.007);t.line(side,[[1.28,.55],[1.58,.49],[2.40,.51],[2.68,.61]],.007,paint.map(c=>c*.52),mat,.008);
