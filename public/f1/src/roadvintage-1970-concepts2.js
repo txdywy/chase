@@ -55,14 +55,31 @@ const p=tailor(PB,{shape:peep,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,p
  editBody(ctx,t.kit,slots,d=>.333+.083*smooth(d/.85)+.012*smooth((d-2.85)/.80));
  for(const[x0,x1,d0,d1]of slots){const panel=(x,d,h)=>bonnet(d,x,h);const X=x0+.010,Y=x1-.010,A=d0+.010,B=d1-.010;
  const ring=[[x0,d0],[x1,d0],[x1,d1],[x0,d1],[x0,d0]];
- for(let j=0;j<4;j++)face(range(pick(10,7,4,2),u=>{const a=ring[j],b=ring[j+1],x=mix(a[0],b[0],u),d=mix(a[1],b[1],u);return[panel(x,d,.001),panel(x,d,-.065)];}),ink,mat,[0,1,0]);
- face(range(pick(12,8,5,3),u=>[X,Y].map(x=>panel(x,mix(A,B,u),-.053))),chrome,M,[0,1,0]);
- if(hi)for(let j=0;j<3;j++)face(range(6,u=>[X,Y].map(x=>panel(x,mix(A,B,(j+.15+.14*u)/3),-.047))),cast,M,[0,1,0]);
- // The black original shutter is physically below the sloped deck. It
- // slides rearward 0.2025 m and lowers 0.071 m as the center lever retracts.
+ // The return faces look into the recess. Leave a slot under the
+ // trailing lip for the shutter to travel into the body.
+ const inward=[[0,0,1],[-1,0,0],[0,0,-1],[1,0,0]];
+ for(let j=0;j<4;j++)face(range(pick(10,7,4,2),u=>{
+  const a=ring[j],b=ring[j+1],x=mix(a[0],b[0],u),d=mix(a[1],b[1],u);
+  return[panel(x,d,.001),panel(x,d,j===2?-.004:-.065)];
+ }),ink,mat,inward[j]);
+ // Rolled shoulders around the three cast flutes in each chrome face.
+ const ribs=hi?[[0,0],[.12,.001],[.19,.005],[.27,.007],[.39,.007],[.48,.004],[.56,.001]]:[[0,0],[.33,.005]];
+ const profile=Array.from({length:3},(_,j)=>ribs.map(([u,h])=>[(j+u)/3,h])).flat();
+ profile.push([1,0]);
+ face(profile.map(([u,h])=>range(pick(10,6,3,1),v=>
+  panel(mix(X,Y,v),mix(A,B,u),-.053+h+.003*4*v*(1-v)))),chrome,M,[0,1,0]);
  const start=g.n;
- face(range(pick(16,10,6,3),u=>[X-.001,Y+.001].map(x=>panel(x,mix(A-.001,B+.001,u),-.009))),dark,mat,[0,1,0]);
- for(const x of[X,Y])face(range(pick(12,8,5,3),u=>[-.009,-.032].map(h=>panel(x,mix(A,B,u),h))),dark,mat,[Math.sign(x),0,0]);
+ const outline=hi?[[0,-.019],[.009,-.013],[.026,-.010],[.055,-.009],[.5,-.009],
+  [.945,-.009],[.974,-.010],[.991,-.013],[1,-.019]]:[[0,-.014],[.5,-.009],[1,-.014]];
+ const xs=range(pick(10,6,3,1),v=>mix(X-.001,Y+.001,v));
+ const row=(u,h)=>xs.map(x=>panel(x,mix(A-.001,B+.001,u),h));
+ face(outline.map(([u,h])=>row(u,h)),dark,mat,[0,1,0]);
+ for(const edge of [0,1]){
+  const x=edge?xs.at(-1):xs[0];
+  face(outline.map(([u,h])=>[h,-.032].map(l=>panel(x,mix(A-.001,B+.001,u),l))),dark,mat,[edge?1:-1,0,0]);
+  face([row(edge,outline[0][1]),row(edge,-.032)],dark,mat,[0,0,edge?1:-1]);
+ }
+ face(outline.map(([u])=>row(u,-.032)),dark,mat,[0,-1,0]);
  mark(ctx,start,28.5,[0,0,0]);
  }
  base(t,Lp,Fp,Zp,1.36);
@@ -84,7 +101,12 @@ const p=tailor(PB,{shape:peep,wheel:W,parts:t=>{const{ctx,g,G,dz,hero,hi,close,p
  g.loft([[2.91,.27,.904,.985],[2.98,.46,.907,1.034],[3.12,.48,.915,1.051],[3.34,.43,.920,1.026],[3.42,.31,.917,.987]].map(([d,w,b,t])=>({x:0,z:dz(d),w,bot:b,top:t,e:4.2})),{seg:pick(20,14,8,5),sub:1,c:cast,m:M});
  if(hi){for(let j=0;j<4;j++)box(0,1.047,3.06+j*.067,.35,.018,.031,chrome,M);for(let j=0;j<3;j++)box(0,.975,2.96+j*.04,.26,.026,.017,dark,C(.47,.36,.15));}
  twin(()=>{const x=.26;for(let j=0;j<4;j++){const d=3.03+j*.088;drum([x,.977,d],'y',[[.071,-.020],[.074,.023],[.060,.046],[.010,.048]],cast,M,pick(14,10,7,5));}
- rod([[.28,.94,3.20],[.38,.965,3.48],[.41,1.027,3.76],[.41,1.052,4.09]],.091,cast,M,pick(22,14,9,5));if(hi)drum([.41,1.052,4.09],'z',[[.084,-.018],[.085,.010],[.058,.013],[.054,-.025]],cast,M,pick(16,10,7,5));
+ rod([[.28,.94,3.20],[.38,.965,3.48],[.41,1.027,3.76],[.41,1.052,hi?3.97:4.09]],.091,cast,M,pick(22,14,9,5));
+ if(hi){
+  const pipe=(profile,c,m)=>drum([.41,1.052,4.09],'z',profile,c,m,pick(28,18,10,5));
+  pipe([[.091,-.124],[.091,-.011],[.090,.004],[.086,.010],[.080,.013],[.071,.012],[.064,.005]],cast,M);
+  pipe([[.064,.005],[.062,-.075],[.0005,-.075]],ink,mat);
+ }
  // Original side intake is a single blue cast panel: parallel molded
  // ribs and four recessed slots, not three silver applied decals.
  for(let j=0;j<4;j++){const d=2.79+j*.092;t.line(side,[[d,.659],[d+.018,.797]],.025,paint.map(v=>v*.48),mat,.010);}

@@ -20,3 +20,29 @@ test('Peeping Bomb four body-color inset side vents and Mod Quad tapered origina
  const mq=cars[1],G=roadGeometry(mq.road),mesh=buildRoadCar(mq.road,3),red=lin('#b92925');
  for(const side of[-1,1]){const widths=[.43,.61].map(y=>{const x=sample(mesh,(v,k)=>v[k]*side>.5&&Math.abs(v[k+1]-y)<.009&&v[k+2]-G.z0>3.65&&color(v,k,red)).map(j=>mesh.v[j*STRIDE]*side);assert.ok(x.length>=10);return Math.max(...x)-Math.min(...x);});assert.ok(widths[0]>.145&&widths[1]<.085&&widths[0]>widths[1]*2,'physical tapered painted mark');}
 });
+
+test('6419 shutters are closed solids and expose both chrome faces across their width',()=>{
+ const car=cars[0].road,G=roadGeometry(car),m=buildRoadCar(car,3),{i,v}=m;
+ const edges=new Map();
+ for(let n=0;n<i.length;n+=3){
+  const tri=Array.from(i.slice(n,n+3),j=>j*STRIDE);
+  if(!tri.every(k=>flag(v,k)===28&&v[k+2]-G.z0<.8))continue;
+  const points=tri.map(k=>[v[k],v[k+1],v[k+2]].join(','));
+  for(let j=0;j<3;j++){
+   const key=[points[j],points[(j+1)%3]].sort().join('|');
+   edges.set(key,(edges.get(key)||0)+1);
+  }
+ }
+ assert.ok(edges.size>200);
+ for(const [key,count] of edges)assert.equal(count,2,key);
+ for(const side of [-1,1]){
+  for(const x of [.155,.23,.305])for(const d of [.50,.57,.64]){
+   const closed=topHit(m,G,x*side,d,false),open=topHit(m,G,x*side,d,true);
+   assert.equal(flag(v,closed.k),28);
+   assert.equal(v[open.k+9],K.METAL);
+   assert.ok(closed.y-open.y>.02);
+  }
+  const bore=sample(m,(v,k)=>Math.hypot(v[k]-side*.41,v[k+1]-1.052)<.05&&v[k+2]-G.z0>4.0);
+  assert.ok(bore.length&&bore.every(j=>v[j*STRIDE+2]-G.z0<4.03));
+ }
+});
