@@ -40,13 +40,25 @@ const policePack=tailor(key,{shape,wheel:{...pressed},parts:t=>{
  // ---- the roof: a beacon on a flange, a double horn on either side of it ----
  {const x=0,d=2.775,y=roofY(0,2.775),n=pick(30,20,12,7);drum([x,y,d],'y',[[.235,-.030],[.235,.006],[.222,.016],[.165,.018],[.150,.028],[.118,.030],[.116,.045],[.0005,.046]],paint,PAINT,n);
   drum([x,y+.044,d],'y',[[.110,0],[.110,.125],[.103,.170],[.086,.208],[.058,.232],[.026,.244],[.0005,.247]],beacon,[K.GLASS,.12,.91,.82],n);if(hi)drum([x,y+.044,d],'y',[[.040,0],[.040,.105],[.030,.135],[.0005,.142]],lin('#7a1018'),C(.5,.1,.2),pick(12,9,6,5));
-  if(!far)twin(()=>{const h=roofY(.43,d)+.038,c=[paint,PAINT];drum([.430,h,d],'z',[[.0005,-.225],[.052,-.222],[.066,-.212],[.066,-.196],[.044,-.120],[.030,-.065],[.024,-.050],[.034,-.035],[.034,.035],[.024,.050],[.030,.065],[.044,.120],[.066,.196],[.066,.212],[.052,.222],[.0005,.225]],...c,pick(18,12,7,5));
+  if(!far)twin(()=>{const h=roofY(.43,d)+.038,c=[paint,PAINT];drum([.430,h,d],'z',[[.0005,-.177],[.030,-.189],[.049,-.216],[.054,-.224],[.062,-.224],[.066,-.212],[.066,-.196],[.044,-.120],[.030,-.065],[.024,-.050],[.034,-.035],[.034,.035],[.024,.050],[.030,.065],[.044,.120],[.066,.196],[.066,.212],[.062,.224],[.054,.224],[.049,.216],[.030,.189],[.0005,.177]],...c,pick(18,12,7,5));
    for(const q of [-.17,.17,0])box(.430,h-.045,d+q,.045,.06,.055,...c);});}
  // ---- the nose: one cast piece from wing to wing ----
  twin(()=>{const y1=x=>.826-.010*unit((x-.66)/.2),N=pick(16,10,6,3);
   grid(g,range(N,u=>{const x=.898*u;return [.555,.60,.68,.76,y1(x)].map(y=>prow(x,y,.004));}),...zinc,true);
-  // flat bars over a dark slot, in a frame
-  if(!far)for(let j=0;j<pick(7,6,4,0);j++){const k=pick(7,6,4,1),y=.678+.132*(j+.5)/k,h=.132/k*.30;grid(g,range(pick(8,5,3,2),u=>[[-1,.006],[-.7,.020],[.7,.020],[1,.006]].map(([a,l])=>prow(.655*u,y+h*a*1.35,l))),...bare,true);}
+  // Broad, satin cast faces with rolled edges. A continuous web fills the
+  // valleys so the chrome highlights taper off without alternating gaps.
+  if(!far){
+   const rows=pick(7,6,4,3),step=.134/rows;
+   grid(g,range(N,t=>{
+    const x=.657*t,profile=[[.672,.005]];
+    for(let i=0;i<rows;i++){
+     const y=.675+i*step;
+     profile.push([y,.009],[y+.18*step,.017],[y+.33*step,.019],[y+.78*step,.019],[y+.93*step,.015]);
+    }
+    profile.push([.811,.005]);
+    return profile.map(([y,l])=>prow(x,y,l));
+   }),[.43,.447,.451],C(.46,.67,.25),true);
+  }
   plate(ctx,{at:(x,y,l)=>prow(x,y,.009+l),out:()=>[0,0,-1],outline:[[0,.592],[.640,.592],[.652,.660],[0,.660]],c:[.016,.018,.018],m:C(.6,.2,.2),deep:0,len:.3});
   if(hi){rib({g,grid,range},prow,[[0,.580],[.30,.580],[.668,.580],[.682,.60],[.690,.70],[.690,.812]],.011,.026,...bare,false,3);rib({g,grid,range},prow,[[0,.668],[.30,.668],[.650,.668]],.006,.022,...bare,false,3);}
   // the lamps, one over the other in a deep square pocket
@@ -57,14 +69,14 @@ const policePack=tailor(key,{shape,wheel:{...pressed},parts:t=>{
   grid(g,[[.0,.030],[.022,.018]].map(([x,l])=>range(pick(5,4,2,1),a=>{const p=lip(x,a);return [p[0],p[1],p[2]-l*.55*(1-.4*a)];})),...coat,false);
   // the bumper: a slab with a block for a number, its ends folded back along the wings in a wedge
   const E=[[.566,.006],[.560,.060],[.545,.078],[.470,.074],[.420,.052],[.398,.010]];
-  const M=pick(20,13,7,4);grid(g,range(M,u=>{const s=u,x=.955*s,c=smooth((s-.90)/.10);return E.map(([y,l],i)=>{const a=prow(Math.min(x,.93),y,l*(1-.35*c)+(x<.165&&i>0&&i<5?.014:0));return [x,y+.006*c,a[2]+.05*c*c];});}),...zinc,true);
+  const M=pick(20,13,7,4);grid(g,range(M,u=>{const s=u,x=.955*s,c=smooth((s-.90)/.10);return E.map(([y,l],i)=>{const a=prow(Math.min(x,.93),y,l*(1-.35*c)+(x<.165&&i>0&&i<5?.014:0));return [x,y+.006*c,a[2]+.05*c*c];});}),...zinc,false);
   grid(g,range(pick(6,4,2,1),u=>{const d=mix(.070,.235,u);return [.570,.560,.500,.440,.402].map((y,i)=>{const p=side(d,Math.max(y,.44),.012*(i&&i<4?1:.1));return [p[0],mix(y,mix(.430,.395,i/4),unit((u-.45)/.55)*(i<4?.96:0)),p[2]-.045*(1-u)*(1-Math.abs(i-2)/3)];});}),...zinc,false);});
  // ---- the tail (estimated): a wide shallow panel between the ends of the wings, a lamp at either end, the cast bumper ----
  twin(()=>{const SP=(x,y,l)=>stern(x,y,l);
   if(hi)rib({g,grid,range},SP,[[0,.852],[.45,.852],[.868,.850],[.880,.84],[.880,.688],[.868,.678],[.45,.676],[0,.676]],.008,.012,...bare,false,3);
   plate(ctx,{at:(x,y,l)=>SP(x,y,.005+l),out:()=>[0,0,1],outline:soft([[.600,.690],[.868,.690],[.868,.840],[.600,.840]],.012,hi?2:0),c:lamp,m:LIGHT,deep:0,len:.2});
   if(hi)for(let j=1;j<5;j++)grid(g,[.700,.830].map(y=>[-1,0,1].map(k=>SP(.600+j*.0536+k*.005,y,k?.005:.013))),...bare,false);
-  const E=[[.635,.004],[.628,.050],[.610,.066],[.520,.062],[.460,.044],[.436,.006]],M=pick(18,12,6,4);grid(g,range(M,u=>{const x=.945*u,c=smooth((u-.90)/.10);return E.map(([y,l])=>{const a=SP(Math.min(x,.925),y,l*(1-.3*c));return [x,y,a[2]-.045*c*c];});}),...zinc,false);
+  const E=[[.635,.004],[.628,.050],[.610,.066],[.520,.062],[.460,.044],[.436,.006]],M=pick(18,12,6,4);grid(g,range(M,u=>{const x=.945*u,c=smooth((u-.90)/.10);return E.map(([y,l])=>{const a=SP(Math.min(x,.925),y,l*(1-.3*c));return [x,y,a[2]-.045*c*c];});}),...zinc,true);
   grid(g,range(pick(6,4,2,1),u=>{const d=mix(5.190,5.055,u);return [.640,.630,.560,.480,.432].map((y,i)=>{const p=side(d,y,.012*(i&&i<4?1:.1));return [p[0],mix(y,mix(.47,.425,i/4),unit((u-.5)/.5)*(i<4?.94:0)),p[2]+.040*(1-u)*(1-Math.abs(i-2)/3)];});}),...zinc,true);});
  // ---- the boot's gap, the gaps of the doors, the gap behind the bonnet ----
  if(hi){const L1=[tint(black,.25),coat[1]];twin(()=>{line(bonnet,dense([[4.230,0],[4.230,.800],[4.260,.835],[5.200,.800]],.14),.0055,...L1,.003);line(bonnet,dense([[1.395,0],[1.400,.50],[1.430,.820]],.12),.0055,...L1,.003);
