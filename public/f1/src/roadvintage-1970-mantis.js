@@ -37,21 +37,43 @@ const b=tailor(key,{shape,wheel:W,parts:t=>{
  const roofY=d=>bonnet(d,0)[1]+.39*Math.sqrt(Math.max(0,1-((d-C0)/CR)**2));
  face(range(pick(42,25,14,7),u=>range(pick(6,4,3,2),v=>{const d=mix(C0-CR,C0+CR,u),x=mix(-.035,.035,v);return[x,roofY(d)+.008-.014*(x/.035)**2,dz(d)];})),paint,PAINT,[0,1,0]);
  if(hi)rod(range(pick(40,24,13,7),u=>{const d=mix(C0-CR,C0+CR,u);return[0,roofY(d)+.009,d];}),.016,paint,PAINT,pick(9,6,4,3));
+ // A short common pin sits under the crown. Its sleeves turn with the glass.
+ const hingeY=roofY(C0)-.016;
+ if(hi){
+  drum([0,hingeY,C0],'z',[[.001,-.135],[.014,-.135],[.014,.135],[.001,.135]],cast,M,pick(16,12,8,5));
+  for(const d of [C0-.124,C0+.124])box(0,(hingeY+roofY(d))*.5,d,.038,Math.abs(roofY(d)-hingeY)+.012,.020,paint,PAINT);
+ }
  for(const s of[-1,1]){
   const a=g.n,at=(u,v,off=0)=>{const d=mix(C0-CR,C0+CR,u),w=width(d),k=Math.cos(v*Math.PI/2),x=s*Math.max(.012,.034+(w-.034)*Math.sin(v*Math.PI/2));return[x,bonnet(d,Math.abs(x))[1]+.012+.37*Math.sqrt(Math.max(0,1-((d-C0)/CR)**2))*k+off,dz(d)];};
   face(range(pick(36,24,14,7),u=>range(pick(24,15,8,4),v=>at(u,v))),glass,glz,[s,.6,0]);
   for(const v of[0,1])g.tube(range(pick(34,22,12,7),u=>at(u,v,.003)),.0065,.0065,{sides:hi?6:4,c:black,m:mat});
-  if(hero)for(let i=a;i<g.n;i++){let k=i*STRIDE;g.v[k+13]=s*.001;g.v[k+14]=.958;g.v[k+15]=G.z0+C0;g.v[k+16]=9.75;}
+  if(hi){
+   const d=C0+s*.058;
+   drum([s*.001,hingeY,d],'z',[[.015,-.049],[.021,-.045],[.021,.045],[.015,.049]],black,mat,pick(16,12,8,5));
+   rod([[s*.012,hingeY,d],[s*.042,hingeY,d],[s*.060,hingeY-.004,d]],.009,black,mat,8);
+  }
+  if(hero)for(let i=a;i<g.n;i++){let k=i*STRIDE;g.v[k+13]=s*.001;g.v[k+14]=hingeY;g.v[k+15]=G.z0+C0;g.v[k+16]=9.75;}
  }
  // Aft fixed sculpted spine and two exposed zinc engine heads.
- const spine=(u,v)=>{const d=mix(2.68,3.97,u),x=mix(-.085,.085,v)*(1-u*.32),y=bonnet(d,Math.abs(x))[1]+(.085+.11*smooth(u))*(1-Math.abs(x/.10)**2);return[x,y,dz(d)];};
- face(range(pick(28,18,10,6),u=>range(pick(9,6,4,3),v=>spine(u,v))),paint,PAINT,[0,1,0]);
+ // Taper the cross-section into the deck instead of leaving the ridge suspended.
+ const spine=(u,v)=>{
+  const d=mix(2.68,3.97,u),t=2*v-1,x=.085*t*(1-u*.32);
+  const height=(.085+.11*smooth(u))*smooth(u/.12);
+  return [x,bonnet(d,Math.abs(x))[1]+height*(1-t*t)**2-.006*t*t,dz(d)];
+ };
+ const span=pick(16,10,6,4);
+ face(range(pick(36,22,12,7),u=>range(span,v=>spine(u,v))),paint,PAINT,[0,1,0]);
+ face(range(span,v=>{const p=spine(1,v);return [p,[p[0],bonnet(3.97,Math.abs(p[0]))[1]-.01,p[2]]];}),paint,PAINT,[0,0,1]);
  twin(()=>{
   const x=.36,d=3.12;g.loft([[2.79,.25,.685,.836],[2.86,.32,.668,.858],[3.39,.32,.668,.858],[3.47,.25,.685,.826]].map(([d,w,bot,top])=>({x,z:dz(d),w,bot,top,e:4.6})),{seg:pick(20,14,8,5),sub:1,c:cast,m:M});
   for(let j=0;j<5;j++)drum([x,.895,2.86+j*.115],'x',[[.082,-.14],[.10,-.123],[.102,.123],[.082,.14],[.001,.14]],cast,M,pick(18,12,8,5));
   // Huge two original bright pipes protrude over the cast rear ends.
-  rod([[.325,.837,3.17],[.348,.850,3.52],[.355,.855,3.96],[.355,.855,4.27]],.077,cast,M,pick(20,14,9,5));
-  if(hi)drum([.355,.855,4.27],'z',[[.071,-.016],[.071,.006],[.052,.009],[.048,-.032]],cast,M,pick(20,14,8,5));
+  rod([[.325,.837,3.17],[.348,.850,3.52],[.355,.855,3.96],[.355,.855,hi?4.14:4.27]],.077,cast,M,pick(20,14,9,5));
+  if(hi){
+   const pipe=(profile,c,m)=>drum([.355,.855,4.27],'z',profile,c,m,pick(28,18,10,5));
+   pipe([[.077,-.130],[.077,-.009],[.075,.003],[.071,.008],[.064,.009],[.058,.005],[.056,-.002]],cast,M);
+   pipe([[.056,-.002],[.054,-.082],[.0005,-.082]],black,mat);
+  }
   // Cast, unpainted rear two metal circles and lower zinc base.
   drum([.26,.449,3.98],'z',[[.076,-.018],[.091,.003],[.074,.017],[.001,.017]],cast,M,pick(18,12,8,5));
   grid(g,range(pick(22,14,7,4),u=>{const x=mix(0,.81,u);return[stern(x,.269,.008),stern(x,.445,.021),stern(x,.480,.013)];}),cast,M,false);
